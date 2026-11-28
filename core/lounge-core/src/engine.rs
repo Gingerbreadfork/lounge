@@ -1516,6 +1516,7 @@ mod tests {
             clock_24h: false,
             last_inputs: Vec::new(),
             stored_rows: Default::default(),
+            stored_sessions: Default::default(),
         }
     }
 

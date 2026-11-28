@@ -22,6 +22,8 @@ use std::time::{Duration, Instant};
 const SESSION_HISTORY: usize = 20;
 /// The longest the snapshot goes without a rebuild while the screen is on, so relative times
 /// such as "23 minutes left" and what is airing stay true.
+/// How long a session that only plays on goes between writes to the database.
+const SESSION_WRITE_EVERY_MS: i64 = 60_000;
 const TICK: Duration = Duration::from_secs(60);
 const HOUSEKEEPING_EVERY: Duration = Duration::from_secs(6 * 3600);
 const FIRST_HOUSEKEEPING: Duration = Duration::from_secs(180);
@@ -91,6 +93,81 @@ impl StoredRows {
     /// The stored items of `source` were changed some other way, so its next replace is written.
     pub(crate) fn forget(&mut self, source: &str) {
         self.marks.remove(source);
+    }
+}
+
+/// What the database last held of the media sessions being reported. The shell reports a session
+/// at every change while it plays, so playback that only moves on is written once a minute.
+#[derive(Default)]
+pub(crate) struct StoredSessions {
+    rows: HashMap<String, SessionRow>,
+    /// The last use written for each app that is playing.
+    used: HashMap<String, i64>,
+}
+
+struct SessionRow {
+    whole: blake3::Hash,
+    /// The item without its place and times, which are what playing moves on.
+    settled: blake3::Hash,
+    progress: Option<f32>,
+    written_ms: i64,
+    /// The latest report, while the row is behind it.
+    unwritten: Option<Item>,
+}
+
+impl StoredSessions {
+    /// The items whose rows are to be written now, taken as written. `playing` says of each item
+    /// whether it is playing. A session no longer reported is forgotten, and its last report is
+    /// among them when its row was behind it.
+    fn due(&mut self, items: &[Item], playing: &[bool], now: i64) -> Vec<Item> {
+        let mut due = Vec::new();
+        self.rows.retain(|id, row| {
+            let reported = items.iter().any(|it| &it.id == id);
+            if !reported {
+                due.extend(row.unwritten.take());
+            }
+            reported
+        });
+        for (it, &playing) in items.iter().zip(playing) {
+            let hash = |it: &Item| serde_json::to_vec(it).map(|json| blake3::hash(&json)).ok();
+            let (Some(whole), Some(settled)) = (hash(it), hash(&Item { progress: None, last_used_ms: None, added_ms: None, ..it.clone() })) else {
+                due.push(it.clone());
+                continue;
+            };
+            if let Some(row) = self.rows.get_mut(&it.id) {
+                if row.whole == whole {
+                    row.unwritten = None;
+                    continue;
+                }
+                // Where playing on from the written place would have got to by now.
+                let expected = match (row.progress, it.duration_ms) {
+                    (Some(at), Some(length)) if length > 0 => Some(at + (now - row.written_ms) as f32 / length as f32),
+                    (at, _) => at,
+                };
+                if playing && row.settled == settled && near(expected, it.progress) && now - row.written_ms < SESSION_WRITE_EVERY_MS {
+                    row.unwritten = Some(it.clone());
+                    continue;
+                }
+            }
+            self.rows.insert(it.id.clone(), SessionRow { whole, settled, progress: it.progress, written_ms: now, unwritten: None });
+            due.push(it.clone());
+        }
+        due
+    }
+
+    /// The entries of `usage` that move an app's last use on by a minute or more from what was
+    /// written, taken as written. Apps not in `usage` are forgotten.
+    fn usage_due(&mut self, usage: &[(String, i64)]) -> Vec<(String, i64)> {
+        self.used.retain(|pkg, _| usage.iter().any(|(p, _)| p == pkg));
+        let due: Vec<_> = usage.iter().filter(|(pkg, ms)| self.used.get(pkg).is_none_or(|at| ms - at >= SESSION_WRITE_EVERY_MS)).cloned().collect();
+        self.used.extend(due.iter().cloned());
+        due
+    }
+
+    /// A write failed, so the next report is written whole.
+    fn forget(&mut self) {
+        self.rows.clear();
+        self.used.clear();
     }
 }
 
@@ -1141,6 +1218,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     let now = now_ms();
 
     let mut items = Vec::new();
+    let mut moving = Vec::new();
     // Only something playing counts as using its app; a session paused yesterday does not.
     let mut playing: Vec<(String, i64)> = Vec::new();
     let mut now_playing: Option<(NowPlaying, (bool, i64))> = None;
@@ -1170,6 +1248,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
         it.duration_ms = s.duration_ms;
         it.last_used_ms = Some(s.updated_ms);
         it.added_ms = Some(s.updated_ms);
+        moving.push(s.status == PlaybackStatus::Playing);
         if s.status == PlaybackStatus::Playing {
             playing.push((s.package.clone(), s.updated_ms.min(now)));
         }
@@ -1218,17 +1297,27 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     // counts as a sitting; playback that carries on just moves the app's last use.
     let (started, going_on): (Vec<_>, Vec<_>) = playing.into_iter().partition(|(pkg, _)| !state.playing.contains(pkg));
     state.playing = started.iter().chain(&going_on).map(|(pkg, _)| pkg.clone()).collect();
-    if !items.is_empty() {
-        stored("sessions", state.store.upsert_items(&items, now));
-        record_usage(&mut state, &started, offset);
-        extend_usage(&mut state, &going_on);
-        for it in items {
-            state.graph.upsert(it);
-        }
+    let state = &mut *state;
+    let due = state.stored_sessions.due(&items, &moving, now);
+    if !due.is_empty()
+        && let Err(e) = state.store.upsert_items(&due, now)
+    {
+        tracing::error!("could not store sessions: {e}");
+        state.stored_sessions.forget();
+    }
+    record_usage(state, &started, offset);
+    extend_usage(state, &going_on);
+    state.stored_sessions.used.extend(started.iter().cloned());
+    for it in items {
+        state.graph.upsert(it);
+    }
+    // The history only grows when a row is written.
+    if !due.is_empty() {
         match state.store.prune_source("sessions", SESSION_HISTORY) {
             Ok(removed) => {
                 for id in removed {
                     state.graph.remove(&id);
+                    state.stored_sessions.rows.remove(&id);
                 }
             }
             Err(e) => tracing::error!("could not prune sessions: {e}"),
@@ -1286,11 +1375,12 @@ fn record_usage(state: &mut State, usage: &[(String, i64)], utc_offset_minutes: 
 
 /// Move apps' last use on without counting a new sitting.
 fn extend_usage(state: &mut State, usage: &[(String, i64)]) {
-    if usage.is_empty() {
-        return;
-    }
-    if let Err(e) = state.store.touch_usage(usage) {
+    let due = state.stored_sessions.usage_due(usage);
+    if !due.is_empty()
+        && let Err(e) = state.store.touch_usage(&due)
+    {
         tracing::error!("could not store app usage: {e}");
+        state.stored_sessions.forget();
     }
     for (pkg, ms) in usage {
         state.graph.set_usage(pkg, *ms);
@@ -1541,6 +1631,51 @@ mod tests {
     fn slug_is_stable_and_safe() {
         assert_eq!(slug("The Bear: S2 E4 — \"Honeydew\""), "the-bear-s2-e4-honeydew");
         assert_eq!(slug("   "), "");
+    }
+
+    #[test]
+    fn a_session_that_plays_on_is_written_once_a_minute() {
+        // A song of 200 seconds, so each second is half a hundredth of it.
+        let item = |place_ms: i64, at: i64| {
+            let mut it = Item::content("session:music.app:heat", ItemKind::MediaSession, "sessions", "Heat", DeepLink::None);
+            it.duration_ms = Some(200_000);
+            it.progress = Some(place_ms as f32 / 200_000.0);
+            it.last_used_ms = Some(at);
+            it.added_ms = Some(at);
+            it
+        };
+        let mut stored = StoredSessions::default();
+        let t0 = 1_000_000;
+        assert_eq!(stored.due(&[item(20_000, t0)], &[true], t0).len(), 1);
+        for second in 1..60 {
+            assert!(stored.due(&[item(20_000 + second * 1_000, t0 + second * 1_000)], &[true], t0 + second * 1_000).is_empty(), "{second}");
+        }
+        assert_eq!(stored.due(&[item(80_000, t0 + 60_000)], &[true], t0 + 60_000).len(), 1);
+        // A jump is written at once, and so is a pause wherever it lands.
+        assert_eq!(stored.due(&[item(150_000, t0 + 62_000)], &[true], t0 + 62_000).len(), 1);
+        assert_eq!(stored.due(&[item(151_000, t0 + 63_000)], &[false], t0 + 63_000).len(), 1);
+        assert!(stored.due(&[item(151_000, t0 + 63_000)], &[false], t0 + 69_000).is_empty());
+        // A session that went away is written when it comes back.
+        assert!(stored.due(&[], &[], t0 + 71_000).is_empty());
+        assert_eq!(stored.due(&[item(151_000, t0 + 63_000)], &[false], t0 + 72_000).len(), 1);
+        // One that goes away while its row is behind leaves its last report to be written.
+        assert_eq!(stored.due(&[item(151_000, t0 + 80_000)], &[true], t0 + 80_000).len(), 1);
+        assert!(stored.due(&[item(155_000, t0 + 84_000)], &[true], t0 + 84_000).is_empty());
+        let last = stored.due(&[], &[], t0 + 85_000);
+        assert_eq!(last.len(), 1);
+        assert_eq!(last[0].last_used_ms, Some(t0 + 84_000));
+        assert!(stored.due(&[], &[], t0 + 86_000).is_empty());
+    }
+
+    #[test]
+    fn an_app_s_last_use_is_written_once_a_minute_while_it_plays() {
+        let mut stored = StoredSessions::default();
+        let at = |ms: i64| vec![("film.app".to_string(), ms)];
+        assert_eq!(stored.usage_due(&at(0)), at(0));
+        assert!(stored.usage_due(&at(30_000)).is_empty());
+        assert_eq!(stored.usage_due(&at(60_000)), at(60_000));
+        assert!(stored.usage_due(&[]).is_empty());
+        assert_eq!(stored.usage_due(&at(61_000)), at(61_000));
     }
 
     #[test]

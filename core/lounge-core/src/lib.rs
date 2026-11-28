@@ -938,6 +938,8 @@ pub(crate) struct State {
     pub last_inputs: Vec<InputRecord>,
     /// What each source's stored rows were last replaced with, so the same rows are not written again.
     pub stored_rows: worker::StoredRows,
+    /// What the stored media sessions last held, so playing on is not written at every report.
+    pub stored_sessions: worker::StoredSessions,
 }
 
 #[derive(uniffi::Object)]
@@ -1007,6 +1009,7 @@ impl Core {
                 clock_24h: false,
                 last_inputs: Vec::new(),
                 stored_rows: Default::default(),
+                stored_sessions: Default::default(),
             }),
             snapshot: RwLock::new(snapshot),
             snapshot_json: Mutex::new(String::new()),
