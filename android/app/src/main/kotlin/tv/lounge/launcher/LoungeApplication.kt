@@ -31,13 +31,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         private set
     private val coreReady = java.util.concurrent.CountDownLatch(1)
     override val power: tv.lounge.power.PowerSetup by lazy { tv.lounge.power.PowerSetup(this) }
-    /** Pop-ups from the home, in the theme chosen when the app started. */
+    /** Pop-ups from the home, in the theme chosen now. */
     val alerts: tv.lounge.feature.home.AlertPopups by lazy {
         tv.lounge.feature.home.AlertPopups(this) {
-            val theme = startPrefs?.theme?.name ?: Prefs.Theme.Dusk.name
-            runCatching { LoungeThemeVariant.valueOf(theme) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
+            val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
+            runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
         }
     }
+    /** The theme as last saved, once the preferences have been read. */
+    @Volatile private var theme: Prefs.Theme? = null
     private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     val updates: tv.lounge.update.UpdateManager by lazy {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0.0.0"
@@ -106,8 +108,13 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 }
             }
         }
-        // Text read outside the screen follows a change of language as well.
-        appScope.launch { prefs.all.collect { tv.lounge.design.Language.choose(it.language) } }
+        // Text and pop-ups drawn outside the screen follow a change of language or theme as well.
+        appScope.launch {
+            prefs.all.collect {
+                tv.lounge.design.Language.choose(it.language)
+                theme = it.theme
+            }
+        }
         updates.start(appScope)
         android.util.Log.i("Lounge", "startup: application onCreate took ${android.os.SystemClock.uptimeMillis() - startedAt} ms")
     }
