@@ -155,9 +155,11 @@ fun OnboardingScreen(
                 .focusGroup(),
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = Dimens.safeX, vertical = Dimens.safeY)) {
-                Column(Modifier.width(820.dp).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-                    Column {
-                        Spacer(Modifier.height(72.dp))
+                Column(Modifier.width(820.dp).fillMaxHeight()) {
+                    // The step has what the buttons leave, and the air over it gives way first,
+                    // so large text or a long translation never pushes Next off the screen.
+                    Column(Modifier.weight(1f)) {
+                        Spacer(Modifier.weight(1f, fill = false).height(72.dp))
                         AnimatedContent(
                             targetState = step,
                             transitionSpec = {
