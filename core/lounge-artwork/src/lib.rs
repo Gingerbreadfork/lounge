@@ -478,17 +478,18 @@ fn decode_png(bytes: &[u8], too_big: impl Fn(u64, u64) -> bool) -> Result<Decode
 
 /// A PNG's eXIf chunk, wherever it sits before the end.
 fn png_exif_chunk(bytes: &[u8]) -> Option<&[u8]> {
-    let mut i = 8;
-    while i + 12 <= bytes.len() {
-        let len = u32::from_be_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]) as usize;
-        let kind = &bytes[i + 4..i + 8];
+    let mut rest = bytes.get(8..)?;
+    while rest.len() >= 12 {
+        let len = u32::from_be_bytes([rest[0], rest[1], rest[2], rest[3]]) as usize;
+        let kind = &rest[4..8];
         if kind == b"IEND" {
             return None;
         }
         if kind == b"eXIf" {
-            return bytes.get(i + 8..i + 8 + len);
+            return rest.get(8..len.checked_add(8)?);
         }
-        i += 12 + len;
+        // A length that runs past the end stops the search.
+        rest = rest.get(len.checked_add(12)?..)?;
     }
     None
 }
@@ -1174,6 +1175,22 @@ mod tests {
         riff.extend_from_slice(&payload);
         assert_eq!(webp_exif_chunk(&riff), Some(exif.as_slice()));
         assert_eq!(Orientation::from_exif_chunk(webp_exif_chunk(&riff).unwrap()), Some(Orientation::Rotate90));
+    }
+
+    #[test]
+    fn a_png_s_exif_chunk_is_found_and_an_absurd_length_ends_the_search() {
+        fn chunk(len: u32, kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
+            [&len.to_be_bytes()[..], kind, body, &[0; 4]].concat()
+        }
+        let exif = exif_orientation(6);
+        let head = [&b"\x89PNG\r\n\x1a\n"[..], &chunk(3, b"tEXt", &[1, 2, 3])].concat();
+        let good = [&head[..], &chunk(exif.len() as u32, b"eXIf", &exif)].concat();
+        assert_eq!(png_exif_chunk(&good), Some(exif.as_slice()));
+        for len in [u32::MAX, u32::MAX - 11, 0x8000_0000] {
+            let bad = [&head[..], &chunk(len, b"tEXt", &[0; 16]), &chunk(exif.len() as u32, b"eXIf", &exif)].concat();
+            assert_eq!(png_exif_chunk(&bad), None, "{len:#x}");
+            assert_eq!(png_exif_chunk(&[&head[..], &chunk(len, b"eXIf", &[0; 16])].concat()), None, "{len:#x}");
+        }
     }
 
     #[test]
