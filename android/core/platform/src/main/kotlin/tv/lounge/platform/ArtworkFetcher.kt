@@ -56,7 +56,7 @@ class ArtworkFetcher(
         val file = File(dir, "${sha1(uri)}.img")
         usable(file, allowStale = false)?.let { return@withContext it }
         val failedAt = synchronized(failures) { failures[uri] }
-        if (failedAt != null && System.currentTimeMillis() - failedAt < 3_600_000L) return@withContext usable(file, allowStale = true)
+        if (failedAt != null && System.currentTimeMillis() - failedAt < RETRY_AFTER_MS) return@withContext usable(file, allowStale = true)
         dir.mkdirs()
         val tmp = File.createTempFile(file.name + ".", ".tmp", dir)
         val started = System.currentTimeMillis()
@@ -79,7 +79,11 @@ class ArtworkFetcher(
             throw e
         } catch (e: Exception) {
             tmp.delete()
-            synchronized(failures) { failures[uri] = System.currentTimeMillis() }
+            val now = System.currentTimeMillis()
+            synchronized(failures) {
+                failures.values.removeAll { now - it >= RETRY_AFTER_MS }
+                failures[uri] = now
+            }
             Log.d(TAG, "artwork $uri: ${e.javaClass.simpleName} ${e.message}")
             usable(file, allowStale = true)
         }
@@ -122,14 +126,19 @@ class ArtworkFetcher(
         "android.resource" -> resolver.openInputStream(uri) ?: throw IllegalStateException("no stream")
         "http", "https" -> {
             val conn = URL(uri.toString()).openConnection() as HttpURLConnection
-            conn.connectTimeout = 8_000
-            conn.readTimeout = 8_000
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", userAgent)
-            if (conn.responseCode !in 200..299) throw IllegalStateException("HTTP ${conn.responseCode}")
-            val type = conn.contentType.orEmpty().lowercase()
-            if (type.startsWith("video/") || type.startsWith("audio/")) throw IllegalStateException("not a picture: $type")
-            conn.inputStream
+            try {
+                conn.connectTimeout = 8_000
+                conn.readTimeout = 8_000
+                conn.instanceFollowRedirects = true
+                conn.setRequestProperty("User-Agent", userAgent)
+                if (conn.responseCode !in 200..299) throw IllegalStateException("HTTP ${conn.responseCode}")
+                val type = conn.contentType.orEmpty().lowercase()
+                if (type.startsWith("video/") || type.startsWith("audio/")) throw IllegalStateException("not a picture: $type")
+                conn.inputStream
+            } catch (e: Exception) {
+                conn.disconnect()
+                throw e
+            }
         }
         else -> throw IllegalArgumentException("unsupported scheme")
     }
@@ -160,5 +169,7 @@ class ArtworkFetcher(
         /** The most the artwork pipeline will decode. */
         const val MAX_BYTES = 12L * 1024 * 1024
         const val DEADLINE_MS = 30_000L
+        /** How long a URI that failed is left alone. */
+        const val RETRY_AFTER_MS = 3_600_000L
     }
 }
