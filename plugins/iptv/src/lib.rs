@@ -976,7 +976,13 @@ fn decode(raw: &[u8], max: usize) -> String {
         let rest = &raw[i.min(raw.len())..];
         if rest.starts_with(b"<![CDATA[") {
             let end = find_bytes(&rest[9..], b"]]>").map_or(rest.len(), |e| 9 + e);
-            out.push_str(&String::from_utf8_lossy(&rest[9..end]));
+            let text = &rest[9..end];
+            // Only what there is room for, cut between characters; the rest of the section is skipped.
+            let mut cut = text.len().min(max.saturating_sub(out.len()));
+            while cut > 0 && cut < text.len() && text[cut] & 0xC0 == 0x80 {
+                cut -= 1;
+            }
+            out.push_str(&String::from_utf8_lossy(&text[..cut]));
             i += (end + 3).min(rest.len());
         } else if rest.starts_with(b"<") {
             i += tag_close(rest).map_or(rest.len(), |e| e + 1);
@@ -1213,6 +1219,8 @@ http://s/3
         let out = decode(text.as_bytes(), 5);
         assert_eq!(out, "éé");
         assert!(!decode(&[0x80; 12], 5).is_empty());
+        assert_eq!(decode("<![CDATA[ééééé]]>ééé".as_bytes(), 5), "éé");
+        assert_eq!(decode("a<![CDATA[b<c]]>d".as_bytes(), 16), "ab<cd");
     }
 
     #[test]
