@@ -19,6 +19,13 @@
   // Translators: {ending} is where the file ending .lgp goes
   const bundle = $derived(around(t('A signed {ending} bundle, from a file on this phone or a link.'), 'ending'));
 
+  // What was typed or read on one plugin's page does not follow to another's.
+  $effect.pre(() => {
+    id;
+    drafts = {};
+    log = [];
+    showLog = false;
+  });
   $effect(() => {
     load();
     timer = setInterval(load, 3000);
