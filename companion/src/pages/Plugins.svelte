@@ -92,7 +92,7 @@
       let found = m[0];
       // Punctuation that ends the sentence is not part of the address.
       while (/[.,;:)!?…]$/.test(found)) found = found.slice(0, -1);
-      if (!found || (help && example(found))) continue;
+      if (!found || /^https?:\/\/$/i.test(found) || (help && example(found))) continue;
       const start = m.index ?? 0;
       if (start > last) parts.push({ text: text.slice(last, start) });
       parts.push({ text: found, href: /^https?:\/\//i.test(found) ? found : `https://${found}` });
