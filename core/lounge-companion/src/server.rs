@@ -1003,7 +1003,7 @@ async fn static_file(uri: Uri) -> Response {
         Some(file) => {
             let mime = mime_guess::from_path(served).first_or_octet_stream();
             let cache = if path.starts_with("assets/") || path.starts_with("fonts/") { "public, max-age=31536000, immutable" } else { "no-cache" };
-            let data = if served == "index.html" { in_language(&file.data, &lounge_words::language()) } else { file.data.into_owned() };
+            let data = if served == "index.html" { in_language(&file.data, &lounge_words::language()).into() } else { file.data };
             ([(header::CONTENT_TYPE, mime.as_ref().to_string()), (header::CACHE_CONTROL, cache.to_string())], data).into_response()
         }
         None => (StatusCode::NOT_FOUND, "not found").into_response(),
