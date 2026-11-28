@@ -196,7 +196,8 @@ private fun TransportButton(
             .lightGlow(light, { glow.value }, radius = 32.dp, cornerRadius = 28.dp)
             .clip(CircleShape)
             .background(fill)
-            .focusRim(colors, { rim.value }, 28.dp)
+            // On the filled button the rim is the glyph's colour, which stands off the light.
+            .focusRim(colors, { rim.value }, 28.dp, color = if (primary) tint else colors.limelight)
             .alpha(if (enabled) 1f else 0.4f)
             .onFocusChanged { focused = it.isFocused }
             .then(if (enabled) Modifier.tilePress(onClick, onClick) else Modifier)
