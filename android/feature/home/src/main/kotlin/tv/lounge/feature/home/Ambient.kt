@@ -265,10 +265,11 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
 
     val stepMs = if (visuals.tierA) 250L else 500L
     // A panel with more pixels than the TV draws its apps at gets the pictures on a surface of
-    // its own size; the captions stay in Compose over it.
+    // its own size; the captions stay in Compose over it. With no picture to show, the glow below
+    // is drawn instead.
     val panel = remember { PanelSize.of(context) }
     val window = remember { PanelSize.window(context) }
-    val onPanel = panel.height > window.height && panel.width > 0
+    val onPanel = panel.height > window.height && panel.width > 0 && (slide != null || slides.isNotEmpty())
     if (onPanel) {
         Box(Modifier.fillMaxSize()) {
             PanelPictures(

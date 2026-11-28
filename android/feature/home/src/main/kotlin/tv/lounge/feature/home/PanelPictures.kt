@@ -103,6 +103,7 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
         scope.launch {
             wanted = slide
             if (slide == null) {
+                previous?.bitmap?.recycle()
                 previous = current?.also { fadeStart = now() }
                 current = null
                 return@launch
@@ -139,6 +140,13 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
 
     fun close() {
         scope.cancel()
+        // On the drawing thread, so no frame is using a picture when it is freed.
+        thread.execute {
+            current?.bitmap?.recycle()
+            previous?.bitmap?.recycle()
+            current = null
+            previous = null
+        }
         thread.shutdown()
     }
 
