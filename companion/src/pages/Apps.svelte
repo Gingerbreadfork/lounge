@@ -68,7 +68,7 @@
   .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 4px; border-radius: 16px; color: var(--limelight); transition: background 120ms ease-out, transform 90ms ease-out; }
   .app:active { background: var(--curtain); transform: scale(0.97); }
   .app.opening { opacity: 0.6; }
-  .app img, .blank { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; object-fit: cover; background: var(--curtain); box-shadow: inset 0 0 0 1px var(--curtain-edge); }
+  .app img, .blank { width: 60px; height: 60px; border-radius: 15px; object-fit: cover; background: var(--curtain); box-shadow: inset 0 0 0 1px var(--curtain-edge); }
   .blank { display: grid; place-items: center; color: var(--dust); }
   .name { font-size: 13px; line-height: 1.25; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
