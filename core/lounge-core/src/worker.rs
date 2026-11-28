@@ -1155,7 +1155,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
             .unwrap_or(lounge_graph::color::HOUSELIGHT);
 
         let mut it = Item::content(
-            &format!("session:{}:{}", s.package, slug(&title)),
+            &format!("session:{}:{}", s.package, session_key(&title)),
             ItemKind::MediaSession,
             "sessions",
             &title,
@@ -1236,6 +1236,13 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     }
     state.now_playing = now_playing.map(|(np, _)| np);
     Ok(())
+}
+
+/// What names a title in its session's id: its slug, or a hash of it when it has no letter or
+/// digit to make one from.
+fn session_key(title: &str) -> String {
+    let key = slug(title);
+    if key.is_empty() { blake3::hash(title.as_bytes()).to_hex()[..16].to_string() } else { key }
 }
 
 fn slug(s: &str) -> String {
@@ -1534,6 +1541,14 @@ mod tests {
     fn slug_is_stable_and_safe() {
         assert_eq!(slug("The Bear: S2 E4 — \"Honeydew\""), "the-bear-s2-e4-honeydew");
         assert_eq!(slug("   "), "");
+    }
+
+    #[test]
+    fn titles_of_symbols_alone_get_ids_of_their_own() {
+        assert_eq!(session_key("The Bear"), "the-bear");
+        assert_eq!(session_key("???"), session_key("???"));
+        assert_ne!(session_key("???"), session_key("♪"));
+        assert!(!session_key("…").is_empty());
     }
 
     #[test]
