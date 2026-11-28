@@ -35,8 +35,10 @@ class MediaSessionsCollector(private val context: Context) {
     private val component = ComponentName(context, NowPlayingListener::class.java)
     private val artDir = File(context.cacheDir, "sessions").apply { mkdirs() }
     private val artwork = ArtworkFetcher(context, File(context.cacheDir, "sessionart"), maxAgeMs = 86_400_000L)
-    /** The file for each art URI fetched so far, and the URIs still being fetched. */
-    private val fetchedArt = java.util.concurrent.ConcurrentHashMap<String, String>()
+    /** The file for each of the art URIs asked for most recently, and the URIs still being fetched. */
+    private val fetchedArt = object : LinkedHashMap<String, String>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > KEPT_ART
+    }
     private val fetchingArt = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val pm: PackageManager = context.packageManager
     private val main = Handler(Looper.getMainLooper())
@@ -204,13 +206,16 @@ class MediaSessionsCollector(private val context: Context) {
      * the fetch in [scope], and [onFetched] runs once the file is there.
      */
     private fun uriArt(uri: String, scope: CoroutineScope, onFetched: () -> Unit): String? {
-        fetchedArt[uri]?.let { path -> if (File(path).exists()) return path }
+        synchronized(fetchedArt) { fetchedArt[uri] }?.let { path -> if (File(path).exists()) return path }
         if (fetchingArt.add(uri)) {
             scope.launch(Dispatchers.IO) {
                 try {
                     val path = artwork.fetch(uri) ?: return@launch
-                    fetchedArt[uri] = path
-                    artwork.prune(fetchedArt.values)
+                    val kept = synchronized(fetchedArt) {
+                        fetchedArt[uri] = path
+                        fetchedArt.values.toList()
+                    }
+                    artwork.prune(kept)
                     onFetched()
                 } finally {
                     fetchingArt.remove(uri)
@@ -225,5 +230,7 @@ class MediaSessionsCollector(private val context: Context) {
 
     private companion object {
         const val TAG = "LoungeMedia"
+        /** How many fetched pictures are kept from the cache's clear-out. */
+        const val KEPT_ART = 32
     }
 }
