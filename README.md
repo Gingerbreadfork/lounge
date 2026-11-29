@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/logo.png" width="160" alt="">
+  <img src="docs/readme/hero.svg" width="100%" alt="Lounge's home screen. Focus moves between two films on the strip along the bottom, and the large picture, the title beside it and the colour of the light on the wall change with it. After a while the lights go down.">
+</p>
+
+<p align="center">
+  <img src="docs/logo.png" width="96" alt="">
 </p>
 
 <h1 align="center">Lounge</h1>
@@ -10,21 +14,17 @@
 </p>
 
 <p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-Android_TV_9%2B-FFA86B?style=for-the-badge&labelColor=412399&logo=android&logoColor=FFFFFF" alt="Download the latest APK"></a>
+</p>
+
+<p align="center">
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/Gingerbreadfork/lounge?style=flat-square&labelColor=412399&color=FFA86B&label=release" alt="Latest release"></a>
   <a href="../../actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/Gingerbreadfork/lounge/check.yml?branch=main&style=flat-square&labelColor=412399&color=FFA86B&label=build" alt="Build status"></a>
   <img src="https://img.shields.io/badge/Android_TV-9%2B-FFA86B?style=flat-square&labelColor=412399" alt="Android TV 9 and up">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Gingerbreadfork/lounge?style=flat-square&labelColor=412399&color=FFA86B" alt="MIT license"></a>
 </p>
 
-<p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-Android_TV_9%2B-FFA86B?style=for-the-badge&labelColor=412399&logo=android&logoColor=FFFFFF" alt="Download the latest APK"></a>
-</p>
-
 <p align="center"><sub>One APK, no account. Copy it to a USB stick, open it on the TV, and you're about five minutes from a new home screen. <a href="#installing-on-a-tv">Full steps</a>.</sub></p>
-
-<p align="center">
-  <img src="docs/screenshots/home.png" width="920" alt="The Lounge home screen: a still from Static Bloom large on the right, its magenta light on the wall and the Continue button, the title, year and director on the left, and a strip of what to watch next along the bottom">
-</p>
 
 ## At a glance
 
@@ -102,6 +102,11 @@ under it. No single app gets more than half of those places while another has so
 continue. Move down into the rows and the Stage shrinks to a band with the title still on it;
 move back up and it opens again.
 
+<p align="center">
+  <img src="docs/screenshots/home.png" width="49%" alt="The home screen with the Stage up: a still from Static Bloom large on the right, its magenta light on the wall and the Continue button, the title, year and director on the left, and a strip of what to watch next along the bottom">
+  <img src="docs/screenshots/rows.png" width="49%" alt="The Stage lowered to a band of its picture's own light, with the rows below it: Just added, then a row of posters">
+</p>
+
 **Rows.** Continue watching draws on every app that publishes Watch Next, the TV's own listings
 and plugins. Your apps holds the apps you pin, in your order, then the five you opened last
 (Settings changes that to ten, fifteen or none). Games get a row of their own, marked when a
@@ -125,6 +130,11 @@ row. A light or anything else you switch offers Adjust first, which opens its pa
 page and uninstall. On something in Continue watching you can mark it as watched, which takes it away until you
 watch more of it, or hide everything from its app,
 which keeps that app out of the row and off the Stage until you show it again in Settings, Rows.
+
+<p align="center">
+  <img src="docs/screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to Stage and Hide, and the room dimmed around it">
+  <img src="docs/screenshots/notifications.png" width="49%" alt="The notifications panel beside the home screen: three notifications from two apps, each with its title, a line of its text, and who posted it and when">
+</p>
 
 **All apps.** The last tile in Your apps opens every app on the TV as one grid, sorted A to Z,
 by last opened or by when it was installed. An alphabet down the side jumps through it, and
@@ -187,6 +197,10 @@ abstract scenes drawn on the GPU in your theme's colours, or all of them in shuf
 Plugins can add scenes ([PLUGINS.md](PLUGINS.md#screensavers)), and any scene can also run
 behind the home screen, dimmed so the tiles stay the brightest thing in the room.
 
+<p align="center">
+  <img src="docs/readme/scenes.svg" width="100%" alt="The screensaver's nineteen scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns and Snow. A twentieth choice, Mix, shows every scene in shuffled order.">
+</p>
+
 **Setup.** Five screens on first run: the look, what to allow, making it the home screen, pairing
 a phone, done. All of it is in Settings afterwards.
 
@@ -195,13 +209,11 @@ code to scan that leads here, to the page for reporting a problem, to what's new
 on X. The row after it, Support Lounge, has codes for giving with Bitcoin, DigiByte, Bitcoin Cash
 or PayPal. Absolutely anything helps.
 
-<p align="center">
-  <img src="docs/screenshots/rows.png" width="49%" alt="The Stage lowered to a band of its picture's own light, with the rows below it: Just added, then a row of posters">
-  <img src="docs/screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to Stage and Hide, and the room dimmed around it">
-  <img src="docs/screenshots/notifications.png" width="49%" alt="The notifications panel beside the home screen: three notifications from two apps, each with its title, a line of its text, and who posted it and when">
-</p>
-
 ## The phone
+
+<p align="center">
+  <img src="docs/readme/remote.svg" width="100%" alt="A phone showing Lounge's Remote page beside a TV on Lounge's home screen. A press on the phone's left arrow moves focus on the TV to the film before, and the TV's picture and light change; a press on the right arrow moves it back.">
+</p>
 
 Settings, Phone companion shows a QR code and a six-digit code. The phone companion is a web page
 at `http://<tv>:8787` that works in any browser on the same network, and a shortcut to it can go
@@ -263,6 +275,10 @@ anyone else. Plugins built into the APK are vouched for by the APK itself. Any l
 targets core WebAssembly will do: the interface is eight imports and seven exports with JSON in
 between.
 
+<p align="center">
+  <img src="docs/readme/sandbox.svg" width="100%" alt="A plugin inside a sandbox. It has a store of its own, its settings and a log. Through one door it fetches from the hosts its manifest names, and what it fetches becomes tiles in rows of its own, spotlights on the Stage and channels in the guide. Android, the file system, sockets and other plugins are out of its reach: a try at them stops at the sandbox wall.">
+</p>
+
 Twenty-seven ship in the APK, written against the same SDK as anyone else's. Turn on the ones you
 use from the phone or the TV's settings. One that needs a sign-in shows a QR code on its page, with a
 code to enter where the service asks for one, and carries on by itself once you have signed in on
@@ -319,7 +335,7 @@ minute without the remote the lights go down. Fourteen themes change the walls a
 nothing else.
 
 <p align="center">
-  <img src="docs/screenshots/themes.png" width="920" alt="The fourteen themes, each shown as the home screen with the Settings sheet open">
+  <img src="docs/readme/themes.svg" width="100%" alt="The fourteen themes one after another: Dusk, House, Hearth, Opera, Marquee, Green room, Moonlight, Graphite, Cabaret, Aquarium, Absinthe, Ultraviolet, Blackout and High contrast. Each changes the colour of the wall and of the lamp, and the rest of the screen stays as it is.">
 </p>
 
 The type is Bricolage Grotesque and Figtree, both bundled. Reduced motion follows the system
