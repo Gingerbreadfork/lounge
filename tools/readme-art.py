@@ -189,13 +189,12 @@ def home(LOOP, to_b, to_a, small=False):
         rules.append(f"#light-{k}{{animation-name:light-{k}}}")
         frames.append(keyframes(f"light-{k}", LOOP, on(k, fade=0.9)))
 
-    # Top bar.
-    body.append(f'<image x="96" y="61" width="58" height="31.3" href="{picture(os.path.join(ROOT, "docs/readme/art/sofa.png"))}"/>')
-    body.append(text("Lounge", "headline", 166, 88, c["limelight"], size=29))
+    # The top bar, as one group.
+    bar = [f'<image x="96" y="61" width="58" height="31.3" href="{picture(os.path.join(ART, "sofa.png"))}"/>', text("Lounge", "headline", 166, 88, c["limelight"], size=29)]
     for name, label, x in [("search", "Search", 976), ("mic", "Speak", 1148), ("tv", "TV controls", 1311), ("settings", "Settings", 1533)]:
-        body.append(icon(name, x, 65, 26, c["dust"]))
-        body.append(text(label, "meta", x + 38, 86, c["dust"]))
-    body.append(text("12:10", "clock", 1824, 92, c["limelight"], anchor="end"))
+        bar += [icon(name, x, 65, 26, c["dust"]), text(label, "meta", x + 38, 86, c["dust"])]
+    bar.append(text("12:10", "clock", 1824, 92, c["limelight"], anchor="end"))
+    body.append(f'<g id="top-bar">{"".join(bar)}</g>')
 
     # The playbill: what the Stage says about the film in focus.
     body.append(text("Nightfall", "meta", 96, 159, c["dust"]))
@@ -259,20 +258,140 @@ def home(LOOP, to_b, to_a, small=False):
     return defs, body, rules, frames, on
 
 
+def during(loop, spans, shown="opacity:1", hidden="opacity:0", fade=0.3):
+    """Stops for something that is `shown` in each (start, end) span of the loop and `hidden` outside them."""
+    stops = [(0, hidden)]
+    for start, end in spans:
+        stops += [(start, hidden), (start + fade, shown), (end, shown), (end + fade, hidden)]
+    return stops + [(loop, hidden)]
+
+
+def stepping(loop, steps, end, settle=0.2):
+    """Stops for a value that changes at each (time, declarations) step, holds the last until `end`, then goes back to the first."""
+    stops = [(0, steps[0][1])]
+    for (at, css), (until, _) in zip(steps, steps[1:] + [(end, None)]):
+        stops += [(at + settle, css), (until, css)]
+    return stops + [(end + settle, steps[0][1]), (loop, steps[0][1])]
+
+
+ROW = [
+    dict(art="hymn-for-the-drowned", light="#38B7C0"),
+    dict(art="cinder-saints", light="#F0762C"),
+    dict(art="neon-vigil", light="#E052A4"),
+    dict(art="carrion-bloom", light="#A6C64E"),
+    dict(art="sign-off", light="#B48A52"),
+]
+
+
 def hero(freeze=None):
-    """The home screen: focus moves along the strip, and the wall takes the colour of what it lands on."""
-    W, H, LOOP = HOME_W, HOME_H, 16.0
-    idle, dark = 13.4, 15.1
-    defs, body, rules, frames, _ = home(LOOP, 5.2, 10.2)
+    """
+    A turn round the home screen: focus runs along the strip and the wall takes each film's colour,
+    the Stage lowers to the rows, a tile's menu opens, and the lights go down into the screensaver.
+    """
+    c = themes()["Dusk"]
+    W, H, LOOP = 1920, 1080, 18.0
+    left_at, right_at = 1.5, 2.8
+    lower, moves, menu, back, raise_at = 4.0, [5.0, 5.8, 6.6], 7.5, 9.2, 9.8
+    idle, saver, second, ends = 11.0, 11.8, 14.2, 17.2
+    defs, up, rules, frames, _ = home(LOOP, left_at, right_at)
+    bar = next(part for part in up if part.startswith('<g id="top-bar">'))
+    up = [part for part in up[1:] if part is not bar]
+    body = []
+
+    def moving(ident, stops, shape):
+        rules.append(f"#{ident}{{animation-name:{ident}}}")
+        frames.append(keyframes(ident, LOOP, stops))
+        return shape
+
     defs.append(f'<clipPath id="screen"><rect width="{W}" height="{H}" rx="30"/></clipPath>')
-    # The house lights: up when Lounge opens, and down when the remote has been left alone.
-    body.append(f'<rect class="m" id="house" width="{W}" height="{H}" fill="#07050F" opacity="0"/>')
-    rules.append("#house{animation-name:house}")
-    frames.append(keyframes("house", LOOP, [(0, "opacity:.92"), (1.3, "opacity:0"), (idle, "opacity:0"), (idle + 1.0, "opacity:.4"), (dark, "opacity:.4"), (LOOP - 0.1, "opacity:.92"), (LOOP, "opacity:.92")]))
+    body.append(f'<rect width="{W}" height="{H}" fill="url(#wall)"/>')
+
+    # The row under the strip, which shows its top edge while the Stage is up.
+    up.append(text("Continue watching", "headline", 96, 992, c["limelight"], extra=' opacity=".6"'))
+    defs.append('<clipPath id="peek"><rect width="384" height="216" rx="12"/></clipPath>')
+    for i in range(5):
+        ref = ["#art-b", "#art-a"][i] if i < 2 else None
+        inner = f'<use href="{ref}" transform="scale({384 / 1120:.5f})"/>' if ref else f'<image width="384" height="216" href="{picture(os.path.join(ART, f"strip-{i + 1}.jpg"))}"/>'
+        up.append(f'<g transform="translate({96 + 408 * i} 1018)" clip-path="url(#peek)" opacity=".8">{inner}</g>')
+
+    # With the Stage up: everything home() drew, which leaves upward when focus goes down into the rows.
+    seen, gone = "opacity:1;transform:translateY(0)", "opacity:0;transform:translateY(-70px)"
+    body.append(moving("up", [(0, seen), (lower, seen), (lower + 0.4, gone), (raise_at, gone), (raise_at + 0.45, seen), (LOOP, seen)], f'<g class="m" id="up">{"".join(up)}</g>'))
+
+    # The top bar stays through both, under the dimming a menu brings.
+    body.append(bar)
+
+    # With the Stage lowered: its band, and the rows under it.
+    down = []
+    spans = list(zip([lower] + moves, moves + [raise_at]))
+    for f, (film, span) in enumerate(zip(ROW, spans)):
+        defs.append(f'<radialGradient id="row-light-{f}"><stop offset="0" stop-color="{film["light"]}" stop-opacity=".46"/><stop offset=".5" stop-color="{film["light"]}" stop-opacity=".15"/><stop offset="1" stop-color="{film["light"]}" stop-opacity="0"/></radialGradient>')
+        down.append(moving(f"row-light-{f}", during(LOOP, [span], fade=0.35), f'<ellipse class="m" id="row-light-{f}" cx="{288 + 408 * f}" cy="540" rx="720" ry="470" fill="url(#row-light-{f})" opacity="0"/>'))
+    defs.append(f'<radialGradient id="band-light" cx=".58" cy=".5" r=".6"><stop offset="0" stop-color="{FILMS[0]["light"]}" stop-opacity=".62"/><stop offset="1" stop-color="{FILMS[0]["light"]}" stop-opacity="0"/></radialGradient>')
+    defs.append('<linearGradient id="band-warm" x1="0" x2="1"><stop offset=".55" stop-color="#C8764E" stop-opacity="0"/><stop offset="1" stop-color="#C8764E" stop-opacity=".42"/></linearGradient>')
+    down.append(f'<rect x="96" y="136" width="1728" height="200" rx="24" fill="{c["curtain"]}"/><rect x="96" y="136" width="1728" height="200" rx="24" fill="url(#band-light)"/><rect x="96" y="136" width="1728" height="200" rx="24" fill="url(#band-warm)"/>')
+    down.append(text(FILMS[0]["title"], "displayL", 143, 230, c["limelight"]))
+    down.append(f'<rect x="144" y="270" width="300" height="5" rx="2.5" fill="{c["limelight"]}" opacity=".24"/><rect x="144" y="270" width="{num(300 * FILMS[0]["seen"])}" height="5" rx="2.5" fill="{c["houselight"]}"/>')
+    down.append(text(FILMS[0]["left"], "meta", 466, 281, c["dust"]))
+    down.append(text("Just added", "headline", 96, 400, c["limelight"]))
+    down.append(text("After midnight", "headline", 96, 706, c["limelight"], extra=' opacity=".6"'))
+
+    defs.append('<clipPath id="wide"><rect x="-192" y="-108" width="384" height="216" rx="12"/></clipPath>')
+    focus = list(zip([lower] + moves, range(4)))
+    for i, film in enumerate(ROW):
+        w = 192 if i == 4 else 384
+        defs.append(f'<image id="row-{i}" x="-192" y="-108" width="{w}" height="216" href="{picture(os.path.join(ART, film["art"] + ".jpg"))}"/>')
+        shade = lambda f: 0 if f == i else 0.14 if abs(f - i) == 1 else 0.22
+        dim = moving(f"shade-{i}", stepping(LOOP, [(at, f"opacity:{shade(f)}") for at, f in focus], raise_at + 0.5), f'<rect class="m" id="shade-{i}" x="-192" y="-108" width="384" height="216" fill="#000" opacity="{shade(0)}"/>')
+        tile = f'<g class="m" id="wide-{i}" clip-path="url(#wide)"><use href="#row-{i}"/>{dim}</g>'
+        if i < 4:
+            tile = moving(f"wide-{i}", during(LOOP, [spans[i]], shown="transform:scale(1.06)", hidden="transform:scale(1)", fade=0.2), tile)
+        down.append(f'<g transform="translate({288 + 408 * i} 534)">{tile}</g>')
+    down.append(moving("wide-rim", stepping(LOOP, [(at, f"transform:translateX({408 * f}px)") for at, f in focus], raise_at + 0.5),
+        f'<rect class="m" id="wide-rim" x="{96 - 11.5 + 1.5}" y="{426 - 6.5 + 1.5}" width="{407 - 3}" height="{229 - 3}" rx="12.5" fill="none" stroke="{c["limelight"]}" stroke-opacity=".62" stroke-width="3"/>'))
+    defs.append('<clipPath id="poster"><rect width="208" height="312" rx="12"/></clipPath>')
+    for i in range(8):
+        down.append(f'<g transform="translate({96 + 232 * i} 732)" clip-path="url(#poster)"><image width="{200 if i == 7 else 208}" height="312" preserveAspectRatio="none" href="{picture(os.path.join(ART, "posters", f"{i + 1}.jpg"))}"/><rect width="208" height="312" fill="#000" opacity=".22"/></g>')
+
+    # Holding OK on a tile: the room dims and its menu opens beside it.
+    held = [(menu, back)]
+    down.append(moving("hush", during(LOOP, held, shown="opacity:.5", fade=0.22), f'<rect class="m" id="hush" width="{W}" height="{H}" fill="{c["velvet"]}" opacity="0"/>'))
+    tx = 288 + 408 * 3
+    down.append(moving("held", during(LOOP, held, fade=0.22),
+        f'<g class="m" id="held" opacity="0"><g transform="translate({tx} 534) scale(1.06)"><use href="#row-3" clip-path="url(#wide)"/></g>'
+        f'<rect x="{tx - 203.5 + 1.5}" y="{534 - 114.5 + 1.5}" width="404" height="226" rx="12.5" fill="none" stroke="{c["limelight"]}" stroke-opacity=".62" stroke-width="3"/></g>'))
+    mx, my, mw = tx - 204 - 24 - 372, 434, 372
+    card = [
+        f'<rect x="{mx}" y="{my}" width="{mw}" height="204" rx="22" fill="{c["curtain"]}" stroke="{c["curtainEdge"]}"/>',
+        text("Carrion Bloom", "title", mx + 26, my + 50, c["limelight"]),
+        f'<rect x="{mx + 12}" y="{my + 72}" width="{mw - 24}" height="58" rx="16" fill="{c["curtainEdge"]}"/>',
+        icon("pin", mx + 30, my + 87, 28, c["houselight"]),
+        text("Pin to Stage", "title", mx + 76, my + 111, c["limelight"]),
+        icon("hide", mx + 30, my + 147, 28, c["dust"]),
+        text("Hide", "title", mx + 76, my + 171, c["limelight"]),
+    ]
+    down.append(moving("menu", during(LOOP, held, shown="opacity:1;transform:translateX(0)", hidden="opacity:0;transform:translateX(18px)", fade=0.22), f'<g class="m" id="menu" opacity="0">{"".join(card)}</g>'))
+    body.append(moving("down", during(LOOP, [(lower, raise_at)], shown="opacity:1;transform:translateY(0)", hidden="opacity:0;transform:translateY(90px)", fade=0.45), f'<g class="m" id="down" opacity="0">{"".join(down)}</g>'))
+
+    # The house lights: up when Lounge opens, and down once the remote has been left alone.
+    body.append(moving("house", [(0, "opacity:1"), (1.0, "opacity:0"), (idle, "opacity:0"), (idle + 0.8, "opacity:.4"), (ends + 0.4, "opacity:.4"), (ends + 0.41, "opacity:1"), (LOOP, "opacity:1")],
+        f'<rect class="m" id="house" width="{W}" height="{H}" fill="#07050F" opacity="0"/>'))
+
+    # The screensaver: two of its scenes in turn, with the clock in a corner.
+    scenes_shown = [("aurora", "Aurora", saver, second), ("eclipse", "Eclipse", second, ends)]
+    night = [f'<rect width="{W}" height="{H}" fill="#07050F"/>']
+    for n, (key, name, start, end) in enumerate(scenes_shown):
+        stops = [(0, "opacity:0;transform:scale(1)"), (start - 0.05, "opacity:0;transform:scale(1)"), (start + 1.0, "opacity:1;transform:scale(1.008)"), (ends, "opacity:1;transform:scale(1.05)"), (ends + 0.4, "opacity:0;transform:scale(1.05)"), (LOOP, "opacity:0;transform:scale(1)")]
+        night.append(f'<g transform="translate({W / 2} {H / 2})">' + moving(f"scene-{n}", stops, f'<image class="m" id="scene-{n}" x="{-W / 2}" y="{-H / 2}" width="{W}" height="{H}" opacity="0" href="{picture(os.path.join(ART, "scenes", key + "-wide.jpg"))}"/>') + "</g>")
+    words = [text("12:10", "clock", 104, 928, c["limelight"]), text("Lounge", "meta", 104, 998, c["dust"])]
+    for n, (key, name, start, end) in enumerate(scenes_shown):
+        words.append(moving(f"scene-name-{n}", during(LOOP, [(start + 0.5, end)], fade=0.4), f'<g class="m" id="scene-name-{n}" opacity="0">{text(name, "meta", 104, 968, c["limelight"])}</g>'))
+    night.append(moving("saver-words", during(LOOP, [(saver + 0.5, ends)], fade=0.4), f'<g class="m" id="saver-words" opacity="0">{"".join(words)}</g>'))
+    body.append(moving("night", [(0, "opacity:0"), (saver, "opacity:0"), (saver + 1.0, "opacity:1"), (ends + 0.4, "opacity:1"), (LOOP, "opacity:0")], f'<g class="m" id="night" opacity="0">{"".join(night)}</g>'))
 
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">'
-        f"<title id=\"t\">Lounge's home screen. Focus moves between two films on the strip, and the picture, the words and the colour of the light on the wall change with it.</title>"
+        f"<title id=\"t\">Lounge on a TV. Focus moves along the strip under the Stage and the picture, the title and the colour of the light on the wall change with it. Focus goes down, the Stage lowers to a band, and the light follows focus along a row of new films. Holding OK opens a tile\u2019s menu. Left alone, the lights go down and the screensaver shows two of its scenes.</title>"
         f'{sheet(LOOP, rules, frames, freeze)}<defs>{"".join(defs)}</defs><g clip-path="url(#screen)">{"".join(body)}</g></svg>\n'
     )
 

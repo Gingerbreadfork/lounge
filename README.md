@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/hero.svg" width="100%" alt="Lounge's home screen. Focus moves between two films on the strip along the bottom, and the large picture, the title beside it and the colour of the light on the wall change with it. After a while the lights go down.">
+  <img src="docs/readme/hero.svg" width="100%" alt="Lounge on a TV. Focus moves along the strip under the Stage, and the large picture, the title and the colour of the light on the wall change with it. Focus goes down, the Stage lowers to a band, and the light follows focus along a row of new films. Holding OK opens a tile's menu. Left alone, the lights go down and the screensaver shows two of its scenes.">
 </p>
 
 <p align="center">
