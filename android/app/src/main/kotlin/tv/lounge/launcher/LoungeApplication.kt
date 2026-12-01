@@ -119,6 +119,9 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         android.util.Log.i("Lounge", "startup: application onCreate took ${android.os.SystemClock.uptimeMillis() - startedAt} ms")
     }
 
+    /** The core if it has opened, without waiting for it. */
+    val coreOrNull: CoreClient? get() = core
+
     /** Whether the core has opened, or failed to, so [awaitCoreOrNull] returns at once. */
     val coreSettled: Boolean get() = coreReady.count == 0L
 

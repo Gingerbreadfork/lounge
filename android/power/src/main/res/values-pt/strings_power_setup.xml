@@ -17,6 +17,8 @@
     <string name="power_setup_tv_listings_detail">Permite que o Lounge veja o que você estava assistindo, os canais e o guia de TV.</string>
     <string name="power_setup_notifications_title">Permitir o acesso a notificações</string>
     <string name="power_setup_notifications_detail">Permite que o Lounge veja o que está em reprodução, controle isso e mostre o que os apps querem avisar a você.</string>
+    <string name="power_setup_buttons_title">Permitir que o Lounge veja os botões pressionados</string>
+    <string name="power_setup_buttons_detail">Permite que um botão do controle remoto abra outra coisa.</string>
     <string name="power_setup_usage_title">Permitir o acesso ao uso</string>
     <string name="power_setup_usage_detail">Permite que a fileira Seus apps acompanhe o que você abre.</string>
     <string name="power_setup_overlay_title">Mostrar avisos sobre outros apps</string>

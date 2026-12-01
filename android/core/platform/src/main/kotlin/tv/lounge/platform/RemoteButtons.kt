@@ -1,0 +1,154 @@
+package tv.lounge.platform
+
+import android.view.KeyEvent
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** A key as a remote sends it. A scan code of zero is one the TV did not pass on. */
+data class RemoteKey(val keyCode: Int, val scanCode: Int) {
+    /**
+     * Whether [other] is the same button. Two buttons can share a key code and differ only by
+     * scan code, so the scan codes decide where both have one.
+     */
+    fun sameButton(other: RemoteKey): Boolean = when {
+        keyCode != other.keyCode -> false
+        keyCode == KeyEvent.KEYCODE_UNKNOWN -> scanCode != 0 && scanCode == other.scanCode
+        else -> scanCode == other.scanCode || scanCode == 0 || other.scanCode == 0
+    }
+
+    /** Whether the button keeps its own job whatever is asked: moving, choosing, going back and home, volume and power. */
+    val fixed: Boolean get() = keyCode in FIXED || (keyCode == KeyEvent.KEYCODE_UNKNOWN && scanCode == 0)
+
+    private companion object {
+        val FIXED = setOf(
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_UP_LEFT, KeyEvent.KEYCODE_DPAD_UP_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN_LEFT, KeyEvent.KEYCODE_DPAD_DOWN_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT,
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_HOME,
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE, KeyEvent.KEYCODE_MUTE,
+            KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_TV_POWER, KeyEvent.KEYCODE_STB_POWER, KeyEvent.KEYCODE_AVR_POWER,
+            KeyEvent.KEYCODE_SLEEP, KeyEvent.KEYCODE_SOFT_SLEEP, KeyEvent.KEYCODE_WAKEUP,
+        )
+    }
+}
+
+/** A remote button given a new job: the tile action it opens, and the title that was chosen under. */
+data class RemoteButton(val key: RemoteKey, val action: String, val title: String)
+
+/** The buttons given new jobs, as a list and as the one stored value they are kept in. */
+object RemoteButtons {
+    /** The action of a button that opens Lounge's home screen. */
+    const val HOME = "home"
+
+    /** Most buttons kept. A remote has fewer to spare. */
+    const val MOST = 24
+
+    /** [buttons] with [button] in place of whatever its key did before. */
+    fun with(buttons: List<RemoteButton>, button: RemoteButton): List<RemoteButton> =
+        (without(buttons, button.key) + button).takeLast(MOST)
+
+    /** [buttons] with [key] back to its own job. */
+    fun without(buttons: List<RemoteButton>, key: RemoteKey): List<RemoteButton> = buttons.filterNot { it.key.sameButton(key) }
+
+    /** The job [key] has been given, or null for a button left alone. */
+    fun find(buttons: List<RemoteButton>, key: RemoteKey): RemoteButton? = buttons.firstOrNull { it.key.sameButton(key) }
+
+    /** One button to a line: key code, scan code, action and title, with tabs between. */
+    fun encode(buttons: List<RemoteButton>): String = buttons.joinToString("\n") { b ->
+        listOf(b.key.keyCode.toString(), b.key.scanCode.toString(), b.action.oneLine(), b.title.oneLine()).joinToString("\t")
+    }
+
+    /** The buttons in [stored]. A line that does not read as one is passed over. */
+    fun decode(stored: String?): List<RemoteButton> = stored.orEmpty().lineSequence().mapNotNull { line ->
+        val parts = line.split('\t')
+        val keyCode = parts.getOrNull(0)?.toIntOrNull() ?: return@mapNotNull null
+        val scanCode = parts.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+        val action = parts.getOrNull(2)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+        RemoteButton(RemoteKey(keyCode, scanCode), action, parts.getOrNull(3).orEmpty()).takeIf { !it.key.fixed }
+    }.toList().takeLast(MOST)
+
+    private fun String.oneLine() = replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+}
+
+/** What the key service does with one key event. */
+sealed interface Press {
+    /** The key goes on to the app in front. */
+    data object Passed : Press
+
+    /** The key stops here and nothing more comes of it: a repeat of a press already taken. */
+    data object Taken : Press
+
+    /** The key stops here on its way down, at the start of a press that is taken whole. */
+    data class Pressed(val key: RemoteKey) : Press
+
+    /** The key stops here on its way up, at the end of a press that was taken. */
+    data class Released(val key: RemoteKey) : Press
+}
+
+/**
+ * Follows each key down and up for the key service. A press that is taken on its way down is
+ * taken until it comes up, so the app in front never sees half of one.
+ */
+class ButtonPresses {
+    private val held = HashMap<RemoteKey, Long>()
+
+    /**
+     * What to do with [key] going [down] in the press that began at [downTime]. [wanted] says
+     * whether a new press of it is one to take. A button that keeps its own job is never asked
+     * about. Android stops waiting for an answer after half a second and hands the key to the
+     * app in front, so a press answered [late] is left to that app.
+     */
+    fun onKey(key: RemoteKey, down: Boolean, downTime: Long, late: Boolean = false, wanted: (RemoteKey) -> Boolean): Press {
+        if (!down) return if (held.remove(key) != null) Press.Released(key) else Press.Passed
+        // A remote that repeats by itself sends the same press down again and again.
+        if (held[key] == downTime) return Press.Taken
+        if (late || key.fixed || !wanted(key)) {
+            held.remove(key)
+            return Press.Passed
+        }
+        held[key] = downTime
+        return Press.Pressed(key)
+    }
+
+    companion object {
+        /** How long after a key was sent its answer still counts, short of the half second Android waits. */
+        const val IN_TIME_MS = 400L
+    }
+}
+
+/** Where the key service and the home meet, in the process they share. */
+object RemoteButtonKeys {
+    private val running = MutableStateFlow(false)
+    private val asking = MutableStateFlow<((RemoteKey) -> Unit)?>(null)
+
+    /** Whether Android has the key service running, which it does for as long as the person allows it. */
+    val on: StateFlow<Boolean> = running.asStateFlow()
+
+    /** Who is to be told of each button pressed, in place of the button doing its job. */
+    val listener: StateFlow<((RemoteKey) -> Unit)?> = asking.asStateFlow()
+
+    @Volatile private var stop: (() -> Unit)? = null
+
+    /** Called by the key service as Android starts it, with the way to turn itself off, and with null as it stops. */
+    fun serviceOn(turnOff: (() -> Unit)?) {
+        stop = turnOff
+        running.value = turnOff != null
+    }
+
+    /** Turns the key service off, as the person could under Accessibility. Buttons do their own jobs again. */
+    fun turnOff() {
+        stop?.invoke()
+    }
+
+    /** Hands every button pressed to [heard] until [stopListening], so a screen can ask which button is meant. */
+    fun listen(heard: (RemoteKey) -> Unit) {
+        asking.value = heard
+    }
+
+    /** Ends what [listen] began, if [heard] is still the one listening. */
+    fun stopListening(heard: (RemoteKey) -> Unit) {
+        asking.compareAndSet(heard, null)
+    }
+}

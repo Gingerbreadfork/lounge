@@ -159,6 +159,22 @@ internal object SettingsGlyphs {
         }
     }
 
+    /** A remote control: its buttons. */
+    val Remote: ImageVector by lazy {
+        icon("remote") {
+            stroke {
+                moveTo(11f, 3f); lineTo(17f, 3f); arcTo(3f, 3f, 0f, false, true, 20f, 6f); lineTo(20f, 22f)
+                arcTo(3f, 3f, 0f, false, true, 17f, 25f); lineTo(11f, 25f); arcTo(3f, 3f, 0f, false, true, 8f, 22f)
+                lineTo(8f, 6f); arcTo(3f, 3f, 0f, false, true, 11f, 3f); close()
+            }
+            stroke { moveTo(11.4f, 9.5f); arcTo(2.6f, 2.6f, 0f, true, true, 16.6f, 9.5f); arcTo(2.6f, 2.6f, 0f, true, true, 11.4f, 9.5f); close() }
+            fill { moveTo(11f, 16.1f); arcTo(1.1f, 1.1f, 0f, true, true, 13.2f, 16.1f); arcTo(1.1f, 1.1f, 0f, true, true, 11f, 16.1f); close() }
+            fill { moveTo(14.8f, 16.1f); arcTo(1.1f, 1.1f, 0f, true, true, 17f, 16.1f); arcTo(1.1f, 1.1f, 0f, true, true, 14.8f, 16.1f); close() }
+            fill { moveTo(11f, 20f); arcTo(1.1f, 1.1f, 0f, true, true, 13.2f, 20f); arcTo(1.1f, 1.1f, 0f, true, true, 11f, 20f); close() }
+            fill { moveTo(14.8f, 20f); arcTo(1.1f, 1.1f, 0f, true, true, 17f, 20f); arcTo(1.1f, 1.1f, 0f, true, true, 14.8f, 20f); close() }
+        }
+    }
+
     /** A phone with apps on it: apps made for phones. */
     val PhoneApps: ImageVector by lazy {
         icon("phone-apps") {

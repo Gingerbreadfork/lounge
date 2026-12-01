@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name Android's Accessibility settings list Lounge's key service under. -->
+    <string name="remote_buttons_service_name">Lounge remote buttons</string>
+    <!-- Under that name in Android's Accessibility settings. -->
+    <string name="remote_buttons_service_summary">Lets a button on the remote open something else</string>
+    <!-- What Android's Accessibility settings say the service is for, on its own page. -->
+    <string name="remote_buttons_service_about">Lounge is told which buttons on the remote are pressed, so a button you choose can open an app, an input or Lounge\'s home screen. It reads nothing that is on the screen.</string>
+
+    <!-- A row in Settings, Remote and sounds, and the heading of the sheet it opens. -->
+    <string name="remote_buttons_title">Remote buttons</string>
+    <string name="remote_buttons_subtitle">Give a button a new job, such as opening an app</string>
+    <!-- The row's value: how many buttons have a new job. -->
+    <plurals name="remote_buttons_changed">
+        <item quantity="one">%1$d changed</item>
+        <item quantity="other">%1$d changed</item>
+    </plurals>
+    <!-- Under the sheet's heading. An input is one of the TV's sockets, such as HDMI 1. -->
+    <string name="remote_buttons_about">A button can open an app, an input or Lounge\'s home screen instead of what it was made for.</string>
+    <!-- The sheet's first row. Nothing is chosen on screen: the person presses the button itself on the remote. -->
+    <string name="remote_buttons_press">Press the button to change</string>
+    <!-- Under that row. OK, Back and Home are buttons on the remote. -->
+    <string name="remote_buttons_press_about">Any button but the arrows, OK, Back, Home, volume and power, which keep their jobs.</string>
+    <!-- Said when OK is pressed on that row. -->
+    <string name="remote_buttons_press_say">Press the button on the remote that you want to change.</string>
+    <!-- Under that row after another app came up over Lounge while it waited for a button. -->
+    <string name="remote_buttons_kept_by_tv">If a button just opened its own app, the TV keeps that button to itself and Lounge can\'t change it.</string>
+    <!-- Over the list of buttons that have a new job. -->
+    <string name="remote_buttons_changed_group">Changed buttons</string>
+    <!-- The row that allows Lounge to be told of button presses, named as Settings names its other accesses, and what it says underneath while that is off. Its value reads On or Not allowed. Accessibility is a page in the TV's own settings. -->
+    <string name="remote_buttons_access">Button presses</string>
+    <string name="remote_buttons_access_about">Android keeps this under Accessibility. Lounge is told which buttons are pressed and nothing that is on the screen.</string>
+    <!-- The same, on a TV where Power Setup is connected and turns it on in one press. -->
+    <string name="remote_buttons_access_about_power">OK turns this on with Power Setup. Lounge is told which buttons are pressed and nothing that is on the screen.</string>
+    <!-- Under the row while it is on. -->
+    <string name="remote_buttons_access_on_about">OK turns this off. Every button does its own job again, and the changes are kept here.</string>
+    <!-- Said just before Android's Accessibility page opens, which is a long list. "Lounge remote buttons" is the name it is listed under there. -->
+    <string name="remote_buttons_access_hint">Lounge remote buttons is at the end of the list. Turn it on, then press Back.</string>
+    <string name="remote_buttons_access_no_screen">This TV has no screen for this. Power Setup can turn it on.</string>
+    <string name="remote_buttons_access_failed">Power Setup couldn\'t turn this on. Look under Accessibility in the TV\'s settings.</string>
+    <!-- Said when the row is turned off. -->
+    <string name="remote_buttons_access_off">Buttons do their own jobs again</string>
+    <!-- Two lines at the foot of the sheet while the access is off. Android shows a prompt of its own before turning it on, which reads as a warning. -->
+    <string name="remote_buttons_access_warning">Android will warn that a service like this could see what is typed on a keyboard. It says so of any service that is told of key presses.</string>
+    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, and keeps no record of any. Away from this page it is told of presses only while a button is changed.</string>
+    <!-- Said once when Lounge comes to the front and finds that Android has turned the access off, as it does when an app is force stopped. "Button presses" is the row's name. -->
+    <string name="remote_buttons_off_word">Your changed remote buttons do their old jobs for now, because Android turned Button presses off. Allow it again in Settings, under Remote buttons.</string>
+
+    <!-- Under the heading of the list that chooses what one button opens. The heading is the button's name. -->
+    <string name="remote_buttons_job_about">Choose what this button opens. To change another button, press it.</string>
+    <!-- The first choice in that list: the button goes back to what it did before Lounge changed it. -->
+    <string name="remote_buttons_job_own">What it was made for</string>
+    <string name="remote_buttons_job_own_about">Lounge leaves this button alone</string>
+
+    <!-- Names for buttons on a remote, as headings and in a list. Short, as printed on a remote. -->
+    <string name="remote_buttons_name_play_pause">Play/Pause</string>
+    <string name="remote_buttons_name_play">Play</string>
+    <string name="remote_buttons_name_pause">Pause</string>
+    <string name="remote_buttons_name_stop">Stop</string>
+    <string name="remote_buttons_name_next">Next</string>
+    <string name="remote_buttons_name_previous">Previous</string>
+    <string name="remote_buttons_name_rewind">Rewind</string>
+    <string name="remote_buttons_name_fast_forward">Fast forward</string>
+    <string name="remote_buttons_name_record">Record</string>
+    <!-- The four coloured buttons. -->
+    <string name="remote_buttons_name_red">Red</string>
+    <string name="remote_buttons_name_green">Green</string>
+    <string name="remote_buttons_name_yellow">Yellow</string>
+    <string name="remote_buttons_name_blue">Blue</string>
+    <string name="remote_buttons_name_guide">Guide</string>
+    <string name="remote_buttons_name_info">Info</string>
+    <string name="remote_buttons_name_menu">Menu</string>
+    <string name="remote_buttons_name_settings">Settings</string>
+    <!-- The button that switches between the TV's inputs. -->
+    <string name="remote_buttons_name_input">Input</string>
+    <string name="remote_buttons_name_channel_up">Channel up</string>
+    <string name="remote_buttons_name_channel_down">Channel down</string>
+    <string name="remote_buttons_name_search">Search</string>
+    <string name="remote_buttons_name_assistant">Assistant</string>
+    <string name="remote_buttons_name_subtitles">Subtitles</string>
+    <!-- A button with an app's logo on it, which Android only numbers. %1$d is the number. -->
+    <string name="remote_buttons_name_app">App button %1$d</string>
+    <!-- A button Android has no name for. %1$d is a number that tells it from the others. -->
+    <string name="remote_buttons_name_number">Button %1$d</string>
+</resources>

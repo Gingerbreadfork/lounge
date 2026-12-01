@@ -89,6 +89,10 @@ class Prefs(private val context: Context) {
         /** What opens when the TV starts or wakes on the home: a tile's action and its title, or null for the home. */
         val startAction: String? = null,
         val startTitle: String? = null,
+        /** The remote buttons given new jobs. */
+        val remoteButtons: List<RemoteButton> = emptyList(),
+        /** Whether the key service was running when last heard of, so its being turned off since can be said once. */
+        val remoteButtonsExpected: Boolean = false,
         /** False only for the placeholder used before the store has been read. */
         val loaded: Boolean = false,
     )
@@ -116,6 +120,8 @@ class Prefs(private val context: Context) {
             largeTiles = p[LARGE_TILES] ?: false,
             startAction = p[START_ACTION],
             startTitle = p[START_TITLE],
+            remoteButtons = RemoteButtons.decode(p[REMOTE_BUTTONS]),
+            remoteButtonsExpected = p[REMOTE_BUTTONS_EXPECTED] ?: false,
             loaded = true,
         )
     }
@@ -238,6 +244,31 @@ class Prefs(private val context: Context) {
                 it[START_ACTION] = action
                 it[START_TITLE] = title.orEmpty()
             }
+        }
+    }
+
+    /** The remote buttons given new jobs, for the key service, which runs with no screen. */
+    val remoteButtons: Flow<List<RemoteButton>> = data.map { RemoteButtons.decode(it[REMOTE_BUTTONS]) }
+
+    /** Gives a remote button a new job, in place of any it had. */
+    suspend fun setRemoteButton(button: RemoteButton) {
+        context.dataStore.edit { it[REMOTE_BUTTONS] = RemoteButtons.encode(RemoteButtons.with(RemoteButtons.decode(it[REMOTE_BUTTONS]), button)) }
+    }
+
+    /** Gives a remote button its own job back. */
+    suspend fun clearRemoteButton(key: RemoteKey) {
+        context.dataStore.edit {
+            val left = RemoteButtons.without(RemoteButtons.decode(it[REMOTE_BUTTONS]), key)
+            if (left.isEmpty()) it.remove(REMOTE_BUTTONS) else it[REMOTE_BUTTONS] = RemoteButtons.encode(left)
+        }
+    }
+
+    /** Notes whether the key service is expected to be running: yes once Android starts it, no once the person turns it off or has been told it went. */
+    suspend fun setRemoteButtonsExpected(expected: Boolean) {
+        try {
+            context.dataStore.edit { if ((it[REMOTE_BUTTONS_EXPECTED] ?: false) != expected) it[REMOTE_BUTTONS_EXPECTED] = expected }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "whether the key service runs was not saved", e)
         }
     }
 
@@ -370,6 +401,8 @@ class Prefs(private val context: Context) {
         private val LARGE_TILES = booleanPreferencesKey(KEY_LARGE_TILES)
         private val START_ACTION = stringPreferencesKey("start_action")
         private val START_TITLE = stringPreferencesKey("start_title")
+        private val REMOTE_BUTTONS = stringPreferencesKey("remote_buttons")
+        private val REMOTE_BUTTONS_EXPECTED = booleanPreferencesKey("remote_buttons_expected")
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

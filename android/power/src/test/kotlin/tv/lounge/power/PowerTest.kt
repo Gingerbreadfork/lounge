@@ -199,4 +199,31 @@ class PowerTest {
         assertEquals("cmd package set-home-activity --user 10 tv.lounge/.Main", PowerSetup.homeCommand("tv.lounge/.Main", 10))
         assertEquals("pm grant --user 10 tv.lounge android.permission.READ_TV_LISTINGS", PowerSetup.grantCommand("tv.lounge", "android.permission.READ_TV_LISTINGS", 10))
     }
+
+    @Test
+    fun theKeyServiceIsTurnedOnBesideWhateverElseIsOn() {
+        val lounge = "tv.lounge.launcher/tv.lounge.launcher.RemoteButtonService"
+        val talkback = "com.google.android.marvin.talkback/.TalkBackService"
+        // Runs the command in a shell where `settings` keeps each value in a file, and returns the list and the switch.
+        fun after(before: String?): Pair<String, String> {
+            val dir = java.nio.file.Files.createTempDirectory("settings").toFile()
+            try {
+                if (before != null) java.io.File(dir, "enabled_accessibility_services").writeText(before)
+                val settings = "settings() { f=${dir.path}/\$3; case \$1 in get) if [ -f \"\$f\" ]; then cat \"\$f\"; else echo null; fi;; put) printf %s \"\$4\" > \"\$f\";; esac; }"
+                val process = ProcessBuilder("sh", "-c", "$settings; ${PowerSetup.allowServiceCommand(lounge)}").redirectErrorStream(true).start()
+                assertEquals(process.inputStream.readBytes().toString(Charsets.UTF_8), 0, process.waitFor())
+                return java.io.File(dir, "enabled_accessibility_services").readText() to java.io.File(dir, "accessibility_enabled").readText()
+            } finally {
+                dir.deleteRecursively()
+            }
+        }
+        assertEquals(lounge to "1", after(null))
+        assertEquals(lounge to "1", after(""))
+        assertEquals("$talkback:$lounge" to "1", after(talkback))
+        // Already on, the list is left as it is.
+        assertEquals("$lounge:$talkback" to "1", after("$lounge:$talkback"))
+        assertEquals(lounge to "1", after(lounge))
+        // Another app's service of a longer name is not taken for Lounge's.
+        assertEquals("${lounge}Two:$lounge" to "1", after("${lounge}Two"))
+    }
 }

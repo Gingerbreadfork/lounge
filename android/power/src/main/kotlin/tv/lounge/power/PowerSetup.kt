@@ -320,6 +320,14 @@ class PowerSetup(private val context: Context) {
         return PowerAction("key_$name", "Remote: $name", "Presses a remote key for the app in front.", command, timeoutMs = 5_000)
     }
 
+    /** Turns on the service that sees the remote's keys, beside whatever accessibility services are on already. */
+    val remoteButtons: PowerAction get() = action(
+        "buttons",
+        R.string.power_setup_buttons_title,
+        R.string.power_setup_buttons_detail,
+        allowServiceCommand(ComponentName(context.packageName, "tv.lounge.launcher.RemoteButtonService").flattenToString()),
+    )
+
     val setupActions: List<PowerAction> get() = listOf(homeRole, tvListings, notificationAccess, usageAccess, drawOverApps, quickAnimations, optimise)
 
     // ----- home screens that come before Lounge -----
@@ -526,6 +534,14 @@ class PowerSetup(private val context: Context) {
         fun grantCommand(packageName: String, permission: String, userId: Int) = "pm grant --user $userId $packageName $permission"
         fun disableCommand(packageName: String, userId: Int) = "pm disable-user --user $userId ${shellQuote(packageName)}"
         fun enableCommand(packageName: String, userId: Int) = "pm enable --user $userId ${shellQuote(packageName)}"
+
+        /** Adds [component] to the accessibility services that are on, unless it is among them, and keeps the others. */
+        fun allowServiceCommand(component: String): String {
+            val c = shellQuote(component)
+            return "c=$c; s=\$(settings get secure enabled_accessibility_services); " +
+                "case \":\$s:\" in *\":\$c:\"*) ;; *) if [ -z \"\$s\" ] || [ \"\$s\" = null ]; then s=\$c; else s=\"\$s:\$c\"; fi; " +
+                "settings put secure enabled_accessibility_services \"\$s\";; esac; settings put secure accessibility_enabled 1"
+        }
 
         /** The enabled flag [useAmbient] printed before switching: "1", "0" or "null", else null. */
         fun previousScreensaverEnabled(output: String): String? =

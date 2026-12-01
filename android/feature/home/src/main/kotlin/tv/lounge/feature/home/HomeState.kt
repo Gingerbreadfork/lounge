@@ -30,6 +30,10 @@ sealed interface Overlay {
     data class SettingsPage(val section: SettingsSection) : Overlay
     /** The list that chooses what opens when the TV starts. */
     data object StartWith : Overlay
+    /** The remote buttons given a new job, and the way to give one. */
+    data object RemoteButtons : Overlay
+    /** What one remote button opens. */
+    data class RemoteButtonJob(val button: tv.lounge.platform.RemoteKey) : Overlay
     data object HomeRole : Overlay
     /** The languages Lounge is written in, to choose one over the TV's own. */
     data object Language : Overlay

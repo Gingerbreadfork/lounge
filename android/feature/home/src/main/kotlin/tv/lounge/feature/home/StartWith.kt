@@ -30,7 +30,7 @@ internal fun inputsOf(snapshot: HomeSnapshot): List<Tile> =
     (snapshot.rows + snapshot.hiddenRows).firstOrNull { it.id == INPUTS_ROW }?.tiles.orEmpty().filter { !it.action.startsWith("control:") }
 
 /** Whether [action] is still one of the TV's inputs or apps. An input that is unplugged is not, until it is back. */
-internal fun canStartWith(snapshot: HomeSnapshot, action: String): Boolean =
+fun canStartWith(snapshot: HomeSnapshot, action: String): Boolean =
     inputsOf(snapshot).any { it.action == action } || snapshot.allApps.any { it.action == action }
 
 /**

@@ -100,6 +100,8 @@ import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.NoNotifications
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
+import tv.lounge.platform.RemoteButton
+import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.UiCommand
 import kotlin.math.roundToInt
 
@@ -317,7 +319,7 @@ fun HomeScreen(
     HoldHint(state, uiPrefs, snapshot.rows, prefs, hintedRow)
     StartsWith(uiPrefs, snapshot, overlayOpen = { state.overlay != Overlay.None }, perform = { action, title -> perform(action, title) })
     SideEffect { holdTimeMs = uiPrefs.holdTime.ms }
-    LowBatteryWord { say(it) }
+    WordsOnComingForward(uiPrefs, prefs) { say(it) }
 
     // The top bar names a Bluetooth device while the sound goes to it and not into the room.
     val sound = rememberSoundOutput()
@@ -1343,6 +1345,14 @@ private fun StartsWith(uiPrefs: Prefs.UiPrefs, snapshot: HomeSnapshot, overlayOp
     }
 }
 
+/** What Lounge has to say of the remote the next time it comes to the front. */
+@Composable
+private fun WordsOnComingForward(uiPrefs: Prefs.UiPrefs, prefs: Prefs, say: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    LowBatteryWord(say)
+    ButtonsOffWord(uiPrefs.remoteButtons, uiPrefs.remoteButtonsExpected, onTold = { scope.launch { prefs.setRemoteButtonsExpected(false) } }, say = say)
+}
+
 /**
  * Says once that a remote or controller is running low, the next time Lounge comes to the front.
  * One is said at a time, the lowest first, and only while Lounge is there to say it.
@@ -1392,7 +1402,7 @@ private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
     Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings,
-    is Overlay.AppGroups, is Overlay.GroupEdit,
+    is Overlay.AppGroups, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
 }
@@ -1401,7 +1411,7 @@ private fun Overlay.isSheet(): Boolean = when (this) {
 private fun Overlay.sheetDepth(): Int = when (this) {
     Overlay.QuickSettings, Overlay.TvControls, Overlay.Notifications -> 0
     is Overlay.SettingsPage -> 1
-    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit -> 3
+    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob -> 3
     else -> 2
 }
 
@@ -1525,71 +1535,73 @@ private fun SheetContent(
             // Only rows the person hid count.
             val groupCount by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.appGroups().size } }
             val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
-            QuickSettingsSheet(
-                prefs = prefs,
-                section = (overlay as? Overlay.SettingsPage)?.section,
-                onSection = { open(Overlay.SettingsPage(it)) },
-                ui = uiPrefs,
-                onStartWith = { open(Overlay.StartWith) },
-                theme = theme,
-                sounds = sounds,
-                lite = lite,
-                reducedMotion = reduced,
-                showMobileApps = showMobile,
-                isDefaultHome = isDefaultHome,
-                enabledChannels = enabledChannels,
-                enabledPlugins = enabledPlugins,
-                diagnostics = { core.diagnostics() },
-                onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
-                onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },
-                onSetLite = { on -> scope.launch { prefs.setLiteMode(on) } },
-                onSetReducedMotion = { on -> scope.launch { prefs.setReducedMotion(on) } },
-                onSetShowMobileApps = { on -> scope.launch { prefs.setShowMobileApps(on) } },
-                // Settings stays open: Android's dialog comes up over it, and the rows read again on return.
-                onRequestPermission = { name -> scope.launch { withContext(Dispatchers.IO) { core.perform("permission:$name") } } },
-                say = say,
-                onChannels = { open(Overlay.Channels) },
-                onRows = { open(Overlay.Rows) },
-                onGroups = { open(Overlay.AppGroups()) },
-                soundOutput = soundOutput,
-                appsOnly = appsOnly,
-                onSetAppsOnly = { on -> appsOnly = on; core.command(LayoutCommand.SetAppsOnly(on)) },
-                groupsSummary = when (val count = groupCount) {
-                    null -> ""
-                    0 -> stringResource(R.string.sheets_groups_none)
-                    else -> pluralStringResource(R.plurals.sheets_groups_count, count, count)
-                },
-                rowsSummary = when (val hidden = rowsHidden) {
-                    null -> ""
-                    0 -> stringResource(R.string.home_screen_rows_all_shown)
-                    else -> pluralStringResource(R.plurals.home_screen_rows_hidden, hidden, hidden)
-                },
-                recentApps = if (recentApps < 0) 5 else recentApps,
-                onSetRecentApps = { n -> recentApps = n; core.command(LayoutCommand.SetRecentApps(n.toUInt())) },
-                onPlugins = { open(Overlay.Plugins) },
-                onCompanion = { open(Overlay.Companion) },
-                companionOn = uiPrefs.companionEnabled,
-                onRecheckHome = { onHomeChanged(); open(Overlay.HomeRole) },
-                onPowerSetup = { open(Overlay.PowerSetup) },
-                powerStatus = powerStatus,
-                onAmbient = { open(Overlay.Ambient) },
-                onSetupAgain = { open(Overlay.Onboarding) },
-                onAbout = { open(Overlay.About) },
-                onDonate = { open(Overlay.Donate) },
-                language = uiPrefs.language,
-                onLanguage = { open(Overlay.Language) },
-                screensaver = { screensaverName(power, context) },
-                onUpdates = { open(Overlay.Updates) },
-                updateStatus = updateStatusWord(updateState, updateAuto),
-                firstFocus = first,
-                cameFrom = cameFrom,
-                backdrop = uiPrefs.backdrop,
-                backdrops = backdrops,
-                liveBackdrops = liveBackdrops,
-                onSetBackdrop = { id -> scope.launch { prefs.setBackdrop(id) } },
-                notificationsOn = uiPrefs.notifications,
-                onNotifications = { open(Overlay.NotificationSettings) },
-            )
+            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }) {
+                QuickSettingsSheet(
+                    prefs = prefs,
+                    section = (overlay as? Overlay.SettingsPage)?.section,
+                    onSection = { open(Overlay.SettingsPage(it)) },
+                    ui = uiPrefs,
+                    onStartWith = { open(Overlay.StartWith) },
+                    theme = theme,
+                    sounds = sounds,
+                    lite = lite,
+                    reducedMotion = reduced,
+                    showMobileApps = showMobile,
+                    isDefaultHome = isDefaultHome,
+                    enabledChannels = enabledChannels,
+                    enabledPlugins = enabledPlugins,
+                    diagnostics = { core.diagnostics() },
+                    onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
+                    onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },
+                    onSetLite = { on -> scope.launch { prefs.setLiteMode(on) } },
+                    onSetReducedMotion = { on -> scope.launch { prefs.setReducedMotion(on) } },
+                    onSetShowMobileApps = { on -> scope.launch { prefs.setShowMobileApps(on) } },
+                    // Settings stays open: Android's dialog comes up over it, and the rows read again on return.
+                    onRequestPermission = { name -> scope.launch { withContext(Dispatchers.IO) { core.perform("permission:$name") } } },
+                    say = say,
+                    onChannels = { open(Overlay.Channels) },
+                    onRows = { open(Overlay.Rows) },
+                    onGroups = { open(Overlay.AppGroups()) },
+                    soundOutput = soundOutput,
+                    appsOnly = appsOnly,
+                    onSetAppsOnly = { on -> appsOnly = on; core.command(LayoutCommand.SetAppsOnly(on)) },
+                    groupsSummary = when (val count = groupCount) {
+                        null -> ""
+                        0 -> stringResource(R.string.sheets_groups_none)
+                        else -> pluralStringResource(R.plurals.sheets_groups_count, count, count)
+                    },
+                    rowsSummary = when (val hidden = rowsHidden) {
+                        null -> ""
+                        0 -> stringResource(R.string.home_screen_rows_all_shown)
+                        else -> pluralStringResource(R.plurals.home_screen_rows_hidden, hidden, hidden)
+                    },
+                    recentApps = if (recentApps < 0) 5 else recentApps,
+                    onSetRecentApps = { n -> recentApps = n; core.command(LayoutCommand.SetRecentApps(n.toUInt())) },
+                    onPlugins = { open(Overlay.Plugins) },
+                    onCompanion = { open(Overlay.Companion) },
+                    companionOn = uiPrefs.companionEnabled,
+                    onRecheckHome = { onHomeChanged(); open(Overlay.HomeRole) },
+                    onPowerSetup = { open(Overlay.PowerSetup) },
+                    powerStatus = powerStatus,
+                    onAmbient = { open(Overlay.Ambient) },
+                    onSetupAgain = { open(Overlay.Onboarding) },
+                    onAbout = { open(Overlay.About) },
+                    onDonate = { open(Overlay.Donate) },
+                    language = uiPrefs.language,
+                    onLanguage = { open(Overlay.Language) },
+                    screensaver = { screensaverName(power, context) },
+                    onUpdates = { open(Overlay.Updates) },
+                    updateStatus = updateStatusWord(updateState, updateAuto),
+                    firstFocus = first,
+                    cameFrom = cameFrom,
+                    backdrop = uiPrefs.backdrop,
+                    backdrops = backdrops,
+                    liveBackdrops = liveBackdrops,
+                    onSetBackdrop = { id -> scope.launch { prefs.setBackdrop(id) } },
+                    notificationsOn = uiPrefs.notifications,
+                    onNotifications = { open(Overlay.NotificationSettings) },
+                )
+            }
         }
         Overlay.StartWith -> {
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
@@ -1600,6 +1612,41 @@ private fun SheetContent(
                 onChoose = { action, title ->
                     scope.launch { prefs.setStartWith(action, title) }
                     back(Overlay.StartWith)
+                },
+                firstFocus = first,
+            )
+        }
+        Overlay.RemoteButtons -> {
+            val snapshot by core.snapshots.collectAsStateWithLifecycle()
+            RemoteButtonsSheet(
+                buttons = uiPrefs.remoteButtons,
+                snapshot = snapshot,
+                powerReady = powerStatus is tv.lounge.power.PowerStatus.Ready,
+                onAllowWithPower = { power.finish { runCatching { power.run(power.remoteButtons).ok }.getOrDefault(false) } },
+                onPowerSetup = { open(Overlay.PowerSetup) },
+                onChange = { button -> open(Overlay.RemoteButtonJob(button)) },
+                onTurnedOff = { scope.launch { prefs.setRemoteButtonsExpected(false) } },
+                say = say,
+                firstFocus = first,
+                returnTo = (cameFrom as? Overlay.RemoteButtonJob)?.button,
+            )
+        }
+        is Overlay.RemoteButtonJob -> {
+            val snapshot by core.snapshots.collectAsStateWithLifecycle()
+            RemoteButtonJobSheet(
+                button = overlay.button,
+                job = RemoteButtons.find(uiPrefs.remoteButtons, overlay.button),
+                snapshot = snapshot,
+                onChoose = { action, title ->
+                    scope.launch {
+                        if (action == null) prefs.clearRemoteButton(overlay.button) else prefs.setRemoteButton(RemoteButton(overlay.button, action, title.orEmpty()))
+                    }
+                    back(overlay)
+                },
+                // The other button's choices take this one's place, so Back still leads to the list.
+                onOther = { other ->
+                    open(Overlay.RemoteButtonJob(other))
+                    forget(overlay)
                 },
                 firstFocus = first,
             )

@@ -488,7 +488,7 @@ fun QuickSettingsSheet(
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate,
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons,
     )
     val returnTo = cameFrom?.takeIf { it in pages }
     fun focusFor(page: Overlay?) = firstFocus.takeIf { page == returnTo }
@@ -771,6 +771,7 @@ fun QuickSettingsSheet(
                     onClick = { save { setHoldHints(!ui.holdHints) } },
                     onCycle = { save { setHoldHints(!ui.holdHints) } },
                 )
+                RemoteButtonsRow(ui.remoteButtons.size, focusFor(Overlay.RemoteButtons))
                 SheetRow(
                     icon = LoungeIcons.Volume,
                     title = stringResource(R.string.sheets_sounds_title),

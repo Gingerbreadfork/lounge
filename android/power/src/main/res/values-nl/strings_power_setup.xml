@@ -17,6 +17,8 @@
     <string name="power_setup_tv_listings_detail">Laat Lounge zien wat je aan het kijken was, plus zenders en de tv-gids.</string>
     <string name="power_setup_notifications_title">Toegang tot meldingen toestaan</string>
     <string name="power_setup_notifications_detail">Laat Lounge zien wat er speelt, dat bedienen en tonen wat apps je willen laten weten.</string>
+    <string name="power_setup_buttons_title">Lounge knopdrukken laten zien</string>
+    <string name="power_setup_buttons_detail">Laat een knop op de afstandsbediening iets anders openen.</string>
     <string name="power_setup_usage_title">Gebruikstoegang toestaan</string>
     <string name="power_setup_usage_detail">Laat Je apps volgen wat je opent.</string>
     <string name="power_setup_overlay_title">Pop-ups boven andere apps tonen</string>

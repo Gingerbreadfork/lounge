@@ -17,6 +17,8 @@
     <string name="power_setup_tv_listings_detail">Lässt Lounge sehen, was du zuletzt geschaut hast, außerdem Sender und das TV-Programm.</string>
     <string name="power_setup_notifications_title">Benachrichtigungszugriff erlauben</string>
     <string name="power_setup_notifications_detail">Lässt Lounge sehen und steuern, was gerade läuft, und zeigen, was dir Apps mitteilen wollen.</string>
+    <string name="power_setup_buttons_title">Lounge Tastendrücke sehen lassen</string>
+    <string name="power_setup_buttons_detail">Lässt eine Taste der Fernbedienung etwas anderes öffnen.</string>
     <string name="power_setup_usage_title">Zugriff auf Nutzungsdaten erlauben</string>
     <string name="power_setup_usage_detail">Damit „Deine Apps“ dem folgt, was du öffnest.</string>
     <string name="power_setup_overlay_title">Pop-ups über anderen Apps zeigen</string>

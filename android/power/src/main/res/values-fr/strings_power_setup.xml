@@ -17,6 +17,8 @@
     <string name="power_setup_tv_listings_detail">Permet à Lounge de voir ce que vous regardiez, les chaînes et le guide TV.</string>
     <string name="power_setup_notifications_title">Autoriser l’accès aux notifications</string>
     <string name="power_setup_notifications_detail">Permet à Lounge de voir ce qui est en lecture, de le contrôler et d’afficher ce que les applis ont à vous dire.</string>
+    <string name="power_setup_buttons_title">Laisser Lounge voir les appuis sur les touches</string>
+    <string name="power_setup_buttons_detail">Permet à une touche de la télécommande d’ouvrir autre chose.</string>
     <string name="power_setup_usage_title">Autoriser l’accès aux données d’utilisation</string>
     <string name="power_setup_usage_detail">Permet à Vos applis de suivre ce que vous ouvrez.</string>
     <string name="power_setup_overlay_title">Afficher les alertes par-dessus les autres applis</string>

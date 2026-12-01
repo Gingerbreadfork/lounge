@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_buttons_service_name">Lounge-Fernbedienungstasten</string>
+    <string name="remote_buttons_service_summary">Lässt eine Taste der Fernbedienung etwas anderes öffnen</string>
+    <string name="remote_buttons_service_about">Lounge erfährt, welche Tasten der Fernbedienung gedrückt werden, damit eine von dir gewählte Taste eine App, einen Eingang oder den Startbildschirm von Lounge öffnen kann. Was auf dem Bildschirm steht, liest es nicht.</string>
+    <string name="remote_buttons_title">Fernbedienungstasten</string>
+    <string name="remote_buttons_subtitle">Gib einer Taste eine neue Aufgabe, etwa eine App zu öffnen</string>
+    <plurals name="remote_buttons_changed">
+        <item quantity="one">%1$d geändert</item>
+        <item quantity="other">%1$d geändert</item>
+    </plurals>
+    <string name="remote_buttons_about">Eine Taste kann eine App, einen Eingang oder den Startbildschirm von Lounge öffnen statt dem, wofür sie gedacht war.</string>
+    <string name="remote_buttons_press">Drücke die Taste, die du ändern willst</string>
+    <string name="remote_buttons_press_about">Jede Taste außer den Pfeilen, OK, Zurück, Home, Lautstärke und Ein/Aus. Diese behalten ihre Aufgabe.</string>
+    <string name="remote_buttons_press_say">Drücke auf der Fernbedienung die Taste, die du ändern möchtest.</string>
+    <string name="remote_buttons_kept_by_tv">Hat eine Taste gerade ihre eigene App geöffnet, behält der Fernseher diese Taste für sich und Lounge kann sie nicht ändern.</string>
+    <string name="remote_buttons_changed_group">Geänderte Tasten</string>
+    <string name="remote_buttons_access">Tastendrücke</string>
+    <string name="remote_buttons_access_about">Android führt das unter Bedienungshilfen. Lounge erfährt, welche Tasten gedrückt werden, und nichts von dem, was auf dem Bildschirm steht.</string>
+    <string name="remote_buttons_access_about_power">OK schaltet das über die Erweiterte Einrichtung ein. Lounge erfährt, welche Tasten gedrückt werden, und nichts von dem, was auf dem Bildschirm steht.</string>
+    <string name="remote_buttons_access_on_about">OK schaltet das aus. Jede Taste erledigt wieder ihre eigene Aufgabe, und die Änderungen bleiben hier erhalten.</string>
+    <string name="remote_buttons_access_hint">„Lounge-Fernbedienungstasten“ steht am Ende der Liste. Schalte es ein und drücke dann Zurück.</string>
+    <string name="remote_buttons_access_no_screen">Dieser Fernseher hat dafür keinen Bildschirm. Die Erweiterte Einrichtung kann es einschalten.</string>
+    <string name="remote_buttons_access_failed">Die Erweiterte Einrichtung konnte das nicht einschalten. Sieh in den Einstellungen des Fernsehers unter Bedienungshilfen nach.</string>
+    <string name="remote_buttons_access_off">Die Tasten erledigen wieder ihre eigenen Aufgaben</string>
+    <string name="remote_buttons_access_warning">Android warnt, dass ein solcher Dienst sehen könnte, was auf einer Tastatur getippt wird. Das sagt es bei jedem Dienst, der von Tastendrücken erfährt.</string>
+    <string name="remote_buttons_access_only">Lounge prüft nur, ob eine gedrückte Taste eine ist, die du geändert hast, und merkt sich keine. Außerhalb dieser Seite erfährt es nur dann von Tastendrücken, wenn eine Taste geändert ist.</string>
+    <string name="remote_buttons_off_word">Deine geänderten Fernbedienungstasten erledigen vorerst ihre alten Aufgaben, weil Android „Tastendrücke“ ausgeschaltet hat. Erlaube es wieder in den Einstellungen unter Fernbedienungstasten.</string>
+    <string name="remote_buttons_job_about">Wähle, was diese Taste öffnet. Um eine andere Taste zu ändern, drücke sie.</string>
+    <string name="remote_buttons_job_own">Wofür sie gedacht war</string>
+    <string name="remote_buttons_job_own_about">Lounge lässt diese Taste in Ruhe</string>
+    <string name="remote_buttons_name_play_pause">Wiedergabe/Pause</string>
+    <string name="remote_buttons_name_play">Wiedergabe</string>
+    <string name="remote_buttons_name_pause">Pause</string>
+    <string name="remote_buttons_name_stop">Stopp</string>
+    <string name="remote_buttons_name_next">Nächster Titel</string>
+    <string name="remote_buttons_name_previous">Vorheriger Titel</string>
+    <string name="remote_buttons_name_rewind">Zurückspulen</string>
+    <string name="remote_buttons_name_fast_forward">Vorspulen</string>
+    <string name="remote_buttons_name_record">Aufnahme</string>
+    <string name="remote_buttons_name_red">Rot</string>
+    <string name="remote_buttons_name_green">Grün</string>
+    <string name="remote_buttons_name_yellow">Gelb</string>
+    <string name="remote_buttons_name_blue">Blau</string>
+    <string name="remote_buttons_name_guide">TV-Programm</string>
+    <string name="remote_buttons_name_info">Info</string>
+    <string name="remote_buttons_name_menu">Menü</string>
+    <string name="remote_buttons_name_settings">Einstellungen</string>
+    <string name="remote_buttons_name_input">Eingang</string>
+    <string name="remote_buttons_name_channel_up">Sender hoch</string>
+    <string name="remote_buttons_name_channel_down">Sender runter</string>
+    <string name="remote_buttons_name_search">Suche</string>
+    <string name="remote_buttons_name_assistant">Assistant</string>
+    <string name="remote_buttons_name_subtitles">Untertitel</string>
+    <string name="remote_buttons_name_app">App-Taste %1$d</string>
+    <string name="remote_buttons_name_number">Taste %1$d</string>
+</resources>

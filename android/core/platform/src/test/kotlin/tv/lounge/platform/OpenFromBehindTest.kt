@@ -68,4 +68,16 @@ class OpenFromBehindTest {
         openEachWay()
         assertEquals(3, tv.opened.size)
     }
+
+    @Test
+    fun anAppWhoseKeyServiceRunsOpensThingsFromBehindAnotherApp() {
+        platform.onScreen = { false }
+        RemoteButtonKeys.serviceOn {}
+        try {
+            openEachWay()
+            assertEquals(3, tv.opened.size)
+        } finally {
+            RemoteButtonKeys.serviceOn(null)
+        }
+    }
 }

@@ -83,6 +83,19 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <!-- Sees the remote's keys once the person turns it on under Accessibility, for buttons given a new job. -->
+        <service
+            android:name=".RemoteButtonService"
+            android:exported="true"
+            android:label="@string/remote_buttons_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/remote_button_service" />
+        </service>
         <!-- Emoji are drawn with the system font rather than set up at every start. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

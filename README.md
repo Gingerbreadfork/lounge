@@ -176,6 +176,13 @@ an app or an input that opens by itself when the TV starts, make the text or the
 hide the clock, and set how long OK is held before a tile's options open. The Screensaver sheet
 sets how long the TV waits before the screensaver starts, which needs Power Setup.
 
+**Remote buttons.** A button on the remote can open an app, an input or Lounge's home screen
+instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
+you want to change and choose what it opens. There are no key codes to look up, and the arrows,
+OK, Back, Home, volume and power always keep their jobs. Android asks you to allow this under
+Accessibility first, or Power Setup turns it on in one press. Lounge is told which buttons are
+pressed and nothing that is on the screen, and it can be turned off again from the same sheet.
+
 **The TV's own settings.** Settings has a row for the TV's network screen, which shows whether
 the TV is on Wi-Fi or Ethernet, one for its sound screen, which shows where the sound comes out,
 one for pairing a remote, a game controller or headphones, and one for the rest of the TV's

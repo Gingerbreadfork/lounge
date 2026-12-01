@@ -204,11 +204,11 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     /**
      * Whether Android will let Lounge bring another app forward now. From behind another app it
-     * does so only for the home screen and for an app allowed to draw over others. Any other
-     * start it drops without a word.
+     * does so only for the home screen, for an app allowed to draw over others and for one whose
+     * key service it is running. Any other start it drops without a word.
      */
     private fun mayOpen(): Boolean =
-        android.os.Build.VERSION.SDK_INT < 29 || onScreen() || isHomeScreen() || Settings.canDrawOverlays(context)
+        android.os.Build.VERSION.SDK_INT < 29 || onScreen() || isHomeScreen() || Settings.canDrawOverlays(context) || RemoteButtonKeys.on.value
 
     /** What the phone is told when Android would drop a start made from behind another app. */
     private fun openedFromBehind() = PlatformException.Failed(context.getString(R.string.android_platform_opened_from_behind))

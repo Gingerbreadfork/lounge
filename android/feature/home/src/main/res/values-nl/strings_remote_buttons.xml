@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_buttons_service_name">Lounge-afstandsbedieningsknoppen</string>
+    <string name="remote_buttons_service_summary">Laat een knop op de afstandsbediening iets anders openen</string>
+    <string name="remote_buttons_service_about">Lounge krijgt te horen welke knoppen op de afstandsbediening worden ingedrukt, zodat een knop die jij kiest een app, een ingang of het startscherm van Lounge kan openen. Het leest niets van wat er op het scherm staat.</string>
+    <string name="remote_buttons_title">Knoppen op de afstandsbediening</string>
+    <string name="remote_buttons_subtitle">Geef een knop een nieuwe taak, zoals een app openen</string>
+    <plurals name="remote_buttons_changed">
+        <item quantity="one">%1$d gewijzigd</item>
+        <item quantity="other">%1$d gewijzigd</item>
+    </plurals>
+    <string name="remote_buttons_about">Een knop kan een app, een ingang of het startscherm van Lounge openen in plaats van waarvoor hij gemaakt is.</string>
+    <string name="remote_buttons_press">Druk op de knop die je wilt wijzigen</string>
+    <string name="remote_buttons_press_about">Elke knop behalve de pijlen, OK, Terug, Home, volume en aan/uit. Die houden hun taak.</string>
+    <string name="remote_buttons_press_say">Druk op de afstandsbediening op de knop die je wilt wijzigen.</string>
+    <string name="remote_buttons_kept_by_tv">Als een knop net zijn eigen app heeft geopend, houdt de tv die knop voor zichzelf en kan Lounge hem niet wijzigen.</string>
+    <string name="remote_buttons_changed_group">Gewijzigde knoppen</string>
+    <string name="remote_buttons_access">Knopdrukken</string>
+    <string name="remote_buttons_access_about">Android heeft dit onder Toegankelijkheid. Lounge krijgt te horen welke knoppen worden ingedrukt en niets van wat er op het scherm staat.</string>
+    <string name="remote_buttons_access_about_power">OK zet dit aan met Geavanceerde configuratie. Lounge krijgt te horen welke knoppen worden ingedrukt en niets van wat er op het scherm staat.</string>
+    <string name="remote_buttons_access_on_about">OK zet dit uit. Elke knop doet weer zijn eigen taak en de wijzigingen blijven hier bewaard.</string>
+    <string name="remote_buttons_access_hint">‘Lounge-afstandsbedieningsknoppen’ staat onderaan de lijst. Zet het aan en druk dan op Terug.</string>
+    <string name="remote_buttons_access_no_screen">Deze tv heeft hier geen scherm voor. Geavanceerde configuratie kan het aanzetten.</string>
+    <string name="remote_buttons_access_failed">Geavanceerde configuratie kon dit niet aanzetten. Kijk onder Toegankelijkheid in de instellingen van de tv.</string>
+    <string name="remote_buttons_access_off">Knoppen doen weer hun eigen taak</string>
+    <string name="remote_buttons_access_warning">Android waarschuwt dat zo’n service kan zien wat er op een toetsenbord wordt getypt. Dat zegt het over elke service die te horen krijgt welke toetsen worden ingedrukt.</string>
+    <string name="remote_buttons_access_only">Lounge kijkt alleen of een ingedrukte knop er een is die je hebt gewijzigd en houdt er niets van bij. Buiten deze pagina krijgt het alleen knopdrukken te horen zolang er een knop gewijzigd is.</string>
+    <string name="remote_buttons_off_word">Je gewijzigde knoppen doen voorlopig hun oude taak, omdat Android Knopdrukken heeft uitgezet. Sta het weer toe in Instellingen, onder Knoppen op de afstandsbediening.</string>
+    <string name="remote_buttons_job_about">Kies wat deze knop opent. Druk op een andere knop om die te wijzigen.</string>
+    <string name="remote_buttons_job_own">Waarvoor hij gemaakt is</string>
+    <string name="remote_buttons_job_own_about">Lounge laat deze knop met rust</string>
+    <string name="remote_buttons_name_play_pause">Afspelen/Pauze</string>
+    <string name="remote_buttons_name_play">Afspelen</string>
+    <string name="remote_buttons_name_pause">Pauze</string>
+    <string name="remote_buttons_name_stop">Stop</string>
+    <string name="remote_buttons_name_next">Volgende</string>
+    <string name="remote_buttons_name_previous">Vorige</string>
+    <string name="remote_buttons_name_rewind">Terugspoelen</string>
+    <string name="remote_buttons_name_fast_forward">Vooruitspoelen</string>
+    <string name="remote_buttons_name_record">Opnemen</string>
+    <string name="remote_buttons_name_red">Rood</string>
+    <string name="remote_buttons_name_green">Groen</string>
+    <string name="remote_buttons_name_yellow">Geel</string>
+    <string name="remote_buttons_name_blue">Blauw</string>
+    <string name="remote_buttons_name_guide">Gids</string>
+    <string name="remote_buttons_name_info">Info</string>
+    <string name="remote_buttons_name_menu">Menu</string>
+    <string name="remote_buttons_name_settings">Instellingen</string>
+    <string name="remote_buttons_name_input">Ingang</string>
+    <string name="remote_buttons_name_channel_up">Zender omhoog</string>
+    <string name="remote_buttons_name_channel_down">Zender omlaag</string>
+    <string name="remote_buttons_name_search">Zoeken</string>
+    <string name="remote_buttons_name_assistant">Assistent</string>
+    <string name="remote_buttons_name_subtitles">Ondertiteling</string>
+    <string name="remote_buttons_name_app">App-knop %1$d</string>
+    <string name="remote_buttons_name_number">Knop %1$d</string>
+</resources>
