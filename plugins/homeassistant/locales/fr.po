@@ -55,6 +55,10 @@ msgid "Home Assistant has no label called {label}. Check the label in the plugin
 msgstr "Home Assistant n’a aucune étiquette nommée « {label} ». Vérifiez l’étiquette dans les paramètres du plugin."
 
 #: src/lib.rs
+msgid "Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it."
+msgstr "Home Assistant, à l’adresse {address}, ne peut pas lister ses appareils tant que l’un d’eux signale quelque chose qu’il ne peut pas envoyer. Cherchez cet appareil dans les journaux de Home Assistant, ou connectez-vous en tant qu’administrateur pour le contourner."
+
+#: src/lib.rs
 msgid "Home Assistant at {address} is still starting. The tiles come back by themselves in a minute."
 msgstr "Home Assistant, à l’adresse {address}, est encore en train de démarrer. Les vignettes reviendront d’elles-mêmes dans une minute."
 

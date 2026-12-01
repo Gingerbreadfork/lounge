@@ -1,0 +1,17 @@
+{#- One page of the states as /api/states gives them, with only the attributes named in `keys`: those of the kinds `dom` matches, and the sensors of the classes in `sensors` and `binary`. `skip` and `take` choose the page. A value that is not empty, text, a number, a truth or a list of those is left out. -#}
+[{%- for s in states if s.entity_id is match(dom) or (s.domain == 'sensor' and s.attributes.device_class in sensors) or (s.domain == 'binary_sensor' and s.attributes.device_class in binary) -%}
+{%- if skip <= loop.index0 < skip + take -%}
+{{- ',' if loop.index0 > skip -}}
+{"entity_id":{{ s.entity_id | tojson }},"state":{{ s.state | tojson }},"last_changed":{{ s.last_changed.isoformat() | tojson }},"last_updated":{{ s.last_updated.isoformat() | tojson }},"attributes":{
+{%- set n = namespace(more=false) -%}
+{%- for k in s.attributes if k in keys -%}
+  {%- set v = s.attributes[k] -%}
+  {%- if v is none or v is string or v is boolean or v is integer or (v is float and v - v == 0) -%}
+    {{- ',' if n.more -}}{{ k | tojson }}:{{ v | tojson }}{%- set n.more = true -%}
+  {%- elif v is iterable and v is not mapping and v | reject('string') | reject('integer') | list | count == 0 -%}
+    {{- ',' if n.more -}}{{ k | tojson }}:{{ v | list | tojson }}{%- set n.more = true -%}
+  {%- endif -%}
+{%- endfor -%}
+}}
+{%- endif -%}
+{%- endfor -%}]

@@ -55,6 +55,10 @@ msgid "Home Assistant has no label called {label}. Check the label in the plugin
 msgstr "Home Assistant hat kein Label namens {label}. Prüfe das Label in den Plugin-Einstellungen."
 
 #: src/lib.rs
+msgid "Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it."
+msgstr "Home Assistant unter {address} kann seine Geräte nicht auflisten, solange eines davon etwas meldet, das sich nicht senden lässt. Suche dieses Gerät in den Protokollen von Home Assistant oder verbinde dich als Administrator, um es zu umgehen."
+
+#: src/lib.rs
 msgid "Home Assistant at {address} is still starting. The tiles come back by themselves in a minute."
 msgstr "Home Assistant unter {address} startet noch. Die Kacheln kommen in einer Minute von selbst zurück."
 

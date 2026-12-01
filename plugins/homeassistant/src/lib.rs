@@ -19,6 +19,16 @@ const PLAIN_TEMPLATE: &str = "{%- set ns = namespace(areas=[]) -%}{%- for a in a
 const TEMPLATE_VERSION: u32 = 1;
 /// The kinds of thing the rooms are asked about, as the template matches their ids.
 const KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|binary_sensor|sensor)[.]";
+/// Asks for a page of the states one attribute at a time, for a Home Assistant whose own list fails.
+const STATES_TEMPLATE: &str = include_str!("states.jinja");
+/// The kinds of thing the states template gives whole. It is told the sensors to give by their class.
+const WHOLE_KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|person|weather)[.]";
+/// The states in one page, few enough to stay under the size Home Assistant lets a template render.
+const PAGE: usize = 200;
+/// Most pages one read asks for.
+const PAGES: usize = 40;
+/// How Home Assistant's web server words an answer of 500 for a request it could not finish.
+const IN_TROUBLE: &str = "Server got itself in trouble";
 
 const HERE_KEY: &str = "here";
 const REGISTRY_KEY: &str = "registry";
@@ -27,6 +37,7 @@ const RECENT_KEY: &str = "recent";
 const REFUSED_KEY: &str = "refused";
 const NO_ADMIN_KEY: &str = "no_admin";
 const NO_CALLS_KEY: &str = "no_calls";
+const LIST_FAILS_KEY: &str = "list_fails";
 const SESSION_KEY: &str = "session";
 const SAID_KEY: &str = "said";
 const SIGN_IN_KEY: &str = "sign_in";
@@ -37,6 +48,8 @@ const SNAP_PARTS: usize = 8;
 
 /// How long the rooms are kept before Home Assistant is asked for them again.
 const ROOMS_LAST_MS: i64 = 5 * 60_000;
+/// How long a server whose list of states failed is read by the template before the list is tried again.
+const LIST_FAILS_LAST_MS: i64 = 60 * 60_000;
 /// How long the kept states serve a sheet before they are read again.
 const STATES_LAST_MS: i64 = 45_000;
 /// How long what a press found is kept for a refresh to take in.
@@ -79,6 +92,10 @@ const OUT_OF_DATE: &str = mark!("This tile is out of date. Refresh the plugin, t
 
 fn no_label(label: &str) -> String {
     t!("Home Assistant has no label called {label}. Check the label in the plugin's settings.", label = brief(label))
+}
+
+fn cannot_list(base: &str) -> String {
+    t!("Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it.", address = sdk::address(base))
 }
 
 fn still_starting(base: &str) -> String {
@@ -638,10 +655,25 @@ impl Server {
         if status == 404 { sdk::wrong_server(SERVICE, &self.base) } else { sdk::answered_error(SERVICE, &self.base, status) }
     }
 
+    /// Whether `kept` says this server's list of states failed a short while before `now_ms`.
+    fn list_fails(&self, kept: Option<&str>, now_ms: i64) -> bool {
+        let Some((at, mark)) = kept.and_then(|kept| kept.split_once(' ')) else { return false };
+        mark == self.mark() && at.parse::<i64>().is_ok_and(|at| (0..LIST_FAILS_LAST_MS).contains(&(now_ms - at)))
+    }
+
     /// Every state of a kind this plugin shows, read one at a time so the list is never held whole.
     fn states(&self, timeout_ms: u32) -> Result<Vec<Entity>, String> {
         let path = "/api/states";
+        let now_ms = host::now_ms();
+        if self.list_fails(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) {
+            return self.states_around(timeout_ms, now_ms, false);
+        }
         let response = self.send(&self.request("GET", path, None, timeout_ms)).map_err(|f| self.explain(f))?;
+        // The whole list fails when one state has an attribute Home Assistant cannot write as JSON.
+        if in_trouble(&response) {
+            sdk::warn!("HTTP 500 for {path}, which Home Assistant answers when it cannot write one of the states as JSON");
+            return self.states_around(timeout_ms, now_ms, true);
+        }
         if response.status != 200 {
             return Err(self.wrong_status(response.status, path));
         }
@@ -649,6 +681,68 @@ impl Server {
             sdk::warn!("unexpected answer for {path}: {e}");
             if response.body.trim_start().starts_with('<') { sdk::wrong_server(SERVICE, &self.base) } else { sdk::unreadable(SERVICE, &self.base) }
         })
+    }
+
+    /// The states as a template gives them, without the attributes Home Assistant cannot send.
+    /// Only an administrator may ask, and a sign-in that may not is not made to ask twice.
+    /// `listed` says the list was asked for a moment ago, so a refusal here is of the template alone.
+    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: bool) -> Result<Vec<Entity>, String> {
+        if self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
+            return Err(cannot_list(&self.base));
+        }
+        let mut found = Vec::new();
+        let mut full = true;
+        for page in 0..PAGES {
+            let response = match self.send(&self.states_request(page * PAGE, timeout_ms)) {
+                Ok(response) => response,
+                Err(Failure::Refused) if listed && page == 0 => {
+                    sdk::warn!("the sign-in is not an administrator's, so Home Assistant will not render the states");
+                    host::kv_set(NO_ADMIN_KEY, self.mark().as_bytes());
+                    return Err(cannot_list(&self.base));
+                }
+                // The list is asked for next time, which tells a sign-in that has ended from one
+                // that may no longer render templates.
+                Err(Failure::Refused) => {
+                    host::kv_delete(LIST_FAILS_KEY);
+                    return Err(match self.auth {
+                        Auth::Session(..) => self.explain(Failure::Refused),
+                        Auth::Token(_) => sdk::tr(REFUSED),
+                    });
+                }
+                Err(other) => return Err(self.explain(other)),
+            };
+            if response.status != 200 {
+                sdk::warn!("HTTP {} for the states template: {}", response.status, said(&response.body));
+                host::kv_delete(LIST_FAILS_KEY);
+                return Err(sdk::answered_error(SERVICE, &self.base, 500));
+            }
+            let held = read_into(&response.body, &mut found).map_err(|e| {
+                sdk::warn!("unexpected answer for the states template: {e}");
+                host::kv_delete(LIST_FAILS_KEY);
+                sdk::unreadable(SERVICE, &self.base)
+            })?;
+            if held < PAGE {
+                full = false;
+                break;
+            }
+        }
+        if full {
+            sdk::warn!("the home has more than {} things to read by template, so the rest are left out", PAGES * PAGE);
+        }
+        // A thing added or removed between two pages can put another on both.
+        let mut seen = HashSet::new();
+        found.retain(|entity| seen.insert(entity.id.clone()));
+        if listed {
+            host::kv_set(LIST_FAILS_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
+        }
+        Ok(found)
+    }
+
+    /// Asks the states template for the page that starts after `skip` states.
+    fn states_request(&self, skip: usize, timeout_ms: u32) -> HttpRequest {
+        let binary: Vec<&str> = SMOKE.iter().chain(&OPENINGS).copied().chain(["moisture"]).collect();
+        let variables = json!({"dom": WHOLE_KINDS, "sensors": READ_OF_SENSORS, "binary": binary, "keys": ATTRIBUTES, "skip": skip, "take": PAGE});
+        self.request("POST", "/api/template", Some(json!({"template": STATES_TEMPLATE, "variables": variables}).to_string()), timeout_ms)
     }
 
     /// One thing's state now, or nothing when Home Assistant no longer has it.
@@ -723,6 +817,11 @@ impl Server {
             }
         }
     }
+}
+
+/// Whether Home Assistant itself answered that it could not finish the request.
+fn in_trouble(response: &HttpResponse) -> bool {
+    response.status == 500 && response.body.contains(IN_TROUBLE)
 }
 
 /// An address cut to its scheme, host and port, so a pasted page address still works.
@@ -913,6 +1012,9 @@ macro_rules! attributes {
             $(#[serde(default, deserialize_with = "lenient", skip_serializing_if = "Option::is_none")]
             $name: Option<$kind>,)*
         }
+
+        /// The names of those attributes, as the states template is given them.
+        const ATTRIBUTES: &[&str] = &[$(stringify!($name)),*];
     };
 }
 
@@ -1109,8 +1211,18 @@ impl Entity {
 
 fn read_states(body: &str) -> Result<Vec<Entity>, String> {
     let mut entities = Vec::new();
-    sdk::for_each_in_array::<Raw>(body, |raw| entities.extend(Entity::read(raw)))?;
+    read_into(body, &mut entities)?;
     Ok(entities)
+}
+
+/// Adds the states in `body` that the plugin keeps to `entities`, and says how many it held.
+fn read_into(body: &str, entities: &mut Vec<Entity>) -> Result<usize, String> {
+    let mut held = 0;
+    sdk::for_each_in_array::<Raw>(body, |raw| {
+        held += 1;
+        entities.extend(Entity::read(raw));
+    })?;
+    Ok(held)
 }
 
 /// What the plugin last read, kept so sheets and search need no request. A large home's states
@@ -4663,6 +4775,7 @@ mod tests {
         let odd_names = ["Kitchen Lights", "iPad dock", "3D printer", "客厅灯", "\"Quoted\"", &"A very long name that someone typed without ever stopping to think ".repeat(8)];
         let mut sentences: Vec<String> = [REFUSED, SIGNED_OUT, SIGN_IN, NO_COMPANION, BLOCKED, NOT_ALLOWED, TOO_LARGE, NO_LABELS, LABELS_NEED_ADMIN, OUT_OF_DATE].iter().map(|s| s.to_string()).collect();
         sentences.push(still_starting("http://192.168.0.20:8123"));
+        sentences.push(cannot_list("http://192.168.0.20:8123"));
         for name in odd_names {
             sentences.extend([no_label(name), gone(name), not_responding(name), turned_down(name), could_not(name), still_working(name)]);
         }
@@ -4695,6 +4808,43 @@ mod tests {
         assert_eq!(said(r#"{"message":"Entity cover.kitchen_window does not support action cover.set_cover_position"}"#), "Entity cover.kitchen_window does not support action cover.set_cover_position");
         assert_eq!(said("400: Bad Request"), "400: Bad Request");
         assert_eq!(said(&"x".repeat(900)).len(), 200);
+    }
+
+    #[test]
+    fn a_list_that_fails_is_read_by_template() {
+        let server = Server::open(BASE, Some(TOKEN), None).unwrap();
+        // Only Home Assistant's own failure is read around, not a proxy's or another server's.
+        let answer = |status: u16, body: &str| HttpResponse { status, headers: Default::default(), body: body.into(), body_base64: None };
+        assert!(in_trouble(&answer(500, "500 Internal Server Error\n\nServer got itself in trouble")));
+        assert!(!in_trouble(&answer(500, "<html>500 Internal Server Error</html>")) && !in_trouble(&answer(502, IN_TROUBLE)) && !in_trouble(&answer(200, "[]")));
+        // The template is asked for one page at a time, with the sheet's or the refresh's timeout.
+        let request = server.states_request(400, SHEET_TIMEOUT_MS);
+        assert_eq!((request.method.as_str(), request.url.as_str(), request.timeout_ms), ("POST", "http://192.168.0.20:8123/api/template", 8_000));
+        let sent: Value = serde_json::from_str(request.body.as_deref().unwrap()).unwrap();
+        assert_eq!(sent["template"], STATES_TEMPLATE);
+        let asked = &sent["variables"];
+        assert_eq!((asked["skip"].as_u64(), asked["take"].as_u64()), (Some(400), Some(200)));
+        // It is told the attributes the plugin keeps, the kinds it reads whole and the sensors by class.
+        let kept = serde_json::to_value(Attributes { friendly_name: Some("Bed".into()), brightness: Some(180.0), temperature_unit: Some("°C".into()), ..Default::default() }).unwrap();
+        assert!(kept.as_object().unwrap().keys().all(|key| asked["keys"].as_array().unwrap().contains(&json!(key))));
+        assert_eq!(asked["sensors"], json!(["battery", "temperature", "humidity"]));
+        assert_eq!(asked["binary"], json!(["smoke", "gas", "carbon_monoxide", "door", "window", "garage_door", "opening", "moisture"]));
+        let kinds: Vec<&str> = WHOLE_KINDS.trim_start_matches('(').trim_end_matches(")[.]").split('|').collect();
+        assert!(kinds.iter().all(|kind| Domain::of(&format!("{kind}.x")).is_some_and(|domain| !matches!(domain, Domain::Sensor | Domain::BinarySensor))), "{kinds:?}");
+        assert!(states().iter().all(|e| matches!(e.domain(), Domain::Sensor | Domain::BinarySensor) || kinds.contains(&e.id.split_once('.').unwrap().0)));
+        // A page reads as the list does, and says how many states it held so a full one is followed by another.
+        let page = r#"[{"entity_id":"light.ceiling_lights","state":"on","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T15:00:00+00:00","attributes":{"min_color_temp_kelvin":2000,"max_color_temp_kelvin":6535,"supported_color_modes":["color_temp","hs"],"brightness":180,"color_temp_kelvin":2631,"rgb_color":[255,164,82],"friendly_name":"Ceiling Lights","supported_features":0}},{"entity_id":"light.ghost_lamp","state":"unavailable","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"restored":true,"friendly_name":"Ghost Lamp"}}]"#;
+        let mut found = Vec::new();
+        assert_eq!(read_into(page, &mut found), Ok(2));
+        assert_eq!(found, [states().into_iter().find(|e| e.id == "light.ceiling_lights").unwrap()]);
+        assert!(read_into(r#"{"message":"Error rendering template"}"#, &mut found).is_err());
+        // The list is left alone for an hour after it failed for this server and sign-in.
+        let failed = format!("{} {}", now(), server.mark());
+        assert!(server.list_fails(Some(&failed), now()) && server.list_fails(Some(&failed), now() + 59 * 60_000));
+        assert!(!server.list_fails(Some(&failed), now() + 60 * 60_000) && !server.list_fails(Some(&failed), now() - 1));
+        let other = Server::open(BASE, Some("another.long.lived"), None).unwrap();
+        assert!(!other.list_fails(Some(&failed), now()) && !server.list_fails(None, now()) && !server.list_fails(Some("not a mark"), now()));
+        assert_eq!(cannot_list(BASE), "Home Assistant at 192.168.0.20:8123 can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it.");
     }
 
     #[test]
