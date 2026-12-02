@@ -104,6 +104,10 @@ different corner of the interface:
   the TV, with a pasted token as the other way in, a refused sign-in remembered so it is never
   sent twice, rooms read with one template and kept, and a large list of states read one
   entry at a time and trimmed to fit the key-value store.
+- `plugins/ai`: no tiles at all. It answers Ask AI through `chat`, one turn with a language
+  model on a server the person names. The `assistant` kind, a key that goes to that server and
+  nowhere else, a refresh that only checks the server, and a request that asks to wait longer
+  than the usual 20 s.
 
 ## Quick start
 
@@ -292,7 +296,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `id` | A reverse-domain name: lowercase labels of letters, digits and dashes joined by dots, at least two labels. It names the plugin's directory on the TV, so it never changes. |
 | `name`, `description`, `publisher_name` | What the TV and the phone show. The description is one sentence. |
 | `version` | Shown to the user; updates may carry any version, the signature is what matters. |
-| `kinds` | What the plugin does: `content` (items and rows), `epg` (channels and schedule), `wallpaper`, `screensaver`, `search`. |
+| `kinds` | What the plugin does: `content` (items and rows), `epg` (channels and schedule), `wallpaper`, `screensaver`, `search`, `assistant` (answers Ask AI; see [Answering Ask AI](#answering-ask-ai)). |
 | `fetch_hosts` | Hosts `fetch` may reach, including on redirects, each shown to the user in words. A name or IP address is that host, with no scheme, port or path; `*.example.com` is its subdomains, and a wildcard needs at least two labels under it; `*` is any host on the public internet. `$key` is whatever host the user enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons, which is how a plugin reaches the servers they name, at home or not. `local-network` is any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner; a local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. The TV checks the address every name resolves to. The home network is reachable only through `$key`, `local-network`, or an entry that is itself an IP address or a local name, never through a wildcard or a public name. Loopback and the TV's own addresses are reachable only through an entry that is literally `localhost` or an IP address. |
 | `refresh_minutes` | How often `refresh` runs while the screen is on; at least 5, 0 means the host's default. |
 | `refresh_seconds` | For a plugin that shows the state of things at home, such as lights: how often `refresh` runs instead, at least 15. It counts only while every host in `fetch_hosts` is on the home network with the settings as they stand, so a `$key` that names a public server falls back to `refresh_minutes`, and so does any `*`. A refresh that fails waits at least a minute before the next. Leave it out, or 0, for anything else. |
@@ -455,6 +459,39 @@ on with what it was showing. A step row has a minus and a plus button for `down`
 `live` picture opens full screen on the phone. Nothing in the plugin changes for this: the rows,
 the actions and the answers are the ones the TV uses.
 
+## Answering Ask AI
+
+Ask AI is the part of Lounge that takes a question in the person's own words and answers it
+with an AI model. It is off until they turn it on, and the model is reached through a plugin of
+the `assistant` kind. Lounge writes the instructions, lists what is on the TV, offers the model
+a few tools and runs them itself; the plugin only carries one turn of the conversation to the
+model and brings the reply back. Implement `chat`:
+
+```rust
+fn chat(request: &ChatRequest) -> Result<ChatReply, String> {
+    let body = to_my_service(request);                    // messages and tools, as your service reads them
+    let mut post = HttpRequest { method: "POST".into(), body: Some(body), timeout_ms: 60_000, ..HttpRequest::get(url) };
+    post.headers.insert("Content-Type".into(), "application/json".into());
+    let answer = host::fetch(&post).map_err(|_| t!("The service didn't answer. Try again in a moment."))?;
+    Ok(ChatReply { text: words_of(&answer), calls: calls_of(&answer), model: Some("small-1".into()) })
+}
+```
+
+A `ChatRequest` holds `messages`, oldest first, and `tools`. A message has a `role` (`system`
+for Lounge's instructions, `user`, `assistant`, or `tool` for the answer to a call), its `text`,
+the `calls` an assistant message made and, on a `tool` message, the `call_id` it answers. A
+tool has a `name`, a `description` and `parameters`, a JSON Schema object. A `ChatReply` is the
+model's `text`, the `calls` it wants run, each with an `id`, a `name` and its `arguments` as
+the text of a JSON object, and the `model` that answered as its service names it, which the TV
+shows under the answer. Send the whole conversation each time: nothing is kept between calls.
+
+An error is shown on the TV as the plugin wrote it, under "No answer from the AI", so word it
+as a sentence with the cause and the fix. `refresh` is still required. An assistant with
+nothing for the home returns no items from it and uses it to check its settings, so a wrong
+address shows on the plugin's page before the first question is asked. One assistant answers:
+the first that is turned on with its required settings filled in. Two turns may run at once,
+since a question the person gave up on still waits out its model.
+
 ## Screensavers
 
 A plugin can add abstract screensavers that the TV draws on its own GPU. The plugin never draws:
@@ -584,7 +621,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 
 | Function | What it does |
 |---|---|
-| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. Bodies are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` shortens one request; none takes longer than 20 s, redirects included. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
+| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. Bodies are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
 | `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
@@ -614,6 +651,7 @@ next of a few bytes, eight bytes at a time.
 lgp-tool run mine.wasm --secret playlist_url=https://example.com/list.m3u --secret password=hunter2
 lgp-tool run mine.lgp --search "bear"
 lgp-tool run mine.lgp --resolve "play:his_girl_friday"
+lgp-tool run mine.lgp --chat "What is on tonight?"
 lgp-tool run mine.wasm --fixtures ./fixtures --now 1767225600000
 lgp-tool run mine.wasm --lang de
 ```
@@ -624,7 +662,9 @@ would allow them, so a host refused here is refused on the TV too. `--state file
 key-value store in a JSON file between runs, as the TV keeps it between refreshes, so a sign-in
 that takes a refresh or two can be walked through. `--search` runs `search`
 instead of `refresh`, `--resolve action` runs `resolve` for one action and prints what came
-back, and `--sheet id` prints a sheet as the TV would keep it, row by row. A control's glyph,
+back, and `--sheet id` prints a sheet as the TV would keep it, row by row. `--chat words` sends
+an assistant one message and prints its reply as JSON; give it a file's name instead to send a
+whole `ChatRequest`, tools and all. A control's glyph,
 state and tint are printed beside its item, with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item with each id and at most 2000 of
 them, or 12 search results, and prints the TV's notes about the rest. It prints the fuel it
 used; `--json` prints the items as JSON. After the items come any pictures the TV would not show:
@@ -665,9 +705,9 @@ no longer asks for it.
 | Memory | 32 MB of linear memory per call, one memory, tables of up to 100,000 entries, set when the module loads; `table.grow` answers -1 once a call runs |
 | Fuel | 20 billion instructions per call, handed out in slices; a runaway loop ends at its time limit or with "out of fuel". A start function gets the first 10 million |
 | Host calls | 10,000 fuel each, plus one per byte they move |
-| Time | 3 minutes for a refresh, 12 s for `search`, `resolve`, `sheet` and the manifest |
-| Fetches | 64 per call, 60 s of waiting in total, 20 s and 8 MB each, and 16 MB once encoded for the plugin |
-| Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet` and the manifest |
+| Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet` and the manifest |
+| Fetches | 64 per call, 60 s of waiting in total, 8 MB each and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
+| Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat` and the manifest |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
 | Refresh | every 5 minutes at the soonest, or every 15 seconds with `refresh_seconds` on the home network |
 | Items | 2,000 per refresh, each id once; past the first 4,000 sent, items are only counted |
@@ -681,7 +721,7 @@ no longer asks for it.
 
 Any language that targets core WebAssembly works; the SDK is a convenience. A module exports
 `memory`, `lg_alloc`, `lg_free`, `lg_manifest`, `lg_refresh`, and optionally `lg_search`,
-`lg_resolve` and `lg_sheet`, and imports the host functions from a module named `lounge`. Strings cross the
+`lg_resolve`, `lg_sheet` and `lg_chat`, and imports the host functions from a module named `lounge`. Strings cross the
 boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into one `i64` as
 `ptr << 32 | len`; `0` means nothing.
 
@@ -695,6 +735,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `lg_search(ptr, len) -> packed` | optional | `SearchQuery` (`query`, `limit`) in; items out |
 | `lg_resolve(ptr, len) -> packed` | optional | action string in; `Action` out |
 | `lg_sheet(ptr, len) -> packed` | optional | sheet id in; `Sheet` out |
+| `lg_chat(ptr, len) -> packed` | optional | `ChatRequest` in; `ChatReply` out |
 
 | Import (module `lounge`) | Signature | Meaning |
 |---|---|---|

@@ -1,0 +1,14 @@
+[package]
+name = "lounge-plugin-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AI model: answers Ask AI through a server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lounge-plugin-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true

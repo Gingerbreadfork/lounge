@@ -1,0 +1,80 @@
+# Lounge, ai: it
+#
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "Modello di IA"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Dà le risposte di “Chiedi all'IA” con un modello scelto da te, sulla tua rete o online. Funziona con qualsiasi server che parli l'API di chat di OpenAI, come Ollama, LM Studio, OpenRouter o OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Indirizzo del server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Ad esempio http://192.168.0.20:11434 per Ollama a casa, o https://api.openai.com per OpenAI."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "Chiave API"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Lascialo vuoto se il server non ne chiede una. Il modo più semplice è incollarla da Lounge sul telefono."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Modello"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Il nome del modello come lo elenca il server. Lascialo vuoto per usare il primo dell'elenco."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "Il server all'indirizzo {address} non ha un modello chiamato {model}. Controlla il nome del modello nelle impostazioni del plugin."
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Il modello {model} non può usare gli strumenti che servono a “Chiedi all'IA”. Scegli un altro modello nelle impostazioni del plugin."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Il modello di IA all'indirizzo {address} ha inviato una risposta che questo plugin non riesce a leggere."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Il modello di IA ha risposto senza dire nulla. Chiedi ancora con altre parole."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "indirizzo del server"
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Il server del modello di IA non ha risposto all'indirizzo {address}. Controlla che sia in funzione, poi riprova."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Il server del modello di IA all'indirizzo {address} non ha accettato la chiave API. Controllala nelle impostazioni del plugin."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Il server del modello di IA all'indirizzo {address} per ora non accetta altre domande. Riprova tra un po'."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Il server del modello di IA all'indirizzo {address} ha risposto con l'errore {status}. Controlla il server, poi riprova."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "Il server all'indirizzo {address} non elenca alcun modello. Aggiungi il nome del modello nelle impostazioni del plugin."
