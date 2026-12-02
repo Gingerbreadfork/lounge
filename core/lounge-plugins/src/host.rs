@@ -2,7 +2,7 @@
 //! cap and a deadline, so a misbehaving plugin can burn its own budget and nothing else. Host
 //! functions read and write the plugin's linear memory through its own `lg_alloc`.
 
-use crate::api::{self, exports, imports, Action, HttpRequest, HttpResponse, Item, Manifest, Outcome, RefreshContext, SearchQuery, Sheet, SheetRowKind};
+use crate::api::{self, exports, imports, Action, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item, Manifest, Outcome, RefreshContext, SearchQuery, Sheet, SheetRowKind};
 use crate::http::Refusal;
 use crate::{PluginError, Result};
 use lounge_words::{mark, t};
@@ -83,6 +83,8 @@ pub struct Limits {
     /// Wall-clock limit for one refresh, and for any other call.
     pub refresh_time: Duration,
     pub call_time: Duration,
+    /// Wall-clock limit for one turn with a model, which may think for a while.
+    pub chat_time: Duration,
 }
 
 impl Default for Limits {
@@ -101,6 +103,7 @@ impl Default for Limits {
             call_result_bytes: 256 * 1024,
             refresh_time: Duration::from_secs(180),
             call_time: Duration::from_secs(12),
+            chat_time: Duration::from_secs(75),
         }
     }
 }
@@ -279,6 +282,17 @@ impl Host {
             }));
         }
         self.outcome(self.call_json(plugin, exports::SHEET, Some(&id.to_string()), self.limits.call_time, self.limits.call_result_bytes)?)
+    }
+
+    /// One turn with the model an assistant plugin speaks to.
+    pub fn chat(&self, plugin: &LoadedPlugin, request: &ChatRequest) -> Result<ChatReply> {
+        if plugin.module.get_export(exports::CHAT).is_none() {
+            return Err(PluginError::Failed(match named(&plugin.manifest.name) {
+                Some(name) => t!("{plugin} can't answer questions.", plugin = name),
+                None => t!("The plugin can't answer questions."),
+            }));
+        }
+        self.outcome(self.call_json(plugin, exports::CHAT, Some(request), self.limits.chat_time, self.limits.call_result_bytes)?)
     }
 
     fn outcome<T>(&self, o: Outcome<T>) -> Result<T> {
@@ -487,6 +501,8 @@ fn stopped(name: &str, export: &str) -> String {
         (None, exports::RESOLVE) => t!("The plugin stopped before it could open this. Try again in a moment."),
         (Some(name), exports::SHEET) => t!("{plugin} stopped before it could show this. Try again in a moment.", plugin = name),
         (None, exports::SHEET) => t!("The plugin stopped before it could show this. Try again in a moment."),
+        (Some(name), exports::CHAT) => t!("{plugin} stopped before it could answer. Try again in a moment.", plugin = name),
+        (None, exports::CHAT) => t!("The plugin stopped before it could answer. Try again in a moment."),
         (Some(name), exports::MANIFEST) => t!("{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works.", plugin = name),
         (None, exports::MANIFEST) => t!("The plugin stopped while Lounge was installing it. Ask its publisher for a version that works."),
         (Some(name), _) => t!("{plugin} stopped partway through.", plugin = name),
@@ -501,6 +517,7 @@ fn call_name(export: &str) -> &str {
         exports::SEARCH => "Search",
         exports::RESOLVE => "Opening a tile",
         exports::SHEET => "Reading a sheet",
+        exports::CHAT => "Answering",
         exports::MANIFEST => "Reading the manifest",
         other => other,
     }
@@ -776,7 +793,9 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
                     st.fetches_left -= 1;
                     // A request never outlives the call's own budget.
                     let left = st.fetch_deadline.saturating_duration_since(now).as_millis().max(1) as u32;
-                    request.timeout_ms = if request.timeout_ms == 0 { left } else { request.timeout_ms.min(left) };
+                    // One that names no time of its own keeps the usual one.
+                    let usual = crate::http::DEFAULT_TIMEOUT.as_millis() as u32;
+                    request.timeout_ms = if request.timeout_ms == 0 { left.min(usual) } else { request.timeout_ms.min(left) };
                     Ok(())
                 }
             };
@@ -1161,6 +1180,42 @@ msgstr "Dieses Plugin darf {host} nicht erreichen. Prüfe die Adressen in seinen
             assert!(matches!(&err, PluginError::Trap { cause, .. } if cause.contains("limit")), "{err:?}");
             assert!(started.elapsed() < Duration::from_secs(5), "took {:?}", started.elapsed());
         }
+    }
+
+    #[test]
+    fn a_turn_with_a_model_goes_to_a_module_that_answers_them() {
+        const REPLY: &str = r#"{"ok":{"text":"Hello.","calls":[{"id":"c1","name":"find","arguments":"{}"}],"model":"small"}}"#;
+        let (host, _) = host();
+        let answers = wat::parse_str(format!(
+            r#"(module (memory (export "memory") 1)
+              (data (i32.const 1024) "{reply}")
+              (func (export "lg_alloc") (param i32) (result i32) (i32.const 8192))
+              (func (export "lg_free") (param i32 i32))
+              (func (export "lg_manifest") (result i64) (i64.const 0))
+              (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0))
+              (func (export "lg_chat") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const 1024) (i64.const 32)) (i64.const {len}))))"#,
+            reply = REPLY.replace('\\', "\\\\").replace('"', "\\\""),
+            len = REPLY.len(),
+        ))
+        .unwrap();
+        let plugin = host.load("x", Manifest::default(), &answers).unwrap();
+        let request = ChatRequest { messages: vec![api::ChatMessage { text: "hi".into(), ..Default::default() }], tools: Vec::new() };
+        let reply = host.chat(&plugin, &request).unwrap();
+        assert_eq!(reply.text, "Hello.");
+        assert_eq!(reply.calls, vec![api::ChatCall { id: "c1".into(), name: "find".into(), arguments: "{}".into() }]);
+        assert_eq!(reply.model.as_deref(), Some("small"));
+
+        let silent = wat::parse_str(
+            r#"(module (memory (export "memory") 1)
+              (func (export "lg_alloc") (param i32) (result i32) (i32.const 8))
+              (func (export "lg_free") (param i32 i32))
+              (func (export "lg_manifest") (result i64) (i64.const 0))
+              (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0)))"#,
+        )
+        .unwrap();
+        let manifest = Manifest { name: "Radio".into(), ..Manifest::default() };
+        let err = host.chat(&host.load("y", manifest, &silent).unwrap(), &request).unwrap_err();
+        assert_eq!(err.to_string(), "Radio can't answer questions.");
     }
 
     #[test]

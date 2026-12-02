@@ -3,7 +3,7 @@
 //! items to the worker; one answers searches and one answers tile presses, so none waits on another.
 
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo};
-use lounge_plugin_api::{valid_plugin_id, Action, Ask, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
+use lounge_plugin_api::{valid_plugin_id, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::host::{kept, kept_results, kept_sheet, Host, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
 use lounge_plugins::http::{host_permitted, reach, redact, Fetcher, Reach, Refusal};
@@ -53,6 +53,10 @@ pub(crate) enum PluginJob {
         plugin: String,
         id: String,
         reply: crossbeam_channel::Sender<Result<Sheet, String>>,
+    },
+    Chat {
+        request: ChatRequest,
+        reply: crossbeam_channel::Sender<Result<ChatReply, String>>,
     },
 }
 
@@ -120,6 +124,7 @@ pub(crate) struct PluginManager {
     calls_tx: crossbeam_channel::Sender<PluginJob>,
     resolve_tx: crossbeam_channel::Sender<PluginJob>,
     sheet_tx: crossbeam_channel::Sender<PluginJob>,
+    chat_tx: crossbeam_channel::Sender<PluginJob>,
     /// Tells the press thread a plugin did something on a press, so its tiles are read again.
     pressed_tx: crossbeam_channel::Sender<String>,
     /// The part of each plugin's sign-in page address that only the plugin is told.
@@ -168,6 +173,7 @@ pub(crate) struct Receivers {
     calls: crossbeam_channel::Receiver<PluginJob>,
     resolve: crossbeam_channel::Receiver<PluginJob>,
     sheets: crossbeam_channel::Receiver<PluginJob>,
+    chats: crossbeam_channel::Receiver<PluginJob>,
     pressed: crossbeam_channel::Receiver<String>,
     wake: crossbeam_channel::Receiver<()>,
 }
@@ -410,6 +416,7 @@ impl PluginManager {
         let (calls_tx, calls) = crossbeam_channel::unbounded();
         let (resolve_tx, resolve) = crossbeam_channel::unbounded();
         let (sheet_tx, sheets) = crossbeam_channel::unbounded();
+        let (chat_tx, chats) = crossbeam_channel::unbounded();
         let (pressed_tx, pressed) = crossbeam_channel::unbounded();
         let (wake_tx, wake) = crossbeam_channel::bounded(1);
         let manager = Arc::new(PluginManager {
@@ -422,6 +429,7 @@ impl PluginManager {
             calls_tx,
             resolve_tx,
             sheet_tx,
+            chat_tx,
             pressed_tx,
             landings: Mutex::new(HashMap::new()),
             live: Mutex::new(HashMap::new()),
@@ -440,7 +448,7 @@ impl PluginManager {
             ask_pages: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
-        (manager, Receivers { refresh, calls, resolve, sheets, pressed, wake }, services)
+        (manager, Receivers { refresh, calls, resolve, sheets, chats, pressed, wake }, services)
     }
 
     pub fn logs(&self, plugin: &str) -> Vec<String> {
@@ -548,6 +556,13 @@ impl PluginManager {
         reply_rx.recv_timeout(Duration::from_secs(15)).map_err(|_| format!("{plugin} did not answer in time"))?
     }
 
+    /// One turn with the model the assistant plugin speaks to. Blocks while it answers.
+    pub fn ask_model(&self, request: ChatRequest) -> Result<ChatReply, String> {
+        let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
+        self.call(PluginJob::Chat { request, reply: reply_tx })?;
+        reply_rx.recv_timeout(CHAT_WAIT).map_err(|_| tr(MODEL_SLOW))?
+    }
+
     /// Remembers a sheet as a phone was given it.
     pub fn note_phone_sheet(&self, plugin: &str, id: &str, sheet: crate::PluginSheet) {
         let key = (plugin.to_string(), id.to_string());
@@ -615,6 +630,7 @@ impl PluginManager {
         let tx = match job {
             PluginJob::Resolve { .. } => &self.resolve_tx,
             PluginJob::Sheet { .. } => &self.sheet_tx,
+            PluginJob::Chat { .. } => &self.chat_tx,
             _ => &self.calls_tx,
         };
         tx.send(job).map_err(|_| "plugin thread is gone".to_string())
@@ -816,6 +832,15 @@ impl PluginManager {
             return Err("not a picture the TV can show".to_string());
         }
         Ok(bytes)
+    }
+
+    fn chat(&self, entry: &PluginEntry, request: &ChatRequest) -> Result<ChatReply, String> {
+        let plugin = self.loaded(&entry.id, &entry.manifest)?;
+        self.host.chat(&plugin, request).map_err(|e| {
+            let said = e.to_string();
+            push_log(&self.logs, &entry.id, 3, &format!("answering failed: {said}"));
+            said
+        })
     }
 
     fn sheet(&self, entry: &PluginEntry, id: &str) -> Result<Sheet, String> {
@@ -1065,6 +1090,10 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
     answering("lounge-plugin-calls", jobs.calls);
     answering("lounge-plugin-resolve", jobs.resolve);
     answering("lounge-plugin-sheet", jobs.sheets);
+    // A question given up on still waits out its model, so the next one has a thread to itself.
+    for n in 0..CHAT_WORKERS {
+        answering(&format!("lounge-plugin-chat-{n}"), jobs.chats.clone());
+    }
     for n in 0..REFRESH_WORKERS {
         answering(&format!("lounge-plugin-refresh-{n}"), jobs.refresh.clone());
     }
@@ -1197,8 +1226,31 @@ impl Drop for Running<'_> {
 /// What a press says when its tile's plugin has been turned off or removed since the tile was drawn.
 pub(crate) const NOT_RUNNING: &str = mark!("Its plugin is turned off or no longer installed. Turn the plugin on, then try again.");
 
+/// How many turns with a model run at once.
+const CHAT_WORKERS: usize = 2;
+/// How long the screen waits on one turn with a model.
+const CHAT_WAIT: Duration = Duration::from_secs(80);
+const MODEL_SLOW: &str = mark!("The AI model took too long to answer. Try again in a moment.");
+const NO_MODEL: &str = mark!("No AI model is set up. Turn on Ask AI in Settings and say which model to use.");
+
 fn answer(inner: &Arc<Inner>, job: PluginJob) {
     match job {
+        PluginJob::Chat { request, reply } => {
+            let entry = {
+                let state = inner.state.lock();
+                state
+                    .plugins
+                    .iter()
+                    .filter(|p| p.enabled && p.manifest.kinds.contains(&Kind::Assistant))
+                    .find(|p| configured(&p.manifest, &state.store.plugin_settings(&p.id).unwrap_or_default()))
+                    .cloned()
+            };
+            let result = match entry {
+                Some(e) => inner.plugins.chat(&e, &request),
+                None => Err(tr(NO_MODEL)),
+            };
+            let _ = reply.send(result);
+        }
         PluginJob::Refresh(id) => {
             if let Some(_running) = Running::begin(&inner.plugins, &id) {
                 run_refresh(inner, &id);

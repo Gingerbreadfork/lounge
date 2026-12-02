@@ -7,12 +7,42 @@ use crate::{Badge, Inner, Row, RowSize, Tile, TileKind};
 use lounge_artwork::Style;
 use lounge_graph::DeepLink;
 use lounge_plugin_api::ItemKind as PluginItemKind;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 /// Longest the screen waits for every plugin to answer.
 const WAIT: Duration = Duration::from_secs(20);
+/// How many results stay openable. Past that the ones found longest ago are forgotten.
+const LINKS_KEPT: usize = 600;
+
+/// What searches found, by tile id, so a result stays openable after later searches.
+#[derive(Default)]
+pub(crate) struct SearchLinks {
+    links: HashMap<String, DeepLink>,
+    /// The ids in the order they were last found, oldest first.
+    order: VecDeque<String>,
+}
+
+impl SearchLinks {
+    pub fn get(&self, id: &str) -> Option<&DeepLink> {
+        self.links.get(id)
+    }
+
+    fn keep(&mut self, found: HashMap<String, DeepLink>) {
+        for (id, link) in found {
+            if self.links.insert(id.clone(), link).is_some() {
+                self.order.retain(|kept| kept != &id);
+            }
+            self.order.push_back(id);
+        }
+        while self.order.len() > LINKS_KEPT {
+            if let Some(oldest) = self.order.pop_front() {
+                self.links.remove(&oldest);
+            }
+        }
+    }
+}
 
 pub(crate) fn run(inner: &Inner, query: &str) -> Vec<Row> {
     if query.chars().count() < 2 {
@@ -110,7 +140,9 @@ fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
             }
         }
     }
-    *inner.search_links.lock() = links;
+    // What earlier searches found stays openable for a while: an answer from Ask AI may still
+    // show a result after a later search.
+    inner.search_links.lock().keep(links);
     rows
 }
 
@@ -133,6 +165,23 @@ mod tests {
     fn result(poster: bool, thumbnail: bool, logo: bool) -> ReadyItem {
         let pic = |has: bool, name: &str| has.then(|| format!("/art/{name}.png"));
         ReadyItem { item: Default::default(), poster: pic(poster, "p"), thumbnail: pic(thumbnail, "t"), logo: pic(logo, "l") }
+    }
+
+    #[test]
+    fn what_was_found_longest_ago_is_forgotten_first() {
+        let found = |ids: std::ops::Range<usize>| ids.map(|n| (format!("search:p:{n}"), DeepLink::None)).collect::<HashMap<_, _>>();
+        let has = |kept: &SearchLinks, ids: std::ops::Range<usize>| ids.filter(|n| kept.get(&format!("search:p:{n}")).is_some()).count();
+        let mut kept = SearchLinks::default();
+        kept.keep(found(0..10));
+        kept.keep(found(10..LINKS_KEPT));
+        assert_eq!(has(&kept, 0..LINKS_KEPT), LINKS_KEPT);
+        // Found again, the first ten are the newest, so ten of the others make way.
+        kept.keep(found(0..10));
+        kept.keep(found(LINKS_KEPT..LINKS_KEPT + 10));
+        assert_eq!(has(&kept, 0..10), 10);
+        assert_eq!(has(&kept, LINKS_KEPT..LINKS_KEPT + 10), 10);
+        assert_eq!(has(&kept, 10..LINKS_KEPT), LINKS_KEPT - 20);
+        assert_eq!((kept.links.len(), kept.order.len()), (LINKS_KEPT, LINKS_KEPT));
     }
 
     #[test]

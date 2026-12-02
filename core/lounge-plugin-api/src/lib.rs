@@ -87,6 +87,7 @@ pub mod exports {
     pub const SEARCH: &str = "lg_search";
     pub const RESOLVE: &str = "lg_resolve";
     pub const SHEET: &str = "lg_sheet";
+    pub const CHAT: &str = "lg_chat";
 }
 
 pub mod imports {
@@ -397,6 +398,8 @@ pub enum Kind {
     Wallpaper,
     Search,
     Screensaver,
+    /// Answers questions with a language model, through `chat`.
+    Assistant,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -471,6 +474,73 @@ pub struct RefreshContext {
 pub struct SearchQuery {
     pub query: String,
     pub limit: u32,
+}
+
+/// One turn asked of an assistant plugin: the conversation so far and what the model may call.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChatRequest {
+    pub messages: Vec<ChatMessage>,
+    #[serde(default)]
+    pub tools: Vec<ChatTool>,
+}
+
+/// Who said a message in a conversation with a model.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ChatRole {
+    /// Lounge's instructions to the model.
+    System,
+    #[default]
+    User,
+    Assistant,
+    /// The answer to a call the model made.
+    Tool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChatMessage {
+    #[serde(default)]
+    pub role: ChatRole,
+    #[serde(default)]
+    pub text: String,
+    /// What an assistant message asked Lounge to run.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub calls: Vec<ChatCall>,
+    /// On a tool message, the id of the call it answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub call_id: Option<String>,
+}
+
+/// A tool the model asks Lounge to run.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChatCall {
+    pub id: String,
+    pub name: String,
+    /// The arguments as the text of a JSON object.
+    #[serde(default)]
+    pub arguments: String,
+}
+
+/// A tool Lounge offers the model.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChatTool {
+    pub name: String,
+    pub description: String,
+    /// A JSON Schema object for the arguments.
+    #[serde(default)]
+    pub parameters: serde_json::Value,
+}
+
+/// What the model said: words, calls for Lounge to run, or both.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ChatReply {
+    #[serde(default)]
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub calls: Vec<ChatCall>,
+    /// The model that answered, as its server names it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
 }
 
 /// One thing a plugin publishes. The host turns it into a tile, a Stage spotlight, a channel

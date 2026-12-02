@@ -4,7 +4,7 @@
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
-//! lgp-tool run <plugin.wasm|bundle.lgp> [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--lang tag] [--json]
+//! lgp-tool run <plugin.wasm|bundle.lgp> [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]
 //! ```
 //! `run` executes `refresh`, or `search`, `resolve` or `sheet`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
@@ -40,7 +40,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run <wasm|lgp> [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--lang tag] [--json]";
+const USAGE: &str = "usage: lgp-tool keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run <wasm|lgp> [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -154,6 +154,22 @@ fn run(args: &[String]) -> Result<(), String> {
         let resolved = resolved.map_err(|e| e.to_string())?;
         print_logs(&services);
         println!("resolved in {:.0} ms: {resolved:?}", started.elapsed().as_secs_f64() * 1000.0);
+        return Ok(());
+    }
+    if let Some(asked) = flag(args, "--chat") {
+        // A file holds a whole request; anything else is one thing the person said.
+        let request: lounge_plugin_api::ChatRequest = match std::fs::read_to_string(&asked) {
+            Ok(json) => serde_json::from_str(&json).map_err(|e| format!("{asked}: {e}"))?,
+            Err(_) => lounge_plugin_api::ChatRequest { messages: vec![lounge_plugin_api::ChatMessage { text: asked, ..Default::default() }], tools: Vec::new() },
+        };
+        let reply = host.chat(&plugin, &request).inspect_err(|_| print_logs(&services));
+        if let Some(file) = &state {
+            save_state(file, &services.kv.lock())?;
+        }
+        let reply = reply.map_err(|e| e.to_string())?;
+        print_logs(&services);
+        eprintln!("answered in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+        println!("{}", serde_json::to_string_pretty(&reply).map_err(|e| e.to_string())?);
         return Ok(());
     }
     if let Some(id) = flag(args, "--sheet") {

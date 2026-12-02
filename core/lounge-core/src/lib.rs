@@ -891,7 +891,7 @@ pub(crate) struct Inner {
     pub companion: Mutex<Option<lounge_companion::Companion>>,
     pub started_ms: i64,
     /// What the tiles of the latest plugin search open, by tile id.
-    pub search_links: Mutex<std::collections::HashMap<String, lounge_graph::DeepLink>>,
+    pub search_links: Mutex<search::SearchLinks>,
     /// The plugin whose item was opened last, refreshed once Lounge is back in front.
     pub opened_plugin: Mutex<Option<String>>,
 }
@@ -1025,7 +1025,7 @@ impl Core {
             plugins: plugin_manager,
             companion: Mutex::new(None),
             started_ms: now_ms(),
-            search_links: Mutex::new(std::collections::HashMap::new()),
+            search_links: Mutex::new(search::SearchLinks::default()),
             opened_plugin: Mutex::new(None),
         });
         inner.queue_depth.fetch_add(1, Ordering::Relaxed);
@@ -1390,6 +1390,16 @@ impl Core {
     pub fn search_plugins(&self, query: String) -> Vec<Row> {
         self.count();
         search::run(&self.inner, query.trim())
+    }
+
+    /// One turn with the AI model, for Ask AI: a `ChatRequest` as JSON in, a `ChatReply` as JSON
+    /// out. It waits on the model, so call it off the main thread. An error is a sentence for
+    /// the screen.
+    pub fn chat(&self, request_json: String) -> Result<String, CoreError> {
+        self.count();
+        let request: lounge_plugin_api::ChatRequest = serde_json::from_str(&request_json).map_err(|e| CoreError::Plugin { detail: format!("bad chat request: {e}") })?;
+        let reply = self.inner.plugins.ask_model(request).map_err(|detail| CoreError::Plugin { detail })?;
+        serde_json::to_string(&reply).map_err(|e| CoreError::Plugin { detail: e.to_string() })
     }
 
     /// The plugin's recent log lines, oldest first.

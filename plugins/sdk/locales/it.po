@@ -27,6 +27,10 @@ msgstr "Questo plugin non può aprirlo."
 msgid "This plugin has nothing more to show here."
 msgstr "Questo plugin non ha altro da mostrare qui."
 
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't answer questions."
+msgstr "Questo plugin non può rispondere alle domande."
+
 #. {shown} is a web address and {code} a short code. "Refresh now" is the button on the plugin's page on the TV.
 #: plugins/sdk/src/lib.rs
 msgid "Sign in: on your phone open {shown} and enter {code}, then press Refresh now here."

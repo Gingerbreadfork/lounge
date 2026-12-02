@@ -773,6 +773,14 @@ msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then
 msgstr "O plugin responsável está desativado ou não está mais instalado. Ative o plugin e tente novamente."
 
 #: lounge-core/src/plugins.rs
+msgid "The AI model took too long to answer. Try again in a moment."
+msgstr "O modelo de IA demorou demais para responder. Tente novamente em instantes."
+
+#: lounge-core/src/plugins.rs
+msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
+msgstr "Nenhum modelo de IA está configurado. Ative o “Perguntar à IA” em Configurações e diga qual modelo usar."
+
+#: lounge-core/src/plugins.rs
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "a atualização parou em um erro dentro do Lounge"
 
@@ -926,6 +934,14 @@ msgid "The plugin has nothing more to show here."
 msgstr "O plugin não tem mais nada para mostrar aqui."
 
 #: lounge-plugins/src/host.rs
+msgid "{plugin} can't answer questions."
+msgstr "{plugin} não consegue responder a perguntas."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't answer questions."
+msgstr "O plugin não consegue responder a perguntas."
+
+#: lounge-plugins/src/host.rs
 msgid "{plugin} stopped partway through. It tries again in a few minutes."
 msgstr "{plugin} parou no meio do caminho. Vai tentar de novo em alguns minutos."
 
@@ -948,6 +964,14 @@ msgstr "{plugin} parou antes de conseguir mostrar isto. Tente novamente em insta
 #: lounge-plugins/src/host.rs
 msgid "The plugin stopped before it could show this. Try again in a moment."
 msgstr "O plugin parou antes de conseguir mostrar isto. Tente novamente em instantes."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could answer. Try again in a moment."
+msgstr "{plugin} parou antes de conseguir responder. Tente novamente em instantes."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could answer. Try again in a moment."
+msgstr "O plugin parou antes de conseguir responder. Tente novamente em instantes."
 
 #: lounge-plugins/src/host.rs
 msgid "{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works."

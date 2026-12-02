@@ -49,6 +49,10 @@ pub trait Plugin {
     fn sheet(_id: &str) -> Result<Sheet, String> {
         Err(t!("This plugin has nothing more to show here."))
     }
+    /// One turn with a language model, for a plugin of the `assistant` kind.
+    fn chat(_request: &ChatRequest) -> Result<ChatReply, String> {
+        Err(t!("This plugin can't answer questions."))
+    }
 }
 
 thread_local! {
@@ -229,6 +233,11 @@ macro_rules! export_plugin {
         pub extern "C" fn lg_sheet(ptr: i32, len: i32) -> i64 {
             $crate::__speak::<$plugin>();
             $crate::__call(ptr, len, |id: String| <$plugin as $crate::Plugin>::sheet(&id))
+        }
+        #[unsafe(no_mangle)]
+        pub extern "C" fn lg_chat(ptr: i32, len: i32) -> i64 {
+            $crate::__speak::<$plugin>();
+            $crate::__call(ptr, len, |request: $crate::ChatRequest| <$plugin as $crate::Plugin>::chat(&request))
         }
     };
 }

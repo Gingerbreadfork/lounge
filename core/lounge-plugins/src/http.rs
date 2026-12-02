@@ -17,7 +17,11 @@ use ureq::tls::TlsConfig;
 use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
 use ureq::unversioned::transport::{DefaultConnector, NextTimeout};
 
-const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
+pub(crate) const DEFAULT_TIMEOUT: Duration = Duration::from_secs(20);
+/// The longest one request may ask to wait, for a server that is slow by nature.
+const LONGEST_TIMEOUT: Duration = Duration::from_secs(60);
+/// How long a server has to take the connection, however long it may then think.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 
 pub struct Fetcher {
     agent: ureq::Agent,
@@ -109,6 +113,7 @@ impl Fetcher {
     fn with_resolver(resolver: impl Resolver, reach: Reach) -> Fetcher {
         let config = ureq::Agent::config_builder()
             .timeout_global(Some(DEFAULT_TIMEOUT))
+            .timeout_connect(Some(CONNECT_TIMEOUT))
             .max_redirects(0)
             .http_status_as_error(false)
             .user_agent(concat!("Lounge/", env!("CARGO_PKG_VERSION"), " (Android TV; plugin host)"))
@@ -151,7 +156,7 @@ impl Fetcher {
     }
 
     fn fetch_or_stop(&self, req: &HttpRequest, allowed: &dyn Fn(&str) -> bool) -> std::result::Result<HttpResponse, Stopped> {
-        let timeout = if req.timeout_ms == 0 { DEFAULT_TIMEOUT } else { Duration::from_millis(req.timeout_ms as u64).min(DEFAULT_TIMEOUT) };
+        let timeout = if req.timeout_ms == 0 { DEFAULT_TIMEOUT } else { Duration::from_millis(req.timeout_ms as u64).min(LONGEST_TIMEOUT) };
         let deadline = Instant::now() + timeout;
         let mut url = req.url.clone();
         let mut method = req.method.to_ascii_uppercase();
