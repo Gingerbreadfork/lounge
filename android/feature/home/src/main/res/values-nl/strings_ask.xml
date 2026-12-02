@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">AI vragen</string>
+    <string name="ask_button_description">AI vragen met je stem</string>
+    <string name="ask_hint">Zeg een titel, of vraag het in je eigen woorden</string>
+    <string name="ask_examples">Dit kun je vragen</string>
+    <string name="ask_example_continue">Wat was ik aan het kijken?</string>
+    <string name="ask_example_new">Zoek iets nieuws voor me om te kijken</string>
+    <string name="ask_example_open">Open %1$s</string>
+    <string name="ask_thinking">Aan het denken…</string>
+    <string name="ask_looking">Aan het zoeken op deze tv…</string>
+    <string name="ask_mark">AI-antwoord</string>
+    <string name="ask_again">Opnieuw vragen</string>
+    <string name="ask_close">Sluiten</string>
+    <string name="ask_reading">Wordt voorgelezen. Elke toets stopt het.</string>
+    <string name="ask_byline">Geschreven door AI. Het kan ernaast zitten.</string>
+    <string name="ask_byline_model">Geschreven door AI (%1$s). Het kan ernaast zitten.</string>
+    <string name="ask_failed_title">Geen antwoord van de AI</string>
+    <string name="ask_failed_body">Er kwam dit keer geen antwoord. Probeer het opnieuw, of vraag het in andere woorden.</string>
+    <string name="ask_search_instead">Er in plaats daarvan naar zoeken</string>
+    <plurals name="ask_did_sleep">
+        <item quantity="one">AI vragen: slaaptimer op %1$d minuut gezet</item>
+        <item quantity="other">AI vragen: slaaptimer op %1$d minuten gezet</item>
+    </plurals>
+    <string name="ask_did_sleep_off">AI vragen: slaaptimer uitgezet</string>
+    <string name="ask_did_tv">AI vragen: %1$s</string>
+    <string name="ask_switched">AI vragen: %1$s geschakeld</string>
+    <string name="ask_microphone_body">Om hier te luisteren heeft Lounge de microfoon nodig. De spraakdienst van de tv luistert en kan wat je zegt naar zijn maker sturen. De woorden gaan daarna naar het AI-model dat je hebt gekozen.</string>
+    <string name="ask_settings_subtitle">Vraag het in je eigen woorden, een AI-model naar keuze antwoordt</string>
+    <string name="ask_sheet_subtitle">Een AI-model beantwoordt wat je in je eigen woorden vraagt.</string>
+    <string name="ask_row_about_off">“Spreken” vindt dingen op naam, zoals altijd</string>
+    <string name="ask_row_about_on">“AI vragen” neemt de plaats in van “Spreken” in de bovenbalk</string>
+    <string name="ask_cant_listen">Op deze tv kan Lounge niet luisteren, en “AI vragen” heeft dat nodig</string>
+    <string name="ask_no_plugin">De plug-in die een AI-model bereikt, is niet geïnstalleerd.</string>
+    <string name="ask_model_title">AI-model</string>
+    <string name="ask_model_about">De server die antwoordt, de sleutel ervan en welk model</string>
+    <string name="ask_model_not_set">Niet ingesteld</string>
+    <string name="ask_model_set">Ingesteld</string>
+    <string name="ask_may_group">Wat het verder mag doen</string>
+    <string name="ask_switches_title">Dingen in huis schakelen</string>
+    <string name="ask_switches_about">Lampen, scènes en wat je plug-ins verder brengen. Tot die tijd weet “AI vragen” er niets van.</string>
+    <string name="ask_tv_title">Tv-bediening</string>
+    <string name="ask_tv_about">De slaaptimer, en de voeding en ingangen van de tv. Voor alles is Geavanceerde configuratie nodig.</string>
+    <string name="ask_aloud_title">Antwoorden voorlezen</string>
+    <string name="ask_aloud_about">Alleen als je met je stem vroeg en er niets speelt</string>
+    <string name="ask_footnote_off">“AI vragen” staat uit totdat je het hier aanzet. Zolang het uit staat, verlaat niets nieuws deze tv.</string>
+    <string name="ask_footnote_sent">Staat het aan, dan gaat wat je vraagt naar het AI-model dat je hebt gekozen, samen met wat het startscherm van deze tv toont: de namen van apps en titels en wat er op hun tegels staat. Het gaat nergens anders heen.</string>
+    <string name="ask_footnote_wrong">Een AI-model kan ernaast zitten.</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">Chiedi all\'IA</string>
+    <string name="ask_button_description">Chiedi all\'IA a voce</string>
+    <string name="ask_hint">Di\' un titolo, o chiedi con parole tue</string>
+    <string name="ask_examples">Cose che puoi chiedere</string>
+    <string name="ask_example_continue">Cosa stavo guardando?</string>
+    <string name="ask_example_new">Trovami qualcosa di nuovo da guardare</string>
+    <string name="ask_example_open">Apri %1$s</string>
+    <string name="ask_thinking">Sta pensando…</string>
+    <string name="ask_looking">Sta cercando su questa TV…</string>
+    <string name="ask_mark">Risposta dell\'IA</string>
+    <string name="ask_again">Chiedi ancora</string>
+    <string name="ask_close">Chiudi</string>
+    <string name="ask_reading">Lettura ad alta voce. Qualsiasi tasto la ferma.</string>
+    <string name="ask_byline">Scritto da un\'IA. Può sbagliare.</string>
+    <string name="ask_byline_model">Scritto da un\'IA (%1$s). Può sbagliare.</string>
+    <string name="ask_failed_title">Nessuna risposta dall\'IA</string>
+    <string name="ask_failed_body">Stavolta non ha risposto. Riprova, o chiedi con altre parole.</string>
+    <string name="ask_search_instead">Cercalo invece</string>
+    <plurals name="ask_did_sleep">
+        <item quantity="one">Chiedi all\'IA: timer di spegnimento impostato su %1$d minuto</item>
+        <item quantity="many">Chiedi all\'IA: timer di spegnimento impostato su %1$d minuti</item>
+        <item quantity="other">Chiedi all\'IA: timer di spegnimento impostato su %1$d minuti</item>
+    </plurals>
+    <string name="ask_did_sleep_off">Chiedi all\'IA: timer di spegnimento disattivato</string>
+    <string name="ask_did_tv">Chiedi all\'IA: %1$s</string>
+    <string name="ask_switched">Chiedi all\'IA: azione su %1$s</string>
+    <string name="ask_microphone_body">Per ascoltare qui, a Lounge serve il microfono. Ad ascoltare è il servizio vocale della TV, che può inviare ciò che dici a chi lo produce. Le parole vanno poi al modello di IA che hai scelto.</string>
+    <string name="ask_settings_subtitle">Chiedi con parole tue, risponde un modello di IA scelto da te</string>
+    <string name="ask_sheet_subtitle">Un modello di IA risponde a quello che chiedi con parole tue.</string>
+    <string name="ask_row_about_off">“Parla” trova le cose per nome, come sempre</string>
+    <string name="ask_row_about_on">“Chiedi all\'IA” prende il posto di “Parla” nella barra in alto</string>
+    <string name="ask_cant_listen">Questa TV non dà a Lounge modo di ascoltare, e a “Chiedi all\'IA” serve</string>
+    <string name="ask_no_plugin">Il plugin che raggiunge un modello di IA non è installato.</string>
+    <string name="ask_model_title">Modello di IA</string>
+    <string name="ask_model_about">Il server che risponde, la sua chiave e quale modello</string>
+    <string name="ask_model_not_set">Non impostato</string>
+    <string name="ask_model_set">Impostato</string>
+    <string name="ask_may_group">Cos\'altro può fare</string>
+    <string name="ask_switches_title">Azionare le cose di casa</string>
+    <string name="ask_switches_about">Luci, scene e tutto ciò che portano i tuoi plugin. Fino ad allora “Chiedi all\'IA” non ne sa nulla.</string>
+    <string name="ask_tv_title">Controlli TV</string>
+    <string name="ask_tv_about">Il timer di spegnimento, e l\'accensione e gli ingressi della TV. Per tutto serve Configurazione avanzata.</string>
+    <string name="ask_aloud_title">Leggi le risposte ad alta voce</string>
+    <string name="ask_aloud_about">Solo se hai chiesto a voce e non c\'è niente in riproduzione</string>
+    <string name="ask_footnote_off">“Chiedi all\'IA” è disattivato finché non lo attivi qui. Fino ad allora, niente di nuovo esce da questa TV.</string>
+    <string name="ask_footnote_sent">Una volta attivato, ciò che chiedi va al modello di IA che hai scelto, insieme a ciò che mostra la schermata Home di questa TV: i nomi di app e titoli e quello che dicono i loro riquadri. Non va da nessun\'altra parte.</string>
+    <string name="ask_footnote_wrong">Un modello di IA può sbagliare.</string>
+</resources>

@@ -93,6 +93,14 @@ class Prefs(private val context: Context) {
         val remoteButtons: List<RemoteButton> = emptyList(),
         /** Whether the key service was running when last heard of, so its being turned off since can be said once. */
         val remoteButtonsExpected: Boolean = false,
+        /** Whether Ask AI may switch the things plugins bring, such as lamps. */
+        val askSwitches: Boolean = false,
+        /** Whether Ask AI may use the TV's power, inputs and sleep timer. */
+        val askTv: Boolean = false,
+        /** Whether Ask AI reads its answers out. */
+        val askAloud: Boolean = false,
+        /** How many more times Ask AI's panel shows questions to try. */
+        val askExamplesLeft: Int = ASK_EXAMPLES,
         /** False only for the placeholder used before the store has been read. */
         val loaded: Boolean = false,
     )
@@ -122,6 +130,10 @@ class Prefs(private val context: Context) {
             startTitle = p[START_TITLE],
             remoteButtons = RemoteButtons.decode(p[REMOTE_BUTTONS]),
             remoteButtonsExpected = p[REMOTE_BUTTONS_EXPECTED] ?: false,
+            askSwitches = p[ASK_SWITCHES] ?: false,
+            askTv = p[ASK_TV] ?: false,
+            askAloud = p[ASK_ALOUD] ?: false,
+            askExamplesLeft = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES,
             loaded = true,
         )
     }
@@ -272,6 +284,18 @@ class Prefs(private val context: Context) {
         }
     }
 
+    suspend fun setAskSwitches(on: Boolean) { context.dataStore.edit { it[ASK_SWITCHES] = on } }
+    suspend fun setAskTv(on: Boolean) { context.dataStore.edit { it[ASK_TV] = on } }
+    suspend fun setAskAloud(on: Boolean) { context.dataStore.edit { it[ASK_ALOUD] = on } }
+
+    /** Counts one showing of Ask AI's questions to try. */
+    suspend fun useAskExample() {
+        context.dataStore.edit { p ->
+            val left = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES
+            if (left > 0) p[ASK_EXAMPLES_LEFT] = left - 1
+        }
+    }
+
     suspend fun setCompanionEnabled(on: Boolean) { context.dataStore.edit { it[COMPANION_ENABLED] = on } }
 
     /** The APK update time the bundled plugins were last installed from; they re-install after an update. */
@@ -364,6 +388,8 @@ class Prefs(private val context: Context) {
         const val KEY_LARGE_TILES = "large_tiles"
         /** How many times the home says that holding OK opens a tile's options. */
         const val HOLD_HINTS = 3
+        /** How many questions are asked before Ask AI stops showing ones to try. */
+        const val ASK_EXAMPLES = 5
         const val SORT_AZ = "az"
         const val SORT_OPENED = "opened"
         const val SORT_INSTALLED = "installed"
@@ -403,6 +429,10 @@ class Prefs(private val context: Context) {
         private val START_TITLE = stringPreferencesKey("start_title")
         private val REMOTE_BUTTONS = stringPreferencesKey("remote_buttons")
         private val REMOTE_BUTTONS_EXPECTED = booleanPreferencesKey("remote_buttons_expected")
+        private val ASK_SWITCHES = booleanPreferencesKey("ask_switches")
+        private val ASK_TV = booleanPreferencesKey("ask_tv")
+        private val ASK_ALOUD = booleanPreferencesKey("ask_aloud")
+        private val ASK_EXAMPLES_LEFT = intPreferencesKey("ask_examples_left")
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

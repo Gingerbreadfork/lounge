@@ -1402,6 +1402,11 @@ msgstr "y escribe"
 msgid "The TV carries on by itself once you have signed in."
 msgstr "La TV sigue sola en cuanto inicies sesión."
 
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "El servidor del modelo de IA respondió {when}"
+
 #. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
 #: src/pages/Plugins.svelte
 msgid "{n} item, refreshed {when}"

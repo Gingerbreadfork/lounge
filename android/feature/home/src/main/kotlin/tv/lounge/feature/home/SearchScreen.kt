@@ -430,7 +430,7 @@ private fun recentlyOpened(snapshot: HomeSnapshot, titles: SearchTitles): List<C
 }
 
 /** Whether a tile only opens search or another of Lounge's screens. A plugin's sheet is the result itself. */
-private fun Tile.leadsAway(): Boolean = action.startsWith("control:") && !action.startsWith("control:sheet:")
+internal fun Tile.leadsAway(): Boolean = action.startsWith("control:") && !action.startsWith("control:sheet:")
 
 /**
  * What the home found, then what the plugins found beyond it. A plugin's result that is already

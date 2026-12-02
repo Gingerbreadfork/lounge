@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ask AI: questions in one's own words, answered by an AI model the person chose. The name of the feature, on its button, its panel and in Settings. -->
+    <string name="ask_title">Ask AI</string>
+    <!-- Read out for the top bar's button. -->
+    <string name="ask_button_description">Ask AI by voice</string>
+    <!-- The line under "Listening…" before anything is said. -->
+    <string name="ask_hint">Say a title, or ask in your own words</string>
+    <!-- Over a few questions to try, each of which can be pressed. -->
+    <string name="ask_examples">Things you can ask</string>
+    <string name="ask_example_continue">What was I watching?</string>
+    <string name="ask_example_new">Find me something new to watch</string>
+    <!-- %1$s is the name of an app on the TV. -->
+    <string name="ask_example_open">Open %1$s</string>
+    <!-- The panel's heading while the AI model works on an answer, and while Lounge searches for it. -->
+    <string name="ask_thinking">Thinking…</string>
+    <string name="ask_looking">Looking through this TV…</string>
+    <!-- A small mark on every answer an AI model wrote. -->
+    <string name="ask_mark">AI answer</string>
+    <!-- Listens for another question. -->
+    <string name="ask_again">Ask again</string>
+    <string name="ask_close">Close</string>
+    <!-- While an answer is read out by the TV's voice. -->
+    <string name="ask_reading">Reading it out. Any key stops it.</string>
+    <!-- Under every answer. %1$s is the model's name as its server gives it. -->
+    <string name="ask_byline">Written by AI. It can get things wrong.</string>
+    <string name="ask_byline_model">Written by AI (%1$s). It can get things wrong.</string>
+    <!-- No answer came. The line under it is the reason when one is known, and this when none is. -->
+    <string name="ask_failed_title">No answer from the AI</string>
+    <string name="ask_failed_body">It gave no answer this time. Try again, or ask in other words.</string>
+    <!-- Opens search with what was said. -->
+    <string name="ask_search_instead">Search for it instead</string>
+    <!-- Said in the corner of the screen once Ask AI has done something: the feature's name, a colon, then what was done. -->
+    <plurals name="ask_did_sleep">
+        <item quantity="one">Ask AI: sleep timer set for %1$d minute</item>
+        <item quantity="other">Ask AI: sleep timer set for %1$d minutes</item>
+    </plurals>
+    <string name="ask_did_sleep_off">Ask AI: sleep timer turned off</string>
+    <!-- %1$s is the name of one of the TV's controls, such as "TV power". -->
+    <string name="ask_did_tv">Ask AI: %1$s</string>
+    <!-- %1$s is the name of a lamp or another thing that switches. -->
+    <string name="ask_switched">Ask AI: switched %1$s</string>
+    <!-- Shown before Android asks to allow the microphone, when what is heard goes to Ask AI. -->
+    <string name="ask_microphone_body">To listen here, Lounge needs the microphone. The TV\'s speech service does the listening and may send what you say to its maker. The words then go to the AI model you chose.</string>
+
+    <!-- Ask AI in Settings. -->
+    <string name="ask_settings_subtitle">Ask for things in your own words, answered by an AI model you choose</string>
+    <string name="ask_sheet_subtitle">An AI model answers what you ask in your own words.</string>
+    <string name="ask_row_about_off">Speak finds things by name, as it always has</string>
+    <string name="ask_row_about_on">Ask AI takes the place of Speak in the top bar</string>
+    <string name="ask_cant_listen">This TV gives Lounge no way to listen, and Ask AI needs one</string>
+    <string name="ask_no_plugin">The plugin that reaches an AI model is not installed.</string>
+    <string name="ask_model_title">AI model</string>
+    <string name="ask_model_about">The server that answers, its key and which model</string>
+    <string name="ask_model_not_set">Not set</string>
+    <string name="ask_model_set">Set</string>
+    <!-- Over the switches for what Ask AI may do besides finding and opening things. -->
+    <string name="ask_may_group">What else it may do</string>
+    <string name="ask_switches_title">Switch things at home</string>
+    <string name="ask_switches_about">Lamps, scenes and whatever else your plugins bring. Until then Ask AI is told nothing of them.</string>
+    <string name="ask_tv_title">TV controls</string>
+    <string name="ask_tv_about">The sleep timer and the TV\'s power and inputs. All of them need Power Setup.</string>
+    <string name="ask_aloud_title">Read answers aloud</string>
+    <string name="ask_aloud_about">Only when you asked by voice and nothing is playing</string>
+    <string name="ask_footnote_off">Ask AI is off unless you turn it on here. While it is off, nothing new leaves this TV.</string>
+    <string name="ask_footnote_sent">Turned on, what you ask goes to the AI model you chose, along with what this TV\'s home screen shows: the names of apps and titles and what their tiles say. It goes nowhere else.</string>
+    <string name="ask_footnote_wrong">An AI model can get things wrong.</string>
+</resources>

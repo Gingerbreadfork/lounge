@@ -198,6 +198,7 @@ fun HomeScreen(
     // Followed as a flow: read here, the room going quiet would recompose the whole home.
     LaunchedEffect(light) { snapshotFlow { state.idle }.collect { light.idle = it } }
     RoomLights(light)
+    AskWatch(core, state)
     val overlay = state.overlay
     val menu = overlay as? Overlay.TileMenu
     val voice = overlay as? Overlay.Voice
@@ -389,9 +390,14 @@ fun HomeScreen(
     val tvListens = rememberVoiceSearch(
         language = uiPrefs.language,
         onHeard = { words ->
-            state.pendingSearch = words
-            state.pendingSpoken = true
-            if (state.overlay != Overlay.Search) openOverlay(Overlay.Search)
+            if (state.askHearsNext) {
+                state.askHearsNext = false
+                openOverlay(Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = words), state.topBar.voice)
+            } else {
+                state.pendingSearch = words
+                state.pendingSpoken = true
+                if (state.overlay != Overlay.Search) openOverlay(Overlay.Search)
+            }
         },
         onFailed = { say(R.string.home_screen_cant_listen) },
     )
@@ -402,7 +408,14 @@ fun HomeScreen(
     } else {
         { from ->
             uiSounds?.open()
-            if (listensHere) state.overlay = Overlay.Voice(state.overlay.takeIf { it == Overlay.Search } ?: Overlay.None, from) else tvListens?.invoke()
+            // From the top bar the words go to Ask AI once it is on. Search keeps its own Speak.
+            val ask = state.askReady && state.overlay != Overlay.Search
+            if (listensHere) {
+                state.overlay = Overlay.Voice(state.overlay.takeIf { it == Overlay.Search } ?: Overlay.None, from, ask = ask)
+            } else {
+                state.askHearsNext = ask
+                tvListens?.invoke()
+            }
         }
     }
 
@@ -753,6 +766,7 @@ fun HomeScreen(
                 onFocused = { state.region = FocusRegion.TopBar; light.clear() },
                 onSearch = { uiSounds?.open(); openOverlay(Overlay.Search) },
                 onVoice = speak?.let { listen -> { listen(state.topBar.voice) } },
+                askAi = state.askReady,
                 onTvControls = { uiSounds?.open(); openOverlay(Overlay.TvControls) },
                 onGuide = { uiSounds?.open(); openOverlay(Overlay.Guide) },
                 onNowPlaying = { uiSounds?.open(); openOverlay(Overlay.NowPlaying) },
@@ -1026,7 +1040,50 @@ fun HomeScreen(
 
         // The listening panel draws over the home, or over Search when it opened from there.
         Presence(voice) { ov, visibleState ->
-            VoicePanel(
+            if (ov.ask) {
+                AskHost(
+                    ask = ov,
+                    visibleState = visibleState,
+                    core = core,
+                    uiPrefs = uiPrefs,
+                    prefs = prefs,
+                    power = power,
+                    listensHere = listensHere,
+                    onTvScreen = tvListens?.let { listen ->
+                        {
+                            if (state.overlay == ov) {
+                                state.overlay = Overlay.None
+                                state.askHearsNext = true
+                                scope.launch { ov.returnFocus.requestWhenReady() }
+                                listen()
+                            }
+                        }
+                    },
+                    onDone = { tiles, words ->
+                        if (state.overlay == ov) {
+                            state.opener = ov.returnFocus
+                            closeOverlay(sound = tiles.isEmpty())
+                            tiles.forEach { perform(it) }
+                            words?.let { say(it) }
+                        }
+                    },
+                    onSearch = { words ->
+                        if (state.overlay == ov) {
+                            state.pendingSearch = words
+                            state.pendingSpoken = true
+                            state.opener = ov.returnFocus
+                            state.overlay = Overlay.Search
+                        }
+                    },
+                    onDismiss = {
+                        if (state.overlay == ov) {
+                            close()
+                            state.overlay = Overlay.None
+                            scope.launch { if (!ov.returnFocus.requestWhenReady(6)) focusHome() }
+                        }
+                    },
+                )
+            } else VoicePanel(
                 language = uiPrefs.language,
                 visibleState = visibleState,
                 onHeard = { words ->
@@ -1044,6 +1101,7 @@ fun HomeScreen(
                     {
                         if (state.overlay == ov) {
                             state.overlay = ov.under
+                            state.askHearsNext = false
                             scope.launch { ov.returnFocus.requestWhenReady() }
                             listen()
                         }
@@ -1401,7 +1459,7 @@ private data class TopInsetShape(val top: Float) : androidx.compose.ui.graphics.
 private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
-    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings,
+    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi,
     is Overlay.AppGroups, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
@@ -1535,7 +1593,8 @@ private fun SheetContent(
             // Only rows the person hid count.
             val groupCount by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.appGroups().size } }
             val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
-            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }) {
+            val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { assistantOf(core.plugins())?.enabled } }
+            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }, LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) }) {
                 QuickSettingsSheet(
                     prefs = prefs,
                     section = (overlay as? Overlay.SettingsPage)?.section,
@@ -1916,6 +1975,7 @@ private fun SheetContent(
             say = say,
             firstFocus = first,
         )
+        Overlay.AskAi -> AskSheet(core = core, prefs = prefs, ui = uiPrefs, onModel = { id -> open(Overlay.PluginDetail(id)) }, firstFocus = first, cameFrom = cameFrom)
         Overlay.Language -> LanguageSheet(
             chosen = uiPrefs.language,
             onChoose = { tag -> scope.launch { prefs.setLanguage(tag) } },

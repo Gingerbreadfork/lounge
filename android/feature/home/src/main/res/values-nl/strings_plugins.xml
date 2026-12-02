@@ -60,6 +60,7 @@
         <item quantity="one">%1$d item, %2$s vernieuwd</item>
         <item quantity="other">%1$d items, %2$s vernieuwd</item>
     </plurals>
+    <string name="plugins_assistant_answered">De server van het AI-model antwoordde %1$s</string>
     <string name="plugins_fetching_first">Voor het eerst ophalen…</string>
     <string name="plugins_fill_in_settings">Vul de instellingen hieronder in en zet de plug-in dan aan.</string>
     <string name="plugins_help_on_phone">%1$s Op je telefoon staan alle stappen.</string>

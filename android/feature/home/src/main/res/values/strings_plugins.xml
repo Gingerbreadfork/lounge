@@ -95,6 +95,8 @@
         <item quantity="one">%1$d item, refreshed %2$s</item>
         <item quantity="other">%1$d items, refreshed %2$s</item>
     </plurals>
+    <!-- The same for the plugin that reaches an AI model, which brings no items. %1$s is how long ago its server last answered. -->
+    <string name="plugins_assistant_answered">The AI model\'s server answered %1$s</string>
     <string name="plugins_fetching_first">Fetching for the first time…</string>
     <string name="plugins_fill_in_settings">Fill in the settings below, then turn it on.</string>
 

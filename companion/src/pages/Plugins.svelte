@@ -211,8 +211,13 @@
       {:else if current.enabled && current.lastError}
         <p class="ember">{#each linked(current.lastError) as part, i (i)}{#if part.href}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}</p>
       {:else if current.enabled && current.lastRefreshMs}
-        <!-- Translators: how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now" -->
-        <p class="signal">{tn(current.items, '{n} item, refreshed {when}', '{n} items, refreshed {when}', { when: ago(current.lastRefreshMs) })}</p>
+        {#if current.kinds.includes('assistant') && !current.items}
+          <!-- Translators: for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now" -->
+          <p class="signal">{t("The AI model's server answered {when}", { when: ago(current.lastRefreshMs) })}</p>
+        {:else}
+          <!-- Translators: how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now" -->
+          <p class="signal">{tn(current.items, '{n} item, refreshed {when}', '{n} items, refreshed {when}', { when: ago(current.lastRefreshMs) })}</p>
+        {/if}
       {:else if current.enabled}
         <p class="dust">{t('Fetching for the first time…')}</p>
       {:else if current.updateAsksToReach?.length}

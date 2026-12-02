@@ -60,6 +60,7 @@
         <item quantity="one">%1$d Eintrag, aktualisiert %2$s</item>
         <item quantity="other">%1$d Einträge, aktualisiert %2$s</item>
     </plurals>
+    <string name="plugins_assistant_answered">Der Server des KI-Modells hat %1$s geantwortet</string>
     <string name="plugins_fetching_first">Erster Abruf läuft …</string>
     <string name="plugins_fill_in_settings">Fülle die Einstellungen unten aus und schalte es dann ein.</string>
     <string name="plugins_help_on_phone">%1$s Dein Handy zeigt alle Schritte.</string>

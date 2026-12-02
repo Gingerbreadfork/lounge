@@ -201,6 +201,9 @@ does.
 | Phone companion | Lounge's page on a phone, and its row in Settings; used as a name | Lounge fürs Handy | Lounge en el teléfono | Lounge sur téléphone | Lounge sul telefono | Lounge op je telefoon | Lounge no celular | Lounge no telemóvel |
 | Power Setup | the feature that uses the TV's USB debugging to do what an app cannot; used as a name | Erweiterte Einrichtung | Configuración avanzada | Configuration avancée | Configurazione avanzata | Geavanceerde configuratie | Configuração avançada | Configuração avançada |
 | Settings | Lounge's settings | Einstellungen | Ajustes | Paramètres | Impostazioni | Instellingen | Configurações | Definições |
+| Ask AI | questions in one's own words, answered by an AI model; used as a name | KI fragen | Preguntar a la IA | Demander à l’IA | Chiedi all'IA | AI vragen | Perguntar à IA | Perguntar à IA |
+| AI model | the model that answers Ask AI, and the plugin that reaches it | KI-Modell | modelo de IA | modèle d’IA | modello di IA | AI-model | modelo de IA | modelo de IA |
+| Speak | the button that listens for something to search for | Sprechen | Hablar | Parler | Parla | Spreken | Falar | Falar |
 | Search | the button and the screen | Suche | Buscar | Rechercher | Cerca | Zoeken | Pesquisar | Pesquisar |
 | TV guide / the guide | channels and their programmes | TV-Programm | Guía de TV | Guide TV | Guida TV | Tv-gids | Guia de TV | Guia de TV |
 | programme | one broadcast in the guide | Sendung | programa | programme | programma | programma | programa | programa |

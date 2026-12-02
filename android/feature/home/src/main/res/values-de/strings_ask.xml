@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">KI fragen</string>
+    <string name="ask_button_description">KI per Sprache fragen</string>
+    <string name="ask_hint">Sag einen Titel oder frag mit deinen eigenen Worten</string>
+    <string name="ask_examples">Das kannst du fragen</string>
+    <string name="ask_example_continue">Was habe ich zuletzt geschaut?</string>
+    <string name="ask_example_new">Such mir etwas Neues zum Anschauen</string>
+    <string name="ask_example_open">Öffne %1$s</string>
+    <string name="ask_thinking">Denkt nach…</string>
+    <string name="ask_looking">Sieht auf diesem Fernseher nach…</string>
+    <string name="ask_mark">KI-Antwort</string>
+    <string name="ask_again">Noch einmal fragen</string>
+    <string name="ask_close">Schließen</string>
+    <string name="ask_reading">Wird vorgelesen. Jede Taste beendet es.</string>
+    <string name="ask_byline">Von einer KI geschrieben. Sie kann sich irren.</string>
+    <string name="ask_byline_model">Von einer KI geschrieben (%1$s). Sie kann sich irren.</string>
+    <string name="ask_failed_title">Keine Antwort von der KI</string>
+    <string name="ask_failed_body">Diesmal kam keine Antwort. Versuch es noch einmal oder frag mit anderen Worten.</string>
+    <string name="ask_search_instead">Stattdessen danach suchen</string>
+    <plurals name="ask_did_sleep">
+        <item quantity="one">KI fragen: Ausschalttimer auf %1$d Minute gestellt</item>
+        <item quantity="other">KI fragen: Ausschalttimer auf %1$d Minuten gestellt</item>
+    </plurals>
+    <string name="ask_did_sleep_off">KI fragen: Ausschalttimer ausgeschaltet</string>
+    <string name="ask_did_tv">KI fragen: %1$s</string>
+    <string name="ask_switched">KI fragen: %1$s geschaltet</string>
+    <string name="ask_microphone_body">Um hier zuzuhören, braucht Lounge das Mikrofon. Der Sprachdienst des Fernsehers hört zu und kann das Gesagte an seinen Hersteller senden. Die Wörter gehen dann an das KI-Modell, das du gewählt hast.</string>
+    <string name="ask_settings_subtitle">Frag mit deinen eigenen Worten, ein KI-Modell deiner Wahl antwortet</string>
+    <string name="ask_sheet_subtitle">Ein KI-Modell beantwortet, was du mit deinen eigenen Worten fragst.</string>
+    <string name="ask_row_about_off">„Sprechen“ findet Dinge beim Namen, wie bisher</string>
+    <string name="ask_row_about_on">„KI fragen“ ersetzt „Sprechen“ in der oberen Leiste</string>
+    <string name="ask_cant_listen">Auf diesem Fernseher kann Lounge nicht zuhören, und „KI fragen“ braucht das</string>
+    <string name="ask_no_plugin">Das Plugin, das ein KI-Modell erreicht, ist nicht installiert.</string>
+    <string name="ask_model_title">KI-Modell</string>
+    <string name="ask_model_about">Der Server, der antwortet, sein Schlüssel und welches Modell</string>
+    <string name="ask_model_not_set">Nicht festgelegt</string>
+    <string name="ask_model_set">Festgelegt</string>
+    <string name="ask_may_group">Was es sonst noch darf</string>
+    <string name="ask_switches_title">Dinge zu Hause schalten</string>
+    <string name="ask_switches_about">Lampen, Szenen und was deine Plugins sonst noch bringen. Bis dahin erfährt „KI fragen“ nichts davon.</string>
+    <string name="ask_tv_title">TV-Steuerung</string>
+    <string name="ask_tv_about">Der Ausschalttimer sowie An/Aus und Eingänge des Fernsehers. Für alles ist die Erweiterte Einrichtung nötig.</string>
+    <string name="ask_aloud_title">Antworten vorlesen</string>
+    <string name="ask_aloud_about">Nur wenn du per Sprache gefragt hast und nichts läuft</string>
+    <string name="ask_footnote_off">„KI fragen“ ist aus, bis du es hier einschaltest. Solange es aus ist, verlässt nichts Neues diesen Fernseher.</string>
+    <string name="ask_footnote_sent">Eingeschaltet gehen deine Fragen an das KI-Modell, das du gewählt hast, zusammen mit dem, was der Startbildschirm dieses Fernsehers zeigt: die Namen von Apps und Titeln und was auf ihren Kacheln steht. Sonst geht es nirgendwohin.</string>
+    <string name="ask_footnote_wrong">Ein KI-Modell kann sich irren.</string>
+</resources>

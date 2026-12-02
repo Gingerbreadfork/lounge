@@ -112,6 +112,8 @@ fun TopBar(
     showClock: Boolean = true,
     /** Starts the TV listening for something to search for. Null on a TV that cannot listen. */
     onVoice: (() -> Unit)? = null,
+    /** Whether what is heard goes to Ask AI, which the button then says. */
+    askAi: Boolean = false,
     /** The Bluetooth device the sound is going to, by name, or null while it plays in the room. */
     soundThrough: () -> String? = { null },
     onSound: () -> Unit = {},
@@ -149,7 +151,14 @@ fun TopBar(
         Row(Modifier.weight(1f).padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.End)) {
             TopBarButton(LoungeIcons.Search, stringResource(DesignR.string.common_search), onSearch, focus, focus.search)
             if (onVoice != null) {
-                TopBarButton(LoungeIcons.Mic, stringResource(DesignR.string.common_speak), onVoice, focus, focus.voice, description = stringResource(DesignR.string.common_search_by_voice))
+                TopBarButton(
+                    LoungeIcons.Mic,
+                    stringResource(if (askAi) R.string.ask_title else DesignR.string.common_speak),
+                    onVoice,
+                    focus,
+                    focus.voice,
+                    description = stringResource(if (askAi) R.string.ask_button_description else DesignR.string.common_search_by_voice),
+                )
             }
             if (showGuide) TopBarButton(LoungeIcons.Guide, stringResource(DesignR.string.common_tv_guide), onGuide, focus, focus.guide)
             if (showTvControls) TopBarButton(LoungeIcons.Tv, stringResource(DesignR.string.common_tv_controls), onTvControls, focus, focus.tvControls)

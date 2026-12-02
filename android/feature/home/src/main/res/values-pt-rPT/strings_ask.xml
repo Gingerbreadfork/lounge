@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">Perguntar à IA</string>
+    <string name="ask_button_description">Perguntar à IA por voz</string>
+    <string name="ask_hint">Diga um título ou pergunte pelas suas próprias palavras</string>
+    <string name="ask_examples">O que pode perguntar</string>
+    <string name="ask_example_continue">O que estava eu a ver?</string>
+    <string name="ask_example_new">Encontra-me algo novo para ver</string>
+    <string name="ask_example_open">Abre %1$s</string>
+    <string name="ask_thinking">A pensar…</string>
+    <string name="ask_looking">A procurar nesta TV…</string>
+    <string name="ask_mark">Resposta da IA</string>
+    <string name="ask_again">Perguntar de novo</string>
+    <string name="ask_close">Fechar</string>
+    <string name="ask_reading">A ler em voz alta. Qualquer tecla interrompe.</string>
+    <string name="ask_byline">Escrito por uma IA. Pode enganar-se.</string>
+    <string name="ask_byline_model">Escrito por uma IA (%1$s). Pode enganar-se.</string>
+    <string name="ask_failed_title">A IA não respondeu</string>
+    <string name="ask_failed_body">Desta vez não houve resposta. Tente novamente ou pergunte por outras palavras.</string>
+    <string name="ask_search_instead">Pesquisar em vez disso</string>
+    <plurals name="ask_did_sleep">
+        <item quantity="one">Perguntar à IA: temporizador de suspensão definido para %1$d minuto</item>
+        <item quantity="many">Perguntar à IA: temporizador de suspensão definido para %1$d minutos</item>
+        <item quantity="other">Perguntar à IA: temporizador de suspensão definido para %1$d minutos</item>
+    </plurals>
+    <string name="ask_did_sleep_off">Perguntar à IA: temporizador de suspensão desativado</string>
+    <string name="ask_did_tv">Perguntar à IA: %1$s</string>
+    <string name="ask_switched">Perguntar à IA: ação em %1$s</string>
+    <string name="ask_microphone_body">Para ouvir aqui, o Lounge precisa do microfone. Quem ouve é o serviço de voz da TV, que pode enviar o que diz ao seu fabricante. As palavras seguem depois para o modelo de IA que escolheu.</string>
+    <string name="ask_settings_subtitle">Pergunte pelas suas próprias palavras, e responde um modelo de IA à sua escolha</string>
+    <string name="ask_sheet_subtitle">Um modelo de IA responde ao que pergunta pelas suas próprias palavras.</string>
+    <string name="ask_row_about_off">«Falar» encontra as coisas pelo nome, como sempre</string>
+    <string name="ask_row_about_on">«Perguntar à IA» fica no lugar de «Falar» na barra superior</string>
+    <string name="ask_cant_listen">Esta TV não dá ao Lounge forma de ouvir, e o «Perguntar à IA» precisa disso</string>
+    <string name="ask_no_plugin">O plugin que chega a um modelo de IA não está instalado.</string>
+    <string name="ask_model_title">Modelo de IA</string>
+    <string name="ask_model_about">O servidor que responde, a respetiva chave e qual o modelo</string>
+    <string name="ask_model_not_set">Por definir</string>
+    <string name="ask_model_set">Definido</string>
+    <string name="ask_may_group">O que mais pode fazer</string>
+    <string name="ask_switches_title">Acionar coisas da casa</string>
+    <string name="ask_switches_about">Luzes, cenas e tudo o mais que os seus plugins trazem. Até lá, o «Perguntar à IA» nada sabe delas.</string>
+    <string name="ask_tv_title">Controlos da TV</string>
+    <string name="ask_tv_about">O temporizador de suspensão, e a alimentação e as entradas da TV. Tudo isto precisa da Configuração avançada.</string>
+    <string name="ask_aloud_title">Ler as respostas em voz alta</string>
+    <string name="ask_aloud_about">Só quando perguntou por voz e nada está a ser reproduzido</string>
+    <string name="ask_footnote_off">O «Perguntar à IA» fica desativado até o ativar aqui. Enquanto assim estiver, nada de novo sai desta TV.</string>
+    <string name="ask_footnote_sent">Ativado, o que pergunta segue para o modelo de IA que escolheu, com o que o ecrã principal desta TV mostra: os nomes das apps e dos títulos e o que os respetivos cartões dizem. Não segue para mais nenhum lado.</string>
+    <string name="ask_footnote_wrong">Um modelo de IA pode enganar-se.</string>
+</resources>

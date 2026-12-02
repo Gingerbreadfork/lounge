@@ -488,7 +488,7 @@ fun QuickSettingsSheet(
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons,
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi,
     )
     val returnTo = cameFrom?.takeIf { it in pages }
     fun focusFor(page: Overlay?) = firstFocus.takeIf { page == returnTo }
@@ -544,6 +544,7 @@ fun QuickSettingsSheet(
                 onClick = onCompanion,
                 focusRequester = focusFor(Overlay.Companion),
             )
+            AskSettingsRow(focusFor(Overlay.AskAi))
             page(SettingsSection.Access, LoungeIcons.Show, R.string.sheets_group_access, R.string.sheets_section_access_about)
             page(SettingsSection.ThisTv, LoungeIcons.Tv, R.string.sheets_group_this_tv, R.string.sheets_section_this_tv_about)
             page(

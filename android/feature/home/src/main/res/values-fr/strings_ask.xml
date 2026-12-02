@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ask_title">Demander à l’IA</string>
+    <string name="ask_button_description">Demander à l’IA à la voix</string>
+    <string name="ask_hint">Dites un titre, ou demandez avec vos propres mots</string>
+    <string name="ask_examples">Ce que vous pouvez demander</string>
+    <string name="ask_example_continue">Qu’est-ce que je regardais ?</string>
+    <string name="ask_example_new">Trouve-moi quelque chose de nouveau à regarder</string>
+    <string name="ask_example_open">Ouvre %1$s</string>
+    <string name="ask_thinking">Réflexion…</string>
+    <string name="ask_looking">Recherche sur cette TV…</string>
+    <string name="ask_mark">Réponse de l’IA</string>
+    <string name="ask_again">Redemander</string>
+    <string name="ask_close">Fermer</string>
+    <string name="ask_reading">Lecture à voix haute. N’importe quelle touche l’arrête.</string>
+    <string name="ask_byline">Écrit par une IA. Elle peut se tromper.</string>
+    <string name="ask_byline_model">Écrit par une IA (%1$s). Elle peut se tromper.</string>
+    <string name="ask_failed_title">Pas de réponse de l’IA</string>
+    <string name="ask_failed_body">Elle n’a rien répondu cette fois. Réessayez, ou demandez avec d’autres mots.</string>
+    <string name="ask_search_instead">Le rechercher à la place</string>
+    <plurals name="ask_did_sleep">
+        <item quantity="one">Demander à l’IA : minuterie de veille réglée sur %1$d minute</item>
+        <item quantity="many">Demander à l’IA : minuterie de veille réglée sur %1$d minutes</item>
+        <item quantity="other">Demander à l’IA : minuterie de veille réglée sur %1$d minutes</item>
+    </plurals>
+    <string name="ask_did_sleep_off">Demander à l’IA : minuterie de veille désactivée</string>
+    <string name="ask_did_tv">Demander à l’IA : %1$s</string>
+    <string name="ask_switched">Demander à l’IA : action sur %1$s</string>
+    <string name="ask_microphone_body">Pour écouter ici, Lounge a besoin du micro. C’est le service vocal de la TV qui écoute, et il peut envoyer ce que vous dites à son éditeur. Les mots sont ensuite envoyés au modèle d’IA que vous avez choisi.</string>
+    <string name="ask_settings_subtitle">Demandez avec vos propres mots, un modèle d’IA de votre choix répond</string>
+    <string name="ask_sheet_subtitle">Un modèle d’IA répond à ce que vous demandez avec vos propres mots.</string>
+    <string name="ask_row_about_off">« Parler » trouve les choses par leur nom, comme toujours</string>
+    <string name="ask_row_about_on">« Demander à l’IA » remplace « Parler » dans la barre du haut</string>
+    <string name="ask_cant_listen">Cette TV ne permet pas à Lounge d’écouter, et « Demander à l’IA » en a besoin</string>
+    <string name="ask_no_plugin">Le plugin qui joint un modèle d’IA n’est pas installé.</string>
+    <string name="ask_model_title">Modèle d’IA</string>
+    <string name="ask_model_about">Le serveur qui répond, sa clé et quel modèle</string>
+    <string name="ask_model_not_set">Non défini</string>
+    <string name="ask_model_set">Défini</string>
+    <string name="ask_may_group">Ce qu’il peut faire d’autre</string>
+    <string name="ask_switches_title">Actionner des choses à la maison</string>
+    <string name="ask_switches_about">Lampes, scènes et tout ce que vos plugins apportent d’autre. D’ici là, « Demander à l’IA » n’en sait rien.</string>
+    <string name="ask_tv_title">Commandes TV</string>
+    <string name="ask_tv_about">La minuterie de veille, ainsi que l’alimentation et les entrées de la TV. Tout cela nécessite la Configuration avancée.</string>
+    <string name="ask_aloud_title">Lire les réponses à voix haute</string>
+    <string name="ask_aloud_about">Seulement si vous avez demandé à la voix et que rien n’est en lecture</string>
+    <string name="ask_footnote_off">« Demander à l’IA » est désactivé tant que vous ne l’activez pas ici. D’ici là, rien de nouveau ne quitte cette TV.</string>
+    <string name="ask_footnote_sent">Une fois activé, ce que vous demandez est envoyé au modèle d’IA que vous avez choisi, avec ce qu’affiche l’écran d’accueil de cette TV : les noms des applis et des titres, et ce que disent leurs vignettes. Cela ne va nulle part ailleurs.</string>
+    <string name="ask_footnote_wrong">Un modèle d’IA peut se tromper.</string>
+</resources>

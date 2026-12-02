@@ -23,8 +23,14 @@ sealed interface Overlay {
     data object None : Overlay
     /** A tile's menu; [under] is the overlay it opened over, which stays open beneath it. */
     data class TileMenu(val tile: Tile, val rowId: String, val anchor: Rect, val returnFocus: FocusRequester, val under: Overlay = None) : Overlay
-    /** The listening panel; [under] is the screen it opened over, which stays open beneath it. */
-    data class Voice(val under: Overlay = None, val returnFocus: FocusRequester) : Overlay
+    /**
+     * The listening panel; [under] is the screen it opened over, which stays open beneath it.
+     * With [ask], what is heard goes to Ask AI and the panel carries on into its answer, and
+     * [heard] is a question the TV's own listening screen already took.
+     */
+    data class Voice(val under: Overlay = None, val returnFocus: FocusRequester, val ask: Boolean = false, val heard: String? = null) : Overlay
+    /** Ask AI in Settings: whether it is on, which model answers and what it may do. */
+    data object AskAi : Overlay
     data object QuickSettings : Overlay
     /** One page of Settings, opened from its list. */
     data class SettingsPage(val section: SettingsSection) : Overlay
@@ -167,6 +173,10 @@ class HomeState(private val tierA: Boolean = true) {
     var pendingSearch by mutableStateOf<String?>(null)
     /** Whether [pendingSearch] was spoken, so search opens on its results and not the keyboard. */
     var pendingSpoken by mutableStateOf(false)
+    /** Whether Ask AI is on and has a model to ask, so the top bar's Speak asks it. */
+    var askReady by mutableStateOf(false)
+    /** Whether what the TV's own listening screen hears next goes to Ask AI; not read by composition. */
+    var askHearsNext = false
 
     /** What had focus on the home when the open overlay was opened over it. */
     var opener: FocusRequester? = null

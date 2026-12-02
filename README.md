@@ -76,7 +76,7 @@ Your artwork or nineteen abstract scenes, which can also play behind the home sc
 </td>
 <td width="33%" valign="top">
 <img src="docs/icons/plugin.svg" width="28" height="28" alt=""><br>
-<b>Twenty-seven plugins</b><br>
+<b>Twenty-eight plugins</b><br>
 Jellyfin, Plex, Kodi, Stremio, IPTV, Trakt, Twitch, Home Assistant and more. Each is sandboxed WebAssembly in a signed bundle.
 </td>
 </tr>
@@ -170,7 +170,7 @@ show them on the TV, keeps none of them and sends none anywhere. Settings turns 
 a TV set up before Lounge had this it stays off until you turn it on there.
 
 **Settings.** A short list of pages: Home screen, Look, Remote and sounds, Access, This TV and
-About and updates, with Plugins, Notifications and Phone companion beside them. Every row says
+About and updates, with Plugins, Notifications, Phone companion and Ask AI beside them. Every row says
 in a line what it does. Among them: turn the Stage off so the home opens on your rows, choose
 an app or an input that opens by itself when the TV starts, make the text or the tiles larger,
 hide the clock, and set how long OK is held before a tile's options open. The Screensaver sheet
@@ -198,6 +198,19 @@ in the top bar and beside the box, lets you say it. A panel listens through the 
 service, which may send what you say to its maker; Lounge keeps only the words. Lounge asks for
 the microphone before it listens. Say no, and the TV's own listening screen is used where it
 has one.
+
+**Ask AI.** Off unless you turn it on. Settings, Ask AI turns it on and takes you to where you
+say which AI model answers: one on your own network, such as Ollama, or an online service you
+hold a key for. The top bar's Speak then reads Ask AI, and what you say goes to that model
+together with what the home screen shows: the names of apps and titles and what their tiles
+say. Lamps and other things at home are left out until you let Ask AI switch them. It answers with a sentence, or with up to four
+things from this TV as tiles to open, and "open Netflix" simply opens it. Every answer is
+marked as an AI's and names the model, because a model can get things wrong. What you might ask
+next sits under the answer as buttons, so a second question needs no speaking. If the model
+gives no answer, the panel says why and offers to search for the words instead. Switching
+things at home, the TV's controls and reading answers aloud are each a switch of their own in
+the same sheet, and each starts off. While Ask AI is off, nothing new leaves the TV, and
+Search keeps its own Speak either way.
 
 **Screensaver.** Artwork from the Stage and the rows with a slow push-in, or one of nineteen
 abstract scenes drawn on the GPU in your theme's colours, or all of them in shuffled order.
@@ -286,7 +299,7 @@ between.
   <img src="docs/readme/sandbox.svg" width="100%" alt="A plugin inside a sandbox. It has a store of its own, its settings and a log. Through one door it fetches from the hosts its manifest names, and what it fetches becomes tiles in rows of its own, spotlights on the Stage and channels in the guide. Android, the file system, sockets and other plugins are out of its reach: a try at them stops at the sandbox wall.">
 </p>
 
-Twenty-seven ship in the APK, written against the same SDK as anyone else's. Turn on the ones you
+Twenty-eight ship in the APK, written against the same SDK as anyone else's. Turn on the ones you
 use from the phone or the TV's settings. One that needs a sign-in shows a QR code on its page, with a
 code to enter where the service asks for one, and carries on by itself once you have signed in on
 your phone. If an app such as Plex or Jellyfin is on the TV and its
@@ -318,6 +331,7 @@ plugin is off, the home offers to set it up until you do or dismiss the offer.
 | Immich photos | A shared Immich album as the screensaver. |
 | Art mode | Public-domain paintings from the Met and the Cleveland Museum of Art as the screensaver. |
 | Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The room the TV is in has a row of its own, where OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. |
+| AI model | Answers Ask AI with a model you choose, on your network or online, through any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI. It brings nothing to the home screen and stays off until you turn Ask AI on. |
 | Weather | The temperature and sky now and each day's high for the week ahead in a town you name, as a row of small tiles to read. Celsius or Fahrenheit. From Open-Meteo, with no account or key. |
 
 Lounge has no player of its own, so a plugin that plays a stream hands it to a player app on
@@ -325,7 +339,7 @@ the TV, such as VLC. Sound, like a radio station, a podcast or an audiobook, is 
 players first and to a video player on a TV that has none. Headers a stream needs go with it,
 though whether they are sent is up to the player: the ones some TVs come with ignore them.
 
-A twenty-eighth, **Sample library**, lives in the repository but not the APK: eighteen
+A twenty-ninth, **Sample library**, lives in the repository but not the APK: eighteen
 public-domain films with their posters, so you can see Lounge with something on it. The pictures
 in this file show a made-up horror library instead; every title, poster and name in them is
 invented.

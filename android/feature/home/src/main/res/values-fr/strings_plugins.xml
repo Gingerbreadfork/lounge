@@ -63,6 +63,7 @@
         <item quantity="many">%1$d éléments, actualisés %2$s</item>
         <item quantity="other">%1$d éléments, actualisés %2$s</item>
     </plurals>
+    <string name="plugins_assistant_answered">Le serveur du modèle d’IA a répondu %1$s</string>
     <string name="plugins_fetching_first">Première récupération…</string>
     <string name="plugins_fill_in_settings">Remplissez les paramètres ci-dessous, puis activez-le.</string>
     <string name="plugins_help_on_phone">%1$s Votre téléphone affiche toutes les étapes.</string>
