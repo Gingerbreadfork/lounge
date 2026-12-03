@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge atualizado para %1$s</string>
+    <string name="home_screen_updated">Lounge atualizado para %1$s. As novidades estão em Definições</string>
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">A cena %1$s é demasiado pesada para esta TV, por isso o fundo fica parado</string>
     <string name="home_screen_background_not_drawn">Não foi possível desenhar a cena %1$s nesta TV, por isso o fundo fica parado</string>

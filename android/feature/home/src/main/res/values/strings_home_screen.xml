@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A toast after Lounge has updated itself. %1$s is the new version, such as 0.9.1. -->
-    <string name="home_screen_updated">Lounge updated to %1$s</string>
+    <string name="home_screen_updated">Lounge updated to %1$s. What\'s new is in Settings</string>
     <!-- Two things said in one toast, the first and then the second. Neither ends in a full stop. -->
     <string name="home_screen_two_notes">%1$s. %2$s</string>
 

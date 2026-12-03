@@ -301,6 +301,8 @@ class ReleaseTest {
         assertEquals("ab".repeat(32), release.sha256)
         assertEquals("https://github.com/x/lounge/releases/download/v0.1.2/SHA256SUMS", release.sumsUrl)
         assertEquals("Nine new plugins.\nPlex and Emby.", release.summary())
+        // The line that dates a release's notes for the app is not part of what they say.
+        assertEquals("A release about the remote.", release.copy(notes = "<!-- released 2026-12-01 -->\n\nA release about the remote.\n\n## What's new").summary(1))
     }
 
     @Test

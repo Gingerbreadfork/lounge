@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new: the notes of each release of Lounge, in Settings. Its title and its row. -->
+    <string name="whats_new_title">What\'s new</string>
+    <string name="whats_new_row_about">What each version of Lounge brought</string>
+    <!-- On the row while the notes of the version on this TV have not been opened. -->
+    <string name="whats_new_unread">New</string>
+    <!-- Under the name of a release that has been downloaded or found but is not on this TV yet. -->
+    <string name="whats_new_not_installed">Not installed yet</string>
+    <string name="whats_new_none">This version came with no notes.</string>
+    <!-- Over the notes, in every language but English. -->
+    <string name="whats_new_in_english">These notes are written in English.</string>
+    <!-- Over the row of a release that is not installed yet. -->
+    <string name="whats_new_waiting">Waiting to be installed</string>
+    <!-- Over the rows of the releases before this one. -->
+    <string name="whats_new_earlier">Earlier versions</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Nouveautés</string>
+    <string name="whats_new_row_about">Ce que chaque version de Lounge a apporté</string>
+    <string name="whats_new_unread">Nouveau</string>
+    <string name="whats_new_not_installed">Pas encore installée</string>
+    <string name="whats_new_none">Cette version n’a pas de notes.</string>
+    <string name="whats_new_in_english">Ces notes sont rédigées en anglais.</string>
+    <string name="whats_new_waiting">En attente d’installation</string>
+    <string name="whats_new_earlier">Versions précédentes</string>
+</resources>

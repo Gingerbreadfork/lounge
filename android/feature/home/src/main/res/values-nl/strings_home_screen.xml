@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge is bijgewerkt naar %1$s</string>
+    <string name="home_screen_updated">Lounge is bijgewerkt naar %1$s. Wat er nieuw is, staat in Instellingen</string>
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s is te zwaar voor deze tv, dus de achtergrond staat stil</string>
     <string name="home_screen_background_not_drawn">%1$s kon op deze tv niet worden getekend, dus de achtergrond staat stil</string>

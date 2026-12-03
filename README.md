@@ -171,7 +171,9 @@ a TV set up before Lounge had this it stays off until you turn it on there.
 
 **Settings.** A short list of pages: Home screen, Look, Remote and sounds, Access, This TV and
 About and updates, with Plugins, Notifications, Phone companion and Ask AI beside them. Every row says
-in a line what it does. Among them: turn the Stage off so the home opens on your rows, choose
+in a line what it does. What's new, the last row, has the notes of the version on the TV and of
+every release before it, to step through a paragraph at a time, so nobody has to look a
+release up to learn what it brought. The row reads New until the latest notes have been opened. Among them: turn the Stage off so the home opens on your rows, choose
 an app or an input that opens by itself when the TV starts, make the text or the tiles larger,
 hide the clock, and set how long OK is held before a tile's options open. The Screensaver sheet
 sets how long the TV waits before the screensaver starts, which needs Power Setup.

@@ -26,6 +26,11 @@ jobs:
             echo "::error::The tag says $TAG but versionName is $NAME"
             exit 1
           fi
+          # What's new in the app is read from this file, and so is the release's page.
+          if [ ! -s "android/app/src/main/assets/whatsnew/$TAG.md" ]; then
+            echo "::error::android/app/src/main/assets/whatsnew/$TAG.md, the notes for this release, is missing"
+            exit 1
+          fi
           # The core and the plugins say their own version to servers and to the phone.
           for CARGO in core/Cargo.toml plugins/Cargo.toml; do
             RUST=$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CARGO" | head -n 1)
@@ -129,6 +134,10 @@ jobs:
           fi
           sha256sum "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm > SHA256SUMS
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-      - run: gh release create "$GITHUB_REF_NAME" "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm SHA256SUMS --title "Lounge $VERSION" --generate-notes
+      # The written notes come first, without the line that dates them for the app, and GitHub
+      # adds its link to the list of commits under them.
+      - run: |
+          sed '/^<!-- released /d' "android/app/src/main/assets/whatsnew/$VERSION.md" > notes.md
+          gh release create "$GITHUB_REF_NAME" "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm SHA256SUMS --title "Lounge $VERSION" --notes-file notes.md --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

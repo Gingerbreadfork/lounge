@@ -101,6 +101,8 @@ class Prefs(private val context: Context) {
         val askAloud: Boolean = false,
         /** How many more times Ask AI's panel shows questions to try. */
         val askExamplesLeft: Int = ASK_EXAMPLES,
+        /** The version whose notes in What's new were last opened, or empty for none. */
+        val notesSeen: String = "",
         /** False only for the placeholder used before the store has been read. */
         val loaded: Boolean = false,
     )
@@ -134,6 +136,7 @@ class Prefs(private val context: Context) {
             askTv = p[ASK_TV] ?: false,
             askAloud = p[ASK_ALOUD] ?: false,
             askExamplesLeft = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES,
+            notesSeen = p[NOTES_SEEN].orEmpty(),
             loaded = true,
         )
     }
@@ -296,6 +299,9 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /** Remembers that the notes of [version] have been opened. */
+    suspend fun setNotesSeen(version: String) { context.dataStore.edit { it[NOTES_SEEN] = version } }
+
     suspend fun setCompanionEnabled(on: Boolean) { context.dataStore.edit { it[COMPANION_ENABLED] = on } }
 
     /** The APK update time the bundled plugins were last installed from; they re-install after an update. */
@@ -433,6 +439,7 @@ class Prefs(private val context: Context) {
         private val ASK_TV = booleanPreferencesKey("ask_tv")
         private val ASK_ALOUD = booleanPreferencesKey("ask_aloud")
         private val ASK_EXAMPLES_LEFT = intPreferencesKey("ask_examples_left")
+        private val NOTES_SEEN = stringPreferencesKey("notes_seen")
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

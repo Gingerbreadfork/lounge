@@ -488,9 +488,10 @@ fun QuickSettingsSheet(
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi,
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(),
     )
-    val returnTo = cameFrom?.takeIf { it in pages }
+    // Any release's notes lead back to the one row for What's new.
+    val returnTo = (if (cameFrom is Overlay.WhatsNew) Overlay.WhatsNew() else cameFrom)?.takeIf { it in pages }
     fun focusFor(page: Overlay?) = firstFocus.takeIf { page == returnTo }
     fun save(change: suspend Prefs.() -> Unit) {
         sounds0?.tick()
@@ -556,6 +557,7 @@ fun QuickSettingsSheet(
                 value = updateStatus.shown().takeIf { updateStatus.text == R.string.updates_word_available || updateStatus.text == R.string.updates_word_ready || updateStatus.text == R.string.updates_word_problem },
                 accent = if (updateStatus.text == R.string.updates_word_problem) colors.ember else colors.houselight,
             )
+            WhatsNewSettingsRow(focusFor(Overlay.WhatsNew()))
         }
         return
     }

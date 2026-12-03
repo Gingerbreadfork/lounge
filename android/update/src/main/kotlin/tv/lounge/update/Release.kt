@@ -66,6 +66,7 @@ data class Release(
     /** The first few lines of the notes, without markdown marks, for a caption. */
     fun summary(lines: Int = 3): String = notes
         .lineSequence()
+        .filterNot { it.trim().startsWith("<!--") }
         .map { it.trim().trimStart('-', '*', '#', ' ').replace("**", "") }
         .filter { it.isNotEmpty() }
         .take(lines)

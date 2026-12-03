@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge se actualizó a la versión %1$s</string>
+    <string name="home_screen_updated">Lounge se actualizó a la versión %1$s. Las novedades están en Ajustes</string>
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s exige demasiado a esta TV, así que el fondo queda estático</string>
     <string name="home_screen_background_not_drawn">%1$s no se pudo dibujar en esta TV, así que el fondo queda estático</string>

@@ -55,7 +55,7 @@ private fun checked(resources: Resources, ms: Long): String =
 
 /** Updates, from Settings: where Lounge stands against its releases and what, if anything, needs a press. */
 @Composable
-fun UpdatesSheet(updates: UpdateManager, firstFocus: FocusRequester) {
+fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: FocusRequester, fromNotes: Boolean = false) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -86,7 +86,7 @@ fun UpdatesSheet(updates: UpdateManager, firstFocus: FocusRequester) {
             },
             subtitleLines = WHOLE,
             onClick = { scope.launch { updates.check() } },
-            focusRequester = firstFocus,
+            focusRequester = firstFocus.takeIf { !fromNotes || state.release == null },
         )
         SheetRow(
             icon = SettingsGlyphs.Clock,
@@ -115,12 +115,18 @@ fun UpdatesSheet(updates: UpdateManager, firstFocus: FocusRequester) {
             is UpdateState.Failed -> SheetRow(icon = LoungeIcons.Refresh, title = stringResource(DesignR.string.common_try_again), value = s.release?.let { "Lounge ${it.version}" }, onClick = ::act)
             else -> Unit
         }
+        // What the waiting release brings opens whole from here, before it is installed.
         state.release?.let { r ->
-            val summary = r.summary()
+            val summary = r.summary(1)
             if (summary.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.updates_whats_new, r.version), style = LoungeTheme.typography.meta, color = colors.limelight, modifier = Modifier.padding(horizontal = 16.dp))
-                Text(summary, style = LoungeTheme.typography.caption, color = colors.dust, modifier = Modifier.padding(horizontal = 16.dp))
+                SheetRow(
+                    icon = LoungeIcons.Info,
+                    title = stringResource(R.string.updates_whats_new, r.version),
+                    subtitle = summary,
+                    subtitleLines = 3,
+                    onClick = { onNotes(r.version.toString()) },
+                    focusRequester = firstFocus.takeIf { fromNotes },
+                )
             }
         }
         Spacer(Modifier.height(16.dp))

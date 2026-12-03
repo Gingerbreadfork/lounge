@@ -14,8 +14,19 @@ with Android 13 or later. The script installs the profile build, `tv.lounge.laun
 which is an app of its own with its own data: go through its setup steps on the device once
 before recording, or the recording is of the setup steps and not of the home screen.
 
+Every release has its notes in `android/app/src/main/assets/whatsnew/<version>.md`, written
+before the version is raised. The app carries the file, and Settings, What's new shows it on the
+TV; the release's page on GitHub is published from the same file. Its first line dates it, as
+`<!-- released 2026-12-01 -->`. Under that come a sentence on what the release is about, then
+`## What's new` and `## What's fixed`, each a run of paragraphs that open on a few bold words
+ending in a full stop, which the TV shows as the paragraph's heading. Keep to headings,
+paragraphs, lists, bold and `code`: a TV cannot follow a link, so say where a thing is instead
+of linking to it. Under What's fixed goes only what was wrong in the release before. The
+notes are in English.
+
 The release stops before it builds unless:
 
+- the notes for the version are there;
 - the tag matches `versionName` in `android/app/build.gradle.kts` and the `version` in
   `core/Cargo.toml` and `plugins/Cargo.toml`, and `versionCode` is higher than at the previous
   tag;

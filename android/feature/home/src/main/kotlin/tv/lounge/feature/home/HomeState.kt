@@ -79,6 +79,8 @@ sealed interface Overlay {
     data object About : Overlay
     /** The ways to give to Lounge's maker. */
     data object Donate : Overlay
+    /** What the version on this TV brought, or with [version] what that release did. */
+    data class WhatsNew(val version: String? = null) : Overlay
 }
 
 /**

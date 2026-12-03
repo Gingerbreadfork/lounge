@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge est passé à la version %1$s</string>
+    <string name="home_screen_updated">Lounge est passé à la version %1$s. Les nouveautés sont dans Réglages</string>
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Le décor « %1$s » est trop lourd pour cette TV : l’arrière-plan reste fixe</string>
     <string name="home_screen_background_not_drawn">Cette TV n’a pas pu afficher le décor « %1$s » : l’arrière-plan reste fixe</string>

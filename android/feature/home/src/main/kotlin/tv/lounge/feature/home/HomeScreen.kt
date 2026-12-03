@@ -1490,7 +1490,7 @@ private data class TopInsetShape(val top: Float) : androidx.compose.ui.graphics.
 private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
-    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi,
+    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew,
     is Overlay.AppGroups, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
@@ -1501,6 +1501,8 @@ private fun Overlay.sheetDepth(): Int = when (this) {
     Overlay.QuickSettings, Overlay.TvControls, Overlay.Notifications -> 0
     is Overlay.SettingsPage -> 1
     is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob -> 3
+    // One release's notes open from the list of them, or from Updates.
+    is Overlay.WhatsNew -> if (version == null) 2 else 3
     else -> 2
 }
 
@@ -1625,7 +1627,8 @@ private fun SheetContent(
             val groupCount by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.appGroups().size } }
             val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
             val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { askOn(core.askStatus(), core.plugins()) } }
-            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }, LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) }) {
+            val notes = WhatsNewRow(plainVersion(updates.currentVersion), uiPrefs.loaded && uiPrefs.notesSeen != plainVersion(updates.currentVersion)) { open(Overlay.WhatsNew()) }
+            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }, LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) }, LocalWhatsNewRow provides notes) {
                 QuickSettingsSheet(
                     prefs = prefs,
                     section = (overlay as? Overlay.SettingsPage)?.section,
@@ -1809,7 +1812,15 @@ private fun SheetContent(
                 firstFocus = first,
             )
         }
-        Overlay.Updates -> UpdatesSheet(updates = updates, firstFocus = first)
+        Overlay.Updates -> UpdatesSheet(updates = updates, onNotes = { version -> open(Overlay.WhatsNew(version)) }, firstFocus = first, fromNotes = cameFrom is Overlay.WhatsNew)
+        is Overlay.WhatsNew -> WhatsNewSheet(
+            version = overlay.version,
+            updates = updates,
+            prefs = prefs,
+            onRelease = { version -> open(Overlay.WhatsNew(version)) },
+            firstFocus = first,
+            cameFrom = cameFrom,
+        )
         Overlay.Ambient -> AmbientSheet(
             power = power,
             prefs = prefs,

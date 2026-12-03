@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge auf %1$s aktualisiert</string>
+    <string name="home_screen_updated">Lounge auf %1$s aktualisiert. Was neu ist, steht in den Einstellungen</string>
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s ist für diesen Fernseher zu aufwendig, daher bleibt der Hintergrund unbewegt</string>
     <string name="home_screen_background_not_drawn">%1$s ließ sich auf diesem Fernseher nicht darstellen, daher bleibt der Hintergrund unbewegt</string>
