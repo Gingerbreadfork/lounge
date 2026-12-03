@@ -183,6 +183,7 @@ private class JobMark(val icon: ImageVector?, val picture: (@Composable RowScope
 private fun markFor(snapshot: HomeSnapshot, action: String): JobMark {
     if (action == RemoteButtons.HOME) return JobMark(SettingsGlyphs.Home, null)
     if (action == RemoteButtons.ASK) return JobMark(LoungeIcons.Mic, null)
+    if (action == RemoteButtons.TELL) return JobMark(LoungeIcons.Bell, null)
     val tile = tileFor(snapshot, action)
     val app = tile?.id?.takeIf { it.startsWith("app:") }?.removePrefix("app:")
     return when {
@@ -297,8 +298,9 @@ fun RemoteButtonsSheet(
                 key(button.key) {
                     val home = button.action == RemoteButtons.HOME
                     val ask = button.action == RemoteButtons.ASK
-                    val tile = if (home || ask) null else tileFor(snapshot, button.action)
-                    val missing = !home && !ask && tile == null && snapshot.revision > 0uL
+                    val tell = button.action == RemoteButtons.TELL
+                    val tile = if (home || ask || tell) null else tileFor(snapshot, button.action)
+                    val missing = !home && !ask && !tell && tile == null && snapshot.revision > 0uL
                     val mark = markFor(snapshot, button.action)
                     SheetRow(
                         icon = mark.icon,
@@ -308,6 +310,7 @@ fun RemoteButtonsSheet(
                         value = when {
                             home -> stringResource(R.string.start_with_home)
                             ask -> stringResource(R.string.ask_title)
+                            tell -> stringResource(R.string.remote_buttons_job_tell)
                             else -> tile?.title ?: button.title
                         },
                         accent = when {
@@ -395,6 +398,8 @@ fun RemoteButtonJobSheet(
     snapshot: HomeSnapshot,
     /** Whether Ask AI is on, so a button may be given to it. */
     askAi: Boolean,
+    /** Whether the home is told what happens on this TV, so a button may be given to an automation there. */
+    tellsHome: Boolean,
     /** An action and the title it goes by, or nulls for the button's own job. */
     onChoose: (action: String?, title: String?) -> Unit,
     onOther: (RemoteKey) -> Unit,
@@ -409,7 +414,8 @@ fun RemoteButtonJobSheet(
     val inputs = inputsOf(snapshot)
     val apps = snapshot.allApps
     val askTitle = stringResource(R.string.ask_title)
-    val known = chosen?.takeIf { it == RemoteButtons.HOME || it == RemoteButtons.ASK || tileFor(snapshot, it) != null }
+    val tellTitle = stringResource(R.string.remote_buttons_job_tell)
+    val known = chosen?.takeIf { it == RemoteButtons.HOME || it == RemoteButtons.ASK || it == RemoteButtons.TELL || tileFor(snapshot, it) != null }
     // A choice the TV does not have now is listed by the name it was chosen under, so it can be seen and changed.
     val missing = job?.title?.takeIf { chosen != null && known == null }
     HearButtons { other -> if (!other.sameButton(button)) onOther(other) }
@@ -444,6 +450,19 @@ fun RemoteButtonJobSheet(
                 accent = colors.signal,
                 onClick = { sounds?.tick(); onChoose(RemoteButtons.ASK, askTitle) },
                 focusRequester = firstFocus.takeIf { chosen == RemoteButtons.ASK },
+            )
+        }
+        // A button already given to the home keeps its row after the address is taken away, so it can be changed.
+        if (tellsHome || chosen == RemoteButtons.TELL) {
+            SheetRow(
+                icon = LoungeIcons.Bell,
+                title = tellTitle,
+                subtitle = stringResource(R.string.remote_buttons_job_tell_about),
+                subtitleLines = WHOLE,
+                value = inUse.takeIf { chosen == RemoteButtons.TELL },
+                accent = colors.signal,
+                onClick = { sounds?.tick(); onChoose(RemoteButtons.TELL, tellTitle) },
+                focusRequester = firstFocus.takeIf { chosen == RemoteButtons.TELL },
             )
         }
         missing?.let { title ->

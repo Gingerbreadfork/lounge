@@ -84,4 +84,7 @@
     <string name="remote_buttons_name_number">Button %1$d</string>
     <!-- Under "Ask AI" among what a button may open. -->
     <string name="remote_buttons_job_ask_about">Brings Lounge to the front and listens for your question</string>
+    <!-- A job a remote button can be given: it tells an address in the home, such as Home Assistant, that it was pressed. -->
+    <string name="remote_buttons_job_tell">Tell your home</string>
+    <string name="remote_buttons_job_tell_about">Your home is told the button was pressed, to switch a lamp or run a scene there</string>
 </resources>

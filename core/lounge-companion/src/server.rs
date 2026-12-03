@@ -268,6 +268,8 @@ fn routes(app: Shared) -> Router {
         .route("/api/search", post(search))
         .route("/api/ask", post(ask).layer(DefaultBodyLimit::max(ASK_LIMIT)))
         .route("/api/kids", get(kids).put(set_kids))
+        .route("/api/tell", get(tell).put(set_tell))
+        .route("/api/tell/test", post(test_tell))
         .route("/api/layout", get(layout).put(set_layout))
         .route("/api/plugins", get(plugins))
         .route("/api/plugins/install", post(install_plugin).layer(DefaultBodyLimit::max(BUNDLE_LIMIT)))
@@ -646,6 +648,26 @@ async fn kids(State(app): State<Shared>) -> Result<Response, ApiError> {
 
 async fn set_kids(State(app): State<Shared>, Json(change): Json<crate::KidsChange>) -> Result<Response, ApiError> {
     Ok(json_raw(on_core(&app, move |a| a.set_kids(change)).await?.map_err(refused(mark!("The TV couldn't change Kids mode. Try again.")))?))
+}
+
+#[derive(Deserialize)]
+struct TellBody {
+    /// Where the home is told. Left out or empty, nothing is told any more.
+    #[serde(default)]
+    address: Option<String>,
+}
+
+async fn tell(State(app): State<Shared>) -> Result<Response, ApiError> {
+    Ok(json_raw(on_core(&app, |a| a.tell()).await?))
+}
+
+async fn set_tell(State(app): State<Shared>, Json(b): Json<TellBody>) -> Result<Response, ApiError> {
+    Ok(json_raw(on_core(&app, move |a| a.set_tell(b.address)).await?.map_err(refused(mark!("The TV couldn't keep that address. Try again.")))?))
+}
+
+async fn test_tell(State(app): State<Shared>) -> Result<StatusCode, ApiError> {
+    on_core(&app, |a| a.test_tell()).await?.map_err(refused(mark!("The address didn't take the test. Check it and try again.")))?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 async fn layout(State(app): State<Shared>) -> Result<Response, ApiError> {

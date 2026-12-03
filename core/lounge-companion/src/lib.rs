@@ -278,6 +278,12 @@ pub trait CompanionActions: Send + Sync {
     fn search(&self, query: &str) -> Result<(), String>;
     /// Asks Ask AI a question on the TV, where the answer shows.
     fn ask(&self, question: &str) -> Result<(), String>;
+    /// What the home is told of this TV, as JSON: the address, the events there are and how the last send went.
+    fn tell(&self) -> String;
+    /// Sets the address the home is told at, or with nothing takes it away, and gives back how it then stands.
+    fn set_tell(&self, address: Option<String>) -> Result<String, String>;
+    /// Sends a test event to the address now. An error is a sentence saying why it was not taken.
+    fn test_tell(&self) -> Result<(), String>;
     /// Kids mode as it stands, as JSON: on or off, whether a code is set, the apps allowed.
     fn kids(&self) -> String;
     /// Changes Kids mode from a paired phone, which needs no code, and gives back how it then stands.

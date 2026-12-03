@@ -55,4 +55,6 @@
     <string name="remote_buttons_name_app">App-Taste %1$d</string>
     <string name="remote_buttons_name_number">Taste %1$d</string>
     <string name="remote_buttons_job_ask_about">Holt Lounge nach vorn und wartet auf deine Frage</string>
+    <string name="remote_buttons_job_tell">Dem Zuhause melden</string>
+    <string name="remote_buttons_job_tell_about">Dein Zuhause erfährt, dass die Taste gedrückt wurde, um dort eine Lampe zu schalten oder eine Szene zu starten</string>
 </resources>

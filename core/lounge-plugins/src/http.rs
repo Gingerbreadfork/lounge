@@ -28,6 +28,8 @@ pub struct Fetcher {
     /// Where this fetcher was built to reach, for which servers may show a certificate of their own.
     reach: Reach,
     pub max_body: usize,
+    /// Whether an answer that points elsewhere is followed there.
+    follow: bool,
 }
 
 impl Default for Fetcher {
@@ -104,6 +106,13 @@ impl Fetcher {
         Fetcher::with_resolver(DefaultResolver::default(), Reach::default())
     }
 
+    /// This fetcher keeping to the address it is given: an answer that points elsewhere is
+    /// handed back as it came.
+    pub fn staying_put(mut self) -> Fetcher {
+        self.follow = false;
+        self
+    }
+
     /// A fetcher for a plugin: loopback, unspecified and this device's own addresses are refused
     /// whatever name leads to them, and home-network addresses too, except as `reach` allows.
     pub fn guarded(reach: Reach) -> Fetcher {
@@ -118,7 +127,7 @@ impl Fetcher {
             .http_status_as_error(false)
             .user_agent(concat!("Lounge/", env!("CARGO_PKG_VERSION"), " (Android TV; plugin host)"))
             .build();
-        Fetcher { agent: ureq::Agent::with_parts(config, DefaultConnector::default(), resolver), reach, max_body: 8 * 1024 * 1024 }
+        Fetcher { agent: ureq::Agent::with_parts(config, DefaultConnector::default(), resolver), reach, max_body: 8 * 1024 * 1024, follow: true }
     }
 
     /// Whether `host` may show a certificate of its own: only when the plugin asked for that, and
@@ -202,7 +211,8 @@ impl Fetcher {
                 }
             };
             let status = response.status().as_u16();
-            if matches!(status, 301 | 302 | 303 | 307 | 308)
+            if self.follow
+                && matches!(status, 301 | 302 | 303 | 307 | 308)
                 && let Some(loc) = response.headers().get("location").and_then(|v| v.to_str().ok())
             {
                 let next = resolve_relative(&url, loc);

@@ -26,7 +26,7 @@ msgid "Plugins"
 msgstr "Plugin"
 
 #. the last tab, for backups, paired phones, diagnostics and about
-#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
 msgid "More"
 msgstr "Altro"
 
@@ -101,7 +101,7 @@ msgstr "Rimuovi tutte"
 #. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
 #. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
 #. on the TV settings page; "this" is the page and "them" are the TV's settings
-#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
 msgid "The TV isn't answering. Check it is on, then open this again."
 msgstr "La TV non risponde. Controlla che sia accesa, poi riapri questa scheda."
 
@@ -201,6 +201,10 @@ msgstr "Premi"
 #: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
 msgid "Open on the TV"
 msgstr "Apri sulla TV"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Salva"
 
 #. a menu choice; {source} is the app or plugin a title comes from
 #: src/lib/TileSheet.svelte
@@ -455,7 +459,7 @@ msgstr[1] "{n} giorni fa"
 msgid "All apps"
 msgstr "Tutte le app"
 
-#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
 msgid "Your TV"
 msgstr "La tua TV"
 
@@ -692,7 +696,7 @@ msgstr "Imposta un codice"
 msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
 msgstr "La modalità bambini non vede dentro un'app. Per ciò che un'app mostra da sé, usa il suo profilo per bambini."
 
-#: src/pages/Kids.svelte
+#: src/pages/Kids.svelte src/pages/Tell.svelte
 msgid "Asking the TV…"
 msgstr "Chiedo alla TV…"
 
@@ -1027,11 +1031,11 @@ msgstr "Chiave rimossa. Ora niente può mostrare avvisi."
 msgid "Someone is at the door"
 msgstr "C'è qualcuno alla porta"
 
-#: src/pages/More.svelte
+#: src/pages/More.svelte src/pages/Tell.svelte
 msgid "Copied"
 msgstr "Copiato"
 
-#: src/pages/More.svelte
+#: src/pages/More.svelte src/pages/Tell.svelte
 msgid "Couldn't copy it. Press and hold the text to copy it."
 msgstr "Impossibile copiarlo. Tieni premuto il testo per copiarlo."
 
@@ -1156,6 +1160,14 @@ msgstr "Il tema, le dimensioni e gli interruttori di Impostazioni sulla TV"
 msgid "Only the apps you choose on the TV, turned on and off from here"
 msgstr "Solo le app che scegli sulla TV, attivata e disattivata da qui"
 
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Avvisa la casa"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Home Assistant sa quando qualcosa è in riproduzione, in pausa o la TV va in sospensione"
+
 #: src/pages/More.svelte
 msgid "Back up"
 msgstr "Backup"
@@ -1227,7 +1239,7 @@ msgstr "Home Assistant, o qualunque cosa in casa tua possa chiamare un indirizzo
 msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
 msgstr "Questa chiave viene mostrata una volta sola. Metti questo in configuration.yaml in Home Assistant, poi riavvialo."
 
-#: src/pages/More.svelte
+#: src/pages/More.svelte src/pages/Tell.svelte
 msgid "Copy"
 msgstr "Copia"
 
@@ -1269,7 +1281,7 @@ msgstr "Crea una chiave"
 msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
 msgstr "Per movimento, porte e altri sensori c'è un blueprint: con il comando qui sopra al suo posto, Home Assistant chiede quali sensori, cosa dice l'avviso e quale telecamera, e crea da sé l'automazione."
 
-#: src/pages/More.svelte
+#: src/pages/More.svelte src/pages/Tell.svelte
 msgid "Import the blueprint"
 msgstr "Importa il blueprint"
 
@@ -1822,3 +1834,125 @@ msgstr "Compare per qualche secondo nell'angolo della TV, sopra qualunque cosa c
 #: src/pages/Settings.svelte
 msgid "Rows, groups of apps and what is hidden are under Layout."
 msgstr "Righe, gruppi di app e ciò che è nascosto sono sotto Disposizione."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Qualcosa inizia a essere riprodotto o passa al titolo successivo"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Viene messo in pausa"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Finisce o viene chiuso"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "La TV si riattiva"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "La TV va in sospensione"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Parte il salvaschermo"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Il salvaschermo termina"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "La schermata Home di Lounge torna in primo piano"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "Qualcosa viene aperto sulla TV tramite Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Parte la modalità bambini"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "La modalità bambini termina"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Viene premuto un tasto del telecomando a cui è stato dato questo compito"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Salvato. Da ora la TV avvisa quell'indirizzo."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "La TV non avvisa più di nulla"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "L'indirizzo l'ha accettato"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "La TV può chiamare un indirizzo di casa tua ogni volta che su di essa succede qualcosa: un film inizia o viene messo in pausa, la TV si riattiva o va in sospensione, viene aperta un'app. Home Assistant, o qualsiasi altra cosa che accetti un webhook, può allora abbassare le luci per il film. Non viene inviato nulla finché non dai un indirizzo, e non va da nessun'altra parte."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "Indirizzo da chiamare"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Invia una prova"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Smetti di avvisare"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Sì, dimentica l'indirizzo"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Ultimo avviso: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Ultimo tentativo: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Con Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Importa il blueprint e scegli al suo interno un ID webhook, un nome tuo difficile da indovinare. L'indirizzo da mettere qui sopra è quello del tuo Home Assistant, poi /api/webhook/, poi quell'ID. Il blueprint chiede quindi cosa fare quando qualcosa è in riproduzione, in pausa o finisce, e quando la TV si riattiva o va in sospensione."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Home Assistant accetta una chiamata per qualsiasi ID webhook, che lo conosca o no, quindi una prova accettata non dimostra che l'ID sia giusto. Lo mostra la traccia dell'automazione."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Altri esempi"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "Di cosa avvisa la TV"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Ogni chiamata è un POST con un JSON come questo. Ognuna dice cosa è successo e in che stato è la TV, così un'automazione non ha bisogno di memoria propria."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "Riproduzione, pausa e fine sono ciò che le app dicono di sé, e Lounge lo vede grazie al suo accesso alle notifiche: Impostazioni sulla TV, poi Accessi. Per un indirizzo della tua rete di casa usa http, a meno che il suo certificato sia uno di cui la TV si fida."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Per dare questo compito a un tasto del telecomando, apri le Impostazioni sulla TV, poi Telecomando e suoni, Tasti del telecomando, premi il tasto e scegli Avvisa la casa."

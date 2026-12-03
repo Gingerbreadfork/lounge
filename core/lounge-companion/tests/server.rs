@@ -102,6 +102,15 @@ impl CompanionActions for Fake {
     fn search(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
+    fn tell(&self) -> String {
+        "{}".into()
+    }
+    fn set_tell(&self, _: Option<String>) -> Result<String, String> {
+        Ok("{}".into())
+    }
+    fn test_tell(&self) -> Result<(), String> {
+        Ok(())
+    }
     fn kids(&self) -> String {
         r#"{"on":false,"hasCode":false,"apps":[]}"#.into()
     }
@@ -423,7 +432,7 @@ fn a_phone_is_handed_sheets_and_live_pictures_to_show_itself() {
     assert_eq!(status(&post("/api/plugins/lamps/live", serde_json::json!({ "url": "http://camera.local/shown.jpg", "tv": true }))), 204);
 
     // None of it answers a phone the TV does not know.
-    for path in ["/api/plugins/lamps/sheet?id=room", "/api/plugins/lamps/picture?url=http%3A%2F%2Fcamera.local%2Fshown.jpg", "/api/tv"] {
+    for path in ["/api/plugins/lamps/sheet?id=room", "/api/plugins/lamps/picture?url=http%3A%2F%2Fcamera.local%2Fshown.jpg", "/api/tv", "/api/tell", "/api/kids"] {
         assert_eq!(status(&get(path, "not-a-token")), 401, "{path}");
     }
 }
@@ -446,6 +455,11 @@ fn the_home_shows_a_pop_up_with_its_own_key_and_nothing_else() {
     assert_eq!(json_body(&call("GET", "/api/alerts", &phone, ""))["keySet"], true);
     assert_eq!(status(&call("POST", "/api/alert", "guess", ring)), 401);
     assert_eq!(status(&call("POST", "/api/alert", &key, ring)), 204);
+    // The key shows pop-ups and cannot say where the TV tells the home, nor read it.
+    assert_eq!(status(&call("GET", "/api/tell", &key, "")), 401);
+    assert_eq!(status(&call("PUT", "/api/tell", &key, r#"{"address":"http://example.org/hook"}"#)), 401);
+    assert_eq!(status(&call("POST", "/api/tell/test", &key, "")), 401);
+    assert_eq!(status(&call("PUT", "/api/tell", &phone, r#"{"address":"http://example.org/hook"}"#)), 200);
     let shown = SHOWN.lock().unwrap().last().cloned().unwrap();
     assert_eq!((shown.title.as_str(), shown.message.as_deref(), shown.seconds), ("Someone is at the door", Some("Front door"), Alert::MAX_SECONDS));
     assert!(shown.image.unwrap().starts_with("http://ha.local:8123/"));

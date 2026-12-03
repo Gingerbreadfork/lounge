@@ -55,4 +55,6 @@
     <string name="remote_buttons_name_app">App-knop %1$d</string>
     <string name="remote_buttons_name_number">Knop %1$d</string>
     <string name="remote_buttons_job_ask_about">Haalt Lounge naar voren en luistert naar je vraag</string>
+    <string name="remote_buttons_job_tell">Je huis laten weten</string>
+    <string name="remote_buttons_job_tell_about">Je huis hoort dat de knop is ingedrukt, om daar een lamp te schakelen of een scène te starten</string>
 </resources>

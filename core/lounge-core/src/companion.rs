@@ -390,6 +390,25 @@ impl CompanionActions for CoreActions {
         }
     }
 
+    fn tell(&self) -> String {
+        let Ok(inner) = self.inner() else { return "{}".into() };
+        serde_json::json!({ "address": inner.tell.address(), "events": crate::tell::EVENTS, "last": inner.tell.last() }).to_string()
+    }
+
+    fn set_tell(&self, address: Option<String>) -> Result<String, String> {
+        let inner = self.inner()?;
+        inner.tell.set_address(&inner.state.lock().store, address.as_deref())?;
+        Ok(self.tell())
+    }
+
+    fn test_tell(&self) -> Result<(), String> {
+        let sent = self.inner()?.tell.test();
+        match sent.problem {
+            Some(problem) => Err(problem),
+            None => Ok(()),
+        }
+    }
+
     fn kids(&self) -> String {
         let Ok(inner) = self.inner() else { return "{}".into() };
         let state = inner.state.lock();

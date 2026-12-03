@@ -174,6 +174,16 @@
   </section>
 
   <section class="section">
+    <button class="list-row" onclick={() => go('more', 'tell')}>
+      <span class="grow">
+        <span class="title">{t('Tell your home')}</span>
+        <span class="caption">{t('Let Home Assistant know when something plays, pauses or the TV sleeps')}</span>
+      </span>
+      <Icon name="chevron" size={22} />
+    </button>
+  </section>
+
+  <section class="section">
     <div class="section-head"><h3>{t('Back up')}</h3></div>
     <p class="caption">{t("Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included.")}</p>
     <div class="actions">

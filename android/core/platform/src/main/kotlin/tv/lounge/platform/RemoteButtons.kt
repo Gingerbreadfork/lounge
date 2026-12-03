@@ -45,6 +45,9 @@ object RemoteButtons {
     /** The action of a button that starts Lounge listening, for Ask AI or for voice search. */
     const val ASK = "ask"
 
+    /** The action of a button that tells an address in the home it was pressed, for an automation there. */
+    const val TELL = "tell"
+
     /** Most buttons kept. A remote has fewer to spare. */
     const val MOST = 24
 

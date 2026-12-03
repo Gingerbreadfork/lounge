@@ -1737,9 +1737,11 @@ private fun SheetContent(
         is Overlay.RemoteButtonJob -> {
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
             val askAi by produceState(false) { value = withContext(Dispatchers.IO) { core.askStatus().ready } }
+            val tellsHome by produceState(false) { value = withContext(Dispatchers.IO) { core.tellsHome() } }
             RemoteButtonJobSheet(
                 button = overlay.button,
                 askAi = askAi,
+                tellsHome = tellsHome,
                 job = RemoteButtons.find(uiPrefs.remoteButtons, overlay.button),
                 snapshot = snapshot,
                 onChoose = { action, title ->

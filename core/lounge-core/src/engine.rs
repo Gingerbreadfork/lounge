@@ -1308,21 +1308,33 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
     }
     match verb {
         "open" => {
-            let link = {
+            let (link, told) = {
                 let state = inner.state.lock();
                 if let Some(plugin) = plugin_of(target, state.graph.get(target).map(|it| it.source.as_str())) {
                     *inner.opened_plugin.lock() = Some(plugin);
                 }
-                match state.graph.get(target) {
+                // What the home is told was opened: the thing, and the app it opens in.
+                let told = state.graph.get(target).map(|it| {
+                    let package = it.package().map(str::to_string);
+                    let app = package.as_deref().and_then(|p| state.graph.every_app().into_iter().find(|a| a.package() == Some(p)).map(|a| a.title.clone()));
+                    (it.title.clone(), app, package)
+                });
+                let link = match state.graph.get(target) {
                     // A schedule entry with nothing of its own to open plays through its channel.
                     Some(it) if it.deep_link == DeepLink::None && it.channel_id.is_some() => {
                         it.channel_id.and_then(|c| state.graph.channel_for(c)).map(|ch| ch.deep_link.clone()).unwrap_or(DeepLink::None)
                     }
                     Some(it) => it.deep_link.clone(),
                     None => inner.search_links.lock().get(target).cloned().ok_or_else(unknown)?,
-                }
+                };
+                (link, told)
             };
-            dispatch_for(inner, link, here)
+            let did = dispatch_for(inner, link, here)?;
+            // What a phone shows on its own screen was not opened on the TV.
+            if let Some((title, app, package)) = told.filter(|_| did.shows.is_none()) {
+                inner.tell.opened(&title, app.as_deref(), package.as_deref());
+            }
+            Ok(did)
         }
         "info" => {
             let package = {

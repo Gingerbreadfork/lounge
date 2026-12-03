@@ -17,6 +17,7 @@ import tv.lounge.design.LoungeFonts
 import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import tv.lounge.platform.AndroidPlatform
@@ -112,6 +113,46 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         appScope.launch {
             val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
             tv.lounge.feature.home.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots)
+        }
+        // The core is told when the TV wakes, sleeps or shows its screensaver, for the home to be told in turn.
+        appScope.launch {
+            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val power = getSystemService(android.os.PowerManager::class.java)
+            var screensaver = false
+            opened.setDeviceState(power.isInteractive, screensaver)
+            val changes = android.content.IntentFilter().apply {
+                addAction(android.content.Intent.ACTION_SCREEN_ON)
+                addAction(android.content.Intent.ACTION_SCREEN_OFF)
+                addAction(android.content.Intent.ACTION_DREAMING_STARTED)
+                addAction(android.content.Intent.ACTION_DREAMING_STOPPED)
+            }
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+                    when (intent.action) {
+                        android.content.Intent.ACTION_DREAMING_STARTED -> screensaver = true
+                        android.content.Intent.ACTION_DREAMING_STOPPED, android.content.Intent.ACTION_SCREEN_OFF -> screensaver = false
+                    }
+                    opened.setDeviceState(intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive, screensaver)
+                }
+            }
+            androidx.core.content.ContextCompat.registerReceiver(this@LoungeApplication, receiver, changes, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+        // What is playing is followed whichever app is in front, since a film plays in its own app.
+        appScope.launch {
+            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val media = tv.lounge.collector.media.MediaSessionsCollector(this@LoungeApplication)
+            var watching: kotlinx.coroutines.Job? = null
+            var allowed = false
+            // Notification access can be given or taken at any time, and the watch starts over with it.
+            while (true) {
+                val now = media.isEnabled()
+                if (now != allowed || watching == null) {
+                    watching?.cancel()
+                    watching = launch { media.sessions(withArt = false).conflate().collect { opened.tellSessions(it) } }
+                    allowed = now
+                }
+                kotlinx.coroutines.delay(30_000)
+            }
         }
         // Text and pop-ups drawn outside the screen follow a change of language or theme as well.
         appScope.launch {

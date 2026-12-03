@@ -163,6 +163,16 @@ paste is in place, Home Assistant asks which sensors, what the pop-up says, whic
 when to stay quiet, and makes the automation itself. Once Power Setup has run "Show pop-ups over other apps" the pop-up shows over
 whatever app is on screen; until then it shows on Lounge's home screen only.
 
+**Telling your home.** Off until you give it an address. The phone's More page has Tell your
+home, where you put the address of a webhook in Home Assistant, Node-RED or anything like
+them. The TV then calls it when something starts playing, is paused or ends, when the TV
+wakes, sleeps or shows its screensaver, when something is opened through Lounge and when
+Kids mode starts or ends, each call saying what happened and how the TV stands. So the
+lights can dim for a film and come back at a pause. A button on the remote can be given the
+job too, under Remote buttons, and then runs whatever you set up for it at home.
+[Tell your home](docs/TELL_YOUR_HOME.md) lists what is told and has a blueprint and examples
+for Home Assistant.
+
 **Now playing.** Music or a podcast playing in the background gets a chip in the top bar and a
 card with play, pause and skip.
 
@@ -184,7 +194,7 @@ Christmas and fireworks at New Year among them, and Look has a switch for that t
 sets how long the TV waits before the screensaver starts, which needs Power Setup.
 
 **Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,
-once it is on, Ask AI instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
+once they are on, Ask AI or an automation in your home instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
 you want to change and choose what it opens. There are no key codes to look up, and the arrows,
 OK, Back, Home, volume and power always keep their jobs. Android asks you to allow this under
 Accessibility first, or Power Setup turns it on in one press. Lounge is told which buttons are
@@ -324,7 +334,8 @@ the TV shows a fresh one as soon as it is used.
   the paired phones with when each was last seen, shows the TV's diagnostics, and has the ways
   to support Lounge and the links to this repository a tap away. Kids mode turns the mode on
   and off, chooses its apps and sets a new code, all without the old code, and stops the wait a
-  forgotten code starts. Pop-ups from your home makes
+  forgotten code starts. Tell your home takes the address the TV calls when something
+  happens on it, sends a test and says how the last call went. Pop-ups from your home makes
   the key that lets Home Assistant show a pop-up on the TV, sends a test one, and takes the key
   away again.
 

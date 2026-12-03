@@ -97,6 +97,14 @@ msgstr "La TV n’a pas pu prendre la question. Réessayez."
 msgid "The TV couldn't change Kids mode. Try again."
 msgstr "La TV n’a pas pu modifier le mode enfants. Réessayez."
 
+#: lounge-companion/src/server.rs lounge-core/src/tell.rs
+msgid "The TV couldn't keep that address. Try again."
+msgstr "La TV n’a pas pu garder cette adresse. Réessayez."
+
+#: lounge-companion/src/server.rs
+msgid "The address didn't take the test. Check it and try again."
+msgstr "L’adresse n’a pas accepté le test. Vérifiez-la et réessayez."
+
 #: lounge-companion/src/server.rs
 msgid "The TV couldn't save that change. Try again."
 msgstr "La TV n’a pas pu enregistrer ce changement. Réessayez."
@@ -823,6 +831,22 @@ msgstr "l’actualisation s’est arrêtée sur une erreur interne à Lounge"
 #: lounge-core/src/plugins.rs
 msgid "A plugin that comes with Lounge can be turned off but not removed"
 msgstr "Un plugin fourni avec Lounge peut être désactivé, mais pas supprimé"
+
+#: lounge-core/src/tell.rs
+msgid "No address is set."
+msgstr "Aucune adresse n’est définie."
+
+#: lounge-core/src/tell.rs
+msgid "The address has moved. Put in the one it moved to."
+msgstr "L’adresse a changé. Indiquez la nouvelle."
+
+#: lounge-core/src/tell.rs
+msgid "The address answered with error {status}."
+msgstr "L’adresse a répondu par l’erreur {status}."
+
+#: lounge-core/src/tell.rs
+msgid "An address starts with http:// or https:// and has no spaces."
+msgstr "Une adresse commence par http:// ou https:// et ne contient pas d’espace."
 
 #. names the TV's own tuner among its inputs.
 #: lounge-core/src/worker.rs

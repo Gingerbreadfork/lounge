@@ -658,3 +658,191 @@ fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
     core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
     wait_for("the whole home", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
 }
+
+/// A stand-in for an address in the home: it takes each call and hands on what was said.
+fn listening() -> (String, std::sync::mpsc::Receiver<serde_json::Value>) {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/api/webhook/lounge", listener.local_addr().unwrap());
+    let (said, heard) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let mut request = Vec::new();
+            let mut some = [0u8; 4096];
+            let body = loop {
+                let Ok(n) = stream.read(&mut some) else { break None };
+                if n == 0 {
+                    break None;
+                }
+                request.extend_from_slice(&some[..n]);
+                let text = String::from_utf8_lossy(&request).to_string();
+                let Some((head, body)) = text.split_once("\r\n\r\n") else { continue };
+                let length: usize = head.lines().find_map(|l| l.to_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse().unwrap())).unwrap_or(0);
+                if body.len() >= length {
+                    break Some(body.to_string());
+                }
+            };
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            if let Some(body) = body
+                && said.send(serde_json::from_str(&body).unwrap()).is_err()
+            {
+                break;
+            }
+        }
+    });
+    (address, heard)
+}
+
+#[test]
+fn the_home_is_told_what_happens_once_it_has_an_address() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let phone = core.as_phone();
+    let (address, heard) = listening();
+    let next = |what: &str| heard.recv_timeout(Duration::from_secs(10)).unwrap_or_else(|_| panic!("nothing was told of {what}"));
+    let quiet = |what: &str| assert!(heard.recv_timeout(Duration::from_millis(600)).is_err(), "{what} should not be told");
+    core.ingest_apps(vec![app("films.app")]);
+    wait_for("the app", || core.snapshot().all_apps.len() == 1);
+
+    // With no address nothing leaves the TV, and what is not a web address is not taken.
+    assert!(!core.tells_home());
+    core.set_device_state(true, false);
+    core.set_device_state(false, false);
+    assert!(phone.set_tell(Some("homeassistant.local".into())).is_err());
+    assert!(phone.test_tell().is_err());
+
+    let status: serde_json::Value = serde_json::from_str(&phone.set_tell(Some(address.clone())).unwrap()).unwrap();
+    assert_eq!(status["address"], address.as_str());
+    assert!(status["events"].as_array().unwrap().iter().any(|e| e == "playing"));
+    assert!(core.tells_home());
+    phone.test_tell().unwrap();
+    let test = next("the test");
+    assert_eq!((test["event"].as_str(), test["tv"].as_str(), test["playback"].as_str()), (Some("test"), Some("TV"), Some("stopped")));
+    let status: serde_json::Value = serde_json::from_str(&phone.tell()).unwrap();
+    assert_eq!((status["last"]["event"].as_str(), status["last"]["ok"].as_bool()), (Some("test"), Some(true)));
+
+    // How things stand at the first report is no change, and neither is a pause that does not last.
+    core.tell_sessions(vec![]);
+    core.tell_sessions(vec![playing("films.app", now_ms())]);
+    let started = next("the film starting");
+    assert_eq!((started["event"].as_str(), started["title"].as_str(), started["package"].as_str()), (Some("playing"), Some("A long film"), Some("films.app")));
+    let mut paused = playing("films.app", now_ms());
+    paused.status = PlaybackStatus::Paused;
+    core.tell_sessions(vec![paused.clone()]);
+    core.tell_sessions(vec![playing("films.app", now_ms())]);
+    quiet("a pause of a moment");
+    // The next title is told as playing again, with its name.
+    let mut next_title = playing("films.app", now_ms());
+    next_title.title = Some("Its sequel".into());
+    next_title.subtitle = Some("Part two".into());
+    core.tell_sessions(vec![next_title]);
+    let sequel = next("the next title");
+    assert_eq!((sequel["event"].as_str(), sequel["title"].as_str(), sequel["subtitle"].as_str()), (Some("playing"), Some("Its sequel"), Some("Part two")));
+    core.tell_sessions(vec![paused.clone()]);
+    assert_eq!(next("the pause")["event"], "paused");
+    // Music that has sat paused all along is not what the film's ending is about.
+    let mut music = playing("music.app", now_ms());
+    music.status = PlaybackStatus::Paused;
+    core.tell_sessions(vec![music.clone(), paused.clone()]);
+    quiet("music that was paused before");
+    core.tell_sessions(vec![music.clone()]);
+    let stopped = next("the film ending");
+    assert_eq!((stopped["event"].as_str(), stopped["title"].is_null(), stopped["package"].as_str()), (Some("stopped"), true, Some("films.app")));
+    quiet("the music, which never played");
+    // Once the ending is told, the TV is no longer said to be playing anything of that app.
+    phone.test_tell().unwrap();
+    assert!(next("the test")["package"].is_null());
+    // One app giving way to another is told as the first stopping, then the second playing.
+    core.tell_sessions(vec![playing("films.app", now_ms())]);
+    assert_eq!(next("the film again")["event"], "playing");
+    music.status = PlaybackStatus::Playing;
+    core.tell_sessions(vec![music, paused]);
+    let gave_way = next("the film giving way");
+    assert_eq!((gave_way["event"].as_str(), gave_way["package"].as_str()), (Some("stopped"), Some("films.app")));
+    let took_over = next("the music taking over");
+    assert_eq!((took_over["event"].as_str(), took_over["package"].as_str()), (Some("playing"), Some("music.app")));
+    core.tell_sessions(vec![]);
+    assert_eq!(next("the music ending")["package"], "music.app");
+
+    core.set_device_state(false, false);
+    quiet("the TV being asleep still");
+    core.set_device_state(true, true);
+    assert_eq!(next("the screensaver")["event"], "screensaver_on");
+    let awake = next("the TV waking");
+    assert_eq!((awake["event"].as_str(), awake["awake"].as_bool(), awake["screensaver"].as_bool()), (Some("awake"), Some(true), Some(true)));
+
+    core.perform("open:app:films.app".into()).unwrap();
+    let opened = next("the app opening");
+    assert_eq!((opened["event"].as_str(), opened["opened"].as_str(), opened["opened_package"].as_str()), (Some("opened"), Some("films.app"), Some("films.app")));
+    core.tell_button("Red".into());
+    assert_eq!(next("the button")["button"], "Red");
+    core.set_screen_state(true);
+    assert_eq!(next("the home screen")["event"], "home");
+    // The home screen showing is itself word that the TV woke, whichever is heard of first.
+    core.set_device_state(false, false);
+    assert_eq!(next("the screensaver ending")["event"], "screensaver_off");
+    assert_eq!(next("the TV sleeping")["event"], "asleep");
+    core.set_screen_state(true);
+    assert_eq!(next("the TV waking")["event"], "awake");
+    let home = next("the home screen");
+    assert_eq!((home["event"].as_str(), home["awake"].as_bool()), (Some("home"), Some(true)));
+    core.set_device_state(true, false);
+    quiet("a waking already told");
+
+    core.set_kids_apps(vec!["films.app".into()]);
+    core.set_kids_code("UULR".into()).unwrap();
+    core.start_kids().unwrap();
+    let kids = next("Kids mode");
+    assert_eq!((kids["event"].as_str(), kids["kids"].as_bool()), (Some("kids_on"), Some(true)));
+
+    core.end_kids();
+    assert_eq!(next("Kids mode ending")["event"], "kids_off");
+
+    // An address that is not there is said so, and taking the address away ends it all.
+    assert!(phone.set_tell(Some("http://127.0.0.1:9/gone".into())).is_ok());
+    assert!(phone.test_tell().is_err());
+    let status: serde_json::Value = serde_json::from_str(&phone.tell()).unwrap();
+    assert_eq!(status["last"]["ok"], false);
+    phone.set_tell(None).unwrap();
+    assert!(!core.tells_home());
+    // The address outlives a restart and stays out of a backup.
+    phone.set_tell(Some(address.clone())).unwrap();
+    assert!(!phone.export_json().contains("webhook"));
+    drop(phone);
+    drop(core);
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    assert!(core.tells_home());
+}
+
+/// An address that answers every call with one status line and no more.
+fn answering(status_line: &'static str) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("http://{}/hook", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let mut some = [0u8; 4096];
+            let _ = stream.read(&mut some);
+            let _ = stream.write_all(format!("HTTP/1.1 {status_line}\r\nLocation: http://127.0.0.1:9/elsewhere\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").as_bytes());
+        }
+    });
+    address
+}
+
+#[test]
+fn an_address_that_has_moved_or_refuses_is_said_so_and_not_followed() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let phone = core.as_phone();
+    phone.set_tell(Some(answering("308 Permanent Redirect"))).unwrap();
+    let moved = phone.test_tell().unwrap_err();
+    assert!(moved.contains("moved"), "{moved}");
+    phone.set_tell(Some(answering("404 Not Found"))).unwrap();
+    let refused = phone.test_tell().unwrap_err();
+    assert!(refused.contains("404"), "{refused}");
+    // A scheme typed in capitals is taken and kept as the request is made.
+    let status: serde_json::Value = serde_json::from_str(&phone.set_tell(Some("HTTP://Example.org/hook".into())).unwrap()).unwrap();
+    assert_eq!(status["address"], "http://Example.org/hook");
+}

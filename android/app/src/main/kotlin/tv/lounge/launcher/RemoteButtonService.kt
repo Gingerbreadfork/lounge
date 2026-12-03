@@ -83,6 +83,8 @@ class RemoteButtonService : AccessibilityService() {
     private fun jobOf(key: RemoteKey): RemoteButton? {
         val button = RemoteButtons.find(buttons, key) ?: return null
         if (button.action == RemoteButtons.HOME || button.action == RemoteButtons.ASK) return button
+        // With no address to tell, the button is left to its own job.
+        if (button.action == RemoteButtons.TELL) return button.takeIf { (application as LoungeApplication).coreOrNull?.tellsHome() == true }
         val snapshot = (application as LoungeApplication).coreOrNull?.snapshots?.value ?: return null
         return button.takeIf { snapshot.revision > 0uL && canStartWith(snapshot, it.action) }
     }
@@ -101,7 +103,11 @@ class RemoteButtonService : AccessibilityService() {
         val core = (application as LoungeApplication).coreOrNull ?: return
         // The core reads its store to open something, so it is kept off the thread the keys arrive on.
         scope.launch(Dispatchers.Default) {
-            core.perform(button.action).onFailure { Log.w(TAG, "a button did not open ${button.action}", it) }
+            if (button.action == RemoteButtons.TELL) {
+                core.tellButton(toldName(button.key))
+            } else {
+                core.perform(button.action).onFailure { Log.w(TAG, "a button did not open ${button.action}", it) }
+            }
         }
     }
 
@@ -124,4 +130,13 @@ class RemoteButtonService : AccessibilityService() {
     private companion object {
         const val TAG = "Lounge"
     }
+}
+
+/**
+ * The name the home is told a button by: Android's own name for the key in lower case, such as
+ * "prog_red", which stays the same in every language, or the scan code where the key has no name.
+ */
+internal fun toldName(key: tv.lounge.platform.RemoteKey): String {
+    val named = KeyEvent.keyCodeToString(key.keyCode).removePrefix("KEYCODE_").lowercase()
+    return if (key.keyCode == KeyEvent.KEYCODE_UNKNOWN || named.toIntOrNull() != null) "scan_${key.scanCode}" else named
 }

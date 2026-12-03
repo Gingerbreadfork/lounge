@@ -197,6 +197,14 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
   }
 }
 
+/** What the TV tells an address in the home, and how the last call went. */
+export interface Tell {
+  address: string | null;
+  /** The names of everything the TV tells of. */
+  events: string[];
+  last: { event: string; atMs: number; ok: boolean; problem: string | null } | null;
+}
+
 /** Kids mode as the TV has it, with every app that could be allowed. */
 export interface Kids {
   on: boolean;
@@ -258,6 +266,11 @@ export const api = {
   newAlertKey: () => call<{ key: string }>('POST', '/api/alerts/key'),
   clearAlertKey: () => call<void>('DELETE', '/api/alerts/key'),
   testAlert: () => call<void>('POST', '/api/alerts/test'),
+  tell: () => call<Tell>('GET', '/api/tell'),
+  /** Sets the address the TV calls when something happens on it, or with null stops it calling. */
+  setTell: (address: string | null) => call<Tell>('PUT', '/api/tell', { address }),
+  /** Calls the address once now. It fails with the reason when the address does not take it. */
+  testTell: () => call<void>('POST', '/api/tell/test', undefined, undefined, CONTROL_WAIT_MS),
   kids: () => call<Kids>('GET', '/api/kids'),
   /** Changes Kids mode and answers how it stands after. A paired phone needs no code for any of it. */
   setKids: (change: { on?: boolean; apps?: string[]; code?: string; cancelReset?: boolean }) => call<Kids>('PUT', '/api/kids', change),

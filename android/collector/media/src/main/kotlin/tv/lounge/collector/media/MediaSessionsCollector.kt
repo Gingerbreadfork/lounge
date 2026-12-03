@@ -50,8 +50,11 @@ class MediaSessionsCollector(private val context: Context) {
     fun isEnabled(): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
-    /** Current sessions, re-emitted on every metadata or playback-state change. Empty without access. */
-    fun sessions(): Flow<List<SessionRecord>> = callbackFlow {
+    /**
+     * Current sessions, re-emitted on every metadata or playback-state change. Empty without
+     * access. Without [withArt] no picture is prepared, for a reader that wants only what plays.
+     */
+    fun sessions(withArt: Boolean = true): Flow<List<SessionRecord>> = callbackFlow {
         if (!isEnabled()) {
             trySend(emptyList())
             awaitClose { }
@@ -66,7 +69,7 @@ class MediaSessionsCollector(private val context: Context) {
         // after a newer one. Album art is encoded to disk here, off the main thread.
         launch(Dispatchers.IO) {
             for (r in requests) {
-                trySend(controllers.mapNotNull { c -> record(c) { uri -> uriArt(uri, this@callbackFlow) { publish() } } })
+                trySend(controllers.mapNotNull { c -> record(c, withArt) { uri -> uriArt(uri, this@callbackFlow) { publish() } } })
             }
         }
         fun attach(list: List<MediaController>) {
@@ -118,7 +121,7 @@ class MediaSessionsCollector(private val context: Context) {
         return true
     }
 
-    private fun record(c: MediaController, uriArt: (String) -> String?): SessionRecord? {
+    private fun record(c: MediaController, withArt: Boolean, uriArt: (String) -> String?): SessionRecord? {
         val md = c.metadata
         val ps = c.playbackState
         val title = md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)?.takeIf { it.isNotBlank() }
@@ -155,7 +158,7 @@ class MediaSessionsCollector(private val context: Context) {
             appLabel = appLabel(c.packageName),
             title = title,
             subtitle = subtitle,
-            artPath = art(c.packageName, title, md, uriArt),
+            artPath = if (withArt) art(c.packageName, title, md, uriArt) else null,
             durationMs = md?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 },
             positionMs = position,
             status = status,

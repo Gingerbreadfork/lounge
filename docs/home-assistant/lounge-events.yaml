@@ -1,0 +1,97 @@
+blueprint:
+  name: Lounge tells your home
+  description: >-
+    Runs actions of your choosing when something happens on a TV running Lounge: a film starts,
+    is paused or ends, the TV wakes or goes to sleep. Dim the lights for a film and bring them
+    back at a pause, say.
+
+
+    Before using it, give Lounge the address of this automation's webhook. That is done in the
+    phone companion, under More, Tell your home.
+  domain: automation
+  source_url: https://github.com/Gingerbreadfork/lounge/blob/main/docs/home-assistant/lounge-events.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    webhook:
+      name: Webhook ID
+      description: >-
+        A name of your own that is hard to guess, such as lounge-7f3k2. The address to give
+        Lounge is your Home Assistant's address, then /api/webhook/, then this name.
+      selector:
+        text:
+    apps:
+      name: Only these apps
+      description: >-
+        Names of apps as the TV shows them, with commas between, such as Netflix, Jellyfin.
+        Playing, pausing and ending in any other app is then left alone. Leave it empty for
+        every app.
+      default: ""
+      selector:
+        text:
+    playing:
+      name: When something starts playing
+      description: Also runs when what is playing goes on to its next title.
+      default: []
+      selector:
+        action:
+    paused:
+      name: When it is paused
+      default: []
+      selector:
+        action:
+    stopped:
+      name: When it ends or is closed
+      default: []
+      selector:
+        action:
+    awake:
+      name: When the TV wakes
+      default: []
+      selector:
+        action:
+    asleep:
+      name: When the TV goes to sleep
+      default: []
+      selector:
+        action:
+    conditions:
+      name: Only when
+      description: Conditions that have to hold for anything to run, such as the sun being down. Leave it empty for always.
+      default: []
+      selector:
+        condition:
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+triggers:
+  - trigger: webhook
+    webhook_id: !input webhook
+    allowed_methods:
+      - POST
+    local_only: true
+
+conditions: !input conditions
+
+variables:
+  event: "{{ trigger.json.event | default('') }}"
+  apps: !input apps
+  # Whether the app in question is one of those named, or none were named.
+  wanted: >-
+    {% set named = apps.split(',') | map('trim') | map('lower') | reject('eq', '') | list %}
+    {{ named | length == 0 or (trigger.json.app | default('', true) | lower) in named }}
+
+actions:
+  - choose:
+      - conditions: "{{ event == 'playing' and wanted }}"
+        sequence: !input playing
+      - conditions: "{{ event == 'paused' and wanted }}"
+        sequence: !input paused
+      - conditions: "{{ event == 'stopped' and wanted }}"
+        sequence: !input stopped
+      - conditions: "{{ event == 'awake' }}"
+        sequence: !input awake
+      - conditions: "{{ event == 'asleep' }}"
+        sequence: !input asleep

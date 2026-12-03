@@ -56,4 +56,6 @@
     <string name="remote_buttons_name_app">Touche d’appli %1$d</string>
     <string name="remote_buttons_name_number">Touche %1$d</string>
     <string name="remote_buttons_job_ask_about">Ramène Lounge au premier plan et écoute votre question</string>
+    <string name="remote_buttons_job_tell">Prévenir la maison</string>
+    <string name="remote_buttons_job_tell_about">Votre maison apprend que le bouton a été pressé, pour y allumer une lampe ou lancer une scène</string>
 </resources>

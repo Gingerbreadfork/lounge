@@ -1465,6 +1465,7 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
         crate::kids::expire(&mut state, now_ms());
         let snapshot = engine::build(&state, &inner.config, utc_offset_minutes);
         let snapshot = if state.kids.on { crate::kids::home(snapshot, &state) } else { snapshot };
+        inner.tell.kids(snapshot.kids);
         (snapshot, state.graph.next_airing_change(now_ms()))
     };
     inner

@@ -14,6 +14,7 @@ pub use kids::{KidsLeave, KidsStatus};
 mod plugins;
 mod screensavers;
 mod search;
+mod tell;
 mod worker;
 
 use lounge_graph::{Graph, Layout};
@@ -936,6 +937,8 @@ pub(crate) struct Inner {
     pub search_links: Mutex<search::SearchLinks>,
     /// The plugin whose item was opened last, refreshed once Lounge is back in front.
     pub opened_plugin: Mutex<Option<String>>,
+    /// What an address in the home is told of this TV, once a person has given one.
+    pub tell: tell::Tell,
 }
 
 impl Inner {
@@ -1030,6 +1033,7 @@ impl Core {
         let (plugin_manager, plugin_jobs, plugin_services) = plugins::PluginManager::new(&PathBuf::from(&config.data_dir), &PathBuf::from(&config.cache_dir));
         let utc_offset = config.utc_offset_minutes;
         let kids = kids::Kids::load(&store);
+        let tell = tell::Tell::start(&store, config.device_name.clone());
 
         let (tx, rx) = crossbeam_channel::unbounded();
         let inner = Arc::new(Inner {
@@ -1073,6 +1077,7 @@ impl Core {
             started_ms: now_ms(),
             search_links: Mutex::new(search::SearchLinks::default()),
             opened_plugin: Mutex::new(None),
+            tell,
         });
         inner.queue_depth.fetch_add(1, Ordering::Relaxed);
         let _ = inner.tx.send(worker::Job::LoadGraph);
@@ -1305,10 +1310,36 @@ impl Core {
         self.inner.plugins.picture(&plugin, &url).map_err(|detail| CoreError::Plugin { detail })
     }
 
+    /// Whether the TV is awake and whether its screensaver is up, for the home to be told of a change.
+    pub fn set_device_state(&self, awake: bool, screensaver: bool) {
+        self.count();
+        self.inner.tell.device(awake, screensaver);
+    }
+
+    /// The media sessions as they stand, the one that matters most first, for the home to be
+    /// told when something plays, is paused or ends. It is given them whichever app is in front.
+    pub fn tell_sessions(&self, sessions: Vec<SessionRecord>) {
+        self.count();
+        self.inner.tell.sessions(&sessions);
+    }
+
+    /// A button on the remote whose job is to tell the home it was pressed.
+    pub fn tell_button(&self, name: String) {
+        self.count();
+        self.inner.tell.button(&name);
+    }
+
+    /// Whether an address in the home is told what happens here, which is what gives a button that job.
+    pub fn tells_home(&self) -> bool {
+        self.count();
+        self.inner.tell.address().is_some()
+    }
+
     pub fn set_screen_state(&self, on: bool) {
         self.count();
         self.inner.screen_on.store(on, Ordering::Relaxed);
         if on {
+            self.inner.tell.home();
             // Back from watching something a plugin offered, so its resume points have moved.
             if let Some(plugin) = self.inner.opened_plugin.lock().take() {
                 self.inner.plugins.refresh_soon(&plugin);

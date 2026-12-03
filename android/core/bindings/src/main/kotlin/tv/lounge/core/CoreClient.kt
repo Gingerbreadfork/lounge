@@ -59,6 +59,18 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun setScreenState(on: Boolean) = core.setScreenState(on)
 
+    /** Whether the TV is awake and its screensaver up, for an address in the home to be told of a change. */
+    fun setDeviceState(awake: Boolean, screensaver: Boolean) = core.setDeviceState(awake, screensaver)
+
+    /** The media sessions as they stand, for the home to be told when something plays, is paused or ends. */
+    fun tellSessions(sessions: List<SessionRecord>) = core.tellSessions(sessions)
+
+    /** Tells the home that the button called [name] was pressed. */
+    fun tellButton(name: String) = core.tellButton(name)
+
+    /** Whether an address in the home is told what happens on this TV. */
+    fun tellsHome(): Boolean = runCatching { core.tellsHome() }.getOrDefault(false)
+
     fun setUtcOffsetMinutes(minutes: Int) = core.setUtcOffsetMinutes(minutes)
 
     /** Whether the TV shows a 24-hour clock, so the times the core writes match it. */
