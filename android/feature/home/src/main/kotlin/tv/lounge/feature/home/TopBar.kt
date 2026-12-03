@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.Image
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -146,7 +144,7 @@ fun TopBar(
             .focusProperties { down = downFocus() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Mark()
+        Mark(rememberHoliday(LocalHolidayMarks.current))
         // The buttons keep to the right. On a full bar the playing title is what gives way.
         Row(Modifier.weight(1f).padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.End)) {
             TopBarButton(LoungeIcons.Search, stringResource(DesignR.string.common_search), onSearch, focus, focus.search)
@@ -207,13 +205,9 @@ fun TopBar(
  * the word's baseline on the sofa's seat so the legs hang below the line as the g's tail does.
  */
 @Composable
-private fun Mark() {
+private fun Mark(holiday: Holiday?) {
     Row {
-        Image(
-            painterResource(tv.lounge.design.R.drawable.mark_sofa),
-            contentDescription = null,
-            modifier = Modifier.width(56.dp).alignBy { (it.measuredHeight * SEAT).roundToInt() },
-        )
+        SofaMark(56.dp, large = false, holiday = holiday, modifier = Modifier.alignBy { (it.measuredHeight * SEAT).roundToInt() })
         Spacer(Modifier.width(14.dp))
         Text(
             "Lounge",

@@ -36,3 +36,4 @@ android/app/src/main/assets/plugins/
 
 # Private working notes, logs and measurements: never part of the public tree
 workdir/
+__pycache__/

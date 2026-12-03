@@ -175,7 +175,9 @@ in a line what it does. What's new, the last row, has the notes of the version o
 every release before it, to step through a paragraph at a time, so nobody has to look a
 release up to learn what it brought. The row reads New until the latest notes have been opened. Among them: turn the Stage off so the home opens on your rows, choose
 an app or an input that opens by itself when the TV starts, make the text or the tiles larger,
-hide the clock, and set how long OK is held before a tile's options open. The Screensaver sheet
+hide the clock, and set how long OK is held before a tile's options open. On a few days of the
+year the sofa in the top bar dresses for the day, with a pumpkin on Halloween, a Santa hat at
+Christmas and fireworks at New Year among them, and Look has a switch for that too. The Screensaver sheet
 sets how long the TV waits before the screensaver starts, which needs Power Setup.
 
 **Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,

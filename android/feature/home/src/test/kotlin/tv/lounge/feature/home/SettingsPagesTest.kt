@@ -179,6 +179,17 @@ class SettingsPagesTest {
     }
 
     @Test
+    fun holidayLogosAreOnUntilTheirRowTurnsThemOff() {
+        show(SettingsSection.Look, ui = Prefs.UiPrefs(holidayMarks = true))
+        try {
+            press("Holiday logos")
+            rule.waitUntil(5_000) { runBlocking { !prefs.all.first().holidayMarks } }
+        } finally {
+            runBlocking { prefs.setHolidayMarks(true) }
+        }
+    }
+
+    @Test
     fun theHomePageNamesWhatOpensAtStart() {
         show(SettingsSection.Home, ui = Prefs.UiPrefs(startAction = "open:app:tv.kodi", startTitle = "Kodi", showStage = false))
         shows("Kodi")

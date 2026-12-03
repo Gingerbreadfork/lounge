@@ -7,7 +7,8 @@ sofa-gradient.png  the same sofa on its indigo-to-orange gradient; only the grad
 gingerbreadfork.png  the maker's mark, white on black at 64 px
 
 Writes the adaptive launcher icon layers, the Android TV banner, the top-bar mark, the About
-page's sofa and maker's mark, the companion web icons and design/icon-512.png. Usage: python3 design/logo/make.py
+page's sofa and maker's mark, the companion web icons and design/icon-512.png, and the marks
+for holidays that holidays.py draws. Usage: python3 design/logo/make.py
 """
 import os
 
@@ -148,6 +149,18 @@ def web_icons(pre, gradient):
         save(img.convert("RGB"), *path)
 
 
+def holiday_marks(pre):
+    """The top bar's mark and the About page's for each holiday, taller than the sofa by the sky over it."""
+    import holidays
+    for name in holidays.HOLIDAYS:
+        marked = holidays.render(pre, name)
+        for density in ("xhdpi", "xxhdpi", "xxxhdpi"):
+            save(sofa_at(marked, round(56 * DENSITIES[density])), DESIGN_RES, f"drawable-{density}", f"mark_holiday_{name}.png")
+        # The large one is kept as WebP, which holds its soft shading in a tenth of the bytes.
+        path = os.path.join(DESIGN_RES, "drawable-nodpi", f"mark_holiday_{name}_large.webp")
+        sofa_at(marked, 672).save(path, "WEBP", quality=92, method=6)
+
+
 def main():
     pre = load_sofa()
     gradient = fit_gradient()
@@ -155,6 +168,7 @@ def main():
     banner(pre, gradient)
     top_bar_mark(pre)
     about_page(pre)
+    holiday_marks(pre)
     web_icons(pre, gradient)
     save(sofa_at(pre, 264), COMPANION, "mark.png")
     save(sofa_at(pre, 480), ROOT, "docs", "logo.png")

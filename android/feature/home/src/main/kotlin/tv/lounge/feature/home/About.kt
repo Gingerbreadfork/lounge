@@ -57,7 +57,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.imageResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -256,11 +255,7 @@ internal fun Lockup(lamp: State<Float>) {
             drawSpill(SpillMask.soft, sofa, 640.dp.toPx(), 460.dp.toPx(), colors.houselight, 0.42f * colors.spillScale * lamp.value)
         },
     ) {
-        Image(
-            painterResource(tv.lounge.design.R.drawable.mark_sofa_large),
-            contentDescription = null,
-            modifier = Modifier.width(168.dp).alignBy { (it.measuredHeight * SEAT).roundToInt() },
-        )
+        SofaMark(168.dp, large = true, holiday = rememberHoliday(LocalHolidayMarks.current), modifier = Modifier.alignBy { (it.measuredHeight * SEAT).roundToInt() })
         Spacer(Modifier.width(42.dp))
         Text(
             "Lounge",

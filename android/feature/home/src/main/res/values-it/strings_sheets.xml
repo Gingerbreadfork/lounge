@@ -211,6 +211,8 @@
     <string name="sheets_tile_size_subtitle">Quanto sono grandi i riquadri di ogni riga</string>
     <string name="sheets_clock_title">Orologio</string>
     <string name="sheets_clock_subtitle">L\'ora nell\'angolo in alto</string>
+    <string name="sheets_holiday_title">Loghi delle feste</string>
+    <string name="sheets_holiday_subtitle">Il divano si veste a festa per alcuni giorni dell\'anno, come Halloween e Natale</string>
     <string name="sheets_screensaver_subtitle">Cosa compare quando la TV resta inutilizzata, e dopo quanto</string>
     <string name="sheets_reduce_motion_subtitle">Meno movimento quando le cose si aprono e cambiano</string>
     <string name="sheets_hold_time_title">Tempo di pressione di OK</string>

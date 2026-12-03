@@ -82,6 +82,8 @@ class Prefs(private val context: Context) {
         val showStage: Boolean = true,
         /** Whether the top bar shows the time. */
         val showClock: Boolean = true,
+        /** Whether the mark dresses for a holiday on its day. */
+        val holidayMarks: Boolean = true,
         val holdTime: HoldTime = HoldTime.Normal,
         val textSize: TextSize = TextSize.Normal,
         /** Whether each row's tiles are drawn a size up. */
@@ -125,6 +127,7 @@ class Prefs(private val context: Context) {
             holdHints = p[HOLD_HINTS_ON] ?: true,
             showStage = p[SHOW_STAGE] ?: true,
             showClock = p[SHOW_CLOCK] ?: true,
+            holidayMarks = p[HOLIDAY_MARKS] ?: true,
             holdTime = named(p[HOLD_TIME], HoldTime.Normal),
             textSize = named(p[TEXT_SIZE], TextSize.Normal),
             largeTiles = p[LARGE_TILES] ?: false,
@@ -245,6 +248,7 @@ class Prefs(private val context: Context) {
 
     suspend fun setShowStage(on: Boolean) { context.dataStore.edit { it[SHOW_STAGE] = on } }
     suspend fun setShowClock(on: Boolean) { context.dataStore.edit { it[SHOW_CLOCK] = on } }
+    suspend fun setHolidayMarks(on: Boolean) { context.dataStore.edit { it[HOLIDAY_MARKS] = on } }
     suspend fun setHoldTime(time: HoldTime) { context.dataStore.edit { it[HOLD_TIME] = time.name } }
     suspend fun setTextSize(size: TextSize) { context.dataStore.edit { it[TEXT_SIZE] = size.name } }
     suspend fun setLargeTiles(on: Boolean) { context.dataStore.edit { it[LARGE_TILES] = on } }
@@ -333,6 +337,7 @@ class Prefs(private val context: Context) {
             HOLD_HINTS_ON.name to (p[HOLD_HINTS_ON] ?: true).toString(),
             SHOW_STAGE.name to (p[SHOW_STAGE] ?: true).toString(),
             SHOW_CLOCK.name to (p[SHOW_CLOCK] ?: true).toString(),
+            HOLIDAY_MARKS.name to (p[HOLIDAY_MARKS] ?: true).toString(),
             HOLD_TIME.name to named(p[HOLD_TIME], HoldTime.Normal).name,
             TEXT_SIZE.name to named(p[TEXT_SIZE], TextSize.Normal).name,
             LARGE_TILES.name to (p[LARGE_TILES] ?: false).toString(),
@@ -356,6 +361,7 @@ class Prefs(private val context: Context) {
             values[HOLD_HINTS_ON.name]?.toBooleanStrictOrNull()?.let { p[HOLD_HINTS_ON] = it }
             values[SHOW_STAGE.name]?.toBooleanStrictOrNull()?.let { p[SHOW_STAGE] = it }
             values[SHOW_CLOCK.name]?.toBooleanStrictOrNull()?.let { p[SHOW_CLOCK] = it }
+            values[HOLIDAY_MARKS.name]?.toBooleanStrictOrNull()?.let { p[HOLIDAY_MARKS] = it }
             values[LARGE_TILES.name]?.toBooleanStrictOrNull()?.let { p[LARGE_TILES] = it }
             values[HOLD_TIME.name]?.takeIf { name -> HoldTime.entries.any { it.name == name } }?.let { p[HOLD_TIME] = it }
             values[TEXT_SIZE.name]?.takeIf { name -> TextSize.entries.any { it.name == name } }?.let { p[TEXT_SIZE] = it }
@@ -389,6 +395,7 @@ class Prefs(private val context: Context) {
         const val KEY_HOLD_HINTS = "hold_hints"
         const val KEY_SHOW_STAGE = "show_stage"
         const val KEY_SHOW_CLOCK = "show_clock"
+        const val KEY_HOLIDAY_MARKS = "holiday_marks"
         const val KEY_HOLD_TIME = "hold_time"
         const val KEY_TEXT_SIZE = "text_size"
         const val KEY_LARGE_TILES = "large_tiles"
@@ -428,6 +435,7 @@ class Prefs(private val context: Context) {
         private val HOLD_HINTS_ON = booleanPreferencesKey(KEY_HOLD_HINTS)
         private val SHOW_STAGE = booleanPreferencesKey(KEY_SHOW_STAGE)
         private val SHOW_CLOCK = booleanPreferencesKey(KEY_SHOW_CLOCK)
+        private val HOLIDAY_MARKS = booleanPreferencesKey(KEY_HOLIDAY_MARKS)
         private val HOLD_TIME = stringPreferencesKey(KEY_HOLD_TIME)
         private val TEXT_SIZE = stringPreferencesKey(KEY_TEXT_SIZE)
         private val LARGE_TILES = booleanPreferencesKey(KEY_LARGE_TILES)

@@ -232,6 +232,20 @@ word is set larger against the sofa than on the banner. The gradient belongs to 
 appears elsewhere in the UI. Never outline it, never flip it, never recolour it, never put text
 on it, and never show it smaller than 36 dp wide.
 
+On a few days of the year the sofa dresses for the day, in the top bar and on the About page
+and nowhere else: fireworks over it on New Year's Eve and New Year's Day, two red lanterns hung
+over it on the first day of the lunar year, a heart cushion on Valentine's Day, three painted
+eggs on Easter Sunday, a carved pumpkin on Halloween, three clay lamps burning along the top of
+its back on Diwali, and a Santa hat on the corner of its back on Christmas Eve and Christmas
+Day. Easter and Diwali are worked out for each year, Diwali as the evening of its new moon in
+India, and the lunar year's first day is taken from the published dates. The day is the TV's own date, and the mark changes at
+midnight. The sofa itself is never touched: `design/logo/holidays.py` draws each thing in the
+sofa's manner, soft and lit from the upper left, and lays it on or behind the sofa's picture.
+A dressed mark is taller than the plain one by the sky over the sofa, but takes the plain
+one's room, so the word beside it and everything under it stay where they are. The launcher
+icon, the banner and the phone's icon stay plain. Look has a switch, Holiday logos, which is
+on until it is turned off.
+
 ## 6. Focus and motion
 
 ### 6.1 Brightness states (house lights)

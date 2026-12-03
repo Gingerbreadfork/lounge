@@ -711,6 +711,16 @@ fun QuickSettingsSheet(
                     onCycle = { save { setShowClock(!ui.showClock) } },
                 )
                 SheetRow(
+                    icon = SettingsGlyphs.Sofa,
+                    title = stringResource(R.string.sheets_holiday_title),
+                    subtitle = stringResource(R.string.sheets_holiday_subtitle),
+                    subtitleLines = WHOLE,
+                    value = if (ui.holidayMarks) on else off,
+                    accent = if (ui.holidayMarks) colors.signal else colors.dust,
+                    onClick = { save { setHolidayMarks(!ui.holidayMarks) } },
+                    onCycle = { save { setHolidayMarks(!ui.holidayMarks) } },
+                )
+                SheetRow(
                     icon = LoungeIcons.Frame,
                     title = stringResource(DesignR.string.common_screensaver),
                     subtitle = stringResource(R.string.sheets_screensaver_subtitle),

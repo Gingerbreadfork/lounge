@@ -211,6 +211,8 @@
     <string name="sheets_tile_size_subtitle">El tamaño de las tarjetas de cada fila</string>
     <string name="sheets_clock_title">Reloj</string>
     <string name="sheets_clock_subtitle">La hora en la esquina superior</string>
+    <string name="sheets_holiday_title">Logos festivos</string>
+    <string name="sheets_holiday_subtitle">El sofá se viste para unos pocos días del año, como Halloween y Navidad</string>
     <string name="sheets_screensaver_subtitle">Lo que aparece cuando nadie usa la TV, y al cabo de cuánto</string>
     <string name="sheets_reduce_motion_subtitle">Menos movimiento al abrir y cambiar cosas</string>
     <string name="sheets_hold_time_title">Tiempo de pulsación de OK</string>

@@ -148,7 +148,11 @@ class MainActivity : ComponentActivity() {
                     visuals = visuals,
                     textScale = uiPrefs.textSize.scale,
                 ) {
-                    CompositionLocalProvider(LocalUiSounds provides soundsState.value, tv.lounge.feature.home.LocalLargeTiles provides uiPrefs.largeTiles) {
+                    CompositionLocalProvider(
+                        LocalUiSounds provides soundsState.value,
+                        tv.lounge.feature.home.LocalLargeTiles provides uiPrefs.largeTiles,
+                        tv.lounge.feature.home.LocalHolidayMarks provides uiPrefs.holidayMarks,
+                    ) {
                         HomeScreen(core = core, platform = platform, prefs = prefs, uiPrefs = uiPrefs, power = power, updates = updates, notifications = NotificationFeed)
                     }
                 }

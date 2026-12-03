@@ -72,6 +72,7 @@ class PhoneSettings(
                 choice(Prefs.KEY_TEXT_SIZE, R.string.sheets_text_size_title, R.string.sheets_text_size_subtitle, sizes),
                 choice(Prefs.KEY_LARGE_TILES, R.string.sheets_tile_size_title, R.string.sheets_tile_size_subtitle, listOf("false" to sizes[0].second, "true" to sizes[1].second)),
                 switch(Prefs.KEY_SHOW_CLOCK, R.string.sheets_clock_title, R.string.sheets_clock_subtitle),
+                switch(Prefs.KEY_HOLIDAY_MARKS, R.string.sheets_holiday_title, R.string.sheets_holiday_subtitle),
                 choice(Prefs.KEY_LITE_MODE, R.string.sheets_lite_title, R.string.sheets_lite_on, following(R.string.sheets_automatic)),
                 choice(Prefs.KEY_REDUCED_MOTION, R.string.sheets_reduce_motion_title, R.string.sheets_reduce_motion_subtitle, following(R.string.sheets_follow_system)),
             ),

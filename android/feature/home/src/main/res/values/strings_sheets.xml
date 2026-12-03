@@ -265,6 +265,9 @@
     <string name="sheets_tile_size_subtitle">How large the tiles in each row are</string>
     <string name="sheets_clock_title">Clock</string>
     <string name="sheets_clock_subtitle">The time in the top corner</string>
+    <!-- A switch under Look: on a holiday the sofa in the top bar wears something for the day. -->
+    <string name="sheets_holiday_title">Holiday logos</string>
+    <string name="sheets_holiday_subtitle">The sofa dresses up for a few days of the year, such as Halloween and Christmas</string>
     <string name="sheets_screensaver_subtitle">What shows when the TV is left alone, and how soon</string>
     <string name="sheets_reduce_motion_subtitle">Less movement as things open and change</string>
     <!-- A setting for how long the OK button must be held down before it counts as a hold. -->

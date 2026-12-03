@@ -201,6 +201,8 @@
     <string name="sheets_tile_size_subtitle">Hoe groot de tegels in elke rij zijn</string>
     <string name="sheets_clock_title">Klok</string>
     <string name="sheets_clock_subtitle">De tijd in de bovenhoek</string>
+    <string name="sheets_holiday_title">Feestlogo\'s</string>
+    <string name="sheets_holiday_subtitle">De bank kleedt zich aan voor een paar dagen per jaar, zoals Halloween en Kerstmis</string>
     <string name="sheets_screensaver_subtitle">Wat verschijnt als de tv even niet wordt gebruikt, en hoe snel</string>
     <string name="sheets_reduce_motion_subtitle">Minder beweging als dingen openen en veranderen</string>
     <string name="sheets_hold_time_title">Vasthoudtijd voor OK</string>
