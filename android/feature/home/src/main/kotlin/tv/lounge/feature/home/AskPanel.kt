@@ -41,7 +41,10 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -80,7 +83,10 @@ private sealed interface AskTurn {
 
     data class Thinking(override val said: String, val step: AskStep) : AskTurn
     data class Answered(override val said: String, val answer: AskAnswer, val spoken: Boolean) : AskTurn
-    data class Failed(override val said: String, val why: String?) : AskTurn
+    /** [doing] once the person has said yes and it is being done, when no further press counts. */
+    data class Confirming(override val said: String, val deed: AskDeed, val doing: Boolean = false) : AskTurn
+    /** No answer came, or with [undone] something the person said yes to could not be done. */
+    data class Failed(override val said: String, val why: String?, val undone: Boolean = false) : AskTurn
 }
 
 /**
@@ -154,7 +160,9 @@ internal class AskVoice(private val context: Context) {
  * answer is a sentence, or a few things from this TV to open, and something done ends the panel
  * with a word in the corner.
  *
- * [heard] is a question the TV's own listening screen already took, which is asked at once.
+ * [heard] is a question already taken elsewhere, which is asked at once: by the TV's own
+ * listening screen, or typed, in which case [heardSpoken] is false and its answer is not read out.
+ * Switching something, the sleep timer and the TV's controls are asked about before they are done.
  * [examples] are questions to try, shown while nothing has been said. [quiet] says whether
  * nothing is playing, so an answer may be read out when [aloud].
  */
@@ -164,6 +172,7 @@ internal fun AskPanel(
     visibleState: MutableTransitionState<Boolean>,
     session: AskSession,
     heard: String?,
+    heardSpoken: Boolean,
     listensHere: Boolean,
     examples: List<String>,
     aloud: Boolean,
@@ -200,6 +209,7 @@ internal fun AskPanel(
                 is AskAnswer.Open -> opened.value(answer.things)
                 is AskAnswer.Did -> did.value(answer.words)
                 is AskAnswer.Failed -> turn = AskTurn.Failed(said, answer.why)
+                is AskAnswer.Confirm -> turn = AskTurn.Confirming(said, answer.deed)
                 is AskAnswer.Told, is AskAnswer.Here -> {
                     turn = AskTurn.Answered(said, answer, spoken)
                     val words = if (answer is AskAnswer.Told) answer.words else (answer as AskAnswer.Here).words
@@ -208,6 +218,22 @@ internal fun AskPanel(
             }
         }
     }
+
+    /** Does what the person has just said yes to, once however often yes is pressed. */
+    fun carryOut(asked: AskTurn.Confirming) {
+        if (asked.doing) return
+        turn = asked.copy(doing = true)
+        job = scope.launch {
+            when (val done = session.carryOut(asked.deed)) {
+                is AskAnswer.Open -> opened.value(done.things)
+                is AskAnswer.Did -> did.value(done.words)
+                else -> turn = AskTurn.Failed(asked.said, (done as? AskAnswer.Failed)?.why, undone = true)
+            }
+        }
+    }
+
+    /** Whether something the person said yes to is under way, which Back and Cancel then leave be. */
+    fun doing() = (turn as? AskTurn.Confirming)?.doing == true
 
     val leaving = !visibleState.targetState
     // Until a question the TV's own screen took has been asked, the panel does not listen for another.
@@ -223,7 +249,7 @@ internal fun AskPanel(
     // What the TV's own screen heard is asked as the panel opens.
     LaunchedEffect(Unit) {
         waitsOnHeard = false
-        heard?.let { ask(it, spoken = true) }
+        heard?.let { ask(it, spoken = heardSpoken) }
     }
 
     fun askAgain() {
@@ -250,9 +276,11 @@ internal fun AskPanel(
         visibleState,
         pane = stringResource(R.string.ask_title),
         onDismiss = {
-            voice.stop()
-            job?.cancel()
-            onDismiss()
+            if (!doing()) {
+                voice.stop()
+                job?.cancel()
+                onDismiss()
+            }
         },
         width = width,
         light = light,
@@ -327,29 +355,85 @@ internal fun AskPanel(
                         LoungeButton(stringResource(R.string.ask_close), onClick = onDismiss, kind = ButtonKind.Secondary)
                     }
                 }
-                Spacer(Modifier.height(24.dp))
-                val model = session.model
-                Text(
-                    if (model != null) stringResource(R.string.ask_byline_model, model) else stringResource(R.string.ask_byline),
-                    style = LoungeTheme.typography.caption,
-                    color = colors.dust,
-                )
+                Byline(session.model)
                 LaunchedEffect(answer) { firstFocus.requestWhenReady() }
+            }
+            is AskTurn.Confirming -> {
+                Said(now.said, marked = true)
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    if (now.doing) stringResource(R.string.voice_starting) else confirmQuestion(now.deed),
+                    style = LoungeTheme.typography.headline,
+                    color = colors.limelight,
+                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                )
+                Spacer(Modifier.height(32.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    LoungeButton(stringResource(R.string.ask_confirm_yes), onClick = { carryOut(now) }, focusRequester = firstFocus)
+                    LoungeButton(stringResource(DesignR.string.common_cancel), onClick = { if (!now.doing) onDismiss() }, kind = ButtonKind.Secondary)
+                }
+                Byline(session.model)
+                LaunchedEffect(now.deed) { firstFocus.requestWhenReady() }
             }
             is AskTurn.Failed -> {
                 Said(now.said, marked = false)
                 Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.ask_failed_title), style = LoungeTheme.typography.headline, color = colors.limelight, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+                Text(
+                    stringResource(if (now.undone) R.string.ask_undone_title else R.string.ask_failed_title),
+                    style = LoungeTheme.typography.headline,
+                    color = colors.limelight,
+                    modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                )
                 Spacer(Modifier.height(10.dp))
-                Text(now.why ?: stringResource(R.string.ask_failed_body), style = LoungeTheme.typography.body, color = colors.dust)
+                Text(now.why ?: stringResource(if (now.undone) R.string.ask_undone_body else R.string.ask_failed_body), style = LoungeTheme.typography.body, color = colors.dust)
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LoungeButton(stringResource(DesignR.string.common_try_again), onClick = { ask(now.said, spoken = false) }, focusRequester = firstFocus)
-                    LoungeButton(stringResource(R.string.ask_search_instead), onClick = { onSearch(now.said) }, kind = ButtonKind.Secondary)
+                    // Searching would not do what was asked for, so a thing left undone offers only to close.
+                    if (now.undone) {
+                        LoungeButton(stringResource(R.string.ask_close), onClick = onDismiss, kind = ButtonKind.Secondary)
+                    } else {
+                        LoungeButton(stringResource(R.string.ask_search_instead), onClick = { onSearch(now.said) }, kind = ButtonKind.Secondary)
+                    }
                 }
                 LaunchedEffect(now) { firstFocus.requestWhenReady() }
             }
         }
+    }
+}
+
+/** Says under an answer that an AI wrote it, and which model where that is known. */
+@Composable
+private fun Byline(model: String?) {
+    Spacer(Modifier.height(24.dp))
+    Text(
+        if (model != null) stringResource(R.string.ask_byline_model, model) else stringResource(R.string.ask_byline),
+        style = LoungeTheme.typography.caption,
+        color = LoungeTheme.colors.dust,
+    )
+}
+
+/** What the person is asked before Ask AI does [deed]. A lamp is asked about by what the press would do to it. */
+@Composable
+private fun confirmQuestion(deed: AskDeed): String {
+    val resources = LocalResources.current
+    return when (deed) {
+        is AskDeed.Switch -> {
+            val names = spokenList(resources, deed.things.map { it.tile.title })
+            val one = deed.things.singleOrNull()?.tile
+            stringResource(
+                when {
+                    one == null -> R.string.ask_confirm_switch
+                    one.on == true -> R.string.ask_confirm_turn_off
+                    one.on == false -> R.string.ask_confirm_turn_on
+                    // One thing that is neither on nor off, such as a scene, is run.
+                    else -> R.string.ask_confirm_run
+                },
+                names,
+            )
+        }
+        is AskDeed.Sleep -> if (deed.minutes == 0) stringResource(R.string.ask_confirm_sleep_off) else pluralStringResource(R.plurals.ask_confirm_sleep, deed.minutes, deed.minutes)
+        is AskDeed.Tv -> stringResource(R.string.ask_confirm_tv, deed.control.label)
     }
 }
 
@@ -453,16 +537,16 @@ private fun AnswerTiles(things: List<AskThing>, sizes: List<DpSize>, firstFocus:
     }
 }
 
-/** A question to try, as a row to press. */
+/** A question to try or to ask, as a row to press. With [icon] it wears a glyph that lights with focus. */
 @Composable
-private fun AskLine(text: String, onClick: () -> Unit) {
+internal fun AskLine(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, onClick: () -> Unit) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
     val glowAlpha = LoungeTheme.visuals.glowAlpha
     var focused by remember { mutableStateOf(false) }
     val lift = animateFloatAsState(if (focused) 1f else 0f, if (focused) motion.snap() else motion.settle(), label = "askLine")
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .lightGlow(colors.houselight, { lift.value * glowAlpha * 0.5f }, cornerRadius = 12.dp)
@@ -478,7 +562,9 @@ private fun AskLine(text: String, onClick: () -> Unit) {
             .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = if (focused) colors.houselight else colors.dust, modifier = Modifier.size(28.dp))
         Text(text, style = LoungeTheme.typography.body, color = colors.limelight, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

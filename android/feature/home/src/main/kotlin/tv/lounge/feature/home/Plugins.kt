@@ -434,7 +434,7 @@ private fun StatusLine(p: PluginInfo) {
     val (text, color) = when {
         p.enabled && p.lastError != null -> p.lastError!! to colors.ember
         // The plugin that reaches an AI model brings no items, so it says its server answered.
-        p.enabled && p.lastRefreshMs != null && ASSISTANT_KIND in p.kinds && p.items == 0u ->
+        p.enabled && p.lastRefreshMs != null && p.kinds.all { it == ASSISTANT_KIND } && p.items == 0u ->
             stringResource(R.string.plugins_assistant_answered, Words.ago(LocalResources.current, System.currentTimeMillis() - p.lastRefreshMs!!)) to colors.signal
         p.enabled && p.lastRefreshMs != null ->
             pluralStringResource(R.plurals.plugins_items_refreshed, p.items.toInt(), p.items.toInt(), Words.ago(LocalResources.current, System.currentTimeMillis() - p.lastRefreshMs!!)) to colors.signal

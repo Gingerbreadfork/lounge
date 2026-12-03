@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -18,40 +19,57 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tv.lounge.core.AskStatus
 import tv.lounge.core.CoreClient
 import tv.lounge.core.PluginInfo
+import tv.lounge.core.PluginSheet
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.design.sounds
 import tv.lounge.platform.Prefs
 
-/** The plugin that answers Ask AI: the one turned on, or the one Lounge comes with. */
-internal fun assistantOf(plugins: List<PluginInfo>): PluginInfo? {
-    val able = plugins.filter { ASSISTANT_KIND in it.kinds }
-    return able.firstOrNull { it.enabled && it.configured } ?: able.firstOrNull { it.enabled } ?: able.firstOrNull { it.id == ASK_PLUGIN } ?: able.firstOrNull()
-}
-
-/** Whether Ask AI can answer: a plugin for it is on and has what it needs. */
-internal fun askReady(plugins: List<PluginInfo>): Boolean = plugins.any { ASSISTANT_KIND in it.kinds && it.enabled && it.configured }
+/** Whether a plugin's only job is answering Ask AI, so it is on only while Ask AI is. */
+private fun PluginInfo.onlyAnswers(): Boolean = kinds.all { it == ASSISTANT_KIND }
 
 /**
- * Ask AI in Settings. It is off until turned on here, which turns on the plugin that reaches the
- * AI model, and it says where the questions go. What it may do beyond finding and opening things
- * is one switch each.
+ * The plugins that could answer Ask AI now: those made for it, and any other that is on and set
+ * up, such as one for a home that has an assistant of its own. The one Lounge comes with is first.
+ */
+internal fun answerers(plugins: List<PluginInfo>): List<PluginInfo> =
+    plugins.filter { ASSISTANT_KIND in it.kinds && (it.onlyAnswers() || (it.enabled && it.configured)) }.sortedBy { it.id != ASK_PLUGIN }
+
+/** Whether Ask AI is on: a plugin has been chosen to answer and is itself on. */
+internal fun askOn(status: AskStatus, plugins: List<PluginInfo>): Boolean = answerers(plugins).any { it.id == status.plugin && it.enabled }
+
+/** The sheet each assistant last described for choosing a model, by plugin. */
+private val lastChoice = HashMap<String, PluginSheet>()
+
+/**
+ * Ask AI in Settings. It is off until turned on here, which chooses the plugin that answers, and
+ * it says where the questions go. What it may do beyond finding and opening things is one switch
+ * each.
  */
 @Composable
-internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
+internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel: (String) -> Unit, onChoose: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sounds = LoungeTheme.sounds
-    var plugin by remember { mutableStateOf<PluginInfo?>(null) }
+    var able by remember { mutableStateOf<List<PluginInfo>>(emptyList()) }
+    var status by remember { mutableStateOf(AskStatus(null, false, false)) }
     var loaded by remember { mutableStateOf(false) }
+    // Who would answer if Ask AI were turned on, chosen while it is off.
+    var picked by remember { mutableStateOf<String?>(null) }
+    suspend fun read() {
+        val (plugins, chosen) = withContext(Dispatchers.IO) { answerers(core.plugins()) to core.askStatus() }
+        able = plugins
+        status = chosen
+        loaded = true
+    }
     WhileStarted {
         while (true) {
-            plugin = withContext(Dispatchers.IO) { assistantOf(core.plugins()) }
-            loaded = true
+            read()
             delay(1500)
         }
     }
@@ -59,15 +77,22 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
     val on = stringResource(DesignR.string.common_on)
     val off = stringResource(DesignR.string.common_off)
     val fromModel = cameFrom is Overlay.PluginDetail
+    val fromChoice = cameFrom is Overlay.PluginSheet
 
     SheetHeading(stringResource(R.string.ask_title), stringResource(R.string.ask_sheet_subtitle))
     if (!loaded) return
-    val p = plugin
+    val p = able.firstOrNull { it.id == status.plugin && it.enabled } ?: able.firstOrNull { it.id == picked } ?: able.firstOrNull()
     if (p == null) {
         Text(stringResource(R.string.ask_no_plugin), style = LoungeTheme.typography.meta, color = colors.dust)
         return
     }
-    val enabled = p.enabled
+    val enabled = p.id == status.plugin && p.enabled
+    /** Has [plugin] answer from now on, and lets go of [before] when answering was all it did. */
+    suspend fun answerWith(plugin: PluginInfo, before: PluginInfo?) = withContext(Dispatchers.IO) {
+        core.setAskPlugin(plugin.id)
+        if (!plugin.enabled) core.setPluginEnabled(plugin.id, true)
+        if (before != null && before.id != plugin.id && before.onlyAnswers()) core.setPluginEnabled(before.id, false)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SheetRow(
             icon = LoungeIcons.Mic,
@@ -85,19 +110,47 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
             onClick = {
                 sounds?.tick()
                 scope.launch {
-                    withContext(Dispatchers.IO) { core.setPluginEnabled(p.id, !enabled) }
-                    plugin = withContext(Dispatchers.IO) { assistantOf(core.plugins()) }
+                    if (enabled) {
+                        withContext(Dispatchers.IO) {
+                            core.setAskPlugin(null)
+                            if (p.onlyAnswers()) core.setPluginEnabled(p.id, false)
+                        }
+                    } else {
+                        answerWith(p, null)
+                    }
+                    read()
                     // Turned on with nowhere to ask yet, the next step is saying where.
                     if (!enabled && !p.configured) onModel(p.id)
                 }
             },
-            focusRequester = firstFocus.takeIf { !fromModel },
+            focusRequester = firstFocus.takeIf { !fromModel && !fromChoice },
         )
+        // More than one plugin can answer once a home with an assistant of its own is connected.
+        if (able.size > 1) {
+            SheetRow(
+                icon = LoungeIcons.Refresh,
+                title = stringResource(R.string.ask_answerer_title),
+                subtitle = stringResource(R.string.ask_answerer_about),
+                subtitleLines = WHOLE,
+                value = p.name,
+                accent = if (enabled) colors.signal else colors.dust,
+                onClick = {
+                    sounds?.tick()
+                    val next = able[(able.indexOf(p) + 1) % able.size]
+                    picked = next.id
+                    scope.launch {
+                        if (enabled) answerWith(next, p)
+                        read()
+                        if (enabled && !next.configured) onModel(next.id)
+                    }
+                },
+            )
+        }
         val problem = p.lastError?.takeIf { enabled }
         SheetRow(
             icon = SettingsGlyphs.Plugin,
-            title = stringResource(R.string.ask_model_title),
-            subtitle = problem ?: stringResource(R.string.ask_model_about),
+            title = p.name,
+            subtitle = problem ?: stringResource(if (p.id == ASK_PLUGIN) R.string.ask_model_about else R.string.ask_plugin_about),
             subtitleLines = WHOLE,
             value = stringResource(
                 when {
@@ -115,6 +168,22 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
             onClick = { onModel(p.id) },
             focusRequester = firstFocus.takeIf { fromModel },
         )
+        // A plugin that can list who or what answers describes a sheet for choosing between them.
+        // What it last described shows at once, so focus coming back from that sheet has its row to land on.
+        val choice by produceState(lastChoice[p.id].takeIf { enabled && p.configured }, p.id, enabled && p.configured, p.lastRefreshMs) {
+            value = if (enabled && p.configured) withContext(Dispatchers.IO) { core.pluginSheet(p.id, ASK_MODEL_SHEET).getOrNull() } else null
+            value?.let { lastChoice[p.id] = it } ?: lastChoice.remove(p.id)
+        }
+        choice?.let { sheet ->
+            SheetRow(
+                icon = SettingsGlyphs.Cog,
+                title = sheet.title,
+                subtitle = sheet.subtitle ?: stringResource(R.string.ask_choose_about),
+                subtitleLines = WHOLE,
+                onClick = { onChoose(p.id) },
+                focusRequester = firstFocus.takeIf { fromChoice },
+            )
+        }
     }
     SheetGroup(stringResource(R.string.ask_may_group))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -131,9 +200,17 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
                 scope.launch { prefs.set(!isOn) }
             },
         )
-        switch(SettingsGlyphs.Scene, R.string.ask_switches_title, R.string.ask_switches_about, ui.askSwitches) { setAskSwitches(it) }
-        switch(LoungeIcons.Tv, R.string.ask_tv_title, R.string.ask_tv_about, ui.askTv) { setAskTv(it) }
+        // A service that answers alone is offered none of this TV's tools, so there is nothing to allow it.
+        if (!p.answersAlone) {
+            switch(SettingsGlyphs.Scene, R.string.ask_switches_title, R.string.ask_switches_about, ui.askSwitches) { setAskSwitches(it) }
+            switch(LoungeIcons.Tv, R.string.ask_tv_title, R.string.ask_tv_about, ui.askTv) { setAskTv(it) }
+        }
         switch(LoungeIcons.Volume, R.string.ask_aloud_title, R.string.ask_aloud_about, ui.askAloud) { setAskAloud(it) }
+        if (p.answersAlone) Text(stringResource(R.string.ask_alone_about, p.name), style = LoungeTheme.typography.meta, color = colors.dust)
     }
-    SheetFootnote(stringResource(R.string.ask_footnote_off), stringResource(R.string.ask_footnote_sent), stringResource(R.string.ask_footnote_wrong))
+    SheetFootnote(
+        stringResource(R.string.ask_footnote_off),
+        if (p.answersAlone) stringResource(R.string.ask_footnote_sent_alone, p.name) else stringResource(R.string.ask_footnote_sent),
+        stringResource(R.string.ask_footnote_wrong),
+    )
 }

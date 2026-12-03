@@ -182,6 +182,7 @@ private class JobMark(val icon: ImageVector?, val picture: (@Composable RowScope
 @Composable
 private fun markFor(snapshot: HomeSnapshot, action: String): JobMark {
     if (action == RemoteButtons.HOME) return JobMark(SettingsGlyphs.Home, null)
+    if (action == RemoteButtons.ASK) return JobMark(LoungeIcons.Mic, null)
     val tile = tileFor(snapshot, action)
     val app = tile?.id?.takeIf { it.startsWith("app:") }?.removePrefix("app:")
     return when {
@@ -295,15 +296,20 @@ fun RemoteButtonsSheet(
             buttons.forEach { button ->
                 key(button.key) {
                     val home = button.action == RemoteButtons.HOME
-                    val tile = if (home) null else tileFor(snapshot, button.action)
-                    val missing = !home && tile == null && snapshot.revision > 0uL
+                    val ask = button.action == RemoteButtons.ASK
+                    val tile = if (home || ask) null else tileFor(snapshot, button.action)
+                    val missing = !home && !ask && tile == null && snapshot.revision > 0uL
                     val mark = markFor(snapshot, button.action)
                     SheetRow(
                         icon = mark.icon,
                         leading = mark.picture,
                         title = buttonName(resources, button.key),
                         subtitle = stringResource(R.string.start_with_missing).takeIf { missing },
-                        value = if (home) stringResource(R.string.start_with_home) else tile?.title ?: button.title,
+                        value = when {
+                            home -> stringResource(R.string.start_with_home)
+                            ask -> stringResource(R.string.ask_title)
+                            else -> tile?.title ?: button.title
+                        },
                         accent = when {
                             !allowed -> colors.dust
                             missing -> colors.ember
@@ -387,6 +393,8 @@ fun RemoteButtonJobSheet(
     /** The job the button has now, or null while it does its own. */
     job: RemoteButton?,
     snapshot: HomeSnapshot,
+    /** Whether Ask AI is on, so a button may be given to it. */
+    askAi: Boolean,
     /** An action and the title it goes by, or nulls for the button's own job. */
     onChoose: (action: String?, title: String?) -> Unit,
     onOther: (RemoteKey) -> Unit,
@@ -400,7 +408,8 @@ fun RemoteButtonJobSheet(
     val chosen = job?.action
     val inputs = inputsOf(snapshot)
     val apps = snapshot.allApps
-    val known = chosen?.takeIf { it == RemoteButtons.HOME || tileFor(snapshot, it) != null }
+    val askTitle = stringResource(R.string.ask_title)
+    val known = chosen?.takeIf { it == RemoteButtons.HOME || it == RemoteButtons.ASK || tileFor(snapshot, it) != null }
     // A choice the TV does not have now is listed by the name it was chosen under, so it can be seen and changed.
     val missing = job?.title?.takeIf { chosen != null && known == null }
     HearButtons { other -> if (!other.sameButton(button)) onOther(other) }
@@ -424,6 +433,19 @@ fun RemoteButtonJobSheet(
             onClick = { sounds?.tick(); onChoose(RemoteButtons.HOME, homeTitle) },
             focusRequester = firstFocus.takeIf { chosen == RemoteButtons.HOME },
         )
+        // A button already given to Ask AI keeps its row while Ask AI is off, where it listens for a search.
+        if (askAi || chosen == RemoteButtons.ASK) {
+            SheetRow(
+                icon = LoungeIcons.Mic,
+                title = askTitle,
+                subtitle = stringResource(R.string.remote_buttons_job_ask_about),
+                subtitleLines = WHOLE,
+                value = inUse.takeIf { chosen == RemoteButtons.ASK },
+                accent = colors.signal,
+                onClick = { sounds?.tick(); onChoose(RemoteButtons.ASK, askTitle) },
+                focusRequester = firstFocus.takeIf { chosen == RemoteButtons.ASK },
+            )
+        }
         missing?.let { title ->
             SheetRow(
                 icon = LoungeIcons.Info,

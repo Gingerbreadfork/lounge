@@ -54,4 +54,5 @@
     <string name="remote_buttons_name_subtitles">Ondertiteling</string>
     <string name="remote_buttons_name_app">App-knop %1$d</string>
     <string name="remote_buttons_name_number">Knop %1$d</string>
+    <string name="remote_buttons_job_ask_about">Haalt Lounge naar voren en luistert naar je vraag</string>
 </resources>

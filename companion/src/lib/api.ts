@@ -56,7 +56,7 @@ export type NowPlaying = {
 export type Wallpaper = { artworkPath: string; title: string; subtitle?: string | null; source: string; framed?: boolean };
 export type Snapshot = { revision: number; generatedAtMs: number; stage: { spotlights: Spotlight[]; strip: Tile[] }; rows: Row[]; nowPlaying?: NowPlaying | null; wallpapers?: Wallpaper[] };
 /** The snapshot is null while the TV is shutting down. */
-export type State = { device: { name: string; model: string; version: string; tier: string; lang?: string }; snapshot: Snapshot | null };
+export type State = { device: { name: string; model: string; version: string; tier: string; lang?: string; ask?: boolean }; snapshot: Snapshot | null };
 /** One row the home could show: whether it is on, and one line on what it holds. */
 export type RowRef = { id: string; title: string; shown: boolean; chosen: boolean; count: number; detail: string };
 export type NamedRef = { id: string; title: string; iconPath?: string | null };
@@ -220,6 +220,8 @@ export const api = {
   tvControl: (id: string) => call<void>('POST', '/api/tv', { id }, undefined, CONTROL_WAIT_MS),
   launch: (pkg: string) => call<void>('POST', '/api/launch', { package: pkg }),
   search: (query: string) => call<void>('POST', '/api/search', { query }),
+  /** Asks Ask AI on the TV, where the answer shows. */
+  ask: (question: string) => call<void>('POST', '/api/ask', { question }),
   layout: () => call<Layout>('GET', '/api/layout'),
   setLayout: (l: LayoutPatch) => call<Layout>('PUT', '/api/layout', l),
   plugins: () => call<Plugin[]>('GET', '/api/plugins'),

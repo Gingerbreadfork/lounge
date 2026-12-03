@@ -76,6 +76,11 @@
   function search() {
     sendText(t('Searching the TV for “{query}”', { query: text.trim() }), (typed) => api.search(typed));
   }
+  // The answer shows on the TV, where what it offers can be opened.
+  function ask() {
+    sendText(t('Asked on the TV'), (typed) => api.ask(typed));
+  }
+  let askAi = $derived(app.state?.device.ask === true);
   let link = $derived(text.trim().match(/^https?:\/\/\S+$/) ? text.trim() : null);
   function openLink() {
     if (!link) return;
@@ -156,10 +161,11 @@
       {:else}
         <!-- Translators: a button that types the text into the field open on the TV -->
         <button class="btn" onclick={send} disabled={!text.trim()}>{t('Type')}</button>
+        {#if askAi}<button class="btn" onclick={ask} disabled={!text.trim()}>{t('Ask AI')}</button>{/if}
         <button class="btn primary" onclick={search} disabled={!text.trim()}>{t('Search the TV')}</button>
       {/if}
     </div>
-    <p class="caption">{t('Paste a link to open it on the TV.')}</p>
+    <p class="caption">{askAi ? t('Paste a link to open it on the TV, or type a question for Ask AI to answer there.') : t('Paste a link to open it on the TV.')}</p>
   </section>
 
   <section class="card type">
@@ -202,5 +208,5 @@
   .round.listening { background: var(--ember); border-color: var(--ember); animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 50% { transform: scale(1.08); } }
   @media (prefers-reduced-motion: reduce) { .round.listening { animation: none; } }
-  .type-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .type-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 </style>

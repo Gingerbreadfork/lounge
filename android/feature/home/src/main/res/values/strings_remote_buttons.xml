@@ -82,4 +82,6 @@
     <string name="remote_buttons_name_app">App button %1$d</string>
     <!-- A button Android has no name for. %1$d is a number that tells it from the others. -->
     <string name="remote_buttons_name_number">Button %1$d</string>
+    <!-- Under "Ask AI" among what a button may open. -->
+    <string name="remote_buttons_job_ask_about">Brings Lounge to the front and listens for your question</string>
 </resources>

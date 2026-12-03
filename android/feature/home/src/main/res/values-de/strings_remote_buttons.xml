@@ -54,4 +54,5 @@
     <string name="remote_buttons_name_subtitles">Untertitel</string>
     <string name="remote_buttons_name_app">App-Taste %1$d</string>
     <string name="remote_buttons_name_number">Taste %1$d</string>
+    <string name="remote_buttons_job_ask_about">Holt Lounge nach vorn und wartet auf deine Frage</string>
 </resources>

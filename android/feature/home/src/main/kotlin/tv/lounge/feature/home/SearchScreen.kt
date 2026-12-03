@@ -96,6 +96,8 @@ fun SearchScreen(
     pendingSpoken: Boolean = false,
     /** Starts the TV listening for a query, and is told what to give focus back to. Null on a TV that cannot listen. */
     onVoice: ((FocusRequester) -> Unit)? = null,
+    /** Hands what was typed to Ask AI, and is told what to give focus back to. Null while Ask AI is off. */
+    onAsk: ((String, FocusRequester) -> Unit)? = null,
     /** A tile's menu sits over the screen. */
     covered: Boolean = false,
     heldTileId: () -> String? = { null },
@@ -112,6 +114,7 @@ fun SearchScreen(
     val fieldFocus = remember { FocusRequester() }
     val speakFocus = remember { FocusRequester() }
     val clearFocus = remember { FocusRequester() }
+    val askFocus = remember { FocusRequester() }
     val openedSpoken = remember { pendingSpoken && pendingQuery != null && onVoice != null }
     // Set by a spoken query until focus has reached its first result.
     var landOnResults by remember { mutableStateOf(false) }
@@ -171,6 +174,8 @@ fun SearchScreen(
     val results: List<CoreRow> = remember(local, fromPlugins) { mergedResults(local, fromPlugins) }
     val recent: List<CoreRow> = remember(snapshot, titles) { recentlyOpened(snapshot, titles) }
     val shown = if (query.isBlank()) recent else results
+    // What was typed can be asked of the AI once it is more than a letter.
+    val asks = onAsk != null && query.trim().length >= 2
     // Not while a menu or the listening panel sits over the screen, which holds focus then.
     LaunchedEffect(landOnResults, results.firstOrNull()?.id, covered) {
         val first = results.firstOrNull() ?: return@LaunchedEffect
@@ -235,7 +240,9 @@ fun SearchScreen(
                                     // The keyboard keeps Down while it is up, so its search key is the way to the results.
                                     keyboardActions = KeyboardActions(onSearch = {
                                         keyboard?.hide()
-                                        shown.firstOrNull()?.let { row -> scope.launch { requester(row.id, 0).requestWhenReady() } }
+                                        val first = shown.firstOrNull()
+                                        // With nothing found, the way on is to ask.
+                                        scope.launch { if (first != null) requester(first.id, 0).requestWhenReady() else if (asks) askFocus.requestWhenReady() }
                                     }),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -319,6 +326,16 @@ fun SearchScreen(
                             fadeOutSpec = motion.timed(90),
                         ),
                     )
+                }
+                // Under what was found, so results keep the first place and a question still has somewhere to go.
+                if (asks && onAsk != null) {
+                    item(key = "ask") {
+                        AskLine(
+                            stringResource(R.string.ask_search_row, query.trim()),
+                            Modifier.padding(start = Dimens.safeX - 20.dp, top = 8.dp, bottom = 32.dp).width(900.dp).focusRequester(askFocus),
+                            icon = LoungeIcons.Mic,
+                        ) { onAsk(query.trim(), askFocus) }
+                    }
                 }
             }
         }

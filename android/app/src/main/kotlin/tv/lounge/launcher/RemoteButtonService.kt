@@ -82,7 +82,7 @@ class RemoteButtonService : AccessibilityService() {
     /** What [key] opens now, or null for a button left alone and for one whose app or input the TV no longer has. */
     private fun jobOf(key: RemoteKey): RemoteButton? {
         val button = RemoteButtons.find(buttons, key) ?: return null
-        if (button.action == RemoteButtons.HOME) return button
+        if (button.action == RemoteButtons.HOME || button.action == RemoteButtons.ASK) return button
         val snapshot = (application as LoungeApplication).coreOrNull?.snapshots?.value ?: return null
         return button.takeIf { snapshot.revision > 0uL && canStartWith(snapshot, it.action) }
     }
@@ -91,6 +91,11 @@ class RemoteButtonService : AccessibilityService() {
         if (button.action == RemoteButtons.HOME) {
             val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { startActivity(home) }.onFailure { Log.w(TAG, "a button did not open the home", it) }
+            return
+        }
+        if (button.action == RemoteButtons.ASK) {
+            val listen = Intent(MainActivity.ACTION_LISTEN).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { startActivity(listen) }.onFailure { Log.w(TAG, "a button did not start Lounge listening", it) }
             return
         }
         val core = (application as LoungeApplication).coreOrNull ?: return

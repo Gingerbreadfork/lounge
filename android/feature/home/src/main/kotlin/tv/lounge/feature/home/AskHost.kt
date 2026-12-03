@@ -6,6 +6,7 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.FocusRequester
@@ -18,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.lounge.core.CoreClient
@@ -31,15 +33,33 @@ import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerSetup
 import tv.lounge.power.PowerStatus
 
-/** Keeps the home told whether Ask AI can answer. It reads again when a sheet closes, where it may have been set up. */
+/**
+ * Keeps the home told whether Ask AI can answer. It reads again whenever what is open changes, and
+ * every couple of seconds while a sheet where Ask AI is set up is open, so the top bar follows.
+ */
 @Composable
 internal fun AskWatch(core: CoreClient, state: HomeState) {
     val scope = rememberCoroutineScope()
-    val sheetOpen = state.overlay != Overlay.None
-    LaunchedEffect(sheetOpen) { state.askReady = withContext(Dispatchers.IO) { askReady(core.plugins()) } }
+    val open = state.overlay
+    LaunchedEffect(open) {
+        do {
+            state.readAsk(core)
+            delay(2_000)
+        } while (open == Overlay.AskAi || open is Overlay.PluginDetail || open is Overlay.PluginSheet)
+    }
     // A phone may have set it up while another app was in front.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { state.askReady = withContext(Dispatchers.IO) { askReady(core.plugins()) } } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { state.readAsk(core) } }
 }
+
+/** Reads afresh whether Ask AI can answer, and whether what answers does so alone. */
+internal suspend fun HomeState.readAsk(core: CoreClient) {
+    val status = withContext(Dispatchers.IO) { core.askStatus() }
+    askReady = status.ready
+    askAlone = status.alone
+}
+
+/** How far ahead Ask AI is told of what is on TV. */
+private const val GUIDE_HOURS = 6u
 
 /** The TV's own controls through Power Setup, as Ask AI uses them. */
 private class PowerAskTv(private val power: PowerSetup, context: Context) : AskTv {
@@ -57,6 +77,21 @@ private class ResourceAskWords(private val resources: Resources) : AskWords {
     override fun sleepSet(minutes: Int): String = resources.getQuantityString(R.plurals.ask_did_sleep, minutes, minutes)
     override fun sleepOff(): String = resources.getString(R.string.ask_did_sleep_off)
     override fun ran(control: String): String = resources.getString(R.string.ask_did_tv, control)
+
+    override fun pressed(key: String): String = resources.getString(
+        when (key) {
+            "pause" -> R.string.ask_did_paused
+            "play" -> R.string.ask_did_playing
+            "next" -> R.string.ask_did_next
+            "previous" -> R.string.ask_did_previous
+            "stop" -> R.string.ask_did_stopped
+            "volume_up" -> R.string.ask_did_volume_up
+            "volume_down" -> R.string.ask_did_volume_down
+            else -> R.string.ask_did_mute
+        },
+    )
+
+    override val guide: String get() = resources.getString(DesignR.string.common_tv_guide)
 }
 
 /**
@@ -73,6 +108,8 @@ internal fun AskHost(
     prefs: Prefs,
     power: PowerSetup,
     listensHere: Boolean,
+    alone: Boolean,
+    onKey: (String) -> Unit,
     onTvScreen: (() -> Unit)?,
     onDone: (open: List<Tile>, say: String?) -> Unit,
     onSearch: (String) -> Unit,
@@ -101,34 +138,47 @@ internal fun AskHost(
             tv = if (power.status.value is PowerStatus.Ready) PowerAskTv(power, context) else null,
             words = ResourceAskWords(resources),
             language = language,
+            facts = { ids -> apart.async { core.facts(ids) }.await() },
+            guide = if ((core.snapshots.value.rows + core.snapshots.value.hiddenRows).any { it.id == "live" }) {
+                { apart.async { core.guide(System.currentTimeMillis(), GUIDE_HOURS) }.await() }
+            } else {
+                null
+            },
+            remote = AskRemote(onKey),
+            alone = alone,
         )
     }
     val continueExample = stringResource(R.string.ask_example_continue)
     val newExample = stringResource(R.string.ask_example_new)
     val openExample = core.snapshots.value.rows.firstOrNull { it.id == "apps" }?.tiles?.firstOrNull { it.id.startsWith("app:") }?.let { stringResource(R.string.ask_example_open, it.title) }
     // Settled as the panel opens, so the last showing does not vanish while it is being read.
-    val examples = remember(ask) { if (uiPrefs.askExamplesLeft > 0) listOfNotNull(continueExample, newExample, openExample) else emptyList() }
-    AskPanel(
-        language = uiPrefs.language,
-        visibleState = visibleState,
-        session = session,
-        heard = ask.heard,
-        listensHere = listensHere,
-        examples = examples,
-        aloud = uiPrefs.askAloud,
-        quiet = { core.snapshots.value.nowPlaying?.status != PlaybackStatus.PLAYING },
-        onTvScreen = onTvScreen,
-        onAsked = { scope.launch { prefs.useAskExample() } },
-        onOpen = { things ->
-            val switched = things.filter { it.switches }.map { it.tile.title }
-            onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, spokenList(resources, switched)))
-        },
-        // A tile the person pressed themselves needs no word about who pressed it.
-        onPressed = { thing -> onDone(listOf(thing.tile), null) },
-        onDid = { words -> onDone(emptyList(), words) },
-        onSearch = onSearch,
-        onDismiss = onDismiss,
-    )
+    // They are questions about this TV, which an assistant that answers alone knows nothing of.
+    val examples = remember(ask) { if (uiPrefs.askExamplesLeft > 0 && !alone) listOfNotNull(continueExample, newExample, openExample) else emptyList() }
+    // A panel still leaving when the next opens keeps nothing of the last question.
+    key(ask) {
+        AskPanel(
+            language = uiPrefs.language,
+            visibleState = visibleState,
+            session = session,
+            heard = ask.heard,
+            heardSpoken = !ask.typed,
+            listensHere = listensHere,
+            examples = examples,
+            aloud = uiPrefs.askAloud,
+            quiet = { core.snapshots.value.nowPlaying?.status != PlaybackStatus.PLAYING },
+            onTvScreen = onTvScreen,
+            onAsked = { scope.launch { prefs.useAskExample() } },
+            onOpen = { things ->
+                val switched = things.filter { it.switches }.map { it.tile.title }
+                onDone(things.map { it.tile }, if (switched.isEmpty()) null else resources.getString(R.string.ask_switched, spokenList(resources, switched)))
+            },
+            // A tile the person pressed themselves needs no word about who pressed it.
+            onPressed = { thing -> onDone(listOf(thing.tile), null) },
+            onDid = { words -> onDone(emptyList(), words) },
+            onSearch = onSearch,
+            onDismiss = onDismiss,
+        )
+    }
 }
 
 /** What the Settings list shows of Ask AI: whether it is on, once that is known, and the way to its sheet. */

@@ -10,8 +10,11 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
+import kotlinx.coroutines.CompletableDeferred
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -24,6 +27,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSpeechRecognizer
+import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.TileKind
 import tv.lounge.design.LoungeTheme
 
@@ -46,6 +50,8 @@ class AskPanelTest {
         override fun sleepSet(minutes: Int) = "Ask AI set the sleep timer for $minutes minutes"
         override fun sleepOff() = "off"
         override fun ran(control: String) = control
+        override fun pressed(key: String) = "pressed $key"
+        override val guide = "TV guide"
     }
 
     @Before
@@ -58,17 +64,24 @@ class AskPanelTest {
     private fun calls(name: String, args: JSONObject) = JSONObject().put("calls", JSONArray(listOf(JSONObject().put("id", "c0").put("name", name).put("arguments", args.toString()))))
 
     /** Shows the panel over a model that gives [replies] in turn, and fails once they run out. */
-    private fun show(vararg replies: JSONObject, examples: List<String> = emptyList(), tv: AskTv? = null, heard: String? = null) {
+    private fun show(
+        vararg replies: JSONObject,
+        examples: List<String> = emptyList(),
+        tv: AskTv? = null,
+        heard: String? = null,
+        over: HomeSnapshot = home,
+        may: AskMay = AskMay(tv = tv != null),
+    ) {
         val left = ArrayDeque(replies.toList())
         val session = AskSession(
             chat = { request ->
                 asked += JSONObject(request).getJSONArray("messages").let { it.getJSONObject(it.length() - 1).getString("text") }
                 left.removeFirstOrNull()?.let { Result.success(it.toString()) } ?: Result.failure(IllegalStateException("The AI model's server didn't answer at nas:11434."))
             },
-            snapshot = { home },
+            snapshot = { over },
             searchPlugins = { emptyList() },
             titles = testSearchTitles,
-            may = AskMay(tv = tv != null),
+            may = may,
             tv = tv,
             words = words,
             language = "en",
@@ -80,6 +93,7 @@ class AskPanelTest {
                     visibleState = MutableTransitionState(true),
                     session = session,
                     heard = heard,
+                    heardSpoken = true,
                     listensHere = true,
                     examples = examples,
                     aloud = false,
@@ -190,7 +204,83 @@ class AskPanelTest {
         }
         show(calls("sleep_timer", JSONObject().put("minutes", 30)), tv = tv)
         hear("turn off in half an hour")
+        // Nothing is done until the person says yes, which has focus.
+        rule.onNode(hasText("Set the sleep timer for 30 minutes?")).assertExists()
+        rule.onNode(hasText("AI answer")).assertExists()
+        assertEquals(null, did)
+        rule.onNode(isFocused()).assert(hasText("Yes, go ahead"))
+        press(Key.DirectionCenter)
         assertEquals("Ask AI set the sleep timer for 30 minutes", did)
+    }
+
+    @Test
+    fun yesCountsOnceHoweverOftenItIsPressed() {
+        var ran = 0
+        val finish = CompletableDeferred<Unit>()
+        val tv = object : AskTv {
+            override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))
+            override suspend fun run(id: String) {
+                ran++
+                finish.await()
+            }
+            override fun sleep(minutes: Int) = Unit
+        }
+        show(calls("tv", JSONObject().put("id", "sleep")), tv = tv)
+        hear("turn it all off")
+        press(Key.DirectionCenter)
+        // While it is being done, neither another yes nor Back counts.
+        rule.onNode(hasText("One moment…")).assertExists()
+        press(Key.DirectionCenter)
+        press(Key.Back)
+        assertEquals(0, closed)
+        rule.runOnIdle { finish.complete(Unit) }
+        rule.waitForIdle()
+        assertEquals(1, ran)
+        assertEquals("Everything off", did)
+    }
+
+    @Test
+    fun whatCouldNotBeDoneSaysSoAndOffersNoSearch() {
+        val tv = object : AskTv {
+            override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))
+            override suspend fun run(id: String) = error("The TV didn't answer.")
+            override fun sleep(minutes: Int) = Unit
+        }
+        show(calls("tv", JSONObject().put("id", "sleep")), tv = tv)
+        hear("turn it all off")
+        press(Key.DirectionCenter)
+        rule.onNode(hasText("That didn't work")).assertExists()
+        rule.onNode(hasText("The TV didn't answer.")).assertExists()
+        rule.onNode(hasText("Search for it instead")).assertDoesNotExist()
+        assertEquals(null, did)
+    }
+
+    @Test
+    fun aSceneIsAskedAboutAsSomethingToRun() {
+        val scene = testTile("plugin:ha:movie", title = "Movie time", kind = TileKind.COMPACT, glyph = "scene")
+        val room = testSnapshot(rows = listOf(testRow("plugin:ha:room", scene, title = "Living room", kind = TileKind.COMPACT)))
+        show(calls("open", JSONObject().put("id", "t1")), over = room, may = AskMay(switches = true))
+        hear("movie time")
+        rule.onNode(hasText("Run Movie time?")).assertExists()
+        press(Key.DirectionCenter)
+        assertEquals(listOf("plugin:ha:movie"), opened)
+    }
+
+    @Test
+    fun sayingNoToWhatAskAiWouldDoClosesThePanelWithNothingDone() {
+        val tv = object : AskTv {
+            override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))
+            override suspend fun run(id: String) = error("not to be run")
+            override fun sleep(minutes: Int) = Unit
+        }
+        show(calls("tv", JSONObject().put("id", "sleep")), tv = tv)
+        hear("turn it all off")
+        rule.onNode(hasText("TV controls: Everything off?")).assertExists()
+        press(Key.DirectionRight)
+        rule.onNode(isFocused()).assert(hasText("Cancel"))
+        press(Key.DirectionCenter)
+        assertEquals(1, closed)
+        assertEquals(null, did)
     }
 
     @Test
@@ -205,6 +295,45 @@ class AskPanelTest {
         rule.onNode(isFocused()).assert(hasText("Search for it instead"))
         press(Key.DirectionCenter)
         assertEquals("neon vigil", searched)
+    }
+
+    private fun showSearch(typed: String, askAi: Boolean, asked: (String) -> Unit = {}) {
+        rule.setContent {
+            LoungeTheme {
+                SearchScreen(
+                    snapshot = home,
+                    visibleState = MutableTransitionState(true),
+                    onTileFocused = { _, _ -> },
+                    onTileClick = {},
+                    onTileLongPress = { _, _, _, _ -> },
+                    onClose = {},
+                    pendingQuery = typed,
+                    onAsk = if (askAi) { words, _ -> asked(words) } else null,
+                )
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun whatIsTypedInSearchCanBeAskedOfTheAiOnceItIsOn() {
+        var words: String? = null
+        showSearch(" something with moths ", askAi = true) { words = it }
+        rule.onNode(hasText("Ask AI about “something with moths”")).performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals("something with moths", words)
+    }
+
+    @Test
+    fun searchOffersNoAskingWhileAskAiIsOff() {
+        showSearch("something with moths", askAi = false)
+        rule.onNode(hasText("Ask AI about", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun oneLetterIsNotAQuestion() {
+        showSearch("y", askAi = true)
+        rule.onNode(hasText("Ask AI about", substring = true)).assertDoesNotExist()
     }
 
     @Test

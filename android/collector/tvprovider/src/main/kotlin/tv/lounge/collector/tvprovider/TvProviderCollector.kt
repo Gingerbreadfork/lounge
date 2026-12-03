@@ -277,6 +277,9 @@ class TvProviderCollector internal constructor(private val context: Context, pri
                     thumbnailUri = p.thumbnailUri?.toString(),
                     logoUri = p.logoUri?.toString(),
                     intentUri = p.intentUri?.toString(),
+                    year = yearOf(p.releaseDate),
+                    genres = genresOf(p.genre, p.canonicalGenres),
+                    summary = summaryOf(p.longDescription, p.description),
                 )
             }
         }
@@ -335,6 +338,9 @@ class TvProviderCollector internal constructor(private val context: Context, pri
                     channelId = ch.id,
                     channelName = ch.displayName,
                     weight = p.weight,
+                    year = yearOf(p.releaseDate),
+                    genres = genresOf(p.genre, p.canonicalGenres),
+                    summary = summaryOf(p.longDescription, p.description),
                 )
             }
         }
@@ -492,6 +498,9 @@ class TvProviderCollector internal constructor(private val context: Context, pri
         val startMs: Long? = null,
         val endMs: Long? = null,
         val weight: Int = 0,
+        val year: Int? = null,
+        val genres: List<String> = emptyList(),
+        val summary: String? = null,
     ) {
         fun artUris(): List<String> = listOfNotNull(posterUri, thumbnailUri, logoUri)
 
@@ -521,10 +530,26 @@ class TvProviderCollector internal constructor(private val context: Context, pri
             startMs = startMs,
             endMs = endMs,
             weight = weight,
+            year = year,
+            genres = genres,
+            summary = summary,
         )
     }
 
     private companion object {
+        /** The year in a release date, which apps write as "2019" or "2019-05-01". */
+        fun yearOf(released: String?): Int? = released?.trim()?.take(4)?.toIntOrNull()
+
+        /** The genres an app names in its own words, or else the provider's fixed ones made readable. */
+        fun genresOf(named: String?, canonical: Array<String>?): List<String> {
+            val own = named.orEmpty().split(',', '/', '|').map { it.trim() }.filter { it.isNotEmpty() }
+            if (own.isNotEmpty()) return own.take(4)
+            return canonical.orEmpty().filter { it.isNotBlank() }.map { it.lowercase().replace('_', ' ').replaceFirstChar(Char::uppercase) }.take(4)
+        }
+
+        /** What an app says something is about: the longer text when it gives one. */
+        fun summaryOf(long: String?, short: String?): String? = (long?.takeIf { it.isNotBlank() } ?: short?.takeIf { it.isNotBlank() })?.trim()?.take(600)
+
         const val TAG = "LoungeTv"
         /** The provider's query parameters for a window of programmes. */
         const val PARAM_START_TIME = "start_time"

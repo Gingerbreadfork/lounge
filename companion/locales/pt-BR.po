@@ -1563,6 +1563,10 @@ msgid "Searching the TV for “{query}”"
 msgstr "Pesquisando “{query}” na TV"
 
 #: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Perguntado na TV"
+
+#: src/pages/Remote.svelte
 msgid "Nothing was heard. Press the microphone and speak."
 msgstr "Não deu para ouvir nada. Toque no microfone e fale."
 
@@ -1678,8 +1682,16 @@ msgid "Type"
 msgstr "Digitar"
 
 #: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Perguntar à IA"
+
+#: src/pages/Remote.svelte
 msgid "Search the TV"
 msgstr "Pesquisar na TV"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Cole um link para abri-lo na TV, ou digite uma pergunta para “Perguntar à IA” responder lá."
 
 #: src/pages/Remote.svelte
 msgid "Paste a link to open it on the TV."

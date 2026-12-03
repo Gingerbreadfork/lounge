@@ -42,6 +42,9 @@ object RemoteButtons {
     /** The action of a button that opens Lounge's home screen. */
     const val HOME = "home"
 
+    /** The action of a button that starts Lounge listening, for Ask AI or for voice search. */
+    const val ASK = "ask"
+
     /** Most buttons kept. A remote has fewer to spare. */
     const val MOST = 24
 

@@ -55,4 +55,5 @@
     <string name="remote_buttons_name_subtitles">Sottotitoli</string>
     <string name="remote_buttons_name_app">Tasto app %1$d</string>
     <string name="remote_buttons_name_number">Tasto %1$d</string>
+    <string name="remote_buttons_job_ask_about">Porta Lounge in primo piano e ascolta la tua domanda</string>
 </resources>

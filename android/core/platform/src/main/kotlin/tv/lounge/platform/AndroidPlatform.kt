@@ -35,6 +35,10 @@ sealed interface UiCommand {
     /** Open search with this query. */
     data class Search(val query: String) : UiCommand
     data object GoHome : UiCommand
+    /** Start listening, as the top bar's Speak or Ask AI button does. */
+    data object Listen : UiCommand
+    /** A question typed on the phone, for Ask AI to answer on the TV. */
+    data class Ask(val question: String) : UiCommand
     /** The update notice was pressed: install, confirm or ask for permission as the state needs. */
     data object InstallUpdate : UiCommand
     /** The All apps tile at the end of Your apps was pressed. */
@@ -147,6 +151,20 @@ class AndroidPlatform(private val context: Context) : Platform {
         _commands.tryEmit(UiCommand.GoHome)
     }
 
+    private val listenAsked = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** A remote button asked Lounge to listen. The asking is kept until the home takes it, which just after a start it is not yet there to do. */
+    fun listen() {
+        listenAsked.set(true)
+        _commands.tryEmit(UiCommand.Listen)
+    }
+
+    /** Whether listening has been asked for and not yet taken up. */
+    val listenWaits: Boolean get() = listenAsked.get()
+
+    /** Takes up the asking, once: true for the one who is to listen. */
+    fun takeListen(): Boolean = listenAsked.getAndSet(false)
+
     override fun switchInput(inputId: String) {
         val info = runCatching { context.getSystemService(android.media.tv.TvInputManager::class.java)?.getTvInputInfo(inputId) }.getOrNull()
         val uri = if (info != null && !info.isPassthroughInput) {
@@ -169,6 +187,7 @@ class AndroidPlatform(private val context: Context) : Platform {
             command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
             command.startsWith("plugin:") -> _commands.tryEmit(UiCommand.OpenPlugin(command.removePrefix("plugin:")))
             command.startsWith("search:") -> _commands.tryEmit(UiCommand.Search(command.removePrefix("search:")))
+            command.startsWith("ask:") -> _commands.tryEmit(UiCommand.Ask(command.removePrefix("ask:")))
             command.startsWith("setting:") || command.startsWith("notification:") -> phoneCommand(command)
             command.startsWith("alert:") -> {
                 val said = runCatching { org.json.JSONObject(command.removePrefix("alert:")) }.getOrNull() ?: throw PlatformException.Failed("Unknown control: alert")

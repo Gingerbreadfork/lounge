@@ -55,4 +55,5 @@
     <string name="remote_buttons_name_subtitles">Sous-titres</string>
     <string name="remote_buttons_name_app">Touche d’appli %1$d</string>
     <string name="remote_buttons_name_number">Touche %1$d</string>
+    <string name="remote_buttons_job_ask_about">Ramène Lounge au premier plan et écoute votre question</string>
 </resources>

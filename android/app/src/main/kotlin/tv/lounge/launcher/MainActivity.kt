@@ -162,6 +162,8 @@ class MainActivity : ComponentActivity() {
         afterFirstFrames(1) {
             uiSounds = UiSounds(this).also { soundsState.value = it }
         }
+        // Started by a remote button given to Ask AI, the home listens once it is there to.
+        if (intent?.action == ACTION_LISTEN) platform.listen()
         val fresh = core.snapshots.value.rows.isEmpty()
         afterFirstFrames(2) {
             pushPermissions()
@@ -341,7 +343,10 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.action == Intent.ACTION_MAIN) platform.goHome()
+        when (intent.action) {
+            Intent.ACTION_MAIN -> platform.goHome()
+            ACTION_LISTEN -> platform.listen()
+        }
     }
 
     private fun afterFirstFrames(frames: Int, block: () -> Unit) {
@@ -484,6 +489,8 @@ class MainActivity : ComponentActivity() {
         /** When the current activity instance started; the home screen logs its first composition against it. */
         @Volatile var activityStartedAt: Long = 0L
         const val COMPANION_PORT = CoreClient.COMPANION_PORT
+        /** Sent by a remote button given to Ask AI: come to the front and listen. */
+        const val ACTION_LISTEN = "tv.lounge.action.LISTEN"
         /** With less free space than this, the recovery screen says the storage is full. */
         private const val LOW_STORAGE_BYTES = 32L * 1024 * 1024
         /** Listings older than this are read again when the home comes back, changed or not. */

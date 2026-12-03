@@ -55,4 +55,5 @@
     <string name="remote_buttons_name_subtitles">Legendas</string>
     <string name="remote_buttons_name_app">Botão de app %1$d</string>
     <string name="remote_buttons_name_number">Botão %1$d</string>
+    <string name="remote_buttons_job_ask_about">Traz o Lounge para o primeiro plano e ouve sua pergunta</string>
 </resources>

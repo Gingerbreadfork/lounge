@@ -176,8 +176,8 @@ an app or an input that opens by itself when the TV starts, make the text or the
 hide the clock, and set how long OK is held before a tile's options open. The Screensaver sheet
 sets how long the TV waits before the screensaver starts, which needs Power Setup.
 
-**Remote buttons.** A button on the remote can open an app, an input or Lounge's home screen
-instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
+**Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,
+once it is on, Ask AI instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
 you want to change and choose what it opens. There are no key codes to look up, and the arrows,
 OK, Back, Home, volume and power always keep their jobs. Android asks you to allow this under
 Accessibility first, or Power Setup turns it on in one press. Lounge is told which buttons are
@@ -202,15 +202,26 @@ has one.
 **Ask AI.** Off unless you turn it on. Settings, Ask AI turns it on and takes you to where you
 say which AI model answers: one on your own network, such as Ollama, or an online service you
 hold a key for. The top bar's Speak then reads Ask AI, and what you say goes to that model
-together with what the home screen shows: the names of apps and titles and what their tiles
-say. Lamps and other things at home are left out until you let Ask AI switch them. It answers with a sentence, or with up to four
-things from this TV as tiles to open, and "open Netflix" simply opens it. Every answer is
-marked as an AI's and names the model, because a model can get things wrong. What you might ask
-next sits under the answer as buttons, so a second question needs no speaking. If the model
+together with what the home screen shows and what the apps on the TV say of their titles: the
+names of apps and titles, what their tiles say, and what a title is about and how long it runs.
+So "what is this about" gets an answer and not a guess. Lamps and other things at home are left
+out until you let Ask AI switch them. It answers with a sentence, or with up to four things
+from this TV as tiles to open, and "open Netflix" simply opens it. On a TV with channels it
+says what is on now and next, and it turns the volume up or down when asked. A question can be
+typed as well: Search has a row under its results that asks the AI about what is in the field,
+and the phone's Remote page has an Ask AI button that puts the answer on the TV. Every answer
+is marked as an AI's and names the model, because a model can get things wrong. What you might
+ask next sits under the answer as buttons, so a second question needs no speaking. If the model
 gives no answer, the panel says why and offers to search for the words instead. Switching
 things at home, the TV's controls and reading answers aloud are each a switch of their own in
-the same sheet, and each starts off. While Ask AI is off, nothing new leaves the TV, and
-Search keeps its own Speak either way.
+the same sheet, and each starts off. Even when they are on, Ask AI asks before it switches a
+lamp, sets the sleep timer or runs one of the TV's controls, and does it on your yes. The same
+sheet lists the server's models to choose from, with a test question that says how long the
+model took. With the Home Assistant plugin set up, the same sheet has a row, Answered by, that
+lets Home Assistant's own assistant answer in place of an AI model. It is sent only your words
+and nothing of the TV, so it cannot find or open things here, and what it switches in your home
+it switches by Home Assistant's rules, without asking on the TV first. While Ask AI is off,
+nothing new leaves the TV, and Search keeps its own Speak either way.
 
 **Screensaver.** Artwork from the Stage and the rows with a slow push-in, or one of nineteen
 abstract scenes drawn on the GPU in your theme's colours, or all of them in shuffled order.
@@ -267,7 +278,8 @@ the TV shows a fresh one as soon as it is used.
   the TV controls, which need Power Setup too: on a box plugged into a TV, wake the TV, turn it
   or everything off and switch its input, as the TV controls on the TV do; on a television,
   turn it off. The sleep timer is there as well, and a tap steps it on to its next time. Say it
-  on the TV shows a few words in the corner of the TV, over whatever is on.
+  on the TV shows a few words in the corner of the TV, over whatever is on. While Ask AI is on,
+  the field has an Ask AI button too, which asks what you typed and shows the answer on the TV.
 - **Layout** shows, hides and reorders rows, makes and names groups of apps and orders the apps
   in each, pins and orders the apps at the front of Your apps,
   unpins things from the Stage, shows or hides each source of Continue watching, and brings back
@@ -330,7 +342,7 @@ plugin is off, the home offers to set it up until you do or dismiss the offer.
 | Internet Archive | Free films, cartoons and television from archive.org, with search. |
 | Immich photos | A shared Immich album as the screensaver. |
 | Art mode | Public-domain paintings from the Met and the Cleveland Museum of Art as the screensaver. |
-| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The room the TV is in has a row of its own, where OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. |
+| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The room the TV is in has a row of its own, where OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. Its own assistant can answer Ask AI. |
 | AI model | Answers Ask AI with a model you choose, on your network or online, through any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI. It brings nothing to the home screen and stays off until you turn Ask AI on. |
 | Weather | The temperature and sky now and each day's high for the week ahead in a town you name, as a row of small tiles to read. Celsius or Fahrenheit. From Open-Meteo, with no account or key. |
 
@@ -486,6 +498,7 @@ cd plugins && cargo test --workspace         # the SDK and the built-in plugins
 cd android && ./gradlew testDebugUnitTest    # the shell: focus, words, updates, notifications
 cd companion && pnpm exec svelte-check
 tools/words.py check                         # every text is translated in every language
+LOUNGE_ASK_SERVER=http://<server>:11434 tools/ask/questions.sh   # Ask AI's kept questions, asked of a real model
 cd companion && LOUNGE_TV=http://<tv>:8787 pnpm dev    # the phone app against a real TV
 ```
 
@@ -505,7 +518,7 @@ plugins/     Rust workspace: the plugin SDK, the built-in plugins, lgp-tool
 companion/   Svelte 5 phone app, embedded into the core at build time
 design/      fonts, the mark's sources and renderer, the sound renderer
 docs/        the pictures in this file, how to release, how to translate, and TV listings troubleshooting
-tools/       device drives, frame timing, the baseline profile, builds, a test Home Assistant, the README's icons, the translation check
+tools/       device drives, frame timing, the baseline profile, builds, a test Home Assistant, Ask AI's questions, the README's icons, the translation check
 workdir/     ignored by git: your own notes, logs and measurements
 ```
 

@@ -102,6 +102,15 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** One turn with the AI model behind Ask AI: a chat request as JSON in, its reply as JSON out. Blocks while the model answers. */
     fun chat(request: String): Result<String> = runCatching { core.chat(request) }
 
+    /** Who answers Ask AI, and whether it can now. */
+    fun askStatus(): AskStatus = runCatching { core.askStatus() }.getOrDefault(AskStatus(null, false, false))
+
+    /** Chooses the plugin that answers Ask AI, or with null turns Ask AI off. */
+    fun setAskPlugin(id: String?) = core.setAskPlugin(id)
+
+    /** What is known of the things with these tile ids beyond what their tiles draw, one answer for each. */
+    fun facts(ids: List<String>): List<ItemFacts> = runCatching { core.facts(ids) }.getOrDefault(emptyList())
+
     fun startCompanion(port: Int): Result<CompanionStatus> = runCatching { core.startCompanion(port.toUShort()) }
 
     fun stopCompanion() = core.stopCompanion()

@@ -77,6 +77,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -392,7 +393,12 @@ fun HomeScreen(
         onHeard = { words ->
             if (state.askHearsNext) {
                 state.askHearsNext = false
-                openOverlay(Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = words), state.topBar.voice)
+                // Asked again from a question typed in Search, the answer comes up over Search as the first did.
+                if (state.overlay == Overlay.Search) {
+                    state.overlay = Overlay.Voice(Overlay.Search, state.topBar.voice, ask = true, heard = words)
+                } else {
+                    openOverlay(Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = words), state.topBar.voice)
+                }
             } else {
                 state.pendingSearch = words
                 state.pendingSpoken = true
@@ -492,7 +498,8 @@ fun HomeScreen(
         onDispose { platform.fieldOpen = { false } }
     }
     LaunchedEffect(Unit) {
-        platform.commands.collect { cmd ->
+        // Listening asked for before the home was here to hear of it is taken up now.
+        platform.commands.onSubscription { if (platform.listenWaits) emit(UiCommand.Listen) }.collect { cmd ->
             when (cmd) {
                 is UiCommand.Toast -> say(cmd.message)
                 UiCommand.InstallUpdate -> Unit
@@ -521,6 +528,26 @@ fun HomeScreen(
                 }
                 is UiCommand.RequestPermission, is UiCommand.Key -> Unit
                 is UiCommand.TypeText -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) typed.tryEmit(cmd.text)
+                // A remote button given the job: Lounge has just come to the front, so it waits to be there.
+                // It is taken up apart from the other commands, which do not wait on it. A Lounge
+                // that never comes to the front listens to nothing.
+                UiCommand.Listen -> if (platform.takeListen()) scope.launch {
+                    withTimeoutOrNull(4_000) { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } } ?: return@launch
+                    if (state.overlay == Overlay.Onboarding || state.overlay is Overlay.Voice) return@launch
+                    // Read afresh: just after a start the home may not have heard yet that Ask AI is on.
+                    state.readAsk(core)
+                    clearOverlays()
+                    // A TV that cannot listen still takes a typed question, in Search.
+                    speak?.invoke(state.topBar.voice) ?: openOverlay(Overlay.Search)
+                }
+                // A question from the phone is answered on the TV, as one typed in Search is.
+                is UiCommand.Ask -> scope.launch {
+                    state.readAsk(core)
+                    if (state.askReady && state.overlay != Overlay.Onboarding) {
+                        clearOverlays()
+                        state.overlay = Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = cmd.question, typed = true)
+                    }
+                }
                 is UiCommand.Search -> {
                     state.pendingSearch = cmd.query
                     if (state.overlay != Overlay.Search) openOverlay(Overlay.Search)
@@ -1009,6 +1036,8 @@ fun HomeScreen(
                     pendingSpoken = state.pendingSpoken,
                     onQueryTaken = { state.pendingSearch = null; state.pendingSpoken = false },
                     onVoice = speak,
+                    // A typed question goes to Ask AI over the search it was typed in.
+                    onAsk = if (state.askReady) { asked, from -> state.overlay = Overlay.Voice(Overlay.Search, from, ask = true, heard = asked, typed = true) } else null,
                     covered = menu != null || voice != null,
                     heldTileId = { heldMenu()?.tile?.id },
                     heldRowId = { heldMenu()?.rowId },
@@ -1049,10 +1078,12 @@ fun HomeScreen(
                     prefs = prefs,
                     power = power,
                     listensHere = listensHere,
+                    alone = state.askAlone,
+                    onKey = { key -> platform.sendKey(key) },
                     onTvScreen = tvListens?.let { listen ->
                         {
                             if (state.overlay == ov) {
-                                state.overlay = Overlay.None
+                                state.overlay = ov.under
                                 state.askHearsNext = true
                                 scope.launch { ov.returnFocus.requestWhenReady() }
                                 listen()
@@ -1061,7 +1092,7 @@ fun HomeScreen(
                     },
                     onDone = { tiles, words ->
                         if (state.overlay == ov) {
-                            state.opener = ov.returnFocus
+                            if (ov.under == Overlay.None) state.opener = ov.returnFocus
                             closeOverlay(sound = tiles.isEmpty())
                             tiles.forEach { perform(it) }
                             words?.let { say(it) }
@@ -1070,16 +1101,16 @@ fun HomeScreen(
                     onSearch = { words ->
                         if (state.overlay == ov) {
                             state.pendingSearch = words
-                            state.pendingSpoken = true
-                            state.opener = ov.returnFocus
+                            state.pendingSpoken = !ov.typed
+                            if (ov.under == Overlay.None) state.opener = ov.returnFocus
                             state.overlay = Overlay.Search
                         }
                     },
                     onDismiss = {
                         if (state.overlay == ov) {
                             close()
-                            state.overlay = Overlay.None
-                            scope.launch { if (!ov.returnFocus.requestWhenReady(6)) focusHome() }
+                            state.overlay = ov.under
+                            scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) focusHome() }
                         }
                     },
                 )
@@ -1593,7 +1624,7 @@ private fun SheetContent(
             // Only rows the person hid count.
             val groupCount by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.appGroups().size } }
             val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
-            val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { assistantOf(core.plugins())?.enabled } }
+            val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { askOn(core.askStatus(), core.plugins()) } }
             CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }, LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) }) {
                 QuickSettingsSheet(
                     prefs = prefs,
@@ -1692,8 +1723,10 @@ private fun SheetContent(
         }
         is Overlay.RemoteButtonJob -> {
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
+            val askAi by produceState(false) { value = withContext(Dispatchers.IO) { core.askStatus().ready } }
             RemoteButtonJobSheet(
                 button = overlay.button,
+                askAi = askAi,
                 job = RemoteButtons.find(uiPrefs.remoteButtons, overlay.button),
                 snapshot = snapshot,
                 onChoose = { action, title ->
@@ -1975,7 +2008,15 @@ private fun SheetContent(
             say = say,
             firstFocus = first,
         )
-        Overlay.AskAi -> AskSheet(core = core, prefs = prefs, ui = uiPrefs, onModel = { id -> open(Overlay.PluginDetail(id)) }, firstFocus = first, cameFrom = cameFrom)
+        Overlay.AskAi -> AskSheet(
+            core = core,
+            prefs = prefs,
+            ui = uiPrefs,
+            onModel = { id -> open(Overlay.PluginDetail(id)) },
+            onChoose = { id -> open(Overlay.PluginSheet(id, ASK_MODEL_SHEET)) },
+            firstFocus = first,
+            cameFrom = cameFrom,
+        )
         Overlay.Language -> LanguageSheet(
             chosen = uiPrefs.language,
             onChoose = { tag -> scope.launch { prefs.setLanguage(tag) } },

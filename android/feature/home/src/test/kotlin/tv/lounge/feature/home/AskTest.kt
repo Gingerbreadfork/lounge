@@ -12,6 +12,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tv.lounge.core.Guide
+import tv.lounge.core.GuideChannel
+import tv.lounge.core.GuideProgramme
+import tv.lounge.core.ItemFacts
 import tv.lounge.core.Row
 import tv.lounge.core.TileKind
 import java.time.ZoneOffset
@@ -37,6 +41,8 @@ class AskTest {
         override fun sleepSet(minutes: Int) = "sleep in $minutes"
         override fun sleepOff() = "sleep off"
         override fun ran(control: String) = "ran $control"
+        override fun pressed(key: String) = "pressed $key"
+        override val guide = "TV guide"
     }
 
     /** A TV whose controls note what was asked of them. */
@@ -69,7 +75,18 @@ class AskTest {
         JSONArray(calls.mapIndexed { i, (name, args) -> JSONObject().put("id", "c$i").put("name", name).put("arguments", args.toString()) }),
     )
 
-    private fun session(model: Model, may: AskMay = AskMay(), tv: AskTv? = null, found: List<Row> = emptyList()) = AskSession(
+    private val nightfall = ZonedDateTime.of(2026, 12, 3, 21, 14, 0, 0, ZoneOffset.UTC)
+
+    private fun session(
+        model: Model,
+        may: AskMay = AskMay(),
+        tv: AskTv? = null,
+        found: List<Row> = emptyList(),
+        facts: suspend (List<String>) -> List<ItemFacts> = { emptyList() },
+        guide: (suspend () -> Guide)? = null,
+        remote: AskRemote? = null,
+        alone: Boolean = false,
+    ) = AskSession(
         chat = model.chat,
         snapshot = { home },
         searchPlugins = { found },
@@ -78,10 +95,157 @@ class AskTest {
         tv = tv,
         words = words,
         language = "de",
-        now = { ZonedDateTime.of(2026, 12, 3, 21, 14, 0, 0, ZoneOffset.UTC) },
+        now = { nightfall },
+        facts = facts,
+        guide = guide,
+        remote = remote,
+        alone = alone,
     )
 
+    /** Two channels: Nine with the news on and a quiz after it, and Ten with nothing listed. */
+    private fun channels(): Guide {
+        val now = nightfall.toInstant().toEpochMilli()
+        val minute = 60_000L
+        val nine = GuideChannel(
+            id = "chan:9",
+            name = "Nine",
+            number = "9",
+            logoPath = null,
+            lightArgb = 0xFF336699u,
+            action = "open:chan:9",
+            programmes = listOf(
+                GuideProgramme("p0", "Earlier", null, now - 90 * minute, now - 14 * minute, false),
+                GuideProgramme("p1", "Nine News", null, now - 14 * minute, now + 16 * minute, true),
+                GuideProgramme("p2", "Hot Seat", null, now + 16 * minute, now + 46 * minute, false),
+            ),
+        )
+        val ten = GuideChannel("chan:10", "10 Bold", "12", null, 0xFF112233u, "open:chan:10", emptyList())
+        return Guide(now - 90 * minute, now + 240 * minute, now, listOf(nine, ten))
+    }
+
     private fun ids(vararg ids: String) = JSONArray(ids.toList())
+
+    private fun JSONObject.toolNames(): List<String> = getJSONArray("tools").let { tools -> (0 until tools.length()).map { tools.getJSONObject(it).getString("name") } }
+
+    @Test
+    fun whatIsKnownOfATitleGoesWithItAndTheRestIsThereToAskFor() = runBlocking {
+        val asked = ArrayList<String>()
+        val known: suspend (List<String>) -> List<ItemFacts> = { ids ->
+            asked += ids
+            ids.map { if (it == "jf:1") ItemFacts(2025, listOf("Thriller", "Drama", "Crime"), 98u, "A night guard sees what he should not.") else ItemFacts(null, emptyList(), null, null) }
+        }
+        val model = Model(calls("about" to JSONObject().put("ids", ids("t1", "t2", "t9"))), says("Ein Wachmann sieht zu viel."))
+        val ask = session(model, facts = known)
+        // More than one thing was asked about, so the model is left to show what it chooses.
+        assertEquals(AskAnswer.Told("Ein Wachmann sieht zu viel."), ask.ask("Worum geht es in Neon Vigil?"))
+        assertTrue("show" in model.requests[1].toolNames())
+        val told = model.messages(0).getJSONObject(0).getString("text")
+        // The line keeps to what fits: the year, the first two genres and the length.
+        assertTrue(told, "Continue watching: [t1] Neon Vigil (2025; 2025, thriller and drama, 98 min)" in told)
+        assertTrue(told, "Weather: [t2] 14° (Light rain)" in told)
+        assertEquals("apps are not asked about, and nothing is asked about twice", listOf("jf:1", "plugin:weather:now"), asked)
+        val about = model.messages().getJSONObject(3).getString("text")
+        assertTrue(about, about.startsWith("[t1] Neon Vigil: 2025. Thriller, Drama, Crime. 98 min. A night guard sees what he should not.\n[t2] 14°: this TV knows nothing more of it.\nNow answer"))
+        ask.ask("Und sonst?")
+        assertEquals(2, asked.size)
+
+        // One thing asked about is answered in plain words, and its tile goes under them.
+        val one = Model(calls("about" to JSONObject().put("ids", ids("t1"))), says("Ein Wachmann sieht, was er nicht sehen soll."))
+        val answer = session(one, facts = known).ask("Worum geht es in Neon Vigil?") as AskAnswer.Here
+        assertEquals("Ein Wachmann sieht, was er nicht sehen soll." to listOf("Neon Vigil"), answer.words to answer.things.map { it.tile.title })
+        assertFalse("show" in one.requests[1].toolNames() || "open" in one.requests[1].toolNames())
+        assertTrue(one.messages().getJSONObject(3).getString("text").endsWith("Its tile is shown under your sentence for you."))
+        // Nothing known of it leaves the model to say so in words alone.
+        val bare = Model(calls("about" to JSONObject().put("ids", ids("t2"))), says("Mehr weiß dieser Fernseher nicht."))
+        assertEquals(AskAnswer.Told("Mehr weiß dieser Fernseher nicht."), session(bare, facts = known).ask("Was ist das?"))
+    }
+
+    @Test
+    fun theGuideSaysWhatIsOnAndAChannelFoundThereIsTunedTo() = runBlocking {
+        val model = Model(calls("guide" to JSONObject()), calls("guide" to JSONObject().put("channel", "channel 9")), calls("open" to JSONObject().put("id", "t4")))
+        val answer = session(model, guide = { channels() }).ask("Schalte Nine ein")
+        assertTrue("guide" in model.requests[0].toolNames())
+        assertTrue("call guide" in model.messages(0).getJSONObject(0).getString("text"))
+        val all = model.messages(1).getJSONObject(3).getString("text")
+        assertEquals("[t4] Nine (channel 9): now Nine News until 21:30; Hot Seat at 21:30\n[t5] 10 Bold (channel 12): nothing listed", all)
+        // One channel asked for by number is told of further ahead, and a number is not a name.
+        assertEquals("[t4] Nine (channel 9): now Nine News until 21:30; Hot Seat at 21:30", model.messages().getJSONObject(5).getString("text"))
+        val tuned = (answer as AskAnswer.Open).things.single()
+        assertEquals("open:chan:9", tuned.tile.action)
+        assertEquals("Nine News" to "Nine", tuned.tile.title to tuned.tile.subtitle)
+        assertEquals("TV guide", tuned.from)
+    }
+
+    @Test
+    fun aChannelShownUnderASentenceThatNamesNothingOnItIsSentBackOnce() = runBlocking {
+        val nine = JSONObject().put("channel", "Nine")
+        val empty = JSONObject().put("ids", ids("t4")).put("say", "Hier ist der Sender.")
+        val full = JSONObject().put("ids", ids("t4")).put("say", "Danach kommt Hot Seat um 21:30.")
+        val model = Model(calls("guide" to nine), calls("show" to empty), calls("show" to full))
+        val answer = session(model, guide = { channels() }).ask("Was kommt danach auf Nine?") as AskAnswer.Here
+        assertEquals("Danach kommt Hot Seat um 21:30.", answer.words)
+        assertTrue(model.messages().getJSONObject(5).getString("text").startsWith("Not shown yet."))
+
+        // It is said once: a second sentence is taken as it comes, and a sentence that names a time passes.
+        val stubborn = Model(calls("guide" to nine), calls("show" to empty), calls("show" to empty))
+        assertEquals("Hier ist der Sender.", (session(stubborn, guide = { channels() }).ask("Nine?") as AskAnswer.Here).words)
+        val timed = Model(calls("guide" to nine), calls("show" to JSONObject().put("ids", ids("t4")).put("say", "Bis 21:30 laufen die Nachrichten.")))
+        assertEquals(2, timed.also { session(it, guide = { channels() }).ask("Nine?") }.requests.size)
+        // Several channels are shown as the model likes, and so is one the guide listed nothing for.
+        val both = Model(calls("guide" to JSONObject()), calls("show" to JSONObject().put("ids", ids("t4", "t5")).put("say", "Das läuft gerade.")))
+        assertEquals(2, both.also { session(it, guide = { channels() }).ask("Was läuft?") }.requests.size)
+        val unlisted = Model(calls("guide" to JSONObject()), calls("show" to JSONObject().put("ids", ids("t5")).put("say", "Hier ist der Sender.")))
+        assertEquals(2, unlisted.also { session(it, guide = { channels() }).ask("10 Bold?") }.requests.size)
+        // One channel picked out of all of them still has to be said something of.
+        val picked = Model(calls("guide" to JSONObject()), calls("show" to empty), calls("show" to full))
+        assertEquals(3, picked.also { session(it, guide = { channels() }).ask("Was kommt auf dem ersten Sender?") }.requests.size)
+    }
+
+    @Test
+    fun aTvWithoutChannelsIsOfferedNoGuide() = runBlocking {
+        val model = Model(calls("guide" to JSONObject().put("channel", "Seven")), says("Kein Sender."), calls("guide" to JSONObject().put("channel", "Seven")), says("Kein Sender."))
+        session(model).ask("Was läuft?")
+        assertFalse("guide" in model.requests[0].toolNames())
+        assertEquals("This TV has no channels.", model.messages().getJSONObject(3).getString("text"))
+        session(model, guide = { channels() }).ask("Was läuft auf Seven?")
+        assertTrue(model.messages().getJSONObject(3).getString("text").startsWith("No channel on this TV answers to \"Seven\"."))
+    }
+
+    @Test
+    fun theRemoteSKeysArePressedForPlaybackAndVolume() = runBlocking {
+        val pressed = ArrayList<String>()
+        val remote = AskRemote { key -> if (key == "stop") error("The TV didn't take that key.") else pressed += key }
+        val quieter = Model(calls("volume" to JSONObject().put("do", "down").put("steps", 9)))
+        assertEquals(AskAnswer.Did("pressed volume_down"), session(quieter, remote = remote).ask("Viel leiser"))
+        assertEquals("no more than five steps at a time", List(5) { "volume_down" }, pressed)
+        // Nothing is playing on this home, so there is nothing to pause, but the sound is always there.
+        assertEquals(listOf("about", "volume"), quieter.requests[0].toolNames().filter { it in setOf("about", "volume", "playback", "guide") })
+        assertFalse("volume" in Model(says("x")).also { session(it).ask("x") }.requests[0].toolNames())
+
+        pressed.clear()
+        val paused = Model(calls("playback" to JSONObject().put("do", "Pause")))
+        assertEquals(AskAnswer.Did("pressed pause"), session(paused, remote = remote).ask("Pause"))
+        assertEquals(listOf("pause"), pressed)
+
+        // A key the TV refuses, or a thing there is no key for, goes back to the model as words.
+        val refused = Model(calls("playback" to JSONObject().put("do", "stop")), calls("playback" to JSONObject().put("do", "rewind")), says("Das ging nicht."))
+        assertEquals(AskAnswer.Told("Das ging nicht."), session(refused, remote = remote).ask("Stopp"))
+        assertEquals("It did not work: The TV didn't take that key.", refused.messages(1).getJSONObject(3).getString("text"))
+        assertTrue(refused.messages().getJSONObject(5).getString("text").startsWith("There is no such thing to do."))
+    }
+
+    @Test
+    fun anAssistantThatAnswersAloneIsSentTheWordsAndNothingOfTheTv() = runBlocking {
+        val model = Model(says("Das Licht ist an."), says("Jetzt ist es aus."))
+        val ask = session(model, alone = true, facts = { error("not asked") })
+        assertEquals(AskAnswer.Told("Das Licht ist an."), ask.ask("Licht an"))
+        assertEquals(AskAnswer.Told("Jetzt ist es aus."), ask.ask("und wieder aus"))
+        val request = model.requests.last()
+        assertEquals("de", request.getString("language"))
+        assertEquals(0, request.getJSONArray("tools").length())
+        val roles = (0 until model.messages().length()).map { model.messages().getJSONObject(it).getString("role") }
+        assertEquals(listOf("user", "assistant", "user"), roles)
+    }
 
     @Test
     fun theModelIsToldWhatIsOnTheHomeAndWhichLanguageToAnswerIn() = runBlocking {
@@ -103,7 +267,7 @@ class AskTest {
         assertTrue("Living room: [t2] Sofa lamp (off)" in homeDigest(home, AskThings(), testSearchTitles, AskMay(switches = true)))
         assertEquals("Wie ist das Wetter?", model.messages().getJSONObject(1).getString("text"))
         val tools = model.requests[0].getJSONArray("tools")
-        assertEquals(listOf("find", "show", "open"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertEquals(listOf("find", "show", "about", "open"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
     }
 
     @Test
@@ -154,15 +318,21 @@ class AskTest {
         assertTrue(refused.messages().getJSONObject(3).getString("text").startsWith("Nothing on this TV matches"))
         assertTrue("You are told nothing of lamps" in refused.messages(0).getJSONObject(0).getString("text"))
 
+        // Allowed, the lamp is still not pressed until the person says yes.
         val allowed = Model(calls("open" to JSONObject().put("id", "t2")))
-        val answer = session(allowed, may = AskMay(switches = true)).ask("lamp on") as AskAnswer.Open
-        assertTrue(answer.things.single().switches)
+        val asking = session(allowed, may = AskMay(switches = true))
+        val asked = (asking.ask("lamp on") as AskAnswer.Confirm).deed as AskDeed.Switch
+        assertTrue(asked.things.single().switches)
         assertFalse("You are told nothing of lamps" in allowed.messages(0).getJSONObject(0).getString("text"))
+        assertEquals(listOf("plugin:ha:lamp"), (asking.carryOut(asked) as AskAnswer.Open).things.map { it.tile.id })
 
-        // Two lamps go in one answer, but an app does not ride along with them.
+        // Two lamps go in one question, but an app does not ride along with them.
         val both = Model(calls("open" to JSONObject().put("id", "t2"), "open" to JSONObject().put("id", "t2"), "open" to JSONObject().put("id", "t4")), says("ok"))
-        val lamps = session(both, may = AskMay(switches = true)).ask("lamp") as AskAnswer.Open
+        val lamps = (session(both, may = AskMay(switches = true)).ask("lamp") as AskAnswer.Confirm).deed as AskDeed.Switch
         assertEquals(listOf("plugin:ha:lamp"), lamps.things.map { it.tile.id })
+
+        // A yes that comes after the permission has gone does nothing.
+        assertEquals(AskAnswer.Failed(null), session(Model()).carryOut(asked))
     }
 
     @Test
@@ -177,29 +347,41 @@ class AskTest {
         val tv = Tv()
         val off = Model(calls("sleep_timer" to JSONObject().put("minutes", 30)), says("No."))
         session(off, tv = tv).ask("sleep in 30")
-        assertEquals(3, off.requests[0].getJSONArray("tools").length())
+        assertFalse("sleep_timer" in off.requests[0].toolNames() || "tv" in off.requests[0].toolNames())
         assertTrue("a tool it was not offered is refused all the same", off.messages().getJSONObject(3).getString("text").startsWith("Ask AI has not been allowed"))
         assertNull(tv.slept)
 
+        // The timer is asked about first, and set only on a yes.
         val on = Model(calls("sleep_timer" to JSONObject().put("minutes", 30)))
-        assertEquals(AskAnswer.Did("sleep in 30"), session(on, may = AskMay(tv = true), tv = tv).ask("sleep in 30"))
+        val timing = session(on, may = AskMay(tv = true), tv = tv)
+        val wanted = timing.ask("sleep in 30") as AskAnswer.Confirm
+        assertEquals(AskDeed.Sleep(30), wanted.deed)
+        assertNull(tv.slept)
+        assertEquals(AskAnswer.Did("sleep in 30"), timing.carryOut(wanted.deed))
         assertEquals(30, tv.slept)
         val tools = on.requests[0].getJSONArray("tools")
-        assertEquals(listOf("find", "show", "open", "sleep_timer", "tv"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
+        assertEquals(listOf("find", "show", "about", "open", "sleep_timer", "tv"), (0 until tools.length()).map { tools.getJSONObject(it).getString("name") })
         assertTrue("cec_tv_power = TV power" in on.messages(0).getJSONObject(0).getString("text"))
 
         val cancel = Model(calls("sleep_timer" to JSONObject().put("minutes", 0)))
-        assertEquals(AskAnswer.Did("sleep off"), session(cancel, may = AskMay(tv = true), tv = tv).ask("no timer"))
+        val stopping = session(cancel, may = AskMay(tv = true), tv = tv)
+        assertEquals(AskAnswer.Did("sleep off"), stopping.carryOut((stopping.ask("no timer") as AskAnswer.Confirm).deed))
         assertEquals(0, tv.slept)
 
         val power = Model(calls("tv" to JSONObject().put("id", "cec_tv_power")))
-        assertEquals(AskAnswer.Did("ran TV power"), session(power, may = AskMay(tv = true), tv = tv).ask("tv off"))
+        val switching = session(power, may = AskMay(tv = true), tv = tv)
+        val turnOff = switching.ask("tv off") as AskAnswer.Confirm
+        assertEquals(AskDeed.Tv(AskTvControl("cec_tv_power", "TV power")), turnOff.deed)
+        assertTrue(tv.ran.isEmpty())
+        assertEquals(AskAnswer.Did("ran TV power"), switching.carryOut(turnOff.deed))
         assertEquals(listOf("cec_tv_power"), tv.ran)
+        // A control that fails says why.
+        assertEquals(AskAnswer.Failed("The TV didn't answer."), switching.carryOut(AskDeed.Tv(AskTvControl("broken", "Broken"))))
 
         // Allowed, but Power Setup is away: the model is told why, and offered nothing.
         val away = Model(says("Power Setup is not connected."))
         session(away, may = AskMay(tv = true), tv = null).ask("tv off")
-        assertEquals(3, away.requests[0].getJSONArray("tools").length())
+        assertFalse("sleep_timer" in away.requests[0].toolNames() || "tv" in away.requests[0].toolNames())
         assertTrue("need Power Setup" in away.messages(0).getJSONObject(0).getString("text"))
     }
 
