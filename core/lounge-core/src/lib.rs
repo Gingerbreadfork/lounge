@@ -136,6 +136,13 @@ pub struct ProgramRecord {
     pub start_ms: Option<i64>,
     pub end_ms: Option<i64>,
     pub weight: i32,
+    /// What the app says of it that no tile draws: when it came out, its genres, what it is about.
+    #[uniffi(default = None)]
+    pub year: Option<i32>,
+    #[uniffi(default = [])]
+    pub genres: Vec<String>,
+    #[uniffi(default = None)]
+    pub summary: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum, Serialize, Deserialize)]
@@ -294,6 +301,31 @@ pub struct PluginInfo {
     pub for_apps: Vec<String>,
     /// Where an update that turned the plugin off also asks to reach. Empty unless that is why it is off.
     pub update_asks_to_reach: Vec<String>,
+    /// An assistant that is given only the person's words, with nothing of the TV and no tools.
+    #[serde(default)]
+    #[uniffi(default = false)]
+    pub answers_alone: bool,
+}
+
+/// Who answers Ask AI and whether it can.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct AskStatus {
+    /// The plugin chosen to answer. None while Ask AI is off.
+    pub plugin: Option<String>,
+    /// The chosen plugin is on and has what it needs.
+    pub ready: bool,
+    /// It answers alone, from the person's words only.
+    pub alone: bool,
+}
+
+/// What is known of one thing beyond what its tile draws, for Ask AI.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct ItemFacts {
+    pub year: Option<i32>,
+    pub genres: Vec<String>,
+    /// How long it runs, in minutes.
+    pub minutes: Option<u32>,
+    pub summary: Option<String>,
 }
 
 /// A step a plugin waits on the person for, such as a sign-in on their phone.
@@ -1392,6 +1424,38 @@ impl Core {
         search::run(&self.inner, query.trim())
     }
 
+    /// Who answers Ask AI, and whether it can now.
+    pub fn ask_status(&self) -> AskStatus {
+        self.count();
+        let state = self.inner.state.lock();
+        let plugin = state.store.meta(plugins::ASK_META).ok().flatten().filter(|id| !id.is_empty());
+        let answerer = plugins::answerer(&state);
+        AskStatus { plugin, ready: answerer.is_some(), alone: answerer.is_some_and(|p| p.manifest.answers_alone) }
+    }
+
+    /// Chooses the plugin that answers Ask AI, or with None turns Ask AI off.
+    pub fn set_ask_plugin(&self, id: Option<String>) {
+        self.count();
+        let state = self.inner.state.lock();
+        if let Err(e) = state.store.set_meta(plugins::ASK_META, id.as_deref().unwrap_or("")) {
+            tracing::warn!("could not keep who answers Ask AI ({e})");
+        }
+    }
+
+    /// What is known beyond their tiles of the things with these ids, one answer for each id in
+    /// order. An id is a tile's, from the home or from a search.
+    pub fn facts(&self, ids: Vec<String>) -> Vec<ItemFacts> {
+        self.count();
+        let state = self.inner.state.lock();
+        let found = self.inner.search_links.lock();
+        ids.iter()
+            .map(|id| match state.graph.get(id) {
+                Some(it) => item_facts(it.facts.as_ref(), it.duration_ms),
+                None => found.about(id).map(|(facts, duration_ms)| item_facts(facts, duration_ms)).unwrap_or_default(),
+            })
+            .collect()
+    }
+
     /// One turn with the AI model, for Ask AI: a `ChatRequest` as JSON in, a `ChatReply` as JSON
     /// out. It waits on the model, so call it off the main thread. An error is a sentence for
     /// the screen.
@@ -1557,6 +1621,16 @@ pub(crate) fn now_ms() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0)
+}
+
+fn item_facts(facts: Option<&lounge_graph::Facts>, duration_ms: Option<i64>) -> ItemFacts {
+    ItemFacts {
+        year: facts.and_then(|f| f.year),
+        genres: facts.map(|f| f.genres.clone()).unwrap_or_default(),
+        // Under a minute is a clip's length or a wrong number, and says nothing useful.
+        minutes: duration_ms.filter(|&ms| ms >= 60_000).map(|ms| ((ms + 30_000) / 60_000) as u32),
+        summary: facts.and_then(|f| f.summary.clone()),
+    }
 }
 
 #[cfg(test)]

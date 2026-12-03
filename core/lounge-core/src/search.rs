@@ -5,8 +5,8 @@ use crate::plugins::{channel_key, PluginJob, ReadyItem, SearchGroup};
 use crate::worker::{plugin_link, ArtPlan};
 use crate::{Badge, Inner, Row, RowSize, Tile, TileKind};
 use lounge_artwork::Style;
-use lounge_graph::DeepLink;
-use lounge_plugin_api::ItemKind as PluginItemKind;
+use lounge_graph::{DeepLink, Facts};
+use lounge_plugin_api::{ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -16,20 +16,33 @@ const WAIT: Duration = Duration::from_secs(20);
 /// How many results stay openable. Past that the ones found longest ago are forgotten.
 const LINKS_KEPT: usize = 600;
 
+/// What a search found behind one tile: what it opens, and what is known of it that is not drawn.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Found {
+    pub link: DeepLink,
+    pub facts: Option<Facts>,
+    pub duration_ms: Option<i64>,
+}
+
 /// What searches found, by tile id, so a result stays openable after later searches.
 #[derive(Default)]
 pub(crate) struct SearchLinks {
-    links: HashMap<String, DeepLink>,
+    links: HashMap<String, Found>,
     /// The ids in the order they were last found, oldest first.
     order: VecDeque<String>,
 }
 
 impl SearchLinks {
     pub fn get(&self, id: &str) -> Option<&DeepLink> {
-        self.links.get(id)
+        self.links.get(id).map(|found| &found.link)
     }
 
-    fn keep(&mut self, found: HashMap<String, DeepLink>) {
+    /// What is known of a result beyond its tile, and how long it runs.
+    pub fn about(&self, id: &str) -> Option<(Option<&Facts>, Option<i64>)> {
+        self.links.get(id).map(|found| (found.facts.as_ref(), found.duration_ms))
+    }
+
+    fn keep(&mut self, found: HashMap<String, Found>) {
         for (id, link) in found {
             if self.links.insert(id.clone(), link).is_some() {
                 self.order.retain(|kept| kept != &id);
@@ -79,7 +92,7 @@ fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
     }
     let art = plan.run(&inner.state, 48).results;
 
-    let mut links: HashMap<String, DeepLink> = HashMap::new();
+    let mut links: HashMap<String, Found> = HashMap::new();
     let mut rows = Vec::new();
     {
         let state = inner.state.lock();
@@ -133,7 +146,7 @@ fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
                     on: it.on,
                     more: None,
                 });
-                links.insert(id, link);
+                links.insert(id, Found { link, facts: Facts::kept(it.year, &it.genres, it.summary.as_deref(), FACT_GENRES, FACT_SUMMARY), duration_ms: it.duration_ms });
             }
             if !tiles.is_empty() {
                 rows.push(Row { id: format!("search:plugin:{}", g.plugin), title: g.plugin_name.clone(), kind, size: RowSize::M, badge: None, tiles, note: None });
@@ -169,7 +182,7 @@ mod tests {
 
     #[test]
     fn what_was_found_longest_ago_is_forgotten_first() {
-        let found = |ids: std::ops::Range<usize>| ids.map(|n| (format!("search:p:{n}"), DeepLink::None)).collect::<HashMap<_, _>>();
+        let found = |ids: std::ops::Range<usize>| ids.map(|n| (format!("search:p:{n}"), Found { link: DeepLink::None, facts: None, duration_ms: None })).collect::<HashMap<_, _>>();
         let has = |kept: &SearchLinks, ids: std::ops::Range<usize>| ids.filter(|n| kept.get(&format!("search:p:{n}")).is_some()).count();
         let mut kept = SearchLinks::default();
         kept.keep(found(0..10));

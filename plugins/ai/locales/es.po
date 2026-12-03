@@ -39,12 +39,56 @@ msgid "The model's name as the server lists it. Leave it empty to use the first 
 msgstr "El nombre del modelo tal como lo lista el servidor. Déjalo vacío para usar el primero de la lista."
 
 #: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Este plugin no tiene nada más que mostrar aquí."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Las respuestas vienen de {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "Los ajustes del plugin nombran {model}, así que ese es el que se usa. Borra allí el nombre para elegir de esta lista."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Este plugin no puede abrir eso."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "El servidor no lista ningún modelo."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} respondió en {seconds} segundos."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "En este servidor"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "En uso"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Comprobar"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Hacer una pregunta de prueba"
+
+#: src/lib.rs
 msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
 msgstr "El servidor en {address} no tiene ningún modelo llamado {model}. Revisa el nombre del modelo en los ajustes del plugin."
 
 #: src/lib.rs
 msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
 msgstr "El modelo {model} no puede usar las herramientas que «Preguntar a la IA» necesita. Elige otro modelo en los ajustes del plugin."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "El servidor en {address} no aceptó una pregunta para {model}. Prueba con otro modelo en los ajustes del plugin."
 
 #: src/lib.rs
 msgid "The AI model at {address} sent an answer this plugin can't read."
@@ -58,6 +102,10 @@ msgstr "El modelo de IA respondió sin nada. Pregunta otra vez con otras palabra
 #: src/lib.rs
 msgid "server address"
 msgstr "dirección del servidor"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "El servidor del modelo de IA en {address} tardó demasiado en responder. Puede que aún esté cargando el modelo. Vuelve a intentarlo en un momento."
 
 #: src/lib.rs
 msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."

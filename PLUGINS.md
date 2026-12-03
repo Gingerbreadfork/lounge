@@ -102,12 +102,13 @@ different corner of the interface:
   choose the TV's room from, a camera's snapshot shown live through an address that is asked
   for again when its token runs out, a sign-in finished in the phone's browser and landed on
   the TV, with a pasted token as the other way in, a refused sign-in remembered so it is never
-  sent twice, rooms read with one template and kept, and a large list of states read one
-  entry at a time and trimmed to fit the key-value store.
+  sent twice, rooms read with one template and kept, a large list of states read one
+  entry at a time and trimmed to fit the key-value store, and `chat` for an assistant that
+  answers alone: Home Assistant's own conversation agents, with a sheet to choose between them.
 - `plugins/ai`: no tiles at all. It answers Ask AI through `chat`, one turn with a language
   model on a server the person names. The `assistant` kind, a key that goes to that server and
-  nowhere else, a refresh that only checks the server, and a request that asks to wait longer
-  than the usual 20 s.
+  nowhere else, a refresh that only checks the server, a request that asks to wait longer
+  than the usual 20 s, and a sheet that lists the server's models to choose from.
 
 ## Quick start
 
@@ -306,6 +307,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `self_signed_servers` | `true` when the servers the plugin reaches present a certificate of their own rather than one a public authority signed, as Sunshine's web interface and many home servers do. The TV then skips the certificate check for a server named through `$key`, an IP address or local name in `fetch_hosts`, or a `local-network` name, and only while the connection lands on a home-network address: a public name, and any name that resolves to the public internet, is always verified. The plugin's page tells the user. Set it only when the plugin needs it. |
 | `for_apps` | Packages of the apps whose watching the plugin brings to the home, such as `com.plexapp.android`. While one is installed and the plugin is off, the home shows a tile that opens the plugin's page, until the plugin is turned on or the tile dismissed. Leave it empty for a plugin that goes with no app. |
 | `locales` | The manifest's own text in other languages: `{"de": {"Weather": "Wetter", "Town or city": "Ort"}}` gives, for each language tag, the English of a name, description, row title, label or help and how that language says it. The SDK fills it from the plugin's catalogs. A text it does not list is shown in English, and the installer refuses a manifest that translates text it does not contain. |
+| `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
 | `sent_to` | For a plugin with more than one server: which address setting each `password` is sent to, as `{"sonarr_key": "sonarr"}`. A password named here is forgotten only when that address moves to another host; one not named is forgotten when any address does. |
 
 The manifest ships as `manifest.json` in the bundle and is also returned by `lg_manifest`;
@@ -374,6 +376,14 @@ offers as "Adjust". `row_title` on any item of a row gives the row that title in
 manifest's, for a row named after something only a refresh knows, such as the room the TV is
 in. A control is never put on the Stage. Keep each tile's `weight` the same from one refresh to
 the next, so tiles do not change places as their state does.
+
+**What is never drawn.** `year`, `genres` and `summary` say of something to watch what no tile
+has room for: when it came out, up to four genres with the main one first, and what it is about
+in a sentence or two, of which the TV keeps the first 320 characters. With `duration_ms` they
+are what Ask AI answers from when someone asks for a comedy under two hours or what a film is
+about, on the home and in search results alike. They cost nothing to leave out, and nothing
+else reads them. `plugins/jellyfin`, `plugins/emby`, `plugins/plex` and `plugins/kodi` fill
+them from what their servers already send.
 
 **Artwork.** `thumbnail` is 16:9 and feeds landscape tiles and the Stage's full-bleed picture.
 `poster` is portrait and feeds poster rows; on its own it is also cropped for landscape tiles and
@@ -477,7 +487,8 @@ fn chat(request: &ChatRequest) -> Result<ChatReply, String> {
 }
 ```
 
-A `ChatRequest` holds `messages`, oldest first, and `tools`. A message has a `role` (`system`
+A `ChatRequest` holds `messages`, oldest first, `tools`, and the `language` on screen as a tag
+such as `de` or `pt-BR`, for a service that asks for one. A message has a `role` (`system`
 for Lounge's instructions, `user`, `assistant`, or `tool` for the answer to a call), its `text`,
 the `calls` an assistant message made and, on a `tool` message, the `call_id` it answers. A
 tool has a `name`, a `description` and `parameters`, a JSON Schema object. A `ChatReply` is the
@@ -489,8 +500,26 @@ An error is shown on the TV as the plugin wrote it, under "No answer from the AI
 as a sentence with the cause and the fix. `refresh` is still required. An assistant with
 nothing for the home returns no items from it and uses it to check its settings, so a wrong
 address shows on the plugin's page before the first question is asked. One assistant answers:
-the first that is turned on with its required settings filled in. Two turns may run at once,
-since a question the person gave up on still waits out its model.
+the one the person chose in Ask AI's settings, and none until they choose. A plugin with other
+kinds besides `assistant` is offered there once it is on and set up, and a plugin that only
+answers is turned on and off with Ask AI itself. Two turns may run at once, since a question
+the person gave up on still waits out its model.
+
+Some services are a whole assistant already: they keep their own instructions, know their own
+world and act in it themselves. Such a plugin sets `answers_alone` in its manifest. The TV then
+hands `chat` only the `user` and `assistant` messages and the `language`, with no instructions,
+nothing of what is on the TV and no tools, and shows the reply as words. Ask AI's settings say
+so, and that this assistant acts by its own rules without asking on the TV first. Return what
+the service could not do as an error, so the TV offers to search for the words instead.
+`plugins/homeassistant` does this with Home Assistant's conversation agents, and carries a
+conversation on by keeping the service's own id for it in the key-value store.
+
+An assistant whose service has more than one model can describe a [sheet](#sheets) with the id
+`model`. Ask AI's settings then show a row with the sheet's title, and its second line under
+it, and open the sheet from it: a `press` row for each model, the one in use marked with `on`, and
+whatever else helps, such as a row that asks a test question and answers with `say`.
+`plugins/ai` keeps the choice in its key-value store and lets a model named in its settings
+overrule it.
 
 ## Screensavers
 
@@ -664,7 +693,7 @@ that takes a refresh or two can be walked through. `--search` runs `search`
 instead of `refresh`, `--resolve action` runs `resolve` for one action and prints what came
 back, and `--sheet id` prints a sheet as the TV would keep it, row by row. `--chat words` sends
 an assistant one message and prints its reply as JSON; give it a file's name instead to send a
-whole `ChatRequest`, tools and all. A control's glyph,
+whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. A control's glyph,
 state and tint are printed beside its item, with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item with each id and at most 2000 of
 them, or 12 search results, and prints the TV's notes about the rest. It prints the fuel it
 used; `--json` prints the items as JSON. After the items come any pictures the TV would not show:

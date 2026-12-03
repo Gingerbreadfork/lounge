@@ -59,6 +59,7 @@ impl sdk::Plugin for Arr {
             for_apps: Vec::new(),
             sent_to: [("sonarr_key".into(), "sonarr".into()), ("radarr_key".into(), "radarr".into())].into_iter().collect(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

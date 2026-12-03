@@ -1199,7 +1199,7 @@ msgstr "Dieses Plugin darf {host} nicht erreichen. Prüfe die Adressen in seinen
         ))
         .unwrap();
         let plugin = host.load("x", Manifest::default(), &answers).unwrap();
-        let request = ChatRequest { messages: vec![api::ChatMessage { text: "hi".into(), ..Default::default() }], tools: Vec::new() };
+        let request = ChatRequest { messages: vec![api::ChatMessage { text: "hi".into(), ..Default::default() }], ..Default::default() };
         let reply = host.chat(&plugin, &request).unwrap();
         assert_eq!(reply.text, "Hello.");
         assert_eq!(reply.calls, vec![api::ChatCall { id: "c1".into(), name: "find".into(), arguments: "{}".into() }]);

@@ -1,7 +1,10 @@
 //! Home Assistant: the lights, scenes, blinds, heating and locks of the room this TV is in, the
 //! other rooms, the home's scenes and cameras, and a row that says how things stand around the
 //! home. A tile switches the thing it shows, and a sheet at the side adjusts it.
-use lounge_plugin_sdk::{self as sdk, host, mark, t, tc, tn, Action, Ask, HttpRequest, HttpResponse, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Sheet, SheetRow};
+use lounge_plugin_sdk::{
+    self as sdk, host, mark, t, tc, tn, Action, Ask, ChatReply, ChatRequest, ChatRole, HttpRequest, HttpResponse, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec,
+    Sheet, SheetRow,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 use serde_json::{json, Value};
@@ -137,7 +140,7 @@ impl sdk::Plugin for HomeAssistant {
             version: env!("CARGO_PKG_VERSION").into(),
             description: t!("Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."),
             publisher_name: "Lounge".into(),
-            kinds: vec![Kind::Content, Kind::Search],
+            kinds: vec![Kind::Content, Kind::Search, Kind::Assistant],
             fetch_hosts: vec!["$server".into()],
             refresh_minutes: 5,
             refresh_seconds: 30,
@@ -187,6 +190,7 @@ impl sdk::Plugin for HomeAssistant {
             for_apps: Vec::new(),
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: true,
         }
     }
 
@@ -237,6 +241,9 @@ impl sdk::Plugin for HomeAssistant {
             sdk::warn!("unknown action {action}");
             sdk::tr(OUT_OF_DATE)
         };
+        if let Some(agent) = action.strip_prefix("agent:") {
+            return choose_agent(agent).ok_or_else(unknown);
+        }
         let press = Press::parse(action).ok_or_else(unknown)?;
         let now_ms = host::now_ms();
         if let Press::Here(area) = press {
@@ -285,6 +292,9 @@ impl sdk::Plugin for HomeAssistant {
         };
         let server = Server::connect()?;
         let now_ms = host::now_ms();
+        if id == AGENT_SHEET {
+            return Ok(agent_sheet(&Agents::current(&server, now_ms)));
+        }
         let mut snap = Snap::load();
         match id.strip_prefix("dev:").or_else(|| id.strip_prefix("src:")) {
             // One device is always read again, since a lock or a door has to show the truth.
@@ -303,9 +313,221 @@ impl sdk::Plugin for HomeAssistant {
         }
         Home::from_kept(snap, now_ms).sheet(id).ok_or_else(unknown)
     }
+
+    /// Hands what the person said to one of Home Assistant's conversation agents, which answers
+    /// in words and may switch things there itself.
+    fn chat(request: &ChatRequest) -> Result<ChatReply, String> {
+        let said: Vec<&str> = request.messages.iter().filter(|m| m.role == ChatRole::User).map(|m| m.text.trim()).filter(|text| !text.is_empty()).collect();
+        let Some(words) = said.last().copied() else { return Err(t!("Home Assistant was given nothing to answer.")) };
+        let server = Server::connect()?;
+        let agents = Agents::load();
+        let agent = agents.chosen();
+        // A second question carries on the conversation the first one started.
+        let before = said.len().checked_sub(2).map(|i| said[i]);
+        let talk = Talk::load().filter(|talk| Some(talk.after.as_str()) == before.map(fnv).as_deref() && talk.agent == agent.id);
+        let mut body = json!({ "text": words, "agent_id": agent.id });
+        if let Some(language) = request.language.as_deref().filter(|l| !l.is_empty()) {
+            body["language"] = json!(language);
+        }
+        if let Some(talk) = &talk {
+            body["conversation_id"] = json!(talk.id);
+        }
+        let path = "/api/conversation/process";
+        let response = server.send(&server.request("POST", path, Some(body.to_string()), CHAT_TIMEOUT_MS)).map_err(|failure| match failure {
+            Failure::Slow => t!("Home Assistant took too long to answer. Try again in a moment."),
+            other => server.explain(other),
+        })?;
+        match response.status {
+            200 => {}
+            404 => {
+                sdk::warn!("HTTP 404 for {path}");
+                return Err(t!("This Home Assistant has no assistant to ask. Add Assist there, under Settings, Voice assistants."));
+            }
+            status => return Err(server.wrong_status(status, path)),
+        }
+        let answer = read_answer(&response.body).map_err(|e| {
+            sdk::warn!("unexpected answer for {path}: {e}");
+            sdk::unreadable(SERVICE, &server.base)
+        })?;
+        match &answer.conversation {
+            Some(id) => Talk { id: id.clone(), after: fnv(words), agent: agent.id.clone() }.save(),
+            None => host::kv_delete(TALK_KEY),
+        }
+        // What it could not do is a reason, not an answer, so the screen offers another way.
+        if answer.failed {
+            sdk::info!("{} could not: {}", agent.name, answer.code.as_deref().unwrap_or("no reason given"));
+            return Err(answer.speech);
+        }
+        Ok(ChatReply { text: answer.speech, calls: Vec::new(), model: Some(agent.name) })
+    }
 }
 
 sdk::export_plugin!(HomeAssistant);
+
+/// The sheet Ask AI opens for choosing who answers.
+const AGENT_SHEET: &str = "model";
+/// The agent Home Assistant comes with, which answers when no other is chosen.
+const OWN_AGENT: &str = "conversation.home_assistant";
+const AGENT_KEY: &str = "agent";
+const AGENTS_KEY: &str = "agents";
+const TALK_KEY: &str = "talk";
+/// How long the list of agents is kept before it is read again.
+const AGENTS_LAST_MS: i64 = 5 * 60_000;
+/// An agent with a language model behind it may take this long.
+const CHAT_TIMEOUT_MS: u32 = 60_000;
+
+/// One of Home Assistant's conversation agents.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Agent {
+    id: String,
+    name: String,
+}
+
+/// The conversation agents Home Assistant has, as last read, and the one chosen here.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+struct Agents {
+    at_ms: i64,
+    list: Vec<Agent>,
+    #[serde(skip)]
+    picked: Option<String>,
+}
+
+impl Agents {
+    fn load() -> Agents {
+        let mut agents: Agents = host::kv_get_string(AGENTS_KEY).and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default();
+        agents.picked = host::kv_get_string(AGENT_KEY).filter(|id| !id.is_empty());
+        agents
+    }
+
+    /// The agents as kept, read again from the server when that was a while ago. A server that
+    /// will not list them leaves what was kept.
+    fn current(server: &Server, now_ms: i64) -> Agents {
+        let mut agents = Agents::load();
+        if !agents.list.is_empty() && (0..AGENTS_LAST_MS).contains(&(now_ms - agents.at_ms)) {
+            return agents;
+        }
+        let path = "/api/states";
+        match server.send(&server.request("GET", path, None, SHEET_TIMEOUT_MS)) {
+            Ok(response) if response.status == 200 => match read_agents(&response.body) {
+                Ok(list) => {
+                    agents.list = list;
+                    agents.at_ms = now_ms;
+                    if let Ok(json) = serde_json::to_string(&agents) {
+                        host::kv_set(AGENTS_KEY, json.as_bytes());
+                    }
+                }
+                Err(e) => sdk::warn!("unexpected answer for {path}: {e}"),
+            },
+            Ok(response) => sdk::warn!("HTTP {} for {path}, so the agents are as last read", response.status),
+            Err(_) => sdk::warn!("no answer for {path}, so the agents are as last read"),
+        }
+        agents
+    }
+
+    /// The agent that answers: the one picked while Home Assistant still has it, else its own.
+    fn chosen(&self) -> Agent {
+        let own = || Agent { id: OWN_AGENT.into(), name: SERVICE.into() };
+        match &self.picked {
+            Some(id) => self.list.iter().find(|a| &a.id == id).cloned().unwrap_or_else(own),
+            None => self.list.iter().find(|a| a.id == OWN_AGENT).cloned().unwrap_or_else(own),
+        }
+    }
+}
+
+/// The conversation agents among Home Assistant's states, its own first.
+fn read_agents(body: &str) -> Result<Vec<Agent>, String> {
+    #[derive(Deserialize)]
+    struct Named {
+        #[serde(default)]
+        friendly_name: Option<String>,
+    }
+    #[derive(Deserialize)]
+    struct State {
+        entity_id: String,
+        #[serde(default)]
+        attributes: Option<Named>,
+    }
+    let mut list = Vec::new();
+    sdk::for_each_in_array::<State>(body, |state| {
+        if state.entity_id.starts_with("conversation.") {
+            let name = state.attributes.and_then(|a| a.friendly_name).map(|n| tidy_name(&n)).filter(|n| !n.is_empty()).unwrap_or_else(|| name_from_id(&state.entity_id));
+            list.push(Agent { id: state.entity_id, name });
+        }
+    })?;
+    list.sort_by(|a, b| (a.id != OWN_AGENT).cmp(&(b.id != OWN_AGENT)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+    Ok(list)
+}
+
+/// The agents to choose between, the one in use marked.
+fn agent_sheet(agents: &Agents) -> Sheet {
+    let chosen = agents.chosen();
+    let mut rows = vec![SheetRow::group("agents", t!("In Home Assistant"))];
+    if agents.list.is_empty() {
+        rows.push(SheetRow::text("own", chosen.name.as_str()).value(t!("In use")).on(true));
+    }
+    for agent in agents.list.iter().take(SHEET_ROWS) {
+        let row = SheetRow::press(format!("agent:{}", agent.id), agent.name.as_str(), format!("agent:{}", agent.id));
+        rows.push(if agent.id == chosen.id { row.value(t!("In use")).on(true) } else { row });
+    }
+    Sheet {
+        title: t!("Assistant"),
+        subtitle: Some(t!("Answers come from {assistant}", assistant = chosen.name)),
+        footnote: Some(t!("These are the conversation agents set up in Home Assistant. Each answers by its own rules and switches what Home Assistant lets it.")),
+        rows,
+    }
+}
+
+/// Keeps the agent picked in the sheet, and starts its conversations afresh.
+fn choose_agent(id: &str) -> Option<Action> {
+    let agents = Agents::load();
+    let agent = agents.list.iter().find(|a| a.id == id)?;
+    host::kv_set(AGENT_KEY, agent.id.as_bytes());
+    host::kv_delete(TALK_KEY);
+    Some(Action::default().said(t!("{assistant} answers now.", assistant = agent.name)))
+}
+
+/// A conversation under way with an agent: its id, and the words it last answered.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Talk {
+    id: String,
+    /// A sum of what the person last said in it.
+    after: String,
+    agent: String,
+}
+
+impl Talk {
+    fn load() -> Option<Talk> {
+        host::kv_get_string(TALK_KEY).and_then(|json| serde_json::from_str(&json).ok())
+    }
+
+    fn save(&self) {
+        if let Ok(json) = serde_json::to_string(self) {
+            host::kv_set(TALK_KEY, json.as_bytes());
+        }
+    }
+}
+
+/// What a conversation agent answered.
+#[derive(Clone, Debug, PartialEq)]
+struct Answer {
+    speech: String,
+    /// It could not do or did not understand what was asked.
+    failed: bool,
+    code: Option<String>,
+    conversation: Option<String>,
+}
+
+fn read_answer(body: &str) -> Result<Answer, String> {
+    let value: Value = serde_json::from_str(body).map_err(|e| e.to_string())?;
+    let response = value.get("response").ok_or("no response in the answer")?;
+    let speech = response.pointer("/speech/plain/speech").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()).ok_or("no speech in the answer")?;
+    Ok(Answer {
+        speech: speech.to_string(),
+        failed: response.get("response_type").and_then(Value::as_str) == Some("error"),
+        code: response.pointer("/data/code").and_then(Value::as_str).map(str::to_string),
+        conversation: value.get("conversation_id").and_then(Value::as_str).filter(|id| !id.is_empty()).map(str::to_string),
+    })
+}
 
 /// Remembers the room this TV is in, or that it has none.
 fn choose_room(registry: &Registry, area: &str) -> Option<Action> {
@@ -3347,6 +3569,52 @@ impl Home {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_agent_s_answer_is_read_with_whether_it_managed() {
+        let done = r#"{"response":{"speech":{"plain":{"speech":" Turned on the light ","extra_data":null}},"card":{},"language":"en","response_type":"action_done","data":{"success":[],"failed":[]}},"conversation_id":"01ABC","continue_conversation":false}"#;
+        assert_eq!(read_answer(done).unwrap(), Answer { speech: "Turned on the light".into(), failed: false, code: None, conversation: Some("01ABC".into()) });
+        let lost = r#"{"response":{"speech":{"plain":{"speech":"Sorry, I am not aware of any device called netflix"}},"response_type":"error","data":{"code":"no_valid_targets"}},"conversation_id":null}"#;
+        assert_eq!(read_answer(lost).unwrap(), Answer { speech: "Sorry, I am not aware of any device called netflix".into(), failed: true, code: Some("no_valid_targets".into()), conversation: None });
+        assert!(read_answer(r#"{"response":{"speech":{},"response_type":"action_done"}}"#).is_err());
+        assert!(read_answer("<html>").is_err());
+    }
+
+    #[test]
+    fn the_agents_are_found_among_the_states_with_home_assistant_s_own_first() {
+        let states = r#"[
+            {"entity_id":"light.kitchen","state":"on","attributes":{"friendly_name":"Kitchen"}},
+            {"entity_id":"conversation.claude","state":"unknown","attributes":{"friendly_name":"Claude"}},
+            {"entity_id":"conversation.home_assistant","state":"unknown","attributes":{"friendly_name":"Home Assistant","supported_features":1}},
+            {"entity_id":"conversation.local_model","state":"unknown","attributes":{}}
+        ]"#;
+        let list = read_agents(states).unwrap();
+        let names: Vec<(&str, &str)> = list.iter().map(|a| (a.id.as_str(), a.name.as_str())).collect();
+        assert_eq!(names, [("conversation.home_assistant", "Home Assistant"), ("conversation.claude", "Claude"), ("conversation.local_model", "Local model")]);
+
+        // Its own answers until another is picked, and again once the picked one has gone.
+        let mut agents = Agents { at_ms: 0, list, picked: None };
+        assert_eq!(agents.chosen().id, OWN_AGENT);
+        agents.picked = Some("conversation.claude".into());
+        assert_eq!(agents.chosen().name, "Claude");
+        agents.picked = Some("conversation.gone".into());
+        assert_eq!(agents.chosen().id, OWN_AGENT);
+        assert_eq!(Agents::default().chosen(), Agent { id: OWN_AGENT.into(), name: "Home Assistant".into() });
+
+        agents.picked = Some("conversation.claude".into());
+        let sheet = agent_sheet(&agents);
+        assert_eq!(sheet.subtitle.as_deref(), Some("Answers come from Claude"));
+        let rows: Vec<(&str, Option<&str>, Option<bool>)> = sheet.rows.iter().map(|r| (r.title.as_str(), r.resolve.as_deref(), r.on)).collect();
+        assert_eq!(
+            rows,
+            [
+                ("In Home Assistant", None, None),
+                ("Home Assistant", Some("agent:conversation.home_assistant"), None),
+                ("Claude", Some("agent:conversation.claude"), Some(true)),
+                ("Local model", Some("agent:conversation.local_model"), None),
+            ]
+        );
+    }
     use lounge_plugin_sdk::SheetRowKind;
 
     /// A home as Home Assistant lists it, with kinds the plugin does not show and one thing that is gone.

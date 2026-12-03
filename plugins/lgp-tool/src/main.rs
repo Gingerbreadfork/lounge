@@ -160,7 +160,7 @@ fn run(args: &[String]) -> Result<(), String> {
         // A file holds a whole request; anything else is one thing the person said.
         let request: lounge_plugin_api::ChatRequest = match std::fs::read_to_string(&asked) {
             Ok(json) => serde_json::from_str(&json).map_err(|e| format!("{asked}: {e}"))?,
-            Err(_) => lounge_plugin_api::ChatRequest { messages: vec![lounge_plugin_api::ChatMessage { text: asked, ..Default::default() }], tools: Vec::new() },
+            Err(_) => lounge_plugin_api::ChatRequest { messages: vec![lounge_plugin_api::ChatMessage { text: asked, ..Default::default() }], language: flag(args, "--language"), ..Default::default() },
         };
         let reply = host.chat(&plugin, &request).inspect_err(|_| print_logs(&services));
         if let Some(file) = &state {

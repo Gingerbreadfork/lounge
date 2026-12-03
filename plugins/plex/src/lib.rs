@@ -61,6 +61,7 @@ impl sdk::Plugin for Plex {
             for_apps: vec![APP_PACKAGE.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 
@@ -248,9 +249,26 @@ pub struct Metadata {
     pub grandparent_art: Option<String>,
     #[serde(rename = "parentThumb")]
     pub parent_thumb: Option<String>,
+    #[serde(rename = "Genre", default)]
+    pub genres: Vec<Tag>,
+}
+
+/// One of the labels Plex hangs on an item, such as a genre.
+#[derive(Deserialize, Default, Clone, Debug)]
+pub struct Tag {
+    #[serde(default)]
+    pub tag: String,
 }
 
 impl Metadata {
+    /// Adds what the server knows of it that no tile draws.
+    fn told(&self, mut item: Item) -> Item {
+        item.year = self.year.and_then(|y| i32::try_from(y).ok());
+        item.genres = self.genres.iter().map(|g| g.tag.clone()).filter(|g| !g.is_empty()).take(sdk::FACT_GENRES).collect();
+        item.summary = self.summary.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|s| s.chars().take(sdk::FACT_SUMMARY).collect());
+        item
+    }
+
     /// Whether it earns a New badge: added in the past week and none of it watched. A season or
     /// show has no `viewCount` and counts its watched episodes in `viewedLeafCount`.
     fn is_new(&self, now_ms: i64) -> bool {
@@ -635,7 +653,7 @@ impl Server {
             (Some(p), Some(d)) if d > 0 => Some((p as f32 / d as f32).clamp(0.0, 1.0)),
             _ => None,
         };
-        Item {
+        m.told(Item {
             id: format!("resume:{}", m.rating_key),
             kind: ItemKind::Resume,
             title: if is_episode { m.grandparent_title.clone().unwrap_or_else(|| m.title.clone()) } else { m.title.clone() },
@@ -650,7 +668,7 @@ impl Server {
             thumbnail,
             action: self.open(m),
             ..Default::default()
-        }
+        })
     }
 
     fn recent_item(&self, m: &Metadata) -> Option<Item> {
@@ -663,8 +681,9 @@ impl Server {
         };
         let (poster, thumbnail) = self.pictures(m);
         let poster = poster.or_else(|| m.parent_thumb.as_deref().or(m.thumb.as_deref()).map(|p| self.image(p, 600, 900)));
-        Some(Item {
+        Some(m.told(Item {
             id: format!("recent:{}", m.rating_key),
+            duration_ms: m.duration.filter(|&d| d > 0 && matches!(m.kind.as_str(), "movie" | "episode")),
             kind: ItemKind::Program,
             title,
             subtitle,
@@ -676,7 +695,7 @@ impl Server {
             row: Some("recent".into()),
             action: self.open(m),
             ..Default::default()
-        })
+        }))
     }
 }
 
@@ -847,7 +866,8 @@ mod tests {
     #[test]
     fn recently_added_handles_every_type() {
         let c: Container = serde_json::from_str(r#"{"MediaContainer": {"Metadata": [
-            {"ratingKey": "1", "type": "movie", "title": "Charade", "year": 1963, "thumb": "/t1", "art": "/a1", "addedAt": 1760000000},
+            {"ratingKey": "1", "type": "movie", "title": "Charade", "year": 1963, "thumb": "/t1", "art": "/a1", "addedAt": 1760000000, "duration": 6780000,
+             "summary": "A widow is chased through Paris.", "Genre": [{"tag": "Comedy"}, {"tag": "Mystery"}]},
             {"ratingKey": "2", "type": "season", "title": "Season 2", "parentTitle": "The Bear", "thumb": "/t2", "parentThumb": "/pt2"},
             {"ratingKey": "3", "type": "artist", "title": "Someone"}
         ]}}"#).unwrap();
@@ -856,6 +876,10 @@ mod tests {
         assert_eq!(items.len(), 2);
         assert_eq!((items[0].title.as_str(), items[0].subtitle.as_deref()), ("Charade", Some("1963")));
         assert_eq!(items[0].added_ms, Some(1760000000000));
+        // What no tile draws goes with it, for questions about it.
+        assert_eq!((items[0].year, items[0].duration_ms, items[0].summary.as_deref()), (Some(1963), Some(6_780_000), Some("A widow is chased through Paris.")));
+        assert_eq!(items[0].genres, ["Comedy", "Mystery"]);
+        assert_eq!((items[1].year, items[1].genres.len(), items[1].summary.as_deref()), (None, 0, None));
         assert_eq!((items[1].title.as_str(), items[1].subtitle.as_deref()), ("The Bear", Some("Season 2")));
         assert!(items[1].poster.is_some());
     }

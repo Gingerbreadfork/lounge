@@ -46,6 +46,8 @@ const NOTIFICATION_KEY_LIMIT: usize = 4096;
 const SETTING_VALUE_LIMIT: usize = 200;
 /// An alert is a line or two of text and an address.
 const ALERT_LIMIT: usize = 8 * 1024;
+/// A question for Ask AI is a sentence or two.
+const ASK_LIMIT: usize = 2 * 1024;
 /// Request bodies are small JSON except on the two upload routes.
 const BODY_LIMIT: usize = 64 * 1024;
 /// A setting may hold a pasted list, such as another podcast app's OPML export.
@@ -264,6 +266,7 @@ fn routes(app: Shared) -> Router {
         .route("/api/open", post(open))
         .route("/api/launch", post(launch))
         .route("/api/search", post(search))
+        .route("/api/ask", post(ask).layer(DefaultBodyLimit::max(ASK_LIMIT)))
         .route("/api/layout", get(layout).put(set_layout))
         .route("/api/plugins", get(plugins))
         .route("/api/plugins/install", post(install_plugin).layer(DefaultBodyLimit::max(BUNDLE_LIMIT)))
@@ -624,6 +627,15 @@ struct SearchBody {
 }
 async fn search(State(app): State<Shared>, Json(b): Json<SearchBody>) -> Result<StatusCode, ApiError> {
     on_core(&app, move |a| a.search(&b.query)).await?.map_err(refused(mark!("The TV couldn't start the search. Try again.")))?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+struct AskBody {
+    question: String,
+}
+async fn ask(State(app): State<Shared>, Json(b): Json<AskBody>) -> Result<StatusCode, ApiError> {
+    on_core(&app, move |a| a.ask(&b.question)).await?.map_err(refused(mark!("The TV couldn't take the question. Try again.")))?;
     Ok(StatusCode::NO_CONTENT)
 }
 

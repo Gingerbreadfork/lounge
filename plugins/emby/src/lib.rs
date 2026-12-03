@@ -54,6 +54,7 @@ impl sdk::Plugin for Emby {
             for_apps: vec![APP_PACKAGE.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 
@@ -61,7 +62,7 @@ impl sdk::Plugin for Emby {
         let session = Session::connect()?;
         let mut items = Vec::new();
         let resume: ItemsResponse = session.get_json(&format!(
-            "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb",
+            "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb",
             session.user_id
         ))?;
         for it in resume.items {
@@ -83,7 +84,7 @@ impl sdk::Plugin for Emby {
             }
         }
         let latest: Vec<MediaItem> = session.get_json(&format!(
-            "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,DateCreated&EnableImageTypes=Primary,Backdrop",
+            "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
             session.user_id
         ))?;
         for it in latest {
@@ -92,7 +93,7 @@ impl sdk::Plugin for Emby {
             items.push(item);
         }
         let favourites: ItemsResponse = session.get_json(&format!(
-            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,DateCreated&EnableImageTypes=Primary,Backdrop",
+            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
             session.user_id
         ))?;
         let count = favourites.items.len() as i32;
@@ -107,7 +108,7 @@ impl sdk::Plugin for Emby {
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let session = Session::connect()?;
         let found: ItemsResponse = session.get_json(&format!(
-            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={}&Fields=Overview,SeriesInfo",
+            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={}&Fields=Overview,Genres,SeriesInfo",
             session.user_id,
             url_encode(query),
             limit.clamp(1, 50)
@@ -175,6 +176,18 @@ pub struct MediaItem {
     pub date_created: Option<String>,
     #[serde(rename = "ProductionYear")]
     pub year: Option<i64>,
+    #[serde(rename = "Genres", default)]
+    pub genres: Vec<String>,
+}
+
+impl MediaItem {
+    /// Adds what the server knows of it that no tile draws.
+    fn told(&self, mut item: Item) -> Item {
+        item.year = self.year.and_then(|y| i32::try_from(y).ok());
+        item.genres = self.genres.iter().take(sdk::FACT_GENRES).cloned().collect();
+        item.summary = self.overview.as_deref().map(str::trim).filter(|o| !o.is_empty()).map(|o| o.chars().take(sdk::FACT_SUMMARY).collect());
+        item
+    }
 }
 
 #[derive(Deserialize, Default, Clone)]
@@ -289,7 +302,7 @@ impl Session {
                 (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
             )
         };
-        Item {
+        it.told(Item {
             id: format!("resume:{}", it.id),
             kind: ItemKind::Resume,
             title,
@@ -304,7 +317,7 @@ impl Session {
             thumbnail,
             action: self.open(it),
             ..Default::default()
-        }
+        })
     }
 
     /// A favourite movie or show; `weight` keeps the row in the server's alphabetical order.
@@ -326,20 +339,21 @@ impl Session {
 
     fn latest_item(&self, it: &MediaItem) -> Item {
         let is_episode = it.kind == "Episode";
-        Item {
+        it.told(Item {
             id: format!("latest:{}", it.id),
             kind: ItemKind::Program,
             title: if is_episode { it.series_name.clone().unwrap_or_else(|| it.name.clone()) } else { it.name.clone() },
             subtitle: if is_episode { Some(it.name.clone()) } else { it.year.map(|y| y.to_string()) },
             season: it.season.map(|n| n.to_string()),
             episode: it.episode.map(|n| n.to_string()),
+            duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
             added_ms: it.date_created.as_deref().and_then(parse_iso8601),
             poster: Some(self.image(if is_episode { it.series_id.as_deref().unwrap_or(&it.id) } else { &it.id }, "Primary", "maxHeight=600")),
             thumbnail: (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
             row: Some("recent".into()),
             action: self.open(it),
             ..Default::default()
-        }
+        })
     }
 }
 
@@ -402,6 +416,24 @@ mod tests {
     #[test]
     fn a_missing_address_says_where_to_add_it() {
         assert_eq!(<Emby as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
+    }
+
+    #[test]
+    fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
+        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let it: MediaItem = serde_json::from_str(
+            r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"Genres":["Comedy","Drama"],"RunTimeTicks":58800000000,"Overview":" Two friends open a bakery. It goes badly. "}"#,
+        )
+        .unwrap();
+        let item = s.latest_item(&it);
+        assert_eq!((item.year, item.duration_ms), (Some(2021), Some(5_880_000)));
+        assert_eq!(item.genres, ["Comedy", "Drama"]);
+        assert_eq!(item.summary.as_deref(), Some("Two friends open a bakery. It goes badly."));
+        // What the tile draws is as it was.
+        assert_eq!(item.subtitle.as_deref(), Some("2021"));
+        let bare: MediaItem = serde_json::from_str(r#"{"Id":"m2","Name":"Bare","Type":"Movie","Overview":"  "}"#).unwrap();
+        let item = s.resume_item(&bare);
+        assert_eq!((item.year, item.genres.len(), item.summary), (None, 0, None));
     }
 
     #[test]

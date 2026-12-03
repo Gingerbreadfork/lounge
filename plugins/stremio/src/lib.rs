@@ -78,6 +78,7 @@ impl sdk::Plugin for Stremio {
             for_apps: vec![APP_PACKAGE.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

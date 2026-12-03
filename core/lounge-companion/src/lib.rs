@@ -28,6 +28,9 @@ pub struct DeviceInfo {
     /// The tag of the language the TV shows Lounge in, which the phone follows.
     #[serde(default)]
     pub lang: String,
+    /// Whether Ask AI is on and can answer, so the phone offers to ask it.
+    #[serde(default)]
+    pub ask: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -255,6 +258,8 @@ pub trait CompanionActions: Send + Sync {
     fn send_key(&self, key: &str) -> Result<(), String>;
     fn type_text(&self, text: &str) -> Result<(), String>;
     fn search(&self, query: &str) -> Result<(), String>;
+    /// Asks Ask AI a question on the TV, where the answer shows.
+    fn ask(&self, question: &str) -> Result<(), String>;
     fn layout(&self) -> LayoutDoc;
     fn set_layout(&self, patch: LayoutPatch) -> Result<LayoutDoc, String>;
     fn plugins_json(&self) -> String;

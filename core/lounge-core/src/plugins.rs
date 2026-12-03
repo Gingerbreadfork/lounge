@@ -1064,7 +1064,35 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         settings: setting_infos,
         for_apps: manifest.for_apps.clone(),
         update_asks_to_reach: Vec::new(),
+        answers_alone: manifest.answers_alone,
     }
+}
+
+/// Where the store keeps the id of the plugin chosen to answer Ask AI. Unset, Ask AI is off.
+pub(crate) const ASK_META: &str = "ask.plugin";
+
+/// The plugin chosen to answer Ask AI, when it is on and has what it needs.
+pub(crate) fn answerer(state: &crate::State) -> Option<PluginEntry> {
+    let chosen = state.store.meta(ASK_META).ok().flatten().filter(|id| !id.is_empty())?;
+    state
+        .plugins
+        .iter()
+        .find(|p| p.id == chosen && p.enabled && p.manifest.kinds.contains(&Kind::Assistant))
+        .filter(|p| configured(&p.manifest, &state.store.plugin_settings(&p.id).unwrap_or_default()))
+        .cloned()
+}
+
+/// A request as an assistant that answers alone is given it: what the person and the assistant
+/// said and the language, with Lounge's instructions, the TV's contents and the tools left out.
+fn words_only(request: ChatRequest) -> ChatRequest {
+    use lounge_plugin_api::{ChatMessage, ChatRole};
+    let messages = request
+        .messages
+        .into_iter()
+        .filter(|m| matches!(m.role, ChatRole::User | ChatRole::Assistant) && !m.text.trim().is_empty())
+        .map(|m| ChatMessage { role: m.role, text: m.text, ..Default::default() })
+        .collect();
+    ChatRequest { messages, tools: Vec::new(), language: request.language }
 }
 
 fn configured(manifest: &Manifest, settings: &[(String, String)]) -> bool {
@@ -1236,16 +1264,9 @@ const NO_MODEL: &str = mark!("No AI model is set up. Turn on Ask AI in Settings 
 fn answer(inner: &Arc<Inner>, job: PluginJob) {
     match job {
         PluginJob::Chat { request, reply } => {
-            let entry = {
-                let state = inner.state.lock();
-                state
-                    .plugins
-                    .iter()
-                    .filter(|p| p.enabled && p.manifest.kinds.contains(&Kind::Assistant))
-                    .find(|p| configured(&p.manifest, &state.store.plugin_settings(&p.id).unwrap_or_default()))
-                    .cloned()
-            };
+            let entry = answerer(&inner.state.lock());
             let result = match entry {
+                Some(e) if e.manifest.answers_alone => inner.plugins.chat(&e, &words_only(request)),
                 Some(e) => inner.plugins.chat(&e, &request),
                 None => Err(tr(NO_MODEL)),
             };
@@ -1767,6 +1788,28 @@ pub(crate) fn channel_key(plugin: &str, channel: &str) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_assistant_that_answers_alone_is_given_only_what_was_said() {
+        use lounge_plugin_api::{ChatCall, ChatMessage, ChatRole, ChatTool};
+        let said = |role: ChatRole, text: &str| ChatMessage { role, text: text.into(), ..Default::default() };
+        let request = ChatRequest {
+            messages: vec![
+                said(ChatRole::System, "On this TV: Netflix"),
+                said(ChatRole::User, "lights on"),
+                ChatMessage { role: ChatRole::Assistant, calls: vec![ChatCall { id: "c1".into(), name: "find".into(), arguments: "{}".into() }], ..Default::default() },
+                ChatMessage { role: ChatRole::Tool, text: "Netflix".into(), call_id: Some("c1".into()), ..Default::default() },
+                said(ChatRole::Assistant, "Done."),
+                said(ChatRole::User, "and off again"),
+            ],
+            tools: vec![ChatTool { name: "find".into(), description: String::new(), parameters: serde_json::json!({}) }],
+            language: Some("de".into()),
+        };
+        let given = words_only(request);
+        assert_eq!(given.messages, vec![said(ChatRole::User, "lights on"), said(ChatRole::Assistant, "Done."), said(ChatRole::User, "and off again")]);
+        assert!(given.tools.is_empty());
+        assert_eq!(given.language.as_deref(), Some("de"));
+    }
 
     #[test]
     fn channel_keys_are_negative_and_stable() {

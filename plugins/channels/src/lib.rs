@@ -33,6 +33,7 @@ impl sdk::Plugin for Channels {
             for_apps: Vec::new(),
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

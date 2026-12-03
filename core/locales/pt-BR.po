@@ -89,6 +89,10 @@ msgstr "A TV não conseguiu abrir esse app. Ele ainda está instalado?"
 msgid "The TV couldn't start the search. Try again."
 msgstr "A TV não conseguiu iniciar a pesquisa. Tente novamente."
 
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't take the question. Try again."
+msgstr "A TV não conseguiu receber a pergunta. Tente novamente."
+
 #: lounge-companion/src/server.rs
 msgid "The TV couldn't save that change. Try again."
 msgstr "A TV não conseguiu salvar essa mudança. Tente novamente."
@@ -298,6 +302,18 @@ msgstr "Isso mudou desde que foi mostrado. Feche e abra de novo."
 #: lounge-core/src/companion.rs
 msgid "The picture has no address now. Open it again."
 msgstr "A imagem está sem endereço agora. Abra de novo."
+
+#: lounge-core/src/companion.rs
+msgid "Type a question first."
+msgstr "Digite uma pergunta primeiro."
+
+#: lounge-core/src/companion.rs
+msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
+msgstr "“Perguntar à IA” está desativado na TV. Ative lá em Configurações, em “Perguntar à IA”."
+
+#: lounge-core/src/companion.rs
+msgid "The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "A resposta está no Lounge, mas outro app continua na frente na TV. Pressione Início para ver."
 
 #: lounge-core/src/companion.rs
 msgid "The search is open in Lounge, but another app is still in front on the TV. Press Home to see it."

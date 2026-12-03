@@ -1,14 +1,24 @@
 //! AI model: answers Ask AI through a server that speaks the OpenAI chat API, such as Ollama,
 //! LM Studio, OpenRouter or OpenAI itself. The person names the server, and what is asked goes
 //! there and nowhere else.
-use lounge_plugin_sdk::{self as sdk, host, t, ChatCall, ChatMessage, ChatReply, ChatRequest, ChatRole, HttpRequest, HttpResponse, Item, Kind, Manifest, RefreshContext, SettingKind, SettingSpec};
+use lounge_plugin_sdk::{self as sdk, host, t, words, Action, ChatCall, ChatMessage, ChatReply, ChatRequest, ChatRole, ChatTool, HttpRequest, HttpResponse, Item, Kind, Manifest, RefreshContext, SettingKind, SettingSpec, Sheet, SheetRow};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
 pub struct Ai;
 
-/// The model last chosen, kept so a question needs no list of models first.
+/// The model that answers now, kept so a question needs no list of models first.
 const MODEL_KEY: &str = "model";
+/// The models the server listed at the last refresh, as a JSON array of names.
+const MODELS_KEY: &str = "models";
+/// The model the person picked from that list.
+const PICKED_KEY: &str = "picked";
+/// The sheet that lists the models to pick from, which Ask AI's settings open.
+const MODEL_SHEET: &str = "model";
+/// How many models the sheet lists.
+const MODELS_SHOWN: usize = 40;
+/// How long the test question may take.
+const TEST_MS: u32 = 10_000;
 /// How long one answer may take. A model at home may have to be loaded first.
 const ANSWER_MS: u32 = 60_000;
 const LIST_MS: u32 = 10_000;
@@ -59,6 +69,7 @@ impl sdk::Plugin for Ai {
             for_apps: Vec::new(),
             sent_to: [("key".to_string(), "address".to_string())].into(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 
@@ -72,33 +83,121 @@ impl sdk::Plugin for Ai {
 
     fn chat(request: &ChatRequest) -> Result<ChatReply, String> {
         let base = base()?;
-        let model = match named_model().or_else(|| host::kv_get_string(MODEL_KEY)) {
+        let model = match current_model() {
             Some(model) => model,
             None => choose_model(&base)?,
         };
-        let url = format!("{base}/chat/completions");
-        let mut post = authorized(HttpRequest { method: "POST".into(), body: Some(body_for(&model, request).to_string()), timeout_ms: ANSWER_MS, ..HttpRequest::get(url.clone()) });
-        post.headers.insert("Content-Type".into(), "application/json".into());
-        let response = fetch(&post, &base)?;
-        if response.status == 404 {
-            sdk::warn!("status 404 for {model}: {}", excerpt(&response.body));
-            return Err(t!("The server at {address} has no model called {model}. Check the model's name in the plugin's settings.", address = sdk::address(&base), model = model));
+        let response = post(&base, &model, request, ANSWER_MS)?;
+        // A model picked from the list may since have left the server. Another is then settled
+        // on and asked, where the settings name none.
+        if response.status == 404 && named_model().is_none() {
+            host::kv_delete(PICKED_KEY);
+            let other = choose_model(&base)?;
+            if other != model {
+                sdk::warn!("the server no longer has {model}; asking {other}");
+                return read(&post(&base, &other, request, ANSWER_MS)?, &base, &other);
+            }
         }
-        if lacks_tools(response.status, &response.body) {
-            sdk::warn!("status {} for {model}: {}", response.status, excerpt(&response.body));
-            return Err(t!("The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings.", model = model));
-        }
-        answered(&response, &base)?;
-        let mut reply = read_reply(&response.body).map_err(|why| {
-            sdk::warn!("unreadable answer ({why}): {}", excerpt(&response.body));
-            t!("The AI model at {address} sent an answer this plugin can't read.", address = sdk::address(&base))
-        })?;
-        if reply.text.is_empty() && reply.calls.is_empty() {
-            return Err(t!("The AI model answered with nothing. Ask again in other words."));
-        }
-        reply.model.get_or_insert(model);
-        Ok(reply)
+        read(&response, &base, &model)
     }
+
+    /// The models the server lists, to pick one from, and a question to try the choice with.
+    fn sheet(id: &str) -> Result<Sheet, String> {
+        if id != MODEL_SHEET {
+            return Err(t!("This plugin has nothing more to show here."));
+        }
+        // A plugin that has not refreshed since it learnt to keep the list asks for it now.
+        if host::kv_get_string(MODELS_KEY).is_none() {
+            let _ = choose_model(&base()?);
+        }
+        let named = named_model();
+        let current = current_model();
+        let listed: Vec<String> = host::kv_get_string(MODELS_KEY).and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default();
+        Ok(Sheet {
+            title: t!("Model"),
+            rows: model_rows(&listed, current.as_deref(), named.is_some()),
+            subtitle: current.map(|model| t!("Answers come from {model}", model = model)),
+            footnote: named.map(|model| t!("The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list.", model = model)),
+        })
+    }
+
+    fn resolve(action: &str) -> Result<Action, String> {
+        if let Some(name) = action.strip_prefix("pick:") {
+            host::kv_set(PICKED_KEY, name.as_bytes());
+            host::kv_set(MODEL_KEY, name.as_bytes());
+            return Ok(Action::default());
+        }
+        if action != "test" {
+            return Err(t!("This plugin can't open that."));
+        }
+        let base = base()?;
+        let model = current_model().ok_or_else(|| t!("The server lists no models."))?;
+        // It carries a tool, since a model that cannot call one cannot answer Ask AI.
+        let question = ChatRequest {
+            messages: vec![ChatMessage { text: "Reply with the one word: ready".into(), ..Default::default() }],
+            tools: vec![ChatTool { name: "nothing".into(), description: "Does nothing. Do not call it.".into(), parameters: json!({ "type": "object", "properties": {} }) }],
+            ..Default::default()
+        };
+        let started = host::now_ms();
+        read(&post(&base, &model, &question, TEST_MS)?, &base, &model)?;
+        let seconds = (host::now_ms() - started).max(0) as f64 / 1000.0;
+        Ok(Action::default().said(t!("{model} answered in {seconds} seconds.", model = model, seconds = words::decimal(seconds, 1))))
+    }
+}
+
+/// The model that answers: the one named in the settings, else the one last settled on.
+fn current_model() -> Option<String> {
+    named_model().or_else(|| host::kv_get_string(MODEL_KEY))
+}
+
+/// The rows of the model sheet: the server's models, the one in use marked, then the test. With
+/// a model named in the settings the list is only to read, since that name decides.
+fn model_rows(listed: &[String], current: Option<&str>, named: bool) -> Vec<SheetRow> {
+    let mut rows = vec![SheetRow::group("models", t!("On this server"))];
+    if listed.is_empty() {
+        rows.push(SheetRow::text("none", t!("The server lists no models.")));
+    }
+    for name in listed.iter().take(MODELS_SHOWN) {
+        let row = if named { SheetRow::text(format!("model:{name}"), name.as_str()) } else { SheetRow::press(format!("model:{name}"), name.as_str(), format!("pick:{name}")) };
+        rows.push(if current == Some(name.as_str()) { row.value(t!("In use")).on(true) } else { row });
+    }
+    rows.push(SheetRow::group("check", t!("Check it")));
+    rows.push(SheetRow::press("test", t!("Ask a test question"), "test"));
+    rows
+}
+
+/// Sends one turn to `model`, waiting at most `wait_ms` for the answer.
+fn post(base: &str, model: &str, request: &ChatRequest, wait_ms: u32) -> Result<HttpResponse, String> {
+    let url = format!("{base}/chat/completions");
+    let mut post = authorized(HttpRequest { method: "POST".into(), body: Some(body_for(model, request).to_string()), timeout_ms: wait_ms, ..HttpRequest::get(url) });
+    post.headers.insert("Content-Type".into(), "application/json".into());
+    fetch(&post, base)
+}
+
+/// What `model` said in `response`, or why that is no answer.
+fn read(response: &HttpResponse, base: &str, model: &str) -> Result<ChatReply, String> {
+    if response.status == 404 {
+        sdk::warn!("status 404 for {model}: {}", excerpt(&response.body));
+        return Err(t!("The server at {address} has no model called {model}. Check the model's name in the plugin's settings.", address = sdk::address(base), model = model));
+    }
+    if lacks_tools(response.status, &response.body) {
+        sdk::warn!("status {} for {model}: {}", response.status, excerpt(&response.body));
+        return Err(t!("The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings.", model = model));
+    }
+    if response.status == 400 {
+        sdk::warn!("status 400 for {model}: {}", excerpt(&response.body));
+        return Err(t!("The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings.", address = sdk::address(base), model = model));
+    }
+    answered(response, base)?;
+    let mut reply = read_reply(&response.body).map_err(|why| {
+        sdk::warn!("unreadable answer ({why}): {}", excerpt(&response.body));
+        t!("The AI model at {address} sent an answer this plugin can't read.", address = sdk::address(base))
+    })?;
+    if reply.text.is_empty() && reply.calls.is_empty() {
+        return Err(t!("The AI model answered with nothing. Ask again in other words."));
+    }
+    reply.model.get_or_insert(model.to_string());
+    Ok(reply)
 }
 
 /// Where the chat API starts: the address as given when it already names a version, and with
@@ -129,7 +228,12 @@ fn authorized(mut request: HttpRequest) -> HttpRequest {
 fn fetch(request: &HttpRequest, base: &str) -> Result<HttpResponse, String> {
     host::fetch(request).map_err(|why| {
         sdk::warn!("{why}");
-        t!("The AI model's server didn't answer at {address}. Check that it is running, then try again.", address = sdk::address(base))
+        // A server that took the question and then kept quiet is most often still loading its model.
+        if why.contains("took too long") {
+            t!("The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment.", address = sdk::address(base))
+        } else {
+            t!("The AI model's server didn't answer at {address}. Check that it is running, then try again.", address = sdk::address(base))
+        }
     })
 }
 
@@ -152,7 +256,8 @@ fn lacks_tools(status: u16, body: &str) -> bool {
     status == 400 && body.contains("tool") && (body.contains("support") || body.contains("not available") || body.contains("unsupported"))
 }
 
-/// The model that answers: the one named in the settings, else the first the server lists.
+/// The model that answers: the one named in the settings, else the one picked from the server's
+/// list while the server still has it, else the first it lists.
 fn choose_model(base: &str) -> Result<String, String> {
     let url = format!("{base}/models");
     let response = fetch(&authorized(HttpRequest { timeout_ms: LIST_MS, ..HttpRequest::get(url) }), base)?;
@@ -168,9 +273,15 @@ fn choose_model(base: &str) -> Result<String, String> {
         }
         None => {
             answered(&response, base)?;
-            listed.into_iter().next().ok_or_else(|| t!("The server at {address} lists no models. Add the model's name in the plugin's settings.", address = sdk::address(base)))?
+            let picked = host::kv_get_string(PICKED_KEY).filter(|picked| listed.contains(picked));
+            match picked {
+                Some(picked) => picked,
+                None => listed.first().cloned().ok_or_else(|| t!("The server at {address} lists no models. Add the model's name in the plugin's settings.", address = sdk::address(base)))?,
+            }
         }
     };
+    let shown: Vec<&String> = listed.iter().take(MODELS_SHOWN).collect();
+    host::kv_set(MODELS_KEY, serde_json::to_string(&shown).unwrap_or_default().as_bytes());
     host::kv_set(MODEL_KEY, model.as_bytes());
     Ok(model)
 }
@@ -279,7 +390,6 @@ sdk::export_plugin!(Ai);
 #[cfg(test)]
 mod tests {
     use super::*;
-    use lounge_plugin_sdk::ChatTool;
 
     #[test]
     fn an_address_without_a_version_gets_one() {
@@ -301,6 +411,7 @@ mod tests {
                 ChatMessage { role: ChatRole::Tool, text: "[]".into(), call_id: Some("c1".into()), ..Default::default() },
             ],
             tools: vec![ChatTool { name: "find".into(), description: "Search the TV.".into(), parameters: json!({ "type": "object" }) }],
+            ..Default::default()
         };
         let body = body_for("small", &request);
         assert_eq!(body["model"], "small");
@@ -333,6 +444,23 @@ mod tests {
         assert!(lacks_tools(400, r#"{"error":"Tool calling is unsupported for this model"}"#));
         assert!(!lacks_tools(400, r#"{"error":{"message":"messages must not be empty"}}"#));
         assert!(!lacks_tools(500, r#"{"error":"tools are not supported"}"#));
+    }
+
+    #[test]
+    fn the_model_sheet_marks_the_one_in_use_and_lets_another_be_picked() {
+        let listed = vec!["small".to_string(), "large".to_string()];
+        let rows = model_rows(&listed, Some("large"), false);
+        let titles: Vec<&str> = rows.iter().map(|r| r.title.as_str()).collect();
+        assert_eq!(titles, ["On this server", "small", "large", "Check it", "Ask a test question"]);
+        assert_eq!(rows[1].resolve.as_deref(), Some("pick:small"));
+        assert_eq!((rows[1].on, rows[1].value.as_deref()), (None, None));
+        assert_eq!((rows[2].on, rows[2].value.as_deref()), (Some(true), Some("In use")));
+        assert_eq!(rows[4].resolve.as_deref(), Some("test"));
+        // Named in the settings, the list is only to read.
+        let named = model_rows(&listed, Some("small"), true);
+        assert!(named[1].resolve.is_none() && named[2].resolve.is_none());
+        assert_eq!(named[1].on, Some(true));
+        assert_eq!(model_rows(&[], None, false)[1].title, "The server lists no models.");
     }
 
     #[test]

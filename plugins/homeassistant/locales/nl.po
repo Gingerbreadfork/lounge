@@ -139,6 +139,42 @@ msgid "Adds scripts to the Scenes row. Leave it off when most of yours are parts
 msgstr "Voegt scripts toe aan de rij Scènes. Laat dit uit als de meeste van je scripts bij automatiseringen horen."
 
 #: src/lib.rs
+msgid "Home Assistant was given nothing to answer."
+msgstr "Home Assistant kreeg niets om te beantwoorden."
+
+#: src/lib.rs
+msgid "Home Assistant took too long to answer. Try again in a moment."
+msgstr "Home Assistant deed te lang over het antwoord. Probeer het zo opnieuw."
+
+#: src/lib.rs
+msgid "This Home Assistant has no assistant to ask. Add Assist there, under Settings, Voice assistants."
+msgstr "Deze Home Assistant heeft geen assistent om iets aan te vragen. Voeg daar Assist toe, onder Instellingen, Spraakassistenten."
+
+#: src/lib.rs
+msgid "In Home Assistant"
+msgstr "In Home Assistant"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "In gebruik"
+
+#: src/lib.rs
+msgid "Assistant"
+msgstr "Assistent"
+
+#: src/lib.rs
+msgid "Answers come from {assistant}"
+msgstr "De antwoorden komen van {assistant}"
+
+#: src/lib.rs
+msgid "These are the conversation agents set up in Home Assistant. Each answers by its own rules and switches what Home Assistant lets it."
+msgstr "Dit zijn de gespreksagenten die in Home Assistant zijn ingesteld. Elk antwoordt volgens eigen regels en schakelt wat Home Assistant toestaat."
+
+#: src/lib.rs
+msgid "{assistant} answers now."
+msgstr "{assistant} antwoordt nu."
+
+#: src/lib.rs
 msgid "This TV has no room"
 msgstr "Deze tv heeft geen kamer"
 

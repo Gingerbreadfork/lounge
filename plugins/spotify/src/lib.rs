@@ -104,6 +104,7 @@ impl sdk::Plugin for Spotify {
             for_apps: Vec::new(),
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

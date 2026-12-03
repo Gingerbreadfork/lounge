@@ -421,6 +421,9 @@ fn on_channel_five(id: &str, kind: ProgramKind, start_ms: Option<i64>, end_ms: O
         start_ms,
         end_ms,
         weight: 0,
+        year: None,
+        genres: Vec::new(),
+        summary: None,
     }
 }
 

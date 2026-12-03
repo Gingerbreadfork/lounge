@@ -59,6 +59,7 @@ impl sdk::Plugin for Audiobookshelf {
             for_apps: vec![APP_PACKAGE.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

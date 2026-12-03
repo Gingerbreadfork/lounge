@@ -36,7 +36,7 @@ impl CompanionActions for Fake {
         Ok(())
     }
     fn device_info(&self) -> DeviceInfo {
-        DeviceInfo { name: "TV".into(), model: "TV".into(), version: "0".into(), tier: "a".into(), lang: "en".into() }
+        DeviceInfo { name: "TV".into(), model: "TV".into(), version: "0".into(), tier: "a".into(), lang: "en".into(), ask: false }
     }
     fn snapshot_json(&self) -> String {
         "{}".into()
@@ -101,6 +101,9 @@ impl CompanionActions for Fake {
     }
     fn search(&self, _: &str) -> Result<(), String> {
         Ok(())
+    }
+    fn ask(&self, question: &str) -> Result<(), String> {
+        if question.trim().is_empty() { Err("Type a question first.".into()) } else { Ok(()) }
     }
     fn layout(&self) -> LayoutDoc {
         LayoutDoc::default()

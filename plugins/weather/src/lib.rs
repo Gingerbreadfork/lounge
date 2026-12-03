@@ -58,6 +58,7 @@ impl sdk::Plugin for Weather {
             for_apps: Vec::new(),
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

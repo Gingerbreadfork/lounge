@@ -7,9 +7,9 @@ use crate::{
     Permissions, PlaybackStatus, ProgramKind, ProgramRecord, Row, SessionRecord, StageSpotlight, State, Tile,
     WatchNextType,
 };
-use lounge_plugin_api::ItemKind as PluginItemKind;
+use lounge_plugin_api::{ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
 use lounge_artwork::{prepare_many, Prepared, Style};
-use lounge_graph::{Artwork, DeepLink, Item, ItemKind};
+use lounge_graph::{Artwork, DeepLink, Facts, Item, ItemKind};
 use lounge_words::t;
 use parking_lot::Mutex;
 use rayon::prelude::*;
@@ -874,6 +874,7 @@ fn ingest_programs(inner: &Inner, programs: Vec<ProgramRecord>) -> Result<(), lo
         it.season = p.season.clone();
         it.episode = p.episode.clone();
         it.duration_ms = p.duration_ms;
+        it.facts = Facts::kept(p.year, &p.genres, p.summary.as_deref(), FACT_GENRES, FACT_SUMMARY);
         it.channel_id = p.channel_id;
         it.channel_name = p.channel_name.clone();
         it.weight = p.weight;
@@ -1026,6 +1027,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Re
         it.season = p.season.clone();
         it.episode = p.episode.clone();
         it.duration_ms = p.duration_ms;
+        it.facts = Facts::kept(p.year, &p.genres, p.summary.as_deref(), FACT_GENRES, FACT_SUMMARY);
         it.progress = p.progress.or_else(|| progress(p.position_ms, p.duration_ms));
         it.last_used_ms = p.last_used_ms;
         it.added_ms = p.added_ms.or_else(|| seen.get(&id).copied()).or(Some(now));

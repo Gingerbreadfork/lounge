@@ -71,6 +71,7 @@ impl sdk::Plugin for Kodi {
             for_apps: vec![DEFAULT_APP.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 
@@ -199,8 +200,8 @@ fn app() -> String {
     host::setting("app").map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).unwrap_or_else(|| DEFAULT_APP.into())
 }
 
-const MOVIE_PROPS: [&str; 8] = ["title", "year", "runtime", "resume", "art", "lastplayed", "playcount", "dateadded"];
-const EPISODE_PROPS: [&str; 11] = ["title", "showtitle", "season", "episode", "runtime", "resume", "art", "lastplayed", "playcount", "dateadded", "tvshowid"];
+const MOVIE_PROPS: [&str; 10] = ["title", "year", "runtime", "resume", "art", "lastplayed", "playcount", "dateadded", "genre", "plot"];
+const EPISODE_PROPS: [&str; 12] = ["title", "showtitle", "season", "episode", "runtime", "resume", "art", "lastplayed", "playcount", "dateadded", "tvshowid", "plot"];
 
 // ---------------------------------------------------------------------------
 // Kodi's answers
@@ -277,6 +278,15 @@ pub struct Movie {
     pub playcount: u32,
     #[serde(default)]
     pub dateadded: Option<String>,
+    #[serde(default)]
+    pub genre: Vec<String>,
+    #[serde(default)]
+    pub plot: Option<String>,
+}
+
+/// What Kodi says something is about, tidied and cut to what the host keeps.
+fn summary(plot: Option<&str>) -> Option<String> {
+    plot.map(str::trim).filter(|p| !p.is_empty()).map(|p| p.chars().take(sdk::FACT_SUMMARY).collect())
 }
 
 #[derive(Deserialize, Default)]
@@ -307,6 +317,8 @@ pub struct Episode {
     pub dateadded: Option<String>,
     #[serde(default)]
     pub tvshowid: u64,
+    #[serde(default)]
+    pub plot: Option<String>,
 }
 
 #[derive(Deserialize, Default)]
@@ -486,6 +498,9 @@ impl Server {
             poster: self.art(m.art.get("poster")),
             thumbnail: self.art(m.art.get("fanart")).or_else(|| self.art(m.art.get("thumb"))),
             action: Action { resolve: Some(format!("movie:{}", m.movieid)), title: Some(title), ..Default::default() },
+            year: (m.year > 0).then_some(m.year as i32),
+            genres: m.genre.iter().take(sdk::FACT_GENRES).cloned().collect(),
+            summary: summary(m.plot.as_deref()),
             ..Default::default()
         }
     }
@@ -508,6 +523,7 @@ impl Server {
             poster: self.art(e.art.get("tvshow.poster")).or_else(|| self.art(e.art.get("season.poster"))),
             thumbnail: self.art(e.art.get("thumb")).or_else(|| self.art(e.art.get("tvshow.fanart"))),
             action: Action { resolve: Some(format!("episode:{}", e.episodeid)), title: Some(show), ..Default::default() },
+            summary: summary(e.plot.as_deref()),
             ..Default::default()
         }
     }
@@ -687,6 +703,7 @@ mod tests {
     fn a_paused_movie_is_a_resume_point_with_its_art_through_kodi() {
         let reply: Reply<Movies> = serde_json::from_str(r#"{"id":1,"jsonrpc":"2.0","result":{"limits":{"end":1,"start":0,"total":1},"movies":[
             {"movieid":12,"label":"Charade","title":"Charade","year":1963,"runtime":6780,"playcount":0,"lastplayed":"2026-10-20 21:14:33","dateadded":"2026-09-01 10:00:00",
+             "genre":["Comedy","Mystery"],"plot":" A widow is chased through Paris for a fortune she knows nothing of. ",
              "resume":{"position":1700.5,"total":6780},
              "art":{"poster":"image://http%3a%2f%2fimage.tmdb.org%2ft%2fp%2foriginal%2fabc.jpg/","fanart":"image://smb%3a%2f%2fnas%2fmovies%2fCharade%2ffanart.jpg/"}}]}}"#).unwrap();
         let m = &reply.result.unwrap().movies[0];
@@ -694,6 +711,8 @@ mod tests {
         assert_eq!(item.id, "movie:12");
         assert_eq!(item.kind, ItemKind::Resume);
         assert_eq!(item.duration_ms, Some(6_780_000));
+        assert_eq!((item.year, item.genres.as_slice()), (Some(1963), ["Comedy".to_string(), "Mystery".to_string()].as_slice()));
+        assert_eq!(item.summary.as_deref(), Some("A widow is chased through Paris for a fortune she knows nothing of."));
         assert_eq!(item.position_ms, Some(1_700_500));
         assert!((item.progress.unwrap() - 0.2508).abs() < 0.001);
         assert_eq!(item.last_used_ms, Some(sdk::epoch_ms(2026, 10, 20, 21, 14, 33, 600)));

@@ -103,6 +103,7 @@ impl sdk::Plugin for Nuvio {
             for_apps: vec![GITHUB_PACKAGE.into(), PLAY_PACKAGE.into()],
             sent_to: Default::default(),
             locales: Default::default(),
+            answers_alone: false,
         }
     }
 

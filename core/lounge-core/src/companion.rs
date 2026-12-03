@@ -73,8 +73,27 @@ fn row_action(sheet: &crate::PluginSheet, row: &str, which: &str) -> Option<Stri
 }
 
 const NOT_SAVED: &str = mark!("The TV couldn't save that. Check it has free space, then try again.");
-/// How long a search from the phone waits for Lounge to come to the front.
+/// How long a search or a question from the phone waits for Lounge to come to the front.
 const FRONT_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
+/// The longest question the phone may send to Ask AI.
+const ASK_CHARS: usize = 300;
+
+/// Brings Lounge to the front when another app is there, and says whether it got there. What
+/// opens inside Lounge waits for this, so Lounge's arrival home cannot close it again.
+fn bring_forward(inner: &Inner) -> bool {
+    let mut in_front = inner.screen_on.load(Ordering::Relaxed);
+    if !in_front {
+        if let Err(e) = inner.platform.send_key("home".to_string()) {
+            tracing::warn!("companion: could not bring Lounge forward ({e})");
+        }
+        let deadline = std::time::Instant::now() + FRONT_WAIT;
+        while !in_front && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            in_front = inner.screen_on.load(Ordering::Relaxed);
+        }
+    }
+    in_front
+}
 // Translators: "Download backup" is a button in the phone app.
 const NOT_A_BACKUP: &str = mark!("That file isn't a Lounge backup. Choose a file that Download backup saved.");
 
@@ -265,7 +284,8 @@ impl CompanionActions for CoreActions {
             Ok(i) => (i.config.device_name.clone(), i.config.device_name.clone(), format!("{:?}", i.config.tier).to_lowercase()),
             Err(_) => ("TV".into(), String::new(), String::new()),
         };
-        DeviceInfo { name, model, version: env!("CARGO_PKG_VERSION").to_string(), tier, lang: lounge_words::language() }
+        let ask = self.inner().is_ok_and(|i| crate::plugins::answerer(&i.state.lock()).is_some());
+        DeviceInfo { name, model, version: env!("CARGO_PKG_VERSION").to_string(), tier, lang: lounge_words::language(), ask }
     }
 
     fn snapshot_json(&self) -> String {
@@ -351,21 +371,28 @@ impl CompanionActions for CoreActions {
         self.inner()?.platform.type_text(text.to_string()).map_err(|e| sentence_or(&e.to_string(), &t!("The TV didn't take the text. Try again.")))
     }
 
+    fn ask(&self, question: &str) -> Result<(), String> {
+        let inner = self.inner()?;
+        let question = question.split_whitespace().collect::<Vec<_>>().join(" ");
+        if question.is_empty() {
+            return Err(t!("Type a question first."));
+        }
+        if crate::plugins::answerer(&inner.state.lock()).is_none() {
+            return Err(t!("Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."));
+        }
+        let in_front = bring_forward(&inner);
+        let question: String = question.chars().take(ASK_CHARS).collect();
+        inner.platform.control(format!("ask:{question}")).map_err(|e| sentence_or(&e.to_string(), &t!("The TV couldn't take the question. Try again.")))?;
+        if in_front {
+            Ok(())
+        } else {
+            Err(t!("The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."))
+        }
+    }
+
     fn search(&self, query: &str) -> Result<(), String> {
         let inner = self.inner()?;
-        // Search opens inside Lounge, so with another app in front Lounge comes forward first. The
-        // search waits until Lounge is in front, so its arrival home cannot close the search again.
-        let mut in_front = inner.screen_on.load(Ordering::Relaxed);
-        if !in_front {
-            if let Err(e) = inner.platform.send_key("home".to_string()) {
-                tracing::warn!("companion: could not bring Lounge forward for a search ({e})");
-            }
-            let deadline = std::time::Instant::now() + FRONT_WAIT;
-            while !in_front && std::time::Instant::now() < deadline {
-                std::thread::sleep(std::time::Duration::from_millis(50));
-                in_front = inner.screen_on.load(Ordering::Relaxed);
-            }
-        }
+        let in_front = bring_forward(&inner);
         inner.platform.control(format!("search:{query}")).map_err(|e| sentence_or(&e.to_string(), &t!("The TV couldn't start the search. Try again.")))?;
         if in_front {
             Ok(())

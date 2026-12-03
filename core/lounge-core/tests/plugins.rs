@@ -119,13 +119,13 @@ fn bundle(dir: &std::path::Path) -> std::path::PathBuf {
         r#"[{{"id":"ch1","kind":"channel","title":"One","channel_id":"1","channel_number":"1","action":{{"play":"http://tuner/1"}}}},
             {{"id":"ch1","kind":"channel","title":"Repeat","channel_id":"1","action":{{"play":"http://tuner/dup"}}}},
             {{"id":"s1","kind":"schedule","title":"News","channel_id":"1","start_ms":{},"end_ms":{}}},
-            {{"id":"s2","kind":"schedule","title":"Late film","channel_id":"1","start_ms":{},"end_ms":{}}}]"#,
+            {{"id":"s2","kind":"schedule","title":"Late film","channel_id":"1","start_ms":{},"end_ms":{},"year":1999,"genres":["Thriller"," thriller ","Drama"]}}]"#,
         t - 600_000,
         t + 3_000_000,
         t + 3_000_000,
         t + 9_000_000
     );
-    let found = r#"[{"id":"s1","kind":"schedule","title":"News","channel_id":"1"},{"id":"m1","title":"A film","action":{"play":"http://dvr/m1","start_ms":600000}}]"#;
+    let found = r#"[{"id":"s1","kind":"schedule","title":"News","channel_id":"1"},{"id":"m1","title":"A film","duration_ms":5880000,"year":2019,"genres":["Comedy"],"summary":"  Two friends\n open a bakery. ","action":{"play":"http://dvr/m1","start_ms":600000}}]"#;
     signed(dir, &manifest, &module(&manifest, &items, found))
 }
 
@@ -200,10 +200,49 @@ fn a_dvr_plugin_fills_the_guide_and_answers_search() {
     assert_eq!(platform.calls.lock().last().map(String::as_str), Some("play http://tuner/1 One"));
     assert!(core.search_plugins("x".into()).is_empty());
 
+    // What is known of a thing beyond its tile is there to ask for, whether it is on the home
+    // or was found by a search, and an id nothing is known of gets an empty answer.
+    let facts = core.facts(vec![rows[0].tiles[1].id.clone(), format!("plugin:{ID}:s2"), "nothing".into()]);
+    assert_eq!(facts[0], lounge_core::ItemFacts { year: Some(2019), genres: vec!["Comedy".into()], minutes: Some(98), summary: Some("Two friends open a bakery.".into()) });
+    assert_eq!(facts[1], lounge_core::ItemFacts { year: Some(1999), genres: vec!["Thriller".into(), "Drama".into()], minutes: None, summary: None });
+    assert_eq!(facts[2], lounge_core::ItemFacts::default());
+
     // Turned off, everything it published goes.
     core.set_plugin_enabled(ID.into(), false);
     wait_for("the guide to empty", || core.guide(now() - 3_600_000, 6).channels.is_empty());
     assert!(core.search_plugins("news".into()).is_empty());
+}
+
+#[test]
+fn ask_ai_is_off_until_a_plugin_is_chosen_to_answer() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let manifest = format!(r#"{{"id":"{ID}","name":"Helper","version":"1","kinds":["content","assistant"],"fetch_hosts":[],"answers_alone":true}}"#);
+    core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(ID.into(), true);
+    // A plugin that could answer being on does not turn Ask AI on.
+    assert_eq!(core.ask_status(), lounge_core::AskStatus { plugin: None, ready: false, alone: false });
+    assert!(core.plugins()[0].answers_alone);
+
+    core.set_ask_plugin(Some(ID.into()));
+    assert_eq!(core.ask_status(), lounge_core::AskStatus { plugin: Some(ID.into()), ready: true, alone: true });
+    core.set_plugin_enabled(ID.into(), false);
+    assert_eq!(core.ask_status(), lounge_core::AskStatus { plugin: Some(ID.into()), ready: false, alone: false });
+    core.set_plugin_enabled(ID.into(), true);
+    core.set_ask_plugin(None);
+    assert_eq!(core.ask_status(), lounge_core::AskStatus::default());
+    let refused = core.chat(r#"{"messages":[{"role":"user","text":"hi"}]}"#.into()).unwrap_err().to_string();
+    assert!(refused.contains("Ask AI"), "{refused}");
 }
 
 #[test]

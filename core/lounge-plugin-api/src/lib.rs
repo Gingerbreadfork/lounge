@@ -166,6 +166,11 @@ pub struct Manifest {
     /// name, description, row title, label or help, and how that language says it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub locales: BTreeMap<String, BTreeMap<String, String>>,
+    /// For an assistant that is a whole service of its own, such as a home's own voice
+    /// assistant: `chat` is given only what the person and the assistant have said, in the
+    /// person's own words. Nothing of the TV is sent with it and no tools are offered.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub answers_alone: bool,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -482,6 +487,9 @@ pub struct ChatRequest {
     pub messages: Vec<ChatMessage>,
     #[serde(default)]
     pub tools: Vec<ChatTool>,
+    /// The tag of the language on screen, such as "de" or "pt-BR", for a service that asks for it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 /// Who said a message in a conversation with a model.
@@ -618,7 +626,21 @@ pub struct Item {
     /// The id of a sheet with more to do with this item, offered as Adjust in its menu.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more: Option<String>,
+    /// The year it came out. Like `genres` and `summary` it is never drawn: Ask AI reads it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<i32>,
+    /// Up to [FACT_GENRES] genres, the main one first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genres: Vec<String>,
+    /// What it is about, in a sentence or two. The host keeps the first [FACT_SUMMARY] characters.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
 }
+
+/// How many of an item's genres the host keeps.
+pub const FACT_GENRES: usize = 4;
+/// How many characters of an item's summary the host keeps.
+pub const FACT_SUMMARY: usize = 320;
 
 /// The glyphs an item or a sheet row may name. A name this Lounge does not know draws a plain ring.
 pub const GLYPHS: [&str; 25] = [

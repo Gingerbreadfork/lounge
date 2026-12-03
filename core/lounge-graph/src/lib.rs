@@ -147,6 +147,45 @@ pub struct Item {
     /// The plugin sheet with more to do with this item.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more: Option<String>,
+    /// What is known of it beyond what a tile draws.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facts: Option<Facts>,
+}
+
+/// What is known of something to watch that no tile draws, for answering questions about it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Facts {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub year: Option<i32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genres: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+}
+
+impl Facts {
+    /// The facts worth keeping out of what a source gave, or none when it gave nothing usable.
+    /// Text is trimmed and cut to `summary_chars`, and a year outside the age of film is dropped.
+    pub fn kept(year: Option<i32>, genres: &[String], summary: Option<&str>, genre_count: usize, summary_chars: usize) -> Option<Facts> {
+        let year = year.filter(|y| (1880..=2200).contains(y));
+        let mut kept: Vec<String> = Vec::new();
+        for genre in genres {
+            let genre: String = genre.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(32).collect();
+            if !genre.is_empty() && !kept.iter().any(|k| k.eq_ignore_ascii_case(&genre)) && kept.len() < genre_count {
+                kept.push(genre);
+            }
+        }
+        let summary = summary.map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|s| !s.is_empty()).map(|s| {
+            if s.chars().count() <= summary_chars {
+                return s;
+            }
+            // Cut at the last whole word that fits.
+            let cut: String = s.chars().take(summary_chars).collect();
+            let end = cut.rfind(' ').filter(|&i| i > summary_chars / 2).unwrap_or(cut.len());
+            format!("{}…", cut[..end].trim_end_matches([',', ';', ':', ' ']))
+        });
+        (year.is_some() || !kept.is_empty() || summary.is_some()).then_some(Facts { year, genres: kept, summary })
+    }
 }
 
 impl Item {
@@ -180,6 +219,7 @@ impl Item {
             tint: None,
             row_title: None,
             more: None,
+            facts: None,
         }
     }
 
@@ -215,6 +255,7 @@ impl Item {
             tint: None,
             row_title: None,
             more: None,
+            facts: None,
         }
     }
 
@@ -965,6 +1006,21 @@ fn channel_number_key(s: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn facts_keep_what_is_usable_and_nothing_else() {
+        assert_eq!(Facts::kept(None, &[], Some("   "), 4, 320), None);
+        assert_eq!(Facts::kept(Some(12), &[" ".into()], None, 4, 320), None, "a year no film came out in");
+        let genres: Vec<String> = ["Comedy", "comedy", " Science   fiction ", "Drama", "Crime", "War"].iter().map(|g| g.to_string()).collect();
+        let kept = Facts::kept(Some(2019), &genres, Some("Two friends\n open a bakery."), 4, 320).unwrap();
+        assert_eq!(kept.year, Some(2019));
+        assert_eq!(kept.genres, ["Comedy", "Science fiction", "Drama", "Crime"]);
+        assert_eq!(kept.summary.as_deref(), Some("Two friends open a bakery."));
+        // A long summary ends at a whole word, and says it was cut.
+        let long = "A detective returns to the town she left, where nothing is as she remembers it.";
+        assert_eq!(Facts::kept(None, &[], Some(long), 4, 40).unwrap().summary.as_deref(), Some("A detective returns to the town she…"));
+        assert_eq!(Facts::kept(None, &[], Some("ééééééééééééééé"), 4, 10).unwrap().summary.as_deref(), Some("éééééééééé…"));
+    }
 
     fn app(pkg: &str, label: &str, used: Option<i64>) -> Item {
         let mut it = Item::app(pkg, "Main", label);
