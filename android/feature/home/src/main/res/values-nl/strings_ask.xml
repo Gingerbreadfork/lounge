@@ -73,4 +73,5 @@
     <string name="ask_footnote_sent">Staat het aan, dan gaat wat je vraagt naar het AI-model dat je hebt gekozen, samen met wat het startscherm van deze tv toont en wat daarover bekend is: de namen van apps en titels, wat er op hun tegels staat en van een titel het jaar, de genres, de lengte en waar het over gaat. Het gaat nergens anders heen.</string>
     <string name="ask_footnote_sent_alone">Staat het aan, dan gaat wat je vraagt naar %1$s en nergens anders heen. Van deze tv gaat niets mee.</string>
     <string name="ask_footnote_wrong">Een AI-model kan ernaast zitten.</string>
+    <string name="ask_did_already">Dat is al zoals je vroeg</string>
 </resources>

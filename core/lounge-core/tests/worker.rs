@@ -579,7 +579,10 @@ fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
     assert!(core.perform("open:app:kids.app".into()).is_ok());
     assert!(core.perform("open:app:grown.app".into()).unwrap_err().to_string().contains("Kids mode"));
     assert!(core.perform("control:allapps".into()).is_err());
-    assert!(core.perform("info:app:kids.app".into()).is_err());
+    // A phone is not offered Ask AI, and a question from one is refused with the reason.
+    let phone = core.as_phone();
+    assert!(!phone.device_info().ask);
+    assert!(phone.ask("what is on").unwrap_err().contains("Kids mode"));
 
     // Three wrong codes, and the next has to wait even when it is right.
     assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });

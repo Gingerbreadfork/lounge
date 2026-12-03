@@ -50,6 +50,7 @@ class AskPanelTest {
         override fun sleepSet(minutes: Int) = "Ask AI set the sleep timer for $minutes minutes"
         override fun sleepOff() = "off"
         override fun ran(control: String) = control
+        override fun alreadySo() = "Already as you asked"
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
     }

@@ -75,4 +75,5 @@
     <string name="ask_footnote_sent">Una volta attivato, ciò che chiedi va al modello di IA che hai scelto, insieme a ciò che mostra la schermata Home di questa TV e a ciò che se ne sa: i nomi di app e titoli, quello che dicono i loro riquadri e, di un titolo, anno, generi, durata e trama. Non va da nessun\'altra parte.</string>
     <string name="ask_footnote_sent_alone">Una volta attivato, ciò che chiedi va a %1$s e da nessun\'altra parte. Nulla di questa TV lo accompagna.</string>
     <string name="ask_footnote_wrong">Un modello di IA può sbagliare.</string>
+    <string name="ask_did_already">È già come hai chiesto</string>
 </resources>

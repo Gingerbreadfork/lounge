@@ -102,4 +102,6 @@
     <string name="ask_footnote_sent">Turned on, what you ask goes to the AI model you chose, along with what this TV\'s home screen shows and what is known of it: the names of apps and titles, what their tiles say, and for a title its year, its genres, its length and what it is about. It goes nowhere else.</string>
     <string name="ask_footnote_sent_alone">Turned on, what you ask goes to %1$s and nowhere else. Nothing of this TV goes with it.</string>
     <string name="ask_footnote_wrong">An AI model can get things wrong.</string>
+    <!-- Said when Ask AI was asked to turn things on or off and each was already that way. -->
+    <string name="ask_did_already">That is already as you asked</string>
 </resources>

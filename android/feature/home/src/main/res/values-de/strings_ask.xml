@@ -73,4 +73,5 @@
     <string name="ask_footnote_sent">Eingeschaltet gehen deine Fragen an das KI-Modell, das du gewählt hast, zusammen mit dem, was der Startbildschirm dieses Fernsehers zeigt und was darüber bekannt ist: die Namen von Apps und Titeln, was auf ihren Kacheln steht und zu einem Titel Jahr, Genres, Länge und Inhalt. Sonst geht es nirgendwohin.</string>
     <string name="ask_footnote_sent_alone">Eingeschaltet gehen deine Fragen an %1$s und sonst nirgendwohin. Von diesem Fernseher geht nichts mit.</string>
     <string name="ask_footnote_wrong">Ein KI-Modell kann sich irren.</string>
+    <string name="ask_did_already">Das ist schon so, wie du es wolltest</string>
 </resources>

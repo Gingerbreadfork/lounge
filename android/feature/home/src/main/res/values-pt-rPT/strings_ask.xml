@@ -75,4 +75,5 @@
     <string name="ask_footnote_sent">Ativado, o que pergunta segue para o modelo de IA que escolheu, com o que o ecrã principal desta TV mostra e o que se sabe disso: os nomes das apps e dos títulos, o que os respetivos cartões dizem e, de um título, o ano, os géneros, a duração e de que trata. Não segue para mais nenhum lado.</string>
     <string name="ask_footnote_sent_alone">Ativado, o que pergunta segue para %1$s e para mais nenhum lado. Nada desta TV segue com isso.</string>
     <string name="ask_footnote_wrong">Um modelo de IA pode enganar-se.</string>
+    <string name="ask_did_already">Já está como pediu</string>
 </resources>

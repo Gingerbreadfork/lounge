@@ -57,6 +57,8 @@ pub(crate) enum PluginJob {
     Chat {
         request: ChatRequest,
         reply: crossbeam_channel::Sender<Result<ChatReply, String>>,
+        /// When the question was asked, so one nobody waits for any more is not put to the model.
+        asked: Instant,
     },
 }
 
@@ -559,7 +561,7 @@ impl PluginManager {
     /// One turn with the model the assistant plugin speaks to. Blocks while it answers.
     pub fn ask_model(&self, request: ChatRequest) -> Result<ChatReply, String> {
         let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
-        self.call(PluginJob::Chat { request, reply: reply_tx })?;
+        self.call(PluginJob::Chat { request, reply: reply_tx, asked: Instant::now() })?;
         reply_rx.recv_timeout(CHAT_WAIT).map_err(|_| tr(MODEL_SLOW))?
     }
 
@@ -1263,7 +1265,8 @@ const NO_MODEL: &str = mark!("No AI model is set up. Turn on Ask AI in Settings 
 
 fn answer(inner: &Arc<Inner>, job: PluginJob) {
     match job {
-        PluginJob::Chat { request, reply } => {
+        PluginJob::Chat { asked, .. } if asked.elapsed() >= CHAT_WAIT => {}
+        PluginJob::Chat { request, reply, .. } => {
             let entry = answerer(&inner.state.lock());
             let result = match entry {
                 Some(e) if e.manifest.answers_alone => inner.plugins.chat(&e, &words_only(request)),

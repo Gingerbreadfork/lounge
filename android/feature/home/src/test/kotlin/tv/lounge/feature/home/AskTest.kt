@@ -41,6 +41,7 @@ class AskTest {
         override fun sleepSet(minutes: Int) = "sleep in $minutes"
         override fun sleepOff() = "sleep off"
         override fun ran(control: String) = "ran $control"
+        override fun alreadySo() = "Already as you asked"
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
     }
@@ -222,6 +223,15 @@ class AskTest {
         assertEquals(listOf("about", "volume"), quieter.requests[0].toolNames().filter { it in setOf("about", "volume", "playback", "guide") })
         assertFalse("volume" in Model(says("x")).also { session(it).ask("x") }.requests[0].toolNames())
 
+        // Mute is pressed once whatever the model says of steps: twice would bring the sound back.
+        pressed.clear()
+        val muted = Model(calls("volume" to JSONObject().put("do", "mute").put("steps", 3)))
+        assertEquals(AskAnswer.Did("pressed mute"), session(muted, remote = remote).ask("Ton aus"))
+        assertEquals(listOf("mute"), pressed)
+        pressed.clear()
+        assertEquals(AskAnswer.Did("pressed mute"), session(Model(calls("volume" to JSONObject().put("do", "mute"))), remote = remote).ask("Ton aus"))
+        assertEquals(listOf("mute"), pressed)
+
         pressed.clear()
         val paused = Model(calls("playback" to JSONObject().put("do", "Pause")))
         assertEquals(AskAnswer.Did("pressed pause"), session(paused, remote = remote).ask("Pause"))
@@ -333,6 +343,41 @@ class AskTest {
 
         // A yes that comes after the permission has gone does nothing.
         assertEquals(AskAnswer.Failed(null), session(Model()).carryOut(asked))
+    }
+
+    @Test
+    fun aLampAskedOffThatIsOffAlreadyIsLeftAlone() = runBlocking {
+        // The lamp on this home is off. Asked to be off, it is not pressed, which would turn it on.
+        val off = Model(calls("open" to JSONObject().put("id", "t2").put("on", false)))
+        val asking = session(off, may = AskMay(switches = true))
+        val asked = (asking.ask("Lampe aus") as AskAnswer.Confirm).deed as AskDeed.Switch
+        assertEquals(false, asked.on)
+        assertEquals(AskAnswer.Did("Already as you asked"), asking.carryOut(asked))
+        // Asked on, it is pressed.
+        val on = Model(calls("open" to JSONObject().put("id", "t2").put("on", true)))
+        val turning = session(on, may = AskMay(switches = true))
+        val wanted = (turning.ask("Lampe an") as AskAnswer.Confirm).deed as AskDeed.Switch
+        assertEquals(listOf("plugin:ha:lamp"), (turning.carryOut(wanted) as AskAnswer.Open).things.map { it.tile.id })
+        assertTrue("on" in off.requests[0].getJSONArray("tools").toString())
+    }
+
+    @Test
+    fun aCameraAndAnInputAreKeptFromTheModelLikeTheRestOfTheirKind() = runBlocking {
+        // A camera wears no glyph, but it comes from the plugin the lamp comes from, so it is a thing at home.
+        val camera = testTile("plugin:ha:camera", title = "Porch camera", kind = TileKind.LANDSCAPE)
+        val hdmi = testTile("input:hdmi2", title = "Games console", kind = TileKind.COMPACT)
+        val found = listOf(testRow("search:plugin:ha", camera, title = "Home Assistant"), testRow("search:inputs", hdmi, title = "Inputs"))
+        val hidden = Model(calls("find" to JSONObject().put("query", "porch")), calls("find" to JSONObject().put("query", "console")), says("Nichts gefunden."))
+        session(hidden, found = found).ask("Zeig die Kamera")
+        assertTrue(hidden.messages(1).getJSONObject(3).getString("text").startsWith("Nothing on this TV matches"))
+        assertTrue(hidden.messages().getJSONObject(5).getString("text").startsWith("Nothing on this TV matches"))
+
+        // With things at home allowed the camera is found and shown, and with the TV's controls the input is.
+        val seen = Model(calls("find" to JSONObject().put("query", "porch")), calls("open" to JSONObject().put("id", "t5")))
+        assertEquals(listOf("plugin:ha:camera"), (session(seen, may = AskMay(switches = true), found = found).ask("Kamera") as AskAnswer.Open).things.map { it.tile.id })
+        // The lamp is not told of here, so the input is the fourth thing the model hears of.
+        val switched = Model(calls("find" to JSONObject().put("query", "console")), calls("open" to JSONObject().put("id", "t4")))
+        assertEquals(listOf("input:hdmi2"), (session(switched, may = AskMay(tv = true), found = found).ask("Konsole") as AskAnswer.Open).things.map { it.tile.id })
     }
 
     @Test

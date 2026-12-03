@@ -56,7 +56,8 @@ internal sealed interface AskAnswer {
 
 /** What Ask AI does only once the person has said yes. */
 internal sealed interface AskDeed {
-    data class Switch(val things: List<AskThing>) : AskDeed
+    /** Things to switch. With [on] each is left alone if it is already that way, and without it each is pressed. */
+    data class Switch(val things: List<AskThing>, val on: Boolean? = null) : AskDeed
     /** The sleep timer set to end in [minutes], or taken back with 0. */
     data class Sleep(val minutes: Int) : AskDeed
     data class Tv(val control: AskTvControl) : AskDeed
@@ -68,11 +69,23 @@ internal enum class AskStep { Thinking, Looking }
 /** What Ask AI may do beyond finding and opening things. */
 internal data class AskMay(val switches: Boolean = false, val tv: Boolean = false) {
     /**
-     * Whether the model may be told of [tile]. Something at home, such as a lamp or a lock, is
-     * kept from it until Ask AI may switch such things: its name and its state say who is in.
+     * Whether the model may be told of [tile]. Something at home, such as a lamp, a lock or a
+     * camera, is kept from it until Ask AI may switch such things: its name and its state say
+     * who is in. [home] is the plugins such things come from. An input is the TV's own to
+     * switch, and is told of only with the TV's controls.
      */
-    fun tells(tile: Tile): Boolean = switches || tile.glyph == null
+    fun tells(tile: Tile, home: Set<String>): Boolean = when {
+        tile.id.startsWith("input:") -> tv
+        else -> switches || (tile.glyph == null && pluginOf(tile) !in home)
+    }
 }
+
+/** The plugin a tile comes from, or null for one the TV itself gives. */
+internal fun pluginOf(tile: Tile): String? = tile.id.removePrefix("plugin:").takeIf { it != tile.id }?.substringBefore(':')
+
+/** The plugins that bring things to switch. Everything such a plugin brings is something at home. */
+internal fun homePlugins(snapshot: HomeSnapshot): Set<String> =
+    (snapshot.rows + snapshot.hiddenRows).flatMap { it.tiles }.filter { it.glyph != null }.mapNotNull(::pluginOf).toSet()
 
 /** One of the TV's own controls, as the model is told of it. */
 internal data class AskTvControl(val id: String, val label: String)
@@ -102,6 +115,9 @@ internal interface AskWords {
 
     /** What pressing one of the remote's keys did, such as "Paused". */
     fun pressed(key: String): String
+
+    /** That everything asked to be switched was already on, or off, as asked. */
+    fun alreadySo(): String
 
     /** The name of the TV guide, which channels found there are said to come from. */
     val guide: String
@@ -238,10 +254,10 @@ internal class AskSession(
                 // though every call is answered, as the chat API asks.
                 val switching = ((ended as? AskAnswer.Confirm)?.deed as? AskDeed.Switch)?.takeIf { name == "open" }
                 val result = if (switching != null) {
-                    val (more, note) = open(args.optString("id"))
+                    val (more, note) = open(args.optString("id"), args.wanted())
                     val also = ((more as? AskAnswer.Confirm)?.deed as? AskDeed.Switch)?.things
                     if (also != null) {
-                        ended = AskAnswer.Confirm(AskDeed.Switch((switching.things + also).distinctBy { it.tile.id }))
+                        ended = AskAnswer.Confirm(AskDeed.Switch((switching.things + also).distinctBy { it.tile.id }, switching.on))
                         note
                     } else {
                         "Not run: only things that switch can go together."
@@ -260,9 +276,12 @@ internal class AskSession(
                             guide(args.optString("channel"))
                         }
                         "playback" -> press(PLAYBACK[args.optString("do").trim().lowercase()]).let { (answer, note) -> ended = answer; note }
-                        "volume" -> press(VOLUME[args.optString("do").trim().lowercase()], args.optInt("steps", VOLUME_STEPS).coerceIn(1, VOLUME_MOST)).let { (answer, note) -> ended = answer; note }
+                        "volume" -> VOLUME[args.optString("do").trim().lowercase()].let { key ->
+                            // Mute is one press: a second would bring the sound straight back.
+                            press(key, if (key == MUTE) 1 else args.optInt("steps", VOLUME_STEPS).coerceIn(1, VOLUME_MOST)).let { (answer, note) -> ended = answer; note }
+                        }
                         "show" -> show(args, text).let { (answer, note) -> ended = answer; note }
-                        "open" -> open(args.optString("id")).let { (answer, note) -> ended = answer; note }
+                        "open" -> open(args.optString("id"), args.wanted()).let { (answer, note) -> ended = answer; note }
                         "sleep_timer" -> sleep(args).let { (answer, note) -> ended = answer; note }
                         "tv" -> runTv(args.optString("id")).let { (answer, note) -> ended = answer; note }
                         else -> "There is no such tool."
@@ -278,8 +297,10 @@ internal class AskSession(
     private suspend fun find(query: String): String {
         val q = query.trim()
         if (q.length < 2) return "Give a word or two to look for."
-        val rows = mergedResults(search(snapshot(), q, titles), searchPlugins(q))
-        val tiles = rows.flatMap { row -> row.tiles.filter { may.tells(it) }.take(FOUND_PER_ROW).map { row to it } }.take(FOUND)
+        val home = snapshot()
+        val atHome = homePlugins(home)
+        val rows = mergedResults(search(home, q, titles), searchPlugins(q))
+        val tiles = rows.flatMap { row -> row.tiles.filter { may.tells(it, atHome) }.take(FOUND_PER_ROW).map { row to it } }.take(FOUND)
         learn(tiles.map { it.second })
         val found = tiles.map { (row, tile) -> things.named(tile, row.title, row.kind) }
         if (found.isEmpty()) return "Nothing on this TV matches \"$q\". Try one or two other words, or tell the person it was not found."
@@ -363,13 +384,17 @@ internal class AskSession(
         return AskAnswer.Here(args.optString("say").trim().ifEmpty { said }, shown, next) to "Shown."
     }
 
-    private fun open(id: String): Pair<AskAnswer?, String> {
+    private fun open(id: String, on: Boolean? = null): Pair<AskAnswer?, String> {
         val thing = things[id] ?: return null to "That id is not on this TV. Use an id from the list or from find."
         if (thing.tile.action.isEmpty()) return null to "That is only there to read. It opens nothing."
-        if (thing.switches && !may.switches) return null to NOT_ALLOWED
-        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(thing))) to ASKED
+        // What the model may not be told of it may not open either, however it came by the id.
+        if (!may.tells(thing.tile, homePlugins(snapshot()))) return null to NOT_ALLOWED
+        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(thing), on)) to ASKED
         return AskAnswer.Open(listOf(thing)) to "Done."
     }
+
+    /** Whether a switch is wanted on or off, where the model said. */
+    private fun JSONObject.wanted(): Boolean? = if (has("on") && !isNull("on")) optBoolean("on") else null
 
     private fun sleep(args: JSONObject): Pair<AskAnswer?, String> {
         if (tv == null || !may.tv) return null to NOT_ALLOWED
@@ -388,7 +413,13 @@ internal class AskSession(
     suspend fun carryOut(deed: AskDeed): AskAnswer {
         val control = tv?.takeIf { may.tv }
         return when (deed) {
-            is AskDeed.Switch -> if (may.switches) AskAnswer.Open(deed.things) else AskAnswer.Failed(null)
+            is AskDeed.Switch -> {
+                if (!may.switches) return AskAnswer.Failed(null)
+                // Each thing is looked at again now: one already the way that was asked for is left alone.
+                val now = snapshot().let { home -> (home.rows + home.hiddenRows).flatMap { it.tiles }.associateBy { it.id } }
+                val toPress = deed.things.filter { thing -> deed.on == null || (now[thing.tile.id] ?: thing.tile).on != deed.on }
+                if (toPress.isEmpty()) AskAnswer.Did(words.alreadySo()) else AskAnswer.Open(toPress)
+            }
             is AskDeed.Sleep -> {
                 control ?: return AskAnswer.Failed(null)
                 control.sleep(deed.minutes)
@@ -432,7 +463,8 @@ internal class AskSession(
         const val VOLUME_MOST = 5
         val CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         val PLAYBACK = mapOf("pause" to "pause", "play" to "play", "resume" to "play", "next" to "next", "previous" to "previous", "stop" to "stop")
-        val VOLUME = mapOf("up" to "volume_up", "down" to "volume_down", "mute" to "mute")
+        const val MUTE = "mute"
+        val VOLUME = mapOf("up" to "volume_up", "down" to "volume_down", "mute" to MUTE)
         const val ASKED = "The person is being asked whether to go ahead."
         const val NOT_ALLOWED = "Ask AI has not been allowed to do that. Tell the person they can allow it on the TV in Settings, under Ask AI."
     }
@@ -538,8 +570,9 @@ internal fun digestRows(snapshot: HomeSnapshot, titles: SearchTitles, may: AskMa
     val resume = (snapshot.stage.strip.filter { it.provider != null } + snapshot.rows.firstOrNull { it.id == "continue" }?.tiles.orEmpty()).distinctBy { it.id }
     rows += Triple(titles.continueWatching, null, resume)
     snapshot.rows.filter { it.id != "continue" && !it.id.startsWith("notice:") }.forEach { rows += Triple(it.title, it.kind, it.tiles) }
+    val atHome = homePlugins(snapshot)
     return rows.take(DIGEST_ROWS).map { (title, kind, tiles) ->
-        Triple(title, kind, tiles.filter { !it.id.startsWith("notice:") && !it.leadsAway() && may.tells(it) }.take(DIGEST_TILES))
+        Triple(title, kind, tiles.filter { !it.id.startsWith("notice:") && !it.leadsAway() && may.tells(it, atHome) }.take(DIGEST_TILES))
     }
 }
 
@@ -631,7 +664,16 @@ internal fun askTools(may: AskMay, hasTv: Boolean, tvControls: List<AskTvControl
             ),
         )
     }
-    tools.put(tool("open", "Ends the answer by opening, playing or switching one thing at once, as pressing OK on its tile would. Only for when the person asked for exactly that.", JSONObject().put("id", text("The id of the thing.")), "id"))
+    tools.put(
+        tool(
+            "open",
+            "Ends the answer by opening, playing or switching one thing at once, as pressing OK on its tile would. Only for when the person asked for exactly that.",
+            JSONObject()
+                .put("id", text("The id of the thing."))
+                .put("on", JSONObject().put("type", "boolean").put("description", "Only for something that switches, when the person said which way: true to turn it on, false to turn it off. One already that way is then left alone.")),
+            "id",
+        ),
+    )
     if (may.tv && hasTv) {
         tools.put(tool("sleep_timer", "Sets the timer that turns everything off, or takes it back.", JSONObject().put("minutes", JSONObject().put("type", "integer").put("description", "Minutes from now, or 0 for no timer.")), "minutes"))
         if (tvControls.isNotEmpty()) tools.put(tool("tv", "Runs one of the TV's own controls: its power or an input.", JSONObject().put("id", text("The control's id.")), "id"))

@@ -285,7 +285,11 @@ impl CompanionActions for CoreActions {
             Ok(i) => (i.config.device_name.clone(), i.config.device_name.clone(), format!("{:?}", i.config.tier).to_lowercase()),
             Err(_) => ("TV".into(), String::new(), String::new()),
         };
-        let ask = self.inner().is_ok_and(|i| crate::plugins::answerer(&i.state.lock()).is_some());
+        // Ask AI is no part of Kids mode, so a phone is not offered it there.
+        let ask = self.inner().is_ok_and(|i| {
+            let state = i.state.lock();
+            !state.kids.on && crate::plugins::answerer(&state).is_some()
+        });
         DeviceInfo { name, model, version: env!("CARGO_PKG_VERSION").to_string(), tier, lang: lounge_words::language(), ask }
     }
 
@@ -378,8 +382,14 @@ impl CompanionActions for CoreActions {
         if question.is_empty() {
             return Err(t!("Type a question first."));
         }
-        if crate::plugins::answerer(&inner.state.lock()).is_none() {
-            return Err(t!("Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."));
+        {
+            let state = inner.state.lock();
+            if state.kids.on {
+                return Err(t!("That isn't part of Kids mode."));
+            }
+            if crate::plugins::answerer(&state).is_none() {
+                return Err(t!("Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."));
+            }
         }
         let in_front = bring_forward(&inner);
         let question: String = question.chars().take(ASK_CHARS).collect();

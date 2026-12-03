@@ -157,6 +157,7 @@ class AskQuestionsTest {
         override fun sleepSet(minutes: Int) = "sleep timer $minutes"
         override fun sleepOff() = "sleep timer off"
         override fun ran(control: String) = control
+        override fun alreadySo() = "Already as you asked"
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
     }

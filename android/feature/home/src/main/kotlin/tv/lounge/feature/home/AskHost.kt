@@ -79,6 +79,8 @@ private class ResourceAskWords(private val resources: Resources) : AskWords {
     override fun sleepOff(): String = resources.getString(R.string.ask_did_sleep_off)
     override fun ran(control: String): String = resources.getString(R.string.ask_did_tv, control)
 
+    override fun alreadySo(): String = resources.getString(R.string.ask_did_already)
+
     override fun pressed(key: String): String = resources.getString(
         when (key) {
             "pause" -> R.string.ask_did_paused
