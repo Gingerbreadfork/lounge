@@ -141,6 +141,9 @@ pub struct LayoutDoc {
     /// The groups of apps the person made, in the order they were made.
     #[serde(default)]
     pub groups: Vec<GroupRef>,
+    /// The apps that go by a name the person gave them, each by its package with its own name.
+    #[serde(default)]
+    pub renamed_apps: HashMap<String, String>,
 }
 
 /// A group of apps: a row of its own, `group:<id>`, holding these packages in this order.
@@ -171,6 +174,9 @@ pub struct LayoutPatch {
     pub new_groups: Option<Vec<GroupRef>>,
     /// Groups to delete, by id.
     pub deleted_groups: Option<Vec<String>>,
+    /// Apps to name, each by its package. An empty name gives an app its own back, and an app
+    /// not named here is left as it is.
+    pub app_names: Option<HashMap<String, String>>,
 }
 
 /// What a press from the phone did: words to show, or something for the phone itself to open.

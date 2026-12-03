@@ -29,4 +29,10 @@
     <string name="tile_menu_edit_group_detail">Andere naam of andere apps</string>
     <string name="tile_menu_mark_watched">Markeren als bekeken</string>
     <string name="tile_menu_mark_watched_detail">Uit Verder kijken tot je verder kijkt</string>
+    <string name="tile_menu_rename">Naam wijzigen</string>
+    <string name="tile_menu_rename_detail">Een eigen naam ervoor in Lounge</string>
+    <string name="app_name_subtitle">De naam waaronder deze app in Lounge staat.</string>
+    <string name="app_name_label">Naam</string>
+    <string name="app_name_own">Eigen naam gebruiken</string>
+    <string name="app_name_footnote">Alleen Lounge gebruikt deze naam. De schermen van de tv en andere apps blijven de app noemen zoals de maker deed.</string>
 </resources>

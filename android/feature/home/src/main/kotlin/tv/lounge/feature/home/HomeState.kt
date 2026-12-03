@@ -58,6 +58,8 @@ sealed interface Overlay {
     data object Rows : Overlay
     /** The groups of apps the person made. With [app], OK puts that app in a group or takes it out. */
     data class AppGroups(val app: Tile? = null) : Overlay
+    /** The name an app goes by on Lounge, to change or give back. */
+    data class AppName(val app: Tile) : Overlay
     /** One group of apps: its name, what is in it, and the way to delete it. */
     data class GroupEdit(val groupId: String) : Overlay
     data object Guide : Overlay

@@ -29,4 +29,10 @@
     <string name="tile_menu_edit_group_detail">Le renommer ou changer ses applis</string>
     <string name="tile_menu_mark_watched">Marquer comme vu</string>
     <string name="tile_menu_mark_watched_detail">Hors de Reprendre la lecture tant que vous n’en regardez pas plus</string>
+    <string name="tile_menu_rename">Renommer</string>
+    <string name="tile_menu_rename_detail">Un nom à vous pour elle dans Lounge</string>
+    <string name="app_name_subtitle">Le nom que porte cette appli dans Lounge.</string>
+    <string name="app_name_label">Nom</string>
+    <string name="app_name_own">Reprendre son propre nom</string>
+    <string name="app_name_footnote">Seul Lounge utilise ce nom. Les écrans de la TV et les autres applis continuent de l’appeler comme son éditeur.</string>
 </resources>

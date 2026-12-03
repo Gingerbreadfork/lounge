@@ -815,6 +815,46 @@ fn the_home_is_told_what_happens_once_it_has_an_address() {
     assert!(core.tells_home());
 }
 
+#[test]
+fn an_app_goes_by_the_name_it_is_given_until_it_is_given_its_own_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let titles = |core: &Core| core.snapshot().all_apps.iter().map(|t| t.title.clone()).collect::<Vec<_>>();
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        core.ingest_apps(vec![app("films.app"), app("zoo.app")]);
+        wait_for("the apps", || core.snapshot().all_apps.len() == 2);
+        assert_eq!(core.own_app_name("films.app".into()), None);
+
+        core.command(LayoutCommand::RenameApp { package: "films.app".into(), name: Some("  Zz   films ".into()) });
+        wait_for("the new name", || titles(&core) == ["zoo.app", "Zz films"]);
+        assert_eq!(core.own_app_name("films.app".into()).as_deref(), Some("films.app"));
+        // The apps coming in again from the TV, under their own names, changes nothing.
+        core.ingest_apps(vec![app("films.app"), app("zoo.app")]);
+        core.command(LayoutCommand::HideItem { id: "app:nothing".into() });
+        wait_for("the names to hold", || titles(&core) == ["zoo.app", "Zz films"]);
+        // A backup carries the name, and the phone is told which apps go by another.
+        let phone = core.as_phone();
+        assert!(phone.export_json().contains("Zz films"));
+        assert_eq!(phone.layout().renamed_apps.get("films.app").map(String::as_str), Some("films.app"));
+        wait_for("the home to be stored", || stored_revision(dir.path()) > 0);
+    }
+    // The name outlives a restart, before the TV has listed its apps again.
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    assert!(titles(&core).contains(&"Zz films".to_string()));
+    core.ingest_apps(vec![app("films.app"), app("zoo.app")]);
+    wait_for("the apps to be read again", || core.own_app_name("films.app".into()).is_some());
+    // A name that is the app's own, an empty one and none at all each give the own name back.
+    let phone = core.as_phone();
+    let patch: lounge_companion::LayoutPatch = serde_json::from_str(r#"{"appNames":{"films.app":"","zoo.app":"Aardvark"}}"#).unwrap();
+    let doc = phone.set_layout(patch).unwrap();
+    assert_eq!(doc.renamed_apps.keys().collect::<Vec<_>>(), ["zoo.app"]);
+    wait_for("the names from the phone", || titles(&core) == ["Aardvark", "films.app"]);
+    core.command(LayoutCommand::RenameApp { package: "zoo.app".into(), name: Some("zoo.app".into()) });
+    wait_for("its own name back", || titles(&core) == ["films.app", "zoo.app"]);
+    assert_eq!(core.own_app_name("zoo.app".into()), None);
+    assert!(!core.as_phone().export_json().contains("Aardvark"));
+}
+
 /// An address that answers every call with one status line and no more.
 fn answering(status_line: &'static str) -> String {
     use std::io::{Read, Write};

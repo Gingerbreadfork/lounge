@@ -188,6 +188,16 @@ msgstr "No se volverá a mostrar"
 msgid "{row} row hidden"
 msgstr "Fila «{row}» oculta"
 
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Ahora se llama {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Vuelve a tener su propio nombre"
+
 #: src/lib/TileSheet.svelte
 msgid "Don't show this again"
 msgstr "No volver a mostrar esto"
@@ -202,9 +212,26 @@ msgstr "Pulsar"
 msgid "Open on the TV"
 msgstr "Abrir en la TV"
 
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Su nombre en Lounge"
+
 #: src/lib/TileSheet.svelte src/pages/Tell.svelte
 msgid "Save"
 msgstr "Guardar"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "Usar {name}"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Un nombre tuyo para ella en Lounge"
 
 #. a menu choice; {source} is the app or plugin a title comes from
 #: src/lib/TileSheet.svelte

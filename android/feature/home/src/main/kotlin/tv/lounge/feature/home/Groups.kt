@@ -1,5 +1,10 @@
 package tv.lounge.feature.home
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import tv.lounge.core.CoreClient
+import tv.lounge.core.LayoutCommand
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -212,4 +217,50 @@ fun GroupSheet(
     }
     // The group is read after the sheet opens, by when the sheet's own request for focus may have given up.
     LaunchedEffect(group.id) { firstFocus.requestWhenReady() }
+}
+
+/**
+ * The name an app goes by on Lounge. A name typed takes the place of the app's own, and an
+ * empty one, or the row under the field, gives the app's own back.
+ */
+@Composable
+internal fun AppNameSheet(core: CoreClient, app: Tile, firstFocus: FocusRequester) {
+    val sounds = LoungeTheme.sounds
+    val pkg = app.id.removePrefix("app:")
+    var name by remember { mutableStateOf(app.title) }
+    var own by remember { mutableStateOf<String?>(null) }
+    // Counts the names taken, so the field starts afresh from the name as it now is.
+    var taken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(taken) {
+        // The row that gives the own name back goes once it is used, so focus returns to the field.
+        if (taken > 0) firstFocus.requestWhenReady()
+        // The core takes a name in its own time, so it is asked a moment later.
+        if (taken > 0) delay(300)
+        own = withContext(Dispatchers.IO) { core.ownAppName(pkg) }
+    }
+    fun rename(to: String?) {
+        core.command(LayoutCommand.RenameApp(pkg, to))
+        name = to?.trim()?.takeIf { it.isNotEmpty() } ?: own ?: name
+        taken++
+    }
+
+    SheetHeading(name, stringResource(R.string.app_name_subtitle))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingField(
+            setting = nameSetting("app-name-$pkg-$taken", stringResource(R.string.app_name_label), name),
+            focusRequester = firstFocus,
+            alsoFocus = null,
+            onCommit = { typed -> rename(typed?.takeIf { it.isNotBlank() }) },
+            onToggle = {},
+        )
+        own?.let { its ->
+            SheetRow(
+                icon = LoungeIcons.Refresh,
+                title = stringResource(R.string.app_name_own),
+                subtitle = its,
+                onClick = { sounds?.tick(); rename(null) },
+            )
+        }
+    }
+    SheetFootnote(stringResource(R.string.app_name_footnote))
 }

@@ -341,6 +341,8 @@ fn load_graph(inner: &Inner) -> Result<(), lounge_store::StoreError> {
     for (pkg, ms) in usage {
         state.graph.set_usage(&pkg, ms);
     }
+    // An app renamed since its row was last stored gets its name now.
+    state.graph.name_apps();
     tracing::info!("graph loaded: {count} items in {} ms", started.elapsed().as_millis());
     Ok(())
 }
@@ -731,10 +733,13 @@ fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::
         .collect();
     let done = plan.run(&inner.state, art_sources(&inner.state));
 
+    // The names the person gave apps go on as the apps come in, so what is stored carries them too.
+    let names = inner.state.lock().graph.layout.app_names.clone();
     let mut items = Vec::with_capacity(apps.len());
     let mut dressed = Vec::with_capacity(apps.len());
     for (app, w) in apps.iter().zip(wants) {
         let mut it = Item::app(&app.package, &app.activity, &app.label);
+        lounge_graph::Layout::name_app(&names, &mut it);
         it.last_used_ms = app.last_used_ms;
         it.added_ms = Some(app.installed_ms);
         it.flags.is_game = app.is_game;
@@ -1431,6 +1436,7 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
         LayoutCommand::SetAppsOnly { on } => state.graph.layout.apps_only = on,
         LayoutCommand::CreateGroup { name, package } => state.graph.create_group(&name, package.as_deref()),
         LayoutCommand::RenameGroup { group_id, name } => state.graph.rename_group(&group_id, &name),
+        LayoutCommand::RenameApp { package, name } => state.graph.rename_app(&package, name.as_deref()),
         LayoutCommand::DeleteGroup { group_id } => state.graph.delete_group(&group_id),
         LayoutCommand::AddToGroup { group_id, package } => state.graph.add_to_group(&group_id, &package),
         LayoutCommand::RemoveFromGroup { group_id, package } => state.graph.remove_from_group(&group_id, &package),

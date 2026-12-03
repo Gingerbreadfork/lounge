@@ -29,4 +29,10 @@
     <string name="tile_menu_edit_group_detail">Umbenennen oder Apps ändern</string>
     <string name="tile_menu_mark_watched">Als gesehen markieren</string>
     <string name="tile_menu_mark_watched_detail">Nicht mehr unter „Weiterschauen“, bis du weiterschaust</string>
+    <string name="tile_menu_rename">Umbenennen</string>
+    <string name="tile_menu_rename_detail">Ein eigener Name dafür in Lounge</string>
+    <string name="app_name_subtitle">Der Name, unter dem diese App in Lounge läuft.</string>
+    <string name="app_name_label">Name</string>
+    <string name="app_name_own">Eigenen Namen verwenden</string>
+    <string name="app_name_footnote">Nur Lounge verwendet diesen Namen. Die Bildschirme des Fernsehers und andere Apps nennen sie weiter so wie ihr Hersteller.</string>
 </resources>

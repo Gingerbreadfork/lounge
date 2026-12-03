@@ -40,4 +40,11 @@
     <!-- On something to continue: takes it out of Continue watching without hiding it for good. -->
     <string name="tile_menu_mark_watched">Mark as watched</string>
     <string name="tile_menu_mark_watched_detail">Off Continue watching until you watch more of it</string>
+    <!-- A choice in an app's menu and the sheet it opens, where the app is given a name of the person's own. -->
+    <string name="tile_menu_rename">Rename</string>
+    <string name="tile_menu_rename_detail">A name of your own for it on Lounge</string>
+    <string name="app_name_subtitle">The name this app goes by on Lounge.</string>
+    <string name="app_name_label">Name</string>
+    <string name="app_name_own">Use its own name</string>
+    <string name="app_name_footnote">Only Lounge uses this name. The TV\'s own screens and other apps keep calling it what its maker did.</string>
 </resources>

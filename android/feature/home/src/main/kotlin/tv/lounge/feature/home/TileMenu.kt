@@ -218,6 +218,7 @@ fun menuItemsFor(
     /** The name of the group whose row the tile sits in, or null in any other row. */
     groupName: String? = null,
     onGroups: () -> Unit = {},
+    onRename: () -> Unit = {},
     onRemoveFromGroup: () -> Unit = {},
     onEditGroup: () -> Unit = {},
     onMarkWatched: () -> Unit = {},
@@ -259,6 +260,7 @@ fun menuItemsFor(
     // What a control's one press does not reach is a sheet away, and comes first.
     if (tile.more != null) items += MenuItem(R.string.tile_menu_adjust, LoungeIcons.Settings, onSelect = onAdjust)
     if (isApp) items += MenuItem(R.string.tile_menu_groups, LoungeIcons.Apps, detail = R.string.tile_menu_groups_detail, onSelect = onGroups)
+    if (isApp) items += MenuItem(R.string.tile_menu_rename, LoungeIcons.Text, detail = R.string.tile_menu_rename_detail, onSelect = onRename)
     if (tile.id.startsWith("chan:")) items += MenuItem(DesignR.string.common_tv_guide, LoungeIcons.Guide, onSelect = onGuide)
     if (isStagePinned) {
         items += MenuItem(PinWords.UNPIN_STAGE, LoungeIcons.Pin, detail = PinWords.UNPIN_STAGE_DETAIL, onSelect = onUnpinStage)

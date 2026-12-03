@@ -237,6 +237,7 @@ fn layout_doc(inner: &Inner) -> LayoutDoc {
         continue_sources: engine::continue_sources(&state).into_iter().map(|s| SourceRef { id: s.id, title: s.title, icon_path: s.icon_path, count: s.count, shown: s.shown }).collect(),
         dismissed_notices: l.dismissed_notices.iter().cloned().collect(),
         groups: l.groups.iter().map(|g| GroupRef { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect(),
+        renamed_apps: l.app_names.keys().filter_map(|p| graph.own_app_name(p).map(|own| (p.clone(), own.to_string()))).collect(),
     }
 }
 
@@ -525,6 +526,16 @@ impl CompanionActions for CoreActions {
             if let Some(gone) = patch.deleted_groups {
                 layout.groups.retain(|g| !gone.contains(&g.id));
             }
+            if let Some(names) = patch.app_names {
+                for (package, name) in names {
+                    let name = lounge_graph::Layout::tidy_app_name(&name);
+                    if name.is_empty() {
+                        layout.app_names.remove(&package);
+                    } else if package.len() <= 255 {
+                        layout.app_names.insert(package, name);
+                    }
+                }
+            }
             layout.normalise();
             state.store.save_layout(&layout).map_err(|e| {
                 tracing::warn!("companion: layout not saved ({e})");
@@ -532,6 +543,7 @@ impl CompanionActions for CoreActions {
             })?;
             let new_channels = layout.enabled_channels.difference(&state.graph.layout.enabled_channels).next().is_some();
             state.graph.layout = layout;
+            state.graph.name_apps();
             if new_channels {
                 worker::want_program_art(&inner, &mut state);
             }
@@ -668,6 +680,7 @@ impl CompanionActions for CoreActions {
                 tr(NOT_SAVED)
             })?;
             state.graph.layout = layout;
+            state.graph.name_apps();
             // Only settings an installed plugin declares, and never a secret, which no backup
             // carries; each goes through the rule that keeps passwords with their server.
             for p in &backup.plugins {

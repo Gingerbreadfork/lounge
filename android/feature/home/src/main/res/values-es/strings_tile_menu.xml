@@ -29,4 +29,10 @@
     <string name="tile_menu_edit_group_detail">Cambia su nombre o sus apps</string>
     <string name="tile_menu_mark_watched">Marcar como visto</string>
     <string name="tile_menu_mark_watched_detail">Fuera de Seguir viendo hasta que veas más</string>
+    <string name="tile_menu_rename">Cambiar nombre</string>
+    <string name="tile_menu_rename_detail">Un nombre tuyo para ella en Lounge</string>
+    <string name="app_name_subtitle">El nombre con el que esta app aparece en Lounge.</string>
+    <string name="app_name_label">Nombre</string>
+    <string name="app_name_own">Usar su propio nombre</string>
+    <string name="app_name_footnote">Solo Lounge usa este nombre. Las pantallas de la TV y las demás apps la siguen llamando como su creador.</string>
 </resources>

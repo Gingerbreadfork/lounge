@@ -150,6 +150,9 @@ pub struct Item {
     /// What is known of it beyond what a tile draws.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub facts: Option<Facts>,
+    /// An app's own name, while the person has given it another to go by here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_title: Option<String>,
 }
 
 /// What is known of something to watch that no tile draws, for answering questions about it.
@@ -220,6 +223,7 @@ impl Item {
             row_title: None,
             more: None,
             facts: None,
+            own_title: None,
         }
     }
 
@@ -256,6 +260,7 @@ impl Item {
             row_title: None,
             more: None,
             facts: None,
+            own_title: None,
         }
     }
 
@@ -339,6 +344,9 @@ pub struct Layout {
     /// The packages of the apps children may open in Kids mode.
     #[serde(default)]
     pub kids_apps: Vec<String>,
+    /// The names the person gave apps, each by its package.
+    #[serde(default)]
+    pub app_names: HashMap<String, String>,
 }
 
 /// A row of apps the person put together and named.
@@ -369,6 +377,29 @@ impl AppGroup {
     }
 }
 
+impl Layout {
+    /// The longest name an app can be given.
+    pub const MAX_APP_NAME: usize = 40;
+
+    /// A name as it is kept: trimmed, on one line and no longer than [Self::MAX_APP_NAME].
+    pub fn tidy_app_name(name: &str) -> String {
+        name.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(Self::MAX_APP_NAME).collect()
+    }
+
+    /// Gives one app the name `names` holds for it, keeping its own beside it, or its own name
+    /// back. A name that is the app's own is no name given.
+    pub fn name_app(names: &HashMap<String, String>, app: &mut Item) {
+        let own = app.own_title.take().unwrap_or_else(|| std::mem::take(&mut app.title));
+        match app.package().and_then(|p| names.get(p)).filter(|given| **given != own) {
+            Some(given) => {
+                app.title = given.clone();
+                app.own_title = Some(own);
+            }
+            None => app.title = own,
+        }
+    }
+}
+
 pub const DEFAULT_RECENT_APPS: u32 = 5;
 
 /// How many watched marks a layout keeps before those for things no longer listed are let go.
@@ -394,6 +425,7 @@ impl Default for Layout {
             watched: HashMap::new(),
             apps_only: false,
             kids_apps: Vec::new(),
+            app_names: HashMap::new(),
         }
     }
 }
@@ -427,6 +459,11 @@ impl Layout {
             plain && !g.name.is_empty() && ids.insert(g.id.clone())
         });
         self.groups.truncate(AppGroup::MAX_GROUPS);
+        // Names from a backup are held to the same length as ones typed here.
+        for name in self.app_names.values_mut() {
+            *name = Self::tidy_app_name(name);
+        }
+        self.app_names.retain(|package, name| !name.is_empty() && package.len() <= 255);
         let groups = &self.groups;
         let kept = |row: &String| row.strip_prefix("group:").is_none_or(|id| groups.iter().any(|g| g.id == id));
         self.row_order.retain(kept);
@@ -669,6 +706,29 @@ impl Graph {
 
     pub fn reset_layout(&mut self) {
         self.layout = Layout::default();
+        self.name_apps();
+    }
+
+    /// Gives an app the name it goes by here, or with nothing its own name back.
+    pub fn rename_app(&mut self, package: &str, name: Option<&str>) {
+        match name.map(Layout::tidy_app_name).filter(|n| !n.is_empty()) {
+            Some(name) => self.layout.app_names.insert(package.to_string(), name),
+            None => self.layout.app_names.remove(package),
+        };
+        self.name_apps();
+    }
+
+    /// Puts the names the layout holds on the apps, and their own names back on the rest.
+    pub fn name_apps(&mut self) {
+        let names = &self.layout.app_names;
+        for it in self.items.values_mut().filter(|it| it.kind == ItemKind::App) {
+            Layout::name_app(names, it);
+        }
+    }
+
+    /// An app's own name when the person gave it another, by its package.
+    pub fn own_app_name(&self, package: &str) -> Option<&str> {
+        self.get(&format!("app:{package}")).and_then(|it| it.own_title.as_deref())
     }
 
     /// Apps the user pinned, in their order, then the most recently opened of the rest, as many

@@ -1,7 +1,7 @@
 <script lang="ts">
   // A tile's menu on the phone: the same choices as holding OK on the TV, each with a line on
   // what it does. It opens over the page and leaves on a tap outside, Escape or the Back button.
-  import { api, art, type Layout, type Tile } from './api';
+  import { api, art, type Layout, type LayoutPatch, type Tile } from './api';
   import Icon from './Icon.svelte';
   import BottomSheet from './BottomSheet.svelte';
   import { t } from './lang.svelte';
@@ -33,7 +33,7 @@
   const rowShown = $derived(layout?.availableRows.find((r) => r.id === rowId)?.shown ?? true);
 
   // A layout that could not be read as the sheet opened is read again when a choice needs it.
-  async function change(label: string, patch: (l: Layout) => Partial<Layout>) {
+  async function change(label: string, patch: (l: Layout) => LayoutPatch) {
     if (busy) return;
     busy = true;
     const current = layout ?? (layout = (await act('', () => api.layout())) ?? null);
@@ -72,6 +72,19 @@
     if (!rowId) return;
     // Translators: {row} is a home screen row's title, such as "Continue watching"
     change(t('{row} row hidden', { row: rowTitle ?? '' }), (l) => ({ rowVisibility: { ...l.rowVisibility, [rowId]: false } }));
+  }
+  // An app can go by a name of the person's own on Lounge. An empty name gives its own back.
+  let naming = $state(false);
+  let named = $state('');
+  const ownName = $derived(layout?.renamedApps?.[pkg] ?? null);
+  function startNaming() {
+    named = tile.title;
+    naming = true;
+  }
+  function rename(to: string) {
+    const name = to.trim();
+    // Translators: {name} is the name an app now goes by
+    change(name ? t('It goes by {name} now', { name }) : t('It goes by its own name again'), () => ({ appNames: { [pkg]: name } }));
   }
   // A control's own panel opens here on the phone, in this sheet's place.
   const panel = $derived(panelOf(tile.more));
@@ -117,6 +130,26 @@
         <span class="grow"><span class="title">{tile.pinned ? words.unpinApp : words.pinApp}</span><span class="caption">{tile.pinned ? words.unpinAppDetail : words.pinAppDetail}</span></span>
       </button>
     {/if}
+    {#if isApp}
+      {#if naming}
+        <form class="naming" onsubmit={(e) => { e.preventDefault(); rename(named); }}>
+          <div class="field">
+            <label for="app-name">{t('Its name on Lounge')}</label>
+            <input id="app-name" type="text" maxlength="40" autocomplete="off" {@attach focus} bind:value={named} />
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="submit" disabled={busy || named.trim() === tile.title}>{t('Save')}</button>
+            <!-- Translators: a button; {name} is what the app's maker calls it -->
+            {#if ownName}<button class="btn" type="button" disabled={busy} onclick={() => rename('')}>{t('Use {name}', { name: ownName })}</button>{/if}
+          </div>
+        </form>
+      {:else}
+        <button class="list-row" disabled={busy} onclick={startNaming}>
+          <span class="glyph"><Icon name="text" size={24} /></span>
+          <span class="grow"><span class="title">{t('Rename')}</span><span class="caption">{t('A name of your own for it on Lounge')}</span></span>
+        </button>
+      {/if}
+    {/if}
     <button class="list-row" {@attach !opens && !panel && focus} disabled={busy} onclick={hide}>
       <span class="glyph"><Icon name="hide" size={24} /></span>
       <span class="grow"><span class="title">{words.hide(tile.title)}</span><span class="caption">{words.hideDetail}</span></span>
@@ -144,4 +177,5 @@
   .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .glyph { width: 32px; height: 32px; display: grid; place-items: center; color: var(--dust); flex: none; }
   .glyph.on { color: var(--light); }
+  .naming { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; background: var(--curtain); border-radius: var(--radius-l); }
 </style>

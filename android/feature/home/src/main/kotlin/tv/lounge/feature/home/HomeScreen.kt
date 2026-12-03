@@ -1190,6 +1190,7 @@ fun HomeScreen(
                     },
                     groupName = homeRow?.title.takeIf { group != null },
                     onGroups = { fromMenu(Overlay.AppGroups(ov.tile)) },
+                    onRename = { fromMenu(Overlay.AppName(ov.tile)) },
                     onRemoveFromGroup = {
                         group?.let { core.command(LayoutCommand.RemoveFromGroup(it, pkg)) }
                         say(R.string.home_screen_removed_from_group, homeRow?.title.orEmpty())
@@ -1496,7 +1497,7 @@ private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
     Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew, Overlay.Kids, Overlay.KidsApps,
-    is Overlay.AppGroups, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
+    is Overlay.AppGroups, is Overlay.AppName, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
 }
@@ -1876,6 +1877,7 @@ private fun SheetContent(
                 firstFocus = first,
             )
         }
+        is Overlay.AppName -> AppNameSheet(core = core, app = overlay.app, firstFocus = first)
         is Overlay.AppGroups -> {
             var groups by remember { mutableStateOf<List<tv.lounge.core.GroupInfo>?>(null) }
             val edits = remember { intArrayOf(0) }

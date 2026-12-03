@@ -797,6 +797,8 @@ pub enum LayoutCommand {
     DeleteGroup { group_id: String },
     AddToGroup { group_id: String, package: String },
     RemoveFromGroup { group_id: String, package: String },
+    /// Gives an app the name it goes by on Lounge, or with nothing its own name back.
+    RenameApp { package: String, name: Option<String> },
     /// Moves an app to `to_index` in its group as the group's row shows it.
     MoveInGroup { group_id: String, package: String, to_index: u32 },
     ResetLayout,
@@ -1327,6 +1329,12 @@ impl Core {
     pub fn tell_button(&self, name: String) {
         self.count();
         self.inner.tell.button(&name);
+    }
+
+    /// An app's own name while it goes by another the person gave it, or nothing while it does not.
+    pub fn own_app_name(&self, package: String) -> Option<String> {
+        self.count();
+        self.inner.state.lock().graph.own_app_name(&package).map(str::to_string)
     }
 
     /// Whether an address in the home is told what happens here, which is what gives a button that job.

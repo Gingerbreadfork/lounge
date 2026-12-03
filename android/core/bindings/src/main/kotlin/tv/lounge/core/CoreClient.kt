@@ -39,6 +39,9 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun command(command: LayoutCommand) = core.command(command)
 
+    /** An app's own name while it goes by one the person gave it, or null while it does not. */
+    fun ownAppName(packageName: String): String? = runCatching { core.ownAppName(packageName) }.getOrNull()
+
     /** Does what a tile's action says; a press with nothing to see may come back with words to show. */
     fun perform(action: String): Result<Performed> = runCatching { core.perform(action) }
 
