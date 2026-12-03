@@ -1144,6 +1144,14 @@ msgid "Make a key"
 msgstr "Criar uma chave"
 
 #: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Para movimento, portas e outros sensores há um blueprint: com o comando acima no lugar, o Home Assistant pergunta quais sensores, o que o aviso diz e qual câmera, e cria a automação sozinho."
+
+#: src/pages/More.svelte
+msgid "Import the blueprint"
+msgstr "Importar o blueprint"
+
+#: src/pages/More.svelte
 msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
 msgstr "Um aviso aparece sobre o que estiver na TV depois que a Configuração avançada na TV executar “Mostrar avisos sobre outros apps”. Até lá, ele aparece só na tela inicial."
 

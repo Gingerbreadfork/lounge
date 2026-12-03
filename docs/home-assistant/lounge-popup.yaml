@@ -1,0 +1,112 @@
+blueprint:
+  name: Lounge pop-up on the TV
+  description: >-
+    Shows a pop-up in the corner of a TV running Lounge when a sensor trips: motion in the
+    hall, a door opening, a leak under the sink. It can carry a camera's picture, which keeps
+    renewing while the pop-up is up.
+
+
+    Before using it, add the `rest_command` that Lounge writes out for you to
+    `configuration.yaml` and restart Home Assistant. It is in the phone companion, under More,
+    Pop-ups from your home.
+  domain: automation
+  source_url: https://github.com/Gingerbreadfork/lounge/blob/main/docs/home-assistant/lounge-popup.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    sensors:
+      name: Sensors
+      description: A pop-up shows when any of these turns on, such as motion seen, a door opened or a leak found.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+    title:
+      name: Title
+      description: The pop-up's first line. Left as it is, it is the name of the sensor that tripped.
+      default: "{{ trigger.to_state.name }}"
+      selector:
+        text:
+    message:
+      name: Second line
+      description: A line under the title. Leave it empty for none.
+      default: ""
+      selector:
+        text:
+    camera:
+      name: Camera
+      description: A camera whose picture shows in the pop-up. Leave it empty for none.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: camera
+    address:
+      name: Home Assistant's address
+      description: >-
+        Only needed with a camera. Where the TV reaches Home Assistant on your network, such as
+        http://192.168.1.10:8123. The TV fetches the picture from there.
+      default: ""
+      selector:
+        text:
+    seconds:
+      name: Time on screen
+      description: How long the pop-up stays up.
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 120
+          unit_of_measurement: seconds
+    quiet:
+      name: Quiet time
+      description: After a pop-up, how long before these sensors may show another.
+      default: 60
+      selector:
+        number:
+          min: 0
+          max: 3600
+          unit_of_measurement: seconds
+    conditions:
+      name: Only when
+      description: Conditions that have to hold for a pop-up to show, such as the TV being on or the sun being down. Leave it empty for always.
+      default: []
+      selector:
+        condition:
+    command:
+      name: Command
+      description: The rest_command that reaches the TV. Change it only if you named yours differently, as you would for a second TV.
+      default: rest_command.lounge_popup
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input sensors
+    to: "on"
+
+conditions: !input conditions
+
+variables:
+  cameras: !input camera
+  address: !input address
+  # The first camera chosen, as the picture Home Assistant serves for it right now.
+  picture: >-
+    {% set camera = cameras | first if cameras is iterable and cameras is not string else cameras %}
+    {% set path = state_attr(camera, 'entity_picture') if camera else none %}
+    {{ (address | trim).rstrip('/') ~ path if path and (address | trim) else '' }}
+
+actions:
+  - action: !input command
+    data:
+      title: !input title
+      message: !input message
+      image: "{{ picture }}"
+      seconds: !input seconds
+  - delay:
+      seconds: !input quiet

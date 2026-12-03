@@ -157,7 +157,10 @@ camera opens full screen.
 can put a pop-up in the corner of the TV: a title, a line under it and a camera's picture that
 keeps renewing while it is up. It takes no focus, so what you were watching carries on, and it
 goes by itself. More on the phone makes the key for it and writes out what to paste into Home
-Assistant. Once Power Setup has run "Show pop-ups over other apps" the pop-up shows over
+Assistant. For motion, doors and other sensors there is a blueprint,
+[docs/home-assistant/lounge-popup.yaml](docs/home-assistant/lounge-popup.yaml): once that
+paste is in place, Home Assistant asks which sensors, what the pop-up says, which camera and
+when to stay quiet, and makes the automation itself. Once Power Setup has run "Show pop-ups over other apps" the pop-up shows over
 whatever app is on screen; until then it shows on Lounge's home screen only.
 
 **Now playing.** Music or a podcast playing in the background gets a chip in the top bar and a

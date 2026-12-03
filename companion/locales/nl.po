@@ -1144,6 +1144,14 @@ msgid "Make a key"
 msgstr "Sleutel maken"
 
 #: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Voor beweging, deuren en andere sensoren is er een blueprint: staat het commando hierboven erin, dan vraagt Home Assistant welke sensoren, wat de pop-up zegt en welke camera, en maakt het de automatisering zelf."
+
+#: src/pages/More.svelte
+msgid "Import the blueprint"
+msgstr "Blueprint importeren"
+
+#: src/pages/More.svelte
 msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
 msgstr "Een pop-up verschijnt boven alles wat op de tv te zien is zodra Geavanceerde configuratie op de tv ‘Pop-ups boven andere apps tonen’ heeft uitgevoerd. Tot dan verschijnt hij alleen op het startscherm."
 

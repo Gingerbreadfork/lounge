@@ -440,6 +440,10 @@ fn the_home_shows_a_pop_up_with_its_own_key_and_nothing_else() {
     let shown = SHOWN.lock().unwrap().last().cloned().unwrap();
     assert_eq!((shown.title.as_str(), shown.message.as_deref(), shown.seconds), ("Someone is at the door", Some("Front door"), Alert::MAX_SECONDS));
     assert!(shown.image.unwrap().starts_with("http://ha.local:8123/"));
+    // What the Home Assistant blueprint sends for a sensor with no camera: empty lines are none.
+    assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title": "Front Door", "message": "", "image": "", "seconds": 45}"#)), 204);
+    let shown = SHOWN.lock().unwrap().last().cloned().unwrap();
+    assert_eq!((shown.title.as_str(), shown.message, shown.image, shown.seconds), ("Front Door", None, None, 45));
     // The key opens nothing but pop-ups.
     assert_eq!(status(&call("GET", "/api/layout", &key, "")), 401);
     // No title is nothing to show, a picture must be a web address, and the TV's own refusal is passed on.

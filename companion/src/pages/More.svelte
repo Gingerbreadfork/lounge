@@ -58,7 +58,7 @@
           `      authorization: "Bearer ${newKey}"`,
           '    content_type: "application/json"',
           '    payload: >-',
-          '      {"title": {{ title | tojson }}, "message": {{ message | default("") | tojson }}, "image": {{ image | default("") | tojson }}}',
+          '      {"title": {{ title | tojson }}, "message": {{ message | default("") | tojson }}, "image": {{ image | default("") | tojson }}, "seconds": {{ seconds | default(20) | int }}}',
         ].join('\n'),
   );
   /** An automation's action that rings the TV with the camera's picture. */
@@ -71,6 +71,10 @@
       `    image: "http://192.168.1.10:8123{{ state_attr('camera.front_door', 'entity_picture') }}"`,
     ].join('\n'),
   );
+  /** Opens Home Assistant on the page that imports Lounge's blueprint for pop-ups from sensors. */
+  const blueprint =
+    'https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=' +
+    encodeURIComponent('https://github.com/Gingerbreadfork/lounge/blob/main/docs/home-assistant/lounge-popup.yaml');
   async function copyRecipe(text: string) {
     toast((await copyText(text)) ? t('Copied') : t("Couldn't copy it. Press and hold the text to copy it."));
   }
@@ -213,6 +217,9 @@
         <button class="btn" onclick={makeKey}>{t('Make a key')}</button>
       {/if}
     </div>
+    {#if keySet}
+      <p class="caption">{t('For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself.')} <a href={blueprint} target="_blank" rel="noopener">{t('Import the blueprint')}</a></p>
+    {/if}
     <p class="caption">{t('A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only.')}</p>
   </section>
 
