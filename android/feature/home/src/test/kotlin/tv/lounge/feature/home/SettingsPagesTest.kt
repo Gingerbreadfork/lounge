@@ -179,8 +179,16 @@ class SettingsPagesTest {
     }
 
     @Test
+    fun holidayLogosTurnedOffAreCalledGrinchMode() {
+        show(SettingsSection.Look, ui = Prefs.UiPrefs(holidayMarks = false))
+        rule.onNode(hasText("Grinch mode. The sofa stays plain all year")).assertExists()
+        rule.onNode(hasText("The sofa dresses up", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
     fun holidayLogosAreOnUntilTheirRowTurnsThemOff() {
         show(SettingsSection.Look, ui = Prefs.UiPrefs(holidayMarks = true))
+        rule.onNode(hasText("Grinch mode", substring = true)).assertDoesNotExist()
         try {
             press("Holiday logos")
             rule.waitUntil(5_000) { runBlocking { !prefs.all.first().holidayMarks } }

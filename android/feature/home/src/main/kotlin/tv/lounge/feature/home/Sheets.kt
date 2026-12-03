@@ -713,7 +713,7 @@ fun QuickSettingsSheet(
                 SheetRow(
                     icon = SettingsGlyphs.Sofa,
                     title = stringResource(R.string.sheets_holiday_title),
-                    subtitle = stringResource(R.string.sheets_holiday_subtitle),
+                    subtitle = stringResource(if (ui.holidayMarks) R.string.sheets_holiday_subtitle else R.string.sheets_holiday_off_subtitle),
                     subtitleLines = WHOLE,
                     value = if (ui.holidayMarks) on else off,
                     accent = if (ui.holidayMarks) colors.signal else colors.dust,

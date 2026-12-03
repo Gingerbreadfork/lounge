@@ -213,6 +213,7 @@
     <string name="sheets_clock_subtitle">A hora no canto superior</string>
     <string name="sheets_holiday_title">Logos comemorativos</string>
     <string name="sheets_holiday_subtitle">O sofá se enfeita em alguns dias do ano, como o Halloween e o Natal</string>
+    <string name="sheets_holiday_off_subtitle">Modo Grinch. O sofá fica como está o ano todo</string>
     <string name="sheets_screensaver_subtitle">O que aparece quando a TV fica sem uso, e depois de quanto tempo</string>
     <string name="sheets_reduce_motion_subtitle">Menos movimento quando as coisas abrem e mudam</string>
     <string name="sheets_hold_time_title">Tempo para manter OK</string>

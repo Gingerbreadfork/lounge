@@ -244,7 +244,7 @@ sofa's manner, soft and lit from the upper left, and lays it on or behind the so
 A dressed mark is taller than the plain one by the sky over the sofa, but takes the plain
 one's room, so the word beside it and everything under it stay where they are. The launcher
 icon, the banner and the phone's icon stay plain. Look has a switch, Holiday logos, which is
-on until it is turned off.
+on until it is turned off, and off its line reads "Grinch mode. The sofa stays plain all year".
 
 ## 6. Focus and motion
 

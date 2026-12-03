@@ -213,6 +213,7 @@
     <string name="sheets_clock_subtitle">L’heure dans le coin supérieur</string>
     <string name="sheets_holiday_title">Logos de fête</string>
     <string name="sheets_holiday_subtitle">Le canapé se déguise quelques jours par an, comme à Halloween et à Noël</string>
+    <string name="sheets_holiday_off_subtitle">Mode Grinch. Le canapé reste tel quel toute l’année</string>
     <string name="sheets_screensaver_subtitle">Ce qui s’affiche quand la TV reste inutilisée, et au bout de combien de temps</string>
     <string name="sheets_reduce_motion_subtitle">Moins de mouvement quand les choses s’ouvrent et changent</string>
     <string name="sheets_hold_time_title">Durée du maintien de OK</string>
