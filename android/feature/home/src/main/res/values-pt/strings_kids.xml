@@ -2,7 +2,7 @@
 <resources>
     <string name="kids_title">Modo infantil</string>
     <string name="kids_row_about">Um início só com os apps que você escolher, do qual se sai com um código</string>
-    <string name="kids_sheet_subtitle">Um início só com os apps que você escolher. Quatro toques nas setas do controle saem dele.</string>
+    <string name="kids_sheet_subtitle">Um início só com os apps que você escolher. Quatro toques nas setas do controle remoto saem dele.</string>
     <string name="kids_apps_title">Apps</string>
     <string name="kids_apps_none">Escolha o que as crianças podem abrir</string>
     <string name="kids_apps_more">%1$s e mais %2$d</string>
@@ -19,7 +19,7 @@
     <string name="kids_lock_not_home">O Lounge não é a tela inicial desta TV, então o botão Início leva à tela inicial da própria TV, que não faz parte do modo infantil. A Configuração avançada pode tornar o Lounge a tela inicial.</string>
     <string name="kids_home_title">Tornar o Lounge a tela inicial</string>
     <string name="kids_home_about">Para que o botão Início fique no modo infantil</string>
-    <string name="kids_lock_soft">Não totalmente bloqueado. O Lounge mostra só os apps escolhidos, mas um botão do controle ou o assistente de voz da TV ainda pode abrir outros. Conectar a Configuração avançada fecha essa brecha.</string>
+    <string name="kids_lock_soft">Não totalmente bloqueado. O Lounge mostra só os apps escolhidos, mas um botão do controle remoto ou o assistente de voz da TV ainda pode abrir outros. Conectar a Configuração avançada fecha essa brecha.</string>
     <string name="kids_power_title">Conectar a Configuração avançada</string>
     <string name="kids_power_about">Para que os outros apps fiquem fechados no modo infantil</string>
     <string name="kids_footnote_phone">Um celular pareado liga e desliga o modo infantil e define um código novo sem o antigo.</string>
@@ -33,7 +33,7 @@
     <string name="kids_code_leave_title">Só para adultos</string>
     <string name="kids_code_leave_body">Pressione as quatro setas do código para sair do modo infantil.</string>
     <string name="kids_code_choose_title">Escolha um código</string>
-    <string name="kids_code_choose_body">Pressione quatro setas no controle, como cima, cima, esquerda, direita.</string>
+    <string name="kids_code_choose_body">Pressione quatro setas no controle remoto, como cima, cima, esquerda, direita.</string>
     <string name="kids_code_again_title">Mais uma vez</string>
     <string name="kids_code_again_body">Pressione as mesmas quatro setas de novo.</string>
     <string name="kids_code_mismatch">As duas não coincidiram. Comece de novo.</string>

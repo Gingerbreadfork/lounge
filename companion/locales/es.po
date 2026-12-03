@@ -641,11 +641,11 @@ msgstr "Código"
 
 #: src/pages/Kids.svelte
 msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
-msgstr "Cuatro pulsaciones de flecha en el mando de la TV cierran el modo infantil. ¿Lo has olvidado? Pon uno nuevo aquí."
+msgstr "Cuatro pulsaciones de flecha en el control remoto de la TV cierran el modo infantil. ¿Lo has olvidado? Pon uno nuevo aquí."
 
 #: src/pages/Kids.svelte
 msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
-msgstr "Cuatro pulsaciones de flecha en el mando de la TV cierran el modo infantil. Aún no hay ninguno."
+msgstr "Cuatro pulsaciones de flecha en el control remoto de la TV cierran el modo infantil. Aún no hay ninguno."
 
 #. read out as the arrows of a new code are tapped; {n} of {of}
 #: src/pages/Kids.svelte

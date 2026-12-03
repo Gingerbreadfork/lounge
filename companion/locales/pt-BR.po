@@ -641,11 +641,11 @@ msgstr "Código"
 
 #: src/pages/Kids.svelte
 msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
-msgstr "Quatro toques nas setas do controle da TV saem do modo infantil. Esqueceu? Defina um novo aqui."
+msgstr "Quatro toques nas setas do controle remoto da TV saem do modo infantil. Esqueceu? Defina um novo aqui."
 
 #: src/pages/Kids.svelte
 msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
-msgstr "Quatro toques nas setas do controle da TV saem do modo infantil. Nenhum foi definido ainda."
+msgstr "Quatro toques nas setas do controle remoto da TV saem do modo infantil. Nenhum foi definido ainda."
 
 #. read out as the arrows of a new code are tapped; {n} of {of}
 #: src/pages/Kids.svelte

@@ -2,7 +2,7 @@
 <resources>
     <string name="kids_title">Modo infantil</string>
     <string name="kids_row_about">Un inicio solo con las apps que elijas, del que se sale con un código</string>
-    <string name="kids_sheet_subtitle">Un inicio solo con las apps que elijas. Cuatro pulsaciones de flecha en el mando lo cierran.</string>
+    <string name="kids_sheet_subtitle">Un inicio solo con las apps que elijas. Cuatro pulsaciones de flecha en el control remoto lo cierran.</string>
     <string name="kids_apps_title">Apps</string>
     <string name="kids_apps_none">Elige qué pueden abrir los niños</string>
     <string name="kids_apps_more">%1$s y %2$d más</string>
@@ -19,7 +19,7 @@
     <string name="kids_lock_not_home">Lounge no es la pantalla de inicio de esta TV, así que el botón Inicio lleva a la pantalla de inicio propia de la TV, que no forma parte del modo infantil. Configuración avanzada puede hacer de Lounge la pantalla de inicio.</string>
     <string name="kids_home_title">Hacer de Lounge la pantalla de inicio</string>
     <string name="kids_home_about">Para que el botón Inicio se quede en el modo infantil</string>
-    <string name="kids_lock_soft">No del todo bloqueado. Lounge muestra solo las apps elegidas, pero un botón del mando o el asistente de voz de la TV aún pueden abrir otras. Conectar Configuración avanzada cierra ese hueco.</string>
+    <string name="kids_lock_soft">No del todo bloqueado. Lounge muestra solo las apps elegidas, pero un botón del control remoto o el asistente de voz de la TV aún pueden abrir otras. Conectar Configuración avanzada cierra ese hueco.</string>
     <string name="kids_power_title">Conectar Configuración avanzada</string>
     <string name="kids_power_about">Para que las demás apps queden cerradas en el modo infantil</string>
     <string name="kids_footnote_phone">Un teléfono vinculado activa y desactiva el modo infantil y pone un código nuevo sin el anterior.</string>
@@ -33,7 +33,7 @@
     <string name="kids_code_leave_title">Solo para adultos</string>
     <string name="kids_code_leave_body">Pulsa las cuatro flechas del código para salir del modo infantil.</string>
     <string name="kids_code_choose_title">Elige un código</string>
-    <string name="kids_code_choose_body">Pulsa cuatro flechas en el mando, como arriba, arriba, izquierda, derecha.</string>
+    <string name="kids_code_choose_body">Pulsa cuatro flechas en el control remoto, como arriba, arriba, izquierda, derecha.</string>
     <string name="kids_code_again_title">Otra vez</string>
     <string name="kids_code_again_body">Pulsa de nuevo las mismas cuatro flechas.</string>
     <string name="kids_code_mismatch">No coincidían. Empieza de nuevo.</string>
