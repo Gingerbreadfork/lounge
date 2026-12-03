@@ -8,4 +8,6 @@
     <string name="backends_key_not_approved">Dieser Fernseher erlaubt Lounge nicht mehr. Öffne in den Einstellungen „Erweiterte Einrichtung“ und wähle „Verbinden“.</string>
     <string name="backends_shizuku_not_allowed">Shizuku hat Lounge nicht erlaubt. Öffne Shizuku, erlaube Lounge und versuche es dann erneut.</string>
     <string name="backends_shizuku_not_running">Shizuku konnte das nicht ausführen. Öffne Shizuku und prüfe, ob es läuft.</string>
+    <string name="power_setup_kids_hold_title">Andere Apps für den Kindermodus geschlossen halten</string>
+    <string name="power_setup_kids_release_title">Die vom Kindermodus gehaltenen Apps wieder freigeben</string>
 </resources>

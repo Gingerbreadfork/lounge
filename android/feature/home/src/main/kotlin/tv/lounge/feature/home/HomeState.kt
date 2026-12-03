@@ -81,6 +81,12 @@ sealed interface Overlay {
     data object Donate : Overlay
     /** What the version on this TV brought, or with [version] what that release did. */
     data class WhatsNew(val version: String? = null) : Overlay
+    /** Kids mode in Settings: its apps, its code and the way to start it. */
+    data object Kids : Overlay
+    /** The apps children may open, each a row to allow or not. */
+    data object KidsApps : Overlay
+    /** The panel that takes four arrow presses: to leave Kids mode, or with [setting] to choose its code. */
+    data class KidsCode(val setting: Boolean = false) : Overlay
 }
 
 /**
@@ -159,7 +165,24 @@ class HomeState(private val tierA: Boolean = true) {
     var focusedTileIndex by mutableIntStateOf(-1)
     /** The focused row tile's id; not read by composition. */
     var focusedTileId: String? = null
-    var overlay by mutableStateOf<Overlay>(Overlay.None)
+    private var shown by mutableStateOf<Overlay>(Overlay.None)
+
+    /** Whether Kids mode is on, as the home last showed it. Not read by composition. */
+    var kids = false
+
+    /** When a code reported forgotten ends Kids mode, while that wait is under way. */
+    var kidsEndsAt by mutableStateOf<Long?>(null)
+
+    /**
+     * What is open over the home. In Kids mode only what a child may see opens: anything that
+     * leads to Settings asks for the code instead, and the rest is not opened at all.
+     */
+    var overlay: Overlay
+        get() = shown
+        set(next) {
+            val to = if (kids) next.inKidsMode() else next
+            if (to != null) shown = to
+        }
     var idle by mutableStateOf(false)
     var lastInputAt by mutableStateOf(System.currentTimeMillis())
     /** When Home was last pressed with Lounge in front; not read by composition. */
@@ -251,4 +274,12 @@ class HomeState(private val tierA: Boolean = true) {
         lastInputAt = System.currentTimeMillis()
         idle = false
     }
+}
+
+/** This overlay as Kids mode opens it: itself, the code panel in place of Settings, or null for not at all. */
+internal fun Overlay.inKidsMode(): Overlay? = when (this) {
+    Overlay.None, Overlay.Search, Overlay.NowPlaying, is Overlay.KidsCode -> this
+    is Overlay.Voice -> takeIf { !ask }
+    Overlay.QuickSettings, is Overlay.SettingsPage -> Overlay.KidsCode()
+    else -> null
 }

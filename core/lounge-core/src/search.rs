@@ -58,7 +58,8 @@ impl SearchLinks {
 }
 
 pub(crate) fn run(inner: &Inner, query: &str) -> Vec<Row> {
-    if query.chars().count() < 2 {
+    // In Kids mode a search keeps to what is on the home, which is already only what is allowed.
+    if query.chars().count() < 2 || inner.state.lock().kids.on {
         return Vec::new();
     }
     let generation = inner.plugins.search_generation.fetch_add(1, Ordering::SeqCst) + 1;

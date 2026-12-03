@@ -105,6 +105,8 @@ class Prefs(private val context: Context) {
         val askExamplesLeft: Int = ASK_EXAMPLES,
         /** The version whose notes in What's new were last opened, or empty for none. */
         val notesSeen: String = "",
+        /** Whether Kids mode may be holding apps closed. Null when nothing is on record, so it is not known. */
+        val kidsHeld: Boolean? = null,
         /** False only for the placeholder used before the store has been read. */
         val loaded: Boolean = false,
     )
@@ -140,6 +142,7 @@ class Prefs(private val context: Context) {
             askAloud = p[ASK_ALOUD] ?: false,
             askExamplesLeft = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES,
             notesSeen = p[NOTES_SEEN].orEmpty(),
+            kidsHeld = p[KIDS_HELD],
             loaded = true,
         )
     }
@@ -303,6 +306,9 @@ class Prefs(private val context: Context) {
         }
     }
 
+    /** Remembers whether Kids mode may be holding apps closed. */
+    suspend fun setKidsHeld(held: Boolean) { context.dataStore.edit { it[KIDS_HELD] = held } }
+
     /** Remembers that the notes of [version] have been opened. */
     suspend fun setNotesSeen(version: String) { context.dataStore.edit { it[NOTES_SEEN] = version } }
 
@@ -448,6 +454,7 @@ class Prefs(private val context: Context) {
         private val ASK_ALOUD = booleanPreferencesKey("ask_aloud")
         private val ASK_EXAMPLES_LEFT = intPreferencesKey("ask_examples_left")
         private val NOTES_SEEN = stringPreferencesKey("notes_seen")
+        private val KIDS_HELD = booleanPreferencesKey("kids_held")
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

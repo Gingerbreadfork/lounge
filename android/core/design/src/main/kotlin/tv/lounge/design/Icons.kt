@@ -220,6 +220,24 @@ object LoungeIcons {
         }
     }
 
+    /** A padlock, for what only grown-ups open. */
+    val Lock: ImageVector by lazy {
+        icon("lock") {
+            stroke { moveTo(8f, 13f); lineTo(20f, 13f); arcTo(2f, 2f, 0f, false, true, 22f, 15f); lineTo(22f, 22f); arcTo(2f, 2f, 0f, false, true, 20f, 24f); lineTo(8f, 24f); arcTo(2f, 2f, 0f, false, true, 6f, 22f); lineTo(6f, 15f); arcTo(2f, 2f, 0f, false, true, 8f, 13f) }
+            stroke { moveTo(9.5f, 13f); lineTo(9.5f, 9.5f); arcTo(4.5f, 4.5f, 0f, false, true, 18.5f, 9.5f); lineTo(18.5f, 13f) }
+        }
+    }
+
+    /** A smiling face, for Kids mode. */
+    val Kids: ImageVector by lazy {
+        icon("kids") {
+            stroke { moveTo(14f, 4f); arcTo(10f, 10f, 0f, true, true, 14f, 24f); arcTo(10f, 10f, 0f, true, true, 14f, 4f) }
+            stroke { moveTo(9.5f, 16f); curveTo(11f, 19f, 17f, 19f, 18.5f, 16f) }
+            stroke { moveTo(10.5f, 11f); lineTo(10.5f, 12f) }
+            stroke { moveTo(17.5f, 11f); lineTo(17.5f, 12f) }
+        }
+    }
+
     val Hide: ImageVector by lazy {
         icon("hide") {
             stroke { moveTo(3f, 14f); curveTo(6f, 8f, 10f, 6f, 14f, 6f); curveTo(18f, 6f, 22f, 8f, 25f, 14f); curveTo(22f, 20f, 18f, 22f, 14f, 22f); curveTo(10f, 22f, 6f, 20f, 3f, 14f); close() }

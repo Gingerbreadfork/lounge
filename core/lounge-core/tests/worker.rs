@@ -508,3 +508,153 @@ fn an_ingest_that_brings_the_same_rows_again_leaves_the_database_alone() {
     wait_for("the new name", || core.snapshot().all_apps.iter().any(|t| t.title == "Two again"));
     assert!(written("app:one.tv") > first);
 }
+
+/// A Watch Next entry from an app, as the TV provider reports it.
+fn watching(id: &str, package: &str) -> ProgramRecord {
+    ProgramRecord {
+        id: id.into(),
+        kind: ProgramKind::WatchNext,
+        package: package.into(),
+        title: id.into(),
+        subtitle: None,
+        season: None,
+        episode: None,
+        watch_next_type: WatchNextType::Continue,
+        position_ms: Some(60_000),
+        duration_ms: Some(600_000),
+        engaged_ms: Some(now_ms()),
+        poster_path: None,
+        poster_is_portrait: false,
+        thumbnail_path: None,
+        logo_path: None,
+        intent_uri: Some(format!("intent://{package}/{id}")),
+        channel_id: None,
+        channel_name: None,
+        channel_number: None,
+        input_id: None,
+        start_ms: None,
+        end_ms: None,
+        weight: 0,
+        year: None,
+        genres: Vec::new(),
+        summary: None,
+    }
+}
+
+#[test]
+fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
+    use lounge_core::{KidsLeave, LayoutCommand};
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_apps(vec![app("kids.app"), app("grown.app"), app("other.app")]);
+    core.ingest_programs(vec![watching("wn:kids", "kids.app"), watching("wn:grown", "grown.app")]);
+    core.command(LayoutCommand::PinApp { package: "grown.app".into() });
+    // Everything the home shows, on the Stage's strip and in the rows.
+    let titles = |core: &Core| -> Vec<String> {
+        let home = core.snapshot();
+        home.stage.strip.iter().chain(home.rows.iter().flat_map(|r| r.tiles.iter())).map(|t| t.id.clone()).collect()
+    };
+    wait_for("the whole home", || titles(&core).contains(&"wn:grown".to_string()) && core.snapshot().all_apps.len() == 3);
+
+    // It will not start without a code to leave it by, nor with nothing to show.
+    assert!(core.start_kids().unwrap_err().to_string().contains("code"));
+    assert!(core.set_kids_code("UP".into()).is_err());
+    core.set_kids_code("UULR".into()).unwrap();
+    assert!(core.start_kids().unwrap_err().to_string().contains("at least one app"));
+    core.set_kids_apps(vec!["kids.app".into(), "gone.app".into(), "kids.app".into()]);
+    assert_eq!(core.kids_status().apps, ["kids.app", "gone.app"]);
+    core.start_kids().unwrap();
+    wait_for("the kids home", || core.snapshot().kids);
+
+    let home = core.snapshot();
+    assert_eq!(home.all_apps.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["app:kids.app"]);
+    let shown = titles(&core);
+    assert!(shown.contains(&"wn:kids".to_string()) && shown.contains(&"app:kids.app".to_string()), "{shown:?}");
+    assert!(shown.iter().all(|id| !id.contains("grown") && !id.contains("other") && !id.starts_with("notice:")), "{shown:?}");
+    assert!(home.stage.strip.iter().chain(home.rows.iter().flat_map(|r| r.tiles.iter())).all(|t| !t.id.contains("grown")));
+    assert!(home.hidden_rows.is_empty());
+    assert!(home.stage.spotlights.iter().all(|s| s.secondary.is_none()), "no way to an app's page in the TV's settings");
+    assert!(core.perform("info:app:kids.app".into()).is_err());
+    // A press that is not part of the mode is refused, whoever sends it.
+    assert!(core.perform("open:app:kids.app".into()).is_ok());
+    assert!(core.perform("open:app:grown.app".into()).unwrap_err().to_string().contains("Kids mode"));
+    assert!(core.perform("control:allapps".into()).is_err());
+    assert!(core.perform("info:app:kids.app".into()).is_err());
+
+    // Three wrong codes, and the next has to wait even when it is right.
+    assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
+    assert_eq!(core.leave_kids("LLLL".into()), KidsLeave::Wrong { tries_left: 1 });
+    assert!(matches!(core.leave_kids("RRRR".into()), KidsLeave::Wait { .. }));
+    assert!(matches!(core.leave_kids("UULR".into()), KidsLeave::Wait { .. }));
+    assert!(core.kids_status().wait_until_ms.is_some());
+    assert!(core.snapshot().kids);
+}
+
+#[test]
+fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
+    use lounge_core::KidsLeave;
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+        wait_for("the apps", || core.snapshot().all_apps.len() == 2);
+        core.set_kids_apps(vec!["kids.app".into()]);
+        core.set_kids_code("UULR".into()).unwrap();
+        core.start_kids().unwrap();
+        wait_for("the kids home", || core.snapshot().kids);
+        assert_eq!(core.leave_kids("UULR".into()), KidsLeave::Left);
+        wait_for("the whole home again", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
+        // The code and the apps are kept for next time.
+        let status = core.kids_status();
+        assert!(!status.on && status.has_code && status.apps == ["kids.app"]);
+
+        core.start_kids().unwrap();
+        wait_for("the kids home", || core.snapshot().kids);
+        let at = core.forgot_kids_code().reset_at_ms.unwrap();
+        let day = 24 * 3_600_000;
+        assert!((at - now_ms() - day).abs() < 60_000);
+        // Asked again, the wait does not start over.
+        assert_eq!(core.forgot_kids_code().reset_at_ms, Some(at));
+        // The pictures of the home may still be on their way to the database.
+        wait_for("the kids home to be stored", || stored_revision(dir.path()) > 0);
+    }
+    // The mode outlives a restart, and so does the wait.
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        assert!(core.snapshot().kids, "the first frame after a restart is the kids home");
+        let status = core.kids_status();
+        assert!(status.on && status.reset_at_ms.is_some());
+        // Three wrong codes bring a wait of a minute.
+        assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
+        assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 1 });
+        let KidsLeave::Wait { until_ms } = core.leave_kids("DDDD".into()) else { panic!("no wait after three wrong codes") };
+        assert!((until_ms - now_ms() - 60_000).abs() < 10_000);
+        assert_eq!(core.leave_kids("UULR".into()), KidsLeave::Wait { until_ms }, "not even the right code is taken during a wait");
+    }
+    // Restarting the app does not get round the wait.
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        assert!(matches!(core.leave_kids("UULR".into()), KidsLeave::Wait { .. }));
+    }
+    // Many rounds of wrong codes hours ago are forgiven, so the next wait is the short one again.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    let long_ago = now_ms() - 2 * 3_600_000;
+    db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.tries'", [format!("0,4,{long_ago},{long_ago}")]).unwrap();
+    drop(db);
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
+        assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 1 });
+        let KidsLeave::Wait { until_ms } = core.leave_kids("DDDD".into()) else { panic!("no wait after three wrong codes") };
+        assert!((until_ms - now_ms() - 60_000).abs() < 10_000, "the wait started over at a minute");
+    }
+    // A day on, the mode has ended and the code is gone, while the apps chosen are kept.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.reset_at'", [(now_ms() - 1_000).to_string()]).unwrap();
+    drop(db);
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let status = core.kids_status();
+    assert!(!status.on && !status.has_code && status.reset_at_ms.is_none() && status.apps == ["kids.app"]);
+    core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+    wait_for("the whole home", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
+}

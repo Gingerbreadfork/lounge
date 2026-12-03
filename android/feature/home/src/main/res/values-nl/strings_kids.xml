@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Kindermodus</string>
+    <string name="kids_row_about">Een startscherm met alleen de apps die je kiest, verlaten met een code</string>
+    <string name="kids_sheet_subtitle">Een startscherm met alleen de apps die je kiest. Vier keer op de pijltoetsen van de afstandsbediening en je bent eruit.</string>
+    <string name="kids_apps_title">Apps</string>
+    <string name="kids_apps_none">Kies wat kinderen mogen openen</string>
+    <string name="kids_apps_more">%1$s en nog %2$d</string>
+    <string name="kids_code_title">Code</string>
+    <string name="kids_code_about">Vier pijltoetsen waarmee je de kindermodus verlaat</string>
+    <string name="kids_code_set">Gekozen</string>
+    <string name="kids_code_not_set">Niet ingesteld</string>
+    <string name="kids_start_title">Kindermodus starten</string>
+    <string name="kids_start_about">Deze tv toont alleen die apps tot de code is ingevoerd</string>
+    <string name="kids_start_needs_apps">Kies eerst minstens één app</string>
+    <string name="kids_start_needs_code">Stel eerst een code in</string>
+    <string name="kids_lock_group">Hoe goed op slot</string>
+    <string name="kids_lock_full">Op slot. Zolang de kindermodus aanstaat, blijven andere apps dicht, welke knop of stem ze ook wil openen. De instellingen van de tv blijven open, net als wat Android niet laat vasthouden, zoals de appwinkel.</string>
+    <string name="kids_lock_not_home">Lounge is niet het startscherm van deze tv, dus de Home-knop gaat naar het eigen startscherm van de tv, dat niet bij de kindermodus hoort. Geavanceerde configuratie kan Lounge het startscherm maken.</string>
+    <string name="kids_home_title">Lounge het startscherm maken</string>
+    <string name="kids_home_about">Zodat de Home-knop in de kindermodus blijft</string>
+    <string name="kids_lock_soft">Niet helemaal op slot. Lounge toont alleen de gekozen apps, maar een knop op de afstandsbediening of de spraakassistent van de tv kan nog andere openen. Geavanceerde configuratie dicht dat gat.</string>
+    <string name="kids_power_title">Geavanceerde configuratie verbinden</string>
+    <string name="kids_power_about">Zodat andere apps dicht blijven in de kindermodus</string>
+    <string name="kids_footnote_phone">Een gekoppelde telefoon zet de kindermodus aan en uit en stelt zonder de oude code een nieuwe in.</string>
+    <string name="kids_footnote_inside">De kindermodus kijkt niet in een app. Gebruik voor wat een app zelf toont het kinderprofiel van die app.</string>
+    <string name="kids_footnote_settings">De instellingen van de tv blijven bereikbaar, en van daaruit kan Lounge worden gereset. De kindermodus is bedoeld voor kleine kinderen.</string>
+    <string name="kids_apps_sheet_title">Apps voor de kindermodus</string>
+    <string name="kids_apps_sheet_subtitle">Kinderen kunnen deze openen en verder niets. Wat er te kijken is, staat er alleen als het in een van deze opent.</string>
+    <string name="kids_app_allowed">Toegestaan</string>
+    <string name="kids_grownups">Volwassenen</string>
+    <string name="kids_grownups_description">Kindermodus verlaten met de code</string>
+    <string name="kids_code_leave_title">Alleen voor volwassenen</string>
+    <string name="kids_code_leave_body">Druk op de vier pijlen van de code om de kindermodus te verlaten.</string>
+    <string name="kids_code_choose_title">Kies een code</string>
+    <string name="kids_code_choose_body">Druk op vier pijlen van de afstandsbediening, bijvoorbeeld omhoog, omhoog, links, rechts.</string>
+    <string name="kids_code_again_title">Nog een keer</string>
+    <string name="kids_code_again_body">Druk nog eens op dezelfde vier pijlen.</string>
+    <string name="kids_code_mismatch">Die twee kwamen niet overeen. Begin opnieuw.</string>
+    <string name="kids_code_saved">De code voor de kindermodus is ingesteld</string>
+    <string name="kids_code_wait">Te veel pogingen. De volgende kan over %1$s.</string>
+    <string name="kids_code_forgot_hint">Vergeten? Druk op OK.</string>
+    <string name="kids_code_progress">%1$d van %2$d ingedrukt</string>
+    <string name="kids_forgot_title">Code vergeten?</string>
+    <string name="kids_forgot_body">De kindermodus kan over 24 uur vanzelf eindigen, en dan wordt de code gewist. Tot die tijd blijft er een melding op het scherm. Een gekoppelde telefoon zet de kindermodus meteen uit.</string>
+    <string name="kids_forgot_start">De 24 uur starten</string>
+    <string name="kids_forgot_back">Terug</string>
+    <string name="kids_reset_notice">De code is als vergeten gemeld, dus de kindermodus eindigt op %1$s om %2$s. De code invoeren voorkomt dat.</string>
+    <string name="kids_reset_short">De kindermodus eindigt op %1$s om %2$s</string>
+    <string name="kids_held_notice">Sommige apps worden nog vastgehouden door de kindermodus. Verbind Geavanceerde configuratie en ze komen weer vrij.</string>
+    <string name="kids_left">De kindermodus staat uit</string>
+    <string name="kids_started">De kindermodus staat aan. Met het slot bovenaan verlaat je hem.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="one">Niet de code. Nog één poging.</item>
+        <item quantity="other">Niet de code. Nog %1$d pogingen.</item>
+    </plurals>
+</resources>

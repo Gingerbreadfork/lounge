@@ -11,6 +11,7 @@
   import Layout from './pages/Layout.svelte';
   import Plugins from './pages/Plugins.svelte';
   import More from './pages/More.svelte';
+  import Kids from './pages/Kids.svelte';
   import Settings from './pages/Settings.svelte';
   import Pair from './pages/Pair.svelte';
 
@@ -55,6 +56,7 @@
   {:else if app.route.page === 'layout'}<Layout />
   {:else if app.route.page === 'plugins'}<Plugins id={app.route.id} />
   {:else if app.route.id === 'settings'}<Settings />
+  {:else if app.route.id === 'kids'}<Kids />
   {:else}<More />{/if}
 
   {#if app.panel}

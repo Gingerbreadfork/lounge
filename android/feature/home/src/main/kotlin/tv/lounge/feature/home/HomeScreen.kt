@@ -143,6 +143,7 @@ fun HomeScreen(
     val snapshot by core.snapshots.collectAsStateWithLifecycle()
     val tierA = LoungeTheme.visuals.tierA
     val state = remember { HomeState(tierA) }
+    state.kids = snapshot.kids
     val toasts = remember { ToastController() }
     val light = LocalLightState.current
     val motion = LoungeTheme.motion
@@ -776,7 +777,7 @@ fun HomeScreen(
         Column(Modifier.fillMaxSize()) {
             TopBar(
                 showTvControls = power.hasTvControls,
-                showGuide = (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
+                showGuide = !snapshot.kids && (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
                 nowPlaying = nowPlaying,
                 notifications = notices,
                 offline = { offline() },
@@ -808,6 +809,8 @@ fun HomeScreen(
                 onSettings = { uiSounds?.open(); openOverlay(Overlay.QuickSettings) },
                 modifier = Modifier.graphicsLayer { alpha = roomAlpha.value },
                 showClock = uiPrefs.showClock,
+                kids = snapshot.kids,
+                kidsEndsAt = state.kidsEndsAt,
             )
             Spacer(Modifier.height(34.dp))
             Box(Modifier.fillMaxSize()) {
@@ -1327,6 +1330,7 @@ fun HomeScreen(
     BackHandler(enabled = true) {
         if (state.overlay == Overlay.None) goToStage() else closeOverlay()
     }
+    KidsLayer(state, snapshot, core, { say(it) }) { closeOverlay() }
 }
 
 /** The activity's start time, set by the app module. */
@@ -1387,7 +1391,8 @@ private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, say:
 @Composable
 private fun HoldHint(state: HomeState, uiPrefs: Prefs.UiPrefs, rows: List<tv.lounge.core.Row>, prefs: Prefs, hintedRow: androidx.compose.runtime.MutableState<String?>) {
     val homeOwner = LocalLifecycleOwner.current
-    val hintsLeft = rememberUpdatedState(if (uiPrefs.holdHints) uiPrefs.holdHintsLeft else 0)
+    // Tiles have no menu in Kids mode, so nothing there says to hold OK.
+    val hintsLeft = rememberUpdatedState(if (uiPrefs.holdHints && !state.kids) uiPrefs.holdHintsLeft else 0)
     val rowsNow = rememberUpdatedState(rows)
     LaunchedEffect(Unit) {
         var said = false
@@ -1490,7 +1495,7 @@ private data class TopInsetShape(val top: Float) : androidx.compose.ui.graphics.
 private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
-    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew,
+    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew, Overlay.Kids, Overlay.KidsApps,
     is Overlay.AppGroups, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
@@ -1500,7 +1505,7 @@ private fun Overlay.isSheet(): Boolean = when (this) {
 private fun Overlay.sheetDepth(): Int = when (this) {
     Overlay.QuickSettings, Overlay.TvControls, Overlay.Notifications -> 0
     is Overlay.SettingsPage -> 1
-    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob -> 3
+    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob, Overlay.KidsApps -> 3
     // One release's notes open from the list of them, or from Updates.
     is Overlay.WhatsNew -> if (version == null) 2 else 3
     else -> 2
@@ -1628,7 +1633,12 @@ private fun SheetContent(
             val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
             val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { askOn(core.askStatus(), core.plugins()) } }
             val notes = WhatsNewRow(plainVersion(updates.currentVersion), uiPrefs.loaded && uiPrefs.notesSeen != plainVersion(updates.currentVersion)) { open(Overlay.WhatsNew()) }
-            CompositionLocalProvider(LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) }, LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) }, LocalWhatsNewRow provides notes) {
+            CompositionLocalProvider(
+                LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) },
+                LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) },
+                LocalWhatsNewRow provides notes,
+                LocalOpenKids provides { open(Overlay.Kids) },
+            ) {
                 QuickSettingsSheet(
                     prefs = prefs,
                     section = (overlay as? Overlay.SettingsPage)?.section,
@@ -1813,6 +1823,19 @@ private fun SheetContent(
             )
         }
         Overlay.Updates -> UpdatesSheet(updates = updates, onNotes = { version -> open(Overlay.WhatsNew(version)) }, firstFocus = first, fromNotes = cameFrom is Overlay.WhatsNew)
+        Overlay.Kids -> KidsSheet(
+            core = core,
+            power = power,
+            held = uiPrefs.kidsHeld,
+            apps = core.snapshots.collectAsStateWithLifecycle().value.allApps,
+            onApps = { open(Overlay.KidsApps) },
+            onCode = { open(Overlay.KidsCode(setting = true)) },
+            onPowerSetup = { open(Overlay.PowerSetup) },
+            say = say,
+            firstFocus = first,
+            cameFrom = cameFrom,
+        )
+        Overlay.KidsApps -> KidsAppsSheet(core = core, apps = core.snapshots.collectAsStateWithLifecycle().value.allApps, firstFocus = first)
         is Overlay.WhatsNew -> WhatsNewSheet(
             version = overlay.version,
             updates = updates,

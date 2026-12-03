@@ -9,6 +9,8 @@
 
 mod companion;
 mod engine;
+mod kids;
+pub use kids::{KidsLeave, KidsStatus};
 mod plugins;
 mod screensavers;
 mod search;
@@ -704,6 +706,10 @@ pub struct HomeSnapshot {
     /// Pictures plugins published for the screensaver, prepared like any artwork.
     #[serde(default)]
     pub wallpapers: Vec<Wallpaper>,
+    /// Kids mode is on: this is the home of the allowed apps alone.
+    #[serde(default)]
+    #[uniffi(default = false)]
+    pub kids: bool,
 }
 
 /// An abstract screensaver a plugin publishes, checked and ready for the renderer.
@@ -755,6 +761,7 @@ impl HomeSnapshot {
             all_apps: Vec::new(),
             now_playing: None,
             wallpapers: Vec::new(),
+            kids: false,
         }
     }
 }
@@ -823,6 +830,9 @@ pub enum CoreError {
     /// The disk is full or would not read or write. The database may be sound, so it is kept.
     #[error("storage: the disk is full or would not read or write")]
     DiskFull,
+    /// Kids mode would not do what was asked. The detail is a sentence for the screen.
+    #[error("{detail}")]
+    Kids { detail: String },
 }
 
 impl From<lounge_store::StoreError> for CoreError {
@@ -972,6 +982,8 @@ pub(crate) struct State {
     pub stored_rows: worker::StoredRows,
     /// What the stored media sessions last held, so playing on is not written at every report.
     pub stored_sessions: worker::StoredSessions,
+    /// Kids mode: whether it is on, its code and a reset under way.
+    pub kids: kids::Kids,
 }
 
 #[derive(uniffi::Object)]
@@ -1017,6 +1029,7 @@ impl Core {
         let plugin_entries = plugins::entries_from_rows(&plugin_rows);
         let (plugin_manager, plugin_jobs, plugin_services) = plugins::PluginManager::new(&PathBuf::from(&config.data_dir), &PathBuf::from(&config.cache_dir));
         let utc_offset = config.utc_offset_minutes;
+        let kids = kids::Kids::load(&store);
 
         let (tx, rx) = crossbeam_channel::unbounded();
         let inner = Arc::new(Inner {
@@ -1042,6 +1055,7 @@ impl Core {
                 last_inputs: Vec::new(),
                 stored_rows: Default::default(),
                 stored_sessions: Default::default(),
+                kids,
             }),
             snapshot: RwLock::new(snapshot),
             snapshot_json: Mutex::new(String::new()),
@@ -1140,6 +1154,10 @@ impl Core {
         let now = now_ms();
         let to_ms = from_ms + hours as i64 * 3_600_000;
         let state = self.inner.state.lock();
+        // Channels play in no app a parent could have allowed, so Kids mode has no guide.
+        if state.kids.on {
+            return Guide { from_ms, to_ms, now_ms: now, channels: Vec::new() };
+        }
         let schedules = state.graph.schedule_index(from_ms, to_ms);
         let channels = state
             .graph
@@ -1422,6 +1440,79 @@ impl Core {
     pub fn search_plugins(&self, query: String) -> Vec<Row> {
         self.count();
         search::run(&self.inner, query.trim())
+    }
+
+    // ----- Kids mode -----
+
+    /// Kids mode as it stands: on or off, whether a code is set, the apps allowed.
+    pub fn kids_status(&self) -> KidsStatus {
+        self.count();
+        let mut state = self.inner.state.lock();
+        if kids::expire(&mut state, now_ms()) {
+            drop(state);
+            self.enqueue(worker::Job::Rebuild);
+            return kids::status(&self.inner.state.lock(), now_ms());
+        }
+        kids::status(&state, now_ms())
+    }
+
+    /// Chooses the apps children may open, by package.
+    pub fn set_kids_apps(&self, packages: Vec<String>) {
+        self.count();
+        {
+            let mut state = self.inner.state.lock();
+            let mut kept: Vec<String> = Vec::new();
+            for package in packages {
+                if !package.is_empty() && package.len() <= 255 && !kept.contains(&package) {
+                    kept.push(package);
+                }
+            }
+            state.graph.layout.kids_apps = kept;
+            let layout = state.graph.layout.clone();
+            if let Err(e) = state.store.save_layout(&layout) {
+                tracing::warn!("could not keep the apps of Kids mode ({e})");
+            }
+        }
+        self.enqueue(worker::Job::Rebuild);
+    }
+
+    /// Sets the code that leaves Kids mode: four arrow presses, each written U, D, L or R.
+    pub fn set_kids_code(&self, code: String) -> Result<(), CoreError> {
+        self.count();
+        kids::set_code(&mut self.inner.state.lock(), &code).map_err(|detail| CoreError::Kids { detail })
+    }
+
+    /// Turns Kids mode on. An error says what it still needs, as a sentence for the screen.
+    pub fn start_kids(&self) -> Result<(), CoreError> {
+        self.count();
+        kids::start(&mut self.inner.state.lock()).map_err(|detail| CoreError::Kids { detail })?;
+        self.enqueue(worker::Job::Rebuild);
+        Ok(())
+    }
+
+    /// Tries a code entered on the TV to leave Kids mode.
+    pub fn leave_kids(&self, code: String) -> KidsLeave {
+        self.count();
+        let left = kids::leave(&mut self.inner.state.lock(), &code, now_ms());
+        if left == KidsLeave::Left {
+            self.enqueue(worker::Job::Rebuild);
+        }
+        left
+    }
+
+    /// Turns Kids mode off without its code. Only what a child cannot reach may call this.
+    pub fn end_kids(&self) {
+        self.count();
+        kids::end(&mut self.inner.state.lock());
+        self.enqueue(worker::Job::Rebuild);
+    }
+
+    /// Starts the wait after which a forgotten code clears itself and Kids mode ends.
+    pub fn forgot_kids_code(&self) -> KidsStatus {
+        self.count();
+        let mut state = self.inner.state.lock();
+        kids::forgot(&mut state, now_ms());
+        kids::status(&state, now_ms())
     }
 
     /// Who answers Ask AI, and whether it can now.

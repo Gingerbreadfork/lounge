@@ -285,6 +285,21 @@ class PowerSetup(private val context: Context) {
     private fun action(id: String, @StringRes title: Int, @StringRes detail: Int, command: String, timeoutMs: Int = Privileged.DEFAULT_TIMEOUT_MS) =
         PowerAction(id, context.getString(title), context.getString(detail), command, timeoutMs)
 
+    /**
+     * Holds the apps in [packages] closed, or lets them go again. Android opens its own "not
+     * available" screen in place of a held app, whatever tries to start it. Null when there is
+     * nothing to do, and otherwise how the last command ended.
+     */
+    suspend fun hold(packages: List<String>, held: Boolean): ShellResult? {
+        var last: ShellResult? = null
+        // A few at a time, so no command outgrows what the shell takes.
+        for (some in packages.distinct().filter { it != context.packageName }.chunked(HELD_AT_ONCE)) {
+            val title = context.getString(if (held) R.string.power_setup_kids_hold_title else R.string.power_setup_kids_release_title)
+            last = run(PowerAction(if (held) KIDS_HOLD else KIDS_RELEASE, title, "", holdCommand(some, held, userId)))
+        }
+        return last
+    }
+
     val homeRole: PowerAction get() = action(HOME, R.string.power_setup_home_title, R.string.power_setup_home_detail, homeCommand(home, userId))
     val tvListings: PowerAction get() = action(TV_LISTINGS, R.string.power_setup_tv_listings_title, R.string.power_setup_tv_listings_detail, grantCommand(context.packageName, "android.permission.READ_TV_LISTINGS", userId))
     val notificationAccess: PowerAction get() = action(NOTIFICATIONS, R.string.power_setup_notifications_title, R.string.power_setup_notifications_detail, "cmd notification allow_listener ${context.packageName}/tv.lounge.collector.media.NowPlayingListener")
@@ -438,6 +453,9 @@ class PowerSetup(private val context: Context) {
     val hasTvControls: Boolean get() = hasCec && !isTelevision
 
     companion object {
+        const val KIDS_HOLD = "kids_hold"
+        const val KIDS_RELEASE = "kids_release"
+        private const val HELD_AT_ONCE = 12
         private const val HOME = "home"
         private const val TV_LISTINGS = "tv_listings"
         private const val NOTIFICATIONS = "notifications"
@@ -529,6 +547,10 @@ class PowerSetup(private val context: Context) {
 
         /** Whether [last] ran without an error and the TV showed no change right after, while it still shows none. */
         fun didntTake(applied: Boolean?, last: PowerResult): Boolean = applied == false && last.ok && last.took == false
+
+        /** Suspends or restores each package in turn. One that Android refuses does not stop the rest. */
+        fun holdCommand(packages: List<String>, held: Boolean, userId: Int): String =
+            packages.joinToString("; ") { "pm ${if (held) "suspend" else "unsuspend"} --user $userId ${shellQuote(it)} >/dev/null 2>&1" } + "; true"
 
         fun homeCommand(component: String, userId: Int) = "cmd package set-home-activity --user $userId $component"
         fun grantCommand(packageName: String, permission: String, userId: Int) = "pm grant --user $userId $packageName $permission"

@@ -1461,7 +1461,10 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
     let (snapshot, next_change) = {
         let mut state = inner.state.lock();
         state.revision += 1;
+        // A code reported forgotten ends Kids mode once its day is up.
+        crate::kids::expire(&mut state, now_ms());
         let snapshot = engine::build(&state, &inner.config, utc_offset_minutes);
+        let snapshot = if state.kids.on { crate::kids::home(snapshot, &state) } else { snapshot };
         (snapshot, state.graph.next_airing_change(now_ms()))
     };
     inner
@@ -1505,7 +1508,8 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
 /// reports a session at every change while it plays, and the chip already runs the position on
 /// from its time stamp, so only a jump, a pause or a change of what plays is news.
 fn same_on_screen(prev: &HomeSnapshot, next: &HomeSnapshot) -> bool {
-    same_tiles(&prev.stage.strip, &next.stage.strip)
+    prev.kids == next.kids
+        && same_tiles(&prev.stage.strip, &next.stage.strip)
         && same_by(&prev.stage.spotlights, &next.stage.spotlights, |a, b| {
             near(a.progress, b.progress) && StageSpotlight { progress: b.progress, ..a.clone() } == *b
         })

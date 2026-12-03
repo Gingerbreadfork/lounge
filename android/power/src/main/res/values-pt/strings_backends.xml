@@ -8,4 +8,6 @@
     <string name="backends_key_not_approved">Esta TV não permite mais o Lounge. Em Configurações, abra Configuração avançada e escolha Conectar.</string>
     <string name="backends_shizuku_not_allowed">O Shizuku não permitiu o Lounge. Abra o Shizuku, permita o Lounge e tente novamente.</string>
     <string name="backends_shizuku_not_running">O Shizuku não conseguiu executar isso. Abra o Shizuku e verifique se ele está em execução.</string>
+    <string name="power_setup_kids_hold_title">Manter os outros apps fechados para o modo infantil</string>
+    <string name="power_setup_kids_release_title">Liberar os apps retidos pelo modo infantil</string>
 </resources>

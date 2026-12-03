@@ -102,6 +102,27 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** One turn with the AI model behind Ask AI: a chat request as JSON in, its reply as JSON out. Blocks while the model answers. */
     fun chat(request: String): Result<String> = runCatching { core.chat(request) }
 
+    /** Kids mode as it stands: on or off, whether a code is set, the apps allowed. */
+    fun kidsStatus(): KidsStatus = runCatching { core.kidsStatus() }.getOrDefault(KidsStatus(false, false, emptyList(), null, null))
+
+    /** Chooses the apps children may open, by package. */
+    fun setKidsApps(packages: List<String>) = core.setKidsApps(packages)
+
+    /** Sets the code that leaves Kids mode: four arrow presses, each written U, D, L or R. */
+    fun setKidsCode(code: String): Result<Unit> = runCatching { core.setKidsCode(code) }
+
+    /** Turns Kids mode on. A failure's reason is a sentence saying what it still needs. */
+    fun startKids(): Result<Unit> = runCatching { core.startKids() }
+
+    /** Tries a code entered on the TV to leave Kids mode. */
+    fun leaveKids(code: String): KidsLeave = core.leaveKids(code)
+
+    /** Turns Kids mode off without its code. Only what a child cannot reach may call this. */
+    fun endKids() = core.endKids()
+
+    /** Starts the wait after which a forgotten code clears itself and Kids mode ends. */
+    fun forgotKidsCode(): KidsStatus = core.forgotKidsCode()
+
     /** Who answers Ask AI, and whether it can now. */
     fun askStatus(): AskStatus = runCatching { core.askStatus() }.getOrDefault(AskStatus(null, false, false))
 

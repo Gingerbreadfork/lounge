@@ -10,4 +10,7 @@
     <string name="backends_key_not_approved">This TV no longer allows Lounge. In Settings, open Power Setup and choose Connect.</string>
     <string name="backends_shizuku_not_allowed">Shizuku hasn\'t allowed Lounge. Open Shizuku, allow Lounge, then try again.</string>
     <string name="backends_shizuku_not_running">Shizuku couldn\'t run that. Open Shizuku and check that it is running.</string>
+    <!-- In Power Setup's log: what Kids mode did to the apps it does not allow. -->
+    <string name="power_setup_kids_hold_title">Hold other apps closed for Kids mode</string>
+    <string name="power_setup_kids_release_title">Let the apps Kids mode held open again</string>
 </resources>

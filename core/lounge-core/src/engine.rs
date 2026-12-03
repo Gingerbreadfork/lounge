@@ -407,6 +407,7 @@ pub(crate) fn build(state: &State, config: &CoreConfig, utc_offset_minutes: i32)
             })
             .take(80)
             .collect(),
+        kids: false,
     }
 }
 
@@ -1291,6 +1292,20 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
         action: action.to_string(),
     };
     let platform_err = |e: crate::PlatformError| CoreError::Platform { detail: e.to_string() };
+    {
+        // In Kids mode a press opens what the mode allows and works what is playing, no more.
+        let state = inner.state.lock();
+        if state.kids.on {
+            let allowed = match verb {
+                "open" => crate::kids::allows(&state, &crate::kids::allowed(&state), target),
+                "media" => true,
+                _ => false,
+            };
+            if !allowed {
+                return Err(CoreError::Kids { detail: t!("That isn't part of Kids mode.") });
+            }
+        }
+    }
     match verb {
         "open" => {
             let link = {
@@ -1517,6 +1532,7 @@ mod tests {
             last_inputs: Vec::new(),
             stored_rows: Default::default(),
             stored_sessions: Default::default(),
+            kids: Default::default(),
         }
     }
 

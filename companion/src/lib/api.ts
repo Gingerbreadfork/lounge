@@ -197,6 +197,18 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
   }
 }
 
+/** Kids mode as the TV has it, with every app that could be allowed. */
+export interface Kids {
+  on: boolean;
+  hasCode: boolean;
+  /** The packages of the apps children may open. */
+  apps: string[];
+  /** When a reset started on the TV ends the mode, if one is under way. */
+  resetAtMs: number | null;
+  waitUntilMs: number | null;
+  installed: { package: string; title: string }[];
+}
+
 export const api = {
   pair: (code: string) => call<{ token: string; device: string }>('POST', '/api/pair', { code }),
   pairLink: (link: string) => call<{ token: string; device: string }>('POST', '/api/pair', { link }),
@@ -246,6 +258,9 @@ export const api = {
   newAlertKey: () => call<{ key: string }>('POST', '/api/alerts/key'),
   clearAlertKey: () => call<void>('DELETE', '/api/alerts/key'),
   testAlert: () => call<void>('POST', '/api/alerts/test'),
+  kids: () => call<Kids>('GET', '/api/kids'),
+  /** Changes Kids mode and answers how it stands after. A paired phone needs no code for any of it. */
+  setKids: (change: { on?: boolean; apps?: string[]; code?: string; cancelReset?: boolean }) => call<Kids>('PUT', '/api/kids', change),
   backupUrl: () => '/api/backup',
   restore: (json: string) => call<void>('POST', '/api/restore', undefined, json, UPLOAD_WAIT_MS),
 };

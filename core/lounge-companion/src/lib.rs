@@ -19,6 +19,24 @@ use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::{Path, PathBuf};
 
+/// What a paired phone asks of Kids mode. Each part left out stays as it is.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KidsChange {
+    /// Turns the mode on or off.
+    #[serde(default)]
+    pub on: Option<bool>,
+    /// The packages of the apps children may open.
+    #[serde(default)]
+    pub apps: Option<Vec<String>>,
+    /// A new code: four arrow presses, each written U, D, L or R.
+    #[serde(default)]
+    pub code: Option<String>,
+    /// Stops a reset started on the TV by "Forgot the code?".
+    #[serde(default)]
+    pub cancel_reset: bool,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct DeviceInfo {
     pub name: String,
@@ -260,6 +278,10 @@ pub trait CompanionActions: Send + Sync {
     fn search(&self, query: &str) -> Result<(), String>;
     /// Asks Ask AI a question on the TV, where the answer shows.
     fn ask(&self, question: &str) -> Result<(), String>;
+    /// Kids mode as it stands, as JSON: on or off, whether a code is set, the apps allowed.
+    fn kids(&self) -> String;
+    /// Changes Kids mode from a paired phone, which needs no code, and gives back how it then stands.
+    fn set_kids(&self, change: KidsChange) -> Result<String, String>;
     fn layout(&self) -> LayoutDoc;
     fn set_layout(&self, patch: LayoutPatch) -> Result<LayoutDoc, String>;
     fn plugins_json(&self) -> String;

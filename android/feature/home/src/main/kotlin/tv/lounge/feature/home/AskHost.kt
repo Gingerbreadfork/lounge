@@ -54,7 +54,8 @@ internal fun AskWatch(core: CoreClient, state: HomeState) {
 /** Reads afresh whether Ask AI can answer, and whether what answers does so alone. */
 internal suspend fun HomeState.readAsk(core: CoreClient) {
     val status = withContext(Dispatchers.IO) { core.askStatus() }
-    askReady = status.ready
+    // Ask AI is no part of Kids mode.
+    askReady = status.ready && !kids
     askAlone = status.alone
 }
 

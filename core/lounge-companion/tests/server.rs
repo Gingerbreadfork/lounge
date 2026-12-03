@@ -102,6 +102,15 @@ impl CompanionActions for Fake {
     fn search(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
+    fn kids(&self) -> String {
+        r#"{"on":false,"hasCode":false,"apps":[]}"#.into()
+    }
+    fn set_kids(&self, change: lounge_companion::KidsChange) -> Result<String, String> {
+        if change.on == Some(true) && change.code.is_none() {
+            return Err("Set a code first, so Kids mode can be left again.".into());
+        }
+        Ok(format!(r#"{{"on":{},"hasCode":{},"apps":{:?}}}"#, change.on == Some(true), change.code.is_some(), change.apps.unwrap_or_default()))
+    }
     fn ask(&self, question: &str) -> Result<(), String> {
         if question.trim().is_empty() { Err("Type a question first.".into()) } else { Ok(()) }
     }

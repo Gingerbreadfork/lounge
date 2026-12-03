@@ -336,6 +336,9 @@ pub struct Layout {
     /// Stage of apps alone.
     #[serde(default)]
     pub apps_only: bool,
+    /// The packages of the apps children may open in Kids mode.
+    #[serde(default)]
+    pub kids_apps: Vec<String>,
 }
 
 /// A row of apps the person put together and named.
@@ -390,6 +393,7 @@ impl Default for Layout {
             groups: Vec::new(),
             watched: HashMap::new(),
             apps_only: false,
+            kids_apps: Vec::new(),
         }
     }
 }

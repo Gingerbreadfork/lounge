@@ -94,6 +94,10 @@ msgid "The TV couldn't take the question. Try again."
 msgstr "A TV não conseguiu receber a pergunta. Tente novamente."
 
 #: lounge-companion/src/server.rs
+msgid "The TV couldn't change Kids mode. Try again."
+msgstr "A TV não conseguiu mudar o modo infantil. Tente de novo."
+
+#: lounge-companion/src/server.rs
 msgid "The TV couldn't save that change. Try again."
 msgstr "A TV não conseguiu salvar essa mudança. Tente novamente."
 
@@ -363,7 +367,7 @@ msgstr "Sem conexão, mostrando o que temos"
 msgid "Continue watching"
 msgstr "Continuar assistindo"
 
-#: lounge-core/src/engine.rs
+#: lounge-core/src/engine.rs lounge-core/src/kids.rs
 msgid "Your apps"
 msgstr "Seus apps"
 
@@ -765,6 +769,22 @@ msgid "Opened {n} day ago"
 msgid_plural "Opened {n} days ago"
 msgstr[0] "Aberto há {n} dia"
 msgstr[1] "Aberto há {n} dias"
+
+#: lounge-core/src/engine.rs
+msgid "That isn't part of Kids mode."
+msgstr "Isso não faz parte do modo infantil."
+
+#: lounge-core/src/kids.rs
+msgid "A code is four arrow presses."
+msgstr "Um código são quatro toques nas setas."
+
+#: lounge-core/src/kids.rs
+msgid "Set a code first, so Kids mode can be left again."
+msgstr "Defina um código primeiro, para poder sair do modo infantil."
+
+#: lounge-core/src/kids.rs
+msgid "Choose at least one app for Kids mode first."
+msgstr "Escolha pelo menos um app para o modo infantil primeiro."
 
 #. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
 #: lounge-core/src/plugins.rs

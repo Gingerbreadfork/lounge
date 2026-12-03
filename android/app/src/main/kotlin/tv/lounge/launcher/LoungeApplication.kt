@@ -108,6 +108,11 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 }
             }
         }
+        // Kids mode holds other apps closed whichever app is on the screen.
+        appScope.launch {
+            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            tv.lounge.feature.home.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots)
+        }
         // Text and pop-ups drawn outside the screen follow a change of language or theme as well.
         appScope.launch {
             prefs.all.collect {

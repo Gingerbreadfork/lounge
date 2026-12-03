@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -108,6 +109,10 @@ fun TopBar(
     modifier: Modifier = Modifier,
     /** Whether the time shows at the end of the bar. */
     showClock: Boolean = true,
+    /** Kids mode: the bar keeps to search and the clock, and Settings gives way to the door for grown-ups. */
+    kids: Boolean = false,
+    /** When a code reported forgotten ends Kids mode, said beside the mark until then. */
+    kidsEndsAt: Long? = null,
     /** Starts the TV listening for something to search for. Null on a TV that cannot listen. */
     onVoice: (() -> Unit)? = null,
     /** Whether what is heard goes to Ask AI, which the button then says. */
@@ -144,7 +149,16 @@ fun TopBar(
             .focusProperties { down = downFocus() },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Mark(rememberHoliday(LocalHolidayMarks.current))
+        Mark(rememberHoliday(LocalHolidayMarks.current), kids)
+        if (kids && kidsEndsAt != null) {
+            Text(
+                resetShort(kidsEndsAt),
+                style = LoungeTheme.typography.meta,
+                color = LoungeTheme.colors.houselight,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 28.dp).clip(RoundedCornerShape(12.dp)).background(LoungeTheme.colors.curtain).padding(horizontal = 14.dp, vertical = 8.dp),
+            )
+        }
         // The buttons keep to the right. On a full bar the playing title is what gives way.
         Row(Modifier.weight(1f).padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.End)) {
             TopBarButton(LoungeIcons.Search, stringResource(DesignR.string.common_search), onSearch, focus, focus.search)
@@ -159,9 +173,9 @@ fun TopBar(
                 )
             }
             if (showGuide) TopBarButton(LoungeIcons.Guide, stringResource(DesignR.string.common_tv_guide), onGuide, focus, focus.guide)
-            if (showTvControls) TopBarButton(LoungeIcons.Tv, stringResource(DesignR.string.common_tv_controls), onTvControls, focus, focus.tvControls)
+            if (showTvControls && !kids) TopBarButton(LoungeIcons.Tv, stringResource(DesignR.string.common_tv_controls), onTvControls, focus, focus.tvControls)
             if (nowPlaying != null) NowPlayingChip(nowPlaying, onNowPlaying, focus, Modifier.weight(1f, fill = false))
-            if (notices.list.isNotEmpty()) {
+            if (notices.list.isNotEmpty() && !kids) {
                 TopBarButton(
                     icon = LoungeIcons.Bell,
                     label = NotificationWords.count(resources, notices.list.size),
@@ -176,10 +190,10 @@ fun TopBar(
                     takesFocus = { notifications.value.list.isNotEmpty() },
                 )
             }
-            if (offline()) {
+            if (offline() && !kids) {
                 TopBarButton(LoungeIcons.NoNetwork, stringResource(R.string.top_bar_no_connection), onOffline, focus, focus.offline, takesFocus = offline)
             }
-            soundThrough()?.let { name ->
+            soundThrough()?.takeIf { !kids }?.let { name ->
                 TopBarButton(
                     icon = LoungeIcons.Bluetooth,
                     label = name,
@@ -191,7 +205,15 @@ fun TopBar(
                     narrow = true,
                 )
             }
-            TopBarButton(LoungeIcons.Settings, stringResource(DesignR.string.common_settings), onSettings, focus, focus.settings)
+            // One button for both, so focus resting on it stays as the mode starts or ends.
+            TopBarButton(
+                if (kids) LoungeIcons.Lock else LoungeIcons.Settings,
+                stringResource(if (kids) R.string.kids_grownups else DesignR.string.common_settings),
+                onSettings,
+                focus,
+                focus.settings,
+                description = if (kids) stringResource(R.string.kids_grownups_description) else null,
+            )
             if (showClock) {
                 Spacer(Modifier.width(12.dp))
                 Clock()
@@ -205,9 +227,9 @@ fun TopBar(
  * the word's baseline on the sofa's seat so the legs hang below the line as the g's tail does.
  */
 @Composable
-private fun Mark(holiday: Holiday?) {
+private fun Mark(holiday: Holiday?, kids: Boolean) {
     Row {
-        SofaMark(56.dp, large = false, holiday = holiday, modifier = Modifier.alignBy { (it.measuredHeight * SEAT).roundToInt() })
+        SofaMark(56.dp, large = false, holiday = holiday, kids = kids, modifier = Modifier.alignBy { (it.measuredHeight * SEAT).roundToInt() })
         Spacer(Modifier.width(14.dp))
         Text(
             "Lounge",

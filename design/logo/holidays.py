@@ -386,7 +386,49 @@ def diwali(c):
         c.lay(gold, dots * bowl)
 
 
-DRAW = {"new_year": new_year, "lunar_new_year": lunar_new_year, "valentines": valentines, "easter": easter, "halloween": halloween, "diwali": diwali, "christmas": christmas}
+def kids(c):
+    """A teddy bear sitting on the seat, for Kids mode."""
+    cx, seat, z = 0.5, 0.61, 1.16
+    k = c.w / c.sh * z
+    lit, shade = (238, 184, 120), (148, 88, 46)
+    cream, cream_shade = (255, 236, 200), (216, 168, 116)
+    dark = (64, 36, 26)
+
+    def part(dx, up, rx, ry, turn=0.0):
+        # Placed from the middle of the bear and up from the seat, both in shares of the sofa's width.
+        return c.ellipse(cx + dx * z, seat - up * k, rx * z, ry * z, turn)
+
+    body = part(0, 0.105, 0.088, 0.1)
+    head = part(0, 0.262, 0.086, 0.08)
+    ears = [part(side * 0.066, 0.326, 0.034, 0.034) for side in (-1, 1)]
+    arms = [part(side * 0.092, 0.135, 0.034, 0.062, side * 24) for side in (-1, 1)]
+    feet = [part(side * 0.078, 0.036, 0.046, 0.05, side * -10) for side in (-1, 1)]
+    whole = np.maximum.reduce([body, head, *ears, *arms, *feet])
+    c.shadow(whole, dx=14, dy=26, sigma=20, strength=0.42)
+    for ear, side in zip(ears, (-1, 1)):
+        c.plush(ear, lit, shade, puff=12)
+        c.plush(part(side * 0.066, 0.324, 0.018, 0.018), cream, cream_shade, puff=8)
+    c.plush(body, lit, shade, puff=26, depth=1.1)
+    c.plush(part(0, 0.1, 0.05, 0.062), cream, cream_shade, puff=20, depth=0.6)
+    for arm in arms:
+        c.lay(shade, np.clip(blur(arm, 5) * 1.2, 0, 1) * body * 0.45)
+        c.plush(arm, lit, shade, puff=14, depth=1.1)
+    for foot, side in zip(feet, (-1, 1)):
+        c.lay(shade, np.clip(blur(foot, 5) * 1.2, 0, 1) * body * 0.45)
+        c.plush(foot, lit, shade, puff=16, depth=1.1)
+        c.plush(part(side * 0.078, 0.034, 0.027, 0.03, side * -10), cream, cream_shade, puff=12, depth=0.5)
+    c.lay(shade, np.clip(blur(head, 6) * 1.2, 0, 1) * body * 0.5)
+    c.plush(head, lit, shade, puff=26, depth=1.1)
+    c.plush(part(0, 0.236, 0.04, 0.032), cream, cream_shade, puff=14, depth=0.7)
+    c.lay(dark, part(0, 0.25, 0.015, 0.011))
+    c.lay(dark, c.stroke([(cx, seat - 0.24 * k), (cx, seat - 0.226 * k)], 0.005 * z))
+    c.lay(dark, c.stroke([(cx - 0.014 * z, seat - 0.222 * k), (cx, seat - 0.216 * k), (cx + 0.014 * z, seat - 0.222 * k)], 0.005 * z))
+    for side in (-1, 1):
+        c.lay(dark, part(side * 0.036, 0.282, 0.0105, 0.0115))
+        c.lay((255, 255, 255), part(side * 0.036 - 0.003, 0.286, 0.0034, 0.0034) * 0.9)
+
+
+DRAW = {"kids": kids, "new_year": new_year, "lunar_new_year": lunar_new_year, "valentines": valentines, "easter": easter, "halloween": halloween, "diwali": diwali, "christmas": christmas}
 
 
 def render(sofa_pre, which):
@@ -401,7 +443,7 @@ def sheet(path):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import make
     pre = make.load_sofa()
-    names = [n for n in HOLIDAYS if n in DRAW]
+    names = [n for n in ("kids",) + HOLIDAYS if n in DRAW]
     big, small = 520, 112
     row = round(big * pre.shape[0] * (1 + HEADROOM) / pre.shape[1]) + 30
     column = big + small + 90

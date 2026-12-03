@@ -26,7 +26,7 @@ msgid "Plugins"
 msgstr "Plugins"
 
 #. the last tab, for backups, paired phones, diagnostics and about
-#: src/App.svelte src/pages/More.svelte src/pages/Settings.svelte
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte
 msgid "More"
 msgstr "Mehr"
 
@@ -101,7 +101,7 @@ msgstr "Alle verwerfen"
 #. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
 #. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
 #. on the TV settings page; "this" is the page and "them" are the TV's settings
-#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte
 msgid "The TV isn't answering. Check it is on, then open this again."
 msgstr "Der Fernseher antwortet nicht. Prüfe, ob er an ist, und öffne das hier dann erneut."
 
@@ -455,7 +455,7 @@ msgstr[1] "vor {n} Tagen"
 msgid "All apps"
 msgstr "Alle Apps"
 
-#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte
 msgid "Your TV"
 msgstr "Dein Fernseher"
 
@@ -527,7 +527,7 @@ msgstr "Benachrichtigungen auf dem Fernseher"
 msgid "Shared with Lounge"
 msgstr "Mit Lounge geteilt"
 
-#: src/pages/Home.svelte src/pages/More.svelte
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
 msgid "Not now"
 msgstr "Nicht jetzt"
 
@@ -577,6 +577,124 @@ msgstr "Beliebige App auf dem Fernseher öffnen"
 #: src/pages/Home.svelte src/pages/More.svelte
 msgid "Waiting for the TV…"
 msgstr "Warten auf den Fernseher …"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Wähle zuerst unten mindestens eine App."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Lege zuerst unten einen Code fest, damit sich der Kindermodus am Fernseher verlassen lässt."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Der Kindermodus ist aus"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Der Kindermodus ist an"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Der Kindermodus braucht mindestens eine App. Schalte ihn zuerst aus."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Der Code ist festgelegt"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Kindermodus"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "An. Der Fernseher zeigt nur die Apps, die du erlaubt hast."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Aus. Schalte ihn ein, und der Fernseher zeigt nur die Apps, die du erlaubt hast."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "Jemand hat dem Fernseher gemeldet, der Code sei vergessen. Der Kindermodus endet von selbst am {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Der Kindermodus bleibt an"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Kindermodus anlassen"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Apps, die Kinder öffnen dürfen"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Alles andere bleibt im Kindermodus vom Fernseher fern. Was es zu sehen gibt, erscheint nur, wenn es sich in einer davon öffnet."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Code"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Vier Pfeiltasten auf der Fernbedienung beenden den Kindermodus. Vergessen? Lege hier einen neuen fest."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Vier Pfeiltasten auf der Fernbedienung beenden den Kindermodus. Noch ist keiner festgelegt."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "{n} von {of} gewählt"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Nach oben"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Links"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Rechts"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Nach unten"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Code speichern"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Neu beginnen"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Neuen Code festlegen"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Code festlegen"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Der Kindermodus sieht nicht in eine App hinein. Für das, was eine App selbst zeigt, nutze deren eigenes Kinderprofil."
+
+#: src/pages/Kids.svelte
+msgid "Asking the TV…"
+msgstr "Der Fernseher wird gefragt …"
 
 #: src/pages/Layout.svelte
 msgid "Saved to the TV"
@@ -1033,6 +1151,10 @@ msgstr "Einstellungen des Fernsehers"
 #: src/pages/More.svelte
 msgid "The theme, the sizes and the switches from Settings on the TV"
 msgstr "Design, Größen und Schalter aus den Einstellungen auf dem Fernseher"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Nur die Apps deiner Wahl auf dem Fernseher, von hier ein- und ausgeschaltet"
 
 #: src/pages/More.svelte
 msgid "Back up"
@@ -1596,28 +1718,8 @@ msgstr "Steuerkreuz"
 
 #: src/pages/Remote.svelte
 msgctxt "remote key"
-msgid "Up"
-msgstr "Nach oben"
-
-#: src/pages/Remote.svelte
-msgctxt "remote key"
-msgid "Left"
-msgstr "Links"
-
-#: src/pages/Remote.svelte
-msgctxt "remote key"
 msgid "OK"
 msgstr "OK"
-
-#: src/pages/Remote.svelte
-msgctxt "remote key"
-msgid "Right"
-msgstr "Rechts"
-
-#: src/pages/Remote.svelte
-msgctxt "remote key"
-msgid "Down"
-msgstr "Nach unten"
 
 #: src/pages/Remote.svelte
 msgctxt "remote key"

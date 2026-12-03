@@ -193,6 +193,15 @@ class PowerTest {
     }
 
     @Test
+    fun kidsModeHoldsEachAppInTurnAndOneRefusalDoesNotStopTheRest() {
+        assertEquals(
+            "pm suspend --user 0 'com.a' >/dev/null 2>&1; pm suspend --user 0 'com.b' >/dev/null 2>&1; true",
+            PowerSetup.holdCommand(listOf("com.a", "com.b"), held = true, userId = 0),
+        )
+        assertEquals("pm unsuspend --user 10 'com.a' >/dev/null 2>&1; true", PowerSetup.holdCommand(listOf("com.a"), held = false, userId = 10))
+    }
+
+    @Test
     fun homeCommandsNameTheUserAndQuoteThePackage() {
         assertEquals("pm disable-user --user 0 'com.google.android.apps.tv.launcherx'", PowerSetup.disableCommand("com.google.android.apps.tv.launcherx", 0))
         assertEquals("pm enable --user 10 'a'\\''b'", PowerSetup.enableCommand("a'b", 10))

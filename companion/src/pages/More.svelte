@@ -164,6 +164,16 @@
   </section>
 
   <section class="section">
+    <button class="list-row" onclick={() => go('more', 'kids')}>
+      <span class="grow">
+        <span class="title">{t('Kids mode')}</span>
+        <span class="caption">{t('Only the apps you choose on the TV, turned on and off from here')}</span>
+      </span>
+      <Icon name="chevron" size={22} />
+    </button>
+  </section>
+
+  <section class="section">
     <div class="section-head"><h3>{t('Back up')}</h3></div>
     <p class="caption">{t("Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included.")}</p>
     <div class="actions">

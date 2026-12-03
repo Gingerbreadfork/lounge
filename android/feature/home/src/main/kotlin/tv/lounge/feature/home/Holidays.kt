@@ -187,13 +187,20 @@ internal fun rememberHoliday(on: Boolean): Holiday? {
  * sofa either way: what a holiday adds above the sofa is drawn over whatever is above the mark.
  */
 @Composable
-internal fun SofaMark(width: Dp, large: Boolean, holiday: Holiday?, modifier: Modifier = Modifier) {
+internal fun SofaMark(width: Dp, large: Boolean, holiday: Holiday?, modifier: Modifier = Modifier, kids: Boolean = false) {
     val plain = painterResource(if (large) DesignR.drawable.mark_sofa_large else DesignR.drawable.mark_sofa)
-    if (holiday == null) {
+    if (holiday == null && !kids) {
         Image(plain, contentDescription = null, modifier = modifier.width(width))
         return
     }
-    val dressed = painterResource(if (large) holiday.large else holiday.mark)
+    // In Kids mode a teddy bear sits on the sofa whatever the day, so the mode shows at a glance.
+    val dressed = painterResource(
+        when {
+            kids -> DesignR.drawable.mark_kids
+            large -> holiday!!.large
+            else -> holiday!!.mark
+        },
+    )
     Image(
         dressed,
         contentDescription = null,

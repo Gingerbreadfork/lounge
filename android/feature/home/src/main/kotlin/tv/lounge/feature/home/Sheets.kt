@@ -488,7 +488,7 @@ fun QuickSettingsSheet(
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(),
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids,
     )
     // Any release's notes lead back to the one row for What's new.
     val returnTo = (if (cameFrom is Overlay.WhatsNew) Overlay.WhatsNew() else cameFrom)?.takeIf { it in pages }
@@ -513,6 +513,7 @@ fun QuickSettingsSheet(
                 focusRequester = focusFor(Overlay.SettingsPage(to)) ?: if (first) focusFor(null) else null,
             )
             page(SettingsSection.Home, SettingsGlyphs.Home, R.string.sheets_group_home, R.string.sheets_section_home_about, first = true)
+            KidsSettingsRow(focusFor(Overlay.Kids))
             page(SettingsSection.Look, LoungeIcons.Theme, R.string.sheets_section_look, R.string.sheets_section_look_about)
             page(SettingsSection.Remote, LoungeIcons.Controller, R.string.sheets_section_remote, R.string.sheets_section_remote_about)
             SheetRow(

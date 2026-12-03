@@ -390,6 +390,57 @@ impl CompanionActions for CoreActions {
         }
     }
 
+    fn kids(&self) -> String {
+        let Ok(inner) = self.inner() else { return "{}".into() };
+        let state = inner.state.lock();
+        let mut said = serde_json::to_value(crate::kids::status(&state, now_ms())).unwrap_or_default();
+        // The home a phone sees in Kids mode has only the allowed apps, so the whole list goes here.
+        let installed: Vec<serde_json::Value> = state
+            .graph
+            .every_app()
+            .iter()
+            .filter_map(|app| app.package().map(|package| serde_json::json!({ "package": package, "title": app.title })))
+            .collect();
+        if let Some(map) = said.as_object_mut() {
+            map.insert("installed".into(), installed.into());
+        }
+        said.to_string()
+    }
+
+    fn set_kids(&self, change: lounge_companion::KidsChange) -> Result<String, String> {
+        let inner = self.inner()?;
+        {
+            let mut state = inner.state.lock();
+            if let Some(apps) = change.apps {
+                let mut kept: Vec<String> = Vec::new();
+                for package in apps {
+                    if !package.is_empty() && package.len() <= 255 && !kept.contains(&package) {
+                        kept.push(package);
+                    }
+                }
+                state.graph.layout.kids_apps = kept;
+                let layout = state.graph.layout.clone();
+                state.store.save_layout(&layout).map_err(|e| {
+                    tracing::warn!("companion: the apps of Kids mode were not kept ({e})");
+                    tr(NOT_SAVED)
+                })?;
+            }
+            if let Some(code) = change.code.as_deref() {
+                crate::kids::set_code(&mut state, code)?;
+            }
+            if change.cancel_reset {
+                crate::kids::cancel_reset(&mut state);
+            }
+            match change.on {
+                Some(true) => crate::kids::start(&mut state)?,
+                Some(false) => crate::kids::end(&mut state),
+                None => {}
+            }
+        }
+        inner.enqueue_job(worker::Job::Rebuild);
+        Ok(self.kids())
+    }
+
     fn search(&self, query: &str) -> Result<(), String> {
         let inner = self.inner()?;
         let in_front = bring_forward(&inner);

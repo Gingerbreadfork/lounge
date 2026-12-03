@@ -267,6 +267,7 @@ fn routes(app: Shared) -> Router {
         .route("/api/launch", post(launch))
         .route("/api/search", post(search))
         .route("/api/ask", post(ask).layer(DefaultBodyLimit::max(ASK_LIMIT)))
+        .route("/api/kids", get(kids).put(set_kids))
         .route("/api/layout", get(layout).put(set_layout))
         .route("/api/plugins", get(plugins))
         .route("/api/plugins/install", post(install_plugin).layer(DefaultBodyLimit::max(BUNDLE_LIMIT)))
@@ -637,6 +638,14 @@ struct AskBody {
 async fn ask(State(app): State<Shared>, Json(b): Json<AskBody>) -> Result<StatusCode, ApiError> {
     on_core(&app, move |a| a.ask(&b.question)).await?.map_err(refused(mark!("The TV couldn't take the question. Try again.")))?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn kids(State(app): State<Shared>) -> Result<Response, ApiError> {
+    Ok(json_raw(on_core(&app, |a| a.kids()).await?))
+}
+
+async fn set_kids(State(app): State<Shared>, Json(change): Json<crate::KidsChange>) -> Result<Response, ApiError> {
+    Ok(json_raw(on_core(&app, move |a| a.set_kids(change)).await?.map_err(refused(mark!("The TV couldn't change Kids mode. Try again.")))?))
 }
 
 async fn layout(State(app): State<Shared>) -> Result<Response, ApiError> {

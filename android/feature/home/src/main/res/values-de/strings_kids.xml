@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Kindermodus</string>
+    <string name="kids_row_about">Ein Startbildschirm nur mit den Apps, die du auswählst, verlassen per Code</string>
+    <string name="kids_sheet_subtitle">Ein Startbildschirm nur mit den Apps, die du auswählst. Vier Pfeiltasten auf der Fernbedienung beenden ihn.</string>
+    <string name="kids_apps_title">Apps</string>
+    <string name="kids_apps_none">Wähle, was Kinder öffnen dürfen</string>
+    <string name="kids_apps_more">%1$s und %2$d weitere</string>
+    <string name="kids_code_title">Code</string>
+    <string name="kids_code_about">Vier Pfeiltasten, die den Kindermodus beenden</string>
+    <string name="kids_code_set">Gewählt</string>
+    <string name="kids_code_not_set">Nicht festgelegt</string>
+    <string name="kids_start_title">Kindermodus starten</string>
+    <string name="kids_start_about">Dieser Fernseher zeigt nur diese Apps, bis der Code eingegeben wird</string>
+    <string name="kids_start_needs_apps">Wähle zuerst mindestens eine App</string>
+    <string name="kids_start_needs_code">Lege zuerst einen Code fest</string>
+    <string name="kids_lock_group">Wie fest verschlossen</string>
+    <string name="kids_lock_full">Verschlossen. Solange der Kindermodus läuft, bleiben andere Apps geschlossen, egal welche Taste oder Stimme sie öffnen will. Die Einstellungen des Fernsehers bleiben offen, ebenso alles, was Android nicht sperren lässt, etwa sein App-Store.</string>
+    <string name="kids_lock_not_home">Lounge ist nicht der Startbildschirm dieses Fernsehers, daher führt die Home-Taste zum eigenen Startbildschirm des Fernsehers, der nicht zum Kindermodus gehört. Die Erweiterte Einrichtung kann Lounge zum Startbildschirm machen.</string>
+    <string name="kids_home_title">Lounge zum Startbildschirm machen</string>
+    <string name="kids_home_about">Damit die Home-Taste im Kindermodus bleibt</string>
+    <string name="kids_lock_soft">Nicht ganz verschlossen. Lounge zeigt nur die gewählten Apps, aber eine Taste der Fernbedienung oder der Sprachassistent des Fernsehers kann weiterhin andere öffnen. Die Erweiterte Einrichtung schließt diese Lücke.</string>
+    <string name="kids_power_title">Erweiterte Einrichtung verbinden</string>
+    <string name="kids_power_about">Damit andere Apps im Kindermodus geschlossen bleiben</string>
+    <string name="kids_footnote_phone">Ein gekoppeltes Handy schaltet den Kindermodus ein und aus und legt ohne den alten Code einen neuen fest.</string>
+    <string name="kids_footnote_inside">Der Kindermodus sieht nicht in eine App hinein. Für das, was eine App selbst zeigt, nutze deren eigenes Kinderprofil.</string>
+    <string name="kids_footnote_settings">Die Einstellungen des Fernsehers bleiben erreichbar, und von dort lässt sich Lounge zurücksetzen. Der Kindermodus ist für kleine Kinder gedacht.</string>
+    <string name="kids_apps_sheet_title">Apps für den Kindermodus</string>
+    <string name="kids_apps_sheet_subtitle">Kinder können diese öffnen und sonst nichts. Was es zu sehen gibt, erscheint nur, wenn es sich in einer davon öffnet.</string>
+    <string name="kids_app_allowed">Erlaubt</string>
+    <string name="kids_grownups">Erwachsene</string>
+    <string name="kids_grownups_description">Kindermodus mit dem Code verlassen</string>
+    <string name="kids_code_leave_title">Nur für Erwachsene</string>
+    <string name="kids_code_leave_body">Drücke die vier Pfeile des Codes, um den Kindermodus zu verlassen.</string>
+    <string name="kids_code_choose_title">Wähle einen Code</string>
+    <string name="kids_code_choose_body">Drücke vier Pfeile auf der Fernbedienung, etwa hoch, hoch, links, rechts.</string>
+    <string name="kids_code_again_title">Noch einmal</string>
+    <string name="kids_code_again_body">Drücke dieselben vier Pfeile noch einmal.</string>
+    <string name="kids_code_mismatch">Die beiden stimmten nicht überein. Fang noch einmal an.</string>
+    <string name="kids_code_saved">Der Code für den Kindermodus ist festgelegt</string>
+    <string name="kids_code_wait">Zu viele Versuche. Der nächste ist in %1$s möglich.</string>
+    <string name="kids_code_forgot_hint">Vergessen? Drücke OK.</string>
+    <string name="kids_code_progress">%1$d von %2$d gedrückt</string>
+    <string name="kids_forgot_title">Code vergessen?</string>
+    <string name="kids_forgot_body">Der Kindermodus kann in 24 Stunden von selbst enden, dann wird der Code gelöscht. Bis dahin bleibt ein Hinweis auf dem Bildschirm. Ein gekoppeltes Handy schaltet den Kindermodus sofort aus.</string>
+    <string name="kids_forgot_start">Die 24 Stunden starten</string>
+    <string name="kids_forgot_back">Zurück</string>
+    <string name="kids_reset_notice">Der Code wurde als vergessen gemeldet, daher endet der Kindermodus am %1$s um %2$s. Die Eingabe des Codes verhindert das.</string>
+    <string name="kids_reset_short">Der Kindermodus endet am %1$s um %2$s</string>
+    <string name="kids_held_notice">Einige Apps sind noch vom Kindermodus geschlossen gehalten. Verbinde die Erweiterte Einrichtung, dann werden sie freigegeben.</string>
+    <string name="kids_left">Der Kindermodus ist aus</string>
+    <string name="kids_started">Der Kindermodus ist an. Das Schloss oben beendet ihn.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="one">Nicht der Code. Noch ein Versuch.</item>
+        <item quantity="other">Nicht der Code. Noch %1$d Versuche.</item>
+    </plurals>
+</resources>

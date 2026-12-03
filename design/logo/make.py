@@ -161,6 +161,14 @@ def holiday_marks(pre):
         sofa_at(marked, 672).save(path, "WEBP", quality=92, method=6)
 
 
+def kids_mark(pre):
+    """The top bar's mark in Kids mode, in the sizes and on the canvas of a holiday's."""
+    import holidays
+    marked = holidays.render(pre, "kids")
+    for density in ("xhdpi", "xxhdpi", "xxxhdpi"):
+        save(sofa_at(marked, round(56 * DENSITIES[density])), DESIGN_RES, f"drawable-{density}", "mark_kids.png")
+
+
 def main():
     pre = load_sofa()
     gradient = fit_gradient()
@@ -169,6 +177,7 @@ def main():
     top_bar_mark(pre)
     about_page(pre)
     holiday_marks(pre)
+    kids_mark(pre)
     web_icons(pre, gradient)
     save(sofa_at(pre, 264), COMPANION, "mark.png")
     save(sofa_at(pre, 480), ROOT, "docs", "logo.png")

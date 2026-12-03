@@ -230,6 +230,31 @@ and nothing of the TV, so it cannot find or open things here, and what it switch
 it switches by Home Assistant's rules, without asking on the TV first. While Ask AI is off,
 nothing new leaves the TV, and Search keeps its own Speak either way.
 
+**Kids mode.** Settings, Kids mode gives children a home of their own on the same TV. Choose
+the apps they may open, choose a code of four arrow presses on the remote, and start it. The
+home then shows only those apps and what opens in them, the top bar keeps to Search, Speak and
+a lock for grown-ups, and a teddy bear sits on the sofa so the mode shows from across the room.
+Settings, the hold-OK menu, Ask AI, live TV and what plugins find in a search all wait behind
+the code. With Power Setup connected, Android holds the other apps closed as well, so a button
+on the remote or the TV's voice assistant gets a notice that the app isn't available. The TV's
+own Settings stays open, and so does anything Android refuses to hold, such as its app store.
+Without Power Setup the other apps are out of sight and not held, and where Lounge is not the
+home screen the Home button leads out to the TV's own. The sheet says which of these this TV
+has. Three wrong codes bring a wait, longer each time, and an hour without a wrong one starts
+the count afresh. A forgotten code has three ways out. A paired phone turns Kids mode off or
+sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
+in the top bar the whole time, after which Kids mode ends and the code is cleared; entering
+the code, or the phone, stops that. And a computer can end it over ADB:
+
+```sh
+adb shell am broadcast -a tv.lounge.launcher.END_KIDS_MODE -n tv.lounge.launcher/.KidsReceiver
+```
+
+Kids mode chooses apps and cannot see inside one, so for what an app itself shows use that
+app's own profile for children. The TV's own Settings is not behind the code either, so the
+mode suits small children. Turn Kids mode off before removing Lounge: an app still held then
+is let go with `adb shell pm unsuspend` and its package name.
+
 **Screensaver.** Artwork from the Stage and the rows with a slow push-in, or one of nineteen
 abstract scenes drawn on the GPU in your theme's colours, or all of them in shuffled order.
 Plugins can add scenes ([PLUGINS.md](PLUGINS.md#screensavers)), and any scene can also run
@@ -297,7 +322,9 @@ the TV shows a fresh one as soon as it is used.
   theme, the background and whether notifications show, to one file and restores it, asking first
   before a restore replaces anything. Passwords and sign-ins stay out of the file. It also lists
   the paired phones with when each was last seen, shows the TV's diagnostics, and has the ways
-  to support Lounge and the links to this repository a tap away. Pop-ups from your home makes
+  to support Lounge and the links to this repository a tap away. Kids mode turns the mode on
+  and off, chooses its apps and sets a new code, all without the old code, and stops the wait a
+  forgotten code starts. Pop-ups from your home makes
   the key that lets Home Assistant show a pop-up on the TV, sends a test one, and takes the key
   away again.
 
