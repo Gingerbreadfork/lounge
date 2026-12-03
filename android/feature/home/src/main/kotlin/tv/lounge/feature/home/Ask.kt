@@ -523,6 +523,7 @@ private fun GuideChannel.tile(nowOn: String?): Tile = Tile(
 internal fun AskThing.line(): String = buildString {
     append('[').append(ref).append("] ").append(tile.title)
     val more = listOfNotNull(
+        tile.alsoCalled?.takeIf { it.isNotBlank() }?.let { "also called $it" },
         tile.subtitle?.takeIf { it.isNotBlank() },
         tile.timeLeft?.takeIf { it.isNotBlank() },
         when (tile.on) {

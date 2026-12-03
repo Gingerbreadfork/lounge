@@ -502,6 +502,10 @@ pub struct Tile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[uniffi(default = None)]
     pub more: Option<String>,
+    /// An app's own name while it goes by one the person gave it, so it is still found by it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub also_called: Option<String>,
 }
 
 /// A QR code for the screen to draw itself: `size` modules a side, and row by row whether

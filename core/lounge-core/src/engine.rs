@@ -627,6 +627,7 @@ fn plugin_suggestions(state: &State) -> Vec<Tile> {
                 glyph: None,
                 on: None,
                 more: None,
+                also_called: None,
             })
         })
         .collect()
@@ -696,6 +697,7 @@ fn notice_row(id: &str, row_title: &str, title: &str, subtitle: &str, action: &s
             glyph: None,
             on: None,
             more: None,
+            also_called: None,
         }],
         note: None,
     }
@@ -754,6 +756,7 @@ fn all_apps_tile(count: usize) -> Tile {
         glyph: None,
         on: None,
         more: None,
+        also_called: None,
     }
 }
 
@@ -783,6 +786,7 @@ fn tv_controls_tile(config: &CoreConfig) -> Tile {
         glyph: None,
         on: None,
         more: None,
+        also_called: None,
     }
 }
 
@@ -935,6 +939,7 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
         glyph: it.glyph.clone(),
         on: it.on,
         more: it.more.as_ref().and_then(|m| it.source.strip_prefix("plugin:").map(|plugin| format!("{plugin}:{m}"))),
+        also_called: it.own_title.clone(),
     }
 }
 
@@ -1316,7 +1321,10 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
                 // What the home is told was opened: the thing, and the app it opens in.
                 let told = state.graph.get(target).map(|it| {
                     let package = it.package().map(str::to_string);
-                    let app = package.as_deref().and_then(|p| state.graph.every_app().into_iter().find(|a| a.package() == Some(p)).map(|a| a.title.clone()));
+                    // The app is named as its maker names it, which is what an automation knows it by.
+                    let app = package.as_deref().and_then(|p| {
+                        state.graph.every_app().into_iter().find(|a| a.package() == Some(p)).map(|a| a.own_title.clone().unwrap_or_else(|| a.title.clone()))
+                    });
                     (it.title.clone(), app, package)
                 });
                 let link = match state.graph.get(target) {

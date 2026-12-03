@@ -376,7 +376,8 @@ internal fun search(snapshot: HomeSnapshot, query: String, titles: SearchTitles)
         // A tile that only opens search or another screen would lead away from the result, and
         // one that opens nothing is no result at all.
         val hits = row.tiles
-            .mapNotNull { t -> matchScore(t.title, t.subtitle, tokens)?.takeIf { t.action.isNotEmpty() && !t.leadsAway() && seen.add(t.id) }?.let { t to it } }
+            // An app the person renamed is still found by the name its maker gave it.
+            .mapNotNull { t -> (matchScore(t.title, t.subtitle, tokens) ?: t.alsoCalled?.let { own -> matchScore(own, null, tokens) })?.takeIf { t.action.isNotEmpty() && !t.leadsAway() && seen.add(t.id) }?.let { t to it } }
             .sortedByDescending { it.second }
         if (hits.isEmpty()) null else row.copy(tiles = hits.map { it.first }) to hits.first().second
     }

@@ -146,6 +146,7 @@ fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
                     glyph: it.glyph.as_deref().map(|g| g.trim().to_ascii_lowercase()).filter(|g| !g.is_empty() && g.len() <= 32),
                     on: it.on,
                     more: None,
+                    also_called: None,
                 });
                 links.insert(id, Found { link, facts: Facts::kept(it.year, &it.genres, it.summary.as_deref(), FACT_GENRES, FACT_SUMMARY), duration_ms: it.duration_ms });
             }

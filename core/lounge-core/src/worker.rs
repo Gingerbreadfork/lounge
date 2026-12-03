@@ -753,6 +753,8 @@ fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::
         let state = &mut *state;
         state.stored_rows.replace(&mut state.store, "apps", &rows, now_ms());
         state.graph.replace_source("apps", items);
+        // A name given while the apps were being read is put on now.
+        state.graph.name_apps();
         match state.store.load_usage() {
             Ok(usage) => {
                 for (pkg, ms) in usage {

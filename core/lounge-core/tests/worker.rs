@@ -831,6 +831,9 @@ fn an_app_goes_by_the_name_it_is_given_until_it_is_given_its_own_back() {
         core.command(LayoutCommand::RenameApp { package: "films.app".into(), name: Some("  Zz   films ".into()) });
         wait_for("the new name", || titles(&core) == ["zoo.app", "Zz films"]);
         assert_eq!(core.own_app_name("films.app".into()).as_deref(), Some("films.app"));
+        // The tile carries the maker's name too, which search still finds it by.
+        let renamed = core.snapshot().all_apps.iter().find(|t| t.title == "Zz films").cloned().unwrap();
+        assert_eq!(renamed.also_called.as_deref(), Some("films.app"));
         // The apps coming in again from the TV, under their own names, changes nothing.
         core.ingest_apps(vec![app("films.app"), app("zoo.app")]);
         core.command(LayoutCommand::HideItem { id: "app:nothing".into() });

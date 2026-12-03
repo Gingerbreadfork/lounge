@@ -68,7 +68,7 @@ so an automation needs no memory of its own.
 | `playback` | `playing`, `paused` or `stopped` |
 | `title`, `subtitle` | What is playing and the line under it, where the app says: an artist for music, often the series for an episode. `null` otherwise |
 | `app`, `package` | The app that is playing or paused, by name and by package. A `stopped` call names the app that stopped, and after it both are `null` |
-| `opened`, `opened_app`, `opened_package` | With `opened` only: the thing opened and the app it opens in |
+| `opened`, `opened_app`, `opened_package` | With `opened` only: the thing opened, and the app it opens in by its maker's name and by package |
 | `button` | With `button` only: the button's name, such as `prog_red` |
 
 A button is named as Android names its key, in lower case, which is the same in every
