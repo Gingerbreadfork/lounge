@@ -89,6 +89,10 @@ triggers:
   - trigger: state
     entity_id: !input sensors
     to: "on"
+    # A sensor coming back after a restart is not one that tripped.
+    not_from:
+      - unavailable
+      - unknown
 
 conditions: !input conditions
 
