@@ -107,6 +107,8 @@ class Prefs(private val context: Context) {
         val notesSeen: String = "",
         /** Whether Kids mode may be holding apps closed. Null when nothing is on record, so it is not known. */
         val kidsHeld: Boolean? = null,
+        /** The apps Kids mode itself holds closed, by package, so only those are let go again. */
+        val kidsHeldApps: Set<String> = emptySet(),
         /** False only for the placeholder used before the store has been read. */
         val loaded: Boolean = false,
     )
@@ -143,6 +145,7 @@ class Prefs(private val context: Context) {
             askExamplesLeft = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES,
             notesSeen = p[NOTES_SEEN].orEmpty(),
             kidsHeld = p[KIDS_HELD],
+            kidsHeldApps = p[KIDS_HELD_APPS].orEmpty(),
             loaded = true,
         )
     }
@@ -307,7 +310,15 @@ class Prefs(private val context: Context) {
     }
 
     /** Remembers whether Kids mode may be holding apps closed. */
-    suspend fun setKidsHeld(held: Boolean) { context.dataStore.edit { it[KIDS_HELD] = held } }
+    suspend fun setKidsHeld(held: Boolean) {
+        context.dataStore.edit {
+            it[KIDS_HELD] = held
+            if (!held) it.remove(KIDS_HELD_APPS)
+        }
+    }
+
+    /** Adds [packages] to the apps Kids mode holds closed. */
+    suspend fun addKidsHeld(packages: Collection<String>) { context.dataStore.edit { it[KIDS_HELD_APPS] = it[KIDS_HELD_APPS].orEmpty() + packages } }
 
     /** Remembers that the notes of [version] have been opened. */
     suspend fun setNotesSeen(version: String) { context.dataStore.edit { it[NOTES_SEEN] = version } }
@@ -455,6 +466,7 @@ class Prefs(private val context: Context) {
         private val ASK_EXAMPLES_LEFT = intPreferencesKey("ask_examples_left")
         private val NOTES_SEEN = stringPreferencesKey("notes_seen")
         private val KIDS_HELD = booleanPreferencesKey("kids_held")
+        private val KIDS_HELD_APPS = stringSetPreferencesKey("kids_held_apps")
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

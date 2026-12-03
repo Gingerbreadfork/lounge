@@ -250,8 +250,8 @@ on the remote or the TV's voice assistant gets a notice that the app isn't avail
 own Settings stays open, and so does anything Android refuses to hold, such as its app store.
 Without Power Setup the other apps are out of sight and not held, and where Lounge is not the
 home screen the Home button leads out to the TV's own. The sheet says which of these this TV
-has. Three wrong codes bring a wait, longer each time, and an hour without a wrong one starts
-the count afresh. A forgotten code has three ways out. A paired phone turns Kids mode off or
+has. Three wrong codes bring a wait, longer each time, and each hour without a wrong one
+takes a step off it again. A forgotten code has three ways out. A paired phone turns Kids mode off or
 sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
 in the top bar the whole time, after which Kids mode ends and the code is cleared; entering
 the code, or the phone, stops that. And a computer can end it over ADB:

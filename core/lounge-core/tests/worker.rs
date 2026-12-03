@@ -639,18 +639,35 @@ fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
         let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
         assert!(matches!(core.leave_kids("UULR".into()), KidsLeave::Wait { .. }));
     }
-    // Many rounds of wrong codes hours ago are forgiven, so the next wait is the short one again.
+    // Each quiet hour takes one round of wrong codes off, so two hours after four rounds the
+    // next wait is the third one, and not the first again.
     let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
-    let long_ago = now_ms() - 2 * 3_600_000;
-    db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.tries'", [format!("0,4,{long_ago},{long_ago}")]).unwrap();
-    drop(db);
-    {
+    let set_tries = |rounds: u32, at: i64| db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.tries'", [format!("0,{rounds},{at},{at}")]).unwrap();
+    let wait_after_three_wrong = || {
         let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
         assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
         assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 1 });
         let KidsLeave::Wait { until_ms } = core.leave_kids("DDDD".into()) else { panic!("no wait after three wrong codes") };
-        assert!((until_ms - now_ms() - 60_000).abs() < 10_000, "the wait started over at a minute");
+        until_ms - now_ms()
+    };
+    set_tries(4, now_ms() - 2 * 3_600_000);
+    assert!((wait_after_three_wrong() - 15 * 60_000).abs() < 10_000);
+    set_tries(4, now_ms() - 6 * 3_600_000);
+    assert!((wait_after_three_wrong() - 60_000).abs() < 10_000, "after a quiet half day the waits start from a minute");
+    // A wait that reaches months ahead was set by a clock since put back. It does not keep a parent out.
+    set_tries(2, now_ms() + 90 * 24 * 3_600_000);
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        assert_eq!(core.kids_status().wait_until_ms, None);
+        assert_eq!(core.leave_kids("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
     }
+    // A reset set by such a clock runs a day from now at most.
+    db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.reset_at'", [(now_ms() + 90 * 24 * 3_600_000).to_string()]).unwrap();
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        assert!(core.kids_status().reset_at_ms.is_some_and(|at| at - now_ms() <= 24 * 3_600_000));
+    }
+    drop(db);
     // A day on, the mode has ended and the code is gone, while the apps chosen are kept.
     let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
     db.execute("UPDATE meta SET value = ?1 WHERE key = 'kids.reset_at'", [(now_ms() - 1_000).to_string()]).unwrap();

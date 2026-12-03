@@ -102,6 +102,12 @@ fn keep(state: &State) {
     }
 }
 
+/// Until when no code is taken, if a wait is running. One that reaches further ahead than the
+/// longest wait lasts was set by a clock that has since been put back, and counts as over.
+fn waiting_until(k: &Kids, now_ms: i64) -> Option<i64> {
+    Some(k.wait_until_ms).filter(|&until| until > now_ms && until - now_ms <= WAITS_MS[WAITS_MS.len() - 1])
+}
+
 pub(crate) fn status(state: &State, now_ms: i64) -> KidsStatus {
     let k = &state.kids;
     KidsStatus {
@@ -109,7 +115,7 @@ pub(crate) fn status(state: &State, now_ms: i64) -> KidsStatus {
         has_code: k.code.is_some(),
         apps: state.graph.layout.kids_apps.clone(),
         reset_at_ms: k.reset_at_ms.filter(|_| k.on),
-        wait_until_ms: Some(k.wait_until_ms).filter(|&until| until > now_ms),
+        wait_until_ms: waiting_until(k, now_ms),
     }
 }
 
@@ -157,17 +163,19 @@ pub(crate) fn leave(state: &mut State, code: &str, now_ms: i64) -> KidsLeave {
     if !state.kids.on {
         return KidsLeave::Left;
     }
-    if state.kids.wait_until_ms > now_ms {
-        return KidsLeave::Wait { until_ms: state.kids.wait_until_ms };
+    if let Some(until_ms) = waiting_until(&state.kids, now_ms) {
+        return KidsLeave::Wait { until_ms };
     }
     if state.kids.code.as_deref() == Some(sum(code).as_str()) {
         end(state);
         return KidsLeave::Left;
     }
-    // A child's presses from earlier in the day should not cost a parent an hour now.
-    if now_ms - state.kids.last_wrong_ms.max(state.kids.wait_until_ms) >= FORGIVEN_AFTER_MS {
+    // A child's presses from earlier in the day should not cost a parent an hour now. Each
+    // quiet hour takes one round off, so sitting one out does not start the waits from the top.
+    let quiet_hours = (now_ms - state.kids.last_wrong_ms.max(state.kids.wait_until_ms)) / FORGIVEN_AFTER_MS;
+    if quiet_hours >= 1 {
         state.kids.wrong = 0;
-        state.kids.rounds = 0;
+        state.kids.rounds = state.kids.rounds.saturating_sub(quiet_hours as usize);
     }
     state.kids.wrong += 1;
     state.kids.last_wrong_ms = now_ms;
@@ -200,6 +208,11 @@ pub(crate) fn cancel_reset(state: &mut State) {
 
 /// Ends the mode and forgets the code once a reset has run its time. True when it just did.
 pub(crate) fn expire(state: &mut State, now_ms: i64) -> bool {
+    // A reset further off than a reset lasts was set by a clock since put back. It runs from now.
+    if state.kids.reset_at_ms.is_some_and(|at| at - now_ms > RESET_MS) {
+        state.kids.reset_at_ms = Some(now_ms + RESET_MS);
+        keep(state);
+    }
     if !state.kids.on || !state.kids.reset_at_ms.is_some_and(|at| at <= now_ms) {
         return false;
     }

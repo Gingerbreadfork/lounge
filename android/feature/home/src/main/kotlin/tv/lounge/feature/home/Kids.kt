@@ -151,19 +151,29 @@ class KidsLock(private val context: Context, private val power: PowerSetup, priv
             val free = allowed.filter(::suspended)
             if (free.isNotEmpty()) runCatching { power.hold(free, false) }
             val open = toHold(launchable(context), allowed.toSet(), never).filter { it !in refused && !suspended(it) }
-            if (open.isNotEmpty() && runCatching { power.hold(open, true) }.isSuccess) refused += open.filterNot(::suspended)
+            if (open.isNotEmpty() && runCatching { power.hold(open, true) }.isSuccess) {
+                val (taken, not) = open.partition(::suspended)
+                refused += not
+                // Kept on record, so an app someone else holds closed is not let go with these.
+                if (taken.isNotEmpty()) prefs.addKidsHeld(taken)
+            }
             delay(HELD_CHECK_MS)
         }
     }
 
     private suspend fun release(connected: Boolean) {
-        val held = prefs.all.first().kidsHeld
-        // With nothing on record, as after Lounge's storage was cleared, apps may still be held.
+        val kept = prefs.all.first()
+        val held = kept.kidsHeld
         if (held == false || (held == null && !connected)) return
+        // With no list on record, as after Lounge's storage was cleared, any held app may be one of its own.
+        val ours = kept.kidsHeldApps.ifEmpty { launchable(context).toSet() }
+        var tries = 0
         while (true) {
-            val still = launchable(context).filter(::suspended)
-            if (still.isEmpty() || runCatching { power.hold(still, false) }.isSuccess) break
-            delay(HELD_CHECK_MS)
+            val still = ours.filter(::suspended)
+            if (still.isEmpty()) break
+            // One that stays held after a few tries is held by something else, and is left to it.
+            if (runCatching { power.hold(still, false) }.isSuccess && ++tries >= RELEASE_TRIES) break
+            delay(if (tries == 0) HELD_CHECK_MS else RELEASE_AGAIN_MS)
         }
         prefs.setKidsHeld(false)
     }
@@ -220,6 +230,8 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
 }
 
 private const val HELD_CHECK_MS = 30_000L
+private const val RELEASE_TRIES = 3
+private const val RELEASE_AGAIN_MS = 2_000L
 private const val RESET_CHECK_MS = 30_000L
 /** How long the code panel stays up with no key pressed, so a child who wandered in is not left there. */
 private const val PANEL_IDLE_MS = 60_000L
