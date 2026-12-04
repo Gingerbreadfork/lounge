@@ -401,8 +401,10 @@ public-domain films with their posters, so you can see Lounge with something on 
 in this file show a made-up horror library instead; every title, poster and name in them is
 invented.
 
-[PLUGINS.md](PLUGINS.md) takes you from nothing to a plugin on your TV. Submissions are welcome:
-open a pull request that adds yours under `plugins/` once it passes the
+A plugin of your own runs on the Lounge you already have: nothing is built but the plugin.
+`lgp-tool new` starts one, and `lgp-tool install` signs it and sends it to the TV from your
+computer. [PLUGINS.md](PLUGINS.md) takes you from nothing to a plugin on your TV. To have one
+ship with Lounge, open a pull request that adds it under `plugins/` once it passes the
 [checklist](PLUGINS.md#checklist-before-you-share-it).
 
 ## The look

@@ -1,12 +1,17 @@
 //! `lgp-tool`: the plugin developer's command line.
 //!
 //! ```text
+//! lgp-tool new <folder> [--id com.you.thing] [--name "My plugin"] [--sdk folder]    start a plugin's crate
+//! lgp-tool build [folder] [--key key-file]         build the crate and write its signed bundle beside Cargo.toml
+//! lgp-tool install [folder|bundle.lgp] [--tv address] [--code digits] [--on] [--key key-file]
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
-//! lgp-tool run <plugin.wasm|bundle.lgp> [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]
 //! ```
-//! `run` executes `refresh`, or `search`, `resolve` or `sheet`, with a host that keeps key-values in memory, or in
+//! `new`, `build` and `install` are in [`author`]; `--sdk` takes the SDK from a folder on this
+//! computer instead of the repository. `run` with a folder, or with no file at all, builds the
+//! crate there first. It executes `refresh`, or `search`, `resolve` or `sheet`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
 //! describes them. `--now` fixes the clock a refresh is given, and `--lang` the language the
@@ -25,9 +30,14 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+mod author;
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
+        Some("new") => author::new(&args[1..]),
+        Some("build") => author::build(&args[1..]),
+        Some("install") => author::install(&args[1..]),
         Some("keygen") => keygen(&args[1..]),
         Some("bundle") => bundle(&args[1..]),
         Some("inspect") => inspect(&args[1..]),
@@ -40,7 +50,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run <wasm|lgp> [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -52,10 +62,17 @@ lines after it (\"WWW-Authenticate: Digest realm=...\"). Without one the answer 
 
 fn keygen(args: &[String]) -> Result<(), String> {
     let out = args.first().ok_or(USAGE)?;
+    let key = new_key(Path::new(out))?;
+    println!("wrote {out}\npublisher key: {}", hex::encode(key.verifying_key().as_bytes()));
+    Ok(())
+}
+
+/// Writes a new signing key that only its owner can read, and never over a file.
+fn new_key(out: &Path) -> Result<SigningKey, String> {
     let mut seed = [0u8; 32];
     getrandom::fill(&mut seed).map_err(|e| e.to_string())?;
     let key = SigningKey::from_bytes(&seed);
-    if let Some(dir) = Path::new(out).parent().filter(|d| !d.as_os_str().is_empty()) {
+    if let Some(dir) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
     let mut options = std::fs::OpenOptions::new();
@@ -63,12 +80,11 @@ fn keygen(args: &[String]) -> Result<(), String> {
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     let mut file = options.open(out).map_err(|e| match e.kind() {
-        std::io::ErrorKind::AlreadyExists => format!("{out} already exists; keygen never replaces a signing key"),
-        _ => format!("{out}: {e}"),
+        std::io::ErrorKind::AlreadyExists => format!("{} already exists; keygen never replaces a signing key", out.display()),
+        _ => format!("{}: {e}", out.display()),
     })?;
-    std::io::Write::write_all(&mut file, hex::encode(seed).as_bytes()).map_err(|e| format!("{out}: {e}"))?;
-    println!("wrote {out}\npublisher key: {}", hex::encode(key.verifying_key().as_bytes()));
-    Ok(())
+    std::io::Write::write_all(&mut file, hex::encode(seed).as_bytes()).map_err(|e| format!("{}: {e}", out.display()))?;
+    Ok(key)
 }
 
 fn load_key(path: &str) -> Result<SigningKey, String> {
@@ -84,42 +100,54 @@ fn bundle(args: &[String]) -> Result<(), String> {
     let wasm_path = args.first().ok_or(USAGE)?;
     let key_path = args.get(1).ok_or(USAGE)?;
     let out = args.get(2).ok_or(USAGE)?;
-    let manifest_path = flag(args, "--manifest");
     let wasm = std::fs::read(wasm_path).map_err(|e| format!("{wasm_path}: {e}"))?;
+    sign_to(&wasm, flag(args, "--manifest").as_deref(), &load_key(key_path)?, out).map(|_| ())
+}
 
+/// Signs a module with `key` and writes its bundle to `out`.
+fn sign_to(wasm: &[u8], manifest_path: Option<&str>, key: &SigningKey, out: &str) -> Result<Manifest, String> {
     // The manifest comes from the module itself unless one is given; either way it must match.
+    // It is written as the module wrote it, so a field this tool does not know stays in.
     let host = Host::new(Arc::new(RunServices::default()), Limits::default());
-    let reported = host.manifest_of(&host.load("probe", Manifest::default(), &wasm).map_err(explained)?).map_err(explained)?;
+    let written = host.manifest_json_of(&host.load("probe", Manifest::default(), wasm).map_err(explained)?).map_err(explained)?;
+    let reported: Manifest = serde_json::from_value(written.clone()).map_err(|e| e.to_string())?;
     let manifest_json = match manifest_path {
         Some(p) => {
-            let bytes = std::fs::read(&p).map_err(|e| format!("{p}: {e}"))?;
+            let bytes = std::fs::read(p).map_err(|e| format!("{p}: {e}"))?;
             let given: Manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
             if given != reported {
                 return Err("manifest.json differs from what the module reports".into());
             }
             bytes
         }
-        None => serde_json::to_vec_pretty(&reported).map_err(|e| e.to_string())?,
+        None => serde_json::to_vec_pretty(&written).map_err(|e| e.to_string())?,
     };
     reported.validate()?;
-    let key = load_key(key_path)?;
-    let sig = key.sign(&Bundle::signed_bytes(&manifest_json, &wasm));
-    Bundle::write(Path::new(out), &manifest_json, &wasm, key.verifying_key().as_bytes(), &sig.to_bytes()).map_err(at(out))?;
+    let sig = key.sign(&Bundle::signed_bytes(&manifest_json, wasm));
+    Bundle::write(Path::new(out), &manifest_json, wasm, key.verifying_key().as_bytes(), &sig.to_bytes()).map_err(at(out))?;
     println!("{out}: {} v{} ({} bytes of wasm), publisher {}", reported.id, reported.version, wasm.len(), hex::encode(key.verifying_key().as_bytes()));
-    Ok(())
+    Ok(reported)
 }
 
 fn inspect(args: &[String]) -> Result<(), String> {
     let path = args.first().ok_or(USAGE)?;
     let b = Bundle::read(Path::new(path)).map_err(at(path))?;
     b.verify().map_err(|e| e.to_string())?;
-    println!("{}", serde_json::to_string_pretty(&b.manifest).map_err(|e| e.to_string())?);
+    // An icon is said by its size; its text would fill the screen.
+    let icon = b.manifest.icon_png().map(|png| format!("a PNG of {} bytes", png.len()));
+    let shown = Manifest { icon: icon.or(b.manifest.icon.clone()), ..b.manifest.clone() };
+    println!("{}", serde_json::to_string_pretty(&shown).map_err(|e| e.to_string())?);
     println!("publisher {}\nsignature ok, {} bytes of wasm", b.publisher_hex(), b.wasm.len());
     Ok(())
 }
 
 fn run(args: &[String]) -> Result<(), String> {
-    let path = args.first().ok_or(USAGE)?;
+    // A folder, or no file at all, is a plugin's crate to build first.
+    let built = match args.first().filter(|a| !a.starts_with("--")) {
+        Some(named) if !Path::new(named).is_dir() => named.clone(),
+        folder => author::build_wasm(Path::new(folder.map_or(".", String::as_str)))?.to_string_lossy().into_owned(),
+    };
+    let path = &built;
     let (manifest, wasm) = if path.ends_with(".lgp") {
         let b = Bundle::read(Path::new(path)).map_err(at(path))?;
         b.verify().map_err(|e| e.to_string())?;
@@ -487,6 +515,8 @@ struct RunServices {
     secrets: Mutex<HashMap<String, String>>,
     logs: Mutex<Vec<String>>,
     fixtures: Option<PathBuf>,
+    /// How many times the plugin has asked for chance.
+    drawn: std::sync::atomic::AtomicU64,
     /// The plugin's manifest once it is known, for the TV's rules on where fetches may go.
     manifest: std::sync::OnceLock<Manifest>,
 }
@@ -522,6 +552,18 @@ impl Services for RunServices {
     fn log(&self, _p: &str, level: i32, message: &str) {
         let tag = ["debug", "info", "warn", "error"].get(level as usize).unwrap_or(&"log");
         self.logs.lock().push(format!("{tag}: {message}"));
+    }
+    /// With fixtures a run is the same every time, so its chance is too: the count of the
+    /// asking, hashed.
+    fn random(&self, _p: &str) -> Option<[u8; 32]> {
+        if self.fixtures.is_some() {
+            use sha2::Digest;
+            let asked = self.drawn.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            return Some(sha2::Sha256::digest(asked.to_le_bytes()).into());
+        }
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).ok()?;
+        Some(bytes)
     }
     fn fetch(&self, _p: &str, request: &HttpRequest) -> Result<HttpResponse, String> {
         if let Some(dir) = &self.fixtures {

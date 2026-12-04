@@ -112,29 +112,35 @@ different corner of the interface:
 
 ## Quick start
 
-You need stable Rust with the wasm target, and the `lgp-tool` from this repository.
+You need stable Rust with the wasm target, and `lgp-tool`, which starts a plugin, runs it on
+your computer, signs it and sends it to the TV. Nothing else from this repository has to be on
+your computer, and the TV keeps the Lounge it already has.
 
 ```sh
 rustup target add wasm32-unknown-unknown
-git clone <this repository> lounge
-cd lounge/plugins && cargo build --release -p lgp-tool    # plugins/target/release/lgp-tool
+cargo install --locked --git https://github.com/Gingerbreadfork/lounge lgp-tool
 ```
 
-Make a crate next to the others, or anywhere with a path dependency on the SDK:
+Start a plugin, see what it would show, and put it on the TV:
 
-```toml
-# Cargo.toml
-[package]
-name = "my-plugin"
-version = "0.1.0"
-edition = "2024"
-
-[lib]
-crate-type = ["cdylib", "rlib"]
-
-[dependencies]
-lounge-plugin-sdk = { path = "../lounge/plugins/sdk" }
+```sh
+lgp-tool new my-plugin      # a crate that builds as it is: a manifest, a row and two tiles to read
+cd my-plugin
+lgp-tool run                # builds it, then prints its log and every item the TV would show
+lgp-tool install --on       # builds it, signs it, sends it to the TV and turns it on
 ```
+
+The first `install` asks for the TV's address and for the six digits, both shown on the TV
+under Settings, Phone companion, and pairs your computer with the TV as a phone is paired.
+After that it asks nothing: change the code, run `lgp-tool install`, and it waits for the
+plugin's refresh on the TV and prints how that went, with the lines the plugin logged there.
+`--tv` names another TV, and each one is paired once. Forgetting the paired phones on the TV
+forgets the computer too, and the next `install` asks for the digits again.
+
+`new` gives the plugin the id `local.` and the folder's name, or the one `--id` names, and
+`--name` is the name the TV shows. Its `Cargo.toml` takes the SDK from this repository at the
+release the tool belongs to, named by its `tag`; change the tag to a later release for what
+that release added. `src/lib.rs` is the whole plugin. One that reads a service looks like this:
 
 ```rust
 // src/lib.rs
@@ -182,22 +188,14 @@ impl sdk::Plugin for Mine {
 sdk::export_plugin!(Mine);
 ```
 
-Build it, run it on your computer, then bundle it:
+`run` fetches live by default; [Testing without a TV](#testing-without-a-tv) has its flags.
 
-```sh
-cargo build --release --target wasm32-unknown-unknown
-lgp-tool run target/wasm32-unknown-unknown/release/my_plugin.wasm
-lgp-tool keygen ~/.config/lounge/publisher.key                       # once, keep it safe
-lgp-tool bundle target/wasm32-unknown-unknown/release/my_plugin.wasm ~/.config/lounge/publisher.key mine.lgp
-lgp-tool inspect mine.lgp
-```
-
-`run` prints the log and every item the TV would show. It fetches live by default.
-
-Install it on the TV from the phone: Settings, Phone companion on the TV, then on the phone open
-the Plugins page and choose the file, or paste a link to it. New plugins start off; fill in
-any settings, turn it on, and the first refresh runs. The TV's Plugins settings show the same
-things, including the plugin's recent log lines, which is where your `sdk::info!` lines end up.
+`lgp-tool build` writes the signed bundle, `my_plugin.lgp`, beside `Cargo.toml` and sends it
+nowhere. That file is the plugin: give it to anyone, and they install it from the phone. With
+Phone companion on in the TV's Settings, open the Plugins page on the phone and choose the file,
+or paste a link to it. A plugin that arrives this way starts off; fill in any settings, turn it
+on, and the first refresh runs. The TV's Plugins settings show the same things, including the
+plugin's recent log lines, which is where your `sdk::info!` lines end up.
 
 ## How a plugin is run
 
@@ -708,6 +706,7 @@ lgp-tool run mine.wasm --fixtures ./fixtures --now 1767225600000
 lgp-tool run mine.wasm --lang de
 ```
 
+In a plugin's folder `run` needs no file: it builds the crate first, and takes the same flags.
 `--set` and `--secret` stand in for the fields the user would fill. Live fetches follow the
 TV's rules, the allow list on every redirect and loopback and the home network only where the TV
 would allow them, so a host refused here is refused on the TV too. `--state file` keeps the
@@ -726,7 +725,7 @@ named `<sha256 of the URL>.body` in that directory. A request that is not a GET,
 first looks for `<sha256 of "METHOD url\nbody">.body`, so each step of a sign-in or each
 JSON-RPC call can have its own answer; when a fixture is missing, the error names both files.
 `--now` gives the refresh a fixed time in milliseconds, so with fixtures a test runs the same
-way every time and offline. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
+way every time and offline; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
 on the TV, and one over 8 MB fails the same way. An optional `<sha256>.head` beside it gives the
 status on its first line and headers on the lines after; without one the answer is 200 with no
 headers.
@@ -764,11 +763,14 @@ A `.lgp` is a zip with `manifest.json`, `plugin.wasm`, `publisher.pub` (an Ed255
 32 bytes or 64 hex characters) and `signature.sig` (64 bytes or 128 hex characters) over
 `"lounge-plugin-v1\0"`, the length-prefixed manifest, then the length-prefixed module.
 
-`lgp-tool keygen` writes a signing key once, readable only by you, and refuses to overwrite one
-that exists; keep it private and back it up. The TV pins your
+`lgp-tool build` and `install` sign with the key at `~/.config/lounge/publisher.key`, which they
+make the first time, readable only by you; `--key` or `LOUNGE_PUBLISHER_KEY` names another file.
+`lgp-tool keygen` writes a key wherever you say and refuses to overwrite one that exists. Keep
+the key private and back it up. The TV pins your
 public key the first time it installs your plugin and refuses a later bundle signed by any other
-key, so a new key means your users have to remove and reinstall. `lgp-tool bundle` signs,
-`lgp-tool inspect` verifies and prints the manifest. Installing a bundle with the same `id`
+key, so a new key means your users have to remove and reinstall. `lgp-tool bundle` signs a
+module built some other way, such as one in another language, and `lgp-tool inspect` verifies a
+bundle and prints its manifest. Installing a bundle with the same `id`
 again is an update: the module and manifest are replaced, settings and the key-value store are
 kept, and the plugin refreshes. An update must not carry an older `version`, which is compared
 number by number, and one whose `fetch_hosts` asks for more than before, or that newly sets

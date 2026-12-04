@@ -15,3 +15,7 @@ hex = "0.4"
 parking_lot = "0.12"
 sha2 = "0.10"
 tracing = "0.1"
+ureq = { version = "3.4", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
