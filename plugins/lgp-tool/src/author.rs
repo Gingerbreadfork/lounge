@@ -1,5 +1,6 @@
 //! What a plugin's author runs: `new` starts a crate, `build` makes its signed bundle and
-//! `install` sends the bundle to a TV this computer is paired with, as a phone is.
+//! `install` sends the bundle to a TV this computer is paired with, as a phone is. `set`,
+//! `log` and `remove` then fill in the plugin's settings there, read its log and take it off.
 
 use crate::{flag, load_key, new_key, sign_to, USAGE};
 use ed25519_dalek::SigningKey;
@@ -16,8 +17,10 @@ const SDK_SOURCE: &str = "https://github.com/Gingerbreadfork/lounge";
 const TARGET: &str = "wasm32-unknown-unknown";
 /// The port the TV's phone companion listens on.
 const TV_PORT: u16 = 8787;
-/// How long `install` waits for the plugin's first refresh on the TV.
+/// How long a command waits for the plugin's refresh on the TV.
 const REFRESH_WAIT: Duration = Duration::from_secs(30);
+/// How long a refresh is taken to be the last, on a TV that does not say whether another follows.
+const SETTLE_WAIT: Duration = Duration::from_secs(3);
 
 const CARGO_TOML: &str = r#"[package]
 name = "@PACKAGE@"
@@ -194,36 +197,18 @@ pub fn install(args: &[String]) -> Result<(), String> {
     let named = |e: &dyn std::fmt::Display| format!("{}: {e}", bundle.display());
     let bytes = std::fs::read(&bundle).map_err(|e| named(&e))?;
     let id = Bundle::read(&bundle).map_err(|e| named(&e))?.manifest.id;
-    let mut tvs = Tvs::load()?;
-    let address = match flag(args, "--tv").or_else(|| tvs.last()) {
-        Some(named) => tv_address(&named)?,
-        None => tv_address(&ask("the TV's address, shown in Lounge's Settings under Phone companion", "--tv <address>")?)?,
-    };
-    let code = flag(args, "--code");
-    let mut token = match tvs.token(&address) {
-        Some(token) if code.is_none() => token,
-        _ => pair(&address, code, &mut tvs)?,
-    };
-    // What the plugin has logged so far, so only what this install adds is printed. It is
-    // also the first call with the token, which a TV may have forgotten.
-    let log_path = format!("/api/plugins/{id}/log");
-    let mut logged = call("GET", &address, &log_path, Some(&token), Sent::Nothing)?;
-    if logged.status == 401 {
-        eprintln!("The TV at {address} has forgotten this computer.");
-        token = pair(&address, None, &mut tvs)?;
-        logged = call("GET", &address, &log_path, Some(&token), Sent::Nothing)?;
-    }
-    let logged = lines(&logged.ok()?);
-    let plugin = call("POST", &address, "/api/plugins/install", Some(&token), Sent::Bytes(&bytes))?.ok()?;
-    tvs.used(&address)?;
-    println!("{} {} is on {}.", text(&plugin["name"]), text(&plugin["version"]), tvs.name(&address));
+    let (tv, _) = Tv::open(args)?;
+    // What the plugin has logged so far, so only what this install adds is printed.
+    let logged = tv.log(&id)?;
+    let plugin = tv.send("POST", "/api/plugins/install", Sent::Bytes(&bytes))?;
+    println!("{} {} is on {}.", text(&plugin["name"]), text(&plugin["version"]), tv.name);
     let mut on = plugin["enabled"] == true;
     let more: Vec<String> = plugin["updateAsksToReach"].as_array().into_iter().flatten().map(text).collect();
     if !more.is_empty() {
         println!("This version also asks to reach {}, so the TV turned it off.", more.join(", "));
     }
     if !on && args.iter().any(|a| a == "--on") {
-        call("POST", &address, &format!("/api/plugins/{id}/enable"), Some(&token), Sent::Nothing)?.ok()?;
+        tv.send("POST", &format!("/api/plugins/{id}/enable"), Sent::Nothing)?;
         if !more.is_empty() {
             println!("Turned on, which allows that.");
         }
@@ -233,45 +218,279 @@ pub fn install(args: &[String]) -> Result<(), String> {
         println!("It is off. Run lgp-tool install --on, or turn it on in Lounge's Settings under Plugins.");
         return Ok(());
     }
-    refreshed(&address, &token, &id, &logged)
+    // An install clears the time of the last refresh, so one that is there is this version's.
+    tv.refreshed(&id, None, &logged)
 }
 
-fn lines(log: &Value) -> Vec<String> {
-    log.as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect()
-}
-
-/// Waits for the plugin's refresh on the TV and prints how it went, with the log lines it added
-/// to those in `logged`.
-fn refreshed(address: &str, token: &str, id: &str, logged: &[String]) -> Result<(), String> {
-    let started = Instant::now();
-    let plugin = loop {
-        let plugins = call("GET", address, "/api/plugins", Some(token), Sent::Nothing)?.ok()?;
-        let plugin = plugins.as_array().into_iter().flatten().find(|p| p["id"] == id).cloned().unwrap_or_default();
-        // An install clears the time of the last refresh, so one that is there is this version's.
-        if !plugin["lastRefreshMs"].is_null() {
-            break plugin;
-        }
-        if started.elapsed() > REFRESH_WAIT {
-            println!("It is on and still refreshing. Its page under Plugins on the TV says how that goes.");
-            return Ok(());
-        }
-        std::thread::sleep(Duration::from_millis(500));
-    };
-    if !plugin["ask"]["say"].is_null() {
-        println!("It is on and waits for you: {}", text(&plugin["ask"]["say"]));
-    } else if !plugin["lastError"].is_null() {
-        println!("It is on, and its refresh failed: {}", text(&plugin["lastError"]));
-    } else {
-        let items = plugin["items"].as_u64().unwrap_or(0);
-        println!("It is on and refreshed, with {items} {}.", if items == 1 { "item" } else { "items" });
+/// Fills in settings of a plugin on the TV, as `key=value`, or `key=` to clear one. A value
+/// named with `--ask key` is typed here and not shown, so a password stays out of the
+/// shell's history.
+pub fn set(args: &[String]) -> Result<(), String> {
+    let (target, rest) = split_target(args, |arg| !arg.contains('='));
+    if rest.iter().any(|word| !word.contains('=')) {
+        // The word is not repeated: it may be a password typed with a space for the equals sign.
+        return Err("Each setting is written key=value, with no space around the equals sign. A plugin is named once, before them.".into());
     }
-    let log = lines(&call("GET", address, &format!("/api/plugins/{id}/log"), Some(token), Sent::Nothing)?.ok()?);
-    for line in new_lines(logged, &log) {
+    let asked: Vec<&String> = args.iter().enumerate().filter(|(_, arg)| *arg == "--ask").map(|(at, _)| args.get(at + 1).ok_or(USAGE)).collect::<Result<_, _>>()?;
+    if rest.is_empty() && asked.is_empty() {
+        return Err("Name what to set as key=value, or --ask key to type a value here without showing it.".into());
+    }
+    let id = plugin_id(target)?;
+    let (tv, plugins) = Tv::open(args)?;
+    let plugin = on_tv(&plugins, &id, &tv)?;
+    let (name, settings) = (text(&plugin["name"]), plugin["settings"].as_array().cloned().unwrap_or_default());
+    let known: Vec<String> = settings.iter().map(|s| text(&s["key"])).collect();
+    let keys = rest.iter().map(|pair| pair.split_once('=').map_or(*pair, |(key, _)| key)).chain(asked.iter().map(|key| key.as_str()));
+    if let Some(stray) = keys.clone().find(|key| !known.iter().any(|k| k == key)) {
+        let has = if known.is_empty() { "It has no settings.".to_string() } else { format!("Its settings are {}.", known.join(", ")) };
+        return Err(format!("{name} has no setting {:?}. {has}", plain(stray)));
+    }
+    // Everything is checked before a value is asked for, so nothing is typed in vain.
+    let mut values: Vec<(String, Option<String>)> = Vec::new();
+    for pair in &rest {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        values.push((key.to_string(), Some(value.to_string()).filter(|v| !v.is_empty())));
+    }
+    for key in asked {
+        let value = ask_hidden(&format!("the value for {key}"))?;
+        if value.is_empty() {
+            return Err(format!("Nothing was typed for {key}, so nothing was saved. To clear it, write {key}= instead."));
+        }
+        values.push((key.clone(), Some(value)));
+    }
+    // What decides where the plugin connects goes first and a password last: the TV forgets a
+    // plugin's passwords when the address they were entered for moves.
+    let hosts: Vec<String> = plugin["fetchHosts"].as_array().into_iter().flatten().map(text).collect();
+    let rank = |key: &str| {
+        let kind = settings.iter().find(|s| s["key"] == key).and_then(|s| s["kind"].as_str()).unwrap_or_default().to_string();
+        if kind == "url" || hosts.iter().any(|h| h.strip_prefix('$') == Some(key)) {
+            0
+        } else if kind == "password" || kind == "secret_url" {
+            2
+        } else {
+            1
+        }
+    };
+    values.sort_by_key(|(key, _)| rank(key));
+    let logged = tv.log(&id)?;
+    let mut saved: Vec<&str> = Vec::new();
+    for (key, value) in &values {
+        if let Err(e) = tv.send("PUT", &format!("/api/plugins/{id}/settings"), Sent::Json(json!({ "key": key, "value": value }))) {
+            let left: Vec<&str> = values.iter().map(|(key, _)| key.as_str()).filter(|key| !saved.contains(key)).collect();
+            let done = if saved.is_empty() { "Nothing was saved".to_string() } else { format!("{} was saved", saved.join(", ")) };
+            return Err(format!("{e}\n{done} and {} was not.", left.join(", ")));
+        }
+        saved.push(key);
+    }
+    println!("Saved {} for {name} on {}.", saved.join(", "), tv.name);
+    if plugin["enabled"] != true {
+        println!("It is off, so nothing was refreshed.");
+        return Ok(());
+    }
+    tv.refreshed(&id, plugin["lastRefreshMs"].as_i64(), &logged)
+}
+
+/// Prints what a plugin has logged on the TV.
+pub fn log(args: &[String]) -> Result<(), String> {
+    let id = plugin_id(one_target(args)?)?;
+    let (tv, plugins) = Tv::open(args)?;
+    on_tv(&plugins, &id, &tv)?;
+    let log = tv.log(&id)?;
+    if log.is_empty() {
+        println!("Nothing logged yet.");
+    }
+    print_log(&log);
+    Ok(())
+}
+
+/// Removes a plugin from the TV, with its settings and what it kept there, once the person
+/// says yes at the terminal or `--yes` says it for them.
+pub fn remove(args: &[String]) -> Result<(), String> {
+    let id = plugin_id(one_target(args)?)?;
+    let (tv, plugins) = Tv::open(args)?;
+    let name = text(&on_tv(&plugins, &id, &tv)?["name"]);
+    if !args.iter().any(|a| a == "--yes") {
+        if !std::io::stdin().is_terminal() {
+            return Err(format!("Nobody is at the keyboard to say yes. Add --yes to remove {name} ({id}) from {}.", tv.name));
+        }
+        eprint!("Remove {name} ({id}) from {}, with its settings and what it kept there? Type yes: ", tv.name);
+        let _ = std::io::stderr().flush();
+        let mut answer = String::new();
+        std::io::stdin().read_line(&mut answer).map_err(|e| e.to_string())?;
+        if answer.trim() != "yes" {
+            return Err("Nothing was removed.".into());
+        }
+    }
+    tv.send("POST", &format!("/api/plugins/{id}/remove"), Sent::Nothing)?;
+    println!("Removed {name} ({id}) from {}, with its settings and what it kept there.", tv.name);
+    Ok(())
+}
+
+/// The one plugin a command names, or none when it names nothing.
+fn one_target(args: &[String]) -> Result<Option<&str>, String> {
+    let (target, rest) = split_target(args, |_| true);
+    if rest.is_empty() { Ok(target) } else { Err("Name one plugin: its folder, its bundle or its id.".into()) }
+}
+
+/// The flags of these commands that are followed by a value.
+const VALUED: [&str; 4] = ["--tv", "--code", "--key", "--ask"];
+/// How long a command waits between two looks at the TV.
+const LOOK_EVERY: Duration = Duration::from_millis(500);
+
+/// The words of a command line that are neither flags nor their values: the first that
+/// `names_a_plugin` accepts, and the rest.
+fn split_target(args: &[String], names_a_plugin: impl Fn(&str) -> bool) -> (Option<&str>, Vec<&str>) {
+    let mut words = Vec::new();
+    let mut skip = false;
+    for arg in args {
+        if skip {
+            skip = false;
+        } else if arg.starts_with("--") {
+            skip = VALUED.contains(&arg.as_str());
+        } else {
+            words.push(arg.as_str());
+        }
+    }
+    let target = words.iter().position(|word| names_a_plugin(word)).map(|at| words.remove(at));
+    (target, words)
+}
+
+/// The id of the plugin a command is about: the one named, or the one whose bundle is in the
+/// folder named or in this one. A name that is both a folder without a bundle and an id is the id.
+fn plugin_id(named: Option<&str>) -> Result<String, String> {
+    let read = |bundle: &Path| Bundle::read(bundle).map(|b| b.manifest.id).map_err(|e| format!("{}: {e}", bundle.display()));
+    let bundles_in = |folder: &Path| -> Result<Vec<PathBuf>, String> {
+        let mut bundles: Vec<PathBuf> = std::fs::read_dir(folder).map_err(|e| format!("{}: {e}", folder.display()))?.flatten().map(|f| f.path()).filter(|p| p.extension().is_some_and(|e| e == "lgp")).collect();
+        bundles.sort();
+        Ok(bundles)
+    };
+    let folder = match named {
+        Some(file) if file.ends_with(".lgp") => return read(Path::new(file)),
+        Some(both) if Path::new(both).is_dir() && valid_plugin_id(both) && bundles_in(Path::new(both))?.is_empty() => return Ok(both.to_string()),
+        Some(folder) if Path::new(folder).is_dir() => Path::new(folder),
+        Some(id) if valid_plugin_id(id) => return Ok(id.to_string()),
+        Some(other) => return Err(format!("{other:?} is not a plugin's folder, its bundle or its id, such as com.you.thing")),
+        None => Path::new("."),
+    };
+    match bundles_in(folder)?.as_slice() {
+        [one] => read(one),
+        [] => Err(format!("{} holds no bundle yet. Run lgp-tool install there first, or name the plugin by its id, such as com.you.thing.", folder.display())),
+        several => Err(format!("{} holds {} bundles. Name one of them, or the plugin by its id.", folder.display(), several.len())),
+    }
+}
+
+/// The plugin with this id among those the TV listed, or what to do when it is not there.
+fn on_tv<'a>(plugins: &'a [Value], id: &str, tv: &Tv) -> Result<&'a Value, String> {
+    plugins.iter().find(|p| p["id"] == id).ok_or_else(|| format!("{id} isn't on {}. Put it there with lgp-tool install.", tv.name))
+}
+
+fn print_log(lines: &[String]) {
+    for line in lines {
         // The TV dates each line in milliseconds, which says nothing here.
         let said = line.split_once(' ').filter(|(when, _)| when.chars().all(|c| c.is_ascii_digit())).map_or(line.as_str(), |(_, said)| said);
         println!("  {}", plain(said));
     }
-    Ok(())
+}
+
+/// A TV this computer is paired with, and the token it gave.
+struct Tv {
+    address: String,
+    token: String,
+    name: String,
+}
+
+impl Tv {
+    /// The TV `--tv` names, or the one last sent to, paired now when it is not yet, with its
+    /// list of plugins. Reading the list is the first call with the token, which a TV may
+    /// have forgotten.
+    fn open(args: &[String]) -> Result<(Tv, Vec<Value>), String> {
+        let mut tvs = Tvs::load()?;
+        let address = match flag(args, "--tv").or_else(|| tvs.last()) {
+            Some(named) => tv_address(&named)?,
+            None => tv_address(&ask("the TV's address, shown in Lounge's Settings under Phone companion", "--tv <address>")?)?,
+        };
+        let code = flag(args, "--code");
+        let mut token = match tvs.token(&address) {
+            Some(token) if code.is_none() => token,
+            _ => pair(&address, code, &mut tvs)?,
+        };
+        let mut listed = call("GET", &address, "/api/plugins", Some(&token), Sent::Nothing)?;
+        if listed.status == 401 {
+            eprintln!("The TV at {address} has forgotten this computer.");
+            token = pair(&address, None, &mut tvs)?;
+            listed = call("GET", &address, "/api/plugins", Some(&token), Sent::Nothing)?;
+        }
+        let plugins = listed.ok()?.as_array().cloned().unwrap_or_default();
+        tvs.used(&address)?;
+        let name = tvs.name(&address);
+        Ok((Tv { address, token, name }, plugins))
+    }
+
+    /// The TV's answer to a request, or the sentence it refused with.
+    fn send(&self, method: &str, path: &str, sent: Sent) -> Result<Value, String> {
+        call(method, &self.address, path, Some(&self.token), sent)?.ok()
+    }
+
+    /// The plugin's log on the TV, oldest line first.
+    fn log(&self, id: &str) -> Result<Vec<String>, String> {
+        Ok(lines(&self.send("GET", &format!("/api/plugins/{id}/log"), Sent::Nothing)?))
+    }
+
+    /// The plugin as the TV lists it now.
+    fn plugin(&self, id: &str) -> Result<Value, String> {
+        let plugins = self.send("GET", "/api/plugins", Sent::Nothing)?;
+        Ok(plugins.as_array().into_iter().flatten().find(|p| p["id"] == id).cloned().unwrap_or_default())
+    }
+
+    /// Waits until no refresh of the plugin is waiting or running and prints how the last one
+    /// went, with the log lines added to those in `logged`. A TV whose Lounge does not say
+    /// whether one is running is watched for a refresh later than the one at `since`.
+    fn refreshed(&self, id: &str, since: Option<i64>, logged: &[String]) -> Result<(), String> {
+        let started = Instant::now();
+        let at = |plugin: &Value| plugin["lastRefreshMs"].as_i64();
+        let mut plugin = self.plugin(id)?;
+        // The stamp of a refresh that came in since `since`, and when it was first seen.
+        let mut newer: Option<(i64, Instant)> = None;
+        loop {
+            let done = match plugin["refreshing"].as_bool() {
+                Some(busy) => !busy && at(&plugin).is_some(),
+                None => {
+                    // Each newer refresh may be followed by one more, so it is given a moment.
+                    if let Some(stamp) = at(&plugin).filter(|stamp| Some(*stamp) != since && newer.is_none_or(|(seen, _)| seen != *stamp)) {
+                        newer = Some((stamp, Instant::now()));
+                    }
+                    newer.is_some_and(|(_, seen)| seen.elapsed() > SETTLE_WAIT)
+                }
+            };
+            if done {
+                break;
+            }
+            if started.elapsed() > REFRESH_WAIT {
+                println!("It is on and still refreshing. Its page under Plugins on the TV says how that goes.");
+                return Ok(());
+            }
+            std::thread::sleep(LOOK_EVERY);
+            plugin = self.plugin(id)?;
+        }
+        // The count of items follows the refresh by a moment.
+        std::thread::sleep(LOOK_EVERY);
+        let plugin = self.plugin(id)?;
+        if !plugin["ask"]["say"].is_null() {
+            println!("It is on and waits for you: {}", text(&plugin["ask"]["say"]));
+        } else if !plugin["lastError"].is_null() {
+            println!("It is on, and its refresh failed: {}", text(&plugin["lastError"]));
+        } else {
+            let items = plugin["items"].as_u64().unwrap_or(0);
+            println!("It is on and refreshed, with {items} {}.", if items == 1 { "item" } else { "items" });
+        }
+        let log = self.log(id)?;
+        print_log(new_lines(logged, &log));
+        Ok(())
+    }
+}
+
+fn lines(log: &Value) -> Vec<String> {
+    log.as_array().into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect()
 }
 
 /// The lines of `now` that follow the last line of `before`. The TV keeps only its latest
@@ -307,6 +526,31 @@ fn ask(what: &str, flag: &str) -> Result<String, String> {
     let mut answer = String::new();
     std::io::stdin().read_line(&mut answer).map_err(|e| e.to_string())?;
     Ok(answer.trim().to_string())
+}
+
+/// Asks at the terminal for `what` without showing what is typed, or reads it from input
+/// that is piped in. A terminal that cannot hide typing is said before anything is typed.
+fn ask_hidden(what: &str) -> Result<String, String> {
+    let at_terminal = std::io::stdin().is_terminal();
+    let echo = |on: bool| Command::new("stty").arg(if on { "echo" } else { "-echo" }).status().is_ok_and(|s| s.success());
+    let hidden = at_terminal && echo(false);
+    if at_terminal {
+        if !hidden {
+            eprintln!("This terminal can't hide what is typed, so the value will show.");
+        }
+        eprint!("{}: ", capitalised(what));
+        let _ = std::io::stderr().flush();
+    }
+    let mut answer = String::new();
+    let read = std::io::stdin().read_line(&mut answer);
+    if hidden {
+        echo(true);
+        eprintln!();
+    }
+    if read.map_err(|e| e.to_string())? == 0 {
+        return Err(format!("lgp-tool was given nothing for {what}."));
+    }
+    Ok(answer.trim_end_matches(['\r', '\n']).to_string())
 }
 
 /// An address as typed or pasted, as the host and port to call: "http://192.168.0.20:8787/"
@@ -375,8 +619,8 @@ fn call(method: &str, address: &str, path: &str, token: Option<&str>, sent: Sent
             }
             request.call()
         }
-        (_, sent) => {
-            let mut request = agent.post(&url).header("User-Agent", &agent_name);
+        (method, sent) => {
+            let mut request = if method == "PUT" { agent.put(&url) } else { agent.post(&url) }.header("User-Agent", &agent_name);
             if let Some(bearer) = &bearer {
                 request = request.header("Authorization", bearer);
             }

@@ -137,6 +137,20 @@ plugin's refresh on the TV and prints how that went, with the lines the plugin l
 `--tv` names another TV, and each one is paired once. Forgetting the paired phones on the TV
 forgets the computer too, and the next `install` asks for the digits again.
 
+The plugin's settings can be filled in from the same place, and its log read:
+
+```sh
+lgp-tool set server=http://nas:8096       # saves the setting, then waits for the refresh as install does
+lgp-tool set --ask password               # asks for the value, hidden as it is typed
+lgp-tool set server=                      # clears it
+lgp-tool log                              # what the plugin has logged on the TV
+lgp-tool remove                           # takes it off the TV, with its settings and what it kept
+```
+
+Each is about the plugin whose bundle is in the folder. Name another by its folder, its `.lgp`
+file or its id, as in `lgp-tool log com.you.thing`. `--ask` says so first on a terminal that
+cannot hide typing. `remove` asks before it removes, and `--yes` answers for a script.
+
 `new` gives the plugin the id `local.` and the folder's name, or the one `--id` names, and
 `--name` is the name the TV shows. Its `Cargo.toml` takes the SDK from this repository at the
 release the tool belongs to, named by its `tag`; change the tag to a later release for what

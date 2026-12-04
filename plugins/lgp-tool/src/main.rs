@@ -4,12 +4,15 @@
 //! lgp-tool new <folder> [--id com.you.thing] [--name "My plugin"] [--sdk folder]    start a plugin's crate
 //! lgp-tool build [folder] [--key key-file]         build the crate and write its signed bundle beside Cargo.toml
 //! lgp-tool install [folder|bundle.lgp] [--tv address] [--code digits] [--on] [--key key-file]
+//! lgp-tool set [folder|bundle.lgp|id] key=value... [--ask key]... [--tv address]    fill in the plugin's settings on the TV
+//! lgp-tool log [folder|bundle.lgp|id] [--tv address]       print what the plugin has logged on the TV
+//! lgp-tool remove [folder|bundle.lgp|id] [--yes] [--tv address]    take the plugin off the TV, with its settings
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]
 //! ```
-//! `new`, `build` and `install` are in [`author`]; `--sdk` takes the SDK from a folder on this
+//! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
 //! crate there first. It executes `refresh`, or `search`, `resolve` or `sheet`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
@@ -38,6 +41,9 @@ fn main() {
         Some("new") => author::new(&args[1..]),
         Some("build") => author::build(&args[1..]),
         Some("install") => author::install(&args[1..]),
+        Some("set") => author::set(&args[1..]),
+        Some("log") => author::log(&args[1..]),
+        Some("remove") => author::remove(&args[1..]),
         Some("keygen") => keygen(&args[1..]),
         Some("bundle") => bundle(&args[1..]),
         Some("inspect") => inspect(&args[1..]),
@@ -50,7 +56,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so

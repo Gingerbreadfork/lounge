@@ -87,7 +87,8 @@ fn serve(stream: &mut std::net::TcpStream, answer: impl FnOnce(&Asked) -> (u16, 
 }
 
 /// `install` pairs with a TV by its code, sends the bundle, turns the plugin on and waits for
-/// this version's refresh. A TV that has forgotten the computer is said, with the way back.
+/// this version's refresh. `set`, `log` and `remove` then work on the plugin by its folder's
+/// bundle or its id. A TV that has forgotten the computer is said, with the way back.
 fn sent_to_a_tv(dir: &Path, bundle: &Path) {
     use std::sync::{Arc, Mutex};
     const ID: &str = "local.first-plugin";
@@ -97,27 +98,53 @@ fn sent_to_a_tv(dir: &Path, bundle: &Path) {
     let tv = {
         let asked = asked.clone();
         std::thread::spawn(move || {
-            // What the plugin says of itself changes as the TV refreshes it.
-            let mut listed = 0;
-            let mut installs = 0;
+            // What the TV says of the plugin changes as it is installed, set up and removed.
+            // `busy` is how many more looks find a refresh still waiting or running, and `old`
+            // is a Lounge that does not say whether one is.
+            let (mut installs, mut removed, mut settings, mut busy, mut old) = (0, false, 0, 0, false);
             for stream in listener.incoming() {
                 let request = serve(&mut stream.unwrap(), |asked| {
                     let paired = asked.head.contains("Bearer tok");
                     match asked.line.split(' ').take(2).collect::<Vec<_>>()[..] {
                         ["POST", "/api/pair"] if asked.body == br#"{"code":"123456"}"# => (200, r#"{"token":"tok","device":"Fake\u001b TV"}"#.into()),
                         _ if !paired => (401, r#"{"error":"The TV has forgotten this phone. Pair it again to carry on."}"#.into()),
+                        ["GET", "/old"] => {
+                            old = true;
+                            (204, String::new())
+                        }
                         ["GET", "/api/plugins/local.first-plugin/log"] if installs == 0 => (200, r#"["1 info: before"]"#.into()),
-                        ["GET", "/api/plugins/local.first-plugin/log"] => (200, r#"["1 info: before","2 info: one","3 info: two"]"#.into()),
+                        ["GET", "/api/plugins/local.first-plugin/log"] if settings == 0 => (200, r#"["1 info: before","2 info: one","3 info: two"]"#.into()),
+                        ["GET", "/api/plugins/local.first-plugin/log"] => (200, r#"["1 info: before","2 info: one","3 info: two","4 info: three"]"#.into()),
                         ["POST", "/api/plugins/install"] => {
                             installs += 1;
+                            busy = 2;
                             (200, format!(r#"{{"id":"{ID}","name":"First","version":"0.1.0","enabled":false,"updateAsksToReach":["a.example"]}}"#))
                         }
                         ["POST", "/api/plugins/local.first-plugin/enable"] => (204, String::new()),
+                        ["PUT", "/api/plugins/local.first-plugin/settings"] if asked.body.ends_with(br#""value":"refused"}"#) => (507, r#"{"error":"The TV couldn't save that setting. Try again."}"#.into()),
+                        ["PUT", "/api/plugins/local.first-plugin/settings"] => {
+                            settings += 1;
+                            busy = 2;
+                            (204, String::new())
+                        }
+                        ["POST", "/api/plugins/local.first-plugin/remove"] => {
+                            removed = true;
+                            (204, String::new())
+                        }
+                        ["GET", "/api/plugins"] if installs == 0 || removed => (200, r#"[{"id":"other"}]"#.into()),
                         ["GET", "/api/plugins"] => {
-                            listed += 1;
-                            // The first look still shows what the version before was waiting for.
-                            let now = if listed == 1 { r#""lastRefreshMs":null,"ask":{"say":"An old sign-in."}"# } else { r#""lastRefreshMs":5,"ask":null,"items":2"# };
-                            (200, format!(r#"[{{"id":"other"}},{{"id":"{ID}",{now}}}]"#))
+                            let refreshing = if old { String::new() } else { format!(r#""refreshing":{},"#, busy > 0) };
+                            let now = if busy > 0 && settings == 0 {
+                                // Until this version has refreshed, the list shows what the one before was waiting for.
+                                r#""lastRefreshMs":null,"ask":{"say":"An old sign-in."}"#.to_string()
+                            } else if busy > 0 {
+                                // A refresh that was running when the setting arrived ends without it.
+                                format!(r#""lastRefreshMs":{},"lastError":"Add the password.""#, 4 + 2 * settings)
+                            } else {
+                                format!(r#""lastRefreshMs":{},"ask":null,"items":{}"#, 5 + 2 * settings, 2 + settings.min(1))
+                            };
+                            busy = (busy - 1).max(0);
+                            (200, format!(r#"[{{"id":"other"}},{{"id":"{ID}","name":"First","enabled":true,"fetchHosts":["$server"],"settings":[{{"key":"password","kind":"password"}},{{"key":"server","kind":"secret_url"}},{{"key":"shelf","kind":"text"}}],{refreshing}{now}}}]"#))
                         }
                         _ => (404, r#"{"error":"Not found."}"#.into()),
                     }
@@ -131,12 +158,35 @@ fn sent_to_a_tv(dir: &Path, bundle: &Path) {
         })
     };
     let home = dir.join("home");
-    let install = |args: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_lgp-tool")).arg("install").arg(bundle).args(args).env("HOME", &home).env("HTTP_PROXY", "http://127.0.0.1:9").stdin(std::process::Stdio::null()).output().unwrap();
+    // Runs the tool with nobody at the keyboard, and `typed` as what comes in on its input.
+    let tool = |args: &[&str], typed: &str| {
+        use std::io::Write;
+        let mut child = Command::new(env!("CARGO_BIN_EXE_lgp-tool"))
+            .args(args)
+            .current_dir(dir)
+            .env("HOME", &home)
+            .env("HTTP_PROXY", "http://127.0.0.1:9")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        child.stdin.take().unwrap().write_all(typed.as_bytes()).unwrap();
+        let output = child.wait_with_output().unwrap();
         (output.status.success(), String::from_utf8_lossy(&output.stdout).into_owned() + &String::from_utf8_lossy(&output.stderr))
     };
+    // Tells the stand-in something from the test itself.
+    let poke = |path: &str| {
+        let mut stream = std::net::TcpStream::connect(&address).unwrap();
+        std::io::Write::write_all(&mut stream, format!("GET {path} HTTP/1.1\r\nAuthorization: Bearer tok\r\n\r\n").as_bytes()).unwrap();
+        // Read to the end, so the stand-in has written its whole answer before the line closes.
+        let _ = std::io::Read::read_to_end(&mut stream, &mut Vec::new());
+    };
+    let bundle = bundle.to_str().unwrap();
+    let bodies = |line: &str| asked.lock().unwrap().iter().filter(|a| a.line.starts_with(line)).map(|a| String::from_utf8_lossy(&a.body).into_owned()).collect::<Vec<_>>();
+    let saved = || bodies("PUT /api/plugins/local.first-plugin/settings");
 
-    let (sent, said) = install(&["--tv", &format!("http://{address}/"), "--code", "123 456", "--on"]);
+    let (sent, said) = tool(&["install", bundle, "--tv", &format!("http://{address}/"), "--code", "123 456", "--on"], "");
     assert!(sent, "{said}");
     for line in ["Paired with Fake TV.", "First 0.1.0 is on Fake TV.", "also asks to reach a.example", "Turned on, which allows that.", "It is on and refreshed, with 2 items.", "  info: one\n  info: two"] {
         assert!(said.contains(line), "{line:?} is not in {said}");
@@ -150,26 +200,77 @@ fn sent_to_a_tv(dir: &Path, bundle: &Path) {
         // The token goes to no request before the pairing.
         assert!(!asked[0].head.contains("Bearer"));
     }
-    let kept = std::fs::read_to_string(home.join(".config/lounge/tvs.json")).unwrap();
+    let list = home.join(".config/lounge/tvs.json");
+    let kept = std::fs::read_to_string(&list).unwrap();
     assert!(kept.contains(&address) && kept.contains("\"tok\""), "{kept}");
     #[cfg(unix)]
-    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(home.join(".config/lounge/tvs.json")).unwrap().permissions()) & 0o777, 0o600);
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&list).unwrap().permissions()) & 0o777, 0o600);
+
+    // Settings go to the plugin whose bundle is named: what decides where it connects first
+    // and the password last, whatever order they were typed in. The refresh reported is one
+    // that ran with all of them, not the one that was running when they arrived.
+    let (set, said) = tool(&["set", bundle, "password=hunter2", "shelf=films", "server=http://nas:8096/list"], "");
+    assert!(set, "{said}");
+    assert_eq!(saved(), [r#"{"key":"server","value":"http://nas:8096/list"}"#, r#"{"key":"shelf","value":"films"}"#, r#"{"key":"password","value":"hunter2"}"#]);
+    for line in ["Saved server, shelf, password for First on Fake TV.", "It is on and refreshed, with 3 items.", "  info: three"] {
+        assert!(said.contains(line), "{line:?} is not in {said}");
+    }
+    assert!(!said.contains("Add the password") && !said.contains("info: two") && !said.contains("hunter2"), "{said}");
+
+    // A value asked for is read from the keyboard and never shown, and an empty one clears the setting.
+    let (set, said) = tool(&["set", "--ask", "password", ID, "shelf="], "s3cret\n");
+    assert!(set && !said.contains("s3cret"), "{said}");
+    assert_eq!(saved()[3..], [r#"{"key":"shelf","value":null}"#, r#"{"key":"password","value":"s3cret"}"#]);
+
+    // Nothing typed is not a wish to clear the setting, and neither is a word with no equals sign.
+    for (args, typed, why) in [
+        (vec!["set", ID, "--ask", "password"], "", "given nothing"),
+        (vec!["set", ID, "--ask", "password"], "\n", "Nothing was typed for password"),
+        (vec!["set", ID, "password", "hunter2"], "", "key=value"),
+        (vec!["set", bundle, "nope=1"], "", r#"First has no setting "nope". Its settings are password, server, shelf."#),
+        (vec!["set", bundle], "", "key=value"),
+    ] {
+        let (set, said) = tool(&args, typed);
+        assert!(!set && said.contains(why) && !said.contains("hunter2"), "{args:?}: {said}");
+    }
+    assert_eq!(saved().len(), 5);
+
+    // When the TV turns one away, what was saved before it is said.
+    let (set, said) = tool(&["set", ID, "shelf=music", "password=refused"], "");
+    assert!(!set && said.contains("The TV couldn't save that setting.") && said.contains("shelf was saved and password was not."), "{said}");
+
+    // A Lounge that does not say whether a refresh is running is watched until its refreshes stop coming.
+    poke("/old");
+    let (set, said) = tool(&["set", ID, "shelf=films"], "");
+    assert!(set && said.contains("It is on and refreshed, with 3 items.") && !said.contains("Add the password"), "{said}");
+
+    // The folder's own bundle names the plugin when nothing else does.
+    let (read, said) = tool(&["log", "first-plugin"], "");
+    assert!(read && said.contains("  info: before\n  info: one\n  info: two\n  info: three"), "{said}");
+    for (args, why) in [(vec!["log", "Nothing_here"], "is not a plugin's folder, its bundle or its id"), (vec!["log", ID, "other.plugin"], "Name one plugin")] {
+        let (read, said) = tool(&args, "");
+        assert!(!read && said.contains(why), "{args:?}: {said}");
+    }
+
+    // Removing asks first, and with nobody to ask it wants to be told.
+    let (removed, said) = tool(&["remove", ID], "");
+    assert!(!removed && said.contains("--yes") && bodies("POST /api/plugins/local.first-plugin/remove").is_empty(), "{said}");
+    let (removed, said) = tool(&["remove", ID, "--yes"], "");
+    assert!(removed && said.contains("Removed First (local.first-plugin) from Fake TV, with its settings and what it kept there."), "{said}");
+    let (read, said) = tool(&["log", ID], "");
+    assert!(!read && said.contains("local.first-plugin isn't on Fake TV. Put it there with lgp-tool install."), "{said}");
 
     // A list that will not read is left alone.
-    let list = home.join(".config/lounge/tvs.json");
     std::fs::write(&list, "{ not json").unwrap();
-    let (sent, said) = install(&[]);
+    let (sent, said) = tool(&["install", bundle], "");
     assert!(!sent && said.contains("can't be read as the list of paired TVs"), "{said}");
     assert_eq!(std::fs::read_to_string(&list).unwrap(), "{ not json");
 
     // A TV that no longer knows the token says so, and nobody is at the keyboard to pair again.
     std::fs::write(&list, kept.replace("\"tok\"", "\"stale\"")).unwrap();
-    let (sent, said) = install(&[]);
+    let (sent, said) = tool(&["install", bundle], "");
     assert!(!sent && said.contains("has forgotten this computer") && said.contains("--code"), "{said}");
 
-    // Ends the stand-in's loop.
-    let mut last = std::net::TcpStream::connect(&address).unwrap();
-    std::io::Write::write_all(&mut last, b"GET /stop HTTP/1.1\r\n\r\n").unwrap();
-    let _ = std::io::Read::read(&mut last, &mut [0u8; 64]);
+    poke("/stop");
     tv.join().unwrap();
 }
