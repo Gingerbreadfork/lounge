@@ -487,10 +487,14 @@ fn device_name(ua: &str) -> String {
         "Mac".to_string()
     } else if ua.contains("Windows") {
         t!("Windows PC")
+    } else if ua.contains("Linux") {
+        "Linux".to_string()
     } else {
         t!("Phone")
     };
-    let browser = if ua.contains("Firefox") {
+    let browser = if ua.contains("lgp-tool") {
+        "lgp-tool"
+    } else if ua.contains("Firefox") {
         "Firefox"
     } else if ua.contains("Edg/") {
         "Edge"
@@ -1117,5 +1121,9 @@ mod tests {
     fn device_names_read_well() {
         assert_eq!(device_name("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"), "Safari on iPhone");
         assert_eq!(device_name("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UQ1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36"), "Chrome on Pixel 8");
+        assert_eq!(device_name("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"), "Firefox on Linux");
+        // The plugin tool pairs a computer as a browser does.
+        assert_eq!(device_name("lgp-tool/1.0 (Linux)"), "lgp-tool on Linux");
+        assert_eq!(device_name("lgp-tool/1.0 (Macintosh)"), "lgp-tool on Mac");
     }
 }
