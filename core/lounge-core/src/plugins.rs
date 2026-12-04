@@ -10,7 +10,7 @@ use lounge_plugins::http::{host_permitted, reach, redact, Fetcher, Reach, Refusa
 use lounge_store::PluginRow;
 use lounge_words::{mark, t, tr};
 use parking_lot::Mutex;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock, Weak};
@@ -31,6 +31,28 @@ const SEARCH_ART_TIME: Duration = Duration::from_secs(4);
 const REFRESH_WORKERS: usize = 2;
 /// How many addresses of one plugin's live pictures are remembered, across the TV and its phones.
 const LIVE_KEPT: usize = 8;
+/// Most live pictures named by one plugin's tiles whose headers are remembered.
+const MAX_TILE_LIVE: usize = 256;
+
+/// The file in a plugin's folder that keeps the headers of the live pictures its tiles name.
+const TILE_LIVE_FILE: &str = "live.json";
+
+/// The headers of the live pictures one plugin's tiles name outright, by address: those of
+/// its last refresh and of its last search. `read` says the refresh's were read from its folder.
+#[derive(Default)]
+struct TileLive {
+    refresh: HashMap<String, BTreeMap<String, String>>,
+    search: HashMap<String, BTreeMap<String, String>>,
+    read: bool,
+}
+
+/// A live picture a press opened: its address, the action that gave it, and the headers to
+/// fetch it with.
+struct LiveShown {
+    url: String,
+    action: String,
+    headers: BTreeMap<String, String>,
+}
 /// How many sheets given to phones are remembered.
 const PHONE_SHEETS_KEPT: usize = 8;
 /// How long a loaded module is kept after its last use. Loading one again is quick, and a plugin
@@ -134,8 +156,10 @@ pub(crate) struct PluginManager {
     pressed_tx: crossbeam_channel::Sender<String>,
     /// The part of each plugin's sign-in page address that only the plugin is told.
     landings: Mutex<HashMap<String, String>>,
-    /// The live picture each plugin last opened: its address and the action that gave it.
-    live: Mutex<HashMap<String, Vec<(String, String)>>>,
+    /// The live pictures each plugin last opened.
+    live: Mutex<HashMap<String, Vec<LiveShown>>>,
+    /// The headers to send for each live picture a plugin's tiles name outright, by its address.
+    tile_live: Mutex<HashMap<String, TileLive>>,
     /// The sheets last given to a phone, by plugin and sheet id, so a phone's press names a row.
     phone_sheets: Mutex<Vec<((String, String), crate::PluginSheet)>>,
     /// Ends the schedule's sleep early, when what it sleeps until may have changed.
@@ -454,6 +478,7 @@ impl PluginManager {
             pressed_tx,
             landings: Mutex::new(HashMap::new()),
             live: Mutex::new(HashMap::new()),
+            tile_live: Mutex::new(HashMap::new()),
             phone_sheets: Mutex::new(Vec::new()),
             wake_tx,
             pressed: Mutex::new(HashMap::new()),
@@ -554,12 +579,13 @@ impl PluginManager {
         self.landings.lock().remove(plugin);
     }
 
-    /// Remembers which action gave a live picture's address, for asking again when it lapses.
-    pub fn note_live(&self, plugin: &str, url: &str, action: &str) {
+    /// Remembers which action gave a live picture's address, for asking again when it lapses,
+    /// and the headers that action said to fetch it with.
+    pub fn note_live(&self, plugin: &str, url: &str, action: &str, headers: BTreeMap<String, String>) {
         let mut live = self.live.lock();
         let shown = live.entry(plugin.to_string()).or_default();
-        shown.retain(|(u, _)| u != url);
-        shown.push((url.to_string(), action.to_string()));
+        shown.retain(|was| was.url != url);
+        shown.push(LiveShown { url: url.to_string(), action: action.to_string(), headers });
         // The TV and a few phones may each have a picture open, each at an address of its own.
         if shown.len() > LIVE_KEPT {
             shown.remove(0);
@@ -569,7 +595,75 @@ impl PluginManager {
     /// The action behind the live picture a plugin is showing at `url`, if the core opened it.
     /// It is empty for a picture a tile named outright.
     pub fn live_action(&self, plugin: &str, url: &str) -> Option<String> {
-        self.live.lock().get(plugin)?.iter().find(|(shown, _)| shown == url).map(|(_, action)| action.clone())
+        self.live.lock().get(plugin)?.iter().find(|shown| shown.url == url).map(|shown| shown.action.clone())
+    }
+
+    /// Remembers the headers for the live pictures a plugin's tiles name outright, in place of
+    /// those its refresh or its search named before. A refresh's are kept in the plugin's
+    /// folder too, since its tiles are shown again after a restart before it next runs.
+    fn note_tile_live(&self, plugin: &str, ready: &[ReadyItem], from_search: bool) {
+        let named: HashMap<String, BTreeMap<String, String>> = ready
+            .iter()
+            .filter_map(|r| Some((r.item.action.live.clone()?, r.item.action.sent_with_live())))
+            .filter(|(_, headers)| !headers.is_empty())
+            .take(MAX_TILE_LIVE)
+            .collect();
+        if from_search {
+            self.tile_live.lock().entry(plugin.to_string()).or_default().search = named;
+            return;
+        }
+        // A picture a press opened at the same address takes the headers the tile has now.
+        if let Some(shown) = self.live.lock().get_mut(plugin) {
+            for shown in shown.iter_mut() {
+                if let Some(headers) = named.get(&shown.url) {
+                    shown.headers = headers.clone();
+                }
+            }
+        }
+        let mut all = self.tile_live.lock();
+        let kept = all.entry(plugin.to_string()).or_default();
+        if kept.read && kept.refresh == named {
+            return;
+        }
+        if let Some(file) = self.plugin_dir(plugin).map(|dir| dir.join(TILE_LIVE_FILE)) {
+            let written = if named.is_empty() {
+                std::fs::remove_file(&file).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
+            } else {
+                let fresh = file.with_extension("new");
+                std::fs::write(&fresh, serde_json::to_vec(&named).unwrap_or_default()).and_then(|_| std::fs::rename(&fresh, &file))
+            };
+            if let Err(e) = written {
+                tracing::warn!("plugin {plugin}: its live pictures' headers were not kept ({e})");
+            }
+        }
+        (kept.refresh, kept.read) = (named, true);
+    }
+
+    /// The headers to fetch a plugin's live picture at `url` with: those of the action that
+    /// opened it, or of the tile that names it.
+    fn live_headers(&self, plugin: &str, url: &str) -> BTreeMap<String, String> {
+        let opened = self.live.lock().get(plugin).and_then(|shown| shown.iter().find(|shown| shown.url == url).map(|shown| shown.headers.clone()));
+        if let Some(headers) = opened.filter(|headers| !headers.is_empty()) {
+            return headers;
+        }
+        let mut all = self.tile_live.lock();
+        let kept = all.entry(plugin.to_string()).or_default();
+        if !kept.read {
+            let stored = self.plugin_dir(plugin).and_then(|dir| std::fs::read(dir.join(TILE_LIVE_FILE)).ok());
+            kept.refresh = stored.and_then(|json| serde_json::from_slice(&json).ok()).unwrap_or_default();
+            kept.read = true;
+        }
+        kept.refresh.get(url).or_else(|| kept.search.get(url)).cloned().unwrap_or_default()
+    }
+
+    /// Forgets the live pictures a plugin opened and the headers its tiles gave, for a plugin
+    /// that is turned off or removed.
+    pub fn forget_live(&self, plugin: &str) {
+        self.live.lock().remove(plugin);
+        self.tile_live.lock().remove(plugin);
+        if let Some(dir) = self.plugin_dir(plugin) {
+            let _ = std::fs::remove_file(dir.join(TILE_LIVE_FILE));
+        }
     }
 
     /// The sheet a plugin describes under `id`. Blocks while the plugin answers.
@@ -847,6 +941,7 @@ impl PluginManager {
     pub fn remove_files(&self, id: &str) {
         self.icons.lock().remove(id);
         self.loaded.lock().remove(id);
+        self.forget_live(id);
         self.fetchers.forget(id);
         self.logs.lock().remove(id);
         for dir in [self.plugin_dir(id), self.plugin_art_dir(id)].into_iter().flatten() {
@@ -916,6 +1011,7 @@ impl PluginManager {
         if missing > 0 {
             notes.push(format!("{missing} pictures the bundle carries are not on this TV; install the plugin again to put them there"));
         }
+        self.note_tile_live(&entry.id, &ready, false);
         if skipped > 0 {
             notes.push(format!("{skipped} pictures were not downloaded this time; they come with later refreshes"));
         }
@@ -985,6 +1081,7 @@ impl PluginManager {
     pub fn picture(&self, plugin: &str, url: &str) -> Result<Vec<u8>, String> {
         let mut request = HttpRequest::get(url);
         request.timeout_ms = 8_000;
+        request.headers = self.live_headers(plugin, url);
         let response = self.services.fetch(plugin, &request)?;
         if !response.ok() {
             return Err(format!("status {}", response.status));
@@ -1059,6 +1156,7 @@ impl PluginManager {
                         let budget = ArtBudget { downloads: SEARCH_LIMIT as usize, bytes: 24 * 1024 * 1024, deadline };
                         let (ready, _) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
                         let (ready, _, _) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
+                        self.note_tile_live(&entry.id, &ready, true);
                         Some(SearchGroup { plugin: entry.id.clone(), plugin_name: entry.manifest.name.clone(), items: ready })
                     })
                 })
@@ -2020,6 +2118,7 @@ impl Inner {
                 set_held_back(&state.store, id, &[]);
             } else {
                 self.plugins.forget_ask(id);
+                self.plugins.forget_live(id);
                 let _ = state.store.replace_items(&format!("plugin:{id}"), &[], now_ms());
                 state.stored_rows.forget(&format!("plugin:{id}"));
                 screensavers::clear(&state.store, id);
@@ -2501,6 +2600,42 @@ mod tests {
         assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 9));
         plugins.forget_word("p");
         assert!(plugins.untold.lock().get("p").is_none());
+    }
+
+    #[test]
+    fn a_tile_s_live_picture_keeps_its_headers_over_a_restart_and_a_search() {
+        let dir = tempfile::tempdir().unwrap();
+        let open = || PluginManager::new(&dir.path().join("data"), &dir.path().join("cache")).0;
+        let tile = |url: &str, key: &str| ReadyItem {
+            item: ApiItem { id: url.into(), action: lounge_plugin_api::Action::live(url, "Camera").header("X-Key", key), ..Default::default() },
+            poster: None,
+            thumbnail: None,
+            logo: None,
+        };
+        let key = |plugins: &PluginManager, url: &str| plugins.live_headers("tv.example.cams", url).get("X-Key").cloned();
+        let plugins = open();
+        std::fs::create_dir_all(plugins.plugin_dir("tv.example.cams").unwrap()).unwrap();
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/yard", "yard")], false);
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/found", "found")], true);
+        // A refresh leaves what the search named, and a search what the refresh named.
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/yard", "yard"), tile("http://cam/door", "door")], false);
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/found", "found")], true);
+        assert_eq!([key(&plugins, "http://cam/yard"), key(&plugins, "http://cam/found")], [Some("yard".into()), Some("found".into())]);
+        // A picture a press opened follows the tile that names its address now.
+        plugins.note_live("tv.example.cams", "http://cam/door", "open", [("X-Key".to_string(), "old".to_string())].into());
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/door", "new")], false);
+        assert_eq!([key(&plugins, "http://cam/door"), key(&plugins, "http://cam/yard")], [Some("new".into()), None]);
+
+        // After a restart the refresh's are known before it runs again, and the search's are not.
+        let restarted = open();
+        assert_eq!([key(&restarted, "http://cam/door"), key(&restarted, "http://cam/found")], [Some("new".into()), None]);
+        // A plugin turned off or removed leaves none behind.
+        restarted.forget_live("tv.example.cams");
+        assert_eq!(key(&open(), "http://cam/door"), None);
+        // One with no such tiles keeps no file.
+        plugins.note_tile_live("tv.example.cams", &[tile("http://cam/door", "new")], false);
+        plugins.note_tile_live("tv.example.cams", &[], false);
+        assert!(!plugins.plugin_dir("tv.example.cams").unwrap().join(TILE_LIVE_FILE).exists());
     }
 
     #[test]

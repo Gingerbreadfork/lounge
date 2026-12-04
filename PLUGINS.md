@@ -494,15 +494,16 @@ What happens when the user selects an item. The first field that is set wins, in
 | `resolve` | A string handed back to your `resolve` at selection time, which returns one of the actions here. Use it when the stream URL is only known at the moment of playing, or when the plugin does the work itself, such as telling a player on the network to start: then return an empty action, and nothing more is opened. |
 | `search` | A query for Lounge's own search: for a title that lives in some app the plugin cannot name. A search result never carries one. |
 | `sheet` | The id of a sheet of yours to open at the side of the screen; see [Sheets](#sheets). |
-| `live` | The address of a still picture, such as a camera's snapshot, shown full screen and fetched again about once a second through your `fetch_hosts`. `title` names it. It rests after five minutes without a key. When it came from a `resolve` and the address stops answering, the same action is resolved again for a new one, so an address that carries a short-lived token is fine. |
+| `live` | The address of a still picture, such as a camera's snapshot, shown full screen and fetched again about once a second through your `fetch_hosts`. `title` names it. Its `headers` go with each fetch, by the rules of an item's `picture_headers`, and are not given to the phone; Lounge 0.9.8 and older fetch without them. It rests after five minutes without a key. When it came from a `resolve` and the address stops answering, the same action is resolved again for a new one, so an address that carries a short-lived token is fine. |
 
 `say` goes beside any of these, or alone: a sentence the TV and the phone show once the press
 has worked, for a press with nothing else to show for it ("Movie time set"). Leave it out where
 the tile itself will show the change. It is cut at 200 bytes and an address in it loses its
 query.
 
-In Rust, `Action::play(url, title)` takes `.header(name, value)` and `.audio()`, and
-`Action::sheet(id)`, `Action::live(url, title)` and `.said(words)` build the rest.
+In Rust, `Action::play(url, title)` takes `.header(name, value)` and `.audio()`,
+`Action::live(url, title)` takes `.header(name, value)`, and `Action::sheet(id)` and
+`.said(words)` build the rest.
 
 ## Sheets
 
@@ -910,7 +911,7 @@ no longer asks for it.
 | Artwork | 4 MB per picture, 12 MB for a wallpaper; 600 new pictures, 192 MB and two minutes per refresh |
 | Key-value | 256 keys of up to 256 bytes, values of 256 KB, 1,000 writes per call |
 | Log | 500 lines per call of up to 4 KB each, the last 200 kept |
-| Play headers | 16 per action, a name and its value up to 4 KB together |
+| Play and live headers | 16 per action, a name and its value up to 4 KB together |
 | Picture headers | 16 per item, a name and its value up to 4 KB together |
 | Icon | a square PNG, 64 to 512 pixels a side, 64 KB |
 | Carried pictures | 64 per bundle, each of 512 KB, 4 MB together |

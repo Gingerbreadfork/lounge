@@ -1006,7 +1006,8 @@ pub struct Action {
     /// Where `play` starts, in milliseconds into the stream, for a resume point.
     #[serde(default)]
     pub start_ms: Option<i64>,
-    /// Headers for the player to send when it asks for `play`: a user agent, a referrer, a token.
+    /// Headers for the player to send when it asks for `play`, or for the TV to send each time
+    /// it fetches `live`: a user agent, a referrer, a token.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub headers: BTreeMap<String, String>,
     /// What `play` is; video unless it says otherwise.
@@ -1070,13 +1071,18 @@ pub fn sound_headers(given: &BTreeMap<String, String>) -> BTreeMap<String, Strin
     kept
 }
 
+/// The headers of `given` the TV sends when it fetches a picture itself, as [sound_headers]
+/// keeps them. Those that say how the request is framed or routed are the TV's own to send.
+pub fn picture_headers(given: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    const OWN: [&str; 11] = ["host", "content-length", "transfer-encoding", "te", "trailer", "connection", "keep-alive", "upgrade", "expect", "range", "if-range"];
+    let own = |name: &str| OWN.iter().any(|own| name.eq_ignore_ascii_case(own)) || name.to_ascii_lowercase().starts_with("proxy-");
+    sound_headers(&given.iter().filter(|(name, _)| !own(name)).map(|(name, value)| (name.clone(), value.clone())).collect())
+}
+
 impl Item {
-    /// The headers the TV sends when it fetches this item's pictures, as [sound_headers] keeps
-    /// them. Those that say how the request itself is framed or routed are the TV's own to send.
+    /// The headers the TV sends when it fetches this item's pictures.
     pub fn sent_with_pictures(&self) -> BTreeMap<String, String> {
-        const OWN: [&str; 11] = ["host", "content-length", "transfer-encoding", "te", "trailer", "connection", "keep-alive", "upgrade", "expect", "range", "if-range"];
-        let own = |name: &str| OWN.iter().any(|own| name.eq_ignore_ascii_case(own)) || name.to_ascii_lowercase().starts_with("proxy-");
-        sound_headers(&self.picture_headers.iter().filter(|(name, _)| !own(name)).map(|(name, value)| (name.clone(), value.clone())).collect())
+        picture_headers(&self.picture_headers)
     }
 
     /// A row made at a refresh, for a list only the refresh knows of: items name it in `row`
@@ -1138,7 +1144,7 @@ impl Action {
     pub fn launch(package: impl Into<String>) -> Action {
         Action { launch: Some(package.into()), ..Default::default() }
     }
-    /// Adds a header for the player to send when it asks for the stream.
+    /// Adds a header to send when the stream or the live picture is asked for.
     pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Action {
         self.headers.insert(name.into(), value.into());
         self
@@ -1151,6 +1157,10 @@ impl Action {
     /// The headers the TV hands the player, as [sound_headers] keeps them.
     pub fn play_headers(&self) -> BTreeMap<String, String> {
         sound_headers(&self.headers)
+    }
+    /// The headers the TV sends when it fetches the `live` picture.
+    pub fn sent_with_live(&self) -> BTreeMap<String, String> {
+        picture_headers(&self.headers)
     }
     /// Open Lounge's search with `query`: for things that live in some app the plugin cannot name.
     pub fn search(query: impl Into<String>) -> Action {

@@ -1406,13 +1406,12 @@ pub(crate) fn live_again(inner: &Inner, plugin: &str, url: &str) -> Result<Strin
         .plugins
         .call(crate::plugins::PluginJob::Resolve { plugin: plugin.to_string(), action: action.clone(), reply: reply_tx })
         .map_err(|detail| CoreError::Plugin { detail })?;
-    let fresh = reply_rx
+    let resolved = reply_rx
         .recv_timeout(std::time::Duration::from_secs(15))
         .map_err(|_| CoreError::Plugin { detail: format!("{plugin} did not answer in time") })?
-        .map_err(|detail| CoreError::Plugin { detail })?
-        .live
-        .ok_or_else(none)?;
-    inner.plugins.note_live(plugin, &fresh, &action);
+        .map_err(|detail| CoreError::Plugin { detail })?;
+    let fresh = resolved.live.clone().ok_or_else(none)?;
+    inner.plugins.note_live(plugin, &fresh, &action, resolved.sent_with_live());
     Ok(fresh)
 }
 
@@ -1483,7 +1482,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
                 DeepLink::Control(crate::worker::sheet_control(&plugin, sheet))
             } else if let Some(url) = &resolved.live {
                 // The action stays here, so only the core can ask the plugin for the address again.
-                inner.plugins.note_live(&plugin, url, &action);
+                inner.plugins.note_live(&plugin, url, &action, resolved.sent_with_live());
                 DeepLink::Control(crate::worker::live_control(&plugin, resolved.title.as_deref().unwrap_or_default(), url))
             } else {
                 DeepLink::None
@@ -1507,7 +1506,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
             // the phone may fetch it, and it cannot be asked for anew.
             if let Some((plugin, _, url)) = crate::worker::live_parts(&cmd) {
                 if inner.plugins.live_action(plugin, url).is_none() {
-                    inner.plugins.note_live(plugin, url, "");
+                    inner.plugins.note_live(plugin, url, "", Default::default());
                 }
             }
             Ok(Did { say: None, shows: Some(cmd) })

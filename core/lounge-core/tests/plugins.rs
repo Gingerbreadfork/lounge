@@ -396,7 +396,12 @@ fn slow_search_bundle(dir: &std::path::Path) -> std::path::PathBuf {
     let items = r#"[{"id":"p1","title":"A film","row":"r","action":{"resolve":"p1"}}]"#;
     let found = r#"[{"id":"f1","title":"Found","action":{"play":"http://slow/f1"}}]"#;
     let opened = r#"{"ok":{"play":"http://slow/p1","title":"A film"}}"#;
-    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    resolving(dir, &manifest, items, found, opened)
+}
+
+/// A signed plugin that answers every press with `opened`, and a search as `slow_search_bundle` says.
+fn resolving(dir: &std::path::Path, manifest: &str, items: &str, found: &str, opened: &str) -> std::path::PathBuf {
+    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ");
     let m = format!(r#"{{"ok":{manifest}}}"#);
     let i = format!(r#"{{"ok":{items}}}"#);
     let f = format!(r#"{{"ok":{found}}}"#);
@@ -435,7 +440,7 @@ fn slow_search_bundle(dir: &std::path::Path) -> std::path::PathBuf {
         ol = opened.len(),
     ))
     .unwrap();
-    signed(dir, &manifest, &wasm)
+    signed(dir, manifest, &wasm)
 }
 
 /// A query long enough for the slow plugin's search to spin on.
@@ -1232,3 +1237,56 @@ fn a_picture_the_bundle_carries_is_shown_with_no_address_to_fetch() {
     assert_eq!(kept(), [hash(&png(10))]);
 }
 
+#[test]
+fn a_live_picture_is_fetched_with_the_headers_its_action_gave() {
+    // The camera gives a picture only to a request that carries the right key for it.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut s in listener.incoming().flatten() {
+            let mut buf = [0u8; 4096];
+            let n = std::io::Read::read(&mut s, &mut buf).unwrap_or(0);
+            let asked = String::from_utf8_lossy(&buf[..n]).to_ascii_lowercase();
+            let key = if asked.starts_with("get /door.jpg") { "authorization: bearer door" } else { "x-key: yard" };
+            let keyed = asked.contains(key) && asked.contains(&format!("host: 127.0.0.1:{port}"));
+            let reply = if keyed { "HTTP/1.1 200 OK\r\ncontent-length: 7\r\nconnection: close\r\n\r\npicture" } else { "HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n" };
+            let _ = std::io::Write::write_all(&mut s, reply.as_bytes());
+        }
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let id = "tv.lounge.testcameras";
+    let (door, yard) = (format!("http://127.0.0.1:{port}/door.jpg"), format!("http://127.0.0.1:{port}/yard.jpg"));
+    let manifest = format!(r#"{{"id":"{id}","name":"Cameras","version":"1","kinds":["content"],"fetch_hosts":["127.0.0.1"],"rows":[{{"id":"r","title":"Cameras"}}]}}"#);
+    let items = format!(
+        r#"[{{"id":"door","title":"Door","row":"r","action":{{"resolve":"door"}}}},
+        {{"id":"yard","title":"Yard","row":"r","action":{{"live":"{yard}","headers":{{"X-Key":"yard"}}}}}}]"#
+    );
+    // A header that says where the request goes is the TV's own, and is left out.
+    let opened = format!(r#"{{"ok":{{"live":"{door}","title":"Door","headers":{{"Authorization":"Bearer door","Host":"elsewhere"}}}}}}"#);
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::B,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let platform = Arc::new(Recorder::default());
+    let core = Core::open(config, platform.clone()).unwrap();
+    core.install_plugin(resolving(dir.path(), &manifest, &items, "[]", &opened).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(id.into(), true);
+    wait_for("the cameras", || core.snapshot().rows.iter().any(|r| r.tiles.len() == 2));
+
+    // The picture a tile names outright comes with the headers the tile gave.
+    assert_eq!(core.plugin_picture(id.into(), yard.clone()).unwrap(), b"picture");
+    // One a press opens has its headers from the action the plugin answered with.
+    assert!(core.plugin_picture(id.into(), door.clone()).is_err());
+    core.perform(format!("open:plugin:{id}:door")).unwrap();
+    assert_eq!(platform.calls.lock().as_slice(), [format!("control live:{id}\nDoor\n{door}")]);
+    assert_eq!(core.plugin_picture(id.into(), door.clone()).unwrap(), b"picture");
+    // Asking for the address anew keeps the headers of the new answer.
+    assert_eq!(core.plugin_live(id.into(), door.clone()).unwrap(), door);
+    assert_eq!(core.plugin_picture(id.into(), door).unwrap(), b"picture");
+}
