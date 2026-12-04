@@ -279,8 +279,8 @@ pub fn pasted_code(value: &str) -> Pasted {
 }
 
 /// The PKCE verifier behind the current sign-in link, kept for a day so a link already opened
-/// still matches. The sandbox has no source of chance, so it is hashed from the moment, the
-/// app and whatever came before; the code it protects only ever travels through the phone.
+/// still matches. It is made from the TV's chance. A Lounge too old to give any has it hashed
+/// from the moment, the app and whatever came before.
 fn verifier(client_id: &str, now_ms: i64) -> String {
     if let Some(v) = host::kv_get(VERIFIER_KEY).and_then(|b| serde_json::from_slice::<Verifier>(&b).ok())
         && v.client_id == client_id
@@ -289,7 +289,8 @@ fn verifier(client_id: &str, now_ms: i64) -> String {
         return v.value;
     }
     let previous = host::kv_get_string(VERIFIER_KEY).unwrap_or_default();
-    let mut material = Sha256::digest(format!("{now_ms}:{client_id}:{previous}").as_bytes()).to_vec();
+    let seed = host::random().map(|chance| chance.to_vec()).unwrap_or_else(|| format!("{now_ms}:{client_id}:{previous}").into_bytes());
+    let mut material = Sha256::digest(&seed).to_vec();
     material.extend(Sha256::digest(&material));
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
     let value: String = material.iter().map(|b| ALPHABET[*b as usize % ALPHABET.len()] as char).collect();
