@@ -8,7 +8,7 @@
 //! lgp-tool log [folder|bundle.lgp|id] [--tv address]       print what the plugin has logged on the TV
 //! lgp-tool remove [folder|bundle.lgp|id] [--yes] [--tv address]    take the plugin off the TV, with its settings
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
-//! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
+//! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json] [--assets folder]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
 //! ```
@@ -56,7 +56,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -108,22 +108,76 @@ fn bundle(args: &[String]) -> Result<(), String> {
     let key_path = args.get(1).ok_or(USAGE)?;
     let out = args.get(2).ok_or(USAGE)?;
     let wasm = std::fs::read(wasm_path).map_err(|e| format!("{wasm_path}: {e}"))?;
-    sign_to(&wasm, flag(args, "--manifest").as_deref(), &load_key(key_path)?, out).map(|_| ())
+    let assets = match flag(args, "--assets") {
+        Some(folder) if !Path::new(&folder).is_dir() => return Err(format!("--assets {folder}: there is no such folder")),
+        Some(folder) => carried_in(Path::new(&folder))?,
+        None => Vec::new(),
+    };
+    sign_to(&wasm, flag(args, "--manifest").as_deref(), &assets, &load_key(key_path)?, out).map(|_| ())
 }
 
-/// Signs a module with `key` and writes its bundle to `out`.
-fn sign_to(wasm: &[u8], manifest_path: Option<&str>, key: &SigningKey, out: &str) -> Result<Manifest, String> {
+/// The pictures in a plugin's `assets` folder, by name, for its bundle to carry. A folder
+/// that is not there holds none, and a file whose name opens with a dot is passed over.
+fn carried_in(folder: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
+    use lounge_plugin_api::{valid_asset_name, MAX_ASSETS, MAX_ASSETS_BYTES, MAX_ASSET_BYTES};
+    let Ok(files) = std::fs::read_dir(folder) else { return Ok(Vec::new()) };
+    let mut carried = Vec::new();
+    for file in files.flatten() {
+        let name = file.file_name().to_string_lossy().into_owned();
+        let shown = file.path().display().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if !file.path().is_file() {
+            return Err(format!("{shown} is a folder: the pictures a bundle carries lie in {} itself", folder.display()));
+        }
+        if !valid_asset_name(&name) {
+            return Err(format!("{shown} can't be carried under that name: use lowercase letters, digits, dots, dashes and underscores, opening with a letter or a digit"));
+        }
+        let bytes = std::fs::read(file.path()).map_err(|e| format!("{shown}: {e}"))?;
+        if bytes.len() > MAX_ASSET_BYTES {
+            return Err(format!("{shown} is {} KB, and a carried picture is at most {} KB", bytes.len() / 1024, MAX_ASSET_BYTES / 1024));
+        }
+        let drawn = bytes.starts_with(b"\x89PNG\r\n\x1a\n") || bytes.starts_with(&[0xff, 0xd8, 0xff]) || (bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP");
+        if !drawn {
+            return Err(format!("{shown} is not a PNG, JPEG or WebP picture, which are the ones the TV draws"));
+        }
+        carried.push((name, bytes));
+    }
+    carried.sort();
+    let all: usize = carried.iter().map(|(_, bytes)| bytes.len()).sum();
+    if carried.len() > MAX_ASSETS || all > MAX_ASSETS_BYTES {
+        return Err(format!("{} holds {} pictures of {} KB together, and a bundle carries at most {MAX_ASSETS} of {} KB together", folder.display(), carried.len(), all / 1024, MAX_ASSETS_BYTES / 1024));
+    }
+    Ok(carried)
+}
+
+/// Each carried picture's name with the SHA-256 of its bytes, as the manifest lists them.
+fn listed(assets: &[(String, Vec<u8>)]) -> BTreeMap<String, String> {
+    use sha2::Digest;
+    assets.iter().map(|(name, bytes)| (name.clone(), hex::encode(sha2::Sha256::digest(bytes)))).collect()
+}
+
+/// Signs a module with `key` and writes its bundle to `out`, with the pictures in `assets`.
+fn sign_to(wasm: &[u8], manifest_path: Option<&str>, assets: &[(String, Vec<u8>)], key: &SigningKey, out: &str) -> Result<Manifest, String> {
     // The manifest comes from the module itself unless one is given; either way it must match.
     // It is written as the module wrote it, so a field this tool does not know stays in.
     let host = Host::new(Arc::new(RunServices::default()), Limits::default());
-    let written = host.manifest_json_of(&host.load("probe", Manifest::default(), wasm).map_err(explained)?).map_err(explained)?;
+    let mut written = host.manifest_json_of(&host.load("probe", Manifest::default(), wasm).map_err(explained)?).map_err(explained)?;
+    // The pictures are listed by the tool, whatever the module said of them, since the tool packs them.
+    if let Some(fields) = written.as_object_mut() {
+        fields.remove("assets");
+        if !assets.is_empty() {
+            fields.insert("assets".into(), serde_json::to_value(listed(assets)).map_err(|e| e.to_string())?);
+        }
+    }
     let reported: Manifest = serde_json::from_value(written.clone()).map_err(|e| e.to_string())?;
     let manifest_json = match manifest_path {
         Some(p) => {
             let bytes = std::fs::read(p).map_err(|e| format!("{p}: {e}"))?;
             let given: Manifest = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
             if given != reported {
-                return Err("manifest.json differs from what the module reports".into());
+                return Err("manifest.json differs from what the module reports and the pictures given".into());
             }
             bytes
         }
@@ -131,8 +185,9 @@ fn sign_to(wasm: &[u8], manifest_path: Option<&str>, key: &SigningKey, out: &str
     };
     reported.validate()?;
     let sig = key.sign(&Bundle::signed_bytes(&manifest_json, wasm));
-    Bundle::write(Path::new(out), &manifest_json, wasm, key.verifying_key().as_bytes(), &sig.to_bytes()).map_err(at(out))?;
-    println!("{out}: {} v{} ({} bytes of wasm), publisher {}", reported.id, reported.version, wasm.len(), hex::encode(key.verifying_key().as_bytes()));
+    Bundle::write_with(Path::new(out), &manifest_json, wasm, assets, key.verifying_key().as_bytes(), &sig.to_bytes()).map_err(at(out))?;
+    let carries = if assets.is_empty() { String::new() } else { format!(", {} pictures", assets.len()) };
+    println!("{out}: {} v{} ({} bytes of wasm{carries}), publisher {}", reported.id, reported.version, wasm.len(), hex::encode(key.verifying_key().as_bytes()));
     Ok(reported)
 }
 
@@ -145,19 +200,29 @@ fn inspect(args: &[String]) -> Result<(), String> {
     let shown = Manifest { icon: icon.or(b.manifest.icon.clone()), ..b.manifest.clone() };
     println!("{}", serde_json::to_string_pretty(&shown).map_err(|e| e.to_string())?);
     println!("publisher {}\nsignature ok, {} bytes of wasm", b.publisher_hex(), b.wasm.len());
+    for (name, bytes) in &b.assets {
+        println!("carries {name}, {} bytes", bytes.len());
+    }
     Ok(())
 }
 
 fn run(args: &[String]) -> Result<(), String> {
+    // The pictures the bundle carries are known for a crate and for a bundle, not for a bare module.
+    let mut carried: Option<BTreeMap<String, String>> = None;
     // A folder, or no file at all, is a plugin's crate to build first.
     let built = match args.first().filter(|a| !a.starts_with("--")) {
         Some(named) if !Path::new(named).is_dir() => named.clone(),
-        folder => author::build_wasm(Path::new(folder.map_or(".", String::as_str)))?.to_string_lossy().into_owned(),
+        folder => {
+            let folder = Path::new(folder.map_or(".", String::as_str));
+            carried = Some(listed(&carried_in(&folder.join("assets"))?));
+            author::build_wasm(folder)?.to_string_lossy().into_owned()
+        }
     };
     let path = &built;
     let (manifest, wasm) = if path.ends_with(".lgp") {
         let b = Bundle::read(Path::new(path)).map_err(at(path))?;
         b.verify().map_err(|e| e.to_string())?;
+        carried = Some(b.manifest.assets.clone());
         (Some(b.manifest), b.wasm)
     } else {
         (None, std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)
@@ -335,7 +400,7 @@ fn run(args: &[String]) -> Result<(), String> {
     })?;
     let elapsed = started.elapsed();
     let manifest = services.manifest.get().cloned().unwrap_or_default();
-    let artwork = check_artwork(&items, &manifest, &services, args.iter().any(|a| a == "--artwork"));
+    let artwork = check_artwork(&items, &manifest, carried.as_ref(), &services, args.iter().any(|a| a == "--artwork"));
     if args.iter().any(|a| a == "--json") {
         for line in services.logs.lock().iter() {
             eprintln!("log: {line}");
@@ -402,7 +467,7 @@ fn control_of(it: &Item) -> String {
 /// What the TV would make of the items' pictures: any from a host the plugin may not reach and,
 /// from fixtures or with `download`, any a tile could not show. Wallpapers are checked for their
 /// host only, since the TV takes larger pictures for them.
-fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, download: bool) -> Vec<String> {
+fn check_artwork(items: &[Item], manifest: &Manifest, carried: Option<&BTreeMap<String, String>>, services: &RunServices, download: bool) -> Vec<String> {
     // Each picture once, with the headers of the first item that names it, as the TV sends them.
     let mut urls: Vec<(&str, bool, BTreeMap<String, String>)> = Vec::new();
     for it in items {
@@ -421,6 +486,13 @@ fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, do
     let dir = std::env::temp_dir().join(format!("lgp-tool-art-{}", std::process::id()));
     let mut problems = Vec::new();
     for (url, wallpaper, headers) in &urls {
+        if let Some(name) = lounge_plugin_api::asset_named(url) {
+            // Whether the bundle carries it can be said only where its pictures are known.
+            if carried.is_some_and(|carried| !carried.contains_key(name)) {
+                problems.push(format!("  {url}: the bundle carries no picture of that name"));
+            }
+            continue;
+        }
         let Some(host) = host_of(url) else {
             problems.push(format!("  {}: not an address the TV can fetch", redact(url)));
             continue;
@@ -450,8 +522,9 @@ fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, do
         out.push(format!("artwork: {} of {} pictures would not show on the TV:", problems.len(), urls.len()));
         out.extend(problems);
     }
-    if !download && services.fixtures.is_none() {
-        out.push(format!("artwork: {} pictures not downloaded; --artwork fetches them as the TV would", urls.len()));
+    let fetched = urls.iter().filter(|(url, _, _)| lounge_plugin_api::asset_named(url).is_none()).count();
+    if !download && services.fixtures.is_none() && fetched > 0 {
+        out.push(format!("artwork: {fetched} pictures not downloaded; --artwork fetches them as the TV would"));
     }
     out
 }
@@ -713,6 +786,63 @@ mod tests {
         d
     }
 
+    #[test]
+    fn a_crate_s_pictures_are_packed_and_listed_as_the_tv_holds_them_to() {
+        let d = dir("assets");
+        let assets = d.join("assets");
+        std::fs::create_dir_all(&assets).unwrap();
+        let png = |shade: u8| [b"\x89PNG\r\n\x1a\n".as_slice(), &[shade; 40]].concat();
+        std::fs::write(assets.join("sun.png"), png(1)).unwrap();
+        std::fs::write(assets.join("rain.png"), png(2)).unwrap();
+        std::fs::write(assets.join(".DS_Store"), b"not a picture").unwrap();
+        let carried = carried_in(&assets).unwrap();
+        assert_eq!(carried.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["rain.png", "sun.png"]);
+        // A folder that is not there holds no pictures.
+        assert!(carried_in(&d.join("none")).unwrap().is_empty());
+
+        // The bundle lists each by the hash of its bytes, and the TV's reader takes it.
+        let says = r#"{"ok":{"id":"tv.example.sky","name":"Sky","version":"1"}}"#;
+        let wasm = wat::parse_str(format!(
+            r#"(module (memory (export "memory") 2) (data (i32.const 1024) "{m}")
+              (func (export "lg_alloc") (param i32) (result i32) (i32.const 70000))
+              (func (export "lg_free") (param i32 i32))
+              (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0))
+              (func (export "lg_manifest") (result i64) (i64.const {packed})))"#,
+            m = says.replace('"', "\\\""),
+            packed = (1024u64 << 32) | says.len() as u64,
+        ))
+        .unwrap();
+        let out = d.join("sky.lgp");
+        let key = SigningKey::from_bytes(&[5; 32]);
+        let manifest = sign_to(&wasm, None, &carried, &key, &out.to_string_lossy()).unwrap();
+        assert_eq!(manifest.assets, listed(&carried));
+        let bundle = Bundle::read(&out).unwrap();
+        bundle.verify().unwrap();
+        assert_eq!(bundle.assets, carried);
+
+        // A file the TV cannot draw, or one under a name it cannot keep, stops the build.
+        std::fs::write(assets.join("drawing.svg"), b"<svg/>").unwrap();
+        assert!(carried_in(&assets).unwrap_err().contains("not a PNG, JPEG or WebP"));
+        std::fs::remove_file(assets.join("drawing.svg")).unwrap();
+        std::fs::write(assets.join("Sun 2.png"), png(3)).unwrap();
+        assert!(carried_in(&assets).unwrap_err().contains("can't be carried under that name"));
+        std::fs::remove_file(assets.join("Sun 2.png")).unwrap();
+        std::fs::write(assets.join("big.png"), [b"\x89PNG\r\n\x1a\n".as_slice(), &vec![0; lounge_plugin_api::MAX_ASSET_BYTES]].concat()).unwrap();
+        assert!(carried_in(&assets).unwrap_err().contains("at most 512 KB"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_carried_picture_an_item_names_is_checked_where_the_bundle_s_are_known() {
+        let item = |logo: &str| Item { id: logo.into(), title: logo.into(), logo: Some(logo.into()), ..Default::default() };
+        let items = [item("asset:sun.png"), item("asset:moon.png")];
+        let carried: BTreeMap<String, String> = [("sun.png".to_string(), "a".repeat(64))].into();
+        let lines = check_artwork(&items, &Manifest::default(), Some(&carried), &RunServices::default(), false);
+        assert_eq!(lines, ["artwork: 1 of 2 pictures would not show on the TV:", "  asset:moon.png: the bundle carries no picture of that name"]);
+        // A bare module says nothing of what its bundle will carry, so nothing is said of them.
+        assert!(check_artwork(&items, &Manifest::default(), None, &RunServices::default(), false).is_empty());
+    }
+
     fn file_for(dir: &Path, url: &str, ext: &str) -> PathBuf {
         use sha2::Digest;
         dir.join(format!("{}.{ext}", hex::encode(sha2::Sha256::digest(url.as_bytes()))))
@@ -762,7 +892,7 @@ mod tests {
             item("not a url", ItemKind::Program),
             item("https://walls.other.com/w.jpg", ItemKind::Wallpaper),
         ];
-        let lines = check_artwork(&items, &manifest, &RunServices::default(), false);
+        let lines = check_artwork(&items, &manifest, None, &RunServices::default(), false);
         assert_eq!(lines[0], "artwork: 3 of 4 pictures would not show on the TV:");
         assert!(lines.iter().any(|l| l.contains("cdn.other.com is not in fetch_hosts") && !l.contains("secret")));
         assert!(lines.iter().any(|l| l.contains("walls.other.com is not in fetch_hosts")));

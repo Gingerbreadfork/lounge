@@ -960,8 +960,8 @@ msgstr "contiene demasiados archivos"
 
 #. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
 #: lounge-plugins/src/bundle.rs
-msgid "{file} is missing"
-msgstr "falta {file}"
+msgid "{file} is malformed"
+msgstr "{file} está mal formado"
 
 #. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
 #: lounge-plugins/src/bundle.rs
@@ -970,8 +970,8 @@ msgstr "{file} es demasiado grande"
 
 #. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
 #: lounge-plugins/src/bundle.rs
-msgid "{file} is malformed"
-msgstr "{file} está mal formado"
+msgid "{file} is missing"
+msgstr "falta {file}"
 
 #. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
 #: lounge-plugins/src/bundle.rs

@@ -38,3 +38,5 @@ rusqlite.workspace = true
 image = { workspace = true }
 wat = "1"
 ed25519-dalek.workspace = true
+sha2.workspace = true
+hex.workspace = true

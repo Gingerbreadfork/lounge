@@ -1162,3 +1162,73 @@ fn a_plugin_that_asks_is_told_what_the_person_did_to_its_own_items() {
     // Neither the one that did not ask nor the one with nothing to hear with has a line for it.
     assert!(told(unasked).is_empty() && told(deaf).is_empty());
 }
+
+#[test]
+fn a_picture_the_bundle_carries_is_shown_with_no_address_to_fetch() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    // A small picture of one colour, as a PNG file.
+    let png = |shade: u8| {
+        let mut bytes = Vec::new();
+        image::RgbaImage::from_pixel(64, 64, image::Rgba([shade, 120, 40, 255])).write_to(&mut std::io::Cursor::new(&mut bytes), image::ImageFormat::Png).unwrap();
+        bytes
+    };
+    let hash = |bytes: &[u8]| {
+        use sha2::Digest;
+        hex::encode(sha2::Sha256::digest(bytes))
+    };
+    let items = r#"[{"id":"today","title":"5° today","row":"sky","logo":"asset:sun.png"},
+        {"id":"later","title":"3° later","row":"sky","logo":"asset:cloud.png"}]"#;
+    let install = |version: &str, sun: &[u8]| {
+        let manifest = format!(
+            r#"{{"id":"{ID}","name":"Sky","version":"{version}","kinds":["content"],"fetch_hosts":[],"rows":[{{"id":"sky","title":"Sky","style":"compact"}}],"assets":{{"sun.png":"{}"}}}}"#,
+            hash(sun)
+        );
+        let wasm = module(&manifest, items, "[]");
+        use ed25519_dalek::{Signer, SigningKey};
+        let key = SigningKey::from_bytes(&[7; 32]);
+        let sig = key.sign(&lounge_plugins::bundle::Bundle::signed_bytes(manifest.as_bytes(), &wasm));
+        let path = dir.path().join("sky.lgp");
+        lounge_plugins::bundle::Bundle::write_with(&path, manifest.as_bytes(), &wasm, &[("sun.png".to_string(), sun.to_vec())], &key.verifying_key().to_bytes(), &sig.to_bytes()).unwrap();
+        core.install_plugin(path.to_string_lossy().into_owned(), false).unwrap();
+    };
+    let carried = dir.path().join("data").join("plugins").join(ID).join("assets");
+    let kept = || std::fs::read_dir(&carried).unwrap().flatten().map(|f| f.file_name().to_string_lossy().into_owned()).collect::<Vec<_>>();
+    let tiles = || core.snapshot().rows.into_iter().find(|r| r.title == "Sky").map(|r| r.tiles).unwrap_or_default();
+
+    install("1", &png(200));
+    assert_eq!(kept(), [hash(&png(200))]);
+    core.set_plugin_enabled(ID.into(), true);
+    // The picture the bundle carries is drawn, and one it does not carry is a tile without one.
+    wait_for("the picture", || tiles().iter().any(|t| t.icon_path.is_some()));
+    let shown = tiles();
+    assert!(shown.iter().any(|t| t.title == "5° today" && t.icon_path.is_some()) && shown.iter().any(|t| t.title == "3° later" && t.icon_path.is_none()), "{shown:?}");
+
+    let log = core.plugin_log(ID.into());
+    assert!(log.iter().any(|line| line.contains("1 pictures named with asset: are not among those the bundle carries")), "{log:?}");
+
+    // An update with another picture under the same name shows the new one. The one before
+    // stays for the tiles that still name it, and goes at the update after.
+    let icon_of = || tiles().into_iter().find(|t| t.title == "5° today").and_then(|t| t.icon_path);
+    let first = icon_of();
+    install("2", &png(10));
+    let mut both = kept();
+    both.sort();
+    let mut expected = [hash(&png(200)), hash(&png(10))];
+    expected.sort();
+    assert_eq!(both, expected);
+    wait_for("the new picture", || icon_of().is_some_and(|icon| Some(&icon) != first.as_ref()));
+    install("3", &png(10));
+    assert_eq!(kept(), [hash(&png(10))]);
+}
+

@@ -172,6 +172,11 @@ pub struct Manifest {
     /// person's own words. Nothing of the TV is sent with it and no tools are offered.
     #[serde(default, skip_serializing_if = "is_false")]
     pub answers_alone: bool,
+    /// The pictures the bundle carries, each by its file name with the SHA-256 of its bytes as
+    /// hex. `lgp-tool` fills it in from the plugin's `assets` folder, and an item shows one by
+    /// naming it as `asset:<name>` where a picture's address goes.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub assets: BTreeMap<String, String>,
     /// Whether the plugin is told what the person marks as watched or hides among its items,
     /// to pass on to its service. The plugin's page says so.
     #[serde(default, skip_serializing_if = "is_false")]
@@ -196,6 +201,36 @@ fn is_zero(n: &u32) -> bool {
 
 /// The shortest interval `refresh_seconds` may ask for.
 pub const MIN_REFRESH_SECONDS: u32 = 15;
+
+/// How an item names a picture its plugin's bundle carries, in place of an address.
+pub const ASSET_SCHEME: &str = "asset:";
+/// Most pictures a bundle may carry, the most bytes of one, and of all of them together.
+pub const MAX_ASSETS: usize = 64;
+pub const MAX_ASSET_BYTES: usize = 512 * 1024;
+pub const MAX_ASSETS_BYTES: usize = 4 * 1024 * 1024;
+
+/// Whether `name` can name a carried picture: up to 64 lowercase letters, digits, dots, dashes
+/// and underscores, opening with a letter or a digit. It is also a file's name on the TV.
+pub fn valid_asset_name(name: &str) -> bool {
+    let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit();
+    name.len() <= 64 && name.starts_with(plain) && name.chars().all(|c| plain(c) || matches!(c, '.' | '-' | '_')) && !name.contains("..")
+}
+
+/// Whether `hash` is a SHA-256 as a manifest lists it: 64 lowercase hex digits. It is also a
+/// file's name on the TV.
+pub fn valid_asset_hash(hash: &str) -> bool {
+    hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+/// What an item puts where a picture's address goes to show the carried picture `name`.
+pub fn asset(name: &str) -> String {
+    format!("{ASSET_SCHEME}{name}")
+}
+
+/// The name of the carried picture `picture` asks for, when it names one and not an address.
+pub fn asset_named(picture: &str) -> Option<&str> {
+    picture.strip_prefix(ASSET_SCHEME)
+}
 
 /// The most bytes a plugin's icon may be as a PNG file.
 pub const MAX_ICON_BYTES: usize = 64 * 1024;
@@ -385,6 +420,17 @@ impl Manifest {
         }
         if let Some(icon) = &self.icon {
             icon_bytes(icon)?;
+        }
+        if self.assets.len() > MAX_ASSETS {
+            return Err(format!("the bundle carries {} pictures, and at most {MAX_ASSETS} may be carried", self.assets.len()));
+        }
+        for (name, hash) in &self.assets {
+            if !valid_asset_name(name) {
+                return Err(format!("{name:?} can't name a carried picture: use lowercase letters, digits, dots, dashes and underscores, opening with a letter or a digit"));
+            }
+            if !valid_asset_hash(hash) {
+                return Err(format!("the carried picture {name:?} is listed without the SHA-256 of its bytes"));
+            }
         }
         for app in &self.for_apps {
             if !app.contains('.') || !app.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_') {
@@ -1864,6 +1910,23 @@ mod version_tests {
         assert!(days(serde_json::json!({"min": 5, "max": 1})).validate().unwrap_err().contains("min above its max"));
         assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "30"})).validate().unwrap_err().contains("within its min and max"));
         assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "7.0"})).validate().is_err());
+    }
+
+    #[test]
+    fn a_bundle_s_pictures_are_listed_by_name_with_what_they_hash_to() {
+        let hash = "a".repeat(64);
+        let carrying = |name: &str, hash: &str| manifest(&serde_json::json!({"id": "tv.example.art", "name": "Art", "version": "1", "assets": {name: hash}}).to_string()).validate();
+        assert_eq!(carrying("sun.png", &hash), Ok(()));
+        assert_eq!(carrying("clear-day_2x.webp", &hash), Ok(()));
+        for name in ["", "Sun.png", "../sun.png", "a/b.png", ".hidden", "sun..png", "sun png", &"x".repeat(65)] {
+            assert!(carrying(name, &hash).is_err(), "{name:?}");
+        }
+        for bad in ["", "abc", &"A".repeat(64), &"g".repeat(64)] {
+            assert!(carrying("sun.png", bad).unwrap_err().contains("SHA-256"), "{bad:?}");
+        }
+        let many: BTreeMap<String, String> = (0..=MAX_ASSETS).map(|n| (format!("p{n}.png"), hash.clone())).collect();
+        assert!(Manifest { id: "tv.example.art".into(), name: "Art".into(), version: "1".into(), assets: many, ..Default::default() }.validate().unwrap_err().contains("at most 64"));
+        assert_eq!((asset_named(&asset("sun.png")), asset_named("https://a/sun.png")), (Some("sun.png"), None));
     }
 
     #[test]

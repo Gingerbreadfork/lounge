@@ -742,10 +742,34 @@ impl PluginManager {
         if let (Some(name), Some(png)) = (&icon_name, &icon) {
             files.push((name.clone(), png));
         }
+        // The bundle's pictures go in first, each under its hash, so the module that is there
+        // now still finds its own.
+        let carried = dir.join("assets");
+        if !bundle.assets.is_empty() {
+            std::fs::create_dir_all(&carried).map_err(not_kept)?;
+        }
+        for (name, bytes) in &bundle.assets {
+            let Some(hash) = bundle.manifest.assets.get(name) else { continue };
+            // One cut short by a loss of power is written again.
+            let whole = std::fs::metadata(carried.join(hash)).is_ok_and(|kept| kept.len() == bytes.len() as u64);
+            if !whole {
+                let fresh = carried.join(format!("{hash}.new"));
+                std::fs::write(&fresh, bytes).map_err(not_kept)?;
+                std::fs::rename(&fresh, carried.join(hash)).map_err(not_kept)?;
+            }
+        }
         for (name, bytes) in &files {
             let fresh = dir.join(format!("{name}.new"));
             std::fs::write(&fresh, bytes).map_err(not_kept)?;
             std::fs::rename(&fresh, dir.join(name)).map_err(not_kept)?;
+        }
+        // Pictures of the version before stay until the update after this one, since tiles
+        // from its last refresh still name them.
+        let named = |hash: &str| bundle.manifest.assets.values().chain(installed.iter().flat_map(|prev| prev.assets.values())).any(|kept| kept == hash);
+        for old in std::fs::read_dir(&carried).into_iter().flatten().flatten() {
+            if !named(&old.file_name().to_string_lossy()) {
+                let _ = std::fs::remove_file(old.path());
+            }
         }
         // The icons of the versions before this one go.
         for old in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
@@ -885,6 +909,13 @@ impl PluginManager {
         let permitted = |host: &str| host_permitted(&entry.manifest, host, &setting);
         let budget = ArtBudget { downloads: ART_DOWNLOADS, bytes: ART_BYTES, deadline: Instant::now() + ART_TIME };
         let (ready, skipped) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
+        let (ready, unlisted, missing) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
+        if unlisted > 0 {
+            notes.push(format!("{unlisted} pictures named with asset: are not among those the bundle carries"));
+        }
+        if missing > 0 {
+            notes.push(format!("{missing} pictures the bundle carries are not on this TV; install the plugin again to put them there"));
+        }
         if skipped > 0 {
             notes.push(format!("{skipped} pictures were not downloaded this time; they come with later refreshes"));
         }
@@ -1027,6 +1058,7 @@ impl PluginManager {
                         }
                         let budget = ArtBudget { downloads: SEARCH_LIMIT as usize, bytes: 24 * 1024 * 1024, deadline };
                         let (ready, _) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
+                        let (ready, _, _) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
                         Some(SearchGroup { plugin: entry.id.clone(), plugin_name: entry.manifest.name.clone(), items: ready })
                     })
                 })
@@ -1123,6 +1155,34 @@ fn with_artwork(fetcher: &Fetcher, permitted: &(dyn Fn(&str) -> bool + Sync), di
         .map(|item| ReadyItem { poster: path(&item.poster), thumbnail: path(&item.thumbnail), logo: path(&item.logo), item })
         .collect();
     (ready, skipped_by_count + left_out.into_inner())
+}
+
+/// Gives each item that names a picture its plugin's bundle carries the file that picture was
+/// installed as, and counts the pictures named that the bundle does not list and those whose
+/// file is not there. Either stays without a picture.
+fn with_carried(plugin_dir: Option<PathBuf>, manifest: &Manifest, mut ready: Vec<ReadyItem>) -> (Vec<ReadyItem>, usize, usize) {
+    let carried = plugin_dir.map(|dir| dir.join("assets"));
+    let (mut unlisted, mut missing) = (HashSet::new(), HashSet::new());
+    let mut file = |named: &Option<String>| {
+        let name = lounge_plugin_api::asset_named(named.as_deref()?)?;
+        // A manifest stored by a Lounge that did not check it may list anything as a hash.
+        let Some(hash) = manifest.assets.get(name).filter(|hash| lounge_plugin_api::valid_asset_hash(hash)) else {
+            unlisted.insert(name.to_string());
+            return None;
+        };
+        let path = carried.as_ref()?.join(hash);
+        if !path.is_file() {
+            missing.insert(name.to_string());
+            return None;
+        }
+        Some(path.to_string_lossy().into_owned())
+    };
+    for r in &mut ready {
+        r.poster = r.poster.take().or_else(|| file(&r.item.poster));
+        r.thumbnail = r.thumbnail.take().or_else(|| file(&r.item.thumbnail));
+        r.logo = r.logo.take().or_else(|| file(&r.item.logo));
+    }
+    (ready, unlisted.len(), missing.len())
 }
 
 /// Remove downloads the latest refresh no longer names, and temporary files left by a crash.
@@ -2441,6 +2501,27 @@ mod tests {
         assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 9));
         plugins.forget_word("p");
         assert!(plugins.untold.lock().get("p").is_none());
+    }
+
+    #[test]
+    fn a_carried_picture_is_only_ever_a_file_in_the_plugin_s_own_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let carried = dir.path().join("p").join("assets");
+        std::fs::create_dir_all(&carried).unwrap();
+        let (sun, gone) = ("a".repeat(64), "b".repeat(64));
+        std::fs::write(carried.join(&sun), b"picture").unwrap();
+        let outside = dir.path().join("private.img");
+        std::fs::write(&outside, b"another plugin's picture").unwrap();
+        let listed = |pairs: &[(&str, &str)]| Manifest { assets: pairs.iter().map(|(name, hash)| (name.to_string(), hash.to_string())).collect(), ..Default::default() };
+        let named = |logo: &str| ReadyItem { item: ApiItem { id: logo.into(), logo: Some(logo.into()), ..Default::default() }, poster: None, thumbnail: None, logo: None };
+        let items = || vec![named("asset:sun.png"), named("asset:gone.png"), named("asset:away.png"), named("asset:up.png"), named("asset:unknown.png"), named("asset:unknown.png")];
+        // A manifest kept by a Lounge that did not check it may list a path where a hash goes.
+        let manifest = listed(&[("sun.png", &sun), ("gone.png", &gone), ("away.png", &outside.to_string_lossy()), ("up.png", "../../private.img")]);
+        let (ready, unlisted, missing) = with_carried(Some(dir.path().join("p")), &manifest, items());
+        assert_eq!(ready.iter().map(|r| r.logo.clone()).collect::<Vec<_>>(), [Some(carried.join(&sun).to_string_lossy().into_owned()), None, None, None, None, None]);
+        assert_eq!((unlisted, missing), (3, 1));
+        // A bundle that carries nothing shows nothing for the name.
+        assert_eq!(with_carried(Some(dir.path().join("p")), &Manifest::default(), items()).1, 5);
     }
 
     #[test]

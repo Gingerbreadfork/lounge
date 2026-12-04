@@ -160,14 +160,15 @@ pub fn build_wasm(folder: &Path) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("{} built no plugin module. Its [lib] needs crate-type = [\"cdylib\", \"rlib\"].", cargo_toml.display()))
 }
 
-/// Builds the crate in `folder` and writes its signed bundle beside its Cargo.toml.
+/// Builds the crate in `folder` and writes its signed bundle beside its Cargo.toml, carrying
+/// the pictures in the crate's `assets` folder.
 fn bundle_of(folder: &Path, args: &[String]) -> Result<PathBuf, String> {
     let key = signing_key(args)?;
     let module = build_wasm(folder)?;
     let wasm = std::fs::read(&module).map_err(|e| format!("{}: {e}", module.display()))?;
     let file = Path::new(module.file_stem().unwrap_or_default()).with_extension("lgp");
     let out = if folder == Path::new(".") { file } else { folder.join(file) };
-    sign_to(&wasm, None, &key, &out.to_string_lossy())?;
+    sign_to(&wasm, None, &crate::carried_in(&folder.join("assets"))?, &key, &out.to_string_lossy())?;
     Ok(out)
 }
 

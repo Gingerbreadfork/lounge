@@ -1,17 +1,20 @@
 //! `.lgp` bundles: a zip with `manifest.json`, `plugin.wasm`, `publisher.pub` (Ed25519 public
 //! key, 32 bytes or 64 hex chars) and `signature.sig` (64 bytes or 128 hex chars) over
 //! [`Bundle::signed_bytes`]. The publisher key is pinned on first install; an update whose key
-//! differs is refused by the installer.
+//! differs is refused by the installer. Pictures the plugin carries are under `assets/`, each
+//! held to the hash the signed manifest lists for it.
 
-use crate::{api::Manifest, PluginError, Result};
+use crate::api::{self, Manifest};
+use crate::{PluginError, Result};
+use sha2::Digest;
 use lounge_words::t;
 use ed25519_dalek::{Signature, VerifyingKey};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::Path;
 
 const MAGIC: &[u8] = b"lounge-plugin-v1\0";
-/// Most files a bundle may list; it needs four.
-const MAX_ENTRIES: u16 = 16;
+/// Most files a bundle may list: the four it needs and the pictures it may carry, with a few to spare.
+const MAX_ENTRIES: u16 = 16 + api::MAX_ASSETS as u16;
 
 pub struct Bundle {
     pub manifest: Manifest,
@@ -19,6 +22,8 @@ pub struct Bundle {
     pub wasm: Vec<u8>,
     pub publisher: [u8; 32],
     pub signature: [u8; 64],
+    /// The pictures the manifest lists, each by its name, with bytes that hash as listed.
+    pub assets: Vec<(String, Vec<u8>)>,
 }
 
 impl Bundle {
@@ -37,7 +42,24 @@ impl Bundle {
         let signature = key_bytes::<64>(&entry(&mut zip, "signature.sig", 256)?, "signature.sig")?;
         let manifest: Manifest = serde_json::from_slice(&manifest_json)?;
         manifest.validate().map_err(PluginError::Manifest)?;
-        Ok(Bundle { manifest, manifest_json, wasm, publisher, signature })
+        // Only what the manifest lists is read, and only as the bytes it was signed with.
+        let mut assets = Vec::new();
+        let mut carried = 0;
+        for (name, hash) in &manifest.assets {
+            let file = format!("assets/{name}");
+            let bytes = entry(&mut zip, &file, api::MAX_ASSET_BYTES)?;
+            carried += bytes.len();
+            if hex::encode(sha2::Sha256::digest(&bytes)) != *hash {
+                // Translators: {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+                return Err(PluginError::Bundle(t!("{file} is malformed", file = file)));
+            }
+            if carried > api::MAX_ASSETS_BYTES {
+                // Translators: {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+                return Err(PluginError::Bundle(t!("{file} is too large", file = "assets")));
+            }
+            assets.push((name.clone(), bytes));
+        }
+        Ok(Bundle { manifest, manifest_json, wasm, publisher, signature, assets })
     }
 
     /// Verify the Ed25519 signature over the manifest and module.
@@ -64,8 +86,13 @@ impl Bundle {
         hex::encode(self.publisher)
     }
 
-    /// Write a bundle; used by the `lgp` tool.
+    /// Write a bundle that carries no pictures.
     pub fn write(path: &Path, manifest_json: &[u8], wasm: &[u8], publisher: &[u8; 32], signature: &[u8; 64]) -> Result<()> {
+        Self::write_with(path, manifest_json, wasm, &[], publisher, signature)
+    }
+
+    /// Write a bundle with the pictures its manifest lists; used by the `lgp` tool.
+    pub fn write_with(path: &Path, manifest_json: &[u8], wasm: &[u8], assets: &[(String, Vec<u8>)], publisher: &[u8; 32], signature: &[u8; 64]) -> Result<()> {
         let file = std::fs::File::create(path)?;
         let mut zip = zip::ZipWriter::new(file);
         let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
@@ -79,6 +106,11 @@ impl Bundle {
         zip.write_all(hex::encode(publisher).as_bytes())?;
         zip.start_file("signature.sig", stored).map_err(z)?;
         zip.write_all(hex::encode(signature).as_bytes())?;
+        // A picture is packed already, so it is stored as it is.
+        for (name, bytes) in assets {
+            zip.start_file(format!("assets/{name}"), stored).map_err(z)?;
+            zip.write_all(bytes)?;
+        }
         zip.finish().map_err(z)?;
         Ok(())
     }
@@ -153,12 +185,50 @@ mod tests {
         assert!(matches!(tampered.verify(), Err(PluginError::Signature)));
     }
 
+    /// Writes a bundle whose manifest lists `listed`, each by name with the bytes it says it
+    /// has, and whose zip holds `packed`.
+    fn carrying(dir: &Path, listed: &[(&str, &[u8])], packed: &[(&str, &[u8])]) -> std::path::PathBuf {
+        let path = dir.join("art.lgp");
+        let key = SigningKey::from_bytes(&[7u8; 32]);
+        let assets: std::collections::BTreeMap<String, String> = listed.iter().map(|(name, bytes)| (name.to_string(), hex::encode(sha2::Sha256::digest(bytes)))).collect();
+        let manifest = serde_json::to_vec(&serde_json::json!({"id": "tv.lounge.art", "name": "Art", "version": "1", "assets": assets})).unwrap();
+        let wasm = b"\0asm\x01\0\0\0";
+        let sig = key.sign(&Bundle::signed_bytes(&manifest, wasm));
+        let packed: Vec<(String, Vec<u8>)> = packed.iter().map(|(name, bytes)| (name.to_string(), bytes.to_vec())).collect();
+        Bundle::write_with(&path, &manifest, wasm, &packed, key.verifying_key().as_bytes(), &sig.to_bytes()).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_bundle_carries_the_pictures_its_manifest_lists_and_no_others() {
+        let dir = tempfile::tempdir().unwrap();
+        let (sun, rain): (&[u8], &[u8]) = (b"sun's bytes", b"rain's bytes");
+        // A file the manifest does not list is not read, since nothing signed vouches for it.
+        let b = Bundle::read(&carrying(dir.path(), &[("sun.png", sun), ("rain.png", rain)], &[("sun.png", sun), ("rain.png", rain), ("stray.png", b"x")])).unwrap();
+        b.verify().unwrap();
+        assert_eq!(b.assets, [("rain.png".to_string(), rain.to_vec()), ("sun.png".to_string(), sun.to_vec())]);
+        let refused = |listed: &[(&str, &[u8])], packed: &[(&str, &[u8])]| match Bundle::read(&carrying(dir.path(), listed, packed)) {
+            Err(PluginError::Bundle(why)) => why,
+            _ => panic!("the bundle was read"),
+        };
+        // One swapped for other bytes, or left out, stops the install.
+        assert!(refused(&[("sun.png", sun)], &[("sun.png", rain)]).contains("assets/sun.png is malformed"));
+        assert!(refused(&[("sun.png", sun)], &[]).contains("assets/sun.png is missing"));
+        // Each has a size it may be, and so do all of them together.
+        let large = vec![7u8; api::MAX_ASSET_BYTES + 1];
+        assert!(refused(&[("big.png", &large)], &[("big.png", &large)]).contains("assets/big.png is too large"));
+        let full = vec![7u8; api::MAX_ASSET_BYTES];
+        let many: Vec<(String, Vec<u8>)> = (0..9).map(|n| (format!("p{n}.png"), [full.as_slice(), &[n]].concat()[1..].to_vec())).collect();
+        let many: Vec<(&str, &[u8])> = many.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
+        assert!(refused(&many, &many).contains("assets is too large"));
+    }
+
     #[test]
     fn a_bundle_listing_too_many_files_is_refused_before_it_is_opened() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("many.lgp");
         let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
-        for i in 0..20 {
+        for i in 0..MAX_ENTRIES + 4 {
             zip.start_file(format!("f{i}"), zip::write::SimpleFileOptions::default()).unwrap();
         }
         zip.finish().unwrap();

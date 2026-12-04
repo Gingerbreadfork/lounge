@@ -322,12 +322,13 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
 | `told` | `true` for a plugin that passes on to its service what the person marks as watched or hides among its items. Without it the plugin is told nothing. Its page says so to the person. See [What the person did](#what-the-person-did). |
 | `min_lounge` | The oldest Lounge the plugin runs on, such as `"1.2"`. A TV with an older one refuses the install and says which version is needed. Leave it out for a plugin that runs on any. See [Older and newer Lounges](#older-and-newer-lounges). |
+| `assets` | The pictures the bundle carries, each file's name with the SHA-256 of its bytes. `lgp-tool` fills it in from the `assets` folder, so leave it out of `Plugin::manifest()`. See [Items](#items). |
 | `icon` | The plugin's own icon, shown beside its name in the TV's list of plugins: a square PNG from 64 to 512 pixels a side and at most 64 KB, as base64. `icon: sdk::icon!("icon.png")` reads the file beside `Cargo.toml`. Without one the TV shows the icon of an app in `for_apps`, or a glyph for what the plugin brings. |
 | `sent_to` | For a plugin with more than one server: which address setting each `password` is sent to, as `{"sonarr_key": "sonarr"}`. A password named here is forgotten only when that address moves to another host; one not named is forgotten when any address does. |
 
 The manifest ships as `manifest.json` in the bundle and is also returned by `lg_manifest`;
-the installer refuses a bundle where the two disagree. The SDK writes both from
-`Plugin::manifest()`. Write it with `..Default::default()` after the fields you set, so a field
+the installer refuses a bundle where the two disagree on `id` or `version`. The SDK writes both
+from `Plugin::manifest()`, and `lgp-tool` adds `assets` to the one in the bundle. Write it with `..Default::default()` after the fields you set, so a field
 a later SDK adds does not stop your plugin building.
 
 ### Older and newer Lounges
@@ -452,6 +453,24 @@ item's headers are the ones sent. A picture already downloaded is not asked for 
 its headers are now, so an address that means another picture for another account, such as
 one ending in `/me/avatar`, wants something in it that tells the accounts apart. A Lounge that
 does not know `picture_headers` fetches without them.
+
+A picture that is the plugin's own, such as a symbol for each kind of weather, comes in the
+bundle. Put the file in an `assets` folder beside `Cargo.toml` and `lgp-tool build` carries it.
+An item shows it by naming it where an address goes:
+
+```rust
+logo: Some(sdk::asset("sun.png")),
+```
+
+That is `asset:sun.png` on the wire, and it works for `poster`, `thumbnail` and `logo`, in a
+refresh and in a search. The TV draws it from the installed plugin, with no host to list and
+nothing to fetch. A bundle carries up to 64 pictures, each of at most 512 KB and 4 MB together,
+and `lgp-tool` packs PNG, JPEG and WebP files. A name is up to 64 lowercase letters, digits,
+dots, dashes and underscores, opens with a letter or a digit and has no two dots together.
+`lgp-tool run` says when an item names one the bundle does not carry, which the TV shows as a
+tile without a picture and notes in the plugin's log. Lounge 0.9.8 and older show no carried
+picture, and 0.9.8 refuses a bundle that carries more than twelve. A plugin installed there
+has its pictures once it is installed again on a newer Lounge.
 
 **Channels.** A `channel` item carries `channel_id`, `channel_name` and `channel_number`;
 `schedule` items name the same `channel_id` with `start_ms` and `end_ms`. A `schedule` item needs
@@ -852,7 +871,10 @@ every fetch fails, so parsing is still best kept in functions that take strings 
 
 A `.lgp` is a zip with `manifest.json`, `plugin.wasm`, `publisher.pub` (an Ed25519 public key,
 32 bytes or 64 hex characters) and `signature.sig` (64 bytes or 128 hex characters) over
-`"lounge-plugin-v1\0"`, the length-prefixed manifest, then the length-prefixed module.
+`"lounge-plugin-v1\0"`, the length-prefixed manifest, then the length-prefixed module. A
+picture the bundle carries is a file under `assets/`, and the manifest's `assets` lists it by
+name with the SHA-256 of its bytes as hex, which is how the signature covers it. One that does
+not hash as listed stops the install, and a file the manifest does not list is passed over.
 
 `lgp-tool build` and `install` sign with the key at `~/.config/lounge/publisher.key`, which they
 make the first time, readable only by you; `--key` or `LOUNGE_PUBLISHER_KEY` names another file.
@@ -860,7 +882,8 @@ make the first time, readable only by you; `--key` or `LOUNGE_PUBLISHER_KEY` nam
 the key private and back it up. The TV pins your
 public key the first time it installs your plugin and refuses a later bundle signed by any other
 key, so a new key means your users have to remove and reinstall. `lgp-tool bundle` signs a
-module built some other way, such as one in another language, and `lgp-tool inspect` verifies a
+module built some other way, such as one in another language, with `--assets folder` for its
+pictures, and `lgp-tool inspect` verifies a
 bundle and prints its manifest. Installing a bundle with the same `id`
 again is an update: the module and manifest are replaced, settings and the key-value store are
 kept, and the plugin refreshes. An update must not carry an older `version`, which is compared
@@ -889,6 +912,7 @@ no longer asks for it.
 | Play headers | 16 per action, a name and its value up to 4 KB together |
 | Picture headers | 16 per item, a name and its value up to 4 KB together |
 | Icon | a square PNG, 64 to 512 pixels a side, 64 KB |
+| Carried pictures | 64 per bundle, each of 512 KB, 4 MB together |
 | Settings | 24 options to a choice, each a value and a label of up to 32 characters |
 | Screensavers | 8 per plugin, each a program of up to 32 KB with up to 24 uniforms of up to 16 numbers |
 
