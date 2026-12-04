@@ -2,7 +2,7 @@
 //! core-wasm ABI, shared by the host (`lounge-plugins`) and the SDK (`plugins/sdk`).
 //!
 //! A plugin exports `memory`, `lg_alloc`, `lg_free`, `lg_manifest`, `lg_refresh` and optionally
-//! `lg_search`, `lg_resolve` and `lg_sheet`. Strings cross as UTF-8 JSON in linear memory, a `(ptr, len)` pair
+//! `lg_search`, `lg_resolve`, `lg_sheet`, `lg_chat` and `lg_told`. Strings cross as UTF-8 JSON in linear memory, a `(ptr, len)` pair
 //! packed into one `i64` as `ptr << 32 | len`. The host writes into memory from the plugin's
 //! `lg_alloc`; memory the plugin returns is freed with `lg_free`. Host functions live in the
 //! `lounge` import module.
@@ -88,6 +88,7 @@ pub mod exports {
     pub const RESOLVE: &str = "lg_resolve";
     pub const SHEET: &str = "lg_sheet";
     pub const CHAT: &str = "lg_chat";
+    pub const TOLD: &str = "lg_told";
 }
 
 pub mod imports {
@@ -171,6 +172,10 @@ pub struct Manifest {
     /// person's own words. Nothing of the TV is sent with it and no tools are offered.
     #[serde(default, skip_serializing_if = "is_false")]
     pub answers_alone: bool,
+    /// Whether the plugin is told what the person marks as watched or hides among its items,
+    /// to pass on to its service. The plugin's page says so.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub told: bool,
     /// The oldest Lounge the plugin runs on, such as "1.2". A TV with an older one refuses to
     /// install it and says which version it needs. None means any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -971,6 +976,32 @@ pub struct Action {
     /// A sentence to show once the press has worked, for something with nothing to see.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub say: Option<String>,
+}
+
+/// Something the person did in Lounge to one of the plugin's items, which the plugin may want
+/// its service to know.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Told {
+    pub what: Deed,
+    /// The item's `id`, as the plugin published it.
+    pub item: String,
+}
+
+/// What was done to an item. One this SDK does not know reads as [Deed::Unknown].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Deed {
+    /// Marked as watched, which takes it out of Continue watching until it is watched some more.
+    Watched,
+    /// The mark taken off again.
+    Unwatched,
+    /// Hidden from every row.
+    Hidden,
+    /// Shown again after being hidden.
+    Shown,
+    #[default]
+    #[serde(other)]
+    Unknown,
 }
 
 /// The headers of `given` that are sent on: those with a name of plain token characters and a
@@ -1833,6 +1864,14 @@ mod version_tests {
         assert!(days(serde_json::json!({"min": 5, "max": 1})).validate().unwrap_err().contains("min above its max"));
         assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "30"})).validate().unwrap_err().contains("within its min and max"));
         assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "7.0"})).validate().is_err());
+    }
+
+    #[test]
+    fn what_the_person_did_is_told_in_a_word_and_an_id() {
+        let told = Told { what: Deed::Watched, item: "ep:42".into() };
+        assert_eq!(serde_json::to_string(&told).unwrap(), r#"{"what":"watched","item":"ep:42"}"#);
+        let later: Told = serde_json::from_str(r#"{"what":"rated","item":"ep:42","stars":4}"#).unwrap();
+        assert_eq!(later, Told { what: Deed::Unknown, item: "ep:42".into() });
     }
 
     #[test]

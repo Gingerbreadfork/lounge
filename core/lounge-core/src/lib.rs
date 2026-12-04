@@ -337,6 +337,10 @@ pub struct PluginInfo {
     #[serde(default)]
     #[uniffi(default = false)]
     pub answers_alone: bool,
+    /// Whether the plugin is told what the person marks as watched or hides among its items.
+    #[serde(default)]
+    #[uniffi(default = false)]
+    pub told: bool,
     /// The plugin's own icon as a PNG file on the TV, for one whose manifest carries an icon.
     #[serde(skip_serializing)]
     #[uniffi(default = None)]

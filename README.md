@@ -349,7 +349,7 @@ rows of its own, and a tile can be a control that says its state, with a panel t
 
 The TV pins each publisher's key when you install a plugin and refuses an update signed by
 anyone else. Plugins built into the APK are vouched for by the APK itself. Any language that
-targets core WebAssembly will do: the interface is eight imports and seven exports with JSON in
+targets core WebAssembly will do: the interface is eight imports and nine exports with JSON in
 between.
 
 <p align="center">

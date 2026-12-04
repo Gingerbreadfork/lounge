@@ -81,8 +81,8 @@ export type Layout = {
   /** The apps that go by a name the person gave them, each by its package with its own name. */
   renamedApps: Record<string, string>;
 };
-/** A change to the layout. `groups` holds only the groups changed, `newGroups` those made and `deletedGroups` the ids of those deleted. */
-export type LayoutPatch = Partial<Layout> & { newGroups?: GroupRef[]; deletedGroups?: string[]; appNames?: Record<string, string> };
+/** A change to the layout. `hide` and `show` name the items hidden and shown again, `groups` holds only the groups changed, `newGroups` those made and `deletedGroups` the ids of those deleted. */
+export type LayoutPatch = Partial<Omit<Layout, 'hidden'>> & { hide?: string[]; show?: string[]; newGroups?: GroupRef[]; deletedGroups?: string[]; appNames?: Record<string, string> };
 export type PluginSetting = {
   key: string; label: string; kind: string; required: boolean; help?: string | null; defaultValue?: string | null; value?: string | null; hasValue: boolean;
   /** What a choice offers, in order. */
@@ -95,6 +95,8 @@ export type PluginAsk = { say: string; link?: string | null; linkText?: string |
 export type Plugin = {
   id: string; name: string; version: string; description: string; publisher: string; publisherName: string; kinds: string[];
   fetchHosts: string[]; selfSignedServers: boolean; enabled: boolean; builtIn: boolean; configured: boolean; refreshMinutes: number;
+  /** Whether it is told what the person marks as watched or hides among its items. */
+  told?: boolean;
   /** Set for a plugin that follows things at home by the second; 0 otherwise. */
   refreshSeconds?: number;
   lastRefreshMs?: number | null; lastError?: string | null; ask?: PluginAsk | null; items: number; settings: PluginSetting[];

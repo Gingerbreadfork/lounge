@@ -495,9 +495,9 @@ impl CompanionActions for CoreActions {
             if let Some(order) = patch.row_order {
                 layout.row_order = order;
             }
-            if let Some(hidden) = patch.hidden {
-                layout.hidden = hidden.into_iter().collect();
-            }
+            // What this patch itself hides and shows, which is what a plugin is told of.
+            let hid: Vec<String> = patch.hide.into_iter().flatten().filter(|id| layout.hidden.insert(id.clone())).collect();
+            let showed: Vec<String> = patch.show.into_iter().flatten().filter(|id| layout.hidden.remove(id)).collect();
             if let Some(pins) = patch.pinned_apps {
                 layout.pinned_apps = pins;
             }
@@ -554,6 +554,9 @@ impl CompanionActions for CoreActions {
             let new_channels = layout.enabled_channels.difference(&state.graph.layout.enabled_channels).next().is_some();
             state.graph.layout = layout;
             state.graph.name_apps();
+            // A plugin hears of what the phone hid or showed, as it would from the TV.
+            hid.iter().for_each(|id| plugins::tell(&inner, &state, id, lounge_plugin_api::Deed::Hidden));
+            showed.iter().for_each(|id| plugins::tell(&inner, &state, id, lounge_plugin_api::Deed::Shown));
             if new_channels {
                 worker::want_program_art(&inner, &mut state);
             }
@@ -842,7 +845,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let config = crate::CoreConfig { tier: crate::DeviceTier::B, utc_offset_minutes: 600, ..test_config(dir.path()) };
         let core = crate::Core::open(config, Arc::new(Quiet)).unwrap();
-        let told = |key: &str| core.inner.plugins.told("tv.example.any", key);
+        let told = |key: &str| core.inner.plugins.answered("tv.example.any", key);
         assert_eq!((told(lounge_plugin_api::UTC_OFFSET_SETTING).as_deref(), told(lounge_plugin_api::TIER_SETTING).as_deref()), (Some("600"), Some("b")));
         // The offset follows the TV's clock as it changes, as at the turn of daylight saving.
         core.set_utc_offset_minutes(-210);
@@ -1241,6 +1244,50 @@ mod tests {
     }
 
     #[test]
+    fn what_the_phone_hides_or_shows_is_passed_to_the_plugin_whose_item_it_is() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+        // A plugin that asks to be told, with two items and no module on disk: word to it
+        // fails, and its log says what the word was.
+        let manifest = lounge_plugin_api::Manifest { id: "tv.example.tracker".into(), name: "Tracker".into(), version: "1".into(), told: true, ..Default::default() };
+        {
+            let mut state = core.inner.state.lock();
+            let row = lounge_store::PluginRow { id: manifest.id.clone(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: None, last_error: None, last_success_ms: None };
+            state.store.plugin_upsert(&row).unwrap();
+            let rows = state.store.plugins().unwrap();
+            state.plugins = plugins::entries_from_rows(&rows);
+            let item = |id: &str| lounge_graph::Item::content(&format!("plugin:tv.example.tracker:{id}"), lounge_graph::ItemKind::Program, "plugin:tv.example.tracker", id, lounge_graph::DeepLink::None);
+            state.graph.replace_source("plugin:tv.example.tracker", vec![item("film"), item("show")]);
+        }
+        let told = || core.plugin_log("tv.example.tracker".into()).into_iter().filter(|line| line.contains("told: ")).map(|line| line.split_once("told: ").unwrap().1.split(',').next().unwrap().to_string()).collect::<Vec<_>>();
+        let patch = |hide: &[&str], show: &[&str]| {
+            let ids = |ids: &[&str]| Some(ids.iter().map(|id| id.to_string()).collect());
+            actions.set_layout(LayoutPatch { hide: ids(hide), show: ids(show), ..LayoutPatch::default() }).unwrap()
+        };
+        let wait = |lines: usize| {
+            let started = std::time::Instant::now();
+            while told().len() < lines && started.elapsed() < std::time::Duration::from_secs(10) {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+        };
+        patch(&["plugin:tv.example.tracker:film", "app:tv.other"], &[]);
+        wait(1);
+        assert_eq!(told(), ["film hidden"]);
+        // Meanwhile the TV hides another, which the phone's page has not read.
+        core.command(crate::LayoutCommand::HideItem { id: "plugin:tv.example.tracker:show".into() });
+        wait(2);
+        // The phone shows the first again. It names that item alone, so the other stays hidden
+        // and nobody is told it was shown. Hiding what is hidden already tells nobody either.
+        let doc = patch(&["plugin:tv.example.tracker:show"], &["plugin:tv.example.tracker:film"]);
+        wait(3);
+        assert_eq!(told(), ["film hidden", "show hidden", "film shown"]);
+        let mut hidden = doc.hidden.clone();
+        hidden.sort();
+        assert_eq!(hidden, ["app:tv.other", "plugin:tv.example.tracker:show"]);
+    }
+
+    #[test]
     fn a_plugin_is_suggested_while_its_app_is_on_the_tv_and_it_is_off() {
         let dir = tempfile::tempdir().unwrap();
         let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
@@ -1431,7 +1478,7 @@ mod tests {
         )
         .unwrap();
 
-        let patch = LayoutPatch { hidden: Some(vec!["apps".into()]), pinned_apps: Some(vec!["tv.example".into()]), ..LayoutPatch::default() };
+        let patch = LayoutPatch { hide: Some(vec!["apps".into()]), pinned_apps: Some(vec!["tv.example".into()]), ..LayoutPatch::default() };
         assert!(actions.set_layout(patch).is_err());
         let after = actions.layout();
         assert!(after.hidden.is_empty() && after.pinned_apps.is_empty(), "{after:?}");

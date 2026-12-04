@@ -1057,3 +1057,108 @@ fn a_choice_keeps_one_of_its_options_and_a_number_stays_within_its_bounds() {
     core.install_plugin(signed(dir.path(), &narrower, &module(&narrower, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
     assert_eq!((setting("units").value, setting("days").value.as_deref()), (None, Some("5")));
 }
+
+/// A module that publishes `items` and answers `lg_told` with `told`.
+fn told_module(manifest: &str, items: &str, told: &str) -> Vec<u8> {
+    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ");
+    let (m, i) = (format!(r#"{{"ok":{manifest}}}"#), format!(r#"{{"ok":{items}}}"#));
+    let (mo, io, to) = (65536, 65536 + m.len() + 16, 65536 + m.len() + i.len() + 32);
+    wat::parse_str(format!(
+        r#"(module
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const {mo}) "{me}")
+          (data (i32.const {io}) "{ie}")
+          (data (i32.const {to}) "{te}")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const {mo}) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {io}) (i64.const 32)) (i64.const {il})))
+          (func (export "lg_told") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {to}) (i64.const 32)) (i64.const {tl}))))"#,
+        me = esc(&m),
+        ie = esc(&i),
+        te = esc(told),
+        ml = m.len(),
+        il = i.len(),
+        tl = told.len(),
+    ))
+    .unwrap()
+}
+
+#[test]
+fn a_plugin_that_asks_is_told_what_the_person_did_to_its_own_items() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let episode = |id: &str, season: u8, episode: u8| {
+        format!(r#"{{"id":"{id}","kind":"resume","title":"The Bear","season":"{season}","episode":"{episode}","position_ms":600000,"duration_ms":1800000,"last_used_ms":{},"action":{{"view":"x://{id}"}}}}"#, now() - 60_000)
+    };
+    let film = r#"{"id":"film","title":"Laura","row":"films","action":{"view":"x://2"}}"#;
+    let manifest = |id: &str, told: bool| format!(r#"{{"id":"{id}","name":"Tracker","version":"1","kinds":["content"],"fetch_hosts":[],"told":{told},"rows":[{{"id":"films","title":"Films on Tracker"}}]}}"#);
+    let install = |id: &str, told: bool, wasm: &dyn Fn(&str) -> Vec<u8>| {
+        core.install_plugin(signed(dir.path(), &manifest(id, told), &wasm(&manifest(id, told))).to_string_lossy().into_owned(), false).unwrap();
+        core.set_plugin_enabled(id.into(), true);
+    };
+    let (takes, refuses, unasked, deaf) = ("tv.lounge.takes", "tv.lounge.refuses", "tv.lounge.unasked", "tv.lounge.deaf");
+    let its_own = format!("[{},{film}]", episode("ep:1", 1, 3));
+    // Another source's entries for the same show: the same episode, a later one, and a film of that name.
+    let others = format!(r#"[{},{},{{"id":"movie","kind":"resume","title":"the bear","position_ms":1,"duration_ms":9,"action":{{"view":"x://m"}}}},{film}]"#, episode("ep:9", 1, 3), episode("ep:10", 2, 5));
+    install(takes, true, &|m| told_module(m, &its_own, r#"{"ok":null}"#));
+    install(refuses, true, &|m| told_module(m, &others, r#"{"err":"The service at http://tracker.example/sync?token=abc didn't take it."}"#));
+    // One whose manifest does not ask, though its module could hear, and one that asks with nothing to hear with.
+    install(unasked, false, &|m| told_module(m, &its_own, r#"{"ok":null}"#));
+    install(deaf, true, &|m| module(m, &its_own, "[]"));
+    wait_for("their rows", || core.snapshot().rows.iter().filter(|r| r.title == "Films on Tracker").count() == 4);
+    assert!(core.plugins().iter().all(|p| p.told == (p.id != unasked)));
+    let told = |id: &str| core.plugin_log(id.into()).into_iter().filter(|line| line.contains("told: ")).map(|line| line.split_once("told: ").unwrap().1.to_string()).collect::<Vec<_>>();
+    let command = |cmd: lounge_core::LayoutCommand, heard: &dyn Fn() -> bool| {
+        core.command(cmd);
+        wait_for("word of it", heard);
+    };
+    let home = |plugin: &str, item: &str| format!("plugin:{plugin}:{item}");
+
+    // The mark takes the title out of Continue watching wherever it comes from. Word of it goes
+    // to the plugin whose tile it was, and to another only for the very same episode.
+    command(lounge_core::LayoutCommand::MarkWatched { id: home(takes, "ep:1") }, &|| !told(takes).is_empty() && !told(refuses).is_empty());
+    assert_eq!(told(takes), ["ep:1 watched"]);
+    // A plugin whose service refuses says so in its log, with no address left whole.
+    assert_eq!(told(refuses), ["ep:9 watched, and passing it on failed: The service at http://tracker.example/sync didn't take it."]);
+
+    command(lounge_core::LayoutCommand::HideItem { id: home(takes, "film") }, &|| told(takes).len() == 2);
+    command(lounge_core::LayoutCommand::UnhideItem { id: home(takes, "film") }, &|| told(takes).len() == 3);
+    command(lounge_core::LayoutCommand::UnmarkWatched { id: home(takes, "ep:1") }, &|| told(takes).len() == 4 && told(refuses).len() == 2);
+    assert_eq!(told(takes)[1..], ["film hidden", "film shown", "ep:1 unwatched"]);
+
+    // Nothing is told of what changed nothing, of an app's tile, of something never published, or of a row.
+    for cmd in [
+        lounge_core::LayoutCommand::UnhideItem { id: home(takes, "film") },
+        lounge_core::LayoutCommand::UnmarkWatched { id: home(takes, "ep:1") },
+        lounge_core::LayoutCommand::HideItem { id: "app:tv.example".into() },
+        lounge_core::LayoutCommand::HideItem { id: home(takes, "never") },
+        lounge_core::LayoutCommand::HideItem { id: home(takes, "") },
+        lounge_core::LayoutCommand::HideItem { id: home(takes, "films") },
+    ] {
+        core.command(cmd);
+    }
+    // A plugin turned off hears nothing, while one still on does.
+    core.set_plugin_enabled(takes.into(), false);
+    core.command(lounge_core::LayoutCommand::HideItem { id: home(takes, "film") });
+    command(lounge_core::LayoutCommand::HideItem { id: home(refuses, "film") }, &|| told(refuses).len() == 3);
+    assert_eq!(told(takes).len(), 4, "{:?}", told(takes));
+    assert_eq!(told(refuses)[1..].iter().map(|line| line.split(',').next().unwrap()).collect::<Vec<_>>(), ["ep:9 unwatched", "film hidden"]);
+    // Neither the one that did not ask nor the one with nothing to hear with has a line for it.
+    assert!(told(unasked).is_empty() && told(deaf).is_empty());
+}

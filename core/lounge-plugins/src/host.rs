@@ -2,7 +2,7 @@
 //! cap and a deadline, so a misbehaving plugin can burn its own budget and nothing else. Host
 //! functions read and write the plugin's linear memory through its own `lg_alloc`.
 
-use crate::api::{self, exports, imports, Action, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item, Manifest, Outcome, RefreshContext, SearchQuery, Sheet, SheetRowKind};
+use crate::api::{self, exports, imports, Action, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item, Manifest, Outcome, RefreshContext, SearchQuery, Sheet, SheetRowKind, Told};
 use crate::http::Refusal;
 use crate::{PluginError, Result};
 use lounge_words::{mark, t};
@@ -300,6 +300,16 @@ impl Host {
         self.outcome(self.call_json(plugin, exports::SHEET, Some(&id.to_string()), self.limits.call_time, self.limits.call_result_bytes)?)
     }
 
+    /// Tells the plugin what the person did to some of its items, in the order it was done.
+    /// Returns whether there was anyone to tell: a module without the export is not called.
+    pub fn told(&self, plugin: &LoadedPlugin, told: &[Told]) -> Result<bool> {
+        if plugin.module.get_export(exports::TOLD).is_none() {
+            return Ok(false);
+        }
+        // Whatever it answers under "ok" is taken as done.
+        self.outcome::<IgnoredAny>(self.call_json(plugin, exports::TOLD, Some(&told), self.limits.call_time, self.limits.call_result_bytes)?).map(|_| true)
+    }
+
     /// One turn with the model an assistant plugin speaks to.
     pub fn chat(&self, plugin: &LoadedPlugin, request: &ChatRequest) -> Result<ChatReply> {
         if plugin.module.get_export(exports::CHAT).is_none() {
@@ -534,6 +544,7 @@ fn call_name(export: &str) -> &str {
         exports::RESOLVE => "Opening a tile",
         exports::SHEET => "Reading a sheet",
         exports::CHAT => "Answering",
+        exports::TOLD => "Passing on what was done",
         exports::MANIFEST => "Reading the manifest",
         other => other,
     }

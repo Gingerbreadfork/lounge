@@ -308,7 +308,7 @@
 
     <section class="section">
       <!-- Translators: {key} is the first eight characters of the key the plugin's publisher signs with -->
-      <p class="caption">{reachText(current)} {refreshText(current)} {t('Updates are taken only from its publisher, whose key starts {key}.', { key: `${current.publisher.slice(0, 4)} ${current.publisher.slice(4, 8)}` })}</p>
+      <p class="caption">{reachText(current)} {current.told ? t('It is told what you mark as watched or hide.') : ''} {refreshText(current)} {t('Updates are taken only from its publisher, whose key starts {key}.', { key: `${current.publisher.slice(0, 4)} ${current.publisher.slice(4, 8)}` })}</p>
       {#if !current.builtIn}<Confirm label={t('Remove plugin')} confirm={t('Yes, remove it and its settings')} onconfirm={() => command(current!, 'remove')} />{/if}
     </section>
   {:else}

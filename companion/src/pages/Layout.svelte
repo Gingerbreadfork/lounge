@@ -219,7 +219,9 @@
   // Hidden
   function showItem(item: NamedRef) {
     if (!layout) return;
-    change({ hidden: layout.hidden.filter((h) => h !== item.id) }, back(item.title), { hiddenItems: layout.hiddenItems.filter((i) => i.id !== item.id) });
+    // Only this item is named, so one hidden on the TV since the page was read stays hidden.
+    layout = { ...layout, hidden: layout.hidden.filter((h) => h !== item.id), hiddenItems: layout.hiddenItems.filter((i) => i.id !== item.id) };
+    save({ show: [item.id] }, back(item.title));
   }
   // Continue watching's sources: everything is shown unless it is hidden here or from a tile.
   function toggleSource(source: SourceRef) {

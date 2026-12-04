@@ -320,6 +320,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `for_apps` | Packages of the apps whose watching the plugin brings to the home, such as `com.plexapp.android`. While one is installed and the plugin is off, the home shows a tile that opens the plugin's page, until the plugin is turned on or the tile dismissed. Leave it empty for a plugin that goes with no app. |
 | `locales` | The manifest's own text in other languages: `{"de": {"Weather": "Wetter", "Town or city": "Ort"}}` gives, for each language tag, the English of a name, description, row title, label or help and how that language says it. The SDK fills it from the plugin's catalogs. A text it does not list is shown in English, and the installer refuses a manifest that translates text it does not contain. |
 | `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
+| `told` | `true` for a plugin that passes on to its service what the person marks as watched or hides among its items. Without it the plugin is told nothing. Its page says so to the person. See [What the person did](#what-the-person-did). |
 | `min_lounge` | The oldest Lounge the plugin runs on, such as `"1.2"`. A TV with an older one refuses the install and says which version is needed. Leave it out for a plugin that runs on any. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `icon` | The plugin's own icon, shown beside its name in the TV's list of plugins: a square PNG from 64 to 512 pixels a side and at most 64 KB, as base64. `icon: sdk::icon!("icon.png")` reads the file beside `Cargo.toml`. Without one the TV shows the icon of an app in `for_apps`, or a glyph for what the plugin brings. |
 | `sent_to` | For a plugin with more than one server: which address setting each `password` is sent to, as `{"sonarr_key": "sonarr"}`. A password named here is forgotten only when that address moves to another host; one not named is forgotten when any address does. |
@@ -530,6 +531,47 @@ The phone shows the same sheet on its own screen when a tile is tapped there, an
 on with what it was showing. A step row has a minus and a plus button for `down` and `up`, and a
 `live` picture opens full screen on the phone. Nothing in the plugin changes for this: the rows,
 the actions and the answers are the ones the TV uses.
+
+## What the person did
+
+When someone marks one of your items as watched, or hides it, Lounge has already taken the tile
+away. A plugin whose manifest sets `told` is then told, so the service the item came from can
+know too and the next refresh does not bring it back. Implement `told`:
+
+```rust
+fn told(told: &[Told]) -> Result<(), String> {
+    for done in told {
+        match done.what {
+            Deed::Watched => mark_watched(&done.item)?,
+            Deed::Unwatched => mark_unwatched(&done.item)?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+```
+
+Each entry's `item` is the item's `id` exactly as you published it, so give items ids the
+service knows, such as its own id for an episode. Its `what` is `Deed::Watched` for Mark as
+watched, `Deed::Hidden` for Hide, and `Deed::Unwatched` or `Deed::Shown` when either is taken
+back; one a later Lounge adds reads as `Deed::Unknown`, so end the match with a case that does
+nothing. A showing again may name an item you no longer publish.
+
+A plugin is told of its own items and no other, only while it is on, whether the press was on
+the TV or the phone. A mark takes a title out of Continue watching wherever it comes from, but
+word of it goes to the plugin whose tile was marked, and to another plugin only for the very
+same episode: the same title, season and episode, each of them given. A film is only itself.
+Resetting the layout or restoring a backup tells nobody, and neither does a mark that lapses
+because the title was watched some more.
+
+What was done since the plugin was last told arrives in one call, oldest first, with only the
+latest word for each item: a mark taken back before anyone was told is told as taken back. At
+most 100 wait at a time, and the plugin's log says when more were left out. `told` runs on a
+thread of its own with the time and the fetches of a `resolve`, so no press waits for the
+service. An error it returns goes to the plugin's log and is shown nowhere, and the word is not
+sent again. A refresh may run at the same time, so the two do not rewrite one key of the store
+between them. The plugin's page tells the person that the plugin is told what they mark as
+watched or hide. Lounge 0.9.8 and older tell a plugin nothing.
 
 ## Answering Ask AI
 
@@ -745,6 +787,7 @@ next of a few bytes, eight bytes at a time.
 lgp-tool run mine.wasm --secret playlist_url=https://example.com/list.m3u --secret password=hunter2
 lgp-tool run mine.lgp --search "bear"
 lgp-tool run mine.lgp --resolve "play:his_girl_friday"
+lgp-tool run mine.lgp --told watched=ep:42
 lgp-tool run mine.lgp --chat "What is on tonight?"
 lgp-tool run mine.wasm --fixtures ./fixtures --now 1767225600000
 lgp-tool run mine.wasm --lang de
@@ -758,7 +801,7 @@ would allow them, so a host refused here is refused on the TV too. `--state file
 key-value store in a JSON file between runs, as the TV keeps it between refreshes, so a sign-in
 that takes a refresh or two can be walked through. `--search` runs `search`
 instead of `refresh`, `--resolve action` runs `resolve` for one action and prints what came
-back, and `--sheet id` prints a sheet as the TV would keep it, row by row. `--chat words` sends
+back, `--told watched=ep:42` tells the plugin what the person did to an item, and `--sheet id` prints a sheet as the TV would keep it, row by row. `--chat words` sends
 an assistant one message and prints its reply as JSON; give it a file's name instead to send a
 whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. A control's glyph,
 state and tint are printed beside its item, with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item with each id and at most 2000 of
@@ -832,9 +875,10 @@ no longer asks for it.
 | Memory | 32 MB of linear memory per call, one memory, tables of up to 100,000 entries, set when the module loads; `table.grow` answers -1 once a call runs |
 | Fuel | 20 billion instructions per call, handed out in slices; a runaway loop ends at its time limit or with "out of fuel". A start function gets the first 10 million |
 | Host calls | 10,000 fuel each, plus one per byte they move |
-| Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet` and the manifest |
+| Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet`, `told` and the manifest |
 | Fetches | 64 per call, 60 s of waiting in total, a request of 1 MB with its body as the plugin encodes it, an answer of 8 MB and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
-| Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat` and the manifest |
+| Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat`, `told` and the manifest |
+| Told | 100 things done waiting for one plugin, the latest for each item |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
 | Refresh | every 5 minutes at the soonest, or every 15 seconds with `refresh_seconds` on the home network |
 | Rows | 16 published per refresh, each id once; a title of 60 characters and an id of 64 bytes |
@@ -852,7 +896,7 @@ no longer asks for it.
 
 Any language that targets core WebAssembly works; the SDK is a convenience. A module exports
 `memory`, `lg_alloc`, `lg_free`, `lg_manifest`, `lg_refresh`, and optionally `lg_search`,
-`lg_resolve`, `lg_sheet` and `lg_chat`, and imports the host functions from a module named `lounge`. Strings cross the
+`lg_resolve`, `lg_sheet`, `lg_chat` and `lg_told`, and imports the host functions from a module named `lounge`. Strings cross the
 boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into one `i64` as
 `ptr << 32 | len`; `0` means nothing.
 
@@ -867,6 +911,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `lg_resolve(ptr, len) -> packed` | optional | action string in; `Action` out |
 | `lg_sheet(ptr, len) -> packed` | optional | sheet id in; `Sheet` out |
 | `lg_chat(ptr, len) -> packed` | optional | `ChatRequest` in; `ChatReply` out |
+| `lg_told(ptr, len) -> packed` | optional | a list of `{"what": "watched", "item": "…"}` in, where `what` is `watched`, `unwatched`, `hidden` or `shown`; `{"ok": null}` out, and anything under `ok` is taken as done |
 
 | Import (module `lounge`) | Signature | Meaning |
 |---|---|---|

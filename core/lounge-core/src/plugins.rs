@@ -3,7 +3,7 @@
 //! items to the worker; one answers searches and one answers tile presses, so none waits on another.
 
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
-use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, PublishedRow, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
+use lounge_plugin_api::{valid_plugin_id, version_older, Deed, NeedsNewer, PublishedRow, Told, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::host::{kept, kept_results, kept_sheet, rowless, Host, Kept, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
 use lounge_plugins::http::{host_permitted, reach, redact, Fetcher, Reach, Refusal};
@@ -39,6 +39,8 @@ const MODULE_KEPT: Duration = Duration::from_secs(120);
 
 pub(crate) enum PluginJob {
     Refresh(String),
+    /// Word is waiting for this plugin of what the person did to its items.
+    Told(String),
     Resolve {
         plugin: String,
         action: String,
@@ -125,6 +127,7 @@ pub(crate) struct PluginManager {
     refresh_tx: crossbeam_channel::Sender<PluginJob>,
     calls_tx: crossbeam_channel::Sender<PluginJob>,
     resolve_tx: crossbeam_channel::Sender<PluginJob>,
+    told_tx: crossbeam_channel::Sender<PluginJob>,
     sheet_tx: crossbeam_channel::Sender<PluginJob>,
     chat_tx: crossbeam_channel::Sender<PluginJob>,
     /// Tells the press thread a plugin did something on a press, so its tiles are read again.
@@ -150,6 +153,9 @@ pub(crate) struct PluginManager {
     refreshes: Mutex<Refreshes>,
     /// When refreshes ran that the store could not record, so those plugins are not due at once.
     unrecorded_refresh: Mutex<HashMap<String, i64>>,
+    /// What each plugin has yet to be told of, oldest first, and how much was left out since
+    /// it was last told.
+    untold: Mutex<HashMap<String, (Vec<Told>, usize)>>,
     /// Each plugin's icon file once it has been looked for, and nothing for a plugin without one.
     icons: Mutex<HashMap<String, Option<String>>>,
     /// What each plugin waits on the person for, from its last refresh.
@@ -176,6 +182,7 @@ pub(crate) struct Receivers {
     refresh: crossbeam_channel::Receiver<PluginJob>,
     calls: crossbeam_channel::Receiver<PluginJob>,
     resolve: crossbeam_channel::Receiver<PluginJob>,
+    told: crossbeam_channel::Receiver<PluginJob>,
     sheets: crossbeam_channel::Receiver<PluginJob>,
     chats: crossbeam_channel::Receiver<PluginJob>,
     pressed: crossbeam_channel::Receiver<String>,
@@ -427,6 +434,7 @@ impl PluginManager {
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();
         let (calls_tx, calls) = crossbeam_channel::unbounded();
         let (resolve_tx, resolve) = crossbeam_channel::unbounded();
+        let (told_tx, told) = crossbeam_channel::unbounded();
         let (sheet_tx, sheets) = crossbeam_channel::unbounded();
         let (chat_tx, chats) = crossbeam_channel::unbounded();
         let (pressed_tx, pressed) = crossbeam_channel::unbounded();
@@ -440,6 +448,7 @@ impl PluginManager {
             refresh_tx,
             calls_tx,
             resolve_tx,
+            told_tx,
             sheet_tx,
             chat_tx,
             pressed_tx,
@@ -455,13 +464,14 @@ impl PluginManager {
             installing: Mutex::new(()),
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),
+            untold: Mutex::new(HashMap::new()),
             icons: Mutex::new(HashMap::new()),
             asks: Mutex::new(HashMap::new()),
             ask_watches: AtomicU64::new(0),
             ask_pages: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
-        (manager, Receivers { refresh, calls, resolve, sheets, chats, pressed, wake }, services)
+        (manager, Receivers { refresh, calls, resolve, told, sheets, chats, pressed, wake }, services)
     }
 
     pub fn logs(&self, plugin: &str) -> Vec<String> {
@@ -642,6 +652,7 @@ impl PluginManager {
     pub fn call(&self, job: PluginJob) -> Result<(), String> {
         let tx = match job {
             PluginJob::Resolve { .. } => &self.resolve_tx,
+            PluginJob::Told(_) => &self.told_tx,
             PluginJob::Sheet { .. } => &self.sheet_tx,
             PluginJob::Chat { .. } => &self.chat_tx,
             _ => &self.calls_tx,
@@ -790,7 +801,7 @@ impl PluginManager {
 
     /// What a plugin's read of setting `key` is answered with.
     #[cfg(test)]
-    pub(crate) fn told(&self, plugin: &str, key: &str) -> Option<String> {
+    pub(crate) fn answered(&self, plugin: &str, key: &str) -> Option<String> {
         self.services.setting(plugin, key)
     }
 
@@ -884,6 +895,50 @@ impl PluginManager {
     /// A plugin's settings as they are now, for what its allow list's `$key` entries stand for.
     fn settings_of(&self, id: &str) -> HashMap<String, String> {
         self.services.with_store(|s| s.plugin_settings(id).unwrap_or_default()).unwrap_or_default().into_iter().collect()
+    }
+
+    /// Keeps word for a plugin of what the person did to one of its items, and has it told
+    /// soon. Word waiting for the same item is replaced, so the plugin hears how things stand.
+    fn keep_word(&self, plugin: &str, told: Told) {
+        let mut untold = self.untold.lock();
+        let (waiting, left_out) = untold.entry(plugin.to_string()).or_default();
+        let fresh = waiting.is_empty() && *left_out == 0;
+        // A mark and its taking back are one matter, and hiding and showing another.
+        let matter = |deed: Deed| matches!(deed, Deed::Watched | Deed::Unwatched);
+        waiting.retain(|earlier| earlier.item != told.item || matter(earlier.what) != matter(told.what));
+        if waiting.len() >= MAX_UNTOLD {
+            *left_out += 1;
+        } else {
+            waiting.push(told);
+        }
+        if fresh {
+            let _ = self.call(PluginJob::Told(plugin.to_string()));
+        }
+    }
+
+    /// Tells the plugin everything kept for it in one call, and says in its log how that went.
+    fn told(&self, entry: &PluginEntry) {
+        let Some((told, left_out)) = self.untold.lock().remove(&entry.id) else { return };
+        if left_out > 0 {
+            push_log(&self.logs, &entry.id, 2, &format!("{left_out} more things done were not passed on: only {MAX_UNTOLD} wait at a time"));
+        }
+        if told.is_empty() {
+            return;
+        }
+        let named: Vec<String> = told.iter().take(4).map(|t| format!("{} {}", lounge_plugin_api::heading(&t.item).chars().take(60).collect::<String>(), format!("{:?}", t.what).to_lowercase())).collect();
+        let more = if told.len() > named.len() { format!(" and {} more", told.len() - named.len()) } else { String::new() };
+        let done = self.loaded(&entry.id, &entry.manifest).and_then(|plugin| self.host.told(&plugin, &told).map_err(|e| e.to_string()));
+        match done {
+            // A module with nobody to tell is left alone, and its log with it.
+            Ok(false) => {}
+            Ok(true) => push_log(&self.logs, &entry.id, 1, &format!("told: {}{more}", named.join(", "))),
+            Err(e) => push_log(&self.logs, &entry.id, 2, &format!("told: {}{more}, and passing it on failed: {}", named.join(", "), redact_urls(&e))),
+        }
+    }
+
+    /// Lets go of word kept for a plugin that is no longer to hear it.
+    fn forget_word(&self, plugin: &str) {
+        self.untold.lock().remove(plugin);
     }
 
     fn resolve(&self, entry: &PluginEntry, action: &str) -> Result<Action, String> {
@@ -1092,6 +1147,22 @@ fn prune_art_dir(dir: &Path, ready: &[ReadyItem], since: std::time::SystemTime) 
     }
 }
 
+/// Most things done that wait to be passed on to one plugin.
+const MAX_UNTOLD: usize = 100;
+
+/// Has a plugin told of what the person did to the item with this id on the home, when the
+/// item is one that plugin published and its manifest asks to be told. A showing again is
+/// told of an item that has since gone, too.
+pub(crate) fn tell(inner: &Inner, state: &crate::State, home_id: &str, what: Deed) {
+    let Some((plugin, item)) = home_id.strip_prefix("plugin:").and_then(|rest| rest.split_once(':')) else { return };
+    let asks = state.plugins.iter().any(|p| p.id == plugin && p.enabled && p.manifest.told);
+    let its_own = state.graph.get(home_id).is_some_and(|it| it.source == format!("plugin:{plugin}"));
+    if !asks || item.is_empty() || !(its_own || what == Deed::Shown) {
+        return;
+    }
+    inner.plugins.keep_word(plugin, Told { what, item: item.to_string() });
+}
+
 fn published_rows_key(plugin: &str) -> String {
     format!("rows:{plugin}")
 }
@@ -1184,6 +1255,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         for_apps: manifest.for_apps.clone(),
         update_asks_to_reach: Vec::new(),
         answers_alone: manifest.answers_alone,
+        told: manifest.told,
         icon_path: None,
         refreshing: false,
     }
@@ -1238,6 +1310,8 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
     };
     answering("lounge-plugin-calls", jobs.calls);
     answering("lounge-plugin-resolve", jobs.resolve);
+    // A plugin passing word on to its service waits on that service, and no press waits on it.
+    answering("lounge-plugin-told", jobs.told);
     answering("lounge-plugin-sheet", jobs.sheets);
     // A question given up on still waits out its model, so the next one has a thread to itself.
     for n in 0..CHAT_WORKERS {
@@ -1401,6 +1475,14 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
         PluginJob::Refresh(id) => {
             if let Some(_running) = Running::begin(&inner.plugins, &id) {
                 run_refresh(inner, &id);
+            }
+        }
+        PluginJob::Told(plugin) => {
+            // A plugin turned off or removed since is told nothing.
+            let entry = inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled && p.manifest.told).cloned();
+            match entry {
+                Some(entry) => inner.plugins.told(&entry),
+                None => inner.plugins.forget_word(&plugin),
             }
         }
         PluginJob::Resolve { plugin, action, reply } => {
@@ -2334,6 +2416,31 @@ mod tests {
         let (ready, _) = with_artwork(&fetcher, &|h| host_permitted(&manifest, h, &|_| None), dir.path(), vec![item("painting", ApiItemKind::Wallpaper), item("tile", ApiItemKind::Program)], &budget);
         assert!(ready[0].thumbnail.is_some(), "the wallpaper's picture is kept");
         assert!(ready[1].thumbnail.is_none(), "a tile's picture over 4 MB is not");
+    }
+
+    #[test]
+    fn word_kept_for_a_plugin_says_how_things_stand_and_is_only_so_much() {
+        let dir = tempfile::tempdir().unwrap();
+        let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+        let word = |what: Deed, item: &str| Told { what, item: item.into() };
+        for told in [word(Deed::Watched, "a"), word(Deed::Hidden, "a"), word(Deed::Hidden, "b"), word(Deed::Unwatched, "a"), word(Deed::Shown, "b"), word(Deed::Watched, "c")] {
+            plugins.keep_word("p", told);
+        }
+        // The mark on one and the hiding of another were taken back before anyone was told.
+        // Hiding and marking are two matters, so one item may have word of each.
+        let waiting = plugins.untold.lock().get("p").cloned().unwrap();
+        assert_eq!(waiting.0, [word(Deed::Hidden, "a"), word(Deed::Unwatched, "a"), word(Deed::Shown, "b"), word(Deed::Watched, "c")]);
+        // Each plugin's word is its own.
+        plugins.keep_word("q", word(Deed::Hidden, "a"));
+        assert_eq!(plugins.untold.lock().get("q").map(|(told, _)| told.len()), Some(1));
+        // Past the most that waits, the rest is counted and not kept.
+        for n in 0..MAX_UNTOLD + 5 {
+            plugins.keep_word("p", word(Deed::Hidden, &format!("many{n}")));
+        }
+        let waiting = plugins.untold.lock().get("p").cloned().unwrap();
+        assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 9));
+        plugins.forget_word("p");
+        assert!(plugins.untold.lock().get("p").is_none());
     }
 
     #[test]

@@ -1660,6 +1660,11 @@ msgstr "Ainda nada registado."
 
 #. {key} is the first eight characters of the key the plugin's publisher signs with
 #: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "É informado do que marca como visto ou oculta."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
 msgid "Updates are taken only from its publisher, whose key starts {key}."
 msgstr "As atualizações só são aceites do seu editor, cuja chave começa por {key}."
 

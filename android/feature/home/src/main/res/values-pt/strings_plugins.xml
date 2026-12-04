@@ -51,6 +51,7 @@
         <item quantity="other">Ele atualiza a cada %1$d minutos enquanto a TV está ligada.</item>
     </plurals>
     <string name="plugins_publisher_key">As atualizações só são aceitas de quem publica o plugin, cuja chave começa com %1$s.</string>
+    <string name="plugins_told">Ele é avisado do que você marca como assistido ou oculta.</string>
     <string name="plugins_ask_sign_in_phone">Entre pelo celular</string>
     <string name="plugins_ask_sign_in">Entrar</string>
     <string name="plugins_ask_open">Escaneie com a câmera dele ou abra %1$s</string>

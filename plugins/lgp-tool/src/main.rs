@@ -10,11 +10,11 @@
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
-//! crate there first. It executes `refresh`, or `search`, `resolve` or `sheet`, with a host that keeps key-values in memory, or in
+//! crate there first. It executes `refresh`, or `search`, `resolve`, `sheet` or `told`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
 //! describes them. `--now` fixes the clock a refresh is given, and `--lang` the language the
@@ -56,7 +56,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -213,6 +213,31 @@ fn run(args: &[String]) -> Result<(), String> {
         let resolved = resolved.map_err(|e| e.to_string())?;
         print_logs(&services);
         println!("resolved in {:.0} ms: {resolved:?}", started.elapsed().as_secs_f64() * 1000.0);
+        return Ok(());
+    }
+    if let Some(word) = flag(args, "--told") {
+        const HOW: &str = "--told takes what was done and the item's id, as in watched=ep:42; what was done is watched, unwatched, hidden or shown";
+        let (what, item) = word.split_once('=').ok_or(HOW)?;
+        let what: lounge_plugin_api::Deed = serde_json::from_value(what.into()).map_err(|_| HOW)?;
+        if what == lounge_plugin_api::Deed::Unknown || item.is_empty() {
+            return Err(HOW.into());
+        }
+        let asks = services.manifest.get().is_some_and(|manifest| manifest.told);
+        let heard = host.told(&plugin, &[lounge_plugin_api::Told { what, item: item.to_string() }]).inspect_err(|_| print_logs(&services));
+        // Passing word on may sign in again, so its key-values are kept as a refresh's are.
+        if let Some(file) = &state {
+            save_state(file, &services.kv.lock())?;
+        }
+        let heard = heard.map_err(|e| e.to_string())?;
+        print_logs(&services);
+        if heard {
+            println!("told in {:.0} ms", started.elapsed().as_secs_f64() * 1000.0);
+        } else {
+            println!("the module has no lg_told, so the TV would tell it nothing");
+        }
+        if !asks {
+            println!("the manifest does not set told, so the TV would tell this plugin nothing");
+        }
         return Ok(());
     }
     if let Some(asked) = flag(args, "--chat") {

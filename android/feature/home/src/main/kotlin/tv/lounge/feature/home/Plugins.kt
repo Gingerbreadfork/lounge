@@ -365,11 +365,14 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
             )
         }
     }
-    SheetFootnote(
+    // A plugin that passes on what is marked or hidden says so, between where it reaches and how often.
+    val lines = listOfNotNull(
         reachText(p),
+        if (p.told) stringResource(R.string.plugins_told) else null,
         refreshWords(p.refreshMinutes, p.refreshSeconds),
         stringResource(R.string.plugins_publisher_key, p.publisher.take(8).chunked(4).joinToString(" ")),
     )
+    SheetFootnote(*lines.toTypedArray())
 }
 
 /** Items in a sentence: "a", "a and b", "a, b and c". */

@@ -57,7 +57,7 @@
     else change(t('Pinned to the front of Your apps'), (l) => ({ pinnedApps: [...l.pinnedApps.filter((p) => p !== pkg), pkg] }));
   }
   function hide() {
-    change(t('Hidden from every row'), (l) => ({ hidden: [...l.hidden.filter((h) => h !== tile.id), tile.id] }));
+    change(t('Hidden from every row'), () => ({ hide: [tile.id] }));
   }
   function hideAllFrom() {
     const from = tile.provider;

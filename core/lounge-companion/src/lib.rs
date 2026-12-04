@@ -158,7 +158,10 @@ pub struct GroupRef {
 #[serde(rename_all = "camelCase")]
 pub struct LayoutPatch {
     pub row_order: Option<Vec<String>>,
-    pub hidden: Option<Vec<String>>,
+    /// Items to hide and items to show again, each by id. An item named in neither is left as
+    /// it is, so a page that is behind neither hides nor shows what it did not touch.
+    pub hide: Option<Vec<String>>,
+    pub show: Option<Vec<String>>,
     pub pinned_apps: Option<Vec<String>>,
     pub stage_pins: Option<Vec<String>>,
     pub enabled_channels: Option<Vec<i64>>,

@@ -7,7 +7,7 @@ use crate::{
     Permissions, PlaybackStatus, ProgramKind, ProgramRecord, Row, SessionRecord, StageSpotlight, State, Tile,
     WatchNextType,
 };
-use lounge_plugin_api::{ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
+use lounge_plugin_api::{Deed, ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
 use lounge_artwork::{prepare_many, Prepared, Style};
 use lounge_graph::{Artwork, DeepLink, Facts, Item, ItemKind};
 use lounge_words::t;
@@ -1408,12 +1408,29 @@ fn stored(what: &str, result: Result<(), lounge_store::StoreError>) {
 fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::StoreError> {
     let mut state = inner.state.lock();
     match cmd {
-        LayoutCommand::HideItem { id } => state.graph.hide(&id),
-        LayoutCommand::UnhideItem { id } => state.graph.unhide(&id),
+        // A plugin whose item it is hears of what changed, for its service to know too.
+        LayoutCommand::HideItem { id } => {
+            if state.graph.hide(&id) {
+                crate::plugins::tell(inner, &state, &id, Deed::Hidden);
+            }
+        }
+        LayoutCommand::UnhideItem { id } => {
+            if state.graph.unhide(&id) {
+                crate::plugins::tell(inner, &state, &id, Deed::Shown);
+            }
+        }
         LayoutCommand::MuteProvider { provider } => state.graph.mute_provider(&provider),
         LayoutCommand::UnmuteProvider { provider } => state.graph.unmute_provider(&provider),
-        LayoutCommand::MarkWatched { id } => state.graph.mark_watched(&id),
-        LayoutCommand::UnmarkWatched { id } => state.graph.unmark_watched(&id),
+        LayoutCommand::MarkWatched { id } => {
+            for marked in state.graph.mark_watched(&id) {
+                crate::plugins::tell(inner, &state, &marked, Deed::Watched);
+            }
+        }
+        LayoutCommand::UnmarkWatched { id } => {
+            for unmarked in state.graph.unmark_watched(&id) {
+                crate::plugins::tell(inner, &state, &unmarked, Deed::Unwatched);
+            }
+        }
         LayoutCommand::PinApp { package } => state.graph.pin_app(&package),
         LayoutCommand::UnpinApp { package } => state.graph.unpin_app(&package),
         LayoutCommand::MoveApp { package, to_index } => state.graph.move_app(&package, to_index as usize),

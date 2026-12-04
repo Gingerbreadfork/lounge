@@ -49,6 +49,7 @@
         <item quantity="other">Es aktualisiert sich alle %1$d Minuten, solange der Fernseher an ist.</item>
     </plurals>
     <string name="plugins_publisher_key">Updates werden nur von seinem Herausgeber angenommen, dessen Schlüssel mit %1$s beginnt.</string>
+    <string name="plugins_told">Es erfährt, was du als gesehen markierst oder ausblendest.</string>
     <string name="plugins_ask_sign_in_phone">Auf dem Handy anmelden</string>
     <string name="plugins_ask_sign_in">Anmelden</string>
     <string name="plugins_ask_open">Scanne das mit der Handykamera oder öffne %1$s</string>

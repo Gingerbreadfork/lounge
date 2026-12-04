@@ -537,12 +537,14 @@ impl Graph {
         }
     }
 
-    pub fn hide(&mut self, id: &str) {
-        self.layout.hidden.insert(id.to_string());
+    /// Hides an item from every row. Returns whether that changed anything.
+    pub fn hide(&mut self, id: &str) -> bool {
+        self.layout.hidden.insert(id.to_string())
     }
 
-    pub fn unhide(&mut self, id: &str) {
-        self.layout.hidden.remove(id);
+    /// Shows a hidden item again. Returns whether that changed anything.
+    pub fn unhide(&mut self, id: &str) -> bool {
+        self.layout.hidden.remove(id)
     }
 
     pub fn is_hidden(&self, id: &str) -> bool {
@@ -557,26 +559,48 @@ impl Graph {
         self.layout.muted_providers.remove(provider);
     }
 
-    /// Leaves something out of Continue watching until it is watched some more.
-    pub fn mark_watched(&mut self, id: &str) {
+    /// Leaves something out of Continue watching until it is watched some more, with every
+    /// other source's entry for its title. Returns the ids newly marked that are the very thing
+    /// the person marked, as [Self::same_thing] tells it.
+    pub fn mark_watched(&mut self, id: &str) -> Vec<String> {
         let marks: Vec<(String, i64)> = self.same_to_continue(id).map(|it| (it.id.clone(), it.last_used_ms.unwrap_or(0))).collect();
         if marks.is_empty() {
-            return;
+            return Vec::new();
         }
+        let newly: Vec<String> = marks.iter().filter(|(marked, at)| self.layout.watched.get(marked) != Some(at) && self.same_thing(id, marked)).map(|(marked, _)| marked.clone()).collect();
         // Marks for things no longer listed are let go once there are many.
         if self.layout.watched.len() >= MAX_WATCHED {
             let listed: HashSet<String> = self.items.keys().cloned().collect();
             self.layout.watched.retain(|id, _| listed.contains(id));
         }
         self.layout.watched.extend(marks);
+        newly
     }
 
-    pub fn unmark_watched(&mut self, id: &str) {
-        let ids: Vec<String> = self.same_to_continue(id).map(|it| it.id.clone()).collect();
-        self.layout.watched.remove(id);
-        for id in ids {
-            self.layout.watched.remove(&id);
+    /// Takes the mark off again. Returns the ids whose mark still stood that are the very
+    /// thing the person unmarked.
+    pub fn unmark_watched(&mut self, id: &str) -> Vec<String> {
+        let mut ids: Vec<String> = self.same_to_continue(id).map(|it| it.id.clone()).collect();
+        if !ids.iter().any(|same| same == id) {
+            ids.push(id.to_string());
         }
+        let stood: Vec<String> = ids.iter().filter(|marked| self.get(marked).is_some_and(|it| self.is_watched(it)) && self.same_thing(id, marked)).cloned().collect();
+        for id in &ids {
+            self.layout.watched.remove(id);
+        }
+        stood
+    }
+
+    /// Whether `other` is `id` itself or another source's entry for the same episode: the
+    /// same title with the same season and episode, both of them given. A film, or anything
+    /// else with no episode to its name, is only itself.
+    fn same_thing(&self, id: &str, other: &str) -> bool {
+        if id == other {
+            return true;
+        }
+        let (Some(a), Some(b)) = (self.get(id), self.get(other)) else { return false };
+        let episode = |it: &Item| it.season.clone().zip(it.episode.clone());
+        episode(a).is_some() && episode(a) == episode(b) && rank::normalise(&a.title) == rank::normalise(&b.title)
     }
 
     /// The item and every other source's entry to continue the same title. The row shows one
@@ -1276,6 +1300,38 @@ mod tests {
         assert_eq!((layout.groups[0].name.as_str(), layout.groups[0].apps.len()), ("Kids", 1));
         assert_eq!(layout.groups[1].id, "n0");
         assert_eq!(layout.groups[1].name.chars().count(), AppGroup::MAX_NAME);
+    }
+
+    #[test]
+    fn a_mark_names_the_very_thing_marked_and_not_its_namesakes() {
+        let mut g = Graph::default();
+        let resume = |id: &str, source: &str, title: &str, episode: Option<(&str, &str)>| {
+            let mut it = Item::content(id, ItemKind::Resume, source, title, DeepLink::None);
+            it.last_used_ms = Some(1_000);
+            (it.season, it.episode) = (episode.map(|e| e.0.to_string()), episode.map(|e| e.1.to_string()));
+            it
+        };
+        g.replace_source("plugin:a", vec![resume("plugin:a:s1e3", "plugin:a", "The Bear", Some(("1", "3"))), resume("plugin:a:film", "plugin:a", "Heat", None)]);
+        g.replace_source(
+            "plugin:b",
+            vec![resume("plugin:b:same", "plugin:b", "the bear", Some(("1", "3"))), resume("plugin:b:later", "plugin:b", "The Bear", Some(("2", "5"))), resume("plugin:b:film", "plugin:b", "Heat", None)],
+        );
+        // Every entry for the title leaves Continue watching, and the same episode elsewhere is named with it.
+        let mut named = g.mark_watched("plugin:a:s1e3");
+        named.sort();
+        assert_eq!(named, ["plugin:a:s1e3", "plugin:b:same"]);
+        assert_eq!(g.layout.watched.len(), 3);
+        // A mark that stands is not named again, and a film is only itself.
+        assert!(g.mark_watched("plugin:a:s1e3").is_empty());
+        assert_eq!(g.mark_watched("plugin:a:film"), ["plugin:a:film"]);
+        let mut unmarked = g.unmark_watched("plugin:b:same");
+        unmarked.sort();
+        assert_eq!(unmarked, ["plugin:a:s1e3", "plugin:b:same"]);
+        // One watched some more since has no mark left to take off.
+        g.mark_watched("plugin:a:film");
+        g.items.get_mut("plugin:a:film").unwrap().last_used_ms = Some(2_000);
+        assert!(g.unmark_watched("plugin:a:film").is_empty());
+        assert!(g.layout.watched.is_empty());
     }
 
     #[test]

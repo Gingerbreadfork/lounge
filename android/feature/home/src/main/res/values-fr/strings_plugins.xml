@@ -51,6 +51,7 @@
         <item quantity="other">Il s’actualise toutes les %1$d minutes tant que la TV est allumée.</item>
     </plurals>
     <string name="plugins_publisher_key">Les mises à jour ne sont acceptées que de son éditeur, dont la clé commence par %1$s.</string>
+    <string name="plugins_told">Il est informé de ce que vous marquez comme vu ou masquez.</string>
     <string name="plugins_ask_sign_in_phone">Connectez-vous sur votre téléphone</string>
     <string name="plugins_ask_sign_in">Se connecter</string>
     <string name="plugins_ask_open">Scannez ceci avec son appareil photo, ou ouvrez %1$s</string>

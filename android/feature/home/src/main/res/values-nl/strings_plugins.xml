@@ -49,6 +49,7 @@
         <item quantity="other">De plug-in vernieuwt elke %1$d minuten zolang de tv aanstaat.</item>
     </plurals>
     <string name="plugins_publisher_key">Updates worden alleen geaccepteerd van de uitgever, wiens sleutel begint met %1$s.</string>
+    <string name="plugins_told">De plug-in krijgt te horen wat je als bekeken markeert of verbergt.</string>
     <string name="plugins_ask_sign_in_phone">Log in op je telefoon</string>
     <string name="plugins_ask_sign_in">Inloggen</string>
     <string name="plugins_ask_open">Scan dit met de camera, of open %1$s</string>

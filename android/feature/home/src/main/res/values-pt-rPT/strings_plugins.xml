@@ -51,6 +51,7 @@
         <item quantity="other">Atualiza a cada %1$d minutos enquanto a TV está ligada.</item>
     </plurals>
     <string name="plugins_publisher_key">As atualizações só são aceites do seu editor, cuja chave começa por %1$s.</string>
+    <string name="plugins_told">É informado do que marca como visto ou oculta.</string>
     <string name="plugins_ask_sign_in_phone">Inicie sessão no telemóvel</string>
     <string name="plugins_ask_sign_in">Iniciar sessão</string>
     <string name="plugins_ask_open">Leia isto com a câmara do telemóvel ou abra %1$s</string>

@@ -51,6 +51,7 @@
         <item quantity="other">Si aggiorna ogni %1$d minuti mentre la TV è accesa.</item>
     </plurals>
     <string name="plugins_publisher_key">Gli aggiornamenti vengono accettati solo dal suo autore, la cui chiave inizia per %1$s.</string>
+    <string name="plugins_told">Viene informato di ciò che segni come visto o nascondi.</string>
     <string name="plugins_ask_sign_in_phone">Accedi dal telefono</string>
     <string name="plugins_ask_sign_in">Accedi</string>
     <string name="plugins_ask_open">Inquadralo con la fotocamera, oppure apri %1$s</string>

@@ -76,6 +76,8 @@
     </plurals>
     <!-- %1$s is the first eight characters of the publisher's key. -->
     <string name="plugins_publisher_key">Updates are taken only from its publisher, whose key starts %1$s.</string>
+    <!-- On a plugin's page, for one that passes on to its service what the person does with its tiles. -->
+    <string name="plugins_told">It is told what you mark as watched or hide.</string>
 
     <!-- A plugin that waits for a sign-in. The heading, then where to go; "its camera" is the phone's. -->
     <string name="plugins_ask_sign_in_phone">Sign in on your phone</string>

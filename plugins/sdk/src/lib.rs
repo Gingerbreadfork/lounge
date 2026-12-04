@@ -49,6 +49,12 @@ pub trait Plugin {
     fn sheet(_id: &str) -> Result<Sheet, String> {
         Err(t!("This plugin has nothing more to show here."))
     }
+    /// What the person did in Lounge to some of the plugin's items, oldest first: marked one
+    /// as watched or hid it, or took either back. A plugin whose manifest sets `told` is
+    /// handed these to pass on to its service.
+    fn told(_told: &[Told]) -> Result<(), String> {
+        Ok(())
+    }
     /// One turn with a language model, for a plugin of the `assistant` kind.
     fn chat(_request: &ChatRequest) -> Result<ChatReply, String> {
         Err(t!("This plugin can't answer questions."))
@@ -236,6 +242,11 @@ macro_rules! export_plugin {
         pub extern "C" fn lg_refresh(ptr: i32, len: i32) -> i64 {
             $crate::__speak::<$plugin>();
             $crate::__call(ptr, len, |ctx: $crate::RefreshContext| <$plugin as $crate::Plugin>::refresh(&ctx).map($crate::__rows_first))
+        }
+        #[unsafe(no_mangle)]
+        pub extern "C" fn lg_told(ptr: i32, len: i32) -> i64 {
+            $crate::__speak::<$plugin>();
+            $crate::__call(ptr, len, |told: Vec<$crate::Told>| <$plugin as $crate::Plugin>::told(&told))
         }
         #[unsafe(no_mangle)]
         pub extern "C" fn lg_search(ptr: i32, len: i32) -> i64 {
