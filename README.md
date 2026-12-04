@@ -576,3 +576,5 @@ be translated.
 ## License
 
 [MIT](LICENSE). The bundled fonts are under the SIL Open Font License; see `design/fonts/`.
+The Weather plugin's sky symbols are Yr's, under the MIT license; see
+`plugins/weather/SYMBOLS-LICENSE`.

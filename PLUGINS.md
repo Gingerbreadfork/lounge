@@ -78,8 +78,9 @@ different corner of the interface:
   titles per refresh.
 - `plugins/weather`: a public API that asks for no key, a town looked up once and kept in the
   key-value store, asked for in other languages when English finds nothing much, a `compact`
-  row of tiles to read with a `logo` as their symbol, and the last forecast kept so its days
-  still show, named against the clock, while the network is away.
+  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
+  the last forecast kept so its days still show, named against the clock, while the network
+  is away.
 - `plugins/audiobookshelf`: a username and password whose one-hour access token is renewed
   from a refresh token, or an API key instead, a request sent again once after a renewal,
   shelves read from one call per library with each entry parsed on its own so shelves of

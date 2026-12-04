@@ -25,7 +25,10 @@ SHIPPED="iptv jellyfin emby plex youtube archive immich hdhomerun tvheadend chan
 cargo build -q --release --target wasm32-unknown-unknown $(for n in $SHIPPED sample; do printf -- '-p lounge-plugin-%s ' "$n"; done)
 mkdir -p "$OUT"
 for name in $SHIPPED; do
-  "$TOOL" bundle "target/wasm32-unknown-unknown/release/lounge_plugin_$name.wasm" "$KEY" "$OUT/$name.lgp"
+  # A plugin with pictures of its own keeps them in its assets folder.
+  assets=()
+  [ -d "$name/assets" ] && assets=(--assets "$name/assets")
+  "$TOOL" bundle "target/wasm32-unknown-unknown/release/lounge_plugin_$name.wasm" "$KEY" "$OUT/$name.lgp" ${assets[@]+"${assets[@]}"}
 done
 # The sample library is not shipped in the APK; install it from the phone when you want it.
 "$TOOL" bundle target/wasm32-unknown-unknown/release/lounge_plugin_sample.wasm "$KEY" target/sample.lgp

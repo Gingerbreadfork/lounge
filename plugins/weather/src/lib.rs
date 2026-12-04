@@ -1,6 +1,6 @@
 //! Weather: how it is outside now and the week ahead for one town, as a row of small tiles to
 //! read. The forecast and the town's whereabouts come from Open-Meteo, which asks for no key or
-//! account, and the symbols are those of Yr, the Norwegian weather service.
+//! account. The symbols are those of Yr, the Norwegian weather service, and come in the bundle.
 use lounge_plugin_sdk::{self as sdk, host, mark, t, HttpRequest, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
 use serde::{Deserialize, Serialize};
 
@@ -10,8 +10,6 @@ const SERVICE: &str = "Open-Meteo";
 const FORECAST: &str = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING: &str = "https://geocoding-api.open-meteo.com/v1/search";
 const PLACE_BY_ID: &str = "https://geocoding-api.open-meteo.com/v1/get";
-/// Yr's weather symbols, at one commit so a picture never changes under its address.
-const SYMBOLS: &str = "https://cdn.jsdelivr.net/gh/metno/weathericons@89e3173756248b4696b9b10677b66c4ef435db53/weather/png";
 const ROW: &str = "forecast";
 const PLACE_KEY: &str = "place";
 const FORECAST_KEY: &str = "forecast";
@@ -38,7 +36,7 @@ impl sdk::Plugin for Weather {
             description: t!("Now and the week ahead for the town you name, with weather data by Open-Meteo.com."),
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content],
-            fetch_hosts: vec!["api.open-meteo.com".into(), "geocoding-api.open-meteo.com".into(), "cdn.jsdelivr.net".into()],
+            fetch_hosts: vec!["api.open-meteo.com".into(), "geocoding-api.open-meteo.com".into()],
             refresh_minutes: 30,
             refresh_seconds: 0,
             rows: vec![RowSpec { id: ROW.into(), title: t!("Weather"), style: RowStyle::Compact }],
@@ -486,7 +484,7 @@ fn place_tile(place: &Place) -> Item {
 /// carries no action, which makes it a tile to read.
 fn tile(id: String, title: String, sky: Option<(&'static str, String)>) -> Item {
     let (words, symbol) = sky.unzip();
-    Item { id, title, subtitle: words.map(sdk::tr), logo: symbol.map(|symbol| format!("{SYMBOLS}/{symbol}.png")), row: Some(ROW.into()), ..Default::default() }
+    Item { id, title, subtitle: words.map(sdk::tr), logo: symbol.map(|symbol| sdk::asset(&format!("{symbol}.png"))), row: Some(ROW.into()), ..Default::default() }
 }
 
 /// A day's tile title: how warm it gets and which day, as in "5° today" and "6° Thursday".
@@ -544,11 +542,6 @@ mod tests {
             "temperature_2m_max":[4.8,4.8,6.4,8.0,7.4,5.8,8.5],
             "daylight_duration":[32400.5,32200.0,32000.0,31800.0,31600.0,31400.0,31200.0]}}"#;
 
-    /// The symbols this plugin may name, each a file at the pinned commit.
-    const SERVED: &str = "clearsky_day clearsky_night cloudy fair_day fair_night fog heavyrain heavyrainandthunder heavyrainshowers_day heavyrainshowers_night \
-        heavysnow heavysnowshowers_day heavysnowshowers_night lightrain lightrainshowers_day lightrainshowers_night lightsleet lightsnow \
-        lightsnowshowers_day lightsnowshowers_night partlycloudy_day partlycloudy_night rain rainandthunder rainshowers_day rainshowers_night sleet snow";
-
     const CODES: [i64; 28] = [0, 1, 2, 3, 45, 48, 51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 71, 73, 75, 77, 80, 81, 82, 85, 86, 95, 96, 99];
 
     /// 22:15 in Berlin on the day the forecast above starts.
@@ -567,7 +560,7 @@ mod tests {
     }
 
     fn symbol(item: &Item) -> &str {
-        item.logo.as_deref().and_then(|url| url.strip_prefix(SYMBOLS)).map(|rest| rest.trim_start_matches('/').trim_end_matches(".png")).unwrap_or("")
+        item.logo.as_deref().and_then(|named| named.strip_prefix("asset:")).map(|file| file.trim_end_matches(".png")).unwrap_or("")
     }
 
     #[test]
@@ -629,18 +622,18 @@ mod tests {
     fn the_manifest_is_sound() {
         let manifest = <Weather as sdk::Plugin>::manifest();
         manifest.validate().unwrap();
-        for url in [FORECAST, GEOCODING, PLACE_BY_ID, SYMBOLS] {
+        for url in [FORECAST, GEOCODING, PLACE_BY_ID] {
             assert!(manifest.allows_host(&sdk::host_of(url).unwrap()), "{url}");
         }
     }
 
     #[test]
-    fn every_code_has_words_that_fit_and_a_symbol_that_is_served() {
-        let served: Vec<&str> = SERVED.split_whitespace().collect();
+    fn every_code_has_words_that_fit_and_a_symbol_the_bundle_carries() {
+        let carried = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
         for code in CODES {
             for lit in [true, false] {
                 let (words, symbol) = sky(code as f64, lit).unwrap_or_else(|| panic!("no words for {code}"));
-                assert!(served.contains(&symbol.as_str()), "{symbol} for {code}");
+                assert!(carried.join(format!("{symbol}.png")).is_file(), "{symbol} for {code}");
                 // A compact tile's second line fits about this much.
                 assert!(words.len() <= 18, "{words}");
             }
