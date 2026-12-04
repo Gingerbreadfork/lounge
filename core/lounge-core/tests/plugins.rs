@@ -817,3 +817,121 @@ fn a_live_picture_can_only_be_asked_about_by_what_opened_it() {
     std::thread::sleep(Duration::from_millis(600));
     assert_eq!(lamp(&core).unwrap().on, Some(false));
 }
+
+#[test]
+fn a_plugin_built_for_a_later_lounge_is_refused_in_words_and_what_it_can_do_without_is_passed_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let install = |rest: &str| {
+        let manifest = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","fetch_hosts":[]{rest}}}"#);
+        core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false)
+    };
+    let said = |e: lounge_core::CoreError| e.to_string();
+
+    let refused = said(install(r#","min_lounge":"999.1""#).unwrap_err());
+    assert!(refused.contains("Test DVR needs Lounge 999.1 or newer, and this TV has ") && refused.contains("Update Lounge"), "{refused}");
+    let refused = said(install(r#","settings":[{"key":"shade","label":"Shade","kind":"colour"}]"#).unwrap_err());
+    assert!(refused.contains("Test DVR needs a newer Lounge than this TV has."), "{refused}");
+    assert!(core.plugins().is_empty());
+
+    // A bundle whose manifest left the version out is still held to what its module says.
+    let said_by_module = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","fetch_hosts":[],"min_lounge":"999.1"}}"#);
+    let left_out = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","fetch_hosts":[]}}"#);
+    let bundle = signed(dir.path(), &left_out, &module(&said_by_module, "[]", "[]"));
+    let refused = said(core.install_plugin(bundle.to_string_lossy().into_owned(), false).unwrap_err());
+    assert!(refused.contains("needs Lounge 999.1 or newer"), "{refused}");
+    assert!(core.plugins().is_empty());
+
+    // One that asks for this Lounge or an older one installs, and a kind it does not know brings nothing.
+    let here = lounge_plugins::LOUNGE_VERSION;
+    let info = install(&format!(r#","min_lounge":"{here}","kinds":["epg","hologram"],"rows":[{{"id":"r","title":"Row","style":"carousel"}}]"#)).unwrap();
+    assert_eq!(info.kinds, ["epg"]);
+    assert_eq!(info.icon_path, None);
+}
+
+#[test]
+fn a_plugin_s_own_icon_is_kept_beside_it_and_follows_its_updates() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    // The opening of a PNG file of this size, which is as far as the installer reads.
+    let png = |side: u32, last: u8| {
+        let mut bytes = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
+        bytes.extend(side.to_be_bytes());
+        bytes.extend(side.to_be_bytes());
+        bytes.extend([8, 6, 0, 0, last]);
+        bytes
+    };
+    let install = |icon: Option<&[u8]>| {
+        let icon = icon.map(|png| format!(r#","icon":"{}""#, lounge_plugins::api::base64_encode(png))).unwrap_or_default();
+        let manifest = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","fetch_hosts":[]{icon}}}"#);
+        core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false)
+    };
+
+    let first = install(Some(&png(128, 1))).unwrap().icon_path.expect("an icon");
+    assert_eq!(std::fs::read(&first).unwrap(), png(128, 1));
+    assert_eq!(core.plugins()[0].icon_path.as_deref(), Some(first.as_str()));
+    // The picture is a file of its own and is not carried in the manifest the TV keeps.
+    let stored: String = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap().query_row("SELECT manifest FROM plugins", [], |row| row.get(0)).unwrap();
+    assert!(stored.contains("Test DVR") && !stored.contains("icon"), "{stored}");
+
+    // A new icon has a path of its own, and the old file goes.
+    let second = install(Some(&png(128, 2))).unwrap().icon_path.expect("an icon");
+    assert_ne!(first, second);
+    assert_eq!(std::fs::read(&second).unwrap(), png(128, 2));
+    assert!(!std::path::Path::new(&first).exists());
+
+    // One that is not a small square PNG stops the install, and what was there stays.
+    let refused = install(Some(&png(2048, 1))).unwrap_err().to_string();
+    assert!(refused.contains("icon is 2048 by 2048 pixels"), "{refused}");
+    assert!(std::path::Path::new(&second).exists());
+
+    assert_eq!(install(None).unwrap().icon_path, None);
+    assert!(!std::path::Path::new(&second).exists());
+}
+
+#[test]
+fn a_plugin_s_icon_is_found_again_after_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = || CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let mut png = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
+    png.extend([0, 0, 0, 96, 0, 0, 0, 96, 8, 6, 0, 0, 0]);
+    let manifest = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","fetch_hosts":[],"icon":"{}"}}"#, lounge_plugins::api::base64_encode(&png));
+    let bundle = signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned();
+
+    let core = Core::open(config(), Arc::new(Recorder::default())).unwrap();
+    let installed = core.install_plugin(bundle, false).unwrap().icon_path.expect("an icon");
+    drop(core);
+    let core = Core::open(config(), Arc::new(Recorder::default())).unwrap();
+    assert_eq!(core.plugins()[0].icon_path.as_deref(), Some(installed.as_str()));
+    core.remove_plugin(ID.into());
+    assert!(!std::path::Path::new(&installed).exists());
+}

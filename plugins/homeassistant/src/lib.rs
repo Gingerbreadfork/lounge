@@ -191,6 +191,8 @@ impl sdk::Plugin for HomeAssistant {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: true,
+            min_lounge: None,
+            icon: None,
         }
     }
 

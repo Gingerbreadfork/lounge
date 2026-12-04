@@ -99,7 +99,7 @@ fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRe
             delay(2000)
         }
     }
-    // A plugin for an app on the TV wears that app's icon.
+    // A plugin wears its own icon, or that of the app on the TV it is for.
     val appIcons = remember(snapshot.allApps) { snapshot.allApps.mapNotNull { t -> t.iconPath?.let { t.id.removePrefix("app:") to it } }.toMap() }
     // The rows land after the sheet first asks for focus; a copy being swapped out leaves focus alone.
     val live = LocalSwapSlotActive.current
@@ -115,10 +115,10 @@ fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRe
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             list.forEachIndexed { i, p ->
-                val appIcon = p.forApps.firstNotNullOfOrNull { appIcons[it] }
+                val picture = p.iconPath ?: p.forApps.firstNotNullOfOrNull { appIcons[it] }
                 SheetRow(
-                    icon = if (appIcon == null) pluginGlyph(p) else null,
-                    leading = appIcon?.let { path ->
+                    icon = if (picture == null) pluginGlyph(p) else null,
+                    leading = picture?.let { path ->
                         { AsyncImage(model = path, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.size(28.dp).clip(RoundedCornerShape(7.dp))) }
                     },
                     title = p.name,
@@ -133,7 +133,7 @@ fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRe
     SheetFootnote(stringResource(R.string.plugins_footnote_reach), stringResource(R.string.plugins_footnote_more))
 }
 
-/** A glyph for what a plugin brings, for one with no app of its own on the TV. */
+/** A glyph for what a plugin brings, for one with no icon and no app of its own on the TV. */
 private fun pluginGlyph(p: PluginInfo): ImageVector = when {
     "epg" in p.kinds -> LoungeIcons.Guide
     "content" in p.kinds -> LoungeIcons.Play

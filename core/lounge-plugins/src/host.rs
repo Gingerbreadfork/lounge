@@ -29,6 +29,13 @@ pub trait Services: Send + Sync {
     fn fetch_worded(&self, plugin: &str, request: &HttpRequest) -> std::result::Result<HttpResponse, Refusal> {
         self.fetch(plugin, request).map_err(Refusal::plain)
     }
+    /// Bytes of chance from the system, or nothing when it has none to give. A service that
+    /// must answer the same way every time gives its own.
+    fn random(&self, _plugin: &str) -> Option<[u8; 32]> {
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).ok()?;
+        Some(bytes)
+    }
 }
 
 /// Says when a call's answer is no longer wanted. The call then ends at its next host call or
@@ -220,6 +227,15 @@ impl Host {
     /// The manifest the module itself reports, for cross-checking with `manifest.json`. It runs
     /// before the plugin is trusted with anything, so it reaches neither the network nor storage.
     pub fn manifest_of(&self, plugin: &LoadedPlugin) -> Result<Manifest> {
+        self.manifest_as(plugin)
+    }
+
+    /// That manifest as the module wrote it, with whatever this host does not know still in it.
+    pub fn manifest_json_of(&self, plugin: &LoadedPlugin) -> Result<serde_json::Value> {
+        self.manifest_as(plugin)
+    }
+
+    fn manifest_as<O: DeserializeOwned>(&self, plugin: &LoadedPlugin) -> Result<O> {
         let silent: Arc<dyn Services> = Arc::new(Silent);
         self.call_json_with(&silent, plugin, exports::MANIFEST, None::<&()>, self.limits.call_time, self.limits.call_result_bytes, None).map(|o| match o {
             Outcome::Ok(m) => Ok(m),
@@ -764,6 +780,17 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
         .func_wrap(m, imports::SETTING, |mut caller: Caller<'_, State>, ptr: i32, len: i32| -> std::result::Result<i64, wasmi::Error> {
             enter(&mut caller, 0)?;
             let key = read_key(&caller, ptr, len)?;
+            // Two keys are answered by the host itself, whatever the settings hold.
+            if key == api::LOUNGE_SETTING {
+                return hand_back(&mut caller, crate::LOUNGE_VERSION.as_bytes());
+            }
+            if key == api::RANDOM_SETTING {
+                let chance = caller.data().services.random(&caller.data().plugin);
+                return match chance {
+                    Some(bytes) => hand_back(&mut caller, hex::encode(bytes).as_bytes()),
+                    None => Ok(0),
+                };
+            }
             let spec = caller.data().manifest.settings.iter().find(|s| s.key == key);
             // A password is only ever read through `secret`.
             if spec.is_some_and(|s| s.kind.is_secret()) {
@@ -830,6 +857,11 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
 /// and sentences for the plugin's log about anything left out.
 pub fn kept(items: Vec<Item>, sent: usize) -> (Vec<Item>, Vec<String>) {
     let mut notes = Vec::new();
+    let read = items.len();
+    let items: Vec<Item> = items.into_iter().filter(|it| it.kind != api::ItemKind::Unknown).collect();
+    if items.len() < read {
+        notes.push(format!("{} items were left out: they are of a kind this Lounge does not know, so they need a newer one", read - items.len()));
+    }
     let (mut items, repeats) = unique_by_id(items);
     if repeats > 0 {
         notes.push(format!("{repeats} items repeated an id and were left out; ids must be unique"));
@@ -910,7 +942,7 @@ pub fn kept_sheet(mut sheet: Sheet) -> (Sheet, Vec<String>) {
 /// wallpaper, at most [SEARCH_LIMIT] of them.
 pub fn kept_results(items: Vec<Item>) -> Vec<Item> {
     let (mut items, _) = unique_by_id(items);
-    items.retain(|it| !it.title.trim().is_empty() && it.kind != api::ItemKind::Screensaver && it.kind != api::ItemKind::Wallpaper);
+    items.retain(|it| !it.title.trim().is_empty() && !matches!(it.kind, api::ItemKind::Screensaver | api::ItemKind::Wallpaper | api::ItemKind::Unknown));
     items.truncate(SEARCH_LIMIT as usize);
     items
 }
@@ -1052,6 +1084,11 @@ mod tests {
         let (kept_items, notes) = kept(vec![item("x", "First"), item("x", "Second"), item("y", "Other")], 3);
         assert_eq!(kept_items.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), vec!["First", "Other"]);
         assert!(notes[0].contains("1 items repeated an id"));
+        // An item of a kind a later Lounge added is left out, and the plugin's log says why.
+        let later = Item { kind: api::ItemKind::Unknown, ..item("z", "Later") };
+        let (kept_items, notes) = kept(vec![item("x", "First"), later], 2);
+        assert_eq!(kept_items.len(), 1);
+        assert!(notes[0].contains("1 items were left out") && notes[0].contains("newer"), "{notes:?}");
         let many: Vec<Item> = (0..MAX_ITEMS + 5).map(|n| item(&n.to_string(), "T")).collect();
         let (kept_items, notes) = kept(many, MAX_ITEMS + 5);
         assert_eq!(kept_items.len(), MAX_ITEMS);
@@ -1400,6 +1437,50 @@ msgstr "Dieses Plugin darf {host} nicht erreichen. Prüfe die Adressen in seinen
         let err = h.refresh(&plugin, &RefreshContext::default()).unwrap_err();
         // Both checks passed: the module got as far as returning nothing.
         assert!(cause(&err).contains("returned nothing"), "{err:?}");
+    }
+
+    #[test]
+    fn the_host_says_its_version_and_gives_chance() {
+        // Each read is kept in the store under a letter, so the test can see what the plugin was given.
+        let keep = |at: u32, len: u32, under: u32| {
+            format!(
+                "(local.set $v (call $setting (i32.const {at}) (i32.const {len})))
+                 (call $kv_set (i32.const {under}) (i32.const 1) (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))) (i32.wrap_i64 (local.get $v)))"
+            )
+        };
+        let wasm = module(
+            r#"(import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+               (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))"#,
+            r#"(global $heap (mut i32) (i32.const 4096)) (data (i32.const 1100) "$lounge") (data (i32.const 1200) "$random") (data (i32.const 1300) "abc")"#,
+            "(local $p i32) (local.set $p (global.get $heap)) (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8)))) (local.get $p)",
+            &format!("(local $v i64) {} {} {} (i64.const 0)", keep(1100, 7, 1300), keep(1200, 7, 1301), keep(1200, 7, 1302)),
+        );
+        let (host, services) = host();
+        let plugin = host.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+        let _ = host.refresh(&plugin, &RefreshContext::default());
+        let kept = |key: &str| String::from_utf8(services.kv.lock().get(key).cloned().unwrap_or_default()).unwrap();
+        assert_eq!(kept("a"), crate::LOUNGE_VERSION);
+        let (first, second) = (kept("b"), kept("c"));
+        assert!(first.len() == 64 && first.bytes().all(|b| b.is_ascii_hexdigit()), "{first}");
+        assert_ne!(first, second);
+
+        // A service that must answer the same way every time gives its own.
+        struct Fixed(Arc<FakeServices>);
+        impl Services for Fixed {
+            fn kv_get(&self, p: &str, key: &str) -> Option<Vec<u8>> { self.0.kv_get(p, key) }
+            fn kv_set(&self, p: &str, key: &str, value: &[u8], max: usize) -> bool { self.0.kv_set(p, key, value, max) }
+            fn kv_delete(&self, _: &str, _: &str) {}
+            fn secret(&self, _: &str, _: &str) -> Option<String> { None }
+            fn setting(&self, _: &str, _: &str) -> Option<String> { Some("never asked for these two".into()) }
+            fn log(&self, _: &str, _: i32, _: &str) {}
+            fn fetch(&self, _: &str, _: &HttpRequest) -> std::result::Result<HttpResponse, String> { Err("no".into()) }
+            fn random(&self, _: &str) -> Option<[u8; 32]> { Some([0xab; 32]) }
+        }
+        let fixed = Host::new(Arc::new(Fixed(services.clone())), Limits::default());
+        let plugin = fixed.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+        let _ = fixed.refresh(&plugin, &RefreshContext::default());
+        assert_eq!(kept("a"), crate::LOUNGE_VERSION);
+        assert_eq!(kept("b"), "ab".repeat(32));
     }
 
     #[test]

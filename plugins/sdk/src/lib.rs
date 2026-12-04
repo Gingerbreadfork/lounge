@@ -198,6 +198,15 @@ macro_rules! locales {
     };
 }
 
+/// A manifest's `icon` from a PNG file beside `Cargo.toml`: `icon: sdk::icon!("icon.png")`. The
+/// picture is square, from 64 to 512 pixels a side and at most 64 KB.
+#[macro_export]
+macro_rules! icon {
+    ($file:literal) => {
+        Some($crate::base64_encode(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $file))))
+    };
+}
+
 /// Exports the ABI entry points for a [`Plugin`] implementation.
 #[macro_export]
 macro_rules! export_plugin {
@@ -246,8 +255,8 @@ macro_rules! export_plugin {
 pub mod host {
     use super::*;
 
+    #[cfg(target_arch = "wasm32")]
     mod raw {
-        #[cfg(target_arch = "wasm32")]
         #[link(wasm_import_module = "lounge")]
         unsafe extern "C" {
             pub fn fetch(ptr: i32, len: i32) -> i64;
@@ -259,30 +268,14 @@ pub mod host {
             pub fn secret(ptr: i32, len: i32) -> i64;
             pub fn setting(ptr: i32, len: i32) -> i64;
         }
-
-        // Off wasm (unit tests of a plugin's parsing code) the host is absent.
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn fetch(_: i32, _: i32) -> i64 { 0 }
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn kv_get(_: i32, _: i32) -> i64 { 0 }
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn kv_set(_: i32, _: i32, _: i32, _: i32) {}
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn kv_delete(_: i32, _: i32) {}
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn now() -> i64 { 0 }
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn log(_: i32, _: i32, _: i32) {}
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn secret(_: i32, _: i32) -> i64 { 0 }
-        #[cfg(not(target_arch = "wasm32"))]
-        pub unsafe fn setting(_: i32, _: i32) -> i64 { 0 }
     }
 
+    #[cfg(target_arch = "wasm32")]
     fn pass(bytes: &[u8]) -> (i32, i32) {
         (bytes.as_ptr() as i32, bytes.len() as i32)
     }
 
+    #[cfg(target_arch = "wasm32")]
     fn take(packed: i64) -> Option<Vec<u8>> {
         let (ptr, len) = unpack(packed);
         if len == 0 { None } else { Some(__take(ptr as i32, len as i32)) }
@@ -290,12 +283,19 @@ pub mod host {
 
     /// Perform an HTTP request. The host refuses hosts outside the manifest's allow list. Any
     /// address in an error has its query string and password taken out.
+    #[cfg(target_arch = "wasm32")]
     pub fn fetch(request: &HttpRequest) -> Result<HttpResponse, String> {
         let req = serde_json::to_vec(request).map_err(|e| e.to_string())?;
         let (p, l) = pass(&req);
         let out = take(unsafe { raw::fetch(p, l) }).ok_or_else(|| "no response from host".to_string())?;
         drop(req);
         crate::wire::read_response(out).map_err(refusal)
+    }
+
+    /// Off the TV a fetch is answered by the [crate::testing::Host] of the test in progress.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn fetch(request: &HttpRequest) -> Result<HttpResponse, String> {
+        crate::testing::fetch(request).map_err(refusal)
     }
 
     /// The host's refusal of a fetch as the plugin reads it: the two limits as their constants,
@@ -326,47 +326,92 @@ pub mod host {
         Ok(if r.body_base64.is_some() { String::from_utf8_lossy(&crate::body_bytes(r)).into_owned() } else { r.body })
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub fn kv_get(key: &str) -> Option<Vec<u8>> {
         let (p, l) = pass(key.as_bytes());
         take(unsafe { raw::kv_get(p, l) })
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn kv_get(key: &str) -> Option<Vec<u8>> {
+        crate::testing::with(|host| host.kv.get(key).cloned()).flatten()
     }
 
     pub fn kv_get_string(key: &str) -> Option<String> {
         kv_get(key).and_then(|v| String::from_utf8(v).ok())
     }
 
+    #[cfg(target_arch = "wasm32")]
     pub fn kv_set(key: &str, value: &[u8]) {
         let (kp, kl) = pass(key.as_bytes());
         let (vp, vl) = pass(value);
         unsafe { raw::kv_set(kp, kl, vp, vl) }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn kv_set(key: &str, value: &[u8]) {
+        crate::testing::with(|host| host.kv.insert(key.to_string(), value.to_vec()));
+    }
+
+    #[cfg(target_arch = "wasm32")]
     pub fn kv_delete(key: &str) {
         let (p, l) = pass(key.as_bytes());
         unsafe { raw::kv_delete(p, l) }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn kv_delete(key: &str) {
+        crate::testing::with(|host| host.kv.remove(key));
+    }
+
+    #[cfg(target_arch = "wasm32")]
     pub fn now_ms() -> i64 {
         unsafe { raw::now() }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn now_ms() -> i64 {
+        crate::testing::with(|host| host.now_ms).unwrap_or(0)
+    }
+
+    #[cfg(target_arch = "wasm32")]
     pub fn log(level: i32, message: &str) {
         let (p, l) = pass(message.as_bytes());
         unsafe { raw::log(level, p, l) }
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn log(level: i32, message: &str) {
+        let tag = ["debug", "info", "warn", "error"].get(level as usize).unwrap_or(&"log");
+        crate::testing::with(|host| host.logs.push(format!("{tag}: {message}")));
+    }
+
+    #[cfg(target_arch = "wasm32")]
     pub fn secret(key: &str) -> Option<String> {
         let (p, l) = pass(key.as_bytes());
         take(unsafe { raw::secret(p, l) }).and_then(|v| String::from_utf8(v).ok())
     }
 
-    pub fn setting(key: &str) -> Option<String> {
-        let (p, l) = pass(key.as_bytes());
-        take(unsafe { raw::setting(p, l) }).and_then(|v| String::from_utf8(v).ok()).filter(|s| !s.trim().is_empty())
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn secret(key: &str) -> Option<String> {
+        crate::testing::with(|host| host.secret(key)).flatten()
     }
 
-    /// A setting's value, or [crate::not_set] for `label`, the field's name as it reads inside a
-    /// sentence, such as "server address".
+    #[cfg(target_arch = "wasm32")]
+    fn raw_setting(key: &str) -> Option<String> {
+        let (p, l) = pass(key.as_bytes());
+        take(unsafe { raw::setting(p, l) }).and_then(|v| String::from_utf8(v).ok())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn raw_setting(key: &str) -> Option<String> {
+        crate::testing::with(|host| host.setting(key)).flatten()
+    }
+
+    pub fn setting(key: &str) -> Option<String> {
+        raw_setting(key).filter(|s| !s.trim().is_empty())
+    }
+
     /// The address of this plugin's sign-in landing page on the TV, for a service to send the
     /// person's phone back to. None while the phone companion is off.
     pub fn callback() -> Option<String> {
@@ -381,6 +426,34 @@ pub mod host {
         Some(query)
     }
 
+    /// The version of the Lounge the plugin runs on, such as "1.2.0". None on Lounge 0.9.8 and
+    /// older, which do not say.
+    pub fn lounge_version() -> Option<String> {
+        setting(lounge_plugin_api::LOUNGE_SETTING)
+    }
+
+    /// Whether the plugin runs on Lounge `version` or a newer one, for a plugin that does more
+    /// where it can. A manifest's `min_lounge` is for one that cannot run on less.
+    pub fn lounge_at_least(version: &str) -> bool {
+        lounge_plugin_api::is_version(version) && lounge_version().is_some_and(|here| !lounge_plugin_api::version_older(&here, version))
+    }
+
+    /// 32 bytes of chance, new at every call, for a sign-in's verifier or state. None on Lounge
+    /// 0.9.8 and older, which have none to give.
+    pub fn random() -> Option<[u8; 32]> {
+        let hex = setting(lounge_plugin_api::RANDOM_SETTING)?;
+        let mut bytes = [0u8; 32];
+        if hex.len() != 64 {
+            return None;
+        }
+        for (byte, pair) in bytes.iter_mut().zip(hex.as_bytes().chunks(2)) {
+            *byte = u8::from_str_radix(std::str::from_utf8(pair).ok()?, 16).ok()?;
+        }
+        Some(bytes)
+    }
+
+    /// A setting's value, or [crate::not_set] for `label`, the field's name as it reads inside a
+    /// sentence, such as "server address".
     pub fn required_setting(key: &str, label: &str) -> Result<String, String> {
         setting(key).ok_or_else(|| crate::not_set(label))
     }
@@ -390,6 +463,9 @@ pub mod host {
         Ok(crate::server_address(&required_setting(key, label)?))
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+pub mod testing;
 
 #[macro_export]
 macro_rules! info {
@@ -745,6 +821,8 @@ pub fn find_first_of(hay: &[u8], bytes: &[u8]) -> Option<usize> {
 
 /// Reading the host's answer to `fetch` without copying the body: the body's JSON string is
 /// unescaped inside the buffer the answer arrived in, which then becomes the body.
+// Only an answer from the TV arrives as JSON, so off it nothing but the tests reads one.
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 mod wire {
     use super::HttpResponse;
     use serde::Deserialize;

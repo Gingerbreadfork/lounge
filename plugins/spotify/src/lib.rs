@@ -105,6 +105,8 @@ impl sdk::Plugin for Spotify {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

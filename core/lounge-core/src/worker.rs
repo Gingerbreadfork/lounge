@@ -1071,7 +1071,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Re
                 it.airing_start_ms = p.start_ms;
                 it.airing_end_ms = p.end_ms;
             }
-            PluginItemKind::Program | PluginItemKind::Wallpaper | PluginItemKind::Screensaver => {}
+            PluginItemKind::Program | PluginItemKind::Wallpaper | PluginItemKind::Screensaver | PluginItemKind::Unknown => {}
         }
         dressed.push((it.id.clone(), w));
         items.push(it);
@@ -1100,7 +1100,7 @@ fn home_kind(p: &lounge_plugin_api::Item) -> Option<ItemKind> {
         PluginItemKind::Channel => ItemKind::Channel,
         PluginItemKind::Wallpaper => ItemKind::Wallpaper,
         PluginItemKind::Program | PluginItemKind::Schedule => ItemKind::Program,
-        PluginItemKind::Screensaver => return None,
+        PluginItemKind::Screensaver | PluginItemKind::Unknown => return None,
     })
 }
 

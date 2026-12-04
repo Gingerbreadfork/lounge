@@ -58,6 +58,8 @@ impl sdk::Plugin for Seerr {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

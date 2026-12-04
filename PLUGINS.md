@@ -302,17 +302,38 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `refresh_minutes` | How often `refresh` runs while the screen is on; at least 5, 0 means the host's default. |
 | `refresh_seconds` | For a plugin that shows the state of things at home, such as lights: how often `refresh` runs instead, at least 15. It counts only while every host in `fetch_hosts` is on the home network with the settings as they stand, so a `$key` that names a public server falls back to `refresh_minutes`, and so does any `*`. A refresh that fails waits at least a minute before the next. Leave it out, or 0, for anything else. |
 | `rows` | Rows of your own, in order. `style` is `landscape` (16:9 tiles), `poster` (portrait) or `compact` (a small tile of two lines beside the item's `logo`). Items name a row by its `id`, which never changes. A row's `title` says what it holds and where from, such as "Recordings on Tvheadend", so two plugins never show the same header. |
-| `settings` | Fields the user fills in on the TV or the phone. `kind` is `text`, `list`, `url`, `secret_url`, `password`, `number` or `toggle`. A `toggle` is stored as `true` or `false`. A `list` is text with several entries, which the phone shows as a box of many lines and stores with its line breaks; the TV's field has one line, so split on spaces and commas as well. A `default` is what `setting` returns while nothing is set, and the TV and the phone show it in the field. A `password` is only readable through `secret`; `setting` returns nothing for it. It is never shown back. A `secret_url` is an address that carries credentials, such as a provider's playlist link: it is a secret in the same way, but shown while it is typed. Both stay out of backups. A `label` names the field, calling a web address an address ("Server address"); the TV and the phone add "(optional)" to a field that is not `required`, except a toggle, which always has a value. `help` goes under the field, a toggle's included: the TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space, so a longer help opens with one sentence that stands alone and the phone shows the rest. |
+| `settings` | Fields the user fills in on the TV or the phone. A `key` never opens with `$`, which Lounge keeps for keys of its own. `kind` is `text`, `list`, `url`, `secret_url`, `password`, `number` or `toggle`. A `toggle` is stored as `true` or `false`. A `list` is text with several entries, which the phone shows as a box of many lines and stores with its line breaks; the TV's field has one line, so split on spaces and commas as well. A `default` is what `setting` returns while nothing is set, and the TV and the phone show it in the field. A `password` is only readable through `secret`; `setting` returns nothing for it. It is never shown back. A `secret_url` is an address that carries credentials, such as a provider's playlist link: it is a secret in the same way, but shown while it is typed. Both stay out of backups. A `label` names the field, calling a web address an address ("Server address"); the TV and the phone add "(optional)" to a field that is not `required`, except a toggle, which always has a value. `help` goes under the field, a toggle's included: the TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space, so a longer help opens with one sentence that stands alone and the phone shows the rest. |
 | `homepage` | A link shown on the plugin's page. |
 | `self_signed_servers` | `true` when the servers the plugin reaches present a certificate of their own rather than one a public authority signed, as Sunshine's web interface and many home servers do. The TV then skips the certificate check for a server named through `$key`, an IP address or local name in `fetch_hosts`, or a `local-network` name, and only while the connection lands on a home-network address: a public name, and any name that resolves to the public internet, is always verified. The plugin's page tells the user. Set it only when the plugin needs it. |
 | `for_apps` | Packages of the apps whose watching the plugin brings to the home, such as `com.plexapp.android`. While one is installed and the plugin is off, the home shows a tile that opens the plugin's page, until the plugin is turned on or the tile dismissed. Leave it empty for a plugin that goes with no app. |
 | `locales` | The manifest's own text in other languages: `{"de": {"Weather": "Wetter", "Town or city": "Ort"}}` gives, for each language tag, the English of a name, description, row title, label or help and how that language says it. The SDK fills it from the plugin's catalogs. A text it does not list is shown in English, and the installer refuses a manifest that translates text it does not contain. |
 | `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
+| `min_lounge` | The oldest Lounge the plugin runs on, such as `"1.2"`. A TV with an older one refuses the install and says which version is needed. Leave it out for a plugin that runs on any. See [Older and newer Lounges](#older-and-newer-lounges). |
+| `icon` | The plugin's own icon, shown beside its name in the TV's list of plugins: a square PNG from 64 to 512 pixels a side and at most 64 KB, as base64. `icon: sdk::icon!("icon.png")` reads the file beside `Cargo.toml`. Without one the TV shows the icon of an app in `for_apps`, or a glyph for what the plugin brings. |
 | `sent_to` | For a plugin with more than one server: which address setting each `password` is sent to, as `{"sonarr_key": "sonarr"}`. A password named here is forgotten only when that address moves to another host; one not named is forgotten when any address does. |
 
 The manifest ships as `manifest.json` in the bundle and is also returned by `lg_manifest`;
 the installer refuses a bundle where the two disagree. The SDK writes both from
-`Plugin::manifest()`.
+`Plugin::manifest()`. Write it with `..Default::default()` after the fields you set, so a field
+a later SDK adds does not stop your plugin building.
+
+### Older and newer Lounges
+
+A plugin outlives the Lounge it was built for, and may be installed on an older one. What a
+Lounge does not know it passes over where it can: a manifest field or an item field is ignored,
+a kind in `kinds` brings nothing, a row `style` is drawn as `landscape`, a sheet row reads as
+text, a glyph falls back to the `logo`, and an item of a kind it does not know is left out with
+a line in the plugin's log. A setting of a kind it does not know is one the person could not
+fill in, so that plugin is refused with a sentence that asks for a newer Lounge.
+
+When the plugin cannot do its job on less, say so with `min_lounge`. When it can, and only does
+more where there is more, ask at run time: `host::lounge_at_least("1.2")` is true on that
+Lounge and every later one, and `host::lounge_version()` is the version itself. Lounge 0.9.8
+and older do not say which they are and do not read `min_lounge`: there `lounge_version` is
+nothing and `lounge_at_least` is false, so a plugin that must not run there returns an error
+from `refresh` that says to update Lounge. They are also stricter: a kind, a row style or a
+setting kind they do not know stops the install, and an item of a kind they do not know fails
+the refresh.
 
 ## Items
 
@@ -659,6 +680,8 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 | `callback()` | The address of this plugin's sign-in page on the TV, or nothing while the phone companion is off. |
 | `take_callback()` | The query that page was last opened with, read once and then forgotten. |
 | `now_ms()` | Milliseconds since the epoch. |
+| `random()` | 32 bytes of chance from the TV, new at every call, for a sign-in's verifier, its state or a nonce. Nothing on Lounge 0.9.8 and older, so decide what the plugin does without. |
+| `lounge_version()`, `lounge_at_least(version)` | The version of the Lounge the plugin runs on, and whether it is that version or a later one. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `words::language()` | Not under `host`: the tag of the language Lounge is shown in, such as `de` or `pt-BR`, and `en` on a TV whose Lounge has no translations yet. |
 | `log(level, message)` | 0 debug, 1 info, 2 warn, 3 error. `sdk::info!`, `warn!` and `error!` format for you. Shown on the plugin's page on the TV and by `lgp-tool run`. |
 
@@ -706,9 +729,34 @@ JSON-RPC call can have its own answer; when a fixture is missing, the error name
 way every time and offline. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
 on the TV, and one over 8 MB fails the same way. An optional `<sha256>.head` beside it gives the
 status on its first line and headers on the lines after; without one the answer is 200 with no
-headers. Unit-test your parsing in ordinary Rust: the SDK's host functions are absent off wasm,
-so keep parsing in functions that take strings or readers, as `plugins/iptv` does with
-`parse_m3u` and `parse_xmltv`.
+headers.
+
+For `cargo test`, `sdk::testing::Host` stands in for the TV. While one is alive on the test's
+thread, everything under `host` reads and writes it:
+
+```rust
+#[test]
+fn a_shelf_becomes_tiles() {
+    let tv = sdk::testing::Host::of::<Mine>();
+    tv.set("server", "http://nas:8096").at(1_767_225_600_000).answer("http://nas:8096/titles", "Alien\nBrazil");
+    let items = Mine::refresh(&RefreshContext::default()).unwrap();
+    assert_eq!(items.len(), 2);
+    assert_eq!(tv.requests()[0].url, "http://nas:8096/titles");
+    assert_eq!(tv.logs(), ["info: read 2 titles"]);
+}
+```
+
+`set` fills in a setting or a password, `at` sets the clock, `keep` puts a value in the store
+and `kept` reads one back. `answer` answers a GET with a body, `answer_with` any request with a
+whole response and `fail` with an error; several answers for one address are given in turn. It
+keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
+password comes only through `secret`, an unset setting reads as its default, and a manifest a
+TV would refuse fails the test. `lounge(None)` makes it a Lounge too old to say its version or
+give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
+time. It does not count fuel,
+memory or time; `lgp-tool run` does. With no `Host` alive the host functions find nothing and
+every fetch fails, so parsing is still best kept in functions that take strings or readers, as
+`plugins/iptv` does with `parse_m3u` and `parse_xmltv`.
 
 ## Bundling, signing and updates
 
@@ -744,6 +792,7 @@ no longer asks for it.
 | Key-value | 256 keys of up to 256 bytes, values of 256 KB, 1,000 writes per call |
 | Log | 500 lines per call of up to 4 KB each, the last 200 kept |
 | Play headers | 16 per action, a name and its value up to 4 KB together |
+| Icon | a square PNG, 64 to 512 pixels a side, 64 KB |
 | Screensavers | 8 per plugin, each a program of up to 32 KB with up to 24 uniforms of up to 16 numbers |
 
 ## The wire interface, for other languages
@@ -773,7 +822,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `now() -> i64` | | milliseconds since the epoch |
 | `log(level, ptr, len)` | | 0 debug, 1 info, 2 warn, 3 error |
 | `secret(k, kl) -> packed` | | a `password` setting's value |
-| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, and the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations |
+| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last two |
 
 Memory the host hands to the plugin (fetch responses, settings) is allocated with the plugin's
 `lg_alloc` and belongs to the plugin; memory the plugin returns is freed by the host with

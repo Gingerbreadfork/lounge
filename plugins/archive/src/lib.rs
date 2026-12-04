@@ -54,6 +54,8 @@ impl sdk::Plugin for Archive {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

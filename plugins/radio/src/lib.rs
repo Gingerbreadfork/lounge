@@ -73,6 +73,8 @@ impl sdk::Plugin for Radio {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

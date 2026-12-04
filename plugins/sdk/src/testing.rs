@@ -1,0 +1,301 @@
+//! A stand-in for the TV in a plugin's own tests. While a [`Host`] is alive on a thread, the
+//! functions in [`crate::host`] read and write it: settings, the store, the clock, the log and
+//! the answers to fetches. With none alive they find nothing and every fetch fails.
+//!
+//! ```ignore
+//! let tv = testing::Host::of::<Mine>();
+//! tv.set("server", "http://nas:8096").answer("http://nas:8096/Items", r#"{"Items":[]}"#);
+//! assert!(Mine::refresh(&RefreshContext::default()).unwrap().is_empty());
+//! assert_eq!(tv.requests()[0].url, "http://nas:8096/Items");
+//! ```
+
+use crate::{host_of, HttpRequest, HttpResponse, Manifest, Plugin};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    static HOST: RefCell<Option<State>> = const { RefCell::new(None) };
+}
+
+/// What a fetch is answered with: a response, or the error the TV would give.
+type Answer = Result<HttpResponse, String>;
+
+pub(crate) struct State {
+    manifest: Manifest,
+    settings: HashMap<String, String>,
+    pub(crate) kv: HashMap<String, Vec<u8>>,
+    pub(crate) now_ms: i64,
+    pub(crate) logs: Vec<String>,
+    /// Answers by method and address, in the order they were given.
+    answers: Vec<(String, String, Answer)>,
+    requests: Vec<HttpRequest>,
+    lounge: Option<String>,
+    callback: Option<String>,
+    /// How many times chance was asked for, which is what the next bytes are made from.
+    drawn: u64,
+}
+
+/// Runs `f` on the stand-in of this thread, or returns nothing when there is none.
+pub(crate) fn with<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
+    HOST.with(|host| host.borrow_mut().as_mut().map(f))
+}
+
+pub(crate) fn fetch(request: &HttpRequest) -> Answer {
+    with(|host| host.fetch(request)).unwrap_or_else(|| Err("no response from host".into()))
+}
+
+impl State {
+    /// A setting as the TV hands it over: never a secret, and the manifest's default when unset.
+    pub(crate) fn setting(&mut self, key: &str) -> Option<String> {
+        match key {
+            crate::CALLBACK_SETTING => self.callback.clone(),
+            crate::LOCALE_SETTING => None,
+            crate::LOUNGE_SETTING => self.lounge.clone(),
+            // A Lounge too old to say its version has no chance to give either.
+            crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
+            _ => {
+                let spec = self.manifest.settings.iter().find(|s| s.key == key);
+                if spec.is_some_and(|s| s.kind.is_secret()) {
+                    return None;
+                }
+                self.settings.get(key).cloned().or_else(|| spec.and_then(|s| s.default.clone()))
+            }
+        }
+    }
+
+    /// A secret, which the TV hands over only for a setting the manifest declares as one.
+    pub(crate) fn secret(&self, key: &str) -> Option<String> {
+        let declared = self.manifest.settings.iter().any(|s| s.key == key && s.kind.is_secret());
+        self.settings.get(key).filter(|_| declared).cloned()
+    }
+
+    /// 32 bytes as hex that differ at every call and are the same from one run to the next.
+    fn chance(&mut self) -> String {
+        self.drawn += 1;
+        let mut state = self.drawn;
+        (0..4)
+            .map(|_| {
+                state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+                let mut z = state;
+                z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+                z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+                format!("{:016x}", z ^ (z >> 31))
+            })
+            .collect()
+    }
+
+    fn fetch(&mut self, request: &HttpRequest) -> Answer {
+        self.requests.push(request.clone());
+        let host = host_of(&request.url).unwrap_or_default();
+        let settings = &self.settings;
+        if !self.manifest.allows_host_with(&host, &|key| settings.get(key).cloned()) {
+            return Err(format!("{host} is not among the plugin's fetch_hosts, so the TV would refuse this fetch"));
+        }
+        let method = if request.method.is_empty() { "GET" } else { &request.method };
+        let meant = |answer: &(String, String, Answer)| answer.0.eq_ignore_ascii_case(method) && answer.1 == request.url;
+        let Some(at) = self.answers.iter().position(meant) else {
+            return Err(format!("the test gave no answer for {method} {}", request.url));
+        };
+        // Answers to one address are given in turn, and the last of them from then on.
+        if self.answers.iter().filter(|answer| meant(answer)).count() > 1 { self.answers.remove(at).2 } else { self.answers[at].2.clone() }
+    }
+}
+
+/// The TV, for one test. It stands in on the thread that made it until it is dropped.
+pub struct Host {
+    /// Kept to the thread it was made on, where the plugin's calls find it.
+    here: std::marker::PhantomData<*const ()>,
+}
+
+impl Host {
+    /// A TV with the plugin `P` installed and nothing set. The Lounge it says it is has the
+    /// SDK's own version. Panics when the plugin's manifest is one a TV would refuse, or when
+    /// the thread already has a stand-in.
+    pub fn of<P: Plugin>() -> Host {
+        if HOST.with(|host| host.borrow().is_some()) {
+            panic!("this thread already has a testing::Host; drop it before making another");
+        }
+        let manifest = crate::__manifest::<P>();
+        if let Err(problem) = manifest.validate() {
+            panic!("a TV would refuse this plugin's manifest: {problem}");
+        }
+        let state = State {
+            manifest,
+            settings: HashMap::new(),
+            kv: HashMap::new(),
+            now_ms: 0,
+            logs: Vec::new(),
+            answers: Vec::new(),
+            requests: Vec::new(),
+            lounge: Some(env!("CARGO_PKG_VERSION").to_string()),
+            callback: None,
+            drawn: 0,
+        };
+        HOST.with(|host| *host.borrow_mut() = Some(state));
+        Host { here: std::marker::PhantomData }
+    }
+
+    fn change(&self, f: impl FnOnce(&mut State)) -> &Host {
+        with(f);
+        self
+    }
+
+    /// Fills in a setting, a password included, as the person would.
+    pub fn set(&self, key: &str, value: &str) -> &Host {
+        self.change(|host| drop(host.settings.insert(key.to_string(), value.to_string())))
+    }
+
+    /// Sets the clock, in milliseconds since the epoch. It stands at 0 until then.
+    pub fn at(&self, now_ms: i64) -> &Host {
+        self.change(|host| host.now_ms = now_ms)
+    }
+
+    /// Puts a value in the plugin's store, as an earlier call would have left it.
+    pub fn keep(&self, key: &str, value: impl AsRef<[u8]>) -> &Host {
+        self.change(|host| drop(host.kv.insert(key.to_string(), value.as_ref().to_vec())))
+    }
+
+    /// Answers a GET of `url` with `body` and status 200. Several answers for one address are
+    /// given in turn, and the last of them from then on.
+    pub fn answer(&self, url: &str, body: &str) -> &Host {
+        self.answer_with("GET", url, HttpResponse { status: 200, body: body.to_string(), ..Default::default() })
+    }
+
+    /// Answers a request of `method` to `url` with `response`.
+    pub fn answer_with(&self, method: &str, url: &str, response: HttpResponse) -> &Host {
+        self.change(|host| host.answers.push((method.to_string(), url.to_string(), Ok(response))))
+    }
+
+    /// Fails a request of `method` to `url` with `error`, as a server that does not answer would.
+    pub fn fail(&self, method: &str, url: &str, error: &str) -> &Host {
+        self.change(|host| host.answers.push((method.to_string(), url.to_string(), Err(error.to_string()))))
+    }
+
+    /// The version of Lounge this TV says it is, or `None` for Lounge 0.9.8 and older, which
+    /// say nothing and give no chance either.
+    pub fn lounge(&self, version: Option<&str>) -> &Host {
+        self.change(|host| host.lounge = version.map(str::to_string))
+    }
+
+    /// The address of the plugin's sign-in page, as a TV with the phone companion on gives it.
+    pub fn callback(&self, address: &str) -> &Host {
+        self.change(|host| host.callback = Some(address.to_string()))
+    }
+
+    /// Every request the plugin has made, first to last, the refused ones included.
+    pub fn requests(&self) -> Vec<HttpRequest> {
+        with(|host| host.requests.clone()).unwrap_or_default()
+    }
+
+    /// Every line the plugin has logged, as "info: …".
+    pub fn logs(&self) -> Vec<String> {
+        with(|host| host.logs.clone()).unwrap_or_default()
+    }
+
+    /// What the plugin's store holds under `key`.
+    pub fn kept(&self, key: &str) -> Option<Vec<u8>> {
+        with(|host| host.kv.get(key).cloned()).flatten()
+    }
+}
+
+impl Drop for Host {
+    fn drop(&mut self) {
+        HOST.with(|host| *host.borrow_mut() = None);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{host, Item, RefreshContext, SettingKind, SettingSpec};
+
+    struct Shelf;
+
+    impl Plugin for Shelf {
+        fn manifest() -> Manifest {
+            Manifest {
+                id: "tv.example.shelf".into(),
+                name: "Shelf".into(),
+                version: "1".into(),
+                fetch_hosts: vec!["$server".into()],
+                settings: vec![
+                    SettingSpec { key: "server".into(), label: "Server address".into(), kind: SettingKind::Url, required: true, ..Default::default() },
+                    SettingSpec { key: "password".into(), label: "Password".into(), kind: SettingKind::Password, ..Default::default() },
+                    SettingSpec { key: "shelf".into(), label: "Shelf".into(), default: Some("all".into()), ..Default::default() },
+                ],
+                ..Default::default()
+            }
+        }
+
+        fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
+            let server = host::server_setting("server", "server address")?;
+            let shelf = host::setting("shelf").unwrap_or_default();
+            let titles = host::get_text(&format!("{server}/titles?shelf={shelf}"))?;
+            host::kv_set("seen", host::now_ms().to_string().as_bytes());
+            crate::info!("read {} titles", titles.lines().count());
+            Ok(titles.lines().map(|title| Item { id: title.to_lowercase(), title: title.to_string(), ..Default::default() }).collect())
+        }
+    }
+
+    #[test]
+    fn a_plugin_is_run_against_a_tv_that_is_not_there() {
+        // With no stand-in the host is silent, as it always was off the TV.
+        assert_eq!((host::now_ms(), host::setting("server"), host::random()), (0, None, None));
+        assert_eq!(host::get_text("http://nas/titles").unwrap_err(), "no response from host");
+
+        let tv = Host::of::<Shelf>();
+        assert!(Shelf::refresh(&RefreshContext::default()).unwrap_err().contains("server address"));
+        tv.set("server", "http://nas:8096").at(1_767_225_600_000).answer("http://nas:8096/titles?shelf=all", "Alien\nBrazil");
+        let items = Shelf::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), ["Alien", "Brazil"]);
+        assert_eq!(tv.requests().len(), 1);
+        assert_eq!(tv.logs(), ["info: read 2 titles"]);
+        assert_eq!(tv.kept("seen").as_deref(), Some(b"1767225600000".as_slice()));
+
+        // A setting reads as on the TV: a password only through `secret`, a default when unset.
+        tv.set("password", "hunter2").set("shelf", "films");
+        assert_eq!((host::setting("password"), host::secret("password"), host::secret("server")), (None, Some("hunter2".into()), None));
+        assert!(Shelf::refresh(&RefreshContext::default()).unwrap_err().contains("gave no answer for GET http://nas:8096/titles"));
+
+        // A host the manifest does not name is refused, and the request is still on record.
+        assert!(host::get_text("https://elsewhere.example/").unwrap_err().contains("fetch_hosts"));
+        assert_eq!(tv.requests().last().unwrap().url, "https://elsewhere.example/");
+        drop(tv);
+        assert_eq!(host::now_ms(), 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "already has a testing::Host")]
+    fn a_thread_has_one_tv_at_a_time() {
+        let _first = Host::of::<Shelf>();
+        let _second = Host::of::<Shelf>();
+    }
+
+    #[test]
+    fn answers_to_one_address_come_in_turn_and_a_failure_is_an_answer_too() {
+        let tv = Host::of::<Shelf>();
+        tv.set("server", "http://nas").answer("http://nas/a", "first").answer("http://nas/a", "second").fail("POST", "http://nas/a", "The server didn't answer.");
+        let get = || host::get_text("http://nas/a").unwrap();
+        assert_eq!((get(), get(), get()), ("first".to_string(), "second".to_string(), "second".to_string()));
+        let post = HttpRequest { method: "POST".into(), ..HttpRequest::get("http://nas/a") };
+        assert_eq!(host::fetch(&post).unwrap_err(), "The server didn't answer.");
+        tv.answer_with("POST", "http://nas/b", HttpResponse { status: 503, ..Default::default() });
+        assert_eq!(host::fetch(&HttpRequest { method: "POST".into(), ..HttpRequest::get("http://nas/b") }).unwrap().status, 503);
+    }
+
+    #[test]
+    fn the_tv_says_its_version_and_gives_chance_unless_it_is_too_old() {
+        let tv = Host::of::<Shelf>();
+        assert_eq!(host::lounge_version().as_deref(), Some(env!("CARGO_PKG_VERSION")));
+        assert!(host::lounge_at_least("0.9") && !host::lounge_at_least("999"));
+        let (first, second) = (host::random().unwrap(), host::random().unwrap());
+        assert_ne!(first, second);
+        tv.lounge(Some("1.2.0"));
+        assert!(host::lounge_at_least("1.2") && !host::lounge_at_least("1.2.1"));
+        assert!(!host::lounge_at_least("1.2-beta") && !host::lounge_at_least(""));
+        tv.lounge(None);
+        assert_eq!((host::lounge_version(), host::lounge_at_least("0.1"), host::random()), (None, false, None));
+        tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
+        assert!(host::callback().unwrap().ends_with("/key"));
+    }
+}

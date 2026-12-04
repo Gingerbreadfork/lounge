@@ -51,6 +51,8 @@ impl sdk::Plugin for Twitch {
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

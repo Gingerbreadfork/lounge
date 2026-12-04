@@ -364,7 +364,7 @@ On Tier A and B, the Stage artwork has three layers if the source provides them 
   title over a `caption` time span. The present moment is a 2 px `houselight` line down the grid;
   the programme on air is underlined in `houselight`, keeps the underline under focus, and is read out as "On now, until 21:30". OK tunes the channel.
 
-- **Plugin sheet rows**: a plugin is a row with its app's icon, or a glyph for what it brings,
+- **Plugin sheet rows**: a plugin is a row with its own icon, else its app's icon, else a glyph for what it brings,
   its name and one status word: On in `signal`; Off in `dust`; Sign in or "Turned off by its
   update" in `houselight`; Needs setup in `houselight` while the plugin is on and asking for a
   setting, and in `dust` while it is off; Problem in `ember`. The list is sorted by name. Its detail sheet

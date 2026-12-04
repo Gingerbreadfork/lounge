@@ -3,7 +3,7 @@
 //! items to the worker; one answers searches and one answers tile presses, so none waits on another.
 
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo};
-use lounge_plugin_api::{valid_plugin_id, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
+use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::host::{kept, kept_results, kept_sheet, Host, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
 use lounge_plugins::http::{host_permitted, reach, redact, Fetcher, Reach, Refusal};
@@ -150,6 +150,8 @@ pub(crate) struct PluginManager {
     refreshes: Mutex<Refreshes>,
     /// When refreshes ran that the store could not record, so those plugins are not due at once.
     unrecorded_refresh: Mutex<HashMap<String, i64>>,
+    /// Each plugin's icon file once it has been looked for, and nothing for a plugin without one.
+    icons: Mutex<HashMap<String, Option<String>>>,
     /// What each plugin waits on the person for, from its last refresh.
     pub(crate) asks: Mutex<HashMap<String, PendingAsk>>,
     /// Numbers the watches kept on plugins that ask, so each sleeping thread knows its own.
@@ -279,17 +281,6 @@ impl Services for CoreServices {
         let fetcher = self.fetchers.for_plugin(plugin, &manifest, &setting);
         fetcher.fetch_worded(request, &|host| host_permitted(&manifest, host, &setting))
     }
-}
-
-/// Whether manifest version `a` is older than `b`, by dot-separated numbers. A version that is
-/// not made of numbers is never older, so it can always be installed.
-fn older(a: &str, b: &str) -> bool {
-    let parse = |v: &str| v.trim().trim_start_matches('v').split('.').map(|p| p.parse::<u64>().ok()).collect::<Option<Vec<u64>>>();
-    let (Some(mut x), Some(mut y)) = (parse(a), parse(b)) else { return false };
-    let len = x.len().max(y.len());
-    x.resize(len, 0);
-    y.resize(len, 0);
-    x < y
 }
 
 /// Stores one of a plugin's settings. Moving an address setting to another host forgets the
@@ -445,6 +436,7 @@ impl PluginManager {
             installing: Mutex::new(()),
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),
+            icons: Mutex::new(HashMap::new()),
             asks: Mutex::new(HashMap::new()),
             ask_watches: AtomicU64::new(0),
             ask_pages: Mutex::new(HashMap::new()),
@@ -670,6 +662,16 @@ impl PluginManager {
     pub fn install(&self, path: &Path, built_in: bool, existing: Option<&PluginRow>) -> Result<(PluginRow, Manifest, Vec<String>), String> {
         let bundle = Bundle::read(path).map_err(|e| e.to_string())?;
         bundle.verify().map_err(|e| e.to_string())?;
+        let too_old_for = |manifest: &Manifest| {
+            Some(match manifest.needs_newer_than(lounge_plugins::LOUNGE_VERSION)? {
+                // Translators: {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+                NeedsNewer::Version(needed) => t!("{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again.", plugin = bundle.manifest.name, needed = needed, installed = lounge_plugins::LOUNGE_VERSION),
+                NeedsNewer::Unnamed => t!("{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again.", plugin = bundle.manifest.name),
+            })
+        };
+        if let Some(said) = too_old_for(&bundle.manifest) {
+            return Err(said);
+        }
         let installed: Option<Manifest> = existing.and_then(|prev| serde_json::from_str(&prev.manifest_json).ok());
         if let Some(prev) = existing {
             if prev.publisher != bundle.publisher_hex() {
@@ -682,7 +684,7 @@ impl PluginManager {
             }
             // A copy from the phone may be newer than the one bundled with Lounge; neither rolls back.
             if let Some(old) = &installed
-                && older(&bundle.manifest.version, &old.version)
+                && version_older(&bundle.manifest.version, &old.version)
             {
                 // Translators: {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
                 return Err(t!("The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update.", plugin = bundle.manifest.name, installed = old.version, offered = bundle.manifest.version));
@@ -694,16 +696,33 @@ impl PluginManager {
         if reported.id != bundle.manifest.id || reported.version != bundle.manifest.version {
             return Err(t!("This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."));
         }
+        // The module's own word counts too, where a tool that did not know of it left it out of the bundle's manifest.
+        if let Some(said) = too_old_for(&reported) {
+            return Err(said);
+        }
         let dir = self.plugin_dir(&bundle.manifest.id).ok_or_else(|| format!("invalid plugin id {:?}", bundle.manifest.id))?;
         // A file that will not write is said in the host's words, not the system's.
         let not_kept = |e: std::io::Error| lounge_plugins::PluginError::Io(e).to_string();
         std::fs::create_dir_all(&dir).map_err(not_kept)?;
         // Each file is written whole under another name first, so a call that loads the module
         // meanwhile reads the old one or the new one and never part of either.
-        for (name, bytes) in [("plugin.wasm", bundle.wasm.as_slice()), ("manifest.json", bundle.manifest_json.as_ref())] {
+        let icon = bundle.manifest.icon_png();
+        let icon_name = icon.as_deref().map(icon_file);
+        let mut files = vec![("plugin.wasm".to_string(), bundle.wasm.as_slice()), ("manifest.json".to_string(), bundle.manifest_json.as_ref())];
+        if let (Some(name), Some(png)) = (&icon_name, &icon) {
+            files.push((name.clone(), png));
+        }
+        for (name, bytes) in &files {
             let fresh = dir.join(format!("{name}.new"));
             std::fs::write(&fresh, bytes).map_err(not_kept)?;
             std::fs::rename(&fresh, dir.join(name)).map_err(not_kept)?;
+        }
+        // The icons of the versions before this one go.
+        for old in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let name = old.file_name().to_string_lossy().into_owned();
+            if name.starts_with("icon-") && Some(&name) != icon_name.as_ref() {
+                let _ = std::fs::remove_file(old.path());
+            }
         }
         // The copy loaded to check it is let go; a plugin that is on loads the new files at its next call.
         drop(probe);
@@ -721,13 +740,24 @@ impl PluginManager {
             }
             _ => Vec::new(),
         };
+        let icon_path = icon_name.map(|name| dir.join(name).to_string_lossy().into_owned());
+        self.icons.lock().insert(bundle.manifest.id.clone(), icon_path);
+        // The icon is kept as a file, so the manifest that is stored and read at every call goes without it.
+        let whole = String::from_utf8_lossy(&bundle.manifest_json).into_owned();
+        let manifest_json = match serde_json::from_str::<serde_json::Value>(&whole) {
+            Ok(serde_json::Value::Object(mut fields)) if fields.contains_key("icon") => {
+                fields.remove("icon");
+                serde_json::Value::Object(fields).to_string()
+            }
+            _ => whole,
+        };
         let was_on = existing.is_some_and(|p| p.enabled);
         if was_on && !widened.is_empty() {
             push_log(&self.logs, &bundle.manifest.id, 2, &format!("turned off by the update, which also asks to reach {}; turn it on to allow that", widened.join(", ")));
         }
         let row = PluginRow {
             id: bundle.manifest.id.clone(),
-            manifest_json: String::from_utf8_lossy(&bundle.manifest_json).into_owned(),
+            manifest_json,
             publisher: bundle.publisher_hex(),
             enabled: was_on && widened.is_empty(),
             built_in,
@@ -736,10 +766,26 @@ impl PluginManager {
             last_error: None,
             last_success_ms: None,
         };
-        Ok((row, bundle.manifest, widened))
+        Ok((row, Manifest { icon: None, ..bundle.manifest }, widened))
+    }
+
+    /// The file the plugin's own icon was written to at its install, for a plugin that has one.
+    pub fn icon_path(&self, id: &str) -> Option<String> {
+        let mut icons = self.icons.lock();
+        if let Some(known) = icons.get(id) {
+            return known.clone();
+        }
+        // Looked for once after a start, in the plugin's own folder.
+        let found = self.plugin_dir(id).and_then(|dir| {
+            let names = std::fs::read_dir(&dir).ok()?.flatten().map(|file| file.file_name().to_string_lossy().into_owned());
+            names.filter(|name| name.starts_with("icon-") && name.ends_with(".png")).map(|name| dir.join(name).to_string_lossy().into_owned()).next()
+        });
+        icons.insert(id.to_string(), found.clone());
+        found
     }
 
     pub fn remove_files(&self, id: &str) {
+        self.icons.lock().remove(id);
         self.loaded.lock().remove(id);
         self.fetchers.forget(id);
         self.logs.lock().remove(id);
@@ -1012,6 +1058,12 @@ fn prune_art_dir(dir: &Path, ready: &[ReadyItem], since: std::time::SystemTime) 
     }
 }
 
+/// The file a plugin's icon is kept in, named for the picture. A changed icon gets a new name,
+/// so a screen that remembers pictures by their path shows the new one.
+fn icon_file(png: &[u8]) -> String {
+    format!("icon-{}.png", &blake3::hash(png).to_hex()[..16])
+}
+
 /// Install-time data for the engine: which plugins are enabled and what rows they declare, in
 /// the words of the language in use.
 pub(crate) fn entries_from_rows(rows: &[PluginRow]) -> Vec<PluginEntry> {
@@ -1051,7 +1103,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         description: manifest.description.clone(),
         publisher: row.publisher.clone(),
         publisher_name: manifest.publisher_name.clone(),
-        kinds: manifest.kinds.iter().map(|k| format!("{k:?}").to_lowercase()).collect(),
+        kinds: manifest.kinds.iter().filter(|k| **k != Kind::Unknown).map(|k| format!("{k:?}").to_lowercase()).collect(),
         fetch_hosts: manifest.fetch_hosts.clone(),
         self_signed_servers: manifest.self_signed_servers,
         enabled: row.enabled,
@@ -1067,6 +1119,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         for_apps: manifest.for_apps.clone(),
         update_asks_to_reach: Vec::new(),
         answers_alone: manifest.answers_alone,
+        icon_path: None,
     }
 }
 
@@ -1639,6 +1692,7 @@ impl Inner {
                 let settings = state.store.plugin_settings(&row.id).unwrap_or_default();
                 let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
                 let mut info = info_for(row, &manifest, &settings, items);
+                info.icon_path = self.plugins.icon_path(&row.id);
                 if !row.enabled {
                     info.update_asks_to_reach = reach_in_words(&held_back(&state.store, &row.id));
                 }
@@ -1677,6 +1731,7 @@ impl Inner {
             let settings = state.store.plugin_settings(&row.id).map_err(|e| e.to_string())?;
             let stored = rows.into_iter().find(|r| r.id == row.id).unwrap_or(row.clone());
             let mut info = info_for(&stored, &manifest, &settings, 0);
+            info.icon_path = self.plugins.icon_path(&stored.id);
             info.update_asks_to_reach = reach_in_words(&held);
             (info, released)
         };
@@ -1824,11 +1879,11 @@ mod tests {
 
     #[test]
     fn versions_compare_by_their_numbers() {
-        assert!(older("1.2", "1.10"));
-        assert!(older("0.9.9", "1"));
-        assert!(!older("1", "1.0"));
-        assert!(!older("2", "1.9"));
-        assert!(!older("beta", "1"));
+        assert!(version_older("1.2", "1.10"));
+        assert!(version_older("0.9.9", "1"));
+        assert!(!version_older("1", "1.0"));
+        assert!(!version_older("2", "1.9"));
+        assert!(!version_older("beta", "1"));
     }
 
     #[test]

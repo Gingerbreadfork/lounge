@@ -60,6 +60,8 @@ impl sdk::Plugin for Arr {
             sent_to: [("sonarr_key".into(), "sonarr".into()), ("radarr_key".into(), "radarr".into())].into_iter().collect(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 

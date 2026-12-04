@@ -319,6 +319,10 @@ msgstr "Das Bild hat gerade keine Adresse. Öffne es erneut."
 msgid "Type a question first."
 msgstr "Tippe zuerst eine Frage ein."
 
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+msgid "That isn't part of Kids mode."
+msgstr "Das gehört nicht zum Kindermodus."
+
 #: lounge-core/src/companion.rs
 msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
 msgstr "„KI fragen“ ist auf dem Fernseher aus. Schalte es dort in den Einstellungen unter „KI fragen“ ein."
@@ -778,10 +782,6 @@ msgid_plural "Opened {n} days ago"
 msgstr[0] "Vor {n} Tag geöffnet"
 msgstr[1] "Vor {n} Tagen geöffnet"
 
-#: lounge-core/src/engine.rs
-msgid "That isn't part of Kids mode."
-msgstr "Das gehört nicht zum Kindermodus."
-
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Ein Code besteht aus vier Pfeiltasten."
@@ -798,6 +798,15 @@ msgstr "Wähle zuerst mindestens eine App für den Kindermodus."
 #: lounge-core/src/plugins.rs
 msgid "servers with a certificate of their own"
 msgstr "Server mit eigenem Zertifikat"
+
+#. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
+msgstr "{plugin} braucht Lounge {needed} oder neuer, und auf diesem Fernseher läuft {installed}. Aktualisiere Lounge und installiere es dann erneut."
+
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
+msgstr "{plugin} braucht ein neueres Lounge, als dieser Fernseher hat. Aktualisiere Lounge und installiere es dann erneut."
 
 #: lounge-core/src/plugins.rs
 msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."

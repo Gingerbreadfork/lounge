@@ -171,6 +171,14 @@ pub struct Manifest {
     /// person's own words. Nothing of the TV is sent with it and no tools are offered.
     #[serde(default, skip_serializing_if = "is_false")]
     pub answers_alone: bool,
+    /// The oldest Lounge the plugin runs on, such as "1.2". A TV with an older one refuses to
+    /// install it and says which version it needs. None means any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_lounge: Option<String>,
+    /// The plugin's own icon: a square PNG in base64, shown beside its name. [Manifest::icon_png]
+    /// has the limits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -183,6 +191,55 @@ fn is_zero(n: &u32) -> bool {
 
 /// The shortest interval `refresh_seconds` may ask for.
 pub const MIN_REFRESH_SECONDS: u32 = 15;
+
+/// The most bytes a plugin's icon may be as a PNG file.
+pub const MAX_ICON_BYTES: usize = 64 * 1024;
+/// The fewest and the most pixels along each side of a plugin's icon.
+pub const ICON_PIXELS: std::ops::RangeInclusive<u32> = 64..=512;
+
+/// Whether `version` reads as one of Lounge's: up to four numbers of up to six digits, joined
+/// by dots, such as 1.2 or 0.9.10.
+pub fn is_version(version: &str) -> bool {
+    let parts: Vec<&str> = version.split('.').collect();
+    parts.len() <= 4 && parts.iter().all(|part| (1..=6).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Whether version `a` is older than `b`, by dot-separated numbers. A version that is not made
+/// of numbers is never older.
+pub fn version_older(a: &str, b: &str) -> bool {
+    let parse = |v: &str| v.trim().trim_start_matches('v').split('.').map(|p| p.parse::<u64>().ok()).collect::<Option<Vec<u64>>>();
+    let (Some(mut x), Some(mut y)) = (parse(a), parse(b)) else { return false };
+    let len = x.len().max(y.len());
+    x.resize(len, 0);
+    y.resize(len, 0);
+    x < y
+}
+
+/// What is wrong with `icon` as a plugin's icon, or its bytes as a PNG file.
+fn icon_bytes(icon: &str) -> Result<Vec<u8>, String> {
+    let too_large = || format!("icon is larger than {} KB", MAX_ICON_BYTES / 1024);
+    // Four characters hold three bytes, so text that is far too long is never decoded.
+    if icon.len() > MAX_ICON_BYTES.div_ceil(3) * 4 {
+        return Err(too_large());
+    }
+    let png = base64_decode(icon);
+    if png.len() > MAX_ICON_BYTES {
+        return Err(too_large());
+    }
+    if icon.is_empty() || png.len() != icon.trim_end_matches('=').len() * 3 / 4 {
+        return Err("icon is not base64".into());
+    }
+    // A PNG opens with its signature and a header that says how wide and tall it is.
+    if png.len() < 24 || png[..8] != [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a] || &png[12..16] != b"IHDR" {
+        return Err("icon is not a PNG picture".into());
+    }
+    let side = |at: usize| u32::from_be_bytes([png[at], png[at + 1], png[at + 2], png[at + 3]]);
+    let (width, height) = (side(16), side(20));
+    if width != height || !ICON_PIXELS.contains(&width) {
+        return Err(format!("icon is {width} by {height} pixels; it must be square, from {} to {} pixels a side", ICON_PIXELS.start(), ICON_PIXELS.end()));
+    }
+    Ok(png)
+}
 
 /// What is wrong with an allow-list entry that is neither `*`, [LOCAL_NETWORK] nor `$key`: it
 /// must be a host name or an IP literal, with no scheme, port or path, and a wildcard must sit
@@ -273,6 +330,10 @@ impl Manifest {
             if s.key.is_empty() || !keys.insert(&s.key) {
                 return Err(format!("duplicate or empty setting key {:?}", s.key));
             }
+            // Keys that open with a dollar sign are the host's own, such as the one for its version.
+            if s.key.starts_with('$') {
+                return Err(format!("setting key {:?} opens with $, which only Lounge's own keys do", s.key));
+            }
         }
         let mut rows = std::collections::HashSet::new();
         for r in &self.rows {
@@ -297,6 +358,14 @@ impl Manifest {
                 return Err(format!("locales translates {stray:?} for {tag:?}, which the manifest does not say"));
             }
         }
+        if let Some(version) = &self.min_lounge
+            && !is_version(version)
+        {
+            return Err(format!("min_lounge {version:?} is not a version of Lounge, such as 1.2"));
+        }
+        if let Some(icon) = &self.icon {
+            icon_bytes(icon)?;
+        }
         for app in &self.for_apps {
             if !app.contains('.') || !app.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_') {
                 return Err(format!("{app:?} is not an app's package name"));
@@ -315,6 +384,22 @@ impl Manifest {
             }
         }
         Ok(())
+    }
+
+    /// The plugin's icon as a PNG file, when it has one that passed [Manifest::validate]: square,
+    /// from 64 to 512 pixels a side and at most 64 KB.
+    pub fn icon_png(&self) -> Option<Vec<u8>> {
+        self.icon.as_deref().and_then(|icon| icon_bytes(icon).ok())
+    }
+
+    /// The version this plugin needs when the Lounge at version `lounge` is too old to run it.
+    /// A setting of a kind that Lounge does not know needs a newer one too, whichever that is.
+    pub fn needs_newer_than(&self, lounge: &str) -> Option<NeedsNewer> {
+        match self.min_lounge.as_deref() {
+            Some(needed) if version_older(lounge, needed) => Some(NeedsNewer::Version(needed.to_string())),
+            _ if self.settings.iter().any(|s| s.kind == SettingKind::Unknown) => Some(NeedsNewer::Unnamed),
+            _ => None,
+        }
     }
 
     /// Whether the allow list names `host`. `$key` stands for the host in the plugin's setting
@@ -395,6 +480,17 @@ impl Manifest {
     }
 }
 
+/// Why a plugin cannot run on the Lounge it was offered to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum NeedsNewer {
+    /// The plugin's `min_lounge`.
+    Version(String),
+    /// Something in the manifest that this Lounge does not know.
+    Unnamed,
+}
+
+/// What a plugin does. A kind this Lounge does not know is kept as [Kind::Unknown] and brings
+/// nothing, so the rest of the plugin still works.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
@@ -405,6 +501,8 @@ pub enum Kind {
     Screensaver,
     /// Answers questions with a language model, through `chat`.
     Assistant,
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -415,13 +513,15 @@ pub struct RowSpec {
     pub style: RowStyle,
 }
 
+/// How a row's tiles are drawn. A style this Lounge does not know is drawn as landscape.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RowStyle {
-    #[default]
-    Landscape,
     Poster,
     Compact,
+    #[default]
+    #[serde(other)]
+    Landscape,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -453,6 +553,9 @@ pub enum SettingKind {
     /// Several entries, such as links to follow. The phone gives it room for many lines, and
     /// the value keeps the line breaks it was given.
     List,
+    /// A kind this Lounge does not know. A plugin with one needs a newer Lounge.
+    #[serde(other)]
+    Unknown,
 }
 
 impl SettingKind {
@@ -658,6 +761,9 @@ pub enum ItemKind {
     Schedule,
     Wallpaper,
     Screensaver,
+    /// A kind this Lounge does not know. The item is left out and the rest are kept.
+    #[serde(other)]
+    Unknown,
 }
 
 /// An abstract screensaver: an AGSL program the TV runs on its GPU, and values for the
@@ -990,6 +1096,14 @@ pub const CALLBACK_SETTING: &str = "$callback";
 /// The setting key that returns the tag of the language Lounge is shown in, such as `de` or
 /// `pt-BR`. Nothing on a TV whose Lounge predates translations, which means English.
 pub const LOCALE_SETTING: &str = "$locale";
+
+/// The setting key that returns the version of the Lounge the plugin runs on, such as `1.2.0`.
+/// Nothing on Lounge 0.9.8 and older.
+pub const LOUNGE_SETTING: &str = "$lounge";
+
+/// The setting key that returns 32 bytes of chance as 64 hex characters, new at every read.
+/// Nothing on Lounge 0.9.8 and older.
+pub const RANDOM_SETTING: &str = "$random";
 
 /// The key the query of that landing page is kept under, for the plugin to read and delete.
 pub const CALLBACK_KEY: &str = "callback";
@@ -1359,6 +1473,90 @@ mod control_tests {
         sorted.sort();
         sorted.dedup();
         assert_eq!(sorted, GLYPHS);
+    }
+}
+
+#[cfg(test)]
+mod version_tests {
+    use super::*;
+
+    fn manifest(json: &str) -> Manifest {
+        serde_json::from_str(json).unwrap()
+    }
+
+    /// A PNG's opening bytes for a picture of this size, which is all the check reads.
+    fn png(width: u32, height: u32) -> Vec<u8> {
+        let mut bytes = vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
+        bytes.extend(width.to_be_bytes());
+        bytes.extend(height.to_be_bytes());
+        bytes.extend([8, 6, 0, 0, 0]);
+        bytes
+    }
+
+    #[test]
+    fn versions_compare_number_by_number() {
+        assert!(version_older("0.9.8", "0.9.10"));
+        assert!(version_older("0.9", "0.9.1"));
+        assert!(!version_older("1.0", "1.0.0"));
+        assert!(!version_older("1.2.0", "1.1.9"));
+        assert!(!version_older("nightly", "1.0"));
+    }
+
+    #[test]
+    fn a_plugin_says_the_oldest_lounge_it_runs_on() {
+        let plugin = manifest(r#"{"id":"tv.example.new","name":"New","version":"1","min_lounge":"1.2"}"#);
+        assert_eq!(plugin.validate(), Ok(()));
+        assert_eq!(plugin.needs_newer_than("1.1.9"), Some(NeedsNewer::Version("1.2".into())));
+        assert_eq!(plugin.needs_newer_than("1.2.0"), None);
+        assert_eq!(plugin.needs_newer_than("2.0"), None);
+        assert_eq!(manifest(r#"{"id":"tv.example.any","name":"Any","version":"1"}"#).needs_newer_than("0.1"), None);
+        for bad in ["", "1.x", "v1.2", "1..2", "latest", "1.2.3.4.5", "99999999999999999999", "1.2-beta"] {
+            let plugin = Manifest { min_lounge: Some(bad.into()), ..plugin.clone() };
+            assert!(plugin.validate().is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn what_a_later_lounge_added_is_read_without_failing() {
+        let plugin = manifest(
+            r#"{"id":"tv.example.new","name":"New","version":"1","kinds":["content","hologram"],
+                "rows":[{"id":"r","title":"Row","style":"carousel"}],"some_later_field":true}"#,
+        );
+        assert_eq!(plugin.kinds, [Kind::Content, Kind::Unknown]);
+        assert_eq!(plugin.rows[0].style, RowStyle::Landscape);
+        assert_eq!(plugin.needs_newer_than("0.1"), None);
+        let items: Vec<Item> = serde_json::from_str(r#"[{"id":"a","kind":"hologram","title":"A"},{"id":"b","title":"B"}]"#).unwrap();
+        assert_eq!((items[0].kind, items[1].kind), (ItemKind::Unknown, ItemKind::Program));
+        // A setting it cannot draw is one the person cannot fill in, so the plugin waits for a newer Lounge.
+        let plugin = manifest(r#"{"id":"tv.example.new","name":"New","version":"1","settings":[{"key":"k","label":"L","kind":"colour"}]}"#);
+        assert_eq!(plugin.settings[0].kind, SettingKind::Unknown);
+        assert_eq!(plugin.needs_newer_than("99.0"), Some(NeedsNewer::Unnamed));
+    }
+
+    #[test]
+    fn a_plugin_cannot_declare_a_setting_under_one_of_lounge_s_own_keys() {
+        for key in [CALLBACK_SETTING, LOCALE_SETTING, LOUNGE_SETTING, RANDOM_SETTING, "$anything"] {
+            let plugin = manifest(&format!(r#"{{"id":"tv.example.own","name":"Own","version":"1","settings":[{{"key":"{key}","label":"L"}}],"fetch_hosts":["${key}"]}}"#));
+            assert!(plugin.validate().unwrap_err().contains("opens with $"), "{key}");
+        }
+    }
+
+    #[test]
+    fn an_icon_is_a_small_square_png() {
+        let with = |icon: String| Manifest { id: "tv.example.icon".into(), name: "Icon".into(), version: "1".into(), icon: Some(icon), ..Default::default() };
+        let good = with(base64_encode(&png(128, 128)));
+        assert_eq!(good.validate(), Ok(()));
+        assert_eq!(good.icon_png(), Some(png(128, 128)));
+        assert!(with(base64_encode(&png(128, 96))).validate().unwrap_err().contains("square"));
+        assert!(with(base64_encode(&png(32, 32))).validate().unwrap_err().contains("64 to 512"));
+        assert!(with(base64_encode(&png(1024, 1024))).validate().is_err());
+        assert!(with(base64_encode(b"GIF89a, and then some more bytes")).validate().unwrap_err().contains("PNG"));
+        assert!(with("not base64 at all!".into()).validate().unwrap_err().contains("base64"));
+        assert!(with(String::new()).validate().is_err());
+        let mut large = png(256, 256);
+        large.resize(MAX_ICON_BYTES + 1, 0);
+        assert!(with(base64_encode(&large)).validate().unwrap_err().contains("64 KB"));
+        assert_eq!(with("junk".into()).icon_png(), None);
     }
 }
 

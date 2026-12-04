@@ -9,6 +9,9 @@ pub mod http;
 
 pub use lounge_plugin_api as api;
 
+/// The version of Lounge this host is part of, which a plugin's `min_lounge` is held against.
+pub const LOUNGE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 use lounge_words::t;
 
 /// Every error reads as a sentence the TV or the phone can show as it is.

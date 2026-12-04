@@ -308,6 +308,10 @@ pub struct PluginInfo {
     #[serde(default)]
     #[uniffi(default = false)]
     pub answers_alone: bool,
+    /// The plugin's own icon as a PNG file on the TV, for one whose manifest carries an icon.
+    #[serde(skip_serializing)]
+    #[uniffi(default = None)]
+    pub icon_path: Option<String>,
 }
 
 /// Who answers Ask AI and whether it can.

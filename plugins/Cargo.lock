@@ -643,6 +643,7 @@ name = "lounge-plugins"
 version = "0.9.8"
 dependencies = [
  "ed25519-dalek",
+ "getrandom 0.3.4",
  "hex",
  "lounge-plugin-api",
  "lounge-words",

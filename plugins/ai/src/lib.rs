@@ -70,6 +70,8 @@ impl sdk::Plugin for Ai {
             sent_to: [("key".to_string(), "address".to_string())].into(),
             locales: Default::default(),
             answers_alone: false,
+            min_lounge: None,
+            icon: None,
         }
     }
 
