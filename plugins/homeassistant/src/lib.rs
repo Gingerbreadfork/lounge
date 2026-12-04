@@ -197,6 +197,7 @@ impl sdk::Plugin for HomeAssistant {
             answers_alone: true,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

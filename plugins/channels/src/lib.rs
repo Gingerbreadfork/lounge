@@ -36,6 +36,7 @@ impl sdk::Plugin for Channels {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

@@ -67,6 +67,7 @@ impl sdk::Plugin for Sample {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

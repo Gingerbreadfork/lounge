@@ -47,6 +47,7 @@ impl sdk::Plugin for Iptv {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

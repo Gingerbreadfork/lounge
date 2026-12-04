@@ -62,6 +62,7 @@ impl sdk::Plugin for Weather {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

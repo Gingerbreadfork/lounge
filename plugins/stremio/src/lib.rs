@@ -83,6 +83,7 @@ impl sdk::Plugin for Stremio {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

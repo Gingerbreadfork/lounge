@@ -151,6 +151,7 @@ impl sdk::Plugin for YouTube {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

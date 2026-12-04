@@ -75,6 +75,7 @@ impl sdk::Plugin for Ai {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

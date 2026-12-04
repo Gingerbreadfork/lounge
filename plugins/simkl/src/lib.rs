@@ -112,6 +112,7 @@ impl sdk::Plugin for Simkl {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

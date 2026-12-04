@@ -111,6 +111,7 @@ impl sdk::Plugin for Nuvio {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

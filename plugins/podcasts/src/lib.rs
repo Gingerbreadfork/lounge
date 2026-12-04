@@ -87,6 +87,7 @@ impl sdk::Plugin for Podcasts {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

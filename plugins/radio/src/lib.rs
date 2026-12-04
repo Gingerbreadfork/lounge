@@ -77,6 +77,7 @@ impl sdk::Plugin for Radio {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

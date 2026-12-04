@@ -63,6 +63,7 @@ impl sdk::Plugin for Audiobookshelf {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 

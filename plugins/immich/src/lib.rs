@@ -50,6 +50,7 @@ impl sdk::Plugin for Immich {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            ..Default::default()
         }
     }
 
