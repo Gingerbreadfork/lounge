@@ -347,6 +347,7 @@ impl Client {
                 .collect(),
                 body: Some(params.to_string()),
                 timeout_ms: 0,
+                ..Default::default()
             };
             let r = fetch(&self.backend, &req)?;
             match r.status {
@@ -424,6 +425,7 @@ fn token_request(backend: &Backend, grant: &str, body: serde_json::Value) -> Htt
         headers: [("apikey".to_string(), backend.key.clone()), ("Content-Type".to_string(), "application/json".to_string()), ("Accept".to_string(), "application/json".to_string())].into_iter().collect(),
         body: Some(body.to_string()),
         timeout_ms: 0,
+        ..Default::default()
     }
 }
 

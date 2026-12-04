@@ -282,7 +282,7 @@ impl CompanionActions for CoreActions {
 
     fn device_info(&self) -> DeviceInfo {
         let (name, model, tier) = match self.inner() {
-            Ok(i) => (i.config.device_name.clone(), i.config.device_name.clone(), format!("{:?}", i.config.tier).to_lowercase()),
+            Ok(i) => (i.config.device_name.clone(), i.config.device_name.clone(), i.config.tier.letter().to_string()),
             Err(_) => ("TV".into(), String::new(), String::new()),
         };
         // Ask AI is no part of Kids mode, so a phone is not offered it there.
@@ -835,6 +835,18 @@ mod tests {
         fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
         fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
         fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+    }
+
+    #[test]
+    fn a_plugin_that_asks_is_told_the_tv_s_clock_and_tier() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = crate::CoreConfig { tier: crate::DeviceTier::B, utc_offset_minutes: 600, ..test_config(dir.path()) };
+        let core = crate::Core::open(config, Arc::new(Quiet)).unwrap();
+        let told = |key: &str| core.inner.plugins.told("tv.example.any", key);
+        assert_eq!((told(lounge_plugin_api::UTC_OFFSET_SETTING).as_deref(), told(lounge_plugin_api::TIER_SETTING).as_deref()), (Some("600"), Some("b")));
+        // The offset follows the TV's clock as it changes, as at the turn of daylight saving.
+        core.set_utc_offset_minutes(-210);
+        assert_eq!(told(lounge_plugin_api::UTC_OFFSET_SETTING).as_deref(), Some("-210"));
     }
 
     #[test]

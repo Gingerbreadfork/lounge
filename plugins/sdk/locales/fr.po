@@ -37,6 +37,14 @@ msgid "Sign in: on your phone open {shown} and enter {code}, then press Refresh 
 msgstr "Connectez-vous : sur votre téléphone, ouvrez {shown} et saisissez {code}, puis appuyez ici sur « Actualiser maintenant »."
 
 #: plugins/sdk/src/lib.rs
+msgid "The request is larger than the 1 MB a plugin may send."
+msgstr "La requête dépasse 1 Mo, le maximum qu’un plugin peut envoyer."
+
+#: plugins/sdk/src/lib.rs
+msgid "This needs a newer Lounge than this TV has. Update Lounge, then try again."
+msgstr "Cela demande un Lounge plus récent que celui de cette TV. Mettez Lounge à jour, puis réessayez."
+
+#: plugins/sdk/src/lib.rs
 msgid "The answer is larger than the 8 MB a plugin may read."
 msgstr "La réponse dépasse les 8 Mo qu’un plugin peut lire."
 

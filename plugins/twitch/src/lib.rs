@@ -239,6 +239,7 @@ fn post_form(url: &str, form: &[(&str, &str)]) -> Result<(u16, String), String> 
         headers: [("Content-Type".to_string(), "application/x-www-form-urlencoded".to_string())].into_iter().collect(),
         body: Some(body.join("&")),
         timeout_ms: 0,
+        ..Default::default()
     };
     let r = sdk::fetch_online("Twitch", &req)?;
     Ok((r.status, r.body))

@@ -243,7 +243,7 @@ fn quick_request(method: &str, url: String, device_id: &str, body: Option<String
     if body.is_some() {
         headers.insert("Content-Type".to_string(), "application/json".to_string());
     }
-    HttpRequest { method: method.into(), url, headers, body, timeout_ms: 0 }
+    HttpRequest { method: method.into(), url, headers, body, timeout_ms: 0, ..Default::default() }
 }
 
 /// The session once the code has been approved, so the refresh goes on with it, or else the
@@ -370,6 +370,7 @@ impl Session {
             .collect(),
             body: Some(body),
             timeout_ms: 0,
+            ..Default::default()
         };
         let response = sdk::fetch_from("Jellyfin", &server, &req)?;
         match response.status {

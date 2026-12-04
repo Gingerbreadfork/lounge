@@ -52,6 +52,17 @@ pub enum DeviceTier {
     C,
 }
 
+impl DeviceTier {
+    /// The tier as plugins and the phone are told it.
+    pub(crate) fn letter(self) -> &'static str {
+        match self {
+            DeviceTier::A => "a",
+            DeviceTier::B => "b",
+            DeviceTier::C => "c",
+        }
+    }
+}
+
 #[derive(Clone, Debug, uniffi::Record)]
 pub struct CoreConfig {
     pub data_dir: String,

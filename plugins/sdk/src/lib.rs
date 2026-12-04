@@ -154,7 +154,7 @@ pub fn __call<I: serde::de::DeserializeOwned, O: serde::Serialize>(ptr: i32, len
 
 /// The SDK's errors that are constants, for plugins to compare with, in the language in use.
 fn spoken(error: String) -> String {
-    if [host::TOO_LARGE, host::BUDGET_SPENT, GUIDE_KEPT].contains(&error.as_str()) { words::tr(&error) } else { error }
+    if [host::TOO_LARGE, host::REQUEST_TOO_LARGE, host::BYTES_NEED_NEWER, host::BUDGET_SPENT, GUIDE_KEPT].contains(&error.as_str()) { words::tr(&error) } else { error }
 }
 
 /// An error that carries what [`ask`] made is the ask, with whatever the plugin said around it;
@@ -292,25 +292,35 @@ pub mod host {
 
     /// Perform an HTTP request. The host refuses hosts outside the manifest's allow list. Any
     /// address in an error has its query string and password taken out.
-    #[cfg(target_arch = "wasm32")]
     pub fn fetch(request: &HttpRequest) -> Result<HttpResponse, String> {
+        // A Lounge that does not say its version would drop the bytes and send an empty body.
+        if request.body_base64.is_some() && lounge_version().is_none() {
+            return Err(BYTES_NEED_NEWER.to_string());
+        }
+        sent(request).map_err(refusal)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn sent(request: &HttpRequest) -> Result<HttpResponse, String> {
         let req = serde_json::to_vec(request).map_err(|e| e.to_string())?;
         let (p, l) = pass(&req);
         let out = take(unsafe { raw::fetch(p, l) }).ok_or_else(|| "no response from host".to_string())?;
         drop(req);
-        crate::wire::read_response(out).map_err(refusal)
+        crate::wire::read_response(out)
     }
 
     /// Off the TV a fetch is answered by the [crate::testing::Host] of the test in progress.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn fetch(request: &HttpRequest) -> Result<HttpResponse, String> {
-        crate::testing::fetch(request).map_err(refusal)
+    fn sent(request: &HttpRequest) -> Result<HttpResponse, String> {
+        crate::testing::fetch(request)
     }
 
-    /// The host's refusal of a fetch as the plugin reads it: the two limits as their constants,
+    /// The host's refusal of a fetch as the plugin reads it: the limits as their constants,
     /// anything else with its addresses redacted.
     pub(crate) fn refusal(e: String) -> String {
-        if e.contains("body is larger than") {
+        if e == lounge_plugin_api::REQUEST_TOO_LARGE {
+            REQUEST_TOO_LARGE.to_string()
+        } else if e.contains("body is larger than") {
             TOO_LARGE.to_string()
         } else if e.starts_with("fetch budget ") {
             BUDGET_SPENT.to_string()
@@ -318,6 +328,12 @@ pub mod host {
             crate::redact(&e)
         }
     }
+
+    /// The error `fetch` returns when a request is bigger than the host lets a plugin send.
+    pub const REQUEST_TOO_LARGE: &str = mark!("The request is larger than the 1 MB a plugin may send.");
+
+    /// The error `fetch` returns for a body of bytes on a Lounge too old to send one.
+    pub const BYTES_NEED_NEWER: &str = mark!("This needs a newer Lounge than this TV has. Update Lounge, then try again.");
 
     /// The error `fetch` returns when an answer is bigger than the host lets a plugin read.
     pub const TOO_LARGE: &str = mark!("The answer is larger than the 8 MB a plugin may read.");
@@ -445,6 +461,18 @@ pub mod host {
     /// where it can. A manifest's `min_lounge` is for one that cannot run on less.
     pub fn lounge_at_least(version: &str) -> bool {
         lounge_plugin_api::is_version(version) && lounge_version().is_some_and(|here| !lounge_plugin_api::version_older(&here, version))
+    }
+
+    /// How far the TV's clock is from UTC now, in minutes, in any call. None on Lounge 0.9.8 and
+    /// older, where only `refresh` is told, in its context.
+    pub fn utc_offset_minutes() -> Option<i32> {
+        setting(lounge_plugin_api::UTC_OFFSET_SETTING)?.trim().parse().ok()
+    }
+
+    /// The device's tier, `a`, `b` or `c`, where `c` is the least able, in any call. None on
+    /// Lounge 0.9.8 and older, where only `refresh` is told, in its context.
+    pub fn tier() -> Option<String> {
+        setting(lounge_plugin_api::TIER_SETTING)
     }
 
     /// 32 bytes of chance, new at every call, for a sign-in's verifier or state. None on Lounge
@@ -752,8 +780,9 @@ pub fn not_set(label: &str) -> String {
 }
 
 /// [`host::fetch`] from the `service` at `server`. A server that cannot be reached gives
-/// [`didnt_answer`] and the cause goes to the log; [`host::TOO_LARGE`] and
-/// [`host::BUDGET_SPENT`] come back unchanged, so callers can still tell them apart.
+/// [`didnt_answer`] and the cause goes to the log; [`host::TOO_LARGE`],
+/// [`host::REQUEST_TOO_LARGE`], [`host::BYTES_NEED_NEWER`] and [`host::BUDGET_SPENT`] come back
+/// unchanged, so callers can still tell them apart.
 pub fn fetch_from(service: &str, server: &str, request: &HttpRequest) -> Result<HttpResponse, String> {
     fetch_or(request, || didnt_answer(service, server))
 }
@@ -765,7 +794,7 @@ pub fn fetch_online(service: &str, request: &HttpRequest) -> Result<HttpResponse
 
 fn fetch_or(request: &HttpRequest, unreachable: impl FnOnce() -> String) -> Result<HttpResponse, String> {
     host::fetch(request).map_err(|e| {
-        if e == host::TOO_LARGE || e == host::BUDGET_SPENT {
+        if [host::TOO_LARGE, host::REQUEST_TOO_LARGE, host::BYTES_NEED_NEWER, host::BUDGET_SPENT].contains(&e.as_str()) {
             return e;
         }
         warn!("{e}");

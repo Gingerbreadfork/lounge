@@ -169,7 +169,7 @@ impl Fetcher {
         let deadline = Instant::now() + timeout;
         let mut url = req.url.clone();
         let mut method = req.method.to_ascii_uppercase();
-        let mut body = req.body.clone();
+        let mut body: Option<Vec<u8>> = (req.body.is_some() || req.body_base64.is_some()).then(|| req.body_bytes());
         let mut headers = req.headers.clone();
         for _hop in 0..5 {
             let host = host_of(&url).ok_or_else(|| not_web(&url))?;
@@ -193,7 +193,7 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    self.configured(b, &host, timeout).send(body.as_deref().unwrap_or("")).map_err(|e| fetch_error(e, &url))?
+                    self.configured(b, &host, timeout).send(body.as_deref().unwrap_or_default()).map_err(|e| fetch_error(e, &url))?
                 }
                 _ => {
                     let mut b = match method.as_str() {
@@ -1128,6 +1128,48 @@ mod tests {
         let fetcher = Fetcher::new();
         assert_eq!(fetcher.fetch(&login("/same"), &|_| true).unwrap().body, "POST user=me&password=secret");
         assert_eq!(fetcher.fetch(&login("/away"), &|_| true).unwrap().body, "POST ");
+    }
+
+    #[test]
+    fn a_request_carries_bytes_that_are_not_text() {
+        // The server answers with the length of the body and its bytes as hex.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let (mut buf, mut chunk) = (Vec::new(), [0u8; 2048]);
+                let (head_end, length) = loop {
+                    let n = s.read(&mut chunk).unwrap_or(0);
+                    buf.extend_from_slice(&chunk[..n]);
+                    if let Some(at) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&buf[..at]).to_ascii_lowercase();
+                        break (at + 4, head.lines().find_map(|l| l.strip_prefix("content-length:")).and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(0));
+                    }
+                    if n == 0 {
+                        break (buf.len(), 0);
+                    }
+                };
+                while buf.len() < head_end + length {
+                    let n = s.read(&mut chunk).unwrap_or(0);
+                    if n == 0 {
+                        break;
+                    }
+                    buf.extend_from_slice(&chunk[..n]);
+                }
+                let body = format!("{} {}", length, hex::encode(&buf[head_end..]));
+                let reply = format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len());
+                let _ = std::io::Write::write_all(&mut s, reply.as_bytes());
+            }
+        });
+        let fetcher = Fetcher::new();
+        let post = HttpRequest { method: "POST".into(), ..HttpRequest::get(format!("http://127.0.0.1:{port}/upload")) };
+        let bytes = [0u8, 0xff, 0x80, b'\n', 0xc3, 0x28];
+        assert_eq!(fetcher.fetch(&post.clone().with_bytes(&bytes), &|_| true).unwrap().body, "6 00ff800ac328");
+        // Text is sent as it is, and bytes given beside it are what is sent.
+        assert_eq!(fetcher.fetch(&HttpRequest { body: Some("hi".into()), ..post.clone() }, &|_| true).unwrap().body, "2 6869");
+        let both = HttpRequest { body: Some("text".into()), body_base64: Some(crate::api::base64_encode(&[1, 2])), ..post.clone() };
+        assert_eq!(fetcher.fetch(&both, &|_| true).unwrap().body, "2 0102");
+        assert_eq!(fetcher.fetch(&post, &|_| true).unwrap().body, "0 ");
     }
 
     #[test]

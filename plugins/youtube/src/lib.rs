@@ -617,6 +617,7 @@ fn post_form(url: &str, fields: &[(&str, &str)]) -> Result<(u16, String), String
         headers: [("Content-Type".to_string(), "application/x-www-form-urlencoded".to_string()), ("Accept".to_string(), "application/json".to_string())].into_iter().collect(),
         body: Some(body),
         timeout_ms: 0,
+        ..Default::default()
     };
     let r = sdk::fetch_online("Google", &req)?;
     Ok((r.status, r.body))

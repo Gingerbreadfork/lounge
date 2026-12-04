@@ -648,7 +648,7 @@ enum Grant {
 /// Asks for a token with the fields of `form`, which no sign-in goes with.
 fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
     let body = form.iter().map(|(key, value)| format!("{key}={}", encoded(value))).collect::<Vec<_>>().join("&");
-    let mut request = HttpRequest { method: "POST".into(), url: format!("{base}/auth/token"), headers: Default::default(), body: Some(body), timeout_ms: GRANT_TIMEOUT_MS };
+    let mut request = HttpRequest { method: "POST".into(), url: format!("{base}/auth/token"), headers: Default::default(), body: Some(body), timeout_ms: GRANT_TIMEOUT_MS, ..Default::default() };
     request.headers.insert("Content-Type".into(), "application/x-www-form-urlencoded".into());
     let response = match host::fetch(&request) {
         Ok(response) => response,
@@ -832,7 +832,7 @@ impl Server {
     }
 
     fn request(&self, method: &str, path: &str, body: Option<String>, timeout_ms: u32) -> HttpRequest {
-        let mut request = HttpRequest { method: method.into(), url: format!("{}{path}", self.base), headers: Default::default(), body, timeout_ms };
+        let mut request = HttpRequest { method: method.into(), url: format!("{}{path}", self.base), headers: Default::default(), body, timeout_ms, ..Default::default() };
         request.headers.insert("Authorization".into(), self.auth.header());
         if request.body.is_some() {
             request.headers.insert("Content-Type".into(), "application/json".into());

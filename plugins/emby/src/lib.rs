@@ -236,6 +236,7 @@ impl Session {
             .collect(),
             body: Some(body),
             timeout_ms: 0,
+            ..Default::default()
         };
         let response = sdk::fetch_from("Emby", &server, &req)?;
         match response.status {

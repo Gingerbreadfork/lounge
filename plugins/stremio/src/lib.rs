@@ -286,6 +286,7 @@ fn post(path: &str, body: serde_json::Value) -> Result<String, String> {
         headers: [("Content-Type".to_string(), "application/json".to_string()), ("Accept".to_string(), "application/json".to_string())].into_iter().collect(),
         body: Some(body.to_string()),
         timeout_ms: 0,
+        ..Default::default()
     };
     let r = sdk::fetch_online("Stremio", &req)?;
     if !r.ok() {

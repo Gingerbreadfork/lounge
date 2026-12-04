@@ -409,7 +409,7 @@ impl Server {
 
     fn request(&self, method: &str, params: Value) -> HttpRequest {
         let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string();
-        let mut req = HttpRequest { method: "POST".into(), url: format!("{}/jsonrpc", self.base), headers: Default::default(), body: Some(body), timeout_ms: 0 };
+        let mut req = HttpRequest { method: "POST".into(), url: format!("{}/jsonrpc", self.base), headers: Default::default(), body: Some(body), timeout_ms: 0, ..Default::default() };
         req.headers.insert("Content-Type".into(), "application/json".into());
         if let Some(a) = &self.auth {
             req.headers.insert("Authorization".into(), a.clone());

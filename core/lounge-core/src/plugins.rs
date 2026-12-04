@@ -257,6 +257,13 @@ impl Services for CoreServices {
         if key == lounge_plugin_api::LOCALE_SETTING {
             return Some(lounge_words::language());
         }
+        // Where and what the TV is, for a call that is given no context of its own.
+        if key == lounge_plugin_api::UTC_OFFSET_SETTING {
+            return Some(self.inner.get()?.upgrade()?.utc_offset_minutes.load(Ordering::Relaxed).to_string());
+        }
+        if key == lounge_plugin_api::TIER_SETTING {
+            return Some(self.inner.get()?.upgrade()?.config.tier.letter().to_string());
+        }
         self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
     }
     fn log(&self, plugin: &str, level: i32, message: &str) {
@@ -779,6 +786,12 @@ impl PluginManager {
             last_success_ms: None,
         };
         Ok((row, Manifest { icon: None, ..bundle.manifest }, widened))
+    }
+
+    /// What a plugin's read of setting `key` is answered with.
+    #[cfg(test)]
+    pub(crate) fn told(&self, plugin: &str, key: &str) -> Option<String> {
+        self.services.setting(plugin, key)
     }
 
     /// The file the plugin's own icon was written to at its install, for a plugin that has one.
@@ -1582,7 +1595,7 @@ fn run_refresh(inner: &Arc<Inner>, id: &str) {
     let ctx = RefreshContext {
         now_ms: now_ms(),
         utc_offset_minutes: inner.utc_offset_minutes.load(Ordering::Relaxed),
-        tier: format!("{:?}", inner.config.tier).to_lowercase(),
+        tier: inner.config.tier.letter().to_string(),
         since_ms: since,
         window_hours: WINDOW_HOURS,
     };

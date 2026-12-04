@@ -712,7 +712,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 
 | Function | What it does |
 |---|---|
-| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. Bodies are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
+| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. A request's body is text in `body`, or bytes as base64 in `body_base64`, which `HttpRequest::with_bytes` fills in and which is sent when both are given. The whole request is at most 1 MB as the plugin hands it over, where bytes count a third more as base64, and a larger one fails with `host::REQUEST_TOO_LARGE`. Lounge 0.9.8 and older cannot send bytes, and there `fetch` fails with `host::BYTES_NEED_NEWER` and sends nothing. Bodies that come back are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
 | `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
@@ -721,6 +721,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 | `callback()` | The address of this plugin's sign-in page on the TV, or nothing while the phone companion is off. |
 | `take_callback()` | The query that page was last opened with, read once and then forgotten. |
 | `now_ms()` | Milliseconds since the epoch. |
+| `utc_offset_minutes()`, `tier()` | How far the TV's clock is from UTC, in minutes, and the device's tier, in any call: `search`, `resolve`, `sheet` and `chat` are handed no context as `refresh` is. Nothing on Lounge 0.9.8 and older. |
 | `random()` | 32 bytes of chance from the TV, new at every call, for a sign-in's verifier, its state or a nonce. Nothing on Lounge 0.9.8 and older, so decide what the plugin does without. |
 | `lounge_version()`, `lounge_at_least(version)` | The version of the Lounge the plugin runs on, and whether it is that version or a later one. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `words::language()` | Not under `host`: the tag of the language Lounge is shown in, such as `de` or `pt-BR`, and `en` on a TV whose Lounge has no translations yet. |
@@ -767,10 +768,11 @@ and then the items as JSON. After the items come any pictures the TV would not s
 one from a host outside `fetch_hosts`, or a tile's picture over 4 MB among the fixtures.
 `--artwork` downloads every picture the way the TV does, with its item's `picture_headers`, to find the rest. `--fixtures dir` answers every `fetch` from a file
 named `<sha256 of the URL>.body` in that directory. A request that is not a GET, or has a body,
-first looks for `<sha256 of "METHOD url\nbody">.body`, so each step of a sign-in or each
+first looks for `<sha256 of "METHOD url\nbody">.body`, with a body of bytes hashed as those bytes, so each step of a sign-in or each
 JSON-RPC call can have its own answer; when a fixture is missing, the error names both files.
 `--now` gives the refresh a fixed time in milliseconds, so with fixtures a test runs the same
-way every time and offline; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
+way every time and offline; `--utc-offset` and `--tier` say where the TV's clock stands and
+which tier it is, which are UTC and `a` otherwise, and `--set` takes no key that opens with `$`; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
 on the TV, and one over 8 MB fails the same way. An optional `<sha256>.head` beside it gives the
 status on its first line and headers on the lines after; without one the answer is 200 with no
 headers.
@@ -795,7 +797,8 @@ and `kept` reads one back. `answer` answers a GET with a body, `answer_with` any
 whole response and `fail` with an error; several answers for one address are given in turn. It
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
 password comes only through `secret`, an unset setting reads as its default, and a manifest a
-TV would refuse fails the test. `lounge(None)` makes it a Lounge too old to say its version or
+TV would refuse fails the test. `utc_offset` and `tier` say where its clock stands and which
+tier it is. `lounge(None)` makes it a Lounge too old to say its version, its clock or its tier, or to
 give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
 time. It does not count fuel,
 memory or time; `lgp-tool run` does. With no `Host` alive the host functions find nothing and
@@ -830,7 +833,7 @@ no longer asks for it.
 | Fuel | 20 billion instructions per call, handed out in slices; a runaway loop ends at its time limit or with "out of fuel". A start function gets the first 10 million |
 | Host calls | 10,000 fuel each, plus one per byte they move |
 | Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet` and the manifest |
-| Fetches | 64 per call, 60 s of waiting in total, 8 MB each and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
+| Fetches | 64 per call, 60 s of waiting in total, a request of 1 MB with its body as the plugin encodes it, an answer of 8 MB and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
 | Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat` and the manifest |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
 | Refresh | every 5 minutes at the soonest, or every 15 seconds with `refresh_seconds` on the home network |
@@ -872,7 +875,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `now() -> i64` | | milliseconds since the epoch |
 | `log(level, ptr, len)` | | 0 debug, 1 info, 2 warn, 3 error |
 | `secret(k, kl) -> packed` | | a `password` setting's value |
-| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last two |
+| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, the key `$utc_offset` is how far the TV's clock is from UTC in minutes, the key `$tier` is the device's tier, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last four |
 
 Memory the host hands to the plugin (fetch responses, settings) is allocated with the plugin's
 `lg_alloc` and belongs to the plugin; memory the plugin returns is freed by the host with

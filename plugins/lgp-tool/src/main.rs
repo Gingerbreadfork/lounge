@@ -10,7 +10,7 @@
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
@@ -56,11 +56,12 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
 each call of a sign-in or JSON-RPC flow can have its own answer; a missing fixture's error names both files.
+A body sent as bytes is hashed as those bytes.
 The body may be binary, such as a gzip file: as on the TV, it reaches the plugin as text when it is UTF-8 and
 as body_base64 otherwise, and a body over the TV's 8 MB limit fails the fetch. An optional <sha256>.head
 beside it gives the status on its first line (\"404\" or \"HTTP/1.1 404 Not Found\") and headers on the
@@ -162,9 +163,22 @@ fn run(args: &[String]) -> Result<(), String> {
         (None, std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)
     };
     let state = flag(args, "--state").map(PathBuf::from);
+    // Where and what the TV is taken to be: at UTC and of the first tier unless a flag says otherwise.
+    let utc_offset_minutes: i32 = match flag(args, "--utc-offset") {
+        Some(minutes) => minutes.parse().ok().filter(|m| (-720..=840).contains(m)).ok_or_else(|| format!("--utc-offset {minutes}: give the minutes from UTC, from -720 to 840, such as 600 or -300"))?,
+        None => 0,
+    };
+    // What the TV tells a plugin of itself has flags of its own and is not a setting to fill in.
+    if let Some(own) = pairs(args, "--set").into_keys().chain(pairs(args, "--secret").into_keys()).find(|key| key.starts_with('$')) {
+        return Err(format!("--set {own}: a key that opens with $ is the TV's own. Use --lang, --utc-offset or --tier."));
+    }
+    let tier = flag(args, "--tier").unwrap_or_else(|| "a".into());
+    if !["a", "b", "c"].contains(&tier.as_str()) {
+        return Err(format!("--tier {tier}: a tier is a, b or c"));
+    }
     let services = Arc::new(RunServices {
         kv: Mutex::new(state.as_deref().map(load_state).transpose()?.unwrap_or_default()),
-        settings: Mutex::new(in_language(pairs(args, "--set"), flag(args, "--lang").as_deref())),
+        settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), utc_offset_minutes, &tier)),
         secrets: Mutex::new(pairs(args, "--secret")),
         fixtures: flag(args, "--fixtures").map(PathBuf::from),
         ..Default::default()
@@ -267,8 +281,8 @@ fn run(args: &[String]) -> Result<(), String> {
                         Some(ms) => ms.parse().map_err(|_| format!("--now takes milliseconds since 1970, not {ms:?}"))?,
                         None => std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as i64).unwrap_or(0),
                     },
-                    utc_offset_minutes: 0,
-                    tier: "a".into(),
+                    utc_offset_minutes,
+                    tier: tier.clone(),
                     since_ms: None,
                     window_hours: WINDOW_HOURS,
                 },
@@ -394,7 +408,7 @@ fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, do
             continue;
         }
         if let Some(fixtures) = &services.fixtures {
-            let get = HttpRequest { method: "GET".into(), url: url.to_string(), headers: Default::default(), body: None, timeout_ms: 0 };
+            let get = HttpRequest { method: "GET".into(), url: url.to_string(), headers: Default::default(), body: None, timeout_ms: 0, ..Default::default() };
             let size = fixture_names(&get).iter().find_map(|n| std::fs::metadata(fixtures.join(format!("{n}.body"))).ok()).map(|m| m.len() as usize);
             if let Some(size) = size.filter(|&s| s > MAX_ARTWORK_BYTES) {
                 problems.push(format!("  {}: {:.1} MB, over the {} MB a tile's picture may be", redact(url), size as f64 / 1_048_576.0, MAX_ARTWORK_BYTES / 1_048_576));
@@ -519,11 +533,14 @@ fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
-/// `settings` with the language the plugin is asked to speak, as the TV tells it.
-fn in_language(mut settings: HashMap<String, String>, lang: Option<&str>) -> HashMap<String, String> {
+/// `settings` with what the TV tells a plugin of itself: the language it is asked to speak,
+/// how far its clock is from UTC and its tier.
+fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, utc_offset_minutes: i32, tier: &str) -> HashMap<String, String> {
     if let Some(lang) = lang {
         settings.insert(lounge_plugin_api::LOCALE_SETTING.to_string(), lang.to_string());
     }
+    settings.insert(lounge_plugin_api::UTC_OFFSET_SETTING.to_string(), utc_offset_minutes.to_string());
+    settings.insert(lounge_plugin_api::TIER_SETTING.to_string(), tier.to_string());
     settings
 }
 
@@ -632,13 +649,16 @@ fn fixture(dir: &Path, request: &HttpRequest) -> Result<HttpResponse, String> {
 /// The fixture names that may answer `request`, the most particular first.
 fn fixture_names(request: &HttpRequest) -> Vec<String> {
     use sha2::Digest;
-    let hash = |text: &str| hex::encode(sha2::Sha256::digest(text.as_bytes()));
-    let body = request.body.as_deref().unwrap_or("");
-    let by_url = hash(&request.url);
+    let hash = |bytes: &[u8]| hex::encode(sha2::Sha256::digest(bytes));
+    let body = request.body_bytes();
+    let by_url = hash(request.url.as_bytes());
     if request.method.eq_ignore_ascii_case("GET") && body.is_empty() {
         vec![by_url]
     } else {
-        vec![hash(&format!("{} {}\n{body}", request.method.to_ascii_uppercase(), request.url)), by_url]
+        // The body is hashed as the bytes that are sent, whether it was given as text or not.
+        let mut whole = format!("{} {}\n", request.method.to_ascii_uppercase(), request.url).into_bytes();
+        whole.extend(body);
+        vec![hash(&whole), by_url]
     }
 }
 
@@ -674,7 +694,7 @@ mod tests {
     }
 
     fn get(url: &str) -> HttpRequest {
-        HttpRequest { method: "GET".into(), url: url.into(), headers: Default::default(), body: None, timeout_ms: 0 }
+        HttpRequest { method: "GET".into(), url: url.into(), headers: Default::default(), body: None, timeout_ms: 0, ..Default::default() }
     }
 
     #[test]
@@ -686,6 +706,9 @@ mod tests {
         assert_eq!(fixture(&d, &post("{\"m\":1}")).unwrap().body, "one");
         assert_eq!(fixture(&d, &post("{\"m\":2}")).unwrap().body, "any");
         assert_eq!(fixture(&d, &get("http://a/rpc")).unwrap().body, "any");
+        // A body sent as bytes is named by those bytes, so text sent either way finds one answer.
+        assert_eq!(fixture_names(&post("{\"m\":1}").with_bytes(b"{\"m\":1}")), fixture_names(&post("{\"m\":1}")));
+        assert_ne!(fixture_names(&post("").with_bytes(&[0xff, 0x00])), fixture_names(&post("")));
         let elsewhere = HttpRequest { url: "http://a/none".into(), ..post("x") };
         let missing = fixture(&d, &elsewhere).map(|_| ()).unwrap_err();
         assert!(missing.contains("no fixture for post http://a/none") && missing.contains("or for any request to this URL"));

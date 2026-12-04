@@ -437,7 +437,7 @@ fn request(method: &str, url: String, bearer: Option<&str>, body: Option<String>
     if body.is_some() {
         headers.insert("Content-Type".to_string(), "application/json".to_string());
     }
-    HttpRequest { method: method.into(), url, headers, body, timeout_ms: 0 }
+    HttpRequest { method: method.into(), url, headers, body, timeout_ms: 0, ..Default::default() }
 }
 
 fn play_action(play: &str, title: &str) -> Action {

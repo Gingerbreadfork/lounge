@@ -1217,9 +1217,19 @@ pub struct HttpRequest {
     pub headers: BTreeMap<String, String>,
     #[serde(default)]
     pub body: Option<String>,
+    /// A body that is not text, as base64 with its padding. It is sent in place of `body`.
+    /// Lounge 0.9.8 and older do not know it and would send nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_base64: Option<String>,
     /// 0 means the host default.
     #[serde(default)]
     pub timeout_ms: u32,
+}
+
+impl Default for HttpRequest {
+    fn default() -> HttpRequest {
+        HttpRequest::get("")
+    }
 }
 
 fn default_method() -> String {
@@ -1228,7 +1238,21 @@ fn default_method() -> String {
 
 impl HttpRequest {
     pub fn get(url: impl Into<String>) -> HttpRequest {
-        HttpRequest { method: "GET".into(), url: url.into(), headers: BTreeMap::new(), body: None, timeout_ms: 0 }
+        HttpRequest { method: "GET".into(), url: url.into(), headers: BTreeMap::new(), body: None, body_base64: None, timeout_ms: 0 }
+    }
+    /// This request carrying `bytes` as its body, for a body that is not text. Lounge 0.9.8 and
+    /// older cannot send one.
+    pub fn with_bytes(mut self, bytes: &[u8]) -> HttpRequest {
+        self.body = None;
+        self.body_base64 = Some(base64_encode(bytes));
+        self
+    }
+    /// The body as the bytes that are sent.
+    pub fn body_bytes(&self) -> Vec<u8> {
+        match &self.body_base64 {
+            Some(b64) => base64_decode(b64),
+            None => self.body.clone().unwrap_or_default().into_bytes(),
+        }
     }
     pub fn header(mut self, k: &str, v: &str) -> HttpRequest {
         self.headers.insert(k.to_string(), v.to_string());
@@ -1273,6 +1297,14 @@ pub const LOCALE_SETTING: &str = "$locale";
 /// The setting key that returns the version of the Lounge the plugin runs on, such as `1.2.0`.
 /// Nothing on Lounge 0.9.8 and older.
 pub const LOUNGE_SETTING: &str = "$lounge";
+
+/// The setting key that returns how far the TV's clock is from UTC now, in minutes, such as
+/// `600` or `-300`. Nothing on Lounge 0.9.8 and older.
+pub const UTC_OFFSET_SETTING: &str = "$utc_offset";
+
+/// The setting key that returns the device's tier, `a`, `b` or `c`, where `c` is the least
+/// able. Nothing on Lounge 0.9.8 and older.
+pub const TIER_SETTING: &str = "$tier";
 
 /// The setting key that returns 32 bytes of chance as 64 hex characters, new at every read.
 /// Nothing on Lounge 0.9.8 and older.
@@ -1322,6 +1354,16 @@ pub enum Outcome<T> {
 }
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/// What a plugin is told of a request too large for the host to read.
+pub const REQUEST_TOO_LARGE: &str = "The request is larger than the 1 MB a plugin may send.";
+
+/// Whether `text` is base64 as [base64_encode] writes it: its own alphabet in fours, padded
+/// at the end and nowhere else.
+pub fn is_base64(text: &str) -> bool {
+    let data = text.trim_end_matches('=');
+    text.len() % 4 == 0 && text.len() - data.len() <= 2 && data.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/')
+}
 
 pub fn base64_encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
@@ -1399,6 +1441,9 @@ mod tests {
             assert_eq!(base64_decode(&base64_encode(s.as_bytes())), s.as_bytes());
         }
         assert_eq!(base64_encode(b"abc"), "YWJj");
+        for (text, sound) in [("", true), ("YWJj", true), ("YWI=", true), ("YQ==", true), ("YQ=", false), ("YWJ", false), ("YW-_", false), ("Y Q==", false), ("=YWJ", false), ("YQ===", false)] {
+            assert_eq!(is_base64(text), sound, "{text:?}");
+        }
     }
 
     #[test]

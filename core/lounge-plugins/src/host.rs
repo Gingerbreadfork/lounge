@@ -810,9 +810,21 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
 
     linker
         .func_wrap(m, imports::FETCH, |mut caller: Caller<'_, State>, ptr: i32, len: i32| -> std::result::Result<i64, wasmi::Error> {
-            enter(&mut caller, len.clamp(0, 1 << 20) as usize)?;
-            let raw = read_guest(&caller, ptr, len.min(1 << 20))?;
+            enter(&mut caller, len.clamp(0, MAX_REQUEST_BYTES) as usize)?;
+            // A request the host will not read or send is refused in words, and the call goes on.
+            let refuse = |caller: &mut Caller<'_, State>, why: &str| {
+                let refused: Outcome<HttpResponse> = Outcome::Err(why.to_string());
+                let bytes = encode_answer(&refused, MAX_ANSWER_BYTES).map_err(|e| wasmi::Error::new(e.to_string()))?;
+                hand_back(caller, &bytes)
+            };
+            if !(0..=MAX_REQUEST_BYTES).contains(&len) {
+                return refuse(&mut caller, api::REQUEST_TOO_LARGE);
+            }
+            let raw = read_guest(&caller, ptr, len)?;
             let mut request: HttpRequest = serde_json::from_slice(&raw).map_err(|e| wasmi::Error::new(format!("bad request: {e}")))?;
+            if request.body_base64.as_deref().is_some_and(|body| !api::is_base64(body)) {
+                return refuse(&mut caller, "The request's body_base64 is not base64 with its padding.");
+            }
             let host = crate::http::host_of(&request.url).unwrap_or_default();
             let budget = {
                 let st = caller.data_mut();
@@ -856,6 +868,9 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
     Ok(())
 }
 
+
+/// Most bytes of a request as the plugin hands it over, its body included.
+const MAX_REQUEST_BYTES: i32 = 1 << 20;
 
 /// What a header has to be to go on, as the plugin's log says it.
 const HEADER_RULE: &str = "a name is a plain token used once, a value is one line of printable ASCII, the two are at most 4 KB together";
@@ -1554,6 +1569,27 @@ msgstr "Dieses Plugin darf {host} nicht erreichen. Prüfe die Adressen in seinen
         let err = h.refresh(&plugin, &RefreshContext::default()).unwrap_err();
         // Both checks passed: the module got as far as returning nothing.
         assert!(cause(&err).contains("returned nothing"), "{err:?}");
+    }
+
+    #[test]
+    fn a_request_too_large_to_read_is_refused_in_words_and_the_call_goes_on() {
+        // The module asks for a fetch of two megabytes and keeps the answer under "a".
+        let wasm = module(
+            r#"(import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+               (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))"#,
+            r#"(global $heap (mut i32) (i32.const 4096)) (data (i32.const 1300) "a")"#,
+            "(local $p i32) (local.set $p (global.get $heap)) (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8)))) (local.get $p)",
+            "(local $v i64) (local.set $v (call $fetch (i32.const 0) (i32.const 2000000)))
+             (call $kv_set (i32.const 1300) (i32.const 1) (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))) (i32.wrap_i64 (local.get $v)))
+             (i64.const 0)",
+        );
+        let (host, services) = host();
+        let plugin = host.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+        // The call ran to its end, which a trap in the fetch would not have let it do.
+        let err = host.refresh(&plugin, &RefreshContext::default()).unwrap_err();
+        assert!(cause(&err).contains("returned nothing"), "{err:?}");
+        let told = String::from_utf8(services.kv.lock().get("a").cloned().unwrap_or_default()).unwrap();
+        assert_eq!(told, format!(r#"{{"err":"{}"}}"#, api::REQUEST_TOO_LARGE));
     }
 
     #[test]

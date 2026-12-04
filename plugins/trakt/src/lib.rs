@@ -303,6 +303,7 @@ fn post(path: &str, body: serde_json::Value, client_id: &str) -> Result<(u16, St
         headers: [("Content-Type".to_string(), "application/json".to_string()), ("trakt-api-version".to_string(), "2".to_string()), ("trakt-api-key".to_string(), client_id.to_string())].into_iter().collect(),
         body: Some(body.to_string()),
         timeout_ms: 0,
+        ..Default::default()
     };
     let r = sdk::fetch_online("Trakt", &req)?;
     Ok((r.status, r.body))

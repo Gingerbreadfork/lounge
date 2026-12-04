@@ -553,7 +553,7 @@ fn read_json<T: serde::de::DeserializeOwned>(r: sdk::HttpResponse, path: &str) -
 /// A form post to the sign-in endpoints, which take no sign-in themselves.
 fn post_form(path: &str, client_id: &str, fields: &[(&str, &str)]) -> Result<(u16, String), String> {
     let body = fields.iter().map(|(k, v)| format!("{k}={}", uri_encode(v))).collect::<Vec<_>>().join("&");
-    let req = HttpRequest { method: "POST".into(), url: format!("{API}{path}?{}", app_query(client_id)), headers: Default::default(), body: Some(body), timeout_ms: FETCH_TIMEOUT_MS }
+    let req = HttpRequest { method: "POST".into(), url: format!("{API}{path}?{}", app_query(client_id)), headers: Default::default(), body: Some(body), timeout_ms: FETCH_TIMEOUT_MS, ..Default::default() }
         .header("Content-Type", "application/x-www-form-urlencoded")
         .header("User-Agent", &user_agent());
     let r = sdk::fetch_online("Simkl", &req)?;

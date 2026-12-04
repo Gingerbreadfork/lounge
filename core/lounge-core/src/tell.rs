@@ -123,6 +123,7 @@ impl Shared {
             headers: [("Content-Type".to_string(), "application/json".to_string())].into(),
             body: Some(body),
             timeout_ms: SEND_TIMEOUT_MS,
+            ..Default::default()
         };
         let problem = match self.fetcher.fetch_worded(&request, &|_| true) {
             Ok(answer) if answer.status < 300 => None,

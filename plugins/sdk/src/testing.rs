@@ -30,6 +30,8 @@ pub(crate) struct State {
     answers: Vec<(String, String, Answer)>,
     requests: Vec<HttpRequest>,
     lounge: Option<String>,
+    utc_offset_minutes: i32,
+    tier: String,
     callback: Option<String>,
     /// How many times chance was asked for, which is what the next bytes are made from.
     drawn: u64,
@@ -51,6 +53,9 @@ impl State {
             crate::CALLBACK_SETTING => self.callback.clone(),
             crate::LOCALE_SETTING => None,
             crate::LOUNGE_SETTING => self.lounge.clone(),
+            // A Lounge too old to say its version says nothing of the clock or the device either.
+            crate::UTC_OFFSET_SETTING => self.lounge.as_ref().map(|_| self.utc_offset_minutes.to_string()),
+            crate::TIER_SETTING => self.lounge.as_ref().map(|_| self.tier.clone()),
             // A Lounge too old to say its version has no chance to give either.
             crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
             _ => {
@@ -86,6 +91,10 @@ impl State {
 
     fn fetch(&mut self, request: &HttpRequest) -> Answer {
         self.requests.push(request.clone());
+        // The TV reads a request of so many bytes as the plugin hands it over, and no more.
+        if serde_json::to_vec(request).map_or(0, |json| json.len()) > 1 << 20 {
+            return Err(crate::REQUEST_TOO_LARGE.to_string());
+        }
         let host = host_of(&request.url).unwrap_or_default();
         let settings = &self.settings;
         if !self.manifest.allows_host_with(&host, &|key| settings.get(key).cloned()) {
@@ -128,6 +137,8 @@ impl Host {
             answers: Vec::new(),
             requests: Vec::new(),
             lounge: Some(env!("CARGO_PKG_VERSION").to_string()),
+            utc_offset_minutes: 0,
+            tier: "a".into(),
             callback: None,
             drawn: 0,
         };
@@ -175,6 +186,17 @@ impl Host {
     /// say nothing and give no chance either.
     pub fn lounge(&self, version: Option<&str>) -> &Host {
         self.change(|host| host.lounge = version.map(str::to_string))
+    }
+
+    /// How far the TV's clock is from UTC, in minutes. It is at UTC until then.
+    pub fn utc_offset(&self, minutes: i32) -> &Host {
+        self.change(|host| host.utc_offset_minutes = minutes)
+    }
+
+    /// The device's tier, `a`, `b` or `c`. It is `a` until then. Panics for any other.
+    pub fn tier(&self, tier: &str) -> &Host {
+        assert!(["a", "b", "c"].contains(&tier), "a tier is a, b or c, not {tier:?}");
+        self.change(|host| host.tier = tier.to_string())
     }
 
     /// The address of the plugin's sign-in page, as a TV with the phone companion on gives it.
@@ -284,6 +306,23 @@ mod tests {
     }
 
     #[test]
+    fn bytes_are_sent_where_the_lounge_can_send_them_and_a_request_has_a_size() {
+        let tv = Host::of::<Shelf>();
+        tv.set("server", "http://nas").answer_with("POST", "http://nas/upload", HttpResponse { status: 201, ..Default::default() });
+        let upload = |bytes: &[u8]| HttpRequest { method: "POST".into(), ..HttpRequest::get("http://nas/upload") }.with_bytes(bytes);
+        assert_eq!(host::fetch(&upload(&[0, 255, 128])).unwrap().status, 201);
+        assert_eq!(tv.requests()[0].body_bytes(), [0, 255, 128]);
+        // One too large for the TV to read is refused as the TV refuses it, through the SDK's own sentences too.
+        let large = upload(&vec![7u8; 900_000]);
+        assert_eq!(host::fetch(&large).unwrap_err(), host::REQUEST_TOO_LARGE);
+        assert_eq!(crate::fetch_from("Shelf", "nas", &large).unwrap_err(), host::REQUEST_TOO_LARGE);
+        // A Lounge that would drop the bytes is never handed them.
+        tv.lounge(None);
+        assert_eq!(host::fetch(&upload(&[1])).unwrap_err(), host::BYTES_NEED_NEWER);
+        assert_eq!(tv.requests().len(), 3);
+    }
+
+    #[test]
     fn the_tv_says_its_version_and_gives_chance_unless_it_is_too_old() {
         let tv = Host::of::<Shelf>();
         assert_eq!(host::lounge_version().as_deref(), Some(env!("CARGO_PKG_VERSION")));
@@ -293,8 +332,13 @@ mod tests {
         tv.lounge(Some("1.2.0"));
         assert!(host::lounge_at_least("1.2") && !host::lounge_at_least("1.2.1"));
         assert!(!host::lounge_at_least("1.2-beta") && !host::lounge_at_least(""));
+        // Where and what the TV is can be asked in any call.
+        assert_eq!((host::utc_offset_minutes(), host::tier().as_deref()), (Some(0), Some("a")));
+        tv.utc_offset(-300).tier("c");
+        assert_eq!((host::utc_offset_minutes(), host::tier().as_deref()), (Some(-300), Some("c")));
         tv.lounge(None);
         assert_eq!((host::lounge_version(), host::lounge_at_least("0.1"), host::random()), (None, false, None));
+        assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));
         tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
         assert!(host::callback().unwrap().ends_with("/key"));
     }
