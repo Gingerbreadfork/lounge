@@ -312,6 +312,11 @@ pub struct PluginInfo {
     #[serde(skip_serializing)]
     #[uniffi(default = None)]
     pub icon_path: Option<String>,
+    /// Whether a refresh of the plugin is waiting or running. While it is, what the last one
+    /// brought may be older than the settings.
+    #[serde(default)]
+    #[uniffi(default = false)]
+    pub refreshing: bool,
 }
 
 /// Who answers Ask AI and whether it can.

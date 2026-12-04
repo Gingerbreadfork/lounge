@@ -964,9 +964,13 @@ fn a_refresh_makes_rows_of_its_own_and_a_later_one_may_drop_them() {
         {"id":"a","title":"Laura","row":"list:7","action":{"view":"x://a"}},
         {"id":"b","title":"Gilda","row":"new","action":{"view":"x://b"}},
         {"id":"c","title":"Lost","row":"gone","action":{"view":"x://c"}}]"#;
-    core.install_plugin(bundle("1", first), false).unwrap();
+    let installed = core.install_plugin(bundle("1", first), false).unwrap();
+    assert!(!installed.refreshing);
     core.set_plugin_enabled(ID.into(), true);
     wait_for("the row of its own", || row(&core, "list:7").is_some());
+    // While a refresh waits or runs the plugin says so, and it has a time once none does.
+    wait_for("the refresh to end", || !core.plugins()[0].refreshing);
+    assert!(core.plugins()[0].last_refresh_ms.is_some());
 
     // A row made at the refresh is a row like any other, drawn as it asked.
     let noir = row(&core, "list:7").unwrap();
@@ -992,7 +996,8 @@ fn a_refresh_makes_rows_of_its_own_and_a_later_one_may_drop_them() {
     assert!(core.home_rows().iter().any(|r| r.id == format!("plugin:{ID}:list:7") && !r.shown));
 
     // The next version publishes none: its own rows go and the manifest's has its title back.
-    core.install_plugin(bundle("2", r#"[{"id":"b","title":"Gilda","row":"new","action":{"view":"x://b"}},{"id":"a","title":"Laura","row":"list:7","action":{"view":"x://a"}}]"#), false).unwrap();
+    let updated = core.install_plugin(bundle("2", r#"[{"id":"b","title":"Gilda","row":"new","action":{"view":"x://b"}},{"id":"a","title":"Laura","row":"list:7","action":{"view":"x://a"}}]"#), false).unwrap();
+    assert!(updated.refreshing);
     wait_for("the rows to go", || listed(&core) == [entry("new", "New on Lists", 1)]);
     assert_eq!(row(&core, "new").unwrap().title, "New on Lists");
 

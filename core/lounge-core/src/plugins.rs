@@ -1150,6 +1150,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         update_asks_to_reach: Vec::new(),
         answers_alone: manifest.answers_alone,
         icon_path: None,
+        refreshing: false,
     }
 }
 
@@ -1327,9 +1328,13 @@ impl<'a> Running<'a> {
 
 impl Drop for Running<'_> {
     fn drop(&mut self) {
-        let again = self.plugins.refreshes.lock().running.remove(self.id).unwrap_or(false);
-        if again {
-            self.plugins.refresh_soon(self.id);
+        {
+            // Ended and queued again in one step, so the plugin never reads as idle between the two.
+            let mut refreshes = self.plugins.refreshes.lock();
+            let again = refreshes.running.remove(self.id).unwrap_or(false);
+            if again && refreshes.queued.insert(self.id.to_string()) {
+                let _ = self.plugins.refresh_tx.send(PluginJob::Refresh(self.id.to_string()));
+            }
         }
         // The schedule works out afresh when this plugin is next due.
         self.plugins.wake_schedule();
@@ -1716,6 +1721,7 @@ impl Inner {
         let state = self.state.lock();
         let rows = state.store.plugins().unwrap_or_default();
         let asks = self.plugins.asks.lock();
+        let refreshing = self.plugins.refreshing();
         rows.iter()
             .filter_map(|row| {
                 let manifest: Manifest = serde_json::from_str(&row.manifest_json).ok()?;
@@ -1723,6 +1729,7 @@ impl Inner {
                 let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
                 let mut info = info_for(row, &manifest, &settings, items);
                 info.icon_path = self.plugins.icon_path(&row.id);
+                info.refreshing = refreshing.contains(&row.id);
                 if !row.enabled {
                     info.update_asks_to_reach = reach_in_words(&held_back(&state.store, &row.id));
                 }
@@ -1773,6 +1780,7 @@ impl Inner {
         }
         if info.enabled {
             self.plugins.refresh_now(&info.id);
+            info.refreshing = true;
         }
         self.enqueue_job(worker::Job::Rebuild);
         Ok(info)
