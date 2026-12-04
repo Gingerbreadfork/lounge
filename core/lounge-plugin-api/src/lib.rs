@@ -824,6 +824,10 @@ pub struct Item {
     /// The item's own light as "#RRGGBB", such as a lamp's colour, in place of its pictures'.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tint: Option<String>,
+    /// Names and values the TV sends when it fetches this item's `poster`, `thumbnail` and
+    /// `logo`, for a server that serves its pictures only to a request that carries a key.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub picture_headers: BTreeMap<String, String>,
     /// On an item of the `row` kind, how the row's tiles are drawn. Without one a row of the
     /// manifest keeps its style and a new row is landscape.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -969,7 +973,35 @@ pub struct Action {
     pub say: Option<String>,
 }
 
+/// The headers of `given` that are sent on: those with a name of plain token characters and a
+/// value of printable ASCII on one line, the first [MAX_PLAY_HEADERS] of them by name. A name
+/// is one header however its letters are cased, and the first spelling of it is the one kept.
+pub fn sound_headers(given: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    let token = |c: char| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c);
+    let printable = |b: u8| b == b'\t' || (0x20..=0x7e).contains(&b);
+    let mut kept: BTreeMap<String, String> = BTreeMap::new();
+    for (name, value) in given {
+        let sound = !name.is_empty() && name.chars().all(token) && value.bytes().all(printable) && name.len() + value.len() <= MAX_PLAY_HEADER_BYTES;
+        if !sound || kept.keys().any(|k| k.eq_ignore_ascii_case(name)) {
+            continue;
+        }
+        if kept.len() == MAX_PLAY_HEADERS {
+            break;
+        }
+        kept.insert(name.clone(), value.clone());
+    }
+    kept
+}
+
 impl Item {
+    /// The headers the TV sends when it fetches this item's pictures, as [sound_headers] keeps
+    /// them. Those that say how the request itself is framed or routed are the TV's own to send.
+    pub fn sent_with_pictures(&self) -> BTreeMap<String, String> {
+        const OWN: [&str; 11] = ["host", "content-length", "transfer-encoding", "te", "trailer", "connection", "keep-alive", "upgrade", "expect", "range", "if-range"];
+        let own = |name: &str| OWN.iter().any(|own| name.eq_ignore_ascii_case(own)) || name.to_ascii_lowercase().starts_with("proxy-");
+        sound_headers(&self.picture_headers.iter().filter(|(name, _)| !own(name)).map(|(name, value)| (name.clone(), value.clone())).collect())
+    }
+
     /// A row made at a refresh, for a list only the refresh knows of: items name it in `row`
     /// by this id. With the id of a row in the manifest it gives that row this title.
     pub fn new_row(id: impl Into<String>, title: impl Into<String>) -> Item {
@@ -1039,23 +1071,9 @@ impl Action {
         self.media = Media::Audio;
         self
     }
-    /// The headers the TV hands the player: those with a name of plain token characters and a
-    /// value on one line, the first [MAX_PLAY_HEADERS] of them by name. A name is one header
-    /// however its letters are cased, and the first spelling of it is the one kept.
+    /// The headers the TV hands the player, as [sound_headers] keeps them.
     pub fn play_headers(&self) -> BTreeMap<String, String> {
-        let token = |c: char| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c);
-        let mut kept: BTreeMap<String, String> = BTreeMap::new();
-        for (name, value) in &self.headers {
-            let sound = !name.is_empty() && name.chars().all(token) && !value.chars().any(char::is_control) && name.len() + value.len() <= MAX_PLAY_HEADER_BYTES;
-            if !sound || kept.keys().any(|k| k.eq_ignore_ascii_case(name)) {
-                continue;
-            }
-            if kept.len() == MAX_PLAY_HEADERS {
-                break;
-            }
-            kept.insert(name.clone(), value.clone());
-        }
-        kept
+        sound_headers(&self.headers)
     }
     /// Open Lounge's search with `query`: for things that live in some app the plugin cannot name.
     pub fn search(query: impl Into<String>) -> Action {
@@ -1481,6 +1499,14 @@ mod play_tests {
     }
 
     #[test]
+    fn a_picture_s_headers_leave_the_request_s_own_to_the_tv() {
+        let named = |names: &[&str]| Item { picture_headers: names.iter().map(|name| (name.to_string(), "v".to_string())).collect(), ..Default::default() };
+        let item = named(&["X-Api-Key", "Authorization", "Host", "content-length", "Transfer-Encoding", "Range", "Connection", "Proxy-Authorization", "Bad name"]);
+        assert_eq!(item.sent_with_pictures().into_keys().collect::<Vec<_>>(), ["Authorization", "X-Api-Key"]);
+        assert!(Item::default().sent_with_pictures().is_empty());
+    }
+
+    #[test]
     fn only_well_formed_headers_reach_the_player() {
         let action = Action::play("http://a/1", "A")
             .header("User-Agent", "Lounge/1.0 (TV)")
@@ -1489,6 +1515,8 @@ mod play_tests {
             .header("Bad name", "x")
             .header("", "x")
             .header("X-Split", "one\r\nInjected: two")
+            .header("X-Accent", "caf\u{e9}")
+            .header("X-Break", "a\u{2028}b")
             .header("X-Long", "v".repeat(MAX_PLAY_HEADER_BYTES));
         let kept: Vec<String> = action.play_headers().into_keys().collect();
         assert_eq!(kept, ["Referer", "User-Agent", "X-Token"]);

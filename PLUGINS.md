@@ -439,6 +439,19 @@ them from what their servers already send.
 framed on the Stage over a soft backdrop. `logo` is a channel or publisher mark, fitted and never
 cropped. Give both `thumbnail` and `poster` when you have them.
 
+A server that gives its pictures only to a request that carries a key is told it in
+`picture_headers`: names and values the TV sends when it fetches that item's `poster`,
+`thumbnail` and `logo`, such as `{"X-Api-Key": "…"}` or an `Authorization`. They go only to the
+server the picture's address names: once a redirect leads to another host, port or scheme, the
+rest of the way is followed without them. A header is left out, with a line in the plugin's log
+at a refresh, when its name is not a plain token, when its value is not one line of printable
+ASCII, or when it is one of those that frame the request, such as `Host`, `Range` or
+`Content-Length`, which are the TV's own to send. Where two items name one picture, the first
+item's headers are the ones sent. A picture already downloaded is not asked for again whatever
+its headers are now, so an address that means another picture for another account, such as
+one ending in `/me/avatar`, wants something in it that tells the accounts apart. A Lounge that
+does not know `picture_headers` fetches without them.
+
 **Channels.** A `channel` item carries `channel_id`, `channel_name` and `channel_number`;
 `schedule` items name the same `channel_id` with `start_ms` and `end_ms`. A `schedule` item needs
 no `action`: selecting it plays its channel. One with a `start_ms` and no `end_ms` is on from its
@@ -454,7 +467,7 @@ What happens when the user selects an item. The first field that is set wins, in
 
 | Field | What it does |
 |---|---|
-| `play` | A stream URL, opened in whatever player the TV has. `title` is handed to the player, and `start_ms` starts it part-way, for a resume point. `media` says what the stream is: `video`, the default, or `audio` for sound alone, which is offered to audio players first and to a video player on a TV that has none. Any other value plays as video. `headers` are names and values for the player to send when it asks for the stream, such as a user agent or a referrer. Whether they are sent is up to the player, and a header whose name is not a plain token or whose value runs past one line is left out, with a line in the plugin's log. A name counts once however its letters are cased. |
+| `play` | A stream URL, opened in whatever player the TV has. `title` is handed to the player, and `start_ms` starts it part-way, for a resume point. `media` says what the stream is: `video`, the default, or `audio` for sound alone, which is offered to audio players first and to a video player on a TV that has none. Any other value plays as video. `headers` are names and values for the player to send when it asks for the stream, such as a user agent or a referrer. Whether they are sent is up to the player, and a header whose name is not a plain token or whose value is not one line of printable ASCII is left out, with a line in the plugin's log. A name counts once however its letters are cased. |
 | `view` | An Android URI: a deep link such as `jellyfin://…`, a web address, or an `intent:` string. `fallback_launch` runs if nothing on the TV handles it. |
 | `launch` | A package name to open. |
 | `resolve` | A string handed back to your `resolve` at selection time, which returns one of the actions here. Use it when the stream URL is only known at the moment of playing, or when the plugin does the work itself, such as telling a player on the network to start: then return an empty action, and nothing more is opened. |
@@ -752,7 +765,7 @@ them, or 12 search results, and prints the TV's notes about the rest. It prints 
 used and each row with how many items it holds; `--json` prints the rows the refresh published
 and then the items as JSON. After the items come any pictures the TV would not show:
 one from a host outside `fetch_hosts`, or a tile's picture over 4 MB among the fixtures.
-`--artwork` downloads every picture the way the TV does to find the rest. `--fixtures dir` answers every `fetch` from a file
+`--artwork` downloads every picture the way the TV does, with its item's `picture_headers`, to find the rest. `--fixtures dir` answers every `fetch` from a file
 named `<sha256 of the URL>.body` in that directory. A request that is not a GET, or has a body,
 first looks for `<sha256 of "METHOD url\nbody">.body`, so each step of a sign-in or each
 JSON-RPC call can have its own answer; when a fixture is missing, the error names both files.
@@ -827,6 +840,7 @@ no longer asks for it.
 | Key-value | 256 keys of up to 256 bytes, values of 256 KB, 1,000 writes per call |
 | Log | 500 lines per call of up to 4 KB each, the last 200 kept |
 | Play headers | 16 per action, a name and its value up to 4 KB together |
+| Picture headers | 16 per item, a name and its value up to 4 KB together |
 | Icon | a square PNG, 64 to 512 pixels a side, 64 KB |
 | Settings | 24 options to a choice, each a value and a label of up to 32 characters |
 | Screensavers | 8 per plugin, each a program of up to 32 KB with up to 24 uniforms of up to 16 numbers |

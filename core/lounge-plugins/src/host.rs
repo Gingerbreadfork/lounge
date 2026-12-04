@@ -857,6 +857,9 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
 }
 
 
+/// What a header has to be to go on, as the plugin's log says it.
+const HEADER_RULE: &str = "a name is a plain token used once, a value is one line of printable ASCII, the two are at most 4 KB together";
+
 /// Most rows one refresh may publish.
 pub const MAX_ROWS: usize = 16;
 /// Most characters of a published row's title that are kept.
@@ -924,12 +927,16 @@ pub fn kept(items: Vec<Item>, sent: usize) -> Kept {
         notes.push(format!("{sent} items sent; only the first {MAX_ITEMS} are kept"));
         items.truncate(MAX_ITEMS);
     }
-    let left_out: usize = items.iter().map(|it| it.action.headers.len() - it.action.play_headers().len()).sum();
-    if left_out > 0 {
+    let unsent: usize = items.iter().filter(|it| !it.picture_headers.is_empty()).map(|it| it.picture_headers.len() - it.sent_with_pictures().len()).sum();
+    if unsent > 0 {
         notes.push(format!(
-            "{left_out} headers on play actions were left out; a name is a plain token, a value is one line, and an action carries at most {}",
+            "{unsent} headers for pictures were left out; {HEADER_RULE}, an item carries at most {}, and those that frame the request, such as Host and Range, are the TV's own to send",
             api::MAX_PLAY_HEADERS
         ));
+    }
+    let left_out: usize = items.iter().map(|it| it.action.headers.len() - it.action.play_headers().len()).sum();
+    if left_out > 0 {
+        notes.push(format!("{left_out} headers on play actions were left out; {HEADER_RULE}, and an action carries at most {}", api::MAX_PLAY_HEADERS));
     }
     Kept { items, rows, notes }
 }
@@ -1165,6 +1172,9 @@ mod tests {
         let stream = Item { action: Action::play("http://a/1", "A").header("User-Agent", "Lounge").header("Bad name", "x"), ..item("s", "Stream") };
         let Kept { notes, .. } = kept(vec![stream], 1);
         assert!(notes[0].starts_with("1 headers on play actions were left out"), "{notes:?}");
+        let keyed = Item { picture_headers: [("X-Api-Key", "secret"), ("Range", "bytes=0-0"), ("X-Accent", "caf\u{e9}")].into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..item("p", "Poster") };
+        let Kept { notes, .. } = kept(vec![keyed], 1);
+        assert!(notes[0].starts_with("2 headers for pictures were left out") && notes[0].contains("Range"), "{notes:?}");
     }
 
     #[test]

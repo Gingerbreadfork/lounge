@@ -994,13 +994,18 @@ fn with_artwork(fetcher: &Fetcher, permitted: &(dyn Fn(&str) -> bool + Sync), di
     let mut urls: Vec<String> = Vec::new();
     let mut seen = HashSet::new();
     let mut wallpapers = HashSet::new();
-    for it in &items {
+    // The first item that names each picture, whose headers are the ones sent with it.
+    let mut named_by: HashMap<String, usize> = HashMap::new();
+    for (at, it) in items.iter().enumerate() {
         for u in [&it.poster, &it.thumbnail, &it.logo].into_iter().flatten() {
             if !lounge_plugins::http::host_of(u).is_some_and(|h| permitted(&h)) {
                 continue;
             }
             if seen.insert(u.clone()) {
                 urls.push(u.clone());
+                if !it.picture_headers.is_empty() {
+                    named_by.insert(u.clone(), at);
+                }
             }
             if it.kind == ApiItemKind::Wallpaper {
                 wallpapers.insert(u.clone());
@@ -1035,7 +1040,8 @@ fn with_artwork(fetcher: &Fetcher, permitted: &(dyn Fn(&str) -> bool + Sync), di
                 }
                 let timeout = budget.deadline - now;
                 let max = if wallpapers.contains(u) { MAX_WALLPAPER_BYTES } else { MAX_ARTWORK_BYTES };
-                if let Ok(d) = fetcher.download(u, dir, max, timeout, &|h| permitted(h)) {
+                let headers = named_by.get(u).map(|at| items[*at].sent_with_pictures()).unwrap_or_default();
+                if let Ok(d) = fetcher.download_with(u, &headers, dir, max, timeout, &|h| permitted(h)) {
                     bytes.fetch_add(d.fetched, Ordering::Relaxed);
                     fetched.lock().push((u.clone(), d.path.to_string_lossy().into_owned()));
                 }
@@ -2315,5 +2321,42 @@ mod tests {
         let (ready, _) = with_artwork(&fetcher, &|h| host_permitted(&manifest, h, &|_| None), dir.path(), vec![item("painting", ApiItemKind::Wallpaper), item("tile", ApiItemKind::Program)], &budget);
         assert!(ready[0].thumbnail.is_some(), "the wallpaper's picture is kept");
         assert!(ready[1].thumbnail.is_none(), "a tile's picture over 4 MB is not");
+    }
+
+    #[test]
+    fn a_picture_behind_a_key_is_fetched_with_its_item_s_headers() {
+        // The server gives a picture only to a request that carries the key.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut s in listener.incoming().flatten() {
+                let mut buf = [0u8; 4096];
+                let n = std::io::Read::read(&mut s, &mut buf).unwrap_or(0);
+                let keyed = String::from_utf8_lossy(&buf[..n]).to_ascii_lowercase().contains("x-api-key: secret");
+                let reply = if keyed { "HTTP/1.1 200 OK\r\ncontent-length: 7\r\nconnection: close\r\n\r\npicture" } else { "HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n" };
+                let _ = std::io::Write::write_all(&mut s, reply.as_bytes());
+            }
+        });
+        let manifest = Manifest { fetch_hosts: vec!["127.0.0.1".into()], ..Default::default() };
+        let fetcher = Fetcher::guarded(reach(&manifest, &|_| None));
+        let dir = tempfile::tempdir().unwrap();
+        let item = |id: &str, headers: &[(&str, &str)]| ApiItem {
+            id: id.into(),
+            title: id.into(),
+            poster: Some(format!("http://127.0.0.1:{port}/{id}/poster.jpg")),
+            thumbnail: Some(format!("http://127.0.0.1:{port}/{id}/wide.jpg")),
+            picture_headers: headers.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+            ..Default::default()
+        };
+        let budget = ArtBudget { downloads: 10, bytes: 64 * 1024 * 1024, deadline: Instant::now() + Duration::from_secs(20) };
+        // A header whose value is not one line is left out, and the rest still go.
+        let mut shared = item("shared", &[]);
+        shared.poster = Some(format!("http://127.0.0.1:{port}/keyed/poster.jpg"));
+        let items = vec![item("keyed", &[("X-Api-Key", "secret"), ("X-Note", "two\nlines")]), item("bare", &[]), item("wrong", &[("X-Api-Key", "guess")]), shared];
+        let (ready, _) = with_artwork(&fetcher, &|h| host_permitted(&manifest, h, &|_| None), dir.path(), items, &budget);
+        assert!(ready[0].poster.is_some() && ready[0].thumbnail.is_some(), "both of the keyed item's pictures came");
+        assert!(ready[1].poster.is_none() && ready[2].thumbnail.is_none(), "a picture asked for without the key did not");
+        // A picture two items name is fetched once, with the headers of the first.
+        assert_eq!((ready[3].poster.as_ref(), ready[3].thumbnail.is_none()), (ready[0].poster.as_ref(), true));
     }
 }

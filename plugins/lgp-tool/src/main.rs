@@ -364,11 +364,12 @@ fn control_of(it: &Item) -> String {
 /// from fixtures or with `download`, any a tile could not show. Wallpapers are checked for their
 /// host only, since the TV takes larger pictures for them.
 fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, download: bool) -> Vec<String> {
-    let mut urls: Vec<(&str, bool)> = Vec::new();
+    // Each picture once, with the headers of the first item that names it, as the TV sends them.
+    let mut urls: Vec<(&str, bool, BTreeMap<String, String>)> = Vec::new();
     for it in items {
         for u in [&it.poster, &it.thumbnail, &it.logo].into_iter().flatten() {
-            if !urls.iter().any(|(seen, _)| seen == u) {
-                urls.push((u, it.kind == ItemKind::Wallpaper));
+            if !urls.iter().any(|(seen, _, _)| seen == u) {
+                urls.push((u, it.kind == ItemKind::Wallpaper, it.sent_with_pictures()));
             }
         }
     }
@@ -380,7 +381,7 @@ fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, do
     let fetcher = Fetcher::guarded(reach(manifest, &setting));
     let dir = std::env::temp_dir().join(format!("lgp-tool-art-{}", std::process::id()));
     let mut problems = Vec::new();
-    for (url, wallpaper) in &urls {
+    for (url, wallpaper, headers) in &urls {
         let Some(host) = host_of(url) else {
             problems.push(format!("  {}: not an address the TV can fetch", redact(url)));
             continue;
@@ -398,7 +399,7 @@ fn check_artwork(items: &[Item], manifest: &Manifest, services: &RunServices, do
             if let Some(size) = size.filter(|&s| s > MAX_ARTWORK_BYTES) {
                 problems.push(format!("  {}: {:.1} MB, over the {} MB a tile's picture may be", redact(url), size as f64 / 1_048_576.0, MAX_ARTWORK_BYTES / 1_048_576));
             }
-        } else if download && let Err(e) = fetcher.download(url, &dir, MAX_ARTWORK_BYTES, std::time::Duration::from_secs(20), &permitted) {
+        } else if download && let Err(e) = fetcher.download_with(url, headers, &dir, MAX_ARTWORK_BYTES, std::time::Duration::from_secs(20), &permitted) {
             // The TV's sentence usually names the address itself.
             let (address, said) = (redact(url), e.to_string());
             problems.push(if said.contains(&address) { format!("  {said}") } else { format!("  {address}: {said}") });

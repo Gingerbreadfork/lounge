@@ -263,6 +263,15 @@ impl Fetcher {
     /// Download artwork to `<dir>/<sha256(url)>.img`, reusing a file already there; `allowed`
     /// decides per host, including for redirects. The timeout covers the whole download.
     pub fn download(&self, url: &str, dir: &Path, max: usize, timeout: Duration, allowed: &dyn Fn(&str) -> bool) -> Result<Download> {
+        self.download_with(url, &Default::default(), dir, max, timeout, allowed)
+    }
+
+    /// As [Self::download], sending `headers` with the request. They go only to the origin
+    /// the address names: a redirect to another host, port or scheme is followed without them.
+    pub fn download_with(&self, url: &str, headers: &std::collections::BTreeMap<String, String>, dir: &Path, max: usize, timeout: Duration, allowed: &dyn Fn(&str) -> bool) -> Result<Download> {
+        let asked = origin_of(url);
+        // Once a redirect has left that origin the headers are not sent again, even back at it.
+        let mut left = false;
         if let Some(path) = Self::cached(url, dir) {
             return Ok(Download { path, fetched: 0 });
         }
@@ -281,7 +290,16 @@ impl Fetcher {
             let timeout = time_left(deadline, &url)?;
             let (address, basic) = credentials_of(&url);
             let mut request = self.agent.get(&address);
-            if let Some(basic) = &basic {
+            let mut authorised = false;
+            left |= origin_of(&url) != asked;
+            if !left {
+                for (name, value) in headers {
+                    authorised |= name.eq_ignore_ascii_case("Authorization");
+                    request = request.header(name, value);
+                }
+            }
+            // A sign-in the address carries stands in only where the headers bring none.
+            if let Some(basic) = basic.as_ref().filter(|_| !authorised) {
                 request = request.header("Authorization", basic);
             }
             let mut response = self.configured(request, &host, timeout).call().map_err(|e| fetch_error(e, &url))?;
@@ -1002,6 +1020,60 @@ mod tests {
         let req = HttpRequest::get(format!("http://127.0.0.1:{first_port}/start")).header("X-Plex-Token", "secret");
         let r = fetcher.fetch(&req, &|_| true).unwrap();
         assert_eq!(r.body, "clean");
+    }
+
+    #[test]
+    fn a_picture_s_headers_go_with_the_request_and_stay_with_their_origin() {
+        // Each server sends /away to the other and answers anything else with the key it was sent.
+        let serve = |listener: std::net::TcpListener, other: u16| {
+            std::thread::spawn(move || {
+                for mut s in listener.incoming().flatten() {
+                    let mut buf = [0u8; 4096];
+                    let n = s.read(&mut buf).unwrap_or(0);
+                    let asked = String::from_utf8_lossy(&buf[..n]).into_owned();
+                    let header = |name: &str| asked.lines().find_map(|l| l.split_once(": ").filter(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.to_string())).unwrap_or_default();
+                    let reply = if asked.starts_with("GET /away") {
+                        format!("HTTP/1.1 302 Found\r\nlocation: http://127.0.0.1:{other}/there\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+                    } else if asked.starts_with("GET /round") {
+                        format!("HTTP/1.1 302 Found\r\nlocation: http://127.0.0.1:{other}/back\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+                    } else if asked.starts_with("GET /back") {
+                        format!("HTTP/1.1 302 Found\r\nlocation: http://127.0.0.1:{other}/home\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+                    } else if asked.starts_with("GET /same") {
+                        "HTTP/1.1 302 Found\r\nlocation: /there\r\ncontent-length: 0\r\nconnection: close\r\n\r\n".to_string()
+                    } else {
+                        let body = format!("key={} auth={}", header("x-api-key"), header("authorization"));
+                        format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len())
+                    };
+                    let _ = std::io::Write::write_all(&mut s, reply.as_bytes());
+                }
+            });
+        };
+        let (first, second) = (std::net::TcpListener::bind("127.0.0.1:0").unwrap(), std::net::TcpListener::bind("127.0.0.1:0").unwrap());
+        let (first_port, second_port) = (first.local_addr().unwrap().port(), second.local_addr().unwrap().port());
+        serve(first, second_port);
+        serve(second, first_port);
+        let dir = tempfile::tempdir().unwrap();
+        let fetcher = Fetcher::new();
+        let got = |address: String, headers: &[(&str, &str)]| {
+            let headers = headers.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+            let fetched = fetcher.download_with(&address, &headers, dir.path(), 1 << 20, Duration::from_secs(5), &|_| true).unwrap();
+            std::fs::read_to_string(fetched.path).unwrap()
+        };
+        let at = |path: &str| format!("http://127.0.0.1:{first_port}{path}");
+        assert_eq!(got(at("/poster.jpg"), &[("X-Api-Key", "secret")]), "key=secret auth=");
+        // A redirect on the same server keeps them, and one to another server goes without.
+        assert_eq!(got(at("/same"), &[("X-Api-Key", "secret")]), "key=secret auth=");
+        assert_eq!(got(at("/away"), &[("X-Api-Key", "secret"), ("Authorization", "Bearer t")]), "key= auth=");
+        // One that leaves and comes back to the first server arrives there without them too.
+        assert_eq!(got(at("/round"), &[("X-Api-Key", "secret")]), "key= auth=");
+        // The same host on another port is another server.
+        assert_eq!(got(format!("http://127.0.0.1:{second_port}/away"), &[("X-Api-Key", "secret")]), "key= auth=");
+        // A sign-in in the address is used where the headers bring none of their own.
+        let signed = |path: &str| format!("http://me:pw@127.0.0.1:{first_port}{path}");
+        assert_eq!(got(signed("/a.jpg"), &[("X-Api-Key", "secret")]), "key=secret auth=Basic bWU6cHc=");
+        assert_eq!(got(signed("/b.jpg"), &[("authorization", "Bearer t")]), "key= auth=Bearer t");
+        // With no headers it is the download it always was.
+        assert_eq!(std::fs::read_to_string(fetcher.download(&at("/plain.jpg"), dir.path(), 1 << 20, Duration::from_secs(5), &|_| true).unwrap().path).unwrap(), "key= auth=");
     }
 
     /// Reads one request and returns its request line and body.
