@@ -42,8 +42,9 @@ impl sdk::Plugin for Twitch {
                     // Translators: "Other" and "Public" are choices on Twitch's developer console.
                     help: Some(t!("At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "app".into(), label: t!("Twitch app"), kind: SettingKind::Text, required: false, help: Some(t!("The package that opens streams.")), default: Some(DEFAULT_APP.into()) },
+                SettingSpec { key: "app".into(), label: t!("Twitch app"), kind: SettingKind::Text, required: false, help: Some(t!("The package that opens streams.")), default: Some(DEFAULT_APP.into()), ..Default::default() },
             ],
             homepage: Some("https://www.twitch.tv".into()),
             self_signed_servers: false,

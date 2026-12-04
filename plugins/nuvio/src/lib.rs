@@ -60,8 +60,9 @@ impl sdk::Plugin for Nuvio {
                     // Translators: a position is how far into a film or an episode someone stopped.
                     help: Some(t!("The email of your Nuvio account. Positions come from Nuvio's own sync: a profile that follows Trakt, Simkl or MDBList for its progress keeps none there, so use the Trakt plugin for that one.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: true, help: None, default: None },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: true, help: None, default: None, ..Default::default() },
                 SettingSpec {
                     key: "profile".into(),
                     // Translators: one of the profiles of a Nuvio account, each a person with their own lists.
@@ -70,8 +71,9 @@ impl sdk::Plugin for Nuvio {
                     required: false,
                     help: Some(t!("Leave empty for the first profile, or type another profile's name as Nuvio shows it.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "library".into(), label: t!("Library row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The movies and shows saved in your Nuvio library, newest first.")), default: Some("true".into()) },
+                SettingSpec { key: "library".into(), label: t!("Library row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The movies and shows saved in your Nuvio library, newest first.")), default: Some("true".into()), ..Default::default() },
                 SettingSpec {
                     key: "tmdb_key".into(),
                     label: t!("TMDB API key"),
@@ -80,6 +82,7 @@ impl sdk::Plugin for Nuvio {
                     // Translators: "API Key (v3)" and "Read Access Token" are what TMDB's settings page calls them.
                     help: Some(t!("Fill this in when tiles show a code like tmdb:1234 instead of a name. Use the API Key (v3) from themoviedb.org/settings/api, not the Read Access Token.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "server".into(),
@@ -88,6 +91,7 @@ impl sdk::Plugin for Nuvio {
                     required: false,
                     help: Some(t!("Leave empty for Nuvio's own. For a self-hosted backend, its address, like https://nuvio.example.com.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "play_store".into(),
@@ -96,6 +100,7 @@ impl sdk::Plugin for Nuvio {
                     required: false,
                     help: Some(t!("On if you installed Nuvio from Google Play, off if from GitHub or a downloaded APK.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://nuvio.tv".into()),

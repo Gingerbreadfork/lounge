@@ -41,9 +41,9 @@ impl sdk::Plugin for Audiobookshelf {
                 RowSpec { id: "episodes".into(), title: t!("New episodes on Audiobookshelf"), style: RowStyle::Landscape },
             ],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:13378")), default: None },
-                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Leave it empty when you use an API key instead.")), default: None },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:13378")), default: None, ..Default::default() },
+                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Leave it empty when you use an API key instead.")), default: None, ..Default::default() },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
                 SettingSpec {
                     key: "api_key".into(),
                     label: t!("API key"),
@@ -52,6 +52,7 @@ impl sdk::Plugin for Audiobookshelf {
                     // Translators: "Settings" and "API Keys" are pages of Audiobookshelf's own website.
                     help: Some(t!("Instead of a username and password. An admin makes one in Audiobookshelf under Settings, then API Keys, and it is easiest pasted from the phone companion.")),
                     default: None,
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://www.audiobookshelf.org".into()),

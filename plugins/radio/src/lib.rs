@@ -57,6 +57,7 @@ impl sdk::Plugin for Radio {
                     required: false,
                     help: Some(t!("Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "country".into(),
@@ -65,6 +66,7 @@ impl sdk::Plugin for Radio {
                     required: false,
                     help: Some(t!("A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere.")),
                     default: None,
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://www.radio-browser.info".into()),

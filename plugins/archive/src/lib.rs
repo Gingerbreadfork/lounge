@@ -45,8 +45,9 @@ impl sdk::Plugin for Archive {
                     required: false,
                     help: Some(t!("An archive.org collection id, the last part of its address, such as feature_films.")),
                     default: Some((*collection).into()),
+                    ..Default::default()
                 })
-                .chain(std::iter::once(SettingSpec { key: "per_row".into(), label: t!("Items per row"), kind: SettingKind::Number, required: false, help: None, default: Some("24".into()) }))
+                .chain(std::iter::once(SettingSpec { key: "per_row".into(), label: t!("Items per row"), kind: SettingKind::Number, required: false, help: None, default: Some("24".into()), ..Default::default() }))
                 .collect(),
             homepage: Some("https://archive.org".into()),
             self_signed_servers: false,

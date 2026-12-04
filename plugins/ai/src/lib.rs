@@ -46,6 +46,7 @@ impl sdk::Plugin for Ai {
                     required: true,
                     help: Some(t!("Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "key".into(),
@@ -54,6 +55,7 @@ impl sdk::Plugin for Ai {
                     required: false,
                     help: Some(t!("Leave it empty for a server that asks for none. It is easiest pasted from the phone companion.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "model".into(),
@@ -62,6 +64,7 @@ impl sdk::Plugin for Ai {
                     required: false,
                     help: Some(t!("The model's name as the server lists it. Leave it empty to use the first one listed.")),
                     default: None,
+                    ..Default::default()
                 },
             ],
             homepage: None,

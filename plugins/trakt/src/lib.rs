@@ -48,10 +48,11 @@ impl sdk::Plugin for Trakt {
                     required: true,
                     help: Some(t!("At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "client_secret".into(), label: t!("Client secret"), kind: SettingKind::Password, required: true, help: None, default: None },
-                SettingSpec { key: "upnext".into(), label: t!("Up next row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The next episode of each show you are part-way through.")), default: Some("true".into()) },
-                SettingSpec { key: "watchlist".into(), label: t!("Watchlist row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
+                SettingSpec { key: "client_secret".into(), label: t!("Client secret"), kind: SettingKind::Password, required: true, help: None, default: None, ..Default::default() },
+                SettingSpec { key: "upnext".into(), label: t!("Up next row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The next episode of each show you are part-way through.")), default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "watchlist".into(), label: t!("Watchlist row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
                 SettingSpec {
                     key: "tv_search".into(),
                     label: t!("Open with the TV's own search"),
@@ -59,6 +60,7 @@ impl sdk::Plugin for Trakt {
                     required: false,
                     help: Some(t!("On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://trakt.tv".into()),

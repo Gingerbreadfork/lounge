@@ -26,8 +26,8 @@ impl sdk::Plugin for HdHomeRun {
             refresh_seconds: 0,
             rows: vec![],
             settings: vec![
-                SettingSpec { key: "device".into(), label: t!("Tuner address"), kind: SettingKind::Url, required: false, help: Some(t!("Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20.")), default: None },
-                SettingSpec { key: "skip_drm".into(), label: t!("Hide channels marked DRM"), kind: SettingKind::Toggle, required: false, help: Some(t!("They cannot play outside HDHomeRun's own app.")), default: Some("true".into()) },
+                SettingSpec { key: "device".into(), label: t!("Tuner address"), kind: SettingKind::Url, required: false, help: Some(t!("Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20.")), default: None, ..Default::default() },
+                SettingSpec { key: "skip_drm".into(), label: t!("Hide channels marked DRM"), kind: SettingKind::Toggle, required: false, help: Some(t!("They cannot play outside HDHomeRun's own app.")), default: Some("true".into()), ..Default::default() },
             ],
             homepage: Some("https://www.hdhomerun.com".into()),
             self_signed_servers: false,

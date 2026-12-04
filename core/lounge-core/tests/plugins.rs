@@ -1009,3 +1009,51 @@ fn a_refresh_makes_rows_of_its_own_and_a_later_one_may_drop_them() {
     let kept: Option<String> = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap().query_row("SELECT value FROM meta WHERE key = ?1", [format!("rows:{ID}")], |r| r.get(0)).ok();
     assert_eq!(kept.as_deref(), Some("[]"));
 }
+
+#[test]
+fn a_choice_keeps_one_of_its_options_and_a_number_stays_within_its_bounds() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let manifest = format!(
+        r#"{{"id":"{ID}","name":"Weather","version":"1","fetch_hosts":[],"settings":[
+            {{"key":"units","label":"Units","kind":"choice","default":"c","options":[{{"value":"c","label":"Celsius"}},{{"value":"f","label":"Fahrenheit"}}]}},
+            {{"key":"days","label":"Days ahead","kind":"number","min":1,"max":14,"default":"7"}}]}}"#
+    );
+    core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
+    let setting = |key: &str| core.plugins()[0].settings.iter().find(|s| s.key == key).unwrap().clone();
+
+    // The screens are told what a choice offers and where a number's bounds lie.
+    let units = setting("units");
+    assert_eq!((units.kind.as_str(), units.value.as_deref(), units.default_value.as_deref()), ("choice", None, Some("c")));
+    assert_eq!(units.options.iter().map(|o| (o.value.as_str(), o.label.as_str())).collect::<Vec<_>>(), [("c", "Celsius"), ("f", "Fahrenheit")]);
+    assert_eq!((setting("days").min, setting("days").max), (Some(1.0), Some(14.0)));
+
+    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into()));
+    assert_eq!(setting("units").value.as_deref(), Some("f"));
+    // What is not one of the options is left unsaved, and what was chosen stays.
+    core.set_plugin_setting(ID.into(), "units".into(), Some("kelvin".into()));
+    assert_eq!(setting("units").value.as_deref(), Some("f"));
+    core.set_plugin_setting(ID.into(), "units".into(), None);
+    assert_eq!(setting("units").value, None);
+
+    for (typed, kept) in [("10", "10"), ("99", "14"), ("0", "1"), ("soon", "1"), ("7.0", "7")] {
+        core.set_plugin_setting(ID.into(), "days".into(), Some(typed.into()));
+        assert_eq!(setting("days").value.as_deref(), Some(kept), "{typed}");
+    }
+
+    // An update that drops an option or tightens a bound leaves no value on show that it would not keep.
+    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into()));
+    let narrower = manifest.replace(r#""version":"1""#, r#""version":"2""#).replace(r#"{"value":"f","label":"Fahrenheit"}"#, r#"{"value":"k","label":"Kelvin"}"#).replace(r#""max":14"#, r#""max":5"#).replace(r#""default":"7""#, r#""default":"3""#);
+    core.install_plugin(signed(dir.path(), &narrower, &module(&narrower, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
+    assert_eq!((setting("units").value, setting("days").value.as_deref()), (None, Some("5")));
+}

@@ -36,15 +36,15 @@ impl sdk::Plugin for Arr {
             ],
             settings: vec![
                 // Translators: URL base is the name of a setting in Sonarr.
-                SettingSpec { key: "sonarr".into(), label: t!("Sonarr address"), kind: SettingKind::Url, required: false, help: Some(t!("Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr.")), default: None },
+                SettingSpec { key: "sonarr".into(), label: t!("Sonarr address"), kind: SettingKind::Url, required: false, help: Some(t!("Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr.")), default: None, ..Default::default() },
                 // Translators: Settings, General and Security are names in Sonarr's own pages.
-                SettingSpec { key: "sonarr_key".into(), label: t!("Sonarr API key"), kind: SettingKind::Password, required: false, help: Some(t!("In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion.")), default: None },
+                SettingSpec { key: "sonarr_key".into(), label: t!("Sonarr API key"), kind: SettingKind::Password, required: false, help: Some(t!("In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion.")), default: None, ..Default::default() },
                 // Translators: URL base is the name of a setting in Radarr.
-                SettingSpec { key: "radarr".into(), label: t!("Radarr address"), kind: SettingKind::Url, required: false, help: Some(t!("Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr.")), default: None },
+                SettingSpec { key: "radarr".into(), label: t!("Radarr address"), kind: SettingKind::Url, required: false, help: Some(t!("Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr.")), default: None, ..Default::default() },
                 // Translators: Settings, General and Security are names in Radarr's own pages.
-                SettingSpec { key: "radarr_key".into(), label: t!("Radarr API key"), kind: SettingKind::Password, required: false, help: Some(t!("In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion.")), default: None },
+                SettingSpec { key: "radarr_key".into(), label: t!("Radarr API key"), kind: SettingKind::Password, required: false, help: Some(t!("In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion.")), default: None, ..Default::default() },
                 // Translators: Coming up is this plugin's row of what airs or is released soon.
-                SettingSpec { key: "days".into(), label: t!("Days ahead"), kind: SettingKind::Number, required: false, help: Some(t!("How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too.")), default: Some("7".into()) },
+                SettingSpec { key: "days".into(), label: t!("Days ahead"), kind: SettingKind::Number, required: false, help: Some(t!("How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too.")), default: Some("7".into()), ..Default::default() },
                 SettingSpec {
                     key: "tv_search".into(),
                     label: t!("Open with the TV's own search"),
@@ -52,6 +52,7 @@ impl sdk::Plugin for Arr {
                     required: false,
                     help: Some(t!("On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
             ],
             homepage: None,

@@ -597,8 +597,7 @@ impl CompanionActions for CoreActions {
     }
 
     fn set_plugin_setting(&self, id: &str, key: &str, value: Option<String>) -> Result<(), String> {
-        self.inner()?.plugin_set_setting(id, key, value);
-        Ok(())
+        self.inner()?.plugin_set_setting(id, key, value)
     }
 
     fn plugin_log(&self, id: &str) -> Vec<String> {

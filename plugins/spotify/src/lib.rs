@@ -73,6 +73,7 @@ impl sdk::Plugin for Spotify {
                     // Translators: "Share" and "Copy link" are menu entries in the Spotify app.
                     help: Some(t!("Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "client_id".into(),
@@ -85,6 +86,7 @@ impl sdk::Plugin for Spotify {
                         redirect = REDIRECT_URI
                     )),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "code".into(),
@@ -93,11 +95,12 @@ impl sdk::Plugin for Spotify {
                     required: false,
                     help: Some(t!("Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "recent".into(), label: t!("Recently played row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
-                SettingSpec { key: "playlists".into(), label: t!("Playlists row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
-                SettingSpec { key: "albums".into(), label: t!("Saved albums row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
-                SettingSpec { key: "podcasts".into(), label: t!("Podcasts row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The shows you follow.")), default: Some("true".into()) },
+                SettingSpec { key: "recent".into(), label: t!("Recently played row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "playlists".into(), label: t!("Playlists row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "albums".into(), label: t!("Saved albums row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "podcasts".into(), label: t!("Podcasts row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The shows you follow.")), default: Some("true".into()), ..Default::default() },
             ],
             homepage: Some("https://www.spotify.com".into()),
             self_signed_servers: false,

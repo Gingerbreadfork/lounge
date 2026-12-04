@@ -37,9 +37,10 @@ impl sdk::Plugin for Immich {
                     // Translators: Share and Create link are names in Immich's own menus.
                     help: Some(t!("In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "password".into(), label: t!("Link password"), kind: SettingKind::Password, required: false, help: Some(t!("Only if the shared link has one.")), default: None },
-                SettingSpec { key: "max".into(), label: t!("Pictures to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones are kept. Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings.")), default: Some("60".into()) },
+                SettingSpec { key: "password".into(), label: t!("Link password"), kind: SettingKind::Password, required: false, help: Some(t!("Only if the shared link has one.")), default: None, ..Default::default() },
+                SettingSpec { key: "max".into(), label: t!("Pictures to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones are kept. Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings.")), default: Some("60".into()), ..Default::default() },
             ],
             homepage: Some("https://immich.app".into()),
             self_signed_servers: false,

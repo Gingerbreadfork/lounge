@@ -260,7 +260,7 @@ pub struct Guide {
 pub struct PluginSettingInfo {
     pub key: String,
     pub label: String,
-    /// text, url, password, number or toggle.
+    /// text, list, url, secret_url, password, number, toggle or choice.
     pub kind: String,
     pub required: bool,
     pub help: Option<String>,
@@ -268,6 +268,24 @@ pub struct PluginSettingInfo {
     pub default_value: Option<String>,
     pub value: Option<String>,
     pub has_value: bool,
+    /// What a choice offers, in the order to show it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[uniffi(default = [])]
+    pub options: Vec<PluginSettingOption>,
+    /// The least and the most a number may be.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub max: Option<f64>,
+}
+
+/// One thing a choice setting offers: the value that is saved and the words shown for it.
+#[derive(Clone, Debug, PartialEq, uniffi::Record, Serialize)]
+pub struct PluginSettingOption {
+    pub value: String,
+    pub label: String,
 }
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record, Serialize)]
@@ -1470,7 +1488,8 @@ impl Core {
     /// Set (or clear with None) one setting; an enabled plugin refreshes with the new value.
     pub fn set_plugin_setting(&self, id: String, key: String, value: Option<String>) {
         self.count();
-        self.inner.plugin_set_setting(&id, &key, value);
+        // A value the setting cannot take is left unsaved, and the field shows what is held.
+        let _ = self.inner.plugin_set_setting(&id, &key, value);
     }
 
     pub fn refresh_plugin(&self, id: String) {

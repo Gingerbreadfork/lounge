@@ -63,8 +63,9 @@ impl sdk::Plugin for Podcasts {
                     required: false,
                     help: Some(t!("Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Lounge's search finds podcasts too, and plays their latest episode.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "per_feed".into(), label: t!("Episodes per podcast"), kind: SettingKind::Number, required: false, help: Some(t!("From 1 to 10.")), default: Some("3".into()) },
+                SettingSpec { key: "per_feed".into(), label: t!("Episodes per podcast"), kind: SettingKind::Number, required: false, help: Some(t!("From 1 to 10.")), default: Some("3".into()), ..Default::default() },
                 SettingSpec {
                     key: "days".into(),
                     // Translators: the label of a field that takes a number, which stands where the … is.
@@ -73,9 +74,10 @@ impl sdk::Plugin for Podcasts {
                     required: false,
                     help: Some(t!("0 shows each feed's newest episodes whatever their age.")),
                     default: Some("30".into()),
+                    ..Default::default()
                 },
-                SettingSpec { key: "shows".into(), label: t!("Your podcasts row"), kind: SettingKind::Toggle, required: false, help: Some(t!("A tile per podcast that plays its latest episode.")), default: Some("true".into()) },
-                SettingSpec { key: "country".into(), label: t!("Country for search"), kind: SettingKind::Text, required: false, help: Some(t!("Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links.")), default: None },
+                SettingSpec { key: "shows".into(), label: t!("Your podcasts row"), kind: SettingKind::Toggle, required: false, help: Some(t!("A tile per podcast that plays its latest episode.")), default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "country".into(), label: t!("Country for search"), kind: SettingKind::Text, required: false, help: Some(t!("Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links.")), default: None, ..Default::default() },
             ],
             homepage: None,
             self_signed_servers: false,

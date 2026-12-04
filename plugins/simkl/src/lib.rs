@@ -80,10 +80,11 @@ impl sdk::Plugin for Simkl {
                     // Translators: "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
                     help: Some(t!("At simkl.com/settings/developer create an app of the type TV, devices and command line, any name, and copy its Client ID. Nothing else is needed; the sign-in code then appears on this page.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "upnext".into(), label: t!("Up next row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The next episode of each show and anime you are watching.")), default: Some("true".into()) },
-                SettingSpec { key: "airing".into(), label: t!("Coming up row"), kind: SettingKind::Toggle, required: false, help: Some(t!("Episodes airing in the next week of the shows and anime you watch or plan to watch.")), default: Some("true".into()) },
-                SettingSpec { key: "planned".into(), label: t!("Plan to watch row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
+                SettingSpec { key: "upnext".into(), label: t!("Up next row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The next episode of each show and anime you are watching.")), default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "airing".into(), label: t!("Coming up row"), kind: SettingKind::Toggle, required: false, help: Some(t!("Episodes airing in the next week of the shows and anime you watch or plan to watch.")), default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "planned".into(), label: t!("Plan to watch row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
                 SettingSpec {
                     key: "tv_search".into(),
                     label: t!("Open with the TV's own search"),
@@ -91,6 +92,7 @@ impl sdk::Plugin for Simkl {
                     required: false,
                     help: Some(t!("On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it. A result of Lounge's search always opens the TV's search.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "catalogue".into(),
@@ -99,6 +101,7 @@ impl sdk::Plugin for Simkl {
                     required: false,
                     help: Some(t!("On, Lounge's search asks Simkl's whole catalogue, which counts against your account's daily allowance. Off, it finds titles on your Simkl lists without asking Simkl.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://simkl.com".into()),

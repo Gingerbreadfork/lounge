@@ -35,9 +35,9 @@ impl sdk::Plugin for Iptv {
             refresh_seconds: 0,
             rows: Vec::new(),
             settings: vec![
-                SettingSpec { key: "playlist_url".into(), label: t!("Playlist address (M3U)"), kind: SettingKind::SecretUrl, required: true, help: Some(t!("The .m3u or .m3u8 playlist your provider gave you.")), default: None },
-                SettingSpec { key: "epg_url".into(), label: t!("Guide address (XMLTV)"), kind: SettingKind::SecretUrl, required: false, help: Some(t!("Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work.")), default: None },
-                SettingSpec { key: "group".into(), label: t!("Only this group"), kind: SettingKind::Text, required: false, help: Some(t!("Shows only the channels in this group, for very large playlists.")), default: None },
+                SettingSpec { key: "playlist_url".into(), label: t!("Playlist address (M3U)"), kind: SettingKind::SecretUrl, required: true, help: Some(t!("The .m3u or .m3u8 playlist your provider gave you.")), default: None, ..Default::default() },
+                SettingSpec { key: "epg_url".into(), label: t!("Guide address (XMLTV)"), kind: SettingKind::SecretUrl, required: false, help: Some(t!("Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work.")), default: None, ..Default::default() },
+                SettingSpec { key: "group".into(), label: t!("Only this group"), kind: SettingKind::Text, required: false, help: Some(t!("Shows only the channels in this group, for very large playlists.")), default: None, ..Default::default() },
             ],
             homepage: None,
             self_signed_servers: false,

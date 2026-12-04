@@ -364,21 +364,23 @@ On Tier A and B, the Stage artwork has three layers if the source provides them 
   title over a `caption` time span. The present moment is a 2 px `houselight` line down the grid;
   the programme on air is underlined in `houselight`, keeps the underline under focus, and is read out as "On now, until 21:30". OK tunes the channel.
 
-- **Plugin sheet rows**: a plugin is a row with its own icon, else its app's icon, else a glyph for what it brings,
-  its name and one status word: On in `signal`; Off in `dust`; Sign in or "Turned off by its
-  update" in `houselight`; Needs setup in `houselight` while the plugin is on and asking for a
-  setting, and in `dust` while it is off; Problem in `ember`. The list is sorted by name. Its detail sheet
-  reads top to bottom: name, "Version 1.2, by Lounge", description, one status sentence ("76 items,
-  refreshed 3 minutes ago"), the switch row titled with the plugin's name, settings as fields
-  (label in `caption`, value in `title`, 56 px, saved on Done or when focus leaves; passwords show
-  "•••••••• (saved)"), Refresh now ("Refreshing…" while it runs), "Get a new code" while a
-  sign-in code the plugin can replace is showing, Log, Remove (never for built-in, and it asks
-  again). A sign-in the TV checks on by itself says so under the code. A plugin still to set up
-  opens on its first empty required field, and "Turn on" follows the last field. A field is a
-  row: OK opens the keyboard on it, and Done or Back returns to the row. A help of up to about
-  three lines shows whole; a longer one shows its first sentence and "Your phone shows the full
-  steps." A plugin its update turned off names the hosts the update asks to reach and offers
-  "Allow and turn on"; a later update that no longer asks for them turns it back on.
+- **Plugin sheet rows**: a plugin is a row with its own icon, else its app's icon, else a glyph for
+  what it brings, its name and one status word: On in `signal`; Off in `dust`; Sign in or "Turned
+  off by its update" in `houselight`; Needs setup in `houselight` while the plugin is on and asking
+  for a setting, and in `dust` while it is off; Problem in `ember`. The list is sorted by name. Its
+  detail sheet reads top to bottom: name, "Version 1.2, by Lounge", description, one status sentence
+  ("76 items, refreshed 3 minutes ago"), the switch row titled with the plugin's name, settings as
+  fields (label in `caption`, value in `title`, 56 px, saved on Done or when focus leaves; passwords
+  show "•••••••• (saved)"), a setting with a list to choose from as a row showing `‹ value ›`, which
+  OK and Right move to the next option and Left to the one before, each saved as it is shown,
+  Refresh now ("Refreshing…" while it runs), "Get a new code" while a sign-in code the plugin can
+  replace is showing, Log, Remove (never for built-in, and it asks again). A sign-in the TV checks
+  on by itself says so under the code. A plugin still to set up opens on its first empty required
+  field, and "Turn on" follows the last field. A field is a row: OK opens the keyboard on it, and
+  Done or Back returns to the row. A help of up to about three lines shows whole; a longer one shows
+  its first sentence and "Your phone shows the full steps." A plugin its update turned off names the
+  hosts the update asks to reach and offers "Allow and turn on"; a later update that no longer asks
+  for them turns it back on.
 - **Phone companion sheet**: the switch row titled Phone companion, then the QR code at 300 px on
   `limelight`, "Or type this code" and the six digits in `display-l` grouped in threes, the address
   in `caption`, New code, and Paired phones, whose "forget every phone" asks again. A code or QR is

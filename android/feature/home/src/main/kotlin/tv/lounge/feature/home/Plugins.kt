@@ -77,6 +77,7 @@ import tv.lounge.core.CoreClient
 import tv.lounge.core.PluginAsk
 import tv.lounge.core.PluginInfo
 import tv.lounge.core.PluginSettingInfo
+import tv.lounge.core.PluginSettingOption
 import tv.lounge.design.Hairline
 import tv.lounge.design.LocalSwapSlotActive
 import tv.lounge.design.LoungeIcons
@@ -461,9 +462,39 @@ internal fun shortHelp(resources: Resources, text: String): String {
 }
 
 /**
- * A plugin setting as a row: label above, value in `title`, and a toggle as a switch row. OK opens
- * the keyboard on it, and Done, Back or leaving saves what was typed. Text typed on the phone goes
- * into the focused field. [hint] stands in an empty field in place of the setting's own words.
+ * The option a choice setting shows after a step of [by] from the one whose value is [held], round
+ * and round. A value it does not offer counts as its default.
+ */
+internal fun steppedOption(setting: PluginSettingInfo, held: String?, by: Int): PluginSettingOption? {
+    val options = setting.options
+    val at = options.indexOfFirst { it.value == held }.takeIf { it >= 0 } ?: options.indexOfFirst { it.value == setting.defaultValue }.coerceAtLeast(0)
+    return options.getOrNull((at + by).mod(options.size.coerceAtLeast(1)))
+}
+
+/** How long a choice row shows what was chosen on it while the TV has yet to hold it. */
+private const val CHOICE_HELD_MS = 6_000L
+
+/** A number as people write one: digits with an optional sign, decimal point and exponent. */
+private val PLAIN_NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?""")
+
+/**
+ * What a number setting keeps of what was [typed]: the number written plainly, the nearer bound
+ * for one past it, and what it [held] before for words that are no number. A setting without
+ * bounds keeps what was typed.
+ */
+internal fun keptNumber(setting: PluginSettingInfo, typed: String, held: String): String {
+    val (min, max) = setting.min to setting.max
+    if (setting.kind != "number" || (min == null && max == null) || typed.isBlank()) return typed
+    val number = typed.trim().takeIf { PLAIN_NUMBER.matches(it) }?.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return held
+    val within = number.coerceIn(min ?: Double.NEGATIVE_INFINITY, max ?: Double.POSITIVE_INFINITY)
+    return if (within == Math.floor(within) && Math.abs(within) < 1e15) within.toLong().toString() else within.toString()
+}
+
+/**
+ * A plugin setting as a row: a field with its label above, a toggle as a switch row, or a choice
+ * as a row that steps through its options. OK opens the keyboard on a field, and Done, Back or
+ * leaving saves what was typed, as does text typed on the phone into the focused field. [hint]
+ * stands in an empty field in place of the setting's own words.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -495,6 +526,35 @@ internal fun SettingField(
         )
         return
     }
+    if (setting.kind == "choice") {
+        val held = setting.value ?: setting.defaultValue
+        // What was just chosen here, shown until the TV's own list of settings holds it too. One the
+        // TV never comes to hold is let go, and the row shows what the TV holds again.
+        var chosen by remember(setting.key) { mutableStateOf<String?>(null) }
+        LaunchedEffect(held, chosen) {
+            if (chosen != null && chosen != held) delay(CHOICE_HELD_MS)
+            chosen = null
+        }
+        // OK and Right show the next option and Left the one before, and each is saved as it is shown.
+        val step = { by: Int ->
+            steppedOption(setting, chosen ?: held, by)?.let {
+                chosen = it.value
+                onCommit(it.value)
+            } ?: Unit
+        }
+        SheetRow(
+            icon = null,
+            title = setting.label,
+            subtitle = setting.help?.let { shortHelp(resources, it) },
+            subtitleLines = WHOLE,
+            value = steppedOption(setting, chosen ?: held, 0)?.label,
+            onClick = { step(1) },
+            onCycle = step,
+            focusRequester = focusRequester,
+            modifier = also,
+        )
+        return
+    }
     // A secret is never shown back; a password is also masked while it is typed.
     val secret = setting.kind == "password" || setting.kind == "secret_url"
     val masked = setting.kind == "password"
@@ -518,7 +578,10 @@ internal fun SettingField(
         field = TextFieldValue(next, TextRange(next.length))
     }
     fun commit() {
-        val text = field.text
+        val text = keptNumber(setting, field.text, committed)
+        if (text != field.text) {
+            field = TextFieldValue(text, TextRange(text.length))
+        }
         if (text != committed) {
             committed = text
             save.value(text.ifBlank { null })

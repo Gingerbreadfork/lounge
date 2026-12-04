@@ -174,6 +174,17 @@ fn run(args: &[String]) -> Result<(), String> {
         Some(m) => m,
         None => host.manifest_of(&host.load("probe", Manifest::default(), &wasm).map_err(explained)?).map_err(explained)?,
     };
+    // A value the TV would not keep for a setting is said here, where the TV would refuse it.
+    {
+        let mut settings = services.settings.lock();
+        for spec in &manifest.settings {
+            let Some(given) = settings.get(&spec.key).cloned() else { continue };
+            match spec.kept(given.trim()) {
+                Some(kept) => drop(settings.insert(spec.key.clone(), kept)),
+                None => return Err(format!("--set {}={given}: the setting can't take that value, so the TV would not keep it", spec.key)),
+            }
+        }
+    }
     let _ = services.manifest.set(manifest.clone());
     let plugin = host.load(&manifest.id.clone(), manifest, &wasm).map_err(explained)?;
     let fuel_used = Arc::new(Mutex::new(None));

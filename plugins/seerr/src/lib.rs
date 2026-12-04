@@ -41,7 +41,7 @@ impl sdk::Plugin for Seerr {
                 RowSpec { id: "available".into(), title: t!("Now available on Seerr"), style: RowStyle::Poster },
             ],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:5055")), default: None },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:5055")), default: None, ..Default::default() },
                 SettingSpec {
                     key: "api_key".into(),
                     label: t!("API key"),
@@ -50,6 +50,7 @@ impl sdk::Plugin for Seerr {
                     // Translators: "Settings, General" is where the key is in Seerr's own menus. The phone companion is Lounge's page on a phone.
                     help: Some(t!("In Seerr, Jellyseerr or Overseerr under Settings, General. It is easiest pasted from the phone companion.")),
                     default: None,
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://docs.seerr.dev".into()),

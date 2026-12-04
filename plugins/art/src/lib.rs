@@ -36,8 +36,8 @@ impl sdk::Plugin for Art {
             rows: vec![],
             settings: vec![
                 // Translators: The Met is the Metropolitan Museum of Art's own short name.
-                SettingSpec { key: "met".into(), label: t!("The Met, New York"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
-                SettingSpec { key: "cleveland".into(), label: "Cleveland Museum of Art".into(), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()) },
+                SettingSpec { key: "met".into(), label: t!("The Met, New York"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
+                SettingSpec { key: "cleveland".into(), label: "Cleveland Museum of Art".into(), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
                 SettingSpec {
                     key: "max".into(),
                     label: t!("Paintings on the wall"),
@@ -45,6 +45,7 @@ impl sdk::Plugin for Art {
                     required: false,
                     help: Some(t!("The screensaver cycles through these; each refresh hangs some new ones.")),
                     default: Some("60".into()),
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "query".into(),
@@ -54,6 +55,7 @@ impl sdk::Plugin for Art {
                     // Translators: the museums' catalogues are in English, so a subject is typed in English.
                     help: Some(t!("A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights.")),
                     default: None,
+                    ..Default::default()
                 },
             ],
             homepage: None,

@@ -2,7 +2,7 @@
 //! settings in the store. A few threads run refreshes on a schedule or on demand and hand the
 //! items to the worker; one answers searches and one answers tile presses, so none waits on another.
 
-use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo};
+use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, PublishedRow, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::host::{kept, kept_results, kept_sheet, rowless, Host, Kept, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
@@ -286,10 +286,21 @@ impl Services for CoreServices {
 /// Stores one of a plugin's settings. Moving an address setting to another host forgets the
 /// plugin's passwords, so a password only ever goes to the server it was entered for, whoever
 /// changes the address. A secret that is itself an address is kept, as it goes only to its own.
-pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id: &str, key: &str, value: Option<&str>) {
+pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id: &str, key: &str, value: Option<&str>) -> bool {
+    let spec = manifest.settings.iter().find(|s| s.key == key);
     // A password is kept exactly as typed, since spaces at its ends can be part of it.
-    let password = manifest.settings.iter().any(|s| s.key == key && s.kind == lounge_plugin_api::SettingKind::Password);
+    let password = spec.is_some_and(|s| s.kind == lounge_plugin_api::SettingKind::Password);
     let value = value.map(|v| if password { v } else { v.trim() }).filter(|v| !v.is_empty());
+    // A choice keeps one of its options, and a number with bounds a number within them.
+    let kept = match (spec, value) {
+        (Some(spec), Some(value)) => match spec.kept(value) {
+            Some(kept) => Some(kept),
+            None => return false,
+        },
+        (None, value) => value.map(str::to_string),
+        (Some(_), None) => None,
+    };
+    let value = kept.as_deref();
     if manifest.decides_origin(key) {
         let old = store.plugin_setting(id, key).ok().flatten();
         let hosts = |v: Option<&str>| v.map(lounge_plugin_api::hosts_in_setting).unwrap_or_default();
@@ -307,6 +318,7 @@ pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id
         }
     }
     let _ = store.plugin_setting_set(id, key, value);
+    true
 }
 
 /// How an update that newly accepts home servers' own certificates is named among the hosts it asks to reach.
@@ -1111,7 +1123,8 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         .settings
         .iter()
         .map(|s| {
-            let value = settings.iter().find(|(k, _)| k == &s.key).map(|(_, v)| v.clone());
+            // A value kept before an update changed what the setting takes is shown as it would be kept now.
+            let value = settings.iter().find(|(k, _)| k == &s.key).and_then(|(_, v)| s.kept(v));
             PluginSettingInfo {
                 key: s.key.clone(),
                 label: s.label.clone(),
@@ -1121,6 +1134,9 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
                 default_value: if s.kind.is_secret() { None } else { s.default.clone() },
                 has_value: value.as_ref().map(|v| !v.is_empty()).unwrap_or(false),
                 value: if s.kind.is_secret() { None } else { value },
+                options: s.options.iter().map(|option| PluginSettingOption { value: option.value.clone(), label: option.label.clone() }).collect(),
+                min: s.min,
+                max: s.max,
             }
         })
         .collect();
@@ -1858,19 +1874,26 @@ impl Inner {
         self.enqueue_job(worker::Job::Rebuild);
     }
 
-    pub(crate) fn plugin_set_setting(&self, id: &str, key: &str, value: Option<String>) {
+    /// Saves one of a plugin's settings and refreshes the plugin. A value the setting cannot
+    /// take is left unsaved and said in a sentence.
+    pub(crate) fn plugin_set_setting(&self, id: &str, key: &str, value: Option<String>) -> Result<(), String> {
         if !self.installed(id) {
-            return;
+            return Ok(());
         }
         let enabled = {
             let state = self.state.lock();
-            let Some(entry) = state.plugins.iter().find(|p| p.id == id) else { return };
-            store_setting(&state.store, &entry.manifest, id, key, value.as_deref());
+            let Some(entry) = state.plugins.iter().find(|p| p.id == id) else { return Ok(()) };
+            if !store_setting(&state.store, &entry.manifest, id, key, value.as_deref()) {
+                let label = entry.manifest.settings.iter().find(|s| s.key == key).map_or(key, |s| s.label.as_str());
+                // Translators: {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+                return Err(t!("{setting} can't take that value.", setting = label));
+            }
             entry.enabled
         };
         if enabled {
             self.plugins.refresh_now(id);
         }
+        Ok(())
     }
 }
 
@@ -1994,8 +2017,8 @@ mod tests {
     fn a_password_does_not_follow_the_server_to_another_host() {
         let store = lounge_store::Store::open_in_memory().unwrap();
         let mut m = Manifest { fetch_hosts: vec!["$server".into()], ..Default::default() };
-        m.settings.push(lounge_plugin_api::SettingSpec { key: "server".into(), label: "Server".into(), kind: lounge_plugin_api::SettingKind::Url, required: true, help: None, default: None });
-        m.settings.push(lounge_plugin_api::SettingSpec { key: "password".into(), label: "Password".into(), kind: lounge_plugin_api::SettingKind::Password, required: false, help: None, default: None });
+        m.settings.push(lounge_plugin_api::SettingSpec { key: "server".into(), label: "Server".into(), kind: lounge_plugin_api::SettingKind::Url, required: true, help: None, default: None, ..Default::default() });
+        m.settings.push(lounge_plugin_api::SettingSpec { key: "password".into(), label: "Password".into(), kind: lounge_plugin_api::SettingKind::Password, required: false, help: None, default: None, ..Default::default() });
         let password = |store: &lounge_store::Store| store.plugin_setting("p", "password").unwrap();
         store_setting(&store, &m, "p", "server", Some("http://192.168.0.10:8096"));
         store_setting(&store, &m, "p", "password", Some("hunter2"));
@@ -2028,7 +2051,7 @@ mod tests {
     #[test]
     fn a_key_sent_to_one_server_stays_when_the_other_moves() {
         let store = lounge_store::Store::open_in_memory().unwrap();
-        let setting = |key: &str, kind| lounge_plugin_api::SettingSpec { key: key.into(), label: key.into(), kind, required: false, help: None, default: None };
+        let setting = |key: &str, kind| lounge_plugin_api::SettingSpec { key: key.into(), label: key.into(), kind, required: false, help: None, default: None, ..Default::default() };
         let url = lounge_plugin_api::SettingKind::Url;
         let password = lounge_plugin_api::SettingKind::Password;
         let mut m = Manifest {
@@ -2056,7 +2079,7 @@ mod tests {
         let store = lounge_store::Store::open_in_memory().unwrap();
         let mut m = Manifest { fetch_hosts: vec!["$playlist_url".into(), "$epg_url".into()], ..Default::default() };
         for key in ["playlist_url", "epg_url"] {
-            m.settings.push(lounge_plugin_api::SettingSpec { key: key.into(), label: key.into(), kind: lounge_plugin_api::SettingKind::SecretUrl, required: false, help: None, default: None });
+            m.settings.push(lounge_plugin_api::SettingSpec { key: key.into(), label: key.into(), kind: lounge_plugin_api::SettingKind::SecretUrl, required: false, help: None, default: None, ..Default::default() });
         }
         store_setting(&store, &m, "p", "playlist_url", Some("http://iptv.example/get.php?username=u&password=p"));
         store_setting(&store, &m, "p", "epg_url", Some("http://iptv.example/xmltv.php"));

@@ -1,0 +1,80 @@
+package tv.lounge.feature.home
+
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import tv.lounge.core.PluginSettingInfo
+import tv.lounge.core.PluginSettingOption
+import tv.lounge.design.LoungeTheme
+
+/** A plugin's setting with a list to choose from, as a row of the plugin's sheet. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class SettingFieldTest {
+    @get:Rule val rule = createComposeRule()
+
+    private val units = PluginSettingInfo(
+        key = "units", label = "Units", kind = "choice", required = false, help = "For temperatures and wind.", defaultValue = "c", value = null, hasValue = false,
+        options = listOf(PluginSettingOption("c", "Celsius"), PluginSettingOption("f", "Fahrenheit"), PluginSettingOption("k", "Kelvin")),
+    )
+
+    @Test
+    fun aChoiceStepsWithOkLeftAndRightAndSavesEachAsItIsShown() {
+        val saved = mutableListOf<String?>()
+        // What the TV holds, which follows a save only when the test says so, as the sheet's own reading of it does.
+        var held by mutableStateOf(units)
+        rule.setContent {
+            LoungeTheme {
+                RightSheet(visibleState = MutableTransitionState(true), key = "sheet", depth = 0, onDismiss = {}) { first, _ ->
+                    SettingField(setting = held, focusRequester = first, alsoFocus = null, onCommit = { saved += it }, onToggle = {})
+                    SettingField(setting = units.copy(key = "other", label = "Other", help = null), focusRequester = remember { FocusRequester() }, alsoFocus = null, onCommit = {}, onToggle = {})
+                }
+            }
+        }
+        rule.waitForIdle()
+        fun press(key: Key) {
+            rule.onNode(isFocused()).performKeyInput { pressKey(key) }
+            rule.waitForIdle()
+        }
+        fun shows(label: String) = rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(label)))
+        // Until one is chosen it shows its default, with what the setting is for under its name.
+        shows("Celsius")
+        rule.onNodeWithText("For temperatures and wind.").assertExists()
+        // Presses that come faster than the TV answers each step on from the one before.
+        press(Key.DirectionRight)
+        shows("Fahrenheit")
+        press(Key.DirectionCenter)
+        press(Key.DirectionCenter)
+        shows("Celsius")
+        press(Key.DirectionLeft)
+        shows("Kelvin")
+        assertEquals(listOf<String?>("f", "k", "c", "k"), saved)
+        // An older save arriving from the TV does not pull the row back, and the last one settles it.
+        held = units.copy(value = "f", hasValue = true)
+        rule.waitForIdle()
+        shows("Kelvin")
+        held = units.copy(value = "k", hasValue = true)
+        rule.waitForIdle()
+        shows("Kelvin")
+        press(Key.DirectionRight)
+        shows("Celsius")
+    }
+}

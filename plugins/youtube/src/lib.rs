@@ -84,6 +84,7 @@ impl sdk::Plugin for YouTube {
                     required: false,
                     help: Some(t!("The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "queue".into(),
@@ -93,6 +94,7 @@ impl sdk::Plugin for YouTube {
                     // Translators: "Watch later" is YouTube's own playlist of that name.
                     help: Some(t!("A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "client_id".into(),
@@ -104,8 +106,9 @@ impl sdk::Plugin for YouTube {
                         "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
                     )),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "client_secret".into(), label: t!("Google Client secret"), kind: SettingKind::Password, required: false, help: None, default: None },
+                SettingSpec { key: "client_secret".into(), label: t!("Google Client secret"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
                 SettingSpec {
                     key: "subscriptions".into(),
                     label: t!("Subscriptions"),
@@ -114,6 +117,7 @@ impl sdk::Plugin for YouTube {
                     // Translators: "New on YouTube" is the title of this plugin's first row.
                     help: Some(t!("New videos from the channels you subscribe to, in New on YouTube.")),
                     default: Some("true".into()),
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "playlists".into(),
@@ -123,9 +127,10 @@ impl sdk::Plugin for YouTube {
                     // Translators: "Watch later" is YouTube's own playlist of that name.
                     help: Some(t!("Your own playlists. Watch later is not one YouTube hands out.")),
                     default: Some("true".into()),
+                    ..Default::default()
                 },
-                SettingSpec { key: "liked".into(), label: t!("Liked videos row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
-                SettingSpec { key: "per_source".into(), label: t!("Videos per channel"), kind: SettingKind::Number, required: false, help: None, default: Some("4".into()) },
+                SettingSpec { key: "liked".into(), label: t!("Liked videos row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
+                SettingSpec { key: "per_source".into(), label: t!("Videos per channel"), kind: SettingKind::Number, required: false, help: None, default: Some("4".into()), ..Default::default() },
                 SettingSpec {
                     key: "days".into(),
                     // Translators: the label of a field that takes a number, which stands where the … is.
@@ -134,8 +139,9 @@ impl sdk::Plugin for YouTube {
                     required: false,
                     help: Some(t!("0 shows the feed's newest videos whatever their age.")),
                     default: Some("30".into()),
+                    ..Default::default()
                 },
-                SettingSpec { key: "shorts".into(), label: t!("Include Shorts"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
+                SettingSpec { key: "shorts".into(), label: t!("Include Shorts"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
             ],
             homepage: None,
             self_signed_servers: false,

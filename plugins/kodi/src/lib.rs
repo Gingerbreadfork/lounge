@@ -51,11 +51,12 @@ impl sdk::Plugin for Kodi {
                     // Translators: Settings, Services, Control and Allow remote control via HTTP are names in Kodi's own menus.
                     help: Some(t!("Like http://192.168.0.20:8080, or http://localhost:8080 for Kodi on this TV. In Kodi's Settings, Services, Control, turn on Allow remote control via HTTP.")),
                     default: None,
+                    ..Default::default()
                 },
                 // Translators: a setting and its help. The second kodi is the username itself, kept as it is.
-                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Kodi's default is kodi.")), default: Some("kodi".into()) },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None },
-                SettingSpec { key: "app".into(), label: t!("Kodi app"), kind: SettingKind::Text, required: false, help: Some(t!("The package brought to the front after Kodi starts playing.")), default: Some(DEFAULT_APP.into()) },
+                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Kodi's default is kodi.")), default: Some("kodi".into()), ..Default::default() },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
+                SettingSpec { key: "app".into(), label: t!("Kodi app"), kind: SettingKind::Text, required: false, help: Some(t!("The package brought to the front after Kodi starts playing.")), default: Some(DEFAULT_APP.into()), ..Default::default() },
                 SettingSpec {
                     key: "front".into(),
                     label: t!("Bring Kodi to the front"),
@@ -63,8 +64,9 @@ impl sdk::Plugin for Kodi {
                     required: false,
                     help: Some(t!("On when Kodi runs on this TV. Off when it is another box: it starts playing and this TV stays where it is.")),
                     default: Some("true".into()),
+                    ..Default::default()
                 },
-                SettingSpec { key: "pvr".into(), label: t!("Live TV channels"), kind: SettingKind::Toggle, required: false, help: Some(t!("Kodi's PVR channels in Live now and the guide.")), default: Some("true".into()) },
+                SettingSpec { key: "pvr".into(), label: t!("Live TV channels"), kind: SettingKind::Toggle, required: false, help: Some(t!("Kodi's PVR channels in Live now and the guide.")), default: Some("true".into()), ..Default::default() },
             ],
             homepage: Some("https://kodi.tv".into()),
             self_signed_servers: false,

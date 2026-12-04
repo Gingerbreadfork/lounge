@@ -60,8 +60,9 @@ impl sdk::Plugin for Stremio {
                     // Translators: "both" are the email and the password, the two settings this sits between.
                     help: Some(t!("Leave both empty to sign in with a code on your phone instead; this page shows the code. Accounts made with Facebook or Apple have no password, so they sign in that way.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: Some(t!("Only with an email above.")), default: None },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: Some(t!("Only with an email above.")), default: None, ..Default::default() },
                 SettingSpec {
                     key: "new_episodes".into(),
                     label: t!("New episodes"),
@@ -70,8 +71,9 @@ impl sdk::Plugin for Stremio {
                     // Translators: "Continue watching" is the row on Lounge's home screen.
                     help: Some(t!("A show in your library with an episode out since you last watched it joins Continue watching as up next.")),
                     default: Some("true".into()),
+                    ..Default::default()
                 },
-                SettingSpec { key: "library".into(), label: t!("Library row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The movies and shows in your Stremio library, most recently watched first.")), default: Some("true".into()) },
+                SettingSpec { key: "library".into(), label: t!("Library row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The movies and shows in your Stremio library, most recently watched first.")), default: Some("true".into()), ..Default::default() },
             ],
             homepage: Some("https://www.stremio.com".into()),
             self_signed_servers: false,

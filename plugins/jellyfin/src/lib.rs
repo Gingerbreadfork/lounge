@@ -52,7 +52,7 @@ impl sdk::Plugin for Jellyfin {
                 RowSpec { id: "favourites".into(), title: t!("Favourites on Jellyfin"), style: RowStyle::Poster },
             ],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8096")), default: None },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8096")), default: None, ..Default::default() },
                 SettingSpec {
                     key: "username".into(),
                     label: t!("Username"),
@@ -60,8 +60,9 @@ impl sdk::Plugin for Jellyfin {
                     required: false,
                     help: Some(t!("Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
             ],
             homepage: Some("https://jellyfin.org".into()),
             self_signed_servers: false,

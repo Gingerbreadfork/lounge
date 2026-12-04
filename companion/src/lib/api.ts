@@ -83,7 +83,13 @@ export type Layout = {
 };
 /** A change to the layout. `groups` holds only the groups changed, `newGroups` those made and `deletedGroups` the ids of those deleted. */
 export type LayoutPatch = Partial<Layout> & { newGroups?: GroupRef[]; deletedGroups?: string[]; appNames?: Record<string, string> };
-export type PluginSetting = { key: string; label: string; kind: string; required: boolean; help?: string | null; defaultValue?: string | null; value?: string | null; hasValue: boolean };
+export type PluginSetting = {
+  key: string; label: string; kind: string; required: boolean; help?: string | null; defaultValue?: string | null; value?: string | null; hasValue: boolean;
+  /** What a choice offers, in order. */
+  options?: { value: string; label: string }[];
+  /** The least and the most a number may be. */
+  min?: number | null; max?: number | null;
+};
 /** A step a plugin waits on the person for, such as a sign-in. */
 export type PluginAsk = { say: string; link?: string | null; linkText?: string | null; code?: string | null; after?: string | null; newCode?: boolean; watched?: boolean };
 export type Plugin = {

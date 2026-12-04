@@ -44,6 +44,7 @@ impl sdk::Plugin for Plex {
                     required: false,
                     help: Some(t!("Turn the plugin on and sign in with the code it shows, and this page says which address to enter. It looks like http://192.168.0.10:32400.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "token".into(),
@@ -53,8 +54,9 @@ impl sdk::Plugin for Plex {
                     // Translators: Get Info and View XML are names in Plex Web's menus.
                     help: Some(t!("Leave it empty to sign in with a code instead. To skip plex.tv, or to use an address of your own, paste one: in Plex Web open any item, then Get Info, then View XML, and copy the value after X-Plex-Token= at the end of the address.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "libraries".into(), label: t!("Libraries for recently added"), kind: SettingKind::Text, required: false, help: Some(t!("Library names separated by commas. Empty means all of them.")), default: None },
+                SettingSpec { key: "libraries".into(), label: t!("Libraries for recently added"), kind: SettingKind::Text, required: false, help: Some(t!("Library names separated by commas. Empty means all of them.")), default: None, ..Default::default() },
             ],
             homepage: Some("https://www.plex.tv".into()),
             self_signed_servers: false,

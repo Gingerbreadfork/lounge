@@ -841,6 +841,11 @@ msgstr "la actualización se detuvo por un error interno de Lounge"
 msgid "A plugin that comes with Lounge can be turned off but not removed"
 msgstr "Un plugin incluido con Lounge se puede desactivar, pero no quitar"
 
+#. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+#: lounge-core/src/plugins.rs
+msgid "{setting} can't take that value."
+msgstr "{setting} no admite ese valor."
+
 #: lounge-core/src/tell.rs
 msgid "No address is set."
 msgstr "No hay ninguna dirección puesta."

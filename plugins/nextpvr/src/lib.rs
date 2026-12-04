@@ -40,11 +40,11 @@ impl sdk::Plugin for NextPvr {
             refresh_seconds: 0,
             rows: vec![RowSpec { id: "recordings".into(), title: t!("Recordings on NextPVR"), style: RowStyle::Landscape }],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8866")), default: None },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8866")), default: None, ..Default::default() },
                 // Translators: a setting and its help. Settings and General are names in NextPVR's own menus.
-                SettingSpec { key: "pin".into(), label: t!("PIN"), kind: SettingKind::Password, required: false, help: Some(t!("The server's PIN from Settings, General. New installs use 0000.")), default: Some("0000".into()) },
+                SettingSpec { key: "pin".into(), label: t!("PIN"), kind: SettingKind::Password, required: false, help: Some(t!("The server's PIN from Settings, General. New installs use 0000.")), default: Some("0000".into()), ..Default::default() },
                 // Translators: a setting that takes a number, and its help, which says which recordings are kept.
-                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()) },
+                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()), ..Default::default() },
             ],
             homepage: Some("https://nextpvr.com".into()),
             self_signed_servers: false,

@@ -796,8 +796,12 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             if spec.is_some_and(|s| s.kind.is_secret()) {
                 return Ok(0);
             }
-            let default = spec.and_then(|s| s.default.clone());
-            let value = caller.data().services.setting(&caller.data().plugin, &key).or(default);
+            let stored = caller.data().services.setting(&caller.data().plugin, &key);
+            // A value kept before an update changed what the setting takes is read as it would be kept now.
+            let value = match caller.data().manifest.settings.iter().find(|s| s.key == key) {
+                Some(spec) => spec.read(stored.as_deref()),
+                None => stored,
+            };
             match value {
                 Some(v) => hand_back(&mut caller, v.as_bytes()),
                 None => Ok(0),
@@ -1469,8 +1473,8 @@ msgstr "Dieses Plugin darf {host} nicht erreichen. Prüfe die Adressen in seinen
 
     fn secret_manifest() -> Manifest {
         let mut m = Manifest { id: "tv.lounge.test".into(), name: "Test".into(), version: "1".into(), ..Default::default() };
-        m.settings.push(lounge_plugin_api::SettingSpec { key: "server".into(), label: "Server".into(), kind: lounge_plugin_api::SettingKind::Text, required: false, help: None, default: None });
-        m.settings.push(lounge_plugin_api::SettingSpec { key: "password".into(), label: "Password".into(), kind: lounge_plugin_api::SettingKind::Password, required: false, help: None, default: None });
+        m.settings.push(lounge_plugin_api::SettingSpec { key: "server".into(), label: "Server".into(), kind: lounge_plugin_api::SettingKind::Text, required: false, help: None, default: None, ..Default::default() });
+        m.settings.push(lounge_plugin_api::SettingSpec { key: "password".into(), label: "Password".into(), kind: lounge_plugin_api::SettingKind::Password, required: false, help: None, default: None, ..Default::default() });
         m
     }
 

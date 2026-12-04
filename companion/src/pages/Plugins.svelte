@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { api, type Plugin } from '../lib/api';
+  import { api, type Plugin, type PluginSetting } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast } from '../lib/state.svelte';
@@ -58,6 +58,12 @@
     const saved = await act(t('Saved'), () => api.pluginSetting(p.id, key, typed ? typed : null).then(() => true));
     // A save that failed keeps what was typed, so it can be tried again.
     if (saved) delete drafts[key];
+    load();
+  }
+  // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
+  async function choose(p: Plugin, st: PluginSetting, list: HTMLSelectElement) {
+    const saved = await act(t('Saved'), () => api.pluginSetting(p.id, st.key, list.value).then(() => true));
+    if (!saved) list.value = st.value ?? st.defaultValue ?? '';
     load();
   }
   // One install at a time, from a file or a link, and both end the same way: on the plugin's page.
@@ -243,12 +249,18 @@
         {#each current.settings as st (st.key)}
           <div class="field">
             <!-- Translators: {label} is the label of a setting that may be left empty -->
-            <label for={st.key}>{st.required || st.kind === 'toggle' ? st.label : t('{label} (optional)', { label: st.label })}</label>
+            <label for={st.key}>{st.required || st.kind === 'toggle' || st.kind === 'choice' ? st.label : t('{label} (optional)', { label: st.label })}</label>
             {#if st.kind === 'toggle'}
               {@const on = (st.value ?? st.defaultValue) === 'true'}
               <button id={st.key} class="list-row" role="switch" aria-checked={on} aria-label={st.label} onclick={() => act(t('Saved'), () => api.pluginSetting(current!.id, st.key, on ? 'false' : 'true')).then(load)}>
                 <span class="grow title" aria-hidden="true">{on ? t('On') : t('Off')}</span><span class="toggle" class:on></span>
               </button>
+            {:else if st.kind === 'choice'}
+              <select id={st.key} value={st.value ?? st.defaultValue ?? ''} onchange={(e) => choose(current!, st, e.target as HTMLSelectElement)}>
+                {#each st.options ?? [] as option (option.value)}
+                  <option value={option.value}>{option.label}</option>
+                {/each}
+              </select>
             {:else if st.kind === 'list'}
               <textarea
                 id={st.key}
@@ -264,6 +276,9 @@
                 id={st.key}
                 type={st.kind === 'password' ? 'password' : st.kind === 'url' || st.kind === 'secret_url' ? 'url' : st.kind === 'number' ? 'number' : 'text'}
                 placeholder={(st.kind === 'password' || st.kind === 'secret_url') && st.hasValue ? savedHint() : (st.defaultValue ?? '')}
+                min={st.kind === 'number' ? (st.min ?? undefined) : undefined}
+                max={st.kind === 'number' ? (st.max ?? undefined) : undefined}
+                step={st.kind === 'number' ? 'any' : undefined}
                 value={drafts[st.key] ?? st.value ?? ''}
                 oninput={(e) => (drafts[st.key] = (e.target as HTMLInputElement).value)}
                 onblur={() => commit(current!, st.key)}

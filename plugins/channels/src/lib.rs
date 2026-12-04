@@ -23,10 +23,10 @@ impl sdk::Plugin for Channels {
             refresh_seconds: 0,
             rows: vec![RowSpec { id: "recordings".into(), title: t!("Recordings on Channels DVR"), style: RowStyle::Landscape }],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8089")), default: None },
-                SettingSpec { key: "favorites_only".into(), label: t!("Only favourite channels"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:8089")), default: None, ..Default::default() },
+                SettingSpec { key: "favorites_only".into(), label: t!("Only favourite channels"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
                 // Translators: a setting that takes a number, and its help, which says which recordings are kept.
-                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()) },
+                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()), ..Default::default() },
             ],
             homepage: Some("https://getchannels.com/dvr-server/".into()),
             self_signed_servers: false,

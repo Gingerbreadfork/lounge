@@ -29,9 +29,9 @@ impl sdk::Plugin for Tvheadend {
             refresh_seconds: 0,
             rows: vec![RowSpec { id: "recordings".into(), title: t!("Recordings on Tvheadend"), style: RowStyle::Landscape }],
             settings: vec![
-                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:9981")), default: None },
-                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Leave both empty if the server allows anonymous access.")), default: None },
-                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None },
+                SettingSpec { key: "server".into(), label: t!("Server address"), kind: SettingKind::Url, required: true, help: Some(t!("Like http://192.168.0.10:9981")), default: None, ..Default::default() },
+                SettingSpec { key: "username".into(), label: t!("Username"), kind: SettingKind::Text, required: false, help: Some(t!("Leave both empty if the server allows anonymous access.")), default: None, ..Default::default() },
+                SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
                 SettingSpec {
                     key: "token".into(),
                     label: t!("Persistent auth token"),
@@ -40,10 +40,11 @@ impl sdk::Plugin for Tvheadend {
                     // Translators: Configuration, Users, Access entries and Persistent authentication are names in Tvheadend's own menus.
                     help: Some(t!("Lets the TV play streams without a password. In Tvheadend go to Configuration, Users, Access entries, open your user and turn on Persistent authentication; the token appears there.")),
                     default: None,
+                    ..Default::default()
                 },
                 // Translators: a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
-                SettingSpec { key: "profile".into(), label: t!("Stream profile"), kind: SettingKind::Text, required: false, help: Some(t!("A profile from Configuration, Stream. The default, pass, sends the channel as it is.")), default: Some("pass".into()) },
-                SettingSpec { key: "tag".into(), label: t!("Only channels tagged"), kind: SettingKind::Text, required: false, help: Some(t!("A channel tag name such as TV. Empty means every enabled channel.")), default: None },
+                SettingSpec { key: "profile".into(), label: t!("Stream profile"), kind: SettingKind::Text, required: false, help: Some(t!("A profile from Configuration, Stream. The default, pass, sends the channel as it is.")), default: Some("pass".into()), ..Default::default() },
+                SettingSpec { key: "tag".into(), label: t!("Only channels tagged"), kind: SettingKind::Text, required: false, help: Some(t!("A channel tag name such as TV. Empty means every enabled channel.")), default: None, ..Default::default() },
             ],
             homepage: Some("https://tvheadend.org".into()),
             self_signed_servers: false,

@@ -295,10 +295,18 @@ impl Manifest {
         };
         say(&mut spoken.name);
         say(&mut spoken.description);
-        spoken.rows.iter_mut().for_each(|row| say(&mut row.title));
+        spoken.rows.iter_mut().for_each(|row| {
+            say(&mut row.title);
+            row.title = heading(&row.title);
+        });
         for setting in &mut spoken.settings {
             say(&mut setting.label);
             setting.help.iter_mut().for_each(say);
+            // A translation is held to one line of plain text, as the label it stands for was.
+            setting.options.iter_mut().for_each(|option| {
+                say(&mut option.label);
+                option.label = heading(&option.label);
+            });
         }
         spoken
     }
@@ -310,6 +318,7 @@ impl Manifest {
         for setting in &self.settings {
             texts.push(&setting.label);
             texts.extend(setting.help.as_deref());
+            texts.extend(setting.options.iter().map(|option| option.label.as_str()));
         }
         texts.retain(|text| !text.is_empty());
         texts
@@ -333,6 +342,9 @@ impl Manifest {
             // Keys that open with a dollar sign are the host's own, such as the one for its version.
             if s.key.starts_with('$') {
                 return Err(format!("setting key {:?} opens with $, which only Lounge's own keys do", s.key));
+            }
+            if let Some(problem) = s.problem() {
+                return Err(problem);
             }
         }
         let mut rows = std::collections::HashSet::new();
@@ -539,6 +551,91 @@ pub struct SettingSpec {
     pub help: Option<String>,
     #[serde(default)]
     pub default: Option<String>,
+    /// What a `choice` offers, in the order shown. Its `default` is one of their values.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<SettingOption>,
+    /// The least and the most a `number` may be. A value outside them is saved as the nearer one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+}
+
+/// One thing a `choice` setting offers: the `value` the plugin reads and the `label` people see.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SettingOption {
+    pub value: String,
+    pub label: String,
+}
+
+impl SettingOption {
+    pub fn new(value: impl Into<String>, label: impl Into<String>) -> SettingOption {
+        SettingOption { value: value.into(), label: label.into() }
+    }
+}
+
+/// Most options a `choice` setting may offer.
+pub const MAX_SETTING_OPTIONS: usize = 24;
+/// Most characters of an option's value, and of its label.
+pub const MAX_OPTION_CHARS: usize = 32;
+
+impl SettingSpec {
+    /// What the plugin reads of this setting when `stored` is what the TV holds for it: that
+    /// value as the setting keeps it now, else its default.
+    pub fn read(&self, stored: Option<&str>) -> Option<String> {
+        stored.and_then(|value| self.kept(value)).or_else(|| self.default.clone())
+    }
+
+    /// `value` as this setting keeps it, or nothing when it is not a value the setting can
+    /// take: a `choice` keeps one of its options, and a `number` with bounds a number within them.
+    pub fn kept(&self, value: &str) -> Option<String> {
+        match self.kind {
+            SettingKind::Choice => self.options.iter().any(|option| option.value == value).then(|| value.to_string()),
+            SettingKind::Number if self.min.is_some() || self.max.is_some() => {
+                let number = value.trim().parse::<f64>().ok().filter(|n| n.is_finite())?;
+                let within = number.max(self.min.unwrap_or(f64::NEG_INFINITY)).min(self.max.unwrap_or(f64::INFINITY));
+                // Written plainly, so 7.0 and 1e1 reach the plugin as 7 and 10. Adding zero makes minus zero plain zero.
+                Some((within + 0.0).to_string())
+            }
+            _ => Some(value.to_string()),
+        }
+    }
+
+    /// What is wrong with the options or the bounds this setting declares.
+    fn problem(&self) -> Option<String> {
+        let key = &self.key;
+        if self.kind == SettingKind::Choice {
+            let mut values = std::collections::HashSet::new();
+            let plain = |text: &str, most: usize| !text.is_empty() && text.chars().count() <= most && heading(text) == text;
+            let sound = |option: &SettingOption| plain(&option.value, MAX_OPTION_CHARS) && plain(option.label.trim(), MAX_OPTION_CHARS);
+            if !(2..=MAX_SETTING_OPTIONS).contains(&self.options.len()) {
+                return Some(format!("setting {key:?} is a choice, which offers from 2 to {MAX_SETTING_OPTIONS} options"));
+            }
+            if !self.options.iter().all(|option| sound(option) && values.insert(&option.value)) {
+                return Some(format!("setting {key:?} has an option whose value or label is empty, longer than {MAX_OPTION_CHARS} characters or not one line of plain text, or two options with one value"));
+            }
+            if !self.default.as_deref().is_some_and(|default| values.contains(&default.to_string())) {
+                return Some(format!("setting {key:?} is a choice, so its default is the value of one of its options"));
+            }
+            if self.required {
+                return Some(format!("setting {key:?} is a choice, which always has a value, so it is not marked required"));
+            }
+        } else if !self.options.is_empty() {
+            return Some(format!("setting {key:?} has options, which only a choice takes"));
+        }
+        let bounds = [self.min, self.max];
+        if self.kind != SettingKind::Number && bounds.iter().any(Option::is_some) {
+            return Some(format!("setting {key:?} has a min or a max, which only a number takes"));
+        }
+        if bounds.iter().flatten().any(|n| !n.is_finite()) || matches!((self.min, self.max), (Some(min), Some(max)) if min > max) {
+            return Some(format!("setting {key:?} has a min above its max, or one that is not a number"));
+        }
+        let bounded = bounds.iter().any(Option::is_some);
+        if bounded && self.default.as_deref().is_some_and(|default| self.kept(default).as_deref() != Some(default)) {
+            return Some(format!("setting {key:?} has a default that is not a plain number within its min and max, such as 7 or 0.5"));
+        }
+        None
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -556,6 +653,8 @@ pub enum SettingKind {
     /// Several entries, such as links to follow. The phone gives it room for many lines, and
     /// the value keeps the line breaks it was given.
     List,
+    /// One of the setting's `options`, which always has a value: its default until another is chosen.
+    Choice,
     /// A kind this Lounge does not know. A plugin with one needs a newer Lounge.
     #[serde(other)]
     Unknown,
@@ -1465,7 +1564,7 @@ mod control_tests {
             fetch_hosts: hosts.iter().map(|h| h.to_string()).collect(),
             refresh_minutes: 5,
             refresh_seconds: seconds,
-            settings: vec![SettingSpec { key: "server".into(), label: "Server".into(), kind: SettingKind::Url, required: true, help: None, default: None }],
+            settings: vec![SettingSpec { key: "server".into(), label: "Server".into(), kind: SettingKind::Url, required: true, help: None, default: None, ..Default::default() }],
             ..Default::default()
         }
     }
@@ -1606,6 +1705,64 @@ mod version_tests {
     }
 
     #[test]
+    fn a_choice_offers_options_and_a_number_may_have_bounds() {
+        let with = |setting: serde_json::Value| manifest(&serde_json::json!({"id": "tv.example.set", "name": "Set", "version": "1", "settings": [setting]}).to_string());
+        let units = serde_json::json!({"key": "units", "label": "Units", "kind": "choice", "default": "c", "options": [{"value": "c", "label": "Celsius"}, {"value": "f", "label": "Fahrenheit"}]});
+        let plugin = with(units.clone());
+        assert_eq!(plugin.validate(), Ok(()));
+        let spec = &plugin.settings[0];
+        assert_eq!((spec.kept("f"), spec.kept("k"), spec.kept("")), (Some("f".into()), None, None));
+        assert!(plugin.shown_texts().ends_with(&["Units", "Celsius", "Fahrenheit"]));
+        let changed = |field: &str, value: serde_json::Value| {
+            let mut setting = units.clone();
+            setting[field] = value;
+            with(setting).validate()
+        };
+        assert!(changed("default", serde_json::json!("k")).unwrap_err().contains("its default is the value of one of its options"));
+        assert!(changed("default", serde_json::Value::Null).is_err());
+        assert!(changed("options", serde_json::json!([{"value": "c", "label": "Celsius"}])).unwrap_err().contains("from 2 to 24"));
+        assert!(changed("options", serde_json::json!([{"value": "c", "label": "Celsius"}, {"value": "c", "label": "Again"}])).is_err());
+        assert!(changed("options", serde_json::json!([{"value": "c", "label": "Celsius"}, {"value": "f", "label": " "}])).is_err());
+        assert!(changed("kind", serde_json::json!("text")).unwrap_err().contains("only a choice takes"));
+        assert!(changed("required", serde_json::json!(true)).unwrap_err().contains("not marked required"));
+        // A value the TV could never store, or a label too long for its row, is turned away.
+        for (value, label) in [(" c", "Celsius"), ("c\n", "Celsius"), ("c", "Two\nlines"), ("c", "A label that runs on far past the width of a row")] {
+            let options = serde_json::json!([{"value": value, "label": label}, {"value": "f", "label": "Fahrenheit"}]);
+            let mut setting = units.clone();
+            setting["options"] = options;
+            setting["default"] = serde_json::json!("f");
+            assert!(with(setting).validate().unwrap_err().contains("not one line of plain text"), "{value:?} {label:?}");
+        }
+        assert!(changed("min", serde_json::json!(1)).unwrap_err().contains("only a number takes"));
+
+        let days = |more: serde_json::Value| {
+            let mut setting = serde_json::json!({"key": "days", "label": "Days", "kind": "number"});
+            setting.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            with(setting)
+        };
+        let bounded = days(serde_json::json!({"min": 1, "max": 14, "default": "7"}));
+        assert_eq!(bounded.validate(), Ok(()));
+        let spec = &bounded.settings[0];
+        assert_eq!((spec.kept(" 10 "), spec.kept("0"), spec.kept("99.5"), spec.kept("soon"), spec.kept("NaN")), (Some("10".into()), Some("1".into()), Some("14".into()), None, None));
+        // However it was written, it is kept as a plain number, and keeping it again changes nothing.
+        for (written, kept) in [("7.0", "7"), ("1e1", "10"), ("+5", "5"), ("007", "7"), ("2.50", "2.5"), ("1e400", ""), ("5d", "")] {
+            assert_eq!(spec.kept(written), Some(kept.to_string()).filter(|k| !k.is_empty()), "{written}");
+            assert_eq!(spec.kept(kept), Some(kept.to_string()).filter(|k| !k.is_empty()));
+        }
+        assert_eq!(days(serde_json::json!({"min": -5, "max": 5})).settings[0].kept("-0"), Some("0".into()));
+        // A number with no bounds is kept as it always was.
+        let free = days(serde_json::json!({"default": " 7 "}));
+        assert_eq!((free.validate(), free.settings[0].kept("soon")), (Ok(()), Some("soon".into())));
+        assert_eq!(days(serde_json::json!({"min": 0.5})).settings[0].kept("0.25"), Some("0.5".into()));
+        // What the plugin reads is what the setting would keep now, else its default.
+        assert_eq!((spec.read(Some("30")), spec.read(Some("soon")), spec.read(None)), (Some("14".into()), Some("7".into()), Some("7".into())));
+        assert_eq!((plugin.settings[0].read(Some("kelvin")), plugin.settings[0].read(Some("f"))), (Some("c".into()), Some("f".into())));
+        assert!(days(serde_json::json!({"min": 5, "max": 1})).validate().unwrap_err().contains("min above its max"));
+        assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "30"})).validate().unwrap_err().contains("within its min and max"));
+        assert!(days(serde_json::json!({"min": 1, "max": 14, "default": "7.0"})).validate().is_err());
+    }
+
+    #[test]
     fn a_heading_is_one_line_of_plain_text() {
         assert_eq!(heading("  Line one\nline  two \u{202e}evil\u{7} "), "Line one line two evil");
         assert_eq!(heading("Watchlist on Trakt"), "Watchlist on Trakt");
@@ -1654,7 +1811,7 @@ mod locale_tests {
             version: "1".into(),
             description: "Now and the week ahead.".into(),
             rows: vec![RowSpec { id: "forecast".into(), title: "Weather".into(), style: RowStyle::Compact }],
-            settings: vec![SettingSpec { key: "place".into(), label: "Town or city".into(), kind: SettingKind::Text, required: true, help: Some("As in Portland, Maine.".into()), default: None }],
+            settings: vec![SettingSpec { key: "place".into(), label: "Town or city".into(), kind: SettingKind::Text, required: true, help: Some("As in Portland, Maine.".into()), default: None, ..Default::default() }],
             locales: [
                 ("de".to_string(), said(&[("Weather", "Wetter"), ("Town or city", "Ort"), ("As in Portland, Maine.", "Zum Beispiel Portland, Maine."), ("Now and the week ahead.", " ")])),
                 ("pt-PT".to_string(), said(&[("Weather", "Meteorologia")])),

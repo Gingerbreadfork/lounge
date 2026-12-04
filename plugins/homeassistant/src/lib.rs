@@ -159,6 +159,7 @@ impl sdk::Plugin for HomeAssistant {
                     required: true,
                     help: Some(t!("Like http://192.168.0.20:8123 or http://homeassistant.local:8123.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "token".into(),
@@ -167,6 +168,7 @@ impl sdk::Plugin for HomeAssistant {
                     required: false,
                     help: Some(t!("Leave it empty to sign in on your phone. Or make a long-lived access token in an administrator's Home Assistant profile, under Security, and paste it here.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "label".into(),
@@ -175,6 +177,7 @@ impl sdk::Plugin for HomeAssistant {
                     required: false,
                     help: Some(t!("Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "scripts".into(),
@@ -183,6 +186,7 @@ impl sdk::Plugin for HomeAssistant {
                     required: false,
                     help: Some(t!("Adds scripts to the Scenes row. Leave it off when most of yours are parts of automations.")),
                     default: Some("false".into()),
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://www.home-assistant.io".into()),

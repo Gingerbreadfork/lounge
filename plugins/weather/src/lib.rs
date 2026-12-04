@@ -50,8 +50,9 @@ impl sdk::Plugin for Weather {
                     required: true,
                     help: Some(t!("Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "fahrenheit".into(), label: t!("Temperatures in Fahrenheit"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()) },
+                SettingSpec { key: "fahrenheit".into(), label: t!("Temperatures in Fahrenheit"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
             ],
             homepage: Some("https://open-meteo.com".into()),
             self_signed_servers: false,

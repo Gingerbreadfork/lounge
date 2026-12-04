@@ -46,6 +46,7 @@ impl sdk::Plugin for Moonlight {
                     required: true,
                     help: Some(t!("Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games.")),
                     default: None,
+                    ..Default::default()
                 },
                 SettingSpec {
                     key: "username".into(),
@@ -54,8 +55,9 @@ impl sdk::Plugin for Moonlight {
                     required: false,
                     help: Some(t!("The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games.")),
                     default: None,
+                    ..Default::default()
                 },
-                SettingSpec { key: "password".into(), label: t!("Sunshine password"), kind: SettingKind::Password, required: false, help: None, default: None },
+                SettingSpec { key: "password".into(), label: t!("Sunshine password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
                 SettingSpec {
                     key: "app".into(),
                     label: t!("Moonlight app"),
@@ -63,6 +65,7 @@ impl sdk::Plugin for Moonlight {
                     required: false,
                     help: Some(t!("The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis.")),
                     default: Some(DEFAULT_APP.into()),
+                    ..Default::default()
                 },
             ],
             homepage: Some("https://moonlight-stream.org".into()),
