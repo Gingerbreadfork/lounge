@@ -3,9 +3,9 @@
 //! items to the worker; one answers searches and one answers tile presses, so none waits on another.
 
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo};
-use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
+use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, PublishedRow, Action, Ask, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item as ApiItem, ItemKind as ApiItemKind, Kind, Manifest, RefreshContext, Sheet};
 use lounge_plugins::bundle::Bundle;
-use lounge_plugins::host::{kept, kept_results, kept_sheet, Host, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
+use lounge_plugins::host::{kept, kept_results, kept_sheet, rowless, Host, Kept, Limits, LoadedPlugin, Services, Stop, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
 use lounge_plugins::http::{host_permitted, reach, redact, Fetcher, Reach, Refusal};
 use lounge_store::PluginRow;
 use lounge_words::{mark, t, tr};
@@ -829,16 +829,19 @@ impl PluginManager {
         Ok(plugin)
     }
 
-    /// Run a refresh now and download its artwork; returns items ready for the worker and
-    /// sentences worth putting in the plugin's log.
-    fn refresh(&self, entry: &PluginEntry, ctx: &RefreshContext) -> Result<(Vec<ReadyItem>, Vec<String>), Stopped> {
+    /// Run a refresh now and download its artwork; returns items ready for the worker, the
+    /// rows it published and sentences worth putting in the plugin's log.
+    fn refresh(&self, entry: &PluginEntry, ctx: &RefreshContext) -> Result<(Vec<ReadyItem>, Vec<PublishedRow>, Vec<String>), Stopped> {
         let started = std::time::SystemTime::now();
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
         let (items, sent) = self.host.refresh_counted(&plugin, ctx).map_err(|e| match e {
             lounge_plugins::PluginError::Asks(ask) => Stopped::Asks(ask),
             e => Stopped::Failed(e.to_string()),
         })?;
-        let (items, mut notes) = kept(items, sent);
+        let kept = kept(items, sent);
+        let stray = rowless(&entry.manifest, &kept);
+        let Kept { items, rows, mut notes } = kept;
+        notes.extend(stray);
         let dir = self.plugin_art_dir(&entry.id).ok_or_else(|| Stopped::Failed(format!("invalid plugin id {:?}", entry.id)))?;
         let settings = self.settings_of(&entry.id);
         let setting = |key: &str| settings.get(key).cloned();
@@ -850,7 +853,7 @@ impl PluginManager {
             notes.push(format!("{skipped} pictures were not downloaded this time; they come with later refreshes"));
         }
         prune_art_dir(&dir, &ready, started);
-        Ok((ready, notes))
+        Ok((ready, rows, notes))
     }
 
     /// A plugin's settings as they are now, for what its allow list's `$key` entries stand for.
@@ -1055,6 +1058,33 @@ fn prune_art_dir(dir: &Path, ready: &[ReadyItem], since: std::time::SystemTime) 
         if unnamed_img || stale_tmp {
             let _ = std::fs::remove_file(path);
         }
+    }
+}
+
+fn published_rows_key(plugin: &str) -> String {
+    format!("rows:{plugin}")
+}
+
+/// The rows a plugin's last refresh published, as the store kept them for a new start.
+pub(crate) fn stored_published_rows(store: &lounge_store::Store, plugin: &str) -> Vec<PublishedRow> {
+    store.meta(&published_rows_key(plugin)).ok().flatten().and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default()
+}
+
+/// Puts the rows a refresh published in place of the ones before, and writes them down only
+/// when they differ. Rows that could not be written stay as they were, so the next refresh
+/// tries again.
+pub(crate) fn keep_published_rows(state: &mut crate::State, plugin: &str, rows: Vec<PublishedRow>) {
+    if state.published_rows.get(plugin).map(Vec::as_slice).unwrap_or_default() == rows.as_slice() {
+        return;
+    }
+    if let Err(e) = state.store.set_meta(&published_rows_key(plugin), &serde_json::to_string(&rows).unwrap_or_else(|_| "[]".into())) {
+        tracing::warn!("plugin {plugin}: could not store its rows: {e}");
+        return;
+    }
+    if rows.is_empty() {
+        state.published_rows.remove(plugin);
+    } else {
+        state.published_rows.insert(plugin.to_string(), rows);
     }
 }
 
@@ -1538,7 +1568,7 @@ fn run_refresh(inner: &Arc<Inner>, id: &str) {
         inner.plugins.asks.lock().remove(id);
     }
     match outcome {
-        Ok((items, notes)) => {
+        Ok((items, rows, notes)) => {
             // A plugin that refreshes by the second says so only when something is different.
             let quiet = entry.manifest.refresh_seconds > 0 && {
                 let mut said = inner.plugins.quiet_log.lock();
@@ -1569,7 +1599,7 @@ fn run_refresh(inner: &Arc<Inner>, id: &str) {
                 record_refresh(inner, &state.store, id, None);
                 screensavers::save(&state.store, id, &scenes);
             }
-            inner.enqueue_job(worker::Job::PluginItems { plugin: id.to_string(), items });
+            inner.enqueue_job(worker::Job::PluginItems { plugin: id.to_string(), items, rows });
         }
         // Recorded like a failure, so the plugin is tried again soon and a restart still has
         // the sentence to show; the screens are given the ask itself. Its words are cut down like
@@ -1767,6 +1797,7 @@ impl Inner {
             let _ = state.store.plugin_remove(id);
             state.stored_rows.forget(&format!("plugin:{id}"));
             screensavers::clear(&state.store, id);
+            keep_published_rows(&mut state, id, Vec::new());
             set_held_back(&state.store, id, &[]);
             state.graph.replace_source(&format!("plugin:{id}"), Vec::new());
             let rows = state.store.plugins().unwrap_or_default();
@@ -1807,6 +1838,7 @@ impl Inner {
                 let _ = state.store.replace_items(&format!("plugin:{id}"), &[], now_ms());
                 state.stored_rows.forget(&format!("plugin:{id}"));
                 screensavers::clear(&state.store, id);
+                keep_published_rows(&mut state, id, Vec::new());
                 state.graph.replace_source(&format!("plugin:{id}"), Vec::new());
             }
             let rows = state.store.plugins().unwrap_or_default();

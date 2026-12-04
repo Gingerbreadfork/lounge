@@ -340,6 +340,9 @@ impl Manifest {
             if r.id.is_empty() || !rows.insert(&r.id) {
                 return Err(format!("duplicate or empty row id {:?}", r.id));
             }
+            if heading(&r.title) != r.title.trim() {
+                return Err(format!("the title of row {:?} holds a line break, a doubled space or a character that steers how text is drawn", r.id));
+            }
         }
         for (secret, address) in &self.sent_to {
             if !self.settings.iter().any(|s| &s.key == secret && s.kind.is_secret()) {
@@ -722,10 +725,10 @@ pub struct Item {
     /// The item's own light as "#RRGGBB", such as a lamp's colour, in place of its pictures'.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tint: Option<String>,
-    /// A title for the item's row, in place of the manifest's: a room's name, say. One item
-    /// in the row needs to carry it.
+    /// On an item of the `row` kind, how the row's tiles are drawn. Without one a row of the
+    /// manifest keeps its style and a new row is landscape.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub row_title: Option<String>,
+    pub row_style: Option<RowStyle>,
     /// The id of a sheet with more to do with this item, offered as Adjust in its menu.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more: Option<String>,
@@ -761,6 +764,9 @@ pub enum ItemKind {
     Schedule,
     Wallpaper,
     Screensaver,
+    /// A row to put items in: its `id` is the row's and its `title` the row's heading. See
+    /// [Item::new_row].
+    Row,
     /// A kind this Lounge does not know. The item is left out and the rest are kept.
     #[serde(other)]
     Unknown,
@@ -862,6 +868,56 @@ pub struct Action {
     /// A sentence to show once the press has worked, for something with nothing to see.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub say: Option<String>,
+}
+
+impl Item {
+    /// A row made at a refresh, for a list only the refresh knows of: items name it in `row`
+    /// by this id. With the id of a row in the manifest it gives that row this title.
+    pub fn new_row(id: impl Into<String>, title: impl Into<String>) -> Item {
+        Item { id: id.into(), kind: ItemKind::Row, title: title.into(), ..Default::default() }
+    }
+
+    /// This row with its tiles drawn in `style`. It says nothing on an item of another kind.
+    pub fn styled(self, style: RowStyle) -> Item {
+        Item { row_style: Some(style), ..self }
+    }
+}
+
+/// A heading as it is shown: on one line, without characters that steer how text is drawn,
+/// and with each run of spaces as one.
+pub fn heading(text: &str) -> String {
+    let steers = |c: char| c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}');
+    let shown: String = text.chars().map(|c| if steers(c) { ' ' } else { c }).collect();
+    shown.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// A row as a refresh published it: one of its own making, or one of the manifest's under
+/// another title or style.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PublishedRow {
+    pub id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<RowStyle>,
+}
+
+impl Manifest {
+    /// The plugin's rows in order: the manifest's, each as `published` retitles or restyles
+    /// it, then the rows `published` adds.
+    pub fn rows_with(&self, published: &[PublishedRow]) -> Vec<RowSpec> {
+        let named = |id: &str| published.iter().find(|row| row.id == id);
+        let mut rows: Vec<RowSpec> = self
+            .rows
+            .iter()
+            .map(|row| match named(&row.id) {
+                Some(said) => RowSpec { id: row.id.clone(), title: said.title.clone(), style: said.style.unwrap_or(row.style) },
+                None => row.clone(),
+            })
+            .collect();
+        let added = published.iter().filter(|row| !self.rows.iter().any(|known| known.id == row.id));
+        rows.extend(added.map(|row| RowSpec { id: row.id.clone(), title: row.title.clone(), style: row.style.unwrap_or_default() }));
+        rows
+    }
 }
 
 impl Action {
@@ -1417,9 +1473,9 @@ mod control_tests {
     #[test]
     fn an_older_answer_reads_without_the_new_fields() {
         let item: Item = serde_json::from_str(r#"{"id": "a", "title": "A"}"#).unwrap();
-        assert_eq!((item.glyph, item.on, item.tint, item.row_title, item.more), (None, None, None, None, None));
+        assert_eq!((item.glyph, item.on, item.tint, item.row_style, item.more), (None, None, None, None, None));
         let written = serde_json::to_string(&Item::default()).unwrap();
-        for field in ["glyph", "\"on\"", "tint", "row_title", "more"] {
+        for field in ["glyph", "\"on\"", "tint", "row_style", "more"] {
             assert!(!written.contains(field), "{field} is written when unset");
         }
         let action: Action = serde_json::from_str(r#"{"resolve": "x"}"#).unwrap();
@@ -1531,6 +1587,32 @@ mod version_tests {
         let plugin = manifest(r#"{"id":"tv.example.new","name":"New","version":"1","settings":[{"key":"k","label":"L","kind":"colour"}]}"#);
         assert_eq!(plugin.settings[0].kind, SettingKind::Unknown);
         assert_eq!(plugin.needs_newer_than("99.0"), Some(NeedsNewer::Unnamed));
+    }
+
+    #[test]
+    fn a_refresh_s_rows_follow_the_manifest_s_and_may_retitle_them() {
+        let plugin = manifest(r#"{"id":"tv.example.lists","name":"Lists","version":"1","rows":[{"id":"here","title":"This room","style":"compact"},{"id":"new","title":"New"}]}"#);
+        assert_eq!(plugin.rows_with(&[]), plugin.rows);
+        let row: Item = serde_json::from_str(r#"{"id":"list:7","kind":"row","title":"Noir","row_style":"poster"}"#).unwrap();
+        assert_eq!(row, Item::new_row("list:7", "Noir").styled(RowStyle::Poster));
+        let published = [
+            PublishedRow { id: "list:7".into(), title: "Noir".into(), style: Some(RowStyle::Poster) },
+            PublishedRow { id: "here".into(), title: "Den".into(), style: None },
+            PublishedRow { id: "list:9".into(), title: "Westerns".into(), style: None },
+        ];
+        let rows: Vec<(String, String, RowStyle)> = plugin.rows_with(&published).into_iter().map(|r| (r.id, r.title, r.style)).collect();
+        let row = |id: &str, title: &str, style| (id.to_string(), title.to_string(), style);
+        assert_eq!(rows, [row("here", "Den", RowStyle::Compact), row("new", "New", RowStyle::Landscape), row("list:7", "Noir", RowStyle::Poster), row("list:9", "Westerns", RowStyle::Landscape)]);
+    }
+
+    #[test]
+    fn a_heading_is_one_line_of_plain_text() {
+        assert_eq!(heading("  Line one\nline  two \u{202e}evil\u{7} "), "Line one line two evil");
+        assert_eq!(heading("Watchlist on Trakt"), "Watchlist on Trakt");
+        assert_eq!(heading("\u{2066}\t"), "");
+        let titled = |title: &str| manifest(&serde_json::json!({"id": "tv.example.rows", "name": "Rows", "version": "1", "rows": [{"id": "r", "title": title}]}).to_string());
+        assert_eq!(titled("Recently added").validate(), Ok(()));
+        assert!(titled("Two\nlines").validate().unwrap_err().contains("row \"r\""));
     }
 
     #[test]

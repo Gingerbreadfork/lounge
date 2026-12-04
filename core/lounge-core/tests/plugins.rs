@@ -541,7 +541,8 @@ fn lamp_bundle_answering(dir: &std::path::Path, said: &str, more_items: &str) ->
     let manifest = format!(r#"{{"id":"{LAMP_ID}","name":"Lamps","version":"1","kinds":["content"],"fetch_hosts":[],"rows":[{{"id":"here","title":"This room","style":"compact"}}]}}"#);
     let items = |on: bool| {
         format!(
-            r##"[{{"id":"lamp","title":"Lamp","subtitle":"{}","row":"here","row_title":"Den","glyph":"light","on":{on},"tint":"#3366ff","more":"lamp","weight":3,"action":{{"resolve":"toggle"}}}},
+            r##"[{{"id":"here","kind":"row","title":"Den"}},
+                {{"id":"lamp","title":"Lamp","subtitle":"{}","row":"here","glyph":"light","on":{on},"tint":"#3366ff","more":"lamp","weight":3,"action":{{"resolve":"toggle"}}}},
                 {{"id":"room","title":"Den","row":"here","glyph":"home","weight":2,"action":{{"sheet":"room"}}}},
                 {{"id":"door","title":"Door","subtitle":"Closed","row":"here","glyph":"door","weight":1,"on":false}}{more_items}]"##,
             if on { "On" } else { "Off" }
@@ -934,4 +935,72 @@ fn a_plugin_s_icon_is_found_again_after_a_restart() {
     assert_eq!(core.plugins()[0].icon_path.as_deref(), Some(installed.as_str()));
     core.remove_plugin(ID.into());
     assert!(!std::path::Path::new(&installed).exists());
+}
+
+#[test]
+fn a_refresh_makes_rows_of_its_own_and_a_later_one_may_drop_them() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = || CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let bundle = |version: &str, items: &str| {
+        let manifest = format!(r#"{{"id":"{ID}","name":"Lists","version":"{version}","kinds":["content"],"fetch_hosts":[],"rows":[{{"id":"new","title":"New on Lists"}}]}}"#);
+        signed(dir.path(), &manifest, &module(&manifest, items, "[]")).to_string_lossy().into_owned()
+    };
+    let row = |core: &Core, id: &str| core.snapshot().rows.into_iter().find(|r| r.id == format!("plugin:{ID}:{id}"));
+    let listed = |core: &Core| core.home_rows().into_iter().filter(|r| r.id.starts_with("plugin:")).map(|r| (r.id.rsplit_once(':').unwrap().1.to_string(), r.title, r.count)).collect::<Vec<_>>();
+
+    let core = Core::open(config(), Arc::new(Recorder::default())).unwrap();
+    let first = r#"[{"id":"list:7","kind":"row","title":"Noir","row_style":"poster"},
+        {"id":"new","kind":"row","title":"Fresh this week"},
+        {"id":"empty","kind":"row","title":"Nothing in it"},
+        {"id":"a","title":"Laura","row":"list:7","action":{"view":"x://a"}},
+        {"id":"b","title":"Gilda","row":"new","action":{"view":"x://b"}},
+        {"id":"c","title":"Lost","row":"gone","action":{"view":"x://c"}}]"#;
+    core.install_plugin(bundle("1", first), false).unwrap();
+    core.set_plugin_enabled(ID.into(), true);
+    wait_for("the row of its own", || row(&core, "list:7").is_some());
+
+    // A row made at the refresh is a row like any other, drawn as it asked.
+    let noir = row(&core, "list:7").unwrap();
+    assert_eq!((noir.title.as_str(), format!("{:?}", noir.kind), noir.tiles.len()), ("Noir", "Poster".to_string(), 1));
+    // A row of the manifest takes the title the refresh gave it and keeps its own style.
+    let new = row(&core, "new").unwrap();
+    assert_eq!((new.title.as_str(), format!("{:?}", new.kind)), ("Fresh this week", "Landscape".to_string()));
+    // The manifest's rows come first, then the refresh's in the order it published them. One
+    // with nothing in it is listed and not drawn.
+    let entry = |id: &str, title: &str, count: u32| (id.to_string(), title.to_string(), count);
+    assert_eq!(listed(&core), [entry("new", "Fresh this week", 1), entry("7", "Noir", 1), entry("empty", "Nothing in it", 0)]);
+    assert!(row(&core, "empty").is_none() && row(&core, "gone").is_none());
+    assert!(core.plugin_log(ID.into()).iter().any(|line| line.contains("1 items name a row") && line.contains("\"gone\"")), "{:?}", core.plugin_log(ID.into()));
+
+    // The person hides it as they hide any row, and it stays hidden.
+    core.command(lounge_core::LayoutCommand::HideRow { row_id: format!("plugin:{ID}:list:7") });
+    wait_for("the row to be hidden", || row(&core, "list:7").is_none());
+
+    // A new start has the rows before the plugin has refreshed again.
+    drop(core);
+    let core = Core::open(config(), Arc::new(Recorder::default())).unwrap();
+    assert_eq!(listed(&core), [entry("new", "Fresh this week", 1), entry("7", "Noir", 1), entry("empty", "Nothing in it", 0)]);
+    assert!(core.home_rows().iter().any(|r| r.id == format!("plugin:{ID}:list:7") && !r.shown));
+
+    // The next version publishes none: its own rows go and the manifest's has its title back.
+    core.install_plugin(bundle("2", r#"[{"id":"b","title":"Gilda","row":"new","action":{"view":"x://b"}},{"id":"a","title":"Laura","row":"list:7","action":{"view":"x://a"}}]"#), false).unwrap();
+    wait_for("the rows to go", || listed(&core) == [entry("new", "New on Lists", 1)]);
+    assert_eq!(row(&core, "new").unwrap().title, "New on Lists");
+
+    // Turned off, nothing of its rows is kept for the next time it is on.
+    core.install_plugin(bundle("3", first), false).unwrap();
+    wait_for("the rows to come back", || listed(&core).len() == 3);
+    core.set_plugin_enabled(ID.into(), false);
+    assert!(listed(&core).is_empty());
+    let kept: Option<String> = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap().query_row("SELECT value FROM meta WHERE key = ?1", [format!("rows:{ID}")], |r| r.get(0)).ok();
+    assert_eq!(kept.as_deref(), Some("[]"));
 }

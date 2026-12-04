@@ -23,7 +23,7 @@ use ed25519_dalek::{Signer, SigningKey};
 use lounge_plugin_api::{HttpRequest, HttpResponse, Item, ItemKind, Manifest, RefreshContext, GLYPHS};
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::PluginError;
-use lounge_plugins::host::{kept, kept_results, kept_sheet, Host, Limits, Services, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
+use lounge_plugins::host::{kept, kept_results, kept_sheet, rowless, Host, Kept, Limits, Services, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
 use lounge_plugins::http::{host_of, host_permitted, reach, redact, too_large, Fetcher};
 use parking_lot::Mutex;
 use std::collections::{BTreeMap, HashMap};
@@ -238,6 +238,8 @@ fn run(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
     // What the TV would keep of the answer, with the notes it would put in the plugin's log.
+    let mut rows = Vec::new();
+    let refreshed = flag(args, "--search").is_none();
     let items = match flag(args, "--search") {
         Some(q) => host.search(&plugin, &q, SEARCH_LIMIT).map(kept_results),
         None => host
@@ -255,8 +257,11 @@ fn run(args: &[String]) -> Result<(), String> {
                 },
             )
             .map(|(items, sent)| {
-                let (items, notes) = kept(items, sent);
-                services.logs.lock().extend(notes.into_iter().map(|n| format!("tv: {n}")));
+                let kept = kept(items, sent);
+                let stray = services.manifest.get().and_then(|manifest| rowless(manifest, &kept));
+                let Kept { items, rows: published, notes } = kept;
+                services.logs.lock().extend(notes.into_iter().chain(stray).map(|n| format!("tv: {n}")));
+                rows = published;
                 items
             }),
     }
@@ -279,7 +284,10 @@ fn run(args: &[String]) -> Result<(), String> {
         for line in services.logs.lock().iter() {
             eprintln!("log: {line}");
         }
-        println!("{}", serde_json::to_string_pretty(&items).map_err(|e| e.to_string())?);
+        // The rows the TV keeps of the refresh come first, as row items.
+        let published = rows.iter().map(|row| Item { row_style: row.style, ..Item::new_row(row.id.as_str(), row.title.as_str()) });
+        let all: Vec<Item> = published.chain(items).collect();
+        println!("{}", serde_json::to_string_pretty(&all).map_err(|e| e.to_string())?);
         for line in &artwork {
             eprintln!("{line}");
         }
@@ -288,6 +296,12 @@ fn run(args: &[String]) -> Result<(), String> {
     print_logs(&services);
     let fuel = fuel_used.lock().map(|f| format!(", {} of {} fuel", amount(f), amount(Limits::default().fuel))).unwrap_or_default();
     println!("{} items in {:.0} ms{fuel}", items.len(), elapsed.as_secs_f64() * 1000.0);
+    // Every row the plugin has after a refresh, with how many of the items are in it.
+    for row in manifest.rows_with(&rows).into_iter().filter(|_| refreshed) {
+        let held = items.iter().filter(|it| it.row.as_deref() == Some(row.id.as_str())).count();
+        let made = if manifest.rows.iter().any(|known| known.id == row.id) { "" } else { ", made by this refresh" };
+        println!("  row {:?} ({}, {}{made}): {held} items", row.title, row.id, format!("{:?}", row.style).to_lowercase());
+    }
     for it in items.iter().take(40) {
         println!(
             "  [{:?}] {}{}{}{}{}",
@@ -319,7 +333,6 @@ fn control_of(it: &Item) -> String {
         it.on.map(|on| if on { "on".to_string() } else { "off".to_string() }),
         it.tint.clone(),
         it.row.as_ref().map(|r| format!("row {r}")),
-        it.row_title.as_ref().map(|t| format!("titles its row {t:?}")),
         it.more.as_ref().map(|m| format!("more {m}")),
         it.action.resolve.as_ref().map(|a| format!("ok {a}")),
         it.action.sheet.as_ref().map(|a| format!("opens {a}")),

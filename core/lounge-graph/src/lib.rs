@@ -141,9 +141,6 @@ pub struct Item {
     /// The item's own light, as ARGB, in place of its pictures' palette.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tint: Option<u32>,
-    /// A title this item gives the row it is in.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub row_title: Option<String>,
     /// The plugin sheet with more to do with this item.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more: Option<String>,
@@ -220,7 +217,6 @@ impl Item {
             glyph: None,
             on: None,
             tint: None,
-            row_title: None,
             more: None,
             facts: None,
             own_title: None,
@@ -257,7 +253,6 @@ impl Item {
             glyph: None,
             on: None,
             tint: None,
-            row_title: None,
             more: None,
             facts: None,
             own_title: None,
@@ -404,6 +399,8 @@ pub const DEFAULT_RECENT_APPS: u32 = 5;
 
 /// How many watched marks a layout keeps before those for things no longer listed are let go.
 const MAX_WATCHED: usize = 500;
+/// Most rows the saved order holds places for.
+const MAX_ROW_ORDER: usize = 400;
 
 fn default_recent_apps() -> u32 {
     DEFAULT_RECENT_APPS
@@ -448,6 +445,9 @@ impl Layout {
             v.retain(|x| seen.insert(x.clone()));
         }
         dedupe(&mut self.row_order);
+        // Rows that can be built are saved first, so the cut falls on places kept for rows that
+        // are not there now, such as ones a plugin published once.
+        self.row_order.truncate(MAX_ROW_ORDER);
         dedupe(&mut self.pinned_apps);
         dedupe(&mut self.stage_pins);
         let mut ids = HashSet::new();
@@ -888,30 +888,12 @@ impl Graph {
         self.items().find(|it| it.kind == ItemKind::Channel && it.channel_id == Some(channel_id))
     }
 
-    /// Items a plugin published into one of its rows, by weight then recency.
-    /// The title a plugin's items give their row, when one of them does.
-    pub fn row_title(&self, plugin: &str, row: &str) -> Option<&str> {
-        self.plugin_row_titled(plugin, row).1
-    }
-
+    /// Items a plugin published into one of its rows, by weight then recency, without the hidden ones.
     pub fn plugin_row(&self, plugin: &str, row: &str) -> Vec<&Item> {
-        self.plugin_row_titled(plugin, row).0
-    }
-
-    /// A plugin row's items in order, with the title one of them gives the row, found in one
-    /// pass. A hidden item is left out of the row and still titles it.
-    pub fn plugin_row_titled(&self, plugin: &str, row: &str) -> (Vec<&Item>, Option<&str>) {
         let source = format!("plugin:{plugin}");
-        let mut title = None;
-        let mut v: Vec<&Item> = Vec::new();
-        for it in self.items().filter(|it| it.source == source && it.row.as_deref() == Some(row)) {
-            title = title.or(it.row_title.as_deref());
-            if !self.is_hidden(&it.id) {
-                v.push(it);
-            }
-        }
+        let mut v: Vec<&Item> = self.items().filter(|it| it.source == source && it.row.as_deref() == Some(row) && !self.is_hidden(&it.id)).collect();
         v.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| b.added_ms.cmp(&a.added_ms)).then_with(|| a.title.cmp(&b.title)));
-        (v, title)
+        v
     }
 
     /// Pictures plugins published for the screensaver, each source's by weight then recency, the
@@ -1297,6 +1279,14 @@ mod tests {
     }
 
     #[test]
+    fn the_saved_order_keeps_places_for_only_so_many_rows() {
+        let mut g = Graph::default();
+        let rows: Vec<String> = (0..MAX_ROW_ORDER + 50).map(|n| format!("plugin:p:day:{n}")).collect();
+        g.set_row_order(rows.clone());
+        assert_eq!(g.layout.row_order, rows[..MAX_ROW_ORDER]);
+    }
+
+    #[test]
     fn a_layout_saved_before_groups_still_reads() {
         let old = serde_json::to_value(Layout::default()).map(|mut v| {
             v.as_object_mut().unwrap().remove("groups");
@@ -1496,29 +1486,26 @@ mod tests {
     fn an_item_stored_before_controls_still_loads() {
         let stored = serde_json::to_value(Item::content("plugin:h:film", ItemKind::Program, "plugin:h", "Film", DeepLink::None)).unwrap();
         let mut old = stored.as_object().unwrap().clone();
-        for field in ["glyph", "on", "tint", "row_title", "more"] {
+        for field in ["glyph", "on", "tint", "more"] {
             old.remove(field);
         }
         let item: Item = serde_json::from_value(old.into()).unwrap();
-        assert_eq!((item.glyph, item.on, item.tint, item.row_title, item.more), (None, None, None, None, None));
+        assert_eq!((item.glyph, item.on, item.tint, item.more), (None, None, None, None));
     }
 
     #[test]
-    fn a_row_takes_the_title_one_of_its_items_gives() {
+    fn a_plugin_s_row_holds_what_it_put_there_and_nothing_hidden() {
         let mut g = Graph::default();
-        let tile = |id: &str, row: &str, title: Option<&str>| {
+        let tile = |id: &str, row: &str| {
             let mut it = Item::content(id, ItemKind::Program, "plugin:h", id, DeepLink::None);
             it.row = Some(row.into());
-            it.row_title = title.map(str::to_string);
             it
         };
-        g.replace_source("plugin:h", vec![tile("plugin:h:a", "here", None), tile("plugin:h:b", "here", Some("Den")), tile("plugin:h:c", "rooms", None)]);
-        assert_eq!(g.row_title("h", "here"), Some("Den"));
-        assert_eq!(g.row_title("h", "rooms"), None);
-        // The tile that names the row can be hidden without the row losing its name.
+        g.replace_source("plugin:h", vec![tile("plugin:h:a", "here"), tile("plugin:h:b", "here"), tile("plugin:h:c", "rooms")]);
         g.layout.hidden.insert("plugin:h:b".into());
-        let (shown, title) = g.plugin_row_titled("h", "here");
-        assert_eq!((shown.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), title), (vec!["plugin:h:a"], Some("Den")));
+        assert_eq!(g.plugin_row("h", "here").iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["plugin:h:a"]);
+        assert_eq!(g.plugin_row("h", "rooms").len(), 1);
+        assert!(g.plugin_row("h", "nowhere").is_empty());
     }
 
     #[test]

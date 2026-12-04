@@ -28,7 +28,7 @@ different corner of the interface:
 - `plugins/youtube`: a list setting parsed into sources, an Atom feed read with `quick-xml`,
   partial failure reported without giving up, and an optional Google sign-in by a code on the
   phone, after which the subscriptions' feeds are read a few per refresh within the fetch budget
-  and kept between refreshes, a row titled by one of its items, and tiles whose second line
+  and kept between refreshes, a row the refresh gives its title, and tiles whose second line
   says how long each video runs.
 - `plugins/archive`: rows from a search API, and `resolve`, which looks up the file to play only
   when something is selected.
@@ -299,7 +299,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `fetch_hosts` | Hosts `fetch` may reach, including on redirects, each shown to the user in words. A name or IP address is that host, with no scheme, port or path; `*.example.com` is its subdomains, and a wildcard needs at least two labels under it; `*` is any host on the public internet. `$key` is whatever host the user enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons, which is how a plugin reaches the servers they name, at home or not. `local-network` is any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner; a local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. The TV checks the address every name resolves to. The home network is reachable only through `$key`, `local-network`, or an entry that is itself an IP address or a local name, never through a wildcard or a public name. Loopback and the TV's own addresses are reachable only through an entry that is literally `localhost` or an IP address. |
 | `refresh_minutes` | How often `refresh` runs while the screen is on; at least 5, 0 means the host's default. |
 | `refresh_seconds` | For a plugin that shows the state of things at home, such as lights: how often `refresh` runs instead, at least 15. It counts only while every host in `fetch_hosts` is on the home network with the settings as they stand, so a `$key` that names a public server falls back to `refresh_minutes`, and so does any `*`. A refresh that fails waits at least a minute before the next. Leave it out, or 0, for anything else. |
-| `rows` | Rows of your own, in order. `style` is `landscape` (16:9 tiles), `poster` (portrait) or `compact` (a small tile of two lines beside the item's `logo`). Items name a row by its `id`, which never changes. A row's `title` says what it holds and where from, such as "Recordings on Tvheadend", so two plugins never show the same header. |
+| `rows` | Rows of your own, in order. `style` is `landscape` (16:9 tiles), `poster` (portrait) or `compact` (a small tile of two lines beside the item's `logo`). Items name a row by its `id`, which never changes. A row's `title` says what it holds and where from, such as "Recordings on Tvheadend", so two plugins never show the same header. A refresh can make more rows and give these other titles; see [Items](#items). |
 | `settings` | Fields the user fills in on the TV or the phone. A `key` never opens with `$`, which Lounge keeps for keys of its own. `kind` is `text`, `list`, `url`, `secret_url`, `password`, `number` or `toggle`. A `toggle` is stored as `true` or `false`. A `list` is text with several entries, which the phone shows as a box of many lines and stores with its line breaks; the TV's field has one line, so split on spaces and commas as well. A `default` is what `setting` returns while nothing is set, and the TV and the phone show it in the field. A `password` is only readable through `secret`; `setting` returns nothing for it. It is never shown back. A `secret_url` is an address that carries credentials, such as a provider's playlist link: it is a secret in the same way, but shown while it is typed. Both stay out of backups. A `label` names the field, calling a web address an address ("Server address"); the TV and the phone add "(optional)" to a field that is not `required`, except a toggle, which always has a value. `help` goes under the field, a toggle's included: the TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space, so a longer help opens with one sentence that stands alone and the phone shows the rest. |
 | `homepage` | A link shown on the plugin's page. |
 | `self_signed_servers` | `true` when the servers the plugin reaches present a certificate of their own rather than one a public authority signed, as Sunshine's web interface and many home servers do. The TV then skips the certificate check for a server named through `$key`, an IP address or local name in `fetch_hosts`, or a `local-network` name, and only while the connection lands on a home-network address: a public name, and any name that resolves to the public internet, is always verified. The plugin's page tells the user. Set it only when the plugin needs it. |
@@ -367,6 +367,24 @@ the largest picture you have up to 12 MB and 13 million pixels. A wallpaper with
 wall with a shadow, as a painting; the rest fill the screen. A `screensaver` is an abstract
 screensaver the TV draws itself; see [Screensavers](#screensavers).
 
+**Rows made at a refresh.** A list only a refresh knows of, such as each of a person's
+playlists, gets a row by an item of the `row` kind: its `id` is the row's, its `title` the
+heading and its `row_style` how the tiles are drawn, as `style` is in the manifest. Other items
+name it in `row` exactly as they name a manifest row. In Rust, `Item::new_row("list:42",
+"Watchlist on Trakt").styled(RowStyle::Poster)`. Such a row is like any other: Settings, Rows
+lists it, the person can hide or move it, and it is drawn while it holds something. The
+manifest's rows come first on a home nobody has arranged, then these in the order they were
+published. Published with the `id` of a manifest row, it gives that row its title, and its
+style when it names one, which is how a row is named after the room the TV is in. Every refresh
+replaces the rows the one before published, and a refresh that fails leaves them as they were.
+Keep a row's `id` the same from one refresh to the next, since the person's place for it and
+their choice to hide it go by that id. A row and an item may share an id. A title is shown on
+one line, so a line break in it becomes a space. The SDK sends a refresh's rows ahead of its
+items; a module written without it does the same, since the TV reads only the first 4,000
+entries of a refresh. An item that names a row neither the manifest nor the refresh has is
+shown nowhere, and the plugin's log says so.
+Lounge 0.9.8 and older do not know the `row` kind.
+
 **Ids.** An item's `id` must be unique within one refresh and stay the same from one refresh to
 the next. When two items share an id, the first is kept and the plugin's log says how many were
 left out. The first 2,000 items of a refresh are kept, so put what matters first.
@@ -386,15 +404,13 @@ would go: `battery`, `blind`, `camera`, `door`, `drop`, `fan`, `garage`, `home`,
 `light`, `lock`, `motion`, `person`, `plug`, `scene`, `script`, `shield`, `smoke`, `speaker`,
 `sun`, `thermostat`, `toggle`, `tv`, `vacuum` or `window`. A name the TV does not know falls
 back to the `logo`, then to a plain ring, so an older Lounge still shows the tile. `on` says
-whether the thing is on: the glyph is lit for `true`, rests for `false`, and with no `on` at all
-the tile has no state to show, as a scene has none. `tint` is the thing's own colour as
+whether the thing is on: the glyph is lit for `true`, rests for `false`, and with no `on` at
+all the tile has no state to show, as a scene has none. `tint` is the thing's own colour as
 `"#RRGGBB"`, a lamp's for one; the TV makes it readable and uses it for the glyph and the glow
 while the tile is on. Put the state in words in `subtitle` ("On, 60%", "Locked"), since the
 glyph alone says only on or off. `more` names a sheet (see [Sheets](#sheets)) that holding OK
-offers as "Adjust". `row_title` on any item of a row gives the row that title in place of the
-manifest's, for a row named after something only a refresh knows, such as the room the TV is
-in. A control is never put on the Stage. Keep each tile's `weight` the same from one refresh to
-the next, so tiles do not change places as their state does.
+offers as "Adjust". A control is never put on the Stage. Keep each tile's `weight` the same
+from one refresh to the next, so tiles do not change places as their state does.
 
 **What is never drawn.** `year`, `genres` and `summary` say of something to watch what no tile
 has room for: when it came out, up to four genres with the main one first, and what it is about
@@ -718,7 +734,8 @@ an assistant one message and prints its reply as JSON; give it a file's name ins
 whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. A control's glyph,
 state and tint are printed beside its item, with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item with each id and at most 2000 of
 them, or 12 search results, and prints the TV's notes about the rest. It prints the fuel it
-used; `--json` prints the items as JSON. After the items come any pictures the TV would not show:
+used and each row with how many items it holds; `--json` prints the rows the refresh published
+and then the items as JSON. After the items come any pictures the TV would not show:
 one from a host outside `fetch_hosts`, or a tile's picture over 4 MB among the fixtures.
 `--artwork` downloads every picture the way the TV does to find the rest. `--fixtures dir` answers every `fetch` from a file
 named `<sha256 of the URL>.body` in that directory. A request that is not a GET, or has a body,
@@ -789,6 +806,7 @@ no longer asks for it.
 | Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat` and the manifest |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
 | Refresh | every 5 minutes at the soonest, or every 15 seconds with `refresh_seconds` on the home network |
+| Rows | 16 published per refresh, each id once; a title of 60 characters and an id of 64 bytes |
 | Items | 2,000 per refresh, each id once; past the first 4,000 sent, items are only counted |
 | Artwork | 4 MB per picture, 12 MB for a wallpaper; 600 new pictures, 192 MB and two minutes per refresh |
 | Key-value | 256 keys of up to 256 bytes, values of 256 KB, 1,000 writes per call |

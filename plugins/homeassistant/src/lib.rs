@@ -2537,7 +2537,22 @@ impl Home {
         items.extend(placed(SCENES, self.scenes_row()));
         items.extend(placed(CAMERAS, self.cameras_row(base)));
         items.extend(placed(AROUND, self.around_row()));
+        items.extend(self.row_titles());
         items
+    }
+
+    /// The titles two rows take from the home: this TV's room's name over its own row, and
+    /// "Other rooms" over the rest once a room is chosen. A home without rooms is one row.
+    fn row_titles(&self) -> Vec<Item> {
+        let here = match (self.mode, self.here) {
+            (Mode::Rooms, Some(i)) => Some(self.rooms[i].name.clone()),
+            (Mode::Rooms, None) => None,
+            // Translators: the title of the row that shows the whole home when it has no rooms.
+            _ => Some(tc!("the whole home", "Home")),
+        };
+        let others = (self.mode == Mode::Rooms && self.here.is_some()).then(|| t!("Other rooms"));
+        // A room with no name leaves its row under the manifest's title.
+        [(HERE, here), (ROOMS, others)].into_iter().filter_map(|(row, title)| Some(Item::new_row(row, title.filter(|t| !t.trim().is_empty())?))).collect()
     }
 
     /// This TV's room: the room itself, its scenes, then what is in it. Before a room is
@@ -2547,7 +2562,7 @@ impl Home {
             (Mode::Rooms, Some(i)) => {
                 let room = &self.rooms[i];
                 let lit = self.lamps(self.within(Some(i))).iter().any(|t| t.e.is_on());
-                let whole = Item { action: Action::sheet(format!("room:{}", room.id)), row_title: Some(room.name.clone()), on: Some(lit), ..tile(HERE, t!("Whole room"), Some(self.summary(Some(i))), "home") };
+                let whole = Item { action: Action::sheet(format!("room:{}", room.id)), on: Some(lit), ..tile(HERE, t!("Whole room"), Some(self.summary(Some(i))), "home") };
                 let scenes = self.scenes(Some(i)).take(SCENES_FIRST);
                 let devices = self.devices(Some(i)).filter(|t| t.e.domain().tiled());
                 std::iter::once(whole).chain(scenes.chain(devices).map(|t| self.tile(t, &t.name))).collect()
@@ -2557,8 +2572,7 @@ impl Home {
                 let mut row: Vec<Item> = self.things.iter().filter(|t| t.e.domain().tiled() && !t.extra).map(|t| self.tile(t, &t.name)).collect();
                 row.truncate(ROW_TILES - 1);
                 let (title, why) = if mode == Mode::NoAdmin { (t!("No rooms shown"), t!("Needs an admin token")) } else { (t!("No rooms yet"), t!("Areas show as rooms")) };
-                // Translators: the title of the row that shows the whole home when it has no rooms.
-                row.push(Item { row_title: Some(tc!("the whole home", "Home")), ..tile("norooms", title, Some(why), "home") });
+                row.push(tile("norooms", title, Some(why), "home"));
                 row
             }
         }
@@ -2582,9 +2596,6 @@ impl Home {
         let loose = self.devices(None).count();
         if loose > 0 {
             row.push(Item { action: Action::sheet("room:"), ..tile("room:", t!("Not in a room"), Some(tn!(loose, "{n} device", "{n} devices")), "home") });
-        }
-        if let (Some(first), Some(_)) = (row.first_mut(), self.here) {
-            first.row_title = Some(t!("Other rooms"));
         }
         row
     }
@@ -3727,6 +3738,11 @@ mod tests {
         items.iter().filter(|i| i.row.as_deref() == Some(row)).collect()
     }
 
+    /// The title the refresh gives a row, if it gives one.
+    fn titled<'a>(items: &'a [Item], row: &str) -> Option<&'a str> {
+        items.iter().find(|i| i.kind == sdk::ItemKind::Row && i.id == row).map(|i| i.title.as_str())
+    }
+
     /// What a tile does: the press it sends, or the sheet it opens.
     fn does(item: &Item) -> String {
         match (&item.action.resolve, &item.action.sheet) {
@@ -3982,16 +3998,18 @@ mod tests {
         assert_eq!(here.iter().map(|i| i.glyph.as_deref().unwrap_or("")).collect::<Vec<_>>(), ["home", "scene", "scene", "light", "light", "light", "blind", "thermostat", "fan", "speaker", "plug"]);
         assert_eq!(here.iter().map(|i| i.on).collect::<Vec<_>>(), [Some(true), None, None, Some(true), Some(true), Some(true), Some(true), Some(true), Some(false), Some(true), Some(true)]);
         // The room names its row, its tile opens the room, and the weights keep the order.
-        assert_eq!((here[0].row_title.as_deref(), does(here[0]).as_str()), (Some("Living Room"), "opens room:living_room"));
+        assert_eq!((titled(&items, HERE), does(here[0]).as_str()), (Some("Living Room"), "opens room:living_room"));
         assert!(here.windows(2).all(|pair| pair[0].weight > pair[1].weight));
         // Every tile sits in a row the manifest declares, and every glyph is one Lounge draws.
         let declared: Vec<String> = <HomeAssistant as sdk::Plugin>::manifest().rows.into_iter().map(|r| r.id).collect();
-        assert!(items.iter().all(|i| i.row.as_ref().is_some_and(|r| declared.contains(r))));
+        assert!(items.iter().all(|i| if i.kind == sdk::ItemKind::Row { declared.contains(&i.id) } else { i.row.as_ref().is_some_and(|r| declared.contains(r)) }));
         assert!(items.iter().filter_map(|i| i.glyph.as_deref()).all(|g| sdk::GLYPHS.contains(&g)));
-        let mut ids: Vec<&str> = items.iter().map(|i| i.id.as_str()).collect();
+        // A row is told apart from the tiles, so the room's row and its first tile may share an id.
+        let mut ids: Vec<&str> = items.iter().filter(|i| i.kind != sdk::ItemKind::Row).map(|i| i.id.as_str()).collect();
+        let tiles = ids.len();
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids.len(), items.len());
+        assert_eq!(ids.len(), tiles);
     }
 
     #[test]
@@ -4057,7 +4075,7 @@ mod tests {
         assert_eq!(rooms.iter().map(|i| does(i)).collect::<Vec<_>>(), ["opens room:buro_cafe", "opens room:garage", "opens room:hall", "opens room:kitchen", "opens room:"]);
         // A room is lit while a lamp in it is, and one without lamps is neither lit nor dark.
         assert_eq!(rooms.iter().map(|i| i.on).collect::<Vec<_>>(), [Some(false), None, None, Some(false), None]);
-        assert_eq!(rooms.iter().map(|i| i.row_title.as_deref()).collect::<Vec<_>>(), [Some("Other rooms"), None, None, None, None]);
+        assert_eq!(titled(&items, ROOMS), Some("Other rooms"));
         // From the kitchen, the living room is one of the others. The attic holds nothing and stays out.
         let from_kitchen = home_in(Some("kitchen")).items(BASE);
         assert_eq!(row(&from_kitchen, ROOMS).iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Büro & Café", "Garage", "Hall", "Living Room", "Not in a room"]);
@@ -4069,11 +4087,11 @@ mod tests {
         let items = home_in(None).items(BASE);
         let here = row(&items, HERE);
         assert_eq!(lines(&[here[0].clone()]), [("here", "Choose this room", "See its lights here")]);
-        assert_eq!((here.len(), does(here[0]).as_str(), here[0].row_title.as_deref()), (1, "opens rooms", None));
+        assert_eq!((here.len(), does(here[0]).as_str(), titled(&items, HERE)), (1, "opens rooms", None));
         // Every room is one of the rooms, under the row's own title.
         let rooms = row(&items, ROOMS);
         assert_eq!(rooms.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Büro & Café", "Garage", "Hall", "Kitchen", "Living Room", "Not in a room"]);
-        assert!(rooms.iter().all(|i| i.row_title.is_none()));
+        assert_eq!(titled(&items, ROOMS), None);
         // A room that has since gone from Home Assistant is no room to be in.
         assert_eq!(lines(&home_in(Some("conservatory")).items(BASE))[0], ("here", "Choose this room", "See its lights here"));
     }
@@ -4111,7 +4129,7 @@ mod tests {
         // Everything that has a tile, by kind and then by name, and last a tile that says why there are no rooms.
         assert_eq!(here.iter().map(|i| i.title.as_str()).collect::<Vec<_>>()[..6], ["Living Room", "Ceiling Lights", "Kitchen Lights", "Living Room Lamp", "Office Lamp", "Garage Door"]);
         assert_eq!(lines(&[(*here.last().unwrap()).clone()]), [("norooms", "No rooms yet", "Areas show as rooms")]);
-        assert_eq!((here.last().unwrap().row_title.as_deref(), does(here.last().unwrap()).as_str()), (Some("Home"), ""));
+        assert_eq!((titled(&items, HERE), does(here.last().unwrap()).as_str()), (Some("Home"), ""));
         assert_eq!(here.len(), 20);
         assert!(row(&items, ROOMS).is_empty());
         // The scenes are all the home's, and nothing is hidden since nothing said what is.
@@ -4130,7 +4148,7 @@ mod tests {
         let items = home.items(BASE);
         let here = row(&items, HERE);
         assert_eq!(lines(&[(*here.last().unwrap()).clone()]), [("norooms", "No rooms shown", "Needs an admin token")]);
-        assert_eq!(here.last().unwrap().row_title.as_deref(), Some("Home"));
+        assert_eq!(titled(&items, HERE), Some("Home"));
         assert!(here.len() > 10 && row(&items, ROOMS).is_empty());
         // The row around the home needs no rooms.
         assert_eq!(row(&items, AROUND).iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["e:alarm_control_panel.house_alarm", "locks", "openings", "batteries", "people", "weather", "lights"]);

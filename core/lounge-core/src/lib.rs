@@ -993,6 +993,8 @@ pub(crate) struct State {
     pub last_inputs: Vec<InputRecord>,
     /// What each source's stored rows were last replaced with, so the same rows are not written again.
     pub stored_rows: worker::StoredRows,
+    /// The rows each plugin's last refresh published, by plugin id.
+    pub published_rows: std::collections::HashMap<String, Vec<lounge_plugin_api::PublishedRow>>,
     /// What the stored media sessions last held, so playing on is not written at every report.
     pub stored_sessions: worker::StoredSessions,
     /// Kids mode: whether it is on, its code and a reset under way.
@@ -1040,6 +1042,7 @@ impl Core {
             .ok()
             .map(Arc::new);
         let plugin_entries = plugins::entries_from_rows(&plugin_rows);
+        let published_rows = plugin_rows.iter().map(|row| (row.id.clone(), plugins::stored_published_rows(&store, &row.id))).filter(|(_, rows)| !rows.is_empty()).collect();
         let (plugin_manager, plugin_jobs, plugin_services) = plugins::PluginManager::new(&PathBuf::from(&config.data_dir), &PathBuf::from(&config.cache_dir));
         let utc_offset = config.utc_offset_minutes;
         let kids = kids::Kids::load(&store);
@@ -1068,6 +1071,7 @@ impl Core {
                 clock_24h: false,
                 last_inputs: Vec::new(),
                 stored_rows: Default::default(),
+                published_rows,
                 stored_sessions: Default::default(),
                 kids,
             }),

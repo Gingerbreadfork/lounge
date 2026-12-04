@@ -281,7 +281,8 @@ impl sdk::Plugin for YouTube {
         );
         let picture = |id: &str| thumbnail(id, hd.get(id) == Some(&true));
         let in_queue = queued.videos.len();
-        let row_title = queued.title.as_deref().map(queue_title);
+        // The playlist's own name goes over its row.
+        items.extend(queued.title.as_deref().map(|name| Item::new_row("queue", queue_title(name))));
         items.extend(queued.videos.into_iter().enumerate().map(|(i, q)| {
             let detail = details.get(&q.video.id);
             Item {
@@ -293,7 +294,6 @@ impl sdk::Plugin for YouTube {
                 row: Some("queue".into()),
                 weight: (in_queue - i) as i32,
                 action: watch_in(&q.video.id, queue.as_deref().unwrap_or_default()),
-                row_title: row_title.clone().filter(|_| i == 0),
                 title: q.video.title,
                 ..Default::default()
             }

@@ -123,6 +123,15 @@ pub fn __return_bytes(bytes: Vec<u8>) -> i64 {
     pack(ptr, len)
 }
 
+/// A refresh's items with its rows moved to the front in the order they were published. The
+/// TV reads only so many items, and a row past them would be lost with everything in it.
+#[doc(hidden)]
+pub fn __rows_first(items: Vec<Item>) -> Vec<Item> {
+    let (mut rows, rest): (Vec<Item>, Vec<Item>) = items.into_iter().partition(|item| item.kind == ItemKind::Row);
+    rows.extend(rest);
+    rows
+}
+
 #[doc(hidden)]
 pub fn __return_json<T: serde::Serialize>(value: &T) -> i64 {
     let bytes = serde_json::to_vec(value).unwrap_or_else(|e| format!("{{\"err\":\"serialise: {e}\"}}").into_bytes());
@@ -226,7 +235,7 @@ macro_rules! export_plugin {
         #[unsafe(no_mangle)]
         pub extern "C" fn lg_refresh(ptr: i32, len: i32) -> i64 {
             $crate::__speak::<$plugin>();
-            $crate::__call(ptr, len, |ctx: $crate::RefreshContext| <$plugin as $crate::Plugin>::refresh(&ctx))
+            $crate::__call(ptr, len, |ctx: $crate::RefreshContext| <$plugin as $crate::Plugin>::refresh(&ctx).map($crate::__rows_first))
         }
         #[unsafe(no_mangle)]
         pub extern "C" fn lg_search(ptr: i32, len: i32) -> i64 {
@@ -520,6 +529,13 @@ mod tests {
         assert_eq!(sign_in_kept("https://plex.tv/link", "25Q4", "pin"), said);
         let kept = ASKED.with(|a| a.borrow_mut().take()).unwrap();
         assert_eq!(serde_json::to_string(&Outcome::<()>::Ask(Ask { say: "Wait".into(), ..kept })).unwrap(), r#"{"ask":{"say":"Wait","link":"https://plex.tv/link","code":"25Q4","watch":true,"code_key":"pin"}}"#);
+    }
+
+    #[test]
+    fn a_refresh_s_rows_are_sent_before_its_items() {
+        let item = |id: &str| Item { id: id.into(), title: id.into(), ..Default::default() };
+        let sent = __rows_first(vec![item("a"), Item::new_row("r1", "One"), item("b"), Item::new_row("r2", "Two")]);
+        assert_eq!(sent.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["r1", "r2", "a", "b"]);
     }
 
     #[test]

@@ -43,7 +43,7 @@ pub(crate) enum Job {
     IngestInputs(Vec<InputRecord>),
     IngestSessions(Vec<SessionRecord>),
     /// A plugin's refresh finished; its artwork is already on disk.
-    PluginItems { plugin: String, items: Vec<ReadyItem> },
+    PluginItems { plugin: String, items: Vec<ReadyItem>, rows: Vec<lounge_plugin_api::PublishedRow> },
     /// Prepare the next few pictures of ingests that had too many to do at once.
     MoreArt,
     Usage(Vec<AppUsage>),
@@ -259,8 +259,8 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             }
                             dirty = true;
                         }
-                        Job::PluginItems { plugin, items } => {
-                            if let Err(e) = ingest_plugin_items(&inner, &plugin, items) {
+                        Job::PluginItems { plugin, items, rows } => {
+                            if let Err(e) = ingest_plugin_items(&inner, &plugin, items, rows) {
                                 tracing::error!("ingest plugin {plugin} failed: {e}");
                             }
                             dirty = true;
@@ -977,7 +977,7 @@ fn progress(position_ms: Option<i64>, duration_ms: Option<i64>) -> Option<f32> {
 // Plugins: items a plugin published, artwork already downloaded by the plugin thread
 // ---------------------------------------------------------------------------
 
-fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Result<(), lounge_store::StoreError> {
+fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, published: Vec<lounge_plugin_api::PublishedRow>) -> Result<(), lounge_store::StoreError> {
     let source = format!("plugin:{plugin}");
     let enabled = |state: &State| state.plugins.iter().any(|p| p.id == plugin && p.enabled);
     // A refresh that finishes after the plugin was turned off or removed is dropped.
@@ -1045,7 +1045,6 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Re
         it.glyph = p.glyph.as_deref().map(|g| g.trim().to_ascii_lowercase()).filter(|g| !g.is_empty() && g.len() <= 32);
         it.on = p.on;
         it.tint = p.tint.as_deref().and_then(crate::screensavers::parse_color).map(lounge_graph::color::light_from_tint);
-        it.row_title = p.row_title.as_deref().map(str::trim).filter(|t| !t.is_empty()).map(|t| t.chars().take(60).collect());
         it.more = p.more.as_deref().map(str::trim).filter(|m| !m.is_empty() && m.len() <= 256).map(str::to_string);
         it.channel_id = p.channel_id.as_deref().map(|c| channel_key(plugin, c));
         it.channel_name = p.channel_name.clone();
@@ -1071,7 +1070,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Re
                 it.airing_start_ms = p.start_ms;
                 it.airing_end_ms = p.end_ms;
             }
-            PluginItemKind::Program | PluginItemKind::Wallpaper | PluginItemKind::Screensaver | PluginItemKind::Unknown => {}
+            PluginItemKind::Program | PluginItemKind::Wallpaper | PluginItemKind::Screensaver | PluginItemKind::Row | PluginItemKind::Unknown => {}
         }
         dressed.push((it.id.clone(), w));
         items.push(it);
@@ -1085,6 +1084,8 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>) -> Re
         let state = &mut *state;
         state.stored_rows.replace(&mut state.store, &source, &rows, now);
         state.graph.replace_source(&source, items);
+        // The rows change with the items that name them, so no home is built from one without the other.
+        crate::plugins::keep_published_rows(state, plugin, published);
     }
     defer(inner, &source, done.backlog(&source, dressed, dress_content, |_| true));
     Ok(())
@@ -1100,7 +1101,7 @@ fn home_kind(p: &lounge_plugin_api::Item) -> Option<ItemKind> {
         PluginItemKind::Channel => ItemKind::Channel,
         PluginItemKind::Wallpaper => ItemKind::Wallpaper,
         PluginItemKind::Program | PluginItemKind::Schedule => ItemKind::Program,
-        PluginItemKind::Screensaver | PluginItemKind::Unknown => return None,
+        PluginItemKind::Screensaver | PluginItemKind::Row | PluginItemKind::Unknown => return None,
     })
 }
 

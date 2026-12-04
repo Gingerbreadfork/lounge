@@ -91,7 +91,7 @@ pub(crate) fn effective_row_order(state: &State) -> Vec<String> {
     let groups: Vec<String> = graph.layout.groups.iter().map(|g| g.row_id()).collect();
     extra.extend(groups.iter().cloned());
     for p in state.plugins.iter().filter(|p| p.enabled) {
-        for r in &p.manifest.rows {
+        for r in plugin_rows(state, p) {
             extra.push(format!("plugin:{}:{}", p.id, r.id));
         }
     }
@@ -164,12 +164,8 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
                 let (pid, rid) = rest.split_once(':').unwrap_or((rest, ""));
                 let plugin = state.plugins.iter().find(|p| p.id == pid);
                 let name = plugin.map(|p| p.manifest.name.clone()).unwrap_or_else(|| pid.to_string());
-                let (items, titled) = graph.plugin_row_titled(pid, rid);
-                let title = titled
-                    .map(str::to_string)
-                    .or_else(|| plugin.and_then(|p| p.manifest.rows.iter().find(|r| r.id == rid)).map(|r| r.title.clone()))
-                    .unwrap_or_else(|| rid.to_string());
-                let n = items.len();
+                let title = plugin.and_then(|p| plugin_rows(state, p).into_iter().find(|r| r.id == rid)).map(|r| r.title).unwrap_or_else(|| rid.to_string());
+                let n = graph.plugin_row(pid, rid).len();
                 let detail = if n == 0 {
                     // Translators: {plugin} is a plugin's name. Its row has nothing in it yet.
                     t!("{plugin}, nothing yet", plugin = name)
@@ -528,14 +524,20 @@ pub(crate) fn group_infos(state: &State) -> Vec<crate::GroupInfo> {
     state.graph.layout.groups.iter().map(|g| crate::GroupInfo { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect()
 }
 
+/// A plugin's rows in order: its manifest's, as its last refresh titled them, then the rows
+/// that refresh made.
+pub(crate) fn plugin_rows(state: &State, plugin: &crate::plugins::PluginEntry) -> Vec<lounge_plugin_api::RowSpec> {
+    plugin.manifest.rows_with(state.published_rows.get(&plugin.id).map(Vec::as_slice).unwrap_or_default())
+}
+
 /// One plugin row ("<plugin id>:<row id>") with the items the plugin put there, if the plugin is on.
 fn plugin_row(state: &State, index: &BuildIndex, key: &str) -> Option<Row> {
     let graph = &state.graph;
     // Plugin ids never hold a colon; row ids may.
     let (pid, rid) = key.split_once(':')?;
     let p = state.plugins.iter().find(|p| p.id == pid && p.enabled)?;
-    let spec = p.manifest.rows.iter().find(|r| r.id == rid)?;
-    let (items, titled) = graph.plugin_row_titled(&p.id, &spec.id);
+    let spec = plugin_rows(state, p).into_iter().find(|r| r.id == rid)?;
+    let items = graph.plugin_row(&p.id, &spec.id);
     if items.is_empty() {
         return None;
     }
@@ -546,7 +548,7 @@ fn plugin_row(state: &State, index: &BuildIndex, key: &str) -> Option<Row> {
     };
     Some(Row {
         id: format!("plugin:{key}"),
-        title: titled.map(str::to_string).unwrap_or_else(|| spec.title.clone()),
+        title: spec.title,
         kind,
         size: RowSize::M,
         badge: None,
@@ -1551,6 +1553,7 @@ mod tests {
             clock_24h: false,
             last_inputs: Vec::new(),
             stored_rows: Default::default(),
+            published_rows: Default::default(),
             stored_sessions: Default::default(),
             kids: Default::default(),
         }

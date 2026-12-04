@@ -853,15 +853,65 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
 }
 
 
-/// What the TV keeps of a refresh: the first item with each id, at most [MAX_ITEMS] of them,
-/// and sentences for the plugin's log about anything left out.
-pub fn kept(items: Vec<Item>, sent: usize) -> (Vec<Item>, Vec<String>) {
-    let mut notes = Vec::new();
-    let read = items.len();
-    let items: Vec<Item> = items.into_iter().filter(|it| it.kind != api::ItemKind::Unknown).collect();
-    if items.len() < read {
-        notes.push(format!("{} items were left out: they are of a kind this Lounge does not know, so they need a newer one", read - items.len()));
+/// Most rows one refresh may publish.
+pub const MAX_ROWS: usize = 16;
+/// Most characters of a published row's title that are kept.
+const ROW_TITLE_CHARS: usize = 60;
+
+/// What the TV keeps of a refresh.
+pub struct Kept {
+    /// The first item with each id, at most [MAX_ITEMS] of them.
+    pub items: Vec<Item>,
+    /// The rows the refresh published, at most [MAX_ROWS] of them.
+    pub rows: Vec<api::PublishedRow>,
+    /// Sentences for the plugin's log about anything left out.
+    pub notes: Vec<String>,
+}
+
+/// The rows among a refresh's items: the first with each id, titled, at most [MAX_ROWS]. The
+/// note names the first few left out and why.
+fn published_rows(items: &[Item], notes: &mut Vec<String>) -> Vec<api::PublishedRow> {
+    let mut rows: Vec<api::PublishedRow> = Vec::new();
+    let mut left_out = Vec::new();
+    for it in items.iter().filter(|it| it.kind == api::ItemKind::Row) {
+        let title: String = api::heading(&it.title).chars().take(ROW_TITLE_CHARS).collect();
+        let why = if it.id.is_empty() || it.id.len() > 64 || it.id.chars().any(char::is_control) {
+            Some("its id must be 1 to 64 bytes of plain text")
+        } else if title.is_empty() {
+            Some("it has no title")
+        } else if rows.iter().any(|row| row.id == it.id) {
+            Some("its id was already published")
+        } else if rows.len() >= MAX_ROWS {
+            Some("a refresh publishes no more than that")
+        } else {
+            None
+        };
+        match why {
+            Some(why) => left_out.push(format!("{:?}: {why}", api::heading(&it.id).chars().take(64).collect::<String>())),
+            None => rows.push(api::PublishedRow { id: it.id.clone(), title, style: it.row_style }),
+        }
     }
+    if !left_out.is_empty() {
+        let named: Vec<&str> = left_out.iter().take(3).map(String::as_str).collect();
+        notes.push(format!("{} rows were left out, of at most {MAX_ROWS} a refresh may publish. {}", left_out.len(), named.join("; ")));
+    }
+    rows
+}
+
+/// What the TV keeps of a refresh, and sentences for the plugin's log about the rest. Rows
+/// are told apart from items first, so a row and an item may share an id.
+pub fn kept(items: Vec<Item>, sent: usize) -> Kept {
+    let mut notes = Vec::new();
+    let rows = published_rows(&items, &mut notes);
+    let read = items.len();
+    let items: Vec<Item> = items.into_iter().filter(|it| it.kind != api::ItemKind::Row).collect();
+    let all = items.len();
+    let items: Vec<Item> = items.into_iter().filter(|it| it.kind != api::ItemKind::Unknown).collect();
+    if items.len() < all {
+        notes.push(format!("{} items were left out: they are of a kind this Lounge does not know, so they need a newer one", all - items.len()));
+    }
+    // Rows are not items, so they take none of the items' places.
+    let sent = sent - (read - all).min(sent);
     let (mut items, repeats) = unique_by_id(items);
     if repeats > 0 {
         notes.push(format!("{repeats} items repeated an id and were left out; ids must be unique"));
@@ -877,7 +927,19 @@ pub fn kept(items: Vec<Item>, sent: usize) -> (Vec<Item>, Vec<String>) {
             api::MAX_PLAY_HEADERS
         ));
     }
-    (items, notes)
+    Kept { items, rows, notes }
+}
+
+/// What to tell a plugin's log about items that name a row neither its manifest nor its
+/// refresh has, which are shown nowhere.
+pub fn rowless(manifest: &Manifest, kept: &Kept) -> Option<String> {
+    let known = |row: &str| manifest.rows.iter().any(|r| r.id == row) || kept.rows.iter().any(|r| r.id == row);
+    let mut strays: Vec<&str> = kept.items.iter().filter_map(|it| it.row.as_deref()).filter(|row| !known(row)).collect();
+    let items = strays.len();
+    strays.sort_unstable();
+    strays.dedup();
+    let named: Vec<String> = strays.iter().take(3).map(|row| format!("{row:?}")).collect();
+    (items > 0).then(|| format!("{items} items name a row that is neither in the manifest nor published by this refresh, so they are shown nowhere: {}", named.join(", ")))
 }
 
 /// Most rows of a sheet the TV keeps.
@@ -942,7 +1004,7 @@ pub fn kept_sheet(mut sheet: Sheet) -> (Sheet, Vec<String>) {
 /// wallpaper, at most [SEARCH_LIMIT] of them.
 pub fn kept_results(items: Vec<Item>) -> Vec<Item> {
     let (mut items, _) = unique_by_id(items);
-    items.retain(|it| !it.title.trim().is_empty() && !matches!(it.kind, api::ItemKind::Screensaver | api::ItemKind::Wallpaper | api::ItemKind::Unknown));
+    items.retain(|it| !it.title.trim().is_empty() && !matches!(it.kind, api::ItemKind::Screensaver | api::ItemKind::Wallpaper | api::ItemKind::Row | api::ItemKind::Unknown));
     items.truncate(SEARCH_LIMIT as usize);
     items
 }
@@ -1081,23 +1143,64 @@ mod tests {
     #[test]
     fn a_refresh_keeps_the_first_of_each_id_up_to_the_cap() {
         let item = |id: &str, title: &str| Item { id: id.into(), title: title.into(), ..Default::default() };
-        let (kept_items, notes) = kept(vec![item("x", "First"), item("x", "Second"), item("y", "Other")], 3);
+        let Kept { items: kept_items, notes, .. } = kept(vec![item("x", "First"), item("x", "Second"), item("y", "Other")], 3);
         assert_eq!(kept_items.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), vec!["First", "Other"]);
         assert!(notes[0].contains("1 items repeated an id"));
         // An item of a kind a later Lounge added is left out, and the plugin's log says why.
         let later = Item { kind: api::ItemKind::Unknown, ..item("z", "Later") };
-        let (kept_items, notes) = kept(vec![item("x", "First"), later], 2);
+        let Kept { items: kept_items, notes, .. } = kept(vec![item("x", "First"), later], 2);
         assert_eq!(kept_items.len(), 1);
         assert!(notes[0].contains("1 items were left out") && notes[0].contains("newer"), "{notes:?}");
         let many: Vec<Item> = (0..MAX_ITEMS + 5).map(|n| item(&n.to_string(), "T")).collect();
-        let (kept_items, notes) = kept(many, MAX_ITEMS + 5);
+        let Kept { items: kept_items, notes, .. } = kept(many, MAX_ITEMS + 5);
         assert_eq!(kept_items.len(), MAX_ITEMS);
         assert!(notes[0].contains("only the first 2000"));
         let results: Vec<Item> = (0..20).map(|n| item(&n.to_string(), if n == 0 { " " } else { "T" })).collect();
         assert_eq!(kept_results(results).len(), SEARCH_LIMIT as usize);
+        assert!(kept_results(vec![Item::new_row("r", "Row")]).is_empty());
         let stream = Item { action: Action::play("http://a/1", "A").header("User-Agent", "Lounge").header("Bad name", "x"), ..item("s", "Stream") };
-        let (_, notes) = kept(vec![stream], 1);
+        let Kept { notes, .. } = kept(vec![stream], 1);
         assert!(notes[0].starts_with("1 headers on play actions were left out"), "{notes:?}");
+    }
+
+    #[test]
+    fn a_refresh_s_rows_are_kept_apart_from_its_items() {
+        let item = |id: &str, row: &str| Item { id: id.into(), title: "T".into(), row: Some(row.into()), ..Default::default() };
+        let long = "x".repeat(80);
+        let sent = vec![
+            Item::new_row("list:7", "  Noir  ").styled(api::RowStyle::Poster),
+            item("list:7", "list:7"),
+            Item::new_row("list:7", "Said twice"),
+            Item::new_row("untitled", " "),
+            Item::new_row("", "No id"),
+            Item::new_row("long", long.as_str()),
+            item("b", "long"),
+            item("c", "nowhere"),
+            item("d", "nowhere"),
+            item("e", "shelf"),
+        ];
+        let n = sent.len();
+        let kept = kept(sent, n);
+        // A row and an item may share an id: they are told apart before repeats are looked for.
+        assert_eq!(kept.items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["list:7", "b", "c", "d", "e"]);
+        assert_eq!(kept.rows[0], api::PublishedRow { id: "list:7".into(), title: "Noir".into(), style: Some(api::RowStyle::Poster) });
+        assert_eq!((kept.rows.len(), kept.rows[1].title.chars().count(), kept.rows[1].style), (2, 60, None));
+        assert_eq!(kept.notes[0], "3 rows were left out, of at most 16 a refresh may publish. \"list:7\": its id was already published; \"untitled\": it has no title; \"\": its id must be 1 to 64 bytes of plain text");
+        // A title is one line of plain text however it was sent.
+        let odd = super::kept(vec![Item::new_row("odd", " Line one\nline two \u{202e}evil ")], 1);
+        assert_eq!(odd.rows[0].title, "Line one line two evil");
+
+        // An item that names a row nobody has is shown nowhere, and the log says which.
+        let manifest = Manifest { rows: vec![api::RowSpec { id: "shelf".into(), title: "Shelf".into(), ..Default::default() }], ..Default::default() };
+        assert_eq!(rowless(&manifest, &kept).unwrap(), "2 items name a row that is neither in the manifest nor published by this refresh, so they are shown nowhere: \"nowhere\"");
+        assert_eq!(rowless(&manifest, &super::kept(vec![item("e", "shelf")], 1)), None);
+
+        // Rows past the most a refresh may publish are left out, and take no item's place.
+        let many: Vec<Item> = (0..MAX_ROWS + 4).map(|n| Item::new_row(format!("r{n}"), "Row")).chain((0..MAX_ITEMS).map(|n| item(&n.to_string(), "r0"))).collect();
+        let n = many.len();
+        let kept = super::kept(many, n);
+        assert_eq!((kept.rows.len(), kept.items.len()), (MAX_ROWS, MAX_ITEMS));
+        assert_eq!(kept.notes.len(), 1, "{:?}", kept.notes);
     }
 
     #[test]
