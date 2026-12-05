@@ -465,8 +465,8 @@ msgstr "Permita o acesso ao uso em Configurações para acompanhar o que você a
 
 #. the apps in the Your apps row, all there because they were opened lately.
 #: lounge-core/src/engine.rs
-msgid "{n} app recent"
-msgid_plural "{n} apps recent"
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
 msgstr[0] "{n} app recente"
 msgstr[1] "{n} apps recentes"
 

@@ -215,7 +215,7 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
                             (0, 0) => t!("Only the way to All apps, until you pin one"),
                             _ if !state.permissions.usage && recent > 0 => t!("Allow usage access in Settings to follow what you open"),
                             // Translators: the apps in the Your apps row, all there because they were opened lately.
-                            (0, r) => tn!(r, "{n} app recent", "{n} apps recent"),
+                            (0, r) => tn!(r, "{n} recent app", "{n} recent apps"),
                             // Translators: the apps in the Your apps row, all there because they are pinned.
                             (p, 0) => tn!(p, "{n} app, pinned only", "{n} apps, pinned only"),
                             (p, r) => {

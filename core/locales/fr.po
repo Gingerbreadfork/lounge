@@ -465,8 +465,8 @@ msgstr "Autorisez l’accès aux données d’utilisation dans Paramètres pour 
 
 #. the apps in the Your apps row, all there because they were opened lately.
 #: lounge-core/src/engine.rs
-msgid "{n} app recent"
-msgid_plural "{n} apps recent"
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
 msgstr[0] "{n} appli récente"
 msgstr[1] "{n} applis récentes"
 
