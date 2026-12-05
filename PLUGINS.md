@@ -749,7 +749,9 @@ tc!("cover", "Open")                                    // a context, when a wor
   `sdk::locales!` names from the `t!` calls in `src/`, keeping what is already translated, and
   `--add sv` starts one for another language. Text whose English was edited a little keeps its
   old translation, marked `fuzzy` until someone has looked at it; text edited beyond that
-  starts empty. `lgp-tool words check` says what
+  starts empty. A translation whose text has left the source is kept at the end of its
+  catalog as an obsolete entry, behind `#~`, and comes back if the text does; delete the
+  entry when it is not wanted. `lgp-tool words check` says what
   is missing, left over, or fills different places than its English, and `lgp-tool build` says
   when there is something for it to list. Text with no translation is shown in English.
 - The manifest is written with `t!` like everything else. The SDK returns it in English from

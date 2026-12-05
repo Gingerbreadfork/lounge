@@ -82,6 +82,7 @@ impl Message {
 }
 
 /// One entry of a catalog: its forms, whether it needs a look, and the translator's comments.
+/// An obsolete one is for text the source no longer holds, kept in case the text comes back.
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Entry {
     context: Option<String>,
@@ -89,6 +90,7 @@ struct Entry {
     plural: Option<String>,
     forms: Vec<String>,
     fuzzy: bool,
+    obsolete: bool,
     comments: Vec<String>,
 }
 
@@ -503,7 +505,14 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
     let mut close = |entry: &mut Option<Entry>| {
         if let Some(done) = entry.take().filter(|done| !done.id.is_empty()) {
             let key = (done.context.clone(), done.id.clone());
+            let translated = |entry: &Entry| entry.forms.iter().any(|form| !form.is_empty());
             match entries.iter_mut().find(|(have, _)| *have == key) {
+                // Of an entry in use and an obsolete one for the same text, the one in use
+                // stays. It takes the other's translation when it has none, to be looked at.
+                Some(had) if done.obsolete != had.1.obsolete => {
+                    let (live, kept) = if done.obsolete { (had.1.clone(), done) } else { (done, had.1.clone()) };
+                    had.1 = if translated(&live) || !translated(&kept) { live } else { Entry { forms: kept.forms, plural: kept.plural, fuzzy: true, ..live } };
+                }
                 Some(had) => had.1 = done,
                 None => entries.push((key, done)),
             }
@@ -517,7 +526,14 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
             continue;
         }
         let entry = entry.get_or_insert_with(Entry::default);
-        if line.starts_with('#') {
+        if let Some(kept) = line.strip_prefix("#~").filter(|kept| !kept.starts_with('|')) {
+            // Each line of an obsolete entry stands behind this mark.
+            entry.obsolete = true;
+            line = kept.trim();
+            if line.is_empty() {
+                continue;
+            }
+        } else if line.starts_with('#') {
             if line.starts_with("#,") && line.contains("fuzzy") {
                 entry.fuzzy = true;
             } else if line == "#" || line.starts_with("# ") {
@@ -637,6 +653,25 @@ fn write_po(title: &str, lang: &str, messages: &[Message], old: &[(Key, Entry)])
         }
         out.push(String::new());
     }
+    // A translation whose text is gone is kept as an obsolete entry, for the text coming back.
+    for (_, entry) in gone.iter().filter(|(_, entry)| entry.forms.iter().any(|form| !form.is_empty())) {
+        out.extend(entry.comments.iter().cloned());
+        if entry.fuzzy {
+            out.push("#, fuzzy".into());
+        }
+        if let Some(context) = &entry.context {
+            out.push(format!("#~ msgctxt {}", quote(context)));
+        }
+        out.push(format!("#~ msgid {}", quote(&entry.id)));
+        match &entry.plural {
+            None => out.push(format!("#~ msgstr {}", quote(entry.forms.first().map_or("", String::as_str)))),
+            Some(plural) => {
+                out.push(format!("#~ msgid_plural {}", quote(plural)));
+                out.extend(entry.forms.iter().enumerate().map(|(i, form)| format!("#~ msgstr[{i}] {}", quote(form))));
+            }
+        }
+        out.push(String::new());
+    }
     out.join("\n")
 }
 
@@ -717,7 +752,7 @@ fn sync(folder: &Path, add: &[String]) -> Result<(), String> {
         let path = found.locales.join(format!("{lang}.po"));
         let old = catalog(&path)?.unwrap_or_default();
         // A catalog keeps the comment lines it opens with: its title and any credits.
-        let mut title: Vec<&str> = old.lines().map(str::trim).take_while(|line| line.starts_with('#')).collect();
+        let mut title: Vec<&str> = old.lines().map(str::trim).take_while(|line| *line == "#" || line.starts_with("# ")).collect();
         let fresh = format!("# {}: {lang}", found.name);
         if title.is_empty() {
             title = vec![&fresh, "#"];
@@ -783,7 +818,7 @@ pub fn check(folder: &Path) -> Result<Checked, String> {
             problems.push(format!("{path}: sdk::locales! names it and it is not there; run lgp-tool words sync"));
             continue;
         };
-        let entries = read_po(&text);
+        let entries: Vec<(Key, Entry)> = read_po(&text).into_iter().filter(|(_, entry)| !entry.obsolete).collect();
         for (key, _) in entries.iter().filter(|(key, _)| !found.messages.iter().any(|message| message.key() == *key)) {
             problems.push(format!("{path}: \"{}\" is no longer in the source; run lgp-tool words sync", key.1));
         }
@@ -941,9 +976,26 @@ mod tests {
         let synced = write_po("# mine: ru\n#", "ru", &second, &old);
         assert!(synced.contains("# checked with Olga\n#: src/lib.rs\n#, fuzzy\nmsgid \"Recently added here\"\nmsgstr \"Недавно добавлено\\n\"\n"), "{synced}");
         assert!(synced.contains("msgstr[0] \"Остался {n} эпизод\"\nmsgstr[1] \"\""), "{synced}");
-        assert!(synced.contains("msgid \"Brand new\"\nmsgstr \"\"\n") && !synced.contains("Dropped later"), "{synced}");
+        assert!(synced.contains("msgid \"Brand new\"\nmsgstr \"\"\n"), "{synced}");
+        // The dropped one is kept at the end as an obsolete entry, which no text is read from.
+        assert!(synced.ends_with("\n#~ msgid \"Dropped later\"\n#~ msgstr \"Потом\"\n"), "{synced}");
+        assert!(read_po(&synced).iter().any(|(key, entry)| key.1 == "Dropped later" && entry.obsolete));
         // What a sync wrote reads back as it was, and a second sync changes nothing.
         assert_eq!(write_po("# mine: ru\n#", "ru", &second, &read_po(&synced)), synced);
+        // When the text comes back its translation does too, and is obsolete no longer.
+        let third = [message("Dropped later", None), message("Brand new", None)];
+        let back = write_po("# mine: ru\n#", "ru", &third, &read_po(&synced));
+        assert!(back.contains("\nmsgid \"Dropped later\"\nmsgstr \"Потом\"\n") && !back.contains("#~ msgid \"Dropped later\""), "{back}");
+        // The counted text left the source with one form translated, so it is kept with its forms.
+        assert!(back.contains("#~ msgid \"{n} episode left\"\n#~ msgid_plural \"{n} episodes left\"\n#~ msgstr[0] \"Остался {n} эпизод\"\n#~ msgstr[1] \"\"\n#~ msgstr[2] \"\"\n"), "{back}");
+        // An entry in use with no translation takes the one an obsolete entry for the same
+        // text holds, wherever the two stand, and a catalog that opens with one keeps it once.
+        for both in ["msgid \"X\"\nmsgstr \"\"\n\n#~ msgid \"X\"\n#~ msgstr \"Ix\"\n", "#~ msgid \"X\"\n#~ msgstr \"Ix\"\n\nmsgid \"X\"\nmsgstr \"\"\n"] {
+            let read = read_po(both);
+            assert_eq!((read.len(), read[0].1.forms.clone(), read[0].1.fuzzy, read[0].1.obsolete), (1, vec!["Ix".to_string()], true, false), "{both}");
+        }
+        // An entry that was never translated is not worth keeping.
+        assert!(!write_po("# mine: ru\n#", "ru", &[], &read_po(&empty)).contains("#~"));
     }
 
     #[test]
@@ -992,7 +1044,10 @@ mod tests {
         assert!(folder.join("locales/fr.po").is_file());
         // A sync keeps what was translated and drops what is gone.
         let kept = std::fs::read_to_string(&path).unwrap();
-        assert!(kept.contains("msgstr \"Hallo {wer}\"") && !kept.contains("Gone"), "{kept}");
+        assert!(kept.contains("msgstr \"Hallo {wer}\"") && kept.contains("#~ msgid \"Gone\"\n#~ msgstr \"Weg\"\n"), "{kept}");
+        // An obsolete entry is no problem, and does not stand in for a text that is in use.
+        let said = check(&folder).unwrap().problems.join("\n");
+        assert!(!said.contains("Gone") && said.contains("\"Sunny\" is not translated"), "{said}");
         assert!(sync(&folder, &["../up".to_string()]).unwrap_err().contains("named by its tag"));
 
         // A catalog that cannot be read is left as it is, and said to be unreadable.
@@ -1003,6 +1058,12 @@ mod tests {
         assert!(check(&folder).unwrap_err().contains("de.po"));
         assert_eq!(std::fs::read(&path).unwrap(), latin);
         std::fs::write(&path, &before).unwrap();
+        // A catalog with no title that opens with an obsolete entry gets one, and the entry once.
+        let headless = format!("#~ msgid \"Old\"\n#~ msgstr \"Alt\"\n\n{}", std::fs::read_to_string(&path).unwrap().split_once("\n\n").unwrap().1);
+        std::fs::write(&path, headless).unwrap();
+        sync(&folder, &[]).unwrap();
+        let titled = std::fs::read_to_string(&path).unwrap();
+        assert!(titled.starts_with("# mine: de\n#\nmsgid \"\"\n") && titled.matches("#~ msgid \"Old\"").count() == 1, "{titled}");
         // Credits a translator wrote at the top stay through a sync.
         let credited = String::from_utf8(before).unwrap().replacen("# mine: de\n#\n", "# mine: de\n# Translated by Olga.\n#\n", 1);
         std::fs::write(&path, &credited).unwrap();

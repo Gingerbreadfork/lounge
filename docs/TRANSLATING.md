@@ -27,7 +27,8 @@ gives the tag to each plugin (`setting("$locale")`) and to the phone (`device.la
 `tools/words.py check` finds text that is missing, left over, untranslated, or that fills
 different places than its English. CI runs it. `tools/words.py sync` rewrites the `.po`
 catalogs from the source: new text is added empty, text that is gone is dropped, and
-translations are kept.
+translations are kept. `lgp-tool words sync` does the same for one plugin and keeps the
+translation of text that is gone as an obsolete entry, which this script drops.
 
 ## Writing text that can be translated
 
