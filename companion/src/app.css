@@ -103,7 +103,7 @@ p { margin: 0; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
 
 /* Tab bar */
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px var(--side-r) calc(env(safe-area-inset-bottom) + 8px) var(--side-l); background: color-mix(in srgb, var(--velvet) 88%, transparent); backdrop-filter: blur(16px); border-top: 1px solid var(--curtain-edge); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px var(--side-r) calc(env(safe-area-inset-bottom) + 8px) var(--side-l); background: var(--velvet); border-top: 1px solid var(--curtain-edge); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; padding: 6px 4px; color: var(--dust); font-size: 11px; font-weight: 500; border-radius: 12px; }
 .tab svg { width: 24px; height: 24px; }
 .tab.active { color: var(--limelight); }
