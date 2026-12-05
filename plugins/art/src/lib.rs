@@ -8,6 +8,9 @@ pub struct Art;
 
 const GALLERY_KEY: &str = "gallery";
 const SEEKING_KEY: &str = "seeking";
+const TURNED_DOWN_KEY: &str = "turned_down";
+/// Met objects remembered as no painting to hang; the oldest go past this.
+const TURNED_DOWN_CAP: usize = 4000;
 /// Paintings remembered between refreshes; the oldest go when the gallery is full.
 const GALLERY_CAP: usize = 300;
 /// Met objects looked up per refresh: two fetches each, inside the host's budget with room to spare.
@@ -46,6 +49,8 @@ impl sdk::Plugin for Art {
                     required: false,
                     help: Some(t!("The screensaver cycles through these; each refresh hangs some new ones.")),
                     default: Some("60".into()),
+                    min: Some(4.0),
+                    max: Some(200.0),
                     ..Default::default()
                 },
                 SettingSpec {
@@ -74,7 +79,8 @@ impl sdk::Plugin for Art {
     fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let met_on = host::setting("met").map(|v| v != "false").unwrap_or(true);
         let cma_on = host::setting("cleveland").map(|v| v != "false").unwrap_or(true);
-        let max = host::setting("max").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(60).clamp(4, 200);
+        // A Lounge that does not know the setting's bounds keeps whatever is typed.
+        let max = host::setting("max").and_then(|v| v.trim().parse::<f64>().ok()).filter(|n| !n.is_nan()).map_or(60, |n| n.trunc().clamp(4.0, 200.0) as usize);
         let query = host::setting("query").map(|q| q.trim().to_string()).unwrap_or_default();
         if !met_on && !cma_on {
             return Err(t!("Both museums are turned off. Turn on at least one in the plugin's settings."));
@@ -88,13 +94,15 @@ impl sdk::Plugin for Art {
         let mut gallery = kept.filter(|g| g.query == query).or_else(|| Gallery::seeking().filter(|g| g.query == query)).unwrap_or_else(|| Gallery { query: query.clone(), ..Default::default() });
         let mut problems = Vec::new();
         if met_on {
-            match met_slice(&query, gallery.met_offset, &gallery) {
+            let mut turned_down = TurnedDown::load(&query);
+            match met_slice(&query, gallery.met_offset, &gallery, &mut turned_down) {
                 Ok((found, next)) => {
                     gallery.met_offset = next;
                     gallery.hang(found, share);
                 }
                 Err(e) => problems.push(e),
             }
+            turned_down.save();
         }
         if cma_on {
             match cma_slice(&query, gallery.cma_skip) {
@@ -241,6 +249,35 @@ impl Gallery {
 // The Met: a paginated search for ids, then one object each
 // ---------------------------------------------------------------------------
 
+/// Met objects of one search that were looked at and are no painting to hang, so they are not
+/// fetched again.
+#[derive(Default, Serialize, Deserialize)]
+pub struct TurnedDown {
+    pub query: String,
+    pub ids: std::collections::VecDeque<u64>,
+}
+
+impl TurnedDown {
+    /// Those of `query`; another search's are forgotten.
+    fn load(query: &str) -> TurnedDown {
+        let kept = host::kv_get(TURNED_DOWN_KEY).and_then(|v| serde_json::from_slice::<TurnedDown>(&v).ok());
+        kept.filter(|t| t.query == query).unwrap_or_else(|| TurnedDown { query: query.to_string(), ..Default::default() })
+    }
+
+    fn save(&self) {
+        if let Ok(bytes) = serde_json::to_vec(self) {
+            host::kv_set(TURNED_DOWN_KEY, &bytes);
+        }
+    }
+
+    pub fn add(&mut self, id: u64) {
+        self.ids.push_back(id);
+        while self.ids.len() > TURNED_DOWN_CAP {
+            self.ids.pop_front();
+        }
+    }
+}
+
 #[derive(Deserialize, Default)]
 struct MetSearch {
     #[serde(default)]
@@ -285,7 +322,7 @@ fn get_json<T: serde::de::DeserializeOwned>(museum: &str, url: &str) -> Result<T
 }
 
 /// The next page of the Met's paintings as ids, each looked up, and the offset to use next time.
-fn met_slice(query: &str, offset: usize, gallery: &Gallery) -> Result<(Vec<Painting>, usize), String> {
+fn met_slice(query: &str, offset: usize, gallery: &Gallery, turned_down: &mut TurnedDown) -> Result<(Vec<Painting>, usize), String> {
     let q = if query.is_empty() { "painting".to_string() } else { url_encode(query) };
     let highlights = if query.is_empty() { "&isHighlight=true" } else { "" };
     let url = format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={q}&hasImages=true{highlights}&limit={MET_PAGE}&offset={offset}");
@@ -298,7 +335,7 @@ fn met_slice(query: &str, offset: usize, gallery: &Gallery) -> Result<(Vec<Paint
         if looked >= MET_PER_REFRESH {
             break;
         }
-        if gallery.knows(&format!("met:{id}")) {
+        if gallery.knows(&format!("met:{id}")) || turned_down.ids.contains(&id) {
             continue;
         }
         looked += 1;
@@ -310,8 +347,10 @@ fn met_slice(query: &str, offset: usize, gallery: &Gallery) -> Result<(Vec<Paint
                 continue;
             }
         };
-        if let Some(p) = serde_json::from_str::<MetObject>(&body).ok().and_then(|o| met_painting(o, &mut met_original_fits)) {
-            found.push(p);
+        let Ok(object) = serde_json::from_str::<MetObject>(&body) else { continue };
+        match met_painting(object, &mut met_original_fits) {
+            Some(p) => found.push(p),
+            None => turned_down.add(id),
         }
     }
     Ok((found, next))
@@ -645,6 +684,65 @@ mod tests {
         assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["met:3"]);
         let searched: Vec<String> = tv.requests().into_iter().map(|r| r.url).filter(|u| u.contains("/search?")).collect();
         assert_eq!(searched, [search(0), search(40)]);
+    }
+
+    #[test]
+    fn objects_turned_down_are_not_fetched_again() {
+        use sdk::Plugin;
+        let tv = sdk::testing::Host::of::<Art>();
+        tv.set("cleveland", "false").set("query", "landscape");
+        let search = |query: &str| format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={query}&hasImages=true&limit={MET_PAGE}&offset=0");
+        let object = |id: u64| format!("https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}");
+        let page = (1..=MET_PAGE as u64).map(|id| id.to_string()).collect::<Vec<_>>().join(", ");
+        tv.answer(&search("landscape"), &format!(r#"{{"total": {MET_PAGE}, "objectIDs": [{page}]}}"#));
+        tv.answer(&search("valley"), &format!(r#"{{"total": {MET_PAGE}, "objectIDs": [{page}]}}"#));
+        for id in 1..=MET_PER_REFRESH as u64 {
+            tv.answer(&object(id), &format!(r#"{{"objectID": {id}, "isPublicDomain": false, "primaryImageSmall": "https://images.metmuseum.org/{id}.jpg", "title": "Late", "classification": "Paintings"}}"#));
+        }
+        let next = MET_PER_REFRESH as u64 + 1;
+        tv.answer(&object(next), &format!(r#"{{"objectID": {next}, "isPublicDomain": true, "primaryImageSmall": "https://images.metmuseum.org/{next}.jpg", "title": "The Valley", "classification": "Paintings"}}"#));
+
+        assert!(Art::refresh(&RefreshContext::default()).is_err());
+        // The same page again passes over what it turned down and reaches the rest.
+        let asked = tv.requests().len();
+        let items = Art::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), [format!("met:{next}")]);
+        let fetched: Vec<String> = tv.requests()[asked..].iter().map(|r| r.url.clone()).filter(|u| u.contains("/objects/")).collect();
+        assert_eq!(fetched[0], object(next));
+        // Another search forgets them.
+        tv.set("query", "valley");
+        let asked = tv.requests().len();
+        assert!(Art::refresh(&RefreshContext::default()).is_err());
+        assert!(tv.requests()[asked..].iter().any(|r| r.url == object(1)));
+    }
+
+    #[test]
+    fn the_turned_down_are_bounded() {
+        let mut turned_down = TurnedDown::default();
+        for id in 0..TURNED_DOWN_CAP as u64 + 10 {
+            turned_down.add(id);
+        }
+        assert_eq!((turned_down.ids.len(), turned_down.ids.front()), (TURNED_DOWN_CAP, Some(&10)));
+        // Within one key of the store.
+        let all = TurnedDown { query: "q".repeat(200), ids: (0..TURNED_DOWN_CAP as u64).map(|i| 900_000_000 + i).collect() };
+        assert!(serde_json::to_vec(&all).unwrap().len() < 256 * 1024);
+    }
+
+    #[test]
+    fn the_number_on_the_wall_is_read_whole_and_bounded() {
+        use sdk::Plugin;
+        let manifest = Art::manifest();
+        let spec = manifest.settings.iter().find(|s| s.key == "max").unwrap();
+        assert_eq!((spec.min, spec.max), (Some(4.0), Some(200.0)));
+        let tv = sdk::testing::Host::of::<Art>();
+        tv.set("met", "false");
+        let gallery = Gallery { paintings: (0..250).map(|i| Painting { museum: CMA.into(), ..painting(&format!("cma:{i}")) }).collect(), ..Default::default() };
+        tv.keep(GALLERY_KEY, serde_json::to_vec(&gallery).unwrap());
+        let shown = |max: &str| {
+            tv.set("max", max).fail("GET", &format!("https://openaccess-api.clevelandart.org/api/artworks/?type=Painting&has_image=1&cc0=1&limit={CMA_PAGE}&skip=0&fields=id,title,creators,creation_date,images"), "no network");
+            Art::refresh(&RefreshContext::default()).unwrap().len()
+        };
+        assert_eq!((shown("80.5"), shown("500"), shown("1"), shown("words")), (80, 200, 4, 60));
     }
 
     #[test]
