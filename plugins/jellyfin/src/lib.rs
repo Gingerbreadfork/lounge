@@ -11,8 +11,16 @@ pub struct Jellyfin;
 
 const APP_PACKAGE: &str = "org.jellyfin.androidtv";
 const QUICK_KEY: &str = "quick";
-/// The most library rows the plugin makes, which is the most rows a refresh may publish.
-const MAX_ROWS: usize = 16;
+/// The most library rows the plugin makes. Each costs a fetch at every refresh, and more would
+/// crowd the home.
+const MAX_ROWS: usize = 8;
+/// Where the libraries last listed are kept, for a refresh that cannot list them.
+const LIBRARIES_KEY: &str = "libraries";
+/// The most libraries kept, and the most characters of each one's name.
+const KEPT_LIBRARIES: usize = 64;
+const KEPT_NAME_CHARS: usize = 64;
+/// The library the next refresh reads first, when a refresh ran out of fetches before it.
+const NEXT_LIBRARY_KEY: &str = "next_library";
 /// The most characters of a library's name that go into its row's heading, so the heading
 /// stays within the TV's 60 in every language.
 const LIBRARY_NAME_CHARS: usize = 20;
@@ -125,6 +133,12 @@ impl sdk::Plugin for Jellyfin {
                 items.push(shows.give(it, session.next_up_item(it, &finished)));
             }
         }
+        // Everything the refresh cannot do without comes before the rows of each library, which
+        // may use up the refresh's fetches.
+        let favourites: ItemsResponse = session.get_json(&format!(
+            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
+            session.user_id
+        ))?;
         let latest = |parent: &str| {
             session.get_json::<Vec<MediaItem>>(&format!(
                 "/Users/{}/Items/Latest?{parent}Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
@@ -137,12 +151,7 @@ impl sdk::Plugin for Jellyfin {
             libraries.truncate(MAX_ROWS);
         }
         if libraries.len() > 1 {
-            for library in &libraries {
-                // A library that cannot be read loses its row, and the rest of the refresh goes on.
-                let Ok(newest) = latest(&format!("ParentId={}&", url_encode(&library.id))) else {
-                    sdk::warn!("no row for library {}: its newest could not be read", library.id);
-                    continue;
-                };
+            for (library, newest) in read_libraries(&libraries, |library| latest(&format!("ParentId={}&", url_encode(&library.id)))) {
                 items.push(Item::new_row(library.id.clone(), library_title(&library.name)).styled(RowStyle::Poster));
                 for it in newest {
                     let mut item = session.latest_item(&it);
@@ -158,10 +167,6 @@ impl sdk::Plugin for Jellyfin {
                 items.push(item);
             }
         }
-        let favourites: ItemsResponse = session.get_json(&format!(
-            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
-            session.user_id
-        ))?;
         let count = favourites.items.len() as i32;
         for (i, it) in favourites.items.iter().enumerate() {
             items.push(session.favourite_item(it, count - i as i32));
@@ -274,14 +279,25 @@ pub struct MediaItem {
     pub year: Option<i64>,
     #[serde(rename = "Genres", default)]
     pub genres: Vec<String>,
-    /// What a library holds, such as `movies` or `tvshows`.
-    #[serde(rename = "CollectionType")]
-    pub collection_type: Option<String>,
 }
 
-impl MediaItem {
-    /// Whether a library may hold films or shows. A mixed library has no type, as a channel has,
-    /// so an untyped one must be a library's folder.
+/// One of the user's libraries, as the server lists them and as they are kept.
+#[derive(Serialize, Deserialize, Default, Clone)]
+struct Library {
+    #[serde(rename = "Id", default)]
+    id: String,
+    #[serde(rename = "Name", default)]
+    name: String,
+    #[serde(rename = "Type", default)]
+    kind: String,
+    /// What it holds, such as `movies` or `tvshows`.
+    #[serde(rename = "CollectionType")]
+    collection_type: Option<String>,
+}
+
+impl Library {
+    /// Whether it may hold films or shows. A mixed library has no type, as a channel has, so an
+    /// untyped one must be a library's folder.
     fn holds_films_or_shows(&self) -> bool {
         match self.collection_type.as_deref().map(str::to_ascii_lowercase).as_deref().filter(|kind| !kind.is_empty()) {
             Some("movies" | "tvshows" | "mixed") => true,
@@ -289,7 +305,50 @@ impl MediaItem {
             Some(_) => false,
         }
     }
+}
 
+#[derive(Deserialize, Default)]
+struct LibrariesResponse {
+    #[serde(rename = "Items", default)]
+    items: Vec<Library>,
+}
+
+/// The libraries last listed, with the server and user they were listed for.
+#[derive(Serialize, Deserialize)]
+struct KeptLibraries {
+    owner: String,
+    libraries: Vec<Library>,
+}
+
+/// Reads the newest of each library, starting with the one where the last refresh ran out of
+/// fetches, so a slow server still gives every library its turn. Reading stops when the fetches
+/// run out. What was read comes back in the libraries' own order.
+fn read_libraries<'a>(libraries: &'a [Library], newest_in: impl Fn(&Library) -> Result<Vec<MediaItem>, String>) -> Vec<(&'a Library, Vec<MediaItem>)> {
+    let kept = host::kv_get_string(NEXT_LIBRARY_KEY);
+    let start = kept.as_deref().and_then(|id| libraries.iter().position(|l| l.id == id)).unwrap_or(0);
+    let mut read: Vec<Option<Vec<MediaItem>>> = vec![None; libraries.len()];
+    let mut unread = None;
+    for (n, i) in (start..libraries.len()).chain(0..start).enumerate() {
+        match newest_in(&libraries[i]) {
+            Ok(newest) => read[i] = Some(newest),
+            Err(e) if e == host::BUDGET_SPENT => {
+                sdk::info!("the refresh's fetches ran out with {} of {} libraries unread; the next refresh reads them first", libraries.len() - n, libraries.len());
+                unread = Some(&libraries[i].id);
+                break;
+            }
+            // A library that cannot be read loses its row for this refresh, and the rest go on.
+            Err(_) => sdk::warn!("no row for library {}: its newest could not be read", libraries[i].id),
+        }
+    }
+    match unread {
+        Some(id) => host::kv_set(NEXT_LIBRARY_KEY, id.as_bytes()),
+        None if kept.is_some() => host::kv_delete(NEXT_LIBRARY_KEY),
+        None => {}
+    }
+    libraries.iter().zip(read).filter_map(|(library, newest)| Some((library, newest?))).collect()
+}
+
+impl MediaItem {
     /// Adds what the server knows of it that no tile draws.
     fn told(&self, mut item: Item) -> Item {
         // An episode's year is its own, not its show's, so it is left out.
@@ -543,17 +602,44 @@ impl Session {
     }
 
     /// The user's libraries that may hold films and shows, in the server's order, without those
-    /// the user leaves out of what is newest. A server that will not list them gets the one row
-    /// across every library.
-    fn libraries(&self) -> Vec<MediaItem> {
-        let views: ItemsResponse = self.get_json(&format!("/Users/{}/Views", self.user_id)).unwrap_or_default();
-        views
-            .items
-            .into_iter()
-            .filter(MediaItem::holds_films_or_shows)
-            .filter(|view| (1..=64).contains(&view.id.len()) && !view.name.trim().is_empty())
-            .filter(|view| !self.latest_excludes.iter().any(|left_out| same_id(left_out, &view.id)))
-            .collect()
+    /// the user leaves out of what is newest. When the server will not list them, the list last
+    /// read for this server and user stands in, and without one the newest share one row.
+    fn libraries(&self) -> Vec<Library> {
+        let owner = format!("{}\n{}", self.server, self.user_id);
+        let listed = match self.get_json::<LibrariesResponse>(&format!("/Users/{}/Views", self.user_id)) {
+            Ok(views) => {
+                let listed: Vec<Library> = views
+                    .items
+                    .into_iter()
+                    .filter(Library::holds_films_or_shows)
+                    .filter(|view| (1..=64).contains(&view.id.len()) && !view.name.trim().is_empty())
+                    .take(KEPT_LIBRARIES)
+                    .map(|view| Library { name: view.name.trim().chars().take(KEPT_NAME_CHARS).collect(), ..view })
+                    .collect();
+                let kept = KeptLibraries { owner, libraries: listed };
+                let bytes = serde_json::to_vec(&kept).unwrap_or_default();
+                if host::kv_get(LIBRARIES_KEY).as_deref() != Some(bytes.as_slice()) {
+                    host::kv_set(LIBRARIES_KEY, &bytes);
+                }
+                kept.libraries
+            }
+            Err(_) => match host::kv_get(LIBRARIES_KEY).and_then(|v| serde_json::from_slice::<KeptLibraries>(&v).ok()).filter(|kept| kept.owner == owner) {
+                Some(kept) => {
+                    sdk::info!("the libraries could not be listed; the {} listed before stand in", kept.libraries.len());
+                    kept.libraries
+                }
+                None => Vec::new(),
+            },
+        };
+        let left_out = |library: &Library| self.latest_excludes.iter().any(|id| same_id(id, &library.id));
+        // A view that groups libraries shows the newest of all of them, even one left out. The
+        // one row leaves such a library out, so it is used instead.
+        let hidden_left_out = self.latest_excludes.iter().any(|id| !listed.iter().any(|library| same_id(id, &library.id)));
+        if hidden_left_out && listed.iter().any(|library| library.kind == "UserView") {
+            sdk::info!("a view groups libraries and one may be left out of the newest; the newest share one row");
+            return Vec::new();
+        }
+        listed.into_iter().filter(|library| !left_out(library)).collect()
     }
 
     /// The year each show of these episodes came out, in one request. Without it an episode
@@ -1080,9 +1166,9 @@ mod tests {
         let latest: Vec<(&str, &str)> = latest.iter().map(|(p, b)| (p.as_str(), *b)).collect();
         let (tv, items) = refresh_with_libraries(&views, &latest);
         let rows: Vec<&str> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect();
-        assert_eq!(rows, (1..=16).map(|n| format!("l{n}")).collect::<Vec<_>>());
-        assert_eq!(latest_asked(&tv).len(), 16);
-        assert!(tv.logs().iter().any(|line| line == "info: 20 libraries of films and shows; rows for the first 16"), "{:?}", tv.logs());
+        assert_eq!(rows, (1..=8).map(|n| format!("l{n}")).collect::<Vec<_>>());
+        assert_eq!(latest_asked(&tv).len(), 8);
+        assert!(tv.logs().iter().any(|line| line == "info: 20 libraries of films and shows; rows for the first 8"), "{:?}", tv.logs());
     }
 
     #[test]
@@ -1134,6 +1220,94 @@ mod tests {
         // A sign-in brings the same setting with the user.
         let auth: AuthResponse = serde_json::from_str(r#"{"AccessToken":"tok","User":{"Id":"u1","Configuration":{"LatestItemsExcludes":["lk"]}}}"#).unwrap();
         assert_eq!(Session::keep(JF.into(), auth, "", "tv-1".into()).latest_excludes, ["lk"]);
+    }
+
+    const SPENT: &str = "fetch budget for this call is used up";
+
+    fn favourites_url() -> String {
+        format!("{JF}/Users/u1/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
+    }
+
+    fn rows_of(items: &[Item]) -> Vec<&str> {
+        items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect()
+    }
+
+    #[test]
+    fn when_the_fetches_run_out_the_libraries_wait_and_the_refresh_goes_on() {
+        let views: Vec<String> = (1..=4).map(|n| library(&format!("l{n}"), &format!("Films {n}"), "movies")).collect();
+        let tv = signed_in();
+        serve_refresh(&tv, FOURTH, "");
+        tv.answer(&format!("{JF}/Users/u1/Views"), &format!(r#"{{"Items":[{}]}}"#, views.join(",")));
+        tv.answer(&latest_in("ParentId=l1&"), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        for n in 2..=4 {
+            tv.fail("GET", &latest_in(&format!("ParentId=l{n}&")), SPENT);
+        }
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["resume:e4", "l1", "latest:m1"]);
+        // Favourites are asked for before any library, and no library after the fetches ran out.
+        let urls: Vec<String> = tv.requests().into_iter().map(|r| r.url).collect();
+        let favourites = urls.iter().position(|url| *url == favourites_url()).unwrap();
+        assert!(urls.iter().position(|url| url.contains("/Items/Latest")).unwrap() > favourites);
+        assert_eq!(latest_asked(&tv), [latest_in("ParentId=l1&"), latest_in("ParentId=l2&")]);
+        assert!(tv.logs().iter().any(|line| line == "info: the refresh's fetches ran out with 3 of 4 libraries unread; the next refresh reads them first"), "{:?}", tv.logs());
+        assert_eq!(tv.kept(NEXT_LIBRARY_KEY).as_deref(), Some(&b"l2"[..]));
+        drop(tv);
+
+        // The next refresh reads those first, and the rows keep the server's order.
+        let tv = signed_in();
+        tv.keep(NEXT_LIBRARY_KEY, "l2");
+        serve_refresh(&tv, "", "");
+        tv.answer(&format!("{JF}/Users/u1/Views"), &format!(r#"{{"Items":[{}]}}"#, views.join(",")));
+        for n in 1..=4 {
+            tv.answer(&latest_in(&format!("ParentId=l{n}&")), "[]");
+        }
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(latest_asked(&tv), [2, 3, 4, 1].map(|n| latest_in(&format!("ParentId=l{n}&"))));
+        assert_eq!(rows_of(&items), ["l1", "l2", "l3", "l4"]);
+        assert_eq!(tv.kept(NEXT_LIBRARY_KEY), None);
+    }
+
+    #[test]
+    fn a_list_of_libraries_that_fails_once_keeps_the_rows() {
+        let tv = signed_in();
+        serve_refresh(&tv, "", "");
+        let views = format!(r#"{{"Items":[{},{}]}}"#, library("lm", "Movies", "movies"), library("ltv", "Shows", "tvshows"));
+        tv.answer(&format!("{JF}/Users/u1/Views"), &views).answer_with("GET", &format!("{JF}/Users/u1/Views"), answer(500, ""));
+        tv.answer(&latest_in("ParentId=lm&"), "[]").answer(&latest_in("ParentId=ltv&"), "[]");
+        assert_eq!(rows_of(&Jellyfin::refresh(&RefreshContext::default()).unwrap()), ["lm", "ltv"]);
+        assert_eq!(rows_of(&Jellyfin::refresh(&RefreshContext::default()).unwrap()), ["lm", "ltv"]);
+        assert!(tv.logs().iter().any(|line| line == "info: the libraries could not be listed; the 2 listed before stand in"), "{:?}", tv.logs());
+        let kept = tv.kept(LIBRARIES_KEY).unwrap();
+        drop(tv);
+
+        // A list kept for another server is not this one's.
+        let tv = signed_in();
+        serve_refresh(&tv, "", "");
+        tv.keep(LIBRARIES_KEY, String::from_utf8(kept).unwrap().replace(JF, "http://other:8096"));
+        tv.answer_with("GET", &format!("{JF}/Users/u1/Views"), answer(500, ""));
+        tv.answer(&latest_in(""), "[]");
+        Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(latest_asked(&tv), [latest_in("")]);
+    }
+
+    #[test]
+    fn a_view_that_groups_libraries_gets_no_row_when_one_may_be_left_out() {
+        let grouped = r#"{"Id":"gv","Name":"Movies","Type":"UserView","CollectionType":"movies"}"#.to_string();
+        let views = [grouped, library("ltv", "Shows", "tvshows")];
+        let tv = signed_in();
+        tv.answer(&format!("{JF}/Users/u1"), r#"{"Id":"u1","Configuration":{"LatestItemsExcludes":["lkids"]}}"#);
+        serve_refresh(&tv, "", "");
+        tv.answer(&format!("{JF}/Users/u1/Views"), &format!(r#"{{"Items":[{}]}}"#, views.join(",")));
+        tv.answer(&latest_in(""), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert!(rows_of(&items).is_empty());
+        assert_eq!(latest_asked(&tv), [latest_in("")]);
+        drop(tv);
+
+        // With nothing left out, the grouped view has its row.
+        let (tv, items) = refresh_with_libraries(&views, &[("ParentId=gv&", "[]"), ("ParentId=ltv&", "[]")]);
+        assert_eq!(rows_of(&items), ["gv", "ltv"]);
+        assert_eq!(latest_asked(&tv).len(), 2);
     }
 
     #[test]
