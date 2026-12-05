@@ -17,6 +17,9 @@ const WEB_TIMEOUT_MS: u32 = 8_000;
 /// Covers read per refresh to learn which app a PC is running, one request each.
 const COVERS_PER_REFRESH: usize = 12;
 const PCS_KEY: &str = "pcs";
+/// Rows a refresh may publish, and the longest id one may have.
+const MAX_ROWS: usize = 16;
+const MAX_ROW_ID: usize = 64;
 /// A client id for the status request; Sunshine answers any, and never pairs over plain HTTP.
 const CLIENT_ID: &str = "0123456789ABCDEF";
 
@@ -202,7 +205,7 @@ impl sdk::Plugin for Moonlight {
         let many = pcs.len() > 1;
         let mut found: Vec<Item> = pcs
             .iter()
-            .flat_map(|pc| pc.apps.iter().filter(|a| a.title().to_lowercase().contains(&query)).map(move |a| game_item(pc, a, app_ref, many, 0)))
+            .flat_map(|pc| pc.apps.iter().filter(|a| a.title().to_lowercase().contains(&query)).map(move |a| game_item(pc, a, app_ref, "games", many, 0)))
             .collect();
         found.extend(pcs.iter().filter(|pc| pc.name().to_lowercase().contains(&query)).map(|pc| pc_item(pc, &app, 0)));
         found.truncate(limit.clamp(1, 50) as usize);
@@ -242,9 +245,8 @@ impl Address {
     }
 
     /// Sunshine's web interface, one port up from the GameStream port, over its own certificate.
-    pub fn web_url(&self, path: &str, login: Option<&Login>) -> String {
-        let credentials = login.map(|l| format!("{}:{}@", url_encode(&l.username), url_encode(&l.password))).unwrap_or_default();
-        format!("https://{credentials}{}:{}{path}", self.host_part(), self.port.saturating_add(1))
+    pub fn web_url(&self, path: &str) -> String {
+        format!("https://{}:{}{path}", self.host_part(), self.port.saturating_add(1))
     }
 }
 
@@ -423,7 +425,7 @@ fn app_list(address: &Address, login: &Login) -> Result<Vec<App>, WebError> {
 /// A GET from the web interface. A 404 comes back as it is, since it has a meaning of its own on
 /// the cover path.
 fn web_get(address: &Address, login: &Login, path: &str) -> Result<sdk::HttpResponse, WebError> {
-    let url = address.web_url(path, None);
+    let url = address.web_url(path);
     let mut request = HttpRequest { timeout_ms: WEB_TIMEOUT_MS, ..HttpRequest::get(&url) };
     request.headers.insert("Authorization".into(), login.header());
     request.headers.insert("Accept".into(), "application/json, image/png".into());
@@ -642,17 +644,28 @@ impl Cache {
 /// Every PC's tiles in the order the PCs were typed: what is running, the PC itself, then its
 /// games in Sunshine's order.
 pub fn items(pcs: &[Pc], app: &str, now_ms: i64) -> Vec<Item> {
-    let many = pcs.len() > 1;
     let games: usize = pcs.iter().map(|p| p.apps.len()).sum();
     let mut placed = 0;
     let mut items = Vec::new();
+    let mut rows_left = MAX_ROWS;
     for (n, pc) in pcs.iter().enumerate() {
+        // With several PCs each one's games get a row of their own, until the rows run out.
+        let own_row = pcs.len() > 1 && !pc.apps.is_empty() && rows_left > 0;
+        let row = if own_row {
+            rows_left -= 1;
+            let row = games_row(pc);
+            items.push(row.clone());
+            row.id
+        } else {
+            "games".to_string()
+        };
         if pc.running.is_some() {
             items.push(running_item(pc, app, now_ms));
         }
         items.push(pc_item(pc, app, (pcs.len() - n) as i32));
         for a in &pc.apps {
-            items.push(game_item(pc, a, app, many, (games - placed) as i32));
+            let named = pcs.len() > 1 && !own_row;
+            items.push(game_item(pc, a, app, &row, named, (games - placed) as i32));
             placed += 1;
         }
     }
@@ -665,6 +678,7 @@ pub fn items(pcs: &[Pc], app: &str, now_ms: i64) -> Vec<Item> {
 fn running_item(pc: &Pc, app: &str, now_ms: i64) -> Item {
     let game = pc.running_app();
     let title = game.map_or_else(|| t!("Game in progress"), |g| g.title().to_string());
+    let (poster, picture_headers) = game.and_then(|g| cover(pc, g)).unzip();
     Item {
         id: format!("running:{}", pc.address.key()),
         kind: ItemKind::Resume,
@@ -673,7 +687,8 @@ fn running_item(pc: &Pc, app: &str, now_ms: i64) -> Item {
         subtitle: Some(t!("Running on {pc}", pc = pc.name())),
         position_ms: Some(0),
         last_used_ms: Some(pc.running_since_ms.unwrap_or(now_ms)),
-        poster: game.and_then(|g| cover_url(pc, g)),
+        poster,
+        picture_headers: picture_headers.unwrap_or_default(),
         action: open(app, pc, None, title),
         ..Default::default()
     }
@@ -708,28 +723,42 @@ fn pc_item(pc: &Pc, app: &str, weight: i32) -> Item {
     }
 }
 
-fn game_item(pc: &Pc, game: &App, app: &str, many: bool, weight: i32) -> Item {
+/// A PC's own row of games, kept by an id that stays while the PC's address does.
+fn games_row(pc: &Pc) -> Item {
+    let key = pc.address.key();
+    let id = format!("games:{key}");
+    let id = if id.len() <= MAX_ROW_ID { id } else { format!("games:{:08x}", crc32(key.as_bytes())) };
+    let name: String = pc.name().chars().take(40).collect();
+    // Translators: the title of a row of one gaming PC's games. {pc} is the PC's name.
+    Item::new_row(id, t!("Games on {pc}", pc = name.trim())).styled(RowStyle::Poster)
+}
+
+/// A game's tile in `row`, with the PC's name under it when `named`.
+fn game_item(pc: &Pc, game: &App, app: &str, row: &str, named: bool, weight: i32) -> Item {
+    let (poster, picture_headers) = cover(pc, game).unzip();
     Item {
         id: format!("game:{}:{}", pc.address.key(), game.name),
         kind: ItemKind::Program,
         title: game.title().to_string(),
-        subtitle: many.then(|| pc.name()),
-        row: Some("games".into()),
+        subtitle: named.then(|| pc.name()),
+        row: Some(row.into()),
         weight,
-        poster: cover_url(pc, game),
+        poster,
+        picture_headers: picture_headers.unwrap_or_default(),
         action: open(app, pc, Some(&game.name), game.title().to_string()),
         ..Default::default()
     }
 }
 
-/// The cover through Sunshine's web interface, with the sign-in in the address for the TV to
-/// use; an app with the stock cover has none to fetch.
-fn cover_url(pc: &Pc, game: &App) -> Option<String> {
+/// The cover's address on Sunshine's web interface and the sign-in the TV sends with it, which
+/// is kept out of the address so a new password does not make every cover a new picture. An
+/// app with the stock cover has none to fetch.
+fn cover(pc: &Pc, game: &App) -> Option<(String, BTreeMap<String, String>)> {
     if !game.has_cover() || pc.no_covers {
         return None;
     }
     let login = Login::from_settings()?;
-    Some(pc.address.web_url(&cover_path(game), Some(&login)))
+    Some((pc.address.web_url(&cover_path(game)), BTreeMap::from([("Authorization".to_string(), login.header())])))
 }
 
 /// Where Sunshine serves the app's cover. Sunshine numbers covers by position, so a fragment
@@ -774,15 +803,17 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdk::Plugin;
 
     #[test]
     fn addresses_are_read_as_typed() {
         let pcs = parse_hosts("gaming-pc, 192.168.0.50:47989 http://[fd00::5]/ Den-PC:48000; gaming-pc");
         assert_eq!(pcs.iter().map(Address::key).collect::<Vec<_>>(), ["gaming-pc:47989", "192.168.0.50:47989", "fd00::5:47989", "den-pc:48000"]);
         assert_eq!(pcs[2].status_url(), "http://[fd00::5]:47989/serverinfo?uniqueid=0123456789ABCDEF");
-        assert_eq!(pcs[3].web_url("/api/apps", None), "https://den-pc:48001/api/apps");
+        assert_eq!(pcs[3].web_url("/api/apps"), "https://den-pc:48001/api/apps");
+        assert_eq!(pcs[2].web_url("/api/covers/2"), "https://[fd00::5]:47990/api/covers/2");
         let login = Login { username: "me".into(), password: "p@ss word".into() };
-        assert_eq!(pcs[0].web_url("/api/covers/2", Some(&login)), "https://me:p%40ss%20word@gaming-pc:47990/api/covers/2");
+        assert_eq!(login.header(), "Basic bWU6cEBzcyB3b3Jk");
         assert_eq!(parse_hosts("pc:notaport")[0].port, GAMESTREAM_PORT);
         assert!(parse_hosts(" , ").is_empty());
         // The web page's address names the PC too.
@@ -867,8 +898,10 @@ mod tests {
         assert_eq!(items[4].action.fallback_launch.as_deref(), Some("com.limelight"));
         assert_eq!(items[2].weight, 3);
         assert_eq!(items[4].weight, 1);
-        // One PC needs no name under each game; a second does, and its games follow the first's.
+        // One PC's games stay in the manifest's row, with no name under each.
         assert_eq!(items[3].subtitle, None);
+        assert_eq!(items[3].row.as_deref(), Some("games"));
+        assert!(items.iter().all(|i| i.kind != ItemKind::Row));
         let mut other = pc();
         other.address.host = "den".into();
         other.running = None;
@@ -882,9 +915,88 @@ mod tests {
         // A PC Moonlight cannot yet be pointed at just opens Moonlight.
         assert_eq!((den.action.view.as_deref(), den.action.launch.as_deref()), (None, Some("com.limelight.noir")));
         let den_game = two.iter().find(|i| i.id == "game:den:47989:Desktop").unwrap();
-        assert_eq!(den_game.subtitle.as_deref(), Some("den"));
         assert_eq!(den_game.weight, 3);
         assert_eq!(two.iter().find(|i| i.id == "game:gaming-pc:47989:Desktop").unwrap().weight, 6);
+    }
+
+    #[test]
+    fn several_pcs_each_get_a_row_of_their_own() {
+        let mut den = pc();
+        den.address.host = "den".into();
+        den.hostname = Some("DEN".into());
+        den.running = None;
+        let mut empty = pc();
+        empty.address.host = "attic".into();
+        empty.apps.clear();
+        let made = items(&[pc(), den.clone(), empty], "com.limelight", 0);
+        let rows: Vec<(&str, &str, Option<RowStyle>)> = made.iter().filter(|i| i.kind == ItemKind::Row).map(|i| (i.id.as_str(), i.title.as_str(), i.row_style)).collect();
+        assert_eq!(rows, [("games:gaming-pc:47989", "Games on GAMING-PC", Some(RowStyle::Poster)), ("games:den:47989", "Games on DEN", Some(RowStyle::Poster))]);
+        for game in made.iter().filter(|i| i.id.starts_with("game:")) {
+            let pc = if game.id.starts_with("game:den:") { "den" } else { "gaming-pc" };
+            assert_eq!(game.row.as_deref(), Some(format!("games:{pc}:47989").as_str()), "{}", game.id);
+            // The row's title names the PC, so the tile need not.
+            assert_eq!(game.subtitle, None, "{}", game.id);
+        }
+        // The same PC keeps its row's id when its name changes or it stops answering.
+        let renamed = Pc { hostname: None, online: false, ..den.clone() };
+        let again = items(&[pc(), renamed], "com.limelight", 0);
+        let den_row = again.iter().find(|i| i.kind == ItemKind::Row && i.title == "Games on den").unwrap();
+        assert_eq!(den_row.id, "games:den:47989");
+
+        // A long name is cut to fit a row's title, and a long address gives a short id.
+        let mut long = pc();
+        long.address.host = format!("{}.lan", "x".repeat(80));
+        long.hostname = Some("N".repeat(100));
+        let made = items(&[pc(), long.clone()], "com.limelight", 0);
+        let row = made.iter().find(|i| i.kind == ItemKind::Row && i.id != "games:gaming-pc:47989").unwrap();
+        assert!(row.id.len() <= MAX_ROW_ID && row.title.chars().count() <= 60, "{} {}", row.id, row.title);
+        assert_eq!(row.id, items(&[pc(), long], "com.limelight", 0).iter().find(|i| i.id == row.id).unwrap().id);
+        assert!(made.iter().any(|i| i.row.as_deref() == Some(row.id.as_str())));
+
+        // Past the limit on rows, the rest share the manifest's row with their name under each game.
+        let many: Vec<Pc> = (0..MAX_ROWS + 2).map(|n| Pc { address: Address { host: format!("pc{n}"), port: 47989 }, hostname: Some(format!("PC{n}")), ..pc() }).collect();
+        let made = items(&many, "com.limelight", 0);
+        assert_eq!(made.iter().filter(|i| i.kind == ItemKind::Row).count(), MAX_ROWS);
+        let last = made.iter().find(|i| i.id == format!("game:pc{}:47989:Desktop", MAX_ROWS + 1)).unwrap();
+        assert_eq!((last.row.as_deref(), last.subtitle.as_deref()), (Some("games"), Some(format!("PC{}", MAX_ROWS + 1).as_str())));
+    }
+
+    const STATUS: &str = "<root status_code=\"200\"><hostname>GAMING-PC</hostname><uniqueid>abc</uniqueid><state>SUNSHINE_SERVER_FREE</state></root>";
+    const APPS: &str = r#"{"apps":[{"name":"Desktop","image-path":"desktop.png"},{"name":"Steam","image-path":null}]}"#;
+
+    #[test]
+    fn covers_carry_the_sign_in_as_a_header_and_never_in_the_address() {
+        let tv = sdk::testing::Host::of::<Moonlight>();
+        tv.set("hosts", "gaming-pc").set("username", "me").set("password", "p@ss word");
+        tv.answer("http://gaming-pc:47989/serverinfo?uniqueid=0123456789ABCDEF", STATUS).answer("https://gaming-pc:47990/api/apps", APPS);
+        let items = Moonlight::refresh(&RefreshContext::default()).unwrap();
+        let basic = format!("Basic {}", sdk::base64_encode(b"me:p@ss word"));
+        assert!(tv.requests().iter().all(|r| !r.url.contains("p%40ss")), "{:?}", tv.requests());
+        assert_eq!(tv.requests()[1].headers.get("Authorization"), Some(&basic));
+
+        let desktop = items.iter().find(|i| i.id == "game:gaming-pc:47989:Desktop").unwrap();
+        let poster = desktop.poster.as_deref().unwrap();
+        assert!(poster.starts_with("https://gaming-pc:47990/api/covers/0#"), "{poster}");
+        assert_eq!(desktop.sent_with_pictures().get("Authorization"), Some(&basic));
+        // Nothing in any address names the sign-in, and only a cover on Sunshine carries it.
+        for item in &items {
+            for address in [&item.poster, &item.thumbnail, &item.logo].into_iter().flatten() {
+                assert!(!address.contains("me:") && !address.contains("p%40ss") && !address.contains('@'), "{address}");
+            }
+            assert_eq!(item.picture_headers.is_empty(), item.poster.is_none(), "{}", item.id);
+        }
+        let resumed = running_item(&Pc { running: Some(5), ..pc() }, "com.limelight", 0);
+        assert!(resumed.poster.as_deref().is_some_and(|p| p.starts_with("https://gaming-pc:47990/api/covers/0#")), "{:?}", resumed.poster);
+        assert_eq!(resumed.sent_with_pictures().get("Authorization"), Some(&basic));
+        // A changed password leaves the address the same, so the kept picture still stands.
+        drop(tv);
+        let tv = sdk::testing::Host::of::<Moonlight>();
+        tv.set("hosts", "gaming-pc").set("username", "me").set("password", "another");
+        tv.answer("http://gaming-pc:47989/serverinfo?uniqueid=0123456789ABCDEF", STATUS).answer("https://gaming-pc:47990/api/apps", APPS);
+        let again = Moonlight::refresh(&RefreshContext::default()).unwrap();
+        let desktop_again = again.iter().find(|i| i.id == desktop.id).unwrap();
+        assert_eq!(desktop_again.poster, desktop.poster);
+        assert_ne!(desktop_again.picture_headers, desktop.picture_headers);
     }
 
     #[test]

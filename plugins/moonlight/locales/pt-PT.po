@@ -120,3 +120,8 @@ msgstr "Inacessível por este nome"
 #: src/lib.rs
 msgid "Not answering"
 msgstr "Sem resposta"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "Jogos em {pc}"
