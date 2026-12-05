@@ -3,7 +3,7 @@
 //! their page in the Stremio app; search asks Cinemeta, so a title found here opens there too.
 //! Sign-in is a code entered on the phone at link.stremio.com, or an email and password.
 
-use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
+use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
@@ -18,10 +18,16 @@ const OWNER_KEY: &str = "auth_for";
 const LINK_KEY: &str = "link_code";
 const META_KEY: &str = "meta_v2";
 const NEW_EPISODES_KEY: &str = "new_episodes";
+/// The episode each show's new-episode tile last showed. Only a refresh writes it.
+const NEW_SHOWN_KEY: &str = "new_shown";
+/// The episode each show was marked as watched through in Lounge. Only `told` writes it.
+const NEW_SEEN_KEY: &str = "new_seen";
 const RESUME_ITEMS: usize = 24;
 const LIBRARY_ITEMS: usize = 60;
 /// Most shows asked about for new episodes, Stremio's own number.
 const NEW_EPISODE_SHOWS: usize = 100;
+/// Most episodes kept for each show between answers about new episodes.
+const NEW_EPISODES_KEPT: usize = 5;
 /// How long the last answer about new episodes serves; Stremio asks about as often.
 const NEW_EPISODES_EVERY_MS: i64 = 6 * 3_600_000;
 /// How long a sign-in code is shown before a new one is made.
@@ -83,8 +89,41 @@ impl sdk::Plugin for Stremio {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
+    }
+
+    /// A new-episode tile marked as watched is noted here only, so the next refresh moves on
+    /// to the episode after it. Nothing is sent to Stremio.
+    fn told(told: &[Told]) -> Result<(), String> {
+        let shown: BTreeMap<String, Seen> = kv_json(NEW_SHOWN_KEY).unwrap_or_default();
+        let mut seen: BTreeMap<String, Seen> = kv_json(NEW_SEEN_KEY).unwrap_or_default();
+        let mut noted = false;
+        for done in told.iter().filter(|done| done.what == Deed::Watched) {
+            let Some(show) = done.item.strip_prefix("new:") else { continue };
+            let Some(episode) = shown.get(show) else {
+                sdk::info!("{} was marked, but no refresh has shown it since", done.item);
+                continue;
+            };
+            // A bare time would stand for every episode of that release.
+            if episode.video.is_empty() {
+                sdk::info!("{} was marked, but the episode it showed is not known; it is noted once a refresh has run", done.item);
+                continue;
+            }
+            if seen.get(show).is_none_or(|was| was.place() < episode.place()) {
+                seen.insert(show.to_string(), episode.clone());
+            }
+            noted = true;
+        }
+        if noted {
+            while seen.len() > NEW_EPISODE_SHOWS {
+                let Some(oldest) = seen.iter().min_by(|(_, a), (_, b)| a.place().cmp(&b.place())).map(|(id, _)| id.clone()) else { break };
+                seen.remove(&oldest);
+            }
+            host::kv_set(NEW_SEEN_KEY, serde_json::to_string(&seen).unwrap_or_default().as_bytes());
+        }
+        Ok(())
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
@@ -111,14 +150,18 @@ impl sdk::Plugin for Stremio {
             let mut shows: Vec<&LibraryItem> = library.iter().filter(|it| it.wants_new_episodes() && !watching.iter().any(|w| w.id == it.id)).collect();
             shows.sort_by_key(|it| std::cmp::Reverse(it.modified_ms()));
             shows.truncate(NEW_EPISODE_SHOWS);
-            match NewEpisodes::for_shows(&shows, ctx.now_ms) {
+            let seen: BTreeMap<String, Seen> = kv_json(NEW_SEEN_KEY).unwrap_or_default();
+            match NewEpisodes::for_shows(&shows, &seen, ctx.now_ms) {
                 Ok(latest) => {
+                    let mut shown = BTreeMap::new();
                     for it in &shows {
-                        if let Some(item) = latest.item_for(it, ctx.now_ms) {
+                        if let Some((item, video)) = latest.item_for(it, &seen, ctx.now_ms) {
+                            shown.insert(it.id.clone(), Seen::of(video));
                             items.push(item);
                             fresh += 1;
                         }
                     }
+                    host::kv_set(NEW_SHOWN_KEY, serde_json::to_string(&shown).unwrap_or_default().as_bytes());
                 }
                 // What is already gathered is worth more than the new episodes that did not come.
                 Err(e) => sdk::warn!("new episodes: {e}"),
@@ -416,7 +459,7 @@ fn instruction(code: &str) -> String {
         // Translators: the step to take once link.stremio.com is open on the phone.
         after: Some(t!("Sign in to Stremio on that page.")),
         watch: true,
-        code_key: None,
+        code_key: Some(LINK_KEY.into()),
     })
 }
 
@@ -702,6 +745,15 @@ impl MetaCache {
     }
 }
 
+/// FNV-1a, a short stable hash.
+fn fnv(text: &str) -> u64 {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+}
+
+fn kv_json<T: serde::de::DeserializeOwned>(key: &str) -> Option<T> {
+    host::kv_get(key).and_then(|v| serde_json::from_slice(&v).ok())
+}
+
 /// Saves `value` under `key` when it fits the store's limit for one value, and otherwise
 /// drops it, since a value too large would end the whole refresh.
 fn save_within_limit<T: Serialize>(key: &str, value: &T) {
@@ -751,68 +803,137 @@ pub struct NewEpisodes {
     latest: HashMap<String, Vec<NewVideo>>,
 }
 
+/// An episode of a show, as a new-episode tile showed it and as it was marked.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(from = "StoredSeen")]
+struct Seen {
+    video: String,
+    released_ms: i64,
+    season: Option<u32>,
+    episode: Option<u32>,
+}
+
+/// A mark as kept, or as a bare release time, which stands for every episode of that release.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum StoredSeen {
+    Episode { video: String, released_ms: i64, season: Option<u32>, episode: Option<u32> },
+    Release(i64),
+}
+
+impl From<StoredSeen> for Seen {
+    fn from(stored: StoredSeen) -> Seen {
+        match stored {
+            StoredSeen::Episode { video, released_ms, season, episode } => Seen { video, released_ms, season, episode },
+            StoredSeen::Release(released_ms) => Seen { video: String::new(), released_ms, season: Some(u32::MAX), episode: Some(u32::MAX) },
+        }
+    }
+}
+
+impl Seen {
+    fn of(v: &NewVideo) -> Seen {
+        Seen { video: v.id.clone(), released_ms: v.released_ms, season: v.season, episode: v.episode }
+    }
+
+    fn place(&self) -> (i64, u32, u32, &str) {
+        (self.released_ms, self.season.unwrap_or(0), self.episode.unwrap_or(0), &self.video)
+    }
+}
+
+impl NewVideo {
+    /// Where the episode comes in the order tiles show them: by release, then by number, then
+    /// by id.
+    fn place(&self) -> (i64, u32, u32, &str) {
+        (self.released_ms, self.season.unwrap_or(0), self.episode.unwrap_or(0), &self.id)
+    }
+}
+
 impl NewEpisodes {
-    fn for_shows(shows: &[&LibraryItem], now_ms: i64) -> Result<NewEpisodes, String> {
-        let ids: Vec<String> = shows.iter().map(|it| it.id.clone()).collect();
+    fn for_shows(shows: &[&LibraryItem], seen: &BTreeMap<String, Seen>, now_ms: i64) -> Result<NewEpisodes, String> {
+        // Sorted, so watching a show, which moves it to the front, does not ask again.
+        let mut ids: Vec<String> = shows.iter().map(|it| it.id.clone()).collect();
+        ids.sort();
         if ids.is_empty() {
             return Ok(NewEpisodes::default());
         }
-        if let Some(kept) = host::kv_get(NEW_EPISODES_KEY).and_then(|v| serde_json::from_slice::<NewEpisodes>(&v).ok())
-            && kept.ids == ids
-            && now_ms - kept.fetched_ms < NEW_EPISODES_EVERY_MS
-        {
-            return Ok(kept);
+        let mut in_date = host::kv_get(NEW_EPISODES_KEY)
+            .and_then(|v| serde_json::from_slice::<NewEpisodes>(&v).ok())
+            .filter(|kept| kept.ids == ids && now_ms - kept.fetched_ms < NEW_EPISODES_EVERY_MS);
+        if let Some(kept) = in_date {
+            if !kept.marked_past_all(seen) {
+                return Ok(kept);
+            }
+            in_date = Some(kept);
         }
         let url = format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds={}.json", ids.iter().map(|id| encode_component(id)).collect::<Vec<_>>().join(","));
-        let r = sdk::fetch_online("Cinemeta", &HttpRequest::get(&url))?;
-        if !r.ok() {
-            return Err(format!("HTTP {}", r.status));
-        }
-        let a: LastVideosAnswer = serde_json::from_str(&r.body).map_err(|e| format!("unexpected answer: {e}"))?;
+        let answer = sdk::fetch_online("Cinemeta", &HttpRequest::get(&url)).and_then(|r| if r.ok() { Ok(r.body) } else { Err(format!("HTTP {}", r.status)) });
+        let a: LastVideosAnswer = match answer.and_then(|body| serde_json::from_str(&body).map_err(|e| format!("unexpected answer: {e}"))) {
+            Ok(a) => a,
+            // Only the marked show waits for the next answer.
+            Err(e) => match in_date {
+                Some(kept) => {
+                    sdk::warn!("new episodes past a mark: {e}");
+                    return Ok(kept);
+                }
+                None => return Err(e),
+            },
+        };
         let mut fresh = NewEpisodes { fetched_ms: now_ms, ids, latest: HashMap::new() };
         for m in a.metas_detailed.into_iter().filter(|m| !m.id.is_empty()) {
             // Nothing is new for a show never watched.
             let Some(since_ms) = shows.iter().find(|it| it.id == m.id).and_then(|it| it.last_watched_ms()) else { continue };
-            fresh.latest.insert(m.id, latest_videos(m.videos, since_ms, now_ms + NEW_EPISODES_EVERY_MS));
+            let videos = latest_videos(m.videos, since_ms, seen.get(&m.id), now_ms + NEW_EPISODES_EVERY_MS);
+            fresh.latest.insert(m.id, videos);
         }
         save_within_limit(NEW_EPISODES_KEY, &fresh);
         Ok(fresh)
     }
 
-    /// The first episode out since the show was last watched, as an up-next tile.
-    fn item_for(&self, it: &LibraryItem, now_ms: i64) -> Option<Item> {
-        let last_watched = it.last_watched_ms()?;
-        let video = self.latest.get(&it.id)?.iter().find(|v| v.released_ms > last_watched && v.released_ms <= now_ms)?;
-        Some(Item {
+    /// Whether a show's marks have passed every episode kept for it while it kept the most it
+    /// can, so more may follow.
+    fn marked_past_all(&self, seen: &BTreeMap<String, Seen>) -> bool {
+        seen.iter().any(|(id, mark)| self.latest.get(id).is_some_and(|videos| videos.len() >= NEW_EPISODES_KEPT && videos.last().is_some_and(|last| mark.place() >= last.place())))
+    }
+
+    /// The first episode out since the show was last watched and after the one marked, as an
+    /// up-next tile, with that episode.
+    fn item_for(&self, it: &LibraryItem, seen: &BTreeMap<String, Seen>, now_ms: i64) -> Option<(Item, &NewVideo)> {
+        let since_ms = it.last_watched_ms()?;
+        let mark = seen.get(&it.id);
+        let video = self.latest.get(&it.id)?.iter().find(|v| v.released_ms > since_ms && v.released_ms <= now_ms && mark.is_none_or(|m| v.place() > m.place()))?;
+        let item = Item {
             id: format!("new:{}", it.id),
             kind: ItemKind::Resume,
             title: it.name.clone(),
             subtitle: Some(video.title.clone()).filter(|t| !t.is_empty()),
             season: video.season.map(|s| s.to_string()),
             episode: video.episode.map(|e| e.to_string()),
-            last_used_ms: Some(video.released_ms),
+            // Lounge's mark holds while the id and this time are the same, so episodes of one
+            // release are set apart by their own ids, within a few minutes.
+            last_used_ms: Some(video.released_ms + (fnv(&video.id) % 600_000) as i64),
             added_ms: Some(video.released_ms),
             is_new: sdk::new_this_week(Some(video.released_ms), now_ms),
             poster: it.poster(),
             thumbnail: video.thumbnail.clone(),
             action: open(&it.kind, &it.id, Some(&video.id), &it.name),
             ..Default::default()
-        })
+        };
+        Some((item, video))
     }
 }
 
-/// A show's first few dated episodes out after `since_ms` and by `until_ms`, specials left out,
-/// oldest first: all it takes to know what came out since it was last watched. Episodes
-/// scheduled for later wait for the next answer.
-fn latest_videos(videos: Vec<CinemetaVideo>, since_ms: i64, until_ms: i64) -> Vec<NewVideo> {
+/// A show's first few dated episodes out after `since_ms`, after the one marked and by
+/// `until_ms`, specials left out, in the order tiles show them: all it takes to know what came
+/// out since it was last watched. Episodes scheduled for later wait for the next answer.
+fn latest_videos(videos: Vec<CinemetaVideo>, since_ms: i64, mark: Option<&Seen>, until_ms: i64) -> Vec<NewVideo> {
     let mut videos: Vec<NewVideo> = videos
         .into_iter()
         .filter(|v| v.season.unwrap_or(1) > 0)
         .filter_map(|v| Some(NewVideo { released_ms: v.released_ms()?, title: v.title(), id: v.id, season: v.season, episode: v.episode, thumbnail: v.thumbnail }))
-        .filter(|v| v.released_ms > since_ms && v.released_ms <= until_ms)
+        .filter(|v| v.released_ms > since_ms && v.released_ms <= until_ms && mark.is_none_or(|m| v.place() > m.place()))
         .collect();
-    videos.sort_by_key(|v| v.released_ms);
-    videos.truncate(5);
+    videos.sort_by(|a, b| a.place().cmp(&b.place()));
+    videos.truncate(NEW_EPISODES_KEPT);
     videos
 }
 
@@ -1061,21 +1182,23 @@ mod tests {
         let since = it.last_watched_ms().unwrap();
         let mut latest = NewEpisodes::default();
         for m in a.metas_detailed {
-            latest.latest.insert(m.id, latest_videos(m.videos, since, now + NEW_EPISODES_EVERY_MS));
+            latest.latest.insert(m.id, latest_videos(m.videos, since, None, now + NEW_EPISODES_EVERY_MS));
         }
         assert_eq!(latest.latest["tt1"].iter().map(|v| v.id.as_str()).collect::<Vec<_>>(), ["tt1:1:2"]);
-        let item = latest.item_for(it, now).unwrap();
+        let item = latest.item_for(it, &BTreeMap::new(), now).unwrap().0;
         assert_eq!(item.id, "new:tt1");
         assert_eq!(item.kind, ItemKind::Resume);
         assert_eq!(item.subtitle.as_deref(), Some("Fresh"));
         assert_eq!((item.season.as_deref(), item.episode.as_deref()), (Some("1"), Some("2")));
         assert_eq!((item.position_ms, item.progress), (None, None));
-        assert_eq!(item.last_used_ms, parse_iso8601("2026-10-15T00:00:00Z"));
+        let released = parse_iso8601("2026-10-15T00:00:00Z").unwrap();
+        assert_eq!(item.added_ms, Some(released));
+        assert!(item.last_used_ms.is_some_and(|at| (released..released + 1_000_000).contains(&at)));
         assert!(item.is_new);
         assert_eq!(item.thumbnail.as_deref(), Some("https://t/2.jpg"));
         assert!(item.action.view.unwrap().contains("/tt1/tt1%3A1%3A2#"));
         let caught_up = &library(r#"[{"_id":"tt1","name":"Show","type":"series","removed":false,"temp":false,"state":{"lastWatched":"2026-10-16T00:00:00Z"}}]"#)[0];
-        assert!(latest.item_for(caught_up, now).is_none());
+        assert!(latest.item_for(caught_up, &BTreeMap::new(), now).is_none());
 
         // Mid-season, the weeks already scheduled do not push out the episode that is out.
         let weekly: Vec<String> = ["2026-10-15", "2026-10-22", "2026-10-29", "2026-11-05", "2026-11-12", "2026-11-19", "2026-11-26"]
@@ -1084,8 +1207,157 @@ mod tests {
             .map(|(i, day)| format!(r#"{{"id":"tt1:1:{n}","season":1,"episode":{n},"released":"{day}T00:00:00Z"}}"#, n = i + 2))
             .collect();
         let videos: Vec<CinemetaVideo> = serde_json::from_str(&format!("[{}]", weekly.join(","))).unwrap();
-        let kept = latest_videos(videos, since, now + NEW_EPISODES_EVERY_MS);
+        let kept = latest_videos(videos, since, None, now + NEW_EPISODES_EVERY_MS);
         assert_eq!(kept.iter().map(|v| v.id.as_str()).collect::<Vec<_>>(), ["tt1:1:2"]);
+    }
+
+    fn show(id: &str, last_watched: &str) -> LibraryItem {
+        library(&format!(r#"[{{"_id":"{id}","name":"Show {id}","type":"series","removed":false,"temp":false,"state":{{"lastWatched":"{last_watched}"}}}}]"#)).remove(0)
+    }
+
+    #[test]
+    fn the_shows_asked_about_are_compared_in_a_fixed_order() {
+        let tv = sdk::testing::Host::of::<Stremio>();
+        let now = parse_iso8601("2026-10-20T00:00:00Z").unwrap();
+        tv.at(now);
+        tv.answer(&format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds=tt1,tt2.json"), r#"{"metasDetailed":[]}"#);
+        let (a, b) = (show("tt1", "2026-10-01T00:00:00Z"), show("tt2", "2026-10-02T00:00:00Z"));
+        NewEpisodes::for_shows(&[&b, &a], &BTreeMap::new(), now).unwrap();
+        NewEpisodes::for_shows(&[&a, &b], &BTreeMap::new(), now + 60_000).unwrap();
+        assert_eq!(tv.requests().len(), 1);
+    }
+
+    /// A TV signed in to Stremio with one show, last watched on 10 October, whose episodes
+    /// Cinemeta lists as `videos`. It is 20 October.
+    fn one_show(videos: &str) -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Stremio>();
+        tv.at(parse_iso8601("2026-10-20T00:00:00Z").unwrap()).set("library", "false");
+        tv.keep(OWNER_KEY, LINKED).keep(KEY_KEY, "k");
+        let library = r#"{"result":[{"_id":"tt1","name":"Show","type":"series","removed":false,"temp":false,"_mtime":"2026-10-10T00:00:00Z","state":{"lastWatched":"2026-10-10T00:00:00Z"}}]}"#;
+        tv.answer_with("POST", &format!("{API}/datastoreGet"), sdk::HttpResponse { status: 200, body: library.into(), ..Default::default() });
+        tv.answer(&format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds=tt1.json"), &format!(r#"{{"metasDetailed":[{{"id":"tt1","videos":{videos}}}]}}"#));
+        tv
+    }
+
+    fn new_tile() -> Option<Item> {
+        <Stremio as sdk::Plugin>::refresh(&RefreshContext { now_ms: host::now_ms(), ..Default::default() }).unwrap().into_iter().find(|it| it.id == "new:tt1")
+    }
+
+    fn mark_new_tile() {
+        <Stremio as sdk::Plugin>::told(&[Told { what: Deed::Watched, item: "new:tt1".into() }]).unwrap();
+    }
+
+    #[test]
+    fn a_new_episode_marked_as_watched_gives_way_to_the_next() {
+        let tv = one_show(
+            r#"[{"id":"tt1:1:2","name":"Two","season":1,"episode":2,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:1:3","name":"Three","season":1,"episode":3,"released":"2026-10-17T00:00:00Z"}]"#,
+        );
+        let (tile, marked) = (new_tile, mark_new_tile);
+
+        let first = tile().unwrap();
+        assert_eq!(first.subtitle.as_deref(), Some("Two"));
+        marked();
+        let second = tile().unwrap();
+        assert_eq!(second.subtitle.as_deref(), Some("Three"));
+        // Lounge's own mark stands for the same id and time only, so this tile is shown.
+        assert_ne!(second.last_used_ms, first.last_used_ms);
+        marked();
+        assert!(tile().is_none());
+        // Only the episodes' list was asked for; nothing was sent to Stremio.
+        assert!(tv.requests().iter().all(|r| r.url.ends_with("/datastoreGet") || r.url.contains("last-videos")));
+    }
+
+    #[test]
+    fn a_season_out_at_once_is_marked_one_episode_at_a_time() {
+        let _tv = one_show(
+            r#"[{"id":"tt1:1:3","name":"Three","season":1,"episode":3,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:1:1","name":"One","season":1,"episode":1,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:1:2","name":"Two","season":1,"episode":2,"released":"2026-10-15T00:00:00Z"}]"#,
+        );
+        let mut shown = Vec::new();
+        while let Some(tile) = new_tile() {
+            assert!(shown.len() < 3, "{shown:?}");
+            // Lounge's own mark on the one before would hide a tile of the same time.
+            assert!(shown.iter().all(|(_, at)| *at != tile.last_used_ms));
+            shown.push((tile.subtitle.unwrap(), tile.last_used_ms));
+            mark_new_tile();
+        }
+        assert_eq!(shown.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["One", "Two", "Three"]);
+    }
+
+    #[test]
+    fn a_refetch_after_a_mark_that_fails_keeps_the_other_shows() {
+        let tv = sdk::testing::Host::of::<Stremio>();
+        tv.at(parse_iso8601("2026-10-20T00:00:00Z").unwrap()).set("library", "false");
+        tv.keep(OWNER_KEY, LINKED).keep(KEY_KEY, "k");
+        let show = |id: &str| format!(r#"{{"_id":"{id}","name":"Show {id}","type":"series","removed":false,"temp":false,"_mtime":"2026-10-10T00:00:00Z","state":{{"lastWatched":"2026-10-10T00:00:00Z"}}}}"#);
+        let library = format!(r#"{{"result":[{},{}]}}"#, show("tt1"), show("tt2"));
+        tv.answer_with("POST", &format!("{API}/datastoreGet"), sdk::HttpResponse { status: 200, body: library, ..Default::default() });
+        let six: Vec<String> = (1..=6).map(|n| format!(r#"{{"id":"tt1:1:{n}","name":"E{n}","season":1,"episode":{n},"released":"2026-10-1{n}T00:00:00Z"}}"#)).collect();
+        let url = format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds=tt1,tt2.json");
+        // The first answer is good; every one after it fails.
+        tv.answer(&url, &format!(r#"{{"metasDetailed":[{{"id":"tt1","videos":[{}]}},{{"id":"tt2","videos":[{{"id":"tt2:1:1","name":"Other","season":1,"episode":1,"released":"2026-10-12T00:00:00Z"}}]}}]}}"#, six.join(",")));
+        tv.fail("GET", &url, "no answer");
+        let tiles = || <Stremio as sdk::Plugin>::refresh(&RefreshContext { now_ms: host::now_ms(), ..Default::default() }).unwrap().into_iter().filter(|it| it.id.starts_with("new:")).map(|it| (it.id, it.subtitle.unwrap_or_default())).collect::<Vec<_>>();
+        for n in 1..=5 {
+            assert!(tiles().contains(&("new:tt1".to_string(), format!("E{n}"))));
+            <Stremio as sdk::Plugin>::told(&[Told { what: Deed::Watched, item: "new:tt1".into() }]).unwrap();
+        }
+        assert_eq!(tiles(), [("new:tt2".to_string(), "Other".to_string())]);
+        assert_eq!(tv.requests().iter().filter(|r| r.url == url).count(), 2);
+    }
+
+    #[test]
+    fn episodes_of_one_place_are_told_apart_by_their_ids() {
+        let _tv = one_show(
+            r#"[{"id":"tt1:b","name":"B","released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:a","name":"A","released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:c","name":"C","season":1,"episode":1,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:d","name":"D","season":1,"episode":1,"released":"2026-10-15T00:00:00Z"}]"#,
+        );
+        let mut shown = Vec::new();
+        while let Some(tile) = new_tile() {
+            assert!(shown.len() < 4, "{shown:?}");
+            assert!(shown.iter().all(|(_, at)| *at != tile.last_used_ms));
+            shown.push((tile.subtitle.unwrap(), tile.last_used_ms));
+            mark_new_tile();
+        }
+        assert_eq!(shown.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>(), ["A", "B", "C", "D"]);
+    }
+
+    #[test]
+    fn a_mark_on_a_tile_kept_as_a_bare_time_waits_for_a_refresh() {
+        let tv = sdk::testing::Host::of::<Stremio>();
+        tv.keep(NEW_SHOWN_KEY, format!(r#"{{"tt1":{}}}"#, parse_iso8601("2026-10-15T00:00:00Z").unwrap()));
+        mark_new_tile();
+        assert!(tv.kept(NEW_SEEN_KEY).is_none());
+        assert!(tv.logs().iter().any(|l| l.contains("new:tt1 was marked, but the episode it showed is not known")), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_mark_kept_as_a_release_time_still_reads() {
+        let _tv = one_show(
+            r#"[{"id":"tt1:1:1","name":"One","season":1,"episode":1,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:1:2","name":"Two","season":1,"episode":2,"released":"2026-10-15T00:00:00Z"},
+                {"id":"tt1:1:3","name":"Three","season":1,"episode":3,"released":"2026-10-16T00:00:00Z"}]"#,
+        );
+        host::kv_set(NEW_SEEN_KEY, format!(r#"{{"tt1":{}}}"#, parse_iso8601("2026-10-15T00:00:00Z").unwrap()).as_bytes());
+        assert_eq!(new_tile().unwrap().subtitle.as_deref(), Some("Three"));
+    }
+
+    #[test]
+    fn marks_past_every_episode_kept_ask_cinemeta_again() {
+        let videos: Vec<String> = (1..=7).map(|n| format!(r#"{{"id":"tt1:1:{n}","name":"E{n}","season":1,"episode":{n},"released":"2026-10-1{n}T00:00:00Z"}}"#)).collect();
+        let tv = one_show(&format!("[{}]", videos.join(",")));
+        let asked = || tv.requests().iter().filter(|r| r.url.contains("last-videos")).count();
+        for n in 1..=5 {
+            assert_eq!(new_tile().unwrap().subtitle, Some(format!("E{n}")));
+            mark_new_tile();
+        }
+        assert_eq!(asked(), 1);
+        assert_eq!(new_tile().unwrap().subtitle.as_deref(), Some("E6"));
+        assert_eq!(asked(), 2);
     }
 
     #[test]
