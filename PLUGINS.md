@@ -203,7 +203,9 @@ impl sdk::Plugin for Mine {
 sdk::export_plugin!(Mine);
 ```
 
-`run` fetches live by default; [Testing without a TV](#testing-without-a-tv) has its flags.
+`run` fetches live by default; [Testing without a TV](#testing-without-a-tv) has its flags. A
+crate made by `new` from a release after 0.9.8 starts with one test, which `cargo test` runs on
+this computer.
 
 `lgp-tool build` writes the signed bundle, `my_plugin.lgp`, beside `Cargo.toml` and sends it
 nowhere. That file is the plugin: give it to anyone, and they install it from the phone. With

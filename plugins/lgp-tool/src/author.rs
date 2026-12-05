@@ -81,6 +81,25 @@ fn tile(id: &str, title: &str, subtitle: &str) -> Item {
 sdk::export_plugin!(Mine);
 "#;
 
+/// The test a new crate starts with, for an SDK that has `sdk::testing`.
+const LIB_TEST: &str = r#"
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sdk::Plugin;
+
+    /// `cargo test` runs this on your computer, with a stand-in for the TV.
+    #[test]
+    fn a_refresh_brings_two_tiles() {
+        let tv = sdk::testing::Host::of::<Mine>();
+        tv.at(1_767_225_600_000);
+        let items = Mine::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.len(), 2);
+        assert_eq!(tv.logs(), ["info: refreshed at 1767225600000"]);
+    }
+}
+"#;
+
 pub fn new(args: &[String]) -> Result<(), String> {
     let folder = Path::new(args.first().filter(|a| !a.starts_with("--")).ok_or(USAGE)?);
     let package = folder.file_name().and_then(|n| n.to_str()).unwrap_or_default();
@@ -107,11 +126,23 @@ pub fn new(args: &[String]) -> Result<(), String> {
         std::fs::create_dir_all(path.parent().unwrap_or(folder)).and_then(|()| std::fs::write(&path, text)).map_err(|e| format!("{}: {e}", path.display()))
     };
     write("Cargo.toml", CARGO_TOML.replace("@PACKAGE@", package).replace("@SDK@", &sdk))?;
-    write("src/lib.rs", LIB_RS.replace("@ID@", &format!("{id:?}")).replace("@NAME@", &format!("{name:?}")).replace("@ROW_TITLE@", &format!("{:?}", format!("From {name}"))))?;
+    // The SDK at the tool's own release is the one a crate takes unless a folder is named.
+    let tested = flag(args, "--sdk").is_some() || has_test_host(env!("CARGO_PKG_VERSION"));
+    let lib_rs = LIB_RS.replace("@ID@", &format!("{id:?}")).replace("@NAME@", &format!("{name:?}")).replace("@ROW_TITLE@", &format!("{:?}", format!("From {name}")));
+    write("src/lib.rs", if tested { lib_rs + LIB_TEST } else { lib_rs })?;
     write(".gitignore", "target/\n*.lgp\n".into())?;
     println!("Made {name} in {}, with the id {id}. The id names the plugin on a TV for good, so choose your own in src/lib.rs before you share it.", folder.display());
     println!("\n  cd {}\n  lgp-tool run        build it and print what it would put on the TV\n  lgp-tool install    build it, sign it and send it to your TV", folder.display());
+    if tested {
+        println!("  cargo test          run the test it starts with on this computer");
+    }
     Ok(())
+}
+
+/// Whether the SDK released as `version` has `sdk::testing`. The releases up to 0.9.8 do not.
+fn has_test_host(version: &str) -> bool {
+    let mut numbers = version.split('.').map(|part| part.parse::<u32>().unwrap_or(0));
+    [numbers.next().unwrap_or(0), numbers.next().unwrap_or(0), numbers.next().unwrap_or(0)] > [0, 9, 8]
 }
 
 /// "my-plugin" as a name to show: "My plugin".
@@ -720,6 +751,12 @@ impl Tvs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_starter_test_waits_for_an_sdk_that_can_run_it() {
+        assert_eq!(["0.9.8", "0.9", "0.4.3", ""].map(has_test_host), [false; 4]);
+        assert_eq!(["0.9.9", "0.10.0", "1.0.0", "0.9.10"].map(has_test_host), [true; 4]);
+    }
 
     #[test]
     fn a_tv_s_address_is_read_however_it_was_copied() {

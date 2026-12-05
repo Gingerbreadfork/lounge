@@ -47,6 +47,16 @@ fn a_new_plugin_builds_runs_bundles_and_installs() {
     let (verified, said) = tool(dir.path(), &["inspect", "first-plugin/first_plugin.lgp"]);
     assert!(verified && said.contains("signature ok") && said.contains("First \\\"plugin\\\""), "{said}");
 
+    // The test the crate starts with passes on this computer.
+    let tested = Command::new("cargo")
+        .args(["test", "--quiet"])
+        .current_dir(dir.path().join("first-plugin"))
+        .env("CARGO_TARGET_DIR", Path::new(env!("CARGO_TARGET_TMPDIR")).join("new-plugin"))
+        .output()
+        .unwrap();
+    assert!(tested.status.success(), "{}{}", String::from_utf8_lossy(&tested.stdout), String::from_utf8_lossy(&tested.stderr));
+    assert!(String::from_utf8_lossy(&tested.stdout).contains("1 passed"), "{}", String::from_utf8_lossy(&tested.stdout));
+
     // A folder that is there is never written over.
     assert!(!tool(dir.path(), &["new", "first-plugin"]).0);
 
