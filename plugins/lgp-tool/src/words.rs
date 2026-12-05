@@ -154,7 +154,7 @@ fn raw_string(src: &[u8], i: usize) -> Option<usize> {
         return None;
     }
     let hashes = src[i + 1..].iter().take_while(|b| **b == b'#').count();
-    (hashes <= 10 && src.get(i + 1 + hashes) == Some(&b'"')).then_some(hashes)
+    (hashes <= 255 && src.get(i + 1 + hashes) == Some(&b'"')).then_some(hashes)
 }
 
 /// The index after the raw string with `hashes` hashes that opens at `i`, and where its text ends.
@@ -511,7 +511,12 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
                 // stays. It takes the other's translation when it has none, to be looked at.
                 Some(had) if done.obsolete != had.1.obsolete => {
                     let (live, kept) = if done.obsolete { (had.1.clone(), done) } else { (done, had.1.clone()) };
-                    had.1 = if translated(&live) || !translated(&kept) { live } else { Entry { forms: kept.forms, plural: kept.plural, fuzzy: true, ..live } };
+                    had.1 = if translated(&live) || !translated(&kept) {
+                        live
+                    } else {
+                        let comments = live.comments.iter().chain(kept.comments.iter().filter(|said| !live.comments.contains(said))).cloned().collect();
+                        Entry { forms: kept.forms, fuzzy: true, comments, ..live }
+                    };
                 }
                 Some(had) => had.1 = done,
                 None => entries.push((key, done)),
@@ -525,15 +530,10 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
             field.clear();
             continue;
         }
-        let entry = entry.get_or_insert_with(Entry::default);
-        if let Some(kept) = line.strip_prefix("#~").filter(|kept| !kept.starts_with('|')) {
-            // Each line of an obsolete entry stands behind this mark.
-            entry.obsolete = true;
-            line = kept.trim();
-            if line.is_empty() {
-                continue;
-            }
-        } else if line.starts_with('#') {
+        // Each line of an obsolete entry stands behind this mark. Anything else behind it is a note.
+        let kept = line.strip_prefix("#~").map(str::trim).filter(|kept| kept.starts_with('"') || kept.starts_with("msg"));
+        if kept.is_none() && line.starts_with('#') {
+            let entry = entry.get_or_insert_with(Entry::default);
             if line.starts_with("#,") && line.contains("fuzzy") {
                 entry.fuzzy = true;
             } else if line == "#" || line.starts_with("# ") {
@@ -541,6 +541,14 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
             }
             continue;
         }
+        // An entry in use and an obsolete one with no line between them are still two.
+        if entry.as_ref().is_some_and(|open| open.obsolete != kept.is_some() && !field.is_empty()) {
+            close(&mut entry);
+            field.clear();
+        }
+        let entry = entry.get_or_insert_with(Entry::default);
+        entry.obsolete = kept.is_some();
+        line = kept.unwrap_or(line);
         if !line.starts_with('"') {
             let (keyword, rest) = line.split_once(' ').unwrap_or((line, ""));
             field = keyword.to_string();
@@ -698,12 +706,18 @@ struct Crate {
     catalogs: Vec<String>,
 }
 
+/// The Rust files under `dir`. A hidden file or folder is passed over, and so is a link to a
+/// folder, which may lead back up.
 fn rust_files(dir: &Path, found: &mut Vec<PathBuf>) {
     for file in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = file.path();
-        if path.is_dir() {
+        let Ok(kind) = file.file_type() else { continue };
+        if file.file_name().to_string_lossy().starts_with('.') {
+            continue;
+        }
+        if kind.is_dir() {
             rust_files(&path, found);
-        } else if path.extension().is_some_and(|ext| ext == "rs") {
+        } else if path.extension().is_some_and(|ext| ext == "rs") && path.is_file() {
             found.push(path);
         }
     }
@@ -754,7 +768,9 @@ fn sync(folder: &Path, add: &[String]) -> Result<(), String> {
         // A catalog keeps the comment lines it opens with: its title and any credits.
         let mut title: Vec<&str> = old.lines().map(str::trim).take_while(|line| *line == "#" || line.starts_with("# ")).collect();
         let fresh = format!("# {}: {lang}", found.name);
-        if title.is_empty() {
+        // Comment lines over the first text are that text's, and no title.
+        let headed = old.lines().map(str::trim).nth(title.len()) == Some("msgid \"\"");
+        if title.is_empty() || !headed {
             title = vec![&fresh, "#"];
         }
         std::fs::write(&path, write_po(&title.join("\n"), lang, &found.messages, &read_po(&old))).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -925,6 +941,9 @@ mod tests {
         assert_eq!(texts("fn f() { t!(\"é"), [plain("é")]);
         assert!(messages_in("fn f() { t!(\"caf\\", "src/lib.rs").unwrap_err().contains("an escape that names no character"));
         assert!(declared(&[("src/lib.rs".into(), "impl P for M { sdk::locales!(\"é".into())]).is_err());
+        // A raw string may have many hashes, and the text after it is still found.
+        let hashes = "#".repeat(40);
+        assert_eq!(texts(&format!("fn f() {{ let s = r{hashes}\"a\"b\"{hashes}; t!(\"After many\"); }}")), [plain("After many")]);
         // A macro may be called with any of the three brackets.
         assert_eq!(texts("fn f() { t![\"Square\"]; t!{\"Curly\"}; }"), [plain("Square"), plain("Curly")]);
     }
@@ -994,6 +1013,9 @@ mod tests {
             let read = read_po(both);
             assert_eq!((read.len(), read[0].1.forms.clone(), read[0].1.fuzzy, read[0].1.obsolete), (1, vec!["Ix".to_string()], true, false), "{both}");
         }
+        // It stays plain or counted as it was, and has the comments of both.
+        let read = read_po("# of the one in use\nmsgid \"X\"\nmsgstr \"\"\n\n# of the old one\n#~ msgid \"X\"\n#~ msgid_plural \"Xs\"\n#~ msgstr[0] \"Ix\"\n#~ msgstr[1] \"Ixe\"\n");
+        assert_eq!((read[0].1.plural.clone(), read[0].1.comments.clone()), (None, vec!["# of the one in use".to_string(), "# of the old one".to_string()]));
         // An entry that was never translated is not worth keeping.
         assert!(!write_po("# mine: ru\n#", "ru", &[], &read_po(&empty)).contains("#~"));
     }
@@ -1058,6 +1080,16 @@ mod tests {
         assert!(check(&folder).unwrap_err().contains("de.po"));
         assert_eq!(std::fs::read(&path).unwrap(), latin);
         std::fs::write(&path, &before).unwrap();
+        // An entry in use straight after an obsolete one is read as itself, and a note behind
+        // the mark on an entry in use leaves it in use.
+        let read = read_po("#~ msgid \"A\"\n#~ msgstr \"a\"\nmsgid \"B\"\nmsgstr \"b\"\n\n#~ todo\nmsgid \"C\"\nmsgstr \"c\"\n");
+        assert_eq!(read.iter().map(|(key, entry)| (key.1.as_str(), entry.forms[0].as_str(), entry.obsolete)).collect::<Vec<_>>(), [("A", "a", true), ("B", "b", false), ("C", "c", false)]);
+        // A translator's comment over the first text of a catalog with no title stays that text's.
+        let commented = format!("# checked by Olga\n{}", std::fs::read_to_string(&path).unwrap().split_once("\n\n").unwrap().1);
+        std::fs::write(&path, commented).unwrap();
+        sync(&folder, &[]).unwrap();
+        let titled = std::fs::read_to_string(&path).unwrap();
+        assert!(titled.starts_with("# mine: de\n#\nmsgid \"\"\n") && titled.matches("# checked by Olga").count() == 1, "{titled}");
         // A catalog with no title that opens with an obsolete entry gets one, and the entry once.
         let headless = format!("#~ msgid \"Old\"\n#~ msgstr \"Alt\"\n\n{}", std::fs::read_to_string(&path).unwrap().split_once("\n\n").unwrap().1);
         std::fs::write(&path, headless).unwrap();
@@ -1078,6 +1110,13 @@ mod tests {
         let found = open(&folder).unwrap();
         assert_eq!(found.messages.iter().map(|m| (m.text.as_str(), m.files[0].as_str())).collect::<Vec<_>>(), [("two\nlines joined", "src/lib.rs"), ("Deep", "src/lib/deep.rs")]);
         assert_eq!(found.messages[0].notes, ["a note."]);
+        // A hidden file, a link that leads nowhere and a link back up are all passed over.
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink("nowhere", folder.join("src/.#lib.rs")).unwrap();
+            std::os::unix::fs::symlink("..", folder.join("src/up")).unwrap();
+            assert_eq!(open(&folder).unwrap().messages.len(), 2);
+        }
         // A catalog under a name that is no language's tag stops the run.
         std::fs::write(folder.join("locales/not a tag.po"), "").unwrap();
         assert!(check(&folder).unwrap_err().contains("named by its language's tag"));
