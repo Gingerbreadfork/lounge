@@ -16,11 +16,14 @@ fn auth_header(device_id: &str) -> String {
     format!("MediaBrowser Client=\"Lounge\", Device=\"Android TV\", DeviceId=\"{device_id}\", Version=\"{}\"", env!("CARGO_PKG_VERSION"))
 }
 
-/// This TV's device id, made the first time and kept; the clock is the only thing that differs
-/// between two TVs a plugin can read.
+/// This TV's device id, made the first time from the TV's chance and kept as it is, since the
+/// sign-in was made with it. A Lounge with no chance to give gets one from the clock.
 fn device_id() -> String {
     host::kv_get_string("device_id").unwrap_or_else(|| {
-        let id = format!("lounge-{:x}", host::now_ms());
+        let id = match host::random() {
+            Some(bytes) => format!("lounge-{}", bytes[..16].iter().map(|b| format!("{b:02x}")).collect::<String>()),
+            None => format!("lounge-{:x}", host::now_ms()),
+        };
         host::kv_set("device_id", id.as_bytes());
         id
     })
@@ -157,14 +160,22 @@ impl sdk::Plugin for Emby {
         Ok(items)
     }
 
+    /// A search uses the sign-in a refresh left and never makes, renews or forgets one. Without a
+    /// good one it finds nothing, and the next refresh signs in again.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
-        let session = Session::connect()?;
-        let found: ItemsResponse = session.get_json(&format!(
+        let Ok(session) = Session::kept() else { return Ok(Vec::new()) };
+        let path = format!(
             "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={}&Fields=Overview,Genres,SeriesInfo",
             session.user_id,
             url_encode(query),
             limit.clamp(1, 50)
-        ))?;
+        );
+        let answer = sdk::fetch_from("Emby", &session.server, &session.request(&path))?;
+        if answer.status == 401 {
+            sdk::warn!("the kept sign-in was refused at search; the next refresh signs in again");
+            return Ok(Vec::new());
+        }
+        let found: ItemsResponse = session.read_json(&path, answer)?;
         Ok(found.items.iter().map(|it| session.latest_item(it)).collect())
     }
 }
@@ -446,6 +457,11 @@ impl Session {
 
     fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
         let r = sdk::fetch_from("Emby", &self.server, &self.request(path))?;
+        self.read_json(path, r)
+    }
+
+    /// The server's answer to `path`, read as JSON.
+    fn read_json<T: serde::de::DeserializeOwned>(&self, path: &str, r: sdk::HttpResponse) -> Result<T, String> {
         if !r.ok() {
             sdk::warn!("HTTP {} for {path}", r.status);
             return Err(sdk::answered_error("Emby", &self.server, r.status));
@@ -495,6 +511,16 @@ impl Session {
         format!("{}/emby/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg", self.server)
     }
 
+    /// The item's poster: an episode's is its show's, and anything else's only where the server
+    /// says it has one. Emby's reference gives no way to ask for the tag of an episode's show, so
+    /// that one is not checked.
+    fn poster(&self, it: &MediaItem) -> Option<String> {
+        match it.series_id.as_deref().filter(|_| it.kind == "Episode") {
+            Some(series) => Some(self.image(series, "Primary", "maxHeight=600")),
+            None => it.image_tags.contains_key("Primary").then(|| self.image(&it.id, "Primary", "maxHeight=600")),
+        }
+    }
+
     /// The token as the TV sends it with an item's pictures, which are all on this server. It
     /// stays out of the addresses, so a new token does not download every picture again.
     fn picture_headers(&self, poster: &Option<String>, thumbnail: &Option<String>) -> std::collections::BTreeMap<String, String> {
@@ -519,17 +545,12 @@ impl Session {
             (Some(p), Some(d)) if d > 0 => Some((p as f32 / d as f32).clamp(0.0, 1.0)),
             _ => None,
         };
-        let (poster, thumbnail) = if is_episode {
-            (
-                it.series_id.as_ref().map(|s| self.image(s, "Primary", "maxHeight=600")),
-                Some(self.image(&it.id, "Primary", "maxWidth=960")),
-            )
+        let thumbnail = if is_episode {
+            it.image_tags.contains_key("Primary").then(|| self.image(&it.id, "Primary", "maxWidth=960"))
         } else {
-            (
-                it.image_tags.contains_key("Primary").then(|| self.image(&it.id, "Primary", "maxHeight=600")),
-                (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
-            )
+            (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280"))
         };
+        let poster = self.poster(it);
         it.told(Item {
             id: format!("resume:{}", it.id),
             kind: ItemKind::Resume,
@@ -568,7 +589,7 @@ impl Session {
 
     fn latest_item(&self, it: &MediaItem) -> Item {
         let is_episode = it.kind == "Episode";
-        let poster = Some(self.image(if is_episode { it.series_id.as_deref().unwrap_or(&it.id) } else { &it.id }, "Primary", "maxHeight=600"));
+        let poster = self.poster(it);
         let thumbnail = (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280"));
         it.told(Item {
             id: format!("latest:{}", it.id),
@@ -980,7 +1001,7 @@ mod tests {
     fn the_token_goes_with_the_pictures_and_not_in_their_addresses() {
         let s = Session { server: "http://emby:8096".into(), token: "secret-token".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ImageTags":{"Primary":"x"},"BackdropImageTags":["y"]}"#).unwrap();
-        let episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesId":"s1"}"#).unwrap();
+        let episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesId":"s1","ImageTags":{"Primary":"t"}}"#).unwrap();
         for item in [s.latest_item(&film), s.resume_item(&film), s.favourite_item(&film, 1), s.resume_item(&episode)] {
             let pictures = [item.poster.as_deref(), item.thumbnail.as_deref()];
             assert!(pictures.iter().all(Option::is_some), "{}", item.id);
@@ -993,14 +1014,95 @@ mod tests {
         assert!(item.picture_headers.is_empty());
     }
 
+    fn search_url(term: &str) -> String {
+        format!("http://emby:8096/emby/Users/u/Items?searchTerm={term}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    }
+
     #[test]
     fn search_results_carry_the_token_for_their_pictures() {
         let tv = signed_in_before();
-        tv.answer("http://emby:8096/emby/Users/u", "{}");
-        tv.answer("http://emby:8096/emby/Users/u/Items?searchTerm=bloom&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo", r#"{"Items":[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]}"#);
+        tv.keep("device_id", "tv-1");
+        tv.answer(&search_url("bloom"), r#"{"Items":[{"Id":"m1","Name":"Static Bloom","Type":"Movie","ImageTags":{"Primary":"x"}}]}"#);
         let found = <Emby as sdk::Plugin>::search("bloom", 5).unwrap();
         assert!(!found[0].poster.as_deref().unwrap().contains("kept"));
         assert_eq!(found[0].sent_with_pictures().get("X-Emby-Token").map(String::as_str), Some("kept"));
+        // The search is one fetch, made with the kept sign-in.
+        let sent = tv.requests();
+        assert_eq!(sent.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [search_url("bloom").as_str()]);
+        assert_eq!(sent[0].headers.get("X-Emby-Authorization").map(String::as_str), Some(format!("{}, Token=\"kept\"", auth_header("tv-1")).as_str()));
+    }
+
+    #[test]
+    fn a_search_with_a_refused_sign_in_finds_nothing_and_leaves_the_sign_in_to_the_refresh() {
+        let tv = signed_in_before();
+        tv.keep("device_id", "tv-1");
+        tv.answer_with("GET", &search_url("bloom"), sdk::HttpResponse { status: 401, ..Default::default() });
+        assert_eq!(<Emby as sdk::Plugin>::search("bloom", 5).unwrap().len(), 0);
+        assert_eq!(tv.requests().iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [search_url("bloom").as_str()]);
+        assert_eq!((tv.kept("token"), tv.kept("user_id")), (Some(b"kept".to_vec()), Some(b"u".to_vec())));
+        // A server having a bad moment is an error, and the sign-in is kept all the same.
+        tv.answer_with("GET", &search_url("bear"), sdk::HttpResponse { status: 503, ..Default::default() });
+        assert!(<Emby as sdk::Plugin>::search("bear", 5).is_err());
+        assert_eq!(tv.kept("token"), Some(b"kept".to_vec()));
+        assert!(!signed_in_anew(&tv));
+        drop(tv);
+
+        // Without a kept sign-in a search asks nothing and does not sign in.
+        let tv = sdk::testing::Host::of::<Emby>();
+        tv.set("server", "http://emby:8096").set("username", "ann").set("password", "pw");
+        assert_eq!(<Emby as sdk::Plugin>::search("bloom", 5).unwrap().len(), 0);
+        assert!(tv.requests().is_empty());
+        assert_eq!(tv.kept("token"), None);
+    }
+
+    #[test]
+    fn an_item_has_no_picture_where_the_server_has_none() {
+        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let bare_film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Bare","Type":"Movie","ImageTags":{}}"#).unwrap();
+        let bare_episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"Bare","Type":"Episode"}"#).unwrap();
+        for item in [s.latest_item(&bare_film), s.favourite_item(&bare_film, 1), s.resume_item(&bare_film), s.latest_item(&bare_episode), s.resume_item(&bare_episode)] {
+            assert_eq!((item.poster.as_deref(), item.thumbnail.as_deref()), (None, None), "{}", item.id);
+            assert!(item.picture_headers.is_empty(), "{}", item.id);
+        }
+        let film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Film","Type":"Movie","ImageTags":{"Primary":"x"}}"#).unwrap();
+        let episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"One","Type":"Episode","SeriesId":"s1","ImageTags":{"Primary":"z"}}"#).unwrap();
+        for item in [s.latest_item(&film), s.favourite_item(&film, 1), s.resume_item(&film)] {
+            assert_eq!(item.poster.as_deref(), Some("http://emby:8096/emby/Items/m1/Images/Primary?maxHeight=600&quality=90&format=jpg"), "{}", item.id);
+        }
+        for item in [s.latest_item(&episode), s.resume_item(&episode)] {
+            assert_eq!(item.poster.as_deref(), Some("http://emby:8096/emby/Items/s1/Images/Primary?maxHeight=600&quality=90&format=jpg"), "{}", item.id);
+        }
+        assert_eq!(s.resume_item(&episode).thumbnail.as_deref(), Some("http://emby:8096/emby/Items/e1/Images/Primary?maxWidth=960&quality=90&format=jpg"));
+        // An episode of a show has the show's poster without the server naming its tag, and a
+        // still only where it has one of its own.
+        let untagged: MediaItem = serde_json::from_str(r#"{"Id":"e2","Name":"Two","Type":"Episode","SeriesId":"s1"}"#).unwrap();
+        for item in [s.latest_item(&untagged), s.resume_item(&untagged)] {
+            assert_eq!(item.poster.as_deref(), Some("http://emby:8096/emby/Items/s1/Images/Primary?maxHeight=600&quality=90&format=jpg"), "{}", item.id);
+        }
+        assert_eq!(s.resume_item(&untagged).thumbnail, None);
+    }
+
+    #[test]
+    fn a_device_id_comes_from_the_tvs_chance_and_one_kept_stays() {
+        let tv = sdk::testing::Host::of::<Emby>();
+        tv.at(1_767_225_600_000);
+        let id = device_id();
+        let hex = id.strip_prefix("lounge-").unwrap();
+        assert!(hex.len() == 32 && hex.bytes().all(|b| b.is_ascii_hexdigit()), "{id}");
+        assert_eq!(tv.kept("device_id"), Some(id.clone().into_bytes()));
+        assert_eq!(device_id(), id);
+        drop(tv);
+
+        // An id made before is used as it is, so the sign-in made with it stays good.
+        let tv = sdk::testing::Host::of::<Emby>();
+        tv.keep("device_id", "lounge-19b7a1c2d3e");
+        assert_eq!(device_id(), "lounge-19b7a1c2d3e");
+        drop(tv);
+
+        // A Lounge with no chance to give still gets an id.
+        let tv = sdk::testing::Host::of::<Emby>();
+        tv.lounge(None).at(1_767_225_600_000);
+        assert_eq!(device_id(), format!("lounge-{:x}", 1_767_225_600_000i64));
     }
 
     #[test]
@@ -1079,7 +1181,7 @@ mod tests {
         let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":4,
-                 "RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000,"LastPlayedDate":"2026-10-18T12:00:00Z"}}"#,
+                 "ImageTags":{"Primary":"t"},"RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000,"LastPlayedDate":"2026-10-18T12:00:00Z"}}"#,
         )
         .unwrap();
         let item = s.resume_item(&it);
