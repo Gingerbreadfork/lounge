@@ -1,6 +1,7 @@
 //! Immich photos: the pictures in an album shared from Immich become the screensaver. A shared
-//! link needs no account on the TV, and its key lets the launcher fetch the pictures without
-//! headers, which is what the artwork pipeline needs.
+//! link needs no account on the TV, which fetches each picture with the link's key in its
+//! address. Immich asks for a link's password only when the link itself is read, so the
+//! password is in no picture's address.
 use lounge_plugin_sdk::{self as sdk, host, mark, t, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, SettingKind, SettingSpec};
 use serde::Deserialize;
 use std::collections::HashSet;
@@ -83,7 +84,7 @@ impl sdk::Plugin for Immich {
                 title: album.clone(),
                 subtitle: p.taken_ms.map(|t| month_year(t + p.local_offset_ms)),
                 added_ms: p.taken_ms,
-                thumbnail: Some(format!("{base}/api/assets/{}/thumbnail?size=preview&{auth}", p.id)),
+                thumbnail: Some(format!("{base}/api/assets/{}/thumbnail?size=preview&{name}", p.id)),
                 framed: p.framed,
                 weight: (count - i) as i32,
                 ..Default::default()
@@ -384,6 +385,7 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdk::Plugin;
 
     #[test]
     fn links_split_into_server_and_key() {
@@ -456,6 +458,33 @@ mod tests {
         assert!(refusal(r#"{"message":"Invalid share key","statusCode":401}"#).starts_with("Immich does not know this link"));
         assert!(refusal("<html>").starts_with("Immich refused the link"));
         assert_eq!(answer("https://photos.example.com", 502, String::new()).unwrap_err(), "Immich at photos.example.com answered with error 502. Check the server, then try again.");
+    }
+
+    const LINK: &str = r#"{"album": {"id": "al1", "albumName": "Summer", "assets": [{"id": "a1", "type": "IMAGE", "fileCreatedAt": "2025-10-03T10:00:00.000Z"}]}, "assets": []}"#;
+
+    #[test]
+    fn a_wallpapers_address_names_the_link_and_never_its_password() {
+        let tv = sdk::testing::Host::of::<Immich>();
+        tv.set("link", "https://photos.example.com/share/AbC123").set("password", "p w");
+        tv.answer_with("POST", "https://photos.example.com/api/shared-links/login?key=AbC123", sdk::HttpResponse { status: 201, body: LINK.into(), ..Default::default() });
+        let items = Immich::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.len(), 1);
+        // The key is in the address, so it goes along when the server sends the TV elsewhere.
+        assert_eq!(items[0].thumbnail.as_deref(), Some("https://photos.example.com/api/assets/a1/thumbnail?size=preview&key=AbC123"));
+        assert!(items[0].picture_headers.is_empty());
+        // The password went once, in the body of the sign-in, and in no address.
+        let requests = tv.requests();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].body.as_deref(), Some(r#"{"password":"p w"}"#));
+    }
+
+    #[test]
+    fn a_custom_address_names_its_slug_in_each_picture_s_address() {
+        let tv = sdk::testing::Host::of::<Immich>();
+        tv.set("link", "https://photos.example.com/s/summer-2025");
+        tv.answer("https://photos.example.com/api/shared-links/me?slug=summer-2025", LINK);
+        let items = Immich::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items[0].thumbnail.as_deref(), Some("https://photos.example.com/api/assets/a1/thumbnail?size=preview&slug=summer-2025"));
     }
 
     #[test]
