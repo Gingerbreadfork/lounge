@@ -563,37 +563,46 @@ know too and the next refresh does not bring it back. Implement `told`:
 
 ```rust
 fn told(told: &[Told]) -> Result<(), String> {
+    let mut failed = Vec::new();
     for done in told {
-        match done.what {
-            Deed::Watched => mark_watched(&done.item)?,
-            Deed::Unwatched => mark_unwatched(&done.item)?,
-            _ => {}
+        let passed_on = match done.what {
+            Deed::Watched => mark_watched(&done.item),
+            Deed::Hidden => hide(&done.item),
+            Deed::Shown => show(&done.item),
+            _ => Ok(()),
+        };
+        if let Err(why) = passed_on {
+            failed.push(format!("{}: {why}", done.item));
         }
     }
-    Ok(())
+    if failed.is_empty() { Ok(()) } else { Err(failed.join("; ")) }
 }
 ```
 
 Each entry's `item` is the item's `id` exactly as you published it, so give items ids the
 service knows, such as its own id for an episode. Its `what` is `Deed::Watched` for Mark as
-watched, `Deed::Hidden` for Hide, and `Deed::Unwatched` or `Deed::Shown` when either is taken
-back; one a later Lounge adds reads as `Deed::Unknown`, so end the match with a case that does
-nothing. A showing again may name an item you no longer publish.
+watched, `Deed::Hidden` for Hide and `Deed::Shown` for an item shown again. `Deed::Unwatched`
+is for a mark taken off, which no screen of Lounge offers at present, and one a later Lounge
+adds reads as `Deed::Unknown`, so end the match with a case that does nothing. A showing again
+may name an item you no longer publish, or one that was hidden while the plugin was off and so
+was never told of.
 
 A plugin is told of its own items and no other, only while it is on, whether the press was on
 the TV or the phone. A mark takes a title out of Continue watching wherever it comes from, but
-word of it goes to the plugin whose tile was marked, and to another plugin only for the very
-same episode: the same title, season and episode, each of them given. A film is only itself.
-Resetting the layout or restoring a backup tells nobody, and neither does a mark that lapses
-because the title was watched some more.
+word of it goes to the plugin whose tile was marked, and to another plugin only for the same
+episode: the same title, season and episode, each of them given, and not two years that
+differ. A film is only itself. Two shows of one name are told apart by their year alone, so
+give an episode its show's `year`. Resetting the layout or restoring a backup tells nobody,
+and neither does a mark that lapses because the title was watched some more.
 
-What was done since the plugin was last told arrives in one call, oldest first, with only the
-latest word for each item: a mark taken back before anyone was told is told as taken back. At
-most 100 wait at a time, and the plugin's log says when more were left out. `told` runs on a
-thread of its own with the time and the fetches of a `resolve`, so no press waits for the
-service. An error it returns goes to the plugin's log and is shown nowhere, and the word is not
-sent again. A refresh may run at the same time, so the two do not rewrite one key of the store
-between them. The plugin's page tells the person that the plugin is told what they mark as
+What was done since the plugin was last told arrives in one call, oldest first, with one entry
+for an item's mark and one for its hiding at most. A thing done and taken back while its word
+waited is not told at all. At most 100 wait at a time, and the plugin's log says when more were
+left out. `told` has the time and the fetches of a `resolve`, and runs apart from presses and
+from every other plugin, so nothing waits for your service. An error it returns goes to the
+plugin's log and is shown nowhere, and the word is not sent again, so try each entry before
+giving up on the call. A refresh may run at the same time: do not have the two rewrite one key
+of the store. The plugin's page tells the person that the plugin is told what they mark as
 watched or hide. Lounge 0.9.8 and older tell a plugin nothing.
 
 ## Answering Ask AI
@@ -910,7 +919,7 @@ no longer asks for it.
 | Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet`, `told` and the manifest |
 | Fetches | 64 per call, 60 s of waiting in total, a request of 1 MB with its body as the plugin encodes it, an answer of 8 MB and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
 | Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat`, `told` and the manifest |
-| Told | 100 things done waiting for one plugin, the latest for each item |
+| Told | 100 things done waiting for one plugin, one for an item's mark and one for its hiding |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
 | Refresh | every 5 minutes at the soonest, or every 15 seconds with `refresh_seconds` on the home network |
 | Rows | 16 published per refresh, each id once; a title of 60 characters and an id of 64 bytes |

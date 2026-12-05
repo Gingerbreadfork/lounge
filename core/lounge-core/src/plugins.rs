@@ -182,6 +182,8 @@ pub(crate) struct PluginManager {
     /// What each plugin has yet to be told of, oldest first, and how much was left out since
     /// it was last told.
     untold: Mutex<HashMap<String, (Vec<Told>, usize)>>,
+    /// The plugins being told now, so each hears one batch at a time and in order.
+    telling: Mutex<HashSet<String>>,
     /// Each plugin's icon file once it has been looked for, and nothing for a plugin without one.
     icons: Mutex<HashMap<String, Option<String>>>,
     /// What each plugin waits on the person for, from its last refresh.
@@ -492,6 +494,7 @@ impl PluginManager {
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),
             untold: Mutex::new(HashMap::new()),
+            telling: Mutex::new(HashSet::new()),
             icons: Mutex::new(HashMap::new()),
             asks: Mutex::new(HashMap::new()),
             ask_watches: AtomicU64::new(0),
@@ -1028,18 +1031,25 @@ impl PluginManager {
     }
 
     /// Keeps word for a plugin of what the person did to one of its items, and has it told
-    /// soon. Word waiting for the same item is replaced, so the plugin hears how things stand.
+    /// soon. A thing done and taken back while the word waited is not told at all.
     fn keep_word(&self, plugin: &str, told: Told) {
         let mut untold = self.untold.lock();
         let (waiting, left_out) = untold.entry(plugin.to_string()).or_default();
         let fresh = waiting.is_empty() && *left_out == 0;
         // A mark and its taking back are one matter, and hiding and showing another.
         let matter = |deed: Deed| matches!(deed, Deed::Watched | Deed::Unwatched);
-        waiting.retain(|earlier| earlier.item != told.item || matter(earlier.what) != matter(told.what));
-        if waiting.len() >= MAX_UNTOLD {
-            *left_out += 1;
-        } else {
-            waiting.push(told);
+        let earlier = waiting.iter().position(|earlier| earlier.item == told.item && matter(earlier.what) == matter(told.what));
+        let undone = earlier.is_some_and(|at| waiting[at].what != told.what);
+        if let Some(at) = earlier {
+            waiting.remove(at);
+        }
+        // The plugin never heard the first half, so the second would tell it of a change that never was.
+        if !undone {
+            if waiting.len() >= MAX_UNTOLD {
+                *left_out += 1;
+            } else {
+                waiting.push(told);
+            }
         }
         if fresh {
             let _ = self.call(PluginJob::Told(plugin.to_string()));
@@ -1310,6 +1320,24 @@ fn prune_art_dir(dir: &Path, ready: &[ReadyItem], since: std::time::SystemTime) 
 
 /// Most things done that wait to be passed on to one plugin.
 const MAX_UNTOLD: usize = 100;
+
+/// Tells a plugin what waits for it, batch after batch, until nothing does.
+fn pass_word(inner: &Inner, plugin: &str) {
+    loop {
+        // A plugin turned off or removed since is told nothing.
+        let entry = inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled && p.manifest.told).cloned();
+        match entry {
+            Some(entry) => inner.plugins.told(&entry),
+            None => inner.plugins.forget_word(plugin),
+        }
+        // Word that came meanwhile found this plugin busy, so it is looked for before letting go.
+        let mut telling = inner.plugins.telling.lock();
+        if !inner.plugins.untold.lock().contains_key(plugin) {
+            telling.remove(plugin);
+            return;
+        }
+    }
+}
 
 /// Has a plugin told of what the person did to the item with this id on the home, when the
 /// item is one that plugin published and its manifest asks to be told. A showing again is
@@ -1644,11 +1672,20 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
             }
         }
         PluginJob::Told(plugin) => {
-            // A plugin turned off or removed since is told nothing.
-            let entry = inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled && p.manifest.told).cloned();
-            match entry {
-                Some(entry) => inner.plugins.told(&entry),
-                None => inner.plugins.forget_word(&plugin),
+            // Each plugin is told on a thread of its own, so one that waits on its service
+            // holds up no other. One already being told takes this word when it is done.
+            if !inner.plugins.telling.lock().insert(plugin.clone()) {
+                return;
+            }
+            let (own, named) = (Arc::clone(inner), plugin.clone());
+            let started = std::thread::Builder::new().name("lounge-plugin-told".into()).spawn(move || {
+                if crate::guarded("a plugin call", || pass_word(&own, &named)).is_none() {
+                    own.plugins.telling.lock().remove(&named);
+                }
+            });
+            if started.is_err() {
+                inner.plugins.telling.lock().remove(&plugin);
+                inner.plugins.forget_word(&plugin);
             }
         }
         PluginJob::Resolve { plugin, action, reply } => {
@@ -2595,10 +2632,13 @@ mod tests {
         for told in [word(Deed::Watched, "a"), word(Deed::Hidden, "a"), word(Deed::Hidden, "b"), word(Deed::Unwatched, "a"), word(Deed::Shown, "b"), word(Deed::Watched, "c")] {
             plugins.keep_word("p", told);
         }
-        // The mark on one and the hiding of another were taken back before anyone was told.
-        // Hiding and marking are two matters, so one item may have word of each.
+        // The mark on one and the hiding of another were taken back before anyone was told, so
+        // neither is told. Hiding and marking are two matters, so the hiding of the first stands.
         let waiting = plugins.untold.lock().get("p").cloned().unwrap();
-        assert_eq!(waiting.0, [word(Deed::Hidden, "a"), word(Deed::Unwatched, "a"), word(Deed::Shown, "b"), word(Deed::Watched, "c")]);
+        assert_eq!(waiting.0, [word(Deed::Hidden, "a"), word(Deed::Watched, "c")]);
+        // The same thing said twice waits once, at the end.
+        plugins.keep_word("p", word(Deed::Hidden, "a"));
+        assert_eq!(plugins.untold.lock().get("p").unwrap().0, [word(Deed::Watched, "c"), word(Deed::Hidden, "a")]);
         // Each plugin's word is its own.
         plugins.keep_word("q", word(Deed::Hidden, "a"));
         assert_eq!(plugins.untold.lock().get("q").map(|(told, _)| told.len()), Some(1));
@@ -2607,7 +2647,7 @@ mod tests {
             plugins.keep_word("p", word(Deed::Hidden, &format!("many{n}")));
         }
         let waiting = plugins.untold.lock().get("p").cloned().unwrap();
-        assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 9));
+        assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 7));
         plugins.forget_word("p");
         assert!(plugins.untold.lock().get("p").is_none());
     }

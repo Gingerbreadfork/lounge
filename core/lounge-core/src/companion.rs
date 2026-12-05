@@ -488,6 +488,9 @@ impl CompanionActions for CoreActions {
 
     fn set_layout(&self, patch: LayoutPatch) -> Result<LayoutDoc, String> {
         let inner = self.inner()?;
+        if patch.hidden.is_some() {
+            return Err(t!("That has changed since it was shown. Close this and open it again."));
+        }
         {
             let mut state = inner.state.lock();
             // Changed on a copy, so a layout that fails to save never takes effect.
@@ -495,9 +498,13 @@ impl CompanionActions for CoreActions {
             if let Some(order) = patch.row_order {
                 layout.row_order = order;
             }
-            // What this patch itself hides and shows, which is what a plugin is told of.
-            let hid: Vec<String> = patch.hide.into_iter().flatten().filter(|id| layout.hidden.insert(id.clone())).collect();
-            let showed: Vec<String> = patch.show.into_iter().flatten().filter(|id| layout.hidden.remove(id)).collect();
+            // What this patch itself hides and shows, which is what a plugin is told of. An id
+            // named both ways asks for nothing, and a plugin's item is hidden only while the
+            // home holds it, so no plugin hears of an item a phone made up.
+            let (hide, show) = (patch.hide.unwrap_or_default(), patch.show.unwrap_or_default());
+            let listed = |id: &String| !id.starts_with("plugin:") || state.graph.get(id).is_some();
+            let hid: Vec<String> = hide.iter().filter(|id| !show.contains(id) && listed(id)).filter(|id| layout.hidden.insert((*id).clone())).cloned().collect();
+            let showed: Vec<String> = show.iter().filter(|id| !hide.contains(id)).filter(|id| layout.hidden.remove(*id)).cloned().collect();
             if let Some(pins) = patch.pinned_apps {
                 layout.pinned_apps = pins;
             }
@@ -1342,6 +1349,20 @@ mod tests {
         let mut hidden = doc.hidden.clone();
         hidden.sort();
         assert_eq!(hidden, ["app:tv.other", "plugin:tv.example.tracker:show"]);
+
+        // An item the plugin never published cannot be hidden from the phone, so showing it
+        // again tells nobody, and an item named both ways is left as it is.
+        patch(&["plugin:tv.example.tracker:made-up"], &[]);
+        let doc = patch(&["plugin:tv.example.tracker:film"], &["plugin:tv.example.tracker:made-up", "plugin:tv.example.tracker:film"]);
+        assert!(!doc.hidden.iter().any(|id| id.ends_with(":made-up") || id.ends_with(":film")), "{:?}", doc.hidden);
+        // A page from before sends its whole list, and is asked to start over.
+        let stale = actions.set_layout(LayoutPatch { hidden: Some(Vec::new()), ..LayoutPatch::default() }).unwrap_err();
+        assert!(stale.contains("open it again"), "{stale}");
+        assert!(actions.layout().hidden.contains(&"plugin:tv.example.tracker:show".to_string()));
+        // Word of one more press arrives, and none of the three above came before it.
+        patch(&["plugin:tv.example.tracker:film"], &[]);
+        wait(4);
+        assert_eq!(told(), ["film hidden", "show hidden", "film shown", "film hidden"]);
     }
 
     #[test]

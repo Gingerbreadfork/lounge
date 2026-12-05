@@ -162,6 +162,9 @@ pub struct LayoutPatch {
     /// it is, so a page that is behind neither hides nor shows what it did not touch.
     pub hide: Option<Vec<String>>,
     pub show: Option<Vec<String>>,
+    /// The whole list of hidden items, which a page from before `hide` and `show` sends. It
+    /// is refused, since acting on part of such a patch would look like all of it was saved.
+    pub hidden: Option<Vec<String>>,
     pub pinned_apps: Option<Vec<String>>,
     pub stage_pins: Option<Vec<String>>,
     pub enabled_channels: Option<Vec<i64>>,

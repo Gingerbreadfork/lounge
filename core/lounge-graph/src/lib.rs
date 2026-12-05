@@ -592,15 +592,17 @@ impl Graph {
     }
 
     /// Whether `other` is `id` itself or another source's entry for the same episode: the
-    /// same title with the same season and episode, both of them given. A film, or anything
-    /// else with no episode to its name, is only itself.
+    /// same title with the same season and episode, both of them given, and no two years that
+    /// differ. A film, or anything else with no episode to its name, is only itself.
     fn same_thing(&self, id: &str, other: &str) -> bool {
         if id == other {
             return true;
         }
         let (Some(a), Some(b)) = (self.get(id), self.get(other)) else { return false };
         let episode = |it: &Item| it.season.clone().zip(it.episode.clone());
-        episode(a).is_some() && episode(a) == episode(b) && rank::normalise(&a.title) == rank::normalise(&b.title)
+        let year = |it: &Item| it.facts.as_ref().and_then(|facts| facts.year);
+        let years_agree = year(a).zip(year(b)).is_none_or(|(a, b)| a == b);
+        episode(a).is_some() && episode(a) == episode(b) && years_agree && rank::normalise(&a.title) == rank::normalise(&b.title)
     }
 
     /// The item and every other source's entry to continue the same title. The row shows one
@@ -1321,6 +1323,18 @@ mod tests {
         named.sort();
         assert_eq!(named, ["plugin:a:s1e3", "plugin:b:same"]);
         assert_eq!(g.layout.watched.len(), 3);
+        // The same title and episode from two years apart are two shows.
+        let aged = |id: &str, source: &str, year: i32| {
+            let mut it = resume(id, source, "The Office", Some(("1", "3")));
+            it.facts = Facts::kept(Some(year), &[], None, 4, 320);
+            it
+        };
+        g.replace_source("plugin:c", vec![aged("plugin:c:uk", "plugin:c", 2001)]);
+        g.replace_source("plugin:d", vec![aged("plugin:d:us", "plugin:d", 2005), resume("plugin:d:undated", "plugin:d", "The Office", Some(("1", "3")))]);
+        let mut named = g.mark_watched("plugin:c:uk");
+        named.sort();
+        assert_eq!(named, ["plugin:c:uk", "plugin:d:undated"]);
+        g.unmark_watched("plugin:c:uk");
         // A mark that stands is not named again, and a film is only itself.
         assert!(g.mark_watched("plugin:a:s1e3").is_empty());
         assert_eq!(g.mark_watched("plugin:a:film"), ["plugin:a:film"]);

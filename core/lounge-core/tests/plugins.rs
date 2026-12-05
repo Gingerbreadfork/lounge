@@ -1064,6 +1064,9 @@ fn a_choice_keeps_one_of_its_options_and_a_number_stays_within_its_bounds() {
 }
 
 /// A module that publishes `items` and answers `lg_told` with `told`.
+/// What `told_module` is given in place of an answer for a plugin that spins a long while first.
+const SLOW_TO_HEAR: &str = r#"{"ok":"slow"}"#;
+
 fn told_module(manifest: &str, items: &str, told: &str) -> Vec<u8> {
     let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ");
     let (m, i) = (format!(r#"{{"ok":{manifest}}}"#), format!(r#"{{"ok":{items}}}"#));
@@ -1083,7 +1086,14 @@ fn told_module(manifest: &str, items: &str, told: &str) -> Vec<u8> {
           (func (export "lg_free") (param i32 i32))
           (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const {mo}) (i64.const 32)) (i64.const {ml})))
           (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {io}) (i64.const 32)) (i64.const {il})))
-          (func (export "lg_told") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const {to}) (i64.const 32)) (i64.const {tl}))))"#,
+          (func (export "lg_told") (param i32 i32) (result i64)
+            (local $n i64)
+            (if (i32.const {slow})
+              (then (loop $spin
+                (local.set $n (i64.add (local.get $n) (i64.const 1)))
+                (br_if $spin (i64.lt_u (local.get $n) (i64.const 4000000000))))))
+            (i64.or (i64.shl (i64.const {to}) (i64.const 32)) (i64.const {tl}))))"#,
+        slow = (told == SLOW_TO_HEAR) as i32,
         me = esc(&m),
         ie = esc(&i),
         te = esc(told),
@@ -1166,6 +1176,41 @@ fn a_plugin_that_asks_is_told_what_the_person_did_to_its_own_items() {
     assert_eq!(told(refuses)[1..].iter().map(|line| line.split(',').next().unwrap()).collect::<Vec<_>>(), ["ep:9 unwatched", "film hidden"]);
     // Neither the one that did not ask nor the one with nothing to hear with has a line for it.
     assert!(told(unasked).is_empty() && told(deaf).is_empty());
+}
+
+#[test]
+fn a_plugin_slow_to_take_word_holds_up_no_other() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let items = r#"[{"id":"film","title":"Laura","row":"films","action":{"view":"x://2"}},{"id":"other","title":"Gilda","row":"films","action":{"view":"x://3"}}]"#;
+    let (slow, quick) = ("tv.lounge.slow", "tv.lounge.quick");
+    for (id, answer) in [(slow, SLOW_TO_HEAR), (quick, r#"{"ok":null}"#)] {
+        let manifest = format!(r#"{{"id":"{id}","name":"Tracker","version":"1","kinds":["content"],"fetch_hosts":[],"told":true,"rows":[{{"id":"films","title":"Films on Tracker"}}]}}"#);
+        core.install_plugin(signed(dir.path(), &manifest, &told_module(&manifest, items, answer)).to_string_lossy().into_owned(), false).unwrap();
+        core.set_plugin_enabled(id.into(), true);
+    }
+    wait_for("their rows", || core.snapshot().rows.iter().filter(|r| r.title == "Films on Tracker").count() == 2);
+    let told = |id: &str| core.plugin_log(id.into()).into_iter().filter(|line| line.contains("told: ")).count();
+
+    // The slow one is told first and is still at it when the quick one has heard twice.
+    let started = Instant::now();
+    core.command(lounge_core::LayoutCommand::HideItem { id: format!("plugin:{slow}:film") });
+    core.command(lounge_core::LayoutCommand::HideItem { id: format!("plugin:{quick}:film") });
+    wait_for("word to the quick one", || told(quick) == 1);
+    core.command(lounge_core::LayoutCommand::HideItem { id: format!("plugin:{quick}:other") });
+    wait_for("more word to the quick one", || told(quick) == 2);
+    assert!(started.elapsed() < Duration::from_secs(6), "{:?}", started.elapsed());
+    assert_eq!(told(slow), 0);
 }
 
 #[test]
