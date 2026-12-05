@@ -238,12 +238,12 @@ fn blank_comments(src: &str) -> (String, Vec<bool>) {
 /// which bytes are inside a string or a char.
 fn scanned(raw: &str) -> (String, Vec<bool>) {
     let (blanked, quoted) = blank_comments(raw);
-    (without_test_modules(&blanked), quoted)
+    (without_test_modules(&blanked, &quoted), quoted)
 }
 
-/// Rust source with each `#[cfg(test)] mod` turned to spaces, its comments blanked already.
-/// Tests are written in English and never shown.
-fn without_test_modules(src: &str) -> String {
+/// Rust source with each `#[cfg(test)] mod` turned to spaces, its comments blanked already
+/// and `quoted` saying which bytes are inside a string. Tests are written in English and never shown.
+fn without_test_modules(src: &str, quoted: &[bool]) -> String {
     let bytes = src.as_bytes();
     let mut out = bytes.to_vec();
     let space = |at: usize| bytes[at..].iter().take_while(|b| b.is_ascii_whitespace()).count();
@@ -251,7 +251,17 @@ fn without_test_modules(src: &str) -> String {
     let mut from = 0;
     while let Some(start) = bytes[from..].windows(MARK.len()).position(|w| w == MARK).map(|at| from + at) {
         from = start + MARK.len();
+        if quoted[start] {
+            continue;
+        }
         let mut i = from + space(from);
+        if bytes[i..].starts_with(b"pub") && !bytes.get(i + 3).is_some_and(|b| name_byte(*b)) {
+            i += 3 + space(i + 3);
+            if bytes.get(i) == Some(&b'(') {
+                i += bytes[i..].iter().position(|b| *b == b')').map_or(0, |at| at + 1);
+                i += space(i);
+            }
+        }
         if !bytes[i..].starts_with(b"mod") || space(i + 3) == 0 {
             continue;
         }
@@ -318,7 +328,9 @@ fn read_literal(src: &str, mut i: usize, at: &str) -> Result<Option<(String, usi
                 } else {
                     body[k + 2..].iter().take(if escape == 'u' { 4 } else { 2 }).collect()
                 };
-                let named = u32::from_str_radix(&digits, 16).ok().and_then(char::from_u32).filter(|_| !digits.is_empty());
+                // Rust lets underscores stand between the digits of a named character.
+                let hex = if braced { digits.replace('_', "") } else { digits.clone() };
+                let named = u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32).filter(|_| !hex.is_empty() && !digits.starts_with('_'));
                 out.push(named.ok_or_else(no_such)?);
                 k += 2 + digits.chars().count() + if braced { 2 } else { 0 };
             }
@@ -355,6 +367,10 @@ fn lifetime(src: &[u8], i: usize) -> bool {
 fn skip_argument(src: &[u8], mut i: usize) -> usize {
     let mut depth = 0;
     while i < src.len() {
+        if let Some((r, hashes)) = raw_opening(src, i) {
+            i = end_of_raw(src, r, hashes).0;
+            continue;
+        }
         match src[i] {
             b'\'' if lifetime(src, i) => i += 1,
             b'"' | b'\'' | b'`' => i = end_of_string(src, i),
@@ -497,42 +513,82 @@ fn unquote(quoted: &str) -> String {
     out
 }
 
-/// A catalog's entries, in the order they stand, each under its context and English.
+/// Whether an entry holds a translation in the forms it is written with: a plain one has one.
+fn translated(entry: &Entry) -> bool {
+    entry.forms.iter().take(if counted(entry) { usize::MAX } else { 1 }).any(|form| !form.is_empty())
+}
+
+/// Whether an entry is for a counted text, which has its forms in another shape than a plain one.
+fn counted(entry: &Entry) -> bool {
+    entry.plural.is_some()
+}
+
+/// A catalog's entries, each under its context and English, in the order they first stand.
+/// A text has at most one entry in use and one obsolete entry. The obsolete one is kept beside
+/// the one in use only when it holds a translation of the other shape.
 fn read_po(text: &str) -> Vec<(Key, Entry)> {
-    let mut entries: Vec<(Key, Entry)> = Vec::new();
+    let mut slots: Vec<(Key, Option<Entry>, Option<Entry>)> = Vec::new();
+    for entry in read_entries(text) {
+        let key = (entry.context.clone(), entry.id.clone());
+        let at = slots.iter().position(|(have, ..)| *have == key).unwrap_or_else(|| {
+            slots.push((key, None, None));
+            slots.len() - 1
+        });
+        let (_, live, kept) = &mut slots[at];
+        if !entry.obsolete {
+            *live = Some(entry);
+        } else if !kept.as_ref().is_some_and(translated) {
+            *kept = Some(entry);
+        }
+    }
+    let mut entries = Vec::new();
+    for (key, live, kept) in slots {
+        let (live, kept) = match (live, kept) {
+            (Some(live), Some(kept)) => (live, kept),
+            (live, kept) => {
+                entries.extend(live.or(kept).map(|entry| (key, entry)));
+                continue;
+            }
+        };
+        let twin = translated(&kept) && counted(&kept) != counted(&live);
+        // An entry in use with no translation takes the obsolete one's, to be looked at.
+        let live = if translated(&live) || !translated(&kept) {
+            live
+        } else {
+            let comments = live.comments.iter().chain(kept.comments.iter().filter(|said| !live.comments.contains(said))).cloned().collect();
+            Entry { forms: kept.forms.clone(), fuzzy: true, comments, ..live }
+        };
+        entries.push((key.clone(), live));
+        if twin {
+            entries.push((key, kept));
+        }
+    }
+    entries
+}
+
+/// A catalog's entries as the file has them, in the order they stand.
+fn read_entries(text: &str) -> Vec<Entry> {
+    let mut entries = Vec::new();
     let mut entry: Option<Entry> = None;
     let mut field = String::new();
-    let mut close = |entry: &mut Option<Entry>| {
-        if let Some(done) = entry.take().filter(|done| !done.id.is_empty()) {
-            let key = (done.context.clone(), done.id.clone());
-            let translated = |entry: &Entry| entry.forms.iter().any(|form| !form.is_empty());
-            match entries.iter_mut().find(|(have, _)| *have == key) {
-                // Of an entry in use and an obsolete one for the same text, the one in use
-                // stays. It takes the other's translation when it has none, to be looked at.
-                Some(had) if done.obsolete != had.1.obsolete => {
-                    let (live, kept) = if done.obsolete { (had.1.clone(), done) } else { (done, had.1.clone()) };
-                    had.1 = if translated(&live) || !translated(&kept) {
-                        live
-                    } else {
-                        let comments = live.comments.iter().chain(kept.comments.iter().filter(|said| !live.comments.contains(said))).cloned().collect();
-                        Entry { forms: kept.forms, fuzzy: true, comments, ..live }
-                    };
-                }
-                Some(had) => had.1 = done,
-                None => entries.push((key, done)),
-            }
-        }
+    let mut close = |entry: &mut Option<Entry>, field: &mut String| {
+        entries.extend(entry.take().filter(|done| !done.id.is_empty()));
+        field.clear();
     };
     for line in text.split('\n').chain([""]) {
         let mut line = line.trim();
         if line.is_empty() {
-            close(&mut entry);
-            field.clear();
+            close(&mut entry, &mut field);
             continue;
         }
         // Each line of an obsolete entry stands behind this mark. Anything else behind it is a note.
         let kept = line.strip_prefix("#~").map(str::trim).filter(|kept| kept.starts_with('"') || kept.starts_with("msg"));
         if kept.is_none() && line.starts_with('#') {
+            // A comment after an entry's lines opens the next entry, except one inside an
+            // obsolete entry before its msgstr.
+            if entry.as_ref().is_some_and(|open| !field.is_empty() && !(open.obsolete && !field.starts_with("msgstr"))) {
+                close(&mut entry, &mut field);
+            }
             let entry = entry.get_or_insert_with(Entry::default);
             if line.starts_with("#,") && line.contains("fuzzy") {
                 entry.fuzzy = true;
@@ -541,18 +597,19 @@ fn read_po(text: &str) -> Vec<(Key, Entry)> {
             }
             continue;
         }
-        // An entry in use and an obsolete one with no line between them are still two.
-        if entry.as_ref().is_some_and(|open| open.obsolete != kept.is_some() && !field.is_empty()) {
-            close(&mut entry);
-            field.clear();
+        line = kept.unwrap_or(line);
+        let keyword = (!line.starts_with('"')).then(|| line.split_once(' ').map_or(line, |(keyword, _)| keyword));
+        // An entry in use and an obsolete one with no line between them are still two, and so
+        // is a new msgctxt or msgid after a msgstr.
+        let switched = entry.as_ref().is_some_and(|open| open.obsolete != kept.is_some()) && !field.is_empty();
+        if switched || (field.starts_with("msgstr") && matches!(keyword, Some("msgctxt" | "msgid"))) {
+            close(&mut entry, &mut field);
         }
         let entry = entry.get_or_insert_with(Entry::default);
         entry.obsolete = kept.is_some();
-        line = kept.unwrap_or(line);
-        if !line.starts_with('"') {
-            let (keyword, rest) = line.split_once(' ').unwrap_or((line, ""));
+        if let Some(keyword) = keyword {
             field = keyword.to_string();
-            line = rest.trim();
+            line = line[keyword.len()..].trim();
         }
         let piece = unquote(line);
         match field.as_str() {
@@ -607,7 +664,7 @@ fn alike(a: &str, b: &str) -> f64 {
 fn nearest(message: &Message, gone: &[(Key, Entry)]) -> Option<usize> {
     let mut best = (None, 0.6);
     for (at, (key, entry)) in gone.iter().enumerate() {
-        if key.0 != message.context || entry.plural.is_none() != message.plural.is_none() || entry.forms.iter().all(String::is_empty) {
+        if key.0 != message.context || entry.plural.is_none() != message.plural.is_none() || !translated(entry) {
             continue;
         }
         let ratio = alike(&key.1, &message.text);
@@ -630,9 +687,15 @@ fn write_po(title: &str, lang: &str, messages: &[Message], old: &[(Key, Entry)])
         String::new(),
     ];
     let mut gone: Vec<(Key, Entry)> = old.iter().filter(|(key, _)| !messages.iter().any(|message| message.key() == *key)).cloned().collect();
+    let mut other_shape = Vec::new();
     for message in messages {
-        let had = match old.iter().find(|(key, _)| *key == message.key()) {
-            Some((_, entry)) => entry.clone(),
+        let same: Vec<&Entry> = old.iter().filter(|(key, _)| *key == message.key()).map(|(_, entry)| entry).collect();
+        let shaped = |entry: &&&Entry| translated(entry) && counted(entry) == message.plural.is_some();
+        // A translation made for the text's other shape is kept whole as an obsolete entry,
+        // so its forms come back when the shape does.
+        other_shape.extend(same.iter().find(|entry| translated(entry) && !shaped(entry)).map(|entry| Entry { obsolete: true, ..(*entry).clone() }));
+        let had = match same.iter().find(shaped).or(same.first()) {
+            Some(entry) => (*entry).clone(),
             // The English was edited: its old translation comes along, marked as needing a look.
             None => match nearest(message, &gone) {
                 Some(was) => Entry { fuzzy: true, ..gone.remove(was).1 },
@@ -662,7 +725,15 @@ fn write_po(title: &str, lang: &str, messages: &[Message], old: &[(Key, Entry)])
         out.push(String::new());
     }
     // A translation whose text is gone is kept as an obsolete entry, for the text coming back.
-    for (_, entry) in gone.iter().filter(|(_, entry)| entry.forms.iter().any(|form| !form.is_empty())) {
+    // Of a text kept in both shapes, the first that needs no look is kept.
+    let mut kept: Vec<&Entry> = Vec::new();
+    for (key, _) in &gone {
+        let best = gone.iter().filter(|(have, entry)| have == key && translated(entry)).map(|(_, entry)| entry).min_by_key(|entry| entry.fuzzy);
+        if let Some(best) = best.filter(|best| !kept.iter().any(|entry| std::ptr::eq(*entry, *best))) {
+            kept.push(best);
+        }
+    }
+    for entry in kept.into_iter().chain(&other_shape) {
         out.extend(entry.comments.iter().cloned());
         if entry.fuzzy {
             out.push("#, fuzzy".into());
@@ -765,11 +836,14 @@ fn sync(folder: &Path, add: &[String]) -> Result<(), String> {
     for lang in &languages {
         let path = found.locales.join(format!("{lang}.po"));
         let old = catalog(&path)?.unwrap_or_default();
-        // A catalog keeps the comment lines it opens with: its title and any credits.
-        let mut title: Vec<&str> = old.lines().map(str::trim).take_while(|line| *line == "#" || line.starts_with("# ")).collect();
+        // A catalog keeps the comment lines over its header: its title and any credits. A
+        // flag or a blank line may stand between them and the header.
+        let comment = |line: &&str| *line == "#" || line.starts_with("# ");
+        let top: Vec<&str> = old.lines().map(str::trim).take_while(|line| line.is_empty() || comment(line) || line.starts_with("#,")).collect();
+        let mut title: Vec<&str> = top.iter().copied().filter(comment).collect();
         let fresh = format!("# {}: {lang}", found.name);
         // Comment lines over the first text are that text's, and no title.
-        let headed = old.lines().map(str::trim).nth(title.len()) == Some("msgid \"\"");
+        let headed = old.lines().map(str::trim).nth(top.len()) == Some("msgid \"\"");
         if title.is_empty() || !headed {
             title = vec![&fresh, "#"];
         }
@@ -787,7 +861,8 @@ fn sync(folder: &Path, add: &[String]) -> Result<(), String> {
 /// error, so it is never taken for an empty one and written over.
 fn catalog(path: &Path) -> Result<Option<String>, String> {
     match std::fs::read_to_string(path) {
-        Ok(text) => Ok(Some(text)),
+        // A mark of byte order before the first line is no part of it.
+        Ok(text) => Ok(Some(text.strip_prefix('\u{feff}').map(str::to_string).unwrap_or(text))),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
     }
@@ -834,7 +909,9 @@ pub fn check(folder: &Path) -> Result<Checked, String> {
             problems.push(format!("{path}: sdk::locales! names it and it is not there; run lgp-tool words sync"));
             continue;
         };
-        let entries: Vec<(Key, Entry)> = read_po(&text).into_iter().filter(|(_, entry)| !entry.obsolete).collect();
+        // Entries as the file has them, with no translation taken from an obsolete one.
+        let all = read_entries(&text);
+        let entries: Vec<(Key, Entry)> = all.iter().filter(|entry| !entry.obsolete).map(|entry| ((entry.context.clone(), entry.id.clone()), entry.clone())).collect();
         for (key, _) in entries.iter().filter(|(key, _)| !found.messages.iter().any(|message| message.key() == *key)) {
             problems.push(format!("{path}: \"{}\" is no longer in the source; run lgp-tool words sync", key.1));
         }
@@ -849,7 +926,9 @@ pub fn check(folder: &Path) -> Result<Checked, String> {
             }
             let count = if message.plural.is_some() { plural_count(lang) } else { 1 };
             if entry.forms.len() != count || entry.forms.iter().any(String::is_empty) {
-                problems.push(format!("{path}: {} is not translated", named(message)));
+                let kept = !translated(entry) && all.iter().any(|old| old.obsolete && old.context == message.context && old.id == message.text && translated(old));
+                let hint = if kept { "; lgp-tool words sync brings back its old translation to look at" } else { "" };
+                problems.push(format!("{path}: {} is not translated{hint}", named(message)));
                 continue;
             }
             if entry.fuzzy {
@@ -946,6 +1025,73 @@ mod tests {
         assert_eq!(texts(&format!("fn f() {{ let s = r{hashes}\"a\"b\"{hashes}; t!(\"After many\"); }}")), [plain("After many")]);
         // A macro may be called with any of the three brackets.
         assert_eq!(texts("fn f() { t![\"Square\"]; t!{\"Curly\"}; }"), [plain("Square"), plain("Curly")]);
+        // A raw byte or C string ends at its first quote, whatever stands before it.
+        for prefix in ["br", "cr"] {
+            assert_eq!(texts(&format!("fn f() {{ let a = {prefix}\"\\\"; t!(\"After\"); }}")), [plain("After")], "{prefix}");
+        }
+        // A raw string in the count of tn! is passed over like any other.
+        assert_eq!(texts("fn f() { tn!(count(r\"\\\"), \"{n} a\", \"{n} as\"); }"), [(None, "{n} a".into(), Some("{n} as".into()))]);
+        // A test module's mark written inside a string marks nothing.
+        assert_eq!(texts("fn f() { let s = \"#[cfg(test)] mod x {\"; t!(\"A\"); } fn g() { t!(\"B\"); }"), [plain("A"), plain("B")]);
+        // A public test module is a test module too.
+        for vis in ["pub ", "pub(crate) ", "pub(super)"] {
+            assert_eq!(texts(&format!("#[cfg(test)] {vis}mod tests {{ fn g() {{ t!(\"in a test\"); }} }} fn h() {{ t!(\"After\"); }}")), [plain("After")], "{vis}");
+        }
+        // Digits in a named character may be split by underscores.
+        assert_eq!(texts("fn f() { t!(\"\\u{1_F600}\"); }"), [plain("\u{1F600}")]);
+    }
+
+    #[test]
+    fn a_catalog_is_read_as_gettext_reads_it() {
+        let read = |text: &str| read_po(text).into_iter().map(|(key, entry)| (key.1, entry.forms.join("|"), entry.fuzzy, entry.obsolete, entry.comments)).collect::<Vec<_>>();
+        let row = |id: &str, forms: &str, fuzzy: bool, obsolete: bool, comments: &[&str]| (id.to_string(), forms.to_string(), fuzzy, obsolete, comments.iter().map(|said| said.to_string()).collect::<Vec<_>>());
+        // Comments under an obsolete entry belong to the entry in use below it.
+        let shared = "#~ msgid \"Gone\"\n#~ msgstr \"weg\"\n# Olga: check with marketing\n#, fuzzy\n#: src/lib.rs\nmsgid \"B\"\nmsgstr \"b\"\n";
+        assert_eq!(read(shared), [row("Gone", "weg", false, true, &[]), row("B", "b", true, false, &["# Olga: check with marketing"])]);
+        let message = Message { context: None, text: "B".into(), plural: None, files: vec!["src/lib.rs".into()], notes: vec![] };
+        assert!(write_po("# t\n#", "de", &[message], &read_po(shared)).contains("# Olga: check with marketing\n#: src/lib.rs\n#, fuzzy\nmsgid \"B\"\n"));
+        // A comment between an obsolete entry's own lines stays with it.
+        assert_eq!(read("#~ msgid \"Old\"\n# note\n#~ msgstr \"Alt\"\n"), [row("Old", "Alt", false, true, &["# note"])]);
+        // Entries with no blank line between them are still two.
+        assert_eq!(read("msgid \"C\"\nmsgstr \"c\"\nmsgid \"D\"\nmsgstr \"d\"\n"), [row("C", "c", false, false, &[]), row("D", "d", false, false, &[])]);
+        assert_eq!(read("#~ msgid \"C\"\n#~ msgstr \"c\"\n#~ msgid \"D\"\n#~ msgstr \"d\"\n"), [row("C", "c", false, true, &[]), row("D", "d", false, true, &[])]);
+        let contexts = read_po("msgid \"C\"\nmsgstr \"c\"\nmsgctxt \"x\"\nmsgid \"D\"\nmsgstr \"d\"\n");
+        assert_eq!(contexts.iter().map(|(key, _)| key.clone()).collect::<Vec<_>>(), [(None, "C".to_string()), (Some("x".to_string()), "D".to_string())]);
+        // Of two obsolete entries for one text, the first with a translation is kept.
+        assert_eq!(read("# first\n#~ msgid \"X\"\n#~ msgstr \"Ix\"\n\n#~ msgid \"X\"\n#~ msgstr \"\"\n"), [row("X", "Ix", false, true, &["# first"])]);
+        assert_eq!(read("#~ msgid \"X\"\n#~ msgstr \"\"\n\n#~ msgid \"X\"\n#~ msgstr \"Ix\"\n"), [row("X", "Ix", false, true, &[])]);
+        // A note behind the obsolete mark is no line of an obsolete entry.
+        assert_eq!(read("# note\n#, fuzzy\n#~ todo\nmsgid \"C\"\nmsgstr \"c\"\n"), [row("C", "c", true, false, &["# note"])]);
+        // An obsolete entry is written back with its comments and its flag.
+        let kept = "# c\n#, fuzzy\n#~ msgid \"Old\"\n#~ msgstr \"Alt\"\n";
+        assert!(write_po("# t\n#", "de", &[], &read_po(kept)).ends_with(&format!("\n\n{kept}")));
+        // A plain entry with a stray second form has no translation, so nothing is kept for it.
+        let stray = write_po("# t\n#", "de", &[], &read_po("#~ msgid \"S\"\n#~ msgstr \"\"\n#~ msgstr[1] \"x\"\n"));
+        assert!(!stray.contains("#~"), "{stray}");
+    }
+
+    #[test]
+    fn a_text_switched_between_counted_and_plain_keeps_its_forms() {
+        let message = |plural: Option<&str>| Message { context: None, text: "{n} day".into(), plural: plural.map(str::to_string), files: vec!["src/lib.rs".into()], notes: vec![] };
+        let (counted, plain) = (message(Some("{n} days")), message(None));
+        let filled = write_po("# t\n#", "de", std::slice::from_ref(&counted), &[]).replace("msgstr[0] \"\"\nmsgstr[1] \"\"", "msgstr[0] \"Ein Tag\"\nmsgstr[1] \"{n} Tage\"");
+        let sync = |was: &str, now: &Message| {
+            let synced = write_po("# t\n#", "de", std::slice::from_ref(now), &read_po(was));
+            assert!(synced.matches("#~ msgid \"{n} day\"").count() <= 1, "{synced}");
+            assert_eq!(write_po("# t\n#", "de", std::slice::from_ref(now), &read_po(&synced)), synced, "a second sync changed it");
+            synced
+        };
+        let made_plain = sync(&filled, &plain);
+        assert!(made_plain.contains("#, fuzzy\nmsgid \"{n} day\"\nmsgstr \"Ein Tag\"\n"), "{made_plain}");
+        let back = sync(&made_plain, &counted);
+        assert!(back.contains("msgid_plural \"{n} days\"\nmsgstr[0] \"Ein Tag\"\nmsgstr[1] \"{n} Tage\"\n"), "{back}");
+        let again = sync(&back, &plain);
+        assert!(again.contains("msgstr \"Ein Tag\"\n"), "{again}");
+        // A text that leaves the source with its two shapes kept is kept once, counted.
+        let dropped = write_po("# t\n#", "de", &[], &read_po(&again));
+        assert_eq!(dropped.matches("#~ msgid \"{n} day\"").count(), 1, "{dropped}");
+        assert!(dropped.contains("#~ msgstr[1] \"{n} Tage\""), "{dropped}");
+        assert_eq!(write_po("# t\n#", "de", &[], &read_po(&dropped)), dropped);
     }
 
     #[test]
@@ -1101,6 +1247,25 @@ mod tests {
         std::fs::write(&path, &credited).unwrap();
         sync(&folder, &[]).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), credited);
+        // So do they over a header that needs a look, or with a blank line under them.
+        for over in ["#, fuzzy\n", "\n"] {
+            std::fs::write(&path, credited.replacen("#\nmsgid \"\"", &format!("#\n{over}msgid \"\""), 1)).unwrap();
+            sync(&folder, &[]).unwrap();
+            assert_eq!(std::fs::read_to_string(&path).unwrap(), credited, "{over:?}");
+        }
+        // A mark of byte order before the first line is no part of it.
+        std::fs::write(&path, format!("\u{feff}{credited}")).unwrap();
+        sync(&folder, &[]).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), credited);
+        std::fs::write(&path, "\u{feff}msgid \"Sunny\"\nmsgstr \"Sonnig\"\n").unwrap();
+        sync(&folder, &[]).unwrap();
+        assert!(std::fs::read_to_string(&path).unwrap().contains("msgid \"Sunny\"\nmsgstr \"Sonnig\"\n"));
+        // An untranslated text with an old translation kept is said to be untranslated, as the
+        // file has it.
+        std::fs::write(&path, credited.replace("msgid \"Sunny\"\nmsgstr \"\"\n", "msgid \"Sunny\"\nmsgstr \"\"\n\n#~ msgid \"Sunny\"\n#~ msgstr \"Sonnig\"\n")).unwrap();
+        let said = check(&folder).unwrap().problems.join("\n");
+        assert!(said.contains("locales/de.po: \"Sunny\" is not translated; lgp-tool words sync brings back its old translation to look at") && !said.contains("fuzzy"), "{said}");
+        std::fs::write(&path, &credited).unwrap();
 
         // Lines that end the Windows way give the same texts, and files are taken in the
         // order of their paths.
@@ -1111,12 +1276,14 @@ mod tests {
         assert_eq!(found.messages.iter().map(|m| (m.text.as_str(), m.files[0].as_str())).collect::<Vec<_>>(), [("two\nlines joined", "src/lib.rs"), ("Deep", "src/lib/deep.rs")]);
         assert_eq!(found.messages[0].notes, ["a note."]);
         // A hidden file, a link that leads nowhere and a link back up are all passed over.
+        std::fs::write(folder.join("src/.hidden.rs"), "fn h() { t!(\"Hidden\"); }").unwrap();
         #[cfg(unix)]
         {
             std::os::unix::fs::symlink("nowhere", folder.join("src/.#lib.rs")).unwrap();
             std::os::unix::fs::symlink("..", folder.join("src/up")).unwrap();
-            assert_eq!(open(&folder).unwrap().messages.len(), 2);
         }
+        let found = open(&folder).unwrap();
+        assert_eq!(found.messages.iter().map(|m| (m.text.as_str(), m.files.clone())).collect::<Vec<_>>(), [("two\nlines joined", vec!["src/lib.rs".to_string()]), ("Deep", vec!["src/lib/deep.rs".to_string()])]);
         // A catalog under a name that is no language's tag stops the run.
         std::fs::write(folder.join("locales/not a tag.po"), "").unwrap();
         assert!(check(&folder).unwrap_err().contains("named by its language's tag"));
