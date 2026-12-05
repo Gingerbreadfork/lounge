@@ -127,6 +127,11 @@
     // Translators: stands in a password field that already has a value saved
     return t('•••••••• (saved)');
   }
+  /** The list's order: what is on or waiting on the person first, then the rest, each by name. */
+  let listed = $derived.by(() => {
+    const first = (p: Plugin) => (p.enabled || p.updateAsksToReach?.length ? 0 : 1);
+    return [...plugins].sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name, app.state?.device.lang));
+  });
   /** Where a link leads, for its button, or the link itself when it cannot be read. */
   function host(link: string) {
     try { return new URL(link).host; } catch { return link; }
@@ -319,12 +324,12 @@
     <p class="dust">{t('They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings.')}</p>
 
     <section class="list">
-      {#each plugins as p (p.id)}
+      {#each listed as p (p.id)}
         {@const s = status(p)}
         <button class="list-row" onclick={() => go('plugins', p.id)}>
           {#if p.iconPath && !lost.includes(p.iconPath)}<img class="plugin-icon" src={art(p.iconPath)} alt="" loading="lazy" onerror={() => (lost = [...lost, p.iconPath!])} />{:else}<span class="glyph" aria-hidden="true"><Icon name="plugin" size={24} /></span>{/if}
-          <!-- Translators: under a plugin's name: how many items it brings and its version number -->
-          <div class="grow"><div class="title">{p.name}</div><div class="caption">{p.enabled && p.items ? tn(p.items, '{n} item, version {version}', '{n} items, version {version}', { version: p.version }) : t('version {version}', { version: p.version })}</div></div>
+          <!-- Translators: under the name of a plugin that is on: how many things it brings to the TV -->
+          <div class="grow"><div class="title">{p.name}</div><div class="caption about">{p.enabled && p.items ? tn(p.items, '{n} item', '{n} items') : p.description}</div></div>
           <span class="pill {s.cls}">{s.text}</span>
         </button>
       {/each}
@@ -353,6 +358,8 @@
   .help { white-space: pre-line; }
   .plugin-icon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; }
   .list-row .glyph { width: 32px; height: 32px; display: grid; place-items: center; }
+  .about { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .list-row .pill { flex: none; }
   .steps { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 6px; }
   .steps a { word-break: normal; overflow-wrap: anywhere; }
   .code { font: 600 32px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--limelight); user-select: all; }

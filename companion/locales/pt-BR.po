@@ -1680,17 +1680,12 @@ msgstr "Sim, remover o plugin e as configurações dele"
 msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
 msgstr "Eles trazem fileiras, canais e dados do guia dos seus serviços. Cada plugin só pode acessar os lugares que declara e só vê as próprias configurações."
 
-#. under a plugin's name: how many items it brings and its version number
+#. under the name of a plugin that is on: how many things it brings to the TV
 #: src/pages/Plugins.svelte
-msgid "{n} item, version {version}"
-msgid_plural "{n} items, version {version}"
-msgstr[0] "{n} item, versão {version}"
-msgstr[1] "{n} itens, versão {version}"
-
-#. under a plugin's name: how many items it brings and its version number
-#: src/pages/Plugins.svelte
-msgid "version {version}"
-msgstr "versão {version}"
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} itens"
 
 #: src/pages/Plugins.svelte
 msgid "The TV isn't answering, so its plugins can't be listed yet."
