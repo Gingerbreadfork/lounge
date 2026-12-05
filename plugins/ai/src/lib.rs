@@ -182,13 +182,16 @@ fn post(base: &str, model: &str, request: &ChatRequest, wait_ms: u32) -> Result<
 
 /// What `model` said in `response`, or why that is no answer.
 fn read(response: &HttpResponse, base: &str, model: &str) -> Result<ChatReply, String> {
-    if response.status == 404 {
-        sdk::warn!("status 404 for {model}: {}", excerpt(&response.body));
-        return Err(t!("The server at {address} has no model called {model}. Check the model's name in the plugin's settings.", address = sdk::address(base), model = model));
-    }
     if lacks_tools(response.status, &response.body) {
         sdk::warn!("status {} for {model}: {}", response.status, excerpt(&response.body));
         return Err(t!("The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings.", model = model));
+    }
+    if response.status == 404 {
+        sdk::warn!("status 404 for {model}: {}", excerpt(&response.body));
+        if !names_model(&response.body, model) {
+            return Err(t!("The server at {address} has no chat API, so the address in the plugin's settings may be wrong.", address = sdk::address(base)));
+        }
+        return Err(t!("The server at {address} has no model called {model}. Check the model's name in the plugin's settings.", address = sdk::address(base), model = model));
     }
     if response.status == 400 {
         sdk::warn!("status 400 for {model}: {}", excerpt(&response.body));
@@ -256,10 +259,18 @@ fn answered(response: &HttpResponse, base: &str) -> Result<(), String> {
     })
 }
 
-/// Whether a server turned the question down because its model cannot call tools.
+/// Whether a 404's body is about the model. OpenAI and Ollama name the model they lack and
+/// OpenRouter says it found no endpoints for it, while a path the server does not have gets a
+/// page that says neither.
+fn names_model(body: &str, model: &str) -> bool {
+    body.contains(model) || body.contains("model_not_found") || body.contains("No endpoints found")
+}
+
+/// Whether a server turned the question down because its model cannot call tools. OpenRouter
+/// says so with a 404.
 fn lacks_tools(status: u16, body: &str) -> bool {
     let body = body.to_ascii_lowercase();
-    status == 400 && body.contains("tool") && (body.contains("support") || body.contains("not available") || body.contains("unsupported"))
+    matches!(status, 400 | 404) && body.contains("tool") && (body.contains("support") || body.contains("not available") || body.contains("unsupported"))
 }
 
 /// The model that answers: the one named in the settings, else the one picked from the server's
@@ -450,6 +461,8 @@ mod tests {
         assert!(lacks_tools(400, r#"{"error":"Tool calling is unsupported for this model"}"#));
         assert!(!lacks_tools(400, r#"{"error":{"message":"messages must not be empty"}}"#));
         assert!(!lacks_tools(500, r#"{"error":"tools are not supported"}"#));
+        assert!(lacks_tools(404, r#"{"error":{"message":"No endpoints found that support tool use.","code":404}}"#));
+        assert!(!lacks_tools(404, "404 page not found"));
     }
 
     #[test]
@@ -467,6 +480,25 @@ mod tests {
         assert!(named[1].resolve.is_none() && named[2].resolve.is_none());
         assert_eq!(named[1].on, Some(true));
         assert_eq!(model_rows(&[], None, false)[1].title, "The server lists no models.");
+    }
+
+    #[test]
+    fn a_missing_model_is_told_from_a_wrong_address() {
+        let tv = sdk::testing::Host::of::<Ai>();
+        tv.set("address", "http://nas:11434").set("model", "llama3");
+        let chat = "http://nas:11434/v1/chat/completions";
+        let not_found = |body: &str| sdk::HttpResponse { status: 404, body: body.into(), ..Default::default() };
+        let ask = || <Ai as sdk::Plugin>::chat(&ChatRequest { messages: vec![ChatMessage { text: "Hi".into(), ..Default::default() }], ..Default::default() }).unwrap_err();
+        let missing = "The server at nas:11434/v1 has no model called llama3. Check the model's name in the plugin's settings.";
+        let wrong = "The server at nas:11434/v1 has no chat API, so the address in the plugin's settings may be wrong.";
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"model 'llama3' not found","type":"not_found_error","param":null,"code":null}}"#));
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"The model `llama3` does not exist or you do not have access to it.","type":"invalid_request_error","param":null,"code":"model_not_found"}}"#));
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"No endpoints found matching your data policy (Free model publication). Configure: https://openrouter.ai/settings/privacy","code":404}}"#));
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"No endpoints found that support tool use. To learn more about provider routing, visit: https://openrouter.ai/docs/provider-routing","code":404}}"#));
+        tv.answer_with("POST", chat, not_found("404 page not found"));
+        tv.answer_with("POST", chat, not_found("<html><body>Not Found</body></html>"));
+        let no_tools = "The model llama3 can't use the tools Ask AI needs. Choose another model in the plugin's settings.";
+        assert_eq!([ask(), ask(), ask(), ask(), ask(), ask()], [missing, missing, missing, no_tools, wrong, wrong]);
     }
 
     #[test]

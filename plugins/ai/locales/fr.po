@@ -79,6 +79,10 @@ msgid "Ask a test question"
 msgstr "Poser une question de test"
 
 #: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "Le serveur à l’adresse {address} n’a pas d’API de chat, l’adresse dans les paramètres du plugin est donc peut-être erronée."
+
+#: src/lib.rs
 msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
 msgstr "Le serveur à l’adresse {address} n’a pas de modèle nommé {model}. Vérifiez le nom du modèle dans les paramètres du plugin."
 
