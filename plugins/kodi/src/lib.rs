@@ -2,7 +2,8 @@
 //! Live TV, read from Kodi's library over JSON-RPC. Selecting something tells Kodi to play it,
 //! and then brings Kodi to the front on this TV, or leaves it be if Kodi is a box across the room.
 //! Something marked as watched in Lounge is marked as watched in Kodi's library at the next
-//! refresh, when Kodi is there to take it.
+//! refresh that reaches Kodi, unless Kodi shows it was watched some more since its tile was
+//! published.
 use lounge_plugin_sdk::{self as sdk, host, redact_url, t, tc, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -14,16 +15,46 @@ const DEFAULT_APP: &str = "org.xbmc.kodi";
 const MARKED_KEY: &str = "marked";
 /// The marks a refresh has dealt with. Only a refresh writes it.
 const SETTLED_KEY: &str = "settled";
+/// What the last refresh to finish published to continue, and from which Kodi. Only a refresh
+/// writes it.
+const PUBLISHED_KEY: &str = "published";
 /// Most marks remembered.
 const MARKS_KEPT: usize = 50;
+/// Most marks sent to Kodi in one refresh, so the rest of the refresh keeps its fetches.
+const MARKS_SENT: usize = 5;
 
-/// One thing marked as watched: its item id, when, and the Kodi its id is from.
+/// One thing marked as watched: its item id, when, the Kodi its tile came from, and what that
+/// Kodi said of it when the tile was published.
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 struct Mark {
     item: String,
     at_ms: i64,
     server: String,
+    lastplayed: Option<String>,
+    position: f64,
 }
+
+/// The things to continue a refresh published, and the Kodi they came from.
+#[derive(Serialize, Deserialize, PartialEq, Debug, Default)]
+struct Published {
+    server: String,
+    places: Vec<Place>,
+}
+
+/// A thing to continue as Kodi gave it: its `lastplayed` text untouched and where it resumes.
+#[derive(Serialize, Deserialize, PartialEq, Debug)]
+struct Place {
+    item: String,
+    lastplayed: Option<String>,
+    position: f64,
+}
+
+impl Place {
+    fn of(what: &str, id: u64, lastplayed: &Option<String>, resume: Resume) -> Place {
+        Place { item: format!("{what}:{id}"), lastplayed: lastplayed.clone(), position: resume.position }
+    }
+}
+
 /// Shows whose next episode is looked up, one request each.
 const UP_NEXT_SHOWS: usize = 12;
 const RECENT: usize = 20;
@@ -98,20 +129,34 @@ impl sdk::Plugin for Kodi {
     }
 
     /// Notes each mark for the next refresh to set in Kodi, which answers only while it runs
-    /// and seldom does while the person is on Lounge's home.
+    /// and seldom does while the person is on Lounge's home. A mark keeps what Kodi said of the
+    /// thing when its tile was published, so the refresh can tell whether it was watched since.
     fn told(told: &[Told]) -> Result<(), String> {
         let marked: Vec<&str> = told.iter().filter(|done| done.what == Deed::Watched).map(|done| done.item.as_str()).filter(|item| in_library(item).is_some()).collect();
         if marked.is_empty() {
             return Ok(());
         }
-        let server = Server::connect()?.base;
+        let Some(published) = host::kv_get(PUBLISHED_KEY).and_then(|v| serde_json::from_slice::<Published>(&v).ok()) else {
+            return Err(format!("{} not noted: no refresh has listed what is part-way through yet", marked.join(", ")));
+        };
         let mut marks: Vec<Mark> = host::kv_get(MARKED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
         let at_ms = host::now_ms();
-        marks.extend(marked.iter().map(|item| Mark { item: item.to_string(), at_ms, server: server.clone() }));
-        let over = marks.len().saturating_sub(MARKS_KEPT);
-        host::kv_set(MARKED_KEY, serde_json::to_string(&marks[over..]).unwrap_or_default().as_bytes());
-        sdk::info!("{} marked as watched, to be set in Kodi at the next refresh", marked.len());
-        Ok(())
+        let mut unknown = Vec::new();
+        let mut noted = 0;
+        for item in marked {
+            let Some(place) = published.places.iter().find(|place| place.item == item) else {
+                unknown.push(item);
+                continue;
+            };
+            marks.push(Mark { item: item.to_string(), at_ms, server: published.server.clone(), lastplayed: place.lastplayed.clone(), position: place.position });
+            noted += 1;
+        }
+        if noted > 0 {
+            let over = marks.len().saturating_sub(MARKS_KEPT);
+            host::kv_set(MARKED_KEY, serde_json::to_string(&marks[over..]).unwrap_or_default().as_bytes());
+            sdk::info!("{noted} marked as watched, to be set in Kodi at the next refresh");
+        }
+        if unknown.is_empty() { Ok(()) } else { Err(format!("{} not noted: not among what the last refresh listed as part-way through", unknown.join(", "))) }
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
@@ -127,7 +172,9 @@ impl sdk::Plugin for Kodi {
             "filter": {"field": "inprogress", "operator": "true", "value": ""},
             "properties": EPISODE_PROPS, "sort": {"method": "lastplayed", "order": "descending"}, "limits": {"end": IN_PROGRESS}
         }))?;
-        kodi.set_marks(&mut movies.movies, &mut episodes.episodes, offset);
+        kodi.set_marks(&mut movies.movies, &mut episodes.episodes);
+        let places = movies.movies.iter().map(|m| Place::of("movie", m.movieid, &m.lastplayed, m.resume));
+        let published = Published { server: kodi.base.clone(), places: places.chain(episodes.episodes.iter().map(|e| Place::of("episode", e.episodeid, &e.lastplayed, e.resume))).collect() };
         items.extend(movies.movies.iter().map(|m| kodi.movie_item(m, true, offset)));
         items.extend(episodes.episodes.iter().map(|e| kodi.episode_item(e, true, offset)));
         let paused = items.len();
@@ -173,6 +220,10 @@ impl sdk::Plugin for Kodi {
                 Err(e) if e == turned_down() => sdk::info!("no Live TV"),
                 Err(e) => sdk::info!("no Live TV: {e}"),
             }
+        }
+        // Written last, since a refresh that fails publishes nothing.
+        if host::kv_get(PUBLISHED_KEY).and_then(|v| serde_json::from_slice::<Published>(&v).ok()).as_ref() != Some(&published) {
+            host::kv_set(PUBLISHED_KEY, serde_json::to_string(&published).unwrap_or_default().as_bytes());
         }
         sdk::dedup_ids(&mut items);
         sdk::info!("{paused} paused, {up_next} up next, {added} new, {channels} channels");
@@ -405,6 +456,28 @@ pub struct Channel {
     pub broadcastnext: Option<Broadcast>,
 }
 
+#[derive(Deserialize)]
+struct Player {
+    playerid: i64,
+    #[serde(rename = "type", default)]
+    kind: String,
+}
+
+#[derive(Deserialize)]
+struct Playing {
+    #[serde(default)]
+    item: Option<PlayingItem>,
+}
+
+#[derive(Deserialize)]
+struct PlayingItem {
+    #[serde(rename = "type", default)]
+    kind: String,
+    /// Signed, since a file outside the library has no library id.
+    #[serde(default)]
+    id: i64,
+}
+
 #[derive(Deserialize, Default)]
 pub struct Broadcast {
     #[serde(default)]
@@ -533,25 +606,48 @@ impl Server {
     }
 
     /// Sets in Kodi what was marked as watched since the last refresh, and takes it out of what
-    /// is part-way through. A mark Kodi does not take waits for the next refresh.
-    fn set_marks(&self, movies: &mut Vec<Movie>, episodes: &mut Vec<Episode>, offset: i32) {
+    /// is part-way through. A mark waits when Kodi cannot take it now, and is settled with
+    /// nothing sent when Kodi turns it down or there is nothing to set.
+    fn set_marks(&self, movies: &mut Vec<Movie>, episodes: &mut Vec<Episode>) {
         let marked: Vec<Mark> = host::kv_get(MARKED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
         let before: Vec<Mark> = host::kv_get(SETTLED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
         let mut settled: Vec<Mark> = before.iter().filter(|mark| marked.contains(mark)).cloned().collect();
+        let mut playing = None;
+        let mut sent = 0;
+        let mut stopped = false;
         for mark in marked.iter().filter(|mark| !before.contains(mark)) {
             let Some((what, id)) = in_library(&mark.item) else { continue };
-            // What Kodi holds of it: how often it was played to the end, and when last.
             let held = if what == "movie" {
-                movies.iter().find(|m| m.movieid == id).map(|m| (m.playcount, m.lastplayed.clone()))
+                movies.iter().find(|m| m.movieid == id).map(|m| (m.playcount, &m.lastplayed, m.resume.position))
             } else {
-                episodes.iter().find(|e| e.episodeid == id).map(|e| (e.playcount, e.lastplayed.clone()))
+                episodes.iter().find(|e| e.episodeid == id).map(|e| (e.playcount, &e.lastplayed, e.resume.position))
             };
-            let watched_since = |last: &Option<String>| parse_local(last.as_deref().unwrap_or(""), offset).is_some_and(|played| played > mark.at_ms);
-            // A mark from another Kodi, on something finished, or on something watched some more has nothing to set.
-            let Some((played, _)) = held.filter(|(_, last)| mark.server == self.base && !watched_since(last)) else {
+            // Set only on the Kodi the tile came from, on something still among the first part-way
+            // through it lists, and unchanged since the tile was published.
+            let Some((played, ..)) = held.filter(|(_, last, position)| mark.server == self.base && **last == mark.lastplayed && *position == mark.position) else {
                 settled.push(mark.clone());
                 continue;
             };
+            if stopped || sent == MARKS_SENT {
+                continue;
+            }
+            if playing.is_none() {
+                match self.playing() {
+                    Ok(now) => playing = Some(now),
+                    Err(e) => {
+                        sdk::warn!("marks wait: {e}");
+                        stopped = true;
+                        continue;
+                    }
+                }
+            }
+            // Kodi writes its own place to resume from when it stops playing.
+            if playing.as_ref().and_then(Option::as_ref).is_some_and(|(kind, playing_id)| kind == what && *playing_id == id as i64) {
+                sdk::info!("{what} {id} is playing in Kodi, so the mark is not set");
+                settled.push(mark.clone());
+                continue;
+            }
+            sent += 1;
             let (method, key) = if what == "movie" { ("VideoLibrary.SetMovieDetails", "movieid") } else { ("VideoLibrary.SetEpisodeDetails", "episodeid") };
             // A play to the end counts once more and leaves no place to resume from.
             match self.call::<Value>(method, json!({key: id, "playcount": played + 1, "resume": {"position": 0, "total": 0}})) {
@@ -560,12 +656,31 @@ impl Server {
                     movies.retain(|m| what != "movie" || m.movieid != id);
                     episodes.retain(|e| what != "episode" || e.episodeid != id);
                 }
-                Err(e) => sdk::warn!("{what} {id} was not marked as watched in Kodi: {e}"),
+                Err(e) if e == turned_down() => {
+                    sdk::warn!("Kodi turned down marking {what} {id} as watched, so it is not tried again");
+                    settled.push(mark.clone());
+                }
+                Err(e) => {
+                    sdk::warn!("{what} {id} was not marked as watched in Kodi, and marks wait: {e}");
+                    stopped = true;
+                }
             }
         }
         if settled != before {
             host::kv_set(SETTLED_KEY, serde_json::to_string(&settled).unwrap_or_default().as_bytes());
         }
+    }
+
+    /// The kind and library id of the video Kodi is playing, if any. A Kodi that turns the
+    /// question down is taken to be playing nothing.
+    fn playing(&self) -> Result<Option<(String, i64)>, String> {
+        let players: Vec<Player> = match self.call("Player.GetActivePlayers", json!({})) {
+            Err(e) if e == turned_down() => return Ok(None),
+            other => other?,
+        };
+        let Some(video) = players.iter().find(|p| p.kind == "video") else { return Ok(None) };
+        let now: Playing = self.call("Player.GetItem", json!({"playerid": video.playerid}))?;
+        Ok(now.item.map(|item| (item.kind, item.id)))
     }
 
     pub fn movie_item(&self, m: &Movie, resume: bool, offset: i32) -> Item {
@@ -785,79 +900,209 @@ mod tests {
         Server::new("http://kodi.lan:8080", Some("kodi"), "s3cret")
     }
 
+    const RPC: &str = "http://kodi.lan:8080/jsonrpc";
+
+    fn reply(result: &str) -> sdk::HttpResponse {
+        sdk::HttpResponse { status: 200, body: format!(r#"{{"id":1,"jsonrpc":"2.0","result":{result}}}"#), ..Default::default() }
+    }
+
+    /// Kodi's answers to the coming calls, in turn.
+    fn kodi_answers(tv: &sdk::testing::Host, results: &[&str]) {
+        for result in results {
+            tv.answer_with("POST", RPC, reply(result));
+        }
+    }
+
+    /// The TV after another call, with the store of `tv` and the settings of these tests, and
+    /// no answers or requests yet.
+    fn anew(tv: sdk::testing::Host) -> sdk::testing::Host {
+        let kept: Vec<(&str, Option<Vec<u8>>)> = [MARKED_KEY, SETTLED_KEY, PUBLISHED_KEY].into_iter().map(|key| (key, tv.kept(key))).collect();
+        drop(tv);
+        let tv = sdk::testing::Host::of::<Kodi>();
+        tv.set("server", "http://kodi.lan:8080").set("pvr", "false");
+        for (key, value) in kept.into_iter().filter_map(|(key, value)| Some((key, value?))) {
+            tv.keep(key, value);
+        }
+        tv
+    }
+
+    /// Every JSON-RPC call made.
+    fn calls(tv: &sdk::testing::Host) -> Vec<Value> {
+        tv.requests().iter().map(|r| serde_json::from_str(r.body.as_deref().unwrap()).unwrap()).collect()
+    }
+
+    fn sets(tv: &sdk::testing::Host) -> Vec<Value> {
+        calls(tv).into_iter().filter(|call| call["method"].as_str().is_some_and(|m| m.starts_with("VideoLibrary.Set"))).collect()
+    }
+
+    fn film(id: u64, last: &str, position: f64) -> Movie {
+        serde_json::from_str(&format!(r#"{{"movieid":{id},"title":"Film {id}","playcount":0,"lastplayed":"{last}","resume":{{"position":{position},"total":5000}}}}"#)).unwrap()
+    }
+
+    /// A mark made an hour past midnight on the TV's clock.
+    fn mark(id: u64, last: &str, position: f64, server: &str) -> Mark {
+        Mark { item: format!("movie:{id}"), at_ms: 3_600_000, server: server.into(), lastplayed: Some(last.into()), position }
+    }
+
+    fn settled(tv: &sdk::testing::Host) -> Vec<String> {
+        serde_json::from_slice::<Vec<Mark>>(&tv.kept(SETTLED_KEY).unwrap_or_default()).unwrap_or_default().into_iter().map(|mark| mark.item).collect()
+    }
+
     #[test]
     fn a_mark_is_noted_at_once_and_set_in_kodi_by_the_next_refresh() {
         use sdk::Plugin;
         let tv = sdk::testing::Host::of::<Kodi>();
         tv.set("server", "http://kodi.lan:8080").set("pvr", "false").at(1_000_000);
         let word = |what: Deed, item: &str| Told { what, item: item.into() };
+        // Before any refresh there is no tile it could have come from, so nothing is noted.
+        assert!(Kodi::told(&[word(Deed::Watched, "movie:12")]).is_err());
+        assert_eq!(tv.kept(MARKED_KEY), None);
+
+        let movies = r#"{"movies":[{"movieid":12,"title":"Charade","playcount":2,"lastplayed":"2026-12-01 21:00:00","resume":{"position":1700,"total":6780}},
+            {"movieid":13,"title":"Laura","playcount":0,"lastplayed":"2026-12-01 20:00:00","resume":{"position":60,"total":5000}}]}"#;
+        let episodes = r#"{"episodes":[{"episodeid":500,"title":"Pilot","showtitle":"Fargo","lastplayed":"2026-12-01 19:00:00","resume":{"position":300,"total":3000}}]}"#;
+        kodi_answers(&tv, &[movies, episodes, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#]);
+        Kodi::refresh(&RefreshContext { now_ms: 1_000_000, ..Default::default() }).unwrap();
+
+        // A refresh that fails part-way publishes nothing, so the tiles on screen are still those
+        // of the one before, and so is what a mark keeps.
+        let tv = anew(tv);
+        let published = tv.kept(PUBLISHED_KEY);
+        kodi_answers(&tv, &[r#"{"movies":[{"movieid":12,"lastplayed":"2026-12-02 08:00:00","resume":{"position":2500,"total":6780}}]}"#, episodes]);
+        tv.fail("POST", RPC, "connection refused");
+        assert!(Kodi::refresh(&RefreshContext { now_ms: 1_000_000, ..Default::default() }).is_err());
+        assert_eq!(tv.kept(PUBLISHED_KEY), published);
+
+        let tv = anew(tv);
+        tv.at(1_000_000);
         // A hide, an up-next tile, a newly added one and a channel are not marks on the library.
         assert_eq!(Kodi::told(&[word(Deed::Hidden, "movie:12"), word(Deed::Watched, "next:episode:77"), word(Deed::Watched, "recent:movie:12"), word(Deed::Watched, "channel:3")]), Ok(()));
         assert_eq!(tv.kept(MARKED_KEY), None);
         // A mark is noted without asking Kodi anything, since Kodi is seldom awake to answer.
         assert_eq!(Kodi::told(&[word(Deed::Watched, "movie:12"), word(Deed::Watched, "episode:500")]), Ok(()));
         assert!(tv.requests().is_empty());
+        let marks: Vec<Mark> = serde_json::from_slice(&tv.kept(MARKED_KEY).unwrap()).unwrap();
+        assert_eq!(marks[0], Mark { item: "movie:12".into(), at_ms: 1_000_000, server: "http://kodi.lan:8080".into(), lastplayed: Some("2026-12-01 21:00:00".into()), position: 1700.0 });
 
-        // The next refresh finds the film part-way through with two plays behind it, and sets a
-        // third with no place to resume from. The episode is not part-way through any more.
-        let reply = |result: &str| sdk::HttpResponse { status: 200, body: format!(r#"{{"id":1,"jsonrpc":"2.0","result":{result}}}"#), ..Default::default() };
-        let rpc = "http://kodi.lan:8080/jsonrpc";
-        let movies = r#"{"movies":[{"movieid":12,"title":"Charade","playcount":2,"lastplayed":"1970-01-01 00:05:00","resume":{"position":1700,"total":6780}},
-            {"movieid":13,"title":"Laura","playcount":0,"lastplayed":"1970-01-01 00:06:00","resume":{"position":60,"total":5000}}]}"#;
-        for result in [movies, r#"{"episodes":[]}"#, r#""OK""#, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#] {
-            tv.answer_with("POST", rpc, reply(result));
-        }
+        // The next refresh finds the film as it was, with two plays behind it, and sets a third
+        // with no place to resume from. The episode is not part-way through any more.
+        let tv = anew(tv);
+        kodi_answers(&tv, &[movies, r#"{"episodes":[]}"#, "[]", r#""OK""#, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#]);
         let shown = Kodi::refresh(&RefreshContext { now_ms: 2_000_000, ..Default::default() }).unwrap();
         assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["movie:13"]);
-        let calls: Vec<Value> = tv.requests().iter().map(|r| serde_json::from_str(r.body.as_deref().unwrap()).unwrap()).collect();
-        let set: Vec<&Value> = calls.iter().filter(|call| call["method"].as_str().is_some_and(|m| m.starts_with("VideoLibrary.Set"))).collect();
+        let set = sets(&tv);
         assert_eq!(set.len(), 1);
         assert_eq!((set[0]["method"].as_str(), &set[0]["params"]), (Some("VideoLibrary.SetMovieDetails"), &json!({"movieid": 12, "playcount": 3, "resume": {"position": 0, "total": 0}})));
         // Both marks are dealt with, so the refresh after sets nothing again.
-        let settled: Vec<Mark> = serde_json::from_slice(&tv.kept(SETTLED_KEY).unwrap()).unwrap();
-        assert_eq!(settled.iter().map(|mark| mark.item.as_str()).collect::<Vec<_>>(), ["movie:12", "episode:500"]);
-        let before = tv.requests().len();
-        for result in [r#"{"movies":[]}"#, r#"{"episodes":[]}"#, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#] {
-            tv.answer_with("POST", rpc, reply(result));
-        }
+        assert_eq!(settled(&tv), ["movie:12", "episode:500"]);
+        let tv = anew(tv);
+        kodi_answers(&tv, &[movies, r#"{"episodes":[]}"#, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#]);
         Kodi::refresh(&RefreshContext { now_ms: 3_000_000, ..Default::default() }).unwrap();
-        assert!(tv.requests()[before..].iter().all(|r| !r.body.as_deref().unwrap().contains("VideoLibrary.Set")));
+        assert!(sets(&tv).is_empty());
     }
 
     #[test]
-    fn a_mark_is_not_set_on_another_kodi_or_on_something_watched_some_more() {
+    fn a_mark_is_set_only_when_kodi_says_what_it_said_when_the_tile_was_published() {
         let kodi = kodi();
         let tv = sdk::testing::Host::of::<Kodi>();
         tv.set("server", "http://kodi.lan:8080");
-        let film = |id: u64, last: &str| -> Movie { serde_json::from_str(&format!(r#"{{"movieid":{id},"title":"Film {id}","playcount":0,"lastplayed":"{last}","resume":{{"position":60,"total":5000}}}}"#)).unwrap() };
-        let mark = |item: &str, server: &str| Mark { item: item.into(), at_ms: 3_600_000, server: server.into() };
-        // Marked an hour past midnight: one on this Kodi, one on another, and one watched some more since.
-        let marks = vec![mark("movie:1", "http://kodi.lan:8080"), mark("movie:2", "http://other:8080"), mark("movie:3", "http://kodi.lan:8080")];
+        let here = "http://kodi.lan:8080";
+        // Kodi's clock reads hours ahead of the TV's for the first two, and behind for the third.
+        let marks = vec![
+            mark(1, "1970-01-01 05:00:00", 600.0, here),
+            mark(2, "1970-01-01 05:00:00", 600.0, "http://other:8080"),
+            mark(3, "1970-01-01 00:10:00", 600.0, here),
+            mark(4, "1970-01-01 00:10:00", 600.0, here),
+            mark(5, "1970-01-01 00:10:00", 600.0, here),
+        ];
         tv.keep(MARKED_KEY, serde_json::to_string(&marks).unwrap());
-        let reply = |body: &str| sdk::HttpResponse { status: 200, body: body.into(), ..Default::default() };
-        // Kodi turns the one mark down, so it waits, and the other two are done with.
-        tv.answer_with("POST", "http://kodi.lan:8080/jsonrpc", reply(r#"{"id":1,"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params."}}"#));
-        tv.answer_with("POST", "http://kodi.lan:8080/jsonrpc", reply(r#"{"id":1,"jsonrpc":"2.0","result":"OK"}"#));
-        let mut movies = vec![film(1, "1970-01-01 00:30:00"), film(2, "1970-01-01 00:30:00"), film(3, "1970-01-01 02:00:00")];
-        kodi.set_marks(&mut movies, &mut Vec::new(), 0);
-        assert_eq!((tv.requests().len(), movies.len()), (1, 3));
-        let settled: Vec<Mark> = serde_json::from_slice(&tv.kept(SETTLED_KEY).unwrap()).unwrap();
-        assert_eq!(settled, [marks[1].clone(), marks[2].clone()]);
-        // At the next refresh Kodi takes it, and the film leaves what is part-way through.
-        kodi.set_marks(&mut movies, &mut Vec::new(), 0);
-        assert_eq!(movies.iter().map(|m| m.movieid).collect::<Vec<_>>(), [2, 3]);
-        assert_eq!(tv.requests().len(), 2);
+        kodi_answers(&tv, &["[]", r#""OK""#]);
+        // Film 3 was played on since the mark, though Kodi's time for it is before the mark's,
+        // film 4 resumes elsewhere, and film 5 is not listed as part-way through.
+        let mut movies = vec![film(1, "1970-01-01 05:00:00", 600.0), film(2, "1970-01-01 05:00:00", 600.0), film(3, "1970-01-01 00:20:00", 900.0), film(4, "1970-01-01 00:10:00", 900.0)];
+        kodi.set_marks(&mut movies, &mut Vec::new());
+        let set = sets(&tv);
+        assert_eq!(set.iter().map(|call| call["params"]["movieid"].as_u64().unwrap()).collect::<Vec<_>>(), [1]);
+        assert_eq!(movies.iter().map(|m| m.movieid).collect::<Vec<_>>(), [2, 3, 4]);
+        assert_eq!(settled(&tv), ["movie:1", "movie:2", "movie:3", "movie:4", "movie:5"]);
         // The list of marks is for `told` alone to write, and is as it was.
         assert_eq!(tv.kept(MARKED_KEY).as_deref(), Some(serde_json::to_string(&marks).unwrap().as_bytes()));
-        drop(tv);
+    }
+
+    #[test]
+    fn a_mark_names_the_kodi_its_tile_came_from() {
+        use sdk::Plugin;
+        let tv = sdk::testing::Host::of::<Kodi>();
+        // The address was changed after the last refresh, whose tiles are still on screen.
+        tv.set("server", "http://other:8080");
+        let places = (0..MARKS_KEPT as u64 + 5).map(|n| Place { item: format!("movie:{n}"), lastplayed: Some("2026-12-01 21:00:00".into()), position: 60.0 }).collect();
+        tv.keep(PUBLISHED_KEY, serde_json::to_string(&Published { server: "http://kodi.lan:8080".into(), places }).unwrap());
+        let watched = |item: &str| Told { what: Deed::Watched, item: item.into() };
+        let err = Kodi::told(&[watched("movie:1"), watched("movie:999")]).unwrap_err();
+        assert!(err.contains("movie:999") && !err.contains("movie:1,"), "{err}");
+        let kept: Vec<Mark> = serde_json::from_slice(&tv.kept(MARKED_KEY).unwrap()).unwrap();
+        assert_eq!((kept.len(), kept[0].server.as_str()), (1, "http://kodi.lan:8080"));
+        // So the refresh against the new address sets nothing.
+        Server::new("http://other:8080", None, "").set_marks(&mut vec![film(1, "2026-12-01 21:00:00", 60.0)], &mut Vec::new());
+        assert!(tv.requests().is_empty());
+        assert_eq!(settled(&tv), ["movie:1"]);
 
         // Only so many marks are kept, the latest of them.
+        let many: Vec<Told> = (0..MARKS_KEPT as u64 + 5).map(|n| watched(&format!("movie:{n}"))).collect();
+        Kodi::told(&many).unwrap();
+        let kept: Vec<Mark> = serde_json::from_slice(&tv.kept(MARKED_KEY).unwrap()).unwrap();
+        assert_eq!((kept.len(), kept[0].item.as_str()), (MARKS_KEPT, "movie:5"));
+    }
+
+    #[test]
+    fn a_mark_kodi_turns_down_is_dropped_and_one_it_cannot_take_waits() {
+        let kodi = kodi();
         let tv = sdk::testing::Host::of::<Kodi>();
         tv.set("server", "http://kodi.lan:8080");
-        let many: Vec<Told> = (0..MARKS_KEPT as u64 + 5).map(|n| Told { what: Deed::Watched, item: format!("movie:{n}") }).collect();
-        <Kodi as sdk::Plugin>::told(&many).unwrap();
-        let kept: Vec<Mark> = serde_json::from_slice(&tv.kept(MARKED_KEY).unwrap()).unwrap();
-        assert_eq!((kept.len(), kept[0].item.as_str(), kept[0].server.as_str()), (MARKS_KEPT, "movie:5", "http://kodi.lan:8080"));
+        let last = "2026-12-01 21:00:00";
+        let marks: Vec<Mark> = (1..=8).map(|id| mark(id, last, 60.0, "http://kodi.lan:8080")).collect();
+        tv.keep(MARKED_KEY, serde_json::to_string(&marks).unwrap());
+        let mut movies: Vec<Movie> = (1..=8).map(|id| film(id, last, 60.0)).collect();
+        tv.answer_with("POST", RPC, reply("[]"));
+        tv.answer_with("POST", RPC, sdk::HttpResponse { status: 200, body: r#"{"id":1,"jsonrpc":"2.0","error":{"code":-32602,"message":"Invalid params."}}"#.into(), ..Default::default() });
+        tv.answer_with("POST", RPC, reply(r#""OK""#));
+        // Only so many are sent in one refresh. The one turned down is not tried again.
+        kodi.set_marks(&mut movies, &mut Vec::new());
+        assert_eq!(sets(&tv).len(), MARKS_SENT);
+        assert_eq!(settled(&tv), ["movie:1", "movie:2", "movie:3", "movie:4", "movie:5"]);
+        assert!(tv.logs().iter().any(|line| line.contains("turned down marking movie 1")), "{:?}", tv.logs());
+        let tv = anew(tv);
+        kodi_answers(&tv, &["[]", r#""OK""#]);
+        kodi.set_marks(&mut movies, &mut Vec::new());
+        assert_eq!(sets(&tv).iter().map(|call| call["params"]["movieid"].as_u64().unwrap()).collect::<Vec<_>>(), [6, 7, 8]);
+        assert_eq!(movies.iter().map(|m| m.movieid).collect::<Vec<_>>(), [1]);
+        drop(tv);
+
+        // A Kodi that stops answering keeps the marks for later and is not asked again.
+        let tv = sdk::testing::Host::of::<Kodi>();
+        tv.set("server", "http://kodi.lan:8080");
+        tv.keep(MARKED_KEY, serde_json::to_string(&marks[..3]).unwrap());
+        tv.answer_with("POST", RPC, reply("[]"));
+        tv.fail("POST", RPC, "connection refused");
+        kodi.set_marks(&mut (1..=3).map(|id| film(id, last, 60.0)).collect(), &mut Vec::new());
+        assert_eq!(sets(&tv).len(), 1);
+        assert!(settled(&tv).is_empty());
+    }
+
+    #[test]
+    fn a_mark_on_what_kodi_is_playing_is_left_to_kodi() {
+        let kodi = kodi();
+        let tv = sdk::testing::Host::of::<Kodi>();
+        tv.set("server", "http://kodi.lan:8080");
+        let last = "2026-12-01 21:00:00";
+        tv.keep(MARKED_KEY, serde_json::to_string(&[mark(12, last, 60.0, "http://kodi.lan:8080"), mark(13, last, 60.0, "http://kodi.lan:8080")]).unwrap());
+        kodi_answers(&tv, &[r#"[{"playerid":1,"type":"video","playertype":"internal"}]"#, r#"{"item":{"id":12,"type":"movie","label":"Film 12"}}"#, r#""OK""#]);
+        kodi.set_marks(&mut vec![film(12, last, 60.0), film(13, last, 60.0)], &mut Vec::new());
+        let methods: Vec<String> = calls(&tv).iter().map(|call| call["method"].as_str().unwrap().to_string()).collect();
+        assert_eq!(methods, ["Player.GetActivePlayers", "Player.GetItem", "VideoLibrary.SetMovieDetails"]);
+        assert_eq!(calls(&tv)[1]["params"], json!({"playerid": 1}));
+        assert_eq!(sets(&tv)[0]["params"]["movieid"], 13);
+        assert_eq!(settled(&tv), ["movie:12", "movie:13"]);
     }
 
     #[test]
