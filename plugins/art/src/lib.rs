@@ -84,6 +84,7 @@ impl sdk::Plugin for Art {
         let kept = Gallery::load();
         // A gallery kept for another search is left be until this one has a painting to hang.
         let another = kept.as_ref().is_some_and(|g| g.query != query && !g.paintings.is_empty());
+        let own = kept.as_ref().is_some_and(|g| g.query == query);
         let mut gallery = kept.filter(|g| g.query == query).or_else(|| Gallery::seeking().filter(|g| g.query == query)).unwrap_or_else(|| Gallery { query: query.clone(), ..Default::default() });
         let mut problems = Vec::new();
         if met_on {
@@ -120,7 +121,8 @@ impl sdk::Plugin for Art {
         }
         let shown = gallery.show(max);
         gallery.save();
-        if Gallery::seeking().is_some_and(|g| g.query == query) {
+        // A search still looking is kept only while the gallery it waits to replace is.
+        if !own && host::kv_get(SEEKING_KEY).is_some() {
             host::kv_delete(SEEKING_KEY);
         }
         sdk::info!("{} paintings on the wall from a gallery of {}", shown.len(), gallery.paintings.len());
@@ -650,5 +652,26 @@ mod tests {
         assert_eq!(line("Monet", "", CMA), "Monet, Cleveland Museum of Art");
         assert_eq!(line("", "", MET), "The Met");
         assert_eq!(clip("a".repeat(100).as_str(), 10).chars().count(), 10);
+    }
+
+    #[test]
+    fn a_new_gallery_forgets_any_search_still_looking() {
+        use sdk::Plugin;
+        let tv = sdk::testing::Host::of::<Art>();
+        tv.set("cleveland", "false");
+        let search = |query: &str| format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={query}&hasImages=true&limit={MET_PAGE}&offset=0");
+        let object = |id: u64| format!("https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}");
+        let painting = |id: u64| format!(r#"{{"objectID": {id}, "isPublicDomain": true, "primaryImageSmall": "https://images.metmuseum.org/{id}.jpg", "title": "Painting {id}", "classification": "Paintings"}}"#);
+        tv.answer(&search("monet"), r#"{"total": 1, "objectIDs": [1]}"#).answer(&object(1), &painting(1));
+        tv.answer(&search("zzz"), r#"{"total": 80, "objectIDs": []}"#);
+        tv.answer(&search("degas"), r#"{"total": 1, "objectIDs": [2]}"#).answer(&object(2), &painting(2));
+        tv.set("query", "monet");
+        Art::refresh(&RefreshContext::default()).unwrap();
+        tv.set("query", "zzz");
+        assert!(Art::refresh(&RefreshContext::default()).is_err());
+        assert!(tv.kept(SEEKING_KEY).is_some());
+        tv.set("query", "degas");
+        Art::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(tv.kept(SEEKING_KEY), None);
     }
 }
