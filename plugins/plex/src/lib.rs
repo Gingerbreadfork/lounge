@@ -18,6 +18,9 @@ const ACCOUNT_KEY: &str = "account";
 const SERVERS_KEY: &str = "servers";
 /// The address of the server the tiles on the home are from. Only a refresh writes it.
 const TILES_FROM_KEY: &str = "tiles_from";
+/// The machine identifier of that server, for search's links into the Plex app. Only a refresh
+/// writes it.
+const MACHINE_KEY: &str = "machine";
 /// How long a sign-in code lasts when plex.tv does not say.
 const PIN_FOR_MS: i64 = 15 * 60_000;
 /// Servers named in a message, so it stays short enough to read on the TV.
@@ -87,7 +90,7 @@ impl sdk::Plugin for Plex {
             Some(_) => return Err("the tiles are not from the server the settings name now, so nothing was sent".into()),
             None => return Err("no refresh has yet noted which server the tiles are from, so nothing was sent; a mark made before the first refresh is not passed on".into()),
         }
-        let server = Server { base: access.base, token: access.token, machine: String::new(), name: "Plex".into() };
+        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine: String::new(), name: "Plex".into() };
         let mut failed = Vec::new();
         for key in &marked {
             let asked = server.request(&format!("/:/scrobble?key={}&identifier=com.plexapp.plugins.library", url_encode(key)));
@@ -102,7 +105,7 @@ impl sdk::Plugin for Plex {
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let server = Server::connect(Access::for_refresh(ctx.now_ms)?)?;
+        let server = Server::connect(Access::for_refresh(ctx.now_ms)?, client_id(ctx.now_ms))?;
         let mut items = Vec::new();
         let on_deck: Container = server.get_json("/library/onDeck")?;
         let mut deck: Vec<Item> = on_deck.media_container.metadata.iter().map(|m| server.resume_item(m)).collect();
@@ -112,8 +115,13 @@ impl sdk::Plugin for Plex {
         let wanted = libraries_setting();
         let sections: Container = server.get_json("/library/sections")?;
         let mut chosen = video_sections(&sections.media_container.directory, &wanted);
+        let videos: Vec<&str> = sections.media_container.directory.iter().filter(|s| matches!(s.kind.as_str(), "movie" | "show")).map(|s| s.title.trim()).collect();
+        let unknown: Vec<&str> = wanted.iter().map(String::as_str).filter(|w| !videos.iter().any(|v| same_name(w, v))).collect();
+        if !unknown.is_empty() && !videos.is_empty() {
+            let used = if chosen.is_empty() { "so every one is used" } else { "so those are left out" };
+            sdk::warn!("no movie or TV library is called {}, {used}; the server has {}", unknown.join(" or "), videos.join(", "));
+        }
         if chosen.is_empty() && !wanted.is_empty() {
-            sdk::warn!("no movie or TV library is called {}, so every one is used; check the names in the plugin's settings", wanted.join(" or "));
             chosen = video_sections(&sections.media_container.directory, &[]);
         }
         // Several libraries each get a row of their own. One keeps the row the manifest names.
@@ -146,6 +154,11 @@ impl sdk::Plugin for Plex {
         }
         sdk::dedup_ids(&mut items);
         // Written only once the items are sure to be returned, so it never names a server whose tiles are not shown.
+        // The machine is written before the address, so once a search finds this address the
+        // machine kept is this server's.
+        if host::kv_get_string(MACHINE_KEY).as_deref() != Some(server.machine.as_str()) {
+            host::kv_set(MACHINE_KEY, server.machine.as_bytes());
+        }
         if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(server.base.as_str()) {
             host::kv_set(TILES_FROM_KEY, server.base.as_bytes());
         }
@@ -153,10 +166,15 @@ impl sdk::Plugin for Plex {
         Ok(items)
     }
 
-    /// Search never starts a sign-in; that is left to the refresh.
+    /// Search asks the server once with the kept address and token, and never signs in,
+    /// renews or forgets a token; that is left to the refresh.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let Some(access) = Access::known() else { return Ok(Vec::new()) };
-        let server = Server::connect(access)?;
+        // Links name the server only when the last refresh read this one's identity. The address
+        // is read before the machine, the reverse of the refresh's writes, so the two always match.
+        let here = host::kv_get_string(TILES_FROM_KEY).as_deref() == Some(access.base.as_str());
+        let machine = if here { host::kv_get_string(MACHINE_KEY).unwrap_or_default() } else { String::new() };
+        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine, name: "Plex".into() };
         let hubs: Container = server.get_json(&format!("/hubs/search?query={}&limit={}&includeCollections=0", url_encode(query), limit.clamp(1, 30)))?;
         let mut out: Vec<Item> = Vec::new();
         for hub in hubs.media_container.hub {
@@ -219,9 +237,14 @@ fn video_sections<'a>(sections: &'a [Section], wanted: &[String]) -> Vec<&'a Sec
     sections
         .iter()
         .filter(|s| matches!(s.kind.as_str(), "movie" | "show"))
-        .filter(|s| wanted.is_empty() || wanted.iter().any(|w| w.eq_ignore_ascii_case(s.title.trim())))
+        .filter(|s| wanted.is_empty() || wanted.iter().any(|w| same_name(w, &s.title)))
         .take(MAX_SECTIONS)
         .collect()
+}
+
+/// Whether a typed name is the library's, whatever the case of any letter.
+fn same_name(typed: &str, title: &str) -> bool {
+    typed.trim().to_lowercase() == title.trim().to_lowercase()
 }
 
 fn libraries_setting() -> Vec<String> {
@@ -231,6 +254,8 @@ fn libraries_setting() -> Vec<String> {
 struct Server {
     base: String,
     token: String,
+    /// This TV's own id, which the server lists it under.
+    client: String,
     machine: String,
     name: String,
 }
@@ -439,7 +464,7 @@ pub struct Connection {
     pub relay: bool,
 }
 
-/// The name this TV goes by at plex.tv, made once and kept.
+/// The name this TV goes by at plex.tv and on the server, made once and kept.
 fn client_id(now_ms: i64) -> String {
     if let Some(id) = host::kv_get_string(CLIENT_KEY).filter(|id| !id.is_empty()) {
         return id;
@@ -447,6 +472,11 @@ fn client_id(now_ms: i64) -> String {
     let id = format!("lounge-{now_ms:x}");
     host::kv_set(CLIENT_KEY, id.as_bytes());
     id
+}
+
+/// The kept id, for calls that write nothing to the store. Every refresh makes it first.
+fn kept_client_id() -> String {
+    host::kv_get_string(CLIENT_KEY).filter(|id| !id.is_empty()).unwrap_or_else(|| "lounge-launcher".into())
 }
 
 fn plex_tv(request: HttpRequest, client: &str) -> HttpRequest {
@@ -650,8 +680,8 @@ fn port_of(url: &str) -> Option<u16> {
 impl Server {
     /// Checks the address and token once per refresh and remembers the server's identity. The
     /// server's root needs the token, unlike `/identity`, so a wrong token is caught here.
-    fn connect(access: Access) -> Result<Server, String> {
-        let probe = Server { base: access.base, token: access.token, machine: String::new(), name: "Plex".into() };
+    fn connect(access: Access, client: String) -> Result<Server, String> {
+        let probe = Server { base: access.base, token: access.token, client, machine: String::new(), name: "Plex".into() };
         let r = sdk::fetch_from("Plex", &probe.base, &probe.request("/"))?;
         match r.status {
             // The server's token may have changed, so the account's servers are read again next time.
@@ -675,7 +705,7 @@ impl Server {
     fn request(&self, path: &str) -> HttpRequest {
         HttpRequest::get(format!("{}{}", self.base, path))
             .header("X-Plex-Token", &self.token)
-            .header("X-Plex-Client-Identifier", "lounge-launcher")
+            .header("X-Plex-Client-Identifier", &self.client)
             .header("X-Plex-Product", "Lounge")
             .header("X-Plex-Version", env!("CARGO_PKG_VERSION"))
             .header("Accept", "application/json")
@@ -698,7 +728,11 @@ impl Server {
         format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}&X-Plex-Token={}", self.base, url_encode(path), self.token)
     }
 
+    /// Opens the item in the Plex app, or just the app when the server's identity is not known.
     fn open(&self, m: &Metadata) -> Action {
+        if self.machine.is_empty() {
+            return Action { launch: Some(APP_PACKAGE.into()), title: Some(m.title.clone()), ..Default::default() };
+        }
         let key = url_encode(&format!("/library/metadata/{}", m.rating_key));
         Action {
             view: Some(format!("plex://preplay/?metadataKey={key}&server={}", self.machine)),
@@ -797,7 +831,7 @@ mod tests {
     use super::*;
 
     fn server() -> Server {
-        Server { base: "http://plex:32400".into(), token: "tok".into(), machine: "abc".into(), name: "Den".into() }
+        Server { base: "http://plex:32400".into(), token: "tok".into(), client: "lounge-1".into(), machine: "abc".into(), name: "Den".into() }
     }
 
     /// A TV with the server's address and a pasted token, which needs no sign-in at plex.tv.
@@ -891,6 +925,98 @@ mod tests {
         let tv = moved(Ok(ON_DECK), Ok(r#"{"MediaContainer": {}}"#));
         assert_eq!(Plex::refresh(&ctx).unwrap().iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["resume:1201"]);
         assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://plex:32400".as_slice()));
+    }
+
+    const FOUND: &str = r#"{"MediaContainer": {"Hub": [{"type": "movie", "Metadata": [{"ratingKey": "9", "type": "movie", "title": "Nosferatu", "year": 1922}]}]}}"#;
+
+    fn search_at(query: &str) -> String {
+        format!("http://plex:32400/hubs/search?query={query}&limit=10&includeCollections=0")
+    }
+
+    #[test]
+    fn a_search_is_one_request_with_the_kept_sign_in() {
+        use sdk::Plugin;
+        let tv = with_token();
+        tv.answer(&search_at("nos"), FOUND);
+        // Before any refresh the server's identity is unknown, so the result opens the app.
+        let found = Plex::search("nos", 10).unwrap();
+        assert_eq!(tv.requests().iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_at("nos")]);
+        assert_eq!((found[0].action.view.as_deref(), found[0].action.launch.as_deref()), (None, Some(APP_PACKAGE)));
+        // After a refresh of this server the result opens the item on it.
+        tv.keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
+        assert_eq!(Plex::search("nos", 10).unwrap()[0].action.view.as_deref(), Some("plex://preplay/?metadataKey=%2Flibrary%2Fmetadata%2F9&server=abc"));
+        // A machine noted for another server is not used.
+        tv.keep(TILES_FROM_KEY, "http://old:32400");
+        assert_eq!(Plex::search("nos", 10).unwrap()[0].action.view, None);
+        drop(tv);
+
+        // A token from a sign-in that the server turns away is left for the refresh to deal with.
+        let tv = sdk::testing::Host::of::<Plex>();
+        tv.set("server", "http://192.168.0.10:32400").at(1_760_900_000_000);
+        let servers = servers_in(RESOURCES).unwrap();
+        tv.keep(SERVERS_KEY, serde_json::to_string(&servers).unwrap()).keep(ACCOUNT_KEY, "account-token");
+        tv.answer_with("GET", "http://192.168.0.10:32400/hubs/search?query=nos&limit=10&includeCollections=0", sdk::HttpResponse { status: 401, ..Default::default() });
+        assert!(Plex::search("nos", 10).is_err());
+        assert_eq!(tv.requests().len(), 1);
+        assert_eq!(tv.requests()[0].headers.get("X-Plex-Token").map(String::as_str), Some("nas-token"));
+        assert!(tv.kept(SERVERS_KEY).is_some() && tv.kept(ACCOUNT_KEY).is_some() && tv.kept(CLIENT_KEY).is_none());
+    }
+
+    #[test]
+    fn the_server_is_told_this_tv_s_own_id() {
+        use sdk::Plugin;
+        let tv = with_token();
+        tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den"}}"#);
+        tv.answer("http://plex:32400/library/onDeck", ON_DECK);
+        tv.answer("http://plex:32400/library/sections", r#"{"MediaContainer": {}}"#);
+        Plex::refresh(&RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() }).unwrap();
+        let id = String::from_utf8(tv.kept(CLIENT_KEY).unwrap()).unwrap();
+        assert_eq!(id, format!("lounge-{:x}", 1_760_900_000_000_i64));
+        assert_eq!(tv.kept(MACHINE_KEY).as_deref(), Some(b"abc".as_slice()));
+        // A mark and a search send the same id, and write nothing.
+        tv.answer("http://plex:32400/:/scrobble?key=1201&identifier=com.plexapp.plugins.library", "");
+        tv.answer(&search_at("nos"), FOUND);
+        Plex::told(&[Told { what: Deed::Watched, item: "resume:1201".into() }]).unwrap();
+        Plex::search("nos", 10).unwrap();
+        assert!(tv.requests().iter().all(|r| r.headers.get("X-Plex-Client-Identifier") == Some(&id)), "{:?}", tv.requests());
+        assert_eq!(tv.kept(CLIENT_KEY).as_deref(), Some(id.as_bytes()));
+    }
+
+    #[test]
+    fn library_names_that_match_nothing_fall_back_and_say_so_in_the_log() {
+        use sdk::Plugin;
+        let recent = |key: &str| format!("http://plex:32400/library/sections/{key}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT}");
+        let serve = |libraries: &str| {
+            let tv = with_token();
+            tv.set("libraries", libraries);
+            tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den"}}"#);
+            tv.answer("http://plex:32400/library/onDeck", ON_DECK);
+            tv.answer("http://plex:32400/library/sections", r#"{"MediaContainer": {"Directory": [{"key": "1", "title": "Émissions", "type": "show"}, {"key": "3", "title": "Films", "type": "movie"}, {"key": "4", "title": "Music", "type": "artist"}]}}"#);
+            tv.answer(&recent("1"), r#"{"MediaContainer": {}}"#);
+            tv.answer(&recent("3"), r#"{"MediaContainer": {}}"#);
+            tv
+        };
+        let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
+        let asked = |tv: &sdk::testing::Host| tv.requests().iter().filter(|r| r.url.contains("recentlyAdded")).count();
+        let warned = |tv: &sdk::testing::Host| tv.logs().into_iter().filter(|l| l.starts_with("warn:")).collect::<Vec<_>>();
+
+        // A name that matches nothing still brings the home up to date, from every library.
+        let tv = serve("Movies");
+        assert_eq!(Plex::refresh(&ctx).unwrap()[0].id, "resume:1201");
+        assert_eq!(asked(&tv), 2);
+        assert_eq!(warned(&tv), ["warn: no movie or TV library is called Movies, so every one is used; the server has Émissions, Films"]);
+        drop(tv);
+
+        // Case does not matter for any letter, and a name that matches nothing beside one that does is named.
+        let tv = serve("émissions, Movies");
+        Plex::refresh(&ctx).unwrap();
+        assert_eq!(asked(&tv), 1);
+        assert_eq!(warned(&tv), ["warn: no movie or TV library is called Movies, so those are left out; the server has Émissions, Films"]);
+        drop(tv);
+
+        let tv = serve("ÉMISSIONS");
+        Plex::refresh(&ctx).unwrap();
+        assert_eq!((asked(&tv), warned(&tv).len()), (1, 0));
     }
 
     #[test]
