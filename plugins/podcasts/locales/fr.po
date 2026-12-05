@@ -31,16 +31,12 @@ msgid "Podcasts you follow"
 msgstr "Podcasts que vous suivez"
 
 #: src/lib.rs
-msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Lounge's search finds podcasts too, and plays their latest episode."
-msgstr "Des liens de flux, des liens Apple Podcasts ou un lien vers un export OPML, un par ligne ou séparés par des virgules. Un fichier OPML venu d’une autre appli de podcasts peut être collé en entier. La recherche de Lounge trouve aussi des podcasts et lit leur dernier épisode."
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "Des liens de flux, des liens Apple Podcasts ou un lien vers un export OPML, un par ligne ou séparés par des virgules. Un fichier OPML venu d’une autre appli de podcasts peut être collé en entier. Vous pouvez aussi suivre des podcasts depuis la recherche de Lounge."
 
 #: src/lib.rs
 msgid "Episodes per podcast"
 msgstr "Épisodes par podcast"
-
-#: src/lib.rs
-msgid "From 1 to 10."
-msgstr "De 1 à 10."
 
 #. the label of a field that takes a number, which stands where the … is.
 #: src/lib.rs
@@ -68,12 +64,8 @@ msgid "Two letters, like au or gb, so search finds the podcasts of your country 
 msgstr "Deux lettres, par exemple « au » ou « gb », pour que la recherche trouve d’abord les podcasts de votre pays. Vide, elle suit vos liens Apple."
 
 #: src/lib.rs
-msgid "No podcasts yet. Add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
-msgstr "Pas encore de podcasts. Ajoutez un lien de flux, un lien Apple Podcasts ou un export OPML dans les paramètres du plugin."
-
-#: src/lib.rs
-msgid "There is no feed at {address} any more."
-msgstr "Il n’y a plus de flux à l’adresse {address}."
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "Pas encore de podcasts. Suivez-en un depuis la recherche de Lounge, ou ajoutez un lien de flux, un lien Apple Podcasts ou un export OPML dans les paramètres du plugin."
 
 #: src/lib.rs
 msgid "This podcast has no episodes to play yet."
@@ -142,6 +134,84 @@ msgid "{title} has no episodes with a file to play."
 msgstr "{title} n’a aucun épisode avec un fichier à lire."
 
 #: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Le flux à l’adresse {address} n’a pas répondu. Vérifiez la connexion de la TV, ou arrêtez de suivre le podcast depuis sa vignette sur l’accueil."
+
+#: src/lib.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Il n’y a plus de flux de podcast à l’adresse {address}. Arrêtez de le suivre depuis sa vignette sur l’accueil."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more."
+msgstr "Il n’y a plus de flux à l’adresse {address}."
+
+#: src/lib.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "Il n’y a pas de flux de podcast à l’adresse de ce podcast, il ne peut donc pas être suivi."
+
+#: src/lib.rs
+msgid "Stop following"
+msgstr "Ne plus suivre"
+
+#: src/lib.rs
+msgid "Also added in the plugin's settings"
+msgstr "Ajouté aussi dans les paramètres du plugin"
+
+#: src/lib.rs
+msgid "Added in the plugin's settings"
+msgstr "Ajouté dans les paramètres du plugin"
+
+#: src/lib.rs
+msgid "Can't be followed"
+msgstr "Impossible à suivre"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address."
+msgstr "Il n’y a pas de flux de podcast à son adresse."
+
+#: src/lib.rs
+msgid "Follow"
+msgstr "Suivre"
+
+#: src/lib.rs
+msgid "No podcast feed"
+msgstr "Pas de flux de podcast"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "Il n’y a plus de flux de podcast à son adresse."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "Ses épisodes ne peuvent pas être affichés, mais vous pouvez quand même le suivre."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "Ses épisodes ne peuvent pas être affichés. Réessayez plus tard."
+
+#: src/lib.rs
+msgid "The feed didn't answer"
+msgstr "Le flux n’a pas répondu"
+
+#: src/lib.rs
+msgid "Latest episodes"
+msgstr "Derniers épisodes"
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
+msgstr "Les paramètres du plugin contiennent {count} podcasts, et Lounge en lit {most} au plus. Retirez-en un là-bas pour suivre celui-ci."
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
+msgstr "Vous suivez {count} podcasts, et Lounge en lit {most} au plus. Arrêtez d’en suivre un, puis réessayez."
+
+#: src/lib.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "Cet épisode n’est plus dans le flux du podcast."
+
+#: src/lib.rs
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} heure"
@@ -162,6 +232,14 @@ msgstr "{hours} {minutes}"
 #: src/lib.rs
 msgid "{show}, {length}"
 msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "No episodes to show"
+msgstr "Aucun épisode à afficher"
+
+#: src/lib.rs
+msgid "Episodes on their way"
+msgstr "Épisodes en route"
 
 #. {title} is the title of a podcast's newest episode.
 #: src/lib.rs
