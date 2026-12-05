@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import kotlin.math.roundToInt
 import tv.lounge.core.Tile
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
@@ -146,8 +147,11 @@ fun TileMenuPopover(
             },
         ) { measurables, constraints ->
             // Once the exit has finished the popover has no content to place.
-            val placeable = measurables.firstOrNull()?.measure(constraints.copy(minWidth = 0, minHeight = 0))
-                ?: return@Layout layout(constraints.maxWidth, constraints.maxHeight) {}
+            val menu = measurables.firstOrNull() ?: return@Layout layout(constraints.maxWidth, constraints.maxHeight) {}
+            // A menu a little shorter than its tile takes the tile's height, so no sliver of the tiles behind shows under it.
+            val tileHeight = anchor.height.roundToInt()
+            val short = tileHeight - menu.minIntrinsicHeight(constraints.maxWidth)
+            val placeable = menu.measure(constraints.copy(minWidth = 0, minHeight = if (short in 1..SliverMax.roundToPx()) tileHeight else 0))
             val gap = 24.dp.roundToPx()
             var x = (anchor.right + gap).toInt()
             if (x + placeable.width > constraints.maxWidth - 48.dp.roundToPx()) x = (anchor.left - gap - placeable.width).toInt()
@@ -162,6 +166,9 @@ fun TileMenuPopover(
 
 /** Wide enough for the longest item, "Pin to the front of Your apps", on one line. */
 private val MenuWidth = 480.dp
+
+/** How much shorter than its tile a menu may be and still be stretched to the tile's height. */
+private val SliverMax = 32.dp
 
 /** Whether holding OK on [tile] opens a menu: a tile that only opens a screen or the TV's own controls has nothing to pin or hide. */
 fun hasMenu(tile: Tile): Boolean = !tile.id.startsWith("control:") && !tile.id.startsWith("search:") && tile.id != "device:tv"
