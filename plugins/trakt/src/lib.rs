@@ -12,8 +12,10 @@ pub struct Trakt;
 const API: &str = "https://api.trakt.tv";
 const TOKEN_KEY: &str = "token";
 const DEVICE_KEY: &str = "device";
-/// Each paused item's id with the number Trakt knows its pause by. Only a refresh writes it.
+/// Each paused item's id with the numbers Trakt knows its pauses by. Only a refresh writes it.
 const PAUSES_KEY: &str = "pauses";
+/// The cleared pause a refresh last asked Trakt to delete. Only a refresh writes it.
+const TRIED_KEY: &str = "cleared_tried";
 /// The pauses of what was marked as watched, for the next refresh to clear at Trakt. Only
 /// `told` writes it.
 const CLEARED_KEY: &str = "cleared";
@@ -103,10 +105,20 @@ impl sdk::Plugin for Trakt {
         }
         let added: HistoryAnswer = serde_json::from_str(&answer.body).unwrap_or_default();
         sdk::info!("added {} of {count} to the history at Trakt", added.added.movies + added.added.episodes);
-        // The pause is cleared by the next refresh: Trakt takes one change a second, and this was it.
-        let pauses: BTreeMap<String, u64> = host::kv_get(PAUSES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        // The pauses are cleared by later refreshes: Trakt takes one change a second, and this was it.
+        let pauses: BTreeMap<String, Pauses> = host::kv_get(PAUSES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
         let mut cleared: Vec<u64> = host::kv_get(CLEARED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
-        cleared.extend(marked.iter().filter_map(|item| pauses.get(*item)).filter(|pause| !cleared.contains(pause)).copied().collect::<Vec<_>>());
+        for item in marked.iter().filter(|item| item.starts_with("resume:movie:") || item.starts_with("resume:episode:")) {
+            let Some(found) = pauses.get(*item) else {
+                sdk::info!("no pause of {item} is known, so it stays paused at Trakt; no refresh has listed the pauses since the plugin was installed or updated");
+                continue;
+            };
+            for pause in found.numbers() {
+                if !cleared.contains(&pause) {
+                    cleared.push(pause);
+                }
+            }
+        }
         let over = cleared.len().saturating_sub(CLEARED_KEPT);
         host::kv_set(CLEARED_KEY, serde_json::to_string(&cleared[over..]).unwrap_or_default().as_bytes());
         Ok(())
@@ -122,21 +134,25 @@ impl sdk::Plugin for Trakt {
         let now = ctx.now_ms;
         // A pause of something since marked as watched is cleared at Trakt and left out here.
         let cleared: Vec<u64> = host::kv_get(CLEARED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
-        // One at a refresh, since Trakt takes one change a second. The rest wait their turn.
-        if let Some(p) = playback.iter().find(|p| p.id > 0 && cleared.contains(&p.id)) {
-            match client.send("DELETE", &format!("/sync/playback/{}", p.id), None) {
+        // One at a refresh, since Trakt takes one change a second. They take turns, so one
+        // that keeps failing does not hold up the rest.
+        let waiting: Vec<u64> = playback.iter().map(|p| p.id).filter(|id| *id > 0 && cleared.contains(id)).collect();
+        let last = host::kv_get_string(TRIED_KEY).and_then(|v| v.parse::<u64>().ok());
+        if let Some(pause) = next_turn(&waiting, last) {
+            host::kv_set(TRIED_KEY, pause.to_string().as_bytes());
+            match client.send("DELETE", &format!("/sync/playback/{pause}"), None) {
                 Ok(answer) if answer.ok() || answer.status == 404 => {}
-                Ok(answer) => sdk::warn!("HTTP {} when clearing a pause at Trakt; it is tried again on the next refresh", answer.status),
+                Ok(answer) => sdk::warn!("HTTP {} when clearing a pause at Trakt; it is tried again in turn", answer.status),
                 Err(e) => sdk::warn!("clearing a pause at Trakt: {e}"),
             }
         }
         playback.retain(|p| !cleared.contains(&p.id));
-        let mut pauses = BTreeMap::new();
+        let mut pauses: BTreeMap<String, Vec<u64>> = BTreeMap::new();
         for p in &playback {
             if let Some(item) = resume_item(p, &open) {
-                // Two pauses of one thing show as its first, which is the one to clear.
+                // Two pauses of one thing show as one tile, and a mark on it clears both.
                 if p.id > 0 {
-                    pauses.entry(item.id.clone()).or_insert(p.id);
+                    pauses.entry(item.id.clone()).or_default().push(p.id);
                 }
                 items.push(item);
             }
@@ -203,6 +219,30 @@ impl sdk::Plugin for Trakt {
 }
 
 sdk::export_plugin!(Trakt);
+
+/// The pause to clear at this refresh: the lowest numbered after the one tried last, or the
+/// lowest of all once every one has had its turn.
+fn next_turn(waiting: &[u64], last: Option<u64>) -> Option<u64> {
+    let after = last.and_then(|last| waiting.iter().copied().filter(|id| *id > last).min());
+    after.or_else(|| waiting.iter().copied().min())
+}
+
+/// An item's pauses as the store keeps them. A version before kept one number for each item.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum Pauses {
+    One(u64),
+    Many(Vec<u64>),
+}
+
+impl Pauses {
+    fn numbers(&self) -> Vec<u64> {
+        match self {
+            Pauses::One(id) => vec![*id],
+            Pauses::Many(ids) => ids.clone(),
+        }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Signing in: Trakt's device code, one step per refresh
@@ -841,6 +881,7 @@ mod tests {
         tv.set("upnext", "false").set("watchlist", "false");
         let earlier: Vec<u64> = (101..=100 + CLEARED_KEPT as u64).collect();
         tv.keep(CLEARED_KEY, serde_json::to_string(&earlier).unwrap());
+        // Pauses as the version before kept them, one number for each item.
         tv.keep(PAUSES_KEY, r#"{"resume:episode:555":14}"#);
         tv.answer_with("POST", &format!("{API}/sync/history"), answer(201, r#"{"added":{"movies":0,"episodes":1}}"#));
         Trakt::told(&[word(Deed::Watched, "resume:episode:555")]).unwrap();
@@ -859,6 +900,57 @@ mod tests {
         let shown = Trakt::refresh(&RefreshContext { now_ms: 3_000, ..Default::default() }).unwrap();
         assert!(shown.iter().all(|item| item.id != "resume:episode:555"));
         assert!(tv.logs().iter().any(|line| line.contains("HTTP 429 when clearing a pause")), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn cleared_pauses_take_turns_so_one_that_keeps_failing_holds_up_none() {
+        let tv = signed_in();
+        tv.set("upnext", "false").set("watchlist", "false");
+        tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), PLAYBACK);
+        tv.keep(CLEARED_KEY, "[13,14]");
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/13"), answer(500, ""));
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/14"), answer(500, ""));
+        let deleted = || tv.requests().into_iter().filter(|r| r.method == "DELETE").map(|r| r.url.rsplit('/').next().unwrap().to_string()).collect::<Vec<_>>();
+        for now_ms in [2_000, 3_000, 4_000] {
+            let shown = Trakt::refresh(&RefreshContext { now_ms, ..Default::default() }).unwrap();
+            assert!(shown.is_empty());
+        }
+        assert_eq!(deleted(), ["13", "14", "13"]);
+    }
+
+    #[test]
+    fn a_mark_clears_every_pause_of_the_thing() {
+        let tv = signed_in();
+        tv.set("upnext", "false").set("watchlist", "false");
+        // Trakt lists two pauses of the same episode.
+        let twice = PLAYBACK.replacen(r#"{"progress": 10, "type": "podcast"}"#, r#"{"progress": 30, "paused_at": "2026-10-19T20:00:00.000Z", "id": 16, "type": "episode", "episode": {"season": 2, "number": 4, "ids": {"trakt": 555}}, "show": {"title": "The Bear", "year": 2022, "ids": {"trakt": 1390}}}"#, 1);
+        tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), &twice);
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:movie:100", "resume:episode:555"]);
+
+        tv.answer_with("POST", &format!("{API}/sync/history"), answer(201, r#"{"added":{"movies":0,"episodes":1}}"#));
+        Trakt::told(&[word(Deed::Watched, "resume:episode:555")]).unwrap();
+        assert_eq!(serde_json::from_slice::<Vec<u64>>(&tv.kept(CLEARED_KEY).unwrap()).unwrap(), [14, 16]);
+
+        // Neither pause comes back under the tile, and each is cleared at a refresh of its own.
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/14"), answer(204, ""));
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/16"), answer(204, ""));
+        for now_ms in [2_000, 3_000] {
+            let shown = Trakt::refresh(&RefreshContext { now_ms, ..Default::default() }).unwrap();
+            assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:movie:100"]);
+        }
+        let deleted: Vec<String> = tv.requests().into_iter().filter(|r| r.method == "DELETE").map(|r| r.url).collect();
+        assert_eq!(deleted, [format!("{API}/sync/playback/14"), format!("{API}/sync/playback/16")]);
+    }
+
+    #[test]
+    fn a_mark_before_any_refresh_has_listed_the_pauses_says_its_pause_stays() {
+        let tv = signed_in();
+        tv.answer_with("POST", &format!("{API}/sync/history"), answer(201, r#"{"added":{"movies":1,"episodes":0}}"#));
+        Trakt::told(&[word(Deed::Watched, "resume:movie:100")]).unwrap();
+        assert!(tv.requests().iter().any(|r| r.url == format!("{API}/sync/history")));
+        assert!(tv.logs().iter().any(|line| line.starts_with("info: no pause of resume:movie:100 is known, so it stays paused at Trakt")), "{:?}", tv.logs());
+        assert_eq!(serde_json::from_slice::<Vec<u64>>(&tv.kept(CLEARED_KEY).unwrap()).unwrap(), Vec::<u64>::new());
     }
 
     #[test]

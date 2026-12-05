@@ -609,8 +609,8 @@ of the store. The plugin's page tells the person that the plugin is told what th
 watched or hide. Lounge 0.9.8 and older tell a plugin nothing.
 
 `plugins/trakt` is one to read: it adds the mark to the history at once, with the sign-in a
-refresh left and without renewing it, and leaves clearing the pause to the next refresh, since
-the service takes one change a second. `plugins/plex`, `plugins/jellyfin`, `plugins/emby` and
+refresh left and without renewing it, and leaves clearing the pause to the refreshes after,
+one pause at each, since the service takes one change a second. `plugins/plex`, `plugins/jellyfin`, `plugins/emby` and
 `plugins/audiobookshelf` pass a mark on at once in the same way. `plugins/kodi` only notes the
 mark in a key of its own and has the next refresh set it, since Kodi answers only while it
 runs.
