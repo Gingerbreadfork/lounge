@@ -17,6 +17,7 @@ const PLACE_BY_ID: &str = "https://geocoding-api.open-meteo.com/v1/get";
 const ROW: &str = "forecast";
 const PLACE_KEY: &str = "place";
 const FORECAST_KEY: &str = "forecast";
+const MISSED_KEY: &str = "missed";
 const DAYS: i64 = 7;
 const DAY_MS: i64 = 86_400_000;
 /// How long a reading is shown as how it is now.
@@ -230,6 +231,14 @@ struct Daily {
     daylight_duration: Vec<Option<f64>>,
 }
 
+/// A name Open-Meteo found nothing for, so a typo is not searched for at every refresh. The
+/// search does not depend on the row's language, so one is kept for all of them.
+#[derive(Serialize, Deserialize)]
+struct Missed {
+    asked: String,
+    at_ms: i64,
+}
+
 /// The last forecast that came through, to show its days while the network is away.
 #[derive(Serialize, Deserialize)]
 struct Kept {
@@ -271,8 +280,19 @@ fn locate(asked: &str) -> Result<Place, String> {
     if let Some(place) = known.filter(|p| p.asked == asked) {
         return Ok(place);
     }
+    let now_ms = host::now_ms();
+    let missed = host::kv_get(MISSED_KEY).and_then(|v| serde_json::from_slice::<Missed>(&v).ok());
+    if let Some(missed) = missed.filter(|m| m.asked == asked && (0..DAY_MS).contains(&(now_ms - m.at_ms))) {
+        sdk::info!("Open-Meteo found nothing for \"{asked}\" {} ago and is asked again once a day has passed", span(now_ms - missed.at_ms));
+        return Err(unknown_place(asked));
+    }
     let (found, language) = find(asked)?;
-    let found = found.into_iter().next().ok_or_else(|| unknown_place(asked))?;
+    let Some(found) = found.into_iter().next() else {
+        if let Ok(json) = serde_json::to_vec(&Missed { asked: asked.to_string(), at_ms: now_ms }) {
+            host::kv_set(MISSED_KEY, &json);
+        }
+        return Err(unknown_place(asked));
+    };
     // A town found under another language's name is named in the language the row is in.
     let named = if language == spoken { None } else { named_in(&found, &spoken) };
     let place = named.unwrap_or(found).into_place(asked);
@@ -803,6 +823,83 @@ mod tests {
         assert!(url.ends_with("&timezone=auto&forecast_days=7"), "{url}");
         assert!(forecast_url(&place, true).ends_with("&forecast_days=7&temperature_unit=fahrenheit"));
         assert_eq!(encode_query("São Paulo, SP"), "S%C3%A3o%20Paulo%2C%20SP");
+    }
+
+    /// Has Open-Meteo find nothing for `name` in any language it is asked in.
+    fn nowhere(tv: &sdk::testing::Host, name: &str) {
+        for language in std::iter::once(&"en").chain(&LATIN) {
+            tv.answer(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", encode_query(name)), r#"{"generationtime_ms":0.1}"#);
+        }
+    }
+
+    fn refresh() -> Result<Vec<Item>, String> {
+        <Weather as sdk::Plugin>::refresh(&RefreshContext::default())
+    }
+
+    #[test]
+    fn a_town_not_found_is_not_looked_up_again_for_a_day() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        tv.at(THAT_EVENING_MS).set("place", "Xyzzyville");
+        nowhere(&tv, "Xyzzyville");
+        let not_found = unknown_place("Xyzzyville");
+        assert_eq!(refresh().unwrap_err(), not_found);
+        assert_eq!(tv.requests().len(), 1 + LATIN.len());
+        // Every refresh within the day says the same and asks nothing.
+        for later_ms in [5 * 60_000, 30 * 60_000, DAY_MS - 1] {
+            tv.at(THAT_EVENING_MS + later_ms);
+            assert_eq!(refresh().unwrap_err(), not_found);
+            assert_eq!(tv.requests().len(), 1 + LATIN.len());
+        }
+        // So does a refresh in another language, since the search does not depend on it.
+        let in_german = sdk::words::in_language("de", &[<Weather as sdk::Plugin>::locales()], || (refresh(), unknown_place("Xyzzyville")));
+        assert!(in_german.1.contains("nicht gefunden"));
+        assert_eq!(in_german.0.unwrap_err(), in_german.1);
+        assert_eq!(tv.requests().len(), 1 + LATIN.len());
+        // Once the day has passed it is looked up again.
+        tv.at(THAT_EVENING_MS + DAY_MS);
+        assert_eq!(refresh().unwrap_err(), not_found);
+        assert_eq!(tv.requests().len(), 2 * (1 + LATIN.len()));
+        // A clock set back does not keep the miss for longer.
+        tv.at(THAT_EVENING_MS);
+        assert_eq!(refresh().unwrap_err(), not_found);
+        assert_eq!(tv.requests().len(), 3 * (1 + LATIN.len()));
+    }
+
+    #[test]
+    fn a_town_typed_again_is_looked_up_at_once() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        tv.at(THAT_EVENING_MS).set("place", "Xyzzyville");
+        nowhere(&tv, "Xyzzyville");
+        nowhere(&tv, "Xyzzyburg");
+        assert!(refresh().is_err());
+        let asked = tv.requests().len();
+        tv.set("place", "Xyzzyburg");
+        assert_eq!(refresh().unwrap_err(), unknown_place("Xyzzyburg"));
+        assert_eq!(tv.requests().len(), 2 * asked);
+        assert!(tv.requests()[asked..].iter().all(|request| request.url.contains("name=Xyzzyburg&")));
+        // The town found once typed right is shown, and the miss before it is not in the way.
+        let found = r#"{"results":[{"id":2950159,"name":"Berlin","latitude":52.52437,"longitude":13.41053,"feature_code":"PPLC","population":3426354,"country":"Germany","admin1":"State of Berlin"}]}"#;
+        tv.set("place", "Berlin").answer(&format!("{GEOCODING}?name=Berlin&count=1&language=en&format=json"), found).answer(&forecast_url(&berlin(), false), BERLIN);
+        assert_eq!(lines(&refresh().unwrap())[0], ("place", "Berlin", "State of Berlin, Germany"));
+    }
+
+    #[test]
+    fn a_lookup_that_failed_on_the_way_is_tried_again_at_the_next_refresh() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        let english = format!("{GEOCODING}?name=Xyzzyville&count=1&language=en&format=json");
+        let german = format!("{GEOCODING}?name=Xyzzyville&count=1&language=de&format=json");
+        tv.at(THAT_EVENING_MS).set("place", "Xyzzyville");
+        tv.fail("GET", &english, "no network").answer_with("GET", &english, sdk::HttpResponse { status: 503, ..Default::default() });
+        tv.answer(&english, r#"{"generationtime_ms":0.1}"#).fail("GET", &german, "no network");
+        assert_ne!(refresh().unwrap_err(), unknown_place("Xyzzyville"));
+        assert_eq!(refresh().unwrap_err(), "Open-Meteo answered with error 503. Try again later.");
+        assert_eq!(tv.requests().len(), 2);
+        // A service that is down part way through the languages is no answer either.
+        assert_ne!(refresh().unwrap_err(), unknown_place("Xyzzyville"));
+        assert_eq!(tv.requests().len(), 4);
+        tv.at(THAT_EVENING_MS + 5 * 60_000);
+        assert!(refresh().is_err());
+        assert_eq!(tv.requests()[4].url, english);
     }
 
     #[test]
