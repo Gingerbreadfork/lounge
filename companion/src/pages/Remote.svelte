@@ -150,7 +150,7 @@
   <section class="card type">
     <label class="caption" for="type">{t('Type on the TV')}</label>
     <div class="type-row">
-      <input id="type" bind:value={text} placeholder={t('Types into the field open in Lounge')} enterkeyhint="send" onkeydown={(e) => { if (e.key === 'Enter') send(); }} autocapitalize="off" autocorrect="off" />
+      <input id="type" bind:value={text} placeholder={t('Type, search or paste a link')} enterkeyhint="send" onkeydown={(e) => { if (e.key === 'Enter') send(); }} autocapitalize="off" autocorrect="off" />
       {#if Speech}<button class="round" class:listening onclick={voice} aria-label={listening ? t('Stop listening') : t('Speak')}><Icon name="mic" size={22} /></button>{/if}
     </div>
     <div class="type-actions">

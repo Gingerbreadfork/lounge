@@ -35,6 +35,7 @@ body { overscroll-behavior: none; }
 #app { min-height: 100%; display: flex; flex-direction: column; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--dust); opacity: 1; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 h1, h2, h3 { margin: 0; font-family: var(--headline); font-weight: 600; letter-spacing: -0.01em; }
 h1 { font-family: var(--display); font-weight: 650; font-size: 32px; line-height: 1.1; letter-spacing: -0.015em; }
@@ -77,6 +78,8 @@ p { margin: 0; }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--dust); }
 .btn.danger { color: var(--ember); }
 .btn:disabled { opacity: 0.45; }
+/* A primary button that cannot be pressed loses its light, so it does not read as the next step. */
+.btn.primary:disabled { background: var(--curtain); color: var(--limelight); box-shadow: inset 0 0 0 1px var(--curtain-edge); }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; color: var(--dust); }
 .field input, .field select, .field textarea { min-height: 50px; padding: 0 14px; border-radius: var(--radius); background: var(--velvet); border: 1px solid var(--curtain-edge); color: var(--limelight); width: 100%; outline: none; }

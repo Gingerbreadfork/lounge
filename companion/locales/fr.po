@@ -1819,8 +1819,8 @@ msgid "Type on the TV"
 msgstr "Écrire sur la TV"
 
 #: src/pages/Remote.svelte
-msgid "Types into the field open in Lounge"
-msgstr "Écrit dans le champ ouvert dans Lounge"
+msgid "Type, search or paste a link"
+msgstr "Écrivez, cherchez ou collez un lien"
 
 #: src/pages/Remote.svelte
 msgid "Stop listening"
