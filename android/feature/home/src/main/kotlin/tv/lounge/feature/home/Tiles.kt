@@ -422,7 +422,7 @@ fun rememberFittedLines(text: String, style: TextStyle, width: Dp, maxLines: Int
         if (!overflows(text)) return@remember text
         var cut = text.lastIndexOf(' ')
         while (cut > 0) {
-            val candidate = text.substring(0, cut).trimEnd(' ', ',', ':', ';', '-') + "…"
+            val candidate = text.substring(0, cut).trimEnd(' ', ',', ':', ';', '-', '–', '—') + "…"
             if (!overflows(candidate)) return@remember candidate
             cut = text.lastIndexOf(' ', cut - 1)
         }

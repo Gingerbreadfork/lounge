@@ -790,10 +790,13 @@ private fun Playbill(
                     Box(Modifier.height(titleBlock), contentAlignment = Alignment.BottomStart) {
                         // Measured without the slot's height, which the display font's first line
                         // can overrun, so a title that needs two lines gets them, cut at a word.
-                        val title = rememberFittedLines(s.title, type.displayXl, Dimens.playbillWidth, titleLines)
+                        val fitted = rememberFittedLines(s.title, type.displayXl, Dimens.playbillWidth, titleLines)
+                        // A title the largest style would cut is set a size down, where more of it fits the same slot.
+                        val smaller = rememberFittedLines(s.title, type.displayL, Dimens.playbillWidth, titleLines)
+                        val whole = fitted == s.title
                         Text(
-                            title,
-                            style = type.displayXl,
+                            if (whole) fitted else smaller,
+                            style = if (whole) type.displayXl else type.displayL,
                             color = colors.limelight,
                             maxLines = titleLines,
                             overflow = TextOverflow.Ellipsis,
