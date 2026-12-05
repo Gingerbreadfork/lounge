@@ -7,117 +7,80 @@ plugins. It can fetch from the hosts it names, keep a small private store, read 
 settings, and log. Everything it publishes is plain data; the launcher fetches the artwork,
 draws the tiles and lights the room.
 
-This guide takes you from nothing to a plugin on your TV in about twenty minutes, then covers
-every part of the interface. The plugins in `plugins/` are complete examples, each showing a
-different corner of the interface:
+There are three ways into this:
 
-- `plugins/sample`: eighteen public-domain films with posters and stills, some part-watched, and
-  a screensaver drawn on the TV's GPU. No settings, no network beyond the pictures. The best one
-  to copy from.
-- `plugins/iptv`: an M3U playlist becomes channels, an XMLTV feed fills the guide. Settings,
-  a gzipped guide read in chunks within a memory and time budget, the 2,000 places shared
-  fairly between channels, and the headers a playlist names for a stream handed on to the
-  player.
-- `plugins/jellyfin` and `plugins/emby`: sign in to a server with a password, publish resume
-  points and new arrivals, answer search. Secrets, a cached token in the key-value store, and
-  in Jellyfin's case deep links into another app and a sign-in by a code approved where the
-  person is already signed in; Emby's app has no deep links, so its tiles launch it. A row for
-  each library made at the refresh, and a mark as watched passed on to the server with `told`.
-- `plugins/plex`: the same with a token instead of a password, pictures through the
-  server's resizer, and a sign-in by a code entered at the service's site, which also says
-  where the person's servers are so they know which address to enter.
-- `plugins/youtube`: a list setting parsed into sources, an Atom feed read with `quick-xml`,
-  partial failure reported without giving up, and an optional Google sign-in by a code on the
-  phone, after which the subscriptions' feeds are read a few per refresh within the fetch budget
-  and kept between refreshes, a row the refresh gives its title, and tiles whose second line
-  says how long each video runs.
-- `plugins/archive`: rows from a search API, each a draw made once a day with `host::random`
-  and kept in the key-value store, a row titled at the refresh after the collection it shows,
-  and `resolve`, which looks up the file to play only when something is selected.
-- `plugins/immich`: `Kind::Wallpaper` items that feed the screensaver instead of a row, read
-  from a shared album's timeline a month at a time, and a `choice` setting between the newest
-  pictures and a mix of the whole album drawn once a day.
-- `plugins/hdhomerun`: `Kind::Epg`, channels that play in the TV's player, a guide window from
-  `RefreshContext`, and finding a device through a discovery service.
-- `plugins/tvheadend`: answering the server's Digest or Basic challenge, a token on the
-  addresses the TV fetches itself, paging through a large guide, recordings as a row.
-- `plugins/channels`: a DVR's recordings split between Continue watching and a row by their
-  playback position.
-- `plugins/nextpvr`: a session signed in with a digest, a guide gathered across refreshes in a
-  fixed set of key-value keys so one refresh never exceeds the fetch budget, and `resolve` so
-  play addresses always carry a live session.
-- `plugins/stremio` and `plugins/nuvio`: an online account read through its own API, the items
-  it keeps as bare ids filled in from Cinemeta a few at a time and remembered in the key-value
-  store, next episodes worked out from what was finished, and an `intent:` link that names the
-  app, for a scheme two apps on the TV may answer. Stremio signs in with a code shown on the
-  plugin's page; Nuvio renews its sign-in with a refresh token and finds a self-hosted server
-  through its discovery document.
-- `plugins/arr`: two servers behind one manifest, either optional, a calendar window of whole
-  days in the TV's own time, dates that are days told apart from moments, a download queue and
-  an import history folded to one tile per download or show, and tiles that open through
-  Lounge's search because the servers know titles but not players.
-- `plugins/spotify`: a sign-in with no code flow, done with PKCE as a link opened on the phone
-  and the address it lands on pasted into a setting, a refresh token kept until the service
-  ends it, lists that may hold `null` entries, plays folded into the playlists, albums and
-  artists they came from, named through a cache of lookups with a public card as the fallback,
-  and a tier that needs no account at all.
-- `plugins/podcasts`: RSS with CDATA and namespaced tags read with `quick-xml`, RFC 2822 dates
-  without a calendar crate, episodes handed to the TV's player with `play`, feeds asked only
-  for what changed with `If-None-Match`, a feed too big for the 8 MB cap read from its start
-  with a `Range` header, a byte count kept inside the fuel budget, and a sheet for a show found
-  through search, with its latest episodes and a row to follow it that a press keeps in the
-  key-value store, reached again from the show's tile through `more`.
-- `plugins/moonlight`: several home servers from one setting through `local-network`, a status
-  read over plain HTTP and an app list over the server's own certificate with
-  `self_signed_servers`, pictures fetched with the sign-in in `picture_headers`, a row for each
-  PC made at the refresh, an `intent:` that names an exported activity and its extras, a Resume
-  item for what is running, ids worked out the way the server derives them, and search answered
-  from the last refresh without a request.
-- `plugins/simkl`: a sign-in by device code with a token renewed weekly from a refresh token,
-  lists read only when the service's activity timestamps say they changed and kept in the
-  key-value store between refreshes, two public calendar files of up to 2.6 MB read with
-  `If-None-Match` and filtered to the coming week of what the person follows, with their
-  metadata parsed lazily through `RawValue`, a store trimmed to fit a key-value entry, a
-  search answered from the stored lists, and artwork looked up from a cached catalogue a few
-  titles per refresh.
-- `plugins/weather`: a public API that asks for no key, a town looked up once and kept in the
-  key-value store, asked for in other languages when English finds nothing much, a `compact`
-  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
-  the last forecast kept so its days still show, named against the clock, while the network
-  is away.
-- `plugins/audiobookshelf`: a username and password whose one-hour access token is renewed
-  from a refresh token, or an API key instead, a request sent again once after a renewal,
-  shelves read from one call per library with each entry parsed on its own so shelves of
-  other things pass, a square cover sent as `poster` so the Stage frames it whole, and
-  `resolve` starting a stream on the server at the press, whose address carries no secret,
-  after closing the one the last press started.
-- `plugins/radio`: a public directory that asks for no key, reached at a round-robin address with
-  one server by name to fall back on, entries of a `list` setting that may be names, links or
-  stream addresses, each looked up once and kept, the stations then read by id in batches, a
-  country as people type it matched to the directory's code, `compact` rows with each
-  station's own picture as its `logo`, and `resolve` asking the directory for the address at
-  the press, which counts the listen as it asks players to.
-- `plugins/seerr`: an API key in a header, titles and artwork looked up once per film or show
-  and kept in the key-value store, a few looked up again each refresh once they are a week old,
-  posters from TMDB through a second host in `fetch_hosts`, `search` actions that find the
-  title in whichever app or plugin has it, a search answered by the server, and a sheet whose
-  confirm row sends a request once a setting allows it.
-- `plugins/homeassistant`: tiles that switch things instead of opening them, with a glyph, a
-  state and the lamp's own colour, refreshed every 30 seconds on the home network and again
-  right after a press, sheets for a room, a thermostat, a lock that asks first and a list to
-  choose the TV's room from, a camera's snapshot shown live through an address that is asked
-  for again when its token runs out, a sign-in finished in the phone's browser and landed on
-  the TV, with a pasted token as the other way in, a refused sign-in remembered so it is never
-  sent twice, rooms read with one template and kept, a row made at the refresh for each room a
-  press in its sheet chose, a large list of states read one
-  entry at a time and trimmed to fit the key-value store, and `chat` for an assistant that
-  answers alone: Home Assistant's own conversation agents, with a sheet to choose between them.
-- `plugins/ai`: no tiles at all. It answers Ask AI through `chat`, one turn with a language
-  model on a server the person names. The `assistant` kind, a key that goes to that server and
-  nowhere else, a refresh that only checks the server, a request that asks to wait longer
-  than the usual 20 s, and a sheet that lists the server's models to choose from.
+| You want to | Read |
+|---|---|
+| Make your first plugin, step by step, with something on your TV at the end | [Your first Lounge plugin](docs/PLUGIN_TUTORIAL.md), about half an hour |
+| Do one particular thing: open an app, ask for a password, answer search | [Plugin recipes](docs/PLUGIN_RECIPES.md), each a short piece of code to copy |
+| Look up a field, a rule or a limit | This page |
+
+The code in the tutorial and the recipes is in `plugins/examples`, where it is built and tested
+with Lounge itself. The plugins that come with Lounge are in `plugins/` too, each a complete
+plugin for a real service; [Which plugin to read](#which-plugin-to-read) says what each one
+shows.
+
+## On this page
+
+- [The idea in a minute](#the-idea-in-a-minute): what Lounge asks a plugin, and the words this
+  page uses.
+- [Quick start](#quick-start): the commands, for when you have done this before.
+- [How a plugin is run](#how-a-plugin-is-run): when each call happens, errors, signing in,
+  search, artwork.
+- [The manifest](#the-manifest): every field, with
+  [which hosts a plugin may reach](#which-hosts-a-plugin-may-reach), [settings](#settings), and
+  what [older and newer Lounges](#older-and-newer-lounges) do with a field they do not know.
+- [Items](#items): where an item goes, what a tile shows, rows made at a refresh, artwork,
+  channels.
+- [Actions](#actions): what a press does.
+- [Sheets](#sheets): a panel at the side for things to switch and set.
+- [What the person did](#what-the-person-did): being told of a mark as watched or a hide.
+- [Answering Ask AI](#answering-ask-ai), [Screensavers](#screensavers) and
+  [Translations](#translations).
+- [The host](#the-host): everything a plugin can ask of the TV.
+- [Testing without a TV](#testing-without-a-tv): `lgp-tool run` and `cargo test`.
+- [Bundling, signing and updates](#bundling-signing-and-updates) and [Limits](#limits).
+- [The wire interface, for other languages](#the-wire-interface-for-other-languages).
+- [Checklist before you share it](#checklist-before-you-share-it).
+- [Which plugin to read](#which-plugin-to-read) and
+  [the built-in plugins, one by one](#the-built-in-plugins-one-by-one).
+
+## The idea in a minute
+
+Lounge calls a plugin; a plugin never runs by itself. Each call is a function you write, and
+only the first is needed:
+
+| Function | Lounge calls it | It returns | Time it has |
+|---|---|---|---|
+| `refresh` | When the plugin is turned on, every `refresh_minutes` while the screen is on, when a setting changes, and when someone asks on the phone | The items to show, an error as a sentence, or a step for the person to take, such as signing in | 3 minutes |
+| `search` | As the person types on the search screen, for a plugin of the `search` kind | Items that match | 12 seconds |
+| `resolve` | When the person presses an item or a sheet row whose action says `resolve` | What to open, or nothing when the plugin did the work itself | 12 seconds |
+| `sheet` | When one of its sheets opens, and every few seconds while it is open | The rows of the sheet | 12 seconds |
+| `told` | After the person marks one of its items as watched or hides it, for a plugin whose manifest sets `told` | Nothing | 12 seconds |
+| `chat` | When the person asks Ask AI something, for a plugin of the `assistant` kind | A reply | 75 seconds |
+
+The module is loaded fresh for every call. Nothing lasts from one call to the next except what
+the plugin puts in its store.
+
+The words this page uses:
+
+| Word | Meaning |
+|---|---|
+| Manifest | What the plugin says of itself once: its name, its rows, its settings, the hosts it may reach. |
+| Item | One thing a refresh or a search returns. Most are tiles; a channel, a wallpaper and a row made at a refresh are items too. |
+| Row | A strip of tiles on the home with a title. The manifest declares rows, and a refresh can make more. |
+| Action | What pressing an item does: open an app, play a stream, open a sheet, or ask the plugin at that moment. |
+| Sheet | A panel at the side of the screen that the plugin describes and the TV draws. |
+| Host | The TV as the plugin sees it: the functions under `host` in the SDK. |
+| Store | The plugin's private key-value store on the TV, which outlasts restarts and updates. |
+| Setting | A field the person fills in on the plugin's page, on the TV or the phone. |
+| Bundle | The signed `.lgp` file that is the plugin. |
+| `lgp-tool` | The command that starts a plugin, runs it on a computer, signs it and sends it to a TV. |
 
 ## Quick start
+
+This is the short version. [Your first Lounge plugin](docs/PLUGIN_TUTORIAL.md) goes through the
+same steps one at a time and explains each.
 
 You need stable Rust with the wasm target, and `lgp-tool`, which starts a plugin, runs it on
 your computer, signs it and sends it to the TV. Nothing else from this repository has to be on
@@ -319,11 +282,11 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `name`, `description`, `publisher_name` | What the TV and the phone show. The description is one sentence. |
 | `version` | Shown to the user; updates may carry any version, the signature is what matters. |
 | `kinds` | What the plugin does: `content` (items and rows), `epg` (channels and schedule), `wallpaper`, `screensaver`, `search`, `assistant` (answers Ask AI; see [Answering Ask AI](#answering-ask-ai)). |
-| `fetch_hosts` | Hosts `fetch` may reach, including on redirects, each shown to the user in words. A name or IP address is that host, with no scheme, port or path; `*.example.com` is its subdomains, and a wildcard needs at least two labels under it; `*` is any host on the public internet. `$key` is whatever host the user enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons, which is how a plugin reaches the servers they name, at home or not. `local-network` is any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner; a local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. The TV checks the address every name resolves to. The home network is reachable only through `$key`, `local-network`, or an entry that is itself an IP address or a local name, never through a wildcard or a public name. Loopback and the TV's own addresses are reachable only through an entry that is literally `localhost` or an IP address. |
+| `fetch_hosts` | The hosts `fetch` may reach and pictures may come from, each shown to the user in words: a host's name, `*.example.com`, `*`, `$key` for a host the user names in a setting, or `local-network`. See [Which hosts a plugin may reach](#which-hosts-a-plugin-may-reach). |
 | `refresh_minutes` | How often `refresh` runs while the screen is on; at least 5, 0 means the host's default. |
 | `refresh_seconds` | For a plugin that shows the state of things at home, such as lights: how often `refresh` runs instead, at least 15. It counts only while every host in `fetch_hosts` is on the home network with the settings as they stand, so a `$key` that names a public server falls back to `refresh_minutes`, and so does any `*`. A refresh that fails waits at least a minute before the next. Leave it out, or 0, for anything else. |
 | `rows` | Rows of your own, in order. `style` is `landscape` (16:9 tiles), `poster` (portrait) or `compact` (a small tile of two lines beside the item's `logo`). Items name a row by its `id`, which never changes. A row's `title` says what it holds and where from, such as "Recordings on Tvheadend", so two plugins never show the same header. A refresh can make more rows and give these other titles; see [Items](#items). |
-| `settings` | Fields the user fills in on the TV or the phone. A `key` never opens with `$`, which Lounge keeps for keys of its own. `kind` is `text`, `list`, `url`, `secret_url`, `password`, `number`, `toggle` or `choice`. A `toggle` is stored as `true` or `false`. A `choice` is one of its `options`, from 2 to 24 of them, each a `value` the plugin reads and a `label` people see, both one line of up to 32 characters; its `default` is one of those values, so it always has one and is never `required`, and the TV steps through the labels with OK, Left and Right while the phone lists them. A `number` may have a `min`, a `max` or both. It is then kept as a plain number, so `7.0` is read as `7`, one typed past a bound is kept as that bound, and words that are no number are not kept; with neither, whatever is typed is kept. After an update that changes the options or the bounds, a value kept before is read as it would be kept now, or as the default. A Lounge that does not know `min` and `max` ignores them, so a plugin that cannot do without them still checks the number itself. A `list` is text with several entries, which the phone shows as a box of many lines and stores with its line breaks; the TV's field has one line, so split on spaces and commas as well. A `default` is what `setting` returns while nothing is set, and the TV and the phone show it in the field. A `password` is only readable through `secret`; `setting` returns nothing for it. It is never shown back. A `secret_url` is an address that carries credentials, such as a provider's playlist link: it is a secret in the same way, but shown while it is typed. Both stay out of backups. A `label` names the field, calling a web address an address ("Server address"); the TV and the phone add "(optional)" to a field that is not `required`, except a toggle or a choice, which always have a value. `help` goes under the field, a toggle's included: the TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space, so a longer help opens with one sentence that stands alone and the phone shows the rest. |
+| `settings` | Fields the user fills in on the TV or the phone: text, a list, an address, a number, a toggle, a choice, or a password. See [Settings](#settings). |
 | `homepage` | A link shown on the plugin's page. |
 | `self_signed_servers` | `true` when the servers the plugin reaches present a certificate of their own rather than one a public authority signed, as Sunshine's web interface and many home servers do. The TV then skips the certificate check for a server named through `$key`, an IP address or local name in `fetch_hosts`, or a `local-network` name, and only while the connection lands on a home-network address: a public name, and any name that resolves to the public internet, is always verified. The plugin's page tells the user. Set it only when the plugin needs it. |
 | `for_apps` | Packages of the apps whose watching the plugin brings to the home, such as `com.plexapp.android`. While one is installed and the plugin is off, the home shows a tile that opens the plugin's page, until the plugin is turned on or the tile dismissed. Leave it empty for a plugin that goes with no app. |
@@ -339,6 +302,58 @@ The manifest ships as `manifest.json` in the bundle and is also returned by `lg_
 the installer refuses a bundle where the two disagree on `id` or `version`. The SDK writes both
 from `Plugin::manifest()`, and `lgp-tool` adds `assets` to the one in the bundle. Write it with `..Default::default()` after the fields you set, so a field
 a later SDK adds does not stop your plugin building.
+
+### Which hosts a plugin may reach
+
+`fetch_hosts` lists every host `fetch` may reach, redirects included, and every host the TV
+may fetch a picture from. The plugin's page shows the list to the person in words. An entry is
+one of these:
+
+| Entry | What it allows |
+|---|---|
+| `api.example.com`, `192.168.0.20` | That host: a name or an IP address, with no scheme, port or path. |
+| `*.example.com` | The subdomains of that name. A wildcard needs at least two labels under it. |
+| `*` | Any host on the public internet. |
+| `$key` | Whatever host the person enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons. This is how a plugin reaches the servers a person names, at home or not. |
+| `local-network` | Any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner. A local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. |
+
+The TV checks the address every name resolves to, and two rules follow from that:
+
+- The home network is reachable only through `$key`, `local-network`, or an entry that is itself
+  an IP address or a local name. A wildcard or a public name never reaches it.
+- Loopback and the TV's own addresses are reachable only through an entry that is literally
+  `localhost` or an IP address.
+
+### Settings
+
+A setting is a field the person fills in on the plugin's page, on the TV or the phone. Each one
+in the manifest's `settings` has:
+
+| Field | Meaning |
+|---|---|
+| `key` | The name the plugin reads it by. It never opens with `$`, which Lounge keeps for keys of its own. |
+| `label` | The field's name on screen, calling a web address an address ("Server address"). The TV and the phone add "(optional)" to a field that is not `required`, except a toggle or a choice, which always have a value. |
+| `kind` | What the field holds; see the next table. Text when left out. |
+| `required` | `true` for a field the plugin cannot work without. `search` is not called until every required field is filled in. |
+| `default` | What `setting` returns while nothing is set. The TV and the phone show it in the field. |
+| `help` | A line under the field, a toggle's included. The TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space. So a longer help opens with one sentence that stands alone, and the phone shows the rest. |
+| `options` | For a `choice`: what can be chosen. |
+| `min`, `max` | For a `number`: its bounds, either or both. |
+
+| `kind` | What it holds | How the plugin reads it |
+|---|---|---|
+| `text` | One line of text. | `host::setting(key)` |
+| `list` | Text with several entries. The phone shows a box of many lines and stores the line breaks; the TV's field has one line. | `host::setting(key)`, split on spaces and commas as well as lines |
+| `url` | An address, such as a server's. | `host::setting(key)`, or `host::server_setting(key, label)` |
+| `number` | A number. With a `min` or a `max` it is kept as a plain number, so `7.0` is read as `7`, one typed past a bound is kept as that bound, and words that are no number are not kept. With neither, whatever is typed is kept. | `host::setting(key)`, then parse it |
+| `toggle` | A switch, stored as `true` or `false`. | `host::setting(key)`, compared with `"true"` |
+| `choice` | One of its `options`, from 2 to 24 of them, each a `value` the plugin reads and a `label` people see, both one line of up to 32 characters. Its `default` is one of those values, so it always has one and is never `required`. The TV steps through the labels with OK, Left and Right, and the phone lists them. | `host::setting(key)` gives the `value` |
+| `password` | A secret. It is never shown back, and it stays out of backups. | Only `host::secret(key)`; `setting` returns nothing for it |
+| `secret_url` | An address that carries credentials, such as a provider's playlist link. A secret in the same way, but shown while it is typed. | Only `host::secret(key)` |
+
+After an update that changes a choice's options or a number's bounds, a value kept before is
+read as it would be kept now, or as the default. A Lounge that does not know `min` and `max`
+ignores them, so a plugin that cannot do without them still checks the number itself.
 
 ### Older and newer Lounges
 
@@ -514,9 +529,10 @@ has worked, for a press with nothing else to show for it ("Movie time set"). Lea
 the tile itself will show the change. It is cut at 200 bytes and an address in it loses its
 query.
 
-In Rust, `Action::play(url, title)` takes `.header(name, value)` and `.audio()`,
-`Action::live(url, title)` takes `.header(name, value)`, and `Action::sheet(id)` and
-`.said(words)` build the rest.
+In Rust, `Action::play(url, title)` takes `.header(name, value)`, `.audio()` and
+`.starting_at(ms)`, `Action::view(uri)` takes `.or_launch(package)`,
+`Action::live(url, title)` takes `.header(name, value)`, and `Action::resolve(what)`,
+`Action::sheet(id)` and `.said(words)` build the rest.
 
 ## Sheets
 
@@ -815,7 +831,8 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
 | `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
-| `required_setting(key, label)` | The same, or the error "Add the {label} in the plugin's settings.", so `label` is the field's name as it reads inside a sentence, such as "server address". `sdk::not_set(label)` words it for a secret. |
+| `required_setting(key, label)` | The same, or the error "Add the {label} in the plugin's settings.", so `label` is the field's name as it reads inside a sentence, such as "server address". `required_secret` does the same for a secret. |
+| `required_secret(key, label)` | `secret(key)`, or the same error when it is missing or only spaces. |
 | `secret(key)` | A `password` or `secret_url` setting's value. Only keys the manifest declares as one of those. |
 | `callback()` | The address of this plugin's sign-in page on the TV, or nothing while the phone companion is off. |
 | `take_callback()` | The query that page was last opened with, read once and then forgotten. |
@@ -851,33 +868,44 @@ lgp-tool run mine.wasm --fixtures ./fixtures --now 1767225600000
 lgp-tool run mine.wasm --lang de
 ```
 
-In a plugin's folder `run` needs no file: it builds the crate first, and takes the same flags.
-`--set` and `--secret` stand in for the fields the user would fill, and a value a setting
-cannot take stops the run as the TV would refuse it. Live fetches follow the
-TV's rules, the allow list on every redirect and loopback and the home network only where the TV
-would allow them, so a host refused here is refused on the TV too. `--state file` keeps the
-key-value store in a JSON file between runs, as the TV keeps it between refreshes, so a sign-in
-that takes a refresh or two can be walked through. `--search` runs `search`
-instead of `refresh`, `--resolve action` runs `resolve` for one action and prints what came
-back, `--told watched=ep:42` tells the plugin what the person did to an item, and `--sheet id` prints a sheet as the TV would keep it, row by row. `--chat words` sends
-an assistant one message and prints its reply as JSON; give it a file's name instead to send a
-whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. A control's glyph,
-state and tint are printed beside its item, with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item with each id and at most 2000 of
-them, or 12 search results, and prints the TV's notes about the rest. It prints the fuel it
-used and each row with how many items it holds; `--json` prints the rows the refresh published
-and then the items as JSON. After the items come any pictures the TV would not show:
-one from a host outside `fetch_hosts`, or a tile's picture over 4 MB among the fixtures.
-`--artwork` downloads every picture the way the TV does, with its item's `picture_headers`, to find the rest. `--fixtures dir` answers every `fetch` from a file
-named `<sha256 of the URL>.body` in that directory. A request that is not a GET, or has a body,
-first looks for `<sha256 of "METHOD url\nbody">.body`, with a body of bytes hashed as those bytes, so each step of a sign-in or each
-JSON-RPC call can have its own answer; when a fixture is missing, the error names both files.
-`--now` gives the refresh a fixed time in milliseconds, so with fixtures a test runs the same
-way every time and offline; `--utc-offset` and `--tier` say where the TV's clock stands and
-which tier it is, which are UTC and `a` otherwise, each `--hidden-row` names a row of the plugin's
-the person hid, and `--set` takes no key that opens with `$`; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
-on the TV, and one over 8 MB fails the same way. An optional `<sha256>.head` beside it gives the
-status on its first line and headers on the lines after; without one the answer is 200 with no
-headers.
+In a plugin's folder `run` needs no file: it builds the crate first. Given a `.wasm` or a `.lgp`
+it runs that. With no other flag it runs a refresh, fetching live. Live fetches follow the TV's
+rules, the allow list on every redirect and loopback and the home network only where the TV
+would allow them, so a host refused here is refused on the TV too.
+
+| Flag | What it does |
+|---|---|
+| `--set key=value` | Fills in a setting, as the person would. A value the setting cannot take stops the run as the TV would refuse it, and no key may open with `$`. |
+| `--secret key=value` | Fills in a `password` or `secret_url` setting. |
+| `--state file` | Keeps the key-value store in a JSON file between runs, as the TV keeps it between refreshes, so a sign-in that takes a refresh or two can be walked through. Without it each run starts with an empty store. |
+| `--search words` | Runs `search` instead of `refresh`. |
+| `--resolve action` | Runs `resolve` for one action and prints what came back. |
+| `--sheet id` | Prints a sheet as the TV would keep it, row by row. |
+| `--told watched=ep:42` | Tells the plugin what the person did to an item: `watched`, `unwatched`, `hidden` or `shown`. |
+| `--chat words` | Sends an assistant one message and prints its reply as JSON. Give it a file's name instead to send a whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. |
+| `--fixtures dir` | Answers every `fetch` from a file in that directory instead of the network; see below. |
+| `--now ms` | Gives the refresh a fixed time in milliseconds. With fixtures, a run is then the same every time, and offline. |
+| `--utc-offset minutes`, `--tier a` | Say where the TV's clock stands and which tier it is. UTC and `a` otherwise. |
+| `--hidden-row id` | Names a row of the plugin's that the person hid. Give it once for each row. |
+| `--lang tag` | Runs the plugin in a language, as a TV set to it would. |
+| `--artwork` | Downloads every picture the way the TV does, with its item's `picture_headers`, to find the ones that fail. |
+| `--json` | Prints the rows the refresh published and then the items as JSON. |
+
+**What a run prints.** The plugin's log, the fuel it used, each row with how many items it
+holds, and the items. A control's glyph, state and tint are printed beside its item, with a
+note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item
+with each id and at most 2000 of them, or 12 search results, and prints the TV's notes about the
+rest. After the items come any pictures the TV would not show: one from a host outside
+`fetch_hosts`, or a tile's picture over 4 MB among the fixtures. `host::random` gives the same
+bytes on each run.
+
+**Fixtures.** `--fixtures dir` answers a `fetch` from the file named `<sha256 of the URL>.body`
+in that directory. A request that is not a GET, or has a body, first looks for
+`<sha256 of "METHOD url\nbody">.body`, with a body of bytes hashed as those bytes, so each step
+of a sign-in or each JSON-RPC call can have its own answer. When a fixture is missing, the error
+names both files. A binary body reaches the plugin as `body_base64`, as on the TV, and one over
+8 MB fails the same way. An optional `<sha256>.head` beside it gives the status on its first
+line and headers on the lines after; without one the answer is 200 with no headers.
 
 For `cargo test`, `sdk::testing::Host` stands in for the TV. While one is alive on the test's
 thread, everything under `host` reads and writes it:
@@ -895,7 +923,8 @@ fn a_shelf_becomes_tiles() {
 ```
 
 `set` fills in a setting or a password, `at` sets the clock, `keep` puts a value in the store
-and `kept` reads one back. `answer` answers a GET with a body, `answer_with` any request with a
+and `kept` reads one back. `context()` is the `RefreshContext` the TV would hand `refresh` at
+that clock, offset and tier, so `refresh(&tv.context())` and `host::now_ms()` tell one time. `answer` answers a GET with a body, `answer_with` any request with a
 whole response and `fail` with an error; several answers for one address are given in turn. It
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
 password comes only through `secret`, an unset setting reads as its default, a value too big
@@ -1025,3 +1054,144 @@ one definition the host and the SDK share.
 - A screensaver looks right in every theme, Blackout included, and its log line shows it holding
   half or a third of the resolution on the slowest TV you have.
 - The bundle is signed with a key you have backed up.
+
+## Which plugin to read
+
+The plugins that come with Lounge are complete examples. Start with `plugins/sample`, which has
+no settings and no network beyond its pictures, and `plugins/examples`, which holds the tutorial's
+and the recipes' code.
+
+| To see how to | Read |
+|---|---|
+| Read a public API that asks for no key | `plugins/weather`, `plugins/radio`, `plugins/archive`, `plugins/art` |
+| Reach a server the person names, with a password | `plugins/jellyfin`, `plugins/emby`, `plugins/kodi` |
+| Reach one with a token or an API key | `plugins/plex`, `plugins/seerr`, `plugins/arr`, `plugins/audiobookshelf` |
+| Sign in with a code shown on the TV | `plugins/trakt`, `plugins/simkl`, `plugins/stremio`, `plugins/youtube`, `plugins/twitch` |
+| Sign in through the phone's browser | `plugins/homeassistant`, `plugins/spotify` |
+| Keep a token and renew it | `plugins/audiobookshelf`, `plugins/simkl`, `plugins/nuvio` |
+| Put things in Continue watching | `plugins/jellyfin`, `plugins/plex`, `plugins/trakt`, `plugins/channels` |
+| Pass a mark as watched on to the service | `plugins/trakt`, `plugins/jellyfin`, `plugins/plex`, `plugins/kodi` |
+| Show channels and a guide | `plugins/iptv`, `plugins/hdhomerun`, `plugins/tvheadend`, `plugins/nextpvr` |
+| Play a stream in the TV's player | `plugins/podcasts`, `plugins/radio`, `plugins/archive`, `plugins/iptv` |
+| Find the address to play only at the press | `plugins/archive`, `plugins/radio`, `plugins/nextpvr`, `plugins/audiobookshelf` |
+| Open another app at the right place | `plugins/jellyfin`, `plugins/stremio`, `plugins/moonlight` |
+| Answer search | `plugins/jellyfin`, `plugins/podcasts`, `plugins/seerr`, `plugins/archive` |
+| Make a row for each thing in a list | `plugins/plex`, `plugins/youtube`, `plugins/moonlight`, `plugins/homeassistant` |
+| Show tiles to read, with a picture carried in the plugin | `plugins/weather` |
+| Show tiles that switch things, and sheets to adjust them | `plugins/homeassistant` |
+| Open a sheet from a search result | `plugins/seerr`, `plugins/podcasts` |
+| Ask before doing something that is hard to take back | `plugins/seerr`, `plugins/homeassistant` |
+| Give pictures to the screensaver | `plugins/immich`, `plugins/art` |
+| Draw a screensaver on the TV | `plugins/sample` |
+| Answer Ask AI | `plugins/ai`, `plugins/homeassistant` |
+| Read a very large feed within the limits | `plugins/iptv`, `plugins/podcasts`, `plugins/simkl` |
+| Spread work over several refreshes | `plugins/nextpvr`, `plugins/youtube`, `plugins/art` |
+| Translate a plugin | `plugins/weather`, or any other with a `locales` folder |
+
+## The built-in plugins, one by one
+
+- `plugins/sample`: eighteen public-domain films with posters and stills, some part-watched, and
+  a screensaver drawn on the TV's GPU. No settings, no network beyond the pictures. The best one
+  to copy from.
+- `plugins/iptv`: an M3U playlist becomes channels, an XMLTV feed fills the guide. Settings,
+  a gzipped guide read in chunks within a memory and time budget, the 2,000 places shared
+  fairly between channels, and the headers a playlist names for a stream handed on to the
+  player.
+- `plugins/jellyfin` and `plugins/emby`: sign in to a server with a password, publish resume
+  points and new arrivals, answer search. Secrets, a cached token in the key-value store, and
+  in Jellyfin's case deep links into another app and a sign-in by a code approved where the
+  person is already signed in; Emby's app has no deep links, so its tiles launch it. A row for
+  each library made at the refresh, and a mark as watched passed on to the server with `told`.
+- `plugins/plex`: the same with a token instead of a password, pictures through the
+  server's resizer, and a sign-in by a code entered at the service's site, which also says
+  where the person's servers are so they know which address to enter.
+- `plugins/youtube`: a list setting parsed into sources, an Atom feed read with `quick-xml`,
+  partial failure reported without giving up, and an optional Google sign-in by a code on the
+  phone, after which the subscriptions' feeds are read a few per refresh within the fetch budget
+  and kept between refreshes, a row the refresh gives its title, and tiles whose second line
+  says how long each video runs.
+- `plugins/archive`: rows from a search API, each a draw made once a day with `host::random`
+  and kept in the key-value store, a row titled at the refresh after the collection it shows,
+  and `resolve`, which looks up the file to play only when something is selected.
+- `plugins/immich`: `Kind::Wallpaper` items that feed the screensaver instead of a row, read
+  from a shared album's timeline a month at a time, and a `choice` setting between the newest
+  pictures and a mix of the whole album drawn once a day.
+- `plugins/hdhomerun`: `Kind::Epg`, channels that play in the TV's player, a guide window from
+  `RefreshContext`, and finding a device through a discovery service.
+- `plugins/tvheadend`: answering the server's Digest or Basic challenge, a token on the
+  addresses the TV fetches itself, paging through a large guide, recordings as a row.
+- `plugins/channels`: a DVR's recordings split between Continue watching and a row by their
+  playback position.
+- `plugins/nextpvr`: a session signed in with a digest, a guide gathered across refreshes in a
+  fixed set of key-value keys so one refresh never exceeds the fetch budget, and `resolve` so
+  play addresses always carry a live session.
+- `plugins/stremio` and `plugins/nuvio`: an online account read through its own API, the items
+  it keeps as bare ids filled in from Cinemeta a few at a time and remembered in the key-value
+  store, next episodes worked out from what was finished, and an `intent:` link that names the
+  app, for a scheme two apps on the TV may answer. Stremio signs in with a code shown on the
+  plugin's page; Nuvio renews its sign-in with a refresh token and finds a self-hosted server
+  through its discovery document.
+- `plugins/arr`: two servers behind one manifest, either optional, a calendar window of whole
+  days in the TV's own time, dates that are days told apart from moments, a download queue and
+  an import history folded to one tile per download or show, and tiles that open through
+  Lounge's search because the servers know titles but not players.
+- `plugins/spotify`: a sign-in with no code flow, done with PKCE as a link opened on the phone
+  and the address it lands on pasted into a setting, a refresh token kept until the service
+  ends it, lists that may hold `null` entries, plays folded into the playlists, albums and
+  artists they came from, named through a cache of lookups with a public card as the fallback,
+  and a tier that needs no account at all.
+- `plugins/podcasts`: RSS with CDATA and namespaced tags read with `quick-xml`, RFC 2822 dates
+  without a calendar crate, episodes handed to the TV's player with `play`, feeds asked only
+  for what changed with `If-None-Match`, a feed too big for the 8 MB cap read from its start
+  with a `Range` header, a byte count kept inside the fuel budget, and a sheet for a show found
+  through search, with its latest episodes and a row to follow it that a press keeps in the
+  key-value store, reached again from the show's tile through `more`.
+- `plugins/moonlight`: several home servers from one setting through `local-network`, a status
+  read over plain HTTP and an app list over the server's own certificate with
+  `self_signed_servers`, pictures fetched with the sign-in in `picture_headers`, a row for each
+  PC made at the refresh, an `intent:` that names an exported activity and its extras, a Resume
+  item for what is running, ids worked out the way the server derives them, and search answered
+  from the last refresh without a request.
+- `plugins/simkl`: a sign-in by device code with a token renewed weekly from a refresh token,
+  lists read only when the service's activity timestamps say they changed and kept in the
+  key-value store between refreshes, two public calendar files of up to 2.6 MB read with
+  `If-None-Match` and filtered to the coming week of what the person follows, with their
+  metadata parsed lazily through `RawValue`, a store trimmed to fit a key-value entry, a
+  search answered from the stored lists, and artwork looked up from a cached catalogue a few
+  titles per refresh.
+- `plugins/weather`: a public API that asks for no key, a town looked up once and kept in the
+  key-value store, asked for in other languages when English finds nothing much, a `compact`
+  row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
+  the last forecast kept so its days still show, named against the clock, while the network
+  is away.
+- `plugins/audiobookshelf`: a username and password whose one-hour access token is renewed
+  from a refresh token, or an API key instead, a request sent again once after a renewal,
+  shelves read from one call per library with each entry parsed on its own so shelves of
+  other things pass, a square cover sent as `poster` so the Stage frames it whole, and
+  `resolve` starting a stream on the server at the press, whose address carries no secret,
+  after closing the one the last press started.
+- `plugins/radio`: a public directory that asks for no key, reached at a round-robin address with
+  one server by name to fall back on, entries of a `list` setting that may be names, links or
+  stream addresses, each looked up once and kept, the stations then read by id in batches, a
+  country as people type it matched to the directory's code, `compact` rows with each
+  station's own picture as its `logo`, and `resolve` asking the directory for the address at
+  the press, which counts the listen as it asks players to.
+- `plugins/seerr`: an API key in a header, titles and artwork looked up once per film or show
+  and kept in the key-value store, a few looked up again each refresh once they are a week old,
+  posters from TMDB through a second host in `fetch_hosts`, `search` actions that find the
+  title in whichever app or plugin has it, a search answered by the server, and a sheet whose
+  confirm row sends a request once a setting allows it.
+- `plugins/homeassistant`: tiles that switch things instead of opening them, with a glyph, a
+  state and the lamp's own colour, refreshed every 30 seconds on the home network and again
+  right after a press, sheets for a room, a thermostat, a lock that asks first and a list to
+  choose the TV's room from, a camera's snapshot shown live through an address that is asked
+  for again when its token runs out, a sign-in finished in the phone's browser and landed on
+  the TV, with a pasted token as the other way in, a refused sign-in remembered so it is never
+  sent twice, rooms read with one template and kept, a row made at the refresh for each room a
+  press in its sheet chose, a large list of states read one
+  entry at a time and trimmed to fit the key-value store, and `chat` for an assistant that
+  answers alone: Home Assistant's own conversation agents, with a sheet to choose between them.
+- `plugins/ai`: no tiles at all. It answers Ask AI through `chat`, one turn with a language
+  model on a server the person names. The `assistant` kind, a key that goes to that server and
+  nowhere else, a refresh that only checks the server, a request that asks to wait longer
+  than the usual 20 s, and a sheet that lists the server's models to choose from.

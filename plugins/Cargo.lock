@@ -463,6 +463,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lounge-plugin-examples"
+version = "0.9.8"
+dependencies = [
+ "lounge-plugin-sdk",
+ "serde",
+]
+
+[[package]]
 name = "lounge-plugin-hdhomerun"
 version = "0.9.8"
 dependencies = [
