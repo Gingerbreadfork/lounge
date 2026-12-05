@@ -179,9 +179,8 @@ pub(crate) struct PluginManager {
     refreshes: Mutex<Refreshes>,
     /// When refreshes ran that the store could not record, so those plugins are not due at once.
     unrecorded_refresh: Mutex<HashMap<String, i64>>,
-    /// What each plugin has yet to be told of, oldest first, and how much was left out since
-    /// it was last told.
-    untold: Mutex<HashMap<String, (Vec<Told>, usize)>>,
+    /// What each plugin has yet to be told of.
+    untold: Mutex<HashMap<String, Untold>>,
     /// The plugins being told now, so each hears one batch at a time and in order.
     telling: Mutex<HashSet<String>>,
     /// Each plugin's icon file once it has been looked for, and nothing for a plugin without one.
@@ -194,6 +193,17 @@ pub(crate) struct PluginManager {
     ask_pages: Mutex<HashMap<String, (i64, i64)>>,
     /// Where the QR pictures of asks are kept, a folder per plugin.
     ask_dir: PathBuf,
+}
+
+/// Word waiting for one plugin.
+#[derive(Default, Clone)]
+struct Untold {
+    /// What it is to be told, oldest first.
+    told: Vec<Told>,
+    /// How much was left out since it was last told.
+    left_out: usize,
+    /// What was left out, at most [MAX_UNTOLD] of it, so word that takes one back is left out too.
+    unsaid: Vec<Told>,
 }
 
 /// Refreshes waiting and running, so a plugin never has two of either.
@@ -648,7 +658,7 @@ impl PluginManager {
 
     /// The headers to fetch a plugin's live picture at `url` with: those of the action that
     /// opened it, or of the tile that names it.
-    fn live_headers(&self, plugin: &str, url: &str) -> BTreeMap<String, String> {
+    pub(crate) fn live_headers(&self, plugin: &str, url: &str) -> BTreeMap<String, String> {
         let opened = self.live.lock().get(plugin).and_then(|shown| shown.iter().find(|shown| shown.url == url).map(|shown| shown.headers.clone()));
         if let Some(headers) = opened.filter(|headers| !headers.is_empty()) {
             return headers;
@@ -1034,21 +1044,27 @@ impl PluginManager {
     /// soon. A thing done and taken back while the word waited is not told at all.
     fn keep_word(&self, plugin: &str, told: Told) {
         let mut untold = self.untold.lock();
-        let (waiting, left_out) = untold.entry(plugin.to_string()).or_default();
-        let fresh = waiting.is_empty() && *left_out == 0;
+        let word = untold.entry(plugin.to_string()).or_default();
+        let fresh = word.told.is_empty() && word.left_out == 0;
         // A mark and its taking back are one matter, and hiding and showing another.
         let matter = |deed: Deed| matches!(deed, Deed::Watched | Deed::Unwatched);
-        let earlier = waiting.iter().position(|earlier| earlier.item == told.item && matter(earlier.what) == matter(told.what));
-        let undone = earlier.is_some_and(|at| waiting[at].what != told.what);
+        let same = |other: &Told| other.item == told.item && matter(other.what) == matter(told.what);
+        let earlier = word.told.iter().position(same);
+        let undone = earlier.is_some_and(|at| word.told[at].what != told.what);
         if let Some(at) = earlier {
-            waiting.remove(at);
+            word.told.remove(at);
         }
         // The plugin never heard the first half, so the second would tell it of a change that never was.
-        if !undone {
-            if waiting.len() >= MAX_UNTOLD {
-                *left_out += 1;
+        let unsaid = word.unsaid.iter().any(|it| same(it) && it.what != told.what);
+        if !undone && !unsaid {
+            // Once not all that was left out can be remembered, any later word may undo some of it.
+            if word.told.len() >= MAX_UNTOLD || word.unsaid.len() >= MAX_UNTOLD {
+                word.left_out += 1;
+                if word.unsaid.len() < MAX_UNTOLD && !word.unsaid.iter().any(same) {
+                    word.unsaid.push(told);
+                }
             } else {
-                waiting.push(told);
+                word.told.push(told);
             }
         }
         if fresh {
@@ -1058,7 +1074,7 @@ impl PluginManager {
 
     /// Tells the plugin everything kept for it in one call, and says in its log how that went.
     fn told(&self, entry: &PluginEntry) {
-        let Some((told, left_out)) = self.untold.lock().remove(&entry.id) else { return };
+        let Some(Untold { told, left_out, .. }) = self.untold.lock().remove(&entry.id) else { return };
         if left_out > 0 {
             push_log(&self.logs, &entry.id, 2, &format!("{left_out} more things done were not passed on: only {MAX_UNTOLD} wait at a time"));
         }
@@ -1169,7 +1185,6 @@ impl PluginManager {
                         let budget = ArtBudget { downloads: SEARCH_LIMIT as usize, bytes: 24 * 1024 * 1024, deadline };
                         let (ready, _) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
                         let (ready, _, _) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);
-                        self.note_tile_live(&entry.id, &ready, true);
                         Some(SearchGroup { plugin: entry.id.clone(), plugin_name: entry.manifest.name.clone(), items: ready })
                     })
                 })
@@ -1336,6 +1351,36 @@ fn pass_word(inner: &Inner, plugin: &str) {
             telling.remove(plugin);
             return;
         }
+    }
+}
+
+/// Runs `pass` for a plugin claimed in `telling`. The batch a panic stopped is gone, and word
+/// that came meanwhile is told before the claim is let go.
+fn tell_in_turn(plugins: &PluginManager, plugin: &str, pass: impl Fn()) {
+    while crate::guarded("a plugin call", &pass).is_none() {
+        let mut telling = plugins.telling.lock();
+        if !plugins.untold.lock().contains_key(plugin) {
+            telling.remove(plugin);
+            return;
+        }
+    }
+}
+
+/// Remembers which action gave a live picture's address, and its headers, while the plugin is
+/// still on. Under the lock a plugin is turned off under, so one turned off keeps none.
+pub(crate) fn note_live(inner: &Inner, plugin: &str, url: &str, action: &str, headers: BTreeMap<String, String>) {
+    let state = inner.state.lock();
+    if state.plugins.iter().any(|p| p.id == plugin && p.enabled) {
+        inner.plugins.note_live(plugin, url, action, headers);
+    }
+}
+
+/// Remembers the headers a search's results name for their live pictures, for each plugin that
+/// is still on.
+pub(crate) fn note_found_live(inner: &Inner, found: &[SearchGroup]) {
+    let state = inner.state.lock();
+    for group in found.iter().filter(|group| state.plugins.iter().any(|p| p.id == group.plugin && p.enabled)) {
+        inner.plugins.note_tile_live(&group.plugin, &group.items, true);
     }
 }
 
@@ -1678,11 +1723,7 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                 return;
             }
             let (own, named) = (Arc::clone(inner), plugin.clone());
-            let started = std::thread::Builder::new().name("lounge-plugin-told".into()).spawn(move || {
-                if crate::guarded("a plugin call", || pass_word(&own, &named)).is_none() {
-                    own.plugins.telling.lock().remove(&named);
-                }
-            });
+            let started = std::thread::Builder::new().name("lounge-plugin-told".into()).spawn(move || tell_in_turn(&own.plugins, &named, || pass_word(&own, &named)));
             if started.is_err() {
                 inner.plugins.telling.lock().remove(&plugin);
                 inner.plugins.forget_word(&plugin);
@@ -1723,7 +1764,9 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                     .cloned()
                     .collect()
             };
-            let _ = reply.send(inner.plugins.search(&entries, &query, generation));
+            let found = inner.plugins.search(&entries, &query, generation);
+            note_found_live(inner, &found);
+            let _ = reply.send(found);
         }
     }
 }
@@ -2635,21 +2678,76 @@ mod tests {
         // The mark on one and the hiding of another were taken back before anyone was told, so
         // neither is told. Hiding and marking are two matters, so the hiding of the first stands.
         let waiting = plugins.untold.lock().get("p").cloned().unwrap();
-        assert_eq!(waiting.0, [word(Deed::Hidden, "a"), word(Deed::Watched, "c")]);
+        assert_eq!(waiting.told, [word(Deed::Hidden, "a"), word(Deed::Watched, "c")]);
         // The same thing said twice waits once, at the end.
         plugins.keep_word("p", word(Deed::Hidden, "a"));
-        assert_eq!(plugins.untold.lock().get("p").unwrap().0, [word(Deed::Watched, "c"), word(Deed::Hidden, "a")]);
+        assert_eq!(plugins.untold.lock().get("p").unwrap().told, [word(Deed::Watched, "c"), word(Deed::Hidden, "a")]);
         // Each plugin's word is its own.
         plugins.keep_word("q", word(Deed::Hidden, "a"));
-        assert_eq!(plugins.untold.lock().get("q").map(|(told, _)| told.len()), Some(1));
+        assert_eq!(plugins.untold.lock().get("q").map(|word| word.told.len()), Some(1));
         // Past the most that waits, the rest is counted and not kept.
         for n in 0..MAX_UNTOLD + 5 {
             plugins.keep_word("p", word(Deed::Hidden, &format!("many{n}")));
         }
         let waiting = plugins.untold.lock().get("p").cloned().unwrap();
-        assert_eq!((waiting.0.len(), waiting.1), (MAX_UNTOLD, 7));
+        assert_eq!((waiting.told.len(), waiting.left_out), (MAX_UNTOLD, 7));
         plugins.forget_word("p");
         assert!(plugins.untold.lock().get("p").is_none());
+    }
+
+    #[test]
+    fn word_that_takes_back_what_was_left_out_is_left_out_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+        let word = |what: Deed, item: &str| Told { what, item: item.into() };
+        for n in 0..MAX_UNTOLD {
+            plugins.keep_word("p", word(Deed::Hidden, &format!("many{n}")));
+        }
+        // With no room the hiding of x is left out. Taking back another hiding makes room, and
+        // the showing of x would then tell the plugin of a hiding it never heard of.
+        plugins.keep_word("p", word(Deed::Hidden, "x"));
+        plugins.keep_word("p", word(Deed::Shown, "many0"));
+        plugins.keep_word("p", word(Deed::Shown, "x"));
+        let waiting = plugins.untold.lock().get("p").cloned().unwrap();
+        assert!(!waiting.told.iter().any(|told| told.item == "x"), "{:?}", waiting.told.last());
+        assert_eq!((waiting.told.len(), waiting.left_out), (MAX_UNTOLD - 1, 1));
+        // A mark is another matter, and is kept.
+        plugins.keep_word("p", word(Deed::Watched, "x"));
+        assert_eq!(plugins.untold.lock().get("p").unwrap().told.last(), Some(&word(Deed::Watched, "x")));
+
+        // Past what can be remembered, everything after is left out.
+        plugins.forget_word("p");
+        for n in 0..=MAX_UNTOLD * 2 {
+            plugins.keep_word("p", word(Deed::Hidden, &format!("many{n}")));
+        }
+        plugins.keep_word("p", word(Deed::Shown, "many0"));
+        plugins.keep_word("p", word(Deed::Shown, &format!("many{}", MAX_UNTOLD * 2)));
+        let waiting = plugins.untold.lock().get("p").cloned().unwrap();
+        assert_eq!((waiting.told.len(), waiting.unsaid.len(), waiting.left_out), (MAX_UNTOLD - 1, MAX_UNTOLD, MAX_UNTOLD + 2));
+    }
+
+    #[test]
+    fn a_plugin_whose_telling_panics_still_hears_what_came_meanwhile() {
+        let dir = tempfile::tempdir().unwrap();
+        let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+        let word = |what: Deed, item: &str| Told { what, item: item.into() };
+        plugins.telling.lock().insert("p".to_string());
+        plugins.keep_word("p", word(Deed::Hidden, "a"));
+        // Each call takes its batch as telling does, then panics. Word comes during the first.
+        let batches = Mutex::new(Vec::new());
+        tell_in_turn(&plugins, "p", || {
+            let batch = plugins.untold.lock().remove("p").unwrap().told;
+            let first = batches.lock().is_empty();
+            batches.lock().push(batch);
+            if first {
+                plugins.keep_word("p", word(Deed::Hidden, "b"));
+            }
+            panic!("the module fell over");
+        });
+        // The word that came was told, the batch that panicked was not tried again, and the
+        // plugin is free for the next.
+        assert_eq!(*batches.lock(), [vec![word(Deed::Hidden, "a")], vec![word(Deed::Hidden, "b")]]);
+        assert!(plugins.untold.lock().is_empty() && plugins.telling.lock().is_empty());
     }
 
     #[test]

@@ -336,6 +336,10 @@ msgid "The search is open in Lounge, but another app is still in front on the TV
 msgstr "A pesquisa está aberta no Lounge, mas há outra app à frente na TV. Prima Início para a ver."
 
 #: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Esta página está desatualizada. Recarregue-a neste telemóvel e tente novamente."
+
+#: lounge-core/src/companion.rs
 msgid "That plugin isn't installed any more."
 msgstr "Esse plugin já não está instalado."
 

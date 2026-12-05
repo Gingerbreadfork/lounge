@@ -1063,10 +1063,10 @@ fn a_choice_keeps_one_of_its_options_and_a_number_stays_within_its_bounds() {
     assert_eq!((setting("units").value, setting("days").value.as_deref()), (None, Some("5")));
 }
 
-/// A module that publishes `items` and answers `lg_told` with `told`.
 /// What `told_module` is given in place of an answer for a plugin that spins a long while first.
 const SLOW_TO_HEAR: &str = r#"{"ok":"slow"}"#;
 
+/// A module that publishes `items` and answers `lg_told` with `told`.
 fn told_module(manifest: &str, items: &str, told: &str) -> Vec<u8> {
     let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ");
     let (m, i) = (format!(r#"{{"ok":{manifest}}}"#), format!(r#"{{"ok":{items}}}"#));

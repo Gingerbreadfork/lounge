@@ -593,13 +593,15 @@ the TV or the phone. A mark takes a title out of Continue watching wherever it c
 word of it goes to the plugin whose tile was marked, and to another plugin only for the same
 episode: the same title, season and episode, each of them given, and not two years that
 differ. A film is only itself. Two shows of one name are told apart by their year alone, so
-give an episode its show's `year`. Resetting the layout or restoring a backup tells nobody,
-and neither does a mark that lapses because the title was watched some more.
+give an episode its show's `year`: a mark on an episode with no year, where the others of its
+name carry two different years, goes to its own plugin alone. Resetting the layout or
+restoring a backup tells nobody, and neither does a mark that lapses because the title was
+watched some more.
 
 What was done since the plugin was last told arrives in one call, oldest first, with one entry
 for an item's mark and one for its hiding at most. A thing done and taken back while its word
 waited is not told at all. At most 100 wait at a time, and the plugin's log says when more were
-left out. `told` has the time and the fetches of a `resolve`, and runs apart from presses and
+left out; the taking back of a thing that was left out is left out too. `told` has the time and the fetches of a `resolve`, and runs apart from presses and
 from every other plugin, so nothing waits for your service. An error it returns goes to the
 plugin's log and is shown nowhere, and the word is not sent again, so try each entry before
 giving up on the call. A refresh may run at the same time: do not have the two rewrite one key

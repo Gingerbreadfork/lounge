@@ -567,7 +567,8 @@ impl Graph {
         if marks.is_empty() {
             return Vec::new();
         }
-        let newly: Vec<String> = marks.iter().filter(|(marked, at)| self.layout.watched.get(marked) != Some(at) && self.same_thing(id, marked)).map(|(marked, _)| marked.clone()).collect();
+        let same = self.same_things(id, marks.iter().map(|(marked, _)| marked.as_str()));
+        let newly: Vec<String> = marks.iter().filter(|(marked, at)| self.layout.watched.get(marked) != Some(at) && same.contains(marked.as_str())).map(|(marked, _)| marked.clone()).collect();
         // Marks for things no longer listed are let go once there are many.
         if self.layout.watched.len() >= MAX_WATCHED {
             let listed: HashSet<String> = self.items.keys().cloned().collect();
@@ -584,11 +585,25 @@ impl Graph {
         if !ids.iter().any(|same| same == id) {
             ids.push(id.to_string());
         }
-        let stood: Vec<String> = ids.iter().filter(|marked| self.get(marked).is_some_and(|it| self.is_watched(it)) && self.same_thing(id, marked)).cloned().collect();
+        let same = self.same_things(id, ids.iter().map(String::as_str));
+        let stood: Vec<String> = ids.iter().filter(|marked| self.get(marked).is_some_and(|it| self.is_watched(it)) && same.contains(marked.as_str())).cloned().collect();
         for id in &ids {
             self.layout.watched.remove(id);
         }
         stood
+    }
+
+    /// Those of `among` that are the very thing `id` is, as [Self::same_thing] tells it. An item
+    /// with no year whose namesakes carry two years cannot be told apart from either, so it is
+    /// only itself.
+    fn same_things<'a>(&self, id: &str, among: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
+        let same: HashSet<&str> = among.filter(|other| self.same_thing(id, other)).collect();
+        let year = |id: &str| self.get(id).and_then(|it| it.facts.as_ref()).and_then(|facts| facts.year);
+        let years: HashSet<i32> = same.iter().filter_map(|other| year(other)).collect();
+        if year(id).is_none() && years.len() > 1 {
+            return same.into_iter().filter(|other| *other == id).collect();
+        }
+        same
     }
 
     /// Whether `other` is `id` itself or another source's entry for the same episode: the
@@ -1335,6 +1350,15 @@ mod tests {
         named.sort();
         assert_eq!(named, ["plugin:c:uk", "plugin:d:undated"]);
         g.unmark_watched("plugin:c:uk");
+        // Marked from the entry with no year, which of the two it is cannot be told.
+        assert_eq!(g.mark_watched("plugin:d:undated"), ["plugin:d:undated"]);
+        assert_eq!(g.unmark_watched("plugin:d:undated"), ["plugin:d:undated"]);
+        // With only one year among them, it can.
+        g.replace_source("plugin:d", vec![resume("plugin:d:undated", "plugin:d", "The Office", Some(("1", "3")))]);
+        let mut named = g.mark_watched("plugin:d:undated");
+        named.sort();
+        assert_eq!(named, ["plugin:c:uk", "plugin:d:undated"]);
+        g.unmark_watched("plugin:d:undated");
         // A mark that stands is not named again, and a film is only itself.
         assert!(g.mark_watched("plugin:a:s1e3").is_empty());
         assert_eq!(g.mark_watched("plugin:a:film"), ["plugin:a:film"]);

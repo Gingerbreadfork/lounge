@@ -489,7 +489,7 @@ impl CompanionActions for CoreActions {
     fn set_layout(&self, patch: LayoutPatch) -> Result<LayoutDoc, String> {
         let inner = self.inner()?;
         if patch.hidden.is_some() {
-            return Err(t!("That has changed since it was shown. Close this and open it again."));
+            return Err(t!("This page is out of date. Reload it on this phone, then try again."));
         }
         {
             let mut state = inner.state.lock();
@@ -498,9 +498,8 @@ impl CompanionActions for CoreActions {
             if let Some(order) = patch.row_order {
                 layout.row_order = order;
             }
-            // What this patch itself hides and shows, which is what a plugin is told of. An id
-            // named both ways asks for nothing, and a plugin's item is hidden only while the
-            // home holds it, so no plugin hears of an item a phone made up.
+            // A plugin is told what this patch hides and shows. An id named both ways asks for nothing,
+            // and a plugin's item is hidden only while the home holds it, so none hears of a made-up one.
             let (hide, show) = (patch.hide.unwrap_or_default(), patch.show.unwrap_or_default());
             let listed = |id: &String| !id.starts_with("plugin:") || state.graph.get(id).is_some();
             let hid: Vec<String> = hide.iter().filter(|id| !show.contains(id) && listed(id)).filter(|id| layout.hidden.insert((*id).clone())).cloned().collect();
@@ -1351,18 +1350,56 @@ mod tests {
         assert_eq!(hidden, ["app:tv.other", "plugin:tv.example.tracker:show"]);
 
         // An item the plugin never published cannot be hidden from the phone, so showing it
-        // again tells nobody, and an item named both ways is left as it is.
-        patch(&["plugin:tv.example.tracker:made-up"], &[]);
-        let doc = patch(&["plugin:tv.example.tracker:film"], &["plugin:tv.example.tracker:made-up", "plugin:tv.example.tracker:film"]);
-        assert!(!doc.hidden.iter().any(|id| id.ends_with(":made-up") || id.ends_with(":film")), "{:?}", doc.hidden);
-        // A page from before sends its whole list, and is asked to start over.
-        let stale = actions.set_layout(LayoutPatch { hidden: Some(Vec::new()), ..LayoutPatch::default() }).unwrap_err();
-        assert!(stale.contains("open it again"), "{stale}");
-        assert!(actions.layout().hidden.contains(&"plugin:tv.example.tracker:show".to_string()));
-        // Word of one more press arrives, and none of the three above came before it.
+        // again tells nobody.
+        let doc = patch(&["plugin:tv.example.tracker:made-up"], &[]);
+        assert!(!doc.hidden.iter().any(|id| id.ends_with(":made-up")), "{:?}", doc.hidden);
+        patch(&[], &["plugin:tv.example.tracker:made-up"]);
+        // A hidden item named both ways is left hidden.
         patch(&["plugin:tv.example.tracker:film"], &[]);
         wait(4);
-        assert_eq!(told(), ["film hidden", "show hidden", "film shown", "film hidden"]);
+        let doc = patch(&["plugin:tv.example.tracker:film"], &["plugin:tv.example.tracker:film"]);
+        assert!(doc.hidden.contains(&"plugin:tv.example.tracker:film".to_string()), "{:?}", doc.hidden);
+        // A page from before sends its whole list, and is asked to load again.
+        let stale = actions.set_layout(LayoutPatch { hidden: Some(Vec::new()), ..LayoutPatch::default() }).unwrap_err();
+        assert!(stale.contains("Reload it"), "{stale}");
+        assert!(actions.layout().hidden.contains(&"plugin:tv.example.tracker:show".to_string()));
+        // Word of one more press arrives, and none of the steps above came before it.
+        patch(&[], &["plugin:tv.example.tracker:film"]);
+        wait(5);
+        assert_eq!(told(), ["film hidden", "show hidden", "film shown", "film hidden", "film shown"]);
+    }
+
+    #[test]
+    fn a_live_picture_s_headers_are_kept_only_for_a_plugin_that_is_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let id = "tv.example.cams";
+        let manifest = lounge_plugin_api::Manifest { id: id.into(), name: "Cameras".into(), version: "1".into(), ..Default::default() };
+        {
+            let mut state = core.inner.state.lock();
+            let row = lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: None, last_error: None, last_success_ms: None };
+            state.store.plugin_upsert(&row).unwrap();
+            let rows = state.store.plugins().unwrap();
+            state.plugins = plugins::entries_from_rows(&rows);
+        }
+        // A press that hands a phone a live picture, and a search that found one behind a key.
+        let press = |url: &str| engine::dispatch_for(&core.inner, lounge_graph::DeepLink::Control(worker::live_control(id, "Door", url)), true).unwrap();
+        let search = |url: &str| {
+            let item = lounge_plugin_api::Item { id: url.into(), action: lounge_plugin_api::Action::live(url, "Yard").header("X-Key", "yard"), ..Default::default() };
+            let found = plugins::SearchGroup { plugin: id.into(), plugin_name: "Cameras".into(), items: vec![plugins::ReadyItem { item, poster: None, thumbnail: None, logo: None }] };
+            plugins::note_found_live(&core.inner, &[found]);
+        };
+        let key = |url: &str| core.inner.plugins.live_headers(id, url).get("X-Key").cloned();
+        press("http://cam/door");
+        search("http://cam/yard");
+        assert_eq!(core.inner.plugins.live_action(id, "http://cam/door").as_deref(), Some(""));
+        assert_eq!(key("http://cam/yard").as_deref(), Some("yard"));
+        // Once it is turned off, a press or a search that ends afterwards leaves nothing behind.
+        core.set_plugin_enabled(id.into(), false);
+        press("http://cam/porch");
+        search("http://cam/gate");
+        assert_eq!(core.inner.plugins.live_action(id, "http://cam/porch"), None);
+        assert_eq!(key("http://cam/gate"), None);
     }
 
     #[test]
