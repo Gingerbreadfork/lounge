@@ -3,7 +3,7 @@
 //! favourites into rows of their own, and searches the library. Items open in the Emby for Android TV app. Emby and Jellyfin share one API, so this
 //! is the Jellyfin plugin with Emby's names, app and paths.
 
-use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec};
+use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec, Told};
 use serde::Deserialize;
 use std::collections::HashMap;
 
@@ -57,8 +57,37 @@ impl sdk::Plugin for Emby {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
+    }
+
+    /// Marks played at the server what the person marked as watched among the things to continue.
+    fn told(told: &[Told]) -> Result<(), String> {
+        let mut marked: Vec<&str> = told
+            .iter()
+            .filter(|done| done.what == Deed::Watched)
+            .filter_map(|done| done.item.strip_prefix("resume:").or_else(|| done.item.strip_prefix("next:")))
+            .filter(|id| !id.is_empty())
+            .collect();
+        marked.sort_unstable();
+        marked.dedup();
+        if marked.is_empty() {
+            return Ok(());
+        }
+        let session = Session::kept()?;
+        let mut failed = Vec::new();
+        for id in &marked {
+            let path = format!("/Users/{}/PlayedItems/{}", session.user_id, url_encode(id));
+            let request = HttpRequest { method: "POST".into(), ..session.request(&path) };
+            match host::fetch(&request) {
+                Ok(answer) if answer.ok() => {}
+                Ok(answer) => failed.push(format!("HTTP {} for {id}", answer.status)),
+                Err(e) => failed.push(format!("{id} not sent: {e}")),
+            }
+        }
+        sdk::info!("marked {} of {} as played at {}", marked.len() - failed.len(), marked.len(), sdk::redact_url(&session.server));
+        if failed.is_empty() { Ok(()) } else { Err(format!("Emby did not mark everything as played: {}", failed.join("; "))) }
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
@@ -86,14 +115,36 @@ impl sdk::Plugin for Emby {
                 items.push(session.next_up_item(&it, &finished));
             }
         }
-        let latest: Vec<MediaItem> = session.get_json(&format!(
+        let latest_path = format!(
             "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
             session.user_id
-        ))?;
-        for it in latest {
-            let mut item = session.latest_item(&it);
-            item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
-            items.push(item);
+        );
+        let libraries = session.libraries();
+        if libraries.len() < 2 {
+            for it in session.get_json::<Vec<MediaItem>>(&latest_path)? {
+                let mut item = session.latest_item(&it);
+                item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                items.push(item);
+            }
+        } else {
+            if libraries.len() > MAX_ROWS {
+                sdk::info!("{} libraries of films and shows; rows are made for the first {MAX_ROWS}", libraries.len());
+            }
+            for library in libraries.iter().take(MAX_ROWS) {
+                // A library that cannot be read loses its row, and the rest of the refresh goes on.
+                let Ok(newest) = session.get_json::<Vec<MediaItem>>(&format!("{latest_path}&ParentId={}", url_encode(&library.id))) else {
+                    sdk::warn!("no row for library {}: its newest could not be read", library.id);
+                    continue;
+                };
+                let row = format!("library:{}", library.id);
+                items.push(Item::new_row(&row, library_title(&library.name)).styled(RowStyle::Poster));
+                for it in newest {
+                    let mut item = session.latest_item(&it);
+                    item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                    item.row = Some(row.clone());
+                    items.push(item);
+                }
+            }
         }
         let favourites: ItemsResponse = session.get_json(&format!(
             "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
@@ -127,6 +178,8 @@ struct Session {
     token: String,
     user_id: String,
     device_id: String,
+    /// The ids of the libraries the user leaves out of what is newest.
+    latest_excludes: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -141,6 +194,70 @@ struct AuthResponse {
 struct AuthUser {
     #[serde(rename = "Id")]
     id: String,
+    #[serde(rename = "Configuration", default)]
+    configuration: UserConfiguration,
+}
+
+/// The user as the server describes them, for their settings.
+#[derive(Deserialize, Default)]
+struct User {
+    #[serde(rename = "Configuration", default)]
+    configuration: UserConfiguration,
+}
+
+#[derive(Deserialize, Default)]
+struct UserConfiguration {
+    #[serde(rename = "LatestItemsExcludes", default)]
+    latest_excludes: Vec<String>,
+}
+
+/// The most library rows the plugin makes, which is the most rows a refresh may publish.
+const MAX_ROWS: usize = 16;
+/// The most characters of a library's name that go into its row's heading, so the heading
+/// stays within the TV's 60 in every language.
+const LIBRARY_NAME_CHARS: usize = 20;
+
+/// One of the user's libraries, as the server lists them.
+#[derive(Deserialize, Default)]
+struct Library {
+    #[serde(rename = "Id", default)]
+    id: String,
+    #[serde(rename = "Name", default)]
+    name: String,
+    #[serde(rename = "Type", default)]
+    kind: String,
+    #[serde(rename = "CollectionType")]
+    collection_type: Option<String>,
+}
+
+impl Library {
+    /// Whether it may hold films or shows. A mixed library has no type, as a channel has, so an
+    /// untyped one must be a library's folder.
+    fn holds_films_or_shows(&self) -> bool {
+        match self.collection_type.as_deref().map(str::to_ascii_lowercase).as_deref().filter(|kind| !kind.is_empty()) {
+            Some("movies" | "tvshows" | "mixed") => true,
+            None => self.kind == "CollectionFolder",
+            Some(_) => false,
+        }
+    }
+}
+
+#[derive(Deserialize, Default)]
+struct LibrariesResponse {
+    #[serde(rename = "Items", default)]
+    items: Vec<Library>,
+}
+
+/// A library row's heading, with the library's name cut short to fit.
+fn library_title(name: &str) -> String {
+    let name = name.trim();
+    let name = if name.chars().count() > LIBRARY_NAME_CHARS {
+        format!("{}…", name.chars().take(LIBRARY_NAME_CHARS - 1).collect::<String>().trim_end())
+    } else {
+        name.to_string()
+    };
+    // Translators: a row's title on the TV's home. {library} is the name of a library on the Emby server, such as Movies.
+    t!("Recently added in {library} on Emby", library = name)
 }
 
 #[derive(Deserialize, Default)]
@@ -186,7 +303,8 @@ pub struct MediaItem {
 impl MediaItem {
     /// Adds what the server knows of it that no tile draws.
     fn told(&self, mut item: Item) -> Item {
-        item.year = self.year.and_then(|y| i32::try_from(y).ok());
+        // An episode's year is its own, not its show's, so it is left out.
+        item.year = self.year.filter(|_| self.kind != "Episode").and_then(|y| i32::try_from(y).ok());
         item.genres = self.genres.iter().take(sdk::FACT_GENRES).cloned().collect();
         item.summary = self.overview.as_deref().map(str::trim).filter(|o| !o.is_empty()).map(|o| o.chars().take(sdk::FACT_SUMMARY).collect());
         item
@@ -216,13 +334,21 @@ impl Session {
         if host::kv_get_string("session_for").as_deref() == Some(owner.as_str())
             && let (Some(token), Some(user_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"))
         {
-            let s = Session { server: server.clone(), token, user_id, device_id: device_id.clone() };
+            let mut s = Session { server: server.clone(), token, user_id, device_id: device_id.clone(), latest_excludes: Vec::new() };
             let probe = sdk::fetch_from("Emby", &server, &s.request(&format!("/Users/{}", s.user_id)))?;
-            if probe.ok() {
-                return Ok(s);
+            match probe.status {
+                _ if probe.ok() => {
+                    s.latest_excludes = serde_json::from_str::<User>(&probe.body).unwrap_or_default().configuration.latest_excludes;
+                    return Ok(s);
+                }
+                // The server no longer takes the token, or no longer has the user. Anything else
+                // is the server having a bad moment, which is no reason to sign in again.
+                401 | 403 | 404 => {
+                    host::kv_delete("token");
+                    host::kv_delete("user_id");
+                }
+                status => return Err(sdk::answered_error("Emby", &server, status)),
             }
-            host::kv_delete("token");
-            host::kv_delete("user_id");
         }
         let password = host::secret("password").unwrap_or_default();
         let body = serde_json::json!({ "Username": username, "Pw": password }).to_string();
@@ -253,7 +379,22 @@ impl Session {
         host::kv_set("token", auth.access_token.as_bytes());
         host::kv_set("user_id", auth.user.id.as_bytes());
         host::kv_set("session_for", owner.as_bytes());
-        Ok(Session { server, token: auth.access_token, user_id: auth.user.id, device_id })
+        Ok(Session { server, token: auth.access_token, user_id: auth.user.id, device_id, latest_excludes: auth.user.configuration.latest_excludes })
+    }
+
+    /// The session a refresh left in the store, read and never changed, for a call that may run
+    /// alongside a refresh.
+    fn kept() -> Result<Session, String> {
+        let server = host::setting("server").map(|s| sdk::server_address(&s)).ok_or("the server address is not set")?;
+        let username = host::setting("username").ok_or("the username is not set")?;
+        let none = "there is no sign-in in use; the next refresh makes one";
+        if host::kv_get_string("session_for") != Some(format!("{server}\n{username}")) {
+            return Err(none.into());
+        }
+        let (Some(token), Some(user_id), Some(device_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"), host::kv_get_string("device_id")) else {
+            return Err(none.into());
+        };
+        Ok(Session { server, token, user_id, device_id, latest_excludes: Vec::new() })
     }
 
     fn request(&self, path: &str) -> HttpRequest {
@@ -274,10 +415,28 @@ impl Session {
         })
     }
 
+    /// The user's libraries that may hold films and shows, in the server's order, without those
+    /// the user leaves out of what is newest and any whose id is too long for a row's. A server
+    /// that will not list them gets the one row across every library.
+    fn libraries(&self) -> Vec<Library> {
+        let found: LibrariesResponse = self.get_json(&format!("/Users/{}/Views?IncludeExternalContent=false", self.user_id)).unwrap_or_default();
+        let wanted = |l: &Library| l.holds_films_or_shows() && !l.id.is_empty() && l.id.len() <= 56 && !self.latest_excludes.iter().any(|left_out| same_id(left_out, &l.id));
+        found.items.into_iter().filter(wanted).collect()
+    }
+
     /// Pictures are asked for as JPEG: a poster kept as PNG is many times the bytes and far slower
     /// to decode.
     fn image(&self, item_id: &str, kind: &str, size: &str) -> String {
-        format!("{}/emby/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg&api_key={}", self.server, self.token)
+        format!("{}/emby/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg", self.server)
+    }
+
+    /// The token as the TV sends it with an item's pictures, which are all on this server. It
+    /// stays out of the addresses, so a new token does not download every picture again.
+    fn picture_headers(&self, poster: &Option<String>, thumbnail: &Option<String>) -> std::collections::BTreeMap<String, String> {
+        if poster.is_none() && thumbnail.is_none() {
+            return Default::default();
+        }
+        [("X-Emby-Token".to_string(), self.token.clone())].into()
     }
 
     /// Opens the Emby app at its home, since the app has no link to an item.
@@ -317,6 +476,7 @@ impl Session {
             position_ms,
             progress,
             last_used_ms: it.user_data.as_ref().and_then(|u| u.last_played.as_deref()).and_then(parse_iso8601),
+            picture_headers: self.picture_headers(&poster, &thumbnail),
             poster,
             thumbnail,
             action: self.open(it),
@@ -343,6 +503,8 @@ impl Session {
 
     fn latest_item(&self, it: &MediaItem) -> Item {
         let is_episode = it.kind == "Episode";
+        let poster = Some(self.image(if is_episode { it.series_id.as_deref().unwrap_or(&it.id) } else { &it.id }, "Primary", "maxHeight=600"));
+        let thumbnail = (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280"));
         it.told(Item {
             id: format!("latest:{}", it.id),
             kind: ItemKind::Program,
@@ -352,8 +514,9 @@ impl Session {
             episode: it.episode.map(|n| n.to_string()),
             duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
             added_ms: it.date_created.as_deref().and_then(parse_iso8601),
-            poster: Some(self.image(if is_episode { it.series_id.as_deref().unwrap_or(&it.id) } else { &it.id }, "Primary", "maxHeight=600")),
-            thumbnail: (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
+            picture_headers: self.picture_headers(&poster, &thumbnail),
+            poster,
+            thumbnail,
             row: Some("recent".into()),
             action: self.open(it),
             ..Default::default()
@@ -365,6 +528,11 @@ fn first_sentence(s: &str) -> String {
     let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(160);
     let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
     s[..cut].trim().to_string()
+}
+
+/// Whether two ids name one item. The server may write an id with or without dashes.
+fn same_id(a: &str, b: &str) -> bool {
+    a.replace('-', "").eq_ignore_ascii_case(&b.replace('-', ""))
 }
 
 fn url_encode(s: &str) -> String {
@@ -422,9 +590,291 @@ mod tests {
         assert_eq!(<Emby as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
     }
 
+    /// A TV that signed in to `http://emby:8096` before and kept token `kept` for user `u`.
+    fn signed_in_before() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Emby>();
+        tv.set("server", "http://emby:8096").set("username", "ann").set("password", "pw");
+        tv.keep("session_for", "http://emby:8096\nann").keep("token", "kept").keep("user_id", "u");
+        tv
+    }
+
+    fn signed_in_anew(tv: &sdk::testing::Host) -> bool {
+        tv.requests().iter().any(|r| r.url.ends_with("/AuthenticateByName"))
+    }
+
+    fn word(what: Deed, item: &str) -> Told {
+        Told { what, item: item.into() }
+    }
+
+    fn played(status: u16) -> sdk::HttpResponse {
+        sdk::HttpResponse { status, body: if status == 200 { r#"{"Played":true}"#.into() } else { String::new() }, ..Default::default() }
+    }
+
+    const LATEST: &str = "http://emby:8096/emby/Users/u/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop";
+
+    /// The answers to a refresh with nothing in it but `resume` and `next_up`, all but the
+    /// libraries and what is new in them.
+    fn server_holds(tv: &sdk::testing::Host, resume: &str, next_up: &str) {
+        let user = "http://emby:8096/emby/Users/u";
+        tv.answer(user, "{}");
+        tv.answer(&format!("{user}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb"), resume);
+        tv.answer("http://emby:8096/emby/Shows/NextUp?UserId=u&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb", next_up);
+        tv.answer(&format!("{user}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false"), r#"{"Items":[]}"#);
+        tv.answer(&format!("{user}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop"), r#"{"Items":[]}"#);
+    }
+
+    #[test]
+    fn a_mark_is_passed_on_as_played_and_the_next_refresh_brings_what_follows() {
+        let tv = signed_in_before();
+        tv.keep("device_id", "tv-1");
+        let part_watched = r#"{"Items":[{"Id":"e1","Name":"One","Type":"Episode","SeriesName":"Show A","SeriesId":"sa","ParentIndexNumber":1,"IndexNumber":1,"UserData":{"PlaybackPositionTicks":9000000000}}]}"#;
+        server_holds(&tv, part_watched, r#"{"Items":[{"Id":"f2","Name":"Two","Type":"Episode","SeriesName":"Show F","SeriesId":"sf"}]}"#);
+        views(&tv, "");
+        tv.answer(LATEST, "[]");
+        let shown: Vec<String> = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap().into_iter().map(|item| item.id).collect();
+        assert_eq!(shown, ["resume:e1", "next:f2"]);
+
+        // Each mark is one request that carries the sign-in. A hide, a mark taken off and an
+        // item that is not a thing to continue ask nothing.
+        let before = tv.requests().len();
+        tv.answer_with("POST", "http://emby:8096/emby/Users/u/PlayedItems/e1", played(200));
+        tv.answer_with("POST", "http://emby:8096/emby/Users/u/PlayedItems/f2", played(200));
+        let told = [word(Deed::Hidden, "resume:x1"), word(Deed::Watched, "resume:e1"), word(Deed::Unwatched, "resume:x2"), word(Deed::Watched, "latest:m3"), word(Deed::Shown, "fav:m4"), word(Deed::Watched, "next:f2")];
+        assert_eq!(<Emby as sdk::Plugin>::told(&told), Ok(()));
+        let sent = &tv.requests()[before..];
+        assert_eq!(sent.iter().map(|r| (r.method.as_str(), r.url.as_str())).collect::<Vec<_>>(), [
+            ("POST", "http://emby:8096/emby/Users/u/PlayedItems/e1"),
+            ("POST", "http://emby:8096/emby/Users/u/PlayedItems/f2"),
+        ]);
+        for r in sent {
+            assert_eq!(r.headers.get("X-Emby-Authorization").map(String::as_str), Some(format!("{}, Token=\"kept\"", auth_header("tv-1")).as_str()));
+            assert_eq!(r.body, None);
+        }
+        assert!(tv.logs().iter().any(|line| line == "info: marked 2 of 2 as played at http://emby:8096"), "{:?}", tv.logs());
+
+        // The server now has the episode after the one marked up next.
+        drop(tv);
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[{"Id":"e2","Name":"Two","Type":"Episode","SeriesName":"Show A","SeriesId":"sa","ParentIndexNumber":1,"IndexNumber":2}]}"#);
+        views(&tv, "");
+        tv.answer(LATEST, "[]");
+        let shown: Vec<String> = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap().into_iter().map(|item| item.id).collect();
+        assert_eq!(shown, ["next:e2"]);
+    }
+
+    #[test]
+    fn a_mark_that_cannot_be_passed_on_says_why_and_leaves_the_sign_in_alone() {
+        // With nothing to pass on, nothing is asked and no sign-in is needed.
+        let tv = sdk::testing::Host::of::<Emby>();
+        assert_eq!(<Emby as sdk::Plugin>::told(&[word(Deed::Hidden, "resume:e1"), word(Deed::Watched, "latest:m1")]), Ok(()));
+        // With no sign-in kept for this server and user, none is made from here.
+        tv.set("server", "http://emby:8096").set("username", "ann").set("password", "pw");
+        assert!(<Emby as sdk::Plugin>::told(&[word(Deed::Watched, "resume:e1")]).unwrap_err().contains("no sign-in in use"));
+        tv.keep("session_for", "http://emby:8096\nbob").keep("token", "kept").keep("user_id", "u").keep("device_id", "tv-1");
+        assert!(<Emby as sdk::Plugin>::told(&[word(Deed::Watched, "resume:e1")]).unwrap_err().contains("no sign-in in use"));
+        assert!(tv.requests().is_empty());
+        drop(tv);
+
+        // A refusal and a server out of reach are errors for the log. Every mark is tried, and
+        // the kept sign-in is left as it was for the refresh.
+        let tv = signed_in_before();
+        tv.keep("device_id", "tv-1");
+        tv.answer_with("POST", "http://emby:8096/emby/Users/u/PlayedItems/e1", played(401));
+        tv.fail("POST", "http://emby:8096/emby/Users/u/PlayedItems/e2", "connection refused");
+        tv.answer_with("POST", "http://emby:8096/emby/Users/u/PlayedItems/e3", played(200));
+        let said = <Emby as sdk::Plugin>::told(&[word(Deed::Watched, "resume:e1"), word(Deed::Watched, "resume:e2"), word(Deed::Watched, "next:e3")]).unwrap_err();
+        assert_eq!(said, "Emby did not mark everything as played: HTTP 401 for e1; e2 not sent: connection refused");
+        assert!(!said.contains("kept"));
+        assert_eq!(tv.requests().len(), 3);
+        assert_eq!((tv.kept("token"), tv.kept("user_id")), (Some(b"kept".to_vec()), Some(b"u".to_vec())));
+        assert!(!signed_in_anew(&tv));
+    }
+
+    fn views(tv: &sdk::testing::Host, libraries: &str) {
+        tv.answer("http://emby:8096/emby/Users/u/Views?IncludeExternalContent=false", &format!(r#"{{"Items":[{libraries}]}}"#));
+    }
+
+    fn latest_asked(tv: &sdk::testing::Host) -> Vec<String> {
+        tv.requests().into_iter().filter(|r| r.url.starts_with(LATEST)).map(|r| r.url[LATEST.len()..].to_string()).collect()
+    }
+
+    #[test]
+    fn each_library_of_films_or_shows_has_a_row_of_its_own() {
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+        views(&tv, r#"{"Id":"lf","Name":"Films","CollectionType":"movies"},{"Id":"lm","Name":"Music","CollectionType":"music"},{"Id":"lk","Name":"Kids' shows","CollectionType":"tvshows"}"#);
+        tv.answer(&format!("{LATEST}&ParentId=lf"), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie","ImageTags":{"Primary":"x"},"DateCreated":"2026-10-18T00:00:00Z"}]"#);
+        tv.answer(&format!("{LATEST}&ParentId=lk"), r#"[{"Id":"s1","Name":"Bluey","Type":"Series"}]"#);
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext { now_ms: parse_iso8601("2026-10-20T00:00:00Z").unwrap(), ..Default::default() }).unwrap();
+        let rows: Vec<(&str, &str, Option<RowStyle>)> = shown.iter().filter(|it| it.kind == ItemKind::Row).map(|it| (it.id.as_str(), it.title.as_str(), it.row_style)).collect();
+        assert_eq!(rows, [("library:lf", "Recently added in Films on Emby", Some(RowStyle::Poster)), ("library:lk", "Recently added in Kids' shows on Emby", Some(RowStyle::Poster))]);
+        let placed: Vec<(&str, Option<&str>)> = shown.iter().filter(|it| it.kind == ItemKind::Program).map(|it| (it.id.as_str(), it.row.as_deref())).collect();
+        assert_eq!(placed, [("latest:m1", Some("library:lf")), ("latest:s1", Some("library:lk"))]);
+        let film = shown.iter().find(|it| it.id == "latest:m1").unwrap();
+        assert!(film.is_new);
+        assert_eq!(film.sent_with_pictures().get("X-Emby-Token").map(String::as_str), Some("kept"));
+        // One call for each library, and none across all of them.
+        assert_eq!(latest_asked(&tv), ["&ParentId=lf", "&ParentId=lk"]);
+    }
+
+    #[test]
+    fn with_one_library_recent_additions_stay_in_one_row() {
+        for libraries in [r#"{"Id":"lf","Name":"Films","CollectionType":"movies"},{"Id":"lm","Name":"Music","CollectionType":"music"}"#, ""] {
+            let tv = signed_in_before();
+            server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+            views(&tv, libraries);
+            tv.answer(LATEST, r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+            let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+            assert_eq!(shown.iter().map(|it| (it.id.as_str(), it.row.as_deref())).collect::<Vec<_>>(), [("latest:m1", Some("recent"))]);
+            assert_eq!(latest_asked(&tv), [""]);
+        }
+    }
+
+    #[test]
+    fn more_libraries_than_rows_left_show_the_first_and_say_so() {
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+        let many: Vec<String> = (1..=20).map(|n| format!(r#"{{"Id":"l{n}","Name":"Shelf {n}","CollectionType":"movies"}}"#)).collect();
+        views(&tv, &many.join(","));
+        for n in 1..=20 {
+            tv.answer(&format!("{LATEST}&ParentId=l{n}"), "[]");
+        }
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        let rows: Vec<&str> = shown.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect();
+        assert_eq!(rows.len(), 16);
+        assert_eq!((rows[0], rows[15]), ("library:l1", "library:l16"));
+        assert_eq!(latest_asked(&tv).len(), 16);
+        assert!(tv.logs().iter().any(|line| line == "info: 20 libraries of films and shows; rows are made for the first 16"), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_long_library_name_is_shortened_to_keep_its_heading_whole() {
+        assert_eq!(library_title(" Films "), "Recently added in Films on Emby");
+        assert_eq!(library_title("Twenty characters!!!"), "Recently added in Twenty characters!!! on Emby");
+        let long = "Documentaries about the sea and its creatures";
+        assert_eq!(library_title(long), "Recently added in Documentaries about… on Emby");
+        let tags: Vec<&str> = <Emby as sdk::Plugin>::locales().iter().map(|(tag, _)| *tag).collect();
+        assert_eq!(tags.len(), 7);
+        for tag in tags {
+            let title = sdk::words::in_language(tag, &[<Emby as sdk::Plugin>::locales()], || library_title(long));
+            assert!(title.chars().count() <= 60, "{tag}: {title}");
+            assert!(title.contains("Documentaries about…") && title.ends_with("Emby") && !title.starts_with("Recently"), "{tag}: {title}");
+        }
+    }
+
+    #[test]
+    fn a_mixed_library_gets_a_row_and_a_library_of_other_things_none() {
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+        views(
+            &tv,
+            r#"{"Id":"lx","Name":"Everything","Type":"CollectionFolder"},{"Id":"lmx","Name":"Mixed","Type":"CollectionFolder","CollectionType":"mixed"},
+               {"Id":"lch","Name":"A channel","Type":"Channel"},{"Id":"lm","Name":"Music","Type":"CollectionFolder","CollectionType":"music"},
+               {"Id":"lb","Name":"Books","Type":"CollectionFolder","CollectionType":"books"},{"Id":"lf","Name":"Films","Type":"CollectionFolder","CollectionType":"movies"}"#,
+        );
+        tv.answer(&format!("{LATEST}&ParentId=lx"), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        tv.answer(&format!("{LATEST}&ParentId=lmx"), "[]").answer(&format!("{LATEST}&ParentId=lf"), "[]");
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        let rows: Vec<&str> = shown.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect();
+        assert_eq!(rows, ["library:lx", "library:lmx", "library:lf"]);
+        assert_eq!(latest_asked(&tv), ["&ParentId=lx", "&ParentId=lmx", "&ParentId=lf"]);
+    }
+
+    #[test]
+    fn a_library_that_fails_loses_its_row_and_nothing_else() {
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[{"Id":"e1","Name":"One","Type":"Episode","SeriesId":"sa","UserData":{"PlaybackPositionTicks":9000000000}}]}"#, r#"{"Items":[]}"#);
+        views(&tv, r#"{"Id":"lf","Name":"Films","CollectionType":"movies"},{"Id":"lbad","Name":"Broken","CollectionType":"movies"},{"Id":"lk","Name":"Shows","CollectionType":"tvshows"}"#);
+        tv.answer(&format!("{LATEST}&ParentId=lf"), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        tv.answer_with("GET", &format!("{LATEST}&ParentId=lbad"), sdk::HttpResponse { status: 500, ..Default::default() });
+        tv.answer(&format!("{LATEST}&ParentId=lk"), r#"[{"Id":"s1","Name":"Bluey","Type":"Series"}]"#);
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        let ids: Vec<&str> = shown.iter().map(|it| it.id.as_str()).collect();
+        assert_eq!(ids, ["resume:e1", "library:lf", "latest:m1", "library:lk", "latest:s1"]);
+        assert!(tv.logs().iter().any(|line| line == "warn: no row for library lbad: its newest could not be read"), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_server_that_will_not_list_the_libraries_gets_the_one_row() {
+        let tv = signed_in_before();
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+        tv.answer_with("GET", "http://emby:8096/emby/Users/u/Views?IncludeExternalContent=false", sdk::HttpResponse { status: 500, ..Default::default() });
+        tv.answer(LATEST, r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(shown.iter().map(|it| (it.id.as_str(), it.row.as_deref())).collect::<Vec<_>>(), [("latest:m1", Some("recent"))]);
+        assert_eq!(latest_asked(&tv), [""]);
+    }
+
+    #[test]
+    fn a_library_left_out_of_the_newest_on_the_server_gets_no_row() {
+        let tv = signed_in_before();
+        tv.answer("http://emby:8096/emby/Users/u", r#"{"Id":"u","Configuration":{"LatestItemsExcludes":["lk"]}}"#);
+        server_holds(&tv, r#"{"Items":[]}"#, r#"{"Items":[]}"#);
+        views(&tv, r#"{"Id":"lf","Name":"Films","CollectionType":"movies"},{"Id":"lk","Name":"Kids","CollectionType":"movies"},{"Id":"ls","Name":"Shows","CollectionType":"tvshows"}"#);
+        tv.answer(&format!("{LATEST}&ParentId=lf"), "[]").answer(&format!("{LATEST}&ParentId=ls"), "[]");
+        let shown = <Emby as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(shown.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect::<Vec<_>>(), ["library:lf", "library:ls"]);
+        assert_eq!(latest_asked(&tv), ["&ParentId=lf", "&ParentId=ls"]);
+
+        // A fresh sign-in brings the same setting with the user.
+        drop(tv);
+        let tv = signed_in_before();
+        tv.answer_with("GET", "http://emby:8096/emby/Users/u", sdk::HttpResponse { status: 401, ..Default::default() });
+        tv.answer_with("POST", "http://emby:8096/emby/Users/AuthenticateByName", sdk::HttpResponse { status: 200, body: r#"{"AccessToken":"fresh","User":{"Id":"u","Configuration":{"LatestItemsExcludes":["lk"]}}}"#.into(), ..Default::default() });
+        assert_eq!(Session::connect().unwrap().latest_excludes, ["lk"]);
+    }
+
+    #[test]
+    fn a_server_having_a_bad_moment_keeps_the_token() {
+        let tv = signed_in_before();
+        tv.answer_with("GET", "http://emby:8096/emby/Users/u", sdk::HttpResponse { status: 503, ..Default::default() });
+        tv.answer("http://emby:8096/emby/Users/u", "{}");
+        assert!(Session::connect().is_err());
+        let session = Session::connect().unwrap();
+        assert_eq!(session.token, "kept");
+        assert_eq!(tv.kept("token").as_deref(), Some(&b"kept"[..]));
+        assert!(!signed_in_anew(&tv));
+    }
+
+    #[test]
+    fn a_refused_token_is_forgotten_and_the_plugin_signs_in_again() {
+        let tv = signed_in_before();
+        tv.answer_with("GET", "http://emby:8096/emby/Users/u", sdk::HttpResponse { status: 401, ..Default::default() });
+        tv.answer_with("POST", "http://emby:8096/emby/Users/AuthenticateByName", sdk::HttpResponse { status: 200, body: r#"{"AccessToken":"fresh","User":{"Id":"u"}}"#.into(), ..Default::default() });
+        assert_eq!(Session::connect().unwrap().token, "fresh");
+        assert!(signed_in_anew(&tv));
+    }
+
+    #[test]
+    fn the_token_goes_with_the_pictures_and_not_in_their_addresses() {
+        let s = Session { server: "http://emby:8096".into(), token: "secret-token".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ImageTags":{"Primary":"x"},"BackdropImageTags":["y"]}"#).unwrap();
+        let episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesId":"s1"}"#).unwrap();
+        for item in [s.latest_item(&film), s.resume_item(&film), s.favourite_item(&film, 1), s.resume_item(&episode)] {
+            let pictures = [item.poster.as_deref(), item.thumbnail.as_deref()];
+            assert!(pictures.iter().all(Option::is_some), "{}", item.id);
+            assert!(pictures.iter().flatten().all(|p| p.starts_with("http://emby:8096/emby/Items/") && !p.contains("secret-token")), "{pictures:?}");
+            assert_eq!(item.sent_with_pictures().get("X-Emby-Token").map(String::as_str), Some("secret-token"), "{}", item.id);
+        }
+        let bare: MediaItem = serde_json::from_str(r#"{"Id":"m2","Name":"Bare","Type":"Movie"}"#).unwrap();
+        let item = s.resume_item(&bare);
+        assert_eq!((item.poster, item.thumbnail), (None, None));
+        assert!(item.picture_headers.is_empty());
+    }
+
+    #[test]
+    fn search_results_carry_the_token_for_their_pictures() {
+        let tv = signed_in_before();
+        tv.answer("http://emby:8096/emby/Users/u", "{}");
+        tv.answer("http://emby:8096/emby/Users/u/Items?searchTerm=bloom&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo", r#"{"Items":[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]}"#);
+        let found = <Emby as sdk::Plugin>::search("bloom", 5).unwrap();
+        assert!(!found[0].poster.as_deref().unwrap().contains("kept"));
+        assert_eq!(found[0].sent_with_pictures().get("X-Emby-Token").map(String::as_str), Some("kept"));
+    }
+
     #[test]
     fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
-        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"Genres":["Comedy","Drama"],"RunTimeTicks":58800000000,"Overview":" Two friends open a bakery. It goes badly. "}"#,
         )
@@ -442,7 +892,7 @@ mod tests {
 
     #[test]
     fn favourites_go_in_their_own_row() {
-        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"DateCreated":"2024-03-01T00:00:00Z"}"#).unwrap();
         let item = s.favourite_item(&it, 7);
         assert_eq!((item.id.as_str(), item.row.as_deref(), item.weight, item.is_new), ("fav:m1", Some("favourites"), 7, false));
@@ -451,7 +901,7 @@ mod tests {
 
     #[test]
     fn next_episodes_take_the_time_their_series_was_last_finished() {
-        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let played: Vec<MediaItem> = serde_json::from_str(
             r#"[{"Id":"a2","SeriesId":"sa","UserData":{"Played":true,"LastPlayedDate":"2026-10-20T00:00:00Z"}},
                 {"Id":"a1","SeriesId":"sa","UserData":{"Played":true,"LastPlayedDate":"2026-10-10T00:00:00Z"}}]"#,
@@ -495,7 +945,7 @@ mod tests {
 
     #[test]
     fn media_items_map_to_resume_tiles() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":4,
                  "RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000,"LastPlayedDate":"2026-10-18T12:00:00Z"}}"#,

@@ -34,6 +34,11 @@ msgstr "Nombre de usuario"
 msgid "Password"
 msgstr "Contraseña"
 
+#. a row's title on the TV's home. {library} is the name of a library on the Emby server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Emby"
+msgstr "Añadido recientemente en {library} de Emby"
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgid "server address"
