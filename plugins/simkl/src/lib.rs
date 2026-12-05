@@ -63,7 +63,7 @@ impl sdk::Plugin for Simkl {
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content, Kind::Search],
             fetch_hosts: vec!["api.simkl.com".into(), "simkl.in".into(), "data.simkl.in".into()],
-            // Simkl asks TV apps for 15 to 30 minutes, and counts every call against the day.
+            // Simkl asks TV apps for 15 to 30 minutes, and counts each call but artwork and calendar files against the day.
             refresh_minutes: 20,
             refresh_seconds: 0,
             rows: vec![
@@ -124,7 +124,8 @@ impl sdk::Plugin for Simkl {
         let (upnext, airing, planned) = (want("upnext"), want("airing"), want("planned"));
 
         // What changed since last time decides what is read; an unchanged list is kept as it
-        // was, and while Simkl has the day's allowance paused nothing is asked at all.
+        // was. While the day's allowance is spent no list is asked for, but artwork and the
+        // calendar files still are, since Simkl does not count them against it.
         let paused_until: Option<i64> = host::kv_get_string(PAUSE_KEY).and_then(|v| v.parse().ok()).filter(|&t| t > now);
         let fresh: Option<Activities> = match paused_until {
             Some(until) => {
