@@ -1,9 +1,10 @@
 //! Plex plugin: On Deck becomes Continue watching, the newest arrivals a "Recently added on
-//! Plex" row, and the library answers search. Items open in the Plex app. With a pasted token it
-//! talks to the server alone. Without one the person signs in with a code at plex.tv, which
-//! gives the token and says where the account's servers are; everything else still comes from
-//! the server.
-use lounge_plugin_sdk::{self as sdk, host, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
+//! Plex" row, or a row for each library when there are several, and the library answers search.
+//! Items open in the Plex app. With a pasted token it talks to the server alone. Without one the
+//! person signs in with a code at plex.tv, which gives the token and says where the account's
+//! servers are; everything else still comes from the server. Something marked as watched in
+//! Lounge is marked as watched on the server.
+use lounge_plugin_sdk::{self as sdk, host, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -15,6 +16,8 @@ const CLIENT_KEY: &str = "client";
 const PIN_KEY: &str = "pin";
 const ACCOUNT_KEY: &str = "account";
 const SERVERS_KEY: &str = "servers";
+/// The address of the server the tiles on the home are from. Only a refresh writes it.
+const TILES_FROM_KEY: &str = "tiles_from";
 /// How long a sign-in code lasts when plex.tv does not say.
 const PIN_FOR_MS: i64 = 15 * 60_000;
 /// Servers named in a message, so it stays short enough to read on the TV.
@@ -66,12 +69,41 @@ impl sdk::Plugin for Plex {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
     }
 
+    fn told(told: &[Told]) -> Result<(), String> {
+        let marked: Vec<&str> = told.iter().filter(|done| done.what == Deed::Watched).filter_map(|done| done.item.strip_prefix("resume:")).filter(|key| !key.is_empty()).collect();
+        if marked.is_empty() {
+            return Ok(());
+        }
+        // The sign-in is the one a refresh settled on. Nothing is asked of plex.tv from here.
+        let access = Access::known().ok_or("there is no sign-in in use; the next refresh makes one")?;
+        // A server's numbers for its items mean other items on another server.
+        if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(access.base.as_str()) {
+            return Err("the tiles are not from the server the settings name now, so nothing was sent".into());
+        }
+        let server = Server { base: access.base, token: access.token, machine: String::new(), name: "Plex".into() };
+        let mut failed = Vec::new();
+        for key in &marked {
+            let asked = server.request(&format!("/:/scrobble?key={}&identifier=com.plexapp.plugins.library", url_encode(key)));
+            match sdk::fetch_from("Plex", &server.base, &asked) {
+                Ok(answer) if answer.ok() => {}
+                Ok(answer) => failed.push(format!("HTTP {} for {key}", answer.status)),
+                Err(e) => failed.push(format!("{key} not sent: {e}")),
+            }
+        }
+        sdk::info!("marked {} of {} as watched on the server", marked.len() - failed.len(), marked.len());
+        if failed.is_empty() { Ok(()) } else { Err(format!("Plex did not mark everything as watched: {}", failed.join("; "))) }
+    }
+
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let server = Server::connect(Access::for_refresh(ctx.now_ms)?)?;
+        if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(server.base.as_str()) {
+            host::kv_set(TILES_FROM_KEY, server.base.as_bytes());
+        }
         let mut items = Vec::new();
         let on_deck: Container = server.get_json("/library/onDeck")?;
         let mut deck: Vec<Item> = on_deck.media_container.metadata.iter().map(|m| server.resume_item(m)).collect();
@@ -85,18 +117,31 @@ impl sdk::Plugin for Plex {
             sdk::warn!("no movie or TV library is called {}, so every one is used; check the names in the plugin's settings", wanted.join(" or "));
             chosen = video_sections(&sections.media_container.directory, &[]);
         }
-        let mut recent: Vec<Metadata> = Vec::new();
+        // Several libraries each get a row of their own. One keeps the row the manifest names.
+        let apart = chosen.len() > 1;
+        let mut recent: Vec<(Option<String>, Metadata)> = Vec::new();
         for section in chosen {
+            let row = apart.then(|| library_row(&section.key));
             match server.get_json::<Container>(&format!("/library/sections/{}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT}", url_encode(&section.key))) {
-                Ok(c) => recent.extend(c.media_container.metadata),
+                Ok(c) => {
+                    if let Some(row) = &row {
+                        items.push(Item::new_row(row.clone(), library_title(&section.title)).styled(RowStyle::Poster));
+                    }
+                    recent.extend(c.media_container.metadata.into_iter().map(|m| (row.clone(), m)));
+                }
                 Err(e) => sdk::warn!("{}: {e}", section.title),
             }
         }
-        recent.sort_by_key(|m| std::cmp::Reverse(m.added_at.unwrap_or(0)));
-        recent.truncate(RECENT);
-        for m in &recent {
+        if !apart {
+            recent.sort_by_key(|(_, m)| std::cmp::Reverse(m.added_at.unwrap_or(0)));
+            recent.truncate(RECENT);
+        }
+        for (row, m) in &recent {
             if let Some(mut item) = server.recent_item(m) {
                 item.is_new = m.is_new(ctx.now_ms);
+                if let Some(row) = row {
+                    item.row = Some(row.clone());
+                }
                 items.push(item);
             }
         }
@@ -146,8 +191,23 @@ fn date_in_order(deck: &mut [Item]) {
     }
 }
 
-/// Items in the Recently added row.
+/// Items in the Recently added row, and in each library's row when there are several.
 const RECENT: usize = 40;
+
+/// The id of the row for the library with this key. The person's place for the row is kept
+/// by it, so it is the same at every refresh.
+fn library_row(key: &str) -> String {
+    let own: String = key.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_')).take(48).collect();
+    format!("library:{own}")
+}
+
+/// A library's row heading, with a long name cut so the heading keeps to its length.
+fn library_title(name: &str) -> String {
+    let name = name.trim();
+    let short: String = if name.chars().count() > 20 { name.chars().take(19).chain(['…']).collect() } else { name.to_string() };
+    // Translators: the heading of a row. {library} is the name of one library on the server, such as "Films" or "Kids".
+    t!("Recently added in {library} on Plex", library = short)
+}
 /// Libraries asked for recently added items, which keeps a refresh well inside its fetch budget.
 const MAX_SECTIONS: usize = 12;
 
@@ -268,7 +328,8 @@ pub struct Tag {
 impl Metadata {
     /// Adds what the server knows of it that no tile draws.
     fn told(&self, mut item: Item) -> Item {
-        item.year = self.year.and_then(|y| i32::try_from(y).ok());
+        // An episode's year is its own, where an item's year is its show's, so it is left out.
+        item.year = self.year.filter(|_| self.kind != "episode").and_then(|y| i32::try_from(y).ok());
         item.genres = self.genres.iter().map(|g| g.tag.clone()).filter(|g| !g.is_empty()).take(sdk::FACT_GENRES).collect();
         item.summary = self.summary.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|s| s.chars().take(sdk::FACT_SUMMARY).collect());
         item
@@ -734,6 +795,100 @@ mod tests {
 
     fn server() -> Server {
         Server { base: "http://plex:32400".into(), token: "tok".into(), machine: "abc".into(), name: "Den".into() }
+    }
+
+    /// A TV with the server's address and a pasted token, which needs no sign-in at plex.tv.
+    fn with_token() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Plex>();
+        tv.set("server", "http://plex:32400").set("token", "tok").at(1_760_900_000_000);
+        tv
+    }
+
+    #[test]
+    fn a_mark_is_passed_to_the_server_as_watched() {
+        use sdk::Plugin;
+        let tv = with_token();
+        tv.keep(TILES_FROM_KEY, "http://plex:32400");
+        let word = |what: Deed, item: &str| Told { what, item: item.into() };
+        // A hide and a mark on a recently added tile ask nothing of the server.
+        assert_eq!(Plex::told(&[word(Deed::Hidden, "resume:1201"), word(Deed::Watched, "recent:77"), word(Deed::Shown, "resume:1201")]), Ok(()));
+        assert!(tv.requests().is_empty());
+
+        let scrobble = |key: &str| format!("http://plex:32400/:/scrobble?key={key}&identifier=com.plexapp.plugins.library");
+        tv.answer(&scrobble("1201"), "");
+        tv.answer_with("GET", &scrobble("1300"), sdk::HttpResponse { status: 401, ..Default::default() });
+        // Each is tried, and the one the server refuses is named.
+        let said = Plex::told(&[word(Deed::Watched, "resume:1300"), word(Deed::Watched, "resume:1201")]).unwrap_err();
+        assert_eq!(said, "Plex did not mark everything as watched: HTTP 401 for 1300");
+        let asked = tv.requests();
+        assert_eq!(asked.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [scrobble("1300"), scrobble("1201")]);
+        // The token goes in a header and in no address, and no other server is asked.
+        assert!(asked.iter().all(|r| r.headers.get("X-Plex-Token").map(String::as_str) == Some("tok") && !r.url.contains("tok")));
+        assert!(tv.logs().iter().any(|line| line == "info: marked 1 of 2 as watched on the server"), "{:?}", tv.logs());
+        drop(tv);
+
+        // With no sign-in settled by a refresh, nothing is sent and none is started.
+        let tv = sdk::testing::Host::of::<Plex>();
+        tv.set("server", "http://plex:32400");
+        assert!(Plex::told(&[word(Deed::Watched, "resume:1201")]).unwrap_err().contains("no sign-in in use"));
+        assert!(tv.requests().is_empty());
+        drop(tv);
+
+        // Tiles from the server the settings named before are not marked on the one named now.
+        let tv = with_token();
+        tv.keep(TILES_FROM_KEY, "http://old:32400");
+        assert!(Plex::told(&[word(Deed::Watched, "resume:1201")]).unwrap_err().contains("not from the server"));
+        assert!(tv.requests().is_empty());
+        assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://old:32400".as_slice()));
+    }
+
+    #[test]
+    fn several_libraries_each_have_a_row_and_one_keeps_the_row_it_had() {
+        use sdk::Plugin;
+        let added = |key: u32, title: &str, at: i64| format!(r#"{{"ratingKey": "{key}", "type": "movie", "title": "{title}", "year": 1950, "addedAt": {at}, "thumb": "/library/metadata/{key}/thumb/1"}}"#);
+        let listed = |films: &[String]| format!(r#"{{"MediaContainer": {{"Metadata": [{}]}}}}"#, films.join(","));
+        let recent = |section: &str| format!("http://plex:32400/library/sections/{section}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT}");
+        let serve = |sections: &str| {
+            let tv = with_token();
+            tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den"}}"#);
+            tv.answer("http://plex:32400/library/onDeck", r#"{"MediaContainer": {}}"#);
+            tv.answer("http://plex:32400/library/sections", sections);
+            tv.answer(&recent("1"), &listed(&[added(10, "Laura", 1_760_800_000), added(11, "Gilda", 1_760_700_000)]));
+            tv.answer(&recent("2"), &listed(&[added(20, "Bambi", 1_760_850_000)]));
+            tv
+        };
+        let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
+        let placed = |items: &[Item]| items.iter().map(|i| (i.id.clone(), i.title.clone(), i.row.clone())).collect::<Vec<_>>();
+        let row = |id: &str| Some(id.to_string());
+
+        // Music is no library of films or shows, so two are left and each has a row.
+        let tv = serve(r#"{"MediaContainer": {"Directory": [{"key": "1", "title": "Films", "type": "movie"}, {"key": "2", "title": "Kids", "type": "movie"}, {"key": "3", "title": "Music", "type": "artist"}]}}"#);
+        let items = Plex::refresh(&ctx).unwrap();
+        assert_eq!(
+            placed(&items),
+            [
+                ("library:1".into(), "Recently added in Films on Plex".into(), None),
+                ("library:2".into(), "Recently added in Kids on Plex".into(), None),
+                ("recent:10".into(), "Laura".into(), row("library:1")),
+                ("recent:11".into(), "Gilda".into(), row("library:1")),
+                ("recent:20".into(), "Bambi".into(), row("library:2")),
+            ]
+        );
+        assert!(items[..2].iter().all(|i| i.kind == ItemKind::Row && i.row_style == Some(RowStyle::Poster)));
+        assert_eq!(tv.requests().len(), 5);
+        drop(tv);
+
+        // One library of films is the row the manifest names, newest first.
+        let tv = serve(r#"{"MediaContainer": {"Directory": [{"key": "1", "title": "Films", "type": "movie"}, {"key": "3", "title": "Music", "type": "artist"}]}}"#);
+        assert_eq!(placed(&Plex::refresh(&ctx).unwrap()), [("recent:10".into(), "Laura".into(), row("recent")), ("recent:11".into(), "Gilda".into(), row("recent"))]);
+        drop(tv);
+
+        // A heading keeps to its length in every language whatever the library is called, and an id to its letters.
+        for lang in ["en", "de", "es", "fr", "it", "nl", "pt-BR", "pt-PT"] {
+            let heading = sdk::words::in_language(lang, &[<Plex as sdk::Plugin>::locales()], || library_title(&"Extraordinarily long library name ".repeat(3)));
+            assert!(heading.chars().count() <= 60 && heading.contains('…'), "{lang}: {heading}");
+        }
+        assert_eq!(library_row("12/..?x y"), "library:12xy");
     }
 
     const ON_DECK: &str = r#"{"MediaContainer": {"size": 1, "Metadata": [{

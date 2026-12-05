@@ -40,6 +40,11 @@ msgstr "Bibliotecas para lo añadido recientemente"
 msgid "Library names separated by commas. Empty means all of them."
 msgstr "Nombres de bibliotecas separados por comas. Si lo dejas vacío, se usan todas."
 
+#. the heading of a row. {library} is the name of one library on the server, such as "Films" or "Kids".
+#: src/lib.rs
+msgid "Recently added in {library} on Plex"
+msgstr "Añadido recientemente en {library} de Plex"
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgid "server address"
