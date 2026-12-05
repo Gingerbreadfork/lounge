@@ -93,6 +93,15 @@ msgid "Your own playlists. Watch later is not one YouTube hands out."
 msgstr "Je eigen playlists. Later bekijken geeft YouTube niet door."
 
 #: src/lib.rs
+msgid "A row per playlist"
+msgstr "Een rij per playlist"
+
+#. "Your playlists on YouTube" is the title of this plugin's row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and Your playlists on YouTube turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Als je bent ingelogd en de rij “Je playlists op YouTube” aan staat, krijgen tot zes van je playlists elk een rij met hun video's in plaats van een tegel."
+
+#: src/lib.rs
 msgid "Liked videos row"
 msgstr "Rij Gelikete video's"
 

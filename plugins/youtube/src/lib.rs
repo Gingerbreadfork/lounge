@@ -1,9 +1,10 @@
 //! YouTube: the public feed of each channel or playlist you list becomes a "New on YouTube"
 //! row, newest first, opened in the YouTube app. With a Google sign-in, made with a code on
 //! the phone, the row takes in your subscriptions as well, and your playlists and liked videos
-//! get rows of their own. One playlist can have its videos as a row. The feeds are the ones
-//! YouTube publishes for every channel, so the sign-in only ever asks the API which channels
-//! you follow and how long their videos are.
+//! get rows of their own; turned on, up to six playlists each get a row of their videos. Any
+//! one playlist can have its videos as a row. The feeds are the ones YouTube publishes for
+//! every channel, so the sign-in only ever asks the API which channels you follow and how long
+//! their videos are.
 use lounge_plugin_sdk::{self as sdk, host, mark, t, tc, tn, Action, HttpRequest, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
 use quick_xml::events::Event;
 use serde::{Deserialize, Serialize};
@@ -24,6 +25,13 @@ const DETAILS_KEY: &str = "details";
 const QUEUE_KEY: &str = "queue";
 const ART_KEY: &str = "hd_art";
 const HANDLES_KEY: &str = "handles";
+const OWN_ROWS_KEY: &str = "playlist_rows";
+/// The account's playlists that get a row of their own. The setting's help names this number.
+const PLAYLIST_ROWS: usize = 6;
+/// Of those, the ones read in one refresh; the others show what was kept from before.
+const PLAYLIST_READS: usize = 2;
+/// The longest id the TV takes for a row.
+const ROW_ID_BYTES: usize = 64;
 /// Feeds from the channels setting read on every refresh. The rest of that list takes turns
 /// with the subscriptions for what is left.
 const MAX_FEEDS: usize = 40;
@@ -129,6 +137,16 @@ impl sdk::Plugin for YouTube {
                     default: Some("true".into()),
                     ..Default::default()
                 },
+                SettingSpec {
+                    key: "playlist_rows".into(),
+                    label: t!("A row per playlist"),
+                    kind: SettingKind::Toggle,
+                    required: false,
+                    // Translators: "Your playlists on YouTube" is the title of this plugin's row of playlists.
+                    help: Some(t!("With a sign-in and Your playlists on YouTube turned on, up to six of your playlists each get a row of their videos instead of a tile.")),
+                    default: Some("false".into()),
+                    ..Default::default()
+                },
                 SettingSpec { key: "liked".into(), label: t!("Liked videos row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
                 SettingSpec { key: "per_source".into(), label: t!("Videos per channel"), kind: SettingKind::Number, required: false, help: None, default: Some("4".into()), ..Default::default() },
                 SettingSpec {
@@ -166,6 +184,10 @@ impl sdk::Plugin for YouTube {
             None => None,
         };
         let account = Account::connect(ctx.now_ms, &mut budget)?;
+        let rows_on = account.is_some() && toggle("playlists", true) && toggle("playlist_rows", false);
+        if !rows_on {
+            host::kv_delete(OWN_ROWS_KEY);
+        }
         if sources.is_empty() && account.is_none() && queue.is_none() {
             return Err(t!("Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."));
         }
@@ -174,6 +196,8 @@ impl sdk::Plugin for YouTube {
         let since = if days == 0 { 0 } else { ctx.now_ms - days * 86_400_000 };
         let shorts = host::setting("shorts").is_some_and(|v| v == "true");
         let wanted = |v: &Video| v.published_ms >= since && (shorts || !v.short);
+        // The playlists' own rows take a few of the fetches the feeds would otherwise have.
+        let reserve = ART_RESERVE + if rows_on { PLAYLIST_READS } else { 0 };
         // Videos the account's API said had yet to start take no place among a channel's
         // newest, and are asked about again until they have.
         let known = if account.is_some() { kept_details() } else { BTreeMap::new() };
@@ -186,7 +210,7 @@ impl sdk::Plugin for YouTube {
         for (i, source) in first.iter().enumerate() {
             budget.spend();
             // The feeds still to come and the account's lists keep their fetches.
-            let keep_back = first.len() - i - 1 + ART_RESERVE;
+            let keep_back = first.len() - i - 1 + reserve;
             match source_videos(source, per_source, shorts, &upcoming, keep_back, &mut budget) {
                 Ok(mut parsed) => {
                     parsed.retain(wanted);
@@ -223,20 +247,27 @@ impl sdk::Plugin for YouTube {
         let mut seen: std::collections::HashSet<String> = first.iter().filter_map(Followed::listed).map(|f| f.key).collect();
         followed.retain(|f| seen.insert(f.key.clone()));
         if !followed.is_empty() || !cache.channels.is_empty() {
-            cache.refresh(&followed, ctx.now_ms, shorts, &upcoming, &mut budget);
+            cache.refresh(&followed, ctx.now_ms, shorts, &upcoming, reserve, &mut budget);
             cache.save();
         }
         for channel in cache.channels.values() {
             waiting.extend(channel.videos.iter().filter(|v| wanted(v) && upcoming(v)).map(|v| v.id.clone()));
             videos.extend(channel.videos.iter().filter(|v| wanted(v) && !upcoming(v)).take(per_source).cloned());
         }
+        let mut own: Vec<OwnRow> = Vec::new();
         if let Some(client) = &account {
+            let mut listed: Option<Vec<Playlist>> = None;
             if toggle("playlists", true) {
                 match client.playlists(&mut budget) {
-                    Ok(playlists) => items.extend(playlists),
+                    Ok(playlists) => listed = Some(playlists),
                     Err(e) => failures.push(("playlists".into(), e)),
                 }
             }
+            if rows_on {
+                own = own_rows(client, listed.as_deref(), queue.as_deref(), ctx.now_ms, &mut budget);
+            }
+            // A playlist shown in a row of its own needs no tile.
+            items.extend(playlist_tiles(listed.as_deref().unwrap_or_default(), |id| own.iter().any(|row| row.id == id)));
             if toggle("liked", false) {
                 match client.liked(&mut budget, ctx.now_ms) {
                     Ok(liked) => items.extend(liked),
@@ -251,12 +282,17 @@ impl sdk::Plugin for YouTube {
                 Err(e) => failures.push((format!("playlist {list}"), e)),
             }
         }
+        if let Some(list) = queue.as_deref().filter(|_| rows_on && !queued.videos.is_empty()) {
+            let tile = format!("playlist:{list}");
+            items.retain(|item| item.id != tile);
+        }
         for (label, e) in &failures {
             sdk::warn!("{label}: {e}");
         }
         if videos.is_empty()
             && items.is_empty()
             && queued.videos.is_empty()
+            && own.is_empty()
             && let Some((_, e)) = failures.into_iter().next()
         {
             return Err(e);
@@ -267,16 +303,24 @@ impl sdk::Plugin for YouTube {
         let details = match &account {
             Some(client) => {
                 let shown = videos.iter().chain(queued.videos.iter().map(|q| &q.video)).map(|v| v.id.as_str());
-                details(client, &known, shown.chain(waiting.iter().map(String::as_str)), &mut budget)
+                let mut ids: Vec<&str> = shown.chain(waiting.iter().map(String::as_str)).collect();
+                // The playlists' rows go last, so they never hold back a stream yet to start.
+                let mut seen: std::collections::HashSet<&str> = ids.iter().copied().collect();
+                let in_rows: Vec<&str> = own.iter().flat_map(|row| &row.videos).map(|q| q.video.id.as_str()).filter(|id| seen.insert(id)).collect();
+                ids.extend(in_rows);
+                details(client, &known, ids.into_iter(), &mut budget)
             }
             None => BTreeMap::new(),
         };
         let started = |v: &Video| !details.get(&v.id).is_some_and(|d| d.upcoming);
         videos.retain(started);
         queued.videos.retain(|q| started(&q.video));
+        for row in &mut own {
+            row.videos.retain(|q| started(&q.video));
+        }
         let recent = ctx.now_ms - 3 * 86_400_000;
         let count = videos.len();
-        let unpictured = queued.videos.iter().filter(|q| q.picture.is_none()).map(|q| q.video.clone());
+        let unpictured = queued.videos.iter().chain(own.iter().flat_map(|row| &row.videos)).filter(|q| q.picture.is_none()).map(|q| q.video.clone());
         let pictured: Vec<Video> = videos.iter().cloned().chain(unpictured).collect();
         let hd = hd_art(&pictured, budget.left().min(ART_CHECKS));
         sdk::info!(
@@ -287,24 +331,37 @@ impl sdk::Plugin for YouTube {
             items.len()
         );
         let picture = |id: &str| thumbnail(id, hd.get(id) == Some(&true));
-        let in_queue = queued.videos.len();
+        // A playlist's videos as tiles of `row`, in the playlist's order.
+        let in_order = |videos: Vec<Queued>, row: &str, list: &str| -> Vec<Item> {
+            let count = videos.len();
+            videos
+                .into_iter()
+                .enumerate()
+                .map(|(i, q)| {
+                    let detail = details.get(&q.video.id);
+                    Item {
+                        id: format!("{row}:{}", q.video.id),
+                        subtitle: Some(subtitle(&q.video.channel, detail)).filter(|s| !s.is_empty()),
+                        duration_ms: detail.and_then(Detail::length_ms),
+                        added_ms: Some(q.video.published_ms).filter(|ms| *ms > 0),
+                        thumbnail: Some(q.picture.unwrap_or_else(|| picture(&q.video.id))),
+                        row: Some(row.into()),
+                        weight: (count - i) as i32,
+                        action: watch_in(&q.video.id, list),
+                        title: q.video.title,
+                        ..Default::default()
+                    }
+                })
+                .collect()
+        };
         // The playlist's own name goes over its row.
         items.extend(queued.title.as_deref().map(|name| Item::new_row("queue", queue_title(name))));
-        items.extend(queued.videos.into_iter().enumerate().map(|(i, q)| {
-            let detail = details.get(&q.video.id);
-            Item {
-                id: format!("queue:{}", q.video.id),
-                subtitle: Some(subtitle(&q.video.channel, detail)).filter(|s| !s.is_empty()),
-                duration_ms: detail.and_then(Detail::length_ms),
-                added_ms: Some(q.video.published_ms).filter(|ms| *ms > 0),
-                thumbnail: Some(q.picture.unwrap_or_else(|| picture(&q.video.id))),
-                row: Some("queue".into()),
-                weight: (in_queue - i) as i32,
-                action: watch_in(&q.video.id, queue.as_deref().unwrap_or_default()),
-                title: q.video.title,
-                ..Default::default()
-            }
-        }));
+        items.extend(in_order(queued.videos, "queue", queue.as_deref().unwrap_or_default()));
+        for row in own.into_iter().filter(|row| !row.videos.is_empty()) {
+            let id = row_id(&row.id);
+            items.push(Item::new_row(id.clone(), queue_title(&row.title)).styled(RowStyle::Landscape));
+            items.extend(in_order(row.videos, &id, &row.id));
+        }
         items.extend(videos.into_iter().enumerate().map(|(i, v)| {
             let detail = details.get(&v.id);
             Item {
@@ -651,8 +708,9 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, Stri
                 sdk::unreadable("Google", TOKEN_URL)
             })?;
             host::kv_delete(DEVICE_KEY);
-            // Another account may have signed in, with other subscriptions.
+            // Another account may have signed in, with other subscriptions and playlists.
             host::kv_delete(SUBS_LIST_KEY);
+            host::kv_delete(OWN_ROWS_KEY);
             return Ok(save_token(t, "", now_ms));
         }
         let e = oauth_error(&body);
@@ -975,26 +1033,15 @@ impl Client {
         Some(kept.title)
     }
 
-    /// The account's own playlists as tiles, in YouTube's order.
-    fn playlists(&self, budget: &mut Budget) -> Result<Vec<Item>, String> {
-        let page: Page<Playlist> = self.get_json("playlists?part=snippet,contentDetails&mine=true&maxResults=50", budget)?;
-        let count = page.items.len() as i32;
-        Ok(page
-            .items
-            .into_iter()
-            .enumerate()
-            .filter(|(_, p)| !p.id.is_empty())
-            .map(|(i, p)| Item {
-                id: format!("playlist:{}", p.id),
-                title: p.snippet.title.clone(),
-                subtitle: p.details.item_count.map(|n| tn!(n, "{n} video", "{n} videos")),
-                thumbnail: p.snippet.thumbnails.best(),
-                row: Some("playlists".into()),
-                weight: count - i as i32,
-                action: Action { view: Some(format!("https://www.youtube.com/playlist?list={}", url_encode(&p.id))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() },
-                ..Default::default()
-            })
-            .collect())
+    /// The account's own playlists, in YouTube's order.
+    fn playlists(&self, budget: &mut Budget) -> Result<Vec<Playlist>, String> {
+        Ok(self.get_json::<Page<Playlist>>("playlists?part=snippet,contentDetails&mine=true&maxResults=50", budget)?.items)
+    }
+
+    /// A playlist's first fifty entries in its own order, less those deleted or made private.
+    fn playlist_items(&self, list: &str, budget: &mut Budget) -> Result<Vec<Queued>, String> {
+        let page: Page<PlaylistItem> = self.get_json(&format!("playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={}", url_encode(list)), budget)?;
+        Ok(page.items.into_iter().filter_map(Queued::listed).collect())
     }
 
     /// The videos the account liked, most recent like first.
@@ -1026,6 +1073,27 @@ impl Client {
             })
             .collect())
     }
+}
+
+/// The account's playlists as tiles, in YouTube's order, less those `has_row` says have a row
+/// of their own.
+fn playlist_tiles(listed: &[Playlist], has_row: impl Fn(&str) -> bool) -> Vec<Item> {
+    let count = listed.len() as i32;
+    listed
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| !p.id.is_empty() && !has_row(&p.id))
+        .map(|(i, p)| Item {
+            id: format!("playlist:{}", p.id),
+            title: p.snippet.title.clone(),
+            subtitle: p.details.item_count.map(|n| tn!(n, "{n} video", "{n} videos")),
+            thumbnail: p.snippet.thumbnails.best(),
+            row: Some("playlists".into()),
+            weight: count - i as i32,
+            action: Action { view: Some(format!("https://www.youtube.com/playlist?list={}", url_encode(&p.id))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() },
+            ..Default::default()
+        })
+        .collect()
 }
 
 #[derive(Serialize, Deserialize)]
@@ -1159,9 +1227,11 @@ struct Queue {
     videos: Vec<Queued>,
 }
 
+#[derive(Clone, Serialize, Deserialize)]
 struct Queued {
     video: Video,
     /// The picture the API names for it, when the API was asked.
+    #[serde(default)]
     picture: Option<String>,
 }
 
@@ -1170,11 +1240,8 @@ impl Queue {
     /// and from the playlist's public feed otherwise.
     fn read(list: &str, account: Option<&Client>, now_ms: i64, budget: &mut Budget) -> Result<Queue, String> {
         let Some(client) = account else { return Queue::from_feed(list, budget) };
-        match client.get_json::<Page<PlaylistItem>>(&format!("playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={}", url_encode(list)), budget) {
-            Ok(page) => {
-                let videos = page.items.into_iter().filter_map(Queued::listed).collect();
-                Ok(Queue { title: client.playlist_title(list, now_ms, budget), videos })
-            }
+        match client.playlist_items(list, budget) {
+            Ok(videos) => Ok(Queue { title: client.playlist_title(list, now_ms, budget), videos }),
             // A public playlist is still in its feed when the API will not answer.
             Err(e) => Queue::from_feed(list, budget).map_err(|_| e),
         }
@@ -1230,6 +1297,142 @@ fn feed_title(xml: &str) -> Option<String> {
     let end = start + head[start..].find("</title>")?;
     let title = quick_xml::escape::unescape(&head[start..end]).ok()?.trim().to_string();
     (!title.is_empty()).then_some(title)
+}
+
+// ---------------------------------------------------------------------------
+// A row for each of the account's first playlists, read in turn
+// ---------------------------------------------------------------------------
+
+/// What was last read of a playlist that has a row.
+#[derive(Serialize, Deserialize, Default)]
+struct KeptList {
+    /// When it was last asked for, whether or not it came.
+    read_ms: i64,
+    /// Its count of videos in the account's list of playlists then.
+    #[serde(default)]
+    count: Option<u32>,
+    /// Whether the last read that came had no video left to show.
+    #[serde(default)]
+    empty: bool,
+    /// Its name and its place among the rows, for a refresh that cannot read the list.
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    place: usize,
+    #[serde(default)]
+    videos: Vec<Queued>,
+}
+
+/// A playlist's row as this refresh shows it.
+struct OwnRow {
+    id: String,
+    title: String,
+    videos: Vec<Queued>,
+}
+
+fn row_id(list: &str) -> String {
+    format!("list:{list}")
+}
+
+/// Whether what was last read of a playlist found nothing to show, and its count of videos has
+/// not changed since.
+fn known_empty(p: &Playlist, kept: &BTreeMap<String, KeptList>) -> bool {
+    kept.get(&p.id).is_some_and(|k| k.empty && k.count == p.details.item_count)
+}
+
+/// The playlists that get rows: the first few in YouTube's order that have a name and videos
+/// to show, less the one the "Playlist as a row" setting already shows.
+fn with_rows<'a>(listed: &'a [Playlist], queue: Option<&str>, kept: &BTreeMap<String, KeptList>) -> Vec<&'a Playlist> {
+    listed
+        .iter()
+        .filter(|p| !p.id.is_empty() && !p.snippet.title.trim().is_empty() && p.details.item_count != Some(0) && !known_empty(p, kept))
+        .filter(|p| Some(p.id.as_str()) != queue && row_id(&p.id).len() <= ROW_ID_BYTES)
+        .take(PLAYLIST_ROWS)
+        .collect()
+}
+
+/// Rows for the account's first playlists. A refresh reads `PLAYLIST_READS` of them: at most
+/// one whose count of videos changed, the rest those asked for longest ago. The others show
+/// what was kept, and so do all of them when the account's list of playlists was not read.
+fn own_rows(client: &Client, listed: Option<&[Playlist]>, queue: Option<&str>, now_ms: i64, budget: &mut Budget) -> Vec<OwnRow> {
+    let stored = host::kv_get(OWN_ROWS_KEY);
+    let mut kept: BTreeMap<String, KeptList> = stored.as_deref().and_then(|v| serde_json::from_slice(v).ok()).unwrap_or_default();
+    let Some(listed) = listed else {
+        let mut rows: Vec<(usize, OwnRow)> = kept
+            .into_iter()
+            .filter(|(id, k)| Some(id.as_str()) != queue && !k.title.is_empty() && !k.videos.is_empty())
+            .map(|(id, k)| (k.place, OwnRow { id, title: k.title, videos: k.videos }))
+            .collect();
+        rows.sort_by_key(|(place, _)| *place);
+        if !rows.is_empty() {
+            sdk::info!("{} playlists' rows shown as last read", rows.len());
+        }
+        return rows.into_iter().map(|(_, row)| row).collect();
+    };
+    let chosen = with_rows(listed, queue, &kept);
+    // Playlists found empty are remembered while their count stands, so they keep out of the rows.
+    kept.retain(|id, k| listed.iter().any(|p| &p.id == id && (chosen.iter().any(|c| c.id == p.id) || (k.empty && k.count == p.details.item_count))));
+    let mut due = chosen.clone();
+    due.sort_by_key(|p| kept.get(&p.id).map_or(0, |k| k.read_ms));
+    let changed = due.iter().position(|p| kept.get(&p.id).is_some_and(|k| k.count != p.details.item_count));
+    let mut reads: Vec<&Playlist> = changed.map(|at| due.remove(at)).into_iter().collect();
+    reads.extend(due.into_iter().take(PLAYLIST_READS - reads.len()));
+    for p in reads {
+        if budget.left() == 0 {
+            break;
+        }
+        let entry = kept.entry(p.id.clone()).or_default();
+        entry.read_ms = now_ms;
+        entry.count = p.details.item_count;
+        match client.playlist_items(&p.id, budget) {
+            Ok(videos) => {
+                entry.empty = videos.is_empty();
+                entry.videos = videos;
+            }
+            // A playlist that did not come keeps last time's videos and waits its turn again.
+            Err(e) => sdk::warn!("playlist {}: {e}", p.id),
+        }
+    }
+    for (place, p) in chosen.iter().enumerate() {
+        if let Some(k) = kept.get_mut(&p.id) {
+            k.title = p.snippet.title.clone();
+            k.place = place;
+        }
+    }
+    if kept.is_empty() {
+        if stored.is_some() {
+            host::kv_delete(OWN_ROWS_KEY);
+        }
+    } else {
+        match fitted_lists(&mut kept) {
+            Some(json) if stored.as_deref() != Some(&json[..]) => host::kv_set(OWN_ROWS_KEY, &json),
+            Some(_) => {}
+            None => {
+                sdk::warn!("too much in the playlists' rows to remember between refreshes; starting over");
+                host::kv_delete(OWN_ROWS_KEY);
+            }
+        }
+    }
+    chosen
+        .into_iter()
+        .filter_map(|p| {
+            let videos = kept.get(&p.id).map(|k| k.videos.clone()).filter(|v| !v.is_empty())?;
+            Some(OwnRow { id: p.id.clone(), title: p.snippet.title.clone(), videos })
+        })
+        .collect()
+}
+
+/// The kept playlists as they fit the store, with fewer videos each when they do not.
+fn fitted_lists(kept: &mut BTreeMap<String, KeptList>) -> Option<Vec<u8>> {
+    for most in [50, 25, 10] {
+        for k in kept.values_mut() {
+            k.videos.truncate(most);
+        }
+        if let Some(json) = serde_json::to_vec(kept).ok().filter(|json| json.len() <= CACHE_BYTES) {
+            return Some(json);
+        }
+    }
+    None
 }
 
 // ---------------------------------------------------------------------------
@@ -1335,23 +1538,23 @@ impl SubsCache {
         self.channels.iter().filter(|(key, _)| !followed.iter().any(|f| &f.key == *key)).map(|(key, c)| Followed { key: key.clone(), title: c.title.clone() }).collect()
     }
 
-    /// Reads the feeds due, those not asked for longest first, keeping `ART_RESERVE` fetches
-    /// back, and forgets feeds no longer followed. What is kept of a feed follows `shorts`, so
-    /// after that setting changes each channel catches up when its turn comes.
-    fn refresh(&mut self, followed: &[Followed], now_ms: i64, shorts: bool, upcoming: &dyn Fn(&Video) -> bool, budget: &mut Budget) {
+    /// Reads the feeds due, those not asked for longest first, keeping `reserve` fetches back,
+    /// and forgets feeds no longer followed. What is kept of a feed follows `shorts`, so after
+    /// that setting changes each channel catches up when its turn comes.
+    fn refresh(&mut self, followed: &[Followed], now_ms: i64, shorts: bool, upcoming: &dyn Fn(&Video) -> bool, reserve: usize, budget: &mut Budget) {
         self.channels.retain(|key, _| followed.iter().any(|f| &f.key == key));
         let mut due: Vec<&Followed> = followed.iter().collect();
         due.sort_by_key(|f| self.channels.get(&f.key).map_or(0, |c| c.attempted_ms.max(c.fetched_ms)));
         let mut read = 0;
         for s in due {
-            if budget.left() <= ART_RESERVE || !budget.spend() {
+            if budget.left() <= reserve || !budget.spend() {
                 break;
             }
             read += 1;
             let entry = self.channels.entry(s.key.clone()).or_default();
             entry.title = s.title.clone();
             entry.attempted_ms = now_ms;
-            match source_videos(&s.source(), STORED_PER_CHANNEL, shorts, upcoming, ART_RESERVE, budget) {
+            match source_videos(&s.source(), STORED_PER_CHANNEL, shorts, upcoming, reserve, budget) {
                 Ok(mut videos) => {
                     keep_ready(&mut videos, STORED_PER_CHANNEL, upcoming);
                     entry.videos = videos;
@@ -1811,7 +2014,7 @@ mod tests {
         cache.channels.insert("UCgone".into(), CachedChannel { title: "Unsubscribed".into(), fetched_ms: 900, ..Default::default() });
         // Two fetches above the reserve: the three never-read channels come before the two read ones.
         let mut budget = Budget::new(ART_RESERVE + 2);
-        cache.refresh(&subs, 1_000, false, &|_| false, &mut budget);
+        cache.refresh(&subs, 1_000, false, &|_| false, ART_RESERVE, &mut budget);
         assert_eq!(budget.left(), ART_RESERVE);
         assert!(!cache.channels.contains_key("UCgone"));
         // Off the TV the feeds fail, so the entries exist with their titles but no read time.
@@ -1821,7 +2024,7 @@ mod tests {
         assert_eq!(cache.channels["UC2"].fetched_ms, 100);
         // A feed that did not come waits its turn: next the channel never asked, then the oldest read.
         let mut budget = Budget::new(ART_RESERVE + 2);
-        cache.refresh(&subs, 2_000, false, &|_| false, &mut budget);
+        cache.refresh(&subs, 2_000, false, &|_| false, ART_RESERVE, &mut budget);
         assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 1_000).count(), 2);
         assert_eq!(cache.channels["UC2"].attempted_ms, 2_000);
         assert_eq!(cache.channels["UC1"].attempted_ms, 0);
@@ -1843,7 +2046,7 @@ mod tests {
 
         // A feed dropped from both lists is forgotten.
         let mut budget = Budget::new(ART_RESERVE);
-        cache.refresh(&listed, 1_000, false, &|_| false, &mut budget);
+        cache.refresh(&listed, 1_000, false, &|_| false, ART_RESERVE, &mut budget);
         assert_eq!(cache.channels.keys().map(String::as_str).collect::<Vec<_>>(), ["UCa"]);
     }
 
@@ -2005,5 +2208,327 @@ mod tests {
         assert_eq!(queued.len(), 1);
         assert_eq!((queued[0].video.id.as_str(), queued[0].video.channel.as_str(), queued[0].video.published_ms), ("abc", "Strange Loop", 1792202963000));
         assert_eq!(queued[0].picture.as_deref(), Some("https://i.ytimg.com/vi/abc/hqdefault.jpg"));
+    }
+
+    const LISTING: &str = "https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=50";
+    const START_MS: i64 = 1_800_000_000_000;
+
+    /// A TV signed in to an account whose subscriptions are not followed.
+    fn signed_in() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("subscriptions", "false");
+        tv.keep(TOKEN_KEY, r#"{"access":"a","refresh":"r","expires_ms":9000000000000}"#);
+        tv
+    }
+
+    /// The same, with a row per playlist turned on.
+    fn rows_on() -> sdk::testing::Host {
+        let tv = signed_in();
+        tv.set("playlist_rows", "true");
+        tv
+    }
+
+    /// The account's list of playlists: each an id, a name and its count of videos.
+    fn listing(lists: &[(&str, u32)]) -> String {
+        let items: Vec<String> = lists.iter().map(|(id, n)| format!(r#"{{"id":"{id}","snippet":{{"title":"Name {id}","thumbnails":{{}}}},"contentDetails":{{"itemCount":{n}}}}}"#)).collect();
+        format!(r#"{{"items":[{}]}}"#, items.join(","))
+    }
+
+    fn items_url(list: &str) -> String {
+        format!("{API}/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={list}")
+    }
+
+    /// A page of a playlist's entries, videos `{list}-0` onwards.
+    fn entries(list: &str, n: usize) -> String {
+        let items: Vec<String> = (0..n)
+            .map(|i| format!(r#"{{"snippet":{{"title":"Video {i} of {list}","videoOwnerChannelTitle":"Maker","thumbnails":{{"high":{{"url":"https://i.ytimg.com/vi/{list}-{i}/hqdefault.jpg"}}}}}},"contentDetails":{{"videoId":"{list}-{i}","videoPublishedAt":"2026-10-17T02:09:23Z"}}}}"#))
+            .collect();
+        format!(r#"{{"items":[{}]}}"#, items.join(","))
+    }
+
+    fn refresh_at(n: i64) -> Vec<Item> {
+        <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * 15 * MINUTE_MS, ..Default::default() }).unwrap()
+    }
+
+    fn rows(items: &[Item]) -> Vec<(String, String)> {
+        items.iter().filter(|i| i.kind == sdk::ItemKind::Row).map(|i| (i.id.clone(), i.title.clone())).collect()
+    }
+
+    fn tiles_of(items: &[Item], row: &str) -> Vec<String> {
+        let mut tiles: Vec<&Item> = items.iter().filter(|i| i.kind != sdk::ItemKind::Row && i.row.as_deref() == Some(row)).collect();
+        tiles.sort_by_key(|i| std::cmp::Reverse(i.weight));
+        tiles.iter().map(|i| i.id.clone()).collect()
+    }
+
+    fn reads(tv: &sdk::testing::Host) -> usize {
+        tv.requests().iter().filter(|r| r.url.contains("/playlistItems?")).count()
+    }
+
+    #[test]
+    fn the_first_playlists_get_rows_read_in_turn() {
+        let tv = rows_on();
+        let names: Vec<String> = (1..=9).map(|n| format!("PL{n}")).collect();
+        let lists: Vec<(&str, u32)> = names.iter().map(|id| (id.as_str(), 3)).collect();
+        let mut changed = lists.clone();
+        changed[4].1 = 4;
+        // Four refreshes see the same playlists; then the fifth's count of videos changes.
+        for _ in 0..4 {
+            tv.answer(LISTING, &listing(&lists));
+        }
+        tv.answer(LISTING, &listing(&changed));
+        // The first playlist loses a video between its first read and its second.
+        tv.answer(&items_url("PL1"), &entries("PL1", 3)).answer(&items_url("PL1"), &entries("PL1", 2));
+        for id in &names[1..] {
+            tv.answer(&items_url(id), &entries(id, 3));
+        }
+
+        let items = refresh_at(0);
+        assert_eq!(reads(&tv), PLAYLIST_READS);
+        assert_eq!(rows(&items), [("list:PL1".to_string(), "Name PL1 on YouTube".to_string()), ("list:PL2".into(), "Name PL2 on YouTube".into())]);
+        assert_eq!(tiles_of(&items, "list:PL1"), ["list:PL1:PL1-0", "list:PL1:PL1-1", "list:PL1:PL1-2"]);
+        let first = items.iter().find(|i| i.id == "list:PL1:PL1-0").unwrap();
+        assert_eq!(first.title, "Video 0 of PL1");
+        assert_eq!(first.action.view.as_deref(), Some("https://www.youtube.com/watch?v=PL1-0&list=PL1"));
+        assert_eq!(first.thumbnail.as_deref(), Some("https://i.ytimg.com/vi/PL1-0/hqdefault.jpg"));
+        // Playlists not yet read stay as tiles meanwhile.
+        assert_eq!(tiles_of(&items, "playlists"), names[2..].iter().map(|id| format!("playlist:{id}")).collect::<Vec<_>>());
+
+        // Each refresh reads two more, and the rows read before keep their videos.
+        for n in 1..3 {
+            let before = reads(&tv);
+            let items = refresh_at(n);
+            assert_eq!(reads(&tv) - before, PLAYLIST_READS);
+            assert_eq!(tiles_of(&items, "list:PL1").len(), 3);
+        }
+        let items = refresh_at(3);
+        let ids: Vec<String> = rows(&items).into_iter().map(|(id, _)| id).collect();
+        assert_eq!(ids, names[..PLAYLIST_ROWS].iter().map(|id| row_id(id)).collect::<Vec<_>>());
+        assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL7", "playlist:PL8", "playlist:PL9"]);
+        // The fourth refresh comes round to the first playlist again.
+        assert_eq!(tiles_of(&items, "list:PL1"), ["list:PL1:PL1-0", "list:PL1:PL1-1"]);
+        assert_eq!(reads(&tv), 4 * PLAYLIST_READS);
+
+        // A playlist whose count changed is read before its turn.
+        let before = tv.requests().len();
+        refresh_at(4);
+        let read: Vec<String> = tv.requests()[before..].iter().filter(|r| r.url.contains("/playlistItems?")).map(|r| r.url.clone()).collect();
+        assert_eq!(read, [items_url("PL5"), items_url("PL3")]);
+    }
+
+    const LIKED: &str = "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&myRating=like&maxResults=50";
+
+    /// What a refresh kept of one playlist's row.
+    fn kept_row(list: &str) -> String {
+        format!(r#"{{"{list}":{{"read_ms":1,"count":3,"title":"Name {list}","place":0,"videos":[{{"video":{{"id":"{list}-0","title":"Old","channel":"Maker","published_ms":1}}}}]}}}}"#)
+    }
+
+    #[test]
+    fn off_by_default_there_is_one_row_of_playlist_tiles_as_before() {
+        assert_eq!(<YouTube as sdk::Plugin>::manifest().settings.iter().find(|s| s.key == "playlist_rows").and_then(|s| s.default.clone()).as_deref(), Some("false"));
+        for set in [None, Some("false")] {
+            let tv = signed_in();
+            if let Some(value) = set {
+                tv.set("playlist_rows", value);
+            }
+            tv.keep(OWN_ROWS_KEY, kept_row("PL1"));
+            tv.set("liked", "true");
+            tv.answer(LISTING, &listing(&[("PL1", 3), ("PL2", 0), ("PL3", 5)]));
+            tv.answer(LIKED, r#"{"items":[{"id":"lk1","snippet":{"title":"Liked one","channelTitle":"Someone","publishedAt":"2026-10-10T10:00:00Z","thumbnails":{}},"contentDetails":{"duration":"PT4M"}}]}"#);
+            let items = refresh_at(0);
+            // The same fetches as without the feature, and the playlists' tiles ahead of the liked ones.
+            assert_eq!(tv.requests().iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [LISTING, LIKED]);
+            assert!(rows(&items).is_empty());
+            assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["playlist:PL1", "playlist:PL2", "playlist:PL3", "liked:lk1"]);
+            // What was kept for the rows is gone.
+            assert_eq!(tv.kept(OWN_ROWS_KEY), None);
+        }
+    }
+
+    #[test]
+    fn a_list_of_playlists_not_read_leaves_the_rows_as_they_were() {
+        let tv = rows_on();
+        tv.answer(LISTING, &listing(&[("PL1", 2), ("PL2", 2), ("PL3", 2)])).fail("GET", LISTING, "no answer");
+        for id in ["PL1", "PL2", "PL3"] {
+            tv.answer(&items_url(id), &entries(id, 2));
+        }
+        let first = refresh_at(0);
+        let kept = tv.kept(OWN_ROWS_KEY);
+        assert!(kept.is_some());
+        let again = refresh_at(1);
+        assert_eq!(rows(&again), rows(&first));
+        assert_eq!(rows(&again)[0], ("list:PL1".to_string(), "Name PL1 on YouTube".to_string()));
+        assert_eq!(tiles_of(&again, "list:PL2"), tiles_of(&first, "list:PL2"));
+        assert_eq!(reads(&tv), PLAYLIST_READS);
+        assert_eq!(tv.kept(OWN_ROWS_KEY), kept);
+        assert!(tv.logs().iter().any(|line| line.contains("shown as last read")), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn playlists_that_change_at_every_refresh_leave_the_others_their_turn() {
+        let tv = rows_on();
+        let names: Vec<String> = (1..=PLAYLIST_ROWS).map(|n| format!("PL{n}")).collect();
+        // Three refreshes read all six; from then on the first two change every time.
+        for n in 0..8 {
+            let lists: Vec<(&str, u32)> = names.iter().enumerate().map(|(i, id)| (id.as_str(), if i < 2 { 3 + n.max(2) } else { 3 })).collect();
+            tv.answer(LISTING, &listing(&lists));
+        }
+        for id in &names {
+            tv.answer(&items_url(id), &entries(id, 3));
+        }
+        for n in 0..3 {
+            refresh_at(n);
+        }
+        let before = tv.requests().len();
+        for n in 3..8 {
+            refresh_at(n);
+        }
+        let read: std::collections::BTreeSet<String> = tv.requests()[before..].iter().filter(|r| r.url.contains("/playlistItems?")).map(|r| r.url.clone()).collect();
+        assert_eq!(read, names.iter().map(|id| items_url(id)).collect());
+    }
+
+    #[test]
+    fn the_playlists_rows_are_asked_about_after_the_streams_yet_to_start() {
+        let tv = rows_on();
+        tv.set("channels", "UCBJycsmduvYEL83R_U4JriQ").set("days", "0");
+        tv.keep(DETAILS_KEY, r#"{"soon1":{"upcoming":true}}"#);
+        tv.answer(
+            "https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ",
+            r#"<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom"><author><name>Maker</name></author>
+            <entry><yt:videoId>soon1</yt:videoId><title>Soon</title><published>2026-10-18T02:09:23+00:00</published></entry>
+            <entry><yt:videoId>new1</yt:videoId><title>New</title><published>2026-10-17T02:09:23+00:00</published></entry></feed>"#,
+        );
+        tv.answer(LISTING, &listing(&[("PL1", 2)]));
+        let entry = |id: &str| format!(r#"{{"snippet":{{"title":"Video {id}","thumbnails":{{}}}},"contentDetails":{{"videoId":"{id}","videoPublishedAt":"2026-10-17T02:09:23Z"}}}}"#);
+        tv.answer(&items_url("PL1"), &format!(r#"{{"items":[{},{}]}}"#, entry("PL1-0"), entry("new1")));
+        refresh_at(0);
+        let asked: Vec<String> = tv.requests().iter().filter_map(|r| r.url.split_once("/videos?")?.1.split_once("&id=").map(|(_, ids)| ids.to_string())).collect();
+        // The new video, then the stream yet to start, then the playlist's own, each once.
+        assert_eq!(asked, ["new1,soon1,PL1-0"]);
+    }
+
+    #[test]
+    fn a_sign_out_or_a_new_sign_in_forgets_the_rows() {
+        {
+            let tv = rows_on();
+            tv.answer(LISTING, &listing(&[("PL1", 2)])).answer(&items_url("PL1"), &entries("PL1", 2));
+            refresh_at(0);
+            assert!(tv.kept(OWN_ROWS_KEY).is_some());
+            tv.set("client_id", "");
+            assert!(<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).is_err());
+            assert_eq!(tv.kept(OWN_ROWS_KEY), None);
+        }
+        // A code entered on the phone signs in an account that may not be the one before.
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("subscriptions", "false").set("playlist_rows", "true");
+        tv.keep(DEVICE_KEY, r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
+        tv.keep(OWN_ROWS_KEY, kept_row("PL1"));
+        tv.answer_with("POST", TOKEN_URL, sdk::HttpResponse { status: 200, body: r#"{"access_token":"b","expires_in":3600,"refresh_token":"r2"}"#.into(), ..Default::default() });
+        // With the list of playlists unread, rows kept from before would be shown.
+        tv.fail("GET", LISTING, "no answer");
+        let _ = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() });
+        assert!(tv.requests().iter().any(|r| r.url == LISTING));
+        assert_eq!(tv.kept(OWN_ROWS_KEY), None);
+    }
+
+    #[test]
+    fn a_playlist_with_nothing_to_show_gives_its_place_up() {
+        let tv = rows_on();
+        let names: Vec<String> = (1..=PLAYLIST_ROWS + 1).map(|n| format!("PL{n}")).collect();
+        let lists: Vec<(&str, u32)> = names.iter().map(|id| (id.as_str(), 2)).collect();
+        tv.answer(LISTING, &listing(&lists));
+        tv.answer(&items_url("PL1"), r#"{"items":[{"snippet":{"title":"Private video","thumbnails":{}},"contentDetails":{"videoId":"gone"}}]}"#);
+        for id in &names[1..] {
+            tv.answer(&items_url(id), &entries(id, 2));
+        }
+        for n in 0..3 {
+            refresh_at(n);
+        }
+        let items = refresh_at(3);
+        assert_eq!(rows(&items).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), names[1..].iter().map(|id| row_id(id)).collect::<Vec<_>>());
+        assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL1"]);
+        assert_eq!(tv.requests().iter().filter(|r| r.url == items_url("PL1")).count(), 1);
+    }
+
+    #[test]
+    fn the_playlist_named_as_a_row_is_shown_once() {
+        let tv = rows_on();
+        tv.set("queue", "https://www.youtube.com/playlist?list=PL2");
+        tv.answer(LISTING, &listing(&[("PL1", 2), ("PL2", 2), ("PL3", 2)]));
+        for id in ["PL1", "PL2", "PL3"] {
+            tv.answer(&items_url(id), &entries(id, 2));
+        }
+        tv.answer(&format!("{API}/playlists?part=snippet&fields={}&id=PL2", url_encode("items(snippet/title)")), r#"{"items":[{"snippet":{"title":"Name PL2"}}]}"#);
+        let items = refresh_at(0);
+        // The setting's row and the two others, with no tiles left over.
+        assert_eq!(rows(&items).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), ["queue", "list:PL1", "list:PL3"]);
+        assert_eq!(tiles_of(&items, "queue"), ["queue:PL2-0", "queue:PL2-1"]);
+        assert!(tiles_of(&items, "playlists").is_empty());
+        assert_eq!(tv.requests().iter().filter(|r| r.url == items_url("PL2")).count(), 1);
+
+        // Turned off, the playlist is a tile as well as the setting's row.
+        tv.set("playlist_rows", "false");
+        let items = refresh_at(1);
+        assert_eq!(rows(&items).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), ["queue"]);
+        assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL1", "playlist:PL2", "playlist:PL3"]);
+    }
+
+    #[test]
+    fn an_empty_playlist_has_no_row() {
+        let tv = rows_on();
+        // The first is empty by its count, the second holds only videos no longer there.
+        tv.answer(LISTING, &listing(&[("PL1", 0), ("PL2", 1), ("PL3", 2)]));
+        tv.answer(&items_url("PL2"), r#"{"items":[{"snippet":{"title":"Private video","thumbnails":{}},"contentDetails":{"videoId":"gone"}}]}"#);
+        tv.answer(&items_url("PL3"), &entries("PL3", 2));
+        let items = refresh_at(0);
+        assert_eq!(tv.requests().iter().filter(|r| r.url == items_url("PL1")).count(), 0);
+        assert_eq!(rows(&items).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), ["list:PL3"]);
+        assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL1", "playlist:PL2"]);
+    }
+
+    #[test]
+    fn the_playlists_rows_fit_the_store() {
+        // Titles and names as long as YouTube allows, in scripts that take three and four bytes a letter.
+        let long = |n: usize| "日本語のタイトル🎵𝄞한국어".chars().cycle().take(n).collect::<String>();
+        let video = |n: usize| Queued {
+            video: Video { id: format!("v{n:010}"), title: long(100), channel: long(100), published_ms: 1, short: false },
+            picture: Some(format!("https://i.ytimg.com/vi/v{n:010}/maxresdefault.jpg")),
+        };
+        let list = |place: usize| KeptList { read_ms: 1, count: Some(50), title: long(150), place, videos: (0..50).map(video).collect(), ..Default::default() };
+        let mut kept: BTreeMap<String, KeptList> = (0..PLAYLIST_ROWS).map(|n| (format!("PL{n:032}"), list(n))).collect();
+        assert!(serde_json::to_vec(&kept).unwrap().len() > CACHE_BYTES);
+        let json = fitted_lists(&mut kept).unwrap();
+        assert!(json.len() <= CACHE_BYTES);
+        let back: BTreeMap<String, KeptList> = serde_json::from_slice(&json).unwrap();
+        assert_eq!(back.len(), PLAYLIST_ROWS);
+        assert!(back.values().all(|k| !k.videos.is_empty() && k.title == long(150)));
+        assert!(row_id(&format!("PL{:032}", 0)).len() <= ROW_ID_BYTES);
+    }
+
+    #[test]
+    fn the_rows_help_fits_the_tv_whole_in_every_language() {
+        let manifest = <YouTube as sdk::Plugin>::manifest();
+        let help = manifest.settings.iter().find(|s| s.key == "playlist_rows").and_then(|s| s.help.clone()).unwrap();
+        assert!(help.chars().count() <= 160, "{} characters", help.chars().count());
+        // A catalog's translation of `english`, which words.py writes on one line.
+        let said = |po: &str, english: &str| -> String {
+            let at = po.find(&format!("msgid \"{english}\"\n")).unwrap_or_else(|| panic!("{english} is not in the catalog"));
+            let line = po[at..].lines().nth(1).unwrap();
+            line.strip_prefix("msgstr \"").and_then(|l| l.strip_suffix('"')).unwrap().replace("\\\"", "\"")
+        };
+        let catalogs = [
+            include_str!("../locales/de.po"),
+            include_str!("../locales/es.po"),
+            include_str!("../locales/fr.po"),
+            include_str!("../locales/it.po"),
+            include_str!("../locales/nl.po"),
+            include_str!("../locales/pt-BR.po"),
+            include_str!("../locales/pt-PT.po"),
+        ];
+        for po in catalogs {
+            let (text, title) = (said(po, &help), said(po, "Your playlists on YouTube"));
+            assert!(text.chars().count() <= 160, "{text}: {} characters", text.chars().count());
+            let quoted = [("„", "“"), ("« ", " »"), ("«", "»"), ("\"", "\""), ("“", "”")].iter().any(|(open, close)| text.contains(&format!("{open}{title}{close}")));
+            assert!(quoted, "{text} does not quote {title}");
+        }
     }
 }
