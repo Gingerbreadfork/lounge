@@ -263,18 +263,18 @@
       <p class="caption">{t('Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show.')}</p>
       <Reorder items={rows} keyOf={(r) => r.id} nameOf={(r) => r.title} onmove={moveRow} ondone={saveRows}>
         {#snippet children(row)}
-          <div class="grow" class:dim={!row.shown}>
+          <div class="grow" class:dim={!row.shown || row.count === 0}>
             <div class="title">{row.title}</div>
             <!-- Translators: under a hidden row's title; {detail} is a line on what the row holds -->
             <div class="caption one-line">{row.shown ? row.detail : row.detail ? t('Hidden, {detail}', { detail: row.detail }) : t('Hidden')}</div>
           </div>
           <!-- Translators: a button; {title} is the title of a home screen row -->
-          <button class="icon-btn" class:quiet={row.shown} onclick={() => toggleRow(row)} aria-label={row.shown ? t('Hide {title}', { title: row.title }) : t('Show {title}', { title: row.title })}>
+          <button class="icon-btn" class:quiet={row.shown} class:faint={row.shown && row.count === 0} onclick={() => toggleRow(row)} aria-label={row.shown ? t('Hide {title}', { title: row.title }) : t('Show {title}', { title: row.title })}>
             <Icon name={row.shown ? 'show' : 'hide'} size={22} />
           </button>
         {/snippet}
       </Reorder>
-      <button class="btn ghost" onclick={resetRows}>{t('Put the rows back in their usual order')}</button>
+      <button class="btn reset" onclick={resetRows}>{t('Put the rows back in their usual order')}</button>
       <!-- Translators: under the button "Put the rows back in their usual order": hidden rows stay hidden -->
       <p class="caption center">{t('Keeps what you have hidden.')}</p>
     </section>
@@ -450,6 +450,9 @@
   .segment { flex: 1; min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--dust); transition: background 120ms ease-out, color 120ms ease-out; }
   .segment.on { background: var(--velvet); color: var(--limelight); box-shadow: inset 0 0 0 1px var(--curtain-edge); }
   .dim .title { color: var(--dust); }
+  /* A row that is on but has nothing to show is not on the TV's screen either. */
+  .icon-btn.faint { opacity: 0.4; }
+  .reset { margin-top: 4px; }
   .center { text-align: center; margin-top: -10px; }
   .one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .section > .caption { margin-top: -4px; }
