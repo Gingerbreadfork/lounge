@@ -9,6 +9,9 @@
 
   let snapshot = $derived(app.state?.snapshot ?? null);
   let spotlight = $derived(snapshot?.stage.spotlights[0] ?? null);
+  // The strip's first tile is the one the big picture shows, so the row under it starts after it.
+  let shownTile = $derived(spotlight ? (snapshot?.stage.strip[0] ?? null) : null);
+  let strip = $derived(snapshot ? snapshot.stage.strip.slice(spotlight ? 1 : 0) : []);
   let np = $derived(snapshot?.nowPlaying ?? null);
   /** Whether the TV's notifications are open, and how many it has to read. */
   let noticesOpen = $state(false);
@@ -129,7 +132,7 @@
   {/if}
 
   {#if spotlight}
-    <section class="stage" style={lit(spotlight.lightArgb)}>
+    <section class="stage" style={lit(spotlight.lightArgb)} use:hold={shownTile ? () => menu(shownTile!, null, null) : null}>
       <div class="stage-art">
         {#if spotlight.artworkPath}<img src={art(spotlight.artworkPath)} alt="" />{/if}
       </div>
@@ -151,15 +154,15 @@
   {/if}
 
   {#if snapshot}
-    {#if !hintSeen && (snapshot.stage.strip.length || snapshot.rows.length)}
+    {#if !hintSeen && (strip.length || snapshot.rows.length)}
       <p class="caption hint">{t('Hold a tile to pin it to the Stage or the front of Your apps, or to hide it.')}</p>
     {/if}
-    {#if snapshot.stage.strip.length}
+    {#if strip.length}
       <section class="section">
         <!-- Translators: Lounge's name for the big pictures at the top of the TV's home screen -->
         <div class="section-head"><h3>{t('Stage')}</h3></div>
         <div class="row-scroller">
-          {#each snapshot.stage.strip as tile (tile.id)}
+          {#each strip as tile (tile.id)}
             <button class="tile landscape" class:borrowed={tile.borrowedArt} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={() => menu(tile, null, null)}>
               {#if tile.artworkPath}<img src={art(tile.artworkPath)} alt="" loading="lazy" />{/if}
               {#if tag(tile.kind) !== 'APP_BANNER' || !tile.artworkPath}<div class="scrim"><div class="t">{tile.title}</div>{#if tile.subtitle}<div class="s">{tile.subtitle}</div>{/if}</div>{/if}
