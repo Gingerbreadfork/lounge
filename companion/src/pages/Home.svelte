@@ -184,7 +184,7 @@
         {#if row.note}<p class="caption dust">{row.note}</p>{/if}
         <div class="row-scroller">
           {#each row.tiles.filter((tile) => !tile.id.startsWith('control:')) as tile (tile.id)}
-            <button class="tile {tag(row.kind).toLowerCase()}" class:borrowed={tile.borrowedArt} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={tile.id.startsWith('control:') ? null : () => menu(tile, row.id, row.title)}>
+            <button class="tile {tag(row.kind).toLowerCase()}" class:borrowed={tile.borrowedArt} class:named={tag(row.kind) === 'POSTER' && !!tile.artworkPath} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={tile.id.startsWith('control:') ? null : () => menu(tile, row.id, row.title)}>
               {#if tag(row.kind) === 'COMPACT'}
                 {#if drawn(tile.glyph) || (tile.glyph && !tile.iconPath)}
                   <span class="glyph" class:on={tile.on === true} class:off={tile.on === false} aria-hidden="true"><Icon name={drawn(tile.glyph) ? tile.glyph : 'thing'} size={26} /></span>
@@ -195,12 +195,15 @@
                 </span>
                 {#if tile.pinned || tile.stagePinned}<span class="pin-inline" aria-hidden="true"><Icon name="pin" size={14} /></span>{/if}
               {:else}
+                <span class="art">
                 {#if tile.artworkPath}<img src={art(tile.artworkPath)} alt="" loading="lazy" />{:else}<div class="fill" style="background: color-mix(in srgb, {light(tile.lightArgb)} 35%, var(--curtain))"></div>{/if}
                 <!-- Translators: a small label on something broadcast live -->
                 {#if tag(tile.badge) === 'LIVE' && tag(row.badge) !== 'LIVE'}<span class="badge"><span class="dot"></span>{t('Live')}</span>{/if}
                 {#if (tag(row.kind) !== 'APP_BANNER' && tag(row.kind) !== 'POSTER') || !tile.artworkPath}<div class="scrim">{#if (tile.artTitle ?? tile.title)}<div class="t">{tile.artTitle ?? tile.title}</div>{/if}{#if tile.subtitle}<div class="s">{tile.subtitle}</div>{/if}</div>{/if}
                 {#if tile.pinned || tile.stagePinned}<span class="pinmark" aria-hidden="true"><Icon name="pin" size={13} /></span>{/if}
                 {#if tile.progress != null}<div class="bar"><i style="width: {progressPct(tile.progress)}%"></i></div>{/if}
+                </span>
+                {#if tag(row.kind) === 'POSTER' && tile.artworkPath}<span class="under">{tile.title}</span>{/if}
               {/if}
             </button>
           {/each}
@@ -253,6 +256,11 @@
   .source { color: var(--dust); }
   .round:disabled { opacity: 0.35; }
   .tile .fill { position: absolute; inset: 0; }
+  /* A poster's picture says its name too small to read here, so the name goes under it. */
+  .tile .art { display: contents; }
+  .tile.named { aspect-ratio: auto; background: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 6px; }
+  .tile.named .art { display: block; position: relative; aspect-ratio: 2 / 3; border-radius: var(--radius); overflow: hidden; background: var(--curtain); }
+  .tile .under { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .icon { width: 28px; height: 28px; border-radius: 7px; flex: none; object-fit: cover; }
   /* A compact tile reads like the TV's: its title, then the line that says why, as a caption. */
   .tile.compact .lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
