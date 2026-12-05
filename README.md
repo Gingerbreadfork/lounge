@@ -111,11 +111,15 @@ move back up and it opens again.
 and plugins. Your apps holds the apps you pin, in your order, then the five you opened last
 (Settings changes that to ten, fifteen or none). Games get a row of their own, marked when a
 controller is connected. Settings, Rows lists every row the home could show: OK shows or hides
-one, and holding OK picks it up to move. Empty rows stay off the screen. The same sheet lists
+one, and holding OK picks it up to move. Empty rows stay off the screen. Plugins add rows of
+their own, and the sheet lists them too: a row for each Plex, Jellyfin or Emby library, each
+Moonlight PC, or each room you give one in Home Assistant. The same sheet lists
 every app and plugin that Continue watching draws on, with how many titles each brings. All of
 them are shown unless you hide one.
 
 Settings, Apps only strips the home back to your apps, with everything else still a search away.
+Rows that apps on the TV publish, their channels, can be turned on one by one under Settings,
+Channels from apps.
 
 You can also make rows of your own. Hold OK on any app, choose Add to a group and name it, such
 as Kids or Sport. A group is a row like any other, to move or hide, and Settings, App groups
@@ -130,15 +134,20 @@ row. A light or anything else you switch offers Adjust first, which opens its pa
 page and uninstall. On something in Continue watching you can mark it as watched, which takes it away until you
 watch more of it, or hide everything from its app,
 which keeps that app out of the row and off the Stage until you show it again in Settings, Rows.
+Where the title comes from Plex, Jellyfin, Emby, Kodi, Trakt or Audiobookshelf, the mark is
+passed on to that service too, so it stays watched there. Settings, Rows also lists everything
+you have hidden, to show it again. The remote's Menu button, or Y on a game controller, opens
+the same menu without holding, and on a controller Start opens Search and Select opens Settings.
 
 <p align="center">
-  <img src="docs/screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to Stage and Hide, and the room dimmed around it">
+  <img src="docs/screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to the Stage, Hide and Hide this row, and the room dimmed around it">
   <img src="docs/screenshots/notifications.png" width="49%" alt="The notifications panel beside the home screen: three notifications from two apps, each with its title, a line of its text, and who posted it and when">
 </p>
 
 **All apps.** The last tile in Your apps opens every app on the TV as one grid, sorted A to Z,
 by last opened or by when it was installed. An alphabet down the side jumps through it, and
-typing a name on the remote or the phone narrows it.
+typing a name on the remote or the phone narrows it. Apps made for phones are left out unless
+you turn on Phone apps in All apps in Settings.
 
 **Live TV.** Channels from the tuner and from plugins show what's on now, and a guide lays the
 schedule out by channel and time.
@@ -146,8 +155,11 @@ schedule out by channel and time.
 **The TV itself.** HDMI inputs carry the names their devices announce over CEC and show whether
 anything is plugged in. On a streamer, a TV controls card turns the TV on, switches input, sends
 sound to a soundbar, changes the volume or turns everything off, now or when a sleep timer ends.
+Volume works at once, and power and input need Power Setup.
 
-**The room.** With the Home Assistant plugin, the room the TV is in has a row of its own. OK
+**The room.** With the Home Assistant plugin, the room the TV is in has a row of its own. Any
+other room can have one too, up to four: open the room and turn on Its own row on the home
+screen. OK
 switches a lamp, a blind or a scene, and the tile says what it now is, lit in the lamp's own
 colour. Holding OK opens a panel beside the home screen to dim it, change its colour, set the
 heating or reach everything else in the room, and unlocking a door asks before it does it. A
@@ -166,8 +178,8 @@ whatever app is on screen; until then it shows on Lounge's home screen only.
 **Telling your home.** Off until you give it an address. The phone's More page has Tell your
 home, where you put the address of a webhook in Home Assistant, Node-RED or anything like
 them. The TV then calls it when something starts playing, is paused or ends, when the TV
-wakes, sleeps or shows its screensaver, when something is opened through Lounge and when
-Kids mode starts or ends, each call saying what happened and how the TV stands. So the
+wakes, sleeps or shows its screensaver, when Lounge's home screen comes to the front, when
+something is opened through Lounge and when Kids mode starts or ends, each call saying what happened and how the TV stands. So the
 lights can dim for a film and come back at a pause. A button on the remote can be given the
 job too, under Remote buttons, and then runs whatever you set up for it at home.
 [Tell your home](docs/TELL_YOUR_HOME.md) lists what is told and has a blueprint and examples
@@ -182,16 +194,17 @@ its buttons or dismiss it. An app that nags can be hidden. Lounge reads notifica
 show them on the TV, keeps none of them and sends none anywhere. Settings turns it off, and on
 a TV set up before Lounge had this it stays off until you turn it on there.
 
-**Settings.** A short list of pages: Home screen, Look, Remote and sounds, Access, This TV and
-About and updates, with Plugins, Notifications, Phone companion and Ask AI beside them. Every row says
+**Settings.** A short list: Home screen, Kids mode, Look, Remote and sounds, Plugins,
+Notifications, Phone companion, Ask AI, Access, This TV, and About and updates. Every row says
 in a line what it does. What's new, the last row, has the notes of the version on the TV and of
 every release before it, to step through a paragraph at a time, so nobody has to look a
 release up to learn what it brought. The row reads New until the latest notes have been opened. Among them: turn the Stage off so the home opens on your rows, choose
 an app or an input that opens by itself when the TV starts, make the text or the tiles larger,
 hide the clock, and set how long OK is held before a tile's options open. On a few days of the
 year the sofa in the top bar dresses for the day, with a pumpkin on Halloween, a Santa hat at
-Christmas and fireworks at New Year among them, and Look has a switch for that too. The Screensaver sheet
-sets how long the TV waits before the screensaver starts, which needs Power Setup.
+Christmas and fireworks at New Year among them, and Look has a switch for that too. Settings, Look,
+Screensaver has Starts after, which sets how long the TV waits before the screensaver starts and
+needs Power Setup.
 
 **Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,
 once they are on, Ask AI or an automation in your home instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
@@ -220,18 +233,21 @@ has one.
 say which AI model answers: one on your own network, such as Ollama, or an online service you
 hold a key for. The top bar's Speak then reads Ask AI, and what you say goes to that model
 together with what the home screen shows and what the apps on the TV say of their titles: the
-names of apps and titles, what their tiles say, and what a title is about and how long it runs.
+names of apps and titles, what their tiles say, and for a title its year, its genres, how long
+it runs and what it is about.
 So "what is this about" gets an answer and not a guess. Lamps and other things at home are left
 out until you let Ask AI switch them. It answers with a sentence, or with up to four things
 from this TV as tiles to open, and "open Netflix" simply opens it. On a TV with channels it
-says what is on now and next, and it turns the volume up or down when asked. A question can be
+says what is on now and next. It can pause, carry on or skip what is playing, and turn the
+sound up, down or off, when asked. A question can be
 typed as well: Search has a row under its results that asks the AI about what is in the field,
 and the phone's Remote page has an Ask AI button that puts the answer on the TV. Every answer
 is marked as an AI's and names the model, because a model can get things wrong. What you might
 ask next sits under the answer as buttons, so a second question needs no speaking. If the model
 gives no answer, the panel says why and offers to search for the words instead. Switching
 things at home, the TV's controls and reading answers aloud are each a switch of their own in
-the same sheet, and each starts off. Even when they are on, Ask AI asks before it switches a
+the same sheet, and each starts off. An answer is read aloud only when you asked by voice and
+nothing is playing. Even when they are on, Ask AI asks before it switches a
 lamp, sets the sleep timer or runs one of the TV's controls, and does it on your yes. The same
 sheet lists the server's models to choose from, with a test question that says how long the
 model took. With the Home Assistant plugin set up, the same sheet has a row, Answered by, that
@@ -250,8 +266,8 @@ on the remote or the TV's voice assistant gets a notice that the app isn't avail
 own Settings stays open, and so does anything Android refuses to hold, such as its app store.
 Without Power Setup the other apps are out of sight and not held, and where Lounge is not the
 home screen the Home button leads out to the TV's own. The sheet says which of these this TV
-has. Three wrong codes bring a wait, longer each time, and each hour without a wrong one
-takes a step off it again. A forgotten code has three ways out. A paired phone turns Kids mode off or
+has. Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a
+wrong one takes a step off it again. A forgotten code has three ways out. A paired phone turns Kids mode off or
 sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
 in the top bar the whole time, after which Kids mode ends and the code is cleared; entering
 the code, or the phone, stops that. And a computer can end it over ADB:
@@ -265,10 +281,14 @@ app's own profile for children. The TV's own Settings is not behind the code eit
 mode suits small children. Turn Kids mode off before removing Lounge: an app still held then
 is let go with `adb shell pm unsuspend` and its package name.
 
-**Screensaver.** Artwork from the Stage and the rows with a slow push-in, or one of nineteen
-abstract scenes drawn on the GPU in your theme's colours, or all of them in shuffled order.
-Plugins can add scenes ([PLUGINS.md](PLUGINS.md#screensavers)), and any scene can also run
-behind the home screen, dimmed so the tiles stay the brightest thing in the room.
+**Screensaver.** Under Style you choose Pictures, one of nineteen abstract scenes drawn on the
+GPU in your theme's colours, or Mix, which plays every scene in turn for a few minutes each.
+Pictures shows artwork from the Stage and the rows with a slow push-in. With a plugin such as
+Immich photos or Art mode it shows your photos or paintings instead, and a painting hangs whole
+on a dark wall. The clock moves a little each minute and crosses the screen every ten, the light
+goes lower late at night and after half an hour, and a line under the clock says what is
+playing. Plugins can add scenes ([PLUGINS.md](PLUGINS.md#screensavers)), and any scene can also
+run behind the home screen, dimmed so the tiles stay the brightest thing in the room.
 
 <p align="center">
   <img src="docs/readme/scenes.svg" width="100%" alt="The screensaver's nineteen scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns and Snow. A twentieth choice, Mix, shows every scene in shuffled order.">
@@ -277,7 +297,8 @@ behind the home screen, dimmed so the tiles stay the brightest thing in the room
 **Setup.** Five screens on first run: the look, what to allow, making it the home screen, pairing
 a phone, done. All of it is in Settings afterwards.
 
-**About.** A row near the end of Settings says what Lounge is and which version this is, with a
+**About.** About Lounge, under About and updates in Settings, says what Lounge is and which
+version this is, with a
 code to scan that leads here, to the page for reporting a problem, to what's new, or to its maker
 on X. The row after it, Support Lounge, has codes for giving with Bitcoin, DigiByte, Bitcoin Cash
 or PayPal. Absolutely anything helps.
@@ -297,24 +318,27 @@ the TV shows a fresh one as soon as it is used.
 <p align="center">
   <img src="docs/screenshots/phone-home.png" width="23%" alt="What's on: the Stage and the app rows as tiles that open on the TV">
   &nbsp;
-  <img src="docs/screenshots/phone-remote.png" width="23%" alt="Remote: a d-pad, media keys and a field that types on the TV">
+  <img src="docs/screenshots/phone-remote.png" width="23%" alt="Remote: a d-pad, media keys, a power button and a field that types on the TV">
   &nbsp;
-  <img src="docs/screenshots/phone-layout.png" width="23%" alt="Layout: the rows in order, each with a grip to drag it">
+  <img src="docs/screenshots/phone-layout.png" width="23%" alt="Layout: the rows in order, each with a grip to drag it and an eye to hide it">
   &nbsp;
   <img src="docs/screenshots/phone-plugins.png" width="23%" alt="Plugins: the built-in plugins, each marked off or needing setup">
 </p>
 
-- **Home** shows what's on: it mirrors the TV's home screen. Tap a tile to open it on the TV, or
-  hold it for the same menu as the remote's. A tile that switches something, such as a light,
+- **Home** shows what's on: it mirrors the TV's home screen. What is playing on the TV sits at
+  the top, with buttons to pause it or skip. Tap a tile to open it on the TV, or hold it for a
+  menu like the one OK opens on the TV: open, pin, rename or hide it. A tile that switches something, such as a light,
   switches it from the phone too and shows its new state. A room, a thermostat or a light's own
   settings open as a panel on the phone, and a camera opens full screen there, so the TV carries
   on with what it was showing; "On the TV" puts the camera on the big screen. All apps lists
   every app on the TV to open from the phone. With another app in front, Android lets Lounge open
-  things only as the TV's home screen; where it is not, the phone says so and asks you to open
-  Lounge on the TV first. The bell lists what apps on the TV have posted, as the TV's own panel
+  things only when it is the TV's home screen, when Power Setup has run "Show pop-ups over other
+  apps", or while Button presses is on. Otherwise the phone says so and asks you to open Lounge
+  on the TV first. The bell lists what apps on the TV have posted, as the TV's own panel
   does, and dismisses them there.
 - **Remote** has a d-pad, Back, Home, Menu and the media keys, a field that types into Lounge's
-  search and other fields, and a place to paste a link that opens on the TV. Home, the volume and
+  search and other fields, and a place to paste a link that opens on the TV. Search the TV runs
+  a search on the TV for what you typed. Home, the volume and
   the media keys work whatever is on screen. The d-pad, OK, Back and Menu reach another app only
   while Power Setup is connected; without it they work in Lounge alone. The power button opens
   the TV controls, which need Power Setup too: on a box plugged into a TV, wake the TV, turn it
@@ -323,10 +347,13 @@ the TV shows a fresh one as soon as it is used.
   on the TV shows a few words in the corner of the TV, over whatever is on. While Ask AI is on,
   the field has an Ask AI button too, which asks what you typed and shows the answer on the TV.
 - **Layout** shows, hides and reorders rows, makes and names groups of apps and orders the apps
-  in each, pins and orders the apps at the front of Your apps,
+  in each, pins and orders the apps at the front of Your apps, sets how many recent apps follow them,
   unpins things from the Stage, shows or hides each source of Continue watching, and brings back
   anything you hid.
-- **Plugins** sets up the installed plugins and installs new ones from a file or a link.
+- **Plugins** lists the installed plugins, each under its own icon and with its state, and
+  installs new ones from a file or a link. A plugin's page signs it in, fills in its settings,
+  turns it on or off, refreshes it and shows its log, and says where it can connect and whether
+  it is told what you mark as watched or hide.
 - **More** opens TV settings: the theme, the background, the sizes and the switches from
   Settings on the TV, in the TV's own words. It backs up your layout, your plugins' settings and the TV's own settings, such as the
   theme, the background and whether notifications show, to one file and restores it, asking first
@@ -344,12 +371,14 @@ the TV shows a fresh one as soon as it is used.
 A plugin is a WebAssembly module in a signed `.lgp` bundle. It runs inside the core under a fuel
 budget and a memory cap, and it can't touch Android, the file system, sockets or other plugins.
 All it can do is fetch from the hosts its manifest names, keep a small private store, read its
-settings and log. What it publishes becomes tiles, Stage spotlights, channels in the guide or
-rows of its own, and a tile can be a control that says its state, with a panel to adjust it.
+settings and log. What it publishes becomes tiles, Stage spotlights, channels in the guide, rows
+of its own or pictures for the screensaver, and a tile can be a control that says its state,
+with a panel to adjust it. A plugin can also be told when you mark something as watched, so
+the service it came from knows too.
 
 The TV pins each publisher's key when you install a plugin and refuses an update signed by
 anyone else. Plugins built into the APK are vouched for by the APK itself. Any language that
-targets core WebAssembly will do: the interface is eight imports and nine exports with JSON in
+targets core WebAssembly will do: the interface is eight imports and ten exports with JSON in
 between.
 
 <p align="center">
@@ -364,30 +393,30 @@ plugin is off, the home offers to set it up until you do or dismiss the offer.
 
 | Plugin | What it adds |
 |---|---|
-| Jellyfin | Resume points and next episodes in Continue watching, recently added and favourites as rows, and search. Opens in the Jellyfin app. Sign in with Quick Connect or a username and password. |
+| Jellyfin | Resume points and next episodes in Continue watching, favourites as a row, what is newly added as a row for each library, and search. Opens in the Jellyfin app. Marking something as watched marks it played on the server. Sign in with Quick Connect or a username and password. |
 | Emby | The same from an Emby server. Tiles open the Emby app. |
-| Plex | On Deck in Continue watching, recently added as a row, and search. Sign in with a code at plex.tv/link or paste a token. |
-| Kodi | Resume points in Continue watching, up next and new additions as rows, and Live TV, from a Kodi library, played on whichever Kodi you choose. |
-| Trakt | What you paused in Continue watching, and what's next and your watchlist as rows, wherever you watch it. |
+| Plex | On Deck in Continue watching, what is recently added as a row for each library, and search. Marking something as watched marks it on the server. Sign in with a code at plex.tv/link or paste a token. |
+| Kodi | Resume points in Continue watching, up next and new additions as rows, and Live TV, from a Kodi library, played on whichever Kodi you choose. Marking something as watched sets it watched in Kodi. |
+| Trakt | What you paused in Continue watching, and what's next and your watchlist as rows, wherever you watch it. Marking something as watched adds it to your history at Trakt. |
 | Simkl | What you paused, what's next, what you plan to watch and what airs this week, for shows, anime and films. |
-| Stremio | Paused titles, next episodes and newly released episodes in Continue watching, the library as a row, and search. Opens in the Stremio app. |
+| Stremio | Paused titles, next episodes and newly released episodes in Continue watching, the library as a row, and search. Mark a new episode as watched and the one after it takes its place. Opens in the Stremio app. |
 | Nuvio | Paused titles and next episodes in Continue watching, the library as a row, and search. Opens in the Nuvio TV app. |
 | Sonarr and Radarr | This week's episodes and releases, what's downloading and what just arrived. Tiles search for the title in whichever app has it. |
-| Seerr | What has been requested, waiting for approval or on its way, and what has become available in the last month, from Seerr, Jellyseerr or Overseerr. Tiles search for the title in whichever app has it. |
+| Seerr | What has been requested, waiting for approval or on its way, and what has become available in the last month, from Seerr, Jellyseerr or Overseerr. Tiles search for the title in whichever app has it. Search finds titles on the server and says where each stands, and once you turn that on in its settings, a title can be requested from the TV. |
 | Spotify | Recently played, playlists, saved albums and podcasts with a Spotify developer app, or any Spotify links you paste without one. Opens in the Spotify app. |
 | IPTV | An M3U playlist as channels, with a guide from XMLTV. Radio channels play as audio, and the user agent or referrer a playlist names for a channel is passed to the player. |
 | HDHomeRun | The tuner's channels and guide, played in the TV's own player. |
 | Tvheadend, Channels DVR, NextPVR | A DVR's channels and guide, with its recordings as a row. |
 | Twitch | The live channels you follow, in Live now and the guide. |
-| YouTube | New videos from channels and playlists through their public feeds, and one playlist as a row of its own. With a Google sign-in, your subscriptions, playlists and liked videos too. |
-| Podcasts | New episodes from feeds, Apple Podcasts links or an OPML export, played in a player app. Search uses Apple's directory. |
+| YouTube | New videos from channels and playlists through their public feeds, and one playlist as a row of its own. With a Google sign-in, your subscriptions, playlists and liked videos too, and a row for each of your playlists if you turn that on. |
+| Podcasts | New episodes of the shows you follow, played in a player app. Find a show in search and follow it from the TV, or add feeds, Apple Podcasts links or an OPML export in its settings. Search uses Apple's directory. |
 | Internet radio | Stations you name and the most popular ones, anywhere or in your country, from the radio-browser.info directory, with search across it. Played in a player app. No account or key. |
-| Audiobookshelf | Books and podcast episodes you are partway through in Continue watching, the next book of a series as up next, recently added books and new episodes as rows, and search. Played in a player app from where you left off, though the server doesn't learn where you stop on the TV. Sign in with a username and password or an API key. |
-| Moonlight | Your gaming PCs and their games from Sunshine, as tiles that start a stream in Moonlight. A game left running shows up in Continue watching. |
-| Internet Archive | Free films, cartoons and television from archive.org, with search. |
-| Immich photos | A shared Immich album as the screensaver. |
+| Audiobookshelf | Books and podcast episodes you are partway through in Continue watching, the next book of a series as up next, recently added books and new episodes as rows, and search. Played in a player app from where you left off, though the server doesn't learn where you stop on the TV. Marking one as watched marks it finished on the server. Sign in with a username and password or an API key. |
+| Moonlight | Your gaming PCs and their games from Sunshine, each PC's games in a row of their own, as tiles that start a stream in Moonlight. A game left running shows up in Continue watching. |
+| Internet Archive | Free films, cartoons and television from archive.org, a different selection each day, with search. |
+| Immich photos | A shared Immich album as the screensaver: its newest pictures, or a mix of the whole album that changes each day. |
 | Art mode | Public-domain paintings from the Met and the Cleveland Museum of Art as the screensaver. |
-| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The room the TV is in has a row of its own, where OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. Its own assistant can answer Ask AI. |
+| Home Assistant | The lights, scenes, blinds, heating, fans, speakers, locks and cameras of your home. The room the TV is in has a row of its own, and up to four other rooms can have one too, where OK switches a thing and its tile says what it did within a second. Holding OK opens a panel to dim a lamp, change its colour, set a temperature or reach everything in a room, and anything hard to take back, such as unlocking a door, asks first. Cameras open full screen. Sign in on your phone or paste an access token. Its own assistant can answer Ask AI. |
 | AI model | Answers Ask AI with a model you choose, on your network or online, through any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI. It brings nothing to the home screen and stays off until you turn Ask AI on. |
 | Weather | The temperature and sky now and each day's high for the week ahead in a town you name, as a row of small tiles to read. Celsius or Fahrenheit. From Open-Meteo, with no account or key. |
 
@@ -403,32 +432,33 @@ invented.
 
 A plugin of your own runs on the Lounge you already have: nothing is built but the plugin.
 `lgp-tool new` starts one, and `lgp-tool install` signs it and sends it to the TV from your
-computer. [PLUGINS.md](PLUGINS.md) takes you from nothing to a plugin on your TV. To have one
-ship with Lounge, open a pull request that adds it under `plugins/` once it passes the
+computer. [Your first Lounge plugin](docs/PLUGIN_TUTORIAL.md) takes you from nothing to a row of
+your own on your TV, [Plugin recipes](docs/PLUGIN_RECIPES.md) has short answers to "how do
+I…", and [PLUGINS.md](PLUGINS.md) is the full reference. To have one ship with Lounge, open a pull request that adds it under `plugins/` once it passes the
 [checklist](PLUGINS.md#checklist-before-you-share-it).
 
 ## The look
 
 The idea is a dim living room at night with one bright thing in it. The backdrop is dark and the
-focused tile is the lamp: its artwork's colour spills onto the wall around it, and after a
-minute without the remote the lights go down. Fourteen themes change the walls and the lamp and
+focused tile is the lamp: its artwork's colour spills onto the wall around it, and after
+twenty seconds without the remote the lights go down. Fourteen themes change the walls and the lamp and
 nothing else.
 
 <p align="center">
   <img src="docs/readme/themes.svg" width="100%" alt="The fourteen themes one after another: Dusk, House, Hearth, Opera, Marquee, Green room, Moonlight, Graphite, Cabaret, Aquarium, Absinthe, Ultraviolet, Blackout and High contrast. Each changes the colour of the wall and of the lamp, and the rest of the screen stays as it is.">
 </p>
 
-The type is Bricolage Grotesque and Figtree, both bundled. Reduced motion follows the system
-setting or your own, and Lite mode turns off the shader and the colour spill for a TV that
-struggles with them. The whole design system is written down in [DESIGN.md](DESIGN.md).
+The type is Bricolage Grotesque and Figtree, both bundled. Reduce motion follows the TV's own
+setting or yours. Lite mode stops the moving light, the colour spill and the live backgrounds,
+and on a slower TV it comes on by itself unless you turn it off. The whole design system is written down in [DESIGN.md](DESIGN.md).
 
 Lounge follows the TV's language, or the one you choose in Settings: English, German, Spanish,
 French, Italian, Dutch and Portuguese, Brazil's and Portugal's. The phone and the plugins follow
-the TV. To fix a translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
+the language Lounge is shown in. To fix a translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 <p align="center">
   <img src="docs/screenshots/onboarding.png" width="49%" alt="The first setup screen: themes in a grid with a live preview of the home screen beside them">
-  <img src="docs/screenshots/settings.png" width="49%" alt="The Settings sheet over the home screen">
+  <img src="docs/screenshots/settings.png" width="49%" alt="The Settings list over the home screen">
 </p>
 
 ## Installing on a TV
@@ -442,12 +472,17 @@ Download `Lounge-<version>.apk` from the [Releases](../../releases) page, or bui
 2. Open the APK with a file manager on the TV. Google TV has none built in, but any from the
    Play Store will do. The first time, Android asks you to let that file manager install apps.
 3. Open Lounge. Its setup makes it the home screen through **Power Setup**: when it asks, turn
-   on USB debugging in Developer options, then choose Allow on the TV's prompt and tick Always
-   allow. USB debugging stays on afterwards: the TV controls and the phone's keys in other apps
-   need it, and Power Setup says what stops working if you turn it off.
+   on USB debugging in Developer options, then tick Always allow on the TV's prompt and choose
+   Allow. USB debugging stays on afterwards: the TV controls and the phone's keys in other apps
+   need it, and Power Setup says what stops working if you turn it off. If you already run
+   Shizuku, Power Setup can work through it instead: choose Use Shizuku instead.
 
 No USB stick? Install **Downloader** from the Play Store, open
 `github.com/Gingerbreadfork/lounge/releases` in it, choose the APK, and carry on from step 3.
+
+On some TVs Android asks which home to use the next time you press Home: pick Lounge and choose
+Always. Settings, Default home screen lists every way, and the TV's own home stays installed,
+so casting and the TV guide keep working.
 
 ### With ADB
 
@@ -476,8 +511,9 @@ the screensaver and compiles Lounge ahead of time. It shows each command before 
 
 ### Updates
 
-Lounge checks the [Releases](../../releases) page twice a day, verifies a newer APK against its
-published hash and installs it while you're in another app. A TV that was asleep or offline when
+Lounge checks the [Releases](../../releases) page twice a day and installs a newer APK while
+you're in another app, once it matches the hash the release publishes in `SHA256SUMS` and is
+signed with the same key as the Lounge you have. A TV that was asleep or offline when
 a check came due makes it once it is awake and online again. Each release carries a profile, and
 where Android accepts it the update is compiled as it installs, so it is quick from its first
 start. From Android 12 there is no prompt after the first update, and with Power Setup there is
@@ -494,23 +530,23 @@ ranking into the Stage and the rows, a SQLite store, and an artwork pipeline tha
 picture once and writes every size the screen needs. Plugins run in
 [wasmi](https://github.com/wasmi-labs/wasmi) inside that core. The companion is an
 [axum](https://github.com/tokio-rs/axum) server in the same process, with the Svelte 5 app
-embedded at build time, about 145 KB, or 50 KB gzipped.
+embedded at build time, about 225 KB, or 75 KB gzipped, before its fonts.
 
-The APK is 25 MB. On a Google TV Streamer the release build is on screen in about a second
+The APK is 31 MB. On a Google TV Streamer the release build is on screen in about a second
 from a cold start, sits a little over 100 MB, and keeps the main thread under 5 ms on nine
 frames out of ten while you move around. A TCL television with a Mali GPU runs the same build
 at about 75 MB and is bound by its GPU rather than its CPU. Both are measured with the scripts
 in `tools/`.
 
-Lounge itself fetches the artwork the TV's other apps publish and checks GitHub twice a day for
-updates. Plugins reach only the hosts their manifests name, and only once you turn them on.
+Lounge itself fetches the artwork the TV's other apps publish, checks GitHub twice a day for
+updates, and calls an address in your home only if you give it one. Plugins reach only the hosts their manifests name, and only once you turn them on.
 There are no accounts and no analytics.
 
 ## Building from source
 
 You need JDK 21, the Android SDK with platform 37 and NDK 27, stable Rust with `cargo-ndk` and
 the `wasm32-unknown-unknown` target, cmake, a C compiler and zlib's headers for the bundled
-image libraries, and Node 24 with pnpm 10.
+image libraries, Python 3, and Node 24 with pnpm 10.
 
 ```sh
 rustup target add wasm32-unknown-unknown aarch64-linux-android armv7-linux-androideabi
@@ -522,8 +558,9 @@ cd android && ./gradlew :app:assembleRelease
 
 Gradle runs the Rust and web builds itself: it compiles the core for both ABIs with cargo-ndk,
 generates the Kotlin bindings, and builds the companion with pnpm when `node_modules` is
-present. The plugin publisher key is created on first use at `~/.config/lounge/publisher.key`
-and never enters the tree.
+present. It looks for NDK 27.2.12479018 under `~/Android/Sdk`; set `ANDROID_NDK_HOME` if yours
+is elsewhere. The plugin publisher key is created on first use at
+`~/.config/lounge/publisher.key` and never enters the tree.
 
 There are three build types: `debug` installs beside a release as `tv.lounge.launcher.debug`,
 `release` is shrunk with R8 and carries a baseline profile, and `profile` exists only to capture
@@ -531,7 +568,8 @@ that profile with `tools/baseline-profile.sh`. Release builds are signed with th
 unless `lounge.storeFile`, `lounge.storePassword`, `lounge.keyAlias` and `lounge.keyPassword`
 are set in `~/.gradle/gradle.properties`.
 
-Every push builds and tests the whole thing on GitHub and keeps the APK as an artifact named
+Every push and pull request builds and tests the whole thing on GitHub and keeps the APK as an
+artifact named
 `lounge-apk-debug-signed`. It is signed with the debug key, so no release can update it once
 installed. Pushing a tag publishes a release; [docs/RELEASING.md](docs/RELEASING.md) has the
 rules and the secrets it needs.
@@ -541,36 +579,37 @@ rules and the secrets it needs.
 ```sh
 cd companion && pnpm install && pnpm build   # once: the core embeds the phone app and needs it built
 cd core && cargo test --workspace            # the core: graph, ranking, colour, store, artwork, plugins
-cd plugins && cargo test --workspace         # the SDK and the built-in plugins
+cd plugins && cargo test --workspace         # the SDK, the built-in plugins and the code in the plugin guides
 cd android && ./gradlew testDebugUnitTest    # the shell: focus, words, updates, notifications
-cd companion && pnpm exec svelte-check
+cd companion && pnpm check
 tools/words.py check                         # every text is translated in every language
 LOUNGE_ASK_SERVER=http://<server>:11434 tools/ask/questions.sh   # Ask AI's kept questions, asked of a real model
 cd companion && LOUNGE_TV=http://<tv>:8787 pnpm dev    # the phone app against a real TV
 ```
 
 On a device, `tools/drive.sh <serial> <out dir>` walks a fixed path through the launcher and
-saves a screenshot after every step, `tools/framestats.sh <serial>` prints per-phase frame times
-for that path, and `tools/baseline-profile.sh <serial>` captures a fresh baseline profile from
-the `profile` build. The scripts compile the installed build the way a real install ends up, so
-frame times mean something. Two sets of tests need a device as well:
+saves a screenshot after every step, `tools/framestats.sh <serial> [package]` walks a fixed path
+of its own and prints per-phase frame times, for the release build unless you name another, and
+`tools/baseline-profile.sh <serial>` captures a fresh baseline profile from the `profile`
+build. A fresh install runs uncompiled, so run
+`adb shell cmd package compile -m speed-profile -f <package>` before timing frames. Two sets of tests need a device as well:
 `./gradlew :collector:tvprovider:connectedDebugAndroidTest` for reading the TV's listings and
 `:collector:media:connectedDebugAndroidTest` for the notification listener, which gives its own
 test app notification access and takes it away again.
 
 ```
 android/     Gradle project: app, core/{bindings,design,platform}, collector/*, feature/home, power, update
-core/        Rust workspace: lounge-core (UniFFI), -graph, -store, -artwork, -plugins, -plugin-api, -companion, -words
-plugins/     Rust workspace: the plugin SDK, the built-in plugins, lgp-tool
+core/        Rust workspace: lounge-core (UniFFI), -graph, -store, -artwork, -plugins, -plugin-api, -companion, -words, and uniffi-bindgen
+plugins/     Rust workspace: the plugin SDK, the built-in plugins, a sample plugin, the tutorial's and recipes' code, lgp-tool
 companion/   Svelte 5 phone app, embedded into the core at build time
 design/      fonts, the mark's sources and renderer, the sound renderer
-docs/        the pictures in this file, how to release, how to translate, and TV listings troubleshooting
-tools/       device drives, frame timing, the baseline profile, builds, a test Home Assistant, Ask AI's questions, the README's icons, the translation check
+docs/        the pictures in this file, the plugin tutorial and recipes, Tell your home with its Home Assistant blueprints, how to release, how to translate, and TV listings troubleshooting
+tools/       device drives, focus and frame timing, the baseline profile, builds, a test Home Assistant, Ask AI's questions, the README's pictures and icons, the font cutter, the APK register check, the translation check
 workdir/     ignored by git: your own notes, logs and measurements
 ```
 
 [DESIGN.md](DESIGN.md) is the design system every screen follows. [PLUGINS.md](PLUGINS.md) is
-for writing a plugin, and [docs/TRANSLATING.md](docs/TRANSLATING.md) for writing text that can
+for writing a plugin, with a [tutorial](docs/PLUGIN_TUTORIAL.md) to start from, and [docs/TRANSLATING.md](docs/TRANSLATING.md) for writing text that can
 be translated.
 
 ## License
