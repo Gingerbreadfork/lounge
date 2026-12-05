@@ -1407,6 +1407,7 @@ fn stored(what: &str, result: Result<(), lounge_store::StoreError>) {
 
 fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::StoreError> {
     let mut state = inner.state.lock();
+    let hidden_before = crate::plugins::hidden_rows_of_all(&state);
     match cmd {
         // A plugin whose item it is hears of what changed, for its service to know too.
         LayoutCommand::HideItem { id } => {
@@ -1476,8 +1477,14 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
     }
     state.graph.layout.normalise();
     let layout = state.graph.layout.clone();
-    state.store.save_layout(&layout)?;
-    Ok(())
+    let saved = state.store.save_layout(&layout);
+    // A plugin that reads its hidden rows refreshes, so what it moves between rows comes back.
+    let changed = crate::plugins::hidden_rows_changed(&state, &hidden_before);
+    drop(state);
+    for plugin in changed {
+        inner.plugins.rows_hidden_or_shown(&plugin);
+    }
+    saved
 }
 
 /// Build and publish the snapshot, and store it when `persist`. Returns when what is airing next

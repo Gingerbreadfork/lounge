@@ -488,6 +488,12 @@ pub mod host {
         setting(lounge_plugin_api::TIER_SETTING)
     }
 
+    /// The ids of this plugin's rows the person keeps off the home, declared or made at a
+    /// refresh, in any call. Empty on Lounge 0.9.8 and older, which do not say.
+    pub fn hidden_rows() -> Vec<String> {
+        setting(lounge_plugin_api::HIDDEN_ROWS_SETTING).and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default()
+    }
+
     /// 32 bytes of chance, new at every call, for a sign-in's verifier or state. None on Lounge
     /// 0.9.8 and older, which have none to give.
     pub fn random() -> Option<[u8; 32]> {

@@ -35,6 +35,8 @@ pub(crate) struct State {
     lounge: Option<String>,
     utc_offset_minutes: i32,
     tier: String,
+    /// The plugin's rows the person keeps off the home, sorted.
+    hidden_rows: Vec<String>,
     callback: Option<String>,
     /// How many times chance was asked for, which is what the next bytes are made from.
     drawn: u64,
@@ -59,6 +61,7 @@ impl State {
             // A Lounge too old to say its version says nothing of the clock or the device either.
             crate::UTC_OFFSET_SETTING => self.lounge.as_ref().map(|_| self.utc_offset_minutes.to_string()),
             crate::TIER_SETTING => self.lounge.as_ref().map(|_| self.tier.clone()),
+            crate::HIDDEN_ROWS_SETTING => self.lounge.as_ref().and_then(|_| serde_json::to_string(&self.hidden_rows).ok()),
             // A Lounge too old to say its version has no chance to give either.
             crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
             _ => {
@@ -142,6 +145,7 @@ impl Host {
             lounge: Some(env!("CARGO_PKG_VERSION").to_string()),
             utc_offset_minutes: 0,
             tier: "a".into(),
+            hidden_rows: Vec::new(),
             callback: None,
             drawn: 0,
         };
@@ -200,6 +204,21 @@ impl Host {
     pub fn tier(&self, tier: &str) -> &Host {
         assert!(["a", "b", "c"].contains(&tier), "a tier is a, b or c, not {tier:?}");
         self.change(|host| host.tier = tier.to_string())
+    }
+
+    /// Hides the plugin's row `id`, declared or made at a refresh, as the person would on the
+    /// TV. Every row is shown until then.
+    pub fn hide_row(&self, id: &str) -> &Host {
+        self.change(|host| {
+            if let Err(at) = host.hidden_rows.binary_search_by(|row| row.as_str().cmp(id)) {
+                host.hidden_rows.insert(at, id.to_string());
+            }
+        })
+    }
+
+    /// Shows the plugin's row `id` again.
+    pub fn show_row(&self, id: &str) -> &Host {
+        self.change(|host| host.hidden_rows.retain(|row| row != id))
     }
 
     /// The address of the plugin's sign-in page, as a TV with the phone companion on gives it.
@@ -344,5 +363,18 @@ mod tests {
         assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));
         tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
         assert!(host::callback().unwrap().ends_with("/key"));
+    }
+
+    #[test]
+    fn the_tv_says_which_of_the_plugin_s_rows_are_hidden() {
+        let tv = Host::of::<Shelf>();
+        assert!(host::hidden_rows().is_empty());
+        tv.hide_row("room:kitchen, hall").hide_row("films").hide_row("films");
+        assert_eq!(host::hidden_rows(), ["films", "room:kitchen, hall"]);
+        tv.show_row("films");
+        assert_eq!(host::hidden_rows(), ["room:kitchen, hall"]);
+        // A Lounge too old to say leaves every row as shown.
+        tv.lounge(None);
+        assert!(host::hidden_rows().is_empty());
     }
 }

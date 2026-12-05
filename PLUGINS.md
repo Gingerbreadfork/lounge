@@ -349,7 +349,8 @@ more where there is more, ask at run time: `host::lounge_at_least("1.2")` is tru
 Lounge and every later one, and `host::lounge_version()` is the version itself. Lounge 0.9.8
 and older do not say which they are and do not read `min_lounge`: there `lounge_version` is
 nothing and `lounge_at_least` is false, so a plugin that must not run there returns an error
-from `refresh` that says to update Lounge. They are also stricter: a kind, a row style or a
+from `refresh` that says to update Lounge. There `host::hidden_rows()` is empty, as if every
+row were shown. They are also stricter: a kind, a row style or a
 setting kind they do not know stops the install, and an item of a kind they do not know fails
 the refresh.
 
@@ -398,7 +399,11 @@ published. Published with the `id` of a manifest row, it gives that row its titl
 style when it names one, which is how a row is named after the room the TV is in. Every refresh
 replaces the rows the one before published, and a refresh that fails leaves them as they were.
 Keep a row's `id` the same from one refresh to the next, since the person's place for it and
-their choice to hide it go by that id. A row and an item may share an id. A title is shown on
+their choice to hide it go by that id. `host::hidden_rows()` is for putting back elsewhere what
+a hidden row took: a plugin that moves items out of one row into a row of their own leaves them
+where they were while that row is hidden. A hidden row still feeds search and Ask AI, so keep
+filling it. A plugin that has read `hidden_rows` is refreshed a moment after one of its rows is
+hidden or shown. A row and an item may share an id. A title is shown on
 one line, so a line break in it becomes a space. The SDK sends a refresh's rows ahead of its
 items; a module written without it does the same, since the TV reads only the first 4,000
 entries of a refresh. An item that names a row neither the manifest nor the refresh has is
@@ -811,6 +816,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 | `take_callback()` | The query that page was last opened with, read once and then forgotten. |
 | `now_ms()` | Milliseconds since the epoch. |
 | `utc_offset_minutes()`, `tier()` | How far the TV's clock is from UTC, in minutes, and the device's tier, in any call: `search`, `resolve`, `sheet` and `chat` are handed no context as `refresh` is. Nothing on Lounge 0.9.8 and older. |
+| `hidden_rows()` | The ids of the plugin's own rows the person keeps off the home, in any call: each one hidden in Settings, Rows or from the row's menu, declared in the manifest or made at a refresh, and every one while the home keeps to apps. Kids mode hides nothing here. A plugin that has read it is refreshed when one of its rows is hidden or shown. Empty on Lounge 0.9.8 and older. |
 | `random()` | 32 bytes of chance from the TV, new at every call, for a sign-in's verifier, its state or a nonce. Nothing on Lounge 0.9.8 and older, so decide what the plugin does without. |
 | `lounge_version()`, `lounge_at_least(version)` | The version of the Lounge the plugin runs on, and whether it is that version or a later one. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `words::language()` | Not under `host`: the tag of the language Lounge is shown in, such as `de` or `pt-BR`, and `en` on a TV whose Lounge has no translations yet. |
@@ -862,7 +868,8 @@ first looks for `<sha256 of "METHOD url\nbody">.body`, with a body of bytes hash
 JSON-RPC call can have its own answer; when a fixture is missing, the error names both files.
 `--now` gives the refresh a fixed time in milliseconds, so with fixtures a test runs the same
 way every time and offline; `--utc-offset` and `--tier` say where the TV's clock stands and
-which tier it is, which are UTC and `a` otherwise, and `--set` takes no key that opens with `$`; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
+which tier it is, which are UTC and `a` otherwise, each `--hidden-row` names a row of the plugin's
+the person hid, and `--set` takes no key that opens with `$`; `host::random` gives the same bytes each run there too. `--lang` runs the plugin in a language, as a TV set to it would. A binary body reaches the plugin as `body_base64`, as
 on the TV, and one over 8 MB fails the same way. An optional `<sha256>.head` beside it gives the
 status on its first line and headers on the lines after; without one the answer is 200 with no
 headers.
@@ -888,7 +895,7 @@ whole response and `fail` with an error; several answers for one address are giv
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
 password comes only through `secret`, an unset setting reads as its default, a value too big
 for one key of the store fails the test, and a manifest a TV would refuse fails it too. `utc_offset` and `tier` say where its clock stands and which
-tier it is. `lounge(None)` makes it a Lounge too old to say its version, its clock or its tier, or to
+tier it is, and `hide_row` and `show_row` hide one of the plugin's rows and show it again. `lounge(None)` makes it a Lounge too old to say its version, its clock, its tier or the hidden rows, or to
 give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
 time. It does not count fuel,
 memory or time; `lgp-tool run` does. With no `Host` alive the host functions find nothing and
@@ -972,7 +979,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `now() -> i64` | | milliseconds since the epoch |
 | `log(level, ptr, len)` | | 0 debug, 1 info, 2 warn, 3 error |
 | `secret(k, kl) -> packed` | | a `password` setting's value |
-| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, the key `$utc_offset` is how far the TV's clock is from UTC in minutes, the key `$tier` is the device's tier, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last four |
+| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, the key `$utc_offset` is how far the TV's clock is from UTC in minutes, the key `$tier` is the device's tier, the key `$hidden_rows` is a JSON array of the ids of the plugin's rows the person keeps off the home, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last five |
 
 Memory the host hands to the plugin (fetch responses, settings) is allocated with the plugin's
 `lg_alloc` and belongs to the plugin; memory the plugin returns is freed by the host with

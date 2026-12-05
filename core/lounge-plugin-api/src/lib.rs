@@ -1395,6 +1395,10 @@ pub const UTC_OFFSET_SETTING: &str = "$utc_offset";
 /// able. Nothing on Lounge 0.9.8 and older.
 pub const TIER_SETTING: &str = "$tier";
 
+/// The setting key that returns the ids of the plugin's own rows the person keeps off the home,
+/// as a JSON array of strings, such as `["room:kitchen"]`. Nothing on Lounge 0.9.8 and older.
+pub const HIDDEN_ROWS_SETTING: &str = "$hidden_rows";
+
 /// The setting key that returns 32 bytes of chance as 64 hex characters, new at every read.
 /// Nothing on Lounge 0.9.8 and older.
 pub const RANDOM_SETTING: &str = "$random";
@@ -1961,7 +1965,7 @@ mod version_tests {
 
     #[test]
     fn a_plugin_cannot_declare_a_setting_under_one_of_lounge_s_own_keys() {
-        for key in [CALLBACK_SETTING, LOCALE_SETTING, LOUNGE_SETTING, RANDOM_SETTING, "$anything"] {
+        for key in [CALLBACK_SETTING, LOCALE_SETTING, LOUNGE_SETTING, RANDOM_SETTING, HIDDEN_ROWS_SETTING, "$anything"] {
             let plugin = manifest(&format!(r#"{{"id":"tv.example.own","name":"Own","version":"1","settings":[{{"key":"{key}","label":"L"}}],"fetch_hosts":["${key}"]}}"#));
             assert!(plugin.validate().unwrap_err().contains("opens with $"), "{key}");
         }

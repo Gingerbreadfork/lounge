@@ -491,8 +491,9 @@ impl CompanionActions for CoreActions {
         if patch.hidden.is_some() {
             return Err(t!("This page is out of date. Reload it on this phone, then try again."));
         }
-        {
+        let changed = {
             let mut state = inner.state.lock();
+            let hidden_before = plugins::hidden_rows_of_all(&state);
             // Changed on a copy, so a layout that fails to save never takes effect.
             let mut layout = state.graph.layout.clone();
             if let Some(order) = patch.row_order {
@@ -566,6 +567,10 @@ impl CompanionActions for CoreActions {
             if new_channels {
                 worker::want_program_art(&inner, &mut state);
             }
+            plugins::hidden_rows_changed(&state, &hidden_before)
+        };
+        for plugin in changed {
+            inner.plugins.rows_hidden_or_shown(&plugin);
         }
         inner.enqueue_job(worker::Job::Rebuild);
         Ok(layout_doc(&inner))
@@ -691,8 +696,9 @@ impl CompanionActions for CoreActions {
         let inner = self.inner()?;
         let mut layout = backup.layout.clone();
         layout.normalise();
-        {
+        let changed = {
             let mut state = inner.state.lock();
+            let hidden_before = plugins::hidden_rows_of_all(&state);
             state.store.save_layout(&layout).map_err(|e| {
                 tracing::warn!("companion: restored layout not saved ({e})");
                 tr(NOT_SAVED)
@@ -709,6 +715,10 @@ impl CompanionActions for CoreActions {
                     }
                 }
             }
+            plugins::hidden_rows_changed(&state, &hidden_before)
+        };
+        for plugin in changed {
+            inner.plugins.rows_hidden_or_shown(&plugin);
         }
         for p in &backup.plugins {
             let installed = inner.state.lock().plugins.iter().any(|e| e.id == p.id);
@@ -862,6 +872,93 @@ mod tests {
         // The offset follows the TV's clock as it changes, as at the turn of daylight saving.
         core.set_utc_offset_minutes(-210);
         assert_eq!(told(lounge_plugin_api::UTC_OFFSET_SETTING).as_deref(), Some("-210"));
+    }
+
+    #[test]
+    fn a_plugin_is_told_which_of_its_own_rows_the_person_hid() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+        // The second id begins with the first, so a row of one must never be read as the other's.
+        // The third never reads its hidden rows.
+        let (lights, more, quiet) = ("tv.example.lights", "tv.example.lights.more", "tv.example.quiet");
+        let earlier = now_ms() - 60_000;
+        {
+            let mut state = core.inner.state.lock();
+            for id in [lights, more, quiet] {
+                let rows = ["scenes", "rooms"].map(|r| lounge_plugin_api::RowSpec { id: r.into(), title: r.into(), style: Default::default() }).to_vec();
+                let manifest = lounge_plugin_api::Manifest { id: id.into(), name: id.into(), version: "1".into(), rows, ..Default::default() };
+                let row = lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: Some(earlier), last_error: None, last_success_ms: Some(earlier) };
+                state.store.plugin_upsert(&row).unwrap();
+            }
+            let rows = state.store.plugins().unwrap();
+            state.plugins = plugins::entries_from_rows(&rows);
+            // A row made at a refresh, whose id holds a comma and a colon.
+            let kitchen = lounge_plugin_api::PublishedRow { id: "room:kitchen, hall".into(), title: "Kitchen".into(), style: None };
+            plugins::keep_published_rows(&mut state, lights, vec![kitchen]);
+        }
+        let told = |plugin: &str| -> Vec<String> { serde_json::from_str(&core.inner.plugins.answered(plugin, lounge_plugin_api::HIDDEN_ROWS_SETTING).unwrap()).unwrap() };
+        let row = |plugin: &str, id: &str| format!("plugin:{plugin}:{id}");
+        let wait_until = |done: &dyn Fn() -> bool| {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            while !done() && std::time::Instant::now() < deadline {
+                std::thread::sleep(std::time::Duration::from_millis(15));
+            }
+        };
+        let settles = |plugin: &str, want: &[&str]| {
+            wait_until(&|| told(plugin) == want);
+            assert_eq!(told(plugin), want, "{plugin}");
+        };
+        // Each refresh of these plugins fails, as they have no module, and logs a line.
+        let refreshes = |plugin: &str| core.inner.plugins.logs(plugin).len();
+        // A plugin that has read the key is refreshed once for a burst of changes, and the one that never read it is not.
+        let refreshed_once = |path: &str, before: usize| {
+            wait_until(&|| refreshes(lights) > before);
+            std::thread::sleep(plugins::ROWS_SETTLE + std::time::Duration::from_millis(500));
+            assert_eq!((refreshes(lights), refreshes(quiet)), (before + 1, 0), "{path}");
+        };
+        assert!(told(lights).is_empty() && told(more).is_empty());
+
+        // From the TV's row menu or Settings, a row made at a refresh as well as a declared one.
+        for (id, shown) in [("room:kitchen, hall", false), ("scenes", false), ("scenes", true), ("scenes", false)] {
+            core.command(if shown { crate::LayoutCommand::ShowRow { row_id: row(lights, id) } } else { crate::LayoutCommand::HideRow { row_id: row(lights, id) } });
+        }
+        core.command(crate::LayoutCommand::HideRow { row_id: row(quiet, "scenes") });
+        core.command(crate::LayoutCommand::HideRow { row_id: row(more, "rooms") });
+        settles(lights, &["room:kitchen, hall", "scenes"]);
+        settles(more, &["rooms"]);
+        refreshed_once("the TV", 0);
+        core.command(crate::LayoutCommand::ShowRow { row_id: row(more, "rooms") });
+        settles(more, &[]);
+        core.command(crate::LayoutCommand::ShowRow { row_id: row(lights, "scenes") });
+        settles(lights, &["room:kitchen, hall"]);
+
+        // A home of apps alone keeps every one of the plugin's rows off it.
+        core.command(crate::LayoutCommand::SetAppsOnly { on: true });
+        settles(lights, &["room:kitchen, hall", "rooms", "scenes"]);
+        settles(more, &["rooms", "scenes"]);
+        core.command(crate::LayoutCommand::SetAppsOnly { on: false });
+        settles(more, &[]);
+        core.command(crate::LayoutCommand::ResetLayout);
+        settles(lights, &[]);
+        wait_until(&|| refreshes(lights) > 1);
+        std::thread::sleep(plugins::ROWS_SETTLE + std::time::Duration::from_millis(500));
+
+        // From the phone, which sends the whole of the rows' visibility.
+        let before = refreshes(lights);
+        let visibility = [(row(lights, "rooms"), false), (row(lights, "scenes"), true), (row(more, "scenes"), false), (row(quiet, "rooms"), false)].into_iter().collect();
+        actions.set_layout(LayoutPatch { row_visibility: Some(visibility), ..LayoutPatch::default() }).unwrap();
+        assert_eq!((told(lights), told(more)), (vec!["rooms".to_string()], vec!["scenes".to_string()]));
+        refreshed_once("the phone", before);
+
+        // From a restored backup.
+        let before = refreshes(lights);
+        let mut backup: serde_json::Value = serde_json::from_str(&actions.export_json()).unwrap();
+        backup["plugins"] = serde_json::json!([]);
+        backup["layout"]["row_visibility"] = serde_json::json!({ row(lights, "scenes"): false, row(quiet, "scenes"): false });
+        actions.import_json(&backup.to_string()).unwrap();
+        assert_eq!((told(lights), told(more)), (vec!["scenes".to_string()], Vec::new()));
+        refreshed_once("a backup", before);
     }
 
     #[test]

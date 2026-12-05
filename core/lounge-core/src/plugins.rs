@@ -156,6 +156,12 @@ pub(crate) struct PluginManager {
     chat_tx: crossbeam_channel::Sender<PluginJob>,
     /// Tells the press thread a plugin did something on a press, so its tiles are read again.
     pressed_tx: crossbeam_channel::Sender<String>,
+    /// Tells the rows thread a plugin's hidden rows changed, for a plugin that reads them.
+    rows_tx: crossbeam_channel::Sender<String>,
+    /// The plugins that have read their hidden rows since Lounge started.
+    reads_hidden_rows: Mutex<HashSet<String>>,
+    /// When each such plugin's hidden rows last changed, while its refresh for that is still to come.
+    rows_changed: Mutex<HashMap<String, Instant>>,
     /// The part of each plugin's sign-in page address that only the plugin is told.
     landings: Mutex<HashMap<String, String>>,
     /// The live pictures each plugin last opened.
@@ -224,6 +230,7 @@ pub(crate) struct Receivers {
     sheets: crossbeam_channel::Receiver<PluginJob>,
     chats: crossbeam_channel::Receiver<PluginJob>,
     pressed: crossbeam_channel::Receiver<String>,
+    rows: crossbeam_channel::Receiver<String>,
     wake: crossbeam_channel::Receiver<()>,
 }
 
@@ -308,6 +315,13 @@ impl Services for CoreServices {
         }
         if key == lounge_plugin_api::TIER_SETTING {
             return Some(self.inner.get()?.upgrade()?.config.tier.letter().to_string());
+        }
+        // No plugin is called with the state locked, as the store read below also relies on.
+        if key == lounge_plugin_api::HIDDEN_ROWS_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            let hidden = hidden_rows(&inner.state.lock(), plugin);
+            inner.plugins.reads_hidden_rows.lock().insert(plugin.to_string());
+            return serde_json::to_string(&hidden).ok();
         }
         self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
     }
@@ -476,6 +490,7 @@ impl PluginManager {
         let (sheet_tx, sheets) = crossbeam_channel::unbounded();
         let (chat_tx, chats) = crossbeam_channel::unbounded();
         let (pressed_tx, pressed) = crossbeam_channel::unbounded();
+        let (rows_tx, rows) = crossbeam_channel::unbounded();
         let (wake_tx, wake) = crossbeam_channel::bounded(1);
         let manager = Arc::new(PluginManager {
             host: Host::new(services.clone(), Limits::default()),
@@ -490,6 +505,9 @@ impl PluginManager {
             sheet_tx,
             chat_tx,
             pressed_tx,
+            rows_tx,
+            reads_hidden_rows: Mutex::new(HashSet::new()),
+            rows_changed: Mutex::new(HashMap::new()),
             landings: Mutex::new(HashMap::new()),
             live: Mutex::new(HashMap::new()),
             tile_live: Mutex::new(HashMap::new()),
@@ -511,7 +529,7 @@ impl PluginManager {
             ask_pages: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
-        (manager, Receivers { refresh, calls, resolve, told, sheets, chats, pressed, wake }, services)
+        (manager, Receivers { refresh, calls, resolve, told, sheets, chats, pressed, rows, wake }, services)
     }
 
     pub fn logs(&self, plugin: &str) -> Vec<String> {
@@ -777,6 +795,18 @@ impl PluginManager {
         let waiting = self.pressed.lock().insert(id.to_string(), Instant::now()).is_some();
         if !waiting {
             let _ = self.pressed_tx.send(id.to_string());
+        }
+    }
+
+    /// Has a plugin that reads its hidden rows refreshed once one of them was hidden or shown.
+    /// Changes in quick succession bring one refresh.
+    pub fn rows_hidden_or_shown(&self, id: &str) {
+        if !self.reads_hidden_rows.lock().contains(id) {
+            return;
+        }
+        let waiting = self.rows_changed.lock().insert(id.to_string(), Instant::now()).is_some();
+        if !waiting {
+            let _ = self.rows_tx.send(id.to_string());
         }
     }
 
@@ -1424,6 +1454,34 @@ pub(crate) fn keep_published_rows(state: &mut crate::State, plugin: &str, rows: 
     }
 }
 
+/// The ids of `plugin`'s rows the person keeps off the home, sorted: each one hidden in Settings
+/// or from its menu, whether or not the last refresh made it, and every one while the home keeps
+/// to apps. Kids mode is left out, since it is no choice about rows.
+pub(crate) fn hidden_rows(state: &crate::State, plugin: &str) -> Vec<String> {
+    let layout = &state.graph.layout;
+    // Plugin ids hold no colon, so the prefix names this plugin's rows and no other's.
+    let prefix = format!("plugin:{plugin}:");
+    let mut hidden: Vec<String> = layout.row_visibility.iter().filter(|(_, shown)| !**shown).filter_map(|(row, _)| row.strip_prefix(&prefix)).map(str::to_string).collect();
+    if layout.apps_only
+        && let Some(entry) = state.plugins.iter().find(|p| p.id == plugin)
+    {
+        hidden.extend(crate::engine::plugin_rows(state, entry).into_iter().map(|row| row.id));
+    }
+    hidden.sort();
+    hidden.dedup();
+    hidden
+}
+
+/// The hidden rows of every plugin that is on, to compare before and after a change to the layout.
+pub(crate) fn hidden_rows_of_all(state: &crate::State) -> HashMap<String, Vec<String>> {
+    state.plugins.iter().filter(|p| p.enabled).map(|p| (p.id.clone(), hidden_rows(state, &p.id))).collect()
+}
+
+/// The plugins that are on whose hidden rows differ from `before`.
+pub(crate) fn hidden_rows_changed(state: &crate::State, before: &HashMap<String, Vec<String>>) -> Vec<String> {
+    hidden_rows_of_all(state).into_iter().filter(|(id, now)| before.get(id).map(Vec::as_slice).unwrap_or_default() != now.as_slice()).map(|(id, _)| id).collect()
+}
+
 /// The picture a plugin is known by: its own icon, or that of an app on the TV it is for.
 pub(crate) fn icon_of(plugins: &PluginManager, graph: &lounge_graph::Graph, id: &str, for_apps: &[String]) -> Option<String> {
     plugins.icon_path(id).or_else(|| for_apps.iter().find_map(|package| graph.get(&format!("app:{package}"))?.artwork.logo.clone()))
@@ -1566,6 +1624,12 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
         .spawn(move || refresh_after_presses(weak, pressed))
         .expect("spawn the plugin press thread");
     let weak = Arc::downgrade(&inner);
+    let rows = jobs.rows;
+    std::thread::Builder::new()
+        .name("lounge-plugin-rows".into())
+        .spawn(move || refresh_after_row_changes(weak, rows))
+        .expect("spawn the plugin rows thread");
+    let weak = Arc::downgrade(&inner);
     let wake = jobs.wake;
     std::thread::Builder::new()
         .name("lounge-plugins".into())
@@ -1594,6 +1658,29 @@ const PRESS_SETTLES: Duration = Duration::from_millis(250);
 const PRESS_WAITS_AT_MOST: Duration = Duration::from_secs(1);
 /// How long after that refresh the plugin is read once more, for a device that reports late.
 const SECOND_LOOK: Duration = Duration::from_secs(2);
+
+/// How long a change to a plugin's hidden rows waits for another before the plugin is
+/// refreshed, and the longest it waits.
+pub(crate) const ROWS_SETTLE: Duration = Duration::from_secs(2);
+const ROWS_WAIT_AT_MOST: Duration = Duration::from_secs(10);
+
+/// Refreshes a plugin once the person has stopped hiding and showing its rows for a moment.
+fn refresh_after_row_changes(inner: Weak<Inner>, changed: crossbeam_channel::Receiver<String>) {
+    while let Ok(id) = changed.recv() {
+        let Some(inner) = inner.upgrade() else { break };
+        let first = Instant::now();
+        loop {
+            let latest = inner.plugins.rows_changed.lock().get(&id).copied().unwrap_or(first);
+            let wait = (latest + ROWS_SETTLE).min(first + ROWS_WAIT_AT_MOST).saturating_duration_since(Instant::now());
+            if wait.is_zero() {
+                break;
+            }
+            std::thread::sleep(wait);
+        }
+        inner.plugins.rows_changed.lock().remove(&id);
+        inner.plugins.refresh_soon(&id);
+    }
+}
 
 /// Refreshes a plugin a moment after a press that changed something, and once more a little
 /// later. It runs on a thread of its own, so a slow refresh elsewhere does not hold a press's up.

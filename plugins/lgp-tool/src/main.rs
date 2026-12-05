@@ -12,17 +12,18 @@
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
 //! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--hidden-row id]... [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
 //! crate there first. It executes `refresh`, or `search`, `resolve`, `sheet` or `told`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
-//! describes them. `--now` fixes the clock a refresh is given, and `--lang` the language the
-//! plugin answers in. It prints the log, the fuel used and the items, or with `--json` every item
-//! as JSON and the log on stderr, then any pictures the TV would not show; `--artwork` downloads
-//! each one as the TV would to find out.
+//! describes them. `--now` fixes the clock a refresh is given, `--lang` the language the
+//! plugin answers in, and each `--hidden-row` one of its rows the person hid. It prints the
+//! log, the fuel used and the items, or with `--json` every item as JSON and the log on stderr,
+//! then any pictures the TV would not show; `--artwork` downloads each one as the TV would to
+//! find out.
 
 use ed25519_dalek::{Signer, SigningKey};
 use lounge_plugin_api::{HttpRequest, HttpResponse, Item, ItemKind, Manifest, RefreshContext, GLYPHS};
@@ -60,7 +61,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--hidden-row id] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -243,7 +244,7 @@ fn run(args: &[String]) -> Result<(), String> {
     };
     // What the TV tells a plugin of itself has flags of its own and is not a setting to fill in.
     if let Some(own) = pairs(args, "--set").into_keys().chain(pairs(args, "--secret").into_keys()).find(|key| key.starts_with('$')) {
-        return Err(format!("--set {own}: a key that opens with $ is the TV's own. Use --lang, --utc-offset or --tier."));
+        return Err(format!("--set {own}: a key that opens with $ is the TV's own. Use --lang, --utc-offset, --tier or --hidden-row."));
     }
     let tier = flag(args, "--tier").unwrap_or_else(|| "a".into());
     if !["a", "b", "c"].contains(&tier.as_str()) {
@@ -251,7 +252,7 @@ fn run(args: &[String]) -> Result<(), String> {
     }
     let services = Arc::new(RunServices {
         kv: Mutex::new(state.as_deref().map(load_state).transpose()?.unwrap_or_default()),
-        settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), utc_offset_minutes, &tier)),
+        settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), utc_offset_minutes, &tier, &every(args, "--hidden-row"))),
         secrets: Mutex::new(pairs(args, "--secret")),
         fixtures: flag(args, "--fixtures").map(PathBuf::from),
         ..Default::default()
@@ -639,14 +640,23 @@ fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
+/// Every value given after `name`, which may be given more than once.
+fn every(args: &[String], name: &str) -> Vec<String> {
+    args.windows(2).filter(|pair| pair[0] == name).map(|pair| pair[1].clone()).collect()
+}
+
 /// `settings` with what the TV tells a plugin of itself: the language it is asked to speak,
-/// how far its clock is from UTC and its tier.
-fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, utc_offset_minutes: i32, tier: &str) -> HashMap<String, String> {
+/// how far its clock is from UTC, its tier and which of the plugin's rows the person hid.
+fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, utc_offset_minutes: i32, tier: &str, hidden_rows: &[String]) -> HashMap<String, String> {
     if let Some(lang) = lang {
         settings.insert(lounge_plugin_api::LOCALE_SETTING.to_string(), lang.to_string());
     }
     settings.insert(lounge_plugin_api::UTC_OFFSET_SETTING.to_string(), utc_offset_minutes.to_string());
     settings.insert(lounge_plugin_api::TIER_SETTING.to_string(), tier.to_string());
+    let mut hidden = hidden_rows.to_vec();
+    hidden.sort();
+    hidden.dedup();
+    settings.insert(lounge_plugin_api::HIDDEN_ROWS_SETTING.to_string(), serde_json::to_string(&hidden).unwrap_or_else(|_| "[]".into()));
     settings
 }
 
@@ -876,6 +886,17 @@ mod tests {
         let missing = fixture(&d, &elsewhere).map(|_| ()).unwrap_err();
         assert!(missing.contains("no fixture for post http://a/none") && missing.contains("or for any request to this URL"));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn hidden_rows_are_told_as_the_tv_tells_them() {
+        let args: Vec<String> = ["run", "--hidden-row", "room:kitchen, hall", "--tier", "b", "--hidden-row", "films", "--hidden-row", "films"].map(String::from).to_vec();
+        let told = as_the_tv_tells(HashMap::new(), None, 0, "b", &every(&args, "--hidden-row"));
+        let services = RunServices { settings: Mutex::new(told), ..Default::default() };
+        assert_eq!(services.setting("p", lounge_plugin_api::HIDDEN_ROWS_SETTING).as_deref(), Some(r#"["films","room:kitchen, hall"]"#));
+        // Without the flag every row is shown, as on a TV where none is hidden.
+        let none = as_the_tv_tells(HashMap::new(), None, 0, "a", &[]);
+        assert_eq!(none[lounge_plugin_api::HIDDEN_ROWS_SETTING], "[]");
     }
 
     #[test]
