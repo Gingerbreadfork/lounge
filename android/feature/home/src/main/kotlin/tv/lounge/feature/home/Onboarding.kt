@@ -171,7 +171,7 @@ fun OnboardingScreen(
                         ) { s ->
                             Column {
                                 when (s) {
-                                    0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it })
+                                    0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it }, onChosen = { runCatching { primaryFocus.requestFocus() } })
                                     1 -> StepAccess(core, choiceFocus[1], say, onPowerSetup = { step = 2 })
                                     2 -> StepPower(power, context, choiceFocus[2])
                                     3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3])
@@ -260,7 +260,7 @@ private fun ChoiceDot(selected: Boolean) {
 }
 
 @Composable
-private fun StepLook(prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRequester, onPreview: (Prefs.Theme) -> Unit) {
+internal fun StepLook(prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRequester, onPreview: (Prefs.Theme) -> Unit, onChosen: () -> Unit) {
     val scope = rememberCoroutineScope()
     Heading(stringResource(R.string.onboarding_look_title), stringResource(R.string.onboarding_look_body))
     // The rooms two to a row, so the grid and the live preview share the screen.
@@ -274,7 +274,8 @@ private fun StepLook(prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusReq
                         title = stringResource(theme.title),
                         subtitle = stringResource(theme.tagline),
                         height = 72.dp,
-                        onClick = { scope.launch { prefs.setTheme(theme) } },
+                        // The choice is made, so focus goes on to Next.
+                        onClick = { scope.launch { prefs.setTheme(theme) }; onChosen() },
                         focusRequester = if (selected) choiceFocus else null,
                         leading = { ChoiceDot(selected) },
                         modifier = Modifier.weight(1f).onFocusChanged { if (it.isFocused) onPreview(theme) }.semantics { this.selected = selected },
