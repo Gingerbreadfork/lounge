@@ -5,7 +5,7 @@
 
 use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, tc, tn, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
 use serde::Deserialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub struct Arr;
 
@@ -44,7 +44,7 @@ impl sdk::Plugin for Arr {
                 // Translators: Settings, General and Security are names in Radarr's own pages.
                 SettingSpec { key: "radarr_key".into(), label: t!("Radarr API key"), kind: SettingKind::Password, required: false, help: Some(t!("In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion.")), default: None, ..Default::default() },
                 // Translators: Coming up is this plugin's row of what airs or is released soon.
-                SettingSpec { key: "days".into(), label: t!("Days ahead"), kind: SettingKind::Number, required: false, help: Some(t!("How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too.")), default: Some("7".into()), ..Default::default() },
+                SettingSpec { key: "days".into(), label: t!("Days ahead"), kind: SettingKind::Number, required: false, help: Some(t!("How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too.")), default: Some("7".into()), min: Some(1.0), max: Some(60.0), ..Default::default() },
                 SettingSpec {
                     key: "tv_search".into(),
                     label: t!("Open with the TV's own search"),
@@ -70,12 +70,14 @@ impl sdk::Plugin for Arr {
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let mut failures = Vec::new();
         let mut servers = Vec::new();
+        let mut set_up = Vec::new();
         for (name, url_key, key_key) in [("Sonarr", "sonarr", "sonarr_key"), ("Radarr", "radarr", "radarr_key")] {
             match Server::from_settings(name, url_key, key_key) {
                 Ok(Some(server)) => servers.push(server),
-                Ok(None) => {}
+                Ok(None) => continue,
                 Err(e) => failures.push(e),
             }
+            set_up.push(name);
         }
         if servers.is_empty() && failures.is_empty() {
             return Err(t!("Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."));
@@ -116,6 +118,15 @@ impl sdk::Plugin for Arr {
         }
 
         let mut items = Vec::new();
+        // The manifest's titles name both servers; with only one set up the rows are named for it.
+        if let [service] = set_up.as_slice() {
+            // Translators: {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+            items.push(Item::new_row("upcoming", t!("Coming up on {service}", service = service)));
+            // Translators: {service} is Sonarr or Radarr.
+            items.push(Item::new_row("downloading", t!("Downloading on {service}", service = service)));
+            // Translators: {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+            items.push(Item::new_row("recent", t!("New on {service}", service = service)));
+        }
         upcoming.sort_by_key(|(at, _)| *at);
         upcoming.truncate(UPCOMING_ITEMS);
         let count = upcoming.len();
@@ -572,40 +583,52 @@ impl Release {
 // Tiles
 // ---------------------------------------------------------------------------
 
-/// Episodes airing in the window, each with its moment. One already aired and downloaded is
-/// left to the New row.
+/// Episodes airing in the window, each with its moment, and a show's episodes of one day as one
+/// tile. One already aired and downloaded is left to the New row.
 fn upcoming_episodes(episodes: Vec<Episode>, window: &Window, clock: &Clock, open: &dyn Fn(&str) -> Action) -> Vec<(i64, Item)> {
-    episodes
+    let mut groups: Vec<((i64, String, i64), Vec<(i64, Episode)>)> = Vec::new();
+    for e in episodes {
+        let Some(at) = e.air_date_utc.as_deref().and_then(parse_iso8601) else { continue };
+        let day = clock.day_of(at);
+        if !window.holds(day) || (e.has_file && day < clock.today()) {
+            continue;
+        }
+        let series = e.series.as_ref();
+        let key = (series.map_or(0, |s| s.id), series.map(|s| s.title.clone()).unwrap_or_default(), day);
+        match groups.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, list)) => list.push((at, e)),
+            None => groups.push((key, vec![(at, e)])),
+        }
+    }
+    groups
         .into_iter()
-        .filter_map(|e| {
-            let at = e.air_date_utc.as_deref().and_then(parse_iso8601)?;
-            let day = clock.day_of(at);
-            if !window.holds(day) || (e.has_file && day < clock.today()) {
-                return None;
-            }
+        .filter_map(|((series_id, _, day), mut list)| {
+            list.sort_by_key(|(at, e)| (*at, e.season, e.episode));
+            let (at, e) = list.first()?;
             let series = e.series.clone().unwrap_or_default();
-            let when = if e.has_file {
+            let when = if list.iter().all(|(_, e)| e.has_file) {
                 t!("Ready to watch")
             } else if day < clock.today() {
                 t!("Aired yesterday")
             } else {
                 clock.when(day)
             };
-            let about = e.occasion().map(sdk::tr).or_else(|| e.named_title());
+            let one = list.len() == 1;
+            let about = if one { e.occasion().map(sdk::tr).or_else(|| e.named_title()) } else { Some(tn!(list.len(), "{n} episode", "{n} episodes")) };
             Some((
-                at,
+                *at,
                 Item {
-                    id: format!("ep:{}", e.id),
+                    id: if one { format!("ep:{}", e.id) } else { format!("eps:{series_id}:{day}") },
                     kind: ItemKind::Program,
                     title: series.title.clone(),
                     subtitle: Some(match about {
-                        // Translators: {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title or its occasion, such as Season finale.
+                        // Translators: {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
                         Some(about) => t!("{when}, {about}", when = when, about = about),
                         None => when,
                     }),
-                    season: Some(e.season.to_string()),
-                    episode: Some(e.episode.to_string()),
-                    thumbnail: picture(&e.images, "screenshot").or_else(|| picture(&series.images, "fanart")),
+                    season: one.then(|| e.season.to_string()),
+                    episode: one.then(|| e.episode.to_string()),
+                    thumbnail: if one { picture(&e.images, "screenshot") } else { None }.or_else(|| picture(&series.images, "fanart")),
                     poster: picture(&series.images, "poster"),
                     row: Some("upcoming".into()),
                     action: open(&series.title),
@@ -705,6 +728,7 @@ fn downloading_items(records: Vec<QueueRecord>, open: &dyn Fn(&str) -> Action) -
 }
 
 /// Episodes that arrived, one tile per show, newest first, so a season pack is one tile.
+/// An episode imported again, as a better copy is, counts once.
 fn arrived_episodes(records: Vec<EpisodeHistory>, open: &dyn Fn(&str) -> Action) -> Vec<Item> {
     let mut by_series: BTreeMap<i64, (Series, Vec<EpisodeHistory>)> = BTreeMap::new();
     for h in records {
@@ -716,6 +740,11 @@ fn arrived_episodes(records: Vec<EpisodeHistory>, open: &dyn Fn(&str) -> Action)
         .into_iter()
         .map(|(id, (series, mut list))| {
             list.sort_by_key(|h| std::cmp::Reverse(h.date.as_deref().and_then(parse_iso8601)));
+            let mut seen = BTreeSet::new();
+            list.retain(|h| {
+                let episode = if h.episode_id > 0 { h.episode_id } else { h.episode.as_ref().map_or(0, |e| e.id) };
+                episode == 0 || seen.insert(episode)
+            });
             let newest = &list[0];
             let episode = newest.episode.clone().unwrap_or_default();
             let (season, number, subtitle) = if list.len() == 1 {
@@ -927,6 +956,97 @@ mod tests {
         assert_eq!(films.len(), 1);
         assert_eq!((films[0].id.as_str(), films[0].subtitle.as_deref(), films[0].added_ms), ("got:film:5", Some("2021"), parse_iso8601("2026-11-07T10:00:00Z")));
         assert!(<Arr as sdk::Plugin>::manifest().rows.iter().any(|r| r.id == "recent"));
+    }
+
+    #[test]
+    fn an_episode_imported_again_counts_once() {
+        let page: HistoryPage<EpisodeHistory> = serde_json::from_str(
+            r#"{"records":[
+                {"episodeId":12,"seriesId":1,"date":"2026-11-09T08:00:00Z","episode":{"id":12,"title":"Honeydew","seasonNumber":2,"episodeNumber":4},"series":{"id":1,"title":"The Bear"}},
+                {"episodeId":12,"seriesId":1,"date":"2026-11-08T22:00:00Z","episode":{"id":12,"title":"Honeydew","seasonNumber":2,"episodeNumber":4},"series":{"id":1,"title":"The Bear"}},
+                {"episodeId":31,"seriesId":3,"date":"2026-11-08T23:00:00Z","episode":{"id":31,"seasonNumber":1,"episodeNumber":1},"series":{"id":3,"title":"Pack"}},
+                {"episodeId":32,"seriesId":3,"date":"2026-11-08T23:00:01Z","episode":{"id":32,"seasonNumber":1,"episodeNumber":2},"series":{"id":3,"title":"Pack"}},
+                {"episodeId":32,"seriesId":3,"date":"2026-11-09T01:00:00Z","episode":{"id":32,"seasonNumber":1,"episodeNumber":2},"series":{"id":3,"title":"Pack"}}]}"#,
+        )
+        .unwrap();
+        let items = arrived_episodes(page.records, &|t| Action::search(t));
+        let got: Vec<(&str, Option<&str>, Option<&str>, Option<i64>)> = items.iter().map(|it| (it.id.as_str(), it.subtitle.as_deref(), it.episode.as_deref(), it.added_ms)).collect();
+        assert_eq!(
+            got,
+            [("got:series:1", Some("Honeydew"), Some("4"), parse_iso8601("2026-11-09T08:00:00Z")), ("got:series:3", Some("2 new episodes"), None, parse_iso8601("2026-11-09T01:00:00Z"))]
+        );
+    }
+
+    #[test]
+    fn a_shows_episodes_of_one_day_are_one_tile() {
+        let episodes: Vec<Episode> = serde_json::from_str(
+            r#"[{"id":1,"title":"One","seasonNumber":2,"episodeNumber":1,"airDateUtc":"2026-11-10T08:00:00Z","series":{"id":5,"title":"Binge","images":[{"coverType":"fanart","remoteUrl":"https://a/f.jpg"}]}},
+                {"id":2,"title":"Two","seasonNumber":2,"episodeNumber":2,"airDateUtc":"2026-11-10T08:00:00Z","series":{"id":5,"title":"Binge"}},
+                {"id":3,"title":"Three","seasonNumber":2,"episodeNumber":3,"airDateUtc":"2026-11-10T08:00:00Z","series":{"id":5,"title":"Binge"}},
+                {"id":4,"title":"Later","seasonNumber":2,"episodeNumber":4,"airDateUtc":"2026-11-11T08:00:00Z","series":{"id":5,"title":"Binge"}},
+                {"id":6,"title":"Other","seasonNumber":1,"episodeNumber":5,"airDateUtc":"2026-11-10T09:00:00Z","series":{"id":6,"title":"Weekly"}}]"#,
+        )
+        .unwrap();
+        let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+        let window = Window::new(&clock, 7);
+        let mut items = upcoming_episodes(episodes, &window, &clock, &|t| Action::search(t));
+        items.sort_by_key(|(at, it)| (*at, it.id.clone()));
+        let got: Vec<(&str, Option<&str>, Option<&str>)> = items.iter().map(|(_, it)| (it.title.as_str(), it.subtitle.as_deref(), it.episode.as_deref())).collect();
+        assert_eq!(got, [("Binge", Some("Tomorrow, 3 episodes"), None), ("Weekly", Some("Tomorrow, Other"), Some("5")), ("Binge", Some("Wednesday, Later"), Some("4"))]);
+        assert_eq!(items[0].0, at("2026-11-10T08:00:00Z"));
+        assert_eq!(items[0].1.thumbnail.as_deref(), Some("https://a/f.jpg"));
+        assert_eq!(items[0].1.action.search.as_deref(), Some("Binge"));
+    }
+
+    fn sonarr_only(tv: &sdk::testing::Host, clock: &Clock, days: i64) {
+        let window = Window::new(clock, days);
+        tv.set("sonarr", "http://nas:8989").set("sonarr_key", "k");
+        tv.answer("http://nas:8989/api/v3/system/status", r#"{"appName":"Sonarr"}"#);
+        tv.answer(
+            &format!("http://nas:8989/api/v3/calendar?start={}&end={}&includeSeries=true&includeEpisodeImages=true", iso_utc(window.start_ms), iso_utc(window.end_ms)),
+            r#"[{"id":12,"title":"Honeydew","seasonNumber":2,"episodeNumber":4,"airDateUtc":"2026-11-10T01:00:00Z","series":{"id":1,"title":"The Bear"}}]"#,
+        );
+        tv.answer("http://nas:8989/api/v3/queue?page=1&pageSize=50&includeSeries=true&includeEpisode=true", r#"{"records":[]}"#);
+        tv.answer("http://nas:8989/api/v3/history?page=1&pageSize=60&sortKey=date&sortDirection=descending&eventType=3&includeSeries=true&includeEpisode=true", r#"{"records":[]}"#);
+    }
+
+    fn refresh_at(clock: &Clock) -> Result<Vec<Item>, String> {
+        <Arr as sdk::Plugin>::refresh(&RefreshContext { now_ms: clock.now_ms, utc_offset_minutes: clock.utc_offset_minutes, ..Default::default() })
+    }
+
+    #[test]
+    fn the_rows_are_named_for_the_one_server_set_up() {
+        let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+        let tv = sdk::testing::Host::of::<Arr>();
+        sonarr_only(&tv, &clock, 7);
+        let items = refresh_at(&clock).unwrap();
+        let rows: Vec<(&str, &str)> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| (it.id.as_str(), it.title.as_str())).collect();
+        assert_eq!(rows, [("upcoming", "Coming up on Sonarr"), ("downloading", "Downloading on Sonarr"), ("recent", "New on Sonarr")]);
+        assert!(items.iter().any(|it| it.id == "ep:12"));
+    }
+
+    #[test]
+    fn a_server_that_refuses_its_key_is_logged_while_the_other_is_shown() {
+        let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+        let tv = sdk::testing::Host::of::<Arr>();
+        sonarr_only(&tv, &clock, 7);
+        tv.set("radarr", "http://nas:7878").set("radarr_key", "wrong");
+        tv.answer_with("GET", "http://nas:7878/api/v3/system/status", sdk::HttpResponse { status: 401, ..Default::default() });
+        let items = refresh_at(&clock).unwrap();
+        assert!(items.iter().any(|it| it.id == "ep:12"));
+        assert!(!items.iter().any(|it| it.kind == ItemKind::Row), "both are set up, so the manifest's titles stand");
+        assert!(tv.logs().iter().any(|l| l == "warn: Radarr rejected the API key. Check it in the plugin's settings."), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn days_past_the_bounds_are_read_as_the_bound() {
+        let days = <Arr as sdk::Plugin>::manifest().settings.into_iter().find(|s| s.key == "days").unwrap();
+        assert_eq!((days.min, days.max), (Some(1.0), Some(60.0)));
+        let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+        let tv = sdk::testing::Host::of::<Arr>();
+        sonarr_only(&tv, &clock, 60);
+        tv.set("days", "90");
+        assert!(refresh_at(&clock).unwrap().iter().any(|it| it.id == "ep:12"));
     }
 
     #[test]

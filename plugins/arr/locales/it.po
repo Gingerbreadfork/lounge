@@ -88,6 +88,21 @@ msgstr "Con Sì, un titolo si apre nella ricerca della TV, che su Google TV elen
 msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
 msgstr "Ancora niente da mostrare. Aggiungi l'indirizzo e la chiave API di Sonarr o di Radarr nelle impostazioni del plugin."
 
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "Prossimamente su {service}"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "In download su {service}"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "Novità su {service}"
+
 #. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
 #: src/lib.rs
 msgid "{service} API key"
@@ -369,7 +384,13 @@ msgstr "Pronto da guardare"
 msgid "Aired yesterday"
 msgstr "Andato in onda ieri"
 
-#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title or its occasion, such as Season finale.
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} episodio"
+msgstr[1] "{n} episodi"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
 #: src/lib.rs
 msgid "{when}, {about}"
 msgstr "{when}, {about}"
@@ -378,12 +399,6 @@ msgstr "{when}, {about}"
 #: src/lib.rs
 msgid "{state}, {about}"
 msgstr "{state}, {about}"
-
-#: src/lib.rs
-msgid "{n} episode"
-msgid_plural "{n} episodes"
-msgstr[0] "{n} episodio"
-msgstr[1] "{n} episodi"
 
 #: src/lib.rs
 msgid "{n} new episode"
