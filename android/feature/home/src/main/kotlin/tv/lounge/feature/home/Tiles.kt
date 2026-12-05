@@ -248,7 +248,7 @@ fun TileView(
         when (kind) {
             TileKind.POSTER -> PosterContent(tile, filter, size)
             TileKind.LANDSCAPE -> LandscapeContent(tile, filter, brightnessNow, chrome, size, badged, focused)
-            TileKind.APP_BANNER -> AppBannerContent(tile, filter, size)
+            TileKind.APP_BANNER -> AppBannerContent(tile, filter, size, focused)
             TileKind.COMPACT -> CompactContent(tile, filter, brightnessNow, lightColor, drawn, focused)
         }
         // A pinned tile says so where it sits, so the word in the menu has something to point at.
@@ -430,6 +430,17 @@ fun rememberFittedLines(text: String, style: TextStyle, width: Dp, maxLines: Int
     }
 }
 
+/** Whether every word of [text] fits [width] by itself, so wrapping never has to break one. */
+@Composable
+private fun rememberWordsFit(text: String, style: TextStyle, width: Dp): Boolean {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, style, width, density) {
+        val maxWidth = with(density) { width.roundToPx() }
+        text.split(' ').all { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width <= maxWidth }
+    }
+}
+
 @Composable
 private fun PosterContent(tile: Tile, filter: () -> androidx.compose.ui.graphics.ColorFilter?, size: DpSize) {
     val colors = LoungeTheme.colors
@@ -561,23 +572,34 @@ private fun wordsScrim(velvet: Color, height: Dp, titleTop: Dp?, metaTop: Dp?): 
 }
 
 @Composable
-private fun AppBannerContent(tile: Tile, filter: () -> androidx.compose.ui.graphics.ColorFilter?, size: DpSize) {
+private fun AppBannerContent(tile: Tile, filter: () -> androidx.compose.ui.graphics.ColorFilter?, size: DpSize, focused: Boolean) {
     val colors = LoungeTheme.colors
     if (tile.artworkPath != null) {
         Artwork(tile.artworkPath, filter, LoungeTheme.colors.light(tile.lightArgb).copy(alpha = 0.25f), size)
     } else {
+        // The smallest tile gives the icon less room, so the name has more.
+        val small = size.width < 288.dp
+        val side = if (small) 16.dp else 20.dp
+        val gap = if (small) 12.dp else 16.dp
+        val picture = if (small) 48.dp else 72.dp
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 20.dp),
+            Modifier.fillMaxSize().padding(horizontal = side),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(gap),
         ) {
             if (tile.iconPath != null) {
-                FilteredPicture(tile.iconPath!!, filter, null, DpSize(72.dp, 72.dp), ContentScale.Fit, Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
+                FilteredPicture(tile.iconPath!!, filter, null, DpSize(picture, picture), ContentScale.Fit, Modifier.size(picture).clip(RoundedCornerShape(if (small) 12.dp else 16.dp)))
             } else {
                 Icon(LoungeIcons.Apps, contentDescription = null, tint = if (tile.id == "control:allapps") colors.houselight else colors.dust, modifier = Modifier.size(48.dp))
             }
+            val nameWidth = size.width - side * 2 - gap - if (tile.iconPath != null) picture else 48.dp
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tile.title, style = LoungeTheme.typography.title, color = colors.limelight, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // A name with a word too long for the line keeps to one line, which runs across under focus (DESIGN.md §4.2).
+                if (rememberWordsFit(tile.title, LoungeTheme.typography.title, nameWidth)) {
+                    Text(tile.title, style = LoungeTheme.typography.title, color = colors.limelight, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                } else {
+                    RunningTitle(tile.title, LoungeTheme.typography.title, nameWidth, focused)
+                }
                 // Two tiles have a line under the name: All apps says how many it opens onto, a hidden app that it is hidden.
                 (tile.subtitle ?: if (tile.hidden) stringResource(DesignR.string.common_hidden) else null)?.let { Text(it, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 1) }
             }
