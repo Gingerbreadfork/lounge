@@ -48,6 +48,11 @@ msgstr "Palavra-passe"
 msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
 msgstr "Ainda não há sessão iniciada no Jellyfin. Prima Atualizar agora para iniciar sessão."
 
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "Adicionados recentemente em {library} no Jellyfin"
+
 #. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."

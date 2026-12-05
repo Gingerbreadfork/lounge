@@ -3,7 +3,7 @@
 //! favourites into rows of their own, and searches the library. Items open on their page in the
 //! Jellyfin Android TV app.
 
-use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec};
+use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -11,6 +11,11 @@ pub struct Jellyfin;
 
 const APP_PACKAGE: &str = "org.jellyfin.androidtv";
 const QUICK_KEY: &str = "quick";
+/// The most library rows the plugin makes, which is the most rows a refresh may publish.
+const MAX_ROWS: usize = 16;
+/// The most characters of a library's name that go into its row's heading, so the heading
+/// stays within the TV's 60 in every language.
+const LIBRARY_NAME_CHARS: usize = 20;
 /// The client header, sent as `Authorization`, which every Jellyfin reads; newer servers ignore
 /// `X-Emby-Authorization` and `api_key` unless legacy authorization is switched on. It names this
 /// TV by an id of its own, since the server signs out an older session of the same user and id.
@@ -72,8 +77,25 @@ impl sdk::Plugin for Jellyfin {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
+    }
+
+    /// A mark on a thing to continue is passed on as played, so the server moves on to what follows.
+    fn told(told: &[Told]) -> Result<(), String> {
+        let marked: Vec<&str> = told
+            .iter()
+            .filter(|done| done.what == Deed::Watched)
+            .filter_map(|done| done.item.strip_prefix("resume:").or_else(|| done.item.strip_prefix("next:")))
+            .collect();
+        if marked.is_empty() {
+            return Ok(());
+        }
+        let session = Session::kept()?;
+        let failed: Vec<String> = marked.iter().filter_map(|id| session.mark_played(id).err()).collect();
+        sdk::info!("marked {} of {} as played on {}", marked.len() - failed.len(), marked.len(), sdk::redact_url(&session.server));
+        if failed.is_empty() { Ok(()) } else { Err(failed.join("; ")) }
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
@@ -84,32 +106,57 @@ impl sdk::Plugin for Jellyfin {
             "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb",
             session.user_id
         ))?;
-        for it in resume.items {
-            items.push(session.resume_item(&it));
-        }
         let next_up: ItemsResponse = session.get_json(&format!(
             "/Shows/NextUp?UserId={}&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb",
             session.user_id
         ))?;
         let next_up = not_started(next_up.items);
+        let shows = session.show_years(resume.items.iter().chain(&next_up));
+        for it in &resume.items {
+            items.push(shows.give(it, session.resume_item(it)));
+        }
         if !next_up.is_empty() {
             let played: ItemsResponse = session.get_json(&format!(
                 "/Users/{}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false",
                 session.user_id
             ))?;
             let finished = Finished::from_plays(&played.items);
-            for it in next_up {
-                items.push(session.next_up_item(&it, &finished));
+            for it in &next_up {
+                items.push(shows.give(it, session.next_up_item(it, &finished)));
             }
         }
-        let latest: Vec<MediaItem> = session.get_json(&format!(
-            "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
-            session.user_id
-        ))?;
-        for it in latest {
-            let mut item = session.latest_item(&it);
-            item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
-            items.push(item);
+        let latest = |parent: &str| {
+            session.get_json::<Vec<MediaItem>>(&format!(
+                "/Users/{}/Items/Latest?{parent}Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
+                session.user_id
+            ))
+        };
+        let mut libraries = session.libraries();
+        if libraries.len() > MAX_ROWS {
+            sdk::info!("{} libraries of films and shows; rows for the first {MAX_ROWS}", libraries.len());
+            libraries.truncate(MAX_ROWS);
+        }
+        if libraries.len() > 1 {
+            for library in &libraries {
+                // A library that cannot be read loses its row, and the rest of the refresh goes on.
+                let Ok(newest) = latest(&format!("ParentId={}&", url_encode(&library.id))) else {
+                    sdk::warn!("no row for library {}: its newest could not be read", library.id);
+                    continue;
+                };
+                items.push(Item::new_row(library.id.clone(), library_title(&library.name)).styled(RowStyle::Poster));
+                for it in newest {
+                    let mut item = session.latest_item(&it);
+                    item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                    item.row = Some(library.id.clone());
+                    items.push(item);
+                }
+            }
+        } else {
+            for it in latest("")? {
+                let mut item = session.latest_item(&it);
+                item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                items.push(item);
+            }
         }
         let favourites: ItemsResponse = session.get_json(&format!(
             "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
@@ -139,11 +186,25 @@ impl sdk::Plugin for Jellyfin {
 
 sdk::export_plugin!(Jellyfin);
 
+/// A library row's heading, with the library's name cut short to fit.
+fn library_title(name: &str) -> String {
+    let name = name.trim();
+    let name = if name.chars().count() > LIBRARY_NAME_CHARS {
+        format!("{}…", name.chars().take(LIBRARY_NAME_CHARS - 1).collect::<String>().trim_end())
+    } else {
+        name.to_string()
+    };
+    // Translators: a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+    t!("Recently added in {library} on Jellyfin", library = name)
+}
+
 struct Session {
     server: String,
     token: String,
     user_id: String,
     device_id: String,
+    /// The ids of the libraries the user leaves out of what is newest.
+    latest_excludes: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -158,6 +219,21 @@ struct AuthResponse {
 struct AuthUser {
     #[serde(rename = "Id")]
     id: String,
+    #[serde(rename = "Configuration", default)]
+    configuration: UserConfiguration,
+}
+
+/// The user as the server describes them, for their settings.
+#[derive(Deserialize, Default)]
+struct User {
+    #[serde(rename = "Configuration", default)]
+    configuration: UserConfiguration,
+}
+
+#[derive(Deserialize, Default)]
+struct UserConfiguration {
+    #[serde(rename = "LatestItemsExcludes", default)]
+    latest_excludes: Vec<String>,
 }
 
 #[derive(Deserialize, Default)]
@@ -198,12 +274,26 @@ pub struct MediaItem {
     pub year: Option<i64>,
     #[serde(rename = "Genres", default)]
     pub genres: Vec<String>,
+    /// What a library holds, such as `movies` or `tvshows`.
+    #[serde(rename = "CollectionType")]
+    pub collection_type: Option<String>,
 }
 
 impl MediaItem {
+    /// Whether a library may hold films or shows. A mixed library has no type, as a channel has,
+    /// so an untyped one must be a library's folder.
+    fn holds_films_or_shows(&self) -> bool {
+        match self.collection_type.as_deref().map(str::to_ascii_lowercase).as_deref().filter(|kind| !kind.is_empty()) {
+            Some("movies" | "tvshows" | "mixed") => true,
+            None => self.kind == "CollectionFolder",
+            Some(_) => false,
+        }
+    }
+
     /// Adds what the server knows of it that no tile draws.
     fn told(&self, mut item: Item) -> Item {
-        item.year = self.year.and_then(|y| i32::try_from(y).ok());
+        // An episode's year is its own, not its show's, so it is left out.
+        item.year = self.year.filter(|_| self.kind != "Episode").and_then(|y| i32::try_from(y).ok());
         item.genres = self.genres.iter().take(sdk::FACT_GENRES).cloned().collect();
         item.summary = self.overview.as_deref().map(str::trim).filter(|o| !o.is_empty()).map(|o| o.chars().take(sdk::FACT_SUMMARY).collect());
         item
@@ -338,10 +428,13 @@ impl Session {
         if host::kv_get_string("session_for").as_deref() == Some(owner.as_str())
             && let (Some(token), Some(user_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"))
         {
-            let s = Session { server: server.clone(), token, user_id, device_id: device_id.clone() };
+            let mut s = Session { server: server.clone(), token, user_id, device_id: device_id.clone(), latest_excludes: Vec::new() };
             let probe = sdk::fetch_from("Jellyfin", &server, &s.request(&format!("/Users/{}", s.user_id)))?;
             match probe.status {
-                _ if probe.ok() => return Ok(Some(s)),
+                _ if probe.ok() => {
+                    s.latest_excludes = serde_json::from_str::<User>(&probe.body).unwrap_or_default().configuration.latest_excludes;
+                    return Ok(Some(s));
+                }
                 // The server no longer takes the token, or no longer has the user. Anything else
                 // is the server having a bad moment, which is no reason to sign in again.
                 401 | 403 | 404 => {
@@ -387,12 +480,42 @@ impl Session {
         Ok(Some(Session::keep(server, auth, &owner, device_id)))
     }
 
+    /// The sign-in a refresh left, for a call that may run beside a refresh. It reads the store
+    /// and never writes it, so it neither signs in nor forgets a token.
+    fn kept() -> Result<Session, String> {
+        const NONE: &str = "there is no sign-in in use; the next refresh makes one";
+        let server = host::setting("server").filter(|s| !s.trim().is_empty()).map(|s| sdk::server_address(&s)).ok_or("the server address is not set")?;
+        let username = host::setting("username").map(|u| u.trim().to_string()).unwrap_or_default();
+        if host::kv_get_string("session_for").as_deref() != Some(format!("{server}\n{username}").as_str()) {
+            return Err(NONE.into());
+        }
+        let (Some(token), Some(user_id), Some(device_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"), host::kv_get_string("device_id")) else {
+            return Err(NONE.into());
+        };
+        Ok(Session { server, token, user_id, device_id, latest_excludes: Vec::new() })
+    }
+
+    /// Marks an item played for the signed-in user, at the older address or, when the server
+    /// does not know it, at the newer one.
+    fn mark_played(&self, item_id: &str) -> Result<(), String> {
+        let id = url_encode(item_id);
+        let post = |path: String| {
+            let request = HttpRequest { method: "POST".into(), ..self.request(&path) };
+            sdk::fetch_from("Jellyfin", &self.server, &request).map_err(|_| format!("Jellyfin did not answer when asked to mark {item_id} as played"))
+        };
+        let mut answer = post(format!("/Users/{}/PlayedItems/{id}", self.user_id))?;
+        if answer.status == 404 {
+            answer = post(format!("/UserPlayedItems/{id}?userId={}", self.user_id))?;
+        }
+        if answer.ok() { Ok(()) } else { Err(format!("Jellyfin answered HTTP {} when asked to mark {item_id} as played", answer.status)) }
+    }
+
     /// Remembers a sign-in for the server and user it was made for.
     fn keep(server: String, auth: AuthResponse, owner: &str, device_id: String) -> Session {
         host::kv_set("token", auth.access_token.as_bytes());
         host::kv_set("user_id", auth.user.id.as_bytes());
         host::kv_set("session_for", owner.as_bytes());
-        Session { server, token: auth.access_token, user_id: auth.user.id, device_id }
+        Session { server, token: auth.access_token, user_id: auth.user.id, device_id, latest_excludes: auth.user.configuration.latest_excludes }
     }
 
     fn request(&self, path: &str) -> HttpRequest {
@@ -417,6 +540,36 @@ impl Session {
     /// asked for as JPEG: a poster kept as PNG is many times the bytes and far slower to decode.
     fn image(&self, item_id: &str, kind: &str, size: &str) -> String {
         format!("{}/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg", self.server)
+    }
+
+    /// The user's libraries that may hold films and shows, in the server's order, without those
+    /// the user leaves out of what is newest. A server that will not list them gets the one row
+    /// across every library.
+    fn libraries(&self) -> Vec<MediaItem> {
+        let views: ItemsResponse = self.get_json(&format!("/Users/{}/Views", self.user_id)).unwrap_or_default();
+        views
+            .items
+            .into_iter()
+            .filter(MediaItem::holds_films_or_shows)
+            .filter(|view| (1..=64).contains(&view.id.len()) && !view.name.trim().is_empty())
+            .filter(|view| !self.latest_excludes.iter().any(|left_out| same_id(left_out, &view.id)))
+            .collect()
+    }
+
+    /// The year each show of these episodes came out, in one request. Without it an episode
+    /// has no year, since its own is not its show's.
+    fn show_years<'a>(&self, episodes: impl Iterator<Item = &'a MediaItem>) -> ShowYears {
+        let mut ids: Vec<&str> = episodes.filter(|it| it.kind == "Episode").filter_map(|it| it.series_id.as_deref()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        if ids.is_empty() {
+            return ShowYears::default();
+        }
+        let path = format!("/Users/{}/Items?Ids={}&EnableImages=false&EnableUserData=false", self.user_id, ids.iter().map(|id| url_encode(id)).collect::<Vec<_>>().join(","));
+        match self.get_json::<ItemsResponse>(&path) {
+            Ok(shows) => ShowYears(shows.items.into_iter().filter_map(|s| Some((s.id, i32::try_from(s.year?).ok()?))).collect()),
+            Err(_) => ShowYears::default(),
+        }
     }
 
     fn resume_item(&self, it: &MediaItem) -> Item {
@@ -495,6 +648,20 @@ impl Session {
     }
 }
 
+/// The year each show came out, by the show's id.
+#[derive(Default)]
+struct ShowYears(HashMap<String, i32>);
+
+impl ShowYears {
+    /// Gives an episode its show's year, which is how Lounge tells two shows of one name apart.
+    fn give(&self, it: &MediaItem, mut item: Item) -> Item {
+        if it.kind == "Episode" {
+            item.year = it.series_id.as_ref().and_then(|s| self.0.get(s)).copied();
+        }
+        item
+    }
+}
+
 /// Opens the item's page in the Jellyfin app, whose start screen takes an item id the way the
 /// app's own Watch Next entries pass it.
 fn open(item: &MediaItem) -> Action {
@@ -549,6 +716,11 @@ fn first_sentence(s: &str) -> String {
     s[..cut].trim().to_string()
 }
 
+/// Whether two ids name one item. The server may write an id with or without dashes.
+fn same_id(a: &str, b: &str) -> bool {
+    a.replace('-', "").eq_ignore_ascii_case(&b.replace('-', ""))
+}
+
 fn url_encode(s: &str) -> String {
     let mut out = String::new();
     for b in s.bytes() {
@@ -564,6 +736,7 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdk::Plugin;
 
     #[test]
     fn iso_dates() {
@@ -580,7 +753,7 @@ mod tests {
 
     #[test]
     fn media_items_map_to_resume_tiles() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":4,
                  "RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000,"LastPlayedDate":"2026-10-18T12:00:00Z"}}"#,
@@ -611,7 +784,7 @@ mod tests {
 
     #[test]
     fn next_episodes_take_the_time_their_series_was_last_finished() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let played: Vec<MediaItem> = serde_json::from_str(
             r#"[{"Id":"a2","SeriesId":"sa","UserData":{"Played":true,"LastPlayedDate":"2026-10-20T00:00:00Z"}},
                 {"Id":"b1","SeriesId":"sb","UserData":{"Played":true,"LastPlayedDate":"2026-10-18T00:00:00Z"}},
@@ -651,7 +824,7 @@ mod tests {
 
     #[test]
     fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"Genres":["Comedy","Drama"],"RunTimeTicks":58800000000,"Overview":" Two friends open a bakery. It goes badly. "}"#,
         )
@@ -669,7 +842,7 @@ mod tests {
 
     #[test]
     fn favourites_go_in_their_own_row_without_the_new_badge() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"DateCreated":"2024-03-01T00:00:00Z","ImageTags":{"Primary":"x"}}"#,
         )
@@ -712,7 +885,7 @@ mod tests {
 
     #[test]
     fn the_token_goes_in_the_authorization_header() {
-        let s = Session { server: "http://jf:8096".into(), token: "secret".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://jf:8096".into(), token: "secret".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         let req = s.request("/Users/u");
         assert_eq!(req.headers.get("Authorization").map(String::as_str), Some(format!("{}, Token=\"secret\"", auth_header("tv-1")).as_str()));
         assert!(!req.headers.contains_key("X-Emby-Authorization"));
@@ -720,12 +893,273 @@ mod tests {
 
     #[test]
     fn errors_name_the_server_and_what_to_check() {
-        let s = Session { server: "http://192.168.0.20:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into() };
+        let s = Session { server: "http://192.168.0.20:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
         // Off the TV there is no host, so every fetch fails as an unreachable server would.
         assert_eq!(
             s.get_json::<serde_json::Value>("/Users/u").err().as_deref(),
             Some("Jellyfin didn't answer at 192.168.0.20:8096. Check the server, then try again.")
         );
         assert_eq!(<Jellyfin as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
+    }
+
+    const JF: &str = "http://jf:8096";
+
+    /// A TV that a refresh has signed in to the server as user u1.
+    fn signed_in() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Jellyfin>();
+        tv.set("server", JF).keep("session_for", format!("{JF}\n")).keep("token", "tok").keep("user_id", "u1").keep("device_id", "tv-1");
+        tv
+    }
+
+    fn answer(status: u16, body: &str) -> sdk::HttpResponse {
+        sdk::HttpResponse { status, body: body.into(), ..Default::default() }
+    }
+
+    fn word(what: Deed, item: &str) -> Told {
+        Told { what, item: item.into() }
+    }
+
+    /// Answers every request of a refresh but those for libraries, with `resume` and `next_up`
+    /// as the server's lists.
+    fn serve_refresh(tv: &sdk::testing::Host, resume: &str, next_up: &str) {
+        tv.answer(&format!("{JF}/Users/u1"), "{}")
+            .answer(
+                &format!("{JF}/Users/u1/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb"),
+                &format!(r#"{{"Items":[{resume}]}}"#),
+            )
+            .answer(&format!("{JF}/Shows/NextUp?UserId=u1&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb"), &format!(r#"{{"Items":[{next_up}]}}"#))
+            .answer(&format!("{JF}/Users/u1/Items?Ids=s1&EnableImages=false&EnableUserData=false"), r#"{"Items":[{"Id":"s1","Name":"The Bear","Type":"Series","ProductionYear":2022}]}"#)
+            .answer(
+                &format!("{JF}/Users/u1/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false"),
+                r#"{"Items":[]}"#,
+            )
+            .answer(
+                &format!("{JF}/Users/u1/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop"),
+                r#"{"Items":[]}"#,
+            );
+    }
+
+    const FOURTH: &str = r#"{"Id":"e4","Name":"Honeydew","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":4,"ProductionYear":2023,
+        "RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000}}"#;
+    const FIFTH: &str = r#"{"Id":"e5","Name":"Pop","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":5,"ProductionYear":2023}"#;
+
+    #[test]
+    fn a_mark_is_passed_on_as_played_and_the_next_refresh_brings_what_follows() {
+        let tv = signed_in();
+        // The server's answers before the mark and after it, given in turn.
+        serve_refresh(&tv, FOURTH, "");
+        serve_refresh(&tv, "", FIFTH);
+        tv.answer(&format!("{JF}/Users/u1/Views"), r#"{"Items":[{"Id":"lm","Name":"Movies","CollectionType":"movies"}]}"#).answer(&latest_in(""), "[]");
+        let shown = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:e4"]);
+        // An episode carries its show's year, not its own.
+        assert_eq!(shown[0].year, Some(2022));
+
+        // The mark goes to the server for the signed-in user; a hide, and marks on what is not a
+        // thing to continue, ask nothing.
+        let played = |id: &str| format!("{JF}/Users/u1/PlayedItems/{id}");
+        tv.answer_with("POST", &played("e4"), answer(200, r#"{"Played":true}"#));
+        let before = tv.requests().len();
+        Jellyfin::told(&[word(Deed::Hidden, "resume:e4"), word(Deed::Watched, "resume:e4"), word(Deed::Watched, "latest:m1"), word(Deed::Shown, "fav:m1"), word(Deed::Unknown, "next:e5")]).unwrap();
+        let sent = tv.requests().split_off(before);
+        assert_eq!(sent.iter().map(|r| (r.method.as_str(), r.url.as_str())).collect::<Vec<_>>(), [("POST", played("e4").as_str())]);
+        assert_eq!(sent[0].headers.get("Authorization").map(String::as_str), Some(format!("{}, Token=\"tok\"", auth_header("tv-1")).as_str()));
+        assert_eq!(sent[0].body, None);
+        assert!(tv.logs().iter().any(|line| line == &format!("info: marked 1 of 1 as played on {JF}")), "{:?}", tv.logs());
+
+        // The server then has the next episode up, and the refresh shows it.
+        let shown = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["next:e5"]);
+        assert_eq!((shown[0].episode.as_deref(), shown[0].year), (Some("5"), Some(2022)));
+    }
+
+    #[test]
+    fn a_server_without_the_older_address_is_asked_at_the_newer_one() {
+        let tv = signed_in();
+        tv.answer_with("POST", &format!("{JF}/Users/u1/PlayedItems/e5"), answer(404, ""));
+        tv.answer_with("POST", &format!("{JF}/UserPlayedItems/e5?userId=u1"), answer(200, "{}"));
+        Jellyfin::told(&[word(Deed::Watched, "next:e5")]).unwrap();
+        let urls: Vec<String> = tv.requests().into_iter().map(|r| r.url).collect();
+        assert_eq!(urls, [format!("{JF}/Users/u1/PlayedItems/e5"), format!("{JF}/UserPlayedItems/e5?userId=u1")]);
+    }
+
+    #[test]
+    fn a_mark_that_cannot_be_passed_on_says_why_and_leaves_the_sign_in_alone() {
+        // With nothing told that the server keeps, nothing is asked and no sign-in is needed.
+        let tv = sdk::testing::Host::of::<Jellyfin>();
+        assert_eq!(Jellyfin::told(&[word(Deed::Hidden, "resume:e4"), word(Deed::Watched, "latest:m1")]), Ok(()));
+        // With no sign-in in use the mark is not sent, and none is started from here.
+        tv.set("server", JF);
+        assert!(Jellyfin::told(&[word(Deed::Watched, "resume:e4")]).unwrap_err().contains("no sign-in in use"));
+        assert_eq!(tv.kept("device_id"), None);
+        // A sign-in kept for another user is not this one's.
+        tv.keep("session_for", format!("{JF}\nbob")).keep("token", "tok").keep("user_id", "u1").keep("device_id", "tv-1");
+        assert!(Jellyfin::told(&[word(Deed::Watched, "resume:e4")]).unwrap_err().contains("no sign-in in use"));
+        assert!(tv.requests().is_empty());
+        drop(tv);
+
+        // Every mark is tried; a refusal is an error for the log, and the kept sign-in is as it was.
+        let tv = signed_in();
+        tv.answer_with("POST", &format!("{JF}/Users/u1/PlayedItems/e4"), answer(401, ""));
+        tv.answer_with("POST", &format!("{JF}/Users/u1/PlayedItems/e5"), answer(200, "{}"));
+        let said = Jellyfin::told(&[word(Deed::Watched, "resume:e4"), word(Deed::Watched, "next:e5"), word(Deed::Watched, "resume:e6")]).unwrap_err();
+        assert_eq!(said, "Jellyfin answered HTTP 401 when asked to mark e4 as played; Jellyfin did not answer when asked to mark e6 as played");
+        assert!(!said.contains("tok"));
+        assert_eq!(tv.requests().len(), 3);
+        for (key, value) in [("token", "tok"), ("user_id", "u1"), ("device_id", "tv-1")] {
+            assert_eq!(tv.kept(key).as_deref(), Some(value.as_bytes()));
+        }
+        assert_eq!(tv.kept("session_for"), Some(format!("{JF}\n").into_bytes()));
+    }
+
+    fn library(id: &str, name: &str, kind: &str) -> String {
+        format!(r#"{{"Id":"{id}","Name":"{name}","CollectionType":"{kind}"}}"#)
+    }
+
+    fn latest_in(parent: &str) -> String {
+        format!("{JF}/Users/u1/Items/Latest?{parent}Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
+    }
+
+    /// A refresh against a server whose user has the libraries `views`, each holding `latest`.
+    fn refresh_with_libraries(views: &[String], latest: &[(&str, &str)]) -> (sdk::testing::Host, Vec<Item>) {
+        let tv = signed_in();
+        serve_refresh(&tv, "", "");
+        tv.answer(&format!("{JF}/Users/u1/Views"), &format!(r#"{{"Items":[{}],"TotalRecordCount":{}}}"#, views.join(","), views.len()));
+        for (parent, body) in latest {
+            tv.answer(&latest_in(parent), body);
+        }
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        (tv, items)
+    }
+
+    fn latest_asked(tv: &sdk::testing::Host) -> Vec<String> {
+        tv.requests().into_iter().map(|r| r.url).filter(|url| url.contains("/Items/Latest")).collect()
+    }
+
+    #[test]
+    fn each_library_of_films_and_shows_gets_a_row_of_its_newest() {
+        let views = [library("lm", "Movies", "movies"), library("lmu", "Music", "music"), library("ltv", "Shows", "tvshows")];
+        let (tv, items) = refresh_with_libraries(
+            &views,
+            &[
+                ("ParentId=lm&", r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#),
+                ("ParentId=ltv&", r#"[{"Id":"s1","Name":"The Bear","Type":"Series"},{"Id":"s2","Name":"Patience","Type":"Series"}]"#),
+            ],
+        );
+        let rows: Vec<(&str, &str)> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| (it.id.as_str(), it.title.as_str())).collect();
+        assert_eq!(rows, [("lm", "Recently added in Movies on Jellyfin"), ("ltv", "Recently added in Shows on Jellyfin")]);
+        assert!(items.iter().filter(|it| it.kind == ItemKind::Row).all(|row| row.row_style == Some(RowStyle::Poster)));
+        let placed: Vec<(&str, Option<&str>)> = items.iter().filter(|it| it.kind == ItemKind::Program).map(|it| (it.id.as_str(), it.row.as_deref())).collect();
+        assert_eq!(placed, [("latest:m1", Some("lm")), ("latest:s1", Some("ltv")), ("latest:s2", Some("ltv"))]);
+        // One call for each library, and none across all of them.
+        assert_eq!(latest_asked(&tv), [latest_in("ParentId=lm&"), latest_in("ParentId=ltv&")]);
+        assert_eq!(tv.requests().iter().filter(|r| r.url.ends_with("/Views")).count(), 1);
+    }
+
+    #[test]
+    fn with_one_library_or_none_listed_the_newest_share_one_row() {
+        for views in [vec![library("lm", "Movies", "movies"), library("lmu", "Music", "music")], vec![]] {
+            let (tv, items) = refresh_with_libraries(&views, &[("", r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#)]);
+            assert!(items.iter().all(|it| it.kind != ItemKind::Row));
+            assert_eq!(items.iter().map(|it| (it.id.as_str(), it.row.as_deref())).collect::<Vec<_>>(), [("latest:m1", Some("recent"))]);
+            assert_eq!(latest_asked(&tv), [latest_in("")]);
+        }
+        // A server that will not list the libraries is left to the one row too.
+        let tv = signed_in();
+        serve_refresh(&tv, "", "");
+        tv.answer_with("GET", &format!("{JF}/Users/u1/Views"), answer(500, ""));
+        tv.answer(&latest_in(""), "[]");
+        Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(latest_asked(&tv), [latest_in("")]);
+    }
+
+    #[test]
+    fn more_libraries_than_rows_left_show_the_first_and_say_so() {
+        let views: Vec<String> = (1..=20).map(|n| library(&format!("l{n}"), &format!("Films {n}"), "movies")).collect();
+        let latest: Vec<(String, &str)> = (1..=20).map(|n| (format!("ParentId=l{n}&"), "[]")).collect();
+        let latest: Vec<(&str, &str)> = latest.iter().map(|(p, b)| (p.as_str(), *b)).collect();
+        let (tv, items) = refresh_with_libraries(&views, &latest);
+        let rows: Vec<&str> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect();
+        assert_eq!(rows, (1..=16).map(|n| format!("l{n}")).collect::<Vec<_>>());
+        assert_eq!(latest_asked(&tv).len(), 16);
+        assert!(tv.logs().iter().any(|line| line == "info: 20 libraries of films and shows; rows for the first 16"), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_mixed_library_gets_a_row_and_a_library_of_other_things_none() {
+        let views = [
+            r#"{"Id":"lx","Name":"Everything","Type":"CollectionFolder"}"#.to_string(),
+            r#"{"Id":"lmx","Name":"Mixed","Type":"CollectionFolder","CollectionType":"mixed"}"#.to_string(),
+            r#"{"Id":"lch","Name":"A channel","Type":"Channel"}"#.to_string(),
+            library("lmu", "Music", "music"),
+            library("lb", "Books", "books"),
+            library("lh", "Home videos", "homevideos"),
+            library("lm", "Movies", "movies"),
+        ];
+        let (tv, items) = refresh_with_libraries(&views, &[("ParentId=lx&", r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#), ("ParentId=lmx&", "[]"), ("ParentId=lm&", "[]")]);
+        let rows: Vec<&str> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect();
+        assert_eq!(rows, ["lx", "lmx", "lm"]);
+        assert_eq!(latest_asked(&tv), [latest_in("ParentId=lx&"), latest_in("ParentId=lmx&"), latest_in("ParentId=lm&")]);
+    }
+
+    #[test]
+    fn a_library_that_fails_loses_its_row_and_nothing_else() {
+        let tv = signed_in();
+        serve_refresh(&tv, FOURTH, "");
+        tv.answer(
+            &format!("{JF}/Users/u1/Views"),
+            &format!(r#"{{"Items":[{},{},{}]}}"#, library("lm", "Movies", "movies"), library("lbad", "Broken", "movies"), library("ltv", "Shows", "tvshows")),
+        );
+        tv.answer(&latest_in("ParentId=lm&"), r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#);
+        tv.answer_with("GET", &latest_in("ParentId=lbad&"), answer(500, ""));
+        tv.answer(&latest_in("ParentId=ltv&"), r#"[{"Id":"s2","Name":"Patience","Type":"Series"}]"#);
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        let ids: Vec<&str> = items.iter().map(|it| it.id.as_str()).collect();
+        assert_eq!(ids, ["resume:e4", "lm", "latest:m1", "ltv", "latest:s2"]);
+        assert!(tv.logs().iter().any(|line| line == "warn: no row for library lbad: its newest could not be read"), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_library_left_out_of_the_newest_on_the_server_gets_no_row() {
+        let views = [library("lm", "Movies", "movies"), library("4f1c2a3b-0000-4000-8000-00000000abcd", "Kids", "movies"), library("ltv", "Shows", "tvshows")];
+        let tv = signed_in();
+        tv.answer(&format!("{JF}/Users/u1"), r#"{"Id":"u1","Configuration":{"LatestItemsExcludes":["4f1c2a3b00004000800000000000ABCD"]}}"#);
+        serve_refresh(&tv, "", "");
+        tv.answer(&format!("{JF}/Users/u1/Views"), &format!(r#"{{"Items":[{}]}}"#, views.join(",")));
+        tv.answer(&latest_in("ParentId=lm&"), "[]").answer(&latest_in("ParentId=ltv&"), "[]");
+        let items = Jellyfin::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect::<Vec<_>>(), ["lm", "ltv"]);
+        assert_eq!(latest_asked(&tv), [latest_in("ParentId=lm&"), latest_in("ParentId=ltv&")]);
+
+        // A sign-in brings the same setting with the user.
+        let auth: AuthResponse = serde_json::from_str(r#"{"AccessToken":"tok","User":{"Id":"u1","Configuration":{"LatestItemsExcludes":["lk"]}}}"#).unwrap();
+        assert_eq!(Session::keep(JF.into(), auth, "", "tv-1".into()).latest_excludes, ["lk"]);
+    }
+
+    #[test]
+    fn a_library_heading_fits_the_line_in_every_language() {
+        assert_eq!(library_title(" Movies "), "Recently added in Movies on Jellyfin");
+        assert_eq!(library_title("Twenty characters!!!"), "Recently added in Twenty characters!!! on Jellyfin");
+        let long = "Documentaries about the sea and its creatures";
+        assert_eq!(library_title(long), "Recently added in Documentaries about… on Jellyfin");
+        let tags: Vec<&str> = <Jellyfin as sdk::Plugin>::locales().iter().map(|(tag, _)| *tag).collect();
+        assert_eq!(tags.len(), 7);
+        for tag in tags {
+            let title = sdk::words::in_language(tag, &[<Jellyfin as sdk::Plugin>::locales()], || library_title(long));
+            assert!(title.chars().count() <= 60, "{tag}: {title}");
+            assert!(title.contains("Documentaries about…") && title.ends_with("Jellyfin") && !title.starts_with("Recently"), "{tag}: {title}");
+        }
+    }
+
+    #[test]
+    fn an_episode_found_by_search_has_no_year_of_its_own() {
+        let tv = signed_in();
+        tv.answer(&format!("{JF}/Users/u1"), "{}");
+        tv.answer(
+            &format!("{JF}/Users/u1/Items?searchTerm=bear&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo"),
+            &format!(r#"{{"Items":[{FIFTH},{{"Id":"s1","Name":"The Bear","Type":"Series","ProductionYear":2022}}]}}"#),
+        );
+        let found = Jellyfin::search("bear", 5).unwrap();
+        assert_eq!(found.iter().map(|it| (it.id.as_str(), it.year)).collect::<Vec<_>>(), [("latest:e5", None), ("latest:s1", Some(2022))]);
     }
 }
