@@ -16,9 +16,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -28,10 +26,13 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.lounge.design.LoungeTheme
 import tv.lounge.platform.AppNotification
 
@@ -95,7 +96,7 @@ class TopBarFocusTest {
         rule.waitForIdle()
     }
 
-    private fun assertFocusedButton(label: String) = rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(label)))
+    private fun assertFocusedButton(label: String) = rule.onNode(isFocused()).assert(hasContentDescription(label))
 
     @Test
     fun leftFromTheFirstButtonStaysInTheTopBar() {
@@ -192,7 +193,7 @@ class TopBarFocusTest {
         // It leaves when the network is back.
         offline.value = false
         rule.waitForIdle()
-        rule.onNode(hasText("No connection")).assertDoesNotExist()
+        rule.onNode(hasContentDescription("No connection")).assertDoesNotExist()
         press(Key.DirectionLeft)
         assertFocusedButton("TV controls")
     }
@@ -260,7 +261,26 @@ class TopBarFocusTest {
     @Test
     fun accessibilityServicesCanPressAButton() {
         showTopBar()
-        rule.onNode(hasAnyDescendant(hasText("Search")) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNode(hasContentDescription("Search") and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).performSemanticsAction(SemanticsActions.OnClick)
         rule.runOnIdle { assertEquals(1, searches) }
+    }
+
+    // Drawn with real text, so the widths are the TV's.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    fun onAFullBarTheNotificationsLabelKeepsToItsNumberAndSettingsKeepsItsWord() {
+        canListen = true
+        notices.value = NotificationsShown(listOf(notice("a"), notice("b"), notice("c")))
+        showTopBar()
+        fun width(name: String) = rule.onNode(hasContentDescription(name)).fetchSemanticsNode().size.width
+        val settings = width("Settings")
+        assertTrue(width("3 notifications") > settings)
+
+        soundThrough.value = "WH-1000XM4"
+        offline.value = true
+        rule.waitForIdle()
+        assertTrue(width("3 notifications") < settings)
+        assertEquals(settings, width("Settings"))
     }
 }

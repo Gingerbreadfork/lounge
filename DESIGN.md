@@ -345,8 +345,11 @@ On Tier A and B, the Stage artwork has three layers if the source provides them 
   6 px rise over 180 ms; nothing else announces a notification, and there is no sound. Listed
   are the messages other apps post that Android itself would show: not a state still going on,
   such as a download or a running service, not what is playing, which has its own chip, not a
-  group's summary, and not Lounge's own. On a full bar the playing title gives way first, down
-  to its ellipsis, so the clock is never pushed off.
+  group's summary, and not Lounge's own. On a full bar the buttons give way in turn until they
+  fit: the playing title is cut first, down to a short one; then this chip keeps to the bell and
+  its number; then one label after another goes and leaves its glyph, in the order the sound's
+  name, Search, Speak, Settings, TV guide, TV controls, No connection. No label wraps, and the
+  clock is never pushed off.
 - **No connection chip** (top bar, after the Notifications chip and before Settings): the
   struck-through network glyph and "No connection" in `meta`, in `dust` like its neighbours, since
   a TV kept off the network on purpose should not look broken. It appears once the TV has had no

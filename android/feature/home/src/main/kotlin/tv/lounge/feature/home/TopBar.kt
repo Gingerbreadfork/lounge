@@ -50,6 +50,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -159,9 +168,8 @@ fun TopBar(
                 modifier = Modifier.padding(start = 28.dp).clip(RoundedCornerShape(12.dp)).background(LoungeTheme.colors.curtain).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
-        // The buttons keep to the right. On a full bar the playing title is what gives way.
-        Row(Modifier.weight(1f).padding(start = 28.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.End)) {
-            TopBarButton(LoungeIcons.Search, stringResource(DesignR.string.common_search), onSearch, focus, focus.search)
+        BarButtons(Modifier.weight(1f).padding(start = 28.dp)) {
+            TopBarButton(LoungeIcons.Search, stringResource(DesignR.string.common_search), onSearch, focus, focus.search, gives = Gives.Search)
             if (onVoice != null) {
                 TopBarButton(
                     LoungeIcons.Mic,
@@ -170,11 +178,12 @@ fun TopBar(
                     focus,
                     focus.voice,
                     description = stringResource(if (askAi) R.string.ask_button_description else DesignR.string.common_search_by_voice),
+                    gives = Gives.Voice,
                 )
             }
-            if (showGuide) TopBarButton(LoungeIcons.Guide, stringResource(DesignR.string.common_tv_guide), onGuide, focus, focus.guide)
-            if (showTvControls && !kids) TopBarButton(LoungeIcons.Tv, stringResource(DesignR.string.common_tv_controls), onTvControls, focus, focus.tvControls)
-            if (nowPlaying != null) NowPlayingChip(nowPlaying, onNowPlaying, focus, Modifier.weight(1f, fill = false))
+            if (showGuide) TopBarButton(LoungeIcons.Guide, stringResource(DesignR.string.common_tv_guide), onGuide, focus, focus.guide, gives = Gives.Guide)
+            if (showTvControls && !kids) TopBarButton(LoungeIcons.Tv, stringResource(DesignR.string.common_tv_controls), onTvControls, focus, focus.tvControls, gives = Gives.TvControls)
+            if (nowPlaying != null) NowPlayingChip(nowPlaying, onNowPlaying, focus, Modifier.layoutId(Gives.Playing))
             if (notices.list.isNotEmpty() && !kids) {
                 TopBarButton(
                     icon = LoungeIcons.Bell,
@@ -184,6 +193,8 @@ fun TopBar(
                     requester = focus.notifications,
                     marked = notices.fresh > 0,
                     counts = true,
+                    short = notices.list.size.toString(),
+                    gives = Gives.Notifications,
                     description = NotificationWords.spoken(resources, notices.list.size, notices.fresh),
                     // Read as focus moves, not as composed: once the last notification has gone the
                     // chip is still here for a frame, and the bar must not hand focus back to it.
@@ -191,7 +202,7 @@ fun TopBar(
                 )
             }
             if (offline() && !kids) {
-                TopBarButton(LoungeIcons.NoNetwork, stringResource(R.string.top_bar_no_connection), onOffline, focus, focus.offline, takesFocus = offline)
+                TopBarButton(LoungeIcons.NoNetwork, stringResource(R.string.top_bar_no_connection), onOffline, focus, focus.offline, takesFocus = offline, gives = Gives.Offline)
             }
             soundThrough()?.takeIf { !kids }?.let { name ->
                 TopBarButton(
@@ -203,6 +214,7 @@ fun TopBar(
                     description = stringResource(R.string.top_bar_sound_through, name),
                     takesFocus = { soundThrough() != null },
                     narrow = true,
+                    gives = Gives.Sound,
                 )
             }
             // One button for both, so focus resting on it stays as the mode starts or ends.
@@ -213,6 +225,8 @@ fun TopBar(
                 focus,
                 focus.settings,
                 description = if (kids) stringResource(R.string.kids_grownups_description) else null,
+                // The way out of Kids mode keeps its words.
+                gives = if (kids) null else Gives.Settings,
             )
             if (showClock) {
                 Spacer(Modifier.width(12.dp))
@@ -240,6 +254,51 @@ private fun Mark(holiday: Holiday?, kids: Boolean) {
     }
 }
 
+/** The buttons that give way on a full bar, in the order they do. */
+private enum class Gives { Playing, Notifications, Sound, Search, Voice, Settings, Guide, TvControls, Offline }
+
+/**
+ * The bar's buttons in a row kept to the right. When they cannot all fit they give way in turn
+ * until they do: the playing title is cut, down to a short one, then the notifications label keeps
+ * to its number, then one label after another goes and leaves its glyph. The clock never gives way
+ * (DESIGN.md §7.1).
+ */
+@Composable
+private fun BarButtons(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gap = 28.dp.roundToPx()
+        val height = constraints.maxHeight
+        val widths = IntArray(measurables.size) { measurables[it].maxIntrinsicWidth(height) }
+        var over = widths.sum() + gap * (measurables.size - 1).coerceAtLeast(0) - constraints.maxWidth
+        for (which in Gives.entries) {
+            if (over <= 0) break
+            val i = measurables.indexOfFirst { it.layoutId == which }
+            if (i < 0) continue
+            // A title is cut by as much as is needed. A label goes whole.
+            val given = if (which == Gives.Playing) {
+                minOf(over, widths[i] - minOf(widths[i], PlayingFloor.roundToPx()))
+            } else {
+                widths[i] - measurables[i].minIntrinsicWidth(height)
+            }
+            widths[i] -= given
+            over -= given
+        }
+        val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints(maxWidth = widths[i], maxHeight = height)) }
+        val tallest = placeables.maxOfOrNull { it.height } ?: 0
+        layout(constraints.maxWidth, tallest) {
+            var x = constraints.maxWidth
+            for (placeable in placeables.asReversed()) {
+                x -= placeable.width
+                placeable.place(x, (tallest - placeable.height) / 2)
+                x -= gap
+            }
+        }
+    }
+}
+
+/** The least the playing title is cut to before anything else gives way. */
+private val PlayingFloor = 160.dp
+
 /** Where the sofa's seat meets its legs, as a fraction of the picture's height. */
 internal const val SEAT = 0.85f
 
@@ -247,7 +306,7 @@ internal const val SEAT = 0.85f
  * A top-bar button: glyph and label. Focus is a `curtainEdge` pill behind it with the tiles' rim,
  * the glyph in houselight, the full glow and a 1.04 scale, all read while drawing; the label does
  * not move. [marked] puts a `houselight` dot on the glyph's shoulder for something not yet seen,
- * and a label that [counts] swaps with a short rise when its number changes.
+ * and a label that [counts] swaps with a short rise when its number changes. A label never wraps.
  */
 @Composable
 private fun TopBarButton(
@@ -260,6 +319,10 @@ private fun TopBarButton(
     counts: Boolean = false,
     description: String? = null,
     takesFocus: () -> Boolean = { true },
+    /** Where the button stands among those that give way on a full bar, or null for one that never does. */
+    gives: Gives? = null,
+    /** What stays of the label once the button has given way: nothing, unless this says otherwise. */
+    short: String? = null,
     /** Keeps a label that is someone's own words, such as a device's name, to one short line. */
     narrow: Boolean = false,
 ) {
@@ -272,7 +335,7 @@ private fun TopBarButton(
     val lift = animateFloatAsState(if (focused) 1f else 0f, if (focused) motion.snap() else motion.settle(), label = "topBtnLift")
     val glow = animateFloatAsState(if (focused) visuals.glowAlpha else 0f, if (focused) motion.snap() else motion.settle(), label = "topBtnGlow")
     Row(
-        Modifier
+        (if (gives != null) Modifier.layoutId(gives) else Modifier)
             .focusRequester(requester)
             .graphicsLayer {
                 scaleX = scale.value
@@ -294,14 +357,14 @@ private fun TopBarButton(
             .tilePress(onClick, onClick)
             .focusProperties { canFocus = takesFocus() }
             .focusable()
-            .semantics(mergeDescendants = description != null) {
+            // Named here and not by its label, which is not drawn once the button has given way.
+            .semantics(mergeDescendants = true) {
                 role = Role.Button
-                if (description != null) contentDescription = description
+                contentDescription = description ?: label
             }
             .height(48.dp)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(
             icon,
@@ -310,14 +373,41 @@ private fun TopBarButton(
             modifier = Modifier.size(28.dp).then(if (marked) Modifier.unseenDot(colors.houselight) else Modifier),
         )
         val labelColor = if (focused) colors.limelight else colors.dust
-        if (counts) {
-            Swap(label, rise = 6.dp, durationMs = 180) { text -> Text(text, style = LoungeTheme.typography.meta, color = labelColor, maxLines = 1) }
-        } else if (narrow) {
-            Text(label, style = LoungeTheme.typography.meta, color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
-        } else {
-            Text(label, style = LoungeTheme.typography.meta, color = labelColor)
-        }
+        val style = LoungeTheme.typography.meta
+        val afterGlyph = Modifier.padding(start = 10.dp)
+        WholeOrShort(
+            whole = {
+                if (counts) {
+                    Swap(label, rise = 6.dp, durationMs = 180, modifier = afterGlyph) { text -> Text(text, style = style, color = labelColor, maxLines = 1, softWrap = false) }
+                } else if (narrow) {
+                    Text(label, style = style, color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = afterGlyph.widthIn(max = 200.dp))
+                } else {
+                    Text(label, style = style, color = labelColor, maxLines = 1, softWrap = false, modifier = afterGlyph)
+                }
+            },
+            short = { if (short != null) Text(short, style = style, color = labelColor, maxLines = 1, softWrap = false, modifier = afterGlyph) },
+        )
     }
+}
+
+/** Draws [whole] where it fits the width it is given, and [short] where it does not. */
+@Composable
+private fun WholeOrShort(whole: @Composable () -> Unit, short: @Composable () -> Unit) {
+    Layout({ Box { whole() }; Box { short() } }, measurePolicy = WholeOrShortPolicy)
+}
+
+/** Reports the whole form as the most it wants and the short form as the least it takes. */
+private object WholeOrShortPolicy : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val (whole, short) = measurables
+        val fits = whole.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth
+        val placeable = (if (fits) whole else short).measure(constraints.copy(minWidth = 0))
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int = measurables[0].maxIntrinsicWidth(height)
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int = measurables[1].maxIntrinsicWidth(height)
 }
 
 /**
