@@ -13,6 +13,8 @@ pub(crate) struct BuildIndex<'a> {
     airing: HashMap<i64, &'a Item>,
     previews: Vec<(i64, String, Vec<&'a Item>)>,
     plugin_names: HashMap<&'a str, &'a str>,
+    /// Gives the picture a plugin is known by, for one that has one.
+    plugin_icon: &'a dyn Fn(&str) -> Option<String>,
     habits: &'a HashMap<String, [u32; 24]>,
     /// What the Stage strip shows, in order, so Continue watching can start after it.
     stage: Vec<&'a Item>,
@@ -22,8 +24,9 @@ pub(crate) struct BuildIndex<'a> {
 }
 
 impl<'a> BuildIndex<'a> {
-    fn new(state: &'a State, now: i64) -> BuildIndex<'a> {
+    fn new(state: &'a State, now: i64, plugin_icon: &'a dyn Fn(&str) -> Option<String>) -> BuildIndex<'a> {
         BuildIndex {
+            plugin_icon,
             airing: state.graph.airing_index(now),
             previews: state.graph.preview_channels(),
             plugin_names: state.plugins.iter().map(|p| (p.id.as_str(), p.manifest.name.as_str())).collect(),
@@ -331,11 +334,17 @@ const ROW_TILES: usize = 60;
 /// keeps the eased pools.
 const GLOW_STOPS: usize = 25;
 
+#[cfg(test)]
 pub(crate) fn build(state: &State, config: &CoreConfig, utc_offset_minutes: i32) -> HomeSnapshot {
+    build_with(state, config, utc_offset_minutes, &|_| None)
+}
+
+/// The home as it stands, with `plugin_icon` giving the picture a plugin is known by.
+pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes: i32, plugin_icon: &dyn Fn(&str) -> Option<String>) -> HomeSnapshot {
     let graph = &state.graph;
     let now = now_ms();
     let hour_local = local_hour(now, utc_offset_minutes);
-    let index = BuildIndex::new(state, now);
+    let index = BuildIndex::new(state, now, plugin_icon);
     let every_app = graph.every_app();
     let mut rows = Vec::new();
     let mut hidden_rows = Vec::new();
@@ -1123,7 +1132,7 @@ fn spotlight_for(graph: &Graph, index: &BuildIndex, it: &Item, now: i64, hour_lo
     let mut source_icon = it.package().and_then(|pkg| graph.get(&format!("app:{pkg}"))).and_then(|app| app.artwork.logo.clone());
     if let Some(rest) = it.source.strip_prefix("plugin:") {
         source = Some(index.plugin_name(rest));
-        source_icon = None;
+        source_icon = (index.plugin_icon)(rest);
     }
     match it.kind {
         ItemKind::Channel => {
@@ -1601,6 +1610,25 @@ mod tests {
         let apps = snap.rows.iter().find(|r| r.id == "apps").unwrap();
         assert!(apps.tiles.iter().all(|t| t.id != "app:tv.a"));
         assert_eq!(apps.tiles.last().unwrap().subtitle.as_deref(), Some("2 apps"));
+    }
+
+    #[test]
+    fn the_stage_says_a_plugin_s_title_comes_from_it_with_its_icon() {
+        let plugin = crate::plugins::PluginEntry {
+            id: "tv.example.shelf".into(),
+            manifest: lounge_plugin_api::Manifest { id: "tv.example.shelf".into(), name: "Shelf".into(), ..Default::default() },
+            enabled: true,
+        };
+        let mut watching = Item::content("plugin:tv.example.shelf:ep", ItemKind::Resume, "plugin:tv.example.shelf", "An episode", DeepLink::None);
+        watching.last_used_ms = Some(now_ms() - 1_000);
+        let mut g = Graph::default();
+        g.replace_source("plugin:tv.example.shelf", vec![watching]);
+        let s = state(g, vec![plugin]);
+        let chip = |snap: HomeSnapshot| snap.stage.spotlights.into_iter().find(|spot| spot.source.as_deref() == Some("Shelf")).map(|spot| spot.source_icon_path);
+        let icon = |id: &str| (id == "tv.example.shelf").then(|| "/plugins/shelf/icon.png".to_string());
+        assert_eq!(chip(build_with(&s, &config(), 0, &icon)), Some(Some("/plugins/shelf/icon.png".into())));
+        // A plugin known by no picture is named alone.
+        assert_eq!(chip(build(&s, &config(), 0)), Some(None));
     }
 
     #[test]
