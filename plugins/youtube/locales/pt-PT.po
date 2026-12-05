@@ -186,6 +186,16 @@ msgstr "A Google não reconhece este Client ID. Verifique-o e confirme que o cli
 msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
 msgstr "O início de sessão foi recusado no telemóvel. Prima Atualizar agora para obter um novo código."
 
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Este projeto Google Cloud só permite o início de sessão a contas da própria organização. Mude o público para External ou use uma dessas contas e depois prima Pedir novo código."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "A organização desta conta Google não permite este início de sessão. Prima Pedir novo código e inicie sessão com outra conta Google."
+
 #: src/lib.rs
 msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
 msgstr "O YouTube não tem essa playlist, ou é privada e pertence a outra conta. Verifique a playlist nas definições do plugin."

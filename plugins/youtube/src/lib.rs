@@ -39,6 +39,8 @@ const MAX_FEEDS: usize = 40;
 const FETCH_BUDGET: usize = 60;
 /// Fetches kept back from feeds for the account's lists and a few pictures.
 const ART_RESERVE: usize = 12;
+/// Handles looked up in one refresh; the rest are learned over the next ones.
+const LOOKUPS: usize = 20;
 const ART_CHECKS: usize = 20;
 /// Pages of fifty subscriptions read, so a very long list does not use the refresh up.
 const MAX_SUB_PAGES: usize = 6;
@@ -148,7 +150,17 @@ impl sdk::Plugin for YouTube {
                     ..Default::default()
                 },
                 SettingSpec { key: "liked".into(), label: t!("Liked videos row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
-                SettingSpec { key: "per_source".into(), label: t!("Videos per channel"), kind: SettingKind::Number, required: false, help: None, default: Some("4".into()), ..Default::default() },
+                SettingSpec {
+                    key: "per_source".into(),
+                    label: t!("Videos per channel"),
+                    kind: SettingKind::Number,
+                    required: false,
+                    help: None,
+                    default: Some("4".into()),
+                    min: Some(1.0),
+                    max: Some(15.0),
+                    ..Default::default()
+                },
                 SettingSpec {
                     key: "days".into(),
                     // Translators: the label of a field that takes a number, which stands where the … is.
@@ -157,6 +169,8 @@ impl sdk::Plugin for YouTube {
                     required: false,
                     help: Some(t!("0 shows the feed's newest videos whatever their age.")),
                     default: Some("30".into()),
+                    min: Some(0.0),
+                    max: Some(3_650.0),
                     ..Default::default()
                 },
                 SettingSpec { key: "shorts".into(), label: t!("Include Shorts"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
@@ -205,10 +219,14 @@ impl sdk::Plugin for YouTube {
         let mut waiting: Vec<String> = Vec::new();
         let mut videos = Vec::new();
         let mut failures = Vec::new();
-        let sources = resolve_named(sources, &mut budget, &mut failures);
+        let sources = resolve_named(sources, reserve, &mut budget, &mut failures);
         let (first, rest) = sources.split_at(sources.len().min(MAX_FEEDS));
+        let mut unread = 0;
         for (i, source) in first.iter().enumerate() {
-            budget.spend();
+            if budget.left() <= reserve || !budget.spend() {
+                unread += 1;
+                continue;
+            }
             // The feeds still to come and the account's lists keep their fetches.
             let keep_back = first.len() - i - 1 + reserve;
             match source_videos(source, per_source, shorts, &upcoming, keep_back, &mut budget) {
@@ -221,6 +239,9 @@ impl sdk::Plugin for YouTube {
                 }
                 Err(e) => failures.push((source.label(), e)),
             }
+        }
+        if unread > 0 {
+            failures.push((format!("{unread} feeds left unread"), host::BUDGET_SPENT.to_string()));
         }
 
         // A long list's later entries and the account's subscriptions are read a few at a time.
@@ -248,7 +269,7 @@ impl sdk::Plugin for YouTube {
         followed.retain(|f| seen.insert(f.key.clone()));
         if !followed.is_empty() || !cache.channels.is_empty() {
             cache.refresh(&followed, ctx.now_ms, shorts, &upcoming, reserve, &mut budget);
-            cache.save();
+            cache.save(ctx.now_ms);
         }
         for channel in cache.channels.values() {
             waiting.extend(channel.videos.iter().filter(|v| wanted(v) && upcoming(v)).map(|v| v.id.clone()));
@@ -575,6 +596,14 @@ struct Token {
     expires_ms: i64,
 }
 
+/// Kept under the code's key once Google refused the account, so a refresh asks again only
+/// after "Get a new code" deletes it or the Client ID changes.
+#[derive(Serialize, Deserialize)]
+struct Refused {
+    refused: String,
+    client_id: String,
+}
+
 #[derive(Serialize, Deserialize)]
 struct Device {
     device_code: String,
@@ -628,14 +657,12 @@ impl Account {
         let token = match saved {
             Some(t) if t.expires_ms - now_ms > 5 * MINUTE_MS => t,
             Some(t) => {
-                budget.spend();
-                match renew(&client_id, &secret, &t, now_ms) {
+                match renew(&client_id, &secret, &t, now_ms, budget) {
                     Ok(t) => t,
                     Err(Refusal::Refused(why)) => {
                         sdk::warn!("Google refused to renew the sign-in ({why}); signing in again");
                         host::kv_delete(TOKEN_KEY);
-                        budget.spend();
-                        device_step(&client_id, &secret, now_ms)?
+                        device_step(&client_id, &secret, now_ms, budget)?
                     }
                     Err(Refusal::Failed(e)) if t.expires_ms > now_ms => {
                         sdk::warn!("could not renew the sign-in ({e}); using the current one");
@@ -647,10 +674,7 @@ impl Account {
                     }
                 }
             }
-            None => {
-                budget.spend();
-                device_step(&client_id, &secret, now_ms)?
-            }
+            None => device_step(&client_id, &secret, now_ms, budget)?,
         };
         Ok(Some(Client { token: token.access }))
     }
@@ -668,7 +692,10 @@ enum Refusal {
     Failed(String),
 }
 
-fn post_form(url: &str, fields: &[(&str, &str)]) -> Result<(u16, String), String> {
+fn post_form(url: &str, fields: &[(&str, &str)], budget: &mut Budget) -> Result<(u16, String), String> {
+    if !budget.spend() {
+        return Err(host::BUDGET_SPENT.into());
+    }
     let body = fields.iter().map(|(k, v)| format!("{}={}", url_encode(k), url_encode(v))).collect::<Vec<_>>().join("&");
     let req = HttpRequest {
         method: "POST".into(),
@@ -699,10 +726,14 @@ const UNKNOWN_CLIENT: &str = mark!("Google does not know this Client ID. Check i
 /// The token once the code has been entered, so the refresh goes on with it, or else the
 /// sentence the plugin's page shows meanwhile. One poll per refresh is all the host's rhythm
 /// allows, and Google's codes last long enough for that.
-fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, String> {
+fn device_step(client_id: &str, secret: &str, now_ms: i64, budget: &mut Budget) -> Result<Token, String> {
+    let refused: Option<Refused> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok());
+    if let Some(r) = refused.filter(|r| r.client_id == client_id) {
+        return Err(refused_account(&r.refused));
+    }
     let pending: Option<Device> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms);
     if let Some(d) = pending {
-        let (status, body) = post_form(TOKEN_URL, &[("client_id", client_id), ("client_secret", secret), ("device_code", &d.device_code), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")])?;
+        let (status, body) = post_form(TOKEN_URL, &[("client_id", client_id), ("client_secret", secret), ("device_code", &d.device_code), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")], budget)?;
         if (200..300).contains(&status) {
             let t: TokenAnswer = serde_json::from_str(&body).map_err(|e| {
                 sdk::warn!("unexpected token answer: {e}");
@@ -724,13 +755,25 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, Stri
             }
             // Google gave this Client ID its code, so it is the secret it does not take.
             "invalid_client" => return Err(sdk::tr(REFUSED_SECRET)),
-            _ => {
-                sdk::warn!("the sign-in code is no longer good: HTTP {status} {} {}", e.error, e.error_description);
+            // Rules of the account's or the project's organisation, which no wait changes.
+            "admin_policy_enforced" | "org_internal" => {
+                sdk::warn!("Google refused the account: {} {}", e.error, e.error_description);
+                let said = refused_account(&e.error);
+                host::kv_set(DEVICE_KEY, &serde_json::to_vec(&Refused { refused: e.error, client_id: client_id.into() }).unwrap_or_default());
+                return Err(said);
+            }
+            "expired_token" | "invalid_grant" => {
+                sdk::info!("the sign-in code is no longer good ({}); asking for a new one", e.error);
                 host::kv_delete(DEVICE_KEY);
+            }
+            // Anything else may pass, and the person may be typing the code in.
+            _ => {
+                sdk::warn!("HTTP {status} while waiting for the sign-in: {} {}; keeping the code", e.error, e.error_description);
+                return Err(instruction(&d));
             }
         }
     }
-    let (status, body) = post_form(DEVICE_CODE_URL, &[("client_id", client_id), ("scope", SCOPE)])?;
+    let (status, body) = post_form(DEVICE_CODE_URL, &[("client_id", client_id), ("scope", SCOPE)], budget)?;
     if !(200..300).contains(&status) {
         let e = oauth_error(&body);
         sdk::warn!("HTTP {status} when asked for a sign-in code: {} {}", e.error, e.error_description);
@@ -745,15 +788,28 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, Stri
     Err(instruction(&d))
 }
 
+/// Why Google keeps the account out, for `org_internal` or `admin_policy_enforced`. The page's
+/// button for a new code starts over.
+fn refused_account(error: &str) -> String {
+    let say = if error == "org_internal" {
+        // Translators: "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+        t!("This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code.")
+    } else {
+        // Translators: "Get a new code" is the button on the plugin's page that starts the sign-in over.
+        t!("This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account.")
+    };
+    sdk::ask(sdk::Ask { say, code_key: Some(DEVICE_KEY.into()), ..Default::default() })
+}
+
 fn instruction(d: &Device) -> String {
     sdk::sign_in_kept(&d.verification_url, &d.user_code, DEVICE_KEY)
 }
 
-fn renew(client_id: &str, secret: &str, old: &Token, now_ms: i64) -> Result<Token, Refusal> {
+fn renew(client_id: &str, secret: &str, old: &Token, now_ms: i64, budget: &mut Budget) -> Result<Token, Refusal> {
     if old.refresh.is_empty() {
         return Err(Refusal::Refused("no refresh token".into()));
     }
-    let (status, body) = post_form(TOKEN_URL, &[("client_id", client_id), ("client_secret", secret), ("refresh_token", &old.refresh), ("grant_type", "refresh_token")]).map_err(Refusal::Failed)?;
+    let (status, body) = post_form(TOKEN_URL, &[("client_id", client_id), ("client_secret", secret), ("refresh_token", &old.refresh), ("grant_type", "refresh_token")], budget).map_err(Refusal::Failed)?;
     if (200..300).contains(&status) {
         let t: TokenAnswer = serde_json::from_str(&body).map_err(|e| Refusal::Failed(e.to_string()))?;
         return Ok(save_token(t, &old.refresh, now_ms));
@@ -1515,8 +1571,8 @@ impl SubsCache {
         host::kv_get(SUBS_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default()
     }
 
-    fn save(&self) {
-        match self.fitted() {
+    fn save(&self, now_ms: i64) {
+        match self.fitted(now_ms) {
             Some(json) => host::kv_set(SUBS_KEY, &json),
             None => {
                 sdk::warn!("too many channels to remember between refreshes; starting over");
@@ -1528,7 +1584,7 @@ impl SubsCache {
     /// The cache as it fits the store: with fewer videos a feed, and then with none for the
     /// feeds read longest ago. Every feed keeps its entry, so each still gets its turn and its
     /// videos come back when it is read again.
-    fn fitted(&self) -> Option<Vec<u8>> {
+    fn fitted(&self, now_ms: i64) -> Option<Vec<u8>> {
         let mut trimmed = SubsCache { channels: self.channels.clone() };
         let fits = |cache: &SubsCache| serde_json::to_vec(cache).ok().filter(|json| json.len() <= CACHE_BYTES);
         for per_channel in [STORED_PER_CHANNEL, 3, 2, 1] {
@@ -1539,7 +1595,8 @@ impl SubsCache {
                 return Some(json);
             }
         }
-        let mut oldest: Vec<(i64, String)> = trimmed.channels.iter().map(|(key, c)| (c.fetched_ms, key.clone())).collect();
+        // A time noted while the clock was ahead counts as never read.
+        let mut oldest: Vec<(i64, String)> = trimmed.channels.iter().map(|(key, c)| (if c.fetched_ms > now_ms { 0 } else { c.fetched_ms }, key.clone())).collect();
         oldest.sort();
         for batch in oldest.chunks(oldest.len().div_ceil(8).max(1)) {
             for (_, key) in batch {
@@ -1700,11 +1757,12 @@ fn page_url(name: &str) -> String {
 }
 
 /// Turns channels named by a handle or an old-style link into channel ids from the channel's own
-/// page, each looked up once and remembered. One that cannot be found this time is left out and
-/// said so.
-fn resolve_named(sources: Vec<Source>, budget: &mut Budget, failures: &mut Vec<(String, String)>) -> Vec<Source> {
+/// page, each looked up once and remembered. A refresh looks up at most `LOOKUPS` and keeps
+/// `reserve` fetches back; a channel not found this time is left out and said so.
+fn resolve_named(sources: Vec<Source>, reserve: usize, budget: &mut Budget, failures: &mut Vec<(String, String)>) -> Vec<Source> {
     let mut known: BTreeMap<String, String> = host::kv_get_string(HANDLES_KEY).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
     let mut learned = false;
+    let (mut looked_up, mut waiting) = (0, 0);
     let mut out = Vec::new();
     for source in sources {
         let Source::Named(name) = source else {
@@ -1715,10 +1773,11 @@ fn resolve_named(sources: Vec<Source>, budget: &mut Budget, failures: &mut Vec<(
             out.push(Source::Channel(id.clone()));
             continue;
         }
-        if !budget.spend() {
-            failures.push((format!("channel {name}"), host::BUDGET_SPENT.to_string()));
+        if looked_up == LOOKUPS || budget.left() <= reserve || !budget.spend() {
+            waiting += 1;
             continue;
         }
+        looked_up += 1;
         match channel_page_id(&name) {
             Ok(id) => {
                 known.insert(name, id.clone());
@@ -1727,6 +1786,9 @@ fn resolve_named(sources: Vec<Source>, budget: &mut Budget, failures: &mut Vec<(
             }
             Err(e) => failures.push((format!("channel {name}"), e)),
         }
+    }
+    if waiting > 0 {
+        failures.push((format!("{waiting} channels left to look up"), host::BUDGET_SPENT.to_string()));
     }
     if learned {
         host::kv_set(HANDLES_KEY, serde_json::to_string(&known).unwrap_or_default().as_bytes());
@@ -1972,7 +2034,7 @@ mod tests {
     fn a_handle_that_cannot_be_looked_up_is_reported_not_fatal() {
         let mut budget = Budget::new(1);
         let mut failures = Vec::new();
-        let sources = resolve_named(vec![Source::Named("@one".into()), Source::Channel("UCx".into()), Source::Named("@two".into())], &mut budget, &mut failures);
+        let sources = resolve_named(vec![Source::Named("@one".into()), Source::Channel("UCx".into()), Source::Named("@two".into())], 0, &mut budget, &mut failures);
         assert_eq!(sources, vec![Source::Channel("UCx".into())]);
         assert_eq!(budget.left(), 0);
         assert_eq!(failures.len(), 2);
@@ -2080,7 +2142,7 @@ mod tests {
         for n in 0..1_200usize {
             cache.channels.insert(format!("UC{n:022}"), CachedChannel { title: format!("channel UC{n:022}"), fetched_ms: n as i64, attempted_ms: n as i64, videos: vec![video(n); 3] });
         }
-        let json = cache.fitted().unwrap();
+        let json = cache.fitted(1_200).unwrap();
         assert!(json.len() <= CACHE_BYTES);
         let kept: SubsCache = serde_json::from_slice(&json).unwrap();
         // Every feed keeps its place in the turn; the ones read last keep their videos.
@@ -2652,6 +2714,166 @@ mod tests {
                 assert_eq!(made.iter().filter(|r| r.url.contains("/playlistItems?")).count(), if on { PLAYLIST_READS } else { 0 });
             }
         }
+    }
+
+    fn google(status: u16, body: &str) -> sdk::HttpResponse {
+        sdk::HttpResponse { status, body: body.into(), ..Default::default() }
+    }
+
+    const NEW_CODE: &str = r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_in":1800,"interval":5}"#;
+
+    #[test]
+    fn a_passing_error_while_the_code_is_typed_keeps_the_code() {
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("subscriptions", "false");
+        tv.answer_with("POST", DEVICE_CODE_URL, google(200, NEW_CODE));
+        tv.answer_with("POST", TOKEN_URL, google(428, r#"{"error":"authorization_pending","error_description":"Precondition Required"}"#))
+            .answer_with("POST", TOKEN_URL, google(503, "Service Unavailable"))
+            .answer_with("POST", TOKEN_URL, google(200, r#"{"access_token":"ya29.a","expires_in":3599,"refresh_token":"1//0g"}"#));
+        tv.answer(LISTING, &listing(&[("PL1", 2)]));
+        let refresh = |n: i64| <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * MINUTE_MS, ..Default::default() });
+        let code = "Sign in: on your phone open www.google.com/device and enter ABCD-EFGH, then press Refresh now here.";
+        // A code, then Google waiting for it, then a server error: the same code each time.
+        for n in 0..3 {
+            assert_eq!(refresh(n).err().as_deref(), Some(code));
+        }
+        assert_eq!(tv.requests().iter().filter(|r| r.url == DEVICE_CODE_URL).count(), 1);
+        // The code entered, the refresh goes on signed in.
+        let items = refresh(3).unwrap();
+        assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL1"]);
+        assert_eq!(tv.requests().iter().filter(|r| r.url == DEVICE_CODE_URL).count(), 1);
+        assert_eq!(tv.kept(DEVICE_KEY), None);
+        assert!(tv.kept(TOKEN_KEY).is_some());
+    }
+
+    #[test]
+    fn a_code_google_no_longer_takes_is_replaced() {
+        for (status, error) in [(400, "expired_token"), (400, "invalid_grant"), (403, "access_denied")] {
+            let tv = sdk::testing::Host::of::<YouTube>();
+            tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret");
+            tv.keep(DEVICE_KEY, r#"{"device_code":"old","user_code":"OLD-CODE","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
+            tv.answer_with("POST", TOKEN_URL, google(status, &format!(r#"{{"error":"{error}"}}"#)));
+            tv.answer_with("POST", DEVICE_CODE_URL, google(200, NEW_CODE));
+            let said = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap_err();
+            assert!(!said.contains("OLD-CODE"), "{error}: {said}");
+            assert!(tv.kept(DEVICE_KEY).is_none_or(|kept| !String::from_utf8_lossy(&kept).contains("OLD-CODE")), "{error}");
+        }
+    }
+
+    #[test]
+    fn many_handles_to_look_up_keep_the_refresh_within_its_fetches() {
+        let tv = sdk::testing::Host::of::<YouTube>();
+        let handles: Vec<String> = (0..50).map(|n| format!("@maker{n}")).collect();
+        let channels: Vec<String> = (0..30).map(|n| format!("UC{n:022}")).collect();
+        tv.set("channels", &handles.iter().chain(&channels).cloned().collect::<Vec<_>>().join("\n")).set("days", "0");
+        for (n, handle) in handles.iter().enumerate() {
+            let id = format!("UCh{n:021}");
+            tv.answer(&page_url(handle), &format!(r#"<link rel="canonical" href="https://www.youtube.com/channel/{id}">"#));
+            tv.answer(&Source::Channel(id).feed_url(), FEED);
+        }
+        for id in &channels {
+            tv.answer(&Source::Channel(id.clone()).feed_url(), FEED);
+        }
+        for n in 0..3 {
+            let before = tv.requests().len();
+            let _ = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * 15 * MINUTE_MS, ..Default::default() });
+            let made = tv.requests().len() - before;
+            assert!(made <= FETCH_BUDGET, "refresh {n}: {made} fetches");
+        }
+        let learned: BTreeMap<String, String> = serde_json::from_slice(&tv.kept(HANDLES_KEY).unwrap()).unwrap();
+        assert_eq!(learned.len(), handles.len());
+    }
+
+    #[test]
+    fn handles_to_look_up_leave_the_account_its_lists() {
+        let tv = signed_in();
+        let handles: Vec<String> = (0..80).map(|n| format!("@maker{n}")).collect();
+        tv.set("channels", &handles.join("\n")).set("days", "0");
+        for (n, handle) in handles.iter().enumerate() {
+            let id = format!("UCh{n:021}");
+            tv.answer(&page_url(handle), &format!(r#"<link rel="canonical" href="https://www.youtube.com/channel/{id}">"#));
+            tv.answer(&Source::Channel(id).feed_url(), FEED);
+        }
+        tv.answer(LISTING, &listing(&[("PL1", 2)]));
+        for n in 0..4 {
+            let before = tv.requests().len();
+            let items = refresh_at(n);
+            let made = &tv.requests()[before..];
+            assert!(made.len() <= FETCH_BUDGET, "refresh {n}: {} fetches", made.len());
+            assert_eq!(tiles_of(&items, "playlists"), ["playlist:PL1"], "refresh {n}");
+            assert!(tiles_of(&items, "new").len() > 0, "refresh {n}");
+        }
+        let learned: BTreeMap<String, String> = serde_json::from_slice(&tv.kept(HANDLES_KEY).unwrap()).unwrap();
+        assert_eq!(learned.len(), handles.len());
+        // What was not read is said once, not once a feed.
+        assert!(tv.logs().iter().filter(|line| line.contains(host::BUDGET_SPENT)).count() <= 2 * 4, "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn an_account_its_organisation_keeps_out_waits_for_another() {
+        for error in ["admin_policy_enforced", "org_internal"] {
+            let tv = sdk::testing::Host::of::<YouTube>();
+            tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret");
+            tv.keep(DEVICE_KEY, r#"{"device_code":"old","user_code":"OLD-CODE","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
+            tv.answer_with("POST", TOKEN_URL, google(403, &format!(r#"{{"error":"{error}"}}"#)));
+            tv.answer_with("POST", DEVICE_CODE_URL, google(200, NEW_CODE));
+            let refresh = |n: i64| <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * MINUTE_MS, ..Default::default() }).unwrap_err();
+            let refused = if error == "org_internal" {
+                "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+            } else {
+                "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+            };
+            // Refused, and said so on every refresh after without asking Google again.
+            for n in 0..3 {
+                assert_eq!(refresh(n), refused, "{error}");
+            }
+            assert_eq!(tv.requests().len(), 1, "{error}");
+            // The page's "Get a new code" deletes the code's key, and a code comes for another account.
+            host::kv_delete(DEVICE_KEY);
+            assert!(refresh(3).contains("ABCD-EFGH"), "{error}");
+            assert_eq!(tv.requests().iter().filter(|r| r.url == DEVICE_CODE_URL).count(), 1, "{error}");
+        }
+    }
+
+    #[test]
+    fn another_client_id_after_a_refusal_asks_for_a_code() {
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret");
+        tv.keep(DEVICE_KEY, r#"{"device_code":"old","user_code":"OLD-CODE","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
+        tv.answer_with("POST", TOKEN_URL, google(403, r#"{"error":"org_internal"}"#));
+        tv.answer_with("POST", DEVICE_CODE_URL, google(200, NEW_CODE));
+        assert!(<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap_err().contains("organisation"));
+        tv.set("client_id", "other.apps.googleusercontent.com");
+        assert!(<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap_err().contains("ABCD-EFGH"));
+    }
+
+    #[test]
+    fn the_numbers_are_bounded_where_they_are_typed() {
+        let manifest = <YouTube as sdk::Plugin>::manifest();
+        let bounds = |key: &str| manifest.settings.iter().find(|s| s.key == key).map(|s| (s.min, s.max, s.default.clone()));
+        assert_eq!(bounds("per_source"), Some((Some(1.0), Some(15.0), Some("4".into()))));
+        assert_eq!(bounds("days"), Some((Some(0.0), Some(3_650.0), Some("30".into()))));
+        // A Lounge that does not know the bounds hands the number over as typed.
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("channels", "UCBJycsmduvYEL83R_U4JriQ").set("per_source", "99").set("days", "-5");
+        tv.answer("https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ", FEED);
+        let items = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap();
+        // Days below 0 read as 0, every age, and the two long videos are shown.
+        assert_eq!(tiles_of(&items, "new"), ["video:scwlR0QHGOk", "video:abc123DEF45"]);
+    }
+
+    #[test]
+    fn a_feed_noted_while_the_clock_was_ahead_sheds_its_videos_first() {
+        let video = |n: usize| Video { id: format!("vid{n:08}"), title: "A video with a title of ordinary length, as most have".into(), channel: format!("Channel number {n}"), published_ms: 1_794_000_000_000, short: false };
+        let mut cache = SubsCache::default();
+        for n in 0..1_200usize {
+            cache.channels.insert(format!("UC{n:022}"), CachedChannel { title: format!("channel UC{n:022}"), fetched_ms: 1_000 + n as i64, attempted_ms: 1_000 + n as i64, videos: vec![video(n); 3] });
+        }
+        let ahead = format!("UC{:022}", 1_100);
+        cache.channels.get_mut(&ahead).unwrap().fetched_ms = 9_000_000_000_000;
+        let kept: SubsCache = serde_json::from_slice(&cache.fitted(1_000_000).unwrap()).unwrap();
+        assert!(kept.channels[&ahead].videos.is_empty());
+        assert_eq!(kept.channels[&format!("UC{:022}", 1_101)].videos.len(), 1);
     }
 
     #[test]
