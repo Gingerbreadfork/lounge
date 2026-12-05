@@ -97,6 +97,8 @@ export type Plugin = {
   fetchHosts: string[]; selfSignedServers: boolean; enabled: boolean; builtIn: boolean; configured: boolean; refreshMinutes: number;
   /** Whether it is told what the person marks as watched or hides among its items. */
   told?: boolean;
+  /** Its own icon, or that of an app on the TV it is for, as a file the TV serves. */
+  iconPath?: string | null;
   /** Set for a plugin that follows things at home by the second; 0 otherwise. */
   refreshSeconds?: number;
   lastRefreshMs?: number | null; lastError?: string | null; ask?: PluginAsk | null; items: number; settings: PluginSetting[];

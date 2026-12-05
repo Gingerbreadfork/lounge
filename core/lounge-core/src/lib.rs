@@ -341,8 +341,9 @@ pub struct PluginInfo {
     #[serde(default)]
     #[uniffi(default = false)]
     pub told: bool,
-    /// The plugin's own icon as a PNG file on the TV, for one whose manifest carries an icon.
-    #[serde(skip_serializing)]
+    /// The picture the plugin is known by, as a file on the TV: its own icon, or that of an
+    /// app on the TV it is for.
+    #[serde(default)]
     #[uniffi(default = None)]
     pub icon_path: Option<String>,
     /// Whether a refresh of the plugin is waiting or running. While it is, what the last one
@@ -1295,7 +1296,7 @@ impl Core {
         self.count();
         engine::wait_for_graph(&self.inner);
         let state = self.inner.state.lock();
-        engine::continue_sources(&state)
+        engine::continue_sources(&state, &self.inner.plugins)
     }
 
     /// Preview channels other apps publish, with whether each is shown as a row.

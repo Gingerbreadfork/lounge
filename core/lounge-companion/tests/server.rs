@@ -156,6 +156,9 @@ impl CompanionActions for Fake {
     fn art_roots(&self) -> Vec<PathBuf> {
         vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")]
     }
+    fn is_plugin_icon(&self, file: &std::path::Path) -> bool {
+        file.ends_with("src/server.rs")
+    }
     fn temp_dir(&self) -> PathBuf {
         std::env::temp_dir()
     }
@@ -238,7 +241,12 @@ fn forget(port: u16, host: &str, token: &str) {
 
 /// A request for one of the fake's artwork files: this test file itself.
 fn art_request(host: &str) -> String {
-    let path: String = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/server.rs")
+    file_request(host, "tests/server.rs")
+}
+
+/// A request for a file of this crate as a picture.
+fn file_request(host: &str, file: &str) -> String {
+    let path: String = format!("{}/{file}", env!("CARGO_MANIFEST_DIR"))
         .bytes()
         .map(|b| if b.is_ascii_alphanumeric() || b"/._-".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
         .collect();
@@ -295,6 +303,11 @@ fn the_cookie_is_a_key_of_its_own() {
     let art = art_request(&host);
     assert_eq!(send(port, &format!("{art}Cookie: lounge_session={session}\r\n\r\n")).0, 200);
     assert_eq!(send(port, &format!("{art}Cookie: lounge_session={token}\r\n\r\n")).0, 401);
+    // A file outside the artwork folders is served only when the TV says it is a plugin's icon.
+    let cookie = format!("Cookie: lounge_session={session}\r\n\r\n");
+    assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "src/server.rs"))).0, 200);
+    assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "src/lib.rs"))).0, 403);
+    assert_eq!(send(port, &format!("{}{cookie}", file_request(&host, "tests/../src/lib.rs"))).0, 403);
 
     // Nothing the token unlocks takes the cookie's value, as a cookie or as a token.
     assert_eq!(send(port, &format!("GET /api/state HTTP/1.1\r\nHost: {host}\r\nCookie: lounge_session={session}\r\n\r\n")).0, 401);

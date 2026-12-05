@@ -985,7 +985,9 @@ async fn art(State(app): State<Shared>, Query(q): Query<ArtQuery>) -> Result<Res
             break;
         }
     }
-    if !inside {
+    // Only the launcher knows a plugin's icon, and asking it may wait on what it is doing.
+    let asked = canonical.clone();
+    if !inside && !on_core(&app, move |a| a.is_plugin_icon(&asked)).await? {
         return Err(ApiError(StatusCode::FORBIDDEN, "not an artwork file".into()));
     }
     let bytes = tokio::fs::read(&canonical).await.map_err(|_| ApiError(StatusCode::NOT_FOUND, "no such image".into()))?;

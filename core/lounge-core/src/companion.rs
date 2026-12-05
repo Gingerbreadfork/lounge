@@ -234,7 +234,7 @@ fn layout_doc(inner: &Inner) -> LayoutDoc {
         stage_items: l.stage_pins.iter().map(|id| named(engine::item_ref(graph, id))).collect(),
         recent_apps: l.recent_apps,
         muted_providers: l.muted_providers.iter().cloned().collect(),
-        continue_sources: engine::continue_sources(&state).into_iter().map(|s| SourceRef { id: s.id, title: s.title, icon_path: s.icon_path, count: s.count, shown: s.shown }).collect(),
+        continue_sources: engine::continue_sources(&state, &inner.plugins).into_iter().map(|s| SourceRef { id: s.id, title: s.title, icon_path: s.icon_path, count: s.count, shown: s.shown }).collect(),
         dismissed_notices: l.dismissed_notices.iter().cloned().collect(),
         groups: l.groups.iter().map(|g| GroupRef { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect(),
         renamed_apps: l.app_names.keys().filter_map(|p| graph.own_app_name(p).map(|own| (p.clone(), own.to_string()))).collect(),
@@ -727,6 +727,12 @@ impl CompanionActions for CoreActions {
         Ok(())
     }
 
+    fn is_plugin_icon(&self, file: &Path) -> bool {
+        let Ok(inner) = self.inner() else { return false };
+        let installed: Vec<String> = inner.state.lock().plugins.iter().map(|p| p.id.clone()).collect();
+        installed.iter().filter_map(|id| inner.plugins.icon_path(id)).any(|icon| std::fs::canonicalize(icon).is_ok_and(|icon| icon == file))
+    }
+
     fn art_roots(&self) -> Vec<PathBuf> {
         let Ok(inner) = self.inner() else { return Vec::new() };
         let cache = PathBuf::from(&inner.config.cache_dir);
@@ -1169,6 +1175,57 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(15));
         }
         assert!(core.continue_sources().contains(&crate::SourceInfo { id: "tv.gone".into(), title: "gone".into(), icon_path: None, count: 0, shown: false }));
+    }
+
+    #[test]
+    fn a_plugin_is_known_by_its_icon_on_the_phone_and_as_a_source() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+        put_apps(&core, &[("tv.plex", true)]);
+        // One plugin with an icon of its own, one for an app on the TV, and one with neither.
+        let own_dir = core.inner.plugins.plugin_dir("tv.example.own").unwrap();
+        std::fs::create_dir_all(&own_dir).unwrap();
+        let own_icon = own_dir.join("icon-0123456789abcdef.png");
+        std::fs::write(&own_icon, b"\x89PNG a picture").unwrap();
+        std::fs::write(own_dir.join("plugin.wasm"), b"a module").unwrap();
+        {
+            let mut state = core.inner.state.lock();
+            let plex = state.graph.get("app:tv.plex").cloned().unwrap();
+            state.graph.replace_source(&plex.source.clone(), vec![lounge_graph::Item { artwork: lounge_graph::Artwork { logo: Some("/art/plex.png".into()), ..plex.artwork.clone() }, ..plex }]);
+            for (id, for_apps) in [("tv.example.own", vec![]), ("tv.example.forplex", vec!["tv.absent".to_string(), "tv.plex".to_string()]), ("tv.example.bare", vec![])] {
+                let manifest = lounge_plugin_api::Manifest { id: id.into(), name: id.rsplit('.').next().unwrap().into(), version: "1".into(), for_apps, ..Default::default() };
+                let row = lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: None, last_error: None, last_success_ms: None };
+                state.store.plugin_upsert(&row).unwrap();
+                let source = format!("plugin:{id}");
+                let mut watching = lounge_graph::Item::content(&format!("{source}:ep"), lounge_graph::ItemKind::Resume, &source, "An episode", lounge_graph::DeepLink::None);
+                watching.last_used_ms = Some(10);
+                state.graph.replace_source(&source, vec![watching]);
+            }
+            let rows = state.store.plugins().unwrap();
+            state.plugins = plugins::entries_from_rows(&rows);
+        }
+        let own = own_icon.to_string_lossy().into_owned();
+        let expected = [("bare", None), ("forplex", Some("/art/plex.png")), ("own", Some(own.as_str()))];
+        let mut listed: Vec<(String, Option<String>)> = core.plugins().into_iter().map(|p| (p.name, p.icon_path)).collect();
+        listed.sort();
+        assert_eq!(listed.iter().map(|(name, icon)| (name.as_str(), icon.as_deref())).collect::<Vec<_>>(), expected);
+        let mut sources: Vec<(String, Option<String>)> = core.continue_sources().into_iter().map(|s| (s.title, s.icon_path)).collect();
+        sources.sort();
+        assert_eq!(sources.iter().map(|(name, icon)| (name.as_str(), icon.as_deref())).collect::<Vec<_>>(), expected);
+
+        // The phone is told where the icon is and may fetch that file, and no other in the folder.
+        let sent: serde_json::Value = serde_json::from_str(&actions.plugins_json()).unwrap();
+        assert!(sent.as_array().unwrap().iter().any(|p| p["id"] == "tv.example.own" && p["iconPath"] == own.as_str()), "{sent}");
+        let real = |file: &Path| std::fs::canonicalize(file).unwrap();
+        assert!(actions.is_plugin_icon(&real(&own_icon)));
+        assert!(!actions.is_plugin_icon(&real(&own_dir.join("plugin.wasm"))));
+        assert!(!actions.is_plugin_icon(&real(dir.path())));
+        // An icon in the folder of a plugin that is not installed is not served.
+        let stray = core.inner.plugins.plugin_dir("tv.example.stray").unwrap();
+        std::fs::create_dir_all(&stray).unwrap();
+        std::fs::write(stray.join("icon-0123456789abcdef.png"), b"\x89PNG a picture").unwrap();
+        assert!(!actions.is_plugin_icon(&real(&stray.join("icon-0123456789abcdef.png"))));
     }
 
     #[test]

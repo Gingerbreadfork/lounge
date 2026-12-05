@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { api, type Plugin, type PluginSetting } from '../lib/api';
+  import { api, art, type Plugin, type PluginSetting } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
+  import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast } from '../lib/state.svelte';
   import { ago, around, list } from '../lib/words';
@@ -9,6 +10,8 @@
   let plugins = $state<Plugin[]>([]);
   /** Whether the TV has listed its plugins yet, so an empty list is not shown while it has not. */
   let loaded = $state(false);
+  /** Icons the TV could not serve, so their plugins are shown with the glyph. */
+  let lost = $state<string[]>([]);
   let log = $state<string[]>([]);
   let showLog = $state(false);
   let url = $state('');
@@ -319,6 +322,7 @@
       {#each plugins as p (p.id)}
         {@const s = status(p)}
         <button class="list-row" onclick={() => go('plugins', p.id)}>
+          {#if p.iconPath && !lost.includes(p.iconPath)}<img class="plugin-icon" src={art(p.iconPath)} alt="" loading="lazy" onerror={() => (lost = [...lost, p.iconPath!])} />{:else}<span class="glyph" aria-hidden="true"><Icon name="plugin" size={24} /></span>{/if}
           <!-- Translators: under a plugin's name: how many items it brings and its version number -->
           <div class="grow"><div class="title">{p.name}</div><div class="caption">{p.enabled && p.items ? tn(p.items, '{n} item, version {version}', '{n} items, version {version}', { version: p.version }) : t('version {version}', { version: p.version })}</div></div>
           <span class="pill {s.cls}">{s.text}</span>
@@ -347,6 +351,8 @@
 <style>
   .ember a, .houselight a, .caption a { text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
   .help { white-space: pre-line; }
+  .plugin-icon { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; }
+  .list-row .glyph { width: 32px; height: 32px; display: grid; place-items: center; }
   .steps { margin: 0; padding-left: 1.6em; display: flex; flex-direction: column; gap: 6px; }
   .steps a { word-break: normal; overflow-wrap: anywhere; }
   .code { font: 600 32px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--limelight); user-select: all; }

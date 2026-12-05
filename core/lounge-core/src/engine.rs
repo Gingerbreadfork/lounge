@@ -280,29 +280,30 @@ pub(crate) fn hidden_items(state: &State) -> Vec<ItemRef> {
 /// An app or plugin Continue watching draws on, named for a menu or an editor: the plugin for a
 /// plugin's own key, the app when it is installed, else the plugin whose titles open in it.
 /// `from` is one of its titles, when one is at hand.
-fn provider_ref(graph: &Graph, plugin_name: &dyn Fn(&str) -> String, provider: &str, from: Option<&Item>) -> ItemRef {
+fn provider_ref(graph: &Graph, plugin_name: &dyn Fn(&str) -> String, plugin_icon: &dyn Fn(&str) -> Option<String>, provider: &str, from: Option<&Item>) -> ItemRef {
     let named = |title: String, icon_path: Option<String>| ItemRef { id: provider.to_string(), title, icon_path };
     if let Some(id) = provider.strip_prefix("plugin:") {
-        return named(plugin_name(id), None);
+        return named(plugin_name(id), plugin_icon(id));
     }
     if let Some(app) = graph.get(&format!("app:{provider}")) {
         return named(app.title.clone(), app.artwork.logo.clone());
     }
     let from = from.or_else(|| graph.items().find(|it| it.provider() == Some(provider)));
     match from.and_then(|it| it.source.strip_prefix("plugin:")) {
-        Some(id) => named(plugin_name(id), None),
+        Some(id) => named(plugin_name(id), plugin_icon(id)),
         None => named(provider.rsplit('.').next().unwrap_or(provider).to_string(), None),
     }
 }
 
 /// Every app and plugin Continue watching draws on, by name, with what each brings and whether
 /// it is shown. One left out stays listed while it brings nothing, so it can be shown again.
-pub(crate) fn continue_sources(state: &State) -> Vec<SourceInfo> {
+pub(crate) fn continue_sources(state: &State, plugins: &crate::plugins::PluginManager) -> Vec<SourceInfo> {
     let graph = &state.graph;
     let muted = &graph.layout.muted_providers;
     let plugin_name = |id: &str| state.plugins.iter().find(|p| p.id == id).map(|p| p.manifest.name.clone()).unwrap_or_else(|| id.to_string());
+    let plugin_icon = |id: &str| crate::plugins::icon_of(plugins, graph, id, &state.plugins.iter().find(|p| p.id == id)?.manifest.for_apps);
     let source = |provider: &str, count: usize, from: Option<&Item>| {
-        let named = provider_ref(graph, &plugin_name, provider, from);
+        let named = provider_ref(graph, &plugin_name, &plugin_icon, provider, from);
         SourceInfo { id: named.id, title: named.title, icon_path: named.icon_path, count: count as u32, shown: !muted.contains(provider) }
     };
     let mut sources: Vec<SourceInfo> = graph.continue_providers().into_iter().map(|(provider, count, from)| source(provider, count, Some(from))).collect();
@@ -315,7 +316,8 @@ pub(crate) fn continue_sources(state: &State) -> Vec<SourceInfo> {
 /// The tile for something to continue, saying which app or plugin it comes from.
 fn provided(mut tile: Tile, graph: &Graph, index: &BuildIndex, it: &Item) -> Tile {
     if let Some(provider) = it.provider().filter(|_| it.continues()) {
-        let named = provider_ref(graph, &|id| index.plugin_name(id), provider, Some(it));
+        // A tile says its source by name alone.
+        let named = provider_ref(graph, &|id| index.plugin_name(id), &|_| None, provider, Some(it));
         tile.provider = Some(named.id);
         tile.provider_name = Some(named.title);
     }

@@ -313,8 +313,13 @@ pub trait CompanionActions: Send + Sync {
     fn diagnostics_json(&self) -> String;
     fn export_json(&self) -> String;
     fn import_json(&self, json: &str) -> Result<(), String>;
-    /// Directories artwork may be served from; nothing outside them is readable.
+    /// Directories artwork may be served from. Outside them only a plugin's icon is readable.
     fn art_roots(&self) -> Vec<PathBuf>;
+    /// Whether `file`, a path with its links resolved, is an installed plugin's own icon, which
+    /// is kept outside those directories and served all the same.
+    fn is_plugin_icon(&self, _file: &Path) -> bool {
+        false
+    }
     fn temp_dir(&self) -> PathBuf;
     /// Fetch a URL to a file (used for install-from-URL); the core already has an HTTP client.
     fn download(&self, url: &str, into: &Path) -> Result<(), String>;

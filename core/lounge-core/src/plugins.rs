@@ -773,7 +773,7 @@ impl PluginManager {
     }
 
     /// `<plugins>/<id>`; an id that is not a single plain path component never becomes a path.
-    fn plugin_dir(&self, id: &str) -> Option<PathBuf> {
+    pub(crate) fn plugin_dir(&self, id: &str) -> Option<PathBuf> {
         single_component(&self.dir, id)
     }
 
@@ -1346,6 +1346,11 @@ pub(crate) fn keep_published_rows(state: &mut crate::State, plugin: &str, rows: 
     } else {
         state.published_rows.insert(plugin.to_string(), rows);
     }
+}
+
+/// The picture a plugin is known by: its own icon, or that of an app on the TV it is for.
+pub(crate) fn icon_of(plugins: &PluginManager, graph: &lounge_graph::Graph, id: &str, for_apps: &[String]) -> Option<String> {
+    plugins.icon_path(id).or_else(|| for_apps.iter().find_map(|package| graph.get(&format!("app:{package}"))?.artwork.logo.clone()))
 }
 
 /// The file a plugin's icon is kept in, named for the picture. A changed icon gets a new name,
@@ -2003,7 +2008,7 @@ impl Inner {
                 let settings = state.store.plugin_settings(&row.id).unwrap_or_default();
                 let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
                 let mut info = info_for(row, &manifest, &settings, items);
-                info.icon_path = self.plugins.icon_path(&row.id);
+                info.icon_path = icon_of(&self.plugins, &state.graph, &row.id, &manifest.for_apps);
                 info.refreshing = refreshing.contains(&row.id);
                 if !row.enabled {
                     info.update_asks_to_reach = reach_in_words(&held_back(&state.store, &row.id));
@@ -2043,7 +2048,7 @@ impl Inner {
             let settings = state.store.plugin_settings(&row.id).map_err(|e| e.to_string())?;
             let stored = rows.into_iter().find(|r| r.id == row.id).unwrap_or(row.clone());
             let mut info = info_for(&stored, &manifest, &settings, 0);
-            info.icon_path = self.plugins.icon_path(&stored.id);
+            info.icon_path = icon_of(&self.plugins, &state.graph, &stored.id, &manifest.for_apps);
             info.update_asks_to_reach = reach_in_words(&held);
             (info, released)
         };
