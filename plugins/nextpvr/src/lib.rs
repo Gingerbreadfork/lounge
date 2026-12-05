@@ -13,9 +13,11 @@ const SESSION_KEY: &str = "session";
 const CURSOR_KEY: &str = "cursor";
 const WATCHED_KEY: &str = "watched";
 const LISTING_FETCHES: usize = 48;
-/// When each channel's guide was last asked for, in seconds by channel id.
+/// When each channel's guide last came, in seconds by channel id.
 const ASKED_KEY: &str = "asked";
-/// A channel is due again this long after it was last asked, even one with no guide.
+/// When each channel's guide last failed to come, in seconds by channel id.
+const FAILED_KEY: &str = "failed";
+/// A channel is due again this long after its guide came, even an empty one.
 const REREAD_MS: i64 = 6 * 3_600_000;
 /// The guide is kept between refreshes in this many store keys, channels spread over them.
 const GUIDE_KEYS: i64 = 16;
@@ -312,36 +314,53 @@ impl Server {
             }
         }
         let mut cache = GuideCache::load();
-        let mut asked: BTreeMap<i64, i64> = host::kv_get(ASKED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
         let ids: std::collections::BTreeSet<i64> = channels.iter().map(|c| c.channel_id).collect();
         let now_s = now_ms / 1000;
-        // A time ahead of the clock is from a clock that was wrong, and would keep its channel waiting.
-        asked.retain(|id, at| ids.contains(id) && *at <= now_s);
-        for c in channels {
-            // A kept guide with no time noted for it counts as read now.
-            if cache.has(c.channel_id) {
-                asked.entry(c.channel_id).or_insert(now_s);
+        let mut asked: BTreeMap<i64, i64> = match host::kv_get(ASKED_KEY).and_then(|v| serde_json::from_slice::<BTreeMap<i64, i64>>(&v).ok()) {
+            // A time ahead of the clock means a refresh ran with the clock wrong and cut the present
+            // out of the kept guides, so every channel is read again in turn.
+            Some(asked) if asked.values().any(|&at| at > now_s) => BTreeMap::new(),
+            Some(mut asked) => {
+                asked.retain(|id, _| ids.contains(id));
+                asked
             }
-        }
+            // A store from before these times were kept: a kept guide counts as read now.
+            None => channels.iter().filter(|c| cache.has(c.channel_id)).map(|c| (c.channel_id, now_s)).collect(),
+        };
+        let mut failed: BTreeMap<i64, i64> = host::kv_get(FAILED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        failed.retain(|id, at| ids.contains(id) && *at <= now_s);
         let cursor = host::kv_get_string(CURSOR_KEY).and_then(|c| c.parse::<usize>().ok()).unwrap_or(0) % channels.len().max(1);
-        let due: Vec<i64> = channels.iter().map(|c| due(asked.get(&c.channel_id).map(|s| s * 1000), cache.get(c.channel_id), window_end - now_ms)).collect();
+        let due: Vec<i64> = channels
+            .iter()
+            .map(|c| {
+                let due = due(asked.get(&c.channel_id).map(|s| s * 1000), cache.get(c.channel_id), window_end - now_ms);
+                // A channel whose guide failed waits behind every channel that was due before then.
+                failed.get(&c.channel_id).map_or(due, |at| due.max(at * 1000))
+            })
+            .collect();
         let fresh = soonest_due(&due, cursor, LISTING_FETCHES);
         host::kv_set(CURSOR_KEY, ((cursor + fresh.len()) % channels.len().max(1)).to_string().as_bytes());
         let start_s = (now_ms - 3_600_000) / 1000 / 300 * 300;
         let end_s = window_end / 1000 / 300 * 300;
         for &i in &fresh {
             let c = &channels[i];
-            let answer = self.call::<ListingList>("channel.listings", &format!("&channel_id={}&start={start_s}&end={end_s}", c.channel_id));
-            // A channel the refresh had no fetch left for was not asked, and is due as before.
-            if !matches!(&answer, Err(e) if *e == host::BUDGET_SPENT) {
-                asked.insert(c.channel_id, now_s);
-            }
-            match answer {
-                Ok(l) => cache.put(c.channel_id, l.listings.iter().filter_map(Cached::from_listing).filter(|l| l.end > now_ms).collect()),
-                Err(e) => sdk::warn!("{}: {e}", c.channel_name),
+            match self.call::<ListingList>("channel.listings", &format!("&channel_id={}&start={start_s}&end={end_s}", c.channel_id)) {
+                Ok(l) => {
+                    asked.insert(c.channel_id, now_s);
+                    failed.remove(&c.channel_id);
+                    cache.put(c.channel_id, l.listings.iter().filter_map(Cached::from_listing).filter(|l| l.end > now_ms).collect());
+                }
+                Err(e) => {
+                    // A channel the refresh had no fetch left for was not asked, and is due as before.
+                    if e != host::BUDGET_SPENT {
+                        failed.insert(c.channel_id, now_s);
+                    }
+                    sdk::warn!("{}: {e}", c.channel_name);
+                }
             }
         }
         host::kv_set(ASKED_KEY, &serde_json::to_vec(&asked).unwrap_or_default());
+        host::kv_set(FAILED_KEY, &serde_json::to_vec(&failed).unwrap_or_default());
         cache.save(channels, now_ms);
         let mut schedule = sdk::ScheduleBudget::new(budget);
         for c in channels {
@@ -573,8 +592,8 @@ fn first_sentence(s: &str) -> String {
     s[..cut].trim().to_string()
 }
 
-/// When a channel's guide should next be read: at once if it never was, otherwise [`REREAD_MS`]
-/// after it was last asked, or sooner once its kept guide stops covering the window.
+/// When a channel's guide should next be read: at once if it never came, otherwise [`REREAD_MS`]
+/// after it last came, or sooner once its kept guide stops covering the window.
 fn due(asked_ms: Option<i64>, kept: &[Cached], window_ms: i64) -> i64 {
     let Some(asked) = asked_ms else { return i64::MIN };
     let reread = asked + REREAD_MS;
@@ -758,18 +777,29 @@ mod tests {
         tv
     }
 
-    /// Answers every channel's guide at `now`: four hours of programmes for `listed`, nothing for the rest.
-    fn answer_guides(tv: &sdk::testing::Host, ids: &[i64], listed: &[i64], now: i64) {
+    /// The address of one channel's guide asked for at `now` with a twelve-hour window.
+    fn guide_url(id: i64, now: i64) -> String {
         let start_s = (now - 3_600_000) / 1000 / 300 * 300;
         let end_s = (now + 12 * 3_600_000) / 1000 / 300 * 300;
+        service("channel.listings", &format!("&channel_id={id}&start={start_s}&end={end_s}"))
+    }
+
+    /// A guide of `halves` half-hour programmes from an hour before `now`.
+    fn guide(now: i64, halves: i64) -> String {
+        let start_s = (now - 3_600_000) / 1000 / 300 * 300;
+        let listings: Vec<_> = (0..halves).map(|n| serde_json::json!({"id": n, "name": "News", "start": start_s + n * 1800, "end": start_s + (n + 1) * 1800})).collect();
+        serde_json::json!({"listings": listings}).to_string()
+    }
+
+    /// Answers every channel's guide at `now`: four hours of programmes for `listed`, nothing for the rest.
+    fn answer_guides(tv: &sdk::testing::Host, ids: &[i64], listed: &[i64], now: i64) {
         for id in ids {
-            let listings: Vec<_> = if listed.contains(id) {
-                (0..10).map(|n| serde_json::json!({"id": n, "name": "News", "start": start_s + n * 1800, "end": start_s + (n + 1) * 1800})).collect()
-            } else {
-                Vec::new()
-            };
-            tv.answer(&service("channel.listings", &format!("&channel_id={id}&start={start_s}&end={end_s}")), &serde_json::json!({"listings": listings}).to_string());
+            tv.answer(&guide_url(*id, now), &guide(now, if listed.contains(id) { 10 } else { 0 }));
         }
+    }
+
+    fn on_now(items: &[Item], id: i64, now: i64) -> bool {
+        items.iter().any(|i| i.kind == ItemKind::Schedule && i.channel_id == Some(id.to_string()) && i.start_ms <= Some(now) && i.end_ms > Some(now))
     }
 
     fn asked_for(tv: &sdk::testing::Host, from: usize) -> Vec<i64> {
@@ -815,8 +845,7 @@ mod tests {
                 continue;
             }
             for id in &listed {
-                let on_now = items.iter().any(|i| i.kind == ItemKind::Schedule && i.channel_id == Some(id.to_string()) && i.start_ms <= Some(now) && i.end_ms > Some(now));
-                assert!(on_now, "refresh {r}: channel {id} has a gap in its guide");
+                assert!(on_now(&items, *id, now), "refresh {r}: channel {id} has a gap in its guide");
             }
         }
         // Empty channels still take their turn.
@@ -830,7 +859,7 @@ mod tests {
         let listed: Vec<i64> = (101..=110).collect();
         let ids: Vec<i64> = empty.iter().chain(&listed).copied().collect();
         let tv = stand_in(&ids);
-        // The earlier version kept every channel's guide, empty ones as [], and no asked times.
+        // A store with every channel's guide kept, empty ones as [], and no asked times.
         let mut cache = GuideCache::empty();
         for id in &empty {
             cache.put(*id, Vec::new());
@@ -854,5 +883,107 @@ mod tests {
             let asked = asked_for(&tv, before);
             assert!(listed.iter().all(|id| asked.contains(id)), "refresh {r}: {asked:?}");
         }
+    }
+
+    #[test]
+    fn every_guide_is_read_again_once_the_clock_comes_back() {
+        let ids: Vec<i64> = (1..=120).collect();
+        let tv = stand_in(&ids);
+        // One refresh at the right time, then one with the clock a day ahead.
+        for now in [T0, T0 + 24 * 3_600_000] {
+            answer_guides(&tv, &ids, &ids, now);
+            refresh_at(&tv, now);
+        }
+        let mut read = std::collections::BTreeSet::new();
+        for r in 1..=3 {
+            let now = T0 + r * HALF_HOUR;
+            answer_guides(&tv, &ids, &ids, now);
+            let before = tv.requests().len();
+            let items = refresh_at(&tv, now);
+            read.extend(asked_for(&tv, before));
+            if r == 3 {
+                let gaps: Vec<_> = ids.iter().filter(|id| !on_now(&items, **id, now)).collect();
+                assert!(gaps.is_empty(), "nothing on now for {} channels: {gaps:?}", gaps.len());
+            }
+        }
+        assert_eq!(read.len(), ids.len());
+    }
+
+    /// Sixty channels with a day's guide, where 41 to 48 answer with `fail` at the first refresh.
+    /// Gives the channels whose guide was asked for at the second refresh.
+    fn asked_after_failing(fail: impl Fn(&sdk::testing::Host, &str)) -> Vec<i64> {
+        let ids: Vec<i64> = (1..=60).collect();
+        let tv = stand_in(&ids);
+        for id in &ids {
+            if (41..=48).contains(id) {
+                fail(&tv, &guide_url(*id, T0));
+            } else {
+                tv.answer(&guide_url(*id, T0), &guide(T0, 48));
+            }
+        }
+        refresh_at(&tv, T0);
+        assert_eq!(asked_for(&tv, 0), (1..=48).collect::<Vec<_>>());
+        for id in &ids {
+            tv.answer(&guide_url(*id, T0 + HALF_HOUR), &guide(T0 + HALF_HOUR, 48));
+        }
+        let before = tv.requests().len();
+        refresh_at(&tv, T0 + HALF_HOUR);
+        asked_for(&tv, before)
+    }
+
+    #[test]
+    fn a_channel_the_refresh_had_no_fetch_left_for_is_read_at_the_next() {
+        let asked = asked_after_failing(|tv, url| {
+            tv.fail("GET", url, host::BUDGET_SPENT);
+        });
+        assert!((41..=48).all(|id| asked.contains(&id)), "{asked:?}");
+    }
+
+    #[test]
+    fn a_guide_that_did_not_come_is_asked_for_at_the_next_refresh() {
+        let failures: [(&str, &dyn Fn(&sdk::testing::Host, &str)); 3] = [
+            ("an error", &|tv, url| {
+                tv.answer_with("GET", url, sdk::HttpResponse { status: 500, ..Default::default() });
+            }),
+            ("an unreadable answer", &|tv, url| {
+                tv.answer(url, "<html>");
+            }),
+            ("no answer", &|tv, url| {
+                tv.fail("GET", url, "timed out");
+            }),
+        ];
+        for (what, fail) in failures {
+            let asked = asked_after_failing(fail);
+            assert!((41..=48).all(|id| asked.contains(&id)), "after {what}: {asked:?}");
+        }
+    }
+
+    #[test]
+    fn channels_that_always_fail_leave_room_for_the_rest() {
+        let failing: Vec<i64> = (1..=60).collect();
+        let listed: Vec<i64> = (61..=100).collect();
+        let ids: Vec<i64> = failing.iter().chain(&listed).copied().collect();
+        let tv = stand_in(&ids);
+        let mut times_asked: BTreeMap<i64, usize> = BTreeMap::new();
+        for r in 0..32 {
+            let now = T0 + r * HALF_HOUR;
+            for id in &failing {
+                tv.answer_with("GET", &guide_url(*id, now), sdk::HttpResponse { status: 500, ..Default::default() });
+            }
+            for id in &listed {
+                tv.answer(&guide_url(*id, now), &guide(now, 48));
+            }
+            let before = tv.requests().len();
+            let items = refresh_at(&tv, now);
+            for id in asked_for(&tv, before) {
+                *times_asked.entry(id).or_default() += 1;
+            }
+            if r >= 2 {
+                assert!(listed.iter().all(|id| on_now(&items, *id, now)), "refresh {r}");
+            }
+        }
+        // Sixteen hours in, each guide that comes was read again after six hours.
+        assert!(listed.iter().all(|id| times_asked.get(id).copied().unwrap_or(0) >= 2), "{times_asked:?}");
+        assert!(failing.iter().all(|id| times_asked.get(id).copied().unwrap_or(0) >= 10), "{times_asked:?}");
     }
 }
