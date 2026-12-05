@@ -23,7 +23,8 @@
 //! plugin answers in, and each `--hidden-row` one of its rows the person hid. It prints the
 //! log, the fuel used and the items, or with `--json` every item as JSON and the log on stderr,
 //! then any pictures the TV would not show; `--artwork` downloads each one as the TV would to
-//! find out.
+//! find out. `--resolve` prints each field of the action that came back on a line of its own, or
+//! with `--json` the whole action.
 
 use ed25519_dalek::{Signer, SigningKey};
 use lounge_plugin_api::{HttpRequest, HttpResponse, Item, ItemKind, Manifest, RefreshContext, GLYPHS};
@@ -285,8 +286,19 @@ fn run(args: &[String]) -> Result<(), String> {
             save_state(file, &services.kv.lock())?;
         }
         let resolved = resolved.map_err(|e| e.to_string())?;
+        if args.iter().any(|a| a == "--json") {
+            for line in services.logs.lock().iter() {
+                eprintln!("log: {line}");
+            }
+            println!("{}", serde_json::to_string_pretty(&resolved).map_err(|e| e.to_string())?);
+            return Ok(());
+        }
         print_logs(&services);
-        println!("resolved in {:.0} ms: {resolved:?}", started.elapsed().as_secs_f64() * 1000.0);
+        let done = if resolved.did_the_work() { " nothing to open, since the plugin did the work" } else { "" };
+        println!("resolved in {:.0} ms:{done}", started.elapsed().as_secs_f64() * 1000.0);
+        for line in action_lines(&resolved) {
+            println!("  {line}");
+        }
         return Ok(());
     }
     if let Some(word) = flag(args, "--told") {
@@ -434,13 +446,14 @@ fn run(args: &[String]) -> Result<(), String> {
     }
     for it in items.iter().take(40) {
         println!(
-            "  [{:?}] {}{}{}{}{}",
+            "  [{:?}] {}{}{}{}{}{}",
             it.kind,
             it.title,
             it.subtitle.as_ref().map(|s| format!(" — {s}")).unwrap_or_default(),
             it.progress.map(|p| format!(" ({:.0}%)", p * 100.0)).unwrap_or_default(),
             it.channel_number.as_ref().map(|n| format!(" ch {n}")).unwrap_or_default(),
             control_of(it),
+            press_of(it),
         );
         if let Some(shader) = &it.shader {
             let names: Vec<&str> = shader.uniforms.keys().map(String::as_str).collect();
@@ -450,10 +463,63 @@ fn run(args: &[String]) -> Result<(), String> {
     if items.len() > 40 {
         println!("  … and {} more", items.len() - 40);
     }
+    if items.iter().any(|it| it.glyph.as_ref().is_some_and(|g| !GLYPHS.contains(&g.as_str()))) {
+        println!("glyphs Lounge draws: {}", GLYPHS.join(", "));
+    }
     for line in &artwork {
         println!("{line}");
     }
     Ok(())
+}
+
+/// Each field of `action` that is set, one to a line: what it opens, in the order the TV
+/// looks for one, then what goes with it.
+fn action_lines(action: &lounge_plugin_api::Action) -> Vec<String> {
+    let opens = [
+        ("play", &action.play),
+        ("view", &action.view),
+        ("launch", &action.launch),
+        ("resolve", &action.resolve),
+        ("search", &action.search),
+        ("sheet", &action.sheet),
+        ("live", &action.live),
+    ];
+    let mut first = None;
+    let mut lines = Vec::new();
+    for (name, value) in opens {
+        let Some(value) = value else { continue };
+        match first {
+            None => {
+                first = Some(name);
+                lines.push(format!("{name}: {value}"));
+            }
+            Some(winner) => lines.push(format!("{name}: {value}, not used since {winner} comes first")),
+        }
+    }
+    let with = [("fallback_launch", action.fallback_launch.clone()), ("title", action.title.clone()), ("start_ms", action.start_ms.map(|ms| ms.to_string()))];
+    lines.extend(with.into_iter().filter_map(|(name, value)| value.map(|v| format!("{name}: {v}"))));
+    if action.media == lounge_plugin_api::Media::Audio {
+        lines.push("media: audio".into());
+    }
+    lines.extend(action.headers.iter().map(|(name, value)| format!("header: {name}: {value}")));
+    lines.extend(action.say.iter().map(|say| format!("say: {say}")));
+    lines
+}
+
+/// What pressing an item does, for one that is not a control: the first field of its action
+/// that opens something. A tile to read has nothing here.
+fn press_of(it: &Item) -> String {
+    if it.glyph.is_some() || it.on.is_some() {
+        return String::new();
+    }
+    let action = &it.action;
+    let opens = [("play", &action.play), ("view", &action.view), ("launch", &action.launch), ("resolve", &action.resolve), ("search", &action.search), ("sheet", &action.sheet), ("live", &action.live)];
+    let Some((name, value)) = opens.into_iter().find_map(|(name, value)| Some((name, value.as_ref()?))) else {
+        return String::new();
+    };
+    // A long address is cut so the line stays one line.
+    let shown: String = value.chars().take(60).collect();
+    format!(" -> {name} {shown}{}", if shown.len() < value.len() { "…" } else { "" })
 }
 
 /// How a control item looks and what it leads to: its glyph, state, light, row and sheet.
@@ -802,6 +868,34 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_tile_s_line_says_what_pressing_it_does() {
+        use lounge_plugin_api::Action;
+        let tile = |action: Action| Item { action, ..Default::default() };
+        assert_eq!(press_of(&tile(Action::view("https://example.com/film/1"))), " -> view https://example.com/film/1");
+        assert_eq!(press_of(&tile(Action::play("https://example.com/a.mp4", "A"))), " -> play https://example.com/a.mp4");
+        assert_eq!(press_of(&tile(Action::resolve("station:42"))), " -> resolve station:42");
+        // A tile to read has no action, and a control says its own beside its state.
+        assert_eq!(press_of(&tile(Action::default())), "");
+        assert_eq!(press_of(&Item { glyph: Some("light".into()), ..tile(Action::sheet("lamp")) }), "");
+        let long = format!("https://example.com/{}", "a".repeat(80));
+        assert_eq!(press_of(&tile(Action::view(long))).chars().count(), " -> view ".len() + 60 + 1);
+    }
+
+    #[test]
+    fn a_resolved_action_is_said_a_field_to_a_line() {
+        use lounge_plugin_api::Action;
+        let radio = Action::play("https://radio.example/jazz.mp3", "Jazz").audio().starting_at(9_000).header("Referer", "https://radio.example/");
+        assert_eq!(action_lines(&radio), ["play: https://radio.example/jazz.mp3", "title: Jazz", "start_ms: 9000", "media: audio", "header: Referer: https://radio.example/"]);
+        assert_eq!(action_lines(&Action::view("app://film/1").or_launch("com.example.app")), ["view: app://film/1", "fallback_launch: com.example.app"]);
+        assert_eq!(action_lines(&Action::sheet("lamp")), ["sheet: lamp"]);
+        // Only the first field that opens something counts on the TV.
+        let both = Action { launch: Some("com.example.app".into()), ..Action::sheet("lamp") };
+        assert_eq!(action_lines(&both), ["launch: com.example.app", "sheet: lamp, not used since launch comes first"]);
+        assert!(action_lines(&Action::default()).is_empty());
+        assert_eq!(action_lines(&Action::default().said("Done")), ["say: Done"]);
     }
 
     #[test]

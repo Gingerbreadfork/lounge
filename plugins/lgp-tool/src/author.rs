@@ -93,7 +93,7 @@ mod tests {
     fn a_refresh_brings_two_tiles() {
         let tv = sdk::testing::Host::of::<Mine>();
         tv.at(1_767_225_600_000);
-        let items = Mine::refresh(&RefreshContext::default()).unwrap();
+        let items = Mine::refresh(&tv.context()).unwrap();
         assert_eq!(items.len(), 2);
         assert_eq!(tv.logs(), ["info: refreshed at 1767225600000"]);
     }
@@ -136,6 +136,7 @@ pub fn new(args: &[String]) -> Result<(), String> {
     if tested {
         println!("  cargo test          run the test it starts with on this computer");
     }
+    println!("\nA tutorial goes on from here: {SDK_SOURCE}/blob/main/docs/PLUGIN_TUTORIAL.md");
     Ok(())
 }
 
@@ -235,11 +236,18 @@ pub fn install(args: &[String]) -> Result<(), String> {
     };
     let named = |e: &dyn std::fmt::Display| format!("{}: {e}", bundle.display());
     let bytes = std::fs::read(&bundle).map_err(|e| named(&e))?;
-    let id = Bundle::read(&bundle).map_err(|e| named(&e))?.manifest.id;
+    let read = Bundle::read(&bundle).map_err(|e| named(&e))?;
+    let (publisher, id) = (read.publisher_hex(), read.manifest.id);
     let (tv, _) = Tv::open(args)?;
     // What the plugin has logged so far, so only what this install adds is printed.
     let logged = tv.log(&id)?;
-    let plugin = tv.send("POST", "/api/plugins/install", Sent::Bytes(&bytes))?;
+    let plugin = tv.send("POST", "/api/plugins/install", Sent::Bytes(&bytes)).map_err(|refused| match tv.plugin(&id) {
+        // A TV keeps to the key a plugin first came with, so a copy from another key has to go first.
+        Ok(there) if there["publisher"].as_str().is_some_and(|theirs| theirs != publisher) => {
+            format!("{refused}\nTo put this one in its place, run lgp-tool remove {id}, which also removes its settings on the TV, then lgp-tool install --on.")
+        }
+        _ => refused,
+    })?;
     println!("{} {} is on {}.", text(&plugin["name"]), text(&plugin["version"]), tv.name);
     let mut on = plugin["enabled"] == true;
     let more: Vec<String> = plugin["updateAsksToReach"].as_array().into_iter().flatten().map(text).collect();
@@ -425,10 +433,13 @@ fn on_tv<'a>(plugins: &'a [Value], id: &str, tv: &Tv) -> Result<&'a Value, Strin
 
 fn print_log(lines: &[String]) {
     for line in lines {
-        // The TV dates each line in milliseconds, which says nothing here.
-        let said = line.split_once(' ').filter(|(when, _)| when.chars().all(|c| c.is_ascii_digit())).map_or(line.as_str(), |(_, said)| said);
-        println!("  {}", plain(said));
+        println!("  {}", plain(said(line)));
     }
+}
+
+/// A log line without the time in milliseconds the TV puts before it, which says nothing here.
+fn said(line: &str) -> &str {
+    line.split_once(' ').filter(|(when, _)| when.chars().all(|c| c.is_ascii_digit())).map_or(line, |(_, said)| said)
 }
 
 /// A TV this computer is paired with, and the token it gave.
@@ -514,18 +525,25 @@ impl Tv {
         // The count of items follows the refresh by a moment.
         std::thread::sleep(LOOK_EVERY);
         let plugin = self.plugin(id)?;
+        let log = self.log(id)?;
+        let lines = new_lines(logged, &log);
         if !plugin["ask"]["say"].is_null() {
             println!("It is on and waits for you: {}", text(&plugin["ask"]["say"]));
         } else if !plugin["lastError"].is_null() {
             println!("It is on, and its refresh failed: {}", text(&plugin["lastError"]));
         } else {
-            let items = plugin["items"].as_u64().unwrap_or(0);
+            // The TV counts the items once their pictures are in, so the refresh's own line is asked first.
+            let items = brought(lines).or(plugin["items"].as_u64()).unwrap_or(0);
             println!("It is on and refreshed, with {items} {}.", if items == 1 { "item" } else { "items" });
         }
-        let log = self.log(id)?;
-        print_log(new_lines(logged, &log));
+        print_log(lines);
         Ok(())
     }
+}
+
+/// How many items the latest refresh in `lines` brought, from the line the TV logs for it.
+fn brought(lines: &[String]) -> Option<u64> {
+    lines.iter().rev().find_map(|line| said(line).strip_prefix("info: refreshed: ")?.split_once(" items in ")?.0.parse().ok())
 }
 
 fn lines(log: &Value) -> Vec<String> {
@@ -756,6 +774,14 @@ mod tests {
     fn the_starter_test_waits_for_an_sdk_that_can_run_it() {
         assert_eq!(["0.9.8", "0.9", "0.4.3", ""].map(has_test_host), [false; 4]);
         assert_eq!(["0.9.9", "0.10.0", "1.0.0", "0.9.10"].map(has_test_host), [true; 4]);
+    }
+
+    #[test]
+    fn the_items_a_refresh_brought_are_read_from_its_own_line() {
+        let lines = |all: &[&str]| all.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+        assert_eq!(brought(&lines(&["1767225600000 info: refreshed: 2 items in 5 ms", "1767225600900 warn: slow", "1767225601000 info: refreshed: 8 items in 757 ms"])), Some(8));
+        assert_eq!(brought(&lines(&["info: refreshed: 1 items in 3 ms"])), Some(1));
+        assert_eq!(brought(&lines(&["1767225600000 info: refreshed at 1767225600000", "1767225600000 warn: refreshed: 9 items in 1 ms"])), None);
     }
 
     #[test]
