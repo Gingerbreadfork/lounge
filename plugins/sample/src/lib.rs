@@ -2,7 +2,7 @@
 //! install has something on the Stage and in the rows. A few are left part-watched. Opening
 //! one shows its Wikipedia page, and a screensaver of a projector's beam comes with them.
 //! Nothing here is anyone's viewing history.
-use lounge_plugin_sdk::{self as sdk, host, t, Action, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, Shader};
+use lounge_plugin_sdk::{self as sdk, t, Action, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, Shader};
 
 pub struct Sample;
 
@@ -71,8 +71,8 @@ impl sdk::Plugin for Sample {
         }
     }
 
-    fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let now = host::now_ms();
+    fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
+        let now = ctx.now_ms;
         let mut items: Vec<Item> = FILMS
             .iter()
             .enumerate()
@@ -135,7 +135,10 @@ mod tests {
 
     #[test]
     fn the_library_publishes_cleanly() {
-        let items = <Sample as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        const NOW_MS: i64 = 1_767_225_600_000;
+        let tv = sdk::testing::Host::of::<Sample>();
+        tv.at(NOW_MS);
+        let items = <Sample as sdk::Plugin>::refresh(&RefreshContext { now_ms: NOW_MS, ..Default::default() }).unwrap();
         let rows: Vec<String> = <Sample as sdk::Plugin>::manifest().rows.into_iter().map(|r| r.id).collect();
         let ids: std::collections::HashSet<&str> = items.iter().map(|i| i.id.as_str()).collect();
         assert_eq!(ids.len(), items.len());
@@ -143,6 +146,7 @@ mod tests {
             assert!(it.row.as_ref().is_none_or(|r| rows.contains(r)), "{}", it.title);
             if it.kind == ItemKind::Resume {
                 assert!(it.thumbnail.is_some(), "{}", it.title);
+                assert!(it.last_used_ms.is_some_and(|at| at > 0 && at < NOW_MS), "{}", it.title);
             }
         }
     }
