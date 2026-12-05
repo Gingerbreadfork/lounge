@@ -1043,7 +1043,7 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lounge-artwork"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "blake3",
  "cc",
@@ -1060,7 +1060,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-companion"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "axum",
  "getrandom 0.3.4",
@@ -1087,7 +1087,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-core"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "blake3",
  "crossbeam-channel",
@@ -1120,7 +1120,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-graph"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "lounge-words",
  "serde",
@@ -1129,7 +1129,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-api"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "lounge-words",
  "serde",
@@ -1138,7 +1138,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugins"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "ed25519-dalek",
  "flate2",
@@ -1163,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-store"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "lounge-graph",
  "rusqlite",
@@ -1176,7 +1176,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-words"
-version = "0.9.8"
+version = "0.9.9"
 
 [[package]]
 name = "matchit"
@@ -2285,7 +2285,7 @@ dependencies = [
 
 [[package]]
 name = "uniffi-bindgen"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "uniffi",
 ]
