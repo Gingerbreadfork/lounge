@@ -31,10 +31,12 @@ different corner of the interface:
   phone, after which the subscriptions' feeds are read a few per refresh within the fetch budget
   and kept between refreshes, a row the refresh gives its title, and tiles whose second line
   says how long each video runs.
-- `plugins/archive`: rows from a search API, and `resolve`, which looks up the file to play only
-  when something is selected.
+- `plugins/archive`: rows from a search API, each a draw made once a day with `host::random`
+  and kept in the key-value store, a row titled at the refresh after the collection it shows,
+  and `resolve`, which looks up the file to play only when something is selected.
 - `plugins/immich`: `Kind::Wallpaper` items that feed the screensaver instead of a row, read
-  from a shared album's timeline a month at a time.
+  from a shared album's timeline a month at a time, and a `choice` setting between the newest
+  pictures and a mix of the whole album drawn once a day.
 - `plugins/hdhomerun`: `Kind::Epg`, channels that play in the TV's player, a guide window from
   `RefreshContext`, and finding a device through a discovery service.
 - `plugins/tvheadend`: answering the server's Digest or Basic challenge, a token on the
@@ -62,8 +64,9 @@ different corner of the interface:
 - `plugins/podcasts`: RSS with CDATA and namespaced tags read with `quick-xml`, RFC 2822 dates
   without a calendar crate, episodes handed to the TV's player with `play`, feeds asked only
   for what changed with `If-None-Match`, a feed too big for the 8 MB cap read from its start
-  with a `Range` header, a byte count kept inside the fuel budget, and `resolve` so a podcast
-  found through search plays its latest episode.
+  with a `Range` header, a byte count kept inside the fuel budget, and a sheet for a show found
+  through search, with its latest episodes and a row to follow it that a press keeps in the
+  key-value store, reached again from the show's tile through `more`.
 - `plugins/moonlight`: several home servers from one setting through `local-network`, a status
   read over plain HTTP and an app list over the server's own certificate with
   `self_signed_servers`, pictures fetched with the sign-in in `picture_headers`, a row for each
@@ -96,15 +99,17 @@ different corner of the interface:
   the press, which counts the listen as it asks players to.
 - `plugins/seerr`: an API key in a header, titles and artwork looked up once per film or show
   and kept in the key-value store, a few looked up again each refresh once they are a week old,
-  posters from TMDB through a second host in `fetch_hosts`, and `search` actions that find the
-  title in whichever app or plugin has it.
+  posters from TMDB through a second host in `fetch_hosts`, `search` actions that find the
+  title in whichever app or plugin has it, a search answered by the server, and a sheet whose
+  confirm row sends a request once a setting allows it.
 - `plugins/homeassistant`: tiles that switch things instead of opening them, with a glyph, a
   state and the lamp's own colour, refreshed every 30 seconds on the home network and again
   right after a press, sheets for a room, a thermostat, a lock that asks first and a list to
   choose the TV's room from, a camera's snapshot shown live through an address that is asked
   for again when its token runs out, a sign-in finished in the phone's browser and landed on
   the TV, with a pasted token as the other way in, a refused sign-in remembered so it is never
-  sent twice, rooms read with one template and kept, a large list of states read one
+  sent twice, rooms read with one template and kept, a row made at the refresh for each room a
+  press in its sheet chose, a large list of states read one
   entry at a time and trimmed to fit the key-value store, and `chat` for an assistant that
   answers alone: Home Assistant's own conversation agents, with a sheet to choose between them.
 - `plugins/ai`: no tiles at all. It answers Ask AI through `chat`, one turn with a language
@@ -181,7 +186,7 @@ impl sdk::Plugin for Mine {
         }
     }
 
-    fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
+    fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let body = host::get_text("https://api.example.com/continue")?;
         sdk::info!("fetched {} bytes", body.len());
         Ok(vec![Item {
@@ -193,7 +198,7 @@ impl sdk::Plugin for Mine {
             episode: Some("4".into()),
             duration_ms: Some(30 * 60_000),
             position_ms: Some(12 * 60_000),
-            last_used_ms: Some(host::now_ms() - 3_600_000),
+            last_used_ms: Some(ctx.now_ms - 3_600_000),
             thumbnail: Some("https://api.example.com/art/42.jpg".into()),
             action: Action::view("myapp://episode/42"),
             ..Default::default()
@@ -249,7 +254,7 @@ A plugin that keeps its code between refreshes says under which key of its store
 `sdk::sign_in_kept(link, &code, "device")` or the ask's `code_key`. Its page then offers
 "Get a new code", for a code the service no longer takes or one entered on the wrong account:
 the TV deletes that key and refreshes, and the plugin, finding no code, asks its service for
-another. Keep nothing else under that key.
+another. Keep under that key only what should go when the person starts again.
 
 Two plugins refresh at a time, and a plugin never has two refreshes running: one asked for while
 it refreshes follows it. `search` and `resolve` each run on a thread of their own, so pressing a
@@ -324,7 +329,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `for_apps` | Packages of the apps whose watching the plugin brings to the home, such as `com.plexapp.android`. While one is installed and the plugin is off, the home shows a tile that opens the plugin's page, until the plugin is turned on or the tile dismissed. Leave it empty for a plugin that goes with no app. |
 | `locales` | The manifest's own text in other languages: `{"de": {"Weather": "Wetter", "Town or city": "Ort"}}` gives, for each language tag, the English of a name, description, row title, label or help and how that language says it. The SDK fills it from the plugin's catalogs. A text it does not list is shown in English, and the installer refuses a manifest that translates text it does not contain. |
 | `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
-| `told` | `true` for a plugin that passes on to its service what the person marks as watched or hides among its items. Without it the plugin is told nothing. Its page says so to the person. See [What the person did](#what-the-person-did). |
+| `told` | `true` for a plugin that passes on to its service, or notes for itself, what the person marks as watched or hides among its items. Without it the plugin is told nothing. Its page says so to the person. See [What the person did](#what-the-person-did). |
 | `min_lounge` | The oldest Lounge the plugin runs on, such as `"1.2"`. A TV with an older one refuses the install and says which version is needed. Leave it out for a plugin that runs on any. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `assets` | The pictures the bundle carries, each file's name with the SHA-256 of its bytes. `lgp-tool` fills it in from the `assets` folder, so leave it out of `Plugin::manifest()`. See [Items](#items). |
 | `icon` | The plugin's own icon, shown beside its name in the TV's list of plugins, in the phone's, and where the plugin is named as a source of Continue watching: a square PNG from 64 to 512 pixels a side and at most 64 KB, as base64. `icon: sdk::icon!("icon.png")` reads the file beside `Cargo.toml`. Without one it is shown with the icon of an app in `for_apps` that is on the TV, or a glyph. |
@@ -442,8 +447,8 @@ has room for: when it came out, up to four genres with the main one first, and w
 in a sentence or two, of which the TV keeps the first 320 characters. With `duration_ms` they
 are what Ask AI answers from when someone asks for a comedy under two hours or what a film is
 about, on the home and in search results alike. They cost nothing to leave out, and nothing
-else reads them. `plugins/jellyfin`, `plugins/emby`, `plugins/plex` and `plugins/kodi` fill
-them from what their servers already send.
+else reads them. `plugins/jellyfin`, `plugins/emby`, `plugins/plex`, `plugins/kodi`,
+`plugins/channels` and `plugins/archive` fill them from what their servers already send.
 
 **Artwork.** `thumbnail` is 16:9 and feeds landscape tiles and the Stage's full-bleed picture.
 `poster` is portrait and feeds poster rows; on its own it is also cropped for landscape tiles and
