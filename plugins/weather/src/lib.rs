@@ -71,8 +71,13 @@ impl sdk::Plugin for Weather {
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
-        let place = locate(&host::required_setting("place", &t!("town or city"))?)?;
+        let asked = host::required_setting("place", &t!("town or city"))?;
         let fahrenheit = host::setting("fahrenheit").is_some_and(|v| v == "true");
+        let place = match locate(&asked) {
+            Ok(place) => place,
+            Err(Failure::Passing(why)) => return kept_forecast(asked.trim(), None, fahrenheit, ctx.now_ms, why),
+            Err(Failure::Lasting(why)) => return Err(why),
+        };
         let url = forecast_url(&place, fahrenheit);
         match get_json::<Forecast>(&url) {
             Ok(forecast) => {
@@ -82,33 +87,37 @@ impl sdk::Plugin for Weather {
                     return Err(sdk::unreadable(SERVICE, &url));
                 }
                 sdk::info!("{}", summary(&place, &forecast.current, fahrenheit));
-                let kept = Kept { asked: place.asked.clone(), fahrenheit, fetched_ms: ctx.now_ms, forecast };
+                let kept = Kept { asked: place.asked.clone(), place: Some(place), fahrenheit, fetched_ms: ctx.now_ms, forecast };
                 if let Ok(json) = serde_json::to_vec(&kept) {
                     host::kv_set(FORECAST_KEY, &json);
                 }
                 Ok(items)
             }
-            // While the network is away the last forecast still says what the coming days hold.
-            Err(Failure::Passing(why)) => {
-                let kept = host::kv_get(FORECAST_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok());
-                let Some(kept) = kept.filter(|k| k.asked == place.asked && k.fahrenheit == fahrenheit) else { return Err(why) };
-                let age = ctx.now_ms - kept.fetched_ms;
-                let items = tiles(&kept.forecast, &place, fahrenheit, &Moment::later(&kept.forecast, ctx.now_ms, age));
-                sdk::warn!("{why}");
-                if !items.iter().any(|item| item.id.starts_with("day:")) {
-                    // Every day of it has passed, so the row is put away and the next failure shows.
-                    host::kv_delete(FORECAST_KEY);
-                    return Ok(Vec::new());
-                }
-                sdk::info!("Showing the forecast from {} ago", span(age));
-                Ok(items)
-            }
+            Err(Failure::Passing(why)) => kept_forecast(asked.trim(), Some(place), fahrenheit, ctx.now_ms, why),
             Err(Failure::Lasting(why)) => Err(why),
         }
     }
 }
 
 sdk::export_plugin!(Weather);
+
+/// While the network is away the last forecast for the town still says what the coming days
+/// hold, under the place found now or the one kept with it.
+fn kept_forecast(asked: &str, place: Option<Place>, fahrenheit: bool, now_ms: i64, why: String) -> Result<Vec<Item>, String> {
+    let kept = host::kv_get(FORECAST_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok());
+    let Some(kept) = kept.filter(|k| k.asked == asked && k.fahrenheit == fahrenheit) else { return Err(why) };
+    let Some(place) = place.or(kept.place) else { return Err(why) };
+    let age = now_ms - kept.fetched_ms;
+    let items = tiles(&kept.forecast, &place, fahrenheit, &Moment::later(&kept.forecast, now_ms, age));
+    sdk::warn!("{why}");
+    if !items.iter().any(|item| item.id.starts_with("day:")) {
+        // Every day of it has passed, so the row is put away and the next failure shows.
+        host::kv_delete(FORECAST_KEY);
+        return Ok(Vec::new());
+    }
+    sdk::info!("Showing the forecast from {} ago", span(age));
+    Ok(items)
+}
 
 /// Why a request failed: for now, as when the network is away, or until something is changed.
 #[derive(Debug, PartialEq)]
@@ -243,6 +252,8 @@ struct Missed {
 #[derive(Serialize, Deserialize)]
 struct Kept {
     asked: String,
+    #[serde(default)]
+    place: Option<Place>,
     fahrenheit: bool,
     fetched_ms: i64,
     forecast: Forecast,
@@ -269,7 +280,7 @@ fn get_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, Failure> {
 }
 
 /// The place the setting names: coordinates as typed, or a town looked up by name and remembered.
-fn locate(asked: &str) -> Result<Place, String> {
+fn locate(asked: &str) -> Result<Place, Failure> {
     let asked = asked.trim();
     if let Some((latitude, longitude)) = coordinates(asked) {
         return Ok(Place { asked: asked.to_string(), town: None, region: None, latitude, longitude });
@@ -284,14 +295,14 @@ fn locate(asked: &str) -> Result<Place, String> {
     let missed = host::kv_get(MISSED_KEY).and_then(|v| serde_json::from_slice::<Missed>(&v).ok());
     if let Some(missed) = missed.filter(|m| m.asked == asked && (0..DAY_MS).contains(&(now_ms - m.at_ms))) {
         sdk::info!("Open-Meteo found nothing for \"{asked}\" {} ago and is asked again once a day has passed", span(now_ms - missed.at_ms));
-        return Err(unknown_place(asked));
+        return Err(Failure::Lasting(unknown_place(asked)));
     }
     let (found, language) = find(asked)?;
     let Some(found) = found.into_iter().next() else {
         if let Ok(json) = serde_json::to_vec(&Missed { asked: asked.to_string(), at_ms: now_ms }) {
             host::kv_set(MISSED_KEY, &json);
         }
-        return Err(unknown_place(asked));
+        return Err(Failure::Lasting(unknown_place(asked)));
     };
     // A town found under another language's name is named in the language the row is in.
     let named = if language == spoken { None } else { named_in(&found, &spoken) };
@@ -305,7 +316,7 @@ fn locate(asked: &str) -> Result<Place, String> {
 /// What Open-Meteo finds for a name, and the language it was found in. A name that is nothing
 /// much in English is asked for in other languages too, and the largest town any of them knows
 /// by it is taken.
-fn find(asked: &str) -> Result<(Vec<Found>, &'static str), String> {
+fn find(asked: &str) -> Result<(Vec<Found>, &'static str), Failure> {
     let mut best = (search(asked, "en")?, "en");
     if size(&best.0) < KNOWN_TOWN {
         for language in languages_for(asked) {
@@ -336,7 +347,7 @@ fn place_key(language: &str) -> String {
     if language == "en" { PLACE_KEY.to_string() } else { format!("{PLACE_KEY}:{language}") }
 }
 
-fn search(asked: &str, language: &str) -> Result<Vec<Found>, String> {
+fn search(asked: &str, language: &str) -> Result<Vec<Found>, Failure> {
     let found: Geocoding = get_json(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", encode_query(asked)))?;
     Ok(found.results)
 }
@@ -637,7 +648,7 @@ mod tests {
         assert!(shown(8 * DAY_MS).is_empty());
         assert_eq!((span(40 * 60_000), span(60 * 60_000), span(5 * 3_600_000), span(3 * DAY_MS), span(0)), ("40 minutes".into(), "1 hour".into(), "5 hours".into(), "3 days".into(), "1 minute".into()));
         // What is kept comes back as it went.
-        let kept = Kept { asked: "Berlin".into(), fahrenheit: false, fetched_ms: THAT_EVENING_MS, forecast };
+        let kept = Kept { asked: "Berlin".into(), place: Some(berlin()), fahrenheit: false, fetched_ms: THAT_EVENING_MS, forecast };
         let back: Kept = serde_json::from_slice(&serde_json::to_vec(&kept).unwrap()).unwrap();
         assert_eq!((back.asked.as_str(), back.fetched_ms, back.forecast.utc_offset_seconds, back.forecast.daily.time.len()), ("Berlin", THAT_EVENING_MS, 3600, 7));
     }
@@ -900,6 +911,25 @@ mod tests {
         tv.at(THAT_EVENING_MS + 5 * 60_000);
         assert!(refresh().is_err());
         assert_eq!(tv.requests()[4].url, english);
+    }
+
+    #[test]
+    fn the_kept_forecast_shows_when_the_town_cannot_be_looked_up() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        let found = r#"{"results":[{"id":2950159,"name":"Berlin","latitude":52.52437,"longitude":13.41053,"feature_code":"PPLC","population":3426354,"country":"Germany","admin1":"State of Berlin"}]}"#;
+        let english = format!("{GEOCODING}?name=Berlin&count=1&language=en&format=json");
+        tv.at(THAT_EVENING_MS).set("place", "Berlin");
+        tv.answer(&english, found).fail("GET", &english, "no network");
+        tv.answer(&forecast_url(&berlin(), false), BERLIN).fail("GET", &forecast_url(&berlin(), false), "no network");
+        let at = |ms: i64| <Weather as sdk::Plugin>::refresh(&RefreshContext { now_ms: ms, ..Default::default() });
+        assert!(at(THAT_EVENING_MS).is_ok());
+        // In German the town was never looked up, and with the network away it cannot be.
+        let shown = sdk::words::in_language("de", &[<Weather as sdk::Plugin>::locales()], || at(THAT_EVENING_MS + 3_600_000)).unwrap();
+        assert_eq!(shown[0].title, "Berlin");
+        assert!(shown.iter().any(|item| item.id == "day:0"));
+        // A kept forecast for another town is not shown.
+        tv.set("place", "Paris").fail("GET", &format!("{GEOCODING}?name=Paris&count=1&language=en&format=json"), "no network");
+        assert!(at(THAT_EVENING_MS + 3_600_000).is_err());
     }
 
     #[test]
