@@ -190,9 +190,10 @@ impl sdk::Plugin for Trakt {
 
         let mut listed = 0;
         if host::setting("watchlist").map(|v| v != "false").unwrap_or(true) {
+            // The newest of each kind, since only the newest of both together are shown.
             let watchlist = || -> Result<Vec<Listed>, String> {
-                let mut entries: Vec<Listed> = client.get_json("/sync/watchlist/movies/added?extended=full,images")?;
-                entries.extend(client.get_json::<Vec<Listed>>("/sync/watchlist/shows/added?extended=full,images")?);
+                let mut entries: Vec<Listed> = client.get_json(&format!("/sync/watchlist/movies/added/desc?extended=images&page=1&limit={WATCHLIST_ITEMS}"))?;
+                entries.extend(client.get_json::<Vec<Listed>>(&format!("/sync/watchlist/shows/added/desc?extended=images&page=1&limit={WATCHLIST_ITEMS}"))?);
                 Ok(entries)
             };
             let mut entries = match watchlist() {
@@ -850,6 +851,24 @@ mod tests {
         assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:movie:100"]);
         let cleared: Vec<String> = tv.requests().into_iter().filter(|r| r.method == "DELETE").map(|r| r.url).collect();
         assert_eq!(cleared, [format!("{API}/sync/playback/14")]);
+    }
+
+    #[test]
+    fn only_the_newest_of_the_watchlist_is_asked_for() {
+        let tv = signed_in();
+        tv.set("upnext", "false");
+        tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), "[]");
+        tv.answer(
+            &format!("{API}/sync/watchlist/movies/added/desc?extended=images&page=1&limit=24"),
+            r#"[{"listed_at": "2026-10-21T10:00:00.000Z", "type": "movie", "movie": {"title": "Metropolis", "year": 1927, "ids": {"trakt": 3}}}]"#,
+        );
+        tv.answer(
+            &format!("{API}/sync/watchlist/shows/added/desc?extended=images&page=1&limit=24"),
+            r#"[{"listed_at": "2026-10-22T10:00:00.000Z", "type": "show", "show": {"title": "Patience", "year": 2024, "ids": {"trakt": 4}}}]"#,
+        );
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["list:show:4", "list:movie:3"]);
+        assert_eq!(tv.requests().len(), 3);
     }
 
     #[test]
