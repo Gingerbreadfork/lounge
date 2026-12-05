@@ -672,9 +672,12 @@ private fun TileBadge(badge: Badge?, modifier: Modifier) {
 @Composable
 fun FocusedTitle(visible: Boolean, title: String, width: Dp) {
     AnimatedVisibility(visible, enter = fadeIn(LoungeTheme.motion.snap()), exit = fadeOut(LoungeTheme.motion.settle())) {
-        RunningTitle(title, LoungeTheme.typography.meta, width, visible, Modifier.padding(top = 12.dp))
+        RunningTitle(title, LoungeTheme.typography.meta, width, visible, Modifier.padding(top = FocusedTitleGap))
     }
 }
+
+/** The air between a poster and the title under it. */
+internal val FocusedTitleGap = 12.dp
 
 /** How long a tile is sat on before a title cut short starts across. */
 private const val TITLE_RUNS_AFTER_MS = 1_200L

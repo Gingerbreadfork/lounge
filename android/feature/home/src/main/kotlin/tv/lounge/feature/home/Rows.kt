@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -135,6 +136,7 @@ fun ContentRow(
     val focusedRow = remember(isFocusedRow) { derivedStateOf { isFocusedRow() } }
     val size = tileSize(row.kind, if (LocalLargeTiles.current) row.size.larger() else row.size)
     val safeXPx = with(LocalDensity.current) { Dimens.safeX.toPx() }
+    val titleLine = FocusedTitleGap + with(LocalDensity.current) { LoungeTheme.typography.meta.lineHeight.toDp() }
     // The header follows the light without recomposing the row: its alpha eases as the layer reads it.
     val light = LoungeTheme.lightState
     val headerAlpha = remember { Eased(Snapshot.withoutReadObservation { if (focusedRow.value) 1f else 0.62f }) }
@@ -238,7 +240,8 @@ fun ContentRow(
                         )
                         if (row.kind == TileKind.POSTER) {
                             val showTitle = remember(index) { derivedStateOf { focusedRow.value && focusedIndex.value == index } }
-                            FocusedTitle(visible = showTitle.value, title = tile.title, width = size.width)
+                            // The line keeps its height while empty, so the rows below stay where they are as focus comes and goes.
+                            Box(Modifier.height(titleLine)) { FocusedTitle(visible = showTitle.value, title = tile.title, width = size.width) }
                         }
                     }
                 }
