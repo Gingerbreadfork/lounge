@@ -233,6 +233,7 @@ impl sdk::Plugin for Kodi {
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let kodi = Server::connect()?;
         let limit = limit.clamp(1, 50) as usize;
+        let offset = host::utc_offset_minutes().unwrap_or(0);
         let movies: Movies = kodi.call("VideoLibrary.GetMovies", json!({
             "filter": {"field": "title", "operator": "contains", "value": query}, "properties": MOVIE_PROPS, "limits": {"end": limit}
         }))?;
@@ -240,7 +241,7 @@ impl sdk::Plugin for Kodi {
             "filter": {"field": "title", "operator": "contains", "value": query}, "properties": ["title", "art", "lastplayed", "year"], "limits": {"end": limit}
         }))?;
         // Turn about, so a word that matches many films still finds the shows.
-        let mut items = take_turns(movies.movies.iter().map(|m| kodi.movie_item(m, false, 0)), shows.tvshows.iter().map(|s| kodi.show_item(s)));
+        let mut items = take_turns(movies.movies.iter().map(|m| kodi.movie_item(m, false, offset)), shows.tvshows.iter().map(|s| kodi.show_item(s)));
         items.truncate(limit);
         Ok(items)
     }
@@ -753,7 +754,7 @@ impl Server {
             item.id = format!("recent:{}", item.id);
             item.row = Some("recent".into());
             item.weight = (RECENT - i) as i32;
-            item.is_new = item.added_ms.is_some_and(|t| now_ms - t < 7 * 86_400_000);
+            item.is_new = sdk::new_this_week(item.added_ms, now_ms);
         }
         recent
     }
@@ -1188,6 +1189,31 @@ mod tests {
         assert_eq!(items[1].row.as_deref(), Some("upnext"));
         assert!(items[2..].iter().all(|i| i.row.as_deref() == Some("recent") && i.is_new));
         assert_eq!(items[3].action.resolve.as_deref(), Some("movie:12"));
+    }
+
+    #[test]
+    fn a_film_dated_ahead_of_the_tv_s_clock_is_not_new() {
+        let movies: Movies = serde_json::from_str(r#"{"movies":[{"movieid":12,"title":"Charade","playcount":0,"dateadded":"2026-10-23 10:00:00"},
+            {"movieid":13,"title":"Laura","playcount":0,"dateadded":"2026-10-21 10:00:00"}]}"#).unwrap();
+        let now = sdk::epoch_ms(2026, 10, 22, 0, 0, 0, 0);
+        let new: Vec<(String, bool)> = kodi().recent_items(&movies.movies, &[], 0, now).into_iter().map(|i| (i.id, i.is_new)).collect();
+        assert_eq!(new, [("recent:movie:12".into(), false), ("recent:movie:13".into(), true)]);
+    }
+
+    #[test]
+    fn a_search_reads_kodi_s_dates_in_the_tv_s_own_time() {
+        use sdk::Plugin;
+        let tv = sdk::testing::Host::of::<Kodi>();
+        tv.set("server", "http://kodi.lan:8080").utc_offset(600);
+        kodi_answers(&tv, &[r#"{"movies":[{"movieid":12,"title":"Charade","dateadded":"2026-10-21 08:00:00","lastplayed":"2026-10-21 20:00:00"}]}"#, r#"{"tvshows":[]}"#]);
+        let found = Kodi::search("char", 10).unwrap();
+        assert_eq!((found[0].added_ms, found[0].last_used_ms), (Some(sdk::epoch_ms(2026, 10, 21, 8, 0, 0, 600)), Some(sdk::epoch_ms(2026, 10, 21, 20, 0, 0, 600))));
+        drop(tv);
+        // A Lounge that does not say its zone is taken to be on UTC.
+        let tv = sdk::testing::Host::of::<Kodi>();
+        tv.set("server", "http://kodi.lan:8080").utc_offset(600).lounge(None);
+        kodi_answers(&tv, &[r#"{"movies":[{"movieid":12,"title":"Charade","dateadded":"2026-10-21 08:00:00"}]}"#, r#"{"tvshows":[]}"#]);
+        assert_eq!(Kodi::search("char", 10).unwrap()[0].added_ms, Some(sdk::epoch_ms(2026, 10, 21, 8, 0, 0, 0)));
     }
 
     #[test]
