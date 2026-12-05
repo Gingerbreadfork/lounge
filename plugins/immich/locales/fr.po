@@ -32,12 +32,30 @@ msgid "Only if the shared link has one."
 msgstr "Seulement si le lien partagé en a un."
 
 #: src/lib.rs
+msgid "Which pictures"
+msgstr "Quelles images"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Un nouveau mélange de l’album est tiré chaque jour."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "Les plus récentes"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Un mélange de tout l’album"
+
+#: src/lib.rs
 msgid "Pictures to show"
 msgstr "Images à afficher"
 
 #: src/lib.rs
-msgid "The newest ones are kept. Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
-msgstr "Les plus récentes sont gardées. Les images arrivent à la taille d’aperçu d’Immich ; pour un écran 4K, réglez-la sur 2160 dans les paramètres d’image d’Immich."
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Les images arrivent à la taille d’aperçu d’Immich ; pour un écran 4K, réglez-la sur 2160 dans les paramètres d’image d’Immich."
 
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
