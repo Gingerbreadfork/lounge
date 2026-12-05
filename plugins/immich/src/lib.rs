@@ -61,7 +61,6 @@ impl sdk::Plugin for Immich {
         let (base, name) = parse_link(&link)?;
         let password = host::secret("password").filter(|p| !p.is_empty());
         let max = host::setting("max").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(60).clamp(1, 300);
-        let auth = query(&name, password.as_deref());
         let shared = shared_link(&base, &name, password.as_deref())?;
         let album = shared.album.as_ref().and_then(|a| a.album_name.clone()).unwrap_or_else(|| t!("Photos"));
         // Older servers list an album's pictures with the link; newer ones serve them a month at a time.
@@ -70,7 +69,7 @@ impl sdk::Plugin for Immich {
             None => (shared.assets.0, None),
         };
         if let (true, Some(id)) = (pictures.is_empty(), album_id) {
-            pictures = timeline(&base, &id, &auth, max)?;
+            pictures = timeline(&base, &id, &name, max)?;
         }
         let pictures = newest(pictures, max);
         let count = pictures.len();
@@ -163,9 +162,10 @@ fn refusal(body: &str) -> String {
 }
 
 /// The newest `max` pictures of an album, read a month at a time from Immich's timeline,
-/// newest month first.
-fn timeline(base: &str, album_id: &str, auth: &str, max: usize) -> Result<Vec<Picture>, String> {
-    let mut months: Vec<Month> = serde_json::from_str(&get(base, &format!("{base}/api/timeline/buckets?albumId={album_id}&order=desc&size=MONTH&{auth}"))?)
+/// newest month first. The link's key or slug is enough here, as Immich asks for a password
+/// only when the link itself is read.
+fn timeline(base: &str, album_id: &str, name: &str, max: usize) -> Result<Vec<Picture>, String> {
+    let mut months: Vec<Month> = serde_json::from_str(&get(base, &format!("{base}/api/timeline/buckets?albumId={album_id}&order=desc&size=MONTH&{name}"))?)
         .map_err(|e| unreadable(base, "album timeline", e))?;
     months.sort_by(|a, b| b.time_bucket.cmp(&a.time_bucket));
     let mut out = Vec::new();
@@ -174,7 +174,7 @@ fn timeline(base: &str, album_id: &str, auth: &str, max: usize) -> Result<Vec<Pi
             break;
         }
         let bucket = if month.time_bucket.contains('T') { month.time_bucket.clone() } else { format!("{}T00:00:00.000Z", month.time_bucket) };
-        let body = get(base, &format!("{base}/api/timeline/bucket?albumId={album_id}&timeBucket={}&order=desc&size=MONTH&{auth}", url_encode(&bucket)))?;
+        let body = get(base, &format!("{base}/api/timeline/bucket?albumId={album_id}&timeBucket={}&order=desc&size=MONTH&{name}", url_encode(&bucket)))?;
         out.extend(month_pictures(&body).map_err(|e| unreadable(base, "album month", e))?);
     }
     Ok(out)
@@ -491,5 +491,21 @@ mod tests {
     fn the_key_and_password_travel_as_query() {
         assert_eq!(query("key=k", None), "key=k");
         assert_eq!(query("slug=s", Some("p w")), "slug=s&password=p%20w");
+    }
+
+    #[test]
+    fn an_album_read_by_month_sends_no_password() {
+        let tv = sdk::testing::Host::of::<Immich>();
+        tv.set("link", "https://photos.example.com/share/AbC123").set("password", "secret");
+        let link = r#"{"album": {"id": "al1", "albumName": "Summer"}, "assets": []}"#;
+        tv.answer_with("POST", "https://photos.example.com/api/shared-links/login?key=AbC123", sdk::HttpResponse { status: 201, body: link.into(), ..Default::default() });
+        tv.answer("https://photos.example.com/api/timeline/buckets?albumId=al1&order=desc&size=MONTH&key=AbC123", r#"[{"timeBucket": "2025-10-01", "count": 1}]"#);
+        tv.answer(
+            "https://photos.example.com/api/timeline/bucket?albumId=al1&timeBucket=2025-10-01T00%3A00%3A00.000Z&order=desc&size=MONTH&key=AbC123",
+            r#"{"id": ["p1"], "isImage": [true], "fileCreatedAt": ["2025-10-03T10:00:00.000Z"]}"#,
+        );
+        let items = Immich::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["asset:p1"]);
+        assert!(tv.requests().iter().all(|r| !r.url.contains("password")), "{:?}", tv.requests().iter().map(|r| &r.url).collect::<Vec<_>>());
     }
 }
