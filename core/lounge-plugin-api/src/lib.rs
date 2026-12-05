@@ -1146,6 +1146,20 @@ impl Action {
     pub fn launch(package: impl Into<String>) -> Action {
         Action { launch: Some(package.into()), ..Default::default() }
     }
+    /// Hand `what` back to the plugin's `resolve` when the item is pressed.
+    pub fn resolve(what: impl Into<String>) -> Action {
+        Action { resolve: Some(what.into()), ..Default::default() }
+    }
+    /// Opens the app `package` when nothing on the TV handles the `view` link.
+    pub fn or_launch(mut self, package: impl Into<String>) -> Action {
+        self.fallback_launch = Some(package.into());
+        self
+    }
+    /// Starts the `play` stream `ms` milliseconds in, for a resume point.
+    pub fn starting_at(mut self, ms: i64) -> Action {
+        self.start_ms = Some(ms);
+        self
+    }
     /// Adds a header to send when the stream or the live picture is asked for.
     pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Action {
         self.headers.insert(name.into(), value.into());
@@ -1755,6 +1769,17 @@ mod control_tests {
         assert!(!Action::sheet("room:kitchen").did_the_work());
         assert!(!Action::live("http://ha/camera.jpg", "Porch").did_the_work());
         assert!(!Action::launch("org.example").did_the_work());
+    }
+
+    #[test]
+    fn the_builders_set_their_fields_and_nothing_else() {
+        let handed_back = Action::resolve("station:42");
+        assert_eq!(handed_back, Action { resolve: Some("station:42".into()), ..Default::default() });
+        assert_eq!(handed_back.resolve.as_deref(), Some("station:42"));
+        let deep = Action::view("app://film/42").or_launch("com.example.app");
+        assert_eq!(deep, Action { view: Some("app://film/42".into()), fallback_launch: Some("com.example.app".into()), ..Default::default() });
+        let resumed = Action::play("http://a/1", "A").starting_at(540_000);
+        assert_eq!(resumed, Action { start_ms: Some(540_000), ..Action::play("http://a/1", "A") });
     }
 
     #[test]

@@ -9,12 +9,15 @@
 //! assert_eq!(tv.requests()[0].url, "http://nas:8096/Items");
 //! ```
 
-use crate::{host_of, HttpRequest, HttpResponse, Manifest, Plugin};
+use crate::{host_of, HttpRequest, HttpResponse, Manifest, Plugin, RefreshContext};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
 /// The most bytes the TV keeps under one key of a plugin's store.
 pub const KV_VALUE_BYTES: usize = 256 * 1024;
+
+/// How many hours of guide the TV asks a refresh for.
+const GUIDE_HOURS: u32 = 12;
 
 thread_local! {
     static HOST: RefCell<Option<State>> = const { RefCell::new(None) };
@@ -226,6 +229,13 @@ impl Host {
         self.change(|host| host.callback = Some(address.to_string()))
     }
 
+    /// What the TV hands `refresh`: this stand-in's clock, UTC offset and tier, the 12 hours of
+    /// guide the TV asks for, and no earlier refresh.
+    pub fn context(&self) -> RefreshContext {
+        with(|host| RefreshContext { now_ms: host.now_ms, utc_offset_minutes: host.utc_offset_minutes, tier: host.tier.clone(), since_ms: None, window_hours: GUIDE_HOURS })
+            .unwrap_or_default()
+    }
+
     /// Every request the plugin has made, first to last, the refused ones included.
     pub fn requests(&self) -> Vec<HttpRequest> {
         with(|host| host.requests.clone()).unwrap_or_default()
@@ -251,7 +261,7 @@ impl Drop for Host {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{host, Item, RefreshContext, SettingKind, SettingSpec};
+    use crate::{host, Item, SettingKind, SettingSpec};
 
     struct Shelf;
 
@@ -363,6 +373,29 @@ mod tests {
         assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));
         tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
         assert!(host::callback().unwrap().ends_with("/key"));
+    }
+
+    #[test]
+    fn a_secret_that_must_be_there_asks_for_itself() {
+        let tv = Host::of::<Shelf>();
+        assert_eq!(host::required_secret("password", "password").unwrap_err(), "Add the password in the plugin's settings.");
+        tv.set("password", "  ");
+        assert_eq!(host::required_secret("password", "password").unwrap_err(), "Add the password in the plugin's settings.");
+        tv.set("password", "hunter2");
+        assert_eq!(host::required_secret("password", "password").as_deref(), Ok("hunter2"));
+        // A setting that is not a password is never a secret.
+        tv.set("shelf", "films");
+        assert!(host::required_secret("shelf", "shelf").is_err());
+    }
+
+    #[test]
+    fn the_context_is_the_stand_in_s_own_clock_and_place() {
+        let tv = Host::of::<Shelf>();
+        assert_eq!(tv.context(), RefreshContext { tier: "a".into(), window_hours: 12, ..Default::default() });
+        tv.at(1_767_225_600_000).utc_offset(600).tier("c");
+        let ctx = tv.context();
+        assert_eq!((ctx.now_ms, ctx.utc_offset_minutes, ctx.tier.as_str(), ctx.since_ms, ctx.window_hours), (1_767_225_600_000, 600, "c", None, 12));
+        assert_eq!(ctx.now_ms, host::now_ms());
     }
 
     #[test]

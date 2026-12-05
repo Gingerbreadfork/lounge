@@ -514,6 +514,11 @@ pub mod host {
         setting(key).ok_or_else(|| crate::not_set(label))
     }
 
+    /// A password's value, or [crate::not_set] for `label` when it is missing or only spaces.
+    pub fn required_secret(key: &str, label: &str) -> Result<String, String> {
+        secret(key).filter(|value| !value.trim().is_empty()).ok_or_else(|| crate::not_set(label))
+    }
+
     /// A server address from setting `key`, as [crate::server_address] tidies it.
     pub fn server_setting(key: &str, label: &str) -> Result<String, String> {
         Ok(crate::server_address(&required_setting(key, label)?))
