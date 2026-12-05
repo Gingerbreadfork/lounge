@@ -191,9 +191,8 @@
   .pad.up { grid-area: up; } .pad.down { grid-area: down; } .pad.left { grid-area: left; } .pad.right { grid-area: right; } .pad.ok { grid-area: ok; }
   .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
   /* Six keys share the width whatever the phone, with a breath between playback and volume. */
-  .keys.media { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-  .keys.media .key:nth-child(4) { margin-left: 8px; }
-  .keys.media .key:nth-child(3) { margin-right: 8px; }
+  .keys.media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 8px repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .keys.media .key:nth-child(4) { grid-column: 5; }
   .key { min-width: 44px; height: 52px; padding: 0 10px; border-radius: 26px; background: var(--curtain); color: var(--limelight); display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: inset 0 0 0 1px var(--curtain-edge); touch-action: manipulation; user-select: none; transition: transform 90ms ease-out, background 90ms ease-out; }
   .key:active { transform: scale(0.95); background: var(--curtain-edge); }
   .key.labelled { padding: 0 18px 0 14px; font-weight: 600; }
