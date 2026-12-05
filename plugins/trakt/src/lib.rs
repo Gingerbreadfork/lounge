@@ -1,8 +1,10 @@
 //! Trakt: what you paused, the next episode of every show you are watching and your watchlist,
 //! whichever service they live on. Trakt knows the title, not the app, so selecting an item
 //! searches for it: Lounge's own search, or the TV's. Sign-in is Trakt's device code, shown on
-//! the plugin's page until it has been entered at trakt.tv/activate.
-use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
+//! the plugin's page until it has been entered at trakt.tv/activate. Something marked as
+//! watched in Lounge is added to the history at Trakt, so the next episode comes up.
+use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
+use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 pub struct Trakt;
@@ -10,6 +12,13 @@ pub struct Trakt;
 const API: &str = "https://api.trakt.tv";
 const TOKEN_KEY: &str = "token";
 const DEVICE_KEY: &str = "device";
+/// Each paused item's id with the number Trakt knows its pause by. Only a refresh writes it.
+const PAUSES_KEY: &str = "pauses";
+/// The pauses of what was marked as watched, for the next refresh to clear at Trakt. Only
+/// `told` writes it.
+const CLEARED_KEY: &str = "cleared";
+/// Most pauses remembered as marked.
+const CLEARED_KEPT: usize = 50;
 // Translators: "Refresh now" is the button on the plugin's page on the TV.
 const SIGNED_OUT: &str = mark!("Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now.");
 const PAUSE: &str = mark!("Trakt is asking for a pause between requests. It tries again on the next refresh.");
@@ -71,8 +80,36 @@ impl sdk::Plugin for Trakt {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
+    }
+
+    fn told(told: &[Told]) -> Result<(), String> {
+        let marked: Vec<&str> = told.iter().filter(|done| done.what == Deed::Watched).map(|done| done.item.as_str()).collect();
+        let ids = |kind: &str| -> Vec<serde_json::Value> {
+            let own = format!("resume:{kind}:");
+            marked.iter().filter_map(|item| item.strip_prefix(&own)?.parse::<u64>().ok()).map(|id| serde_json::json!({ "ids": { "trakt": id } })).collect()
+        };
+        let (movies, episodes) = (ids("movie"), ids("episode"));
+        if movies.is_empty() && episodes.is_empty() {
+            return Ok(());
+        }
+        let client = Client::kept(host::now_ms())?;
+        let (count, body) = (movies.len() + episodes.len(), serde_json::json!({ "movies": movies, "episodes": episodes }));
+        let answer = client.send("POST", "/sync/history", Some(body))?;
+        if !answer.ok() {
+            return Err(format!("Trakt answered HTTP {} when asked to add {count} to the history", answer.status));
+        }
+        let added: HistoryAnswer = serde_json::from_str(&answer.body).unwrap_or_default();
+        sdk::info!("added {} of {count} to the history at Trakt", added.added.movies + added.added.episodes);
+        // The pause is cleared by the next refresh: Trakt takes one change a second, and this was it.
+        let pauses: BTreeMap<String, u64> = host::kv_get(PAUSES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        let mut cleared: Vec<u64> = host::kv_get(CLEARED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        cleared.extend(marked.iter().filter_map(|item| pauses.get(*item)).filter(|pause| !cleared.contains(pause)).copied().collect::<Vec<_>>());
+        let over = cleared.len().saturating_sub(CLEARED_KEPT);
+        host::kv_set(CLEARED_KEY, serde_json::to_string(&cleared[over..]).unwrap_or_default().as_bytes());
+        Ok(())
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
@@ -81,13 +118,30 @@ impl sdk::Plugin for Trakt {
         let open = |title: &str| if tv_search { tv_search_action(title) } else { Action::search(title) };
         let mut items = Vec::new();
 
-        let playback: Vec<Playback> = client.get_json("/sync/playback?extended=full,images&limit=50")?;
+        let mut playback: Vec<Playback> = client.get_json("/sync/playback?extended=full,images&limit=50")?;
         let now = ctx.now_ms;
+        // A pause of something since marked as watched is cleared at Trakt and left out here.
+        let cleared: Vec<u64> = host::kv_get(CLEARED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        // One at a refresh, since Trakt takes one change a second. The rest wait their turn.
+        if let Some(p) = playback.iter().find(|p| p.id > 0 && cleared.contains(&p.id)) {
+            match client.send("DELETE", &format!("/sync/playback/{}", p.id), None) {
+                Ok(answer) if answer.ok() || answer.status == 404 => {}
+                Ok(answer) => sdk::warn!("HTTP {} when clearing a pause at Trakt; it is tried again on the next refresh", answer.status),
+                Err(e) => sdk::warn!("clearing a pause at Trakt: {e}"),
+            }
+        }
+        playback.retain(|p| !cleared.contains(&p.id));
+        let mut pauses = BTreeMap::new();
         for p in &playback {
             if let Some(item) = resume_item(p, &open) {
+                // Two pauses of one thing show as its first, which is the one to clear.
+                if p.id > 0 {
+                    pauses.entry(item.id.clone()).or_insert(p.id);
+                }
                 items.push(item);
             }
         }
+        host::kv_set(PAUSES_KEY, serde_json::to_string(&pauses).unwrap_or_default().as_bytes());
         let paused = items.len();
         // An episode paused part-way is in Continue watching; Up next would show it twice.
         let paused_episodes: Vec<u64> = playback.iter().filter_map(|p| p.episode.as_ref()).map(|e| e.ids.trakt).filter(|&id| id > 0).collect();
@@ -267,12 +321,27 @@ impl Client {
         Ok(Client { client_id, token: token.access })
     }
 
+    /// The client for the sign-in a refresh left, for a call that must not renew it: a refresh
+    /// may be renewing it at the same moment, and Trakt takes each refresh token once.
+    fn kept(now_ms: i64) -> Result<Client, String> {
+        let client_id = host::setting("client_id").map(|id| id.trim().to_string()).filter(|id| !id.is_empty()).ok_or("the client ID is not set")?;
+        let saved: Option<Token> = host::kv_get(TOKEN_KEY).and_then(|v| serde_json::from_slice(&v).ok());
+        let token = saved.filter(|token| token.expires_ms > now_ms).ok_or("there is no sign-in in use; the next refresh makes one")?;
+        Ok(Client { client_id, token: token.access })
+    }
+
     fn request(&self, path: &str) -> HttpRequest {
         HttpRequest::get(format!("{API}{path}"))
             .header("Content-Type", "application/json")
             .header("trakt-api-version", "2")
             .header("trakt-api-key", &self.client_id)
             .header("Authorization", &format!("Bearer {}", self.token))
+    }
+
+    /// Sends a change to Trakt and returns its answer, whatever the status.
+    fn send(&self, method: &str, path: &str, body: Option<serde_json::Value>) -> Result<sdk::HttpResponse, String> {
+        let request = HttpRequest { method: method.into(), body: body.map(|body| body.to_string()), ..self.request(path) };
+        sdk::fetch_online("Trakt", &request)
     }
 
     fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
@@ -335,7 +404,10 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, Stri
                 // Translators: "Refresh now" is the button on the plugin's page on the TV.
                 return Err(t!("The sign-in was declined on trakt.tv. Press Refresh now for a new code."));
             }
-            _ => host::kv_delete(DEVICE_KEY),
+            // Trakt no longer knows the code, or it was used or ran out, so another is asked for.
+            404 | 409 | 410 => host::kv_delete(DEVICE_KEY),
+            // Anything else may pass, and the person may be typing the code in.
+            _ => return Err(instruction(&d)),
         }
     }
     let (status, body) = post("/oauth/device/code", serde_json::json!({ "client_id": client_id }), client_id)?;
@@ -447,8 +519,26 @@ pub struct Episode {
     pub images: Images,
 }
 
+/// What Trakt says of a request to add to the history.
+#[derive(Deserialize, Default)]
+struct HistoryAnswer {
+    #[serde(default)]
+    added: HistoryCount,
+}
+
+#[derive(Deserialize, Default)]
+struct HistoryCount {
+    #[serde(default)]
+    movies: u32,
+    #[serde(default)]
+    episodes: u32,
+}
+
 #[derive(Deserialize, Default, Clone, Debug)]
 pub struct Playback {
+    /// The number Trakt knows this pause by.
+    #[serde(default)]
+    pub id: u64,
     #[serde(default)]
     pub progress: f32,
     #[serde(default)]
@@ -505,6 +595,7 @@ pub fn resume_item(p: &Playback, open: &dyn Fn(&str) -> Action) -> Option<Item> 
                 kind: ItemKind::Resume,
                 title: m.title.clone(),
                 subtitle: m.year.map(|y| y.to_string()),
+                year: m.year.map(|y| y as i32),
                 duration_ms: m.runtime.map(|r| i64::from(r) * 60_000),
                 poster: m.images.poster(),
                 thumbnail: m.images.wide(),
@@ -521,6 +612,7 @@ pub fn resume_item(p: &Playback, open: &dyn Fn(&str) -> Action) -> Option<Item> 
                 subtitle: e.title.clone().filter(|t| !t.is_empty()),
                 season: Some(e.season.to_string()),
                 episode: Some(e.number.to_string()),
+                year: s.year.map(|y| y as i32),
                 duration_ms: e.runtime.or(s.runtime).map(|r| i64::from(r) * 60_000),
                 poster: s.images.poster(),
                 thumbnail: e.images.wide().or_else(|| s.images.wide()),
@@ -553,6 +645,7 @@ pub fn up_next_item(w: &Watched, next: Option<&Episode>, weight: i32, open: &dyn
         subtitle: e.title.clone().filter(|t| !t.is_empty()),
         season: Some(e.season.to_string()),
         episode: Some(e.number.to_string()),
+        year: w.show.year.map(|y| y as i32),
         added_ms: w.last_watched_at.as_deref().and_then(parse_iso8601),
         poster: w.show.images.poster(),
         thumbnail: e.images.wide().or_else(|| w.show.images.wide()),
@@ -578,6 +671,7 @@ pub fn watchlist_item(l: &Listed, now_ms: i64, weight: i32, open: &dyn Fn(&str) 
         kind: ItemKind::Program,
         title: m.title.clone(),
         subtitle: m.year.map(|y| y.to_string()),
+        year: m.year.map(|y| y as i32),
         added_ms: listed,
         is_new: listed.is_some_and(|t| now_ms - t < WEEK_MS),
         poster: m.images.poster(),
@@ -604,6 +698,7 @@ fn uri_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdk::Plugin;
 
     const PLAYBACK: &str = r#"[
       {"progress": 25.5, "paused_at": "2026-10-20T22:01:32.000Z", "id": 13, "type": "movie",
@@ -670,6 +765,123 @@ mod tests {
         assert_eq!(instruction(&d), "Sign in: on your phone open trakt.tv/activate and enter 5055CC52, then press Refresh now here.");
         // Off the TV no setting is filled in, so the first one asked for is named.
         assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
+    }
+
+    /// A TV signed in to Trakt, with the settings filled in.
+    fn signed_in() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Trakt>();
+        tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
+        tv.keep(TOKEN_KEY, r#"{"access":"tok","refresh":"r","expires_ms":9000000000000,"lifetime_ms":7776000000}"#);
+        tv
+    }
+
+    fn answer(status: u16, body: &str) -> sdk::HttpResponse {
+        sdk::HttpResponse { status, body: body.into(), ..Default::default() }
+    }
+
+    fn word(what: Deed, item: &str) -> Told {
+        Told { what, item: item.into() }
+    }
+
+    #[test]
+    fn a_mark_is_added_to_the_history_and_its_pause_cleared_at_the_next_refresh() {
+        let tv = signed_in();
+        tv.set("upnext", "false").set("watchlist", "false");
+        tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), PLAYBACK);
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:movie:100", "resume:episode:555"]);
+        // A show's year is what tells it from another of the same name.
+        assert_eq!(shown.iter().map(|item| item.year).collect::<Vec<_>>(), [Some(1963), Some(2022)]);
+
+        // The mark on the episode goes to the history in one request that carries the sign-in.
+        // A hide, and a mark on something that is not a pause, ask nothing of Trakt.
+        tv.answer_with("POST", &format!("{API}/sync/history"), answer(201, r#"{"added":{"movies":0,"episodes":1},"not_found":{"movies":[],"episodes":[]}}"#));
+        Trakt::told(&[word(Deed::Hidden, "resume:movie:100"), word(Deed::Watched, "resume:episode:555"), word(Deed::Watched, "next:1390"), word(Deed::Shown, "list:movie:3")]).unwrap();
+        let sent = tv.requests().into_iter().filter(|r| r.method == "POST").collect::<Vec<_>>();
+        assert_eq!(sent.len(), 1);
+        assert_eq!(sent[0].url, format!("{API}/sync/history"));
+        assert_eq!(sent[0].headers.get("Authorization").map(String::as_str), Some("Bearer tok"));
+        assert_eq!(serde_json::from_str::<serde_json::Value>(sent[0].body.as_deref().unwrap()).unwrap(), serde_json::json!({ "movies": [], "episodes": [{ "ids": { "trakt": 555 } }] }));
+        assert!(tv.logs().iter().any(|line| line == "info: added 1 of 1 to the history at Trakt"), "{:?}", tv.logs());
+
+        // The next refresh clears that pause at Trakt and no longer shows it. The film's stays.
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/14"), answer(204, ""));
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 2_000, ..Default::default() }).unwrap();
+        assert_eq!(shown.iter().map(|item| item.id.as_str()).collect::<Vec<_>>(), ["resume:movie:100"]);
+        let cleared: Vec<String> = tv.requests().into_iter().filter(|r| r.method == "DELETE").map(|r| r.url).collect();
+        assert_eq!(cleared, [format!("{API}/sync/playback/14")]);
+    }
+
+    #[test]
+    fn a_mark_that_cannot_be_passed_on_says_why_and_leaves_the_sign_in_alone() {
+        // With nothing told that Trakt keeps, nothing is asked and no sign-in is needed.
+        let tv = sdk::testing::Host::of::<Trakt>();
+        assert_eq!(Trakt::told(&[word(Deed::Hidden, "resume:episode:555"), word(Deed::Watched, "list:show:4")]), Ok(()));
+        assert!(tv.requests().is_empty());
+        // With no sign-in in use the mark is not sent, and none is started from here.
+        tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
+        assert!(Trakt::told(&[word(Deed::Watched, "resume:movie:100")]).unwrap_err().contains("no sign-in in use"));
+        tv.keep(TOKEN_KEY, r#"{"access":"tok","refresh":"r","expires_ms":500,"lifetime_ms":100}"#);
+        assert!(Trakt::told(&[word(Deed::Watched, "resume:movie:100")]).unwrap_err().contains("no sign-in in use"));
+        assert!(tv.requests().is_empty());
+        drop(tv);
+
+        // A refusal is an error for the log, and the kept sign-in is as it was for the refresh.
+        let tv = signed_in();
+        let before = tv.kept(TOKEN_KEY);
+        tv.answer_with("POST", &format!("{API}/sync/history"), answer(401, ""));
+        assert_eq!(Trakt::told(&[word(Deed::Watched, "resume:movie:100")]).unwrap_err(), "Trakt answered HTTP 401 when asked to add 1 to the history");
+        assert_eq!(tv.kept(TOKEN_KEY), before);
+        assert_eq!(tv.kept(CLEARED_KEY), None);
+    }
+
+    #[test]
+    fn only_so_many_cleared_pauses_are_remembered_and_a_new_pause_of_the_same_thing_is_kept() {
+        let tv = signed_in();
+        tv.set("upnext", "false").set("watchlist", "false");
+        let earlier: Vec<u64> = (101..=100 + CLEARED_KEPT as u64).collect();
+        tv.keep(CLEARED_KEY, serde_json::to_string(&earlier).unwrap());
+        tv.keep(PAUSES_KEY, r#"{"resume:episode:555":14}"#);
+        tv.answer_with("POST", &format!("{API}/sync/history"), answer(201, r#"{"added":{"movies":0,"episodes":1}}"#));
+        Trakt::told(&[word(Deed::Watched, "resume:episode:555")]).unwrap();
+        let kept: Vec<u64> = serde_json::from_slice(&tv.kept(CLEARED_KEY).unwrap()).unwrap();
+        assert_eq!((kept.len(), kept[0], *kept.last().unwrap()), (CLEARED_KEPT, 102, 14));
+
+        // The same episode paused again is another pause to Trakt, and is shown.
+        let again = PLAYBACK.replace(r#""id": 14"#, r#""id": 15"#);
+        tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), &again);
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 2_000, ..Default::default() }).unwrap();
+        assert!(shown.iter().any(|item| item.id == "resume:episode:555"));
+        assert!(tv.requests().iter().all(|r| r.method != "DELETE"));
+        // A pause that could not be cleared is left out all the same, and tried again.
+        tv.keep(CLEARED_KEY, "[15]");
+        tv.answer_with("DELETE", &format!("{API}/sync/playback/15"), answer(429, ""));
+        let shown = Trakt::refresh(&RefreshContext { now_ms: 3_000, ..Default::default() }).unwrap();
+        assert!(shown.iter().all(|item| item.id != "resume:episode:555"));
+        assert!(tv.logs().iter().any(|line| line.contains("HTTP 429 when clearing a pause")), "{:?}", tv.logs());
+    }
+
+    #[test]
+    fn a_sign_in_code_outlives_a_bad_answer_from_trakt() {
+        let tv = sdk::testing::Host::of::<Trakt>();
+        tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
+        tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://trakt.tv/activate","expires_ms":600000}"#);
+        // A fault at Trakt while the code is being typed in leaves the same code on the page.
+        tv.answer_with("POST", &format!("{API}/oauth/device/token"), answer(502, ""));
+        let said = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err();
+        assert!(said.contains("5055CC52"), "{said}");
+        assert!(tv.kept(DEVICE_KEY).is_some());
+        assert_eq!(tv.requests().len(), 1);
+        drop(tv);
+
+        // A code that has run out at Trakt is let go, and a new one asked for.
+        let tv = sdk::testing::Host::of::<Trakt>();
+        tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
+        tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://trakt.tv/activate","expires_ms":600000}"#);
+        tv.answer_with("POST", &format!("{API}/oauth/device/token"), answer(410, ""));
+        tv.answer_with("POST", &format!("{API}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://trakt.tv/activate","expires_in":600,"interval":5}"#));
+        let said = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err();
+        assert!(said.contains("A1B2C3D4") && !said.contains("5055CC52"), "{said}");
     }
 
     fn token(expires_ms: i64, lifetime_ms: i64) -> Token {
