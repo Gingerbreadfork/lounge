@@ -816,14 +816,15 @@ fn latest_videos(videos: Vec<CinemetaVideo>, since_ms: i64, until_ms: i64) -> Ve
     videos
 }
 
-/// Movies, then shows, matching `query` in Cinemeta's catalogue, each opened with `open`.
+/// Movies and shows matching `query` in Cinemeta's catalogue, each opened with `open`.
 pub fn cinemeta_search(query: &str, limit: usize, open: &dyn Fn(&CatalogMeta) -> Action) -> Result<Vec<Item>, String> {
     let query = query.trim();
     if query.is_empty() {
         return Ok(Vec::new());
     }
-    let mut items = Vec::new();
+    let mut found_by_kind = Vec::new();
     for kind in ["movie", "series"] {
+        let mut items = Vec::new();
         let url = format!("{CINEMETA}/catalog/{kind}/top/search={}.json", encode_component(query));
         let r = sdk::fetch_online("Cinemeta", &HttpRequest::get(&url))?;
         if !r.ok() {
@@ -846,19 +847,51 @@ pub fn cinemeta_search(query: &str, limit: usize, open: &dyn Fn(&CatalogMeta) ->
                 ..Default::default()
             });
         }
+        found_by_kind.push(items);
     }
-    rank_matches(&mut items, query);
+    let mut items = rank_matches(found_by_kind, query);
     items.truncate(limit.max(1));
     Ok(items)
 }
 
-/// Cinemeta ranks loosely; a title that is the query, or begins with it, comes first.
-fn rank_matches(items: &mut [Item], query: &str) {
+/// Cinemeta ranks loosely, so the best matches come first, and within each rank films and
+/// shows take turns in Cinemeta's own order. That way a show matching as well as many films
+/// still survives the cut.
+fn rank_matches(found_by_kind: Vec<Vec<Item>>, query: &str) -> Vec<Item> {
     let q = query.to_lowercase();
-    items.sort_by_key(|it| {
-        let t = it.title.to_lowercase();
-        if t == q { 0 } else if t.starts_with(&q) { 1 } else { 2 }
-    });
+    let mut ranked = Vec::new();
+    for (kind, items) in found_by_kind.into_iter().enumerate() {
+        let mut so_far = [0usize; 4];
+        for it in items {
+            let rank = match_rank(&it.title, &q);
+            ranked.push(((rank, so_far[rank], kind), it));
+            so_far[rank] += 1;
+        }
+    }
+    ranked.sort_by_key(|(key, _)| *key);
+    ranked.into_iter().map(|(_, it)| it).collect()
+}
+
+/// 0 for the title asked for, 1 for it behind a leading article, 2 for a title that begins
+/// with the query with or without its article, 3 for anything else.
+fn match_rank(title: &str, query: &str) -> usize {
+    let t = title.to_lowercase();
+    let bare = without_article(&t);
+    if t == query {
+        0
+    } else if bare == Some(query) {
+        1
+    } else if t.starts_with(query) || bare.is_some_and(|b| b.starts_with(query)) {
+        2
+    } else {
+        3
+    }
+}
+
+/// A lowercased title without a leading English "the", "a" or "an" as a word of its own. It
+/// only ever lifts a rank, so a title in another language opening with such a word loses nothing.
+fn without_article(title: &str) -> Option<&str> {
+    ["the ", "a ", "an "].iter().find_map(|a| title.strip_prefix(a)).map(str::trim_start).filter(|rest| !rest.is_empty())
 }
 
 #[cfg(test)]
@@ -871,10 +904,34 @@ mod tests {
 
     #[test]
     fn the_title_asked_for_comes_first() {
-        let mut items: Vec<Item> = ["Breaking Bad Wolf", "Bad Breaking", "Breaking Bad", "Breaking Bad: Minisodes"].into_iter().map(|t| Item { title: t.into(), ..Default::default() }).collect();
-        rank_matches(&mut items, "Breaking bad");
+        let items: Vec<Item> = ["Breaking Bad Wolf", "Bad Breaking", "Breaking Bad", "Breaking Bad: Minisodes"].into_iter().map(|t| Item { title: t.into(), ..Default::default() }).collect();
+        let items = rank_matches(vec![items], "Breaking bad");
         let titles: Vec<&str> = items.iter().map(|it| it.title.as_str()).collect();
         assert_eq!(titles, ["Breaking Bad", "Breaking Bad Wolf", "Breaking Bad: Minisodes", "Bad Breaking"]);
+    }
+
+    #[test]
+    fn a_show_that_matches_as_well_as_the_films_is_not_cut_off() {
+        let tv = sdk::testing::Host::of::<Stremio>();
+        let films: Vec<String> = (1..=8).map(|n| format!(r#"{{"id":"tt10{n}","type":"movie","name":"Mother Bear {n}"}}"#)).collect();
+        tv.answer(&format!("{CINEMETA}/catalog/movie/top/search=bear.json"), &format!(r#"{{"metas":[{}]}}"#, films.join(",")));
+        tv.answer(&format!("{CINEMETA}/catalog/series/top/search=bear.json"), r#"{"metas":[{"id":"tt201","type":"series","name":"Polar Bear Town"},{"id":"tt202","type":"series","name":"The Bear"}]}"#);
+        let found = <Stremio as sdk::Plugin>::search("bear", 6).unwrap();
+        let titles: Vec<&str> = found.iter().map(|it| it.title.as_str()).collect();
+        assert_eq!(titles, ["The Bear", "Mother Bear 1", "Polar Bear Town", "Mother Bear 2", "Mother Bear 3", "Mother Bear 4"]);
+        assert_eq!(found[0].id, "found:series:tt202");
+    }
+
+    #[test]
+    fn an_article_lifts_a_title_but_never_above_the_exact_one() {
+        let titles = |query: &str, names: &[&str]| -> Vec<String> {
+            let items = names.iter().map(|t| Item { title: t.to_string(), ..Default::default() }).collect();
+            rank_matches(vec![items], query).into_iter().map(|it| it.title).collect()
+        };
+        assert_eq!(titles("bear", &["Bearing", "The Bear", "Bear"]), ["Bear", "The Bear", "Bearing"]);
+        assert_eq!(titles("bea", &["Grizzly Bear", "The Beach", "A Beautiful Mind"]), ["The Beach", "A Beautiful Mind", "Grizzly Bear"]);
+        // Only a whole leading word is taken for an article.
+        assert_eq!(titles("atre", &["Theatre", "Atrebates"]), ["Atrebates", "Theatre"]);
     }
 
     #[test]
