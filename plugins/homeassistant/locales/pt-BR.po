@@ -182,6 +182,20 @@ msgstr "Esta TV não tem cômodo"
 msgid "This TV is in {room}"
 msgstr "Cômodo desta TV: {room}"
 
+#: src/lib.rs
+msgid "Only {n} room can have its own row on the home screen. Turn it off first."
+msgid_plural "Only {n} rooms can have their own row on the home screen. Turn one of them off first."
+msgstr[0] "Só {n} cômodo pode ter fileira própria na tela inicial. Desative-a primeiro."
+msgstr[1] "Só {n} cômodos podem ter fileira própria na tela inicial. Desative uma delas primeiro."
+
+#: src/lib.rs
+msgid "{room} has its own row on the home screen"
+msgstr "{room} tem fileira própria na tela inicial"
+
+#: src/lib.rs
+msgid "{room} has no row of its own"
+msgstr "{room} não tem fileira própria"
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgctxt "in a sentence"
@@ -1532,8 +1546,8 @@ msgid "Home Assistant has no areas yet. Add some there and they show here as roo
 msgstr "O Home Assistant ainda não tem áreas. Adicione algumas lá e elas aparecem aqui como cômodos."
 
 #: src/lib.rs
-msgid "The first row of the home shows this room's lights and scenes."
-msgstr "A primeira fileira da casa mostra as luzes e as cenas deste cômodo."
+msgid "The first row of the home screen shows this room's lights and scenes."
+msgstr "A primeira fileira da tela inicial mostra as luzes e as cenas deste cômodo."
 
 #: src/lib.rs
 msgid "This TV's room"
@@ -1562,6 +1576,11 @@ msgstr "Mais"
 #: src/lib.rs
 msgid "This TV is in this room"
 msgstr "Esta TV está neste cômodo"
+
+#. a switch in a room's sheet that gives the room a row of its own on the home screen.
+#: src/lib.rs
+msgid "Its own row on the home screen"
+msgstr "Fileira própria na tela inicial"
 
 #: src/lib.rs
 msgid "Give these an area in Home Assistant and they move to its room."

@@ -24,8 +24,9 @@ const TEMPLATE_VERSION: u32 = 1;
 const KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|binary_sensor|sensor)[.]";
 /// Asks for a page of the states one attribute at a time, for a Home Assistant whose own list fails.
 const STATES_TEMPLATE: &str = include_str!("states.jinja");
-/// The kinds of thing the states template gives whole. It is told the sensors to give by their class.
-const WHOLE_KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|person|weather)[.]";
+/// The kinds of thing the states template gives whole, the conversation agents among them. It is
+/// told the sensors to give by their class.
+const WHOLE_KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|person|weather|conversation)[.]";
 /// The states in one page, few enough to stay under the size Home Assistant lets a template render.
 const PAGE: usize = 200;
 /// Most pages one read asks for.
@@ -34,6 +35,8 @@ const PAGES: usize = 40;
 const IN_TROUBLE: &str = "Server got itself in trouble";
 
 const HERE_KEY: &str = "here";
+/// The rooms given a row of their own, which only a press writes.
+const ROWS_KEY: &str = "room_rows";
 const REGISTRY_KEY: &str = "registry";
 const SNAP_KEY: &str = "snap";
 const RECENT_KEY: &str = "recent";
@@ -72,6 +75,8 @@ const CAMERAS: &str = "cameras";
 const AROUND: &str = "around";
 /// Tiles the TV shows in one row.
 const ROW_TILES: usize = 60;
+/// Most rooms that may have a row of their own besides this TV's.
+const ROOM_ROWS: usize = 4;
 /// Scenes that come before the lights in the room's row.
 const SCENES_FIRST: usize = 8;
 const CAMERA_TILES: usize = 20;
@@ -204,7 +209,7 @@ impl sdk::Plugin for HomeAssistant {
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let server = Server::connect()?;
         let options = Options::read();
-        let fresh = server.states(0)?;
+        let (fresh, agents) = server.states(0)?;
         let recent = Recent::load();
         let seen_ms = recent.at_ms;
         let kept = Snap::stored().with(recent);
@@ -212,6 +217,7 @@ impl sdk::Plugin for HomeAssistant {
         if fresh.len() * 2 < kept.entities.len() && !server.running() {
             return Err(still_starting(&server.base));
         }
+        Agents::keep(agents);
         let (registry, asked) = Registry::current(&server, &options, &fresh, ctx.now_ms)?;
         let chosen = host::kv_get_string(HERE_KEY);
         let here = chosen.clone().filter(|area| registry.has(area));
@@ -222,7 +228,7 @@ impl sdk::Plugin for HomeAssistant {
         let snap = kept.renewed(fresh, ctx.now_ms);
         snap.save();
         Recent::forget(seen_ms);
-        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms);
+        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows());
         let mut items = home.items(&server.base);
         sdk::dedup_ids(&mut items);
         // The log says how the home stands when that changes, not on every refresh.
@@ -255,6 +261,9 @@ impl sdk::Plugin for HomeAssistant {
         let now_ms = host::now_ms();
         if let Press::Here(area) = press {
             return choose_room(&Registry::load().unwrap_or_default(), area).ok_or_else(unknown);
+        }
+        if let Press::Row(area, on) = press {
+            return choose_row(&Registry::load().unwrap_or_default(), area, on).ok_or_else(unknown)?;
         }
         let server = Server::connect()?;
         if !matches!(press, Press::Camera(_)) && server.barred(host::kv_get_string(NO_CALLS_KEY).as_deref()) {
@@ -297,11 +306,12 @@ impl sdk::Plugin for HomeAssistant {
             sdk::warn!("unknown sheet {id}");
             sdk::tr(OUT_OF_DATE)
         };
+        // The agents are as the last refresh found them, so their sheet needs no server.
+        if id == AGENT_SHEET {
+            return Ok(agent_sheet(&Agents::load()));
+        }
         let server = Server::connect()?;
         let now_ms = host::now_ms();
-        if id == AGENT_SHEET {
-            return Ok(agent_sheet(&Agents::current(&server, now_ms)));
-        }
         let mut snap = Snap::load();
         match id.strip_prefix("dev:").or_else(|| id.strip_prefix("src:")) {
             // One device is always read again, since a lock or a door has to show the truth.
@@ -313,7 +323,7 @@ impl sdk::Plugin for HomeAssistant {
             }
             // The list of rooms is the same whatever state things are in.
             None if id != ROOMS && !(0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms)) => {
-                snap = snap.renewed(server.states(SHEET_TIMEOUT_MS)?, now_ms);
+                snap = snap.renewed(server.states(SHEET_TIMEOUT_MS)?.0, now_ms);
                 snap.save();
             }
             None => {}
@@ -378,8 +388,6 @@ const OWN_AGENT: &str = "conversation.home_assistant";
 const AGENT_KEY: &str = "agent";
 const AGENTS_KEY: &str = "agents";
 const TALK_KEY: &str = "talk";
-/// How long the list of agents is kept before it is read again.
-const AGENTS_LAST_MS: i64 = 5 * 60_000;
 /// An agent with a language model behind it may take this long.
 const CHAT_TIMEOUT_MS: u32 = 60_000;
 
@@ -390,10 +398,10 @@ struct Agent {
     name: String,
 }
 
-/// The conversation agents Home Assistant has, as last read, and the one chosen here.
+/// The conversation agents Home Assistant had at the last refresh, and the one chosen here.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 struct Agents {
-    at_ms: i64,
+    #[serde(default)]
     list: Vec<Agent>,
     #[serde(skip)]
     picked: Option<String>,
@@ -406,29 +414,14 @@ impl Agents {
         agents
     }
 
-    /// The agents as kept, read again from the server when that was a while ago. A server that
-    /// will not list them leaves what was kept.
-    fn current(server: &Server, now_ms: i64) -> Agents {
-        let mut agents = Agents::load();
-        if !agents.list.is_empty() && (0..AGENTS_LAST_MS).contains(&(now_ms - agents.at_ms)) {
-            return agents;
+    /// Keeps the agents a refresh found among the states, its own first, writing only a change.
+    /// Only a refresh calls this, so the sheet that lists them needs no request.
+    fn keep(mut list: Vec<Agent>) {
+        list.sort_by(|a, b| (a.id != OWN_AGENT).cmp(&(b.id != OWN_AGENT)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+        let Ok(json) = serde_json::to_string(&Agents { list, picked: None }) else { return };
+        if host::kv_get_string(AGENTS_KEY).as_deref() != Some(json.as_str()) {
+            host::kv_set(AGENTS_KEY, json.as_bytes());
         }
-        let path = "/api/states";
-        match server.send(&server.request("GET", path, None, SHEET_TIMEOUT_MS)) {
-            Ok(response) if response.status == 200 => match read_agents(&response.body) {
-                Ok(list) => {
-                    agents.list = list;
-                    agents.at_ms = now_ms;
-                    if let Ok(json) = serde_json::to_string(&agents) {
-                        host::kv_set(AGENTS_KEY, json.as_bytes());
-                    }
-                }
-                Err(e) => sdk::warn!("unexpected answer for {path}: {e}"),
-            },
-            Ok(response) => sdk::warn!("HTTP {} for {path}, so the agents are as last read", response.status),
-            Err(_) => sdk::warn!("no answer for {path}, so the agents are as last read"),
-        }
-        agents
     }
 
     /// The agent that answers: the one picked while Home Assistant still has it, else its own.
@@ -441,28 +434,20 @@ impl Agents {
     }
 }
 
-/// The conversation agents among Home Assistant's states, its own first.
-fn read_agents(body: &str) -> Result<Vec<Agent>, String> {
-    #[derive(Deserialize)]
-    struct Named {
-        #[serde(default)]
-        friendly_name: Option<String>,
-    }
-    #[derive(Deserialize)]
-    struct State {
-        entity_id: String,
-        #[serde(default)]
-        attributes: Option<Named>,
-    }
-    let mut list = Vec::new();
-    sdk::for_each_in_array::<State>(body, |state| {
-        if state.entity_id.starts_with("conversation.") {
-            let name = state.attributes.and_then(|a| a.friendly_name).map(|n| tidy_name(&n)).filter(|n| !n.is_empty()).unwrap_or_else(|| name_from_id(&state.entity_id));
-            list.push(Agent { id: state.entity_id, name });
+impl Agent {
+    /// The agent a state stands for, when it is a conversation agent's.
+    fn read(raw: &Raw) -> Option<Agent> {
+        #[derive(Deserialize)]
+        struct Named {
+            #[serde(default)]
+            friendly_name: Option<String>,
         }
-    })?;
-    list.sort_by(|a, b| (a.id != OWN_AGENT).cmp(&(b.id != OWN_AGENT)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
-    Ok(list)
+        raw.entity_id.strip_prefix("conversation.").filter(|object| !object.is_empty())?;
+        let id = raw.entity_id.to_string();
+        let given = raw.attributes.and_then(|a| serde_json::from_str::<Named>(a.get()).ok()).and_then(|a| a.friendly_name);
+        let name = given.map(|n| tidy_name(&n)).filter(|n| !n.is_empty()).unwrap_or_else(|| name_from_id(&id));
+        Some(Agent { id, name })
+    }
 }
 
 /// The agents to choose between, the one in use marked.
@@ -472,7 +457,7 @@ fn agent_sheet(agents: &Agents) -> Sheet {
     if agents.list.is_empty() {
         rows.push(SheetRow::text("own", chosen.name.as_str()).value(t!("In use")).on(true));
     }
-    for agent in agents.list.iter().take(SHEET_ROWS) {
+    for agent in agents.list.iter().take(SHEET_ROWS - 1) {
         let row = SheetRow::press(format!("agent:{}", agent.id), agent.name.as_str(), format!("agent:{}", agent.id));
         rows.push(if agent.id == chosen.id { row.value(t!("In use")).on(true) } else { row });
     }
@@ -536,7 +521,8 @@ fn read_answer(body: &str) -> Result<Answer, String> {
     })
 }
 
-/// Remembers the room this TV is in, or that it has none.
+/// Remembers the room this TV is in, or that it has none. A room with a row of its own gives
+/// that row up, since this TV's room has one.
 fn choose_room(registry: &Registry, area: &str) -> Option<Action> {
     if area.is_empty() {
         host::kv_delete(HERE_KEY);
@@ -544,7 +530,56 @@ fn choose_room(registry: &Registry, area: &str) -> Option<Action> {
     }
     let room = registry.areas.iter().find(|a| a.id == area)?;
     host::kv_set(HERE_KEY, area.as_bytes());
+    let rows = own_rows();
+    if rows.iter().any(|id| id == area) {
+        keep_rows(&rows.into_iter().filter(|id| id != area).collect::<Vec<_>>());
+    }
     Some(Action::default().said(t!("This TV is in {room}", room = room.shown_name())))
+}
+
+/// Gives a room a row of its own on the home, or takes it away. A room Home Assistant no
+/// longer has, or this TV's own, is let go here, so it never holds one of the places.
+fn choose_row(registry: &Registry, area: &str, on: bool) -> Option<Result<Action, String>> {
+    let room = registry.areas.iter().find(|a| a.id == area)?;
+    let here = host::kv_get_string(HERE_KEY).filter(|here| registry.has(here));
+    if on && here.as_deref() == Some(area) {
+        return None;
+    }
+    let mut rows: Vec<String> = own_rows().into_iter().filter(|id| registry.has(id) && here.as_ref() != Some(id)).collect();
+    if !on {
+        rows.retain(|id| id != area);
+    } else if !rows.iter().any(|id| id == area) {
+        if rows.len() >= ROOM_ROWS {
+            return Some(Err(tn!(ROOM_ROWS, "Only {n} room can have its own row on the home screen. Turn it off first.", "Only {n} rooms can have their own row on the home screen. Turn one of them off first.")));
+        }
+        rows.push(area.to_string());
+    }
+    keep_rows(&rows);
+    let room = room.shown_name();
+    Some(Ok(Action::default().said(if on { t!("{room} has its own row on the home screen", room = room) } else { t!("{room} has no row of its own", room = room) })))
+}
+
+/// The rooms given a row of their own, by area id, as the presses that chose them left them.
+fn own_rows() -> Vec<String> {
+    host::kv_get(ROWS_KEY).and_then(|kept| serde_json::from_slice(&kept).ok()).unwrap_or_default()
+}
+
+fn keep_rows(rows: &[String]) {
+    match serde_json::to_vec(rows) {
+        Ok(json) if !rows.is_empty() => host::kv_set(ROWS_KEY, &json),
+        _ => host::kv_delete(ROWS_KEY),
+    }
+}
+
+/// The id of a room's own row: its area id after "row:", or a sum of that id where it is too
+/// long for a row's id or not plain. It is never a tile's id, since the refresh drops an item
+/// whose id came before.
+fn row_id(area: &str) -> String {
+    const ROW: &str = "row:";
+    match area_id(area).filter(|plain| !plain.is_empty() && ROW.len() + plain.len() <= 64) {
+        Some(plain) => format!("{ROW}{plain}"),
+        None => format!("row~{}", fnv(area)),
+    }
 }
 
 /// What the person chose in the plugin's settings.
@@ -890,8 +925,9 @@ impl Server {
         mark == self.mark() && at.parse::<i64>().is_ok_and(|at| (0..LIST_FAILS_LAST_MS).contains(&(now_ms - at)))
     }
 
-    /// Every state of a kind this plugin shows, read one at a time so the list is never held whole.
-    fn states(&self, timeout_ms: u32) -> Result<Vec<Entity>, String> {
+    /// Every state of a kind this plugin shows, and the conversation agents, read one at a time
+    /// so the list is never held whole.
+    fn states(&self, timeout_ms: u32) -> Result<(Vec<Entity>, Vec<Agent>), String> {
         let path = "/api/states";
         let now_ms = host::now_ms();
         if self.list_fails(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) {
@@ -906,20 +942,22 @@ impl Server {
         if response.status != 200 {
             return Err(self.wrong_status(response.status, path));
         }
-        read_states(&response.body).map_err(|e| {
+        let (mut entities, mut agents) = (Vec::new(), Vec::new());
+        read_into(&response.body, &mut entities, &mut agents).map_err(|e| {
             sdk::warn!("unexpected answer for {path}: {e}");
             if response.body.trim_start().starts_with('<') { sdk::wrong_server(SERVICE, &self.base) } else { sdk::unreadable(SERVICE, &self.base) }
-        })
+        })?;
+        Ok((entities, agents))
     }
 
     /// The states as a template gives them, without the attributes Home Assistant cannot send.
     /// Only an administrator may ask, and a sign-in that may not is not made to ask twice.
     /// `listed` says the list was asked for a moment ago, so a refusal here is of the template alone.
-    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: bool) -> Result<Vec<Entity>, String> {
+    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: bool) -> Result<(Vec<Entity>, Vec<Agent>), String> {
         if self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
             return Err(cannot_list(&self.base));
         }
-        let mut found = Vec::new();
+        let (mut found, mut agents) = (Vec::new(), Vec::new());
         let mut full = true;
         for page in 0..PAGES {
             let response = match self.send(&self.states_request(page * PAGE, timeout_ms)) {
@@ -945,7 +983,7 @@ impl Server {
                 host::kv_delete(LIST_FAILS_KEY);
                 return Err(sdk::answered_error(SERVICE, &self.base, 500));
             }
-            let held = read_into(&response.body, &mut found).map_err(|e| {
+            let held = read_into(&response.body, &mut found, &mut agents).map_err(|e| {
                 sdk::warn!("unexpected answer for the states template: {e}");
                 host::kv_delete(LIST_FAILS_KEY);
                 sdk::unreadable(SERVICE, &self.base)
@@ -961,10 +999,11 @@ impl Server {
         // A thing added or removed between two pages can put another on both.
         let mut seen = HashSet::new();
         found.retain(|entity| seen.insert(entity.id.clone()));
+        agents.retain(|agent| seen.insert(agent.id.clone()));
         if listed {
             host::kv_set(LIST_FAILS_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
         }
-        Ok(found)
+        Ok((found, agents))
     }
 
     /// Asks the states template for the page that starts after `skip` states.
@@ -1440,16 +1479,20 @@ impl Entity {
 
 fn read_states(body: &str) -> Result<Vec<Entity>, String> {
     let mut entities = Vec::new();
-    read_into(body, &mut entities)?;
+    read_into(body, &mut entities, &mut Vec::new())?;
     Ok(entities)
 }
 
-/// Adds the states in `body` that the plugin keeps to `entities`, and says how many it held.
-fn read_into(body: &str, entities: &mut Vec<Entity>) -> Result<usize, String> {
+/// Adds the states in `body` that the plugin keeps to `entities` and the conversation agents
+/// among them to `agents`, and says how many states it held.
+fn read_into(body: &str, entities: &mut Vec<Entity>, agents: &mut Vec<Agent>) -> Result<usize, String> {
     let mut held = 0;
     sdk::for_each_in_array::<Raw>(body, |raw| {
         held += 1;
-        entities.extend(Entity::read(raw));
+        match Agent::read(&raw) {
+            Some(agent) => agents.push(agent),
+            None => entities.extend(Entity::read(raw)),
+        }
     })?;
     Ok(held)
 }
@@ -1903,6 +1946,10 @@ struct Home {
     rooms: Vec<Room>,
     /// This TV's room, as a place in `rooms`.
     here: Option<usize>,
+    /// The other rooms with a row of their own, in the order Home Assistant lists them.
+    own: Vec<usize>,
+    /// The ids of this plugin's rows the person has hidden in Lounge.
+    hidden: Vec<String>,
     things: Vec<Thing>,
     /// Each room's things as places in `things`, and after the last room those with no room.
     members: Vec<Vec<usize>>,
@@ -1981,14 +2028,30 @@ impl Home {
         for (n, t) in things.iter().enumerate() {
             members[t.room.unwrap_or(rooms.len())].push(n);
         }
-        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, things, members }
+        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), things, members }
+    }
+
+    /// Gives the rooms of `chosen` rows of their own, in the order Home Assistant lists them.
+    /// A room Home Assistant no longer has, and this TV's own, are passed over.
+    fn with_rows(mut self, chosen: &[String], registry: &Registry) -> Home {
+        if self.mode == Mode::Rooms {
+            let listed = registry.areas.iter().filter(|area| chosen.contains(&area.id));
+            self.own = listed.filter_map(|area| self.rooms.iter().position(|room| room.id == area.id)).filter(|&i| Some(i) != self.here).take(ROOM_ROWS).collect();
+        }
+        self
+    }
+
+    /// Takes note of the rows the person has hidden, whose scenes then stay in the scenes row.
+    fn hiding(mut self, hidden: Vec<String>) -> Home {
+        self.hidden = hidden;
+        self
     }
 
     /// The home as the kept states and the kept layout make it, for a call that reads nothing new.
     fn from_kept(snap: Snap, now_ms: i64) -> Home {
         let registry = Registry::load().unwrap_or_default();
         let here = host::kv_get_string(HERE_KEY).filter(|area| registry.has(area));
-        Home::build(snap.entities, &registry, here.as_deref(), &Options::read(), now_ms)
+        Home::build(snap.entities, &registry, here.as_deref(), &Options::read(), now_ms).with_rows(&own_rows(), &registry)
     }
 
     fn of(&self, domain: Domain) -> impl Iterator<Item = &Thing> {
@@ -2073,12 +2136,15 @@ impl Thing {
 // ---------------------------------------------------------------------------
 
 /// A name on one line: no control characters, single spaces, and without a last word that only
-/// repeats an earlier one, as "Front door Door" does.
+/// repeats an earlier one, as "Front door Door" does. A number or a single letter at the end
+/// tells one thing from another, as in "Bedroom 2 Lamp 2", so it stays unless it follows itself.
 fn tidy_name(name: &str) -> String {
     let clean: String = name.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     let mut words: Vec<&str> = clean.split_whitespace().collect();
+    let tells_apart = |word: &str| word.chars().count() == 1 || word.chars().any(char::is_numeric);
     if let Some((last, rest)) = words.split_last()
         && rest.iter().any(|word| word.eq_ignore_ascii_case(last))
+        && (!tells_apart(last) || rest.last().is_some_and(|before| before.eq_ignore_ascii_case(last)))
     {
         words.pop();
     }
@@ -2542,12 +2608,16 @@ impl Home {
         items.extend(placed(SCENES, self.scenes_row()));
         items.extend(placed(CAMERAS, self.cameras_row(base)));
         items.extend(placed(AROUND, self.around_row()));
+        for &i in &self.own {
+            items.extend(placed(&row_id(&self.rooms[i].id), self.room_row(i, format!("whole:{}", self.rooms[i].id))));
+        }
         items.extend(self.row_titles());
         items
     }
 
     /// The titles two rows take from the home: this TV's room's name over its own row, and
-    /// "Other rooms" over the rest once a room is chosen. A home without rooms is one row.
+    /// "Other rooms" over the rest once a room is chosen. A home without rooms is one row. Then
+    /// the rows of the rooms that have one of their own, each under its room's name.
     fn row_titles(&self) -> Vec<Item> {
         let here = match (self.mode, self.here) {
             (Mode::Rooms, Some(i)) => Some(self.rooms[i].name.clone()),
@@ -2557,21 +2627,33 @@ impl Home {
         };
         let others = (self.mode == Mode::Rooms && self.here.is_some()).then(|| t!("Other rooms"));
         // A room with no name leaves its row under the manifest's title.
-        [(HERE, here), (ROOMS, others)].into_iter().filter_map(|(row, title)| Some(Item::new_row(row, title.filter(|t| !t.trim().is_empty())?))).collect()
+        let mut titles: Vec<Item> = [(HERE, here), (ROOMS, others)].into_iter().filter_map(|(row, title)| Some(Item::new_row(row, title.filter(|t| !t.trim().is_empty())?))).collect();
+        titles.extend(self.own.iter().map(|&i| Item::new_row(row_id(&self.rooms[i].id), &self.rooms[i].name).styled(RowStyle::Compact)));
+        titles
+    }
+
+    /// Whether the person has left room `i`'s row shown, under the id it is published by.
+    fn row_shown(&self, i: usize) -> bool {
+        let row = if Some(i) == self.here { HERE.to_string() } else { row_id(&self.rooms[i].id) };
+        !self.hidden.contains(&row)
+    }
+
+    /// A room's row: a tile for the whole room with the id `whole`, its scenes, then what is in
+    /// it. A row the person has hidden leaves its scenes to the scenes row.
+    fn room_row(&self, i: usize, whole: String) -> Vec<Item> {
+        let room = &self.rooms[i];
+        let lit = self.lamps(self.within(Some(i))).iter().any(|t| t.e.is_on());
+        let whole = Item { action: Action::sheet(format!("room:{}", room.id)), on: Some(lit), ..tile(whole, t!("Whole room"), Some(self.summary(Some(i))), "home") };
+        let scenes = self.scenes(Some(i)).take(if self.row_shown(i) { SCENES_FIRST } else { 0 });
+        let devices = self.devices(Some(i)).filter(|t| t.e.domain().tiled());
+        std::iter::once(whole).chain(scenes.chain(devices).map(|t| self.tile(t, &t.name))).collect()
     }
 
     /// This TV's room: the room itself, its scenes, then what is in it. Before a room is
     /// chosen the row asks for one, and a home without rooms shows everything here.
     fn here_row(&self) -> Vec<Item> {
         match (self.mode, self.here) {
-            (Mode::Rooms, Some(i)) => {
-                let room = &self.rooms[i];
-                let lit = self.lamps(self.within(Some(i))).iter().any(|t| t.e.is_on());
-                let whole = Item { action: Action::sheet(format!("room:{}", room.id)), on: Some(lit), ..tile(HERE, t!("Whole room"), Some(self.summary(Some(i))), "home") };
-                let scenes = self.scenes(Some(i)).take(SCENES_FIRST);
-                let devices = self.devices(Some(i)).filter(|t| t.e.domain().tiled());
-                std::iter::once(whole).chain(scenes.chain(devices).map(|t| self.tile(t, &t.name))).collect()
-            }
+            (Mode::Rooms, Some(i)) => self.room_row(i, HERE.into()),
             (Mode::Rooms, None) => vec![Item { action: Action::sheet(ROOMS), ..tile(HERE, t!("Choose this room"), Some(t!("See its lights here")), "home") }],
             (mode, _) => {
                 let mut row: Vec<Item> = self.things.iter().filter(|t| t.e.domain().tiled() && !t.extra).map(|t| self.tile(t, &t.name)).collect();
@@ -2605,10 +2687,12 @@ impl Home {
         row
     }
 
-    /// Scenes for the whole home, then other rooms' scenes under their room's name. This
-    /// room's own are in its row.
+    /// Scenes for the whole home, then other rooms' scenes under their room's name, leaving out
+    /// those a room's own row shows while the person has not hidden that row.
     fn scenes_row(&self) -> Vec<Item> {
-        let mut scenes: Vec<&Thing> = self.things.iter().filter(|t| matches!(t.e.domain(), Domain::Scene | Domain::Script) && (t.room.is_none() || t.room != self.here)).collect();
+        let rooms = self.here.iter().chain(&self.own).copied().filter(|&i| self.row_shown(i));
+        let rowed: HashSet<&str> = rooms.flat_map(|i| self.scenes(Some(i)).take(SCENES_FIRST)).map(|t| t.e.id.as_str()).collect();
+        let mut scenes: Vec<&Thing> = self.things.iter().filter(|t| matches!(t.e.domain(), Domain::Scene | Domain::Script) && !rowed.contains(t.e.id.as_str())).collect();
         scenes.sort_by_key(|t| (t.e.domain(), t.room.is_some(), t.room));
         scenes
             .into_iter()
@@ -2954,7 +3038,7 @@ impl Home {
         if self.here.is_some() {
             rows.push(SheetRow::press("none", t!("None of these"), "here:"));
         }
-        let footnote = if self.rooms.is_empty() { t!("Home Assistant has no areas yet. Add some there and they show here as rooms.") } else { t!("The first row of the home shows this room's lights and scenes.") };
+        let footnote = if self.rooms.is_empty() { t!("Home Assistant has no areas yet. Add some there and they show here as rooms.") } else { t!("The first row of the home screen shows this room's lights and scenes.") };
         Sheet { title: t!("This TV's room"), subtitle: Some(t!("Choose the room this TV is in")), footnote: Some(footnote), rows }
     }
 
@@ -2983,9 +3067,15 @@ impl Home {
         }
         if let Some(i) = room {
             let here = Some(i) == self.here;
-            rows.truncate(SHEET_ROWS - 2);
+            rows.truncate(SHEET_ROWS - if here { 2 } else { 3 });
             rows.push(SheetRow::group("g:tv", t!("This TV")));
             rows.push(SheetRow::press("here", t!("This TV is in this room"), format!("here:{}", if here { "" } else { area })).glyph("tv").on(here).value(switched(here)));
+            // This TV's room has its row already.
+            if !here {
+                let rowed = self.own.contains(&i);
+                // Translators: a switch in a room's sheet that gives the room a row of its own on the home screen.
+                rows.push(SheetRow::press("row", t!("Its own row on the home screen"), format!("row_{}:{area}", if rowed { "off" } else { "on" })).glyph("home").on(rowed).value(switched(rowed)));
+            }
         }
         let (title, footnote) = match room {
             Some(i) => (self.rooms[i].name.clone(), None),
@@ -3317,6 +3407,8 @@ enum Press<'a> {
     AllOff(&'a str),
     AllOn(&'a str),
     Here(&'a str),
+    /// A room's own row on the home screen, turned on or off.
+    Row(&'a str, bool),
 }
 
 impl<'a> Press<'a> {
@@ -3369,6 +3461,7 @@ impl<'a> Press<'a> {
             "all_off" => Press::AllOff(area_id(rest)?),
             "all_on" => Press::AllOn(area_id(rest).filter(|area| !area.is_empty())?),
             "here" => Press::Here(area_id(rest)?),
+            "row_on" | "row_off" => Press::Row(area_id(rest).filter(|area| !area.is_empty())?, verb == "row_on"),
             _ => return None,
         })
     }
@@ -3378,7 +3471,7 @@ impl<'a> Press<'a> {
         match *self {
             Press::Toggle(e) | Press::Scene(e) | Press::Script(e) | Press::Lock(e) | Press::Unlock(e) | Press::Camera(e) => Some(e),
             Press::Step { entity, .. } | Press::Set { entity, .. } | Press::Cover { entity, .. } | Press::Media { entity, .. } | Press::Vacuum { entity, .. } | Press::Alarm { entity, .. } => Some(entity),
-            Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) => None,
+            Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) => None,
         }
     }
 
@@ -3505,7 +3598,7 @@ fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
             "night" => on(entity, "alarm_control_panel/alarm_arm_night").saying(tc!("after a press", "{name} armed", name = name)),
             _ => on(entity, "alarm_control_panel/alarm_disarm").saying(tc!("after a press", "{name} disarmed", name = name)),
         },
-        Press::Camera(_) | Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) => return None,
+        Press::Camera(_) | Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) => return None,
     })
 }
 
@@ -3606,12 +3699,17 @@ mod tests {
             {"entity_id":"conversation.home_assistant","state":"unknown","attributes":{"friendly_name":"Home Assistant","supported_features":1}},
             {"entity_id":"conversation.local_model","state":"unknown","attributes":{}}
         ]"#;
-        let list = read_agents(states).unwrap();
+        let (mut things, mut found) = (Vec::new(), Vec::new());
+        assert_eq!(read_into(states, &mut things, &mut found), Ok(4));
+        assert_eq!(things.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["light.kitchen"]);
+        let _tv = sdk::testing::Host::of::<HomeAssistant>();
+        Agents::keep(found);
+        let list = Agents::load().list;
         let names: Vec<(&str, &str)> = list.iter().map(|a| (a.id.as_str(), a.name.as_str())).collect();
         assert_eq!(names, [("conversation.home_assistant", "Home Assistant"), ("conversation.claude", "Claude"), ("conversation.local_model", "Local model")]);
 
         // Its own answers until another is picked, and again once the picked one has gone.
-        let mut agents = Agents { at_ms: 0, list, picked: None };
+        let mut agents = Agents { list, picked: None };
         assert_eq!(agents.chosen().id, OWN_AGENT);
         agents.picked = Some("conversation.claude".into());
         assert_eq!(agents.chosen().name, "Claude");
@@ -4458,6 +4556,14 @@ mod tests {
         assert_eq!(tidy_name("  Front  door\tDoor "), "Front door");
         assert_eq!(tidy_name("Hall\u{7}\nlamp"), "Hall lamp");
         assert_eq!(tidy_name("Door"), "Door");
+        // A number or a letter that only says the word before it again is dropped.
+        for (name, tidied) in [("Hue Go 2 2", "Hue Go 2"), ("Echo Dot 3 3", "Echo Dot 3"), ("Lamp 2 2", "Lamp 2"), ("TV 4K 4K", "TV 4K"), ("Thermostat T T", "Thermostat T")] {
+            assert_eq!(tidy_name(name), tidied, "{name}");
+        }
+        // A number or a letter at the end tells two things apart, so it stays.
+        assert_eq!((tidy_name("Bedroom 2 Lamp 2"), tidy_name("Bedroom 2 Lamp 1")), ("Bedroom 2 Lamp 2".into(), "Bedroom 2 Lamp 1".into()));
+        assert_eq!((tidy_name("Hall B Sensor B"), tidy_name("Bed 2nd Lamp 2nd")), ("Hall B Sensor B".into(), "Bed 2nd Lamp 2nd".into()));
+        assert_eq!((named("Bedroom 2 Lamp 1", "Bedroom 2", "light.a"), named("Bedroom 2 Lamp 2", "Bedroom 2", "light.b")), ("Lamp 1".into(), "Lamp 2".into()));
         assert_eq!(one(r#"{"entity_id":"light.bed_light","state":"on","attributes":{"friendly_name":"  "}}"#).name(), "Bed light");
         assert_eq!(one(r#"{"entity_id":"light.bed_light","state":"on"}"#).name(), "Bed light");
         assert_eq!((worded("heat_cool"), worded("fan_only"), worded("auto_low"), worded("eco")), ("Heat and cool".into(), "Fan only".into(), "Auto low".into(), "Eco".into()));
@@ -4889,6 +4995,7 @@ mod tests {
                 "Open | Robo | Docked | opens dev:vacuum.robo",
                 "Group | This TV",
                 "Press | This TV is in this room | Off | ok here:kitchen",
+                "Press | Its own row on the home screen | Off | ok row_on:kitchen",
             ]
         );
         // The hall has its alarm and its camera, and a lamp that does not answer still has its row.
@@ -4905,7 +5012,7 @@ mod tests {
         let mut registry = registry();
         registry.areas[5].e.extend((0..80).map(|n| format!("switch.attic_{n:02}")));
         let attic = Home::build(states, &registry, None, &Options::default(), now()).sheet("room:attic").unwrap();
-        assert_eq!((attic.rows.len(), attic.rows[59].resolve.as_deref()), (60, Some("here:attic")));
+        assert_eq!((attic.rows.len(), attic.rows[58].resolve.as_deref(), attic.rows[59].resolve.as_deref()), (60, Some("here:attic"), Some("row_on:attic")));
         // The lights that are on, room by room, with one row that asks before it turns them all off.
         assert_eq!(
             rows(&home.sheet("lights").unwrap()),
@@ -5122,15 +5229,17 @@ mod tests {
         assert!(kept.as_object().unwrap().keys().all(|key| asked["keys"].as_array().unwrap().contains(&json!(key))));
         assert_eq!(asked["sensors"], json!(["battery", "temperature", "humidity"]));
         assert_eq!(asked["binary"], json!(["smoke", "gas", "carbon_monoxide", "door", "window", "garage_door", "opening", "moisture"]));
+        // The conversation agents come too, which no row shows.
         let kinds: Vec<&str> = WHOLE_KINDS.trim_start_matches('(').trim_end_matches(")[.]").split('|').collect();
-        assert!(kinds.iter().all(|kind| Domain::of(&format!("{kind}.x")).is_some_and(|domain| !matches!(domain, Domain::Sensor | Domain::BinarySensor))), "{kinds:?}");
+        assert!(kinds.iter().filter(|kind| **kind != "conversation").all(|kind| Domain::of(&format!("{kind}.x")).is_some_and(|domain| !matches!(domain, Domain::Sensor | Domain::BinarySensor))), "{kinds:?}");
+        assert!(kinds.contains(&"conversation"));
         assert!(states().iter().all(|e| matches!(e.domain(), Domain::Sensor | Domain::BinarySensor) || kinds.contains(&e.id.split_once('.').unwrap().0)));
         // A page reads as the list does, and says how many states it held so a full one is followed by another.
         let page = r#"[{"entity_id":"light.ceiling_lights","state":"on","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T15:00:00+00:00","attributes":{"min_color_temp_kelvin":2000,"max_color_temp_kelvin":6535,"supported_color_modes":["color_temp","hs"],"brightness":180,"color_temp_kelvin":2631,"rgb_color":[255,164,82],"friendly_name":"Ceiling Lights","supported_features":0}},{"entity_id":"light.ghost_lamp","state":"unavailable","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"restored":true,"friendly_name":"Ghost Lamp"}}]"#;
         let mut found = Vec::new();
-        assert_eq!(read_into(page, &mut found), Ok(2));
+        assert_eq!(read_into(page, &mut found, &mut Vec::new()), Ok(2));
         assert_eq!(found, [states().into_iter().find(|e| e.id == "light.ceiling_lights").unwrap()]);
-        assert!(read_into(r#"{"message":"Error rendering template"}"#, &mut found).is_err());
+        assert!(read_into(r#"{"message":"Error rendering template"}"#, &mut found, &mut Vec::new()).is_err());
         // The list is left alone for an hour after it failed for this server and sign-in.
         let failed = format!("{} {}", now(), server.mark());
         assert!(server.list_fails(Some(&failed), now()) && server.list_fails(Some(&failed), now() + 59 * 60_000));
@@ -5209,5 +5318,333 @@ mod tests {
         assert_eq!(lines(&home.search("liv", 1, false)), [("room:living_room", "Living Room", "")]);
         assert_eq!(home.search("door", 12, false).iter().map(does).collect::<Vec<_>>(), ["opens dev:cover.garage_door", "opens dev:lock.cellar_door", "opens dev:lock.front_door", "lock:lock.kitchen_door"]);
         assert!(matches_words("Living Room Lamp", "room") && !matches_words("Bedroom Lamp", "room") && matches_words("Büro & Café", "caf"));
+    }
+
+    // On a TV
+
+    /// What Home Assistant says of itself, as it answers /api/config.
+    const CONFIG: &str = r#"{"unit_system":{"length":"km","temperature":"°C"},"location_name":"Home","state":"RUNNING","version":"2026.11.1"}"#;
+
+    /// A TV with the plugin set up for the home above, with an access token, at `now()`.
+    fn tv() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<HomeAssistant>();
+        tv.set("server", BASE).set("token", TOKEN).at(now());
+        tv
+    }
+
+    fn ok(body: &str) -> HttpResponse {
+        HttpResponse { status: 200, body: body.into(), ..Default::default() }
+    }
+
+    /// Answers what a refresh reads: the states, what the server says of itself, and its rooms.
+    fn serve(tv: &sdk::testing::Host, states: &str) {
+        tv.answer(&format!("{BASE}/api/states"), states).answer(&format!("{BASE}/api/config"), CONFIG).answer_with("POST", &format!("{BASE}/api/template"), ok(ROOMS_ANSWER));
+    }
+
+    fn refresh_at(now_ms: i64) -> Vec<Item> {
+        <HomeAssistant as sdk::Plugin>::refresh(&RefreshContext { now_ms, ..Default::default() }).unwrap()
+    }
+
+    fn press(action: &str) -> Result<Action, String> {
+        <HomeAssistant as sdk::Plugin>::resolve(action)
+    }
+
+    fn sheet_of(id: &str) -> Sheet {
+        <HomeAssistant as sdk::Plugin>::sheet(id).unwrap()
+    }
+
+    /// The rows of rooms that a refresh published, by id and title, in the order published.
+    fn room_rows(items: &[Item]) -> Vec<(&str, &str)> {
+        items.iter().filter(|i| i.kind == sdk::ItemKind::Row && i.id.starts_with("row")).map(|i| (i.id.as_str(), i.title.as_str())).collect()
+    }
+
+    #[test]
+    fn with_no_room_given_a_row_a_refresh_publishes_no_room_rows() {
+        // A sum of the items as JSON, for a home with this TV in no room and in the living room,
+        // so any change to what such a home publishes shows here.
+        const LIVING_ROOM: &str = "1844882d5c7fcfa7";
+        for (here, count, sum) in [(None, 19, "ddd7b5b78c250a7e"), (Some("living_room"), 28, LIVING_ROOM)] {
+            let tv = tv();
+            serve(&tv, HOME);
+            if let Some(here) = here {
+                tv.keep(HERE_KEY, here);
+            }
+            let items = refresh_at(now());
+            assert_eq!((items.len(), fnv(&serde_json::to_string(&items).unwrap()).as_str()), (count, sum), "{here:?}");
+            // This TV's row is titled with its room's name.
+            assert_eq!(titled(&items, HERE), here.map(|_| "Living Room"));
+            assert_eq!(tv.requests().iter().map(|r| r.url.trim_start_matches(BASE)).collect::<Vec<_>>(), ["/api/states", "/api/config", "/api/template"]);
+            assert_eq!(tv.kept(ROWS_KEY), None);
+        }
+        // A room Home Assistant no longer has, or this TV's own, makes no row and changes nothing.
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.keep(HERE_KEY, "living_room").keep(ROWS_KEY, r#"["conservatory","living_room"]"#);
+        let items = refresh_at(now());
+        assert_eq!(fnv(&serde_json::to_string(&items).unwrap()), LIVING_ROOM);
+        // A refresh only reads the choice, so a press made while it runs is never undone.
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["conservatory","living_room"]"#.as_slice()));
+    }
+
+    #[test]
+    fn a_room_given_a_row_of_its_own_shows_on_the_home() {
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.keep(HERE_KEY, "living_room");
+        refresh_at(now());
+        let read = tv.requests().len();
+        // The kitchen's sheet offers the row beside the room this TV is in, and the TV's own room does not.
+        let kitchen = rows(&sheet_of("room:kitchen"));
+        assert_eq!(kitchen[kitchen.len() - 3..], ["Group | This TV", "Press | This TV is in this room | Off | ok here:kitchen", "Press | Its own row on the home screen | Off | ok row_on:kitchen"]);
+        assert_eq!(sheet_of("room:kitchen").rows.last().map(|r| (r.on, r.glyph.clone())), Some((Some(false), Some("home".to_string()))));
+        assert!(!rows(&sheet_of("room:living_room")).iter().any(|r| r.contains("row_")));
+        // Two rooms are chosen, the hall first. Choosing reads nothing from Home Assistant.
+        assert_eq!(press("row_on:hall").unwrap().say.as_deref(), Some("Hall has its own row on the home screen"));
+        assert_eq!(press("row_on:kitchen").unwrap().say.as_deref(), Some("Kitchen has its own row on the home screen"));
+        assert_eq!(tv.requests().len(), read);
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["hall","kitchen"]"#.as_slice()));
+        assert_eq!(rows(&sheet_of("room:kitchen")).last().unwrap(), "Press | Its own row on the home screen | On | ok row_off:kitchen");
+        // Each has a row under its name, in the order Home Assistant lists the rooms.
+        let items = refresh_at(now() + 30_000);
+        assert_eq!(room_rows(&items), [("row:kitchen", "Kitchen"), ("row:hall", "Hall")]);
+        assert!(items.iter().filter(|i| i.kind == sdk::ItemKind::Row && i.id.starts_with("row:")).all(|i| i.row_style == Some(RowStyle::Compact)));
+        let kitchen = row(&items, "row:kitchen");
+        assert_eq!(
+            lines(&kitchen.iter().map(|i| (*i).clone()).collect::<Vec<_>>()),
+            [
+                ("whole:kitchen", "Whole room", "Lights off, 21.4°"),
+                ("e:light.kitchen_lights", "Lights", "Off"),
+                ("e:switch.kitchen_plug", "Plug", "On"),
+                ("e:lock.kitchen_door", "Door", "Unlocked"),
+                ("e:vacuum.robo", "Robo", "Docked"),
+            ]
+        );
+        assert_eq!(does(kitchen[0]), "opens room:kitchen");
+        assert!(kitchen.windows(2).all(|pair| pair[0].weight > pair[1].weight));
+        // Both keep their tiles among the other rooms, which lead to the sheet that turns a row off.
+        assert_eq!(row(&items, ROOMS).iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Büro & Café", "Garage", "Hall", "Kitchen", "Not in a room"]);
+        // A refresh within a few minutes reads the states alone, as it always has.
+        assert_eq!(tv.requests()[read..].iter().map(|r| r.url.trim_start_matches(BASE)).collect::<Vec<_>>(), ["/api/states"]);
+
+        // A light in the kitchen's row switches with one press, and the next refresh shows it.
+        let lamp = kitchen[1];
+        assert_eq!(does(lamp), "toggle:light.kitchen_lights");
+        tv.answer(&format!("{BASE}/api/states/light.kitchen_lights"), r#"{"entity_id":"light.kitchen_lights","state":"off","attributes":{"supported_color_modes":["onoff"],"friendly_name":"Kitchen Lights"},"last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00"}"#);
+        tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_on"), ok(r#"[{"entity_id":"light.kitchen_lights","state":"on","attributes":{"supported_color_modes":["onoff"],"friendly_name":"Kitchen Lights"},"last_changed":"2026-11-20T16:03:40+00:00","last_updated":"2026-11-20T16:03:40+00:00"}]"#));
+        tv.at(now() + 40_000);
+        assert_eq!(press(lamp.action.resolve.as_deref().unwrap()).unwrap().say.as_deref(), Some("Kitchen Lights on"));
+        let sent = tv.requests();
+        let last = sent.last().unwrap();
+        assert_eq!((last.url.trim_start_matches(BASE), last.body.as_deref()), ("/api/services/light/turn_on", Some(r#"{"entity_id":"light.kitchen_lights"}"#)));
+        let items = refresh_at(now() + 41_000);
+        assert_eq!(lines(&row(&items, "row:kitchen").iter().take(2).map(|i| (*i).clone()).collect::<Vec<_>>()), [("whole:kitchen", "Whole room", "1 light on, 21.4°"), ("e:light.kitchen_lights", "Lights", "On")]);
+
+        // Turned off, the kitchen's row goes and its tile stays among the rooms.
+        assert_eq!(press("row_off:kitchen").unwrap().say.as_deref(), Some("Kitchen has no row of its own"));
+        let items = refresh_at(now() + 60_000);
+        assert_eq!(room_rows(&items), [("row:hall", "Hall")]);
+        assert!(row(&items, "row:kitchen").is_empty() && row(&items, ROOMS).iter().any(|i| i.id == "room:kitchen"));
+        assert!(press("row_off:kitchen").is_ok());
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["hall"]"#.as_slice()));
+    }
+
+    #[test]
+    fn rooms_with_rows_have_a_limit_that_the_press_explains() {
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.keep(HERE_KEY, "living_room");
+        refresh_at(now());
+        for area in ["kitchen", "hall", "garage", "buro_cafe"] {
+            assert!(press(&format!("row_on:{area}")).is_ok(), "{area}");
+        }
+        let full = tv.kept(ROWS_KEY);
+        let refused = press("row_on:attic").unwrap_err();
+        assert_eq!(refused, "Only 4 rooms can have their own row on the home screen. Turn one of them off first.");
+        assert!(reads_as_sentence(&refused));
+        assert_eq!(tv.kept(ROWS_KEY), full);
+        // Choosing one already chosen takes no new place.
+        assert!(press("row_on:hall").is_ok());
+        assert_eq!(tv.kept(ROWS_KEY), full);
+        let items = refresh_at(now() + 30_000);
+        assert_eq!(room_rows(&items), [("row:kitchen", "Kitchen"), ("row:buro_cafe", "Büro & Café"), ("row:hall", "Hall"), ("row:garage", "Garage")]);
+        // A room Home Assistant no longer has holds no place, and is let go at the next press.
+        tv.keep(ROWS_KEY, r#"["conservatory","kitchen","hall","garage"]"#);
+        assert!(press("row_on:attic").is_ok());
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["kitchen","hall","garage","attic"]"#.as_slice()));
+        // A room that becomes this TV's shows once, as this TV's, and gives up its place.
+        assert_eq!(press("here:hall").unwrap().say.as_deref(), Some("This TV is in Hall"));
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["kitchen","garage","attic"]"#.as_slice()));
+        let items = refresh_at(now() + 60_000);
+        assert_eq!(room_rows(&items), [("row:kitchen", "Kitchen"), ("row:garage", "Garage"), ("row:attic", "Attic")]);
+        assert!(row(&items, HERE).iter().any(|i| i.id == "e:lock.front_door"));
+        // This TV's room cannot be chosen too, and a press from a sheet that has aged changes nothing.
+        assert!(!rows(&sheet_of("room:hall")).iter().any(|r| r.contains("row_")));
+        assert_eq!(press("row_on:hall").err().as_deref(), Some(OUT_OF_DATE));
+        assert_eq!(press("row_on:conservatory").err().as_deref(), Some(OUT_OF_DATE));
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["kitchen","garage","attic"]"#.as_slice()));
+        // With the last one turned off nothing is kept.
+        for area in ["kitchen", "garage", "attic"] {
+            press(&format!("row_off:{area}")).unwrap();
+        }
+        assert_eq!(tv.kept(ROWS_KEY), None);
+    }
+
+    #[test]
+    fn a_room_row_has_its_scenes_and_a_safe_id() {
+        // The living room's scenes move to its row, and the home's own stay in the scenes row.
+        let home = home_in(Some("kitchen")).with_rows(&["living_room".into()], &registry());
+        let items = home.items(BASE);
+        assert_eq!(row(&items, "row:living_room").iter().map(|i| i.title.as_str()).collect::<Vec<_>>()[..4], ["Whole room", "Movie time", "Relax", "Lights"]);
+        assert_eq!(row(&items, SCENES).iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Good night"]);
+        // Nothing is published twice, so the refresh drops no item, with rooms given rows or not.
+        for home in [home_in(Some("living_room")), home_in(Some("living_room")).with_rows(&["kitchen".into(), "hall".into()], &registry()), home] {
+            assert_eq!(sdk::dedup_ids(&mut home.items(BASE)), 0);
+        }
+        // A home without rooms has no room rows.
+        let flat = Home::build(states(), &Registry { mode: Mode::Flat, ..Default::default() }, None, &Options::default(), now()).with_rows(&["kitchen".into()], &registry());
+        assert!(flat.own.is_empty());
+        // A row's id is at most 64 bytes, stays the same for the same room, and differs between rooms.
+        assert_eq!(row_id("kitchen"), "row:kitchen");
+        let longest = "a".repeat(60);
+        assert_eq!(row_id(&longest), format!("row:{longest}"));
+        for odd in ["a".repeat(61), "b".repeat(500), "Living Room".into(), "wohnzimmer_ä".into(), "x\ny".into()] {
+            let id = row_id(&odd);
+            assert!(id.len() <= 64 && id.starts_with("row~") && id.bytes().all(|b| b.is_ascii_graphic()), "{id}");
+            assert_eq!(id, row_id(&odd));
+        }
+        assert_ne!(row_id(&"a".repeat(61)), row_id(&"a".repeat(62)));
+        assert_eq!(Press::parse("row_on:kitchen"), Some(Press::Row("kitchen", true)));
+        assert_eq!(Press::parse("row_off:kitchen"), Some(Press::Row("kitchen", false)));
+        for refused in ["row_on:", "row_off:", "row_on:Living Room", "row_on:../x", "row:kitchen"] {
+            assert_eq!(Press::parse(refused), None, "{refused}");
+        }
+    }
+
+    /// The home above with two conversation agents among its states.
+    fn home_with_agents() -> String {
+        let agents = r#"{"entity_id":"conversation.home_assistant","state":"unknown","attributes":{"friendly_name":"Home Assistant","supported_features":1}},{"entity_id":"conversation.claude","state":"unknown","attributes":{"friendly_name":"Claude"}},"#;
+        HOME.replacen('[', &format!("[{agents}"), 1)
+    }
+
+    #[test]
+    fn the_assistant_sheet_lists_the_agents_the_refresh_found() {
+        let tv = tv();
+        // Before any refresh Home Assistant's own agent answers, and the sheet asks nothing.
+        assert_eq!(rows(&sheet_of(AGENT_SHEET)), ["Group | In Home Assistant", "Text | Home Assistant | In use"]);
+        assert!(tv.requests().is_empty());
+        serve(&tv, &home_with_agents());
+        refresh_at(now());
+        let read = tv.requests().len();
+        assert_eq!(rows(&sheet_of(AGENT_SHEET)), ["Group | In Home Assistant", "Press | Home Assistant | In use | ok agent:conversation.home_assistant", "Press | Claude |  | ok agent:conversation.claude"]);
+        assert_eq!(press("agent:conversation.claude").unwrap().say.as_deref(), Some("Claude answers now."));
+        assert_eq!(sheet_of(AGENT_SHEET).subtitle.as_deref(), Some("Answers come from Claude"));
+        assert_eq!(tv.requests().len(), read);
+        // The things of the home are as they were.
+        assert_eq!(Snap::load().entities.len(), 41);
+    }
+
+    #[test]
+    fn agents_are_found_when_the_list_of_states_fails() {
+        let tv = tv();
+        tv.answer_with("GET", &format!("{BASE}/api/states"), HttpResponse { status: 500, body: format!("500 Internal Server Error\n\n{IN_TROUBLE}"), ..Default::default() });
+        // The states come a page at a time from the template, then the rooms from theirs.
+        let page = r#"[{"entity_id":"light.kitchen_lights","state":"off","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Kitchen Lights"}},{"entity_id":"conversation.home_assistant","state":"unknown","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Home Assistant"}},{"entity_id":"conversation.local_model","state":"unknown","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{}}]"#;
+        tv.answer_with("POST", &format!("{BASE}/api/template"), ok(page)).answer_with("POST", &format!("{BASE}/api/template"), ok(ROOMS_ANSWER)).answer(&format!("{BASE}/api/config"), CONFIG);
+        refresh_at(now());
+        let asked: Value = serde_json::from_str(tv.requests()[1].body.as_deref().unwrap()).unwrap();
+        assert_eq!(asked["variables"]["dom"], WHOLE_KINDS);
+        let read = tv.requests().len();
+        assert_eq!(rows(&sheet_of(AGENT_SHEET))[1..], ["Press | Home Assistant | In use | ok agent:conversation.home_assistant", "Press | Local model |  | ok agent:conversation.local_model"]);
+        assert!(press("agent:conversation.local_model").is_ok());
+        assert_eq!(tv.requests().len(), read);
+    }
+
+    #[test]
+    fn a_room_s_scenes_past_its_row_stay_in_the_scenes_row() {
+        // The living room has fourteen scenes, and its row holds the first eight.
+        let mut states = states();
+        states.extend((0..12).map(|n| one(&format!(r#"{{"entity_id":"scene.living_room_mood_{n:02}","state":"unknown","attributes":{{"friendly_name":"Living Room Mood {n:02}"}}}}"#))));
+        let mut registry = registry();
+        registry.areas[0].e.extend((0..12).map(|n| format!("scene.living_room_mood_{n:02}")));
+        let rest = ["Good night", "Living Room Mood 07", "Living Room Mood 08", "Living Room Mood 09", "Living Room Mood 10", "Living Room Mood 11", "Living Room Relax"];
+        // So it is whether the room is this TV's or has a row of its own.
+        let here = Home::build(states.clone(), &registry, Some("living_room"), &Options::default(), now());
+        let own = Home::build(states, &registry, Some("kitchen"), &Options::default(), now()).with_rows(&["living_room".into()], &registry);
+        for (home, row_of) in [(here, HERE), (own, "row:living_room")] {
+            let items = home.items(BASE);
+            assert_eq!(row(&items, row_of).iter().filter(|i| i.glyph.as_deref() == Some("scene")).count(), SCENES_FIRST);
+            assert_eq!(row(&items, SCENES).iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), rest, "{row_of}");
+            assert_eq!(sdk::dedup_ids(&mut home.items(BASE)), 0);
+        }
+    }
+
+    #[test]
+    fn the_assistant_sheet_needs_no_server() {
+        let tv = sdk::testing::Host::of::<HomeAssistant>();
+        tv.keep(AGENTS_KEY, r#"{"list":[{"id":"conversation.home_assistant","name":"Home Assistant"}]}"#);
+        assert_eq!(rows(&sheet_of(AGENT_SHEET))[1], "Press | Home Assistant | In use | ok agent:conversation.home_assistant");
+        assert!(tv.requests().is_empty());
+        // Any other sheet still asks for the address.
+        assert_eq!(<HomeAssistant as sdk::Plugin>::sheet("rooms").err().as_deref(), Some("Add the Home Assistant address in the plugin's settings."));
+        // However many agents there are, the sheet keeps to the rows the TV takes.
+        let many = Agents { list: (0..80).map(|n| Agent { id: format!("conversation.a{n:02}"), name: format!("Agent {n:02}") }).collect(), picked: None };
+        assert_eq!(agent_sheet(&many).rows.len(), SHEET_ROWS);
+    }
+
+    #[test]
+    fn a_hidden_room_row_leaves_its_scenes_in_the_scenes_row() {
+        let scenes = |items: &[Item]| row(items, SCENES).iter().map(|i| i.title.clone()).collect::<Vec<_>>();
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.keep(HERE_KEY, "kitchen").keep(ROWS_KEY, r#"["living_room"]"#);
+        let items = refresh_at(now());
+        assert_eq!(scenes(&items), ["Good night"]);
+        assert_eq!(row(&items, "row:living_room")[1].title, "Movie time");
+        // Hidden in Lounge, the living room's row gives its scenes back, and stays chosen.
+        tv.hide_row("row:living_room");
+        let items = refresh_at(now() + 30_000);
+        assert_eq!(scenes(&items), ["Good night", "Movie time", "Living Room Relax"]);
+        assert_eq!(room_rows(&items), [("row:living_room", "Living Room")]);
+        // Each scene is one tile, so a hidden row holds none of its room's scenes.
+        assert!(row(&items, "row:living_room").iter().all(|i| i.glyph.as_deref() != Some("scene")));
+        assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["living_room"]"#.as_slice()));
+        assert_eq!(rows(&sheet_of("room:living_room")).last().unwrap(), "Press | Its own row on the home screen | On | ok row_off:living_room");
+        assert_eq!(sdk::dedup_ids(&mut home_in(Some("kitchen")).with_rows(&["living_room".into()], &registry()).hiding(vec!["row:living_room".into()]).items(BASE)), 0);
+        // Shown again, they go back to its row.
+        tv.show_row("row:living_room");
+        assert_eq!(scenes(&refresh_at(now() + 60_000)), ["Good night"]);
+        // A Lounge too old to say what is hidden keeps them in the row.
+        tv.hide_row("row:living_room").lounge(None);
+        assert_eq!(scenes(&refresh_at(now() + 90_000)), ["Good night"]);
+        // A room whose id is too long for a row's id goes by the summed id, hidden or shown.
+        let long = "living_room_".repeat(6);
+        let mut registry = registry();
+        registry.areas[0].id = long.clone();
+        let row_of = row_id(&long);
+        assert!(row_of.starts_with("row~"));
+        let home = || Home::build(states(), &registry, Some("kitchen"), &Options::default(), now()).with_rows(&[long.clone()], &registry);
+        let shown = home().items(BASE);
+        assert_eq!((scenes(&shown), row(&shown, &row_of)[1].title.as_str()), (vec!["Good night".to_string()], "Movie time"));
+        let hidden = home().hiding(vec![row_of.clone()]).items(BASE);
+        assert_eq!(scenes(&hidden), ["Good night", "Movie time", "Living Room Relax"]);
+        assert!(row(&hidden, &row_of).iter().all(|i| i.glyph.as_deref() != Some("scene")));
+        assert_eq!(sdk::dedup_ids(&mut home().hiding(vec![row_of]).items(BASE)), 0);
+    }
+
+    #[test]
+    fn a_hidden_row_for_this_tv_s_room_leaves_its_scenes_in_the_scenes_row() {
+        let scenes = |items: &[Item]| row(items, SCENES).iter().map(|i| i.title.clone()).collect::<Vec<_>>();
+        let tv = tv();
+        serve(&tv, HOME);
+        tv.keep(HERE_KEY, "living_room");
+        assert_eq!(scenes(&refresh_at(now())), ["Good night"]);
+        tv.hide_row(HERE);
+        let items = refresh_at(now() + 30_000);
+        assert_eq!(scenes(&items), ["Good night", "Movie time", "Living Room Relax"]);
+        assert_eq!(titled(&items, HERE), Some("Living Room"));
+        assert_eq!(sdk::dedup_ids(&mut home_in(Some("living_room")).hiding(vec![HERE.into()]).items(BASE)), 0);
+        // Another row hidden changes nothing here.
+        tv.show_row(HERE).hide_row(CAMERAS);
+        assert_eq!(scenes(&refresh_at(now() + 60_000)), ["Good night"]);
     }
 }

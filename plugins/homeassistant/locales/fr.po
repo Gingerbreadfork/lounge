@@ -182,6 +182,20 @@ msgstr "Cette TV n’a pas de pièce"
 msgid "This TV is in {room}"
 msgstr "Pièce de cette TV : {room}"
 
+#: src/lib.rs
+msgid "Only {n} room can have its own row on the home screen. Turn it off first."
+msgid_plural "Only {n} rooms can have their own row on the home screen. Turn one of them off first."
+msgstr[0] "Seule {n} pièce peut avoir sa propre rangée sur l’écran d’accueil. Désactivez-la d’abord."
+msgstr[1] "Seules {n} pièces peuvent avoir leur propre rangée sur l’écran d’accueil. Désactivez-en une d’abord."
+
+#: src/lib.rs
+msgid "{room} has its own row on the home screen"
+msgstr "{room} a sa propre rangée sur l’écran d’accueil"
+
+#: src/lib.rs
+msgid "{room} has no row of its own"
+msgstr "{room} n’a plus sa propre rangée"
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgctxt "in a sentence"
@@ -1532,8 +1546,8 @@ msgid "Home Assistant has no areas yet. Add some there and they show here as roo
 msgstr "Home Assistant n’a pas encore de pièces. Ajoutez-en là-bas et elles s’afficheront ici."
 
 #: src/lib.rs
-msgid "The first row of the home shows this room's lights and scenes."
-msgstr "La première rangée de la maison affiche les lumières et les scènes de cette pièce."
+msgid "The first row of the home screen shows this room's lights and scenes."
+msgstr "La première rangée de l’écran d’accueil affiche les lumières et les scènes de cette pièce."
 
 #: src/lib.rs
 msgid "This TV's room"
@@ -1562,6 +1576,11 @@ msgstr "Autres"
 #: src/lib.rs
 msgid "This TV is in this room"
 msgstr "Cette TV est dans cette pièce"
+
+#. a switch in a room's sheet that gives the room a row of its own on the home screen.
+#: src/lib.rs
+msgid "Its own row on the home screen"
+msgstr "Sa propre rangée sur l’écran d’accueil"
 
 #: src/lib.rs
 msgid "Give these an area in Home Assistant and they move to its room."
