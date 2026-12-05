@@ -124,7 +124,11 @@ fn bundle(args: &[String]) -> Result<(), String> {
 /// that is not there holds none, and a file whose name opens with a dot is passed over.
 fn carried_in(folder: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
     use lounge_plugin_api::{valid_asset_name, MAX_ASSETS, MAX_ASSETS_BYTES, MAX_ASSET_BYTES};
-    let Ok(files) = std::fs::read_dir(folder) else { return Ok(Vec::new()) };
+    let files = match std::fs::read_dir(folder) {
+        Ok(files) => files,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("{}: {e}", folder.display())),
+    };
     let mut carried = Vec::new();
     for file in files.flatten() {
         let name = file.file_name().to_string_lossy().into_owned();

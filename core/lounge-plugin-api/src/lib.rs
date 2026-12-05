@@ -210,7 +210,7 @@ pub const MAX_ASSET_BYTES: usize = 512 * 1024;
 pub const MAX_ASSETS_BYTES: usize = 4 * 1024 * 1024;
 
 /// Whether `name` can name a carried picture: up to 64 lowercase letters, digits, dots, dashes
-/// and underscores, opening with a letter or a digit. It is also a file's name on the TV.
+/// and underscores, opening with a letter or a digit.
 pub fn valid_asset_name(name: &str) -> bool {
     let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit();
     name.len() <= 64 && name.starts_with(plain) && name.chars().all(|c| plain(c) || matches!(c, '.' | '-' | '_')) && !name.contains("..")
