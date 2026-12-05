@@ -1,9 +1,10 @@
 //! Audiobookshelf plugin: books and podcast episodes in progress join Continue watching, with the
 //! next book of a series as up next, and recently added books and new episodes get rows of their
 //! own. A press starts a stream on the server for a player app such as VLC, from the place the
-//! server keeps; the player never tells the server where it stopped.
+//! server keeps; the player never tells the server where it stopped. One marked as watched in
+//! Lounge is marked finished on the server.
 
-use lounge_plugin_sdk::{self as sdk, host, mark, t, tn, Action, HttpRequest, HttpResponse, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec};
+use lounge_plugin_sdk::{self as sdk, host, mark, t, tn, Action, Deed, HttpRequest, HttpResponse, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 
@@ -15,6 +16,11 @@ const APP_PACKAGE: &str = "com.audiobookshelf.app";
 const LIMIT: u32 = 24;
 /// The id of the stream the last press started.
 const STREAM_KEY: &str = "stream";
+/// When the kept access token was given, in milliseconds.
+const ACCESS_AT_KEY: &str = "access_at";
+/// How old an access token may be before a refresh renews it. It lasts an hour, and a mark
+/// passed on between two refreshes has only the kept one to use.
+const RENEW_AFTER_MS: i64 = 25 * 60_000;
 const NO_SIGN_IN: &str = mark!("Add a username and password, or an API key, in the plugin's settings.");
 const REJECTED: &str = mark!("Audiobookshelf rejected the username or password. Check them in the plugin's settings.");
 const KEY_REFUSED: &str = mark!("Audiobookshelf didn't accept the API key. Check it in the plugin's settings, or make a new one.");
@@ -63,12 +69,32 @@ impl sdk::Plugin for Audiobookshelf {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            told: true,
             ..Default::default()
         }
     }
 
+    /// Marks finished on the server each book and episode marked as watched, with the sign-in a
+    /// refresh left. Everything else told is passed over.
+    fn told(told: &[Told]) -> Result<(), String> {
+        let marked: Vec<(&str, String)> = told.iter().filter(|done| done.what == Deed::Watched).filter_map(|done| Some((done.item.as_str(), progress_path(&done.item)?))).collect();
+        if marked.is_empty() {
+            return Ok(());
+        }
+        let s = Session::kept()?;
+        let mut failed = Vec::new();
+        for (item, path) in &marked {
+            if let Err(why) = s.finish(path) {
+                failed.push(format!("{item}: {why}"));
+            }
+        }
+        sdk::info!("marked {} of {} finished on the server", marked.len() - failed.len(), marked.len());
+        if failed.is_empty() { Ok(()) } else { Err(failed.join("; ")) }
+    }
+
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let mut s = Session::connect(true)?.ok_or_else(|| sdk::tr(NO_SIGN_IN))?;
+        s.renew_ahead();
         let me: Me = s.get_json("/api/me")?;
         let progress = Progresses::new(each(me.media_progress));
         let in_progress: InProgress = s.get_json(&format!("/api/me/items-in-progress?limit={LIMIT}"))?;
@@ -222,6 +248,36 @@ impl Session {
         Ok(Some(s))
     }
 
+    /// The sign-in a refresh left, used as it is and never renewed, for a call that may run while
+    /// a refresh is renewing it.
+    fn kept() -> Result<Session, String> {
+        let server = host::setting("server").map(|s| sdk::server_address(&s)).ok_or("the server address is not set")?;
+        if let Some(key) = host::secret("api_key").map(|k| k.trim().to_string()).filter(|k| !k.is_empty()) {
+            return Ok(Session { server, bearer: key, auth: Auth::Key, may_sign_in: false });
+        }
+        let none = "there is no sign-in in use; the next refresh makes one";
+        let username = host::setting("username").map(|u| u.trim().to_string()).ok_or(none)?;
+        let owner = format!("{server}\n{username}");
+        let access = host::kv_get_string("access").filter(|_| host::kv_get_string("session_for").as_deref() == Some(owner.as_str())).ok_or(none)?;
+        Ok(Session { server, bearer: access, auth: Auth::User { username, owner }, may_sign_in: false })
+    }
+
+    /// Marks a book or episode finished for the signed-in user. A refusal of the sign-in is not
+    /// met with a renewal; that is left to the next refresh.
+    fn finish(&self, path: &str) -> Result<(), String> {
+        let body = serde_json::json!({ "isFinished": true }).to_string();
+        let r = host::fetch(&request("PATCH", format!("{}{path}", self.server), Some(&self.bearer), Some(body))).map_err(|e| format!("the server didn't answer: {e}"))?;
+        match r.status {
+            _ if r.ok() => Ok(()),
+            401 if matches!(self.auth, Auth::Key) => Err("the server turned the API key away".into()),
+            401 => Err("the server turned the kept sign-in away; the next refresh renews it".into()),
+            status => {
+                let reason: String = r.body.lines().next().unwrap_or("").trim().chars().take(200).collect();
+                Err(if reason.is_empty() { format!("HTTP {status}") } else { format!("HTTP {status}, {reason}") })
+            }
+        }
+    }
+
     fn sign_in(&mut self) -> Result<(), String> {
         let Auth::User { username, owner } = &self.auth else { return Err(sdk::tr(KEY_REFUSED)) };
         let owner = owner.clone();
@@ -241,6 +297,21 @@ impl Session {
             sdk::wrong_server(SERVICE, &self.server)
         })?;
         self.keep(signed.user, &owner)
+    }
+
+    /// Renews a user's access token once it is getting old, so the kept one is good until the
+    /// refresh after this. Only a refresh does it.
+    fn renew_ahead(&mut self) {
+        // A server that gives one token that lasts gives no refresh token, and has nothing to renew.
+        if matches!(self.auth, Auth::Key) || host::kv_get_string("refresh").is_none() {
+            return;
+        }
+        let given = host::kv_get_string(ACCESS_AT_KEY).and_then(|at| at.parse::<i64>().ok());
+        if given.is_none_or(|at| !(0..RENEW_AFTER_MS).contains(&(host::now_ms() - at))) {
+            if let Err(e) = self.renew() {
+                sdk::warn!("the sign-in was not renewed ahead of time: {e}");
+            }
+        }
     }
 
     /// A new access token from the refresh token, or failing that a fresh sign-in.
@@ -275,6 +346,7 @@ impl Session {
             None => host::kv_delete("refresh"),
         }
         host::kv_set("session_for", owner.as_bytes());
+        host::kv_set(ACCESS_AT_KEY, host::now_ms().to_string().as_bytes());
         self.bearer = access;
         Ok(())
     }
@@ -346,9 +418,9 @@ impl Session {
         if p.is_some_and(|p| p.is_finished || p.hidden || p.only_read()) {
             return None;
         }
-        let (play, title, subtitle, length) = match episode {
-            Some(e) => (format!("episode:{}:{}", it.id, e.id), e.title.clone()?, it.media.metadata.title.clone(), e.length()),
-            None => (format!("book:{}", it.id), it.media.metadata.title.clone()?, it.media.metadata.author(), it.media.duration),
+        let (play, title, subtitle, length, year) = match episode {
+            Some(e) => (format!("episode:{}:{}", it.id, e.id), e.title.clone()?, it.media.metadata.title.clone(), e.length(), None),
+            None => (format!("book:{}", it.id), it.media.metadata.title.clone()?, it.media.metadata.author(), it.media.duration, it.media.metadata.year()),
         };
         Some(Item {
             id: format!("resume:{play}"),
@@ -357,6 +429,7 @@ impl Session {
             duration_ms: p.and_then(|p| p.duration).or(length).map(seconds_ms).filter(|&d| d > 0),
             position_ms: p.and_then(|p| p.current_time).map(seconds_ms).filter(|&t| t > 0),
             last_used_ms: it.progress_last_update.or(p.and_then(|p| p.last_update)),
+            year,
             poster: self.cover(it),
             action: play_action(&play, &title),
             title,
@@ -376,6 +449,7 @@ impl Session {
             kind: ItemKind::Resume,
             subtitle: it.media.metadata.series().or_else(|| it.media.metadata.author()),
             duration_ms: it.media.duration.map(seconds_ms).filter(|&d| d > 0),
+            year: it.media.metadata.year(),
             poster: self.cover(it),
             action: play_action(&play, &title),
             title,
@@ -451,6 +525,18 @@ fn play_path(action: &str) -> Option<String> {
     match action.split(':').collect::<Vec<_>>().as_slice() {
         ["book", id] if ok(id) => Some(format!("/api/items/{}/play", enc(id))),
         ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/items/{}/play/{}", enc(id), enc(episode))),
+        _ => None,
+    }
+}
+
+/// Where on the server the user's progress in a published book or episode to continue is kept,
+/// or nothing for any other id.
+fn progress_path(item: &str) -> Option<String> {
+    let play = item.strip_prefix("resume:").or_else(|| item.strip_prefix("next:"))?;
+    let ok = |id: &&str| !id.is_empty();
+    match play.split(':').collect::<Vec<_>>().as_slice() {
+        ["book", id] if ok(id) => Some(format!("/api/me/progress/{}", enc(id))),
+        ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/me/progress/{}/{}", enc(id), enc(episode))),
         _ => None,
     }
 }
@@ -644,6 +730,9 @@ struct Metadata {
     /// One series as an object on the continue-series shelf, a list of them in search.
     #[serde(default)]
     series: serde_json::Value,
+    /// A year as text, such as "1888".
+    #[serde(rename = "publishedYear", default)]
+    published_year: serde_json::Value,
 }
 
 impl Metadata {
@@ -663,6 +752,14 @@ impl Metadata {
                 _ => s.to_string(),
             }),
         }
+    }
+
+    fn year(&self) -> Option<i32> {
+        match &self.published_year {
+            serde_json::Value::String(year) => year.trim().parse().ok(),
+            year => year.as_i64().and_then(|y| i32::try_from(y).ok()),
+        }
+        .filter(|&y| y > 0)
     }
 
     fn author(&self) -> Option<String> {
@@ -724,6 +821,7 @@ struct Track {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sdk::Plugin;
 
     fn session() -> Session {
         Session { server: "http://abs:13378".into(), bearer: "tok".into(), auth: Auth::Key, may_sign_in: true }
@@ -732,7 +830,7 @@ mod tests {
     /// A book, a podcast with an episode in progress and a finished book, as the server lists what is in progress.
     const IN_PROGRESS: &str = r#"{"libraryItems":[
         {"id":"b1","mediaType":"book","addedAt":1794392600000,"updatedAt":1794392700000,"progressLastUpdate":1794392948123,
-         "media":{"coverPath":"/audiobooks/b1/cover.jpg","duration":6101.8,"metadata":{"title":"The Happy Prince","authorName":"Oscar Wilde","seriesName":null}}},
+         "media":{"coverPath":"/audiobooks/b1/cover.jpg","duration":6101.8,"metadata":{"title":"The Happy Prince","authorName":"Oscar Wilde","seriesName":null,"publishedYear":"1888"}}},
         {"id":"p1","mediaType":"podcast","updatedAt":5,"progressLastUpdate":1794393096398,
          "media":{"coverPath":"/podcasts/p1/cover.jpg","metadata":{"title":"The Daily","author":"The New York Times"}},
          "recentEpisode":{"id":"e1","title":"Election Day","publishedAt":1604400900000,"season":"","episode":"","audioFile":{"duration":39.2}}},
@@ -758,6 +856,7 @@ mod tests {
         assert_eq!((book.position_ms, book.duration_ms, book.last_used_ms), (Some(600_000), Some(6_102_000), Some(1_794_392_948_123)));
         assert_eq!(book.poster.as_deref(), Some("http://abs:13378/api/items/b1/cover?width=800&format=jpeg&ts=1794392700000"));
         assert_eq!(book.action.resolve.as_deref(), Some("book:b1"));
+        assert_eq!(book.year, Some(1888));
         let episode = &items[1];
         assert_eq!(episode.id, "resume:episode:p1:e1");
         assert_eq!((episode.title.as_str(), episode.subtitle.as_deref()), ("Election Day", Some("The Daily")));
@@ -889,8 +988,150 @@ mod tests {
         assert!(m.validate().is_ok(), "{:?}", m.validate());
         assert_eq!(m.settings.iter().filter(|s| s.required).map(|s| s.key.as_str()).collect::<Vec<_>>(), ["server"]);
         assert_eq!(m.rows.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["recent", "episodes"]);
+        assert!(m.told);
         assert_eq!(<Audiobookshelf as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
         assert_eq!(<Audiobookshelf as sdk::Plugin>::resolve("film:x").err().as_deref(), Some(GONE));
+    }
+
+    const SERVER: &str = "http://abs:13378";
+
+    /// A TV signed in as a user, with the tokens a refresh left.
+    fn signed_in() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Audiobookshelf>();
+        tv.set("server", SERVER).set("username", "ann").set("password", "pw");
+        tv.keep("session_for", format!("{SERVER}\nann")).keep("access", "acc-1").keep("refresh", "ref-1").keep(ACCESS_AT_KEY, "0");
+        tv
+    }
+
+    #[test]
+    fn a_refresh_renews_a_token_that_is_getting_old_so_a_mark_finds_it_good() {
+        let tv = signed_in();
+        tv.answer(&format!("{SERVER}/api/me"), r#"{"mediaProgress":[]}"#);
+        tv.answer(&format!("{SERVER}/api/me/items-in-progress?limit={LIMIT}"), r#"{"libraryItems":[]}"#);
+        tv.answer(&format!("{SERVER}/api/libraries"), r#"{"libraries":[]}"#);
+        let renewals = |tv: &sdk::testing::Host| tv.requests().iter().filter(|r| r.url.ends_with("/auth/refresh")).count();
+        // A young token is used as it is.
+        tv.at(RENEW_AFTER_MS - 1);
+        let _ = Audiobookshelf::refresh(&RefreshContext::default());
+        assert_eq!((renewals(&tv), tv.kept("access").as_deref()), (0, Some(b"acc-1".as_slice())));
+        // An older one is renewed before anything else is asked, and the new one is kept with its time.
+        tv.at(RENEW_AFTER_MS);
+        tv.answer_with("POST", &format!("{SERVER}/auth/refresh"), answer(200, r#"{"user":{"accessToken":"acc-2","refreshToken":"ref-2"}}"#));
+        let _ = Audiobookshelf::refresh(&RefreshContext::default());
+        assert_eq!(renewals(&tv), 1);
+        assert_eq!(tv.kept("access").as_deref(), Some(b"acc-2".as_slice()));
+        assert_eq!(tv.kept(ACCESS_AT_KEY).as_deref(), Some(RENEW_AFTER_MS.to_string().as_bytes()));
+        // So a mark passed on between refreshes carries the renewed one.
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b1"), answer(200, "OK"));
+        Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1")]).unwrap();
+        assert_eq!(tv.requests().last().unwrap().headers.get("Authorization").map(String::as_str), Some("Bearer acc-2"));
+        // With no refresh token kept, the token is one that lasts and is left alone.
+        let before = renewals(&tv);
+        tv.keep("access", "lasting");
+        host::kv_delete("refresh");
+        let _ = Audiobookshelf::refresh(&RefreshContext::default());
+        assert_eq!((renewals(&tv), tv.kept("access").as_deref()), (before, Some(b"lasting".as_slice())));
+        tv.keep("refresh", "ref-2").keep("access", "acc-2");
+        // A renewal that fails leaves the kept token in use.
+        tv.at(3 * RENEW_AFTER_MS);
+        tv.fail("POST", &format!("{SERVER}/auth/refresh"), "connection refused");
+        let _ = Audiobookshelf::refresh(&RefreshContext::default());
+        assert_eq!(tv.kept("access").as_deref(), Some(b"acc-2".as_slice()));
+    }
+
+    fn answer(status: u16, body: &str) -> HttpResponse {
+        HttpResponse { status, body: body.into(), ..Default::default() }
+    }
+
+    fn word(what: Deed, item: &str) -> Told {
+        Told { what, item: item.into() }
+    }
+
+    fn patches(tv: &sdk::testing::Host) -> Vec<HttpRequest> {
+        tv.requests().into_iter().filter(|r| r.method == "PATCH").collect()
+    }
+
+    fn refresh_ids() -> Vec<String> {
+        Audiobookshelf::refresh(&RefreshContext::default()).unwrap().into_iter().map(|i| i.id).collect()
+    }
+
+    #[test]
+    fn a_mark_finishes_the_book_on_the_server_and_the_next_refresh_leaves_it_out() {
+        let tv = signed_in();
+        // The server's progress before the mark, then after it with the book finished.
+        let after = PROGRESS.replace(r#""currentTime":600,"isFinished":false"#, r#""currentTime":600,"isFinished":true"#);
+        for progress in [PROGRESS, after.as_str()] {
+            tv.answer(&format!("{SERVER}/api/me"), &format!(r#"{{"mediaProgress":{progress}}}"#));
+        }
+        tv.answer(&format!("{SERVER}/api/me/items-in-progress?limit={LIMIT}"), IN_PROGRESS);
+        tv.answer(&format!("{SERVER}/api/libraries"), r#"{"libraries":[]}"#);
+        assert_eq!(refresh_ids(), ["resume:book:b1", "resume:episode:p1:e1"]);
+
+        // Each mark is one request with the kept sign-in. A hide, and an id of another kind, ask nothing.
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b1"), answer(200, "OK"));
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/p1/e1"), answer(200, "OK"));
+        let told = [
+            word(Deed::Hidden, "resume:book:b1"),
+            word(Deed::Watched, "resume:book:b1"),
+            word(Deed::Watched, "resume:episode:p1:e1"),
+            word(Deed::Watched, "new:book:b4"),
+            word(Deed::Shown, "resume:episode:p1:e1"),
+            word(Deed::Watched, "resume:film:x"),
+        ];
+        Audiobookshelf::told(&told).unwrap();
+        let sent = patches(&tv);
+        assert_eq!(sent.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [format!("{SERVER}/api/me/progress/b1"), format!("{SERVER}/api/me/progress/p1/e1")]);
+        for r in &sent {
+            assert_eq!(r.headers.get("Authorization").map(String::as_str), Some("Bearer acc-1"));
+            assert_eq!(serde_json::from_str::<serde_json::Value>(r.body.as_deref().unwrap()).unwrap(), serde_json::json!({ "isFinished": true }));
+        }
+        assert!(tv.logs().iter().any(|line| line == "info: marked 2 of 2 finished on the server"), "{:?}", tv.logs());
+
+        // The next refresh leaves the book out because the server has it finished.
+        assert_eq!(refresh_ids(), ["resume:episode:p1:e1"]);
+    }
+
+    #[test]
+    fn a_mark_with_an_api_key_and_the_next_book_of_a_series_go_to_the_server() {
+        let tv = sdk::testing::Host::of::<Audiobookshelf>();
+        tv.set("server", SERVER).set("api_key", " key ");
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b3"), answer(200, "OK"));
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b3"), answer(401, "Unauthorized"));
+        Audiobookshelf::told(&[word(Deed::Watched, "next:book:b3")]).unwrap();
+        let sent = patches(&tv);
+        assert_eq!(sent.len(), 1);
+        assert_eq!(sent[0].headers.get("Authorization").map(String::as_str), Some("Bearer key"));
+        assert_eq!(progress_path("resume:book:a/b").as_deref(), Some("/api/me/progress/a%2Fb"));
+        for odd in ["resume:book:", "resume:episode:p1", "resume:episode::e1", "next:episode", "book:b1", "resume:book:b1:x"] {
+            assert_eq!(progress_path(odd), None, "{odd:?}");
+        }
+        assert_eq!(Audiobookshelf::told(&[word(Deed::Watched, "next:book:b3")]).unwrap_err(), "next:book:b3: the server turned the API key away");
+    }
+
+    #[test]
+    fn a_mark_that_cannot_be_passed_on_says_why_and_leaves_the_sign_in_alone() {
+        // With nothing to pass on, nothing is asked and no sign-in is needed.
+        let tv = sdk::testing::Host::of::<Audiobookshelf>();
+        assert_eq!(Audiobookshelf::told(&[word(Deed::Hidden, "resume:book:b1"), word(Deed::Watched, "new:book:b1")]), Ok(()));
+        // Without a kept sign-in, or with one kept for another user, nothing is sent and no sign-in is made.
+        tv.set("server", SERVER).set("username", "ann").set("password", "pw");
+        assert_eq!(Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1")]).unwrap_err(), "there is no sign-in in use; the next refresh makes one");
+        tv.keep("session_for", format!("{SERVER}\nbo")).keep("access", "acc");
+        assert!(Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1")]).is_err());
+        assert!(tv.requests().is_empty());
+        drop(tv);
+
+        // A run-out token is not renewed, every mark is still tried, and the store is as it was.
+        let tv = signed_in();
+        let kept = |tv: &sdk::testing::Host| ["access", "refresh", "session_for"].map(|key| tv.kept(key));
+        let before = kept(&tv);
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b1"), answer(401, "Unauthorized"));
+        tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/p1/e1"), answer(404, "Episode not found"));
+        let said = Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1"), word(Deed::Watched, "resume:episode:p1:e1")]).unwrap_err();
+        assert_eq!(said, "resume:book:b1: the server turned the kept sign-in away; the next refresh renews it; resume:episode:p1:e1: HTTP 404, Episode not found");
+        assert!(!said.contains("acc-1") && !said.contains("ref-1"));
+        assert_eq!(tv.requests().iter().map(|r| r.method.as_str()).collect::<Vec<_>>(), ["PATCH", "PATCH"]);
+        assert_eq!(kept(&tv), before);
     }
 
     #[test]
