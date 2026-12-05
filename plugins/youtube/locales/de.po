@@ -96,10 +96,10 @@ msgstr "Deine eigenen Playlists. „Später ansehen“ gibt YouTube nicht heraus
 msgid "A row per playlist"
 msgstr "Eine Reihe pro Playlist"
 
-#. "Your playlists on YouTube" is the title of this plugin's row of playlists.
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
 #: src/lib.rs
-msgid "With a sign-in and Your playlists on YouTube turned on, up to six of your playlists each get a row of their videos instead of a tile."
-msgstr "Mit Anmeldung und eingeschalteter Reihe „Deine Playlists auf YouTube“ bekommen bis zu sechs deiner Playlists je eine Reihe ihrer Videos statt einer Kachel."
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Mit Anmeldung und eingeschalteter Einstellung Reihe „Playlists“ bekommen bis zu sechs deiner Playlists je eine Reihe ihrer Videos statt einer Kachel."
 
 #: src/lib.rs
 msgid "Liked videos row"

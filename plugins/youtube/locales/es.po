@@ -96,10 +96,10 @@ msgstr "Tus propias playlists. Ver más tarde no es una de las que YouTube entre
 msgid "A row per playlist"
 msgstr "Una fila por playlist"
 
-#. "Your playlists on YouTube" is the title of this plugin's row of playlists.
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
 #: src/lib.rs
-msgid "With a sign-in and Your playlists on YouTube turned on, up to six of your playlists each get a row of their videos instead of a tile."
-msgstr "Con la sesión iniciada y la fila «Tus playlists en YouTube» activada, hasta seis de tus playlists tienen su propia fila de videos en vez de una tarjeta."
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Con la sesión iniciada y el ajuste Fila Playlists activado, hasta seis de tus playlists tienen su propia fila de videos en vez de una tarjeta."
 
 #: src/lib.rs
 msgid "Liked videos row"
