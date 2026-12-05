@@ -52,6 +52,11 @@ msgstr "Radio Browser non ha un paese chiamato {country}. Controlla il paese nel
 msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
 msgstr "Radio Browser non ha stazioni in elenco per {country}. Controlla il paese nelle impostazioni del plugin."
 
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Radio popolari: {country}"
+
 #: src/lib.rs
 msgid "{service} sent a reply this plugin can't read."
 msgstr "{service} ha inviato una risposta che questo plugin non sa leggere."

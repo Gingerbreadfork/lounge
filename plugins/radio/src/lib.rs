@@ -96,6 +96,13 @@ impl sdk::Plugin for Radio {
             // Translators: {country} is the country as typed into the plugin's settings.
             return Err(t!("Radio Browser lists no stations for {country}. Check the country in the plugin's settings.", country = typed));
         }
+        // A row of one country's stations is titled with that country.
+        if code.is_some()
+            && let Some(country) = popular.first().map(|st| short_country(&st.country)).filter(|c| !c.is_empty())
+        {
+            // Translators: a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+            items.push(Item::new_row("popular", t!("Popular radio: {country}", country = country)));
+        }
         let count = popular.len() as i32;
         items.extend(popular.iter().enumerate().map(|(i, st)| station_item(st, "popular", Some("popular"), count - i as i32, code.is_none())));
         sdk::dedup_ids(&mut items);
@@ -414,10 +421,30 @@ fn wanted(line: &str) -> Wanted {
     Wanted::Name(line.to_string())
 }
 
-/// The setting's entries, one per line or separated by commas, each once.
+/// The setting's entries, one per line or separated by commas, each once. A comma in an
+/// address's query stays in it: what follows belongs to the address unless it is empty, holds a
+/// space or is an address or station id of its own.
 fn entries(raw: &str) -> Vec<String> {
+    let mut all: Vec<String> = Vec::new();
+    for line in raw.lines() {
+        let mut in_query = false;
+        for part in line.split(',') {
+            let own = part.trim();
+            let continues = in_query && !own.is_empty() && !part.contains(char::is_whitespace) && matches!(wanted(own), Wanted::Name(_));
+            match all.last_mut() {
+                Some(address) if continues => {
+                    address.push(',');
+                    address.push_str(part);
+                }
+                _ => {
+                    in_query = matches!(wanted(own), Wanted::Address(_)) && own.contains('?');
+                    all.push(own.to_string());
+                }
+            }
+        }
+    }
     let mut seen = HashSet::new();
-    raw.split(['\n', ',']).map(|e| e.trim().to_string()).filter(|e| !e.is_empty() && seen.insert(e.to_lowercase())).collect()
+    all.into_iter().map(|e| e.trim().to_string()).filter(|e| !e.is_empty() && seen.insert(e.to_lowercase())).collect()
 }
 
 /// A station id written anywhere in the text, read byte by byte so other alphabets are no trouble.
@@ -503,7 +530,7 @@ fn short_country(name: &str) -> String {
         "Russian Federation" => "Russia".into(),
         "Republic Of Korea" => "South Korea".into(),
         "Democratic Peoples Republic Of Korea" => "North Korea".into(),
-        "Netherlands" => "the Netherlands".into(),
+        "Netherlands" => "The Netherlands".into(),
         other => ["Islamic Republic Of ", "Bolivarian Republic Of ", "Plurinational State Of ", "United Republic Of ", "Republic Of "]
             .iter()
             .find_map(|form| other.strip_prefix(form))
@@ -599,6 +626,19 @@ mod tests {
     #[test]
     fn entries_name_stations_three_ways() {
         assert_eq!(entries(" ABC Classic \nRadio Paradise, abc classic\n\n"), ["ABC Classic", "Radio Paradise"]);
+        // A comma inside an address is part of it, and names after it are still their own.
+        assert_eq!(entries("https://example.org/live?codecs=mp3,aac,opus"), ["https://example.org/live?codecs=mp3,aac,opus"]);
+        assert_eq!(
+            entries("https://example.org/live?codecs=mp3,aac, Triple J,https://b.example/x.mp3,042d3140-227c-4fac-9387-4903b692d5f2,Radio Paradise"),
+            ["https://example.org/live?codecs=mp3,aac", "Triple J", "https://b.example/x.mp3", "042d3140-227c-4fac-9387-4903b692d5f2", "Radio Paradise"]
+        );
+        assert_eq!(entries("Triple J,ABC Classic"), ["Triple J", "ABC Classic"]);
+        // A comma outside a query, or with nothing after it, still ends the address.
+        assert_eq!(entries("https://a.example/x.mp3,\nRadio Paradise"), ["https://a.example/x.mp3", "Radio Paradise"]);
+        assert_eq!(entries("https://a.example/x.mp3,,https://b.example/y"), ["https://a.example/x.mp3", "https://b.example/y"]);
+        assert_eq!(entries("https://a.example/x.mp3,Jazz"), ["https://a.example/x.mp3", "Jazz"]);
+        assert_eq!(entries("https://a.example/x.mp3,FIP,https://b.example"), ["https://a.example/x.mp3", "FIP", "https://b.example"]);
+        assert_eq!(entries("https://a.example/live?c=mp3,,Jazz"), ["https://a.example/live?c=mp3", "Jazz"]);
         assert_eq!(wanted("042d3140-227c-4fac-9387-4903b692d5f2"), Wanted::Id("042d3140-227c-4fac-9387-4903b692d5f2".into()));
         assert_eq!(wanted("https://www.radio-browser.info/history/042D3140-227C-4FAC-9387-4903B692D5F2"), Wanted::Id("042d3140-227c-4fac-9387-4903b692d5f2".into()));
         assert_eq!(wanted("https://stream.example.com/live.mp3"), Wanted::Address("https://stream.example.com/live.mp3".into()));
@@ -677,6 +717,19 @@ mod tests {
         let played: Played = serde_json::from_str(r#"{"ok":true,"message":"retrieved station url","stationuuid":"042d3140-227c-4fac-9387-4903b692d5f2","name":"RTL","url":"https://live.example/index.m3u8"}"#).unwrap();
         assert!(played.ok && played.url.as_deref() == Some("https://live.example/index.m3u8"));
         assert_eq!(<Radio as sdk::Plugin>::resolve("station:not-an-id").err().as_deref(), Some(GONE));
+    }
+
+    #[test]
+    fn the_popular_row_names_its_country() {
+        let tv = sdk::testing::Host::of::<Radio>();
+        let path = "/json/stations/bycountrycodeexact/NL?limit=60&order=clickcount&reverse=true&hidebroken=true";
+        let station = r#"[{"stationuuid":"042d3140-227c-4fac-9387-4903b692d5f2","name":"NPO Radio 1","country":"The Netherlands","countrycode":"NL"}]"#;
+        tv.answer(&format!("{}/json/stations/topclick/60?hidebroken=true", API[0]), station);
+        let titled = || <Radio as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap().into_iter().filter(|i| i.kind == ItemKind::Row).map(|i| (i.id, i.title)).collect::<Vec<_>>();
+        assert_eq!(titled(), [], "with no country the manifest's title stays");
+        tv.set("country", "nl");
+        tv.answer(&format!("{}{path}", API[0]), station);
+        assert_eq!(titled(), [("popular".to_string(), "Popular radio: The Netherlands".to_string())]);
     }
 
     #[test]
