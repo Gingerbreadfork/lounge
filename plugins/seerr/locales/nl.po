@@ -11,6 +11,18 @@ msgid "Seerr didn't accept the API key. Check it in the plugin's settings."
 msgstr "Seerr heeft de API-sleutel niet geaccepteerd. Controleer de sleutel in de instellingen van de plug-in."
 
 #: src/lib.rs
+msgid "To request from here, turn on \"Request titles from the TV\" in the plugin's settings."
+msgstr "Zet “Titels aanvragen vanaf de tv” aan in de instellingen van de plug-in om hier aan te vragen."
+
+#: src/lib.rs
+msgid "This title is on Seerr's blocklist, so it can't be requested."
+msgstr "Deze titel staat op de blokkeerlijst van Seerr en kan dus niet worden aangevraagd."
+
+#: src/lib.rs
+msgid "Seerr no longer knows this title."
+msgstr "Seerr kent deze titel niet meer."
+
+#: src/lib.rs
 msgid "What has been requested and is on its way, and what has just become available, from Seerr, Jellyseerr or Overseerr."
 msgstr "Wat is aangevraagd en onderweg is, en wat net beschikbaar is gekomen, uit Seerr, Jellyseerr of Overseerr."
 
@@ -39,6 +51,23 @@ msgstr "API-sleutel"
 msgid "In Seerr, Jellyseerr or Overseerr under Settings, General. It is easiest pasted from the phone companion."
 msgstr "In Seerr, Jellyseerr of Overseerr onder Settings, General. Plakken gaat het makkelijkst via Lounge op je telefoon."
 
+#: src/lib.rs
+msgid "Request titles from the TV"
+msgstr "Titels aanvragen vanaf de tv"
+
+#. the API key acts as Seerr's administrator, whose requests need no approval.
+#: src/lib.rs
+msgid "Anyone at the TV can then ask the server for a film or show, and Seerr approves it at once as the administrator's own request."
+msgstr "Iedereen bij de tv kan dan een film of serie aanvragen bij de server, en Seerr keurt die meteen goed als aanvraag van de beheerder."
+
+#: src/lib.rs
+msgid "Every season of this show is already there or asked for."
+msgstr "Elk seizoen van deze serie is er al of is al aangevraagd."
+
+#: src/lib.rs
+msgid "Someone has already asked for this film."
+msgstr "Iemand heeft deze film al aangevraagd."
+
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
 msgid "server address"
@@ -49,6 +78,66 @@ msgstr "serveradres"
 msgctxt "inside a sentence"
 msgid "API key"
 msgstr "API-sleutel"
+
+#. "Enable CSRF Protection" is the setting as Seerr's own menus name it, under "Settings, Network", or "Settings, General" on servers without a Network page. Use the names Seerr shows in your language.
+#: src/lib.rs
+msgid "Seerr refuses requests from the TV while \"Enable CSRF Protection\" is on. Turn it off under Settings, Network, or Settings, General where there is no Network."
+msgstr "Seerr weigert aanvragen vanaf de tv zolang “CSRF-bescherming inschakelen” aan staat. Zet het uit onder Instellingen, Netwerk, of onder Instellingen, Algemeen als er geen Netwerk is."
+
+#: src/lib.rs
+msgid "Seerr's limit on requests has been reached. Raise it under Users in Seerr, or try again later."
+msgstr "De limiet voor aanvragen in Seerr is bereikt. Verhoog die in Seerr onder Gebruikers, of probeer het later opnieuw."
+
+#: src/lib.rs
+msgid "The Seerr user behind the API key may not request this. Allow it under Users in Seerr."
+msgstr "De Seerr-gebruiker van de API-sleutel mag dit niet aanvragen. Sta het toe in Seerr onder Gebruikers."
+
+#. the one season of a show that was requested, by its number.
+#: src/lib.rs
+msgid "Season {number}"
+msgstr "Seizoen {number}"
+
+#. how many seasons of a show were requested, always two or more.
+#: src/lib.rs
+msgid "{n} season"
+msgid_plural "{n} seasons"
+msgstr[0] "{n} seizoen"
+msgstr[1] "{n} seizoenen"
+
+#. after a comma, as in "2008, requested by sam". {name} may be several names, as in "sam and alex".
+#: src/lib.rs
+msgid "requested by {name}"
+msgstr "aangevraagd door {name}"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Already requested"
+msgstr "Al aangevraagd"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Not requested yet"
+msgstr "Nog niet aangevraagd"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Request this show"
+msgstr "Deze serie aanvragen"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Yes, request every season"
+msgstr "Ja, alle seizoenen aanvragen"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Request this film"
+msgstr "Deze film aanvragen"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Yes, request this film"
+msgstr "Ja, deze film aanvragen"
 
 #. the state of a request for a film or a show, at the start of the line under its title.
 #: src/lib.rs
@@ -99,24 +188,17 @@ msgstr "Onderweg"
 msgid "on its way"
 msgstr "onderweg"
 
-#. the one season of a show that was requested, by its number.
-#: src/lib.rs
-msgid "Season {number}"
-msgstr "Seizoen {number}"
-
-#. how many seasons of a show were requested, always two or more.
-#: src/lib.rs
-msgid "{n} season"
-msgid_plural "{n} seasons"
-msgstr[0] "{n} seizoen"
-msgstr[1] "{n} seizoenen"
-
 #. {name} is the Seerr user who asked for the film or show.
 #: src/lib.rs
 msgid "Requested by {name}"
 msgstr "Aangevraagd door {name}"
 
-#. after a comma, as in "2008, requested by sam".
+#. the film or show is on the server, ready to watch.
 #: src/lib.rs
-msgid "requested by {name}"
-msgstr "aangevraagd door {name}"
+msgid "Available to watch"
+msgstr "Klaar om te kijken"
+
+#. after a comma, as in "2008, available to watch".
+#: src/lib.rs
+msgid "available to watch"
+msgstr "klaar om te kijken"
