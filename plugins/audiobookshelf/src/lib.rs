@@ -1025,18 +1025,30 @@ mod tests {
         tv.answer_with("PATCH", &format!("{SERVER}/api/me/progress/b1"), answer(200, "OK"));
         Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1")]).unwrap();
         assert_eq!(tv.requests().last().unwrap().headers.get("Authorization").map(String::as_str), Some("Bearer acc-2"));
-        // With no refresh token kept, the token is one that lasts and is left alone.
-        let before = renewals(&tv);
+        // With no refresh token kept, the token is one that lasts and is left alone, however old.
+        let before = tv.requests().len();
         tv.keep("access", "lasting");
         host::kv_delete("refresh");
-        let _ = Audiobookshelf::refresh(&RefreshContext::default());
-        assert_eq!((renewals(&tv), tv.kept("access").as_deref()), (before, Some(b"lasting".as_slice())));
-        tv.keep("refresh", "ref-2").keep("access", "acc-2");
+        tv.at(2 * RENEW_AFTER_MS);
+        assert!(Audiobookshelf::refresh(&RefreshContext::default()).is_ok());
+        let asked = &tv.requests()[before..];
+        assert!(asked.iter().all(|r| r.method == "GET" && r.headers.get("Authorization").map(String::as_str) == Some("Bearer lasting")), "{asked:?}");
+        assert_eq!(tv.kept("access").as_deref(), Some(b"lasting".as_slice()));
+        drop(tv);
+
         // A renewal that fails leaves the kept token in use.
+        let tv = signed_in();
+        tv.answer(&format!("{SERVER}/api/me"), r#"{"mediaProgress":[]}"#);
+        tv.answer(&format!("{SERVER}/api/me/items-in-progress?limit={LIMIT}"), r#"{"libraryItems":[]}"#);
+        tv.answer(&format!("{SERVER}/api/libraries"), r#"{"libraries":[]}"#);
         tv.at(3 * RENEW_AFTER_MS);
         tv.fail("POST", &format!("{SERVER}/auth/refresh"), "connection refused");
-        let _ = Audiobookshelf::refresh(&RefreshContext::default());
-        assert_eq!(tv.kept("access").as_deref(), Some(b"acc-2".as_slice()));
+        assert!(Audiobookshelf::refresh(&RefreshContext::default()).is_ok());
+        let asked = tv.requests();
+        assert_eq!((asked[0].url.as_str(), asked[0].headers.get("x-refresh-token").map(String::as_str)), (format!("{SERVER}/auth/refresh").as_str(), Some("ref-1")));
+        assert!(asked[1..].iter().all(|r| r.method == "GET" && r.headers.get("Authorization").map(String::as_str) == Some("Bearer acc-1")), "{asked:?}");
+        assert_eq!(asked.len(), 4);
+        assert_eq!(tv.kept("access").as_deref(), Some(b"acc-1".as_slice()));
     }
 
     fn answer(status: u16, body: &str) -> HttpResponse {
