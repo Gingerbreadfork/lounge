@@ -14,6 +14,11 @@ pub struct Iptv;
 const MAX_GUIDE_BYTES: usize = 48 * 1024 * 1024;
 /// How long reading the guide may take before what has been read so far is used.
 const GUIDE_MS: i64 = 20_000;
+/// How long the playlist may take to arrive. A refresh's fetches share one deadline, so this
+/// leaves the guide a fair share even after a slow playlist has been read.
+const PLAYLIST_FETCH_MS: u32 = 30_000;
+/// How long the guide may take to arrive; the TV cuts it to what is left before the deadline.
+const GUIDE_FETCH_MS: u32 = 60_000;
 /// Longest text read from one guide field, in bytes.
 const MAX_FIELD_BYTES: usize = 1024;
 /// Longest description shown under a programme, in characters.
@@ -97,7 +102,7 @@ sdk::export_plugin!(Iptv);
 /// Downloads the playlist as text. A failure names the playlist's server and what to check, and
 /// its cause goes to the log.
 fn playlist(url: &str) -> Result<String, String> {
-    let r = host::fetch(&HttpRequest::get(url)).map_err(|e| {
+    let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
         sdk::warn!("{e}");
         if e == host::TOO_LARGE { too_large_playlist() } else { playlist_error(url, None) }
     })?;
@@ -124,7 +129,7 @@ fn playlist_error(url: &str, status: Option<u16>) -> String {
 
 /// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
 fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<Vec<Item>, String> {
-    let response = host::fetch(&HttpRequest::get(url))?;
+    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) })?;
     if !response.ok() {
         return Err(format!("the guide answered with error {}", response.status));
     }
@@ -302,7 +307,8 @@ fn percent_decoded(text: &str) -> String {
 
 /// Parse an extended M3U, keeping the first `limit` channels in `only_group` (every group when
 /// `None`); also returns how many channels the group has. Attributes on `#EXTINF` (`tvg-id`,
-/// `tvg-name`, `tvg-logo`, `tvg-chno`, `group-title`, `radio`) are optional. Headers for the
+/// `tvg-name`, `tvg-logo`, `tvg-chno`, `group-title`, `radio`) are optional, and an `#EXTGRP:`
+/// line names the group of every entry after it that has no `group-title`. Headers for the
 /// player come from `#EXTVLCOPT:` lines under the entry and from a `|` tail on its address.
 pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Channel>, usize) {
     let mut out = Vec::new();
@@ -312,6 +318,8 @@ pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Cha
     let mut pending: Option<(HashMap<String, String>, String)> = None;
     let mut options: BTreeMap<String, String> = BTreeMap::new();
     let mut index = 0usize;
+    let mut extgrp: Option<String> = None;
+    let only_group = only_group.map(str::to_lowercase);
     for raw in text.lines() {
         // A byte order mark can open the file even where #EXTM3U is missing.
         let line = raw.trim_start_matches('\u{feff}').trim();
@@ -324,6 +332,11 @@ pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Cha
             options.clear();
         } else if let Some(option) = line.strip_prefix("#EXTVLCOPT:") {
             options.extend(vlc_header(option));
+        } else if let Some(name) = line.strip_prefix("#EXTGRP:") {
+            // An empty one leaves the group as it was.
+            if !name.trim().is_empty() {
+                extgrp = Some(name.trim().to_string());
+            }
         } else if line.starts_with('#') {
             continue;
         } else if let Some((attrs, name)) = pending.take() {
@@ -345,8 +358,8 @@ pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Cha
             // Translators: the name shown for a playlist channel that has none. {number} is its place in the playlist.
             let name = given.unwrap_or_else(|| t!("Channel {number}", number = index));
             let id = unique_id(&mut used, &mut next, base);
-            let group = attrs.get("group-title").cloned().filter(|g| !g.is_empty());
-            if only_group.is_some_and(|want| !group.as_deref().is_some_and(|g| g.eq_ignore_ascii_case(want))) {
+            let group = attrs.get("group-title").cloned().filter(|g| !g.is_empty()).or_else(|| extgrp.clone());
+            if only_group.as_deref().is_some_and(|want| !group.as_deref().is_some_and(|g| g.to_lowercase() == want)) {
                 continue;
             }
             total += 1;
@@ -1496,5 +1509,45 @@ http://s/n2
         let mut guide = Guide::new(&channels, (at("20261018230000"), at("20261019060000")), 100);
         assert!(read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).is_err());
         assert_eq!(guide.into_items().iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Fine", "Cut off"]);
+    }
+
+    #[test]
+    fn an_extgrp_line_names_the_group_until_the_next_one() {
+        let m3u = "#EXTM3U\n\
+            #EXTGRP:News\n\
+            #EXTINF:-1,One\nhttp://s/1\n\
+            #EXTINF:-1 group-title=\"Kids\",Two\nhttp://s/2\n\
+            #EXTINF:-1,Three\nhttp://s/3\n\
+            #EXTINF:-1,Four\n#EXTGRP:Sport\nhttp://s/4\n\
+            #EXTINF:-1,Five\nhttp://s/5\n";
+        let (channels, _) = parse_m3u(m3u, None, 10);
+        let groups: Vec<_> = channels.iter().map(|c| (c.name.as_str(), c.group.as_deref())).collect();
+        assert_eq!(groups, [("One", Some("News")), ("Two", Some("Kids")), ("Three", Some("News")), ("Four", Some("Sport")), ("Five", Some("Sport"))]);
+        let (news, total) = parse_m3u(m3u, Some("news"), 10);
+        assert_eq!((news.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), total), (vec!["One", "Three"], 2));
+    }
+
+    #[test]
+    fn the_group_matches_in_any_case_of_any_letter() {
+        let m3u = "#EXTM3U\n#EXTINF:-1 group-title=\"Événements\",One\nhttp://s/1\n#EXTINF:-1 group-title=\"Autres\",Two\nhttp://s/2\n";
+        let (channels, total) = parse_m3u(m3u, Some("ÉVÉNEMENTS"), 10);
+        assert_eq!((channels.len(), total), (1, 1));
+        assert_eq!(channels[0].name, "One");
+    }
+
+    #[test]
+    fn the_playlist_and_guide_may_take_longer_than_one_usual_fetch() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", "http://lists.example/me.m3u")
+            .set("epg_url", "http://lists.example/guide.xml")
+            .answer("http://lists.example/me.m3u", "#EXTM3U\n#EXTINF:-1 tvg-id=\"one\",One\nhttp://s/1\n")
+            .answer("http://lists.example/guide.xml", "<tv></tv>");
+        <Iptv as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+        let requests = tv.requests();
+        assert_eq!(requests.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), ["http://lists.example/me.m3u", "http://lists.example/guide.xml"]);
+        let (playlist, guide) = (requests[0].timeout_ms, requests[1].timeout_ms);
+        // Each may take longer than a usual fetch, and the playlist leaves the guide its share.
+        assert!(playlist > 20_000 && playlist <= 30_000, "{playlist}");
+        assert!(guide > 20_000 && guide <= 60_000, "{guide}");
     }
 }
