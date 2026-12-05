@@ -143,6 +143,9 @@ struct Device {
     user_code: String,
     verification_uri: String,
     expires_ms: i64,
+    /// The Client ID the code was issued for. A code kept without one counts as the current one's.
+    #[serde(default)]
+    client_id: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -256,7 +259,12 @@ fn unreadable_sign_in(e: serde_json::Error) -> String {
 /// sentence the plugin's page shows meanwhile. One poll per refresh is all the host's rhythm
 /// allows.
 fn device_step(client_id: &str, now_ms: i64) -> Result<Token, String> {
-    let pending: Option<Device> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms);
+    let mut pending: Option<Device> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms);
+    // A code issued for another Client ID can never go through.
+    if pending.as_ref().is_some_and(|d| d.client_id.as_deref().is_some_and(|id| id != client_id)) {
+        host::kv_delete(DEVICE_KEY);
+        pending = None;
+    }
     if let Some(d) = pending {
         let (status, body) = post_form(&format!("{ID}/token"), &[("client_id", client_id), ("scopes", SCOPES), ("device_code", &d.device_code), ("grant_type", "urn:ietf:params:oauth:grant-type:device_code")])?;
         if (200..300).contains(&status) {
@@ -264,14 +272,21 @@ fn device_step(client_id: &str, now_ms: i64) -> Result<Token, String> {
             host::kv_delete(DEVICE_KEY);
             return Ok(save_token(&t, now_ms));
         }
-        let why = serde_json::from_str::<Failure>(&body).map(|f| f.message).unwrap_or_default();
-        if why.contains("authorization_pending") || why.contains("slow_down") {
-            return Err(instruction(&d));
-        }
-        host::kv_delete(DEVICE_KEY);
+        let why = serde_json::from_str::<Failure>(&body).map(|f| f.message.to_ascii_lowercase()).unwrap_or_default();
         if why.contains("access_denied") {
+            host::kv_delete(DEVICE_KEY);
             // Translators: "Refresh now" is the button on the plugin's page on the TV.
             return Err(t!("The sign-in was declined on twitch.tv. Press Refresh now for a new code."));
+        }
+        // Twitch won't take the code: it was used, ran out or is unknown, so another is asked for.
+        if why.contains("invalid device code") || why.contains("expired_token") {
+            host::kv_delete(DEVICE_KEY);
+        } else {
+            // Anything else may pass, and the person may be typing the code in.
+            if !why.contains("authorization_pending") && !why.contains("slow_down") {
+                sdk::warn!("HTTP {status} while waiting for the sign-in: {why}");
+            }
+            return Err(instruction(&d));
         }
     }
     let (status, body) = post_form(&format!("{ID}/device"), &[("client_id", client_id), ("scopes", SCOPES)])?;
@@ -284,7 +299,7 @@ fn device_step(client_id: &str, now_ms: i64) -> Result<Token, String> {
         return Err(sdk::online_error("Twitch", status));
     }
     let a: DeviceAnswer = serde_json::from_str(&body).map_err(unreadable_sign_in)?;
-    let d = Device { device_code: a.device_code, user_code: a.user_code, verification_uri: a.verification_uri, expires_ms: now_ms + a.expires_in * 1000 };
+    let d = Device { device_code: a.device_code, user_code: a.user_code, verification_uri: a.verification_uri, expires_ms: now_ms + a.expires_in * 1000, client_id: Some(client_id.to_string()) };
     host::kv_set(DEVICE_KEY, serde_json::to_string(&d).unwrap_or_default().as_bytes());
     Err(instruction(&d))
 }
@@ -478,6 +493,7 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lounge_plugin_sdk::HttpResponse;
 
     #[test]
     fn a_live_stream_is_a_channel_with_something_on() {
@@ -519,11 +535,55 @@ mod tests {
 
     #[test]
     fn the_sign_in_instruction_names_the_code() {
-        let d = Device { device_code: "x".into(), user_code: "ABCDEFGH".into(), verification_uri: "https://www.twitch.tv/activate?public=true&device-code=ABCDEFGH".into(), expires_ms: 0 };
+        let d = Device { device_code: "x".into(), user_code: "ABCDEFGH".into(), verification_uri: "https://www.twitch.tv/activate?public=true&device-code=ABCDEFGH".into(), expires_ms: 0, client_id: None };
         assert_eq!(instruction(&d), "Sign in: on your phone open www.twitch.tv/activate and enter ABCDEFGH, then press Refresh now here.");
         // Off the TV no setting is filled in, so the first one asked for is named.
         assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
         assert_eq!(url_encode("urn:ietf:params:oauth:grant-type:device_code"), "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code");
+    }
+
+    #[test]
+    fn a_pending_code_is_kept_until_twitch_says_it_is_spent() {
+        let tv = sdk::testing::Host::of::<Twitch>();
+        let answer = |status: u16, message: &str| HttpResponse { status, body: format!(r#"{{"status":{status},"message":"{message}"}}"#), ..Default::default() };
+        let device = Device { device_code: "old".into(), user_code: "OLDCODE1".into(), verification_uri: "https://www.twitch.tv/activate?device-code=OLDCODE1".into(), expires_ms: 1_800_000, client_id: None };
+        tv.set("client_id", "abc").at(1000).keep(DEVICE_KEY, serde_json::to_vec(&device).unwrap());
+        tv.answer_with("POST", &format!("{ID}/token"), answer(503, "service unavailable"));
+        tv.answer_with("POST", &format!("{ID}/token"), answer(400, "authorization_pending"));
+        tv.answer_with("POST", &format!("{ID}/token"), answer(400, "invalid device code"));
+        tv.answer_with("POST", &format!("{ID}/device"), HttpResponse { status: 200, body: r#"{"device_code":"new","user_code":"NEWCODE2","verification_uri":"https://www.twitch.tv/activate?device-code=NEWCODE2","expires_in":1800}"#.into(), ..Default::default() });
+        let kept = || serde_json::from_slice::<Device>(&tv.kept(DEVICE_KEY).unwrap()).unwrap().user_code;
+
+        // A server error and a code still waiting both leave the person with the code they are typing.
+        for _ in 0..2 {
+            assert!(device_step("abc", 1000).err().unwrap().contains("OLDCODE1"));
+            assert_eq!(kept(), "OLDCODE1");
+        }
+        // A code Twitch no longer takes is replaced.
+        assert!(device_step("abc", 1000).err().unwrap().contains("NEWCODE2"));
+        assert_eq!(kept(), "NEWCODE2");
+        assert_eq!(tv.requests().iter().filter(|r| r.url.ends_with("/device")).count(), 1);
+    }
+
+    #[test]
+    fn a_code_for_another_client_id_is_replaced() {
+        let tv = sdk::testing::Host::of::<Twitch>();
+        let pending = |client: &str| format!(r#"{{"device_code":"old","user_code":"OLDCODE1","verification_uri":"https://www.twitch.tv/activate?device-code=OLDCODE1","expires_ms":1800000{client}}}"#);
+        tv.set("client_id", "abc").at(1000);
+        tv.answer_with("POST", &format!("{ID}/token"), HttpResponse { status: 400, body: r#"{"status":400,"message":"authorization_pending"}"#.into(), ..Default::default() });
+        tv.answer_with("POST", &format!("{ID}/device"), HttpResponse { status: 200, body: r#"{"device_code":"new","user_code":"NEWCODE2","verification_uri":"https://www.twitch.tv/activate?device-code=NEWCODE2","expires_in":1800}"#.into(), ..Default::default() });
+
+        // A code kept with no Client ID beside it is taken as issued for the current one.
+        tv.keep(DEVICE_KEY, pending(""));
+        assert!(device_step("abc", 1000).err().unwrap().contains("OLDCODE1"));
+        tv.keep(DEVICE_KEY, pending(r#","client_id":"abc""#));
+        assert!(device_step("abc", 1000).err().unwrap().contains("OLDCODE1"));
+        // After the Client ID changes, the old code can never work, so a new one is shown.
+        tv.keep(DEVICE_KEY, pending(r#","client_id":"other""#));
+        assert!(device_step("abc", 1000).err().unwrap().contains("NEWCODE2"));
+        let kept: Device = serde_json::from_slice(&tv.kept(DEVICE_KEY).unwrap()).unwrap();
+        assert_eq!(kept.client_id.as_deref(), Some("abc"));
+        assert_eq!(tv.requests().iter().filter(|r| r.url.ends_with("/token")).count(), 2);
     }
 
     #[test]
