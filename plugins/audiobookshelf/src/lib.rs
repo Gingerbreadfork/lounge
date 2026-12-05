@@ -100,8 +100,17 @@ impl sdk::Plugin for Audiobookshelf {
         let in_progress: InProgress = s.get_json(&format!("/api/me/items-in-progress?limit={LIMIT}"))?;
         let mut items: Vec<Item> = each::<LibraryItem>(in_progress.library_items).iter().filter_map(|it| s.resume_item(it, &progress)).collect();
         let libraries: Libraries = s.get_json("/api/libraries")?;
+        let mut failed = None;
         for library in &libraries.libraries {
-            let shelves: Vec<Shelf> = s.get_json(&format!("/api/libraries/{}/personalized?limit={LIMIT}", enc(&library.id)))?;
+            // A library that fails loses only its own shelves, unless every one fails.
+            let shelves: Vec<Shelf> = match s.get_json(&format!("/api/libraries/{}/personalized?limit={LIMIT}", enc(&library.id))) {
+                Ok(shelves) => shelves,
+                Err(e) => {
+                    sdk::warn!("no shelves from library {}: {e}", library.id);
+                    failed.get_or_insert((0, e)).0 += 1;
+                    continue;
+                }
+            };
             for shelf in shelves {
                 // Shelves of authors and series hold other things, so each entity is read on its own.
                 let entities = each::<LibraryItem>(shelf.entities).into_iter();
@@ -113,13 +122,18 @@ impl sdk::Plugin for Audiobookshelf {
                 }
             }
         }
+        if let Some((count, e)) = failed
+            && count == libraries.libraries.len()
+        {
+            return Err(e);
+        }
         sdk::dedup_ids(&mut items);
         sdk::info!("{} items from {}", items.len(), sdk::redact_url(&s.server));
         Ok(items)
     }
 
-    /// A search never signs in, so typing cannot run into the server's limit on sign-in attempts;
-    /// that is left to the refresh.
+    /// A search never signs in or renews a token, so typing cannot run into the server's limit on
+    /// sign-in attempts or race a refresh's renewal; both are left to the refresh.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let Some(mut s) = Session::connect(false)? else { return Ok(Vec::new()) };
         let libraries: Libraries = s.get_json("/api/libraries")?;
@@ -205,8 +219,8 @@ struct Session {
     server: String,
     bearer: String,
     auth: Auth,
-    /// Whether a password sign-in may be tried when the kept tokens no longer serve.
-    may_sign_in: bool,
+    /// Whether the kept tokens may be renewed, or a password sign-in tried, when they no longer serve.
+    renews: bool,
 }
 
 #[derive(Deserialize)]
@@ -227,20 +241,20 @@ struct Tokens {
 
 impl Session {
     /// An API key is used as it is. A user's kept tokens are used while they belong to the same
-    /// server and username; otherwise the plugin signs in when [may_sign_in] allows, and there is
-    /// no session when it does not.
-    fn connect(may_sign_in: bool) -> Result<Option<Session>, String> {
+    /// server and username; otherwise the plugin signs in when `renews` allows, and there is no
+    /// session when it does not.
+    fn connect(renews: bool) -> Result<Option<Session>, String> {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let server = host::server_setting("server", &t!("server address"))?;
         if let Some(key) = host::secret("api_key").map(|k| k.trim().to_string()).filter(|k| !k.is_empty()) {
-            return Ok(Some(Session { server, bearer: key, auth: Auth::Key, may_sign_in }));
+            return Ok(Some(Session { server, bearer: key, auth: Auth::Key, renews }));
         }
         let Some(username) = host::setting("username").map(|u| u.trim().to_string()) else { return Ok(None) };
         let owner = format!("{server}\n{username}");
         let kept = if host::kv_get_string("session_for").as_deref() == Some(owner.as_str()) { host::kv_get_string("access") } else { None };
-        let mut s = Session { server, bearer: kept.clone().unwrap_or_default(), auth: Auth::User { username, owner }, may_sign_in };
+        let mut s = Session { server, bearer: kept.clone().unwrap_or_default(), auth: Auth::User { username, owner }, renews };
         if kept.is_none() {
-            if !may_sign_in {
+            if !renews {
                 return Ok(None);
             }
             s.sign_in()?;
@@ -253,13 +267,13 @@ impl Session {
     fn kept() -> Result<Session, String> {
         let server = host::setting("server").map(|s| sdk::server_address(&s)).ok_or("the server address is not set")?;
         if let Some(key) = host::secret("api_key").map(|k| k.trim().to_string()).filter(|k| !k.is_empty()) {
-            return Ok(Session { server, bearer: key, auth: Auth::Key, may_sign_in: false });
+            return Ok(Session { server, bearer: key, auth: Auth::Key, renews: false });
         }
         let none = "there is no sign-in in use; the next refresh makes one";
         let username = host::setting("username").map(|u| u.trim().to_string()).ok_or(none)?;
         let owner = format!("{server}\n{username}");
         let access = host::kv_get_string("access").filter(|_| host::kv_get_string("session_for").as_deref() == Some(owner.as_str())).ok_or(none)?;
-        Ok(Session { server, bearer: access, auth: Auth::User { username, owner }, may_sign_in: false })
+        Ok(Session { server, bearer: access, auth: Auth::User { username, owner }, renews: false })
     }
 
     /// Marks a book or episode finished for the signed-in user. A refusal of the sign-in is not
@@ -329,8 +343,13 @@ impl Session {
             }
             sdk::warn!("the refresh token was turned away with HTTP {}", r.status);
         }
-        if !self.may_sign_in {
-            return Err(sdk::tr(REJECTED));
+        // Some servers take each refresh token once, so a call that renewed meanwhile leaves this
+        // one turned away. Its token is used rather than signing in again.
+        let kept = host::kv_get_string("access").filter(|access| !access.is_empty() && *access != self.bearer && host::kv_get_string("session_for").as_deref() == Some(owner.as_str()));
+        if let Some(access) = kept {
+            sdk::info!("another call renewed the sign-in, so its token is used");
+            self.bearer = access;
+            return Ok(());
         }
         self.sign_in()
     }
@@ -352,7 +371,7 @@ impl Session {
     }
 
     /// A request to the server. An access token that has run out is renewed once and the request
-    /// sent again.
+    /// sent again, when this session renews.
     fn call(&mut self, method: &str, path: &str, body: Option<String>) -> Result<HttpResponse, String> {
         let url = format!("{}{path}", self.server);
         let r = sdk::fetch_from(SERVICE, &self.server, &request(method, url.clone(), Some(&self.bearer), body.clone()))?;
@@ -361,6 +380,9 @@ impl Session {
         }
         if matches!(self.auth, Auth::Key) {
             return Err(sdk::tr(KEY_REFUSED));
+        }
+        if !self.renews {
+            return Err("the server turned the kept sign-in away; the next refresh renews it".into());
         }
         self.renew()?;
         let r = sdk::fetch_from(SERVICE, &self.server, &request(method, url, Some(&self.bearer), body))?;
@@ -824,7 +846,7 @@ mod tests {
     use sdk::Plugin;
 
     fn session() -> Session {
-        Session { server: "http://abs:13378".into(), bearer: "tok".into(), auth: Auth::Key, may_sign_in: true }
+        Session { server: "http://abs:13378".into(), bearer: "tok".into(), auth: Auth::Key, renews: true }
     }
 
     /// A book, a podcast with an episode in progress and a finished book, as the server lists what is in progress.
@@ -1144,6 +1166,71 @@ mod tests {
         assert!(!said.contains("acc-1") && !said.contains("ref-1"));
         assert_eq!(tv.requests().iter().map(|r| r.method.as_str()).collect::<Vec<_>>(), ["PATCH", "PATCH"]);
         assert_eq!(kept(&tv), before);
+    }
+
+    #[test]
+    fn a_library_that_fails_loses_only_its_own_shelves() {
+        let shelf = |id: &str| format!(r#"[{{"id":"recently-added","entities":[{{"id":"{id}","mediaType":"book","media":{{"numTracks":1,"metadata":{{"title":"T {id}"}}}}}}]}}]"#);
+        let serve = |first: HttpResponse, second: HttpResponse| {
+            let tv = signed_in();
+            tv.at(1);
+            tv.answer(&format!("{SERVER}/api/me"), &format!(r#"{{"mediaProgress":{PROGRESS}}}"#));
+            tv.answer(&format!("{SERVER}/api/me/items-in-progress?limit={LIMIT}"), IN_PROGRESS);
+            tv.answer(&format!("{SERVER}/api/libraries"), r#"{"libraries":[{"id":"l1","mediaType":"book"},{"id":"l2","mediaType":"book"}]}"#);
+            tv.answer_with("GET", &format!("{SERVER}/api/libraries/l1/personalized?limit={LIMIT}"), first);
+            tv.answer_with("GET", &format!("{SERVER}/api/libraries/l2/personalized?limit={LIMIT}"), second);
+            tv
+        };
+        let tv = serve(answer(200, &shelf("b8")), answer(500, "Internal Server Error"));
+        assert_eq!(refresh_ids(), ["resume:book:b1", "resume:episode:p1:e1", "new:book:b8"]);
+        assert!(tv.logs().iter().any(|line| line.starts_with("warn: no shelves from library l2:")), "{:?}", tv.logs());
+        drop(tv);
+
+        // When every library fails, the refresh fails.
+        let _tv = serve(answer(503, ""), answer(500, "Internal Server Error"));
+        assert_eq!(Audiobookshelf::refresh(&RefreshContext::default()).unwrap_err(), sdk::answered_error(SERVICE, SERVER, 503));
+    }
+
+    #[test]
+    fn a_search_turned_away_leaves_the_sign_in_to_the_refresh() {
+        let tv = signed_in();
+        let kept = |tv: &sdk::testing::Host| ["access", "refresh", "session_for", ACCESS_AT_KEY].map(|key| tv.kept(key));
+        let before = kept(&tv);
+        tv.answer_with("GET", &format!("{SERVER}/api/libraries"), answer(401, "Unauthorized"));
+        tv.answer_with("POST", &format!("{SERVER}/auth/refresh"), answer(200, r#"{"user":{"accessToken":"acc-2","refreshToken":"ref-2"}}"#));
+        let said = Audiobookshelf::search("prince", 10).unwrap_err();
+        assert_eq!(said, "the server turned the kept sign-in away; the next refresh renews it");
+        // Nothing was renewed or signed in, and the store is as it was.
+        assert_eq!(tv.requests().iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [format!("{SERVER}/api/libraries")]);
+        assert_eq!(kept(&tv), before);
+    }
+
+    #[test]
+    fn a_renewal_another_call_made_meanwhile_is_used_rather_than_a_new_sign_in() {
+        let tv = signed_in();
+        tv.answer_with("GET", &format!("{SERVER}/api/me"), answer(401, "Unauthorized"));
+        tv.answer_with("GET", &format!("{SERVER}/api/me"), answer(200, "{}"));
+        tv.answer_with("POST", &format!("{SERVER}/auth/refresh"), answer(401, "Invalid refresh token"));
+        let user = Auth::User { username: "ann".into(), owner: format!("{SERVER}\nann") };
+        // This call read acc-1, then a refresh renewed to acc-2 and used up ref-1.
+        tv.keep("access", "acc-2").keep("refresh", "ref-2");
+        let mut s = Session { server: SERVER.into(), bearer: "acc-1".into(), auth: user, renews: true };
+        assert!(s.call("GET", "/api/me", None).unwrap().ok());
+        let asked = tv.requests();
+        assert_eq!(asked.iter().map(|r| r.url.rsplit('/').next().unwrap()).collect::<Vec<_>>(), ["me", "refresh", "me"]);
+        assert_eq!(asked[2].headers.get("Authorization").map(String::as_str), Some("Bearer acc-2"));
+        assert_eq!(tv.kept("access").as_deref(), Some(b"acc-2".as_slice()));
+        drop(tv);
+
+        // With nothing renewed meanwhile, the password is tried.
+        let tv = signed_in();
+        tv.answer_with("GET", &format!("{SERVER}/api/me"), answer(401, "Unauthorized"));
+        tv.answer_with("POST", &format!("{SERVER}/auth/refresh"), answer(401, "Invalid refresh token"));
+        tv.answer_with("POST", &format!("{SERVER}/login"), answer(401, "Unauthorized"));
+        let user = Auth::User { username: "ann".into(), owner: format!("{SERVER}\nann") };
+        let mut s = Session { server: SERVER.into(), bearer: "acc-1".into(), auth: user, renews: true };
+        assert_eq!(s.call("GET", "/api/me", None).unwrap_err(), sdk::tr(REJECTED));
+        assert!(tv.requests().iter().any(|r| r.url.ends_with("/login")));
     }
 
     #[test]
