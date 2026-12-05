@@ -1514,16 +1514,16 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
     if unchanged {
         return next_change;
     }
-    match serde_json::to_string(&snapshot) {
-        Ok(json) => {
-            if persist
-                && let Err(e) = inner.state.lock().store.save_snapshot(snapshot.revision, &json)
-            {
-                tracing::warn!("persist snapshot: {e}");
+    // Kept whole, pictures included, since a screensaver started with the app reads it first.
+    if persist {
+        match serde_json::to_string(&snapshot) {
+            Ok(json) => {
+                if let Err(e) = inner.state.lock().store.save_snapshot(snapshot.revision, &json) {
+                    tracing::warn!("persist snapshot: {e}");
+                }
             }
-            *inner.snapshot_json.lock() = json;
+            Err(e) => tracing::warn!("serialise snapshot: {e}"),
         }
-        Err(e) => tracing::warn!("serialise snapshot: {e}"),
     }
     let listeners = {
         let listeners = inner.listeners.lock();

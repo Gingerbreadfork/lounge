@@ -293,13 +293,17 @@ impl CompanionActions for CoreActions {
         DeviceInfo { name, model, version: env!("CARGO_PKG_VERSION").to_string(), tier, lang: lounge_words::language(), ask }
     }
 
+    /// The home without the screensaver's pictures, made once for each revision however many
+    /// phones are sent it.
     fn snapshot_json(&self) -> String {
         let Ok(inner) = self.inner() else { return "null".to_string() };
-        let kept = inner.snapshot_json.lock().clone();
-        if !kept.is_empty() {
-            return kept;
+        let snapshot = inner.snapshot.read();
+        let mut kept = inner.snapshot_json.lock();
+        if kept.1.is_empty() || kept.0 != snapshot.revision {
+            let served = crate::HomeSnapshot { wallpapers: Vec::new(), ..snapshot.clone() };
+            *kept = (snapshot.revision, serde_json::to_string(&served).unwrap_or_else(|_| "null".to_string()));
         }
-        serde_json::to_string(&*inner.snapshot.read()).unwrap_or_else(|_| "null".to_string())
+        kept.1.clone()
     }
 
     fn perform(&self, action: &str) -> Result<Option<String>, String> {
@@ -959,6 +963,25 @@ mod tests {
         actions.import_json(&backup.to_string()).unwrap();
         assert_eq!((told(lights), told(more)), (vec!["scenes".to_string()], Vec::new()));
         refreshed_once("a backup", before);
+    }
+
+    #[test]
+    fn a_phone_is_not_sent_the_screensaver_s_pictures() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+        let mut picture = lounge_graph::Item::content("plugin:tv.example.art:1", lounge_graph::ItemKind::Wallpaper, "plugin:tv.example.art", "A painting", lounge_graph::DeepLink::None);
+        picture.artwork.wallpaper = Some("/art/painting.jpg".into());
+        core.inner.state.lock().graph.replace_source("plugin:tv.example.art", vec![picture]);
+        put_apps(&core, &[("tv.a", true)]);
+        rows_when(&core, |ids| ids.iter().any(|r| r == "apps"));
+        assert_eq!(core.snapshot().wallpapers.len(), 1);
+        let served: serde_json::Value = serde_json::from_str(&actions.snapshot_json()).unwrap();
+        assert_eq!(served["wallpapers"], serde_json::json!([]));
+        assert!(served["rows"].as_array().is_some_and(|rows| !rows.is_empty()));
+        // The stored snapshot keeps them, for a screensaver that starts with the app.
+        let (_, stored) = core.inner.state.lock().store.load_snapshot().unwrap().unwrap();
+        assert!(stored.contains("/art/painting.jpg"));
     }
 
     #[test]

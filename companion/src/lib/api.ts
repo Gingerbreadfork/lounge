@@ -53,8 +53,7 @@ export type NowPlaying = {
   durationMs?: number | null; positionMs?: number | null; status: string; canPause: boolean; canPlay: boolean;
   canSkipNext: boolean; canSkipPrevious: boolean; updatedMs: number;
 };
-export type Wallpaper = { artworkPath: string; title: string; subtitle?: string | null; source: string; framed?: boolean };
-export type Snapshot = { revision: number; generatedAtMs: number; stage: { spotlights: Spotlight[]; strip: Tile[] }; rows: Row[]; nowPlaying?: NowPlaying | null; wallpapers?: Wallpaper[] };
+export type Snapshot = { revision: number; generatedAtMs: number; stage: { spotlights: Spotlight[]; strip: Tile[] }; rows: Row[]; nowPlaying?: NowPlaying | null };
 /** The snapshot is null while the TV is shutting down. */
 export type State = { device: { name: string; model: string; version: string; tier: string; lang?: string; ask?: boolean }; snapshot: Snapshot | null };
 /** One row the home could show: whether it is on, and one line on what it holds. */

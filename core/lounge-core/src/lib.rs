@@ -968,8 +968,9 @@ pub(crate) struct Inner {
     pub platform: Arc<dyn Platform>,
     pub state: Mutex<State>,
     pub snapshot: RwLock<HomeSnapshot>,
-    /// The snapshot as persisted, so the companion never serialises it a second time.
-    pub snapshot_json: Mutex<String>,
+    /// The snapshot as phones are served it, with the revision it was made from. It leaves out
+    /// the screensaver's pictures, which the phone page never shows.
+    pub snapshot_json: Mutex<(u64, String)>,
     pub listeners: Mutex<Vec<Arc<dyn SnapshotListener>>>,
     pub ffi_calls: AtomicU64,
     pub screen_on: AtomicBool,
@@ -1115,7 +1116,7 @@ impl Core {
                 kids,
             }),
             snapshot: RwLock::new(snapshot),
-            snapshot_json: Mutex::new(String::new()),
+            snapshot_json: Mutex::new((0, String::new())),
             listeners: Mutex::new(Vec::new()),
             ffi_calls: AtomicU64::new(0),
             screen_on: AtomicBool::new(true),

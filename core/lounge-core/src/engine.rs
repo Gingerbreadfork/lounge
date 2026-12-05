@@ -330,6 +330,9 @@ fn provided(mut tile: Tile, graph: &Graph, index: &BuildIndex, it: &Item) -> Til
 /// The most tiles a content row carries, so a big source cannot swell every rebuild. The guide
 /// and search reach the rest.
 const ROW_TILES: usize = 60;
+/// The most screensaver pictures the snapshot carries: what the built-in plugins can publish
+/// together, with room for another source to take its turns.
+const SNAPSHOT_WALLPAPERS: usize = 1_000;
 /// Stops across the lowered Stage's light: close enough that a straight gradient between them
 /// keeps the eased pools.
 const GLOW_STOPS: usize = 25;
@@ -412,7 +415,7 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
                 let source = it.source.strip_prefix("plugin:").map(|id| index.plugin_name(id)).unwrap_or_else(|| it.source.clone());
                 Some(crate::Wallpaper { artwork_path: path, title: it.title.clone(), subtitle: it.subtitle.clone(), source, framed: it.flags.framed })
             })
-            .take(80)
+            .take(SNAPSHOT_WALLPAPERS)
             .collect(),
         kids: false,
     }
@@ -1986,5 +1989,26 @@ msgstr "{first} und {last}"
         let tile = live_tile(&g, Some(&prog), &channel(Some("/art/nosey-land.jpg")), 0);
         assert_eq!((tile.artwork_path.as_deref(), tile.icon_path.as_deref(), tile.borrowed_art), (Some("/art/judge-land.jpg"), Some("/art/nosey-logo.jpg"), false));
         assert_eq!((tile.title.as_str(), tile.art_title), ("Nosey: Judge Nosey", None));
+    }
+
+    #[test]
+    fn the_screensaver_is_handed_every_picture_the_built_in_plugins_can_publish() {
+        let mut g = Graph::default();
+        for (plugin, count) in [("tv.lounge.immich", 300), ("tv.lounge.art", 200), ("tv.example.more", 700)] {
+            let source = format!("plugin:{plugin}");
+            let pictures = (0..count)
+                .map(|n| {
+                    let mut it = Item::content(&format!("{source}:{n}"), ItemKind::Wallpaper, &source, "A picture", DeepLink::None);
+                    it.artwork.wallpaper = Some(format!("/art/{plugin}-{n}.jpg"));
+                    it
+                })
+                .collect();
+            g.replace_source(&source, pictures);
+        }
+        let walls = build(&state(g, Vec::new()), &config(), 0).wallpapers;
+        assert_eq!(walls.len(), SNAPSHOT_WALLPAPERS);
+        // The sources take turns, so the two that fit whole are all there and the third fills the rest.
+        let from = |plugin: &str| walls.iter().filter(|w| w.artwork_path.starts_with(&format!("/art/{plugin}-"))).count();
+        assert_eq!((from("tv.lounge.immich"), from("tv.lounge.art"), from("tv.example.more")), (300, 200, 500));
     }
 }
