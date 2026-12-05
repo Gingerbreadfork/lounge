@@ -21,7 +21,8 @@ different corner of the interface:
 - `plugins/jellyfin` and `plugins/emby`: sign in to a server with a password, publish resume
   points and new arrivals, answer search. Secrets, a cached token in the key-value store, and
   in Jellyfin's case deep links into another app and a sign-in by a code approved where the
-  person is already signed in; Emby's app has no deep links, so its tiles launch it.
+  person is already signed in; Emby's app has no deep links, so its tiles launch it. A row for
+  each library made at the refresh, and a mark as watched passed on to the server with `told`.
 - `plugins/plex`: the same with a token instead of a password, pictures through the
   server's resizer, and a sign-in by a code entered at the service's site, which also says
   where the person's servers are so they know which address to enter.
@@ -65,10 +66,10 @@ different corner of the interface:
   found through search plays its latest episode.
 - `plugins/moonlight`: several home servers from one setting through `local-network`, a status
   read over plain HTTP and an app list over the server's own certificate with
-  `self_signed_servers`, pictures with a sign-in in their address for the TV to use, an
-  `intent:` that names an exported activity and its extras, a Resume item for what is running,
-  ids worked out the way the server derives them, and search answered from the last refresh
-  without a request.
+  `self_signed_servers`, pictures fetched with the sign-in in `picture_headers`, a row for each
+  PC made at the refresh, an `intent:` that names an exported activity and its extras, a Resume
+  item for what is running, ids worked out the way the server derives them, and search answered
+  from the last refresh without a request.
 - `plugins/simkl`: a sign-in by device code with a token renewed weekly from a refresh token,
   lists read only when the service's activity timestamps say they changed and kept in the
   key-value store between refreshes, two public calendar files of up to 2.6 MB read with
@@ -604,6 +605,13 @@ plugin's log and is shown nowhere, and the word is not sent again, so try each e
 giving up on the call. A refresh may run at the same time: do not have the two rewrite one key
 of the store. The plugin's page tells the person that the plugin is told what they mark as
 watched or hide. Lounge 0.9.8 and older tell a plugin nothing.
+
+`plugins/trakt` is one to read: it adds the mark to the history at once, with the sign-in a
+refresh left and without renewing it, and leaves clearing the pause to the next refresh, since
+the service takes one change a second. `plugins/plex`, `plugins/jellyfin`, `plugins/emby` and
+`plugins/audiobookshelf` pass a mark on at once in the same way. `plugins/kodi` only notes the
+mark in a key of its own and has the next refresh set it, since Kodi answers only while it
+runs.
 
 ## Answering Ask AI
 
