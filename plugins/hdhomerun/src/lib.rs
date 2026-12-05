@@ -4,7 +4,7 @@
 //! device's own key, which costs nothing and needs no account.
 use lounge_plugin_sdk::{self as sdk, host, t, Action, Item, ItemKind, Kind, Manifest, RefreshContext, SettingKind, SettingSpec};
 use serde::Deserialize;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub struct HdHomeRun;
 
@@ -65,37 +65,44 @@ impl sdk::Plugin for HdHomeRun {
             });
         }
         channels.truncate(sdk::MAX_ITEMS);
-        let guide: Vec<GuideChannel> = match &device.device_auth {
-            Some(auth) => match get_json(&format!("https://api.hdhomerun.com/api/guide?DeviceAuth={}", url_encode(auth))) {
-                Ok(guide) => {
-                    sdk::guide_shown(ctx);
-                    guide
-                }
+        let window_end = ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000;
+        let mut schedule = sdk::ScheduleBudget::new(sdk::MAX_ITEMS - channels.len());
+        let mut logos: HashMap<String, String> = HashMap::new();
+        if let Some(auth) = &device.device_auth {
+            // The service sends four hours unless asked for more, and at most a day.
+            let url = format!("https://api.hdhomerun.com/api/guide?DeviceAuth={}&Duration={}", url_encode(auth), ctx.window_hours.clamp(1, 24));
+            // Read a channel at a time, since a large lineup's guide runs to megabytes.
+            let read = host::get_text(&url).and_then(|body| {
+                sdk::for_each_in_array(&body, |g: GuideChannel| {
+                    if !numbers.contains(g.guide_number.as_str()) {
+                        return;
+                    }
+                    for p in &g.guide {
+                        let (start, end) = (p.start_time * 1000, p.end_time * 1000);
+                        if end > ctx.now_ms && start < window_end {
+                            schedule.push(schedule_item(&g.guide_number, p, start, end));
+                        }
+                    }
+                    if let Some(logo) = g.image_url {
+                        logos.entry(g.guide_number).or_insert(logo);
+                    }
+                })
+                .map_err(|e| {
+                    sdk::warn!("unexpected answer from {}: {e}", sdk::redact_url(&url));
+                    sdk::unreadable("HDHomeRun", &url)
+                })
+            });
+            match read {
+                Ok(()) => sdk::guide_shown(ctx),
                 Err(e) => {
                     sdk::warn!("guide unavailable: {e}");
                     if sdk::last_guide_still_showing(ctx) {
                         return Err(sdk::GUIDE_KEPT.into());
                     }
-                    Vec::new()
-                }
-            },
-            None => Vec::new(),
-        };
-        let mut items: Vec<Item> = Vec::new();
-        for c in &channels {
-            let logo = guide.iter().find(|g| g.guide_number == c.guide_number).and_then(|g| g.image_url.clone());
-            items.push(channel_item(c, logo));
-        }
-        let window_end = ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000;
-        let mut schedule = sdk::ScheduleBudget::new(sdk::MAX_ITEMS - items.len());
-        for g in guide.iter().filter(|g| numbers.contains(g.guide_number.as_str())) {
-            for p in &g.guide {
-                let (start, end) = (p.start_time * 1000, p.end_time * 1000);
-                if end > ctx.now_ms && start < window_end {
-                    schedule.push(schedule_item(&g.guide_number, p, start, end));
                 }
             }
         }
+        let mut items: Vec<Item> = channels.iter().map(|c| channel_item(c, logos.get(&c.guide_number).cloned())).collect();
         let schedule = schedule.finish();
         sdk::info!("{} channels, {} programmes from {}", channels.len(), schedule.len(), device.friendly_name.as_deref().unwrap_or("the tuner"));
         items.extend(schedule);
@@ -243,10 +250,21 @@ pub fn parse_episode(s: &str) -> (Option<String>, Option<String>) {
     }
 }
 
+/// The first sentence of `s` when it ends within 120 bytes, or all of `s` when it fits in 120
+/// bytes. Longer text is cut at the last whitespace before byte 120 and ends with an ellipsis,
+/// so the result is at most 120 characters, which can be up to 122 bytes.
 fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(120);
-    let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
-    s[..cut].trim().to_string()
+    const LIMIT: usize = 120;
+    let s = s.trim();
+    if let Some(end) = s.find(". ").filter(|&i| i < LIMIT) {
+        return s[..=end].to_string();
+    }
+    if s.len() <= LIMIT {
+        return s.to_string();
+    }
+    let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
+    let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
+    format!("{}…", s[..cut].trim_end())
 }
 
 fn url_encode(s: &str) -> String {
@@ -263,6 +281,26 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_synopsis_is_cut_between_words() {
+        assert_eq!(first_sentence("Tonight. And more."), "Tonight.");
+        assert_eq!(first_sentence(" A short one with no end "), "A short one with no end");
+        let long = format!("{} unfinished", "word ".repeat(23));
+        let cut = first_sentence(&long);
+        assert_eq!(cut, format!("{}…", "word ".repeat(23).trim_end()));
+        let wide = format!("{} ééé tail", "é".repeat(58));
+        assert_eq!(first_sentence(&format!("{}\u{a0}ééé tail", "é".repeat(58))), format!("{}…", "é".repeat(58)));
+        assert_eq!(first_sentence(&"word\n".repeat(30)), format!("{}…", "word\n".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&wide), format!("{}…", "é".repeat(58)));
+        let one_word = "x".repeat(119) + "éé";
+        assert_eq!(first_sentence(&one_word), "x".repeat(119) + "…");
+        assert_eq!(first_sentence(&"x".repeat(200)), "x".repeat(119) + "…");
+        assert!(first_sentence(&"Long words ".repeat(20)).chars().count() <= 120);
+        let late_end = format!("{}. After.", "word ".repeat(30).trim_end());
+        assert!(first_sentence(&late_end).ends_with("word…"));
+    }
 
     #[test]
     fn lineup_and_guide_become_channels_and_programmes() {
@@ -300,6 +338,30 @@ mod tests {
     fn errors_never_show_the_device_key() {
         let e = parse::<Vec<GuideChannel>>("https://api.hdhomerun.com/api/guide?DeviceAuth=SECRETKEY", "<html>").unwrap_err();
         assert_eq!(e, "HDHomeRun at api.hdhomerun.com/api/guide?… sent a reply this plugin can't read.");
+    }
+
+    #[test]
+    fn the_guide_is_asked_for_the_whole_window() {
+        let tv = sdk::testing::Host::of::<HdHomeRun>();
+        let now = 1_765_000_800_000;
+        let hour = 3600;
+        let at = now / 1000;
+        tv.set("device", "http://192.168.0.20")
+            .answer("http://192.168.0.20/discover.json", r#"{"FriendlyName": "HDHomeRun FLEX", "DeviceAuth": "key"}"#)
+            .answer("http://192.168.0.20/lineup.json", r#"[{"GuideNumber": "7.1", "GuideName": "ABC", "URL": "http://192.168.0.20:5004/auto/v7.1"}]"#)
+            .answer(
+                "https://api.hdhomerun.com/api/guide?DeviceAuth=key&Duration=12",
+                &serde_json::json!([{"GuideNumber": "9.9", "ImageURL": "https://img/other.png"}, {"GuideNumber": "7.1", "ImageURL": "https://img/abc.png", "Guide": [
+                    {"StartTime": at, "EndTime": at + hour, "Title": "News"},
+                    {"StartTime": at + 8 * hour, "EndTime": at + 9 * hour, "Title": "Late film"}
+                ]}])
+                .to_string(),
+            );
+        tv.at(now);
+        let items = <HdHomeRun as sdk::Plugin>::refresh(&RefreshContext { now_ms: now, window_hours: 12, ..Default::default() }).unwrap();
+        let titles: Vec<&str> = items.iter().filter(|i| i.kind == ItemKind::Schedule).map(|i| i.title.as_str()).collect();
+        assert_eq!(titles, ["News", "Late film"]);
+        assert_eq!(items[0].logo.as_deref(), Some("https://img/abc.png"));
     }
 
     #[test]
