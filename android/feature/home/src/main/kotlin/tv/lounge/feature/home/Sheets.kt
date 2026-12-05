@@ -647,7 +647,6 @@ fun QuickSettingsSheet(
                     subtitle = stringResource(R.string.sheets_start_subtitle),
                     subtitleLines = WHOLE,
                     value = ui.startTitle?.takeIf { ui.startAction != null } ?: stringResource(R.string.sheets_start_home),
-                    accent = if (ui.startAction != null) colors.signal else colors.dust,
                     onClick = onStartWith,
                     focusRequester = focusFor(Overlay.StartWith),
                 )
@@ -687,7 +686,6 @@ fun QuickSettingsSheet(
                             Prefs.TextSize.Largest -> R.string.sheets_size_largest
                         },
                     ),
-                    accent = if (ui.textSize != Prefs.TextSize.Normal) colors.signal else colors.dust,
                     onClick = { save { setTextSize(textSizes[(ui.textSize.ordinal + 1).mod(textSizes.size)]) } },
                     onCycle = { by -> save { setTextSize(textSizes[(ui.textSize.ordinal + by).mod(textSizes.size)]) } },
                 )
@@ -697,7 +695,6 @@ fun QuickSettingsSheet(
                     subtitle = stringResource(R.string.sheets_tile_size_subtitle),
                     subtitleLines = WHOLE,
                     value = stringResource(if (ui.largeTiles) R.string.sheets_size_large else R.string.sheets_size_normal),
-                    accent = if (ui.largeTiles) colors.signal else colors.dust,
                     onClick = { save { setLargeTiles(!ui.largeTiles) } },
                     onCycle = { save { setLargeTiles(!ui.largeTiles) } },
                 )
@@ -770,7 +767,6 @@ fun QuickSettingsSheet(
                             Prefs.HoldTime.Long -> R.string.sheets_hold_time_long
                         },
                     ),
-                    accent = if (ui.holdTime != Prefs.HoldTime.Normal) colors.signal else colors.dust,
                     onClick = { save { setHoldTime(holdTimes[(ui.holdTime.ordinal + 1).mod(holdTimes.size)]) } },
                     onCycle = { by -> save { setHoldTime(holdTimes[(ui.holdTime.ordinal + by).mod(holdTimes.size)]) } },
                     focusRequester = focusFor(null),
