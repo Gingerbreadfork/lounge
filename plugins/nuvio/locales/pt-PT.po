@@ -11,6 +11,10 @@ msgid "Nuvio rejected the email or password. Check them in the plugin's settings
 msgstr "O Nuvio rejeitou o email ou a palavra-passe. Verifique-os nas definições do plugin."
 
 #: src/lib.rs
+msgid "TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty."
+msgstr "O TMDB não aceitou a chave da API. Verifique a chave da API do TMDB nas definições do plugin ou deixe o campo vazio."
+
+#: src/lib.rs
 msgid "Continue watching, up next and your library from your Nuvio account's sync, opened in Nuvio."
 msgstr "Continuar a ver, a seguir e a sua biblioteca, a partir da sincronização da sua conta Nuvio, abertos no Nuvio."
 

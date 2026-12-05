@@ -34,7 +34,14 @@ const CACHE_BYTES: usize = 200 * 1024;
 const MINUTE_MS: i64 = 60_000;
 /// How long "nothing out yet" stands before a show is asked about again.
 const NOTHING_NEXT_FOR_MS: i64 = 6 * 3_600_000;
+/// A mark of the TMDB key that TMDB last refused and when, so the refusal is said once and the
+/// key is not tried again for a day or until it changes. Only a refresh writes it.
+const TMDB_REFUSED_KEY: &str = "tmdb_refused";
+const TMDB_REFUSED_FOR_MS: i64 = 86_400_000;
 const REJECTED: &str = mark!("Nuvio rejected the email or password. Check them in the plugin's settings.");
+const TMDB_REFUSED: &str = mark!("TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty.");
+/// What [`tmdb_get`] fails with when TMDB refuses the key.
+const TMDB_REFUSED_LOG: &str = "TMDB refused the API key";
 
 impl sdk::Plugin for Nuvio {
     sdk::locales!();
@@ -117,14 +124,22 @@ impl sdk::Plugin for Nuvio {
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let mut client = Client::connect(ctx.now_ms)?;
+        let mut tmdb_key = host::secret("tmdb_key").map(|k| k.trim().to_string()).filter(|k| !k.is_empty());
+        // A key already refused was said once; the home goes on without it.
+        let refused: Option<RefusedKey> = host::kv_get(TMDB_REFUSED_KEY).and_then(|v| serde_json::from_slice(&v).ok());
+        if let Some(k) = tmdb_key.as_deref()
+            && refused.is_some_and(|r| r.mark == key_mark(k) && ctx.now_ms - r.at_ms < TMDB_REFUSED_FOR_MS)
+        {
+            sdk::warn!("TMDB refused the API key less than a day ago; names are looked up without it until a day has passed or the key changes");
+            tmdb_key = None;
+        }
         let profile = resolve_profile(&mut client)?;
         let package = app_package();
-        let tmdb_key = host::secret("tmdb_key").map(|k| k.trim().to_string()).filter(|k| !k.is_empty());
         let mut items = Vec::new();
 
-        let progress: Vec<Progress> = client.rpc("sync_pull_watch_progress", serde_json::json!({ "p_profile_id": profile, "p_since_last_watched": ctx.now_ms - KEPT_DAYS_MS, "p_limit": 300 }))?;
+        let progress: Vec<Progress> = client.rows("sync_pull_watch_progress", serde_json::json!({ "p_profile_id": profile, "p_since_last_watched": ctx.now_ms - KEPT_DAYS_MS, "p_limit": 300 }))?;
         let watching = continue_watching(&progress);
-        let watched: Vec<Watched> = match client.rpc("sync_pull_watched_items", serde_json::json!({ "p_profile_id": profile, "p_page": 1, "p_page_size": 300 })) {
+        let watched: Vec<Watched> = match client.rows("sync_pull_watched_items", serde_json::json!({ "p_profile_id": profile, "p_page": 1, "p_page_size": 300 })) {
             Ok(watched) => watched,
             Err(e) => {
                 sdk::warn!("watched episodes: {e}");
@@ -132,7 +147,7 @@ impl sdk::Plugin for Nuvio {
             }
         };
         let show_library = host::setting("library").map(|v| v != "false").unwrap_or(true);
-        let saved: Vec<Saved> = match client.rpc("sync_pull_library", serde_json::json!({ "p_profile_id": profile, "p_limit": LIBRARY_ITEMS, "p_offset": 0 })) {
+        let saved: Vec<Saved> = match client.rows("sync_pull_library", serde_json::json!({ "p_profile_id": profile, "p_limit": LIBRARY_ITEMS, "p_offset": 0 })) {
             Ok(saved) => saved,
             // The positions are worth more than a library that did not come.
             Err(e) => {
@@ -150,7 +165,8 @@ impl sdk::Plugin for Nuvio {
             if lookups < LOOKUPS && meta.needs(&p.content_id, episode, known_from_library) {
                 lookups += meta.fetch(&p.content_id, &p.content_type, episode, tmdb_key.as_deref());
             }
-            items.push(resume_item(p, by_id.get(p.content_id.as_str()).copied(), meta.get(&p.content_id), &package));
+            let named = watched.iter().find(|w| w.content_id == p.content_id && !w.title.is_empty()).map(|w| w.title.as_str());
+            items.push(resume_item(p, by_id.get(p.content_id.as_str()).copied(), meta.get(&p.content_id), named, &package));
         }
 
         let finished = last_finished(&watched, &watching);
@@ -167,6 +183,13 @@ impl sdk::Plugin for Nuvio {
         }
         meta.keep(watching.iter().map(|p| p.content_id.as_str()).chain(finished.iter().map(|w| w.content_id.as_str())));
         meta.save();
+        if meta.tmdb_refused
+            && let Some(key) = &tmdb_key
+        {
+            let refused = RefusedKey { mark: key_mark(key), at_ms: ctx.now_ms };
+            host::kv_set(TMDB_REFUSED_KEY, serde_json::to_string(&refused).unwrap_or_default().as_bytes());
+            return Err(sdk::tr(TMDB_REFUSED));
+        }
 
         let mut listed = 0;
         if show_library {
@@ -215,8 +238,9 @@ fn resolve_profile(client: &mut Client) -> Result<i64, String> {
     {
         return Ok(n);
     }
-    let profiles: Vec<Profile> = client.rpc("sync_pull_profiles", serde_json::json!({}))?;
-    match profiles.iter().find(|p| p.name.trim().eq_ignore_ascii_case(&wanted)) {
+    let profiles: Vec<Profile> = client.rows("sync_pull_profiles", serde_json::json!({}))?;
+    let lower = wanted.to_lowercase();
+    match profiles.iter().find(|p| p.name.trim().to_lowercase() == lower) {
         Some(p) => Ok(p.profile_index),
         None => {
             let names: Vec<&str> = profiles.iter().map(|p| p.name.trim()).filter(|n| !n.is_empty()).collect();
@@ -374,6 +398,30 @@ impl Client {
             }
         }
         Err(sdk::tr(REJECTED))
+    }
+
+    /// One of the backend's lists, read a row at a time, so a few rows this plugin cannot read
+    /// cost only themselves. When most cannot be read the list has changed, and the call fails.
+    fn rows<T: serde::de::DeserializeOwned>(&mut self, name: &str, params: serde_json::Value) -> Result<Vec<T>, String> {
+        let values: Vec<serde_json::Value> = self.rpc(name, params)?;
+        let total = values.len();
+        let mut first_error = None;
+        let mut rows = Vec::new();
+        for v in values {
+            match serde_json::from_value::<T>(v) {
+                Ok(row) => rows.push(row),
+                Err(e) => drop(first_error.get_or_insert(e.to_string())),
+            }
+        }
+        let unread = total - rows.len();
+        if unread > 0 && (rows.is_empty() || unread * 2 > total) {
+            sdk::warn!("unexpected answer for {name}: {unread} of {total} rows could not be read: {}", first_error.unwrap_or_default());
+            return Err(sdk::unreadable("Nuvio", &self.backend.url));
+        }
+        if unread > 0 {
+            sdk::warn!("{name}: {unread} rows could not be read");
+        }
+        Ok(rows)
     }
 }
 
@@ -619,10 +667,15 @@ fn title_of(id: &str, saved: Option<&Saved>, known: Option<&KnownMeta>) -> (Stri
     (name, poster, background)
 }
 
-fn resume_item(p: &Progress, saved: Option<&Saved>, known: Option<&KnownMeta>, package: &str) -> Item {
+/// A resume tile. `named` is the title the watched rows give, for when nothing else names it.
+fn resume_item(p: &Progress, saved: Option<&Saved>, known: Option<&KnownMeta>, named: Option<&str>, package: &str) -> Item {
     let episode = p.episode();
     let video = episode.and_then(|(s, e)| known.and_then(|m| m.videos.get(&episode_key(s, e))));
     let (title, poster, background) = title_of(&p.content_id, saved, known);
+    let title = match named {
+        Some(named) if title == p.content_id => named.to_string(),
+        _ => title,
+    };
     Item {
         id: format!("resume:{}", p.content_id),
         kind: ItemKind::Resume,
@@ -841,10 +894,29 @@ fn tmdb_get<T: serde::de::DeserializeOwned + Default>(path: &str, key: &str) -> 
     let r = sdk::fetch_online("TMDB", &HttpRequest::get(format!("{TMDB}/{path}?api_key={}{}", encode_segment(key), tmdb_language())))?;
     match r.status {
         404 => Ok(None),
-        401 => Err("TMDB refused the API key. Check the TMDB API key in the plugin's settings.".into()),
+        // Of TMDB's answers with a 401, only these two are about the key itself.
+        401 if matches!(serde_json::from_str::<TmdbError>(&r.body).map(|e| e.status_code), Ok(7 | 10)) => Err(TMDB_REFUSED_LOG.into()),
         s if !(200..300).contains(&s) => Err(format!("HTTP {s}")),
         _ => serde_json::from_str::<T>(&r.body).map(Some).map_err(|e| e.to_string()),
     }
+}
+
+#[derive(Deserialize)]
+struct TmdbError {
+    #[serde(default)]
+    status_code: i64,
+}
+
+#[derive(Serialize, Deserialize)]
+struct RefusedKey {
+    mark: String,
+    at_ms: i64,
+}
+
+/// A short mark of a TMDB key, to tell whether it changed without keeping the key itself.
+fn key_mark(key: &str) -> String {
+    let hash = key.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3));
+    format!("{hash:016x}")
 }
 
 /// The part of a TMDB address that asks for names in the language in use. TMDB answers in
@@ -951,11 +1023,13 @@ fn id_kind(id: &str) -> IdKind<'_> {
 #[derive(Default)]
 struct MetaCache {
     known: HashMap<String, KnownMeta>,
+    /// Whether TMDB refused the key in this refresh; it is not asked again after that.
+    tmdb_refused: bool,
 }
 
 impl MetaCache {
     fn load() -> MetaCache {
-        MetaCache { known: host::kv_get(&meta_key()).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default() }
+        MetaCache { known: host::kv_get(&meta_key()).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default(), tmdb_refused: false }
     }
 
     fn save(&self) {
@@ -1016,11 +1090,12 @@ impl MetaCache {
                 }
             },
             IdKind::Tmdb(num) => {
-                let Some(key) = tmdb_key else { return 0 };
+                let Some(key) = tmdb_key.filter(|_| !self.tmdb_refused) else { return 0 };
                 let kind = if is_show(content_type) { "tv" } else { "movie" };
                 let title: TmdbTitle = match tmdb_get(&format!("{kind}/{}", encode_segment(num)), key) {
                     Ok(t) => t.unwrap_or_default(),
                     Err(e) => {
+                        self.tmdb_refused |= e == TMDB_REFUSED_LOG;
                         sdk::warn!("TMDB lookup for {id} failed: {e}");
                         return 1;
                     }
@@ -1034,7 +1109,10 @@ impl MetaCache {
                         entry.videos.clear();
                         entry.videos.insert(episode_key(s, e), KnownVideo { title: ep.name.unwrap_or_default(), thumbnail: ep.still_path.map(|p| format!("{TMDB_IMAGES}/w780{p}")) });
                     }
-                    Err(err) => sdk::warn!("TMDB has no episode {s}:{e} for {id}: {err}"),
+                    Err(err) => {
+                        self.tmdb_refused |= err == TMDB_REFUSED_LOG;
+                        sdk::warn!("TMDB has no episode {s}:{e} for {id}: {err}");
+                    }
                 }
                 2
             }
@@ -1067,10 +1145,11 @@ impl MetaCache {
                 }
             },
             IdKind::Tmdb(num) => {
-                let Some(key) = tmdb_key else { return 0 };
+                let Some(key) = tmdb_key.filter(|_| !self.tmdb_refused) else { return 0 };
                 let title: TmdbTitle = match tmdb_get(&format!("tv/{}", encode_segment(num)), key) {
                     Ok(t) => t.unwrap_or_default(),
                     Err(e) => {
+                        self.tmdb_refused |= e == TMDB_REFUSED_LOG;
                         sdk::warn!("TMDB lookup for {id} failed: {e}");
                         return 1;
                     }
@@ -1091,7 +1170,10 @@ impl MetaCache {
                             asked_ms: now_ms,
                         });
                     }
-                    Err(err) => sdk::warn!("TMDB has no episode {s}:{e} for {id}: {err}"),
+                    Err(err) => {
+                        self.tmdb_refused |= err == TMDB_REFUSED_LOG;
+                        sdk::warn!("TMDB has no episode {s}:{e} for {id}: {err}");
+                    }
                 }
                 2
             }
@@ -1214,6 +1296,140 @@ mod tests {
         serde_json::from_str(json).unwrap()
     }
 
+    const NOW: i64 = 1_765_000_000_000;
+
+    /// A TV signed in to Nuvio's own backend, whose sync answers `answers` by function name.
+    fn signed_in(answers: &[(&str, &str)]) -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Nuvio>();
+        tv.at(NOW).set("email", "a@b.c").set("password", "pw");
+        tv.keep(BACKEND_KEY, serde_json::to_vec(&Backend { server: OFFICIAL.into(), url: OFFICIAL.into(), key: "k".into() }).unwrap());
+        tv.keep(SESSION_KEY, serde_json::to_vec(&Session { access: "a".into(), refresh: "r".into(), expires_ms: NOW + 7 * 86_400_000, owner: format!("{OFFICIAL}\na@b.c") }).unwrap());
+        for (name, body) in answers {
+            tv.answer_with("POST", &format!("{OFFICIAL}/rest/v1/rpc/{name}"), sdk::HttpResponse { status: 200, body: body.to_string(), ..Default::default() });
+        }
+        tv
+    }
+
+    fn refresh() -> Result<Vec<Item>, String> {
+        refresh_at(NOW)
+    }
+
+    fn refresh_at(now_ms: i64) -> Result<Vec<Item>, String> {
+        <Nuvio as sdk::Plugin>::refresh(&RefreshContext { now_ms, ..Default::default() })
+    }
+
+    fn tmdb_401(status_code: i64) -> sdk::HttpResponse {
+        sdk::HttpResponse { status: 401, body: format!(r#"{{"success":false,"status_code":{status_code},"status_message":"x"}}"#), ..Default::default() }
+    }
+
+    #[test]
+    fn a_row_that_cannot_be_read_costs_only_itself() {
+        let tv = signed_in(&[
+            (
+                "sync_pull_watch_progress",
+                r#"[{"content_id":"kitsu:1","content_type":"movie","video_id":"kitsu:1","position":600000,"duration":6000000,"last_watched":100},
+                    {"content_id":"kitsu:2","content_type":"movie","video_id":"kitsu:2","position":null,"duration":6000000,"last_watched":200}]"#,
+            ),
+            (
+                "sync_pull_watched_items",
+                r#"[{"content_id":"kitsu:3","content_type":"series","title":null,"season":1,"episode":1,"watched_at":50},
+                    {"content_id":"kitsu:3","content_type":"series","title":"Show","season":1,"episode":2,"watched_at":60}]"#,
+            ),
+            ("sync_pull_library", "[]"),
+        ]);
+        let items = refresh().unwrap();
+        assert_eq!(items.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["resume:kitsu:1"]);
+        let logs = tv.logs();
+        assert!(logs.iter().any(|l| l.contains("sync_pull_watch_progress: 1 rows could not be read")), "{logs:?}");
+        assert!(logs.iter().any(|l| l.contains("sync_pull_watched_items: 1 rows could not be read")), "{logs:?}");
+    }
+
+    #[test]
+    fn a_list_mostly_unreadable_fails_rather_than_empties_the_home() {
+        let progress = |rows: &str| {
+            let tv = signed_in(&[("sync_pull_watch_progress", rows), ("sync_pull_watched_items", "[]"), ("sync_pull_library", "[]")]);
+            (refresh(), tv.logs())
+        };
+        let row = |id: &str, position: &str| format!(r#"{{"content_id":"{id}","content_type":"movie","video_id":"{id}","position":{position},"duration":6000000,"last_watched":100}}"#);
+
+        let (all_bad, logs) = progress(&format!("[{},{}]", row("kitsu:1", r#""10""#), row("kitsu:2", r#""20""#)));
+        assert!(all_bad.is_err(), "{all_bad:?}");
+        assert!(logs.iter().any(|l| l.contains("sync_pull_watch_progress: 2 of 2 rows could not be read")), "{logs:?}");
+        let (most_bad, _) = progress(&format!("[{},{},{}]", row("kitsu:1", "10"), row("kitsu:2", "null"), row("kitsu:3", "null")));
+        assert!(most_bad.is_err());
+        let (half_bad, _) = progress(&format!("[{},{}]", row("kitsu:1", "10"), row("kitsu:2", "null")));
+        assert_eq!(half_bad.unwrap().len(), 1);
+
+        let tv = signed_in(&[("sync_pull_profiles", r#"[{"profile_index":"one","name":"Main"}]"#)]);
+        tv.set("profile", "Main");
+        assert!(resolve_profile(&mut Client::connect(NOW).unwrap()).is_err());
+    }
+
+    #[test]
+    fn a_tmdb_key_refused_is_said_once_and_not_tried_again_for_a_day_or_until_it_changes() {
+        let tv = signed_in(&[
+            ("sync_pull_watch_progress", r#"[{"content_id":"tmdb:603","content_type":"movie","video_id":"tmdb:603","position":100,"duration":1000,"last_watched":5}]"#),
+            ("sync_pull_watched_items", "[]"),
+            ("sync_pull_library", "[]"),
+        ]);
+        let refused = "TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty.";
+        let asked_tmdb = || tv.requests().iter().filter(|r| r.url.starts_with(TMDB)).count();
+        tv.set("tmdb_key", "bad").answer_with("GET", &format!("{TMDB}/movie/603?api_key=bad"), tmdb_401(7));
+        assert_eq!(refresh().unwrap_err(), refused);
+        assert_eq!(asked_tmdb(), 1);
+
+        // Said once; after that the tiles come as they would with no key, and TMDB is not asked.
+        let items = refresh().unwrap();
+        assert_eq!(items[0].title, "tmdb:603");
+        assert_eq!(asked_tmdb(), 1);
+        assert_eq!(tv.logs().iter().filter(|l| l.contains("TMDB refused the API key less than a day ago")).count(), 1);
+        // The key itself is not kept.
+        assert!(!String::from_utf8(tv.kept(TMDB_REFUSED_KEY).unwrap()).unwrap().contains("bad"));
+
+        // A day on, the same key is tried again.
+        assert_eq!(refresh_at(NOW + TMDB_REFUSED_FOR_MS).unwrap_err(), refused);
+        assert_eq!(asked_tmdb(), 2);
+
+        tv.set("tmdb_key", "good").answer(&format!("{TMDB}/movie/603?api_key=good"), r#"{"title":"The Matrix"}"#);
+        assert_eq!(refresh().unwrap()[0].title, "The Matrix");
+        assert_eq!(asked_tmdb(), 3);
+    }
+
+    #[test]
+    fn only_a_401_about_the_key_counts_as_a_refused_key() {
+        let tv = signed_in(&[
+            ("sync_pull_watch_progress", r#"[{"content_id":"tmdb:603","content_type":"movie","video_id":"tmdb:603","position":100,"duration":1000,"last_watched":5}]"#),
+            ("sync_pull_watched_items", "[]"),
+            ("sync_pull_library", "[]"),
+        ]);
+        tv.set("tmdb_key", "k").answer_with("GET", &format!("{TMDB}/movie/603?api_key=k"), tmdb_401(3));
+        assert_eq!(refresh().unwrap()[0].title, "tmdb:603");
+        assert_eq!(refresh().unwrap()[0].title, "tmdb:603");
+        assert_eq!(tv.requests().iter().filter(|r| r.url.starts_with(TMDB)).count(), 2);
+        assert!(tv.kept(TMDB_REFUSED_KEY).is_none());
+    }
+
+    #[test]
+    fn a_profile_is_found_by_its_name_in_any_case() {
+        let tv = signed_in(&[("sync_pull_profiles", r#"[{"profile_index":1,"name":"Main"},{"profile_index":3,"name":"Élodie"}]"#)]);
+        tv.set("profile", "élodie");
+        let mut client = Client::connect(NOW).unwrap();
+        assert_eq!(resolve_profile(&mut client), Ok(3));
+    }
+
+    #[test]
+    fn a_resume_tile_is_named_from_the_watched_rows_before_its_id() {
+        let _tv = signed_in(&[
+            ("sync_pull_watch_progress", r#"[{"content_id":"tmdb:1396","content_type":"series","video_id":"tmdb:1396:1:2","season":1,"episode":2,"position":100,"duration":1000,"last_watched":5}]"#),
+            ("sync_pull_watched_items", r#"[{"content_id":"tmdb:1396","content_type":"series","title":"Breaking Bad","season":1,"episode":1,"watched_at":4}]"#),
+            ("sync_pull_library", "[]"),
+        ]);
+        let items = refresh().unwrap();
+        let resume = items.iter().find(|it| it.id == "resume:tmdb:1396").unwrap();
+        assert_eq!(resume.title, "Breaking Bad");
+        assert_eq!(resume.action.title.as_deref(), Some("Breaking Bad"));
+    }
+
     #[test]
     fn the_title_asked_for_comes_first() {
         let items: Vec<Item> = ["Breaking Bad Wolf", "Bad Breaking", "Breaking Bad", "Breaking Bad: Minisodes"].into_iter().map(|t| Item { title: t.into(), ..Default::default() }).collect();
@@ -1260,7 +1476,7 @@ mod tests {
         );
         let watching: Vec<(&str, &str)> = continue_watching(&rows).into_iter().map(|p| (p.content_id.as_str(), p.video_id.as_str())).collect();
         assert_eq!(watching, [("tt5", "tt5"), ("tt3", "tt3:1:2"), ("tt1", "tt1"), ("tt6", "tt6")]);
-        let unknown_length = resume_item(&rows[6], None, None, GITHUB_PACKAGE);
+        let unknown_length = resume_item(&rows[6], None, None, None, GITHUB_PACKAGE);
         assert_eq!((unknown_length.duration_ms, unknown_length.progress, unknown_length.position_ms), (None, None, Some(120_000)));
     }
 
@@ -1286,7 +1502,7 @@ mod tests {
             videos: [("2:4".to_string(), KnownVideo { title: "Down".into(), thumbnail: Some("https://episodes.metahub.space/tt0903747/2/4/w780.jpg".into()) })].into_iter().collect(),
             next: None,
         };
-        let item = resume_item(p, None, Some(&known), GITHUB_PACKAGE);
+        let item = resume_item(p, None, Some(&known), None, GITHUB_PACKAGE);
         assert_eq!(item.id, "resume:tt0903747");
         assert_eq!(item.kind, ItemKind::Resume);
         assert_eq!(item.title, "Breaking Bad");
@@ -1304,7 +1520,7 @@ mod tests {
     fn the_library_names_a_title_before_anything_else() {
         let p = &progress(r#"[{"content_id":"tmdb:603","content_type":"movie","video_id":"tmdb:603","position":100,"duration":1000,"last_watched":5}]"#)[0];
         let saved: Saved = serde_json::from_str(r#"{"content_id":"tmdb:603","content_type":"movie","name":"The Matrix","poster":"https://images.metahub.space/poster/small/tt0133093/img","background":" https://example.com/bg.jpg ","release_info":"1999","added_at":1760000000000}"#).unwrap();
-        let item = resume_item(p, Some(&saved), None, PLAY_PACKAGE);
+        let item = resume_item(p, Some(&saved), None, None, PLAY_PACKAGE);
         assert_eq!(item.title, "The Matrix");
         assert_eq!(item.poster.as_deref(), Some("https://images.metahub.space/poster/medium/tt0133093/img"));
         assert_eq!(item.thumbnail.as_deref(), Some("https://example.com/bg.jpg"));
@@ -1312,7 +1528,7 @@ mod tests {
         assert_eq!(item.action.view.as_deref(), Some("nuvio://detail/movie/tmdb:603"));
         assert_eq!(item.action.fallback_launch.as_deref(), Some("com.nuvio.app"));
 
-        let unnamed = resume_item(p, None, None, PLAY_PACKAGE);
+        let unnamed = resume_item(p, None, None, None, PLAY_PACKAGE);
         assert_eq!(unnamed.title, "tmdb:603");
         assert_eq!(unnamed.poster, None);
 
