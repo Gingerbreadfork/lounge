@@ -1008,11 +1008,12 @@ pub fn for_each_in_array<'de, T: serde::Deserialize<'de>>(json: &'de str, each: 
     de.end().map_err(|e| e.to_string())
 }
 
-/// Drops items whose id came earlier, keeping the first, and returns how many went.
+/// Drops items whose id came earlier, keeping the first, and returns how many went. A row and
+/// an item may share an id, so rows are told apart from the rest.
 pub fn dedup_ids(items: &mut Vec<Item>) -> usize {
     let before = items.len();
     let mut seen = HashSet::new();
-    items.retain(|i| seen.insert(i.id.clone()));
+    items.retain(|i| seen.insert((i.kind == ItemKind::Row, i.id.clone())));
     before - items.len()
 }
 
@@ -1311,5 +1312,13 @@ mod helper_tests {
         let mut items = vec![programme("a", 1), programme("b", 1), programme("a", 1)];
         assert_eq!(dedup_ids(&mut items), 1);
         assert_eq!(items.len(), 2);
+    }
+
+    #[test]
+    fn a_row_keeps_its_title_beside_an_item_of_the_same_id() {
+        let mut items = vec![programme("here", 1), Item::new_row("here", "Kitchen"), Item::new_row("here", "Hall")];
+        assert_eq!(dedup_ids(&mut items), 1);
+        assert_eq!(items.iter().map(|i| (i.kind == ItemKind::Row, i.title.as_str())).collect::<Vec<_>>().len(), 2);
+        assert!(items.iter().any(|i| i.kind == ItemKind::Row && i.title == "Kitchen"));
     }
 }
