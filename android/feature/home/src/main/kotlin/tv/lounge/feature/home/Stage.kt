@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +64,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -529,7 +531,13 @@ private fun StageStrip(
     KeepStart(stripState, strip.firstOrNull()?.id)
     val resources = LocalResources.current
     val stageName = stringResource(R.string.stage_row_name)
-    CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(safeXPx)) {
+    // A strip whose last tile is whole on screen does not scroll, so its first tile keeps to the left margin.
+    val screenWidth = LocalWindowInfo.current.containerSize.width
+    val stripEnd = with(LocalDensity.current) { (Dimens.safeX + Dimens.stripTileWidth * strip.size + Dimens.gutter * (strip.size - 1).coerceAtLeast(0)).toPx() }
+    val whole = stripEnd <= screenWidth
+    LaunchedEffect(whole) { if (whole) stripState.scrollToItem(0) }
+    val pivot = pivotSpec(safeXPx)
+    CompositionLocalProvider(LocalBringIntoViewSpec provides if (whole) Unmoved else pivot) {
         LazyRow(
             state = stripState,
             contentPadding = PaddingValues(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.glowRoom, bottom = Dimens.glowRoom),
@@ -570,6 +578,12 @@ private fun StageStrip(
             }
         }
     }
+}
+
+/** Scrolls nothing to bring a tile into view. */
+@OptIn(ExperimentalFoundationApi::class)
+private val Unmoved = object : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }
 
 /** What is read out for a strip tile: the playbill's words, "The Bear, Continue watching, Season 2, Episode 4, 23 minutes left". */
