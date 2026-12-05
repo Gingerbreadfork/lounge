@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 pub struct Art;
 
 const GALLERY_KEY: &str = "gallery";
+const SEEKING_KEY: &str = "seeking";
 /// Paintings remembered between refreshes; the oldest go when the gallery is full.
 const GALLERY_CAP: usize = 300;
 /// Met objects looked up per refresh: two fetches each, inside the host's budget with room to spare.
@@ -80,7 +81,10 @@ impl sdk::Plugin for Art {
         }
         // An equal share each, so the museum that sends more per refresh cannot fill the walls.
         let share = GALLERY_CAP / (usize::from(met_on) + usize::from(cma_on));
-        let mut gallery = Gallery::load().filter(|g| g.query == query).unwrap_or_else(|| Gallery { query: query.clone(), ..Default::default() });
+        let kept = Gallery::load();
+        // A gallery kept for another search is left be until this one has a painting to hang.
+        let another = kept.as_ref().is_some_and(|g| g.query != query && !g.paintings.is_empty());
+        let mut gallery = kept.filter(|g| g.query == query).or_else(|| Gallery::seeking().filter(|g| g.query == query)).unwrap_or_else(|| Gallery { query: query.clone(), ..Default::default() });
         let mut problems = Vec::new();
         if met_on {
             match met_slice(&query, gallery.met_offset, &gallery) {
@@ -110,10 +114,15 @@ impl sdk::Plugin for Art {
             sdk::warn!("{p}");
         }
         if gallery.paintings.is_empty() {
+            // How far it looked is kept all the same, so the next refresh looks further.
+            if another { gallery.save_as(SEEKING_KEY) } else { gallery.save() }
             return Err(problems.into_iter().next().unwrap_or_else(|| t!("No paintings match \"{query}\". Try a painter's surname or a subject.", query = query)));
         }
         let shown = gallery.show(max);
         gallery.save();
+        if Gallery::seeking().is_some_and(|g| g.query == query) {
+            host::kv_delete(SEEKING_KEY);
+        }
         sdk::info!("{} paintings on the wall from a gallery of {}", shown.len(), gallery.paintings.len());
         Ok(shown.iter().enumerate().map(|(i, p)| p.to_item((shown.len() - i) as i32)).collect())
     }
@@ -162,9 +171,19 @@ impl Gallery {
         host::kv_get(GALLERY_KEY).and_then(|v| serde_json::from_slice(&v).ok())
     }
 
+    /// How far a search with nothing to hang yet has been looked into, while the gallery of
+    /// the search before is still kept.
+    fn seeking() -> Option<Gallery> {
+        host::kv_get(SEEKING_KEY).and_then(|v| serde_json::from_slice(&v).ok())
+    }
+
     fn save(&self) {
+        self.save_as(GALLERY_KEY);
+    }
+
+    fn save_as(&self, key: &str) {
         if let Ok(bytes) = serde_json::to_vec(self) {
-            host::kv_set(GALLERY_KEY, &bytes);
+            host::kv_set(key, &bytes);
         }
     }
 
@@ -573,6 +592,57 @@ mod tests {
         assert!(met_painting(o("", "Painting"), &mut |_| false).is_some());
         assert!(met_painting(o("", "Vase"), &mut |_| false).is_none());
         assert!(met_painting(o("Paintings", ""), &mut |_| false).is_some());
+    }
+
+    #[test]
+    fn a_search_that_finds_nothing_leaves_the_gallery_of_the_search_before() {
+        use sdk::Plugin;
+        let tv = sdk::testing::Host::of::<Art>();
+        tv.set("cleveland", "false").set("query", "monet");
+        let search = |query: &str, offset: usize| format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={query}&hasImages=true&limit={MET_PAGE}&offset={offset}");
+        let object = |id: u64| format!("https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}");
+        let painting = |id: u64| format!(r#"{{"objectID": {id}, "isPublicDomain": true, "primaryImageSmall": "https://images.metmuseum.org/{id}.jpg", "title": "Painting {id}", "classification": "Paintings"}}"#);
+        tv.answer(&search("monet", 0), r#"{"total": 1, "objectIDs": [1]}"#).answer(&object(1), &painting(1));
+        assert_eq!(Art::refresh(&RefreshContext::default()).unwrap().len(), 1);
+        let kept = tv.kept(GALLERY_KEY);
+
+        // Another search finds nothing on its first page. The first search's gallery stays,
+        // and the new search is still looked further into at the next refresh.
+        tv.set("query", "zzz");
+        tv.answer(&search("zzz", 0), r#"{"total": 80, "objectIDs": []}"#).answer(&search("zzz", 40), r#"{"total": 80, "objectIDs": [3]}"#).answer(&object(3), &painting(3));
+        assert!(Art::refresh(&RefreshContext::default()).is_err());
+        assert_eq!(tv.kept(GALLERY_KEY), kept);
+        // Changed back, the first search has the wall it had, with nothing asked of the museum again.
+        tv.set("query", "monet");
+        let asked = tv.requests().len();
+        let wall = Art::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(wall.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["met:1"]);
+        assert!(tv.requests()[asked..].iter().all(|r| !r.url.contains("/objects/1")));
+        // Once the other search has something to hang, the gallery is its own.
+        tv.set("query", "zzz");
+        assert_eq!(Art::refresh(&RefreshContext::default()).unwrap().iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["met:3"]);
+        assert_eq!(tv.kept(SEEKING_KEY), None);
+    }
+
+    #[test]
+    fn a_page_with_nothing_to_hang_is_passed_over_next_time() {
+        let tv = sdk::testing::Host::of::<Art>();
+        tv.set("cleveland", "false").set("query", "landscape");
+        let search = |offset: usize| format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=landscape&hasImages=true&limit={MET_PAGE}&offset={offset}");
+        let object = |id: u64| format!("https://collectionapi.metmuseum.org/public/collection/v1/objects/{id}");
+        tv.answer(&search(0), r#"{"total": 80, "objectIDs": [1, 2]}"#)
+            .answer(&search(40), r#"{"total": 80, "objectIDs": [3]}"#)
+            .answer(&object(1), r#"{"objectID": 1, "isPublicDomain": true, "primaryImageSmall": "https://images.metmuseum.org/1.jpg", "title": "Study", "classification": "Drawings"}"#)
+            .answer(&object(2), r#"{"objectID": 2, "isPublicDomain": false, "primaryImageSmall": "https://images.metmuseum.org/2.jpg", "title": "Late", "classification": "Paintings"}"#)
+            .answer(&object(3), r#"{"objectID": 3, "isPublicDomain": true, "primaryImageSmall": "https://images.metmuseum.org/3.jpg", "title": "The Valley", "classification": "Paintings"}"#);
+
+        use sdk::Plugin;
+        let empty = Art::refresh(&RefreshContext::default()).unwrap_err();
+        assert!(empty.contains("landscape"), "{empty}");
+        let items = Art::refresh(&RefreshContext::default()).unwrap();
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["met:3"]);
+        let searched: Vec<String> = tv.requests().into_iter().map(|r| r.url).filter(|u| u.contains("/search?")).collect();
+        assert_eq!(searched, [search(0), search(40)]);
     }
 
     #[test]
