@@ -38,12 +38,14 @@ const MAX_TILE_LIVE: usize = 256;
 const TILE_LIVE_FILE: &str = "live.json";
 
 /// The headers of the live pictures one plugin's tiles name outright, by address: those of
-/// its last refresh and of its last search. `read` says the refresh's were read from its folder.
+/// its last refresh and of its last search. `read` says the refresh's were read from its
+/// folder, and `unsaved` that the last write of them there failed.
 #[derive(Default)]
 struct TileLive {
     refresh: HashMap<String, BTreeMap<String, String>>,
     search: HashMap<String, BTreeMap<String, String>>,
     read: bool,
+    unsaved: bool,
 }
 
 /// A live picture a press opened: its address, the action that gave it, and the headers to
@@ -622,9 +624,10 @@ impl PluginManager {
         }
         let mut all = self.tile_live.lock();
         let kept = all.entry(plugin.to_string()).or_default();
-        if kept.read && kept.refresh == named {
+        if kept.read && !kept.unsaved && kept.refresh == named {
             return;
         }
+        kept.unsaved = false;
         if let Some(file) = self.plugin_dir(plugin).map(|dir| dir.join(TILE_LIVE_FILE)) {
             let written = if named.is_empty() {
                 std::fs::remove_file(&file).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
@@ -634,6 +637,7 @@ impl PluginManager {
             };
             if let Err(e) = written {
                 tracing::warn!("plugin {plugin}: its live pictures' headers were not kept ({e})");
+                kept.unsaved = true;
             }
         }
         (kept.refresh, kept.read) = (named, true);
@@ -1011,7 +1015,6 @@ impl PluginManager {
         if missing > 0 {
             notes.push(format!("{missing} pictures the bundle carries are not on this TV; install the plugin again to put them there"));
         }
-        self.note_tile_live(&entry.id, &ready, false);
         if skipped > 0 {
             notes.push(format!("{skipped} pictures were not downloaded this time; they come with later refreshes"));
         }
@@ -1883,6 +1886,8 @@ fn run_refresh(inner: &Arc<Inner>, id: &str) {
                 }
                 record_refresh(inner, &state.store, id, None);
                 screensavers::save(&state.store, id, &scenes);
+                // Under the lock a plugin is turned off under, so one turned off keeps no headers.
+                inner.plugins.note_tile_live(id, &items, false);
             }
             inner.enqueue_job(worker::Job::PluginItems { plugin: id.to_string(), items, rows });
         }
