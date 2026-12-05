@@ -61,6 +61,16 @@ msgstr "Uniquement les chaînes avec le tag"
 msgid "A channel tag name such as TV. Empty means every enabled channel."
 msgstr "Le nom d’un tag de chaîne, par exemple TV. Vide, toutes les chaînes activées sont incluses."
 
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Enregistrements à afficher"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Les plus récents."
+
 #: src/lib.rs
 msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
 msgstr "Tvheadend n’a aucune chaîne activée. Associez d’abord des services à des chaînes dans Tvheadend."

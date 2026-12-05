@@ -45,6 +45,8 @@ impl sdk::Plugin for Tvheadend {
                 // Translators: a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
                 SettingSpec { key: "profile".into(), label: t!("Stream profile"), kind: SettingKind::Text, required: false, help: Some(t!("A profile from Configuration, Stream. The default, pass, sends the channel as it is.")), default: Some("pass".into()), ..Default::default() },
                 SettingSpec { key: "tag".into(), label: t!("Only channels tagged"), kind: SettingKind::Text, required: false, help: Some(t!("A channel tag name such as TV. Empty means every enabled channel.")), default: None, ..Default::default() },
+                // Translators: a setting that takes a number, and its help, which says which recordings are kept.
+                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("40".into()), min: Some(1.0), max: Some(100.0), ..Default::default() },
             ],
             homepage: Some("https://tvheadend.org".into()),
             self_signed_servers: false,
@@ -70,7 +72,8 @@ impl sdk::Plugin for Tvheadend {
             channels.truncate(sdk::MAX_ITEMS);
         }
         let mut items: Vec<Item> = channels.iter().map(|c| s.channel_item(c)).collect();
-        match s.get_json::<Grid<Recording>>("/api/dvr/entry/grid_finished?limit=40&sort=start&dir=desc") {
+        let max_recordings = host::setting("recordings").and_then(|v| v.trim().parse::<f64>().ok()).filter(|n| n.is_finite()).map_or(40, |n| n.trunc().clamp(1.0, 100.0) as usize);
+        match s.get_json::<Grid<Recording>>(&format!("/api/dvr/entry/grid_finished?limit={max_recordings}&sort=start&dir=desc")) {
             Ok(grid) => {
                 let count = grid.entries.len();
                 items.extend(grid.entries.iter().enumerate().map(|(i, r)| s.recording_item(r, (count - i) as i32)));
@@ -122,8 +125,9 @@ impl sdk::Plugin for Tvheadend {
 
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let s = Server::from_settings()?;
-        let tag = s.tag_uuid()?.map(|t| format!("&channelTag={}", url_encode(&t))).unwrap_or_default();
-        let grid: Grid<Event> = s.get_json(&format!("/api/epg/events/grid?title={}&limit=200&sort=start&dir=ASC{tag}", url_encode(query)))?;
+        // The server finds a tag by its name too, in any case, so search needs no lookup.
+        let tag = s.tag.as_deref().map(|t| format!("&channelTag={}", url_encode(t))).unwrap_or_default();
+        let grid: Grid<Event> = s.get_json(&format!("/api/epg/events/grid?title={}&limit=200&sort=start&dir=ASC{tag}", url_encode(&literal(query))))?;
         let now = host::now_ms();
         Ok(first_airings(grid.entries, limit.clamp(1, 40) as usize).iter().map(|e| s.search_item(e, now)).collect())
     }
@@ -579,10 +583,34 @@ fn airs(start_ms: i64, now_ms: i64) -> String {
     }
 }
 
+/// The first sentence of `s` when it ends within 120 bytes, or all of `s` when it fits in 120
+/// bytes. Longer text is cut at the last whitespace before byte 120 and ends with an ellipsis,
+/// so the result is at most 120 characters, which can be up to 122 bytes.
 fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(120);
-    let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
-    s[..cut].trim().to_string()
+    const LIMIT: usize = 120;
+    let s = s.trim();
+    if let Some(end) = s.find(". ").filter(|&i| i < LIMIT) {
+        return s[..=end].to_string();
+    }
+    if s.len() <= LIMIT {
+        return s.to_string();
+    }
+    let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
+    let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
+    format!("{}…", s[..cut].trim_end())
+}
+
+/// `s` escaped so that Tvheadend, which reads a title search as a regular expression, matches
+/// it as written. The characters are those Tvheadend's own web interface escapes.
+fn literal(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if r"-/\^$*+?.()|[]{}".contains(c) {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
 }
 
 pub fn base64(bytes: &[u8]) -> String {
@@ -615,6 +643,26 @@ fn url_encode(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_synopsis_is_cut_between_words() {
+        assert_eq!(first_sentence("Tonight. And more."), "Tonight.");
+        assert_eq!(first_sentence(" A short one with no end "), "A short one with no end");
+        let long = format!("{} unfinished", "word ".repeat(23));
+        let cut = first_sentence(&long);
+        assert_eq!(cut, format!("{}…", "word ".repeat(23).trim_end()));
+        let wide = format!("{} ééé tail", "é".repeat(58));
+        assert_eq!(first_sentence(&format!("{}\u{a0}ééé tail", "é".repeat(58))), format!("{}…", "é".repeat(58)));
+        assert_eq!(first_sentence(&"word\n".repeat(30)), format!("{}…", "word\n".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&wide), format!("{}…", "é".repeat(58)));
+        let one_word = "x".repeat(119) + "éé";
+        assert_eq!(first_sentence(&one_word), "x".repeat(119) + "…");
+        assert_eq!(first_sentence(&"x".repeat(200)), "x".repeat(119) + "…");
+        assert!(first_sentence(&"Long words ".repeat(20)).chars().count() <= 120);
+        let late_end = format!("{}. After.", "word ".repeat(30).trim_end());
+        assert!(first_sentence(&late_end).ends_with("word…"));
+    }
 
     #[test]
     fn search_keeps_each_programmes_first_airing_and_says_when() {
@@ -752,6 +800,64 @@ mod tests {
     #[test]
     fn a_missing_address_says_where_to_add_it() {
         assert_eq!(<Tvheadend as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
+    }
+
+    const BASE: &str = "http://tvh:9981";
+    const GUIDE: &str = "/api/epg/events/grid?start=0&limit=1000&sort=start&dir=ASC";
+
+    /// A server with one channel tagged TV, and the plugin set to that tag.
+    fn tagged() -> sdk::testing::Host {
+        let tv = sdk::testing::Host::of::<Tvheadend>();
+        tv.set("server", BASE)
+            .set("tag", "tv")
+            .answer(&format!("{BASE}/api/channeltag/grid?limit=500"), r#"{"entries": [{"uuid": "t1", "name": "TV"}]}"#)
+            .answer(&format!("{BASE}/api/channel/grid?limit=2000&sort=number&dir=asc"), r#"{"entries": [{"uuid": "u1", "name": "BBC One", "tags": ["t1"]}]}"#)
+            .answer(&format!("{BASE}{GUIDE}&channelTag=t1"), r#"{"entries": []}"#);
+        tv
+    }
+
+    fn searched(tv: &sdk::testing::Host, query: &str) -> Vec<String> {
+        let before = tv.requests().len();
+        let _ = <Tvheadend as sdk::Plugin>::search(query, 10);
+        tv.requests()[before..].iter().map(|r| r.url.trim_start_matches(BASE).to_string()).collect()
+    }
+
+    #[test]
+    fn a_search_with_a_tag_is_one_request_naming_it() {
+        let tv = tagged();
+        assert_eq!(searched(&tv, "News"), ["/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC&channelTag=tv"]);
+        tv.set("tag", "Kids TV");
+        assert_eq!(searched(&tv, "News"), ["/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC&channelTag=Kids%20TV"]);
+        tv.set("tag", "");
+        assert_eq!(searched(&tv, "News"), ["/api/epg/events/grid?title=News&limit=200&sort=start&dir=ASC"]);
+    }
+
+    #[test]
+    fn search_matches_what_was_typed_literally() {
+        let tv = tagged();
+        tv.set("tag", "");
+        assert_eq!(searched(&tv, "C++"), ["/api/epg/events/grid?title=C%5C%2B%5C%2B&limit=200&sort=start&dir=ASC"]);
+        assert_eq!(literal("(500) Days of Summer"), r"\(500\) Days of Summer");
+        assert_eq!(literal(r"a.b*c?d^e$f|g[h]i{j}k\l-m/n"), r"a\.b\*c\?d\^e\$f\|g\[h\]i\{j\}k\\l\-m\/n");
+        assert_eq!(literal("Café"), "Café");
+    }
+
+    #[test]
+    fn the_recordings_shown_follow_the_setting() {
+        let tv = tagged();
+        let recordings = |n: &str| format!("{BASE}/api/dvr/entry/grid_finished?limit={n}&sort=start&dir=desc");
+        tv.answer(&recordings("40"), r#"{"entries": [{"uuid": "r1", "disp_title": "Film"}]}"#).answer(&recordings("5"), r#"{"entries": [{"uuid": "r2", "disp_title": "Show"}]}"#).answer(&recordings("100"), r#"{"entries": [{"uuid": "r3", "disp_title": "Quiz"}]}"#);
+        let shown = || -> Vec<String> {
+            let items = <Tvheadend as sdk::Plugin>::refresh(&RefreshContext { window_hours: 12, ..Default::default() }).unwrap();
+            items.into_iter().filter(|i| i.row.as_deref() == Some("recordings")).map(|i| i.title).collect()
+        };
+        assert_eq!(shown(), ["Film"]);
+        tv.set("recordings", "5");
+        assert_eq!(shown(), ["Show"]);
+        tv.set("recordings", "5.7");
+        assert_eq!(shown(), ["Show"]);
+        tv.set("recordings", "5000");
+        assert_eq!(shown(), ["Quiz"]);
     }
 
     #[test]
