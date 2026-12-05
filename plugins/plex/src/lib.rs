@@ -82,8 +82,10 @@ impl sdk::Plugin for Plex {
         // The sign-in is the one a refresh settled on. Nothing is asked of plex.tv from here.
         let access = Access::known().ok_or("there is no sign-in in use; the next refresh makes one")?;
         // A server's numbers for its items mean other items on another server.
-        if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(access.base.as_str()) {
-            return Err("the tiles are not from the server the settings name now, so nothing was sent".into());
+        match host::kv_get_string(TILES_FROM_KEY) {
+            Some(from) if from == access.base => {}
+            Some(_) => return Err("the tiles are not from the server the settings name now, so nothing was sent".into()),
+            None => return Err("no refresh has yet noted which server the tiles are from, so nothing was sent; a mark made before the first refresh is not passed on".into()),
         }
         let server = Server { base: access.base, token: access.token, machine: String::new(), name: "Plex".into() };
         let mut failed = Vec::new();
@@ -101,9 +103,6 @@ impl sdk::Plugin for Plex {
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let server = Server::connect(Access::for_refresh(ctx.now_ms)?)?;
-        if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(server.base.as_str()) {
-            host::kv_set(TILES_FROM_KEY, server.base.as_bytes());
-        }
         let mut items = Vec::new();
         let on_deck: Container = server.get_json("/library/onDeck")?;
         let mut deck: Vec<Item> = on_deck.media_container.metadata.iter().map(|m| server.resume_item(m)).collect();
@@ -146,6 +145,10 @@ impl sdk::Plugin for Plex {
             }
         }
         sdk::dedup_ids(&mut items);
+        // Written only once the items are sure to be returned, so it never names a server whose tiles are not shown.
+        if host::kv_get_string(TILES_FROM_KEY).as_deref() != Some(server.base.as_str()) {
+            host::kv_set(TILES_FROM_KEY, server.base.as_bytes());
+        }
         sdk::info!("{} items from {}", items.len(), server.name);
         Ok(items)
     }
@@ -840,6 +843,54 @@ mod tests {
         assert!(Plex::told(&[word(Deed::Watched, "resume:1201")]).unwrap_err().contains("not from the server"));
         assert!(tv.requests().is_empty());
         assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://old:32400".as_slice()));
+        drop(tv);
+
+        // Before any refresh has noted where the tiles are from, the log says the mark is dropped.
+        let tv = with_token();
+        let said = Plex::told(&[word(Deed::Watched, "resume:1201")]).unwrap_err();
+        assert!(said.contains("before the first refresh is not passed on"), "{said}");
+        assert!(tv.requests().is_empty());
+    }
+
+    #[test]
+    fn a_refresh_that_fails_after_reaching_a_new_server_leaves_marks_with_the_old_one() {
+        use sdk::Plugin;
+        let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
+        let failed = sdk::HttpResponse { status: 500, ..Default::default() };
+        // The address has just changed from the old server to this one.
+        let moved = |deck: Result<&str, ()>, sections: Result<&str, ()>| {
+            let tv = with_token();
+            tv.keep(TILES_FROM_KEY, "http://old:32400");
+            tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den"}}"#);
+            match deck {
+                Ok(body) => tv.answer("http://plex:32400/library/onDeck", body),
+                Err(()) => tv.answer_with("GET", "http://plex:32400/library/onDeck", failed.clone()),
+            };
+            match sections {
+                Ok(body) => tv.answer("http://plex:32400/library/sections", body),
+                Err(()) => tv.answer_with("GET", "http://plex:32400/library/sections", failed.clone()),
+            };
+            tv
+        };
+
+        let tv = moved(Err(()), Ok(r#"{"MediaContainer": {}}"#));
+        assert!(Plex::refresh(&ctx).is_err());
+        // The home still shows the old server's tiles, so a mark on one is not sent to the new server.
+        assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://old:32400".as_slice()));
+        assert!(Plex::told(&[Told { what: Deed::Watched, item: "resume:1201".into() }]).unwrap_err().contains("not from the server"));
+        assert!(!tv.requests().iter().any(|r| r.url.contains("scrobble")));
+        drop(tv);
+
+        // The same holds when the list of libraries fails.
+        let tv = moved(Ok(ON_DECK), Err(()));
+        assert!(Plex::refresh(&ctx).is_err());
+        assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://old:32400".as_slice()));
+        drop(tv);
+
+        // A refresh that returns its items names the new server.
+        let tv = moved(Ok(ON_DECK), Ok(r#"{"MediaContainer": {}}"#));
+        assert_eq!(Plex::refresh(&ctx).unwrap().iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["resume:1201"]);
+        assert_eq!(tv.kept(TILES_FROM_KEY).as_deref(), Some(b"http://plex:32400".as_slice()));
     }
 
     #[test]
