@@ -886,8 +886,8 @@ fn a_shelf_becomes_tiles() {
 and `kept` reads one back. `answer` answers a GET with a body, `answer_with` any request with a
 whole response and `fail` with an error; several answers for one address are given in turn. It
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
-password comes only through `secret`, an unset setting reads as its default, and a manifest a
-TV would refuse fails the test. `utc_offset` and `tier` say where its clock stands and which
+password comes only through `secret`, an unset setting reads as its default, a value too big
+for one key of the store fails the test, and a manifest a TV would refuse fails it too. `utc_offset` and `tier` say where its clock stands and which
 tier it is. `lounge(None)` makes it a Lounge too old to say its version, its clock or its tier, or to
 give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
 time. It does not count fuel,

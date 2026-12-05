@@ -13,6 +13,9 @@ use crate::{host_of, HttpRequest, HttpResponse, Manifest, Plugin};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+/// The most bytes the TV keeps under one key of a plugin's store.
+pub const KV_VALUE_BYTES: usize = 256 * 1024;
+
 thread_local! {
     static HOST: RefCell<Option<State>> = const { RefCell::new(None) };
 }

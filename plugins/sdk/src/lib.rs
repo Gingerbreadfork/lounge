@@ -384,8 +384,10 @@ pub mod host {
         unsafe { raw::kv_set(kp, kl, vp, vl) }
     }
 
+    /// The TV stops a call that stores a value over its limit, so the stand-in panics.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn kv_set(key: &str, value: &[u8]) {
+        assert!(value.len() <= crate::testing::KV_VALUE_BYTES, "kv value too large: {key} is {} bytes", value.len());
         crate::testing::with(|host| host.kv.insert(key.to_string(), value.to_vec()));
     }
 
