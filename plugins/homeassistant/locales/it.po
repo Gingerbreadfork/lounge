@@ -1249,6 +1249,16 @@ msgstr "Soleggiato"
 msgid "Windy"
 msgstr "Ventoso"
 
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/lib.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Casa"
+
+#: src/lib.rs
+msgid "Other rooms"
+msgstr "Altre stanze"
+
 #: src/lib.rs
 msgid "Whole room"
 msgstr "Tutta la stanza"
@@ -1277,19 +1287,9 @@ msgstr "Ancora nessuna stanza"
 msgid "Areas show as rooms"
 msgstr "Le aree diventano stanze"
 
-#. the title of the row that shows the whole home when it has no rooms.
-#: src/lib.rs
-msgctxt "the whole home"
-msgid "Home"
-msgstr "Casa"
-
 #: src/lib.rs
 msgid "Not in a room"
 msgstr "In nessuna stanza"
-
-#: src/lib.rs
-msgid "Other rooms"
-msgstr "Altre stanze"
 
 #: src/lib.rs
 msgid "Gas detected"

@@ -1249,6 +1249,16 @@ msgstr "Sonnig"
 msgid "Windy"
 msgstr "Windig"
 
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/lib.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Zuhause"
+
+#: src/lib.rs
+msgid "Other rooms"
+msgstr "Andere Räume"
+
 #: src/lib.rs
 msgid "Whole room"
 msgstr "Ganzer Raum"
@@ -1277,19 +1287,9 @@ msgstr "Noch keine Räume"
 msgid "Areas show as rooms"
 msgstr "Bereiche erscheinen als Räume"
 
-#. the title of the row that shows the whole home when it has no rooms.
-#: src/lib.rs
-msgctxt "the whole home"
-msgid "Home"
-msgstr "Zuhause"
-
 #: src/lib.rs
 msgid "Not in a room"
 msgstr "In keinem Raum"
-
-#: src/lib.rs
-msgid "Other rooms"
-msgstr "Andere Räume"
 
 #: src/lib.rs
 msgid "Gas detected"

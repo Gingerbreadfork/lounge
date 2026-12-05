@@ -1249,6 +1249,16 @@ msgstr "Ensoleillé"
 msgid "Windy"
 msgstr "Venteux"
 
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/lib.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Maison"
+
+#: src/lib.rs
+msgid "Other rooms"
+msgstr "Autres pièces"
+
 #: src/lib.rs
 msgid "Whole room"
 msgstr "Toute la pièce"
@@ -1277,19 +1287,9 @@ msgstr "Pas encore de pièces"
 msgid "Areas show as rooms"
 msgstr "Pièces Home Assistant"
 
-#. the title of the row that shows the whole home when it has no rooms.
-#: src/lib.rs
-msgctxt "the whole home"
-msgid "Home"
-msgstr "Maison"
-
 #: src/lib.rs
 msgid "Not in a room"
 msgstr "Sans pièce"
-
-#: src/lib.rs
-msgid "Other rooms"
-msgstr "Autres pièces"
 
 #: src/lib.rs
 msgid "Gas detected"
