@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 
 pub struct Weather;
 
+/// The notice Yr's symbols are licensed under, kept in the module so it goes wherever they do.
+#[used]
+static SYMBOLS_LICENSE: &str = include_str!("../SYMBOLS-LICENSE");
+
 const SERVICE: &str = "Open-Meteo";
 const FORECAST: &str = "https://api.open-meteo.com/v1/forecast";
 const GEOCODING: &str = "https://geocoding-api.open-meteo.com/v1/search";

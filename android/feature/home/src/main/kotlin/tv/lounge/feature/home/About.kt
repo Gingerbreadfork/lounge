@@ -187,12 +187,10 @@ internal fun AboutScreen(
             MakerLockup(stringResource(R.string.about_made_by), Modifier.arrives(arriving(up, 4)))
         }
         Box(Modifier.fillMaxSize()) {
-            Text(
-                stringResource(R.string.about_set_in),
-                style = type.caption,
-                color = colors.dust,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = 6.dp).arrives(arriving(up, 4)),
-            )
+            Column(Modifier.align(Alignment.BottomEnd).padding(bottom = 6.dp).arrives(arriving(up, 4)), horizontalAlignment = Alignment.End) {
+                Text(stringResource(R.string.about_set_in), style = type.caption, color = colors.dust)
+                Text(stringResource(R.string.about_symbols), style = type.caption, color = colors.dust)
+            }
             CodeColumn(
                 qr = qr,
                 choices = AboutLinks,

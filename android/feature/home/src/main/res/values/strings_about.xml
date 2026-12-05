@@ -26,6 +26,8 @@
     <string name="about_made_by">Made by</string>
     <!-- Bricolage Grotesque and Figtree are the names of the typefaces. -->
     <string name="about_set_in">Set in Bricolage Grotesque and Figtree.</string>
+    <!-- Under the line about the typefaces. Yr is the Norwegian weather service whose symbols the Weather plugin draws. -->
+    <string name="about_symbols">Weather symbols by Yr.</string>
     <!-- Over the QR code. -->
     <string name="about_scan">Scan this with your phone\'s camera</string>
     <!-- The row under the QR code; its value is one of the four places below. -->
