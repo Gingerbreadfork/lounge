@@ -169,6 +169,13 @@ fn bundle_of(folder: &Path, args: &[String]) -> Result<PathBuf, String> {
     let file = Path::new(module.file_stem().unwrap_or_default()).with_extension("lgp");
     let out = if folder == Path::new(".") { file } else { folder.join(file) };
     sign_to(&wasm, None, &crate::carried_in(&folder.join("assets"))?, &key, &out.to_string_lossy())?;
+    // Text with no translation is shown in English, which nothing else would point out.
+    if let Ok(checked) = crate::words::check(folder).map(|checked| checked.problems.len())
+        && checked > 0
+    {
+        let named = if folder == Path::new(".") { String::new() } else { format!(" {}", folder.display()) };
+        println!("translations: {checked} problems; lgp-tool words check{named} lists them");
+    }
     Ok(out)
 }
 

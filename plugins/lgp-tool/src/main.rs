@@ -10,9 +10,11 @@
 //! lgp-tool keygen <key-file>                       write a new Ed25519 signing key (hex seed, mode 0600, never over a file)
 //! lgp-tool bundle <plugin.wasm> <key-file> <out.lgp> [--manifest manifest.json] [--assets folder]
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
+//! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
+//! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
 //! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]
 //! ```
-//! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`]; `--sdk` takes the SDK from a folder on this
+//! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
 //! crate there first. It executes `refresh`, or `search`, `resolve`, `sheet` or `told`, with a host that keeps key-values in memory, or in
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
@@ -34,6 +36,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 mod author;
+mod words;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -48,6 +51,7 @@ fn main() {
         Some("bundle") => bundle(&args[1..]),
         Some("inspect") => inspect(&args[1..]),
         Some("run") => run(&args[1..]),
+        Some("words") => words::words(&args[1..]),
         _ => Err(format!("{USAGE}\n\n{FIXTURES}")),
     };
     if let Err(e) = result {
@@ -56,7 +60,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--tier a|b|c] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so

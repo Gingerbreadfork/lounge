@@ -745,10 +745,13 @@ tc!("cover", "Open")                                    // a context, when a wor
   `nl`, `pt-BR` and `pt-PT`. Name tags to ship others; any language tag works, and one that
   Lounge has no translation of its own for is used when the TV is set to it only once Lounge
   offers that language.
-- The catalogs are gettext `.po` files. `tools/words.py sync path/to/plugin` writes one per
-  language from the `t!` calls in `src/`, keeping what is already translated, and
-  `tools/words.py check path/to/plugin` says what is missing or fills different places than
-  its English. Text with no translation is shown in English.
+- The catalogs are gettext `.po` files. `lgp-tool words sync` writes one for each language
+  `sdk::locales!` names from the `t!` calls in `src/`, keeping what is already translated, and
+  `--add sv` starts one for another language. Text whose English was edited a little keeps its
+  old translation, marked `fuzzy` until someone has looked at it; text edited beyond that
+  starts empty. `lgp-tool words check` says what
+  is missing, left over, or fills different places than its English, and `lgp-tool build` says
+  when there is something for it to list. Text with no translation is shown in English.
 - The manifest is written with `t!` like everything else. The SDK returns it in English from
   `lg_manifest` together with what each language says for the name, description, row titles,
   labels and help, so the plugin's page is translated before the plugin has ever run.
@@ -979,7 +982,7 @@ one definition the host and the SDK share.
   with commas between facts, and lengths and times are in words.
 - Items keep stable `id`s between refreshes, so pins and hidden tiles survive. An id never
   holds translated text.
-- Text is inside `t!`, as whole sentences with named places, and `tools/words.py check` on the
+- Text is inside `t!`, as whole sentences with named places, and `lgp-tool words check` on the
   plugin's directory is quiet for every language it ships.
 - A control says its state in words as well as with `on`, keeps its place in the row whatever
   its state, does one safe thing on a press, and asks first, in a sheet, before anything that
