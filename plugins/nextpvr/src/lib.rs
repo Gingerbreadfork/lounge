@@ -50,7 +50,7 @@ impl sdk::Plugin for NextPvr {
                 // Translators: a setting and its help. Settings and General are names in NextPVR's own menus.
                 SettingSpec { key: "pin".into(), label: t!("PIN"), kind: SettingKind::Password, required: false, help: Some(t!("The server's PIN from Settings, General. New installs use 0000.")), default: Some("0000".into()), ..Default::default() },
                 // Translators: a setting that takes a number, and its help, which says which recordings are kept.
-                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()), ..Default::default() },
+                SettingSpec { key: "recordings".into(), label: t!("Recordings to show"), kind: SettingKind::Number, required: false, help: Some(t!("The newest ones.")), default: Some("30".into()), min: Some(1.0), max: Some(100.0), ..Default::default() },
             ],
             homepage: Some("https://nextpvr.com".into()),
             self_signed_servers: false,
@@ -78,7 +78,7 @@ impl sdk::Plugin for NextPvr {
         let mut items: Vec<Item> = channels.iter().map(|c| s.channel_item(c)).collect();
         match s.call::<RecordingList>("recording.list", "&filter=ready") {
             Ok(list) => {
-                let max = host::setting("recordings").and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(30).clamp(1, 100);
+                let max = host::setting("recordings").and_then(|v| v.trim().parse::<f64>().ok()).filter(|n| n.is_finite()).map_or(30, |n| n.trunc().clamp(1.0, 100.0) as usize);
                 let mut recs: Vec<Recording> = list.recordings.into_iter().filter(|r| r.status.as_deref().unwrap_or("ready") == "ready").collect();
                 recs.sort_by_key(|r| std::cmp::Reverse(r.start_ms()));
                 recs = keep_newest(recs, max);
@@ -586,10 +586,21 @@ pub fn md5_hex(s: &str) -> String {
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The first sentence of `s` when it ends within 120 bytes, or all of `s` when it fits in 120
+/// bytes. Longer text is cut at the last whitespace before byte 120 and ends with an ellipsis,
+/// so the result is at most 120 characters, which can be up to 122 bytes.
 fn first_sentence(s: &str) -> String {
-    let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(120);
-    let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
-    s[..cut].trim().to_string()
+    const LIMIT: usize = 120;
+    let s = s.trim();
+    if let Some(end) = s.find(". ").filter(|&i| i < LIMIT) {
+        return s[..=end].to_string();
+    }
+    if s.len() <= LIMIT {
+        return s.to_string();
+    }
+    let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
+    let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
+    format!("{}…", s[..cut].trim_end())
 }
 
 /// When a channel's guide should next be read: at once if it never came, otherwise [`REREAD_MS`]
@@ -621,8 +632,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_long_synopsis_is_cut_between_words() {
+        assert_eq!(first_sentence("Tonight. And more."), "Tonight.");
+        assert_eq!(first_sentence(" A short one with no end "), "A short one with no end");
+        let long = format!("{} unfinished", "word ".repeat(23));
+        let cut = first_sentence(&long);
+        assert_eq!(cut, format!("{}…", "word ".repeat(23).trim_end()));
+        let wide = format!("{} ééé tail", "é".repeat(58));
+        assert_eq!(first_sentence(&format!("{}\u{a0}ééé tail", "é".repeat(58))), format!("{}…", "é".repeat(58)));
+        assert_eq!(first_sentence(&"word\n".repeat(30)), format!("{}…", "word\n".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&"word\t".repeat(30)), format!("{}…", "word\t".repeat(24).trim_end()));
+        assert_eq!(first_sentence(&wide), format!("{}…", "é".repeat(58)));
+        let one_word = "x".repeat(119) + "éé";
+        assert_eq!(first_sentence(&one_word), "x".repeat(119) + "…");
+        assert_eq!(first_sentence(&"x".repeat(200)), "x".repeat(119) + "…");
+        assert!(first_sentence(&"Long words ".repeat(20)).chars().count() <= 120);
+        let late_end = format!("{}. After.", "word ".repeat(30).trim_end());
+        assert!(first_sentence(&late_end).ends_with("word…"));
+    }
+
+    #[test]
     fn a_missing_address_says_where_to_add_it() {
         assert_eq!(<NextPvr as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Add the server address in the plugin's settings."));
+    }
+
+    #[test]
+    fn the_tv_keeps_the_recordings_setting_within_what_the_plugin_reads() {
+        let m = <NextPvr as sdk::Plugin>::manifest();
+        let s = m.settings.iter().find(|s| s.key == "recordings").unwrap();
+        assert_eq!([s.read(Some("500")), s.read(Some("0")), s.read(Some("12")), s.read(None)].map(Option::unwrap), ["100", "1", "12", "30"]);
     }
 
     #[test]
@@ -813,6 +851,18 @@ mod tests {
     fn refresh_at(tv: &sdk::testing::Host, now: i64) -> Vec<Item> {
         tv.at(now);
         <NextPvr as sdk::Plugin>::refresh(&RefreshContext { now_ms: now, window_hours: 12, ..Default::default() }).unwrap()
+    }
+
+    #[test]
+    fn a_recordings_setting_with_a_fraction_counts_its_whole_part() {
+        let tv = stand_in(&[1]);
+        let recs: Vec<_> = (1..=3).map(|i| serde_json::json!({"id": i, "name": format!("R{i}"), "status": "ready", "startTimeTicks": 1_760_000_000 + i, "durationSeconds": 1800})).collect();
+        tv.set("recordings", "2.5").answer(&service("recording.list", "&filter=ready"), &serde_json::json!({"recordings": recs}).to_string());
+        answer_guides(&tv, &[1], &[], T0);
+        // The stand-in gives its empty list once more first.
+        refresh_at(&tv, T0);
+        let items = refresh_at(&tv, T0);
+        assert_eq!(items.iter().filter(|i| i.row.as_deref() == Some("recordings")).count(), 2);
     }
 
     #[test]
