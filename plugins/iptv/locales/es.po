@@ -19,8 +19,8 @@ msgid "Playlist address (M3U)"
 msgstr "Dirección de la lista (M3U)"
 
 #: src/lib.rs
-msgid "The .m3u or .m3u8 playlist your provider gave you."
-msgstr "La lista .m3u o .m3u8 que te dio tu proveedor."
+msgid "The .m3u or .m3u8 playlist your provider gave you. An Xtream address, the one with get.php, is read through the provider's API, one group at a time."
+msgstr "La lista .m3u o .m3u8 que te dio tu proveedor. Una dirección Xtream, la que tiene get.php, se lee mediante la API del proveedor, un grupo cada vez."
 
 #: src/lib.rs
 msgid "Guide address (XMLTV)"
@@ -31,12 +31,20 @@ msgid "Leave it empty to use the guide the playlist names, or an Xtream provider
 msgstr "Déjalo vacío para usar la guía que indica la lista, o la propia de un proveedor Xtream. Sirve XMLTV sin comprimir o en .gz."
 
 #: src/lib.rs
-msgid "Only this group"
-msgstr "Solo este grupo"
+msgid "Only these groups"
+msgstr "Solo estos grupos"
 
 #: src/lib.rs
-msgid "Shows only the channels in this group, for very large playlists."
-msgstr "Muestra solo los canales de este grupo, para listas muy grandes."
+msgid "Shows only the channels in these groups, separated by commas, for very large playlists. A name that matches no group whole picks every group whose name holds it."
+msgstr "Muestra solo los canales de estos grupos, separados por comas, para listas muy grandes. Un nombre que no coincide entero con ningún grupo elige todos los grupos cuyo nombre lo contiene."
+
+#: src/lib.rs
+msgid "Only these channels"
+msgstr "Solo estos canales"
+
+#: src/lib.rs
+msgid "One per line. A channel stays when its name holds one of these, whatever the case, spaces and signs, so \"bein sports 1\" keeps \"VIP: BEIN SPORTS 1 HD\"."
+msgstr "Uno por línea. Un canal se queda cuando su nombre contiene uno de ellos, sin importar mayúsculas, espacios ni signos: \"bein sports 1\" conserva \"VIP: BEIN SPORTS 1 HD\"."
 
 #. names the setting inside "Add the {label} in the plugin's settings."
 #: src/lib.rs
@@ -46,6 +54,10 @@ msgstr "dirección de la lista"
 #: src/lib.rs
 msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
 msgstr "La lista no tiene canales en el grupo «{group}». Comprueba el nombre del grupo en los ajustes del plugin."
+
+#: src/lib.rs
+msgid "The playlist has no channels with the names in the plugin's settings. Check the names, then try again."
+msgstr "La lista no tiene canales con los nombres de los ajustes del plugin. Comprueba los nombres y vuelve a intentarlo."
 
 #: src/lib.rs
 msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
@@ -67,3 +79,11 @@ msgstr "El servidor de la lista no respondió en {host}. Comprueba la dirección
 #: src/lib.rs
 msgid "Channel {number}"
 msgstr "Canal {number}"
+
+#: src/lib.rs
+msgid "The Xtream server at {host} turned the account away. Check the user name and password in the playlist address."
+msgstr "El servidor Xtream en {host} rechazó la cuenta. Comprueba el usuario y la contraseña en la dirección de la lista."
+
+#: src/lib.rs
+msgid "The provider has too many channels to read at once. Choose groups in the plugin's settings, such as: {groups}"
+msgstr "El proveedor tiene demasiados canales para leerlos de una vez. Elige grupos en los ajustes del plugin, por ejemplo: {groups}"
