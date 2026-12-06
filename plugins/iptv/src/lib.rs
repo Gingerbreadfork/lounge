@@ -77,8 +77,8 @@ impl sdk::Plugin for Iptv {
             }
             None => {
                 let text = playlist(&playlist_url).map_err(|e| match account {
-                    // Translators: added after the error of a playlist that did not arrive. "Only these groups" is the setting's name.
-                    Some(_) => format!("{e} {}", t!("Name groups in \"Only these groups\" to read the channels through the provider's API instead.")),
+                    // Translators: added after the error of a playlist that did not arrive. {setting} is the name of the groups setting.
+                    Some(_) => format!("{e} {}", t!("Name groups in \"{setting}\" to read the channels through the provider's API instead.", setting = t!("Only these groups"))),
                     None => e,
                 })?;
                 let (channels, total) = parse_m3u_kept(&text, &keep, sdk::MAX_ITEMS);
@@ -124,9 +124,16 @@ sdk::export_plugin!(Iptv);
 /// Downloads the playlist as text. A failure names the playlist's server and what to check, and
 /// its cause goes to the log.
 fn playlist(url: &str) -> Result<String, String> {
+    fetch_text(url).map_err(|e| if e == host::TOO_LARGE { too_large_playlist() } else { e })
+}
+
+/// Downloads `url` as text for the playlist or the Xtream API. [`host::TOO_LARGE`] and
+/// [`host::BUDGET_SPENT`] come back unchanged, for the caller to say in its own words; any other
+/// failure names the server and what to check.
+fn fetch_text(url: &str) -> Result<String, String> {
     let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
         sdk::warn!("{e}");
-        if e == host::TOO_LARGE { too_large_playlist() } else { playlist_error(url, None) }
+        if e == host::TOO_LARGE || e == host::BUDGET_SPENT { e } else { playlist_error(url, None) }
     })?;
     if !r.ok() {
         return Err(playlist_error(url, Some(r.status)));
@@ -312,7 +319,7 @@ pub fn xtream_account(playlist_url: &str) -> Option<Xtream> {
 /// at a time. A group that does not answer is left out and the others still show. Also returns
 /// how many channels `keep` lets through before `limit`.
 fn xtream_channels(account: &Xtream, keep: &Keep, limit: usize) -> Result<(Vec<Channel>, usize), String> {
-    let groups: Vec<XtreamGroup> = fetch_list(&account.api("get_live_categories", ""))?;
+    let groups: Vec<XtreamGroup> = fetch_list(&account.api("get_live_categories", "")).map_err(|e| if e == host::TOO_LARGE { too_large_playlist() } else { e })?;
     let chosen = keep.pick_groups(groups.iter().filter_map(|g| g.name()));
     let wanted: Vec<&XtreamGroup> = groups.iter().filter(|g| g.name().is_some_and(|n| chosen.contains(&n.to_lowercase()))).collect();
     if wanted.len() > XTREAM_GROUPS {
@@ -328,7 +335,13 @@ fn xtream_channels(account: &Xtream, keep: &Keep, limit: usize) -> Result<(Vec<C
             Ok(streams) => streams,
             Err(e) if e == host::BUDGET_SPENT => {
                 sdk::warn!("the refresh ran out of fetches before the group {name}; the groups after it wait for the next refresh");
+                failed.get_or_insert(e);
                 break;
+            }
+            Err(e) if e == host::TOO_LARGE => {
+                sdk::warn!("the group {name} is over 8 MB");
+                failed = Some(t!("The group \"{group}\" is too large to read. Choose smaller groups in the plugin's settings.", group = name));
+                continue;
             }
             Err(e) => {
                 sdk::warn!("the group {name} did not answer: {e}");
@@ -422,23 +435,10 @@ fn text(value: &Value) -> Option<String> {
 }
 
 /// Fetches one of an Xtream provider's lists. A provider that turns the account away answers with
-/// an object, not a list, and that reads as a refusal. A spent fetch budget comes back as
-/// [`host::BUDGET_SPENT`], so a caller can tell it from a server that did not answer.
+/// an object, not a list, and that reads as a refusal. A spent fetch budget or a list over 8 MB
+/// comes back as [`host::BUDGET_SPENT`] or [`host::TOO_LARGE`], as [`fetch_text`] gives them.
 fn fetch_list<T: serde::de::DeserializeOwned>(url: &str) -> Result<Vec<T>, String> {
-    let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
-        sdk::warn!("{e}");
-        if e == host::BUDGET_SPENT {
-            e
-        } else if e == host::TOO_LARGE {
-            too_large_playlist()
-        } else {
-            playlist_error(url, None)
-        }
-    })?;
-    if !r.ok() {
-        return Err(playlist_error(url, Some(r.status)));
-    }
-    let body = if r.body_base64.is_some() { String::from_utf8_lossy(&sdk::body_bytes(r)).into_owned() } else { r.body };
+    let body = fetch_text(url)?;
     match serde_json::from_str::<Vec<T>>(&body) {
         Ok(list) => Ok(list),
         Err(_) if body.trim_start().starts_with('{') => {
@@ -1616,6 +1616,16 @@ http://s/3
             .answer("http://tv.example/xmltv.php?username=u1&password=p1", "<tv></tv>");
         let items = refreshed().unwrap();
         assert_eq!(items.iter().filter(|i| i.kind == ItemKind::Channel).map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Cine Uno"]);
+    }
+
+    #[test]
+    fn a_group_too_large_to_read_says_to_choose_smaller_ones() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM)
+            .set("group", "la| colombia")
+            .answer(&format!("{XTREAM_API}&action=get_live_categories"), XTREAM_GROUPS_ANSWER)
+            .fail("GET", &format!("{XTREAM_API}&action=get_live_streams&category_id=33"), host::TOO_LARGE);
+        assert_eq!(refreshed().unwrap_err(), "The group \"LA| COLOMBIA\" is too large to read. Choose smaller groups in the plugin's settings.");
     }
 
     #[test]

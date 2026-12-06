@@ -30,6 +30,7 @@ msgstr "Adresse des TV-Programms (XMLTV)"
 msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
 msgstr "Lass das Feld leer, dann gilt das TV-Programm, das die Playlist nennt, oder das eines Xtream-Anbieters. XMLTV geht unkomprimiert oder als .gz."
 
+#. added after the error of a playlist that did not arrive. {setting} is the name of the groups setting.
 #: src/lib.rs
 msgid "Only these groups"
 msgstr "Nur diese Gruppen"
@@ -51,10 +52,10 @@ msgstr "Einer pro Zeile. Ein Sender bleibt, wenn sein Name einen davon enthält,
 msgid "playlist address"
 msgstr "Playlist-Adresse"
 
-#. added after the error of a playlist that did not arrive. "Only these groups" is the setting's name.
+#. added after the error of a playlist that did not arrive. {setting} is the name of the groups setting.
 #: src/lib.rs
-msgid "Name groups in \"Only these groups\" to read the channels through the provider's API instead."
-msgstr "Nenne Gruppen unter „Only these groups“, um die Sender stattdessen über die API des Anbieters zu lesen."
+msgid "Name groups in \"{setting}\" to read the channels through the provider's API instead."
+msgstr "Nenne Gruppen unter „{setting}“, um die Sender stattdessen über die API des Anbieters zu lesen."
 
 #: src/lib.rs
 msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
@@ -79,6 +80,10 @@ msgstr "Der Playlist-Server unter {host} hat mit Fehler {status} geantwortet. Pr
 #: src/lib.rs
 msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
 msgstr "Der Playlist-Server unter {host} hat nicht geantwortet. Prüfe die Playlist-Adresse und versuche es dann erneut."
+
+#: src/lib.rs
+msgid "The group \"{group}\" is too large to read. Choose smaller groups in the plugin's settings."
+msgstr "Die Gruppe „{group}“ ist zu groß zum Lesen. Wähle kleinere Gruppen in den Plugin-Einstellungen."
 
 #. the name shown for a playlist channel that has none. {number} is its place in the playlist.
 #: src/lib.rs
