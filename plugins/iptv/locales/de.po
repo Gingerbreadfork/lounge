@@ -19,8 +19,8 @@ msgid "Playlist address (M3U)"
 msgstr "Playlist-Adresse (M3U)"
 
 #: src/lib.rs
-msgid "The .m3u or .m3u8 playlist your provider gave you. An Xtream address, the one with get.php, is read through the provider's API, one group at a time."
-msgstr "Die .m3u- oder .m3u8-Playlist deines Anbieters. Eine Xtream-Adresse, die mit get.php, wird über die API des Anbieters gelesen, eine Gruppe nach der anderen."
+msgid "The .m3u or .m3u8 playlist your provider gave you. With an Xtream address, the one with get.php, and groups chosen below, the channels are read through the provider's API, one group at a time."
+msgstr "Die .m3u- oder .m3u8-Playlist deines Anbieters. Mit einer Xtream-Adresse, der mit get.php, und unten gewählten Gruppen werden die Sender über die API des Anbieters gelesen, eine Gruppe nach der anderen."
 
 #: src/lib.rs
 msgid "Guide address (XMLTV)"
@@ -35,8 +35,8 @@ msgid "Only these groups"
 msgstr "Nur diese Gruppen"
 
 #: src/lib.rs
-msgid "Shows only the channels in these groups, separated by commas, for very large playlists. A name that matches no group whole picks every group whose name holds it."
-msgstr "Zeigt nur die Sender dieser Gruppen, durch Kommas getrennt, für sehr große Playlists. Ein Name, der keiner Gruppe ganz entspricht, wählt jede Gruppe, deren Name ihn enthält."
+msgid "Shows only the channels in these groups, separated by commas, for very large playlists. A name that matches no group whole picks every group whose name holds it. A group whose name has a comma must be alone here."
+msgstr "Zeigt nur die Sender dieser Gruppen, durch Kommas getrennt, für sehr große Playlists. Ein Name, der keiner Gruppe ganz entspricht, wählt jede Gruppe, deren Name ihn enthält. Eine Gruppe mit einem Komma im Namen muss hier allein stehen."
 
 #: src/lib.rs
 msgid "Only these channels"
@@ -50,6 +50,11 @@ msgstr "Einer pro Zeile. Ein Sender bleibt, wenn sein Name einen davon enthält,
 #: src/lib.rs
 msgid "playlist address"
 msgstr "Playlist-Adresse"
+
+#. added after the error of a playlist that did not arrive. "Only these groups" is the setting's name.
+#: src/lib.rs
+msgid "Name groups in \"Only these groups\" to read the channels through the provider's API instead."
+msgstr "Nenne Gruppen unter „Only these groups“, um die Sender stattdessen über die API des Anbieters zu lesen."
 
 #: src/lib.rs
 msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
@@ -83,7 +88,3 @@ msgstr "Sender {number}"
 #: src/lib.rs
 msgid "The Xtream server at {host} turned the account away. Check the user name and password in the playlist address."
 msgstr "Der Xtream-Server unter {host} hat das Konto abgelehnt. Prüfe Benutzername und Passwort in der Playlist-Adresse."
-
-#: src/lib.rs
-msgid "The provider has too many channels to read at once. Choose groups in the plugin's settings, such as: {groups}"
-msgstr "Der Anbieter hat zu viele Sender, um sie auf einmal zu lesen. Wähle Gruppen in den Plugin-Einstellungen, zum Beispiel: {groups}"

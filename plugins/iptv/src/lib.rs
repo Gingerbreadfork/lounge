@@ -45,9 +45,9 @@ impl sdk::Plugin for Iptv {
             refresh_seconds: 0,
             rows: Vec::new(),
             settings: vec![
-                SettingSpec { key: "playlist_url".into(), label: t!("Playlist address (M3U)"), kind: SettingKind::SecretUrl, required: true, help: Some(t!("The .m3u or .m3u8 playlist your provider gave you. An Xtream address, the one with get.php, is read through the provider's API, one group at a time.")), default: None, ..Default::default() },
+                SettingSpec { key: "playlist_url".into(), label: t!("Playlist address (M3U)"), kind: SettingKind::SecretUrl, required: true, help: Some(t!("The .m3u or .m3u8 playlist your provider gave you. With an Xtream address, the one with get.php, and groups chosen below, the channels are read through the provider's API, one group at a time.")), default: None, ..Default::default() },
                 SettingSpec { key: "epg_url".into(), label: t!("Guide address (XMLTV)"), kind: SettingKind::SecretUrl, required: false, help: Some(t!("Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work.")), default: None, ..Default::default() },
-                SettingSpec { key: "group".into(), label: t!("Only these groups"), kind: SettingKind::Text, required: false, help: Some(t!("Shows only the channels in these groups, separated by commas, for very large playlists. A name that matches no group whole picks every group whose name holds it.")), default: None, ..Default::default() },
+                SettingSpec { key: "group".into(), label: t!("Only these groups"), kind: SettingKind::Text, required: false, help: Some(t!("Shows only the channels in these groups, separated by commas, for very large playlists. A name that matches no group whole picks every group whose name holds it. A group whose name has a comma must be alone here.")), default: None, ..Default::default() },
                 SettingSpec { key: "channels".into(), label: t!("Only these channels"), kind: SettingKind::List, required: false, help: Some(t!("One per line. A channel stays when its name holds one of these, whatever the case, spaces and signs, so \"bein sports 1\" keeps \"VIP: BEIN SPORTS 1 HD\".")), default: None, ..Default::default() },
             ],
             homepage: None,
@@ -67,13 +67,20 @@ impl sdk::Plugin for Iptv {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let playlist_url = host::secret("playlist_url").filter(|v| !v.trim().is_empty()).ok_or_else(|| sdk::not_set(&t!("playlist address")))?;
         let keep = Keep::new(host::setting("group").as_deref(), host::setting("channels").as_deref());
-        let (channels, total, named_guide) = match xtream_account(&playlist_url) {
+        // An Xtream provider is read group by group through its API, and only with groups named:
+        // a whole provider's list can be too large to read, and the playlist still serves then.
+        let account = xtream_account(&playlist_url);
+        let (channels, total, named_guide) = match account.as_ref().filter(|_| keep.group.is_some()) {
             Some(account) => {
-                let (channels, total) = xtream_channels(&account, &keep, sdk::MAX_ITEMS)?;
+                let (channels, total) = xtream_channels(account, &keep, sdk::MAX_ITEMS)?;
                 (channels, total, None)
             }
             None => {
-                let text = playlist(&playlist_url)?;
+                let text = playlist(&playlist_url).map_err(|e| match account {
+                    // Translators: added after the error of a playlist that did not arrive. "Only these groups" is the setting's name.
+                    Some(_) => format!("{e} {}", t!("Name groups in \"Only these groups\" to read the channels through the provider's API instead.")),
+                    None => e,
+                })?;
                 let (channels, total) = parse_m3u_kept(&text, &keep, sdk::MAX_ITEMS);
                 (channels, total, guide_in_header(&text))
             }
@@ -86,7 +93,7 @@ impl sdk::Plugin for Iptv {
             });
         }
         if total > channels.len() {
-            sdk::warn!("the playlist has {total} channels and the TV shows the first {}; choose a group in the settings to see others", channels.len());
+            sdk::warn!("the playlist has {total} channels and the TV shows the first {}; choose groups or channel names in the settings to see others", channels.len());
         }
         sdk::info!("{} channels in playlist", channels.len());
 
@@ -302,32 +309,35 @@ pub fn xtream_account(playlist_url: &str) -> Option<Xtream> {
 }
 
 /// The channels an Xtream provider has in the groups `keep` names, read through its API one group
-/// at a time; with no group named, the whole list in one answer, which a large provider's may not
-/// fit. Also returns how many channels `keep` lets through before `limit`.
+/// at a time. A group that does not answer is left out and the others still show. Also returns
+/// how many channels `keep` lets through before `limit`.
 fn xtream_channels(account: &Xtream, keep: &Keep, limit: usize) -> Result<(Vec<Channel>, usize), String> {
-    let groups = xtream_groups(&fetch_list(&account.api("get_live_categories", ""))?);
-    let chosen = keep.pick_groups(groups.iter().map(|(_, name)| name.as_str()));
-    let mut streams = Vec::new();
-    if keep.group.is_none() {
-        let all = fetch_list(&account.api("get_live_streams", "")).map_err(|e| if e == too_large_playlist() { too_many_xtream_channels(&groups) } else { e })?;
-        streams.push((None, all));
-    } else {
-        let wanted: Vec<&(String, String)> = groups.iter().filter(|(_, name)| chosen.contains(&name.to_lowercase())).collect();
-        if wanted.len() > XTREAM_GROUPS {
-            sdk::warn!("{} groups match the settings and the TV reads the first {XTREAM_GROUPS}", wanted.len());
-        }
-        for (id, name) in wanted.into_iter().take(XTREAM_GROUPS) {
-            streams.push((Some(name.clone()), fetch_list(&account.api("get_live_streams", &format!("&category_id={id}")))?));
-        }
+    let groups: Vec<XtreamGroup> = fetch_list(&account.api("get_live_categories", ""))?;
+    let chosen = keep.pick_groups(groups.iter().filter_map(|g| g.name()));
+    let wanted: Vec<&XtreamGroup> = groups.iter().filter(|g| g.name().is_some_and(|n| chosen.contains(&n.to_lowercase()))).collect();
+    if wanted.len() > XTREAM_GROUPS {
+        sdk::warn!("{} groups match the settings and the TV reads the first {XTREAM_GROUPS}", wanted.len());
     }
-    let names: HashMap<&str, &str> = groups.iter().map(|(id, name)| (id.as_str(), name.as_str())).collect();
     let mut ids = Ids::default();
     let mut out = Vec::new();
     let mut total = 0;
-    for (group, list) in &streams {
-        for stream in list {
-            let group = group.clone().or_else(|| text(&stream["category_id"]).and_then(|id| names.get(id.as_str()).map(|n| n.to_string())));
-            let Some(channel) = xtream_channel(account, stream, group, &mut ids) else { continue };
+    let mut failed = None;
+    for group in wanted.into_iter().take(XTREAM_GROUPS) {
+        let (Some(id), Some(name)) = (text(&group.category_id), group.name()) else { continue };
+        let streams: Vec<XtreamStream> = match fetch_list(&account.api("get_live_streams", &format!("&category_id={id}"))) {
+            Ok(streams) => streams,
+            Err(e) if e == host::BUDGET_SPENT => {
+                sdk::warn!("the refresh ran out of fetches before the group {name}; the groups after it wait for the next refresh");
+                break;
+            }
+            Err(e) => {
+                sdk::warn!("the group {name} did not answer: {e}");
+                failed = Some(e);
+                continue;
+            }
+        };
+        for stream in &streams {
+            let Some(channel) = xtream_channel(account, stream, Some(name.to_string()), &mut ids) else { continue };
             if !keep.keeps_name(&channel.name) {
                 continue;
             }
@@ -337,20 +347,51 @@ fn xtream_channels(account: &Xtream, keep: &Keep, limit: usize) -> Result<(Vec<C
             }
         }
     }
-    Ok((out, total))
+    match failed {
+        Some(e) if out.is_empty() => Err(e),
+        _ => Ok((out, total)),
+    }
 }
 
-/// The groups in a `get_live_categories` answer, as id and name.
-fn xtream_groups(list: &[Value]) -> Vec<(String, String)> {
-    list.iter().filter_map(|g| Some((text(&g["category_id"])?, text(&g["category_name"])?))).collect()
+/// One group of a `get_live_categories` answer. Providers write ids as strings or numbers.
+#[derive(serde::Deserialize)]
+struct XtreamGroup {
+    #[serde(default)]
+    category_id: Value,
+    #[serde(default)]
+    category_name: Value,
+}
+
+impl XtreamGroup {
+    fn name(&self) -> Option<&str> {
+        self.category_name.as_str().map(str::trim).filter(|n| !n.is_empty())
+    }
+}
+
+/// One entry of a `get_live_streams` answer, keeping only the fields a channel needs, so a long
+/// answer costs little memory.
+#[derive(serde::Deserialize)]
+struct XtreamStream {
+    #[serde(default)]
+    stream_id: Value,
+    #[serde(default)]
+    name: Value,
+    #[serde(default)]
+    num: Value,
+    #[serde(default)]
+    epg_channel_id: Value,
+    #[serde(default)]
+    stream_icon: Value,
+    #[serde(default)]
+    stream_type: Value,
 }
 
 /// One entry of a `get_live_streams` answer as a channel, or `None` for one with no stream id.
-fn xtream_channel(account: &Xtream, stream: &Value, group: Option<String>, ids: &mut Ids) -> Option<Channel> {
-    let stream_id = text(&stream["stream_id"])?;
+fn xtream_channel(account: &Xtream, stream: &XtreamStream, group: Option<String>, ids: &mut Ids) -> Option<Channel> {
+    let stream_id = text(&stream.stream_id)?;
     ids.index += 1;
-    let given = text(&stream["name"]);
-    let tvg_id = text(&stream["epg_channel_id"]);
+    let given = text(&stream.name);
+    let tvg_id = text(&stream.epg_channel_id);
     let url = account.stream(&stream_id);
     let base = tvg_id.clone().or_else(|| given.as_deref().map(slug).filter(|s| !s.is_empty())).unwrap_or_else(|| url_hash(&url));
     // Translators: the name shown for a playlist channel that has none. {number} is its place in the playlist.
@@ -360,12 +401,12 @@ fn xtream_channel(account: &Xtream, stream: &Value, group: Option<String>, ids: 
         tvg_id,
         tvg_name: None,
         name,
-        number: text(&stream["num"]).or_else(|| Some(ids.index.to_string())),
-        logo: text(&stream["stream_icon"]).filter(|s| s.starts_with("http")),
+        number: text(&stream.num).or_else(|| Some(ids.index.to_string())),
+        logo: text(&stream.stream_icon).filter(|s| s.starts_with("http")),
         group,
         url,
         headers: BTreeMap::new(),
-        radio: text(&stream["stream_type"]).is_some_and(|t| t == "radio_streams"),
+        radio: text(&stream.stream_type).is_some_and(|t| t == "radio_streams"),
     })
 }
 
@@ -381,27 +422,35 @@ fn text(value: &Value) -> Option<String> {
 }
 
 /// Fetches one of an Xtream provider's lists. A provider that turns the account away answers with
-/// an object, not a list, and that reads as a refusal.
-fn fetch_list(url: &str) -> Result<Vec<Value>, String> {
-    let body = playlist(url)?;
-    match serde_json::from_str::<Value>(&body) {
-        Ok(Value::Array(list)) => Ok(list),
-        Ok(_) => {
+/// an object, not a list, and that reads as a refusal. A spent fetch budget comes back as
+/// [`host::BUDGET_SPENT`], so a caller can tell it from a server that did not answer.
+fn fetch_list<T: serde::de::DeserializeOwned>(url: &str) -> Result<Vec<T>, String> {
+    let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
+        sdk::warn!("{e}");
+        if e == host::BUDGET_SPENT {
+            e
+        } else if e == host::TOO_LARGE {
+            too_large_playlist()
+        } else {
+            playlist_error(url, None)
+        }
+    })?;
+    if !r.ok() {
+        return Err(playlist_error(url, Some(r.status)));
+    }
+    let body = if r.body_base64.is_some() { String::from_utf8_lossy(&sdk::body_bytes(r)).into_owned() } else { r.body };
+    match serde_json::from_str::<Vec<T>>(&body) {
+        Ok(list) => Ok(list),
+        Err(_) if body.trim_start().starts_with('{') => {
             let at = sdk::address(url);
             let host = at.split(['/', '?']).next().unwrap_or_default();
             Err(t!("The Xtream server at {host} turned the account away. Check the user name and password in the playlist address.", host = host))
         }
         Err(e) => {
-            sdk::warn!("the Xtream answer is not JSON: {e}");
+            sdk::warn!("the Xtream answer is not a list: {e}");
             Err(playlist_error(url, None))
         }
     }
-}
-
-/// The error for an Xtream list too large to read whole, with a few of its groups to choose from.
-fn too_many_xtream_channels(groups: &[(String, String)]) -> String {
-    let some: Vec<&str> = groups.iter().take(5).map(|(_, name)| name.as_str()).collect();
-    t!("The provider has too many channels to read at once. Choose groups in the plugin's settings, such as: {groups}", groups = some.join(", "))
 }
 
 /// The ids already given to channels, so a refresh hands each one out once.
@@ -455,12 +504,22 @@ impl Keep {
         chosen
     }
 
+    /// Whether a channel of this name stays. A wanted name that ends in a digit must not run on
+    /// into another digit in the name as written, so "bein sports 1" keeps "beIN Sports 1 HD" and
+    /// not "beIN Sports 10", and "ligue 1+" still keeps "Ligue 1+ 2".
     pub fn keeps_name(&self, name: &str) -> bool {
         if self.names.is_empty() {
             return true;
         }
-        let name = folded(name);
-        self.names.iter().any(|n| name.contains(n.as_str()))
+        // The name folded as `folded` does it, each letter with where its source ends in `name`.
+        let letters: Vec<(char, usize)> = name.char_indices().flat_map(|(i, c)| c.to_lowercase().map(move |l| (l, i + c.len_utf8()))).filter(|(c, _)| c.is_alphanumeric()).collect();
+        self.names.iter().any(|wanted| {
+            let wanted: Vec<char> = wanted.chars().collect();
+            let numbered = wanted.last().is_some_and(|c| c.is_ascii_digit());
+            letters.windows(wanted.len()).any(|run| {
+                run.iter().map(|(c, _)| *c).eq(wanted.iter().copied()) && !(numbered && name[run[run.len() - 1].1..].starts_with(|c: char| c.is_ascii_digit()))
+            })
+        })
     }
 }
 
@@ -1501,11 +1560,9 @@ http://s/3
 
     #[test]
     fn xtream_streams_become_channels() {
-        // Shaped like a real provider's answers: ids as numbers or strings, empty guide ids.
-        let groups = xtream_groups(&serde_json::from_str::<Vec<Value>>(r#"[{"category_id":"33","category_name":"LA| COLOMBIA","parent_id":0},{"category_id":7,"category_name":"FR| SPORT"}]"#).unwrap());
-        assert_eq!(groups, vec![("33".to_string(), "LA| COLOMBIA".to_string()), ("7".to_string(), "FR| SPORT".to_string())]);
-        let list: Vec<Value> = serde_json::from_str(
-            r#"[{"num":45887,"name":"CO: WIN SPORTS","stream_type":"live","stream_id":609347,"stream_icon":"http://logos.example/1.png","epg_channel_id":"","category_id":"33"},
+        // Shaped like a real provider's answer: ids as numbers or strings, empty guide ids.
+        let list: Vec<XtreamStream> = serde_json::from_str(
+            r#"[{"num":45887,"name":"CO: WIN SPORTS","stream_type":"live","stream_id":609347,"stream_icon":"http://logos.example/1.png","epg_channel_id":"","category_id":"33","added":"1698666836","category_ids":[33]},
                 {"num":"45888","name":"CO: WIN SPORTS","stream_type":"live","stream_id":"609348","stream_icon":"","epg_channel_id":"win.co","category_id":"33"},
                 {"num":1,"name":"Radio Uno","stream_type":"radio_streams","stream_id":5,"category_id":"33"},
                 {"name":"No id","stream_type":"live"}]"#,
@@ -1520,6 +1577,70 @@ http://s/3
         assert_eq!(channels[0].group.as_deref(), Some("LA| COLOMBIA"));
         assert_eq!((channels[1].id.as_str(), channels[1].tvg_id.as_deref(), channels[1].logo.as_deref()), ("win.co", Some("win.co"), None));
         assert!(channels[2].radio);
+    }
+
+    const XTREAM: &str = "http://tv.example/get.php?username=u1&password=p1";
+    const XTREAM_API: &str = "http://tv.example/player_api.php?username=u1&password=p1";
+    const XTREAM_GROUPS_ANSWER: &str = r#"[{"category_id":"33","category_name":"LA| COLOMBIA","parent_id":0},{"category_id":7,"category_name":"FR| FRANCE SPORT ⱽᴵᴾ ᴿᴬᵂ"},{"category_id":"9","category_name":"FR| CINEMA"}]"#;
+
+    fn refreshed() -> Result<Vec<Item>, String> {
+        <Iptv as sdk::Plugin>::refresh(&RefreshContext::default())
+    }
+
+    #[test]
+    fn named_groups_of_an_xtream_provider_are_read_one_at_a_time() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM)
+            .set("group", "la| colombia, france sport")
+            .set("channels", "win sports\nbein sports 1")
+            .answer(&format!("{XTREAM_API}&action=get_live_categories"), XTREAM_GROUPS_ANSWER)
+            .answer(&format!("{XTREAM_API}&action=get_live_streams&category_id=33"), r#"[{"name":"CO: WIN SPORTS","stream_id":1},{"name":"CO: CARACOL","stream_id":2}]"#)
+            .answer(&format!("{XTREAM_API}&action=get_live_streams&category_id=7"), r#"[{"name":"VIP: BEIN SPORTS 1 ᴿᴬᵂ","stream_id":3},{"name":"VIP: BEIN SPORTS 10","stream_id":4}]"#)
+            .answer("http://tv.example/xmltv.php?username=u1&password=p1", "<tv></tv>");
+        let items = refreshed().unwrap();
+        let titles: Vec<&str> = items.iter().filter(|i| i.kind == ItemKind::Channel).map(|i| i.title.as_str()).collect();
+        assert_eq!(titles, ["CO: WIN SPORTS", "VIP: BEIN SPORTS 1 ᴿᴬᵂ"]);
+        let urls: Vec<String> = tv.requests().iter().map(|r| r.url.clone()).collect();
+        assert!(!urls.iter().any(|u| u.contains("category_id=9")), "{urls:?}");
+        assert_eq!(urls.last().map(String::as_str), Some("http://tv.example/xmltv.php?username=u1&password=p1"));
+    }
+
+    #[test]
+    fn a_group_that_fails_leaves_the_others_on_screen() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM)
+            .set("group", "la| colombia, fr| cinema")
+            .answer(&format!("{XTREAM_API}&action=get_live_categories"), XTREAM_GROUPS_ANSWER)
+            .fail("GET", &format!("{XTREAM_API}&action=get_live_streams&category_id=33"), "The server didn't answer.")
+            .answer(&format!("{XTREAM_API}&action=get_live_streams&category_id=9"), r#"[{"name":"Cine Uno","stream_id":8}]"#)
+            .answer("http://tv.example/xmltv.php?username=u1&password=p1", "<tv></tv>");
+        let items = refreshed().unwrap();
+        assert_eq!(items.iter().filter(|i| i.kind == ItemKind::Channel).map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Cine Uno"]);
+    }
+
+    #[test]
+    fn an_xtream_provider_that_turns_the_account_away_says_so() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM).set("group", "la| colombia").answer(&format!("{XTREAM_API}&action=get_live_categories"), r#"{"user_info":{"auth":0}}"#);
+        assert_eq!(refreshed().unwrap_err(), "The Xtream server at tv.example turned the account away. Check the user name and password in the playlist address.");
+    }
+
+    #[test]
+    fn an_xtream_address_with_no_group_still_reads_the_playlist() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM).answer(XTREAM, "#EXTM3U\n#EXTINF:-1 group-title=\"News\",One\nhttp://s/1\n").answer("http://tv.example/xmltv.php?username=u1&password=p1", "<tv></tv>");
+        let items = refreshed().unwrap();
+        assert_eq!(items.iter().filter(|i| i.kind == ItemKind::Channel).count(), 1);
+        assert_eq!(tv.requests()[0].url, XTREAM);
+    }
+
+    #[test]
+    fn an_xtream_playlist_that_fails_points_to_the_groups() {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", XTREAM).answer_with("GET", XTREAM, sdk::HttpResponse { status: 884, ..Default::default() });
+        let error = refreshed().unwrap_err();
+        assert!(error.starts_with("The playlist server at tv.example answered with error 884."), "{error}");
+        assert!(error.ends_with("Name groups in \"Only these groups\" to read the channels through the provider's API instead."), "{error}");
     }
 
     #[test]
@@ -1545,6 +1666,10 @@ http://s/3
         assert!(keep.keeps_name("VIP: BEIN SPORTS 1 ᴿᴬᵂ"));
         assert!(keep.keeps_name("CO: WIN SPORTS PLUS HD"));
         assert!(!keep.keeps_name("VIP: BEIN SPORTS 2 ᴿᴬᵂ"));
+        assert!(!keep.keeps_name("VIP: BEIN SPORTS 10"));
+        assert!(keep.keeps_name("CO: WIN SPORTS 2"));
+        assert!(Keep::new(None, Some("ligue 1+")).keeps_name("VIP: LIGUE 1+ 10 ᴿᴬᵂ"));
+        assert!(!Keep::new(None, Some("ligue 1")).keeps_name("Ligue 12"));
         assert!(Keep::new(None, Some("\n")).keeps_name("anything"));
         let m3u = "#EXTM3U\n#EXTINF:-1 group-title=\"Sport\",beIN Sports 1\nhttp://s/1\n#EXTINF:-1 group-title=\"Sport\",Eurosport\nhttp://s/2\n#EXTINF:-1 group-title=\"News\",beIN Sports 1 News\nhttp://s/3\n";
         let (channels, total) = parse_m3u_kept(m3u, &Keep::new(Some("sport"), Some("bein sports")), 10);
