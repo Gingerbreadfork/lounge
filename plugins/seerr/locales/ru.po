@@ -1,0 +1,205 @@
+# Lounge, seerr: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Seerr didn't accept the API key. Check it in the plugin's settings."
+msgstr "Seerr не принял API-ключ. Проверьте его в настройках плагина."
+
+#: src/lib.rs
+msgid "To request from here, turn on \"Request titles from the TV\" in the plugin's settings."
+msgstr "Чтобы запрашивать отсюда, включите «Запросы с телевизора» в настройках плагина."
+
+#: src/lib.rs
+msgid "This title is on Seerr's blocklist, so it can't be requested."
+msgstr "Этот фильм в чёрном списке Seerr, запросить его нельзя."
+
+#: src/lib.rs
+msgid "Seerr no longer knows this title."
+msgstr "Seerr больше не знает этот фильм."
+
+#: src/lib.rs
+msgid "What has been requested and is on its way, and what has just become available, from Seerr, Jellyseerr or Overseerr."
+msgstr "Что запрошено и уже в пути и что только что стало доступно — из Seerr, Jellyseerr или Overseerr."
+
+#: src/lib.rs
+msgid "Requested on Seerr"
+msgstr "Запрошено в Seerr"
+
+#: src/lib.rs
+msgid "Now available on Seerr"
+msgstr "Уже доступно в Seerr"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:5055"
+msgstr "Например, http://192.168.0.10:5055"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API-ключ"
+
+#. "Settings, General" is where the key is in Seerr's own menus. The phone companion is Lounge's page on a phone.
+#: src/lib.rs
+msgid "In Seerr, Jellyseerr or Overseerr under Settings, General. It is easiest pasted from the phone companion."
+msgstr "В Seerr, Jellyseerr или Overseerr в разделе Settings → General. Удобнее всего вставить его через Lounge на телефоне."
+
+#: src/lib.rs
+msgid "Request titles from the TV"
+msgstr "Запросы с телевизора"
+
+#. the API key acts as Seerr's administrator, whose requests need no approval.
+#: src/lib.rs
+msgid "Anyone at the TV can then ask the server for a film or show, and Seerr approves it at once as the administrator's own request."
+msgstr "Тогда любой у телевизора сможет попросить у сервера фильм или сериал, и Seerr сразу одобрит это как запрос администратора."
+
+#: src/lib.rs
+msgid "Every season of this show is already there or asked for."
+msgstr "Все сезоны этого сериала уже есть или запрошены."
+
+#: src/lib.rs
+msgid "Someone has already asked for this film."
+msgstr "Этот фильм уже кто-то запросил."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "API key"
+msgstr "API-ключ"
+
+#. "Enable CSRF Protection" is the setting as Seerr's own menus name it, under "Settings, Network", or "Settings, General" on servers without a Network page. Use the names Seerr shows in your language.
+#: src/lib.rs
+msgid "Seerr refuses requests from the TV while \"Enable CSRF Protection\" is on. Turn it off under Settings, Network, or Settings, General where there is no Network."
+msgstr "Seerr не принимает запросы с телевизора, пока включено Enable CSRF Protection. Выключите его в Settings → Network или в Settings → General, если раздела Network нет."
+
+#: src/lib.rs
+msgid "Seerr's limit on requests has been reached. Raise it under Users in Seerr, or try again later."
+msgstr "Достигнут лимит запросов Seerr. Увеличьте его в разделе Users в Seerr или повторите позже."
+
+#: src/lib.rs
+msgid "The Seerr user behind the API key may not request this. Allow it under Users in Seerr."
+msgstr "Пользователю Seerr, которому принадлежит API-ключ, нельзя это запрашивать. Разрешите в разделе Users в Seerr."
+
+#. the one season of a show that was requested, by its number.
+#: src/lib.rs
+msgid "Season {number}"
+msgstr "Сезон {number}"
+
+#. how many seasons of a show were requested, always two or more.
+#: src/lib.rs
+msgid "{n} season"
+msgid_plural "{n} seasons"
+msgstr[0] "{n} сезон"
+msgstr[1] "{n} сезона"
+msgstr[2] "{n} сезонов"
+
+#. after a comma, as in "2008, requested by sam". {name} may be several names, as in "sam and alex".
+#: src/lib.rs
+msgid "requested by {name}"
+msgstr "запросил(а) {name}"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Already requested"
+msgstr "Уже запрошено"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Not requested yet"
+msgstr "Ещё не запрошено"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Request this show"
+msgstr "Запросить сериал"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Yes, request every season"
+msgstr "Да, запросить все сезоны"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Request this film"
+msgstr "Запросить фильм"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Yes, request this film"
+msgstr "Да, запросить фильм"
+
+#. the state of a request for a film or a show, at the start of the line under its title.
+#: src/lib.rs
+msgid "Waiting for approval"
+msgstr "Ждёт одобрения"
+
+#. the same state after a comma, as in "Season 1, waiting for approval".
+#: src/lib.rs
+msgid "waiting for approval"
+msgstr "ждёт одобрения"
+
+#: src/lib.rs
+msgid "The request failed"
+msgstr "Запрос не удался"
+
+#. after a comma, as in "Season 1, the request failed".
+#: src/lib.rs
+msgid "the request failed"
+msgstr "запрос не удался"
+
+#. {percent} is how much of the download is done, as in "Downloading, 40%".
+#: src/lib.rs
+msgid "Downloading, {percent}%"
+msgstr "Загрузка, {percent}%"
+
+#. after a comma, as in "2 seasons, downloading, 40%".
+#: src/lib.rs
+msgid "downloading, {percent}%"
+msgstr "загрузка, {percent}%"
+
+#. some of the episodes or seasons asked for have arrived.
+#: src/lib.rs
+msgid "Partly available"
+msgstr "Доступно частично"
+
+#. after a comma, as in "2 seasons, partly available".
+#: src/lib.rs
+msgid "partly available"
+msgstr "доступно частично"
+
+#. the request is approved and what was asked for has not arrived yet.
+#: src/lib.rs
+msgid "On its way"
+msgstr "В пути"
+
+#. after a comma, as in "Season 1, on its way".
+#: src/lib.rs
+msgid "on its way"
+msgstr "в пути"
+
+#. {name} is the Seerr user who asked for the film or show.
+#: src/lib.rs
+msgid "Requested by {name}"
+msgstr "Запросил(а) {name}"
+
+#. the film or show is on the server, ready to watch.
+#: src/lib.rs
+msgid "Available to watch"
+msgstr "Можно смотреть"
+
+#. after a comma, as in "2008, available to watch".
+#: src/lib.rs
+msgid "available to watch"
+msgstr "можно смотреть"

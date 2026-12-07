@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">Телевизор слишком долго не отвечал. Повторите.</string>
+    <string name="backends_unreachable">Lounge не смог подключиться к отладке по USB. Проверьте, что она всё ещё включена в разделе «Для разработчиков», и повторите.</string>
+    <string name="backends_dropped">Связь с отладкой по USB прервалась. Повторите.</string>
+    <string name="backends_tls">Этот телевизор просит код подключения для беспроводной отладки, а расширенная настройка не умеет с ним работать. Включите вместо неё отладку по USB в разделе «Для разработчиков» и повторите.</string>
+    <string name="backends_not_this_tv">Ответила не служба отладки этого телевизора, поэтому Lounge не подключился. Перезапустите телевизор и повторите.</string>
+    <string name="backends_key_not_approved">Этот телевизор больше не доверяет Lounge. В настройках откройте «Расширенная настройка» и выберите «Подключить».</string>
+    <string name="backends_shizuku_not_allowed">Shizuku не дал разрешение Lounge. Откройте Shizuku, разрешите Lounge и повторите.</string>
+    <string name="backends_shizuku_not_running">Shizuku не смог это выполнить. Откройте Shizuku и проверьте, что он работает.</string>
+    <string name="power_setup_kids_hold_title">Не давать открывать другие приложения в детском режиме</string>
+    <string name="power_setup_kids_release_title">Снова разрешить приложения, закрытые детским режимом</string>
+</resources>

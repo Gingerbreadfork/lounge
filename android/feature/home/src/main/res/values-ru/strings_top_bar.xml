@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_bar_now_playing">Сейчас играет: %1$s</string>
+    <string name="top_bar_no_connection">Нет подключения</string>
+    <string name="top_bar_sound_through">Звук через %1$s</string>
+</resources>

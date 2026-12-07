@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Тушь</string>
+    <string name="shader_styles_ink_description">Свет сквозь тушь в воде</string>
+    <string name="shader_styles_current_name">Течение</string>
+    <string name="shader_styles_current_description">Медленная вода в складках под одним светом</string>
+    <string name="shader_styles_rain_name">Дождь</string>
+    <string name="shader_styles_rain_description">Окно ночью, капли бегут по стеклу</string>
+    <string name="shader_styles_smoke_name">Дым</string>
+    <string name="shader_styles_smoke_description">Струйки поднимаются и тают</string>
+    <string name="shader_styles_embers_name">Угли</string>
+    <string name="shader_styles_embers_description">Искры над догоревшим костром</string>
+    <string name="shader_styles_shallows_name">Мелководье</string>
+    <string name="shader_styles_shallows_description">Блики на дне бассейна</string>
+    <string name="shader_styles_lava_name">Лава</string>
+    <string name="shader_styles_lava_description">Лава-лампа, не спеша</string>
+    <string name="shader_styles_aurora_name">Сияние</string>
+    <string name="shader_styles_aurora_description">Северное сияние над холмами</string>
+    <string name="shader_styles_silk_name">Шёлк</string>
+    <string name="shader_styles_silk_description">Складки атласа под лампой</string>
+    <string name="shader_styles_curtain_name">Занавес</string>
+    <string name="shader_styles_curtain_description">Занавес перед спектаклем в свете рампы</string>
+    <string name="shader_styles_moonpath_name">Лунная дорожка</string>
+    <string name="shader_styles_moonpath_description">Ночное море и дорожка от луны</string>
+    <string name="shader_styles_city_name">Город</string>
+    <string name="shader_styles_city_description">Ночной город, размытый за стеклом</string>
+    <string name="shader_styles_record_name">Пластинка</string>
+    <string name="shader_styles_record_description">Пластинка крутится под лампой</string>
+    <string name="shader_styles_eclipse_name">Затмение</string>
+    <string name="shader_styles_eclipse_description">Солнце за луной и яркая бусина на краю</string>
+    <string name="shader_styles_gravity_name">Гравитация</string>
+    <string name="shader_styles_gravity_description">Чёрная дыра и свет, изогнутый вокруг неё</string>
+    <string name="shader_styles_orbit_name">Орбита</string>
+    <string name="shader_styles_orbit_description">Рассвет с орбиты над огнями ночной стороны</string>
+    <string name="shader_styles_tide_name">Прилив</string>
+    <string name="shader_styles_tide_description">Ночное море светится там, где разбивается волна</string>
+    <string name="shader_styles_lanterns_name">Фонарики</string>
+    <string name="shader_styles_lanterns_description">Бумажные фонарики над озером</string>
+    <string name="shader_styles_snow_name">Снег</string>
+    <string name="shader_styles_snow_description">Улица с фонарями под снегопадом</string>
+    <string name="shader_styles_local_description">Из папки заставок этого телевизора</string>
+    <string name="shader_styles_local_origin">Этот телевизор</string>
+</resources>

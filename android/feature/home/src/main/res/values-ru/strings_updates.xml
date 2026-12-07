@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Проверка…</string>
+    <string name="updates_word_available">Доступна %1$s</string>
+    <string name="updates_word_downloading">Загрузка…</string>
+    <string name="updates_word_ready">%1$s готова</string>
+    <string name="updates_word_installing">Установка…</string>
+    <string name="updates_word_problem">Ошибка</string>
+    <string name="updates_word_up_to_date">Актуально</string>
+    <string name="updates_word_manual">Вручную</string>
+    <string name="updates_title">Обновления</string>
+    <string name="updates_not_checked">Ещё не проверялось</string>
+    <string name="updates_checked_ago">Проверено %1$s</string>
+    <string name="updates_checked_never">Ни разу не проверялось</string>
+    <string name="updates_press_to_check">Нажмите, чтобы проверить</string>
+    <string name="updates_check_twice">Проверять дважды в день</string>
+    <string name="updates_get">Получить Lounge %1$s</string>
+    <string name="updates_download">Загрузить</string>
+    <string name="updates_downloading">Загрузка Lounge %1$s</string>
+    <string name="updates_percent">%1$d %%</string>
+    <string name="updates_install">Установить Lounge %1$s</string>
+    <string name="updates_confirm">Подтвердить</string>
+    <string name="updates_now">Сейчас</string>
+    <string name="updates_installing">Установка Lounge %1$s…</string>
+    <string name="updates_allow_install">Разрешить Lounge устанавливать обновления</string>
+    <string name="updates_install_hint">OK откроет список Android: включите там Lounge и нажмите «Назад»</string>
+    <string name="updates_whats_new">Что нового в %1$s</string>
+    <string name="updates_how_silent">Lounge проверяет свои выпуски на GitHub дважды в день. Обновления ставятся сами, пока вы в другом приложении, и Lounge возвращается в прежнем виде.</string>
+    <string name="updates_how_power_setup">Lounge проверяет свои выпуски на GitHub дважды в день. Расширенная настройка ставит обновления без вопросов, пока вы в другом приложении.</string>
+    <string name="updates_how_confirm">Lounge проверяет свои выпуски на GitHub дважды в день. Android попросит подтвердить это обновление, а Play Защита может предупредить, что не знает этого разработчика: выберите «Подробнее», затем «Всё равно установить». Следующие обновления будут ставиться сами.</string>
+    <string name="updates_how_needs_permission">Lounge проверяет свои выпуски на GitHub дважды в день. Android пока не разрешает Lounge устанавливать приложения. Чтобы разрешить, откройте в настройках телевизора «Приложения», затем «Специальный доступ», затем «Неизвестные приложения» или подключите расширенную настройку.</string>
+</resources>

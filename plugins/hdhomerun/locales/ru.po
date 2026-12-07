@@ -1,0 +1,52 @@
+# Lounge, hdhomerun: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Over-the-air channels and a guide from an HDHomeRun tuner on your network."
+msgstr "Эфирные каналы и телегид с тюнера HDHomeRun в вашей сети."
+
+#: src/lib.rs
+msgid "Tuner address"
+msgstr "Адрес тюнера"
+
+#: src/lib.rs
+msgid "Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20."
+msgstr "Оставьте пустым, и тюнер найдётся сам. Или укажите его адрес, например http://192.168.0.20."
+
+#: src/lib.rs
+msgid "Hide channels marked DRM"
+msgstr "Скрыть каналы с DRM"
+
+#: src/lib.rs
+msgid "They cannot play outside HDHomeRun's own app."
+msgstr "Они не воспроизводятся вне приложения HDHomeRun."
+
+#: src/lib.rs
+msgid "No HDHomeRun answered at {address}. Check the tuner and its address, then try again."
+msgstr "HDHomeRun не ответил по адресу {address}. Проверьте тюнер и его адрес и повторите."
+
+#: src/lib.rs
+msgid "The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again."
+msgstr "HDHomeRun по адресу {address} не прислал каналы. Проверьте тюнер и повторите."
+
+#. {tuner} is the name the tuner gives itself, such as HDHomeRun FLEX 4K.
+#: src/lib.rs
+msgid "{tuner} has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "На {tuner} пока нет каналов. Сначала запустите поиск каналов в приложении HDHomeRun."
+
+#: src/lib.rs
+msgid "The tuner has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "На тюнере пока нет каналов. Сначала запустите поиск каналов в приложении HDHomeRun."
+
+#: src/lib.rs
+msgid "Could not look for tuners. Check the TV's internet connection, or enter the tuner's address in the plugin's settings."
+msgstr "Не удалось поискать тюнеры. Проверьте подключение телевизора к интернету или укажите адрес тюнера в настройках плагина."
+
+#: src/lib.rs
+msgid "No HDHomeRun tuner was found on this network. Enter its address in the plugin's settings."
+msgstr "В этой сети не найден тюнер HDHomeRun. Укажите его адрес в настройках плагина."

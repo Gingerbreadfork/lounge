@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">ru</string>
+    <string name="common_on">Вкл</string>
+    <string name="common_off">Выкл</string>
+    <string name="common_open">Открыть</string>
+    <string name="common_show">Показать</string>
+    <string name="common_hide">Скрыть</string>
+    <string name="common_hidden">Скрыто</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_done">Готово</string>
+    <string name="common_try_again">Повторить</string>
+    <string name="common_settings">Настройки</string>
+    <string name="common_search">Поиск</string>
+    <string name="common_speak">Сказать</string>
+    <string name="common_search_by_voice">Голосовой поиск</string>
+    <string name="common_all_apps">Все приложения</string>
+    <string name="common_tv_guide">Телегид</string>
+    <string name="common_tv_controls">Управление ТВ</string>
+    <string name="common_notifications">Уведомления</string>
+    <string name="common_screensaver">Заставка</string>
+    <string name="common_power_setup">Расширенная настройка</string>
+    <string name="common_phone_companion">Lounge на телефоне</string>
+    <string name="words_just_now">только что</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">%1$d минуту назад</item>
+        <item quantity="few">%1$d минуты назад</item>
+        <item quantity="many">%1$d минут назад</item>
+        <item quantity="other">%1$d минуты назад</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">%1$d час назад</item>
+        <item quantity="few">%1$d часа назад</item>
+        <item quantity="many">%1$d часов назад</item>
+        <item quantity="other">%1$d часа назад</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="words_clock_am">%1$s AM</string>
+    <string name="words_clock_pm">%1$s PM</string>
+</resources>

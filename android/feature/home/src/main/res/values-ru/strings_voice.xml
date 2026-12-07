@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Секунду…</string>
+    <string name="voice_listening">Слушаю…</string>
+    <string name="voice_hint">Скажите, что ищете</string>
+    <string name="voice_not_heard">Не расслышал</string>
+    <string name="voice_not_heard_hint">Повторите чуть ближе к микрофону.</string>
+    <string name="voice_failed">Телевизор не смог слушать</string>
+    <string name="voice_failed_hint">Повторите или наберите пультом.</string>
+    <string name="voice_ask_title">Разрешить Lounge слушать?</string>
+    <string name="voice_ask_body">Чтобы слушать здесь, Lounge нужен микрофон. Распознаёт речь служба телевизора, она может отправлять сказанное своему разработчику. Lounge сохраняет только слова.</string>
+    <string name="voice_ask_allow">Разрешить микрофон</string>
+    <string name="voice_ask_tv">Использовать экран телевизора</string>
+</resources>

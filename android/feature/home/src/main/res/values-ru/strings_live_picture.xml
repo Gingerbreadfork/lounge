@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Пауза. Нажмите OK, чтобы продолжить.</string>
+    <string name="live_picture_stopped">Изображение перестало приходить. Пробуем дальше.</string>
+    <string name="live_picture_not_arriving">Изображение не приходит. Пробуем дальше.</string>
+    <string name="live_picture_waiting">Секунду</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Lounge не запустился</string>
+    <string name="recovery_storage_full">Память телевизора заполнена, поэтому Lounge не может открыть сохранённые ряды и настройки. Освободите место в настройках и повторите.</string>
+    <string name="recovery_storage">Не удалось открыть сохранённые ряды и настройки. Сначала повторите. Если не поможет — начните заново: старые данные отложатся, Lounge начнёт с нуля, а приложения, каналы и входы вернутся сами.</string>
+    <string name="recovery_other">Ядро Lounge не загрузилось. Сначала повторите. Если не поможет — начните заново или переустановите Lounge.</string>
+    <string name="recovery_opening">Открываем…</string>
+    <string name="recovery_start_fresh">Начать заново</string>
+    <string name="recovery_start_fresh_confirm">Да, начать заново</string>
+    <string name="recovery_settings">Настройки</string>
+    <string name="recovery_settings_stuck">Настройки телевизора не открылись. Откройте их с главного экрана самого телевизора.</string>
+    <string name="recovery_open_home">Открыть %1$s</string>
+    <string name="recovery_turn_home_on">Снова включить %1$s</string>
+    <string name="recovery_home_stuck">%1$s не открылся. Найдите его в настройках телевизора, в разделе «Приложения».</string>
+    <string name="recovery_still_wont_open">Всё равно не открывается.</string>
+</resources>

@@ -1,0 +1,161 @@
+# Lounge, immich: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Фото из Immich"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Общий альбом из Immich становится заставкой."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Ссылка на общий альбом"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "В Immich откройте альбом, Share → Create link и вставьте адрес целиком, например https://photos.example.com/share/AbC123… или свой адрес /s/."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Пароль ссылки"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Только если у общей ссылки он есть."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Какие картинки"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Каждый день из альбома выбирается новая подборка."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "Самые новые"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Подборка из всего альбома"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Сколько картинок показывать"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Картинки приходят в размере превью Immich; для 4K-экрана поставьте 2160 в настройках изображений Immich."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "ссылка на общий альбом"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Фото"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Альбом слишком большой: ответ Immich больше 8 МБ, которые плагин может прочитать за раз. Выключите Show metadata у общей ссылки или поделитесь альбомом поменьше."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Immich больше не знает эту ссылку. Создайте новую общую ссылку на альбом."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Immich не принял пароль ссылки. Проверьте его в настройках плагина."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "У этой ссылки есть пароль. Укажите его в настройках плагина."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Immich отклонил ссылку. Если у неё есть пароль, укажите его в настройках плагина."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Это не ссылка на общий альбом: в ней должно быть /share/ или /s/. Скопируйте ссылку заново из меню Share в Immich в настройки плагина."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Это не ссылка на общий альбом, она выглядит как https://photos.example.com/share/AbC123. Скопируйте ссылку заново из меню Share в Immich в настройки плагина."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "Январь"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "Февраль"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "Март"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "Апрель"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "Май"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "Июнь"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "Июль"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "Август"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "Сентябрь"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "Октябрь"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "Ноябрь"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "Декабрь"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{month} {year}"

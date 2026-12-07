@@ -1,0 +1,179 @@
+# Lounge, weather: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Погода"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Сейчас и на неделю вперёд для указанного города, данные о погоде — Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Город"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Если название не уникально, добавьте регион через запятую, например «Портленд, Мэн». Подходят и координаты, например 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Температура по Фаренгейту"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "город"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} не нашёл «{asked}». Проверьте написание, попробуйте название по-английски или добавьте регион через запятую, например «Портленд, Мэн»."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Солнечно"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Ясно"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Преимущественно солнечно"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Преимущественно ясно"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Переменная облачность"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Облачно"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Туман"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Слабая морось"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Морось"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Ледяная морось"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Небольшой дождь"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Дождь"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Сильный дождь"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Ледяной дождь"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Небольшой снег"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Снег"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Сильный снег"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Небольшой ливень"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Ливень"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Сильный ливень"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Небольшой снегопад"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Сильный снегопад"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Гроза"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Гроза с градом"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Сейчас {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "четверг"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "пятница"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "суббота"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "воскресенье"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "понедельник"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "вторник"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "среда"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "{degrees} сегодня"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "{degrees} завтра"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{degrees}, {day}"

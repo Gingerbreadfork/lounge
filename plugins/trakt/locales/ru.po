@@ -1,0 +1,83 @@
+# Lounge, trakt: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Trakt больше не принимает этот вход; он продлится при следующем обновлении, или нажмите «Обновить сейчас»."
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Trakt просит паузу между запросами. Плагин повторит при следующем обновлении."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "«Продолжить просмотр», следующие серии и список к просмотру из Trakt, со всех сервисов."
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "Далее в Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "К просмотру в Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
+msgstr "На trakt.tv/oauth/applications создайте приложение (любое имя, redirect urn:ietf:wg:oauth:2.0:oob) и скопируйте его Client ID и Client Secret."
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Client Secret"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "Ряд «Далее»"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "Следующая серия каждого сериала, который вы смотрите."
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "Ряд «К просмотру»"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Открывать через поиск телевизора"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "Если включено, фильм открывается в поиске телевизора, который в Google TV показывает, где его смотреть. Если выключено, Lounge ищет его в ваших приложениях и плагинах."
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "Не удалось продлить вход в Trakt. Плагин повторит при следующем обновлении."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client secret"
+msgstr "Client Secret"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "Вход отклонён на trakt.tv. Нажмите «Обновить сейчас», чтобы получить новый код."
+
+#: src/lib.rs
+msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
+msgstr "Trakt не знает этот Client ID. Сверьте его с приложением на trakt.tv/oauth/applications."

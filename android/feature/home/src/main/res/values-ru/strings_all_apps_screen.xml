@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Приложения на %1$s</string>
+    <string name="all_apps_screen_letter_other">Приложения на цифру или символ</string>
+    <string name="all_apps_screen_empty">Приложения появятся здесь после установки.</string>
+    <string name="all_apps_screen_empty_search">Нет приложения «%1$s». «Назад» очищает поиск.</string>
+    <string name="all_apps_screen_nothing">Здесь пока пусто.</string>
+    <string name="all_apps_screen_no_match">Ничего не найдено по запросу «%1$s».</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%1$d из %2$d подходит под «%3$s».</item>
+        <item quantity="few">%1$d из %2$d подходят под «%3$s».</item>
+        <item quantity="many">%1$d из %2$d подходят под «%3$s».</item>
+        <item quantity="other">%1$d из %2$d подходят под «%3$s».</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d приложение, от А до Я.</item>
+        <item quantity="few">%1$d приложения, от А до Я.</item>
+        <item quantity="many">%1$d приложений, от А до Я.</item>
+        <item quantity="other">%1$d приложения, от А до Я.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d приложение, сначала недавно открытые.</item>
+        <item quantity="few">%1$d приложения, сначала недавно открытые.</item>
+        <item quantity="many">%1$d приложений, сначала недавно открытые.</item>
+        <item quantity="other">%1$d приложения, сначала недавно открытые.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d приложение, сначала новые.</item>
+        <item quantity="few">%1$d приложения, сначала новые.</item>
+        <item quantity="many">%1$d приложений, сначала новые.</item>
+        <item quantity="other">%1$d приложения, сначала новые.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Удерживайте OK, чтобы закрепить. Вверх — поиск и сортировка.</string>
+    <string name="all_apps_screen_hint_alphabet">Удерживайте OK, чтобы закрепить. Вверх — поиск и сортировка, влево — алфавит.</string>
+    <string name="all_apps_screen_sort_az">От А до Я</string>
+    <string name="all_apps_screen_sort_opened">Недавно открытые</string>
+    <string name="all_apps_screen_sort_installed">Недавно установленные</string>
+    <string name="all_apps_screen_sorted_az">По алфавиту. OK меняет порядок</string>
+    <string name="all_apps_screen_sorted_opened">Сначала недавно открытые. OK меняет порядок</string>
+    <string name="all_apps_screen_sorted_installed">Сначала недавно установленные. OK меняет порядок</string>
+    <string name="all_apps_screen_change_order">Изменить порядок</string>
+    <string name="all_apps_screen_find">Найти приложение</string>
+</resources>

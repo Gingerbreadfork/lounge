@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Ряды главного экрана</string>
+    <string name="rows_sheet_subtitle">OK показывает или скрывает ряд. Удерживайте OK, чтобы взять ряд, кнопки вверх и вниз двигают его, OK или «Назад» ставят на место.</string>
+    <string name="rows_sheet_loading">Загрузка…</string>
+    <string name="rows_sheet_moving">Перемещается</string>
+    <string name="rows_sheet_shown">Показан</string>
+    <string name="rows_sheet_empty">Пусто</string>
+    <string name="rows_sheet_reset">Вернуть обычный порядок рядов</string>
+    <string name="rows_sheet_reset_confirm">Да, вернуть</string>
+    <string name="rows_sheet_reset_keeps">Скрытое останется скрытым</string>
+    <string name="rows_sheet_reset_done">Готово. Скрытое осталось скрытым.</string>
+    <string name="rows_sheet_hidden_group">Скрыто из всех рядов</string>
+    <string name="rows_sheet_hidden_none">Ничего не скрыто. Удерживайте OK на любой плитке и выберите «Скрыть».</string>
+    <string name="rows_sheet_continue_group">Откуда берётся «Продолжить просмотр»</string>
+    <string name="rows_sheet_continue_none">Продолжать пока нечего. Приложения и плагины появятся здесь, когда что-то принесут.</string>
+    <string name="rows_sheet_source_nothing">Сейчас продолжать нечего</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d название</item>
+        <item quantity="few">%1$d названия</item>
+        <item quantity="many">%1$d названий</item>
+        <item quantity="other">%1$d названия</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Пустой ряд не показывается, пока в нём ничего не появится.</string>
+</resources>

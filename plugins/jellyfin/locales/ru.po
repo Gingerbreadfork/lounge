@@ -1,0 +1,73 @@
+# Lounge, jellyfin: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. Quick Connect, Dashboard and General are names in Jellyfin's own pages.
+#: src/lib.rs
+msgid "Quick Connect is turned off on this Jellyfin server. Turn it on in the Dashboard under General, or enter a username and password in the plugin's settings."
+msgstr "На этом сервере Jellyfin выключено Quick Connect. Включите его в Dashboard, в разделе General, или укажите имя пользователя и пароль в настройках плагина."
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Jellyfin server."
+msgstr "«Продолжить просмотр», недавно добавленное и избранное с вашего сервера Jellyfin."
+
+#: src/lib.rs
+msgid "Recently added on Jellyfin"
+msgstr "Недавно добавленное в Jellyfin"
+
+#: src/lib.rs
+msgid "Favourites on Jellyfin"
+msgstr "Избранное в Jellyfin"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Например, http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: src/lib.rs
+msgid "Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in."
+msgstr "Оставьте пустым, чтобы войти через Quick Connect: эта страница покажет код, который нужно ввести в Jellyfin на телефоне или компьютере, где вы уже вошли."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Пароль"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
+msgstr "Вход в Jellyfin ещё не выполнен. Нажмите «Обновить сейчас», чтобы войти."
+
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "Недавно добавленное в «{library}» в Jellyfin"
+
+#. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."
+msgstr "Вход: на телефоне или компьютере, где вы вошли в Jellyfin, откройте Settings, затем Quick Connect, введите {code} и нажмите здесь «Обновить сейчас»."
+
+#. shown on the TV with the code.
+#: src/lib.rs
+msgid "On a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter this code."
+msgstr "На телефоне или компьютере, где вы вошли в Jellyfin, откройте Settings, затем Quick Connect, и введите этот код."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#: src/lib.rs
+msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
+msgstr "Jellyfin не принял имя пользователя или пароль. Проверьте их в настройках плагина."

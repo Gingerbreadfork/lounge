@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Это обновление не новее установленного Lounge. Lounge подождёт следующего выпуска.</string>
+    <string name="release_other_version">В выпуске указана версия %1$s, а в самом приложении — %2$s. Lounge подождёт следующего выпуска.</string>
+    <string name="release_no_version">В выпуске указана версия %1$s, а в самом приложении версии нет. Lounge подождёт следующего выпуска.</string>
+</resources>
