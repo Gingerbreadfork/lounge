@@ -789,7 +789,7 @@ tc!("cover", "Open")                                    // a context, when a wor
 ```
 
 - `sdk::locales!` with no tags ships the languages Lounge itself does: `de`, `es`, `fr`, `it`,
-  `nl`, `pt-BR` and `pt-PT`. Name tags to ship others; any language tag works, and one that
+  `nl`, `pt-BR`, `pt-PT` and `ru`. Name tags to ship others; any language tag works, and one that
   Lounge has no translation of its own for is used when the TV is set to it only once Lounge
   offers that language.
 - The catalogs are gettext `.po` files. `lgp-tool words sync` writes one for each language

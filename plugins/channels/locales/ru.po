@@ -1,0 +1,50 @@
+# Lounge, channels: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "Эфирные каналы, телегид и ваши записи с сервера Channels DVR."
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "Записи в Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "Например, http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "Только избранные каналы"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Сколько записей показывать"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Самые новые."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Channels DVR не ответил по адресу {address}. Проверьте сервер и его адрес и повторите."
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "В Channels DVR нет каналов для показа. Добавьте источник в его настройках или выключите фильтр избранного."

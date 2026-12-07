@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Секунду</string>
+    <string name="plugin_sheets_not_answering">Не отвечает</string>
+    <string name="plugin_sheets_no_answer">Плагин не ответил. Повторите через минуту.</string>
+    <string name="plugin_sheets_didnt_work">Не сработало</string>
+    <string name="plugin_sheets_stale">Сейчас не отвечает. Вот что он сообщил последним.</string>
+</resources>

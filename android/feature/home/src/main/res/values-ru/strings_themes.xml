@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Сумерки</string>
+    <string name="themes_dusk_tagline">Ночь цвета индиго, коралловая лампа</string>
+    <string name="themes_house_title">Зал</string>
+    <string name="themes_house_tagline">Тёплая слива, свет ламп накаливания</string>
+    <string name="themes_hearth_title">Очаг</string>
+    <string name="themes_hearth_tagline">Стены цвета умбры, отблеск огня</string>
+    <string name="themes_opera_title">Опера</string>
+    <string name="themes_opera_tagline">Красный бархат и позолота</string>
+    <string name="themes_marquee_title">Афиша</string>
+    <string name="themes_marquee_tagline">Тёмно-синий, лампочки вывески</string>
+    <string name="themes_green_room_title">Гримёрка</string>
+    <string name="themes_green_room_tagline">Тёмно-зелёный, латунная лампа</string>
+    <string name="themes_moonlight_title">Лунный свет</string>
+    <string name="themes_moonlight_tagline">Холодный сланец, свет луны</string>
+    <string name="themes_graphite_title">Графит</string>
+    <string name="themes_graphite_tagline">Без цвета, тёплый белый</string>
+    <string name="themes_cabaret_title">Кабаре</string>
+    <string name="themes_cabaret_tagline">Чёрно-фиолетовый, розовый неон</string>
+    <string name="themes_aquarium_title">Аквариум</string>
+    <string name="themes_aquarium_tagline">Глубокая бирюза, свечение аквариума</string>
+    <string name="themes_absinthe_title">Абсент</string>
+    <string name="themes_absinthe_tagline">Тёмная олива, зелёно-золотое свечение</string>
+    <string name="themes_ultraviolet_title">Ультрафиолет</string>
+    <string name="themes_ultraviolet_tagline">Почти чёрный, ультрафиолетовая лампа</string>
+    <string name="themes_blackout_title">Затемнение</string>
+    <string name="themes_blackout_tagline">Настоящий чёрный для OLED-экранов</string>
+    <string name="themes_high_contrast_title">Высокий контраст</string>
+    <string name="themes_high_contrast_tagline">Жирнее текст и края</string>
+</resources>

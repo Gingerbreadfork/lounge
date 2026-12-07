@@ -453,7 +453,7 @@ setting or yours. Lite mode stops the moving light, the colour spill and the liv
 and on a slower TV it comes on by itself unless you turn it off. The whole design system is written down in [DESIGN.md](DESIGN.md).
 
 Lounge follows the TV's language, or the one you choose in Settings: English, German, Spanish,
-French, Italian, Dutch and Portuguese, Brazil's and Portugal's. The phone and the plugins follow
+French, Italian, Dutch, Portuguese, Brazil's and Portugal's, and Russian. The phone and the plugins follow
 the language Lounge is shown in. To fix a translation or add a language, see [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
 <p align="center">

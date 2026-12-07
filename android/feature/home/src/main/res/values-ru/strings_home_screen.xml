@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Lounge обновлён до %1$s. Что нового — в настройках</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">%1$s слишком тяжёл для этого телевизора, поэтому фон неподвижен</string>
+    <string name="home_screen_background_not_drawn">%1$s не получилось нарисовать на этом телевизоре, поэтому фон неподвижен</string>
+    <string name="home_screen_hidden">Скрыто из всех рядов</string>
+    <string name="home_screen_shown">Снова показано во всех рядах</string>
+    <string name="home_screen_source_hidden">Всё из %1$s скрыто. Вернуть можно в «Настройки → Ряды»</string>
+    <string name="home_screen_row_hidden">«%1$s» скрыт. Вернуть можно в «Настройки → Ряды»</string>
+    <string name="home_screen_row_hidden_unnamed">Ряд скрыт. Вернуть можно в «Настройки → Ряды»</string>
+    <string name="home_screen_pinned_app">Закреплено в начале «Ваших приложений»</string>
+    <string name="home_screen_unpinned_app">Откреплено от «Ваших приложений»</string>
+    <string name="home_screen_pinned_stage">Закреплено на витрине</string>
+    <string name="home_screen_unpinned_stage">Откреплено от витрины</string>
+    <string name="home_screen_that_channel">этот канал</string>
+    <string name="home_screen_error_storage_full">Память телевизора заполнена. Освободите место в настройках телевизора и повторите.</string>
+    <string name="home_screen_error_gone">«%1$s» больше нет на этом телевизоре. Возможно, его убрало приложение.</string>
+    <string name="home_screen_error_nothing_opens">На этом телевизоре нечем открыть «%1$s». Приложение для него ещё установлено?</string>
+    <string name="home_screen_error_not_installed">%1$s не установлено на этом телевизоре. Установите его из Play Маркета и повторите.</string>
+    <string name="home_screen_error_no_video_player">На этом телевизоре нечем воспроизвести «%1$s». Установите VLC или другой видеопроигрыватель и повторите.</string>
+    <string name="home_screen_error_no_player">На этом телевизоре нечем воспроизвести «%1$s». Установите VLC или другой проигрыватель и повторите.</string>
+    <string name="home_screen_error_notification_access">Lounge пока не видит, что играет. В настройках разрешите доступ к уведомлениям.</string>
+    <string name="home_screen_error_not_playing">Это приложение перестало воспроизводить. Откройте его, чтобы включить снова.</string>
+    <string name="home_screen_error_no_answer">Источник «%1$s» не ответил. Проверьте, что он работает, и повторите.</string>
+    <string name="home_screen_error_busy">Телевизор занят. Повторите через минуту.</string>
+    <string name="home_screen_error_wrong_link">Отсюда Lounge не может открыть «%1$s». Откройте через его приложение.</string>
+    <string name="home_screen_error_not_allowed">Android не дал Lounge открыть «%1$s». Откройте через его приложение.</string>
+    <string name="home_screen_error_plugin_stopped">Плагин «%1$s» остановился на полпути. Повторите через минуту.</string>
+    <string name="home_screen_error_other">Не удалось открыть «%1$s». Повторите через минуту.</string>
+    <string name="home_screen_rows_all_shown">Показаны все</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d скрыт</item>
+        <item quantity="few">%1$d скрыто</item>
+        <item quantity="many">%1$d скрыто</item>
+        <item quantity="other">%1$d скрыто</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Уведомления закрыты</string>
+    <string name="home_screen_notification_dismissed">Закрыто</string>
+    <string name="home_screen_notifications_app_hidden">Уведомления %1$s скрыты. Вернуть можно в «Настройки → Уведомления»</string>
+    <string name="home_screen_removed_from_group">Убрано из группы «%1$s»</string>
+    <string name="home_screen_group_deleted">Группа «%1$s» удалена</string>
+    <string name="home_screen_cant_listen">Телевизор не смог начать слушать. Повторите.</string>
+    <string name="home_screen_accessory_low">%1$s: батарея садится, осталось %2$s.</string>
+    <string name="home_screen_marked_watched">Отмечено как просмотренное</string>
+</resources>

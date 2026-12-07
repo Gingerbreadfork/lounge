@@ -2299,7 +2299,7 @@ mod tests {
     fn every_text_a_sheet_shows_fits_its_field_in_every_language() {
         let long = format!("https://feeds.example/{}rss", "a-rather-long-path-segment/".repeat(10));
         let empty = "<rss><channel><title>Quiet</title></channel></rss>";
-        let languages = ["en", "de", "es", "fr", "it", "nl", "pt-BR", "pt-PT"];
+        let languages = ["en", "de", "es", "fr", "it", "nl", "pt-BR", "pt-PT", "ru"];
         let shipped = [<Podcasts as sdk::Plugin>::locales()];
         for listed in [false, true] {
             for followed in [false, true] {

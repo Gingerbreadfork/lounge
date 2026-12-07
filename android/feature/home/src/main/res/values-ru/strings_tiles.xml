@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Нажать</string>
+    <string name="tiles_options">Действия</string>
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">в эфире</string>
+    <string name="tiles_spoken_new">новое</string>
+    <string name="tiles_spoken_connected">подключено</string>
+    <string name="tiles_spoken_pinned_stage">закреплено на витрине</string>
+    <string name="tiles_spoken_pinned">закреплено</string>
+    <string name="tiles_spoken_hidden">скрыто из всех рядов</string>
+    <string name="tiles_spoken_episode">Сезон %1$s, серия %2$s</string>
+    <string name="tiles_badge_live">Эфир</string>
+    <string name="tiles_badge_new">Новое</string>
+</resources>

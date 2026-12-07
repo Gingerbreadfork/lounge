@@ -1,0 +1,54 @@
+# Lounge, emby: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Emby server."
+msgstr "«Продолжить просмотр», недавно добавленное и избранное с вашего сервера Emby."
+
+#: src/lib.rs
+msgid "Recently added on Emby"
+msgstr "Недавно добавленное в Emby"
+
+#: src/lib.rs
+msgid "Favourites on Emby"
+msgstr "Избранное в Emby"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Например, http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Пароль"
+
+#. a row's title on the TV's home. {library} is the name of a library on the Emby server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Emby"
+msgstr "Недавно добавленное в «{library}» в Emby"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "username"
+msgstr "имя пользователя"
+
+#: src/lib.rs
+msgid "Emby rejected the username or password. Check them in the plugin's settings."
+msgstr "Emby не принял имя пользователя или пароль. Проверьте их в настройках плагина."

@@ -29,6 +29,7 @@ const LOCALES: words::Catalogs = &[
     ("nl", include_str!("../locales/nl.po")),
     ("pt-BR", include_str!("../locales/pt-BR.po")),
     ("pt-PT", include_str!("../locales/pt-PT.po")),
+    ("ru", include_str!("../locales/ru.po")),
 ];
 
 pub trait Plugin {
@@ -204,7 +205,7 @@ pub fn __manifest<P: Plugin>() -> Manifest {
 #[macro_export]
 macro_rules! locales {
     () => {
-        $crate::locales!("de", "es", "fr", "it", "nl", "pt-BR", "pt-PT");
+        $crate::locales!("de", "es", "fr", "it", "nl", "pt-BR", "pt-PT", "ru");
     };
     ($($tag:literal),+ $(,)?) => {
         fn locales() -> $crate::words::Catalogs {
