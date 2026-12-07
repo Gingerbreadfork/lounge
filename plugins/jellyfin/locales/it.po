@@ -71,3 +71,11 @@ msgstr "indirizzo del server"
 #: src/lib.rs
 msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
 msgstr "Jellyfin ha rifiutato il nome utente o la password. Controllali nelle impostazioni del plugin."
+
+#: src/lib.rs
+msgid "Live TV channels"
+msgstr "Canali TV in diretta"
+
+#: src/lib.rs
+msgid "Jellyfin's Live TV channels in Live now and the guide."
+msgstr "I canali TV in diretta di Jellyfin nella riga In diretta e nella guida TV."
