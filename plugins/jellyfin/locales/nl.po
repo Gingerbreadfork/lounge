@@ -79,3 +79,7 @@ msgstr "Live-tv-zenders"
 #: src/lib.rs
 msgid "Jellyfin's Live TV channels in Live now and the guide."
 msgstr "De live-tv-zenders van Jellyfin in Nu live en de gids."
+
+#: src/lib.rs
+msgid "This channel cannot be opened. Refresh Jellyfin and try again."
+msgstr "Deze zender kan niet worden geopend. Vernieuw Jellyfin en probeer het opnieuw."

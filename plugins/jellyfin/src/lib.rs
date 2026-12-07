@@ -213,13 +213,9 @@ impl sdk::Plugin for Jellyfin {
     /// Resolves a Live TV channel press to the programme currently airing (or the Live TV view
     /// when the channel has no active guide entry), asking Jellyfin Android TV to start playback.
     fn resolve(action: &str) -> Result<Action, String> {
-        let Some(("channel", channel_id)) = action.split_once(':') else {
-            return Err("Unknown Jellyfin action.".into());
+        let Some(channel_id) = action.strip_prefix("channel:").map(str::trim).filter(|id| !id.is_empty()) else {
+            return Err(t!("This channel cannot be opened. Refresh Jellyfin and try again."));
         };
-        let channel_id = channel_id.trim();
-        if channel_id.is_empty() {
-            return Err("Missing channel id.".into());
-        }
         let Ok(session) = Session::kept() else {
             // Translators: "Refresh now" is the button on the plugin's page on the TV.
             return Err(t!("Jellyfin isn't signed in yet. Press Refresh now to sign in."));
