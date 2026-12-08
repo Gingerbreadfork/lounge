@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Skupiny aplikací</string>
+    <string name="groups_subtitle">Řady aplikací, které si sestavíte a pojmenujete.</string>
+    <string name="groups_subtitle_app">OK přidá %1$s do skupiny nebo ji z ní odebere.</string>
+    <string name="groups_none">Zatím žádné skupiny. Vytvoříte ji tak, že ji níže pojmenujete.</string>
+    <string name="groups_new_label">Nová skupina</string>
+    <string name="groups_new_hint">Pojmenujte ji, třeba Děti nebo Sport</string>
+    <string name="groups_added">Přidáno</string>
+    <string name="groups_not_added">Nepřidáno</string>
+    <string name="groups_no_apps">Zatím žádné aplikace</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d aplikace</item>
+        <item quantity="few">%1$d aplikace</item>
+        <item quantity="many">%1$d aplikací</item>
+        <item quantity="other">%1$d aplikací</item>
+    </plurals>
+    <string name="groups_footnote">Skupina s aplikací je řadou na domovské obrazovce. Přesunete nebo skryjete ji v Nastavení, Řady.</string>
+    <string name="group_subtitle">Řada aplikací na domovské obrazovce.</string>
+    <string name="group_name_label">Název</string>
+    <string name="group_apps_heading">Aplikace</string>
+    <string name="group_delete">Smazat tuto skupinu</string>
+    <string name="group_delete_confirm">Ano, smazat tuto skupinu</string>
+    <string name="group_delete_subtitle">Její aplikace na televizi zůstanou</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Oynatılıyor</string>
+    <string name="ambient_tv_own">TV\'nin varsayılanı</string>
+
+    <string name="ambient_subtitle_ours">Görselleriniz veya yavaş, soyut bir sahne ve bir saat; OLED panelleri korumak için yavaşça kayar ve kararır.</string>
+    <string name="ambient_subtitle_other">TV boşta kaldığında görsellerinizi veya yavaş, soyut bir sahneyi bir saatle birlikte gösterin.</string>
+    <string name="ambient_switching">Değiştiriliyor…</string>
+    <string name="ambient_ok_puts_back">OK öncekini geri getirir</string>
+    <string name="ambient_power_puts_back">Gelişmiş kurulum öncekini geri getirebilir</string>
+    <string name="ambient_ok_makes_lounge">OK ile Lounge ekran koruyucu olur</string>
+    <string name="ambient_ok_opens_tv_settings">OK, TV\'nin ekran koruyucu ayarlarını açar: orada Lounge\'u seçin, sonra Geri tuşuna basın</string>
+    <string name="ambient_tv_did_not_take">TV\'nin kendi ayarları Lounge\'u ekran koruyucu yapmadı. OK, Gelişmiş kurulumu açar; USB hata ayıklama açıkken bunu o yapabilir</string>
+    <string name="ambient_tv_cannot_choose">Bu TV\'nin kendi ayarları ekran koruyucu seçemiyor. OK, Gelişmiş kurulumu açar; USB hata ayıklama açıkken bunu o yapabilir</string>
+    <string name="ambient_ok_opens_power_setup">OK, Lounge\'u ekran koruyucu yapabilen Gelişmiş kurulumu açar</string>
+    <string name="ambient_not_taken">TV değişikliği uygulamadı. Tekrar deneyin veya TV ayarlarında “Sistem”, sonra “Ekran koruyucu” bölümünü açın.</string>
+
+    <string name="ambient_style_title">Stil</string>
+    <string name="ambient_style_pictures">Görseller</string>
+    <string name="ambient_style_pictures_about">Ana ekranınızdaki görseller</string>
+    <string name="ambient_style_mix">Karışık</string>
+    <string name="ambient_style_mix_about">Tüm sahneler karışık sırayla, her biri birkaç dakika</string>
+    <string name="ambient_style_too_heavy">%1$s bu TV için fazla ağır, bu yüzden Görseller gösteriliyor</string>
+    <string name="ambient_style_not_drawn">%1$s bu TV\'de çizilemedi, bu yüzden Görseller gösteriliyor</string>
+    <string name="ambient_preview_title">Tam ekran gör</string>
+    <string name="ambient_preview_subtitle">Herhangi bir tuşla geri dönersiniz</string>
+    <string name="ambient_footnote_pictures">Görseller ana ekranınızda zaten olanlardan gelir, soyut sahneler TV\'de çizilir; bunun için hiçbir şey indirilmez.</string>
+    <string name="ambient_footnote_when">Ekran koruyucunun ne zaman başlayacağına TV karar verir. Bunu değiştirmek için TV ayarlarında “Sistem”, sonra “Ekran koruyucu” bölümünü açın.</string>
+    <string name="ambient_after_title">Başlama süresi</string>
+    <string name="ambient_after_subtitle">Ekran koruyucu açılmadan önce TV\'nin ne kadar boşta kalacağı</string>
+    <string name="ambient_after_needs_power">Bunu değiştirmek için Gelişmiş kurulum gerekir. OK onu açar.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+</resources>

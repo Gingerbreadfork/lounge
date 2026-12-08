@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Mga opsyon para sa %1$s</string>
+    <string name="tile_menu_dismiss_notice">Huwag nang ipakita ulit</string>
+    <string name="tile_menu_app_info">Impormasyon ng app</string>
+    <string name="tile_menu_play_store">Buksan sa Play Store</string>
+    <string name="tile_menu_uninstall">I-uninstall</string>
+    <string name="tile_menu_move_left">Ilipat pakaliwa</string>
+    <string name="tile_menu_move_right">Ilipat pakanan</string>
+    <string name="tile_menu_adjust">Ayusin</string>
+    <string name="tile_menu_pin_app">I-pin sa unahan ng Iyong mga app</string>
+    <string name="tile_menu_pin_app_detail">Nananatili sa unahan ng mga kamakailang app</string>
+    <string name="tile_menu_unpin_app">I-unpin mula sa Iyong mga app</string>
+    <string name="tile_menu_unpin_app_detail">Susundan ulit ang binubuksan mo</string>
+    <string name="tile_menu_pin_stage">I-pin sa Entablado</string>
+    <string name="tile_menu_pin_stage_detail">Nananatili sa malalaking larawan sa itaas</string>
+    <string name="tile_menu_unpin_stage">I-unpin mula sa Entablado</string>
+    <string name="tile_menu_unpin_stage_detail">Ang pinapanood mo ang papalit dito</string>
+    <string name="tile_menu_hide_detail">Wala sa bawat hilera hanggang ipakita mo ito</string>
+    <string name="tile_menu_show_detail">Babalik sa bawat hilerang kinabibilangan nito</string>
+    <string name="tile_menu_hide_all_from">Itago lahat mula sa %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Wala sa Ituloy ang panonood hanggang ipakita mo ito</string>
+    <string name="tile_menu_hide_row">Itago ang hilerang ito</string>
+    <string name="tile_menu_hide_row_detail">Ibinabalik ito ng Mga Setting, Mga hilera</string>
+    <string name="tile_menu_groups">Idagdag sa grupo</string>
+    <string name="tile_menu_groups_detail">Isang hilera ng app na papangalanan mo</string>
+    <string name="tile_menu_remove_from_group">Alisin sa %1$s</string>
+    <string name="tile_menu_edit_group">I-edit ang grupong ito</string>
+    <string name="tile_menu_edit_group_detail">Palitan ang pangalan o ang mga app nito</string>
+    <string name="tile_menu_mark_watched">Markahang napanood na</string>
+    <string name="tile_menu_mark_watched_detail">Wala sa Ituloy ang panonood hanggang manood ka pa nito</string>
+    <string name="tile_menu_rename">Palitan ang pangalan</string>
+    <string name="tile_menu_rename_detail">Sariling pangalan mo para dito sa Lounge</string>
+    <string name="app_name_subtitle">Ang pangalan ng app na ito sa Lounge.</string>
+    <string name="app_name_label">Pangalan</string>
+    <string name="app_name_own">Gamitin ang sarili nitong pangalan</string>
+    <string name="app_name_footnote">Lounge lang ang gumagamit ng pangalang ito. Sa sariling mga screen ng TV at sa ibang app, ang pangalang ibinigay ng gumawa nito pa rin ang gamit.</string>
+</resources>

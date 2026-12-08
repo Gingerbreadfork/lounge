@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_setup_checking">USB hata ayıklama kontrol ediliyor…</string>
+    <string name="power_setup_debugging_off">USB hata ayıklama kapalı. “Geliştirici seçenekleri” bölümünde açın, sonra geri gelin.</string>
+    <string name="power_setup_shizuku_waiting">Shizuku yüklü ama henüz Lounge\'a izin vermedi. “Bunun yerine Shizuku kullan” seçeneğini belirleyin veya USB hata ayıklamayı açın.</string>
+    <string name="power_setup_not_connected">Gelişmiş kurulum bağlı değil. Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve “Bağlan” düğmesine basın.</string>
+    <string name="power_setup_allowed_once">TV, Lounge\'a yalnızca bu seferlik izin verdi. Yeniden “Bağlan” düğmesine basın ve TV\'deki istemde “Bu bilgisayardan her zaman izin ver” kutusunu işaretleyin.</string>
+    <string name="power_setup_did_not_run">Gelişmiş kurulum bunu çalıştıramadı. Tekrar deneyin.</string>
+
+    <string name="power_setup_failure_not_allowed">Bu TV, USB hata ayıklamanın bunu yapmasına izin vermiyor. “Geliştirici seçenekleri” bölümünde buna izin veren bir ayar arayın, sonra tekrar deneyin.</string>
+    <string name="power_setup_failure_no_command">Bu TV\'nin Android sürümünde bunun için bir komut yok, bu yüzden Lounge bunu burada yapamaz.</string>
+    <string name="power_setup_failure_protected">Android bu uygulamayı koruyor, bu yüzden devre dışı bırakılamaz.</string>
+    <string name="power_setup_failure_other">TV bunu yapmadı. Tekrar deneyin.</string>
+
+    <string name="power_setup_device">Cihaz %1$s</string>
+
+    <string name="power_setup_home_title">Lounge\'u ana ekran yap</string>
+    <string name="power_setup_home_detail">Ana ekran tuşu Lounge\'u açar; TV\'nin kendi ana ekranı yüklü kalır.</string>
+    <string name="power_setup_tv_listings_title">TV yayın akışına izin ver</string>
+    <string name="power_setup_tv_listings_detail">Lounge izlediklerinizi, kanalları ve TV rehberini görebilir.</string>
+    <string name="power_setup_notifications_title">Bildirim erişimine izin ver</string>
+    <string name="power_setup_notifications_detail">Lounge oynatılanı görebilir, kontrol edebilir ve uygulamaların size söylemek istediklerini gösterebilir.</string>
+    <string name="power_setup_buttons_title">Lounge tuş basışlarını görsün</string>
+    <string name="power_setup_buttons_detail">Kumandadaki bir tuş başka bir şeyi açabilir.</string>
+    <string name="power_setup_usage_title">Kullanım erişimine izin ver</string>
+    <string name="power_setup_usage_detail">Uygulamalarınız sırası, açtıklarınızı takip edebilir.</string>
+    <string name="power_setup_overlay_title">Diğer uygulamaların üzerinde göster</string>
+    <string name="power_setup_overlay_detail">Başka bir şey izlerken kapı zili ekranda görünebilir.</string>
+    <string name="power_setup_animations_title">Daha hızlı sistem animasyonları</string>
+    <string name="power_setup_animations_detail">TV\'nin kendi animasyonlarını yarıya indirir, böylece menüleri ve uygulamaları daha hızlı açılır.</string>
+    <string name="power_setup_animations_reset_title">Normal sistem animasyonları</string>
+    <string name="power_setup_animations_reset_detail">TV\'nin kendi animasyonlarını olağan sürelerine döndürür.</string>
+    <string name="power_setup_optimise_title">Lounge\'u şimdi optimize et</string>
+    <string name="power_setup_optimise_detail">TV\'nin gece yapacağı gibi Lounge\'u şimdi hazırlar, böylece daha hızlı açılır ve kayar.</string>
+    <string name="power_setup_home_off_title">%1$s uygulamasını devre dışı bırak</string>
+    <string name="power_setup_home_off_detail">Android onu seçilen ana ekrandan önce açar. Uygulama yüklü kalır ve buradan yeniden etkinleştirilebilir.</string>
+    <string name="power_setup_home_on_title">%1$s uygulamasını yeniden etkinleştir</string>
+    <string name="power_setup_home_on_detail">Lounge\'u kaldırmadan önce bunu yapın, yoksa TV\'nin dönebileceği bir ana ekran kalmaz.</string>
+    <string name="power_setup_ambient_title">Lounge\'u ekran koruyucu yap</string>
+    <string name="power_setup_ambient_detail">TV boşta kaldığında Lounge\'un ekran koruyucusu başlar.</string>
+    <string name="power_setup_ambient_restore_title">Önceki ekran koruyucuya dön</string>
+    <string name="power_setup_ambient_restore_detail">Sistemin ekran koruyucusunu eski haline getirir.</string>
+
+    <string name="power_setup_wake_title">TV\'yi aç ve bu cihaza geç</string>
+    <string name="power_setup_wake_detail">TV\'yi açar ve Lounge\'a geçirir.</string>
+    <string name="power_setup_tv_power_title">TV gücü</string>
+    <string name="power_setup_tv_power_detail">TV\'yi açar veya kapatır.</string>
+    <string name="power_setup_sleep_title">Her şeyi kapat</string>
+    <string name="power_setup_sleep_detail">Uyku moduna geçer ve TV de onunla birlikte kapanır.</string>
+    <string name="power_setup_restart_title">Bu TV\'yi yeniden başlat</string>
+    <string name="power_setup_restart_detail">TV\'yi kapatıp yeniden başlatır.</string>
+    <string name="power_setup_soundbar_title">Sesi ses çubuğundan ver</string>
+    <string name="power_setup_soundbar_detail">Sesi ses çubuğundan veya alıcıdan verir.</string>
+    <string name="power_setup_tv_sound_title">Sesi TV\'den ver</string>
+    <string name="power_setup_tv_sound_detail">Sesi TV\'nin kendi hoparlörlerinden verir.</string>
+    <string name="power_setup_select_title">%1$s cihazına geç</string>
+    <string name="power_setup_select_detail">TV\'yi %1$s cihazına geçirir.</string>
+    <string name="power_setup_saver_after_title">Ekran koruyucunun başlama süresini değiştir</string>
+    <string name="power_setup_saver_after_detail">TV\'nin hiçbir tuşa basılmadan ne kadar bekleyeceğini ayarlar.</string>
+</resources>

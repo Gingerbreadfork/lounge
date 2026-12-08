@@ -1,0 +1,89 @@
+# Lounge, twitch: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "Sledované kanály, které právě vysílají, v řadě Právě živě a v TV programu, otevírané v aplikaci Twitch."
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "Na dev.twitch.tv/console zaregistrujte aplikaci (kategorie Other, typ Public, přesměrování http://localhost) a zkopírujte její Client ID."
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Aplikace Twitch"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "Balíček, který otevírá streamy."
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "Přihlášení do Twitche se nepodařilo obnovit. Plugin to zkusí znovu při příštím obnovení."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Twitch už toto přihlášení nepřijímá. Obnoví se při příštím obnovení, nebo stiskněte Obnovit nyní."
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "Twitch neřekl, kdo je přihlášen. Plugin to zkusí znovu při příštím obnovení."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "Přihlášení bylo na twitch.tv odmítnuto. Pro nový kód stiskněte Obnovit nyní."
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "Twitch toto Client ID nezná. Porovnejte ho se svou aplikací na dev.twitch.tv/console."
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "Zatím žádní diváci"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} divák"
+msgstr[1] "{n} diváci"
+msgstr[2] "{n} diváků"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands} tis. diváků"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}, zatím žádní diváci"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}, {n} divák"
+msgstr[1] "{game}, {n} diváci"
+msgstr[2] "{game}, {n} diváků"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}, {thousands} tis. diváků"

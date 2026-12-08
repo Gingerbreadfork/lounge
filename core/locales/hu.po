@@ -1,0 +1,1189 @@
+# Lounge, core: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. names a paired device by its browser and what it is, as in "Chrome on Pixel 8".
+#: lounge-companion/src/auth.rs lounge-companion/src/server.rs
+msgid "{browser} on {device}"
+msgstr "{browser} ({device})"
+
+#: lounge-companion/src/server.rs
+msgid "Pair this phone with the TV first."
+msgstr "Előbb párosítsd ezt a telefont a tévével."
+
+#: lounge-companion/src/server.rs
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "A tévé elfelejtette ezt a telefont. A folytatáshoz párosítsd újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV answers only phones on its own network. Join the TV's Wi-Fi, then try again."
+msgstr "A tévé csak a saját hálózatán lévő telefonoknak válaszol. Csatlakozz a tévé Wi-Fi-hálózatához, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "Open the phone companion at the address the TV shows. In Settings on the TV, open Phone companion to find it."
+msgstr "Nyisd meg a „Lounge a telefonon” oldalt a tévén látható címen. A címet a tévén a Beállításokban, a „Lounge a telefonon” pontban találod."
+
+#. "New code" is a button on the TV's Phone companion screen.
+#: lounge-companion/src/server.rs
+msgid "That code has been used or has expired. Choose New code on the TV and try again."
+msgstr "Ezt a kódot már felhasználták, vagy lejárt. Válaszd a tévén az Új kód lehetőséget, és próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "Phone"
+msgstr "Telefon"
+
+#: lounge-companion/src/server.rs
+msgid "Too many wrong codes. Scan the QR code on the TV instead, or wait a few minutes and try again."
+msgstr "Túl sok hibás kód. Inkább olvasd be a tévén látható QR-kódot, vagy várj néhány percet, és próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "Type the six digits the TV shows."
+msgstr "Írd be a tévén látható hat számjegyet."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save this phone, so it isn't paired. Check the TV has free space, then try again."
+msgstr "A tévé nem tudta menteni ezt a telefont, így nincs párosítva. Ellenőrizd, hogy van-e szabad hely a tévén, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't start a session for this phone. Try again in a moment."
+msgstr "A tévé nem tudott munkamenetet indítani ehhez a telefonhoz. Próbáld újra egy pillanat múlva."
+
+#: lounge-companion/src/server.rs
+msgid "Android phone"
+msgstr "Android-telefon"
+
+#: lounge-companion/src/server.rs
+msgid "Windows PC"
+msgstr "Windows-számítógép"
+
+#. names a paired device whose browser is not known. {device} is what it is, such as "iPhone" or "Phone".
+#: lounge-companion/src/server.rs
+msgid "A browser on {device}"
+msgstr "Böngésző ({device})"
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "A tévén futó Lounge hibába ütközött. Próbáld újra egy pillanat múlva."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take that key. Try again."
+msgstr "A tévé nem fogadta a gombnyomást. Próbáld újra."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take the text. Try again."
+msgstr "A tévé nem fogadta a szöveget. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't open that. Try it from the TV."
+msgstr "A tévé nem tudta ezt megnyitni. Próbáld meg a tévén."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't open that app. Is it still installed?"
+msgstr "A tévé nem tudta megnyitni ezt az alkalmazást. Telepítve van még?"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't start the search. Try again."
+msgstr "A tévé nem tudta elindítani a keresést. Próbáld újra."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't take the question. Try again."
+msgstr "A tévé nem tudta fogadni a kérdést. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change Kids mode. Try again."
+msgstr "A tévé nem tudta módosítani a Gyerekmódot. Próbáld újra."
+
+#: lounge-companion/src/server.rs lounge-core/src/tell.rs
+msgid "The TV couldn't keep that address. Try again."
+msgstr "A tévé nem tudta megjegyezni ezt a címet. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The address didn't take the test. Check it and try again."
+msgstr "A cím nem ment át a próbán. Ellenőrizd, és próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that change. Try again."
+msgstr "A tévé nem tudta menteni a módosítást. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "That file is too big for the TV."
+msgstr "Ez a fájl túl nagy a tévének."
+
+#: lounge-companion/src/server.rs
+msgid "The file didn't arrive in full. Try again."
+msgstr "A fájl nem érkezett meg teljesen. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The file stopped arriving. Check this phone's Wi-Fi, then try again."
+msgstr "A fájl érkezése megszakadt. Ellenőrizd a telefon Wi-Fi-kapcsolatát, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't store the file. Check it has free space, then try again."
+msgstr "A tévé nem tudta tárolni a fájlt. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV is stopping. Try again in a moment."
+msgstr "A tévén futó Lounge leáll. Próbáld újra egy pillanat múlva."
+
+#: lounge-companion/src/server.rs
+msgid "That file is empty. Choose the plugin's .lgp file."
+msgstr "Ez a fájl üres. A bővítmény .lgp fájlját válaszd."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install that plugin. Check it is a Lounge plugin, then try again."
+msgstr "A tévé nem tudta telepíteni ezt a bővítményt. Ellenőrizd, hogy Lounge-bővítmény-e, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install from that link. Check the address, then try again."
+msgstr "A tévé nem tudott telepíteni erről a hivatkozásról. Ellenőrizd a címet, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that setting. Try again."
+msgstr "A tévé nem tudta menteni ezt a beállítást. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't read that from the plugin. Try again."
+msgstr "A tévé nem tudta ezt beolvasni a bővítménytől. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that. Try again."
+msgstr "A tévé ezt nem tudta végrehajtani. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The picture isn't arriving."
+msgstr "A kép nem érkezik."
+
+#: lounge-companion/src/server.rs lounge-core/src/engine.rs
+msgid "The picture has no address now."
+msgstr "A képnek most nincs címe."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its controls. Try again."
+msgstr "A tévé nem tudta listázni a vezérlőit. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV didn't answer. Check that HDMI-CEC is on in the TV's settings, then try again."
+msgstr "A tévé nem válaszolt. Ellenőrizd, hogy a HDMI-CEC be van-e kapcsolva a tévé beállításaiban, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "That isn't the key the TV made for pop-ups. Make a new one in the phone companion, under More."
+msgstr "Ez nem az a kulcs, amelyet a tévé a felugró ablakokhoz készített. Készíts újat a „Lounge a telefonon” oldalon, a Továbbiak lapon."
+
+#: lounge-companion/src/server.rs
+msgid "A pop-up needs a title to show."
+msgstr "A felugró ablakhoz cím kell."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't show that pop-up. Try again."
+msgstr "A tévé nem tudta megjeleníteni ezt a felugró ablakot. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its settings. Try again."
+msgstr "A tévé nem tudta listázni a beállításait. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that setting."
+msgstr "A tévén nincs ilyen beállítás."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change that setting. Try again."
+msgstr "A tévé nem tudta módosítani ezt a beállítást. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its notifications. Try again."
+msgstr "A tévé nem tudta listázni az értesítéseit. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that notification."
+msgstr "A tévén nincs ilyen értesítés."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't dismiss that. Try again."
+msgstr "A tévé nem tudta ezt elvetni. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "Write something to show on the TV first."
+msgstr "Előbb írj valamit, amit a tévé megjeleníthet."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't make a key. Check it has free space, then try again."
+msgstr "A tévé nem tudott kulcsot készíteni. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't remove the key. Try again."
+msgstr "A tévé nem tudta eltávolítani a kulcsot. Próbáld újra."
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "This is a pop-up from your home"
+msgstr "Ez egy felugró ablak az otthonodból"
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "A ring at the door would show here."
+msgstr "Itt jelenne meg, ha csengetnek."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that with the plugin. Try again."
+msgstr "A tévé ezt nem tudta végrehajtani a bővítménnyel. Próbáld újra."
+
+#: lounge-companion/src/server.rs
+msgid "The TV had already forgotten that phone."
+msgstr "A tévé ezt a telefont már elfelejtette."
+
+#: lounge-companion/src/server.rs
+msgid "Forgotten, but the TV couldn't save that, so a restart could bring it back. Try again."
+msgstr "Elfelejtve, de a tévé nem tudta menteni, így egy újraindítás után visszatérhet. Próbáld újra."
+
+#. "Download backup" is a button in the phone app.
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
+msgstr "Ez a fájl nem a Lounge biztonsági mentése. Olyan fájlt válassz, amelyet a Biztonsági mentés letöltése gomb mentett."
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "Signed in"
+msgstr "Bejelentkezve"
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "{plugin} has what it needs. Look at the TV."
+msgstr "{plugin} megkapta, amire szüksége van. Nézz a tévére."
+
+#. the heading of the page a sign-in ends on when it did not go through.
+#: lounge-companion/src/server.rs
+msgid "Not signed in"
+msgstr "Nem sikerült bejelentkezni"
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "A tévén futó Lounge újraindul. Próbáld újra egy pillanat múlva."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't save that. Check it has free space, then try again."
+msgstr "A tévé nem tudta ezt menteni. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
+msgstr "Ez már nincs a tévé kezdőképernyőjén. Válaszd ki újra abból, amit a tévé most mutat."
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open {title}. Is its app still installed?"
+msgstr "Nem sikerült megnyitni: {title}. Telepítve van még az alkalmazása?"
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open that. Is its app still installed?"
+msgstr "Nem sikerült megnyitni. Telepítve van még az alkalmazása?"
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV can open that link. Install an app for it, then try again."
+msgstr "A tévén semmi sem tudja megnyitni ezt a hivatkozást. Telepíts hozzá egy alkalmazást, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't control what is playing. Try it from the TV."
+msgstr "A tévé nem tudta vezérelni a lejátszást. Próbáld meg a tévén."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't do that. Try it from the TV."
+msgstr "A tévé ezt nem tudta végrehajtani. Próbáld meg a tévén."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin's signature doesn't check out, so the TV won't install it. Get it again from its publisher."
+msgstr "A bővítmény aláírása nem stimmel, ezért a tévé nem telepíti. Töltsd le újra a kiadójától."
+
+#: lounge-core/src/companion.rs
+msgid "That file isn't a Lounge plugin, or it was damaged on the way. Get it again, then install it."
+msgstr "Ez a fájl nem Lounge-bővítmény, vagy útközben megsérült. Töltsd le újra, majd telepítsd."
+
+#: lounge-core/src/companion.rs
+msgid "The phone companion is off. Turn it on, then try again."
+msgstr "A „Lounge a telefonon” ki van kapcsolva. Kapcsold be, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
+msgstr "A tévé nincs hálózaton. Csatlakoztasd a Wi-Fi-hálózatodhoz, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "That has changed since it was shown. Close this and open it again."
+msgstr "Ez megváltozott, mióta megjelent. Zárd be, és nyisd meg újra."
+
+#: lounge-core/src/companion.rs
+msgid "The picture has no address now. Open it again."
+msgstr "A képnek most nincs címe. Nyisd meg újra."
+
+#: lounge-core/src/companion.rs
+msgid "Type a question first."
+msgstr "Előbb írj be egy kérdést."
+
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+msgid "That isn't part of Kids mode."
+msgstr "Ez nem része a Gyerekmódnak."
+
+#: lounge-core/src/companion.rs
+msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
+msgstr "A „Kérdezd az MI-t” ki van kapcsolva a tévén. Kapcsold be ott a Beállításokban, a „Kérdezd az MI-t” pontban."
+
+#: lounge-core/src/companion.rs
+msgid "The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "A válasz a Lounge-ban van, de a tévén még egy másik alkalmazás van elöl. Nyomd meg a Kezdőlap gombot, hogy lásd."
+
+#: lounge-core/src/companion.rs
+msgid "The search is open in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "A keresés megnyílt a Lounge-ban, de a tévén még egy másik alkalmazás van elöl. Nyomd meg a Kezdőlap gombot, hogy lásd."
+
+#: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Ez az oldal elavult. Töltsd újra ezen a telefonon, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin isn't installed any more."
+msgstr "Ez a bővítmény már nincs telepítve."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't remove that plugin. Try again."
+msgstr "A tévé nem tudta eltávolítani ezt a bővítményt. Próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV doesn't know that command. Update Lounge, then try again."
+msgstr "A tévén futó Lounge nem ismeri ezt a parancsot. Frissítsd a Lounge-ot, majd próbáld újra."
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV is waiting for this sign-in. Start it again from the plugin's page on the TV."
+msgstr "A tévén semmi sem várja ezt a bejelentkezést. Indítsd újra a bővítmény oldaláról a tévén."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
+msgstr "A tévé nem tudta megőrizni a bejelentkezést. Szabadíts fel helyet a tévén, majd kezdd újra."
+
+#: lounge-core/src/companion.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Ez a biztonsági mentés a Lounge egy újabb verziójából származik. Frissítsd a Lounge-ot a tévén, majd állítsd vissza."
+
+#: lounge-core/src/companion.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Az elrendezés visszaállt, de a tévé nem tudta menteni a megjelenési és hangbeállításokat. Ellenőrizd, hogy van-e rajta szabad hely, majd állítsd vissza újra."
+
+#: lounge-core/src/companion.rs
+msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
+msgstr "Ez a hivatkozás magára a tévére mutat. Olyan hivatkozást használj, amely az interneten vagy egy másik eszközön lévő bővítményre mutat."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't download that link. Check the address, then try again."
+msgstr "A tévé nem tudta letölteni ezt a hivatkozást. Ellenőrizd a címet, majd próbáld újra."
+
+#: lounge-core/src/engine.rs
+msgid "Offline, showing what we have"
+msgstr "Offline, a legutóbbi adatok látszanak"
+
+#: lounge-core/src/engine.rs
+msgid "Continue watching"
+msgstr "Nézd tovább"
+
+#: lounge-core/src/engine.rs lounge-core/src/kids.rs
+msgid "Your apps"
+msgstr "Alkalmazásaid"
+
+#: lounge-core/src/engine.rs
+msgid "Games"
+msgstr "Játékok"
+
+#: lounge-core/src/engine.rs
+msgid "Live now"
+msgstr "Most élőben"
+
+#: lounge-core/src/engine.rs
+msgid "TV controls"
+msgstr "TV-vezérlés"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing yet"
+msgstr "Még semmi"
+
+#: lounge-core/src/engine.rs
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} alkalmazás"
+msgstr[1] "{n} alkalmazás"
+
+#. names a channel by its number when nothing more is known about it.
+#: lounge-core/src/engine.rs
+msgid "Channel {number}"
+msgstr "Csatorna {number}"
+
+#. {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+#: lounge-core/src/engine.rs
+msgid "{app}: {channel}"
+msgstr "{app}: {channel}"
+
+#. {plugin} is a plugin's name. Its row has nothing in it yet.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, nothing yet"
+msgstr "{plugin}, még üres"
+
+#. {plugin} is a plugin's name, and a title is a film, a show or the like in its row.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, {n} title"
+msgid_plural "{plugin}, {n} titles"
+msgstr[0] "{plugin}, {n} cím"
+msgstr[1] "{plugin}, {n} cím"
+
+#: lounge-core/src/engine.rs
+msgid "{n} programme"
+msgid_plural "{n} programmes"
+msgstr[0] "{n} műsor"
+msgstr[1] "{n} műsor"
+
+#: lounge-core/src/engine.rs
+msgid "Inputs"
+msgstr "Bemenetek"
+
+#. a title is a film, a show or the like. The Stage is the large area at the top of the home screen.
+#: lounge-core/src/engine.rs
+msgid "{n} title, all on the Stage"
+msgid_plural "{n} titles, all on the Stage"
+msgstr[0] "{n} cím, mind a Színpadon"
+msgstr[1] "{n} cím, mind a Színpadon"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing to continue yet"
+msgstr "Még nincs mit folytatni"
+
+#. a title is a film, a show or the like.
+#: lounge-core/src/engine.rs
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} cím"
+msgstr[1] "{n} cím"
+
+#. says what the Your apps row holds when no app is pinned: only the tile that opens All apps.
+#: lounge-core/src/engine.rs
+msgid "Only the way to All apps, until you pin one"
+msgstr "Csak az Összes alkalmazás, amíg ki nem tűzöl egyet"
+
+#: lounge-core/src/engine.rs
+msgid "Allow usage access in Settings to follow what you open"
+msgstr "A Beállításokban engedélyezd a Használati hozzáférést"
+
+#. the apps in the Your apps row, all there because they were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
+msgstr[0] "{n} nemrég megnyitott alkalmazás"
+msgstr[1] "{n} nemrég megnyitott alkalmazás"
+
+#. the apps in the Your apps row, all there because they are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} app, pinned only"
+msgid_plural "{n} apps, pinned only"
+msgstr[0] "{n} alkalmazás, csak kitűzöttek"
+msgstr[1] "{n} alkalmazás, csak kitűzöttek"
+
+#. how many apps in the Your apps row are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} pinned"
+msgid_plural "{n} pinned"
+msgstr[0] "{n} kitűzve"
+msgstr[1] "{n} kitűzve"
+
+#. how many apps in the Your apps row were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} nemrég megnyitott"
+msgstr[1] "{n} nemrég megnyitott"
+
+#. {pinned} is "3 pinned" and {recent} "2 recent", in your language.
+#: lounge-core/src/engine.rs
+msgid "{pinned}, {recent}"
+msgstr "{pinned}, {recent}"
+
+#: lounge-core/src/engine.rs
+msgid "No games installed"
+msgstr "Nincs telepített játék"
+
+#: lounge-core/src/engine.rs
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} játék"
+msgstr[1] "{n} játék"
+
+#: lounge-core/src/engine.rs
+msgid "No channels yet"
+msgstr "Még nincsenek csatornák"
+
+#: lounge-core/src/engine.rs
+msgid "{n} channel"
+msgid_plural "{n} channels"
+msgstr[0] "{n} csatorna"
+msgstr[1] "{n} csatorna"
+
+#: lounge-core/src/engine.rs
+msgid "No inputs found"
+msgstr "Nem található bemenet"
+
+#: lounge-core/src/engine.rs
+msgid "{n} input"
+msgid_plural "{n} inputs"
+msgstr[0] "{n} bemenet"
+msgstr[1] "{n} bemenet"
+
+#. stands in for a film or show whose name is gone. {app} is the app it came from.
+#: lounge-core/src/engine.rs
+msgid "A title {app} no longer lists"
+msgstr "Már nem elérhető cím ({app})"
+
+#. stands in for a film or show whose name is gone.
+#: lounge-core/src/engine.rs
+msgid "A title that is no longer listed"
+msgstr "Már nem elérhető cím"
+
+#: lounge-core/src/engine.rs
+msgid "Plugins for your apps"
+msgstr "Bővítmények az alkalmazásaidhoz"
+
+#: lounge-core/src/engine.rs
+msgid "Notifications"
+msgstr "Értesítések"
+
+#. the title of a tile with room for about 265 pixels, roughly what "Turn on TV listings" takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on notifications"
+msgstr "Kérsz értesítést?"
+
+#: lounge-core/src/engine.rs
+msgid "See what your apps tell you"
+msgstr "Lásd, mit üzennek az alkalmazásaid"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Kész a Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Nyomd meg a frissítés telepítéséhez"
+
+#. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on TV listings"
+msgstr "Kérsz műsoradatot?"
+
+#: lounge-core/src/engine.rs
+msgid "See what you were watching"
+msgstr "Lásd, mit néztél"
+
+#. {plugin} is a plugin's name. The tile opens the plugin's page so it can be turned on.
+#: lounge-core/src/engine.rs
+msgid "Set up {plugin}"
+msgstr "{plugin} beállítása"
+
+#. says what turning a plugin on brings. {rows} lists the titles of its rows, as in "Adds recently added and favourites".
+#: lounge-core/src/engine.rs
+msgid "Adds {rows}"
+msgstr "Hozzáadja: {rows}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} on {plugin}"
+msgstr "{row} – {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} from {plugin}"
+msgstr "{row} – {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} in {plugin}"
+msgstr "{row} – {plugin}"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "All apps"
+msgstr "Összes"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the sheet's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "TV controls"
+msgstr "Vezérlés"
+
+#. a season and an episode by number, as short as they are written, then the episode's name: "S2 E4, Honeydew".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}, {title}"
+msgstr "{season}. évad {episode}. rész, {title}"
+
+#. a season and an episode by number, as short as they are written: "S2 E4".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}"
+msgstr "{season}. évad {episode}. rész"
+
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}"
+msgstr "{episode}. rész"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}"
+msgstr "{season}. évad"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}: {title}"
+msgstr "{season}. évad, {episode}. rész: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}"
+msgstr "{season}. évad, {episode}. rész"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}: {title}"
+msgstr "{episode}. rész: {title}"
+
+#. {title} is the name of what is on.
+#: lounge-core/src/engine.rs
+msgid "Season {season}: {title}"
+msgstr "{season}. évad: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "All apps"
+msgstr "Összes alkalmazás"
+
+#. "there" is the All apps screen. OK is the remote's centre button.
+#: lounge-core/src/engine.rs
+msgid "Hold OK on an app there to pin it"
+msgstr "Ott tartsd lenyomva az OK gombot egy alkalmazáson a kitűzéséhez"
+
+#. a button that opens an app or a picture.
+#: lounge-core/src/engine.rs
+msgid "Open"
+msgstr "Megnyitás"
+
+#: lounge-core/src/engine.rs
+msgid "Your TV"
+msgstr "A tévéd"
+
+#: lounge-core/src/engine.rs
+msgid "Turn the TV on, switch inputs and change the sound"
+msgstr "Kapcsold be a tévét, válts bemenetet, állítsd a hangot"
+
+#: lounge-core/src/engine.rs
+msgid "Open TV controls"
+msgstr "TV-vezérlés megnyitása"
+
+#. a button that goes on with what was being watched.
+#: lounge-core/src/engine.rs
+msgid "Continue"
+msgstr "Folytatás"
+
+#. a button that starts a programme, a film or a channel.
+#: lounge-core/src/engine.rs
+msgid "Watch"
+msgstr "Megtekintés"
+
+#. a button that starts a game.
+#: lounge-core/src/engine.rs
+msgctxt "games"
+msgid "Play"
+msgstr "Indítás"
+
+#. a button that switches the TV to an input, such as an HDMI port.
+#: lounge-core/src/engine.rs
+msgid "Switch"
+msgstr "Váltás"
+
+#. stands above a picture on the Stage, saying what kind of thing it is.
+#: lounge-core/src/engine.rs
+msgid "Pictures"
+msgstr "Képek"
+
+#. stands above a programme on the Stage, as something to watch this evening.
+#: lounge-core/src/engine.rs
+msgid "Tonight"
+msgstr "Ma este"
+
+#. stands above a film or show on the Stage that an app has newly added.
+#: lounge-core/src/engine.rs
+msgid "New for you"
+msgstr "Újdonság neked"
+
+#. stands above the next episode or film in line, on the Stage.
+#: lounge-core/src/engine.rs
+msgid "Up next"
+msgstr "Következik"
+
+#. stands above an app on the Stage that was opened lately.
+#: lounge-core/src/engine.rs
+msgid "Jump back in"
+msgstr "Nemrég használt"
+
+#: lounge-core/src/engine.rs
+msgid "App info"
+msgstr "Alkalmazásinformáció"
+
+#: lounge-core/src/engine.rs
+msgid "Almost finished"
+msgstr "Mindjárt vége"
+
+#: lounge-core/src/engine.rs
+msgid "{n} minute left"
+msgid_plural "{n} minutes left"
+msgstr[0] "Még {n} perc"
+msgstr[1] "Még {n} perc"
+
+#: lounge-core/src/engine.rs
+msgid "{n} hour left"
+msgid_plural "{n} hours left"
+msgstr[0] "Még {n} óra"
+msgstr[1] "Még {n} óra"
+
+#. fills {hours} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} óra"
+msgstr[1] "{n} óra"
+
+#. fills {minutes} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} perc"
+msgstr[1] "{n} perc"
+
+#. how much of a programme is left. {hours} is "1 hour" and {minutes} "20 minutes", in your language.
+#: lounge-core/src/engine.rs
+msgid "{hours} {minutes} left"
+msgstr "Még {hours} {minutes}"
+
+#: lounge-core/src/engine.rs
+msgid "Opened just now"
+msgstr "Épp most megnyitva"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} minute ago"
+msgid_plural "Opened {n} minutes ago"
+msgstr[0] "{n} perce megnyitva"
+msgstr[1] "{n} perce megnyitva"
+
+#: lounge-core/src/engine.rs
+msgid "Opened an hour ago"
+msgstr "Egy órája megnyitva"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} hour ago"
+msgid_plural "Opened {n} hours ago"
+msgstr[0] "{n} órája megnyitva"
+msgstr[1] "{n} órája megnyitva"
+
+#: lounge-core/src/engine.rs
+msgid "Opened yesterday"
+msgstr "Tegnap megnyitva"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} day ago"
+msgid_plural "Opened {n} days ago"
+msgstr[0] "{n} napja megnyitva"
+msgstr[1] "{n} napja megnyitva"
+
+#: lounge-core/src/kids.rs
+msgid "A code is four arrow presses."
+msgstr "A kód négy nyílgomb-lenyomásból áll."
+
+#: lounge-core/src/kids.rs
+msgid "Set a code first, so Kids mode can be left again."
+msgstr "Előbb állíts be egy kódot, hogy ki lehessen lépni a Gyerekmódból."
+
+#: lounge-core/src/kids.rs
+msgid "Choose at least one app for Kids mode first."
+msgstr "Előbb válassz legalább egy alkalmazást a Gyerekmódhoz."
+
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins.rs
+msgid "servers with a certificate of their own"
+msgstr "saját tanúsítványú szerverek"
+
+#. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
+msgstr "{plugin} működéséhez Lounge {needed} vagy újabb kell, ezen a tévén pedig {installed} van. Frissítsd a Lounge-ot, majd telepítsd újra."
+
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
+msgstr "{plugin} működéséhez a Lounge újabb verziója kell, mint ami ezen a tévén van. Frissítsd a Lounge-ot, majd telepítsd újra."
+
+#: lounge-core/src/plugins.rs
+msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
+msgstr "Ezt a példányt ({plugin}) más kiadó írta alá, mint a telepítettet, ezért a Lounge nem cseréli le. Ha megbízol ebben a fájlban, előbb távolítsd el a telepítettet."
+
+#. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
+#: lounge-core/src/plugins.rs
+msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
+msgstr "A telepített {plugin} {installed} újabb, mint ez: {offered}, így nincs mit frissíteni."
+
+#: lounge-core/src/plugins.rs
+msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
+msgstr "A bővítmény modulja nem egyezik a leírófájljával. Kérj javított változatot a kiadójától."
+
+#: lounge-core/src/plugins.rs
+msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
+msgstr "A hozzá tartozó bővítmény ki van kapcsolva, vagy már nincs telepítve. Kapcsold be a bővítményt, majd próbáld újra."
+
+#: lounge-core/src/plugins.rs
+msgid "The AI model took too long to answer. Try again in a moment."
+msgstr "Az MI-modell túl sokáig nem válaszolt. Próbáld újra egy pillanat múlva."
+
+#: lounge-core/src/plugins.rs
+msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
+msgstr "Nincs beállítva MI-modell. Kapcsold be a Beállításokban a „Kérdezd az MI-t” funkciót, és add meg, melyik modellt használja."
+
+#: lounge-core/src/plugins.rs
+msgid "the refresh stopped on an error inside Lounge"
+msgstr "a frissítés egy Lounge-on belüli hiba miatt leállt"
+
+#: lounge-core/src/plugins.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "A Lounge beépített bővítményei kikapcsolhatók, de nem távolíthatók el"
+
+#. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+#: lounge-core/src/plugins.rs
+msgid "{setting} can't take that value."
+msgstr "{setting}: ez az érték nem adható meg."
+
+#: lounge-core/src/tell.rs
+msgid "No address is set."
+msgstr "Nincs megadva cím."
+
+#: lounge-core/src/tell.rs
+msgid "The address has moved. Put in the one it moved to."
+msgstr "A cím megváltozott. Add meg az újat."
+
+#: lounge-core/src/tell.rs
+msgid "The address answered with error {status}."
+msgstr "A cím {status} hibakóddal válaszolt."
+
+#: lounge-core/src/tell.rs
+msgid "An address starts with http:// or https:// and has no spaces."
+msgstr "A cím http:// vagy https:// előtaggal kezdődik, és nincs benne szóköz."
+
+#. names the TV's own tuner among its inputs.
+#: lounge-core/src/worker.rs
+msgid "Live TV"
+msgstr "Élő TV"
+
+#. one of the TV's inputs, such as an HDMI port, when its kind is not known.
+#: lounge-core/src/worker.rs
+msgid "Input"
+msgstr "Bemenet"
+
+#. {input} is an input's name, such as HDMI 2. Standby says the device plugged into it is asleep.
+#: lounge-core/src/worker.rs
+msgid "{input}, standby"
+msgstr "{input}, készenlét"
+
+#. says the device plugged into an input is asleep.
+#: lounge-core/src/worker.rs
+msgid "Standby"
+msgstr "Készenlét"
+
+#. {source} is the app or plugin something came from, such as Jellyfin.
+#: lounge-graph/src/rank.rs
+msgid "Added to {source} today"
+msgstr "Ma hozzáadva ide: {source}"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this just now"
+msgstr "Épp most játszottál vele"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this today"
+msgstr "Ma játszottál vele"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this yesterday"
+msgstr "Tegnap játszottál vele"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this recently"
+msgstr "Nemrég játszottál vele"
+
+#. why a game is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {time}"
+msgstr "Mert {time}-kor szoktál játszani"
+
+#. why an app is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {time}"
+msgstr "Mert {time}-kor szoktál tévézni"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at midnight"
+msgstr "Mert éjfélkor szoktál játszani"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at midnight"
+msgstr "Mert éjfélkor szoktál tévézni"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at noon"
+msgstr "Mert délben szoktál játszani"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at noon"
+msgstr "Mert délben szoktál tévézni"
+
+#. why a game is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} am"
+msgstr "Mert de. {hour} órakor szoktál játszani"
+
+#. why an app is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} am"
+msgstr "Mert de. {hour} órakor szoktál tévézni"
+
+#. why a game is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} pm"
+msgstr "Mert du. {hour} órakor szoktál játszani"
+
+#. why an app is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} pm"
+msgstr "Mert du. {hour} órakor szoktál tévézni"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it lists too many files"
+msgstr "túl sok fájlt sorol fel"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is malformed"
+msgstr "{file} hibás formátumú"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is too large"
+msgstr "{file} túl nagy"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is missing"
+msgstr "{file} hiányzik"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} has the wrong length"
+msgstr "{file} hossza nem megfelelő"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it is not a zip file"
+msgstr "nem zip-fájl"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "{plugin} nem fut a Lounge ezen verzióján. Kérj a kiadójától olyan verziót, amely fut rajta."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "A bővítmény nem fut a Lounge ezen verzióján. Kérj a kiadójától olyan verziót, amely fut rajta."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't open that."
+msgstr "{plugin} ezt nem tudja megnyitni."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't open that."
+msgstr "A bővítmény ezt nem tudja megnyitni."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} has nothing more to show here."
+msgstr "{plugin} itt nem tud többet mutatni."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin has nothing more to show here."
+msgstr "A bővítmény itt nem tud többet mutatni."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't answer questions."
+msgstr "{plugin} nem tud kérdésekre válaszolni."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't answer questions."
+msgstr "A bővítmény nem tud kérdésekre válaszolni."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through. It tries again in a few minutes."
+msgstr "{plugin} félúton leállt. Néhány perc múlva újra próbálkozik."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through. It tries again in a few minutes."
+msgstr "A bővítmény félúton leállt. Néhány perc múlva újra próbálkozik."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could open this. Try again in a moment."
+msgstr "{plugin} leállt, mielőtt megnyithatta volna ezt. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could open this. Try again in a moment."
+msgstr "A bővítmény leállt, mielőtt megnyithatta volna ezt. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could show this. Try again in a moment."
+msgstr "{plugin} leállt, mielőtt megjeleníthette volna ezt. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could show this. Try again in a moment."
+msgstr "A bővítmény leállt, mielőtt megjeleníthette volna ezt. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could answer. Try again in a moment."
+msgstr "{plugin} leállt, mielőtt válaszolhatott volna. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could answer. Try again in a moment."
+msgstr "A bővítmény leállt, mielőtt válaszolhatott volna. Próbáld újra egy pillanat múlva."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "{plugin} leállt, miközben a Lounge telepítette. Kérj a kiadójától működő verziót."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "A bővítmény leállt, miközben a Lounge telepítette. Kérj a kiadójától működő verziót."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through."
+msgstr "{plugin} félúton leállt."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through."
+msgstr "A bővítmény félúton leállt."
+
+#. a plugin is told this once it has made every request one call may make. The budget is that limit.
+#: lounge-plugins/src/host.rs
+msgid "fetch budget for this call is used up"
+msgstr "elfogyott a hívás letöltési kerete"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}. Check that it is on and reachable, then try again."
+msgstr "Semmi sem válaszolt ezen a címen: {address}. Ellenőrizd, hogy be van-e kapcsolva és elérhető-e, majd próbáld újra."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} took too long to answer. Check that it is on, then try again."
+msgstr "A szerver ({address}) túl sokáig nem válaszolt. Ellenőrizd, hogy be van-e kapcsolva, majd próbáld újra."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "A szerver ({address}) nem található. Ellenőrizd a címet és a tévé internetkapcsolatát."
+
+#. {address} is a web address and {reason} what was wrong with its certificate, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge couldn't trust the certificate of {address}: {reason}."
+msgstr "A Lounge nem tudta elfogadni a tanúsítványt ({address}): {reason}."
+
+#. {address} is a web address and {reason} what went wrong, in English.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}: {reason}."
+msgstr "Semmi sem válaszolt ezen a címen: {address} ({reason})."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads into the home network, where the plugin may reach only the addresses it is given."
+msgstr "A Lounge nem kérte le a címet ({address}): {host} az otthoni hálózatba mutat, ahol a bővítmény csak a neki megadott címeket érheti el."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to the public internet, where a certificate is always checked."
+msgstr "A Lounge nem kérte le a címet ({address}): {host} a nyilvános internetre mutat, ahol a tanúsítványt mindig ellenőrizni kell."
+
+#. {address} is a web address and {host} the name of the server in it. "This device" is the TV.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to this device itself."
+msgstr "A Lounge nem kérte le a címet ({address}): {host} magára erre az eszközre mutat."
+
+#. {address} is a web address and {reason} why it was refused, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {reason}."
+msgstr "A Lounge nem kérte le a címet ({address}): {reason}."
+
+#. {address} is a web address and {megabytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {megabytes} MB."
+msgstr "A szerver ({address}) túl sokat küldött: a tartalom nagyobb, mint {megabytes} MB."
+
+#. {address} is a web address and {kilobytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {kilobytes} KB."
+msgstr "A szerver ({address}) túl sokat küldött: a tartalom nagyobb, mint {kilobytes} KB."
+
+#. {host} is the name of a server. The allow list is the plugin's list of the servers it may reach.
+#: lounge-plugins/src/http.rs
+msgid "This plugin may not reach {host}, which isn't on its allow list. Check the addresses in its settings."
+msgstr "Ez a bővítmény nem érheti el ezt a szervert: {host}, mert nincs az engedélyezési listáján. Ellenőrizd a címeket a beállításaiban."
+
+#. {address} is what the plugin gave as a web address.
+#: lounge-plugins/src/http.rs
+msgid "Lounge can't fetch {address}, which isn't a web address."
+msgstr "A Lounge nem tudja lekérni ezt: {address}. Ez nem webcím."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The address {address} redirected too many times. Check it, then try again."
+msgstr "A cím ({address}) túl sokszor irányított át. Ellenőrizd, majd próbáld újra."
+
+#. {reason} is the system's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."
+msgstr "A Lounge nem tudta olvasni vagy írni a bővítmény fájljait: {reason}. Ellenőrizd, hogy van-e szabad hely a tévén, majd próbáld újra."
+
+#. {reason} says what is wrong with the file, such as "manifest.json is missing".
+#: lounge-plugins/src/lib.rs
+msgid "This file isn't a plugin Lounge can install: {reason}. Check that it is the plugin's .lgp file."
+msgstr "Ez a fájl nem telepíthető Lounge-bővítmény: {reason}. Ellenőrizd, hogy a bővítmény .lgp fájlját választottad-e."
+
+#. {reason} is the reader's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read this plugin's manifest: {reason}. Ask its publisher for a corrected one."
+msgstr "A Lounge nem tudta beolvasni a bővítmény leírófájlját: {reason}. Kérj javított változatot a kiadójától."
+
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's signature doesn't match its contents, so it may have been changed. Get it again from its publisher."
+msgstr "A bővítmény aláírása nem egyezik a tartalmával, így lehet, hogy módosították. Töltsd le újra a kiadójától."
+
+#. {reason} says what is wrong with the manifest, in English, for its publisher.
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's manifest isn't valid: {reason}. Ask its publisher for a corrected one."
+msgstr "A bővítmény leírófájlja érvénytelen: {reason}. Kérj javított változatot a kiadójától."
+
+#: lounge-plugins/src/lib.rs
+msgid "The plugin was stopped because its answer was no longer needed."
+msgstr "A bővítmény leállt, mert a válaszára már nincs szükség."
+
+#: lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} és {last}"
+
+#: lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","

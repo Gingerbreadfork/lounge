@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">TV\'nin yanıt vermesi çok uzun sürdü. Tekrar deneyin.</string>
+    <string name="backends_unreachable">Lounge, USB hata ayıklamaya ulaşamadı. “Geliştirici seçenekleri” bölümünde hâlâ açık olduğunu kontrol edin, sonra tekrar deneyin.</string>
+    <string name="backends_dropped">USB hata ayıklama bağlantısı kesildi. Tekrar deneyin.</string>
+    <string name="backends_tls">Bu TV, kablosuz hata ayıklamanın eşleme kodunu istiyor ve Gelişmiş kurulum bu kodu kullanamaz. Bunun yerine “Geliştirici seçenekleri” bölümünde USB hata ayıklamayı açın, sonra tekrar deneyin.</string>
+    <string name="backends_not_this_tv">Bu TV\'nin hata ayıklama hizmeti yerine başka bir şey yanıt verdi, bu yüzden Lounge bağlanmadı. TV\'yi yeniden başlatın, sonra tekrar deneyin.</string>
+    <string name="backends_key_not_approved">Bu TV artık Lounge\'a izin vermiyor. Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve “Bağlan” düğmesine basın.</string>
+    <string name="backends_shizuku_not_allowed">Shizuku, Lounge\'a izin vermedi. Shizuku\'yu açın, Lounge\'a izin verin, sonra tekrar deneyin.</string>
+    <string name="backends_shizuku_not_running">Shizuku bunu çalıştıramadı. Shizuku\'yu açın ve çalıştığını kontrol edin.</string>
+    <string name="power_setup_kids_hold_title">Çocuk modu için diğer uygulamaları kapalı tut</string>
+    <string name="power_setup_kids_release_title">Çocuk modunun kapalı tuttuğu uygulamalara yeniden izin ver</string>
+</resources>

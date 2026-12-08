@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Alisin ang Lounge</string>
+    <string name="remove_row_subtitle">Ibinabalik sa dati ang TV, pagkatapos ay ina-uninstall ang Lounge</string>
+    <string name="remove_title">Alisin ang Lounge</string>
+    <string name="remove_subtitle">Ibabalik muna ang mga binago ng Lounge sa TV na ito, pagkatapos ay hihilingin ng Android na kumpirmahin mo ang pag-uninstall.</string>
+    <string name="remove_checking">Tinitingnan ang mga binago ng Lounge</string>
+    <string name="remove_unreadable">Hindi mabasa ang mga setting ng TV na ito</string>
+    <string name="remove_unreadable_subtitle">Titingin ulit ang OK</string>
+    <string name="remove_put_back_heading">Ibalik muna</string>
+    <string name="remove_nothing">Walang kailangang ibalik dito.</string>
+    <string name="remove_held_title">Palayain ang mga app na hawak ng Kids mode</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d app ang sarado pa rin.</item>
+        <item quantity="other">%1$d app ang sarado pa rin.</item>
+    </plurals>
+    <string name="remove_step_put_back">Ibalik</string>
+    <string name="remove_step_running">Ibinabalik</string>
+    <string name="remove_step_done">Tapos na</string>
+    <string name="remove_step_failed">Hindi gumana</string>
+    <string name="remove_step_not_taken">Ganito pa rin ito gaya ng iniwan ng Lounge. Subukan ulit, o gawin ito sa Advanced na setup.</string>
+    <string name="remove_connect_first">Ikonekta muna ang Advanced na setup</string>
+    <string name="remove_connect_first_subtitle">Advanced na setup lang ang makakapagbalik sa mga ito</string>
+    <string name="remove_go">Ibalik at i-uninstall</string>
+    <string name="remove_go_confirm">Oo, ibalik at i-uninstall</string>
+    <string name="remove_working">Ibinabalik ang mga bagay</string>
+    <string name="remove_uninstall">I-uninstall ang Lounge</string>
+    <string name="remove_uninstall_confirm">Oo, i-uninstall ang Lounge</string>
+    <string name="remove_uninstall_anyway">I-uninstall nang hindi ibinabalik ang mga ito</string>
+    <string name="remove_uninstall_anyway_confirm">Oo, i-uninstall nang hindi ibinabalik ang mga ito</string>
+    <string name="remove_footnote_goes">Kasamang mawawala ang mga setting ng Lounge, ang mga pahintulot nito at ang service ng Mga button ng remote. Mananatiling naka-on ang Pag-debug ng USB hanggang i-off mo ito sa Mga opsyon ng developer.</string>
+    <string name="remove_footnote_keep">Kung hindi mo na aalisin ang Lounge, kaya itong gawing home screen ulit ng Advanced na setup.</string>
+</resources>

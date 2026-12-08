@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">hu</string>
+
+    <string name="common_on">Be</string>
+    <string name="common_off">Ki</string>
+    <string name="common_open">Megnyitás</string>
+    <string name="common_show">Megjelenítés</string>
+    <string name="common_hide">Elrejtés</string>
+    <string name="common_hidden">Rejtett</string>
+    <string name="common_cancel">Mégse</string>
+    <string name="common_back">Vissza</string>
+    <string name="common_done">Kész</string>
+    <string name="common_try_again">Újra</string>
+    <string name="common_settings">Beállítások</string>
+    <string name="common_search">Keresés</string>
+    <string name="common_speak">Beszéd</string>
+    <string name="common_search_by_voice">Hangalapú keresés</string>
+    <string name="common_all_apps">Összes alkalmazás</string>
+    <string name="common_tv_guide">Műsorújság</string>
+    <string name="common_tv_controls">TV-vezérlés</string>
+    <string name="common_notifications">Értesítések</string>
+    <string name="common_screensaver">Képernyővédő</string>
+    <string name="common_power_setup">Haladó beállítás</string>
+    <string name="common_phone_companion">Lounge a telefonon</string>
+
+    <string name="words_just_now">az imént</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">%1$d perce</item>
+        <item quantity="other">%1$d perce</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">%1$d órája</item>
+        <item quantity="other">%1$d órája</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">%1$d napja</item>
+        <item quantity="other">%1$d napja</item>
+    </plurals>
+    <string name="words_clock_am">de. %1$s</string>
+    <string name="words_clock_pm">du. %1$s</string>
+</resources>

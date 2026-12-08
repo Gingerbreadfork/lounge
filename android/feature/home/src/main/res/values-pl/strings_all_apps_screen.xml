@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Aplikacje na literę %1$s</string>
+    <string name="all_apps_screen_letter_other">Aplikacje zaczynające się od cyfry lub symbolu</string>
+    <string name="all_apps_screen_empty">Aplikacje pojawią się tutaj po zainstalowaniu.</string>
+    <string name="all_apps_screen_empty_search">Żadna aplikacja nie nazywa się „%1$s”. Wstecz czyści wyszukiwanie.</string>
+    <string name="all_apps_screen_nothing">Na razie nic tu nie ma.</string>
+    <string name="all_apps_screen_no_match">Nic nie pasuje do „%1$s”.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%1$d z %2$d pasuje do „%3$s”.</item>
+        <item quantity="few">%1$d z %2$d pasują do „%3$s”.</item>
+        <item quantity="many">%1$d z %2$d pasuje do „%3$s”.</item>
+        <item quantity="other">%1$d z %2$d pasuje do „%3$s”.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d aplikacja, od A do Z.</item>
+        <item quantity="few">%1$d aplikacje, od A do Z.</item>
+        <item quantity="many">%1$d aplikacji, od A do Z.</item>
+        <item quantity="other">%1$d aplikacji, od A do Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d aplikacja, ostatnio otwierane najpierw.</item>
+        <item quantity="few">%1$d aplikacje, ostatnio otwierane najpierw.</item>
+        <item quantity="many">%1$d aplikacji, ostatnio otwierane najpierw.</item>
+        <item quantity="other">%1$d aplikacji, ostatnio otwierane najpierw.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d aplikacja, najnowsze najpierw.</item>
+        <item quantity="few">%1$d aplikacje, najnowsze najpierw.</item>
+        <item quantity="many">%1$d aplikacji, najnowsze najpierw.</item>
+        <item quantity="other">%1$d aplikacji, najnowsze najpierw.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Przytrzymaj OK na aplikacji, aby przypiąć ją do Twoich aplikacji. W górę: szukanie i sortowanie.</string>
+    <string name="all_apps_screen_hint_alphabet">Przytrzymaj OK na aplikacji, aby przypiąć ją do Twoich aplikacji. W górę: szukanie i sortowanie, w lewo: alfabet.</string>
+    <string name="all_apps_screen_sort_az">Od A do Z</string>
+    <string name="all_apps_screen_sort_opened">Ostatnio otwierane</string>
+    <string name="all_apps_screen_sort_installed">Ostatnio instalowane</string>
+    <string name="all_apps_screen_sorted_az">Sortowanie od A do Z. OK zmienia kolejność</string>
+    <string name="all_apps_screen_sorted_opened">Sortowanie: Ostatnio otwierane. OK zmienia kolejność</string>
+    <string name="all_apps_screen_sorted_installed">Sortowanie: Ostatnio instalowane. OK zmienia kolejność</string>
+    <string name="all_apps_screen_change_order">Zmień kolejność</string>
+    <string name="all_apps_screen_find">Znajdź aplikację</string>
+</resources>

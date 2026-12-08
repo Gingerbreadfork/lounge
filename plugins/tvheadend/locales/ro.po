@@ -1,0 +1,137 @@
+# Lounge, tvheadend: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Tvheadend server."
+msgstr "Canale în direct, ghidul și înregistrările dvs. de pe un server Tvheadend."
+
+#: src/lib.rs
+msgid "Recordings on Tvheadend"
+msgstr "Înregistrări pe Tvheadend"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serverului"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:9981"
+msgstr "De exemplu http://192.168.0.10:9981"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Nume de utilizator"
+
+#: src/lib.rs
+msgid "Leave both empty if the server allows anonymous access."
+msgstr "Lăsați-le goale pe amândouă dacă serverul permite acces anonim."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Parolă"
+
+#: src/lib.rs
+msgid "Persistent auth token"
+msgstr "Token de autentificare permanent"
+
+#. Configuration, Users, Access entries and Persistent authentication are names in Tvheadend's own menus.
+#: src/lib.rs
+msgid "Lets the TV play streams without a password. In Tvheadend go to Configuration, Users, Access entries, open your user and turn on Persistent authentication; the token appears there."
+msgstr "Permite televizorului să redea streamuri fără parolă. În Tvheadend mergeți la „Configuration”, „Users”, „Access entries”, deschideți utilizatorul dvs. și activați „Persistent authentication”; tokenul apare acolo."
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "Stream profile"
+msgstr "Profil de stream"
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "A profile from Configuration, Stream. The default, pass, sends the channel as it is."
+msgstr "Un profil din „Configuration”, „Stream”. Cel implicit, pass, trimite canalul așa cum este."
+
+#: src/lib.rs
+msgid "Only channels tagged"
+msgstr "Doar canalele cu eticheta"
+
+#: src/lib.rs
+msgid "A channel tag name such as TV. Empty means every enabled channel."
+msgstr "Numele unei etichete de canal, de exemplu TV. Gol înseamnă toate canalele activate."
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Înregistrări afișate"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Cele mai noi."
+
+#: src/lib.rs
+msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
+msgstr "Tvheadend nu are canale activate. Mai întâi asociați câteva servicii cu canale în Tvheadend."
+
+#. {algorithm} is a technical name as the server sent it, such as SHA-256.
+#: src/lib.rs
+msgid "Tvheadend asks for Digest sign-in with {algorithm}, which the plugin cannot answer. In Tvheadend's general settings, set the digest hash type to MD5."
+msgstr "Tvheadend cere o conectare Digest cu {algorithm}, la care pluginul nu poate răspunde. În setările generale Tvheadend, setați tipul de hash digest la MD5."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serverului"
+
+#: src/lib.rs
+msgid "Tvheadend refused this user. Check that its access entry allows the web interface."
+msgstr "Tvheadend a refuzat acest utilizator. Verificați dacă intrarea lui de acces permite interfața web."
+
+#: src/lib.rs
+msgid "Tvheadend wants a username and password. Enter them in the plugin's settings."
+msgstr "Tvheadend cere un nume de utilizator și o parolă. Introduceți-le în setările pluginului."
+
+#: src/lib.rs
+msgid "Tvheadend refused the request without saying how to sign in. In Tvheadend's general settings, check the authentication type."
+msgstr "Tvheadend a refuzat solicitarea fără să spună cum să vă conectați. Verificați tipul de autentificare în setările generale Tvheadend."
+
+#: src/lib.rs
+msgid "Tvheadend rejected the username or password. Check them in the plugin's settings."
+msgstr "Tvheadend a respins numele de utilizator sau parola. Verificați-le în setările pluginului."
+
+#: src/lib.rs
+msgid "Tvheadend has no channel tag called \"{name}\". Check the tag's name in the plugin's settings."
+msgstr "Tvheadend nu are nicio etichetă de canal numită „{name}”. Verificați numele etichetei în setările pluginului."
+
+#. {when} is a phrase such as "On now" or "Starts in 20 minutes", and {channel} is a channel's name.
+#: src/lib.rs
+msgid "{when}, {channel}"
+msgstr "{when}, {channel}"
+
+#. said of a programme that is being broadcast at this moment.
+#: src/lib.rs
+msgid "On now"
+msgstr "Acum"
+
+#: src/lib.rs
+msgid "Starts in {n} minute"
+msgid_plural "Starts in {n} minutes"
+msgstr[0] "Începe în {n} minut"
+msgstr[1] "Începe în {n} minute"
+msgstr[2] "Începe în {n} de minute"
+
+#: src/lib.rs
+msgid "Starts in {n} hour"
+msgid_plural "Starts in {n} hours"
+msgstr[0] "Începe în {n} oră"
+msgstr[1] "Începe în {n} ore"
+msgstr[2] "Începe în {n} de ore"
+
+#: src/lib.rs
+msgid "Starts in {n} day"
+msgid_plural "Starts in {n} days"
+msgstr[0] "Începe în {n} zi"
+msgstr[1] "Începe în {n} zile"
+msgstr[2] "Începe în {n} de zile"

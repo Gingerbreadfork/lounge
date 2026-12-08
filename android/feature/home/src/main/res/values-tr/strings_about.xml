@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Lounge hakkında</string>
+    <string name="about_what">TV\'niz için, izlediklerinizin etrafında düzenlenmiş bir ana ekran.</string>
+    <string name="about_terms">MIT lisansıyla ücretsiz ve açık kaynak. Hesap yok, reklam yok ve hiçbir şey evden dışarı çıkmaz.</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_version_unknown">Sürüm bilinmiyor</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">eklenti</item>
+        <item quantity="other">eklenti</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">sahne</item>
+        <item quantity="other">sahne</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">tema</item>
+        <item quantity="other">tema</item>
+    </plurals>
+    <string name="about_made_by">Geliştiren</string>
+    <string name="about_set_in">Yazı tipleri: Bricolage Grotesque ve Figtree.</string>
+    <string name="about_symbols">Hava durumu simgeleri: Yr.</string>
+    <string name="about_scan">Bunu telefonunuzun kamerasıyla tarayın</string>
+    <string name="about_leads_to">Açılan sayfa</string>
+    <string name="about_link_source">Kaynak kodu</string>
+    <string name="about_link_report">Sorun bildir</string>
+    <string name="about_link_whats_new">Yenilikler</string>
+    <string name="about_link_maker_on_x">X\'te Gingerbreadfork</string>
+    <string name="about_code_description">%1$s adresini açan bir kod</string>
+    <string name="about_support">Lounge\'u destekle</string>
+    <string name="about_support_value">Her katkı işe yarar</string>
+</resources>

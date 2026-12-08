@@ -1,0 +1,87 @@
+# Lounge, twitch: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "Ang mga channel na sinusundan mo na live ngayon, sa Live ngayon at sa gabay, binubuksan sa Twitch app."
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "Sa dev.twitch.tv/console, mag-register ng application (category Other, type Public, redirect http://localhost) at kopyahin ang Client ID nito."
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Twitch app"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "Ang package na nagbubukas ng mga stream."
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "Hindi ma-renew ang pag-sign in sa Twitch. Susubukan ulit ito sa susunod na refresh."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Hindi na tinatanggap ng Twitch ang pag-sign in na ito; nire-renew ito sa susunod na refresh, o pindutin ang I-refresh ngayon."
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "Hindi sinabi ng Twitch kung sino ang naka-sign in. Susubukan ulit ito sa susunod na refresh."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "Tinanggihan ang pag-sign in sa twitch.tv. Pindutin ang I-refresh ngayon para sa bagong code."
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "Hindi kilala ng Twitch ang Client ID na ito. Ihambing ito sa iyong application sa dev.twitch.tv/console."
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "Wala pang nanonood"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} nanonood"
+msgstr[1] "{n} nanonood"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands}k nanonood"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}, wala pang nanonood"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}, {n} nanonood"
+msgstr[1] "{game}, {n} nanonood"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}, {thousands}k nanonood"

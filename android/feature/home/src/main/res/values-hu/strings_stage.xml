@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Színpad</string>
+    <string name="stage_spoken_source">forrás: %1$s</string>
+
+    <string name="stage_empty_category">Kezdőképernyőd</string>
+    <string name="stage_empty_title">Állítsuk be a kezdőképernyődet</string>
+    <string name="stage_empty_body">Néhány gyors lépés, és itt jelennek meg az alkalmazásaid és a műsoraid.</string>
+    <string name="stage_empty_start">Kezdés</string>
+    <string name="stage_indexing_title">A kezdőképernyő beállítása</string>
+    <string name="stage_indexing_body">Megnézzük, mi van ezen a tévén.</string>
+</resources>

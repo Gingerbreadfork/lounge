@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">Telewizor nie ma takiego ustawienia.</string>
+    <string name="phone_views_no_notification">Telewizor nie pokazuje już tego powiadomienia.</string>
+</resources>

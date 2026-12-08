@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Terbuka sendiri saat TV menyala atau bangun dengan Lounge di layar. Tombol Home tetap membawa Anda ke Lounge.</string>
+    <string name="start_with_home">Layar utama Lounge</string>
+    <string name="start_with_home_about">Tidak ada yang terbuka sendiri</string>
+    <string name="start_with_inputs">Input</string>
+    <string name="start_with_apps">Aplikasi</string>
+    <string name="start_with_missing">Sedang tidak ada di TV ini</string>
+</resources>

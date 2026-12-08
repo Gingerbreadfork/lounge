@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Sebentar…</string>
+    <string name="voice_listening">Mendengarkan…</string>
+    <string name="voice_hint">Ucapkan yang Anda cari</string>
+    <string name="voice_not_heard">Tidak terdengar jelas</string>
+    <string name="voice_not_heard_hint">Ucapkan lagi, sedikit lebih dekat ke mikrofon.</string>
+    <string name="voice_failed">TV tidak dapat mendengarkan</string>
+    <string name="voice_failed_hint">Coba lagi, atau ketik dengan remote.</string>
+    <string name="voice_ask_title">Izinkan Lounge mendengarkan?</string>
+    <string name="voice_ask_body">Agar dapat mendengarkan di sini, Lounge memerlukan mikrofon. Layanan ucapan TV yang mendengarkan dan mungkin mengirim ucapan Anda ke pembuatnya. Lounge hanya menyimpan kata-katanya.</string>
+    <string name="voice_ask_allow">Izinkan mikrofon</string>
+    <string name="voice_ask_tv">Gunakan layar bawaan TV</string>
+</resources>

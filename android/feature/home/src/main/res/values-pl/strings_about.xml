@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">O aplikacji Lounge</string>
+    <string name="about_what">Ekran główny telewizora ułożony wokół tego, co oglądasz.</string>
+    <string name="about_terms">Bezpłatne i otwarte na licencji MIT. Bez konta, bez reklam, a nic nie wychodzi poza dom.</string>
+    <string name="about_version">Wersja %1$s</string>
+    <string name="about_version_unknown">Wersja nieznana</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">wtyczka</item>
+        <item quantity="few">wtyczki</item>
+        <item quantity="many">wtyczek</item>
+        <item quantity="other">wtyczek</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">sceneria</item>
+        <item quantity="few">scenerie</item>
+        <item quantity="many">scenerii</item>
+        <item quantity="other">scenerii</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">motyw</item>
+        <item quantity="few">motywy</item>
+        <item quantity="many">motywów</item>
+        <item quantity="other">motywów</item>
+    </plurals>
+    <string name="about_made_by">Autor</string>
+    <string name="about_set_in">Kroje pisma: Bricolage Grotesque i Figtree.</string>
+    <string name="about_symbols">Symbole pogody: Yr.</string>
+    <string name="about_scan">Zeskanuj aparatem telefonu</string>
+    <string name="about_leads_to">Prowadzi do</string>
+    <string name="about_link_source">Kod źródłowy</string>
+    <string name="about_link_report">Zgłoś problem</string>
+    <string name="about_link_whats_new">Co nowego</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork na X</string>
+    <string name="about_code_description">Kod, który otwiera %1$s</string>
+    <string name="about_support">Wesprzyj Lounge</string>
+    <string name="about_support_value">Każda kwota pomaga</string>
+</resources>

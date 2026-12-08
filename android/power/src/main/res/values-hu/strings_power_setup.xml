@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_setup_checking">USB-hibakeresés ellenőrzése…</string>
+    <string name="power_setup_debugging_off">Az USB-hibakeresés ki van kapcsolva. Kapcsold be a Fejlesztői beállításokban, majd gyere vissza.</string>
+    <string name="power_setup_shizuku_waiting">A Shizuku telepítve van, de még nem engedélyezte a Lounge-ot. Válaszd a Shizuku használata helyette lehetőséget, vagy kapcsold be az USB-hibakeresést.</string>
+    <string name="power_setup_not_connected">A Haladó beállítás nincs csatlakoztatva. A Beállításokban nyisd meg a Haladó beállítást, és válaszd a Csatlakozás lehetőséget.</string>
+    <string name="power_setup_allowed_once">A tévé csak most az egyszer engedélyezte a Lounge-ot. Válaszd újra a Csatlakozás lehetőséget, és jelöld be a tévé ablakában ezt: „Mindig engedélyezze erről a számítógépről”.</string>
+    <string name="power_setup_did_not_run">A Haladó beállítás nem tudta ezt futtatni. Próbáld újra.</string>
+
+    <string name="power_setup_failure_not_allowed">Ez a tévé nem engedi ezt az USB-hibakeresésnek. Keress a Fejlesztői beállításokban egy beállítást, amely engedélyezi, majd próbáld újra.</string>
+    <string name="power_setup_failure_no_command">A tévé Android-verziójában nincs erre parancs, ezért a Lounge itt nem tudja megtenni.</string>
+    <string name="power_setup_failure_protected">Az Android védi ezt az alkalmazást, ezért nem kapcsolható ki.</string>
+    <string name="power_setup_failure_other">A tévé ezt nem hajtotta végre. Próbáld újra.</string>
+
+    <string name="power_setup_device">Eszköz: %1$s</string>
+
+    <string name="power_setup_home_title">A Lounge legyen a kezdőképernyő</string>
+    <string name="power_setup_home_detail">A Kezdőlap gomb a Lounge-ot hozza elő; a tévé saját kezdőképernyője telepítve marad.</string>
+    <string name="power_setup_tv_listings_title">TV-műsoradatok engedélyezése</string>
+    <string name="power_setup_tv_listings_detail">A Lounge láthatja, mit néztél, a csatornákat és a műsorújságot.</string>
+    <string name="power_setup_notifications_title">Értesítési hozzáférés</string>
+    <string name="power_setup_notifications_detail">A Lounge láthatja, mi megy, vezérelheti, és megjelenítheti, amit az alkalmazások üzennek.</string>
+    <string name="power_setup_buttons_title">A Lounge láthatja a gombnyomásokat</string>
+    <string name="power_setup_buttons_detail">A távirányító egy gombja mást is megnyithat.</string>
+    <string name="power_setup_usage_title">Használati hozzáférés engedélyezése</string>
+    <string name="power_setup_usage_detail">Az Alkalmazásaid sor követi, mit nyitsz meg.</string>
+    <string name="power_setup_overlay_title">Felugró ablakok bármi felett</string>
+    <string name="power_setup_overlay_detail">A csengetés akkor is megjelenik, ha épp mást nézel.</string>
+    <string name="power_setup_animations_title">Gyorsabb rendszeranimációk</string>
+    <string name="power_setup_animations_detail">Felére rövidíti a tévé saját animációit, így a menük és az alkalmazások gyorsabban nyílnak.</string>
+    <string name="power_setup_animations_reset_title">Normál rendszeranimációk</string>
+    <string name="power_setup_animations_reset_detail">Visszaállítja a tévé saját animációinak megszokott hosszát.</string>
+    <string name="power_setup_optimise_title">A Lounge optimalizálása</string>
+    <string name="power_setup_optimise_detail">Most készíti elő a Lounge-ot, hogy gyorsabban nyíljon és görgessen, ahogy a tévé éjszaka tenné.</string>
+    <string name="power_setup_home_off_title">Kikapcsolás: %1$s</string>
+    <string name="power_setup_home_off_detail">Az Android minden választott kezdőalkalmazás előtt ezt nyitja meg. Telepítve marad, és itt visszakapcsolható.</string>
+    <string name="power_setup_home_on_title">Visszakapcsolás: %1$s</string>
+    <string name="power_setup_home_on_detail">Tedd meg ezt a Lounge eltávolítása előtt, különben a tévének nem lesz kezdőképernyője.</string>
+    <string name="power_setup_ambient_title">A Lounge legyen a képernyővédő</string>
+    <string name="power_setup_ambient_detail">A Lounge képernyővédője indul el, amikor a tévét magára hagyod.</string>
+    <string name="power_setup_ambient_restore_title">Vissza az előző képernyővédőhöz</string>
+    <string name="power_setup_ambient_restore_detail">Visszaállítja a rendszer képernyővédőjét a korábbira.</string>
+
+    <string name="power_setup_wake_title">A tévé bekapcsolása és átváltás ide</string>
+    <string name="power_setup_wake_detail">Bekapcsolja a tévét, és átváltja a Lounge-ra.</string>
+    <string name="power_setup_tv_power_title">TV be/ki</string>
+    <string name="power_setup_tv_power_detail">Be- vagy kikapcsolja a tévét.</string>
+    <string name="power_setup_sleep_title">Minden ki</string>
+    <string name="power_setup_sleep_detail">Alvó módba lép, és vele együtt a tévé is kikapcsol.</string>
+    <string name="power_setup_restart_title">A tévé újraindítása</string>
+    <string name="power_setup_restart_detail">Leállítja, majd újra elindítja a tévét.</string>
+    <string name="power_setup_soundbar_title">Hang a hangprojektoron</string>
+    <string name="power_setup_soundbar_detail">A hangot a hangprojektoron vagy az erősítőn szólaltatja meg.</string>
+    <string name="power_setup_tv_sound_title">Hang a tévén</string>
+    <string name="power_setup_tv_sound_detail">A hangot a tévé saját hangszóróin szólaltatja meg.</string>
+    <string name="power_setup_select_title">Átváltás: %1$s</string>
+    <string name="power_setup_select_detail">Átváltja a tévét erre: %1$s.</string>
+    <string name="power_setup_saver_after_title">A képernyővédő indulási idejének módosítása</string>
+    <string name="power_setup_saver_after_detail">Beállítja, mennyit várjon a tévé, ha semmit sem nyomnak meg.</string>
+</resources>

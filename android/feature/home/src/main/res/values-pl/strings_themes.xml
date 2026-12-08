@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Zmierzch</string>
+    <string name="themes_dusk_tagline">Indygo nocy, koralowa lampa</string>
+    <string name="themes_house_title">Widownia</string>
+    <string name="themes_house_tagline">Ciepła śliwka, żarowe światło</string>
+    <string name="themes_hearth_title">Kominek</string>
+    <string name="themes_hearth_tagline">Ściany w kolorze umbry, blask ognia</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Czerwony aksamit i złocenia</string>
+    <string name="themes_marquee_title">Afisz</string>
+    <string name="themes_marquee_tagline">Granat, żarówki nad wejściem</string>
+    <string name="themes_green_room_title">Garderoba</string>
+    <string name="themes_green_room_tagline">Głęboka zieleń, mosiężna lampa</string>
+    <string name="themes_moonlight_title">Blask księżyca</string>
+    <string name="themes_moonlight_tagline">Chłodny łupek, światło księżyca</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Bez koloru, ciepła biel</string>
+    <string name="themes_cabaret_title">Kabaret</string>
+    <string name="themes_cabaret_tagline">Czarny fiolet, różowy neon</string>
+    <string name="themes_aquarium_title">Akwarium</string>
+    <string name="themes_aquarium_tagline">Głęboki morski, poświata akwarium</string>
+    <string name="themes_absinthe_title">Absynt</string>
+    <string name="themes_absinthe_tagline">Ciemna oliwka, zielonozłota poświata</string>
+    <string name="themes_ultraviolet_title">Ultrafiolet</string>
+    <string name="themes_ultraviolet_tagline">Prawie czerń, światło UV</string>
+    <string name="themes_blackout_title">Zaciemnienie</string>
+    <string name="themes_blackout_tagline">Prawdziwa czerń dla ekranów OLED</string>
+    <string name="themes_high_contrast_title">Wysoki kontrast</string>
+    <string name="themes_high_contrast_tagline">Wyraźniejszy tekst i krawędzie</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Cerneală</string>
+    <string name="shader_styles_ink_description">Lumină trecând prin cerneală în apă</string>
+    <string name="shader_styles_current_name">Curent</string>
+    <string name="shader_styles_current_description">Apă lentă care se pliază peste ea însăși, sub o singură lumină</string>
+    <string name="shader_styles_rain_name">Ploaie</string>
+    <string name="shader_styles_rain_description">O fereastră noaptea, cu picături curgând pe geam</string>
+    <string name="shader_styles_smoke_name">Fum</string>
+    <string name="shader_styles_smoke_description">Fuioare care se ridică și se subțiază urcând</string>
+    <string name="shader_styles_embers_name">Jar</string>
+    <string name="shader_styles_embers_description">Scântei care se ridică dintr-un foc pe sfârșite</string>
+    <string name="shader_styles_shallows_name">Ape mici</string>
+    <string name="shader_styles_shallows_description">Lumină pe fundul unei piscine</string>
+    <string name="shader_styles_lava_name">Lavă</string>
+    <string name="shader_styles_lava_description">O lampă cu lavă, încet</string>
+    <string name="shader_styles_aurora_name">Aurora</string>
+    <string name="shader_styles_aurora_description">Aurora boreală deasupra dealurilor</string>
+    <string name="shader_styles_silk_name">Mătase</string>
+    <string name="shader_styles_silk_description">Falduri de satin care se rotesc sub lampă</string>
+    <string name="shader_styles_curtain_name">Cortină</string>
+    <string name="shader_styles_curtain_description">Cortina sălii înainte de spectacol, luminată de la rampă</string>
+    <string name="shader_styles_moonpath_name">Cărarea lunii</string>
+    <string name="shader_styles_moonpath_description">Marea noaptea și drumul pe care luna îl așterne peste ea</string>
+    <string name="shader_styles_city_name">Oraș</string>
+    <string name="shader_styles_city_description">Orașul noaptea, neclar dincolo de geam</string>
+    <string name="shader_styles_record_name">Vinil</string>
+    <string name="shader_styles_record_description">Un disc care se învârte sub lampă</string>
+    <string name="shader_styles_eclipse_name">Eclipsă</string>
+    <string name="shader_styles_eclipse_description">Soarele în spatele lunii și un punct din el arzând la margine</string>
+    <string name="shader_styles_gravity_name">Gravitație</string>
+    <string name="shader_styles_gravity_description">O gaură neagră și lumina curbată în jurul ei</string>
+    <string name="shader_styles_orbit_name">Orbită</string>
+    <string name="shader_styles_orbit_description">Răsăritul văzut de pe orbită, peste luminile părții de noapte</string>
+    <string name="shader_styles_tide_name">Maree</string>
+    <string name="shader_styles_tide_description">Marea urcând noaptea, strălucind unde se sparge</string>
+    <string name="shader_styles_lanterns_name">Lampioane</string>
+    <string name="shader_styles_lanterns_description">Lampioane de hârtie lăsate să zboare peste lac</string>
+    <string name="shader_styles_snow_name">Zăpadă</string>
+    <string name="shader_styles_snow_description">O alee cu felinare în ninsoare</string>
+    <string name="shader_styles_local_description">Din dosarul de economizoare de ecran al acestui televizor</string>
+    <string name="shader_styles_local_origin">Acest televizor</string>
+</resources>

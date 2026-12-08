@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">Pluginuri</string>
+    <string name="plugins_subtitle">Adaugă rânduri, canale și date pentru ghid de la serviciile dvs.</string>
+    <string name="plugins_loading">Se încarcă…</string>
+    <string name="plugins_none">Niciun plugin instalat. Se instalează din Lounge pe telefon: pe telefon, deschideți Pluginuri.</string>
+    <string name="plugins_footnote_reach">Fiecare plugin poate accesa doar locurile pe care le declară și vede doar propriile setări.</string>
+    <string name="plugins_footnote_more">Alte pluginuri se instalează din Lounge pe telefon.</string>
+    <string name="plugins_status_on">Activat</string>
+    <string name="plugins_status_off">Dezactivat</string>
+    <string name="plugins_status_sign_in">Conectați-vă</string>
+    <string name="plugins_status_needs_setup">Necesită configurare</string>
+    <string name="plugins_status_problem">Problemă</string>
+    <string name="plugins_status_held">Dezactivat de actualizare</string>
+    <string name="plugins_gone_title">Plugin</string>
+    <string name="plugins_gone_subtitle">Acest plugin nu mai este instalat.</string>
+    <string name="plugins_gone_back">Înapoi la Pluginuri</string>
+    <string name="plugins_version">Versiunea %1$s</string>
+    <string name="plugins_version_by">Versiunea %1$s, de %2$s</string>
+    <string name="plugins_held">Dezactivat de actualizare, care cere și acces la %1$s.</string>
+    <string name="plugins_allow">Permiteți și activați</string>
+    <string name="plugins_allow_subtitle">Va putea accesa și %1$s</string>
+    <string name="plugins_settings">Setări</string>
+    <string name="plugins_turn_on">Activați %1$s</string>
+    <string name="plugins_fill_in_first">Completați mai întâi câmpul „%1$s”</string>
+    <string name="plugins_refresh">Actualizați acum</string>
+    <string name="plugins_refreshing">Se actualizează…</string>
+    <string name="plugins_new_code">Obțineți un cod nou</string>
+    <string name="plugins_log">Jurnal</string>
+    <string name="plugins_log_empty">Nimic în jurnal încă.</string>
+    <string name="plugins_remove">Eliminați</string>
+    <string name="plugins_remove_confirm">Da, eliminați-l împreună cu setările</string>
+    <string name="plugins_removed">%1$s a fost eliminat</string>
+    <string name="plugins_reach">Poate accesa %1$s.</string>
+    <string name="plugins_reach_self_signed">Poate accesa %1$s și acceptă certificatul propriu al unui server de acasă.</string>
+    <string name="plugins_reach_nothing">Nu poate accesa nimic.</string>
+    <string name="plugins_reach_setting">ce introduceți în „%1$s”</string>
+    <string name="plugins_reach_anywhere">orice site public</string>
+    <string name="plugins_reach_home_network">dispozitivele din rețeaua de acasă</string>
+    <string name="plugins_reach_this_tv">acest televizor</string>
+    <string name="plugins_list_next">%1$s, %2$s</string>
+    <string name="plugins_list_last">%1$s și %2$s</string>
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="one">Se actualizează în fiecare secundă cât timp Lounge este pe ecran.</item>
+        <item quantity="few">Se actualizează la fiecare %1$d secunde cât timp Lounge este pe ecran.</item>
+        <item quantity="other">Se actualizează la fiecare %1$d de secunde cât timp Lounge este pe ecran.</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="one">Se actualizează în fiecare minut cât timp televizorul este pornit.</item>
+        <item quantity="few">Se actualizează la fiecare %1$d minute cât timp televizorul este pornit.</item>
+        <item quantity="other">Se actualizează la fiecare %1$d de minute cât timp televizorul este pornit.</item>
+    </plurals>
+    <string name="plugins_publisher_key">Actualizările sunt preluate doar de la editorul său, a cărui cheie începe cu %1$s.</string>
+    <string name="plugins_told">Află ce marcați ca vizionat sau ce ascundeți.</string>
+    <string name="plugins_ask_sign_in_phone">Conectați-vă pe telefon</string>
+    <string name="plugins_ask_sign_in">Conectați-vă</string>
+    <string name="plugins_ask_open">Scanați cu camera telefonului sau deschideți %1$s</string>
+    <string name="plugins_ask_open_enter">Scanați cu camera telefonului sau deschideți %1$s și introduceți</string>
+    <string name="plugins_ask_tap">Scanați cu camera telefonului sau atingeți linkul din Lounge pe telefon</string>
+    <string name="plugins_ask_tap_enter">Scanați cu camera telefonului sau atingeți linkul din Lounge pe telefon și introduceți</string>
+    <string name="plugins_ask_carries_on">Televizorul continuă singur după ce v-ați conectat.</string>
+    <plurals name="plugins_items_refreshed">
+        <item quantity="one">%1$d element, actualizat %2$s</item>
+        <item quantity="few">%1$d elemente, actualizate %2$s</item>
+        <item quantity="other">%1$d de elemente, actualizate %2$s</item>
+    </plurals>
+    <string name="plugins_assistant_answered">Serverul modelului AI a răspuns %1$s</string>
+    <string name="plugins_fetching_first">Se preiau datele prima dată…</string>
+    <string name="plugins_fill_in_settings">Completați setările de mai jos, apoi activați-l.</string>
+    <string name="plugins_help_on_phone">%1$s Telefonul arată toți pașii.</string>
+    <string name="plugins_setting_optional">%1$s (opțional)</string>
+    <string name="plugins_setting_secret_saved">•••••••• (salvat)</string>
+    <string name="plugins_setting_not_set">Nesetat</string>
+    <string name="plugins_setting_saved">Salvat</string>
+    <string name="plugins_setting_not_set_uses">Nesetat, se folosește %1$s</string>
+</resources>

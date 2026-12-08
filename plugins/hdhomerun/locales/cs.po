@@ -1,0 +1,52 @@
+# Lounge, hdhomerun: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Over-the-air channels and a guide from an HDHomeRun tuner on your network."
+msgstr "Kanály z antény a TV program z tuneru HDHomeRun ve vaší síti."
+
+#: src/lib.rs
+msgid "Tuner address"
+msgstr "Adresa tuneru"
+
+#: src/lib.rs
+msgid "Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20."
+msgstr "Pokud pole necháte prázdné, tuner se najde automaticky. Jinak zadejte jeho adresu, například http://192.168.0.20."
+
+#: src/lib.rs
+msgid "Hide channels marked DRM"
+msgstr "Skrýt kanály s DRM"
+
+#: src/lib.rs
+msgid "They cannot play outside HDHomeRun's own app."
+msgstr "Ty jdou přehrát jen v aplikaci HDHomeRun."
+
+#: src/lib.rs
+msgid "No HDHomeRun answered at {address}. Check the tuner and its address, then try again."
+msgstr "Na adrese {address} neodpověděl žádný HDHomeRun. Zkontrolujte tuner a jeho adresu a zkuste to znovu."
+
+#: src/lib.rs
+msgid "The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again."
+msgstr "HDHomeRun na adrese {address} neposlal své kanály. Zkontrolujte tuner a zkuste to znovu."
+
+#. {tuner} is the name the tuner gives itself, such as HDHomeRun FLEX 4K.
+#: src/lib.rs
+msgid "{tuner} has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "{tuner} zatím nemá žádné kanály. Nejdřív v aplikaci HDHomeRun spusťte vyhledání kanálů."
+
+#: src/lib.rs
+msgid "The tuner has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "Tuner zatím nemá žádné kanály. Nejdřív v aplikaci HDHomeRun spusťte vyhledání kanálů."
+
+#: src/lib.rs
+msgid "Could not look for tuners. Check the TV's internet connection, or enter the tuner's address in the plugin's settings."
+msgstr "Tunery nelze vyhledat. Zkontrolujte připojení televize k internetu, nebo zadejte adresu tuneru v nastavení pluginu."
+
+#: src/lib.rs
+msgid "No HDHomeRun tuner was found on this network. Enter its address in the plugin's settings."
+msgstr "V této síti se nenašel žádný tuner HDHomeRun. Zadejte jeho adresu v nastavení pluginu."

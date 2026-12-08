@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Despre Lounge</string>
+    <string name="about_what">Un ecran de pornire pentru televizor, construit în jurul a ceea ce vizionați.</string>
+    <string name="about_terms">Gratuit și open source, sub licența MIT. Fără cont, fără reclame și nimic nu iese din casă.</string>
+    <string name="about_version">Versiunea %1$s</string>
+    <string name="about_version_unknown">Versiune necunoscută</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">plugin</item>
+        <item quantity="few">pluginuri</item>
+        <item quantity="other">de pluginuri</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">scenă</item>
+        <item quantity="few">scene</item>
+        <item quantity="other">de scene</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">temă</item>
+        <item quantity="few">teme</item>
+        <item quantity="other">de teme</item>
+    </plurals>
+    <string name="about_made_by">Creat de</string>
+    <string name="about_set_in">Fonturi: Bricolage Grotesque și Figtree.</string>
+    <string name="about_symbols">Simboluri meteo de la Yr.</string>
+    <string name="about_scan">Scanați cu camera telefonului</string>
+    <string name="about_leads_to">Duce la</string>
+    <string name="about_link_source">Codul sursă</string>
+    <string name="about_link_report">Raportați o problemă</string>
+    <string name="about_link_whats_new">Noutăți</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork pe X</string>
+    <string name="about_code_description">Un cod care deschide %1$s</string>
+    <string name="about_support">Sprijiniți Lounge</string>
+    <string name="about_support_value">Orice ajută</string>
+</resources>

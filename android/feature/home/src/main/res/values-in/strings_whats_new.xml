@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Yang baru</string>
+    <string name="whats_new_row_about">Yang dibawa setiap versi Lounge</string>
+    <string name="whats_new_unread">Baru</string>
+    <string name="whats_new_not_installed">Belum diinstal</string>
+    <string name="whats_new_none">Versi ini tidak disertai catatan.</string>
+    <string name="whats_new_in_english">Catatan ini ditulis dalam bahasa Inggris.</string>
+    <string name="whats_new_waiting">Menunggu diinstal</string>
+    <string name="whats_new_earlier">Versi sebelumnya</string>
+</resources>

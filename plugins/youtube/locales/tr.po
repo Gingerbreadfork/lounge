@@ -1,0 +1,236 @@
+# Lounge, youtube: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google bu oturumu artık kabul etmiyor. Tekrar oturum açmak için “Şimdi yenile” düğmesine basın."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "YouTube'un bu uygulama için günlük kotası doldu. Pasifik saatiyle gece yarısı yenilenir."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "Bu Google Cloud projesinde YouTube Data API v3 etkin değil. Etkinleştirin, sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google istemci gizli anahtarını reddetti. Anahtarı ve istemci kimliğiyle aynı OAuth istemcisine ait olduğunu kontrol edin."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Takip ettiğiniz kanallardan yeni videolar; Google ile oturum açarsanız abonelikleriniz, oynatma listeleriniz ve beğendiğiniz videolar."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Yeni (YouTube)"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Oynatma listesi (YouTube)"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Oynatma listeleriniz (YouTube)"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Beğenilenler (YouTube)"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Kanallar"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Takip edilecek kanallar ve oynatma listeleri; bağlantı, @kullanıcı adı veya kimlik olarak, her satıra bir tane ya da virgülle ayrılmış. Kanal kimlikleri UC, oynatma listesi kimlikleri PL ile başlar. Aboneliklerinizin Google Takeout dışa aktarımı olan CSV dosyası olduğu gibi yapıştırılabilir. Aşağıdan oturum açarsanız gerekmez."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Sıra olarak oynatma listesi"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Bir oynatma listesinin bağlantısı veya kimliği. Videoları, listedeki sırasıyla kendi sırasında gösterilir; böylece telefonunuzdan eklediğiniz bir oynatma listesi TV için bir liste olur. YouTube “Daha sonra izle” listesini paylaşmaz. Gizli bir oynatma listesi için aşağıdan oturum açmanız gerekir."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Google istemci kimliği"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Aboneliklerinizi, oynatma listelerinizi ve beğendiğiniz videoları göstermek için kendi Google Cloud projenizi oluşturun ve istemci kimliğini ve istemci gizli anahtarını buraya yapıştırın.\n1. console.cloud.google.com/projectcreate adresinde bir proje oluşturun.\n2. YouTube Data API v3'ün sayfası olan console.cloud.google.com/apis/library/youtube.googleapis.com adresini açın ve “Enable” düğmesine basın.\n3. console.developers.google.com/auth/overview adresinde “Get started” düğmesine basın ve “External” seçeneğini belirleyin.\n4. console.developers.google.com/auth/audience adresinde “Publish app” düğmesine basın.\n5. console.developers.google.com/auth/clients adresinde “TVs and Limited Input devices” türünde bir istemci oluşturun ve gizli anahtarını hemen kopyalayın, çünkü Google onu yalnızca o anda gösterir.\n6. İstemci kimliğini ve gizli anahtarı buraya yapıştırın. Bu sayfa ardından telefonunuzda girmeniz için bir kod gösterir."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Google istemci gizli anahtarı"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Abonelikler"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Abone olduğunuz kanallardan yeni videolar, Yeni (YouTube) sırasında."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Oynatma listeleri sırası"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Kendi oynatma listeleriniz. YouTube “Daha sonra izle” listesini paylaşmaz."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Her oynatma listesi için bir sıra"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Oturum açıkken ve “Oynatma listeleri sırası” ayarı açıkken, oynatma listelerinizden en fazla altısı kutucuk yerine kendi videolarından oluşan bir sıra alır."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Beğenilen videolar sırası"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Kanal başına video"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Yalnızca son … gün"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "0, akışın en yeni videolarını ne kadar eski olursa olsun gösterir."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Shorts'u dahil et"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Henüz gösterilecek bir şey yok. Eklenti ayarlarına bir kanal bağlantısı veya kimliği ya da bir Google istemci kimliği ekleyin."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, şu an canlı"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Şu an canlı"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} saat"
+msgstr[1] "{n} saat"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} dakika"
+msgstr[1] "{n} dakika"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube {id} kanalı için akış vermedi. Kimlik doğruysa sonraki bir yenilemede gelir."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube {id} oynatma listesi için akış vermedi. Kimlik doğruysa sonraki bir yenilemede gelir."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Google oturumu yenilenemedi. Bir sonraki yenilemede tekrar denenecek."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google istemci gizli anahtarı"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google bu istemci kimliğini tanımıyor. Kimliği ve OAuth istemcisinin “TVs and Limited Input devices” türünde olduğunu kontrol edin."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Oturum açma telefonda reddedildi. Yeni bir kod için “Şimdi yenile” düğmesine basın."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Bu Google Cloud projesi yalnızca kendi kuruluşunun hesaplarıyla oturum açılmasına izin veriyor. Hedef kitlesini “External” olarak ayarlayın ya da böyle bir hesap kullanın, sonra “Yeni kod al” düğmesine basın."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Bu Google hesabının kuruluşu bu oturum açmaya izin vermiyor. “Yeni kod al” düğmesine basın ve başka bir Google hesabıyla oturum açın."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube'da böyle bir oynatma listesi yok ya da liste gizli ve başka bir hesaba ait. Eklenti ayarlarındaki oynatma listesini kontrol edin."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} video"
+msgstr[1] "{n} video"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube “Daha sonra izle” listesini paylaşmaz. Eklenti ayarlarında kendi oynatma listelerinizden birini belirtin."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "“{piece}” bir oynatma listesi kimliği veya bağlantısı değil. Eklenti ayarlarındaki oynatma listesini kontrol edin."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} (YouTube)"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "“{piece}” bir kanal veya oynatma listesi kimliği ya da bağlantısı değil. Eklenti ayarlarındaki kanalları kontrol edin."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube'da {name} adlı bir kanal yok. Eklenti ayarlarındaki kanalları kontrol edin."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "YouTube'daki {name} sayfası hangi kanal olduğunu belirtmiyor. Bunun yerine UC ile başlayan kanal kimliğini kullanın."

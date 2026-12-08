@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">Eklentiler</string>
+    <string name="plugins_subtitle">Hizmetlerinizden sıralar, kanallar ve rehber verisi eklerler.</string>
+    <string name="plugins_loading">Yükleniyor…</string>
+    <string name="plugins_none">Yüklü eklenti yok. Eklentiler Telefonda Lounge üzerinden yüklenir: telefonunuzda “Eklentiler” bölümünü açın.</string>
+    <string name="plugins_footnote_reach">Her eklenti yalnızca belirttiği yerlere erişebilir ve yalnızca kendi ayarlarını görür.</string>
+    <string name="plugins_footnote_more">Daha fazla eklenti Telefonda Lounge üzerinden yüklenir.</string>
+
+    <string name="plugins_status_on">Açık</string>
+    <string name="plugins_status_off">Kapalı</string>
+    <string name="plugins_status_sign_in">Oturum açın</string>
+    <string name="plugins_status_needs_setup">Kurulum gerekli</string>
+    <string name="plugins_status_problem">Sorun var</string>
+    <string name="plugins_status_held">Güncellemesi nedeniyle kapalı</string>
+
+    <string name="plugins_gone_title">Eklenti</string>
+    <string name="plugins_gone_subtitle">Bu eklenti artık yüklü değil.</string>
+    <string name="plugins_gone_back">Eklentilere dön</string>
+
+    <string name="plugins_version">Sürüm %1$s</string>
+    <string name="plugins_version_by">Sürüm %1$s, yayıncı: %2$s</string>
+
+    <string name="plugins_held">Güncellemesi nedeniyle kapatıldı. Güncelleme ayrıca şu yerlere erişmek istiyor: %1$s.</string>
+    <string name="plugins_allow">İzin ver ve aç</string>
+    <string name="plugins_allow_subtitle">Böylece şunlara da erişebilir: %1$s</string>
+
+    <string name="plugins_settings">Ayarlar</string>
+    <string name="plugins_turn_on">%1$s eklentisini aç</string>
+    <string name="plugins_fill_in_first">Önce şunu doldurun: %1$s</string>
+    <string name="plugins_refresh">Şimdi yenile</string>
+    <string name="plugins_refreshing">Yenileniyor…</string>
+    <string name="plugins_new_code">Yeni kod al</string>
+    <string name="plugins_log">Kayıt</string>
+    <string name="plugins_log_empty">Henüz kayıt yok.</string>
+    <string name="plugins_remove">Kaldır</string>
+    <string name="plugins_remove_confirm">Evet, ayarlarıyla birlikte kaldır</string>
+    <string name="plugins_removed">%1$s kaldırıldı</string>
+
+    <string name="plugins_reach">Erişebildiği yerler: %1$s.</string>
+    <string name="plugins_reach_self_signed">Erişebildiği yerler: %1$s. Ev sunucularının kendi sertifikasını kabul eder.</string>
+    <string name="plugins_reach_nothing">Hiçbir yere erişemez.</string>
+    <string name="plugins_reach_setting">%1$s alanına yazdığınız adres</string>
+    <string name="plugins_reach_anywhere">herkese açık tüm siteler</string>
+    <string name="plugins_reach_home_network">ev ağınızdaki cihazlar</string>
+    <string name="plugins_reach_this_tv">bu TV</string>
+    <string name="plugins_list_next">%1$s, %2$s</string>
+    <string name="plugins_list_last">%1$s ve %2$s</string>
+
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="one">Lounge ekrandayken her %1$d saniyede bir yenilenir.</item>
+        <item quantity="other">Lounge ekrandayken her %1$d saniyede bir yenilenir.</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="one">TV açıkken her %1$d dakikada bir yenilenir.</item>
+        <item quantity="other">TV açıkken her %1$d dakikada bir yenilenir.</item>
+    </plurals>
+    <string name="plugins_publisher_key">Güncellemeler yalnızca yayıncısından alınır. Yayıncının anahtarı şununla başlar: %1$s.</string>
+    <string name="plugins_told">İzlendi olarak işaretledikleriniz ve gizledikleriniz ona bildirilir.</string>
+
+    <string name="plugins_ask_sign_in_phone">Telefonunuzda oturum açın</string>
+    <string name="plugins_ask_sign_in">Oturum açın</string>
+    <string name="plugins_ask_open">Bunu telefonun kamerasıyla tarayın veya şu adresi açın: %1$s</string>
+    <string name="plugins_ask_open_enter">Bunu telefonun kamerasıyla tarayın veya %1$s adresini açıp şu kodu girin</string>
+    <string name="plugins_ask_tap">Bunu telefonun kamerasıyla tarayın veya Telefonda Lounge\'daki bağlantıya dokunun</string>
+    <string name="plugins_ask_tap_enter">Bunu telefonun kamerasıyla tarayın veya Telefonda Lounge\'daki bağlantıya dokunup şu kodu girin</string>
+    <string name="plugins_ask_carries_on">Oturum açtığınızda TV kendiliğinden devam eder.</string>
+
+    <plurals name="plugins_items_refreshed">
+        <item quantity="one">%1$d öğe, %2$s yenilendi</item>
+        <item quantity="other">%1$d öğe, %2$s yenilendi</item>
+    </plurals>
+    <string name="plugins_assistant_answered">Yapay zeka modelinin sunucusu %1$s yanıt verdi</string>
+    <string name="plugins_fetching_first">İlk kez getiriliyor…</string>
+    <string name="plugins_fill_in_settings">Aşağıdaki ayarları doldurun, sonra eklentiyi açın.</string>
+
+    <string name="plugins_help_on_phone">%1$s Tüm adımlar telefonunuzda.</string>
+    <string name="plugins_setting_optional">%1$s (isteğe bağlı)</string>
+    <string name="plugins_setting_secret_saved">•••••••• (kayıtlı)</string>
+    <string name="plugins_setting_not_set">Ayarlanmadı</string>
+    <string name="plugins_setting_saved">Kayıtlı</string>
+    <string name="plugins_setting_not_set_uses">Ayarlanmadı, %1$s kullanılır</string>
+</resources>

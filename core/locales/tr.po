@@ -1,0 +1,1189 @@
+# Lounge, core: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. names a paired device by its browser and what it is, as in "Chrome on Pixel 8".
+#: lounge-companion/src/auth.rs lounge-companion/src/server.rs
+msgid "{browser} on {device}"
+msgstr "{browser} ({device})"
+
+#: lounge-companion/src/server.rs
+msgid "Pair this phone with the TV first."
+msgstr "Önce bu telefonu TV ile eşleyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "TV bu telefonu unuttu. Devam etmek için yeniden eşleyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV answers only phones on its own network. Join the TV's Wi-Fi, then try again."
+msgstr "TV yalnızca kendi ağındaki telefonlara yanıt verir. TV'nin Wi-Fi ağına bağlanın, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Open the phone companion at the address the TV shows. In Settings on the TV, open Phone companion to find it."
+msgstr "Telefonda Lounge sayfasını TV'nin gösterdiği adreste açın. Adresi bulmak için TV'de Ayarlar'dan “Telefonda Lounge” bölümünü açın."
+
+#. "New code" is a button on the TV's Phone companion screen.
+#: lounge-companion/src/server.rs
+msgid "That code has been used or has expired. Choose New code on the TV and try again."
+msgstr "Bu kod kullanılmış veya süresi dolmuş. TV'de “Yeni kod” seçeneğini seçip tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Phone"
+msgstr "Telefon"
+
+#: lounge-companion/src/server.rs
+msgid "Too many wrong codes. Scan the QR code on the TV instead, or wait a few minutes and try again."
+msgstr "Çok fazla yanlış kod girildi. Bunun yerine TV'deki QR kodunu tarayın ya da birkaç dakika bekleyip tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Type the six digits the TV shows."
+msgstr "TV'nin gösterdiği altı haneli kodu yazın."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save this phone, so it isn't paired. Check the TV has free space, then try again."
+msgstr "TV bu telefonu kaydedemedi, bu yüzden eşlenmedi. TV'de boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't start a session for this phone. Try again in a moment."
+msgstr "TV bu telefon için oturum başlatamadı. Biraz sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Android phone"
+msgstr "Android telefon"
+
+#: lounge-companion/src/server.rs
+msgid "Windows PC"
+msgstr "Windows bilgisayar"
+
+#. names a paired device whose browser is not known. {device} is what it is, such as "iPhone" or "Phone".
+#: lounge-companion/src/server.rs
+msgid "A browser on {device}"
+msgstr "Tarayıcı ({device})"
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "TV'deki Lounge bir sorunla karşılaştı. Biraz sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take that key. Try again."
+msgstr "TV bu tuşu almadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take the text. Try again."
+msgstr "TV metni almadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't open that. Try it from the TV."
+msgstr "TV bunu açamadı. TV'den deneyin."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't open that app. Is it still installed?"
+msgstr "TV bu uygulamayı açamadı. Hâlâ yüklü mü?"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't start the search. Try again."
+msgstr "TV aramayı başlatamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't take the question. Try again."
+msgstr "TV soruyu alamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change Kids mode. Try again."
+msgstr "TV Çocuk modunu değiştiremedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs lounge-core/src/tell.rs
+msgid "The TV couldn't keep that address. Try again."
+msgstr "TV bu adresi saklayamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The address didn't take the test. Check it and try again."
+msgstr "Adres testi geçemedi. Kontrol edip tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that change. Try again."
+msgstr "TV bu değişikliği kaydedemedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "That file is too big for the TV."
+msgstr "Bu dosya TV için çok büyük."
+
+#: lounge-companion/src/server.rs
+msgid "The file didn't arrive in full. Try again."
+msgstr "Dosya tam olarak ulaşmadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The file stopped arriving. Check this phone's Wi-Fi, then try again."
+msgstr "Dosyanın aktarımı durdu. Bu telefonun Wi-Fi bağlantısını kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't store the file. Check it has free space, then try again."
+msgstr "TV dosyayı saklayamadı. Boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV is stopping. Try again in a moment."
+msgstr "TV'deki Lounge kapanıyor. Biraz sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "That file is empty. Choose the plugin's .lgp file."
+msgstr "Bu dosya boş. Eklentinin .lgp dosyasını seçin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install that plugin. Check it is a Lounge plugin, then try again."
+msgstr "TV bu eklentiyi yükleyemedi. Bir Lounge eklentisi olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install from that link. Check the address, then try again."
+msgstr "TV bu bağlantıdan yükleme yapamadı. Adresi kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that setting. Try again."
+msgstr "TV bu ayarı kaydedemedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't read that from the plugin. Try again."
+msgstr "TV bunu eklentiden okuyamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that. Try again."
+msgstr "TV bunu yapamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The picture isn't arriving."
+msgstr "Görüntü gelmiyor."
+
+#: lounge-companion/src/server.rs lounge-core/src/engine.rs
+msgid "The picture has no address now."
+msgstr "Görüntünün artık bir adresi yok."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its controls. Try again."
+msgstr "TV kontrollerini listeleyemedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV didn't answer. Check that HDMI-CEC is on in the TV's settings, then try again."
+msgstr "TV yanıt vermedi. TV ayarlarında HDMI-CEC ayarının açık olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "That isn't the key the TV made for pop-ups. Make a new one in the phone companion, under More."
+msgstr "Bu, TV'nin açılır bildirimler için oluşturduğu anahtar değil. Telefonda Lounge'da “Diğer” bölümünden yeni bir anahtar oluşturun."
+
+#: lounge-companion/src/server.rs
+msgid "A pop-up needs a title to show."
+msgstr "Açılır bildirimin gösterilmesi için bir başlık gerekir."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't show that pop-up. Try again."
+msgstr "TV bu açılır bildirimi gösteremedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its settings. Try again."
+msgstr "TV ayarlarını listeleyemedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that setting."
+msgstr "TV'de bu ayar yok."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change that setting. Try again."
+msgstr "TV bu ayarı değiştiremedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its notifications. Try again."
+msgstr "TV bildirimlerini listeleyemedi. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that notification."
+msgstr "TV'de böyle bir bildirim yok."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't dismiss that. Try again."
+msgstr "TV bunu kapatamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "Write something to show on the TV first."
+msgstr "Önce TV'de gösterilecek bir şey yazın."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't make a key. Check it has free space, then try again."
+msgstr "TV anahtar oluşturamadı. Boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't remove the key. Try again."
+msgstr "TV anahtarı kaldıramadı. Tekrar deneyin."
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "This is a pop-up from your home"
+msgstr "Bu, evinizden gelen bir açılır bildirim"
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "A ring at the door would show here."
+msgstr "Kapı çaldığında burada görünür."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that with the plugin. Try again."
+msgstr "TV bunu eklentiyle yapamadı. Tekrar deneyin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV had already forgotten that phone."
+msgstr "TV o telefonu zaten unutmuştu."
+
+#: lounge-companion/src/server.rs
+msgid "Forgotten, but the TV couldn't save that, so a restart could bring it back. Try again."
+msgstr "Unutuldu, ancak TV bunu kaydedemedi; yeniden başlatınca geri gelebilir. Tekrar deneyin."
+
+#. "Download backup" is a button in the phone app.
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
+msgstr "Bu dosya bir Lounge yedeği değil. “Yedeği indir” ile kaydedilmiş bir dosya seçin."
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "Signed in"
+msgstr "Oturum açıldı"
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "{plugin} has what it needs. Look at the TV."
+msgstr "{plugin} ihtiyaç duyduğu her şeyi aldı. TV'ye bakın."
+
+#. the heading of the page a sign-in ends on when it did not go through.
+#: lounge-companion/src/server.rs
+msgid "Not signed in"
+msgstr "Oturum açılmadı"
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "TV'deki Lounge yeniden başlıyor. Biraz sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't save that. Check it has free space, then try again."
+msgstr "TV bunu kaydedemedi. Boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
+msgstr "Bu artık TV'nin ana ekranında yok. TV'de şu an görünenlerden yeniden seçin."
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open {title}. Is its app still installed?"
+msgstr "Açılamadı: {title}. Uygulaması hâlâ yüklü mü?"
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open that. Is its app still installed?"
+msgstr "Bu açılamadı. Uygulaması hâlâ yüklü mü?"
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV can open that link. Install an app for it, then try again."
+msgstr "TV'de bu bağlantıyı açabilecek bir şey yok. Bunun için bir uygulama yükleyin, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't control what is playing. Try it from the TV."
+msgstr "TV oynatılan içeriği kontrol edemedi. TV'den deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't do that. Try it from the TV."
+msgstr "TV bunu yapamadı. TV'den deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin's signature doesn't check out, so the TV won't install it. Get it again from its publisher."
+msgstr "Bu eklentinin imzası doğrulanamadı, bu yüzden TV onu yüklemiyor. Eklentiyi yayıncısından yeniden edinin."
+
+#: lounge-core/src/companion.rs
+msgid "That file isn't a Lounge plugin, or it was damaged on the way. Get it again, then install it."
+msgstr "Bu dosya bir Lounge eklentisi değil ya da aktarılırken bozuldu. Yeniden edinip yükleyin."
+
+#: lounge-core/src/companion.rs
+msgid "The phone companion is off. Turn it on, then try again."
+msgstr "Telefonda Lounge kapalı. Açın, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
+msgstr "TV bir ağa bağlı değil. Wi-Fi ağınıza bağlayın, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "That has changed since it was shown. Close this and open it again."
+msgstr "Bu, gösterildiğinden beri değişti. Bunu kapatıp yeniden açın."
+
+#: lounge-core/src/companion.rs
+msgid "The picture has no address now. Open it again."
+msgstr "Görüntünün artık bir adresi yok. Yeniden açın."
+
+#: lounge-core/src/companion.rs
+msgid "Type a question first."
+msgstr "Önce bir soru yazın."
+
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+msgid "That isn't part of Kids mode."
+msgstr "Bu, Çocuk modunun bir parçası değil."
+
+#: lounge-core/src/companion.rs
+msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
+msgstr "TV'de Yapay zekaya sor kapalı. TV'de Ayarlar'daki “Yapay zekaya sor” bölümünden açın."
+
+#: lounge-core/src/companion.rs
+msgid "The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "Yanıt Lounge'da hazır, ancak TV'de önde hâlâ başka bir uygulama var. Görmek için Ana ekran tuşuna basın."
+
+#: lounge-core/src/companion.rs
+msgid "The search is open in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "Arama Lounge'da açık, ancak TV'de önde hâlâ başka bir uygulama var. Görmek için Ana ekran tuşuna basın."
+
+#: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Bu sayfa güncel değil. Sayfayı bu telefonda yeniden yükleyin, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin isn't installed any more."
+msgstr "Bu eklenti artık yüklü değil."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't remove that plugin. Try again."
+msgstr "TV bu eklentiyi kaldıramadı. Tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV doesn't know that command. Update Lounge, then try again."
+msgstr "TV'deki Lounge bu komutu tanımıyor. Lounge'u güncelleyin, sonra tekrar deneyin."
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV is waiting for this sign-in. Start it again from the plugin's page on the TV."
+msgstr "TV'de bu oturum açmayı bekleyen bir şey yok. TV'deki eklenti sayfasından yeniden başlatın."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
+msgstr "TV oturum açma bilgisini saklayamadı. TV'de biraz yer açın, sonra yeniden başlatın."
+
+#: lounge-core/src/companion.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Bu yedek daha yeni bir Lounge sürümünden. TV'deki Lounge'u güncelleyin, sonra geri yükleyin."
+
+#: lounge-core/src/companion.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Düzen geri yüklendi, ancak TV görünüm ve ses ayarlarını kaydedemedi. Boş alan olduğunu kontrol edin, sonra yeniden geri yükleyin."
+
+#: lounge-core/src/companion.rs
+msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
+msgstr "Bu bağlantı TV'nin kendisine çıkıyor. İnternetteki veya başka bir cihazdaki eklentiye giden bir bağlantı kullanın."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't download that link. Check the address, then try again."
+msgstr "TV bu bağlantıdan indirme yapamadı. Adresi kontrol edin, sonra tekrar deneyin."
+
+#: lounge-core/src/engine.rs
+msgid "Offline, showing what we have"
+msgstr "Çevrimdışı, eldekiler gösteriliyor"
+
+#: lounge-core/src/engine.rs
+msgid "Continue watching"
+msgstr "İzlemeye devam et"
+
+#: lounge-core/src/engine.rs lounge-core/src/kids.rs
+msgid "Your apps"
+msgstr "Uygulamalarınız"
+
+#: lounge-core/src/engine.rs
+msgid "Games"
+msgstr "Oyunlar"
+
+#: lounge-core/src/engine.rs
+msgid "Live now"
+msgstr "Şu an canlı"
+
+#: lounge-core/src/engine.rs
+msgid "TV controls"
+msgstr "TV kontrolleri"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing yet"
+msgstr "Henüz bir şey yok"
+
+#: lounge-core/src/engine.rs
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} uygulama"
+msgstr[1] "{n} uygulama"
+
+#. names a channel by its number when nothing more is known about it.
+#: lounge-core/src/engine.rs
+msgid "Channel {number}"
+msgstr "Kanal {number}"
+
+#. {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+#: lounge-core/src/engine.rs
+msgid "{app}: {channel}"
+msgstr "{app}: {channel}"
+
+#. {plugin} is a plugin's name. Its row has nothing in it yet.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, nothing yet"
+msgstr "{plugin}, henüz bir şey yok"
+
+#. {plugin} is a plugin's name, and a title is a film, a show or the like in its row.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, {n} title"
+msgid_plural "{plugin}, {n} titles"
+msgstr[0] "{plugin}, {n} içerik"
+msgstr[1] "{plugin}, {n} içerik"
+
+#: lounge-core/src/engine.rs
+msgid "{n} programme"
+msgid_plural "{n} programmes"
+msgstr[0] "{n} program"
+msgstr[1] "{n} program"
+
+#: lounge-core/src/engine.rs
+msgid "Inputs"
+msgstr "Girişler"
+
+#. a title is a film, a show or the like. The Stage is the large area at the top of the home screen.
+#: lounge-core/src/engine.rs
+msgid "{n} title, all on the Stage"
+msgid_plural "{n} titles, all on the Stage"
+msgstr[0] "{n} içerik, Vitrinde"
+msgstr[1] "{n} içerik, hepsi Vitrinde"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing to continue yet"
+msgstr "Henüz devam edilecek bir şey yok"
+
+#. a title is a film, a show or the like.
+#: lounge-core/src/engine.rs
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} içerik"
+msgstr[1] "{n} içerik"
+
+#. says what the Your apps row holds when no app is pinned: only the tile that opens All apps.
+#: lounge-core/src/engine.rs
+msgid "Only the way to All apps, until you pin one"
+msgstr "Bir uygulama sabitleyene kadar yalnızca Tüm uygulamalar"
+
+#: lounge-core/src/engine.rs
+msgid "Allow usage access in Settings to follow what you open"
+msgstr "Açtıklarınızı takip için Ayarlar'da kullanım erişimini açın"
+
+#. the apps in the Your apps row, all there because they were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
+msgstr[0] "{n} son kullanılan uygulama"
+msgstr[1] "{n} son kullanılan uygulama"
+
+#. the apps in the Your apps row, all there because they are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} app, pinned only"
+msgid_plural "{n} apps, pinned only"
+msgstr[0] "{n} uygulama, yalnızca sabitlenmiş"
+msgstr[1] "{n} uygulama, yalnızca sabitlenmiş"
+
+#. how many apps in the Your apps row are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} pinned"
+msgid_plural "{n} pinned"
+msgstr[0] "{n} sabitlenmiş"
+msgstr[1] "{n} sabitlenmiş"
+
+#. how many apps in the Your apps row were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} son kullanılan"
+msgstr[1] "{n} son kullanılan"
+
+#. {pinned} is "3 pinned" and {recent} "2 recent", in your language.
+#: lounge-core/src/engine.rs
+msgid "{pinned}, {recent}"
+msgstr "{pinned}, {recent}"
+
+#: lounge-core/src/engine.rs
+msgid "No games installed"
+msgstr "Yüklü oyun yok"
+
+#: lounge-core/src/engine.rs
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} oyun"
+msgstr[1] "{n} oyun"
+
+#: lounge-core/src/engine.rs
+msgid "No channels yet"
+msgstr "Henüz kanal yok"
+
+#: lounge-core/src/engine.rs
+msgid "{n} channel"
+msgid_plural "{n} channels"
+msgstr[0] "{n} kanal"
+msgstr[1] "{n} kanal"
+
+#: lounge-core/src/engine.rs
+msgid "No inputs found"
+msgstr "Giriş bulunamadı"
+
+#: lounge-core/src/engine.rs
+msgid "{n} input"
+msgid_plural "{n} inputs"
+msgstr[0] "{n} giriş"
+msgstr[1] "{n} giriş"
+
+#. stands in for a film or show whose name is gone. {app} is the app it came from.
+#: lounge-core/src/engine.rs
+msgid "A title {app} no longer lists"
+msgstr "{app} uygulamasının artık listelemediği bir içerik"
+
+#. stands in for a film or show whose name is gone.
+#: lounge-core/src/engine.rs
+msgid "A title that is no longer listed"
+msgstr "Artık listelenmeyen bir içerik"
+
+#: lounge-core/src/engine.rs
+msgid "Plugins for your apps"
+msgstr "Uygulamalarınız için eklentiler"
+
+#: lounge-core/src/engine.rs
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#. the title of a tile with room for about 265 pixels, roughly what "Turn on TV listings" takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on notifications"
+msgstr "Bildirimleri aç"
+
+#: lounge-core/src/engine.rs
+msgid "See what your apps tell you"
+msgstr "Uygulamalarınızın bildirimlerini görün"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} hazır"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Güncellemeyi yüklemek için basın"
+
+#. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on TV listings"
+msgstr "TV yayın akışını aç"
+
+#: lounge-core/src/engine.rs
+msgid "See what you were watching"
+msgstr "Ne izlediğinizi görün"
+
+#. {plugin} is a plugin's name. The tile opens the plugin's page so it can be turned on.
+#: lounge-core/src/engine.rs
+msgid "Set up {plugin}"
+msgstr "{plugin} eklentisini kur"
+
+#. says what turning a plugin on brings. {rows} lists the titles of its rows, as in "Adds recently added and favourites".
+#: lounge-core/src/engine.rs
+msgid "Adds {rows}"
+msgstr "Ekler: {rows}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} on {plugin}"
+msgstr "{row} ({plugin})"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} from {plugin}"
+msgstr "{row} ({plugin})"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} in {plugin}"
+msgstr "{row} ({plugin})"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "All apps"
+msgstr "Uygulamalar"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the sheet's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "TV controls"
+msgstr "Kontroller"
+
+#. a season and an episode by number, as short as they are written, then the episode's name: "S2 E4, Honeydew".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}, {title}"
+msgstr "S{season} B{episode}, {title}"
+
+#. a season and an episode by number, as short as they are written: "S2 E4".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}"
+msgstr "S{season} B{episode}"
+
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}"
+msgstr "Bölüm {episode}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}"
+msgstr "Sezon {season}"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}: {title}"
+msgstr "Sezon {season}, Bölüm {episode}: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}"
+msgstr "Sezon {season}, Bölüm {episode}"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}: {title}"
+msgstr "Bölüm {episode}: {title}"
+
+#. {title} is the name of what is on.
+#: lounge-core/src/engine.rs
+msgid "Season {season}: {title}"
+msgstr "Sezon {season}: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "All apps"
+msgstr "Tüm uygulamalar"
+
+#. "there" is the All apps screen. OK is the remote's centre button.
+#: lounge-core/src/engine.rs
+msgid "Hold OK on an app there to pin it"
+msgstr "Sabitlemek için orada bir uygulamada OK tuşunu basılı tutun"
+
+#. a button that opens an app or a picture.
+#: lounge-core/src/engine.rs
+msgid "Open"
+msgstr "Aç"
+
+#: lounge-core/src/engine.rs
+msgid "Your TV"
+msgstr "TV'niz"
+
+#: lounge-core/src/engine.rs
+msgid "Turn the TV on, switch inputs and change the sound"
+msgstr "TV'yi açın, giriş değiştirin ve sesi ayarlayın"
+
+#: lounge-core/src/engine.rs
+msgid "Open TV controls"
+msgstr "TV kontrollerini aç"
+
+#. a button that goes on with what was being watched.
+#: lounge-core/src/engine.rs
+msgid "Continue"
+msgstr "Devam et"
+
+#. a button that starts a programme, a film or a channel.
+#: lounge-core/src/engine.rs
+msgid "Watch"
+msgstr "İzle"
+
+#. a button that starts a game.
+#: lounge-core/src/engine.rs
+msgctxt "games"
+msgid "Play"
+msgstr "Oyna"
+
+#. a button that switches the TV to an input, such as an HDMI port.
+#: lounge-core/src/engine.rs
+msgid "Switch"
+msgstr "Geçiş yap"
+
+#. stands above a picture on the Stage, saying what kind of thing it is.
+#: lounge-core/src/engine.rs
+msgid "Pictures"
+msgstr "Görseller"
+
+#. stands above a programme on the Stage, as something to watch this evening.
+#: lounge-core/src/engine.rs
+msgid "Tonight"
+msgstr "Bu akşam"
+
+#. stands above a film or show on the Stage that an app has newly added.
+#: lounge-core/src/engine.rs
+msgid "New for you"
+msgstr "Sizin için yeni"
+
+#. stands above the next episode or film in line, on the Stage.
+#: lounge-core/src/engine.rs
+msgid "Up next"
+msgstr "Sıradaki"
+
+#. stands above an app on the Stage that was opened lately.
+#: lounge-core/src/engine.rs
+msgid "Jump back in"
+msgstr "Yeniden açın"
+
+#: lounge-core/src/engine.rs
+msgid "App info"
+msgstr "Uygulama bilgileri"
+
+#: lounge-core/src/engine.rs
+msgid "Almost finished"
+msgstr "Neredeyse bitti"
+
+#: lounge-core/src/engine.rs
+msgid "{n} minute left"
+msgid_plural "{n} minutes left"
+msgstr[0] "{n} dakika kaldı"
+msgstr[1] "{n} dakika kaldı"
+
+#: lounge-core/src/engine.rs
+msgid "{n} hour left"
+msgid_plural "{n} hours left"
+msgstr[0] "{n} saat kaldı"
+msgstr[1] "{n} saat kaldı"
+
+#. fills {hours} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} saat"
+msgstr[1] "{n} saat"
+
+#. fills {minutes} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} dakika"
+msgstr[1] "{n} dakika"
+
+#. how much of a programme is left. {hours} is "1 hour" and {minutes} "20 minutes", in your language.
+#: lounge-core/src/engine.rs
+msgid "{hours} {minutes} left"
+msgstr "{hours} {minutes} kaldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened just now"
+msgstr "Az önce açıldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} minute ago"
+msgid_plural "Opened {n} minutes ago"
+msgstr[0] "{n} dakika önce açıldı"
+msgstr[1] "{n} dakika önce açıldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened an hour ago"
+msgstr "Bir saat önce açıldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} hour ago"
+msgid_plural "Opened {n} hours ago"
+msgstr[0] "{n} saat önce açıldı"
+msgstr[1] "{n} saat önce açıldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened yesterday"
+msgstr "Dün açıldı"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} day ago"
+msgid_plural "Opened {n} days ago"
+msgstr[0] "{n} gün önce açıldı"
+msgstr[1] "{n} gün önce açıldı"
+
+#: lounge-core/src/kids.rs
+msgid "A code is four arrow presses."
+msgstr "Kod, dört ok tuşu basışından oluşur."
+
+#: lounge-core/src/kids.rs
+msgid "Set a code first, so Kids mode can be left again."
+msgstr "Çocuk modundan yeniden çıkılabilmesi için önce bir kod belirleyin."
+
+#: lounge-core/src/kids.rs
+msgid "Choose at least one app for Kids mode first."
+msgstr "Önce Çocuk modu için en az bir uygulama seçin."
+
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins.rs
+msgid "servers with a certificate of their own"
+msgstr "kendi sertifikası olan sunucular"
+
+#. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
+msgstr "{plugin} için Lounge {needed} veya üstü gerekiyor, bu TV'de ise {installed} var. Lounge'u güncelleyin, sonra eklentiyi yeniden yükleyin."
+
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
+msgstr "{plugin} için bu TV'dekinden daha yeni bir Lounge gerekiyor. Lounge'u güncelleyin, sonra eklentiyi yeniden yükleyin."
+
+#: lounge-core/src/plugins.rs
+msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
+msgstr "{plugin} eklentisinin bu kopyası, yüklü olandan farklı bir yayıncı tarafından imzalanmış, bu yüzden Lounge onu değiştirmiyor. Bu dosyaya güveniyorsanız önce yüklü olanı kaldırın."
+
+#. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
+#: lounge-core/src/plugins.rs
+msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
+msgstr "Yüklü {plugin} {installed} sürümü, bu {offered} sürümünden daha yeni; güncellenecek bir şey yok."
+
+#: lounge-core/src/plugins.rs
+msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
+msgstr "Bu eklentinin modülü manifest dosyasıyla uyuşmuyor. Yayıncısından düzeltilmiş bir sürüm isteyin."
+
+#: lounge-core/src/plugins.rs
+msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
+msgstr "Ait olduğu eklenti kapalı ya da artık yüklü değil. Eklentiyi açın, sonra tekrar deneyin."
+
+#: lounge-core/src/plugins.rs
+msgid "The AI model took too long to answer. Try again in a moment."
+msgstr "Yapay zeka modelinin yanıtı çok uzun sürdü. Biraz sonra tekrar deneyin."
+
+#: lounge-core/src/plugins.rs
+msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
+msgstr "Kurulu bir yapay zeka modeli yok. Ayarlar'da “Yapay zekaya sor” özelliğini açın ve kullanılacak modeli seçin."
+
+#: lounge-core/src/plugins.rs
+msgid "the refresh stopped on an error inside Lounge"
+msgstr "yenileme, Lounge içindeki bir hata yüzünden durdu"
+
+#: lounge-core/src/plugins.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Lounge ile gelen bir eklenti kapatılabilir ama kaldırılamaz"
+
+#. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+#: lounge-core/src/plugins.rs
+msgid "{setting} can't take that value."
+msgstr "{setting}: bu değer geçerli değil."
+
+#: lounge-core/src/tell.rs
+msgid "No address is set."
+msgstr "Adres girilmemiş."
+
+#: lounge-core/src/tell.rs
+msgid "The address has moved. Put in the one it moved to."
+msgstr "Adres taşınmış. Taşındığı yeni adresi girin."
+
+#: lounge-core/src/tell.rs
+msgid "The address answered with error {status}."
+msgstr "Adres {status} hatası verdi."
+
+#: lounge-core/src/tell.rs
+msgid "An address starts with http:// or https:// and has no spaces."
+msgstr "Adres http:// veya https:// ile başlar ve boşluk içermez."
+
+#. names the TV's own tuner among its inputs.
+#: lounge-core/src/worker.rs
+msgid "Live TV"
+msgstr "Canlı TV"
+
+#. one of the TV's inputs, such as an HDMI port, when its kind is not known.
+#: lounge-core/src/worker.rs
+msgid "Input"
+msgstr "Giriş"
+
+#. {input} is an input's name, such as HDMI 2. Standby says the device plugged into it is asleep.
+#: lounge-core/src/worker.rs
+msgid "{input}, standby"
+msgstr "{input}, beklemede"
+
+#. says the device plugged into an input is asleep.
+#: lounge-core/src/worker.rs
+msgid "Standby"
+msgstr "Beklemede"
+
+#. {source} is the app or plugin something came from, such as Jellyfin.
+#: lounge-graph/src/rank.rs
+msgid "Added to {source} today"
+msgstr "Bugün {source} kaynağına eklendi"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this just now"
+msgstr "Bunu az önce oynadınız"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this today"
+msgstr "Bunu bugün oynadınız"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this yesterday"
+msgstr "Bunu dün oynadınız"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this recently"
+msgstr "Bunu yakın zamanda oynadınız"
+
+#. why a game is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {time}"
+msgstr "Saat {time} civarında oynadığınız için"
+
+#. why an app is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {time}"
+msgstr "Saat {time} civarında izlediğiniz için"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at midnight"
+msgstr "Gece yarısı oynadığınız için"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at midnight"
+msgstr "Gece yarısı izlediğiniz için"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at noon"
+msgstr "Öğlen oynadığınız için"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at noon"
+msgstr "Öğlen izlediğiniz için"
+
+#. why a game is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} am"
+msgstr "Sabah {hour} civarında oynadığınız için"
+
+#. why an app is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} am"
+msgstr "Sabah {hour} civarında izlediğiniz için"
+
+#. why a game is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} pm"
+msgstr "ÖS {hour} civarında oynadığınız için"
+
+#. why an app is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} pm"
+msgstr "ÖS {hour} civarında izlediğiniz için"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it lists too many files"
+msgstr "çok fazla dosya içeriyor"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is malformed"
+msgstr "{file} bozuk"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is too large"
+msgstr "{file} çok büyük"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is missing"
+msgstr "{file} eksik"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} has the wrong length"
+msgstr "{file} uzunluğu yanlış"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it is not a zip file"
+msgstr "bir zip dosyası değil"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "{plugin}, Lounge'un bu sürümünde çalışamıyor. Yayıncısından çalışan bir sürüm isteyin."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "Eklenti, Lounge'un bu sürümünde çalışamıyor. Yayıncısından çalışan bir sürüm isteyin."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't open that."
+msgstr "{plugin} bunu açamıyor."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't open that."
+msgstr "Eklenti bunu açamıyor."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} has nothing more to show here."
+msgstr "{plugin} eklentisinin burada gösterecek başka bir şeyi yok."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin has nothing more to show here."
+msgstr "Eklentinin burada gösterecek başka bir şeyi yok."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't answer questions."
+msgstr "{plugin} soruları yanıtlayamıyor."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't answer questions."
+msgstr "Eklenti soruları yanıtlayamıyor."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through. It tries again in a few minutes."
+msgstr "{plugin} yarıda durdu. Birkaç dakika sonra tekrar deneyecek."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through. It tries again in a few minutes."
+msgstr "Eklenti yarıda durdu. Birkaç dakika sonra tekrar deneyecek."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could open this. Try again in a moment."
+msgstr "{plugin} bunu açamadan durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could open this. Try again in a moment."
+msgstr "Eklenti bunu açamadan durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could show this. Try again in a moment."
+msgstr "{plugin} bunu gösteremeden durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could show this. Try again in a moment."
+msgstr "Eklenti bunu gösteremeden durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could answer. Try again in a moment."
+msgstr "{plugin} yanıt veremeden durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could answer. Try again in a moment."
+msgstr "Eklenti yanıt veremeden durdu. Biraz sonra tekrar deneyin."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "{plugin}, Lounge onu yüklerken durdu. Yayıncısından çalışan bir sürüm isteyin."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "Eklenti, Lounge onu yüklerken durdu. Yayıncısından çalışan bir sürüm isteyin."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through."
+msgstr "{plugin} yarıda durdu."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through."
+msgstr "Eklenti yarıda durdu."
+
+#. a plugin is told this once it has made every request one call may make. The budget is that limit.
+#: lounge-plugins/src/host.rs
+msgid "fetch budget for this call is used up"
+msgstr "bu çağrının istek sınırı doldu"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}. Check that it is on and reachable, then try again."
+msgstr "{address} adresinden yanıt gelmedi. Açık ve erişilebilir olduğunu kontrol edin, sonra tekrar deneyin."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} took too long to answer. Check that it is on, then try again."
+msgstr "{address} adresindeki sunucunun yanıtı çok uzun sürdü. Açık olduğunu kontrol edin, sonra tekrar deneyin."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "{address} adresindeki sunucu bulunamadı. Adresi ve TV'nin internet bağlantısını kontrol edin."
+
+#. {address} is a web address and {reason} what was wrong with its certificate, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge couldn't trust the certificate of {address}: {reason}."
+msgstr "Lounge, {address} adresinin sertifikasına güvenemedi: {reason}."
+
+#. {address} is a web address and {reason} what went wrong, in English.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}: {reason}."
+msgstr "{address} adresinden yanıt gelmedi: {reason}."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads into the home network, where the plugin may reach only the addresses it is given."
+msgstr "Lounge, {address} adresini getirmedi: {host} ev ağına çıkıyor ve eklenti orada yalnızca kendisine verilen adreslere erişebilir."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to the public internet, where a certificate is always checked."
+msgstr "Lounge, {address} adresini getirmedi: {host} genel internete çıkıyor ve orada sertifika her zaman denetlenir."
+
+#. {address} is a web address and {host} the name of the server in it. "This device" is the TV.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to this device itself."
+msgstr "Lounge, {address} adresini getirmedi: {host} bu cihazın kendisine çıkıyor."
+
+#. {address} is a web address and {reason} why it was refused, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {reason}."
+msgstr "Lounge, {address} adresini getirmedi: {reason}."
+
+#. {address} is a web address and {megabytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {megabytes} MB."
+msgstr "{address} adresindeki sunucu çok fazla veri gönderdi: içerik {megabytes} MB sınırını aşıyor."
+
+#. {address} is a web address and {kilobytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {kilobytes} KB."
+msgstr "{address} adresindeki sunucu çok fazla veri gönderdi: içerik {kilobytes} KB sınırını aşıyor."
+
+#. {host} is the name of a server. The allow list is the plugin's list of the servers it may reach.
+#: lounge-plugins/src/http.rs
+msgid "This plugin may not reach {host}, which isn't on its allow list. Check the addresses in its settings."
+msgstr "Bu eklenti, izin listesinde olmayan {host} sunucusuna erişemez. Ayarlarındaki adresleri kontrol edin."
+
+#. {address} is what the plugin gave as a web address.
+#: lounge-plugins/src/http.rs
+msgid "Lounge can't fetch {address}, which isn't a web address."
+msgstr "{address} bir web adresi değil, Lounge bunu getiremez."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The address {address} redirected too many times. Check it, then try again."
+msgstr "{address} adresi çok fazla yönlendirme yaptı. Kontrol edin, sonra tekrar deneyin."
+
+#. {reason} is the system's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."
+msgstr "Lounge eklentinin dosyalarını okuyamadı veya yazamadı: {reason}. TV'de boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#. {reason} says what is wrong with the file, such as "manifest.json is missing".
+#: lounge-plugins/src/lib.rs
+msgid "This file isn't a plugin Lounge can install: {reason}. Check that it is the plugin's .lgp file."
+msgstr "Bu dosya Lounge'un yükleyebileceği bir eklenti değil: {reason}. Eklentinin .lgp dosyası olduğunu kontrol edin."
+
+#. {reason} is the reader's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read this plugin's manifest: {reason}. Ask its publisher for a corrected one."
+msgstr "Lounge bu eklentinin manifest dosyasını okuyamadı: {reason}. Yayıncısından düzeltilmiş bir sürüm isteyin."
+
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's signature doesn't match its contents, so it may have been changed. Get it again from its publisher."
+msgstr "Bu eklentinin imzası içeriğiyle uyuşmuyor, değiştirilmiş olabilir. Eklentiyi yayıncısından yeniden edinin."
+
+#. {reason} says what is wrong with the manifest, in English, for its publisher.
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's manifest isn't valid: {reason}. Ask its publisher for a corrected one."
+msgstr "Bu eklentinin manifest dosyası geçerli değil: {reason}. Yayıncısından düzeltilmiş bir sürüm isteyin."
+
+#: lounge-plugins/src/lib.rs
+msgid "The plugin was stopped because its answer was no longer needed."
+msgstr "Yanıtına artık gerek kalmadığı için eklenti durduruldu."
+
+#: lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} ve {last}"
+
+#: lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","

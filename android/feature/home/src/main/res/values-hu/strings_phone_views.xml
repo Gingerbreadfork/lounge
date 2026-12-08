@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">A tévén nincs ilyen beállítás.</string>
+    <string name="phone_views_no_notification">A tévé már nem jeleníti meg ezt az értesítést.</string>
+</resources>

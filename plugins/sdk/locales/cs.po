@@ -1,0 +1,94 @@
+# Lounge, plugin SDK: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} a {last}"
+
+#: core/lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Tento plugin to nedokáže otevřít."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Tento plugin tu už nemá co zobrazit."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't answer questions."
+msgstr "Tento plugin neumí odpovídat na otázky."
+
+#. {shown} is a web address and {code} a short code. "Refresh now" is the button on the plugin's page on the TV.
+#: plugins/sdk/src/lib.rs
+msgid "Sign in: on your phone open {shown} and enter {code}, then press Refresh now here."
+msgstr "Přihlášení: v telefonu otevřete {shown}, zadejte {code} a pak tu stiskněte „Obnovit nyní“."
+
+#: plugins/sdk/src/lib.rs
+msgid "The request is larger than the 1 MB a plugin may send."
+msgstr "Požadavek je větší než 1 MB, který plugin smí odeslat."
+
+#: plugins/sdk/src/lib.rs
+msgid "This needs a newer Lounge than this TV has. Update Lounge, then try again."
+msgstr "Na to je potřeba novější verze aplikace Lounge, než má tato televize. Aktualizujte Lounge a zkuste to znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "The answer is larger than the 8 MB a plugin may read."
+msgstr "Odpověď je větší než 8 MB, které plugin smí načíst."
+
+#: plugins/sdk/src/lib.rs
+msgid "The plugin reached the most it may fetch in one refresh, so it stopped early. It tries again in a few minutes."
+msgstr "Plugin dosáhl limitu toho, co smí načíst při jedné obnově, a proto skončil dřív. Za pár minut to zkusí znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} answered with error {status}. Check the address, then try again."
+msgstr "Server na adrese {address} odpověděl chybou {status}. Zkontrolujte adresu a zkuste to znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "The guide didn't come through, so the TV is showing the last one it had. It tries again in a few minutes."
+msgstr "TV program nedorazil, a tak televize zobrazuje poslední, který měla. Za pár minut to zkusí znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer at {address}. Check the server, then try again."
+msgstr "{service} na adrese {address} neodpovídá. Zkontrolujte server a zkuste to znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} answered with error {status}. Check the server, then try again."
+msgstr "{service} na adrese {address} hlásí chybu {status}. Zkontrolujte server a zkuste to znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like an {service} server. Check the server address in the plugin's settings."
+msgstr "Server na adrese {address} neodpověděl jako server {service}. Zkontrolujte adresu serveru v nastavení pluginu."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like a {service} server. Check the server address in the plugin's settings."
+msgstr "Server na adrese {address} neodpověděl jako server {service}. Zkontrolujte adresu serveru v nastavení pluginu."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} sent a reply this plugin can't read."
+msgstr "{service} na adrese {address} posílá odpověď, kterou tento plugin neumí přečíst."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer. Check the TV's internet connection, then try again."
+msgstr "{service} neodpovídá. Zkontrolujte připojení televize k internetu a zkuste to znovu."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} answered with error {status}. Try again later."
+msgstr "{service} hlásí chybu {status}. Zkuste to později."
+
+#. {label} names a setting, already translated, such as "server address". Word the sentence so the name can stand as it is, for example after a colon.
+#: plugins/sdk/src/lib.rs
+msgid "Add the {label} in the plugin's settings."
+msgstr "V nastavení pluginu chybí {label}."

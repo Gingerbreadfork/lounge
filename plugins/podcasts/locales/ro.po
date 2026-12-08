@@ -1,0 +1,249 @@
+# Lounge, podcasts: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Acest card este învechit. Actualizați pluginul, apoi încercați din nou."
+
+#: src/lib.rs
+msgid "Podcasts"
+msgstr "Podcasturi"
+
+#: src/lib.rs
+msgid "New episodes of the podcasts you follow, from their feeds, played in a player app such as VLC."
+msgstr "Episoade noi din podcasturile pe care le urmăriți, direct din fluxurile lor, redate într-o aplicație de redare precum VLC."
+
+#: src/lib.rs
+msgid "New podcast episodes"
+msgstr "Episoade noi de podcast"
+
+#: src/lib.rs
+msgid "Your podcasts"
+msgstr "Podcasturile dvs."
+
+#: src/lib.rs
+msgid "Podcasts you follow"
+msgstr "Podcasturi urmărite"
+
+#: src/lib.rs
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "Linkuri de flux, linkuri Apple Podcasts sau un link către un export OPML, câte unul pe rând sau separate prin virgule. Un fișier OPML din altă aplicație de podcasturi poate fi lipit întreg. Podcasturile pot fi urmărite și din căutarea Lounge."
+
+#: src/lib.rs
+msgid "Episodes per podcast"
+msgstr "Episoade pe podcast"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Doar ultimele … zile"
+
+#: src/lib.rs
+msgid "0 shows each feed's newest episodes whatever their age."
+msgstr "0 afișează cele mai noi episoade ale fiecărui flux, oricât de vechi ar fi."
+
+#: src/lib.rs
+msgid "Your podcasts row"
+msgstr "Rândul „Podcasturile dvs.”"
+
+#: src/lib.rs
+msgid "A tile per podcast that plays its latest episode."
+msgstr "Câte un card pentru fiecare podcast, care redă cel mai nou episod."
+
+#: src/lib.rs
+msgid "Country for search"
+msgstr "Țara pentru căutare"
+
+#: src/lib.rs
+msgid "Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links."
+msgstr "Două litere, de exemplu ro sau md, ca să găsească căutarea mai întâi podcasturile din țara dvs. Dacă e gol, urmează linkurile dvs. Apple."
+
+#: src/lib.rs
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "Niciun podcast încă. Urmăriți unul din căutarea Lounge sau adăugați un link de flux, un link Apple Podcasts sau un export OPML în setările pluginului."
+
+#: src/lib.rs
+msgid "This podcast has no episodes to play yet."
+msgstr "Acest podcast nu are încă episoade de redat."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes to play yet."
+msgstr "{title} nu are încă episoade de redat."
+
+#: src/lib.rs
+msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Fluxul de la {address} este prea mare pentru a fi citit, chiar și parțial. Sunt necesare doar cele mai noi episoade; alte linkuri ale editorului pot oferi un flux mai mic."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Fluxul de la {address} nu a răspuns. Verificați linkul în setările pluginului și conexiunea televizorului."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
+msgstr "Nu mai există niciun flux la {address}. Verificați linkul în setările pluginului."
+
+#: src/lib.rs
+msgid "The feed at {address} answered with error {status}. Try again later."
+msgstr "Fluxul de la {address} a răspuns cu eroarea {status}. Încercați din nou mai târziu."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
+msgstr "„{piece}” este un link Apple fără ID de podcast. Deschideți pagina proprie a podcastului și copiați acel link."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
+msgstr "„{piece}” nu este un link pe care Lounge îl poate accesa. Verificați podcasturile în setările pluginului."
+
+#. {piece} is what was typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "„{piece}” nu este un link de flux sau un link Apple Podcasts. Verificați podcasturile în setările pluginului."
+
+#: src/lib.rs
+msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
+msgstr "Un podcast din listă există doar pe Apple Podcasts, fără un flux de citit."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} is only on Apple Podcasts, with no feed to read."
+msgstr "{title} există doar pe Apple Podcasts, fără un flux de citit."
+
+#: src/lib.rs
+msgid "Apple has no podcast with the id {id}. Check the link in the plugin's settings."
+msgstr "Apple nu are niciun podcast cu ID-ul {id}. Verificați linkul în setările pluginului."
+
+#: src/lib.rs
+msgid "The list at {address} holds no podcast feeds. Check the link in the plugin's settings."
+msgstr "Lista de la {address} nu conține fluxuri de podcast. Verificați linkul în setările pluginului."
+
+#: src/lib.rs
+msgid "The link {address} is not a podcast feed. Check it in the plugin's settings."
+msgstr "Linkul {address} nu este un flux de podcast. Verificați-l în setările pluginului."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes with a file to play."
+msgstr "{title} nu are episoade cu un fișier de redat."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Fluxul de la {address} nu a răspuns. Verificați conexiunea televizorului sau nu mai urmăriți podcastul, din cardul lui de pe ecranul de pornire."
+
+#: src/lib.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Nu mai există niciun flux de podcast la {address}. Nu-l mai urmăriți, din cardul lui de pe ecranul de pornire."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more."
+msgstr "Nu mai există niciun flux la {address}."
+
+#: src/lib.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "Nu există niciun flux de podcast la adresa acestui podcast, așa că nu poate fi urmărit."
+
+#: src/lib.rs
+msgid "Stop following"
+msgstr "Nu mai urmăriți"
+
+#: src/lib.rs
+msgid "Also added in the plugin's settings"
+msgstr "Adăugat și în setările pluginului"
+
+#: src/lib.rs
+msgid "Added in the plugin's settings"
+msgstr "Adăugat în setările pluginului"
+
+#: src/lib.rs
+msgid "Can't be followed"
+msgstr "Nu poate fi urmărit"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address."
+msgstr "Nu există niciun flux de podcast la adresa lui."
+
+#: src/lib.rs
+msgid "Follow"
+msgstr "Urmăriți"
+
+#: src/lib.rs
+msgid "No podcast feed"
+msgstr "Niciun flux de podcast"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "Nu mai există niciun flux de podcast la adresa lui."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "Episoadele lui nu pot fi afișate, dar poate fi urmărit oricum."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "Episoadele lui nu pot fi afișate. Încercați din nou mai târziu."
+
+#: src/lib.rs
+msgid "The feed didn't answer"
+msgstr "Fluxul nu a răspuns"
+
+#: src/lib.rs
+msgid "Latest episodes"
+msgstr "Cele mai noi episoade"
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
+msgstr "Setările pluginului listează {count} de podcasturi, iar Lounge citește cel mult {most}. Eliminați unul de acolo ca să-l urmăriți pe acesta."
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
+msgstr "Urmăriți {count} de podcasturi, iar Lounge citește cel mult {most}. Nu mai urmăriți unul, apoi încercați din nou."
+
+#: src/lib.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "Acest episod nu mai este în fluxul podcastului."
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oră"
+msgstr[1] "{n} ore"
+msgstr[2] "{n} de ore"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minut"
+msgstr[1] "{n} minute"
+msgstr[2] "{n} de minute"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "No episodes to show"
+msgstr "Niciun episod de afișat"
+
+#: src/lib.rs
+msgid "Episodes on their way"
+msgstr "Episoadele sunt pe drum"
+
+#. {title} is the title of a podcast's newest episode.
+#: src/lib.rs
+msgid "Latest: {title}"
+msgstr "Cel mai nou: {title}"

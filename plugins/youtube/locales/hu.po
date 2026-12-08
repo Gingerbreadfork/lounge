@@ -1,0 +1,236 @@
+# Lounge, youtube: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "A Google már nem fogadja el ezt a bejelentkezést. Nyomd meg a „Frissítés most” gombot az újbóli bejelentkezéshez."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Elfogyott az alkalmazás napi YouTube-kerete. Csendes-óceáni idő szerint éjfélkor újra lesz."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "A YouTube Data API v3 nincs engedélyezve ebben a Google Cloud-projektben. Engedélyezd, majd próbáld újra."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "A Google elutasította a Client secretet. Ellenőrizd, és azt is, hogy ugyanahhoz az OAuth-klienshez tartozik-e, mint a Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Új videók a követett csatornáidról, Google-bejelentkezéssel pedig a feliratkozásaid, lejátszási listáid és tetszett videóid."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Új – YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Lejátszási lista – YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Lejátszási listáid – YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Tetszett videók – YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Csatornák"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "A követendő csatornák és lejátszási listák linkként, @névként vagy azonosítóként, soronként egy vagy vesszővel elválasztva. A csatornaazonosító UC-vel, a lejátszásilista-azonosító PL-lel kezdődik. A feliratkozásaid Google Takeout-exportja, a CSV-fájl, egészben is beilleszthető. Lent bejelentkezve nincs rá szükség."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Lejátszási lista sorként"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Egy lejátszási lista linkje vagy azonosítója. A videói saját sort kapnak, a lista sorrendjében, így a telefonon bővített lista a tévé listájaként működik. A „Később megnézendő” listát a YouTube nem adja ki. Privát lejátszási listához a lenti bejelentkezés kell."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Google Client ID"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Ha a feliratkozásaidat, lejátszási listáidat és tetszett videóidat is látni szeretnéd, hozz létre egy saját Google Cloud-projektet, és illeszd be ide a Client ID-ját és a Client secretjét.\n1. Hozz létre egy projektet a console.cloud.google.com/projectcreate oldalon.\n2. Nyisd meg a console.cloud.google.com/apis/library/youtube.googleapis.com oldalt, a YouTube Data API v3 oldalát, és nyomd meg az „Enable” gombot.\n3. A console.developers.google.com/auth/overview oldalon nyomd meg a „Get started” gombot, és válaszd az „External” lehetőséget.\n4. A console.developers.google.com/auth/audience oldalon nyomd meg a „Publish app” gombot.\n5. A console.developers.google.com/auth/clients oldalon hozz létre egy „TVs and Limited Input devices” típusú klienst, és azonnal másold ki a secretjét, mert a Google csak ekkor mutatja meg.\n6. Illeszd be ide a Client ID-t és a secretet. Ez az oldal ezután egy kódot mutat, amelyet a telefonodon kell megadnod."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Feliratkozások"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "A feliratkozott csatornáid új videói az „Új – YouTube” sorban."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "„Lejátszási listák” sor"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "A saját lejátszási listáid. A „Később megnézendő” listát a YouTube nem adja ki."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Minden lejátszási lista külön sorban"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Bejelentkezve, bekapcsolt „Lejátszási listák” sor beállítással legfeljebb hat lejátszási listád kap egy-egy sort a videóival kártya helyett."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "„Tetszett videók” sor"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Videók csatornánként"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Csak az utolsó … nap"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "0 esetén a hírcsatorna legújabb videói látszanak, akármilyen régiek."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Shorts-videók megjelenítése"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Még nincs mit mutatni. Adj meg egy csatornalinket vagy -azonosítót, vagy egy Google Client ID-t a bővítmény beállításaiban."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, most élőben"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Most élőben"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} óra"
+msgstr[1] "{n} óra"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} perc"
+msgstr[1] "{n} perc"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "A YouTube nem adott hírcsatornát ehhez a csatornához: {id}. Ha az azonosító helyes, egy későbbi frissítéssel megérkezik."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "A YouTube nem adott hírcsatornát ehhez a lejátszási listához: {id}. Ha az azonosító helyes, egy későbbi frissítéssel megérkezik."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Nem sikerült megújítani a Google-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "A Google nem ismeri ezt a Client ID-t. Ellenőrizd, és azt is, hogy az OAuth-kliens „TVs and Limited Input devices” típusú-e."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "A bejelentkezést elutasították a telefonon. Új kódért nyomd meg a „Frissítés most” gombot."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Ez a Google Cloud-projekt csak a saját szervezete fiókjaival enged bejelentkezni. Állítsd a célközönségét „External” értékre, vagy használj ilyen fiókot, majd nyomd meg az „Új kód kérése” gombot."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Ennek a Google-fióknak a szervezete nem engedélyezi ezt a bejelentkezést. Nyomd meg az „Új kód kérése” gombot, és jelentkezz be egy másik Google-fiókkal."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "A YouTube-on nincs ilyen lejátszási lista, vagy privát, és egy másik fiókhoz tartozik. Ellenőrizd a lejátszási listát a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} videó"
+msgstr[1] "{n} videó"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "A „Később megnézendő” listát a YouTube nem adja ki. Adj meg egy saját lejátszási listát a bővítmény beállításaiban."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "„{piece}” nem lejátszási lista azonosítója vagy linkje. Ellenőrizd a lejátszási listát a bővítmény beállításaiban."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} – YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}” nem csatorna vagy lejátszási lista azonosítója vagy linkje. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "A YouTube-on nincs ilyen csatorna: {name}. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "A YouTube oldala nem árulja el, melyik csatorna ez: {name}. Használd inkább a csatorna UC-vel kezdődő azonosítóját."

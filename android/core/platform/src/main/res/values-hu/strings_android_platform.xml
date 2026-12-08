@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Ez a Lounge saját képernyőjén nyílik meg. Nyisd meg a Lounge-ot a tévén, majd próbáld újra.</string>
+    <string name="android_platform_opened_from_behind">A Lounge nincs a tévé képernyőjén, és egy másik alkalmazás mögül csak akkor tud megnyitni valamit, ha ő a tévé kezdőképernyője. Nyisd meg a Lounge-ot a tévén, majd próbáld újra.</string>
+    <string name="android_platform_still_starting">A Lounge még indul a tévén. Próbáld újra egy kis idő múlva.</string>
+    <string name="android_platform_unknown_key">A Lounge a tévén nem ismeri ezt a gombot. Frissítsd a Lounge-ot, majd próbáld újra.</string>
+    <string name="android_platform_keys_need_power_setup">Egy másik alkalmazás van előtérben. Csatlakoztasd a Haladó beállítást a tévén, hogy a telefon gombjai elérjék.</string>
+    <string name="android_platform_busy">A tévé még az előző gombnyomásokkal foglalkozik. Próbáld újra egy kis idő múlva.</string>
+    <string name="android_platform_typing_needs_lounge">Egy másik alkalmazás van előtérben, a telefon pedig csak a Lounge-ba tud gépelni. Nyomd meg a Kezdőlap gombot, majd próbáld újra.</string>
+    <string name="android_platform_no_field">Előbb nyisd meg a Keresést vagy egy beviteli mezőt a Lounge-ban.</string>
+    <string name="android_platform_settings_not_saved">A tévé nem tudta menteni a beállításait. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra.</string>
+    <string name="android_platform_link_unknown">Ezt a linket a Lounge nem tudja megnyitni</string>
+    <string name="android_platform_link_refused">A Lounge nem nyitja meg ezt a linket</string>
+    <string name="android_platform_needs_notification_access">Az Épp megy funkcióhoz értesítési hozzáférés kell</string>
+    <string name="android_platform_not_playing">Ez az alkalmazás nem játszik le semmit</string>
+    <string name="android_platform_no_player">Egy lejátszó sem tudja megnyitni ezt a streamet. Telepítsd a VLC-t vagy egy másik lejátszót.</string>
+    <string name="android_platform_no_video_player">Egy videolejátszó sem tudja megnyitni ezt a streamet. Telepítsd a VLC-t vagy egy másik lejátszót.</string>
+</resources>

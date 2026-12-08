@@ -20,13 +20,20 @@ object Language {
     /** English first, then by name. Each has string resources here and catalogs in the core. */
     val shipped = listOf(
         Shipped("en", "English"),
+        Shipped("id", "Bahasa Indonesia"),
+        Shipped("cs", "Čeština"),
         Shipped("de", "Deutsch"),
         Shipped("es", "Español"),
+        Shipped("fil", "Filipino"),
         Shipped("fr", "Français"),
         Shipped("it", "Italiano"),
+        Shipped("hu", "Magyar"),
         Shipped("nl", "Nederlands"),
+        Shipped("pl", "Polski"),
         Shipped("pt-BR", "Português (Brasil)"),
         Shipped("pt-PT", "Português (Portugal)"),
+        Shipped("ro", "Română"),
+        Shipped("tr", "Türkçe"),
     )
 
     /** The tag the person chose, or null while Lounge follows the TV. */

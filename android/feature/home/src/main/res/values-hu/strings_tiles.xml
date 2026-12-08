@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Megnyomás</string>
+    <string name="tiles_options">Lehetőségek</string>
+
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">élő</string>
+    <string name="tiles_spoken_new">új</string>
+    <string name="tiles_spoken_connected">csatlakoztatva</string>
+    <string name="tiles_spoken_pinned_stage">kitűzve a Színpadra</string>
+    <string name="tiles_spoken_pinned">kitűzve</string>
+    <string name="tiles_spoken_hidden">minden sorból elrejtve</string>
+    <string name="tiles_spoken_episode">%1$s. évad, %2$s. rész</string>
+
+    <string name="tiles_badge_live">Élő</string>
+    <string name="tiles_badge_new">Új</string>
+</resources>

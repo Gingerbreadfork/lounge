@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Pozastaveno. Pokračujte stisknutím OK.</string>
+    <string name="live_picture_stopped">Obraz přestal přicházet. Zkouší se to dál.</string>
+    <string name="live_picture_not_arriving">Obraz nepřichází. Zkouší se to dál.</string>
+    <string name="live_picture_waiting">Okamžik</string>
+</resources>

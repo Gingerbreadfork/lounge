@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Lounge %1$s sürümüne güncellendi. Yenilikler Ayarlar\'da</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+
+    <string name="home_screen_background_too_heavy">%1$s bu TV için fazla ağır, bu yüzden arka plan durağan</string>
+    <string name="home_screen_background_not_drawn">%1$s bu TV\'de çizilemedi, bu yüzden arka plan durağan</string>
+
+    <string name="home_screen_hidden">Tüm sıralardan gizlendi</string>
+    <string name="home_screen_shown">Tüm sıralarda yeniden gösteriliyor</string>
+    <string name="home_screen_source_hidden">%1$s kaynağından gelen her şey gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_row_hidden">%1$s gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_row_hidden_unnamed">Sıra gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_pinned_app">Uygulamalarınız sırasının başına sabitlendi</string>
+    <string name="home_screen_unpinned_app">Uygulamalarınız sırasındaki sabitleme kaldırıldı</string>
+    <string name="home_screen_pinned_stage">Vitrine sabitlendi</string>
+    <string name="home_screen_unpinned_stage">Vitrindeki sabitleme kaldırıldı</string>
+
+    <string name="home_screen_that_channel">bu kanal</string>
+
+    <string name="home_screen_error_storage_full">TV\'nin depolama alanı dolu. TV ayarlarından biraz yer açın, sonra tekrar deneyin.</string>
+    <string name="home_screen_error_gone">%1$s artık bu TV\'de yok. Uygulaması onu kaldırmış olabilir.</string>
+    <string name="home_screen_error_nothing_opens">%1$s bu TV\'de hiçbir şeyle açılamıyor. Uygulaması hâlâ yüklü mü?</string>
+    <string name="home_screen_error_not_installed">%1$s bu TV\'de yüklü değil. Play Store\'dan yükleyin, sonra tekrar deneyin.</string>
+    <string name="home_screen_error_no_video_player">%1$s bu TV\'de hiçbir şeyle oynatılamıyor. VLC\'yi veya başka bir video oynatıcıyı yükleyin, sonra tekrar deneyin.</string>
+    <string name="home_screen_error_no_player">%1$s bu TV\'de hiçbir şeyle oynatılamıyor. VLC\'yi veya başka bir oynatıcıyı yükleyin, sonra tekrar deneyin.</string>
+    <string name="home_screen_error_notification_access">Lounge henüz oynatılana erişemiyor. Ayarlar\'da bildirim erişimine izin verin.</string>
+    <string name="home_screen_error_not_playing">Bu uygulama oynatmayı durdurdu. Yeniden bir şey başlatmak için uygulamayı açın.</string>
+    <string name="home_screen_error_no_answer">%1$s için kaynak yanıt vermedi. Çalıştığını kontrol edin, sonra tekrar deneyin.</string>
+    <string name="home_screen_error_busy">TV meşgul. Biraz sonra tekrar deneyin.</string>
+    <string name="home_screen_error_wrong_link">%1$s buradan açılamıyor. Bunun yerine kendi uygulamasından açın.</string>
+    <string name="home_screen_error_not_allowed">%1$s açılamadı, Android izin vermedi. Bunun yerine kendi uygulamasından açın.</string>
+    <string name="home_screen_error_plugin_stopped">%1$s için eklenti yarıda durdu. Biraz sonra tekrar deneyin.</string>
+    <string name="home_screen_error_other">%1$s açılamadı. Biraz sonra tekrar deneyin.</string>
+
+    <string name="home_screen_rows_all_shown">Tümü gösteriliyor</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d gizli</item>
+        <item quantity="other">%1$d gizli</item>
+    </plurals>
+
+    <string name="home_screen_notifications_dismissed">Bildirimler kapatıldı</string>
+    <string name="home_screen_notification_dismissed">Kapatıldı</string>
+    <string name="home_screen_notifications_app_hidden">%1$s bildirimleri gizlendi. Ayarlar > Bildirimler ile geri getirebilirsiniz</string>
+    <string name="home_screen_removed_from_group">Gruptan çıkarıldı: %1$s</string>
+    <string name="home_screen_group_deleted">%1$s silindi</string>
+    <string name="home_screen_cant_listen">TV dinlemeyi başlatamadı. Tekrar deneyin.</string>
+    <string name="home_screen_accessory_low">%1$s cihazının pili azalıyor: %2$s.</string>
+    <string name="home_screen_marked_watched">İzlendi olarak işaretlendi</string>
+</resources>

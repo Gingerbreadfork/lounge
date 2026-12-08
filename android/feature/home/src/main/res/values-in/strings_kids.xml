@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Mode anak</string>
+    <string name="kids_row_about">Layar utama hanya dengan aplikasi pilihan Anda, keluar dengan kode</string>
+    <string name="kids_sheet_subtitle">Layar utama hanya dengan aplikasi pilihan Anda. Empat tekanan tombol panah di remote untuk keluar.</string>
+    <string name="kids_apps_title">Aplikasi</string>
+    <string name="kids_apps_none">Pilih yang boleh dibuka anak</string>
+    <string name="kids_apps_more">%1$s dan %2$d lainnya</string>
+    <string name="kids_code_title">Kode</string>
+    <string name="kids_code_about">Empat tekanan tombol panah untuk keluar dari Mode anak</string>
+    <string name="kids_code_set">Sudah dipilih</string>
+    <string name="kids_code_not_set">Belum diatur</string>
+    <string name="kids_start_title">Mulai Mode anak</string>
+    <string name="kids_start_about">TV ini hanya menampilkan aplikasi itu sampai kode dimasukkan</string>
+    <string name="kids_start_needs_apps">Pilih minimal satu aplikasi dulu</string>
+    <string name="kids_start_needs_code">Atur kode dulu</string>
+    <string name="kids_lock_group">Seberapa terkunci</string>
+    <string name="kids_lock_full">Terkunci. Selama Mode anak aktif, aplikasi lain ditahan tetap tertutup, apa pun tombol atau suara yang mencoba membukanya. Setelan TV tetap dapat dibuka, begitu juga semua yang tidak dapat ditahan Android, seperti toko aplikasinya.</string>
+    <string name="kids_lock_not_home">Lounge bukan layar utama TV ini, jadi tombol Home membuka layar utama bawaan TV, yang tidak termasuk Mode anak. Penyiapan lanjutan dapat menjadikan Lounge layar utama.</string>
+    <string name="kids_home_title">Jadikan Lounge layar utama</string>
+    <string name="kids_home_about">Agar tombol Home tetap di Mode anak</string>
+    <string name="kids_lock_soft">Tidak sepenuhnya terkunci. Lounge hanya menampilkan aplikasi pilihan, tetapi tombol di remote atau asisten suara TV masih dapat membuka aplikasi lain. Menyambungkan Penyiapan lanjutan menutup celah itu.</string>
+    <string name="kids_power_title">Sambungkan Penyiapan lanjutan</string>
+    <string name="kids_power_about">Agar aplikasi lain ditahan tetap tertutup di Mode anak</string>
+    <string name="kids_footnote_phone">Ponsel yang tersambung dapat mengaktifkan dan menonaktifkan Mode anak serta mengatur kode baru tanpa kode lama.</string>
+    <string name="kids_footnote_inside">Mode anak tidak dapat melihat isi aplikasi. Untuk isi aplikasi itu sendiri, gunakan profil anak di aplikasi tersebut.</string>
+    <string name="kids_footnote_settings">Setelan TV tetap dapat dijangkau, dan Lounge dapat direset dari sana. Mode anak dibuat untuk anak kecil.</string>
+    <string name="kids_apps_sheet_title">Aplikasi untuk Mode anak</string>
+    <string name="kids_apps_sheet_subtitle">Anak hanya dapat membuka aplikasi ini. Tontonan hanya muncul jika terbuka di salah satunya.</string>
+    <string name="kids_app_allowed">Diizinkan</string>
+    <string name="kids_grownups">Dewasa</string>
+    <string name="kids_grownups_description">Keluar dari Mode anak dengan kode</string>
+    <string name="kids_code_leave_title">Khusus orang dewasa</string>
+    <string name="kids_code_leave_body">Tekan empat panah kode untuk keluar dari Mode anak.</string>
+    <string name="kids_code_choose_title">Pilih kode</string>
+    <string name="kids_code_choose_body">Tekan empat panah di remote, misalnya atas, atas, kiri, kanan.</string>
+    <string name="kids_code_again_title">Sekali lagi</string>
+    <string name="kids_code_again_body">Tekan empat panah yang sama lagi.</string>
+    <string name="kids_code_mismatch">Keduanya tidak cocok. Ulangi dari awal.</string>
+    <string name="kids_code_saved">Kode untuk Mode anak sudah diatur</string>
+    <string name="kids_code_wait">Terlalu banyak percobaan. Percobaan berikutnya dalam %1$s.</string>
+    <string name="kids_code_forgot_hint">Lupa? Tekan OK.</string>
+    <string name="kids_code_progress">%1$d dari %2$d ditekan</string>
+    <string name="kids_forgot_title">Lupa kode?</string>
+    <string name="kids_forgot_body">Mode anak dapat berakhir sendiri dalam 24 jam, lalu kodenya dihapus. Sebuah pemberitahuan tetap ada di layar sampai saat itu. Ponsel yang tersambung dapat langsung menonaktifkan Mode anak.</string>
+    <string name="kids_forgot_start">Mulai 24 jam</string>
+    <string name="kids_forgot_back">Kembali</string>
+    <string name="kids_reset_notice">Kode dilaporkan terlupa, jadi Mode anak berakhir hari %1$s pukul %2$s. Memasukkan kode akan membatalkannya.</string>
+    <string name="kids_reset_short">Mode anak berakhir %1$s pukul %2$s</string>
+    <string name="kids_held_notice">Beberapa aplikasi masih ditahan tertutup oleh Mode anak. Sambungkan Penyiapan lanjutan untuk melepasnya.</string>
+    <string name="kids_left">Mode anak nonaktif</string>
+    <string name="kids_started">Mode anak aktif. Gembok di atas untuk keluar.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="other">Kode salah. Sisa %1$d percobaan.</item>
+    </plurals>
+</resources>

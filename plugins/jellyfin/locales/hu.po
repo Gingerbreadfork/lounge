@@ -1,0 +1,73 @@
+# Lounge, jellyfin: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Quick Connect, Dashboard and General are names in Jellyfin's own pages.
+#: src/lib.rs
+msgid "Quick Connect is turned off on this Jellyfin server. Turn it on in the Dashboard under General, or enter a username and password in the plugin's settings."
+msgstr "A Quick Connect ki van kapcsolva ezen a Jellyfin-szerveren. Kapcsold be a „Vezérlőpult” „Általános” részén, vagy adj meg felhasználónevet és jelszót a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Jellyfin server."
+msgstr "Nézd tovább, nemrég hozzáadott tartalmak és kedvencek a Jellyfin-szerveredről."
+
+#: src/lib.rs
+msgid "Recently added on Jellyfin"
+msgstr "Nemrég hozzáadva – Jellyfin"
+
+#: src/lib.rs
+msgid "Favourites on Jellyfin"
+msgstr "Kedvencek – Jellyfin"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Szervercím"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Például http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Felhasználónév"
+
+#: src/lib.rs
+msgid "Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in."
+msgstr "Hagyd üresen a Quick Connect bejelentkezéshez: ez az oldal egy kódot mutat, amelyet egy Jellyfinbe már bejelentkezett telefonon vagy számítógépen kell megadnod."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Jelszó"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
+msgstr "A Jellyfin még nincs bejelentkezve. Nyomd meg a „Frissítés most” gombot a bejelentkezéshez."
+
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "Nemrég hozzáadva: {library} – Jellyfin"
+
+#. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."
+msgstr "Bejelentkezés: egy Jellyfinbe bejelentkezett telefonon vagy számítógépen nyisd meg a „Beállítások”, majd a „Quick Connect” részt, add meg ezt: {code}, aztán nyomd meg itt a „Frissítés most” gombot."
+
+#. shown on the TV with the code.
+#: src/lib.rs
+msgid "On a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter this code."
+msgstr "Egy Jellyfinbe bejelentkezett telefonon vagy számítógépen nyisd meg a „Beállítások”, majd a „Quick Connect” részt, és add meg ezt a kódot."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "szervercím"
+
+#: src/lib.rs
+msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
+msgstr "A Jellyfin elutasította a felhasználónevet vagy a jelszót. Ellenőrizd őket a bővítmény beállításaiban."

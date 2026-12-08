@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Bu, Lounge\'un kendi ekranında açılır. TV\'de Lounge\'u açın, sonra tekrar deneyin.</string>
+    <string name="android_platform_opened_from_behind">Lounge TV ekranında değil ve başka bir uygulamanın arkasından bir şey açabilmesi için TV\'nin ana ekranı olması gerekir. TV\'de Lounge\'u açın, sonra tekrar deneyin.</string>
+    <string name="android_platform_still_starting">TV\'deki Lounge hâlâ başlıyor. Biraz sonra tekrar deneyin.</string>
+    <string name="android_platform_unknown_key">TV\'deki Lounge bu tuşu tanımıyor. Lounge\'u güncelleyin, sonra tekrar deneyin.</string>
+    <string name="android_platform_keys_need_power_setup">Önde başka bir uygulama var. Telefonun tuşlarının ona ulaşması için TV\'de Gelişmiş kurulumu bağlayın.</string>
+    <string name="android_platform_busy">TV son tuş basışlarıyla meşgul. Biraz sonra tekrar deneyin.</string>
+    <string name="android_platform_typing_needs_lounge">Önde başka bir uygulama var ve telefon yalnızca Lounge\'a yazabilir. Ana ekran tuşuna basın, sonra tekrar deneyin.</string>
+    <string name="android_platform_no_field">Önce Lounge\'da “Arama” ekranını veya bir yazı alanını açın.</string>
+    <string name="android_platform_settings_not_saved">TV ayarlarını kaydedemedi. Boş alan olduğunu kontrol edin, sonra tekrar deneyin.</string>
+    <string name="android_platform_link_unknown">Bu bağlantı Lounge\'un açabileceği bir bağlantı değil</string>
+    <string name="android_platform_link_refused">Lounge bu bağlantıyı açmaz</string>
+    <string name="android_platform_needs_notification_access">“Şimdi oynatılıyor” için bildirim erişimi gerekir</string>
+    <string name="android_platform_not_playing">Bu uygulama hiçbir şey oynatmıyor</string>
+    <string name="android_platform_no_player">Bu akışı açabilecek bir oynatıcı yok. VLC\'yi veya başka bir oynatıcıyı yükleyin.</string>
+    <string name="android_platform_no_video_player">Bu akışı açabilecek bir video oynatıcı yok. VLC\'yi veya başka bir oynatıcıyı yükleyin.</string>
+</resources>

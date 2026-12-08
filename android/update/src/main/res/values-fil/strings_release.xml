@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Hindi mas bago ang update kaysa sa kopyang ito ng Lounge. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="release_other_version">%1$s ang sabi ng release, pero %2$s ang sabi ng app sa loob nito. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="release_no_version">%1$s ang sabi ng release, pero walang sinasabi ang app sa loob nito. Hihintayin ng Lounge ang susunod na release.</string>
+</resources>

@@ -1,0 +1,69 @@
+# Lounge, iptv: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "IPTV-lejátszási lista"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Csatornák egy M3U lejátszási listából, műsoradatokkal egy XMLTV-műsorújságból."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Lejátszási lista címe (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "A szolgáltatódtól kapott .m3u vagy .m3u8 lejátszási lista."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Műsorújság címe (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
+msgstr "Hagyd üresen, és a lejátszási listában megadott vagy az Xtream-szolgáltató saját műsorújsága lesz használva. Tömörítetlen és .gz XMLTV is működik."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Csak ez a csoport"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Csak az ebben a csoportban lévő csatornákat mutatja, nagyon nagy lejátszási listákhoz."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "lejátszási lista címe"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "A lejátszási listában nincsenek csatornák ebben a csoportban: „{group}”. Ellenőrizd a csoport nevét a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "A lejátszási listában nincsenek csatornák. Ellenőrizd a lejátszási lista címét a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "A lejátszási lista nagyobb, mint a 8 MB, amennyit egy bővítmény beolvashat. Kérj kisebbet a szolgáltatódtól, például csak élő csatornákkal."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "A lejátszási lista szervere {status} hibakóddal válaszolt ({host}). Ellenőrizd a lejátszási lista címét, majd próbáld újra."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "A lejátszási lista szervere nem válaszolt ({host}). Ellenőrizd a lejátszási lista címét, majd próbáld újra."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "{number}. csatorna"

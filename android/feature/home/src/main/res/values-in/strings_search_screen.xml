@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">Cari di TV Anda</string>
+    <string name="search_screen_clear">Hapus</string>
+    <string name="search_screen_hint_empty">Ketik dengan remote. Hasil diperbarui saat Anda mengetik.</string>
+    <string name="search_screen_hint_empty_voice">Ketik dengan remote, atau pilih Bicara dan ucapkan. Hasil diperbarui saat Anda mengetik.</string>
+    <string name="search_screen_no_match">Belum ada yang cocok dengan “%1$s”.</string>
+    <string name="search_screen_hint_results">Tombol cari di keyboard, atau Bawah, membawa Anda ke hasil.</string>
+    <string name="search_screen_row_apps">Aplikasi</string>
+    <string name="search_screen_row_continue">Lanjutkan menonton</string>
+    <string name="search_screen_row_your_apps">Aplikasi Anda</string>
+</resources>

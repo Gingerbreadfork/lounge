@@ -1,0 +1,132 @@
+# Lounge, ai: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "AI model"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Sinasagot ang Magtanong sa AI gamit ang model na pipiliin mo, sa iyong network o online. Gumagana ito sa anumang server na gumagamit ng OpenAI chat API, gaya ng Ollama, LM Studio, OpenRouter o OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Address ng server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Gaya ng http://192.168.0.20:11434 para sa Ollama sa bahay, o https://api.openai.com para sa OpenAI."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API key"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Iwanang blangko para sa server na hindi humihingi nito. Pinakamadaling i-paste ito mula sa Lounge sa telepono."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Model"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Ang pangalan ng model gaya ng nakalista sa server. Iwanang blangko para gamitin ang unang nakalista."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Wala nang maipapakita rito ang plugin na ito."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Galing sa {model} ang mga sagot"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "Nakasaad sa mga setting ng plugin ang {model}, kaya iyon ang ginagamit. Burahin doon ang pangalan para pumili mula sa listahang ito."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Hindi iyan mabubuksan ng plugin na ito."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Walang nakalistang model ang server."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "Sumagot ang {model} sa loob ng {seconds} segundo."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "Nasa server na ito"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Ginagamit"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Subukan ito"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Magtanong ng pansubok na tanong"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Hindi magamit ng model na {model} ang mga tool na kailangan ng Magtanong sa AI. Pumili ng ibang model sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "Walang chat API ang server sa {address}, kaya maaaring mali ang address sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "Walang model na {model} ang server sa {address}. Tingnan ang pangalan ng model sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "Ayaw tumanggap ng server sa {address} ng tanong para sa {model}. Sumubok ng ibang model sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Nagpadala ang AI model sa {address} ng sagot na hindi mabasa ng plugin na ito."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Walang laman ang sagot ng AI model. Magtanong ulit sa ibang salita."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "address ng server"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "Masyadong natagalan sumagot ang server ng AI model sa {address}. Baka nilo-load pa nito ang model. Subukan ulit maya-maya."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Hindi sumagot ang server ng AI model sa {address}. Tingnan kung tumatakbo ito, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Hindi tinanggap ng server ng AI model sa {address} ang API key. Tingnan ito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Hindi na muna tumatanggap ng tanong ang server ng AI model sa {address}. Subukan ulit mamaya."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Sumagot ang server ng AI model sa {address} ng error {status}. Tingnan ang server, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "Walang nakalistang model ang server sa {address}. Ilagay ang pangalan ng model sa mga setting ng plugin."

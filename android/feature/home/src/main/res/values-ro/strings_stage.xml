@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Vitrina</string>
+    <string name="stage_spoken_source">pe %1$s</string>
+    <string name="stage_empty_category">Ecranul de pornire</string>
+    <string name="stage_empty_title">Să configurăm ecranul de pornire</string>
+    <string name="stage_empty_body">Câțiva pași rapizi, apoi aplicațiile și serialele dvs. apar aici.</string>
+    <string name="stage_empty_start">Începeți</string>
+    <string name="stage_indexing_title">Se configurează ecranul de pornire</string>
+    <string name="stage_indexing_body">Se verifică ce este pe acest televizor.</string>
+</resources>

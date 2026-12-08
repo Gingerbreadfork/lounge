@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Sorotan</string>
+    <string name="stage_spoken_source">di %1$s</string>
+    <string name="stage_empty_category">Layar utama Anda</string>
+    <string name="stage_empty_title">Mari siapkan layar utama Anda</string>
+    <string name="stage_empty_body">Beberapa langkah singkat, lalu aplikasi dan acara Anda muncul di sini.</string>
+    <string name="stage_empty_start">Mulai</string>
+    <string name="stage_indexing_title">Menyiapkan layar utama Anda</string>
+    <string name="stage_indexing_body">Melihat isi TV ini.</string>
+</resources>

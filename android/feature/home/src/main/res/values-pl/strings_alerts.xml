@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Lounge nie może jeszcze pokazać tego nad inną aplikacją. Na telewizorze otwórz Ustawienia, potem Konfigurację zaawansowaną, i uruchom „Pokazuj okienka nad innymi aplikacjami”.</string>
+</resources>

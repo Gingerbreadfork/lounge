@@ -1,0 +1,60 @@
+# Lounge, archive: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Az Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Játékfilmek – Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Játékfilmek gyűjteménye"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Klasszikus rajzfilmek – Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Klasszikus rajzfilmek gyűjteménye"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Klasszikus tévéműsorok – Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Klasszikus tévéműsorok gyűjteménye"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "Ingyenes filmek, rajzfilmek és tévéműsorok az archive.org-ról, a tévén lejátszva."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "Egy archive.org-gyűjtemény azonosítója, a címe utolsó része, például feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Elemek soronként"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Ezekben a gyűjteményekben nincs semmi az Internet Archive-ban. Ellenőrizd a gyűjteményeket a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Ez a kártya elavult. Frissítsd a bővítményt, majd próbáld újra."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "Ehhez az elemhez nincs olyan videofájl, amelyet a tévé le tud játszani. Próbálj egy másikat."

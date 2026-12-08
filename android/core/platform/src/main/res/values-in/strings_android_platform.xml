@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Itu terbuka di layar Lounge sendiri. Buka Lounge di TV, lalu coba lagi.</string>
+    <string name="android_platform_opened_from_behind">Lounge tidak sedang tampil di layar TV, dan hanya dapat membuka sesuatu dari balik aplikasi lain jika menjadi layar utama TV. Buka Lounge di TV, lalu coba lagi.</string>
+    <string name="android_platform_still_starting">Lounge di TV masih dimulai. Coba lagi sebentar lagi.</string>
+    <string name="android_platform_unknown_key">Lounge di TV tidak mengenal tombol itu. Update Lounge, lalu coba lagi.</string>
+    <string name="android_platform_keys_need_power_setup">Ada aplikasi lain di depan. Sambungkan Penyiapan lanjutan di TV agar tombol ponsel sampai ke aplikasi itu.</string>
+    <string name="android_platform_busy">TV masih memproses beberapa tombol terakhir. Coba lagi sebentar lagi.</string>
+    <string name="android_platform_typing_needs_lounge">Ada aplikasi lain di depan, dan ponsel hanya dapat mengetik di Lounge. Tekan Home, lalu coba lagi.</string>
+    <string name="android_platform_no_field">Buka Cari atau kolom teks di Lounge terlebih dahulu.</string>
+    <string name="android_platform_settings_not_saved">TV tidak dapat menyimpan setelannya. Pastikan masih ada ruang kosong, lalu coba lagi.</string>
+    <string name="android_platform_link_unknown">Lounge tidak dapat membuka link itu</string>
+    <string name="android_platform_link_refused">Lounge tidak akan membuka link itu</string>
+    <string name="android_platform_needs_notification_access">Sedang diputar memerlukan akses notifikasi</string>
+    <string name="android_platform_not_playing">Aplikasi itu tidak sedang memutar apa pun</string>
+    <string name="android_platform_no_player">Tidak ada pemutar yang dapat membuka stream ini. Instal VLC atau pemutar lain.</string>
+    <string name="android_platform_no_video_player">Tidak ada pemutar video yang dapat membuka stream ini. Instal VLC atau pemutar lain.</string>
+</resources>

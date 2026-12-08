@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Mga grupo ng app</string>
+    <string name="groups_subtitle">Mga hilera ng app na pinagsama-sama at pinangalanan mo.</string>
+    <string name="groups_subtitle_app">Inilalagay o inaalis ng OK ang %1$s sa isang grupo.</string>
+    <string name="groups_none">Wala pang grupo. Pangalanan ang isa sa ibaba para gawin ito.</string>
+    <string name="groups_new_label">Bagong grupo</string>
+    <string name="groups_new_hint">Pangalanan ito, gaya ng Bata o Sports</string>
+    <string name="groups_added">Idinagdag</string>
+    <string name="groups_not_added">Hindi idinagdag</string>
+    <string name="groups_no_apps">Wala pang app</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d app</item>
+    </plurals>
+    <string name="groups_footnote">Hilera sa home screen ang grupong may app. Inililipat o itinatago ito sa Mga Setting, Mga hilera.</string>
+    <string name="group_subtitle">Isang hilera ng app sa home screen.</string>
+    <string name="group_name_label">Pangalan</string>
+    <string name="group_apps_heading">Mga app</string>
+    <string name="group_delete">Burahin ang grupong ito</string>
+    <string name="group_delete_confirm">Oo, burahin ang grupong ito</string>
+    <string name="group_delete_subtitle">Mananatili sa TV ang mga app nito</string>
+</resources>

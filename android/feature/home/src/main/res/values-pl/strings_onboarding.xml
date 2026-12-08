@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Dalej</string>
+    <string name="onboarding_start">Zaczynamy</string>
+    <string name="onboarding_skip">Pomiń</string>
+    <string name="onboarding_look_title">Witaj w Lounge</string>
+    <string name="onboarding_look_body">Twój telewizor, ułożony wokół tego, co naprawdę oglądasz. Najpierw: jak ma wyglądać? Możesz to zmienić w każdej chwili.</string>
+    <string name="onboarding_look_controller">Na kontrolerze A wybiera, B cofa, Y otwiera opcje kafelka, Start otwiera wyszukiwanie, a Select Ustawienia.</string>
+    <string name="onboarding_access_title">Co może widzieć Lounge?</string>
+    <string name="onboarding_access_body">Każda zgoda dodaje część ekranu głównego. Nic nie opuszcza tego telewizora; każdej możesz odmówić.</string>
+    <string name="onboarding_access_power">Konfiguracja zaawansowana, czyli następny krok, też może na to wszystko zezwolić.</string>
+    <string name="onboarding_power_title">Ustaw jako ekran główny</string>
+    <string name="onboarding_power_body_done">Gotowe: przycisk Home otwiera Lounge. Konfiguracja zaawansowana może też zezwolić na dostępy z poprzedniego kroku, a także włączać telewizor i przełączać jego wejście.</string>
+    <string name="onboarding_power_body">Google TV nie ma do tego ustawienia. Konfiguracja zaawansowana zrobi to przez Debugowanie USB telewizora, a telewizor zapyta raz: zaznacz „Zawsze zezwalaj z tego komputera” i wybierz Zezwól.</string>
+    <string name="onboarding_power_connect">Połącz Konfigurację zaawansowaną</string>
+    <string name="onboarding_power_connected">Połączono</string>
+    <string name="onboarding_power_waiting">Oczekiwanie na zgodę…</string>
+    <string name="onboarding_power_debugging_first">Najpierw włącz Debugowanie USB</string>
+    <string name="onboarding_power_by_usb_debugging">Debugowanie USB</string>
+    <string name="onboarding_power_look_at_prompt">Spójrz na komunikat</string>
+    <string name="onboarding_power_open_developer_options">Otwórz Opcje programistyczne</string>
+    <string name="onboarding_power_connecting">Łączenie…</string>
+    <string name="onboarding_power_asks_once">Telewizor zapyta raz</string>
+    <string name="onboarding_home_title">Ustaw Lounge jako ekran główny</string>
+    <string name="onboarding_home_done">Gotowe</string>
+    <string name="onboarding_home_working">Trwa…</string>
+    <string name="onboarding_home_failed">Nie udało się</string>
+    <string name="onboarding_home_do">Wykonaj</string>
+    <string name="onboarding_home_connect_first">Najpierw połącz</string>
+    <string name="onboarding_home_not_taken">Android nie ustawił Lounge jako ekranu głównego. Spróbuj ponownie lub w Ustawieniach otwórz Domyślny ekran główny, by poznać inne sposoby.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby go włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
+        <item quantity="few">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby je włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
+        <item quantity="many">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby je włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
+        <item quantity="other">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby je włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s i %2$s</string>
+    <string name="onboarding_power_home_stays">Własny ekran główny telewizora pozostaje zainstalowany, więc przesyłanie, przycisk ustawień i program TV nadal działają. Aby to cofnąć, w Ustawieniach otwórz Konfigurację zaawansowaną.</string>
+    <string name="onboarding_phone_title">Dodaj telefon</string>
+    <string name="onboarding_phone_body_on">Zeskanuj kod aparatem telefonu. Telefon stanie się pilotem i klawiaturą oraz miejscem do układania rzędów i instalowania wtyczek.</string>
+    <string name="onboarding_phone_body_off">Włącz Lounge na telefonie, aby pokazać kod do zeskanowania. Telefon stanie się pilotem i klawiaturą oraz miejscem do układania rzędów i instalowania wtyczek.</string>
+    <string name="onboarding_phone_footnote">Wszystko zostaje w sieci domowej. Aby później zapomnieć telefon, w Ustawieniach otwórz Lounge na telefonie.</string>
+    <string name="onboarding_phone_qr">Kod parowania</string>
+    <string name="onboarding_phone_type_code">Lub wpisz ten kod</string>
+    <string name="onboarding_phone_at">na stronie %1$s</string>
+    <string name="onboarding_done_title">Wszystko gotowe</string>
+    <string name="onboarding_done_body">Naciśnij Home w każdej chwili, aby wrócić do Sceny. Przytrzymaj OK na kafelku, aby otworzyć jego menu. W Ustawieniach jest to, co najważniejsze, a reszta na telefonie.</string>
+    <string name="onboarding_done_reach">W górę od Sceny: Wyszukiwanie i Ustawienia.</string>
+    <string name="onboarding_done_reach_controls">W górę od Sceny: Wyszukiwanie, Sterowanie i Ustawienia.</string>
+    <string name="onboarding_done_reach_guide">W górę od Sceny: Wyszukiwanie, Program TV i Ustawienia.</string>
+    <string name="onboarding_done_reach_guide_controls">W górę od Sceny: Wyszukiwanie, Program TV, Sterowanie i Ustawienia.</string>
+    <string name="onboarding_done_back">Wstecz zawsze cofa o jeden poziom; z rzędów wraca do Sceny.</string>
+    <string name="onboarding_done_plugins">Wtyczki dodają serwer multimediów, telewizję na żywo i oświetlenie w domu. W Ustawieniach otwórz Wtyczki.</string>
+</resources>

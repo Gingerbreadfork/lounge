@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Tungkol sa Lounge</string>
+    <string name="about_what">Isang home screen para sa iyong TV, na nakaayos ayon sa pinapanood mo.</string>
+    <string name="about_terms">Libre at open source sa ilalim ng MIT licence. Walang account, walang ads, at walang lumalabas ng bahay.</string>
+    <string name="about_version">Bersyon %1$s</string>
+    <string name="about_version_unknown">Hindi alam ang bersyon</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">plugin</item>
+        <item quantity="other">plugin</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">eksena</item>
+        <item quantity="other">eksena</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">tema</item>
+        <item quantity="other">tema</item>
+    </plurals>
+    <string name="about_made_by">Gawa ni</string>
+    <string name="about_set_in">Nakasulat sa Bricolage Grotesque at Figtree.</string>
+    <string name="about_symbols">Mga simbolo ng panahon mula sa Yr.</string>
+    <string name="about_scan">I-scan ito gamit ang camera ng iyong telepono</string>
+    <string name="about_leads_to">Papunta ito sa</string>
+    <string name="about_link_source">Ang source code</string>
+    <string name="about_link_report">Mag-ulat ng problema</string>
+    <string name="about_link_whats_new">Ano ang bago</string>
+    <string name="about_link_maker_on_x">Si Gingerbreadfork sa X</string>
+    <string name="about_code_description">Isang code na nagbubukas ng %1$s</string>
+    <string name="about_support">Suportahan ang Lounge</string>
+    <string name="about_support_value">Malaking tulong ang kahit ano</string>
+</resources>

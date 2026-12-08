@@ -1,0 +1,60 @@
+# Lounge, archive: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Uzun metrajlı filmler (Internet Archive)"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Uzun metrajlı film koleksiyonu"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Klasik çizgi filmler (Internet Archive)"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Klasik çizgi film koleksiyonu"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Klasik televizyon (Internet Archive)"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Klasik televizyon koleksiyonu"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "archive.org'dan ücretsiz filmler, çizgi filmler ve televizyon programları, TV'de oynatılır."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "Bir archive.org koleksiyon kimliği, yani adresinin son kısmı; örneğin feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Sıra başına öğe"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Internet Archive'da bu koleksiyonlarda hiçbir şey yok. Eklenti ayarlarındaki koleksiyonları kontrol edin."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Bu kutucuk güncel değil. Eklentiyi yenileyin, sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "Bu öğede TV'nin oynatabileceği bir video dosyası yok. Başka birini deneyin."

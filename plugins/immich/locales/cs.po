@@ -1,0 +1,161 @@
+# Lounge, immich: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Fotky z Immich"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Album sdílené z Immich se stane spořičem obrazovky."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Odkaz na sdílené album"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "V Immich otevřete album, zvolte Sdílet, Vytvořit odkaz a vložte celou adresu, například https://photos.example.com/share/AbC123… nebo jeho vlastní adresu /s/."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Heslo odkazu"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Jen pokud sdílený odkaz nějaké má."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Které obrázky"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Každý den se z alba vybere nový mix."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "Nejnovější"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Mix z celého alba"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Počet obrázků"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Obrázky přicházejí ve velikosti náhledu Immich. Pro 4K panel ji v nastavení obrázků v Immich nastavte na 2160."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "odkaz na sdílené album"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Fotky"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Album je příliš velké na přečtení: Immich poslal víc než 8 MB, které plugin smí najednou přečíst. U sdíleného odkazu vypněte Zobrazit metadata, nebo sdílejte menší album."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Immich už tento odkaz nezná. Vytvořte pro album nový sdílený odkaz."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Immich odmítl heslo odkazu. Zkontrolujte ho v nastavení pluginu."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "Tento odkaz má heslo. Zadejte ho v nastavení pluginu."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Immich odkaz odmítl. Pokud má heslo, zadejte ho v nastavení pluginu."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Toto není odkaz na sdílené album, ten obsahuje /share/ nebo /s/. Zkopírujte odkaz znovu z nabídky Sdílet v Immich do nastavení pluginu."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Toto není odkaz na sdílené album, ten vypadá jako https://photos.example.com/share/AbC123. Zkopírujte odkaz znovu z nabídky Sdílet v Immich do nastavení pluginu."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "Leden"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "Únor"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "Březen"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "Duben"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "Květen"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "Červen"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "Červenec"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "Srpen"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "Září"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "Říjen"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "Listopad"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "Prosinec"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{month} {year}"

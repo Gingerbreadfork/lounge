@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Dukung Lounge</string>
+    <string name="donate_headline">Tanpa iklan. Tanpa pelacakan. Tanpa biaya.</string>
+    <string name="donate_one_thing">Hanya ini yang diminta Lounge.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="other">Lounge sudah ada di TV ini selama %1$d minggu.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="other">Lounge sudah ada di TV ini selama %1$d bulan.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Lounge sudah ada di TV ini selama lebih dari setahun.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="other">Lounge sudah ada di TV ini selama lebih dari %1$d tahun.</item>
+    </plurals>
+    <string name="donate_ask">Jika Lounge layak mendapat tempatnya, berikan sesuai nilainya bagi Anda. Seharga secangkir kopi pun sudah membuatnya terus berjalan, dan berapa pun sangat membantu.</string>
+    <string name="donate_how">Hanya perlu sekitar satu menit dari ponsel Anda, dan semuanya langsung sampai ke pembuatnya. Lounge tetap sama, baik Anda memberi atau tidak.</string>
+    <string name="donate_thank_you">Terima kasih, dari</string>
+    <string name="donate_point_camera">Arahkan kamera ponsel Anda ke sini</string>
+    <string name="donate_give_with">Beri lewat</string>
+    <string name="donate_note_paypal">Pindai dengan kamera ponsel Anda.\nAnda yang menentukan jumlahnya.</string>
+    <string name="donate_note_coin">Pindai dengan dompet kripto.\nKirim hanya %1$s ke alamat ini.</string>
+    <string name="donate_code_description">Kode untuk memberi lewat %1$s, ke %2$s</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d powiadomienie</item>
+        <item quantity="few">%1$d powiadomienia</item>
+        <item quantity="many">%1$d powiadomień</item>
+        <item quantity="other">%1$d powiadomień</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d powiadomienie, %2$s</item>
+        <item quantity="few">%1$d powiadomienia, %2$s</item>
+        <item quantity="many">%1$d powiadomień, %2$s</item>
+        <item quantity="other">%1$d powiadomień, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d nowe</item>
+        <item quantity="few">%1$d nowe</item>
+        <item quantity="many">%1$d nowych</item>
+        <item quantity="other">%1$d nowych</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Przed chwilą</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">%1$d minutę temu</item>
+        <item quantity="few">%1$d minuty temu</item>
+        <item quantity="many">%1$d minut temu</item>
+        <item quantity="other">%1$d minut temu</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">%1$d godzinę temu</item>
+        <item quantity="few">%1$d godziny temu</item>
+        <item quantity="many">%1$d godzin temu</item>
+        <item quantity="other">%1$d godzin temu</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">%1$d dzień temu</item>
+        <item quantity="few">%1$d dni temu</item>
+        <item quantity="many">%1$d dni temu</item>
+        <item quantity="other">%1$d dni temu</item>
+    </plurals>
+    <string name="notifications_dismiss_all">Odrzuć wszystkie</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d zostaje, dopóki aplikacja go nie wycofa</item>
+        <item quantity="few">%1$d zostają, dopóki aplikacje ich nie wycofają</item>
+        <item quantity="many">%1$d zostaje, dopóki aplikacje ich nie wycofają</item>
+        <item quantity="other">%1$d zostaje, dopóki aplikacje ich nie wycofają</item>
+    </plurals>
+    <string name="notifications_taken_back">Aplikacja je wycofała, więc nie ma czego otworzyć.</string>
+    <string name="notifications_offered">Powiadomienia aplikacji mogą teraz pojawiać się na górnym pasku. Włączysz je w Ustawieniach, w sekcji Powiadomienia</string>
+    <string name="notifications_stays">To powiadomienie zostaje, dopóki aplikacja go nie wycofa.</string>
+    <string name="notifications_sent">Wysłano</string>
+    <string name="notifications_dismiss">Odrzuć</string>
+    <string name="notifications_hide_app">Ukryj wszystko z %1$s</string>
+    <string name="notifications_hide_app_subtitle">Lounge przestanie pokazywać jej powiadomienia</string>
+    <string name="notifications_settings_subtitle">To, co aplikacje na tym telewizorze chcą ci powiedzieć, jedno naciśnięcie od górnego paska.</string>
+    <string name="notifications_needs_access">Wymaga dostępu do powiadomień. OK o niego poprosi.</string>
+    <string name="notifications_not_allowed">Niedozwolone</string>
+    <string name="notifications_hidden_apps">Ukryte aplikacje</string>
+    <string name="notifications_footnote_privacy">Lounge czyta powiadomienia tylko po to, by je tu pokazać, a gdy to jest wyłączone, nie czyta ich wcale. Żadnych nie przechowuje i żadne nie opuszczają tego telewizora.</string>
+    <string name="notifications_footnote_left_out">Pomijane są trwające czynności, np. pobieranie, a także to, co jest odtwarzane.</string>
+</resources>

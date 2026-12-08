@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d notification</item>
+        <item quantity="other">%1$d notification</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d notification, %2$s</item>
+        <item quantity="other">%1$d notification, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d bago</item>
+        <item quantity="other">%1$d bago</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Ngayon lang</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">%1$d minuto ang nakalipas</item>
+        <item quantity="other">%1$d minuto ang nakalipas</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">%1$d oras ang nakalipas</item>
+        <item quantity="other">%1$d oras ang nakalipas</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">%1$d araw ang nakalipas</item>
+        <item quantity="other">%1$d araw ang nakalipas</item>
+    </plurals>
+    <string name="notifications_dismiss_all">I-dismiss lahat</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d ang mananatili hanggang bawiin ng app</item>
+        <item quantity="other">%1$d ang mananatili hanggang bawiin ng app</item>
+    </plurals>
+    <string name="notifications_taken_back">Binawi na iyon ng app nito, kaya walang mabubuksan.</string>
+    <string name="notifications_offered">Puwede nang lumabas sa itaas na bar ang mga notification ng iyong mga app. Ino-on ang mga ito sa Mga Setting, Mga notification</string>
+    <string name="notifications_stays">Mananatili ito hanggang bawiin ng app nito.</string>
+    <string name="notifications_sent">Naipadala</string>
+    <string name="notifications_dismiss">I-dismiss</string>
+    <string name="notifications_hide_app">Itago lahat mula sa %1$s</string>
+    <string name="notifications_hide_app_subtitle">Hindi na ipapakita ng Lounge ang mga notification nito</string>
+    <string name="notifications_settings_subtitle">Ang gustong sabihin sa iyo ng mga app sa TV na ito, isang pindot lang sa itaas na bar.</string>
+    <string name="notifications_needs_access">Kailangan ng access sa notification. Hihingin ito ng OK.</string>
+    <string name="notifications_not_allowed">Walang access</string>
+    <string name="notifications_hidden_apps">Mga nakatagong app</string>
+    <string name="notifications_footnote_privacy">Binabasa lang ng Lounge ang mga notification para ipakita dito, at hindi talaga habang naka-off ito. Wala itong itinatabi at walang lumalabas sa TV na ito.</string>
+    <string name="notifications_footnote_left_out">Hindi kasama ang mga nangyayari pa, gaya ng download, pati ang nagpe-play.</string>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">A Lounge még nem tudja ezt megjeleníteni egy másik alkalmazás felett. A tévén nyisd meg a Beállításokat, majd a Haladó beállítást, és futtasd ezt: „Felugró ablakok bármi felett”.</string>
+</resources>

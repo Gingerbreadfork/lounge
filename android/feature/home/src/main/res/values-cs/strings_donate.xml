@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Podpořit Lounge</string>
+    <string name="donate_headline">Bez reklam. Bez sledování. Zdarma.</string>
+    <string name="donate_one_thing">Tohle je jediné, o co Lounge žádá.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">Lounge máte na této televizi %1$d týden.</item>
+        <item quantity="few">Lounge máte na této televizi %1$d týdny.</item>
+        <item quantity="many">Lounge máte na této televizi %1$d týdnů.</item>
+        <item quantity="other">Lounge máte na této televizi %1$d týdnů.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">Lounge máte na této televizi %1$d měsíc.</item>
+        <item quantity="few">Lounge máte na této televizi %1$d měsíce.</item>
+        <item quantity="many">Lounge máte na této televizi %1$d měsíců.</item>
+        <item quantity="other">Lounge máte na této televizi %1$d měsíců.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Lounge máte na této televizi déle než rok.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Lounge máte na této televizi déle než %1$d rok.</item>
+        <item quantity="few">Lounge máte na této televizi déle než %1$d roky.</item>
+        <item quantity="many">Lounge máte na této televizi déle než %1$d let.</item>
+        <item quantity="other">Lounge máte na této televizi déle než %1$d let.</item>
+    </plurals>
+    <string name="donate_ask">Pokud si své místo zasloužil, dejte, kolik pro vás měl cenu. I cena kávy ho udrží v chodu a pomůže úplně cokoli.</string>
+    <string name="donate_how">Z telefonu to zabere asi minutu a vše jde přímo autorovi. Lounge zůstane stejný, ať přispějete, nebo ne.</string>
+    <string name="donate_thank_you">Děkuji, váš</string>
+    <string name="donate_point_camera">Namiřte sem fotoaparát telefonu</string>
+    <string name="donate_give_with">Přispět přes</string>
+    <string name="donate_note_paypal">Naskenujte fotoaparátem telefonu.\nČástku zvolíte sami.</string>
+    <string name="donate_note_coin">Naskenujte peněženkou.\nNa tuto adresu posílejte jen %1$s.</string>
+    <string name="donate_code_description">Kód pro příspěvek přes %1$s na adresu %2$s</string>
+</resources>

@@ -1,0 +1,187 @@
+# Lounge, weather: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Cuaca"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Cuaca saat ini dan seminggu ke depan untuk kota pilihan Anda, dengan data cuaca dari Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Kota"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Jika nama kota sama dengan tempat lain, tambahkan wilayahnya setelah koma, seperti Portland, Maine. Koordinat juga bisa, seperti 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Nama yang ditampilkan"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Nama Anda sendiri untuk tempat itu, seperti Rumah. Tanpa nama, koordinat ditampilkan sebagai angka."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Suhu dalam Fahrenheit"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "kota"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} tidak menemukan “{asked}”. Periksa ejaannya, coba nama dalam bahasa Inggris, atau beri koma sebelum wilayah, seperti Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Cerah"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Cerah"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Sebagian besar cerah"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Sebagian besar cerah"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Berawan sebagian"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Berawan"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Kabut"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Gerimis ringan"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Gerimis"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Gerimis beku"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Hujan ringan"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Hujan"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Hujan lebat"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Hujan beku"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Salju ringan"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Salju"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Salju lebat"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Hujan lokal ringan"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Hujan lokal"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Hujan lokal lebat"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Hujan salju ringan"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Hujan salju lebat"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Badai petir"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Petir dan hujan es"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "{reading} sekarang"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Kamis"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Jumat"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sabtu"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Minggu"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Senin"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Selasa"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Rabu"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "{degrees} hari ini"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "{degrees} besok"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{degrees} {day}"

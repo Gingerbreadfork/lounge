@@ -1,0 +1,195 @@
+# Lounge, simkl: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Simkl is asking for a pause between requests. It tries again on the next refresh."
+msgstr "A Simkl szünetet kér a kérések között. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#: src/lib.rs
+msgid "Simkl does not know this Client ID, or has paused it. Check it against your app at simkl.com/settings/developer."
+msgstr "A Simkl nem ismeri ezt a Client ID-t, vagy szüneteltette. Vesd össze az alkalmazásoddal a simkl.com/settings/developer oldalon."
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "Simkl does not accept this Client ID for signing in. Apps made before Simkl's new sign-in do not work: at simkl.com/settings/developer create an app of the type TV, devices and command line, and use its Client ID."
+msgstr "A Simkl nem fogadja el ezt a Client ID-t a bejelentkezéshez. A Simkl új bejelentkezése előtt készült alkalmazások nem működnek: a simkl.com/settings/developer oldalon hozz létre egy „TV, devices and command line” típusú alkalmazást, és annak a Client ID-ját használd."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Simkl no longer accepts this sign-in. Press Refresh now for a new code."
+msgstr "A Simkl már nem fogadja el ezt a bejelentkezést. Új kódért nyomd meg a „Frissítés most” gombot."
+
+#: src/lib.rs
+msgid "Could not renew the Simkl sign-in. It tries again on the next refresh."
+msgstr "Nem sikerült megújítani a Simkl-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#: src/lib.rs
+msgid "Continue watching, up next, plan to watch and the week's new episodes from Simkl, for shows, anime and films across every service."
+msgstr "Nézd tovább, Következik, Megnézendő és a hét új részei a Simklből, sorozatokhoz, animékhez és filmekhez, minden szolgáltatásból."
+
+#: src/lib.rs
+msgid "Up next on Simkl"
+msgstr "Következik – Simkl"
+
+#: src/lib.rs
+msgid "Coming up on Simkl"
+msgstr "Hamarosan – Simkl"
+
+#: src/lib.rs
+msgid "Plan to watch on Simkl"
+msgstr "Megnézendő – Simkl"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "At simkl.com/settings/developer create an app of the type TV, devices and command line, any name, and copy its Client ID. Nothing else is needed; the sign-in code then appears on this page."
+msgstr "A simkl.com/settings/developer oldalon hozz létre egy „TV, devices and command line” típusú alkalmazást, bármilyen névvel, és másold ki a Client ID-ját. Más nem kell; a bejelentkezési kód ezután ezen az oldalon jelenik meg."
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "„Következik” sor"
+
+#: src/lib.rs
+msgid "The next episode of each show and anime you are watching."
+msgstr "Minden éppen nézett sorozatod és animéd következő része."
+
+#: src/lib.rs
+msgid "Coming up row"
+msgstr "„Hamarosan” sor"
+
+#: src/lib.rs
+msgid "Episodes airing in the next week of the shows and anime you watch or plan to watch."
+msgstr "A következő héten adásba kerülő részek a nézett vagy megnézendő sorozataidból és animéidből."
+
+#: src/lib.rs
+msgid "Plan to watch row"
+msgstr "„Megnézendő” sor"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Megnyitás a tévé saját keresőjével"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it. A result of Lounge's search always opens the TV's search."
+msgstr "Be: a cím a tévé saját keresőjében nyílik meg, amely Google TV-n megmutatja, hol streamelhető. Ki: a Lounge az alkalmazásaidban és bővítményeidben keresi. A Lounge keresésének találata mindig a tévé keresőjét nyitja meg."
+
+#: src/lib.rs
+msgid "Search all of Simkl"
+msgstr "Keresés a teljes Simklben"
+
+#: src/lib.rs
+msgid "On, Lounge's search asks Simkl's whole catalogue, which counts against your account's daily allowance. Off, it finds titles on your Simkl lists without asking Simkl."
+msgstr "Be: a Lounge keresése a Simkl teljes katalógusát kérdezi le, ami beleszámít a fiókod napi keretébe. Ki: a Simkl-listáidon lévő címeket találja meg, a Simkl megkérdezése nélkül."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "Simkl's daily allowance for this account is used up. The rows stay as they are until it comes back."
+msgstr "Elfogyott a fiók napi Simkl-kerete. A sorok változatlanok maradnak, amíg a keret vissza nem áll."
+
+#. an anime episode by its number, among the facts under a title.
+#: src/lib.rs
+msgid "Episode {number}"
+msgstr "{number}. rész"
+
+#: src/lib.rs
+msgid "Anime"
+msgstr "Anime"
+
+#: src/lib.rs
+msgid "Film"
+msgstr "Film"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Csütörtök"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Friday"
+msgstr "Péntek"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Szombat"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Vasárnap"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Monday"
+msgstr "Hétfő"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Kedd"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Szerda"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Thursday"
+msgstr "Jövő csütörtök"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Friday"
+msgstr "Jövő péntek"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Saturday"
+msgstr "Jövő szombat"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Sunday"
+msgstr "Jövő vasárnap"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Monday"
+msgstr "Jövő hétfő"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Tuesday"
+msgstr "Jövő kedd"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Wednesday"
+msgstr "Jövő szerda"
+
+#. the day words start the line under a title, as in "Tomorrow, Honeydew, Hulu".
+#: src/lib.rs
+msgid "Today"
+msgstr "Ma"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Holnap"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Tegnap"

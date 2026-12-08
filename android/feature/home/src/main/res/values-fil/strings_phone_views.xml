@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">Walang ganoong setting ang TV.</string>
+    <string name="phone_views_no_notification">Hindi na ipinapakita ng TV ang notification na iyon.</string>
+</resources>

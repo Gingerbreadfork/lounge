@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Lejátszás</string>
+    <string name="ambient_tv_own">A tévé sajátja</string>
+
+    <string name="ambient_subtitle_ours">A képeid vagy egy lassú, absztrakt jelenet órával; lassan mozog és elhalványul, hogy kímélje az OLED-paneleket.</string>
+    <string name="ambient_subtitle_other">A képeid vagy egy lassú, absztrakt jelenet órával, amikor a tévé tétlen.</string>
+    <string name="ambient_switching">Váltás…</string>
+    <string name="ambient_ok_puts_back">Az OK visszaállítja az előzőt</string>
+    <string name="ambient_power_puts_back">A Haladó beállítás visszaállíthatja az előzőt</string>
+    <string name="ambient_ok_makes_lounge">Az OK a Lounge-ét teszi képernyővédővé</string>
+    <string name="ambient_ok_opens_tv_settings">Az OK megnyitja a tévé képernyővédő-beállításait: ott válaszd a Lounge-ot, majd nyomd meg a Vissza gombot</string>
+    <string name="ambient_tv_did_not_take">A tévé saját beállításai nem tették a Lounge-ot képernyővédővé. Az OK megnyitja a Haladó beállítást, amely ezt az USB-hibakeresés bekapcsolása után el tudja végezni</string>
+    <string name="ambient_tv_cannot_choose">A tévé saját beállításaiban nem lehet képernyővédőt választani. Az OK megnyitja a Haladó beállítást, amely ezt az USB-hibakeresés bekapcsolása után el tudja végezni</string>
+    <string name="ambient_ok_opens_power_setup">Az OK megnyitja a Haladó beállítást, amely a Lounge-ét teheti képernyővédővé</string>
+    <string name="ambient_not_taken">A tévé nem fogadta el a módosítást. Próbáld újra, vagy a tévé beállításaiban nyisd meg a Rendszer, majd a Képernyővédő menüt.</string>
+
+    <string name="ambient_style_title">Stílus</string>
+    <string name="ambient_style_pictures">Képek</string>
+    <string name="ambient_style_pictures_about">Képek a kezdőképernyődről</string>
+    <string name="ambient_style_mix">Vegyes</string>
+    <string name="ambient_style_mix_about">Minden jelenet véletlen sorrendben, mindegyik pár percig</string>
+    <string name="ambient_style_too_heavy">%1$s: túl nehéz ennek a tévének, ezért a Képek jelennek meg helyette</string>
+    <string name="ambient_style_not_drawn">%1$s: nem rajzolható meg ezen a tévén, ezért a Képek jelennek meg helyette</string>
+    <string name="ambient_preview_title">Megtekintés teljes képernyőn</string>
+    <string name="ambient_preview_subtitle">Bármelyik gomb visszahoz</string>
+    <string name="ambient_footnote_pictures">A képek abból származnak, ami már a kezdőképernyődön van, az absztrakt jeleneteket pedig a tévé rajzolja; ehhez semmi sem töltődik le.</string>
+    <string name="ambient_footnote_when">A tévé dönti el, mikor indul a képernyővédő. Ennek módosításához a tévé beállításaiban nyisd meg a Rendszer, majd a Képernyővédő menüt.</string>
+    <string name="ambient_after_title">Indulás ennyi idő után</string>
+    <string name="ambient_after_subtitle">Mennyi ideig maradjon magára a tévé, mielőtt megjelenik a képernyővédő</string>
+    <string name="ambient_after_needs_power">Ennek módosításához Haladó beállítás kell. Az OK megnyitja.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d perc</item>
+        <item quantity="other">%1$d perc</item>
+    </plurals>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Grupy aplikacji</string>
+    <string name="groups_subtitle">Rzędy aplikacji, które łączysz i nazywasz.</string>
+    <string name="groups_subtitle_app">OK dodaje %1$s do grupy lub z niej usuwa.</string>
+    <string name="groups_none">Nie ma jeszcze grup. Nazwij grupę poniżej, aby ją utworzyć.</string>
+    <string name="groups_new_label">Nowa grupa</string>
+    <string name="groups_new_hint">Nazwij ją, np. Dzieci lub Sport</string>
+    <string name="groups_added">Dodano</string>
+    <string name="groups_not_added">Nie dodano</string>
+    <string name="groups_no_apps">Brak aplikacji</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d aplikacja</item>
+        <item quantity="few">%1$d aplikacje</item>
+        <item quantity="many">%1$d aplikacji</item>
+        <item quantity="other">%1$d aplikacji</item>
+    </plurals>
+    <string name="groups_footnote">Grupa z aplikacją to rząd na ekranie głównym. Przeniesiesz lub ukryjesz go w Ustawieniach, w sekcji Rzędy.</string>
+    <string name="group_subtitle">Rząd aplikacji na ekranie głównym.</string>
+    <string name="group_name_label">Nazwa</string>
+    <string name="group_apps_heading">Aplikacje</string>
+    <string name="group_delete">Usuń tę grupę</string>
+    <string name="group_delete_confirm">Tak, usuń tę grupę</string>
+    <string name="group_delete_subtitle">Jej aplikacje zostają na telewizorze</string>
+</resources>

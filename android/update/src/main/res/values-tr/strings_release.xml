@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Güncelleme, Lounge\'un bu kopyasından daha yeni değil. Lounge bir sonraki sürümü bekler.</string>
+    <string name="release_other_version">Yayında sürüm %1$s yazıyor, ama içindeki uygulamada %2$s yazıyor. Lounge bir sonraki sürümü bekler.</string>
+    <string name="release_no_version">Yayında sürüm %1$s yazıyor, ama içindeki uygulamada hiçbir sürüm yazmıyor. Lounge bir sonraki sürümü bekler.</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Gyerekmód</string>
+    <string name="kids_row_about">Kezdőképernyő csak az általad választott alkalmazásokkal, kóddal lehet kilépni</string>
+    <string name="kids_sheet_subtitle">Kezdőképernyő csak az általad választott alkalmazásokkal. Négy nyílgombnyomással lehet kilépni belőle.</string>
+    <string name="kids_apps_title">Alkalmazások</string>
+    <string name="kids_apps_none">Válaszd ki, mit nyithatnak meg a gyerekek</string>
+    <string name="kids_apps_more">%1$s és még %2$d</string>
+    <string name="kids_code_title">Kód</string>
+    <string name="kids_code_about">Négy nyílgombnyomás, amellyel ki lehet lépni a Gyerekmódból</string>
+    <string name="kids_code_set">Kiválasztva</string>
+    <string name="kids_code_not_set">Nincs megadva</string>
+    <string name="kids_start_title">Gyerekmód indítása</string>
+    <string name="kids_start_about">A tévé csak ezeket az alkalmazásokat mutatja, amíg valaki be nem írja a kódot</string>
+    <string name="kids_start_needs_apps">Előbb válassz legalább egy alkalmazást</string>
+    <string name="kids_start_needs_code">Előbb adj meg egy kódot</string>
+    <string name="kids_lock_group">Mennyire zárt</string>
+    <string name="kids_lock_full">Zárolva. Amíg a Gyerekmód be van kapcsolva, a többi alkalmazás zárva marad, bármelyik gomb vagy hangparancs próbálja is megnyitni. A tévé saját Beállításai elérhetők maradnak, ahogy minden más is, amit az Android nem enged zárva tartani, például az alkalmazásbolt.</string>
+    <string name="kids_lock_not_home">A Lounge nem a tévé kezdőképernyője, ezért a Kezdőlap gomb a tévé saját kezdőképernyőjére visz, amely nem része a Gyerekmódnak. A Haladó beállítás kezdőképernyővé teheti a Lounge-ot.</string>
+    <string name="kids_home_title">A Lounge legyen a kezdőképernyő</string>
+    <string name="kids_home_about">Így a Kezdőlap gomb a Gyerekmódban marad</string>
+    <string name="kids_lock_soft">Nem teljesen zárt. A Lounge csak a kiválasztott alkalmazásokat mutatja, de a távirányító egy gombja vagy a tévé hangsegédje még megnyithat másokat. A Haladó beállítás csatlakoztatása megszünteti ezt a rést.</string>
+    <string name="kids_power_title">A Haladó beállítás csatlakoztatása</string>
+    <string name="kids_power_about">Így a többi alkalmazás zárva marad Gyerekmódban</string>
+    <string name="kids_footnote_phone">Egy párosított telefon be- és kikapcsolhatja a Gyerekmódot, és a régi nélkül is új kódot adhat meg.</string>
+    <string name="kids_footnote_inside">A Gyerekmód nem lát bele az alkalmazásokba. Arra, amit egy alkalmazás maga mutat, használd az alkalmazás saját gyerekprofilját.</string>
+    <string name="kids_footnote_settings">A tévé saját Beállításai elérhetők maradnak, és onnan a Lounge alaphelyzetbe állítható. A Gyerekmód kisgyerekeknek készült.</string>
+    <string name="kids_apps_sheet_title">Alkalmazások Gyerekmódhoz</string>
+    <string name="kids_apps_sheet_subtitle">A gyerekek ezeket nyithatják meg, mást nem. Nézni valót csak akkor látnak, ha az ezek egyikében nyílik meg.</string>
+    <string name="kids_app_allowed">Engedélyezve</string>
+    <string name="kids_grownups">Felnőtteknek</string>
+    <string name="kids_grownups_description">Kilépés a Gyerekmódból kóddal</string>
+    <string name="kids_code_leave_title">Csak felnőtteknek</string>
+    <string name="kids_code_leave_body">A Gyerekmódból való kilépéshez nyomd meg a kód négy nyilát.</string>
+    <string name="kids_code_choose_title">Válassz kódot</string>
+    <string name="kids_code_choose_body">Nyomj meg négy nyilat a távirányítón, például fel, fel, balra, jobbra.</string>
+    <string name="kids_code_again_title">Még egyszer</string>
+    <string name="kids_code_again_body">Nyomd meg újra ugyanazt a négy nyilat.</string>
+    <string name="kids_code_mismatch">A kettő nem egyezett. Kezdd újra.</string>
+    <string name="kids_code_saved">A Gyerekmód kódja beállítva</string>
+    <string name="kids_code_wait">Túl sok próbálkozás. A következő ennyi idő múlva jöhet: %1$s.</string>
+    <string name="kids_code_forgot_hint">Elfelejtetted? Nyomd meg az OK gombot.</string>
+    <string name="kids_code_progress">%2$d közül %1$d megnyomva</string>
+    <string name="kids_forgot_title">Elfelejtetted a kódot?</string>
+    <string name="kids_forgot_body">A Gyerekmód 24 óra múlva magától is véget érhet, és ekkor a kód törlődik. Addig egy figyelmeztetés marad a képernyőn. Egy párosított telefon azonnal kikapcsolja a Gyerekmódot.</string>
+    <string name="kids_forgot_start">A 24 óra indítása</string>
+    <string name="kids_forgot_back">Vissza</string>
+    <string name="kids_reset_notice">A kódot elfelejtettnek jelentették, ezért a Gyerekmód véget ér: %1$s, %2$s. A kód beírása ezt leállítja.</string>
+    <string name="kids_reset_short">A Gyerekmód vége: %1$s, %2$s</string>
+    <string name="kids_held_notice">A Gyerekmódból még vannak zárva tartott alkalmazások. Csatlakoztasd a Haladó beállítást, és feloldódnak.</string>
+    <string name="kids_left">A Gyerekmód kikapcsolva</string>
+    <string name="kids_started">A Gyerekmód bekapcsolva. A fenti lakat kilép belőle.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="one">Nem ez a kód. Még egy próbálkozás van.</item>
+        <item quantity="other">Nem ez a kód. Még %1$d próbálkozás van.</item>
+    </plurals>
+</resources>

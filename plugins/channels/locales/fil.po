@@ -1,0 +1,50 @@
+# Lounge, channels: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "Mga live channel, ang gabay at ang iyong mga recording mula sa isang Channels DVR server."
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "Mga recording sa Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Address ng server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "Gaya ng http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "Mga paboritong channel lang"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Mga recording na ipapakita"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Ang mga pinakabago."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "address ng server"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Walang Channels DVR na sumagot sa {address}. Tingnan ang server at ang address nito, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "Walang channel na maipapakita ang Channels DVR. Magdagdag ng source sa mga setting nito, o i-off ang Mga paboritong channel lang."

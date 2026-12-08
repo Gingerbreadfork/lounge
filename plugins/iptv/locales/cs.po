@@ -1,0 +1,69 @@
+# Lounge, iptv: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "IPTV playlist"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Kanály z playlistu M3U s informacemi o pořadech z TV programu XMLTV."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Adresa playlistu (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "Playlist .m3u nebo .m3u8, který vám dal poskytovatel."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Adresa TV programu (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
+msgstr "Pokud pole necháte prázdné, použije se TV program uvedený v playlistu nebo vlastní program poskytovatele Xtream. Funguje XMLTV běžné i .gz."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Jen tato skupina"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Zobrazí jen kanály v této skupině. Pro velmi velké playlisty."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "adresa playlistu"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "Playlist nemá ve skupině „{group}“ žádné kanály. Zkontrolujte název skupiny v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "Playlist nemá žádné kanály. Zkontrolujte adresu playlistu v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "Playlist je větší než 8 MB, které plugin smí přečíst. Požádejte poskytovatele o menší, například jen s živými kanály."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "Server playlistu {host} odpověděl chybou {status}. Zkontrolujte adresu playlistu a zkuste to znovu."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "Server playlistu {host} neodpověděl. Zkontrolujte adresu playlistu a zkuste to znovu."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "Kanál {number}"

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Lounge nu poate afișa încă asta peste altă aplicație. Pe televizor, deschideți Setări, apoi Configurare avansată, și rulați „Afișați ferestre peste alte aplicații”.</string>
+</resources>

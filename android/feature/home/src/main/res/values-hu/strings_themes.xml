@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Alkonyat</string>
+    <string name="themes_dusk_tagline">Indigó éjszaka, korall lámpa</string>
+    <string name="themes_house_title">Nézőtér</string>
+    <string name="themes_house_tagline">Meleg szilva, izzólámpa fénye</string>
+    <string name="themes_hearth_title">Kandalló</string>
+    <string name="themes_hearth_tagline">Umbra falak, tűz fénye</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Vörös bársony és aranyozás</string>
+    <string name="themes_marquee_title">Mozibejárat</string>
+    <string name="themes_marquee_tagline">Sötétkék, izzósor</string>
+    <string name="themes_green_room_title">Művészszoba</string>
+    <string name="themes_green_room_tagline">Mélyzöld, sárgaréz lámpa</string>
+    <string name="themes_moonlight_title">Holdfény</string>
+    <string name="themes_moonlight_tagline">Hűvös palaszürke, holdfény</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Szín nélkül, meleg fehér</string>
+    <string name="themes_cabaret_title">Kabaré</string>
+    <string name="themes_cabaret_tagline">Feketés ibolya, rózsaszín neon</string>
+    <string name="themes_aquarium_title">Akvárium</string>
+    <string name="themes_aquarium_tagline">Mély kékeszöld, akvárium fénye</string>
+    <string name="themes_absinthe_title">Abszint</string>
+    <string name="themes_absinthe_tagline">Sötét olajzöld, zöldarany fény</string>
+    <string name="themes_ultraviolet_title">Ultraibolya</string>
+    <string name="themes_ultraviolet_tagline">Majdnem fekete, UV-lámpa</string>
+    <string name="themes_blackout_title">Vaksötét</string>
+    <string name="themes_blackout_tagline">Valódi fekete OLED-panelekhez</string>
+    <string name="themes_high_contrast_title">Nagy kontraszt</string>
+    <string name="themes_high_contrast_tagline">Erősebb szöveg és élek</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">A Lounge nem tudott elindulni</string>
+    <string name="recovery_storage_full">A tévé tárhelye megtelt, ezért a Lounge nem tudja megnyitni a mentett elrendezését és beállításait. Szabadíts fel helyet a Beállításokban, majd próbáld újra.</string>
+    <string name="recovery_storage">A mentett elrendezést és beállításokat nem sikerült megnyitni. Először próbáld újra. Ha ez továbbra is előfordul, válaszd az Újrakezdést: ezek félrekerülnek, a Lounge újrakezdi, és az alkalmazásaid, csatornáid és bemeneteid maguktól visszatérnek.</string>
+    <string name="recovery_other">A Lounge magja nem töltődött be. Először próbáld újra. Ha ez továbbra is előfordul, válaszd az Újrakezdést, vagy telepítsd újra a Lounge-ot.</string>
+    <string name="recovery_opening">Megnyitás…</string>
+    <string name="recovery_start_fresh">Újrakezdés</string>
+    <string name="recovery_start_fresh_confirm">Igen, újrakezdés</string>
+    <string name="recovery_settings">Beállítások</string>
+    <string name="recovery_settings_stuck">A tévé beállításai nem nyíltak meg. Nyisd meg őket inkább a tévé saját kezdőképernyőjéről.</string>
+    <string name="recovery_open_home">Megnyitás: %1$s</string>
+    <string name="recovery_turn_home_on">Visszakapcsolás: %1$s</string>
+    <string name="recovery_home_stuck">Nem nyílt meg: %1$s. A tévé beállításaiban nyisd meg az Alkalmazások menüt, hogy megtaláld.</string>
+    <string name="recovery_still_wont_open">Még mindig nem nyílik meg.</string>
+</resources>

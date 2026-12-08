@@ -1,0 +1,161 @@
+# Lounge, immich: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Immich-fotók"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Egy Immichből megosztott album lesz a képernyővédő."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Megosztott album linkje"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "Az Immichben nyisd meg az albumot, válaszd a „Megosztás”, majd a „Link létrehozása” lehetőséget, és illeszd be a teljes címet, például https://photos.example.com/share/AbC123…, vagy az egyéni /s/ címét."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Link jelszava"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Csak ha a megosztott linknek van jelszava."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Mely képek"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Minden nap új válogatás készül az albumból."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "A legújabbak"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Válogatás az egész albumból"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Megjelenített képek"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "A képek az Immich előnézeti méretében érkeznek; 4K kijelzőhöz állítsd ezt 2160-ra az Immich képbeállításaiban."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "megosztott album linkje"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Fotók"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Az album túl nagy a beolvasáshoz: az Immich több adatot küldött, mint a 8 MB, amennyit egy bővítmény egyszerre beolvashat. Kapcsold ki a megosztott linknél a „Metaadatok megjelenítése” lehetőséget, vagy ossz meg egy kisebb albumot."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Az Immich már nem ismeri ezt a linket. Hozz létre új megosztott linket az albumhoz."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Az Immich elutasította a link jelszavát. Ellenőrizd a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "Ennek a linknek jelszava van. Add meg a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Az Immich elutasította a linket. Ha van jelszava, add meg a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Ez nem megosztott albumlink; az ilyenben szerepel a /share/ vagy az /s/. Másold ki újra a linket az Immich „Megosztás” menüjéből a bővítmény beállításaiba."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Ez nem megosztott albumlink; az ilyen így néz ki: https://photos.example.com/share/AbC123. Másold ki újra a linket az Immich „Megosztás” menüjéből a bővítmény beállításaiba."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "január"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "február"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "március"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "április"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "május"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "június"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "július"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "augusztus"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "szeptember"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "október"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "november"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "december"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{year}. {month}"

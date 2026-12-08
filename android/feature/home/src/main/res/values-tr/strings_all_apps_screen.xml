@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">%1$s ile başlayan uygulamalar</string>
+    <string name="all_apps_screen_letter_other">Rakam veya simgeyle başlayan uygulamalar</string>
+
+    <string name="all_apps_screen_empty">Uygulamalar yüklendikten sonra burada görünür.</string>
+    <string name="all_apps_screen_empty_search">“%1$s” adlı bir uygulama yok. Geri tuşu aramayı temizler.</string>
+
+    <string name="all_apps_screen_nothing">Burada henüz bir şey yok.</string>
+    <string name="all_apps_screen_no_match">“%1$s” ile eşleşen bir şey yok.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%2$d uygulamadan %1$d tanesi “%3$s” ile eşleşiyor.</item>
+        <item quantity="other">%2$d uygulamadan %1$d tanesi “%3$s” ile eşleşiyor.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d uygulama, A\'dan Z\'ye.</item>
+        <item quantity="other">%1$d uygulama, A\'dan Z\'ye.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d uygulama, en son açılan önce.</item>
+        <item quantity="other">%1$d uygulama, en son açılan önce.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d uygulama, en yeni önce.</item>
+        <item quantity="other">%1$d uygulama, en yeni önce.</item>
+    </plurals>
+
+    <string name="all_apps_screen_hint">Uygulamalarınız sırasına sabitlemek için uygulamada OK tuşunu basılı tutun. Aramak veya sıralamak için Yukarı.</string>
+    <string name="all_apps_screen_hint_alphabet">Uygulamalarınız sırasına sabitlemek için uygulamada OK tuşunu basılı tutun. Aramak veya sıralamak için Yukarı, alfabe için Sol.</string>
+
+    <string name="all_apps_screen_sort_az">A\'dan Z\'ye</string>
+    <string name="all_apps_screen_sort_opened">Son açılanlar</string>
+    <string name="all_apps_screen_sort_installed">Son yüklenenler</string>
+    <string name="all_apps_screen_sorted_az">Sıralama: A\'dan Z\'ye. OK sırayı değiştirir</string>
+    <string name="all_apps_screen_sorted_opened">Sıralama: Son açılanlar. OK sırayı değiştirir</string>
+    <string name="all_apps_screen_sorted_installed">Sıralama: Son yüklenenler. OK sırayı değiştirir</string>
+    <string name="all_apps_screen_change_order">Sırayı değiştir</string>
+
+    <string name="all_apps_screen_find">Uygulama bul</string>
+</resources>

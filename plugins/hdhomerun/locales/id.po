@@ -1,0 +1,52 @@
+# Lounge, hdhomerun: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Over-the-air channels and a guide from an HDHomeRun tuner on your network."
+msgstr "Saluran TV antena dan Panduan TV dari tuner HDHomeRun di jaringan Anda."
+
+#: src/lib.rs
+msgid "Tuner address"
+msgstr "Alamat tuner"
+
+#: src/lib.rs
+msgid "Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20."
+msgstr "Biarkan kosong agar tuner ditemukan otomatis. Jika tidak, masukkan alamatnya, misalnya http://192.168.0.20."
+
+#: src/lib.rs
+msgid "Hide channels marked DRM"
+msgstr "Sembunyikan saluran ber-DRM"
+
+#: src/lib.rs
+msgid "They cannot play outside HDHomeRun's own app."
+msgstr "Saluran ini hanya bisa diputar di aplikasi HDHomeRun."
+
+#: src/lib.rs
+msgid "No HDHomeRun answered at {address}. Check the tuner and its address, then try again."
+msgstr "Tidak ada HDHomeRun yang menjawab di {address}. Periksa tuner dan alamatnya, lalu coba lagi."
+
+#: src/lib.rs
+msgid "The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again."
+msgstr "HDHomeRun di {address} tidak mengirim salurannya. Periksa tuner, lalu coba lagi."
+
+#. {tuner} is the name the tuner gives itself, such as HDHomeRun FLEX 4K.
+#: src/lib.rs
+msgid "{tuner} has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "{tuner} belum punya saluran. Jalankan pemindaian saluran di aplikasi HDHomeRun terlebih dahulu."
+
+#: src/lib.rs
+msgid "The tuner has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "Tuner belum punya saluran. Jalankan pemindaian saluran di aplikasi HDHomeRun terlebih dahulu."
+
+#: src/lib.rs
+msgid "Could not look for tuners. Check the TV's internet connection, or enter the tuner's address in the plugin's settings."
+msgstr "Tidak bisa mencari tuner. Periksa koneksi internet TV, atau masukkan alamat tuner di setelan plugin."
+
+#: src/lib.rs
+msgid "No HDHomeRun tuner was found on this network. Enter its address in the plugin's settings."
+msgstr "Tidak ada tuner HDHomeRun yang ditemukan di jaringan ini. Masukkan alamatnya di setelan plugin."

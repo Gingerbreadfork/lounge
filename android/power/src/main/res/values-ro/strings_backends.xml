@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">Televizorul a răspuns prea greu. Încercați din nou.</string>
+    <string name="backends_unreachable">Lounge nu a putut accesa remedierea erorilor prin USB. Verificați în Opțiuni pentru dezvoltatori dacă este încă activată, apoi încercați din nou.</string>
+    <string name="backends_dropped">Conexiunea la remedierea erorilor prin USB s-a întrerupt. Încercați din nou.</string>
+    <string name="backends_tls">Acest televizor cere codul de asociere al remedierii erorilor wireless, pe care Configurarea avansată nu îl poate folosi. Activați în schimb remedierea erorilor prin USB din Opțiuni pentru dezvoltatori, apoi încercați din nou.</string>
+    <string name="backends_not_this_tv">A răspuns altceva decât serviciul de remediere a erorilor al acestui televizor, așa că Lounge nu s-a conectat. Reporniți televizorul, apoi încercați din nou.</string>
+    <string name="backends_key_not_approved">Acest televizor nu mai permite aplicația Lounge. În Setări, deschideți Configurare avansată și alegeți Conectați.</string>
+    <string name="backends_shizuku_not_allowed">Shizuku nu a permis încă aplicația Lounge. Deschideți Shizuku, permiteți Lounge, apoi încercați din nou.</string>
+    <string name="backends_shizuku_not_running">Shizuku nu a putut rula comanda. Deschideți Shizuku și verificați dacă rulează.</string>
+    <string name="power_setup_kids_hold_title">Țineți închise celelalte aplicații în Modul copii</string>
+    <string name="power_setup_kids_release_title">Eliberați aplicațiile ținute închise de Modul copii</string>
+</resources>

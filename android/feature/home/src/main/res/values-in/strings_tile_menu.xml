@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Opsi untuk %1$s</string>
+    <string name="tile_menu_dismiss_notice">Jangan tampilkan lagi</string>
+    <string name="tile_menu_app_info">Info aplikasi</string>
+    <string name="tile_menu_play_store">Buka di Play Store</string>
+    <string name="tile_menu_uninstall">Uninstal</string>
+    <string name="tile_menu_move_left">Geser ke kiri</string>
+    <string name="tile_menu_move_right">Geser ke kanan</string>
+    <string name="tile_menu_adjust">Atur</string>
+    <string name="tile_menu_pin_app">Sematkan di depan Aplikasi Anda</string>
+    <string name="tile_menu_pin_app_detail">Tetap di depan aplikasi terbaru</string>
+    <string name="tile_menu_unpin_app">Lepas sematan dari Aplikasi Anda</string>
+    <string name="tile_menu_unpin_app_detail">Kembali mengikuti yang Anda buka</string>
+    <string name="tile_menu_pin_stage">Sematkan ke Sorotan</string>
+    <string name="tile_menu_pin_stage_detail">Tetap di gambar besar di atas</string>
+    <string name="tile_menu_unpin_stage">Lepas sematan dari Sorotan</string>
+    <string name="tile_menu_unpin_stage_detail">Tontonan Anda menggantikannya</string>
+    <string name="tile_menu_hide_detail">Hilang dari semua baris sampai ditampilkan lagi</string>
+    <string name="tile_menu_show_detail">Kembali ke semua baris tempatnya</string>
+    <string name="tile_menu_hide_all_from">Sembunyikan semua dari %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Hilang dari Lanjutkan menonton sampai ditampilkan lagi</string>
+    <string name="tile_menu_hide_row">Sembunyikan baris ini</string>
+    <string name="tile_menu_hide_row_detail">Setelan, Baris mengembalikannya</string>
+    <string name="tile_menu_groups">Tambahkan ke grup</string>
+    <string name="tile_menu_groups_detail">Baris aplikasi yang Anda beri nama</string>
+    <string name="tile_menu_remove_from_group">Hapus dari %1$s</string>
+    <string name="tile_menu_edit_group">Edit grup ini</string>
+    <string name="tile_menu_edit_group_detail">Ganti nama atau ubah aplikasinya</string>
+    <string name="tile_menu_mark_watched">Tandai sudah ditonton</string>
+    <string name="tile_menu_mark_watched_detail">Hilang dari Lanjutkan menonton sampai ditonton lagi</string>
+    <string name="tile_menu_rename">Ganti nama</string>
+    <string name="tile_menu_rename_detail">Nama pilihan Anda sendiri di Lounge</string>
+    <string name="app_name_subtitle">Nama aplikasi ini di Lounge.</string>
+    <string name="app_name_label">Nama</string>
+    <string name="app_name_own">Gunakan nama aslinya</string>
+    <string name="app_name_footnote">Hanya Lounge yang memakai nama ini. Layar TV sendiri dan aplikasi lain tetap memakai nama dari pembuatnya.</string>
+</resources>

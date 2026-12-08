@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Lounge aktualizován na %1$s. Co je nového, najdete v Nastavení</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">Scéna %1$s je na tuto televizi moc náročná, takže pozadí zůstane statické</string>
+    <string name="home_screen_background_not_drawn">Scénu %1$s nešlo na této televizi vykreslit, takže pozadí zůstane statické</string>
+    <string name="home_screen_hidden">Skryto ve všech řadách</string>
+    <string name="home_screen_shown">Znovu zobrazeno ve všech řadách</string>
+    <string name="home_screen_source_hidden">Vše ze zdroje %1$s je skryto. Vrátíte to v Nastavení, Řady</string>
+    <string name="home_screen_row_hidden">Řada %1$s je skrytá. Vrátíte ji v Nastavení, Řady</string>
+    <string name="home_screen_row_hidden_unnamed">Řada je skrytá. Vrátíte ji v Nastavení, Řady</string>
+    <string name="home_screen_pinned_app">Připnuto na začátek řady Vaše aplikace</string>
+    <string name="home_screen_unpinned_app">Odepnuto z řady Vaše aplikace</string>
+    <string name="home_screen_pinned_stage">Připnuto na Pódium</string>
+    <string name="home_screen_unpinned_stage">Odepnuto z Pódia</string>
+    <string name="home_screen_that_channel">tento kanál</string>
+    <string name="home_screen_error_storage_full">Úložiště televize je plné. Uvolněte místo v nastavení televize a zkuste to znovu.</string>
+    <string name="home_screen_error_gone">Na této televizi už není %1$s. Možná to odstranila aplikace, ze které pochází.</string>
+    <string name="home_screen_error_nothing_opens">Nic na této televizi neumí otevřít %1$s. Je příslušná aplikace ještě nainstalovaná?</string>
+    <string name="home_screen_error_not_installed">Na této televizi chybí %1$s. Nainstalujte aplikaci z Obchodu Play a zkuste to znovu.</string>
+    <string name="home_screen_error_no_video_player">Nic na této televizi neumí přehrát %1$s. Nainstalujte VLC nebo jiný přehrávač videa a zkuste to znovu.</string>
+    <string name="home_screen_error_no_player">Nic na této televizi neumí přehrát %1$s. Nainstalujte VLC nebo jiný přehrávač a zkuste to znovu.</string>
+    <string name="home_screen_error_notification_access">Lounge zatím nevidí, co hraje. V Nastavení povolte Přístup k oznámením.</string>
+    <string name="home_screen_error_not_playing">Tato aplikace přestala přehrávat. Otevřete ji a něco znovu spusťte.</string>
+    <string name="home_screen_error_no_answer">Zdroj pro %1$s neodpověděl. Zkontrolujte, že běží, a zkuste to znovu.</string>
+    <string name="home_screen_error_busy">Televize je zaneprázdněná. Zkuste to za chvíli znovu.</string>
+    <string name="home_screen_error_wrong_link">Lounge odsud neumí otevřít %1$s. Otevřete to raději v příslušné aplikaci.</string>
+    <string name="home_screen_error_not_allowed">Android nedovolil aplikaci Lounge otevřít %1$s. Otevřete to raději v příslušné aplikaci.</string>
+    <string name="home_screen_error_plugin_stopped">Plugin pro %1$s se v půlce zastavil. Zkuste to za chvíli znovu.</string>
+    <string name="home_screen_error_other">Nelze otevřít %1$s. Zkuste to za chvíli znovu.</string>
+    <string name="home_screen_rows_all_shown">Vše zobrazeno</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d skrytá</item>
+        <item quantity="few">%1$d skryté</item>
+        <item quantity="many">%1$d skrytých</item>
+        <item quantity="other">%1$d skrytých</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Oznámení zavřena</string>
+    <string name="home_screen_notification_dismissed">Zavřeno</string>
+    <string name="home_screen_notifications_app_hidden">Oznámení z aplikace %1$s jsou skrytá. Vrátíte je v Nastavení, Oznámení</string>
+    <string name="home_screen_removed_from_group">Odebráno ze skupiny %1$s</string>
+    <string name="home_screen_group_deleted">Skupina %1$s smazána</string>
+    <string name="home_screen_cant_listen">Televize nemohla začít poslouchat. Zkuste to znovu.</string>
+    <string name="home_screen_accessory_low">%1$s má slabou baterii, zbývá %2$s.</string>
+    <string name="home_screen_marked_watched">Označeno jako zhlédnuté</string>
+</resources>

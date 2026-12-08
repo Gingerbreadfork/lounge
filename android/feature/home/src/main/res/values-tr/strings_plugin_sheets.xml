@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Bir saniye</string>
+    <string name="plugin_sheets_not_answering">Yanıt vermiyor</string>
+    <string name="plugin_sheets_no_answer">Eklenti yanıt vermedi. Biraz sonra tekrar deneyin.</string>
+    <string name="plugin_sheets_didnt_work">Başarısız</string>
+    <string name="plugin_sheets_stale">Şu an yanıt vermiyor. Son söylediği bu.</string>
+</resources>

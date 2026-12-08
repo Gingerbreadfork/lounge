@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">To se otevírá na vlastní obrazovce aplikace Lounge. Otevřete Lounge na televizi a zkuste to znovu.</string>
+    <string name="android_platform_opened_from_behind">Lounge není na obrazovce televize a zpoza jiné aplikace může věci otevírat, jen když je domovskou obrazovkou televize. Otevřete Lounge na televizi a zkuste to znovu.</string>
+    <string name="android_platform_still_starting">Lounge v televizi se ještě spouští. Zkuste to za chvíli znovu.</string>
+    <string name="android_platform_unknown_key">Lounge v televizi toto tlačítko nezná. Aktualizujte Lounge a zkuste to znovu.</string>
+    <string name="android_platform_keys_need_power_setup">Vpředu je jiná aplikace. Připojte na televizi Pokročilé nastavení, aby k ní tlačítka z telefonu dorazila.</string>
+    <string name="android_platform_busy">Televize ještě zpracovává poslední stisky. Zkuste to za chvíli znovu.</string>
+    <string name="android_platform_typing_needs_lounge">Vpředu je jiná aplikace a telefon píše jen do aplikace Lounge. Stiskněte Domů a zkuste to znovu.</string>
+    <string name="android_platform_no_field">Nejdřív otevřete v aplikaci Lounge Hledat nebo nějaké pole.</string>
+    <string name="android_platform_settings_not_saved">Televize nemohla uložit nastavení. Zkontrolujte, že má volné místo, a zkuste to znovu.</string>
+    <string name="android_platform_link_unknown">Tento odkaz Lounge otevřít neumí</string>
+    <string name="android_platform_link_refused">Lounge tento odkaz neotevře</string>
+    <string name="android_platform_needs_notification_access">Právě hraje potřebuje přístup k oznámením</string>
+    <string name="android_platform_not_playing">Tato aplikace nic nepřehrává</string>
+    <string name="android_platform_no_player">Tento stream neotevře žádný přehrávač. Nainstalujte VLC nebo jiný přehrávač.</string>
+    <string name="android_platform_no_video_player">Tento stream neotevře žádný přehrávač videa. Nainstalujte VLC nebo jiný přehrávač.</string>
+</resources>

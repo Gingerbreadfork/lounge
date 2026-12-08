@@ -1,0 +1,187 @@
+# Lounge, weather: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Počasí"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Aktuálně a na celý týden pro místo, které zadáte, s daty o počasí od Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Obec nebo město"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Pokud název sdílí víc míst, přidejte za čárku region, například Portland, Maine. Fungují i souřadnice, například 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Zobrazovaný název"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Vlastní název místa, například Doma. Bez něj se souřadnice zobrazí jako čísla."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Teploty ve stupních Fahrenheita"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "obec nebo město"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} nenašel „{asked}“. Zkontrolujte pravopis, zkuste anglický název, nebo před region dejte čárku, například Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Slunečno"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Jasno"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Převážně slunečno"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Převážně jasno"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Polojasno"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Zataženo"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Mlha"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Slabé mrholení"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Mrholení"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Mrznoucí mrholení"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Slabý déšť"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Déšť"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Silný déšť"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Mrznoucí déšť"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Slabé sněžení"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Sněžení"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Silné sněžení"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Slabé přeháňky"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Přeháňky"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Silné přeháňky"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Slabé sněhové přeháňky"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Silné sněhové přeháňky"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Bouřka"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Bouřka s kroupami"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Nyní {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Pátek"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sobota"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Neděle"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pondělí"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Úterý"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Středa"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "Dnes {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "Zítra {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

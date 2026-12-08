@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">pl</string>
+    <string name="common_on">Włączone</string>
+    <string name="common_off">Wyłączone</string>
+    <string name="common_open">Otwórz</string>
+    <string name="common_show">Pokaż</string>
+    <string name="common_hide">Ukryj</string>
+    <string name="common_hidden">Ukryte</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_back">Wstecz</string>
+    <string name="common_done">Gotowe</string>
+    <string name="common_try_again">Spróbuj ponownie</string>
+    <string name="common_settings">Ustawienia</string>
+    <string name="common_search">Szukaj</string>
+    <string name="common_speak">Mów</string>
+    <string name="common_search_by_voice">Szukaj głosowo</string>
+    <string name="common_all_apps">Wszystkie aplikacje</string>
+    <string name="common_tv_guide">Program TV</string>
+    <string name="common_tv_controls">Sterowanie</string>
+    <string name="common_notifications">Powiadomienia</string>
+    <string name="common_screensaver">Wygaszacz ekranu</string>
+    <string name="common_power_setup">Konfiguracja zaawansowana</string>
+    <string name="common_phone_companion">Lounge na telefonie</string>
+    <string name="words_just_now">przed chwilą</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">%1$d minutę temu</item>
+        <item quantity="few">%1$d minuty temu</item>
+        <item quantity="many">%1$d minut temu</item>
+        <item quantity="other">%1$d minut temu</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">%1$d godzinę temu</item>
+        <item quantity="few">%1$d godziny temu</item>
+        <item quantity="many">%1$d godzin temu</item>
+        <item quantity="other">%1$d godzin temu</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">%1$d dzień temu</item>
+        <item quantity="few">%1$d dni temu</item>
+        <item quantity="many">%1$d dni temu</item>
+        <item quantity="other">%1$d dni temu</item>
+    </plurals>
+    <string name="words_clock_am">%1$s AM</string>
+    <string name="words_clock_pm">%1$s PM</string>
+</resources>

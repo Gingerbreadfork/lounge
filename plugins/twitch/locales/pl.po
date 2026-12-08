@@ -1,0 +1,89 @@
+# Lounge, twitch: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "Obserwowane kanały, które teraz nadają na żywo, w „Teraz na żywo” i w programie TV, otwierane w aplikacji Twitch."
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Identyfikator klienta"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "Na dev.twitch.tv/console zarejestruj aplikację (kategoria „Other”, typ „Public”, redirect http://localhost) i skopiuj jej Client ID."
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Aplikacja Twitch"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "Pakiet, który otwiera transmisje."
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "Nie udało się odnowić logowania w Twitch. Wtyczka spróbuje ponownie przy następnym odświeżeniu."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "identyfikator klienta"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Twitch nie akceptuje już tego logowania; zostanie odnowione przy następnym odświeżeniu albo po wybraniu „Odśwież teraz”."
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "Twitch nie podał, kto jest zalogowany. Wtyczka spróbuje ponownie przy następnym odświeżeniu."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "Logowanie zostało odrzucone na twitch.tv. Wybierz „Odśwież teraz”, aby dostać nowy kod."
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "Twitch nie zna tego identyfikatora klienta. Porównaj go z aplikacją na dev.twitch.tv/console."
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "Jeszcze bez widzów"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} widz"
+msgstr[1] "{n} widzów"
+msgstr[2] "{n} widzów"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands} tys. widzów"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}, jeszcze bez widzów"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}, {n} widz"
+msgstr[1] "{game}, {n} widzów"
+msgstr[2] "{game}, {n} widzów"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}, {thousands} tys. widzów"

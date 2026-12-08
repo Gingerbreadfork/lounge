@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Opțiuni pentru %1$s</string>
+    <string name="tile_menu_dismiss_notice">Nu mai afișați asta</string>
+    <string name="tile_menu_app_info">Informații despre aplicație</string>
+    <string name="tile_menu_play_store">Deschideți în Play Store</string>
+    <string name="tile_menu_uninstall">Dezinstalați</string>
+    <string name="tile_menu_move_left">Mutați la stânga</string>
+    <string name="tile_menu_move_right">Mutați la dreapta</string>
+    <string name="tile_menu_adjust">Reglați</string>
+    <string name="tile_menu_pin_app">Fixați la începutul rândului Aplicațiile dvs.</string>
+    <string name="tile_menu_pin_app_detail">Rămâne înaintea aplicațiilor recente</string>
+    <string name="tile_menu_unpin_app">Anulați fixarea în Aplicațiile dvs.</string>
+    <string name="tile_menu_unpin_app_detail">Urmează din nou ce deschideți</string>
+    <string name="tile_menu_pin_stage">Fixați în Vitrină</string>
+    <string name="tile_menu_pin_stage_detail">Rămâne printre imaginile mari de sus</string>
+    <string name="tile_menu_unpin_stage">Anulați fixarea în Vitrină</string>
+    <string name="tile_menu_unpin_stage_detail">Ce vizionați îi ia locul</string>
+    <string name="tile_menu_hide_detail">Dispare din toate rândurile până îl afișați</string>
+    <string name="tile_menu_show_detail">Revine în toate rândurile din care face parte</string>
+    <string name="tile_menu_hide_all_from">Ascundeți tot de la %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Dispare din „Continuați vizionarea” până îl afișați</string>
+    <string name="tile_menu_hide_row">Ascundeți acest rând</string>
+    <string name="tile_menu_hide_row_detail">Setări, Rânduri îl readuce</string>
+    <string name="tile_menu_groups">Adăugați într-un grup</string>
+    <string name="tile_menu_groups_detail">Un rând de aplicații denumit de dvs.</string>
+    <string name="tile_menu_remove_from_group">Eliminați din %1$s</string>
+    <string name="tile_menu_edit_group">Editați acest grup</string>
+    <string name="tile_menu_edit_group_detail">Redenumiți-l sau schimbați-i aplicațiile</string>
+    <string name="tile_menu_mark_watched">Marcați ca vizionat</string>
+    <string name="tile_menu_mark_watched_detail">Dispare din „Continuați vizionarea” până mai vizionați din el</string>
+    <string name="tile_menu_rename">Redenumiți</string>
+    <string name="tile_menu_rename_detail">Un nume ales de dvs. în Lounge</string>
+    <string name="app_name_subtitle">Numele acestei aplicații în Lounge.</string>
+    <string name="app_name_label">Nume</string>
+    <string name="app_name_own">Folosiți numele propriu</string>
+    <string name="app_name_footnote">Doar Lounge folosește acest nume. Ecranele televizorului și alte aplicații o numesc în continuare cum a numit-o producătorul.</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">A kezdőképernyő sorai</string>
+    <string name="rows_sheet_subtitle">Az OK megjeleníti vagy elrejti a sort. Tartsd lenyomva az OK gombot, hogy felvegyél egyet, a Fel és a Le gomb mozgatja, az OK vagy a Vissza leteszi.</string>
+    <string name="rows_sheet_loading">Betöltés…</string>
+    <string name="rows_sheet_moving">Mozgatás</string>
+    <string name="rows_sheet_shown">Látható</string>
+    <string name="rows_sheet_empty">Üres</string>
+    <string name="rows_sheet_reset">A sorok visszaállítása a szokásos sorrendbe</string>
+    <string name="rows_sheet_reset_confirm">Igen, visszaállítás</string>
+    <string name="rows_sheet_reset_keeps">Amit elrejtettél, rejtve marad</string>
+    <string name="rows_sheet_reset_done">Kész. Amit elrejtettél, rejtve marad.</string>
+    <string name="rows_sheet_hidden_group">Minden sorból elrejtve</string>
+    <string name="rows_sheet_hidden_none">Semmi sincs elrejtve. Tartsd lenyomva az OK gombot egy kártyán, és válaszd az Elrejtés lehetőséget.</string>
+    <string name="rows_sheet_continue_group">A Nézd tovább forrásai</string>
+    <string name="rows_sheet_continue_none">Még nincs mit folytatni. Az alkalmazások és a bővítmények akkor jelennek meg itt, ha hoznak valamit.</string>
+    <string name="rows_sheet_source_nothing">Most nincs mit folytatni</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d cím</item>
+        <item quantity="other">%1$d cím</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Az üres sor addig nem jelenik meg, amíg nincs mit mutatnia.</string>
+    <string name="rows_sheet_footnote_channels">Az alkalmazások által közzétett sorokat a Beállítások Alkalmazások csatornái részében kapcsolhatod be.</string>
+</resources>

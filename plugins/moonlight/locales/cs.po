@@ -1,0 +1,128 @@
+# Lounge, moonlight: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Your gaming PCs and the games on them, streamed with Moonlight; a game left running comes back in Continue watching."
+msgstr "Vaše herní počítače a hry na nich, streamované přes Moonlight. Hra, která zůstala spuštěná, se vrátí do řady Pokračovat ve sledování."
+
+#: src/lib.rs
+msgid "Games on Moonlight"
+msgstr "Hry – Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs on Moonlight"
+msgstr "Herní počítače – Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs"
+msgstr "Herní počítače"
+
+#: src/lib.rs
+msgid "Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games."
+msgstr "Názvy nebo adresy počítačů se Sunshine, například gaming-pc nebo 192.168.0.50. Více jich oddělte mezerami nebo čárkami a pokud se port Sunshine změnil z 47989, přidejte :port. Každý počítač nejdřív spárujte v Moonlightu a jednou ho tam otevřete, aby Moonlight znal jeho hry."
+
+#: src/lib.rs
+msgid "Sunshine username"
+msgstr "Uživatelské jméno pro Sunshine"
+
+#: src/lib.rs
+msgid "The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games."
+msgstr "Přihlašovací údaje k webové stránce Sunshine, díky nimž Lounge vypíše hry každého počítače. Platí stejné pro všechny počítače. Pro počítač na adrese 192.168.0.50 je stránka na https://192.168.0.50:47990. Bez nich se zobrazí jen počítače. Stránka Apollo nemá přihlášení, které by plugin mohl použít, proto se počítač s Apollem zobrazí bez her."
+
+#: src/lib.rs
+msgid "Sunshine password"
+msgstr "Heslo pro Sunshine"
+
+#: src/lib.rs
+msgid "Moonlight app"
+msgstr "Aplikace Moonlight"
+
+#: src/lib.rs
+msgid "The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis."
+msgstr "Aplikace, kterou dlaždice otevírají: com.limelight pro Moonlight, com.limelight.noir pro Artemis."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "addresses of your gaming PCs"
+msgstr "adresy vašich herních počítačů"
+
+#. the setting is the one labelled "Gaming PCs".
+#: src/lib.rs
+msgid "The gaming PCs setting holds no name or address. Add one in the plugin's settings, like gaming-pc or 192.168.0.50."
+msgstr "Nastavení Herní počítače neobsahuje žádný název ani adresu. Doplňte ho v nastavení pluginu, například gaming-pc nebo 192.168.0.50."
+
+#: src/lib.rs
+msgid "Sunshine refused the username or password. Check them in the plugin's settings."
+msgstr "Sunshine odmítl uživatelské jméno nebo heslo. Zkontrolujte je v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The PC at {address} can't be reached by that name. Use its IP address, or a name ending in .local or .lan."
+msgstr "Počítač na adrese {address} není pod tímto názvem dostupný. Použijte jeho IP adresu nebo název končící na .local nebo .lan."
+
+#: src/lib.rs
+msgid "The PC at {address} didn't answer. Check that it is on and Sunshine is running, then try again."
+msgstr "Počítač na adrese {address} neodpověděl. Zkontrolujte, že je zapnutý a běží na něm Sunshine, a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Game in progress"
+msgstr "Rozehraná hra"
+
+#. {pc} is a gaming PC's name.
+#: src/lib.rs
+msgid "Running on {pc}"
+msgstr "Běží na počítači {pc}"
+
+#. {game} is the name of the game a PC is running.
+#: src/lib.rs
+msgid "{game} running"
+msgstr "Běží {game}"
+
+#: src/lib.rs
+msgid "Game running"
+msgstr "Hra běží"
+
+#: src/lib.rs
+msgid "Online, sign-in refused"
+msgstr "Online, přihlášení odmítnuto"
+
+#: src/lib.rs
+msgid "Online, Apollo lists no games"
+msgstr "Online, Apollo neuvádí žádné hry"
+
+#: src/lib.rs
+msgid "Online, web page refused this TV"
+msgstr "Online, webová stránka odmítla tuto TV"
+
+#: src/lib.rs
+msgid "Online, Sunshine has no sign-in yet"
+msgstr "Online, Sunshine zatím nemá přihlášení"
+
+#: src/lib.rs
+msgid "Online, {n} game"
+msgid_plural "Online, {n} games"
+msgstr[0] "Online, {n} hra"
+msgstr[1] "Online, {n} hry"
+msgstr[2] "Online, {n} her"
+
+#. a gaming PC that is on and answering.
+#: src/lib.rs
+msgid "Online"
+msgstr "Online"
+
+#: src/lib.rs
+msgid "Not reachable by this name"
+msgstr "Pod tímto názvem nedostupný"
+
+#: src/lib.rs
+msgid "Not answering"
+msgstr "Neodpovídá"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "Hry – {pc}"

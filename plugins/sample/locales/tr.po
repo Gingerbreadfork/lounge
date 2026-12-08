@@ -1,0 +1,28 @@
+# Lounge, sample: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Sample library"
+msgstr "Örnek kitaplık"
+
+#: src/lib.rs
+msgid "Eighteen public-domain films with their posters, to see Lounge with something on it."
+msgstr "Lounge'u içerikle görebilmeniz için afişleriyle birlikte kamu malı on sekiz film."
+
+#: src/lib.rs
+msgid "Films in the sample library"
+msgstr "Örnek kitaplıktaki filmler"
+
+#. the name of a screensaver that draws a film projector's beam.
+#: src/lib.rs
+msgid "Projector"
+msgstr "Projektör"
+
+#: src/lib.rs
+msgid "Smoke in the beam, from the back row"
+msgstr "Arka sıradan, ışık huzmesindeki duman"

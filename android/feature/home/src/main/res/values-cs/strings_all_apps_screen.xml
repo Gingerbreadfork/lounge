@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Aplikace začínající na %1$s</string>
+    <string name="all_apps_screen_letter_other">Aplikace začínající číslem nebo symbolem</string>
+    <string name="all_apps_screen_empty">Aplikace se tu objeví, jakmile budou nainstalované.</string>
+    <string name="all_apps_screen_empty_search">Žádná aplikace se nejmenuje „%1$s“. Zpět vymaže hledání.</string>
+    <string name="all_apps_screen_nothing">Zatím tu nic není.</string>
+    <string name="all_apps_screen_no_match">„%1$s“ nic neodpovídá.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%1$d z %2$d odpovídá „%3$s“.</item>
+        <item quantity="few">%1$d z %2$d odpovídají „%3$s“.</item>
+        <item quantity="many">%1$d z %2$d odpovídá „%3$s“.</item>
+        <item quantity="other">%1$d z %2$d odpovídá „%3$s“.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d aplikace, od A do Z.</item>
+        <item quantity="few">%1$d aplikace, od A do Z.</item>
+        <item quantity="many">%1$d aplikací, od A do Z.</item>
+        <item quantity="other">%1$d aplikací, od A do Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d aplikace, naposledy otevřené první.</item>
+        <item quantity="few">%1$d aplikace, naposledy otevřené první.</item>
+        <item quantity="many">%1$d aplikací, naposledy otevřené první.</item>
+        <item quantity="other">%1$d aplikací, naposledy otevřené první.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d aplikace, nejnovější první.</item>
+        <item quantity="few">%1$d aplikace, nejnovější první.</item>
+        <item quantity="many">%1$d aplikací, nejnovější první.</item>
+        <item quantity="other">%1$d aplikací, nejnovější první.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Podržením OK na aplikaci ji připnete do řady Vaše aplikace. Nahoru pro hledání nebo řazení.</string>
+    <string name="all_apps_screen_hint_alphabet">Podržením OK na aplikaci ji připnete do řady Vaše aplikace. Nahoru pro hledání nebo řazení, doleva pro abecedu.</string>
+    <string name="all_apps_screen_sort_az">A až Z</string>
+    <string name="all_apps_screen_sort_opened">Naposledy otevřené</string>
+    <string name="all_apps_screen_sort_installed">Naposledy nainstalované</string>
+    <string name="all_apps_screen_sorted_az">Řazeno od A do Z. OK změní pořadí</string>
+    <string name="all_apps_screen_sorted_opened">Řazeno podle naposledy otevřených. OK změní pořadí</string>
+    <string name="all_apps_screen_sorted_installed">Řazeno podle naposledy nainstalovaných. OK změní pořadí</string>
+    <string name="all_apps_screen_change_order">Změnit pořadí</string>
+    <string name="all_apps_screen_find">Najít aplikaci</string>
+</resources>

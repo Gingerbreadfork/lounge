@@ -26,6 +26,7 @@ PLURAL_HEADERS = {
     "pt": "nplurals=2; plural=(n > 1);",
     "pt-BR": "nplurals=2; plural=(n > 1);",
     "pt-PT": "nplurals=2; plural=(n != 1);",
+    "id": "nplurals=1; plural=0;",
     "ja": "nplurals=1; plural=0;",
     "ko": "nplurals=1; plural=0;",
     "zh": "nplurals=1; plural=0;",
@@ -43,7 +44,16 @@ PLURAL_HEADERS = {
 DEFAULT_PLURAL_HEADER = "nplurals=2; plural=(n != 1);"
 
 # The quantities Android wants in a <plurals> for each language; any other language needs one and other.
-ANDROID_QUANTITIES = {"es": ["one", "many", "other"], "fr": ["one", "many", "other"], "it": ["one", "many", "other"], "pt": ["one", "many", "other"]}
+ANDROID_QUANTITIES = {
+    "es": ["one", "many", "other"],
+    "fr": ["one", "many", "other"],
+    "it": ["one", "many", "other"],
+    "pt": ["one", "many", "other"],
+    "pl": ["one", "few", "many", "other"],
+    "cs": ["one", "few", "many", "other"],
+    "ro": ["one", "few", "other"],
+    "id": ["other"],
+}
 
 
 def plural_header(lang):
@@ -490,7 +500,7 @@ def android_strings(directory):
 
 def check_android(wanted):
     problems, total = [], 0
-    qualifiers = {"pt-BR": "pt", "pt-PT": "pt-rPT"}
+    qualifiers = {"pt-BR": "pt", "pt-PT": "pt-rPT", "id": "in"}
     for values in sorted(glob.glob(os.path.join(ROOT, "android/**/src/main/res/values"), recursive=True)):
         source = android_strings(values)
         if not source:

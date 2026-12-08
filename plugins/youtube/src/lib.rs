@@ -2891,13 +2891,20 @@ mod tests {
             line.strip_prefix("msgstr \"").and_then(|l| l.strip_suffix('"')).unwrap().replace("\\\"", "\"")
         };
         let catalogs = [
+            include_str!("../locales/cs.po"),
             include_str!("../locales/de.po"),
             include_str!("../locales/es.po"),
+            include_str!("../locales/fil.po"),
             include_str!("../locales/fr.po"),
+            include_str!("../locales/hu.po"),
+            include_str!("../locales/id.po"),
             include_str!("../locales/it.po"),
             include_str!("../locales/nl.po"),
+            include_str!("../locales/pl.po"),
             include_str!("../locales/pt-BR.po"),
             include_str!("../locales/pt-PT.po"),
+            include_str!("../locales/ro.po"),
+            include_str!("../locales/tr.po"),
         ];
         for po in catalogs {
             let (text, label) = (said(po, &help), said(po, &label));

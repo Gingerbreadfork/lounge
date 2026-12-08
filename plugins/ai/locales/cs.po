@@ -1,0 +1,132 @@
+# Lounge, ai: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "Model AI"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Odpovídá v režimu Zeptat se AI pomocí modelu, který si vyberete, ve vaší síti nebo online. Funguje s každým serverem, který umí chatové API OpenAI, například Ollama, LM Studio, OpenRouter nebo OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serveru"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Například http://192.168.0.20:11434 pro Ollamu doma nebo https://api.openai.com pro OpenAI."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "Klíč API"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Pro server, který klíč nepožaduje, nechte pole prázdné. Nejsnáze ho vložíte přes Lounge v telefonu."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Model"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Název modelu tak, jak ho uvádí server. Pokud pole necháte prázdné, použije se první model v seznamu."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Tento plugin tu nemá nic dalšího k zobrazení."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Odpovídá {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "V nastavení pluginu je uveden {model}, a proto se používá. Chcete-li vybírat z tohoto seznamu, smažte tam jeho název."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Tento plugin to nedokáže otevřít."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Server neuvádí žádné modely."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "Model {model} odpověděl za {seconds} s."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "Na tomto serveru"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Používá se"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Vyzkoušet"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Položit testovací otázku"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Model {model} neumí používat nástroje, které Zeptat se AI potřebuje. V nastavení pluginu vyberte jiný model."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "Server na adrese {address} nemá chatové API, adresa v nastavení pluginu je tedy možná chybná."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "Server na adrese {address} nemá model s názvem {model}. Zkontrolujte název modelu v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "Server na adrese {address} nepřijal otázku pro {model}. V nastavení pluginu zkuste jiný model."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Model AI na adrese {address} poslal odpověď, kterou tento plugin neumí přečíst."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Model AI neodpověděl nic. Zeptejte se znovu jinými slovy."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serveru"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "Server modelu AI na adrese {address} odpovídal příliš dlouho. Možná ještě načítá model. Zkuste to za chvíli znovu."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Server modelu AI na adrese {address} neodpověděl. Zkontrolujte, že běží, a zkuste to znovu."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Server modelu AI na adrese {address} nepřijal klíč API. Zkontrolujte ho v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Server modelu AI na adrese {address} teď další otázky nepřijímá. Zkuste to později."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Server modelu AI na adrese {address} odpověděl chybou {status}. Zkontrolujte server a zkuste to znovu."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "Server na adrese {address} neuvádí žádné modely. Doplňte název modelu v nastavení pluginu."

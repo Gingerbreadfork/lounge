@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Na-update ang Lounge sa %1$s. Nasa Mga Setting kung ano ang bago</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">Masyadong mabigat ang %1$s para sa TV na ito, kaya hindi gumagalaw ang background</string>
+    <string name="home_screen_background_not_drawn">Hindi maiguhit ang %1$s sa TV na ito, kaya hindi gumagalaw ang background</string>
+    <string name="home_screen_hidden">Nakatago sa bawat hilera</string>
+    <string name="home_screen_shown">Ipinapakita ulit sa bawat hilera</string>
+    <string name="home_screen_source_hidden">Nakatago lahat mula sa %1$s. Ibinabalik ito ng Mga Setting, Mga hilera</string>
+    <string name="home_screen_row_hidden">Nakatago ang %1$s. Ibinabalik ito ng Mga Setting, Mga hilera</string>
+    <string name="home_screen_row_hidden_unnamed">Nakatago ang hilera. Ibinabalik ito ng Mga Setting, Mga hilera</string>
+    <string name="home_screen_pinned_app">Naka-pin sa unahan ng Iyong mga app</string>
+    <string name="home_screen_unpinned_app">Na-unpin mula sa Iyong mga app</string>
+    <string name="home_screen_pinned_stage">Naka-pin sa Entablado</string>
+    <string name="home_screen_unpinned_stage">Na-unpin mula sa Entablado</string>
+    <string name="home_screen_that_channel">channel na iyon</string>
+    <string name="home_screen_error_storage_full">Puno ang storage ng TV. Magbakante ng espasyo sa mga setting ng TV, pagkatapos ay subukan ulit.</string>
+    <string name="home_screen_error_gone">Wala na sa TV na ito ang %1$s. Maaaring inalis ito ng app nito.</string>
+    <string name="home_screen_error_nothing_opens">Walang makakapagbukas ng %1$s sa TV na ito. Naka-install pa ba ang app nito?</string>
+    <string name="home_screen_error_not_installed">Hindi naka-install ang %1$s sa TV na ito. I-install ito mula sa Play Store, pagkatapos ay subukan ulit.</string>
+    <string name="home_screen_error_no_video_player">Walang makakapag-play ng %1$s sa TV na ito. Mag-install ng VLC o ibang video player, pagkatapos ay subukan ulit.</string>
+    <string name="home_screen_error_no_player">Walang makakapag-play ng %1$s sa TV na ito. Mag-install ng VLC o ibang player, pagkatapos ay subukan ulit.</string>
+    <string name="home_screen_error_notification_access">Hindi pa maabot ng Lounge ang nagpe-play. Sa Mga Setting, payagan ang Access sa notification.</string>
+    <string name="home_screen_error_not_playing">Huminto na sa pag-play ang app na iyon. Buksan ito para magsimula ulit.</string>
+    <string name="home_screen_error_no_answer">Hindi sumagot ang pinagmulan ng %1$s. Tingnan kung tumatakbo ito, pagkatapos ay subukan ulit.</string>
+    <string name="home_screen_error_busy">Abala ang TV. Subukan ulit maya-maya.</string>
+    <string name="home_screen_error_wrong_link">Hindi mabubuksan ng Lounge ang %1$s mula rito. Buksan na lang ito mula sa app nito.</string>
+    <string name="home_screen_error_not_allowed">Hindi pinayagan ng Android ang Lounge na buksan ang %1$s. Buksan na lang ito mula sa app nito.</string>
+    <string name="home_screen_error_plugin_stopped">Huminto sa kalagitnaan ang plugin ng %1$s. Subukan ulit maya-maya.</string>
+    <string name="home_screen_error_other">Hindi mabuksan ang %1$s. Subukan ulit maya-maya.</string>
+    <string name="home_screen_rows_all_shown">Ipinapakita lahat</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d nakatago</item>
+        <item quantity="other">%1$d nakatago</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Na-dismiss ang mga notification</string>
+    <string name="home_screen_notification_dismissed">Na-dismiss</string>
+    <string name="home_screen_notifications_app_hidden">Nakatago ang mga notification mula sa %1$s. Ibinabalik ang mga ito ng Mga Setting, Mga notification</string>
+    <string name="home_screen_removed_from_group">Inalis sa %1$s</string>
+    <string name="home_screen_group_deleted">Binura ang %1$s</string>
+    <string name="home_screen_cant_listen">Hindi makapagsimulang makinig ang TV. Subukan ulit.</string>
+    <string name="home_screen_accessory_low">Paubos na ang baterya ng %1$s, nasa %2$s na lang.</string>
+    <string name="home_screen_marked_watched">Minarkahang napanood na</string>
+</resources>

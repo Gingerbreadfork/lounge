@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Mga app na nagsisimula sa %1$s</string>
+    <string name="all_apps_screen_letter_other">Mga app na nagsisimula sa numero o simbolo</string>
+    <string name="all_apps_screen_empty">Lalabas dito ang mga app kapag na-install na ang mga ito.</string>
+    <string name="all_apps_screen_empty_search">Walang app na “%1$s” ang pangalan. Buburahin ng Bumalik ang paghahanap.</string>
+    <string name="all_apps_screen_nothing">Wala pang laman dito.</string>
+    <string name="all_apps_screen_no_match">Walang tumutugma sa “%1$s”.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%1$d sa %2$d ang tumutugma sa “%3$s”.</item>
+        <item quantity="other">%1$d sa %2$d ang tumutugma sa “%3$s”.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d app, A hanggang Z.</item>
+        <item quantity="other">%1$d app, A hanggang Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d app, pinakabagong binuksan muna.</item>
+        <item quantity="other">%1$d app, pinakabagong binuksan muna.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d app, pinakabago muna.</item>
+        <item quantity="other">%1$d app, pinakabago muna.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Pindutin nang matagal ang OK sa app para i-pin ito sa Iyong mga app. Pataas para maghanap o mag-ayos.</string>
+    <string name="all_apps_screen_hint_alphabet">Pindutin nang matagal ang OK sa app para i-pin ito sa Iyong mga app. Pataas para maghanap o mag-ayos, Pakaliwa para sa alpabeto.</string>
+    <string name="all_apps_screen_sort_az">A hanggang Z</string>
+    <string name="all_apps_screen_sort_opened">Kamakailang binuksan</string>
+    <string name="all_apps_screen_sort_installed">Kamakailang na-install</string>
+    <string name="all_apps_screen_sorted_az">Nakaayos A hanggang Z. Binabago ng OK ang ayos</string>
+    <string name="all_apps_screen_sorted_opened">Nakaayos ayon sa Kamakailang binuksan. Binabago ng OK ang ayos</string>
+    <string name="all_apps_screen_sorted_installed">Nakaayos ayon sa Kamakailang na-install. Binabago ng OK ang ayos</string>
+    <string name="all_apps_screen_change_order">Baguhin ang ayos</string>
+    <string name="all_apps_screen_find">Maghanap ng app</string>
+</resources>

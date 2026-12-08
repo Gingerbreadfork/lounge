@@ -1,0 +1,69 @@
+# Lounge, iptv: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "Playlist IPTV"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Saluran dari playlist M3U, dengan info acara dari panduan XMLTV."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Alamat playlist (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "Playlist .m3u atau .m3u8 yang diberikan penyedia layanan Anda."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Alamat panduan (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
+msgstr "Biarkan kosong untuk memakai panduan yang disebut playlist, atau panduan milik penyedia Xtream. XMLTV biasa maupun .gz bisa dipakai."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Hanya grup ini"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Hanya menampilkan saluran dalam grup ini, untuk playlist yang sangat besar."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "alamat playlist"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "Playlist tidak punya saluran di grup “{group}”. Periksa nama grup di setelan plugin."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "Playlist tidak punya saluran. Periksa alamat playlist di setelan plugin."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "Playlist lebih besar dari 8 MB, batas yang boleh dibaca plugin. Minta playlist yang lebih kecil ke penyedia Anda, misalnya hanya saluran live."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "Server playlist di {host} menjawab dengan error {status}. Periksa alamat playlist, lalu coba lagi."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "Server playlist tidak menjawab di {host}. Periksa alamat playlist, lalu coba lagi."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "Saluran {number}"

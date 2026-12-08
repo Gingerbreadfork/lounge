@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">TV\'nizde arayın</string>
+    <string name="search_screen_clear">Temizle</string>
+
+    <string name="search_screen_hint_empty">Kumandayla yazın. Sonuçlar siz yazdıkça güncellenir.</string>
+    <string name="search_screen_hint_empty_voice">Kumandayla yazın veya “Konuş” düğmesine basıp söyleyin. Sonuçlar siz yazdıkça güncellenir.</string>
+    <string name="search_screen_no_match">Henüz “%1$s” ile eşleşen bir şey yok.</string>
+    <string name="search_screen_hint_results">Klavyenin arama tuşu veya Aşağı tuşu sizi sonuçlara götürür.</string>
+
+    <string name="search_screen_row_apps">Uygulamalar</string>
+    <string name="search_screen_row_continue">İzlemeye devam et</string>
+    <string name="search_screen_row_your_apps">Uygulamalarınız</string>
+</resources>

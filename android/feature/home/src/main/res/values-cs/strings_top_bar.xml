@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_bar_now_playing">Právě hraje, %1$s</string>
+    <string name="top_bar_no_connection">Bez připojení</string>
+    <string name="top_bar_vpn">VPN</string>
+    <string name="top_bar_vpn_description">Připojeno přes VPN</string>
+    <string name="top_bar_sound_through">Zvuk přes %1$s</string>
+</resources>

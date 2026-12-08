@@ -1,0 +1,409 @@
+# Lounge, arr: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Sonarr and Radarr"
+msgstr "Sonarr a Radarr"
+
+#: src/lib.rs
+msgid "What is coming up, downloading now and newly arrived, from your Sonarr and Radarr."
+msgstr "Co brzy vyjde, co se právě stahuje a co nově dorazilo, z vašeho Sonarru a Radarru."
+
+#: src/lib.rs
+msgid "Coming up on Sonarr and Radarr"
+msgstr "Již brzy – Sonarr a Radarr"
+
+#: src/lib.rs
+msgid "Downloading on Sonarr and Radarr"
+msgstr "Stahování – Sonarr a Radarr"
+
+#: src/lib.rs
+msgid "New on Sonarr and Radarr"
+msgstr "Nové – Sonarr a Radarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Sonarr address"
+msgstr "Adresa serveru Sonarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr."
+msgstr "Například http://192.168.0.10:8989 nebo …:8989/sonarr, pokud jste nastavili Základní URL. Pokud používáte jen Radarr, nechte pole prázdné."
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "Sonarr API key"
+msgstr "Klíč API pro Sonarr"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "V Sonarru v části Nastavení, Obecné, Zabezpečení. Má 32 znaků a nejsnáze ho vložíte přes Lounge v telefonu."
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Radarr address"
+msgstr "Adresa serveru Radarr"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr."
+msgstr "Například http://192.168.0.10:7878 nebo …:7878/radarr, pokud jste nastavili Základní URL. Pokud používáte jen Sonarr, nechte pole prázdné."
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "Radarr API key"
+msgstr "Klíč API pro Radarr"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "V Radarru v části Nastavení, Obecné, Zabezpečení. Má 32 znaků a nejsnáze ho vložíte přes Lounge v telefonu."
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "Days ahead"
+msgstr "Dní dopředu"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too."
+msgstr "Na kolik dní dopředu řada Již brzy hledí, od 1 do 60. Včerejšek se zobrazuje vždy."
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Otevírat ve vyhledávání televize"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it."
+msgstr "Zapnuto: titul se otevře ve vyhledávání televize, které na Google TV ukáže, kde se dá streamovat. Vypnuto: Lounge ho hledá ve vašich aplikacích a pluginech, takže ho najde zapnutý plugin Jellyfin nebo Plex."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
+msgstr "Zatím tu nic není. V nastavení pluginu doplňte adresu a klíč API pro Sonarr nebo Radarr."
+
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "Již brzy – {service}"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "Stahování – {service}"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "Nové – {service}"
+
+#. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "{service} API key"
+msgstr "klíč API pro {service}"
+
+#: src/lib.rs
+msgid "{service} sent more than this plugin can read in one go. Try again later."
+msgstr "{service} poslal víc, než tento plugin dokáže najednou přečíst. Zkuste to později."
+
+#: src/lib.rs
+msgid "{service} rejected the API key. Check it in the plugin's settings."
+msgstr "{service} odmítl klíč API. Zkontrolujte ho v nastavení pluginu."
+
+#. {service} and {other} are each Sonarr or Radarr, or another program's name.
+#: src/lib.rs
+msgid "The {service} address answers as {other}. Check the addresses in the plugin's settings."
+msgstr "Na adrese serveru {service} odpovídá {other}. Zkontrolujte adresy v nastavení pluginu."
+
+#: src/lib.rs
+msgid "Series finale"
+msgstr "Finále seriálu"
+
+#: src/lib.rs
+msgid "Season finale"
+msgstr "Finále série"
+
+#: src/lib.rs
+msgid "Midseason finale"
+msgstr "Finále poloviny série"
+
+#: src/lib.rs
+msgid "Series premiere"
+msgstr "Premiéra seriálu"
+
+#: src/lib.rs
+msgid "Season premiere"
+msgstr "Premiéra série"
+
+#. a download that has finished and is being added to the library.
+#: src/lib.rs
+msgid "Arriving"
+msgstr "Dokončuje se"
+
+#. a download someone paused.
+#: src/lib.rs
+msgid "Paused"
+msgstr "Pozastaveno"
+
+#. a download that has not started yet.
+#: src/lib.rs
+msgid "Waiting"
+msgstr "Čeká"
+
+#. a download that failed or needs someone to look at it.
+#: src/lib.rs
+msgid "Stuck"
+msgstr "Zaseknuto"
+
+#. a download in progress.
+#: src/lib.rs
+msgid "Downloading"
+msgstr "Stahuje se"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Včera"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Dnes"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Zítra"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "January"
+msgstr "ledna"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "February"
+msgstr "února"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "March"
+msgstr "března"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "April"
+msgstr "dubna"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "May"
+msgstr "května"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "June"
+msgstr "června"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "July"
+msgstr "července"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "August"
+msgstr "srpna"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "September"
+msgstr "září"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "October"
+msgstr "října"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "November"
+msgstr "listopadu"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "December"
+msgstr "prosince"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Neděle"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pondělí"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Úterý"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Středa"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Friday"
+msgstr "Pátek"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sobota"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Sunday"
+msgstr "v neděli"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Monday"
+msgstr "v pondělí"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Tuesday"
+msgstr "v úterý"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Wednesday"
+msgstr "ve středu"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Thursday"
+msgstr "ve čtvrtek"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Friday"
+msgstr "v pátek"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Saturday"
+msgstr "v sobotu"
+
+#. a date without its year, as in 16 November.
+#: src/lib.rs
+msgid "{day} {month}"
+msgstr "{day}. {month}"
+
+#: src/lib.rs
+msgid "Out on digital yesterday"
+msgstr "Digitálně od včera"
+
+#: src/lib.rs
+msgid "Out on digital today"
+msgstr "Digitálně od dnes"
+
+#: src/lib.rs
+msgid "Out on digital tomorrow"
+msgstr "Digitálně od zítra"
+
+#: src/lib.rs
+msgid "Out on digital {weekday}"
+msgstr "Digitálně {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "Out on digital {date}"
+msgstr "Digitálně {date}"
+
+#: src/lib.rs
+msgid "On disc yesterday"
+msgstr "Na disku od včera"
+
+#: src/lib.rs
+msgid "On disc today"
+msgstr "Na disku od dnes"
+
+#: src/lib.rs
+msgid "On disc tomorrow"
+msgstr "Na disku od zítra"
+
+#: src/lib.rs
+msgid "On disc {weekday}"
+msgstr "Na disku {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "On disc {date}"
+msgstr "Na disku {date}"
+
+#: src/lib.rs
+msgid "In cinemas yesterday"
+msgstr "V kinech od včera"
+
+#: src/lib.rs
+msgid "In cinemas today"
+msgstr "V kinech od dnes"
+
+#: src/lib.rs
+msgid "In cinemas tomorrow"
+msgstr "V kinech od zítra"
+
+#: src/lib.rs
+msgid "In cinemas {weekday}"
+msgstr "V kinech {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "In cinemas {date}"
+msgstr "V kinech {date}"
+
+#: src/lib.rs
+msgid "Ready to watch"
+msgstr "Připraveno ke sledování"
+
+#: src/lib.rs
+msgid "Aired yesterday"
+msgstr "Vysíláno včera"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} díl"
+msgstr[1] "{n} díly"
+msgstr[2] "{n} dílů"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
+#: src/lib.rs
+msgid "{when}, {about}"
+msgstr "{when}, {about}"
+
+#. {state} is where a download is, such as Downloading or Paused. {about} is the episode's title or a count such as 2 episodes.
+#: src/lib.rs
+msgid "{state}, {about}"
+msgstr "{state}, {about}"
+
+#: src/lib.rs
+msgid "{n} new episode"
+msgid_plural "{n} new episodes"
+msgstr[0] "{n} nový díl"
+msgstr[1] "{n} nové díly"
+msgstr[2] "{n} nových dílů"

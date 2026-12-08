@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Usuń Lounge</string>
+    <string name="remove_row_subtitle">Przywraca telewizor do poprzedniego stanu, potem odinstalowuje Lounge</string>
+    <string name="remove_title">Usuń Lounge</string>
+    <string name="remove_subtitle">Najpierw przywracane jest to, co Lounge zmienił na tym telewizorze, potem Android poprosi o potwierdzenie odinstalowania.</string>
+    <string name="remove_checking">Sprawdzanie, co zmienił Lounge</string>
+    <string name="remove_unreadable">Nie udało się odczytać ustawień telewizora</string>
+    <string name="remove_unreadable_subtitle">OK sprawdza ponownie</string>
+    <string name="remove_put_back_heading">Najpierw przywróć</string>
+    <string name="remove_nothing">Nic tu nie wymaga przywrócenia.</string>
+    <string name="remove_held_title">Zwolnij aplikacje zatrzymane przez tryb dla dzieci</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d aplikacja jest nadal zatrzymana.</item>
+        <item quantity="few">%1$d aplikacje są nadal zatrzymane.</item>
+        <item quantity="many">%1$d aplikacji jest nadal zatrzymanych.</item>
+        <item quantity="other">%1$d aplikacji jest nadal zatrzymanych.</item>
+    </plurals>
+    <string name="remove_step_put_back">Przywróć</string>
+    <string name="remove_step_running">Przywracanie</string>
+    <string name="remove_step_done">Gotowe</string>
+    <string name="remove_step_failed">Nie udało się</string>
+    <string name="remove_step_not_taken">To nadal jest tak, jak zostawił Lounge. Spróbuj ponownie lub zrób to w Konfiguracji zaawansowanej.</string>
+    <string name="remove_connect_first">Najpierw połącz Konfigurację zaawansowaną</string>
+    <string name="remove_connect_first_subtitle">Tylko Konfiguracja zaawansowana może to przywrócić</string>
+    <string name="remove_go">Przywróć i odinstaluj</string>
+    <string name="remove_go_confirm">Tak, przywróć i odinstaluj</string>
+    <string name="remove_working">Przywracanie zmian</string>
+    <string name="remove_uninstall">Odinstaluj Lounge</string>
+    <string name="remove_uninstall_confirm">Tak, odinstaluj Lounge</string>
+    <string name="remove_uninstall_anyway">Odinstaluj bez przywracania</string>
+    <string name="remove_uninstall_anyway_confirm">Tak, odinstaluj bez przywracania</string>
+    <string name="remove_footnote_goes">Ustawienia Lounge, jego uprawnienia i usługa Przyciski pilota znikną razem z nim. Debugowanie USB pozostanie włączone, dopóki nie wyłączysz go w Opcjach programistycznych.</string>
+    <string name="remove_footnote_keep">Jeśli jednak zostawisz Lounge, Konfiguracja zaawansowana może znów ustawić go jako ekran główny.</string>
+</resources>

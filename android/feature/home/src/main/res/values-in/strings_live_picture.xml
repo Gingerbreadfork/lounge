@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Dijeda. Tekan OK untuk melanjutkan.</string>
+    <string name="live_picture_stopped">Gambar berhenti masuk. Masih mencoba.</string>
+    <string name="live_picture_not_arriving">Gambar tidak masuk. Masih mencoba.</string>
+    <string name="live_picture_waiting">Sebentar</string>
+</resources>

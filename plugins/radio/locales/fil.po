@@ -1,0 +1,66 @@
+# Lounge, radio: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Hindi na nakalista sa Radio Browser ang istasyong iyan."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Internet radio"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Mga istasyong pinangalanan mo at ang mga pinakasikat mula sa radio-browser.info, pinapakinggan sa player app gaya ng VLC."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Iyong mga istasyon ng radyo"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Sikat na radyo"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Iyong mga istasyon"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Mga pangalan ng istasyon, link sa mga istasyon sa radio-browser.info o address ng stream, isa bawat linya o pinaghihiwalay ng kuwit. Nakakahanap din ng mga istasyon ang paghahanap ng Lounge."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Bansa para sa mga sikat na istasyon"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Pangalan o dalawang titik, gaya ng Australia o AU. Kapag blangko, ipinapakita ng hilera ang mga pinakasikat na istasyon saanman."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Walang bansang {country} sa Radio Browser. Tingnan ang bansa sa mga setting ng plugin."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Walang nakalistang istasyon ang Radio Browser para sa {country}. Tingnan ang bansa sa mga setting ng plugin."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Sikat na radyo: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "Nagpadala ang {service} ng sagot na hindi mabasa ng plugin na ito."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Stream na idinagdag mo"

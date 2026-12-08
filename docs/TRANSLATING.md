@@ -1,7 +1,8 @@
 # Translating Lounge
 
-Lounge is written in English and translated into German, Spanish, French, Italian, Dutch,
-Brazilian Portuguese and European Portuguese. It follows the TV's language, and Settings has a
+Lounge is written in English and translated into Czech, Dutch, Filipino, French, German,
+Hungarian, Indonesian, Italian, Polish, Brazilian Portuguese, European Portuguese, Romanian,
+Spanish and Turkish. It follows the TV's language, and Settings has a
 Language choice for a TV set to something else. The phone app follows the TV.
 
 This page says where the text lives, how to write text so it can be translated, how each
@@ -121,8 +122,11 @@ context.getString(R.string.update_failed)                          // outside a 
 - Places are numbered: `%1$s`, `%2$d`. A literal percent sign is `%%`.
 - Apostrophes and quotes are escaped: `Don\'t`, `\"`. An `@` or `?` at the start is `\@`, `\?`.
 - A resource that is not text for people (`translatable="false"`) stays in `values/` only.
-- A `<plurals>` has `one` and `other` in English, German and Dutch. Spanish, French, Italian
-  and Portuguese also take `many`, which reads the same as `other`.
+- A `<plurals>` carries the quantities Android asks of the language: `one` and `other` in
+  English, German, Dutch, Hungarian, Turkish and Filipino; also `many`, which reads the same as
+  `other`, in Spanish, French, Italian and Portuguese; `one`, `few`, `many` and `other` in
+  Polish and Czech; `one`, `few` and `other` in Romanian; `other` alone in Indonesian. In
+  Filipino Android's `one` covers most whole numbers, so both forms must read right with any.
 
 ## How each language sounds
 
@@ -140,6 +144,13 @@ it for a TV in their living room, never word for word.
 | Dutch | `je` | Buttons are infinitives ("Openen", "Verbergen"). English loanwords where Dutch TVs use them ("app", "streamen"). |
 | Portuguese (Brazil) | `você` | Buttons are infinitives ("Abrir", "Ocultar"). "Tela", "aplicativo" or "app", "arquivo". |
 | Portuguese (Portugal) | impersonal or formal third person, no `tu` | Buttons are infinitives ("Abrir", "Ocultar"). "Ecrã", "aplicação", "ficheiro", "definições". |
+| Czech | `vy`, lowercase "vy", "vaše" | Buttons are infinitives ("Otevřít", "Skrýt", "Zrušit"); instructions use the vy imperative ("Podržte OK"). „Quotes“ like this. "Lounge" is masculine ("Lounge se nemohl…"); a dropped-in name stays in the nominative behind a noun that takes the case ("aplikace Lounge", "ve službě {service}", "{row} – {plugin}"). Three plural forms: 1, 2 to 4, 0 and 5 or more. A space before % and units (20 %, 5 GB). |
+| Filipino | `ikaw` / `mo`, informal, no `po` | Buttons are plain imperatives ("Buksan", "Itago", "I-on"). “Quotes” like the English. Common technology words stay English (app, TV, Wi-Fi, server, setting, update); English verbs take a hyphenated affix ("i-restart", "mag-sign in", "naka-pin"). No "mga" after a number ("5 app"). |
+| Hungarian | `te` (tegezés), never mixed with magázás | Buttons are verbal nouns in -ás/-és ("Megnyitás", "Elrejtés", "Mégse"). „Quotes” like this, »inner« ones. The noun stays singular after a number ("3 alkalmazás"). Never "a(z)" and never a suffix on a placeholder: put the name first ("{name} beállítása") or after a colon. The Phone companion's name goes in quotes inside a sentence („a „Lounge a telefonon” oldalon”). |
+| Indonesian | `Anda`, capitalised, left out where the sentence reads without it | Buttons are the plain verb as Android writes them ("Buka", "Sembunyikan", "Batal"), never "Silakan" or a "-lah" ending. “Quotes” like this. Keep "plugin", "server", "remote", "screensaver", "login", "update", "Wi-Fi" as loanwords; "aplikasi", not "app". No plural after a number or quantity word ("3 aplikasi") and no reduplication. Inside a sentence the Phone companion's name goes in quotes: buka “Lounge di ponsel” di Setelan. |
+| Polish | `ty`, lowercase; prefer no pronoun | Buttons are imperatives ("Otwórz", "Ukryj", "Anuluj"). Finished events take the impersonal past so no gender shows ("Wysłano", "Przypięto do Sceny"). A dropped-in name stays in the nominative behind a colon ("Ukryto: {name}") or after a lead-in noun or in quotes ("wtyczka {plugin}", "rzędu „Kontynuuj oglądanie”"). Three plural forms: 1, 2–4 (not 12–14), the rest. „Quotes” like this. |
+| Romanian | `dumneavoastră`, through the verb only; "dvs." as the possessive | Buttons are plural imperatives ("Deschideți", "Ascundeți", "Anulați"). „Quotes” like this. Always ș ț with a comma below, never a cedilla. Counts from 20 take "de" ("20 de aplicații"). A feature's name is bare as a title ("Configurare avansată") and articled or quoted inside a sentence ("Conectați Configurarea avansată", „Întrebați AI-ul” este dezactivat). |
+| Turkish | `siz`, never `sen` | Buttons are the bare verb stem ("Aç", "Gizle", "İptal"); instructions use the polite `-In` form ("Tekrar deneyin"). “Quotes” like this. Never a suffix on a placeholder: add a noun that takes it ("{name} uygulamasını aç") or use a colon. An apostrophe before a suffix on a name ("Plex'e", "TV'de"). İ/i and I/ı are different letters. The percent sign goes before the number ("%40"). |
 
 Every language keeps:
 
@@ -246,6 +257,75 @@ does.
 | server address | a plugin's setting | Serveradresse | dirección del servidor | adresse du serveur | indirizzo del server | serveradres | endereço do servidor | endereço do servidor |
 | sign in |  | anmelden | iniciar sesión | se connecter | accedere | inloggen | entrar | iniciar sessão |
 
+The same words in the other languages:
+
+| English | cs | fil | hu | id | pl | ro | tr |
+|---|---|---|---|---|---|---|---|
+| Lounge | Lounge (m.; "aplikace Lounge" where a case is needed) | Lounge | Lounge (a Lounge, a Lounge-ot) | Lounge | Lounge (not declined; "aplikacja Lounge" where a case is needed) | Lounge | Lounge |
+| Stage | Pódium | Entablado | Színpad | Sorotan | Scena (capitalised: "na Scenie", "Przypnij do Sceny") | Vitrină (Vitrina; "Fixați în Vitrină") | Vitrin |
+| row | řada | hilera | sor | baris | rząd | rând (rânduri) | sıra |
+| tile | dlaždice | tile | kártya | kartu | kafelek | card (carduri) | kutucuk |
+| app | aplikace | app (mga app) | alkalmazás | aplikasi | aplikacja | aplicație (aplicații) | uygulama |
+| Continue watching | Pokračovat ve sledování | Ituloy ang panonood | Nézd tovább | Lanjutkan menonton | Kontynuuj oglądanie (in a sentence: rząd „Kontynuuj oglądanie”) | Continuați vizionarea | İzlemeye devam et |
+| Your apps | Vaše aplikace | Iyong mga app | Alkalmazásaid (in sentences: az Alkalmazásaid sor) | Aplikasi Anda | Twoje aplikacje | Aplicațiile dvs. | Uygulamalarınız |
+| All apps | Všechny aplikace | Lahat ng app | Összes alkalmazás | Semua aplikasi | Wszystkie aplikacje (small tile: Aplikacje) | Toate aplicațiile | Tüm uygulamalar |
+| group | skupina | grupo | csoport | grup | grupa | grup (grupuri) | grup |
+| Games | Hry | Mga laro | Játékok | Game | Gry | Jocuri | Oyunlar |
+| Live now | Právě živě | Live ngayon | Most élőben | Sedang tayang | Teraz na żywo | În direct | Şu an canlı |
+| Inputs | Vstupy | Mga input | Bemenetek | Input | Wejścia | Intrări | Girişler |
+| TV controls | Ovládání TV | Mga kontrol ng TV | TV-vezérlés | Kontrol TV | Sterowanie | Comenzi TV | TV kontrolleri |
+| the TV | televize (TV where space is tight) | ang TV | a tévé | TV | telewizor | televizorul | TV (TV'yi, TV'de, TV'nizde) |
+| the phone | telefon | ang telepono | a telefon | ponsel | telefon | telefonul | telefon (telefonunuz) |
+| Up next | Další díl | Susunod | Következik | Berikutnya | Następne | Urmează | Sıradaki |
+| Pictures | Obrázky | Mga larawan | Képek | Gambar | Obrazy | Imagini | Görseller |
+| plugin | plugin (m., pl. pluginy) | plugin (mga plugin) | bővítmény (a bővítmény, a bővítmények) | plugin | wtyczka | plugin (pluginul, pluginuri) | eklenti (eklentiler) |
+| Phone companion | Lounge v telefonu | Lounge sa telepono | Lounge a telefonon | Lounge di ponsel | Lounge na telefonie | Lounge pe telefon | Telefonda Lounge |
+| Power Setup | Pokročilé nastavení | Advanced na setup | Haladó beállítás | Penyiapan lanjutan | Konfiguracja zaawansowana | Configurare avansată (in a sentence: Configurarea avansată) | Gelişmiş kurulum |
+| Settings | Nastavení | Mga Setting | Beállítások | Setelan | Ustawienia | Setări | Ayarlar |
+| Ask AI | Zeptat se AI | Magtanong sa AI | Kérdezd az MI-t | Tanya AI | Zapytaj AI | Întrebați AI-ul | Yapay zekaya sor |
+| AI model | model AI | AI model | MI-modell | model AI | model AI | model AI | yapay zeka modeli |
+| Speak | Mluvit | Magsalita | Beszéd | Bicara | Mów | Vorbiți | Konuş |
+| Search | Hledat | Maghanap / Paghahanap | Keresés | Cari | Szukaj (the screen: Wyszukiwanie) | Căutare | Ara (button) / Arama (screen) |
+| TV guide / the guide | TV program | Gabay sa TV / ang gabay | Műsorújság / a műsorújság | Panduan TV | Program TV | Ghid TV / ghidul | TV rehberi / rehber |
+| programme | pořad | programa | műsor | acara | program | emisiune | program |
+| channel | kanál | channel | csatorna | saluran | kanał | canal | kanal |
+| Notifications | Oznámení | Mga notification | Értesítések | Notifikasi | Powiadomienia | Notificări | Bildirimler |
+| Now playing | Právě hraje | Nagpe-play ngayon | Épp megy | Sedang diputar | Teraz odtwarzane | Se redă acum | Şimdi oynatılıyor |
+| Theme | Motiv | Tema | Téma | Tema | Motyw | Temă | Tema |
+| Background | Pozadí | Background | Háttér | Latar belakang | Tło | Fundal | Arka plan |
+| scene | scéna | eksena | jelenet | suasana | sceneria (never "scena", which is the Stage) | scenă | sahne |
+| Screensaver | Spořič obrazovky | Screensaver | Képernyővédő | Screensaver | Wygaszacz ekranu | Economizor de ecran | Ekran koruyucu |
+| Lite mode | Odlehčený režim | Lite mode | Könnyített mód | Mode ringan | Tryb lekki | Mod ușor | Hafif mod |
+| Reduce motion | Omezit pohyb | Bawasan ang galaw | Kevesebb mozgás | Kurangi gerakan | Ogranicz animacje | Reducere mișcare | Hareketi azalt |
+| Sounds | Zvuky | Mga tunog | Hangok | Suara | Dźwięki | Sunete | Sesler |
+| home screen | domovská obrazovka | home screen | kezdőképernyő | layar utama | ekran główny | ecran de pornire | ana ekran |
+| Hide / Show / Hidden | Skrýt / Zobrazit / Skryto | Itago / Ipakita / Nakatago | Elrejtés / Megjelenítés / Rejtett | Sembunyikan / Tampilkan / Disembunyikan | Ukryj / Pokaż / Ukryte | Ascundeți / Afișați / Ascuns | Gizle / Göster / Gizli |
+| Pin / Unpin / pinned | Připnout / Odepnout / připnuto | I-pin / I-unpin / naka-pin | Kitűzés / Levétel / kitűzve | Sematkan / Lepas sematan / disematkan | Przypnij / Odepnij / przypięte | Fixați / Anulați fixarea / fixat | Sabitle / Sabitlemeyi kaldır / sabitlenmiş |
+| On / Off | Zapnuto / Vypnuto | Naka-on / Naka-off | Be / Ki | Aktif / Nonaktif | Włączone / Wyłączone | Activat / Dezactivat | Açık / Kapalı |
+| Refresh / Refresh now | Obnovit / Obnovit nyní | I-refresh / I-refresh ngayon | Frissítés / Frissítés most | Muat ulang / Muat ulang sekarang | Odśwież / Odśwież teraz | Actualizați / Actualizați acum | Yenile / Şimdi yenile |
+| Set up | Nastavit | I-set up | Beállítás | Siapkan | Skonfiguruj | Configurați | Kur (button) / kurulum |
+| Pair / pairing code | Spárovat / párovací kód | Ipares / code sa pagpapares | Párosítás / párosítókód | Sambungkan / kode penyambungan | Sparuj / kod parowania | Asociați / cod de asociere | Eşle / eşleme kodu |
+| Remote | Ovladač | Remote | Távirányító | Remote | Pilot | Telecomandă | Kumanda |
+| Layout | Rozvržení | Layout | Elrendezés | Tata letak | Układ | Aranjare | Düzen |
+| TV listings | data TV programu | iskedyul ng TV | TV-műsoradatok | jadwal TV | Ramówka | programul TV | TV yayın akışı |
+| Notification access | Přístup k oznámením | Access sa notification | Értesítési hozzáférés | Akses notifikasi | Dostęp do powiadomień | Acces la notificări | Bildirim erişimi |
+| Usage access | Přístup k údajům o využití | Access sa paggamit | Használati hozzáférés | Akses penggunaan | Dostęp do danych o użytkowaniu | Acces la datele de utilizare | Kullanım erişimi |
+| USB debugging | Ladění přes USB | Pag-debug ng USB | USB-hibakeresés | Proses debug USB | Debugowanie USB | Remedierea erorilor prin USB | USB hata ayıklama |
+| Developer options | Pro vývojáře | Mga opsyon ng developer | Fejlesztői beállítások | Opsi developer | Opcje programistyczne | Opțiuni pentru dezvoltatori | Geliştirici seçenekleri |
+| Updates | Aktualizace | Mga update | Frissítések | Update | Aktualizacje | Actualizări | Güncellemeler |
+| About Lounge | O aplikaci Lounge | Tungkol sa Lounge | A Lounge névjegye | Tentang Lounge | O aplikacji Lounge | Despre Lounge | Lounge hakkında |
+| Support Lounge | Podpořit Lounge | Suportahan ang Lounge | A Lounge támogatása | Dukung Lounge | Wesprzyj Lounge | Sprijiniți Lounge | Lounge'u destekle |
+| Options | Možnosti | Mga opsyon | Lehetőségek | Opsi | Opcje | Opțiuni | Seçenekler |
+| source | zdroj | pinagmulan | forrás | sumber | źródło | sursă | kaynak |
+| Open / Watch / Continue | Otevřít / Sledovat / Pokračovat | Buksan / Panoorin / Ituloy | Megnyitás / Megtekintés / Folytatás | Buka / Tonton / Lanjutkan | Otwórz / Oglądaj / Kontynuuj | Deschideți / Vizionați / Continuați | Aç / İzle / Devam et |
+| Play | Hrát / Přehrát | Laruin / I-play | Indítás / Lejátszás | Main / Putar | Graj / Odtwórz | Jucați / Redați | Oyna / Oynat |
+| OK, Back, Home | OK, Zpět, Domů | OK, Bumalik, Home | OK, Vissza, Kezdőlap | OK, Kembali, Home | OK, Wstecz, Home ("przycisk Wstecz", "przycisk Home" in sentences) | OK, Înapoi, Home | OK, Geri, Ana ekran |
+| Hold OK | Podržte OK | Pindutin nang matagal ang OK | Tartsd lenyomva az OK gombot (short hint: Tartsd nyomva az OK-t) | Tahan OK | Przytrzymaj OK | Țineți apăsat OK | OK tuşunu basılı tutun |
+| Season 2, Episode 4 / S2 E4 | Série 2, díl 4 / S2 D4 | Season 2, Episode 4 / S2 E4 | 2. évad, 4. rész / 2. évad 4. rész | Musim 2, Episode 4 / M2 E4 | Sezon 2, odcinek 4 / S2 O4 | Sezonul 2, episodul 4 / S2 E4 | Sezon 2, Bölüm 4 / S2 B4 |
+| film / series / episode | film / seriál / díl | pelikula / serye / episode | film / sorozat / rész | film / serial / episode | film / serial / odcinek | film / serial / episod | film / dizi / bölüm |
+| server address | adresa serveru | address ng server | szervercím | alamat server | adres serwera | adresa serverului | sunucu adresi |
+| sign in | přihlásit se | mag-sign in | bejelentkezés (verb: jelentkezz be) | login | zaloguj się (verb: zalogować się; the act: logowanie) | conectați-vă | oturum aç |
+
 ## Adding a language
 
 1. Pick its tag: a language code, with a region only when Lounge ships two kinds of the
@@ -255,7 +335,9 @@ does.
    `LOCALES` and `locales!` in `plugins/sdk/src/lib.rs`. The phone app picks its catalog up
    from `companion/locales` by itself.
 4. Add `values-sv/` beside each `values/` under `android/`, with every string and plural
-   translated, and `language_tag` set to the tag in `core/design`.
+   translated, and `language_tag` set to the tag in `core/design`. Add the folder's qualifier
+   to `localeFilters` in `android/app/build.gradle.kts`. Where Android's qualifier is not the
+   tag, as `values-in` for Indonesian (`id`), `tools/words.py` needs to know it too.
 5. Add it to `Language.shipped` in `android/core/design`, with its own name for itself, so
    Settings offers it.
 6. If the language counts differently from English, check `core/lounge-words/src/plural.rs`

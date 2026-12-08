@@ -1,0 +1,45 @@
+# Lounge, art: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "Art mode"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "Mga painting mula sa Met at sa Cleveland Museum of Art, isinasabit sa screensaver kasama ang pintor at ang taon."
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "The Met, New York"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "Mga painting sa dingding"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "Isa-isang ipinapakita ng screensaver ang mga ito; bawat refresh ay nagsasabit ng ilang bago."
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "Mga painting na tugma lang sa"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "Isang pintor o paksa, gaya ng Monet o landscape. Kapag blangko, ipinapakita ang mga highlight ng mga museo."
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "Naka-off ang dalawang museo. I-on ang kahit isa sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "Walang painting na tugma sa “{query}”. Subukan ang apelyido ng pintor o isang paksa."

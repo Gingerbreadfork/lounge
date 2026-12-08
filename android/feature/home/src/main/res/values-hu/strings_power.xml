@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_debugging_stays_on">Az USB-hibakeresés ezután bekapcsolva marad. Az otthoni hálózatod más eszközei is kérhetik a csatlakozást, de a tévé mindegyik előtt megkérdez téged. A TV-vezérléshez és ahhoz, hogy a telefon gombjai más alkalmazások felett is működjenek, szükség van rá, és a kikapcsolása leállítja ezeket. A frissítések továbbra is megérkeznek, bár a tévé megerősítést kérhet egy-egy frissítéshez.</string>
+    <string name="power_debugging_how_heading">Az USB-hibakeresés bekapcsolása:</string>
+    <string name="power_debugging_how_1">1. A tévé beállításaiban nyisd meg a Rendszer, majd a Névjegy menüt, és nyomd meg hétszer az OK gombot az Android TV OS build soron.</string>
+    <string name="power_debugging_how_2">2. Menj vissza a Rendszer menübe, nyisd meg a Fejlesztői beállításokat, és kapcsold be az USB-hibakeresést.</string>
+    <string name="power_debugging_how_3">3. Gyere vissza ide, és válaszd a Csatlakozás lehetőséget.</string>
+
+    <string name="power_status_shizuku">Csatlakoztatva a Shizukun keresztül.</string>
+    <string name="power_status_debugging">Csatlakoztatva a tévé USB-hibakereséséhez.</string>
+    <string name="power_status_waiting">Engedélyezd a tévén megjelenő kérdésben. Jelöld be ezt: „Mindig engedélyezze erről a számítógépről”, így csak egyszer kell megtenned.</string>
+    <string name="power_status_not_paired">Lehetővé teszi a Lounge-nak azt a néhány dolgot, amire egy alkalmazás magától nem képes: kezdőképernyővé válni, engedélyezni a saját hozzáféréseit, bekapcsolni a tévét és bemenetet váltani.</string>
+
+    <string name="power_connect">Csatlakozás</string>
+    <string name="power_connect_connected">Csatlakoztatva</string>
+    <string name="power_connect_waiting">Várakozás az engedélyezésre…</string>
+    <string name="power_connect_open_developer_options">Fejlesztői beállítások megnyitása</string>
+    <string name="power_connect_by_debugging">USB-hibakeresés</string>
+    <string name="power_connect_key">Kulcs: %1$s…</string>
+    <string name="power_connect_look_at_prompt">Nézd meg a kérdést a tévén</string>
+    <string name="power_connect_turn_on_debugging">USB-hibakeresés kell</string>
+    <string name="power_connect_connecting">Csatlakozás…</string>
+    <string name="power_connect_asks_once">A tévé egyszer rákérdez</string>
+    <string name="power_shizuku_instead">Shizuku használata helyette</string>
+    <string name="power_shizuku_ask">Kérés</string>
+
+    <string name="power_actions_heading">Mire képes</string>
+    <string name="power_action_running">Futtatás…</string>
+    <string name="power_action_done">Kész</string>
+    <string name="power_action_failed">Sikertelen</string>
+    <string name="power_action_didnt_take">Nem lépett életbe</string>
+    <string name="power_action_run">Futtatás</string>
+    <string name="power_action_connect_first">Előbb csatlakozz</string>
+    <string name="power_not_taken">A tévé lefuttatta, de semmi sem változott. Próbáld újra.</string>
+    <string name="power_not_taken_homes_first">A tévé még mindig a saját kezdőképernyőjét nyitja meg először. Kapcsold ki lent.</string>
+    <string name="power_home_not_taken">Az Android nem tette a Lounge-ot kezdőképernyővé. Próbáld újra, vagy más módokért a Beállításokban nyisd meg az Alapértelmezett kezdőképernyő részt.</string>
+
+    <string name="power_forget">A kapcsolat elfelejtése</string>
+    <string name="power_forget_confirm">Igen, a kapcsolat elfelejtése</string>
+    <string name="power_forget_subtitle">A tévé a következő csatlakozáskor újra megkérdez</string>
+    <string name="power_forgotten">Kapcsolat elfelejtve</string>
+    <string name="power_footnote_shown_first">Semmi sem fut, amíg meg nem nyomod, és minden parancs előbb megjelenik.</string>
+    <string name="power_footnote_key">A kulcs a tévén marad: %1$s</string>
+    <string name="power_footnote_key_unknown">A kulcs a tévén marad.</string>
+
+    <string name="power_control_no_sleep">Nem lépett alvó módba. Próbáld újra.</string>
+    <string name="power_control_no_answer">A tévé nem válaszolt. Ellenőrizd, hogy a HDMI-CEC be van-e kapcsolva a tévé beállításaiban, majd próbáld újra.</string>
+
+    <string name="power_phone_needs_power_setup">A be- és kikapcsoláshoz és a bemenetváltáshoz Haladó beállítás kell. A tévén nyisd meg a Beállításokat, majd a Haladó beállítást.</string>
+    <string name="power_phone_turn_tv_off">A tévé kikapcsolása</string>
+    <string name="power_phone_sleep">Alvó mód</string>
+    <string name="power_phone_wake">A tévé bekapcsolása és átváltás a Lounge-ra</string>
+    <string name="power_phone_control_gone">Ez a vezérlő már nincs meg. Zárd be a TV-vezérlést, és nyisd meg újra.</string>
+
+    <string name="power_controls_subtitle_ready">Kapcsold be a tévét, válts bemenetet, és válaszd ki, hol szóljon a hang.</string>
+    <string name="power_controls_subtitle_not_ready">A hangerő és a lejátszás már működik. A be- és kikapcsoláshoz és a bemenetváltáshoz Haladó beállítás kell.</string>
+    <string name="power_controls_wake">A tévé bekapcsolása és átváltás ide</string>
+    <string name="power_controls_set_up">TV be/ki és bemenet beállítása</string>
+    <string name="power_controls_needs_debugging">USB-hibakeresés kell hozzá</string>
+    <string name="power_tv_is_on">A tévé be van kapcsolva</string>
+    <string name="power_tv_is_off">A tévé ki van kapcsolva</string>
+    <string name="power_tv_power">TV be/ki</string>
+    <string name="power_tv_power_value">Be vagy ki</string>
+    <string name="power_everything_off">Minden ki</string>
+    <string name="power_everything_off_value">Alvó mód, a tévé is</string>
+    <string name="power_sleep_timer">Elalváskapcsoló</string>
+    <string name="power_sleep_timer_subtitle">A lejártakor mindent kikapcsol</string>
+    <plurals name="power_sleep_timer_left">
+        <item quantity="one">%1$d perc van hátra</item>
+        <item quantity="other">%1$d perc van hátra</item>
+    </plurals>
+    <string name="power_controls_sound_soundbar">Hang a hangprojektoron</string>
+    <string name="power_controls_sound_tv">Hang a tévén</string>
+    <string name="power_switch_tv_to">A tévé átváltása erre</string>
+    <string name="power_device_on">Be</string>
+    <string name="power_device_standby">Készenlét</string>
+    <string name="power_control_sending">Küldés…</string>
+    <string name="power_control_sent">Elküldve</string>
+    <string name="power_control_didnt_work">Nem sikerült</string>
+    <string name="power_controls_sound_heading">Hang és lejátszás</string>
+    <string name="power_controls_sound_output">Hangkimenet</string>
+    <string name="power_controls_volume_up">Hangerő fel</string>
+    <string name="power_controls_volume_down">Hangerő le</string>
+    <string name="power_controls_mute">Némítás</string>
+    <string name="power_controls_play_pause">Lejátszás vagy szünet</string>
+    <string name="power_controls_footnote_ready">A Lounge a HDMI-kábelen keresztül kéri a tévét; hogy mit tesz, azt a tévé dönti el.</string>
+    <string name="power_controls_footnote_not_ready">A hangerő ugyanúgy jut el a tévéhez vagy a hangprojektorhoz, mint a távirányító saját gombjaival.</string>
+</resources>

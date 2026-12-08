@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">O aplikaci Lounge</string>
+    <string name="about_what">Domovská obrazovka pro vaši televizi, uspořádaná podle toho, co sledujete.</string>
+    <string name="about_terms">Zdarma a s otevřeným zdrojovým kódem pod licencí MIT. Žádný účet, žádné reklamy a nic neopouští domov.</string>
+    <string name="about_version">Verze %1$s</string>
+    <string name="about_version_unknown">Verze neznámá</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">plugin</item>
+        <item quantity="few">pluginy</item>
+        <item quantity="many">pluginů</item>
+        <item quantity="other">pluginů</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">scéna</item>
+        <item quantity="few">scény</item>
+        <item quantity="many">scén</item>
+        <item quantity="other">scén</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">motiv</item>
+        <item quantity="few">motivy</item>
+        <item quantity="many">motivů</item>
+        <item quantity="other">motivů</item>
+    </plurals>
+    <string name="about_made_by">Vytvořil</string>
+    <string name="about_set_in">Sázeno písmy Bricolage Grotesque a Figtree.</string>
+    <string name="about_symbols">Symboly počasí od Yr.</string>
+    <string name="about_scan">Naskenujte fotoaparátem telefonu</string>
+    <string name="about_leads_to">Vede na</string>
+    <string name="about_link_source">Zdrojový kód</string>
+    <string name="about_link_report">Nahlásit problém</string>
+    <string name="about_link_whats_new">Co je nového</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork na X</string>
+    <string name="about_code_description">Kód, který otevře %1$s</string>
+    <string name="about_support">Podpořit Lounge</string>
+    <string name="about_support_value">Pomůže cokoli</string>
+</resources>

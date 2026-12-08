@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_buttons_service_name">Lounge távirányító-gombok</string>
+    <string name="remote_buttons_service_summary">A távirányító egy gombja mást is megnyithat</string>
+    <string name="remote_buttons_service_about">A Lounge megtudja, mely gombokat nyomod meg a távirányítón, így egy általad választott gomb megnyithat egy alkalmazást, egy bemenetet vagy a Lounge kezdőképernyőjét. A képernyőn lévő tartalomból semmit sem olvas.</string>
+
+    <string name="remote_buttons_title">Távirányító-gombok</string>
+    <string name="remote_buttons_subtitle">Adj egy gombnak új feladatot, például egy alkalmazás megnyitását</string>
+    <plurals name="remote_buttons_changed">
+        <item quantity="one">%1$d módosítva</item>
+        <item quantity="other">%1$d módosítva</item>
+    </plurals>
+    <string name="remote_buttons_about">Egy gomb az eredeti feladata helyett megnyithat egy alkalmazást, egy bemenetet vagy a Lounge kezdőképernyőjét.</string>
+    <string name="remote_buttons_press">Nyomd meg a módosítandó gombot</string>
+    <string name="remote_buttons_press_about">Bármelyik gomb, kivéve a nyilakat, az OK, a Vissza, a Kezdőlap, a hangerő és a bekapcsológombot, ezek megtartják a feladatukat.</string>
+    <string name="remote_buttons_press_say">Nyomd meg a távirányítón azt a gombot, amelyet módosítani szeretnél.</string>
+    <string name="remote_buttons_kept_by_tv">Ha egy gomb épp a saját alkalmazását nyitotta meg, azt a gombot a tévé magának tartja, és a Lounge nem tudja módosítani.</string>
+    <string name="remote_buttons_changed_group">Módosított gombok</string>
+    <string name="remote_buttons_access">Gombnyomások</string>
+    <string name="remote_buttons_access_about">Az Android ezt a Kisegítő lehetőségek között tartja. A Lounge csak azt tudja meg, mely gombokat nyomod meg, a képernyőn lévő tartalomból semmit.</string>
+    <string name="remote_buttons_access_about_power">Az OK a Haladó beállítással bekapcsolja. A Lounge csak azt tudja meg, mely gombokat nyomod meg, a képernyőn lévő tartalomból semmit.</string>
+    <string name="remote_buttons_access_on_about">Az OK kikapcsolja. Minden gomb újra a saját feladatát végzi, a módosítások pedig itt megmaradnak.</string>
+    <string name="remote_buttons_access_hint">A „Lounge távirányító-gombok” a lista végén található. Kapcsold be, majd nyomd meg a Vissza gombot.</string>
+    <string name="remote_buttons_access_no_screen">Ezen a tévén ehhez nincs képernyő. A Haladó beállítás be tudja kapcsolni.</string>
+    <string name="remote_buttons_access_failed">A Haladó beállítás nem tudta bekapcsolni. Nézd meg a tévé beállításaiban a Kisegítő lehetőségek között.</string>
+    <string name="remote_buttons_access_off">A gombok újra a saját feladatukat végzik</string>
+    <string name="remote_buttons_access_warning">Az Android figyelmeztetni fog, hogy egy ilyen szolgáltatás láthatja, mit gépelsz a billentyűzeten. Ezt minden olyan szolgáltatásról mondja, amely értesül a gombnyomásokról.</string>
+    <string name="remote_buttons_access_only">A Lounge csak azt nézi meg, hogy a megnyomott gomb olyan-e, amelyet módosítottál, és egyikről sem tárol semmit. Ezen az oldalon kívül csak akkor értesül a gombnyomásokról, ha van módosított gomb.</string>
+    <string name="remote_buttons_off_word">A módosított távirányító-gombok egyelőre a régi feladatukat végzik, mert az Android kikapcsolta a Gombnyomások hozzáférést. Engedélyezd újra a Beállításokban, a Távirányító-gombok részben.</string>
+
+    <string name="remote_buttons_job_about">Válaszd ki, mit nyisson meg ez a gomb. Másik gomb módosításához nyomd meg azt.</string>
+    <string name="remote_buttons_job_own">Az eredeti feladata</string>
+    <string name="remote_buttons_job_own_about">A Lounge nem nyúl ehhez a gombhoz</string>
+
+    <string name="remote_buttons_name_play_pause">Lejátszás/szünet</string>
+    <string name="remote_buttons_name_play">Lejátszás</string>
+    <string name="remote_buttons_name_pause">Szünet</string>
+    <string name="remote_buttons_name_stop">Leállítás</string>
+    <string name="remote_buttons_name_next">Következő</string>
+    <string name="remote_buttons_name_previous">Előző</string>
+    <string name="remote_buttons_name_rewind">Visszatekerés</string>
+    <string name="remote_buttons_name_fast_forward">Előretekerés</string>
+    <string name="remote_buttons_name_record">Felvétel</string>
+    <string name="remote_buttons_name_red">Piros</string>
+    <string name="remote_buttons_name_green">Zöld</string>
+    <string name="remote_buttons_name_yellow">Sárga</string>
+    <string name="remote_buttons_name_blue">Kék</string>
+    <string name="remote_buttons_name_guide">Műsorújság</string>
+    <string name="remote_buttons_name_info">Infó</string>
+    <string name="remote_buttons_name_menu">Menü</string>
+    <string name="remote_buttons_name_settings">Beállítások</string>
+    <string name="remote_buttons_name_input">Bemenet</string>
+    <string name="remote_buttons_name_channel_up">Csatorna fel</string>
+    <string name="remote_buttons_name_channel_down">Csatorna le</string>
+    <string name="remote_buttons_name_search">Keresés</string>
+    <string name="remote_buttons_name_assistant">Asszisztens</string>
+    <string name="remote_buttons_name_subtitles">Feliratok</string>
+    <string name="remote_buttons_name_app">%1$d. alkalmazásgomb</string>
+    <string name="remote_buttons_name_number">%1$d. gomb</string>
+    <string name="remote_buttons_job_ask_about">Előhozza a Lounge-ot, és meghallgatja a kérdésedet</string>
+    <string name="remote_buttons_job_tell">Jelzés az otthonnak</string>
+    <string name="remote_buttons_job_tell_about">Az otthonod értesül a gombnyomásról, hogy ott felkapcsoljon egy lámpát vagy elindítson egy jelenetet</string>
+</resources>

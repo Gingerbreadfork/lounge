@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Lounge tidak dapat dimulai</string>
+    <string name="recovery_storage_full">Penyimpanan TV penuh, jadi Lounge tidak dapat membuka tata letak dan setelan yang tersimpan. Kosongkan sebagian ruang di Setelan, lalu coba lagi.</string>
+    <string name="recovery_storage">Tata letak dan setelan yang tersimpan tidak dapat dibuka. Coba lagi dulu. Jika terus terjadi, mulai dari awal: semuanya disisihkan, Lounge dimulai lagi, dan aplikasi, saluran, serta input Anda kembali dengan sendirinya.</string>
+    <string name="recovery_other">Inti Lounge tidak termuat. Coba lagi dulu. Jika terus terjadi, mulai dari awal, atau instal ulang Lounge.</string>
+    <string name="recovery_opening">Membuka…</string>
+    <string name="recovery_start_fresh">Mulai dari awal</string>
+    <string name="recovery_start_fresh_confirm">Ya, mulai dari awal</string>
+    <string name="recovery_settings">Setelan</string>
+    <string name="recovery_settings_stuck">Setelan TV ini tidak terbuka. Buka dari layar utama bawaan TV.</string>
+    <string name="recovery_open_home">Buka %1$s</string>
+    <string name="recovery_turn_home_on">Aktifkan lagi %1$s</string>
+    <string name="recovery_home_stuck">%1$s tidak terbuka. Di setelan TV, buka Aplikasi untuk menemukannya.</string>
+    <string name="recovery_still_wont_open">Masih tidak mau terbuka.</string>
+</resources>

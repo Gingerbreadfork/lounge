@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Kids mode</string>
+    <string name="kids_row_about">Home na may mga app lang na pinili mo, may code para lumabas</string>
+    <string name="kids_sheet_subtitle">Home na may mga app lang na pinili mo. Lumabas dito gamit ang apat na pindot ng arrow sa remote.</string>
+    <string name="kids_apps_title">Mga app</string>
+    <string name="kids_apps_none">Piliin ang puwedeng buksan ng mga bata</string>
+    <string name="kids_apps_more">%1$s at %2$d pa</string>
+    <string name="kids_code_title">Code</string>
+    <string name="kids_code_about">Apat na pindot ng arrow para lumabas sa Kids mode</string>
+    <string name="kids_code_set">Napili na</string>
+    <string name="kids_code_not_set">Hindi nakatakda</string>
+    <string name="kids_start_title">Simulan ang Kids mode</string>
+    <string name="kids_start_about">Ang mga app na iyon lang ang ipapakita ng TV na ito hanggang mailagay ang code</string>
+    <string name="kids_start_needs_apps">Pumili muna ng kahit isang app</string>
+    <string name="kids_start_needs_code">Magtakda muna ng code</string>
+    <string name="kids_lock_group">Gaano ito kasarado</string>
+    <string name="kids_lock_full">Naka-lock. Habang naka-on ang Kids mode, nananatiling sarado ang ibang app, anumang button o boses ang sumubok na buksan ang mga ito. Nananatiling bukas ang sariling Mga Setting ng TV, pati ang anumang ayaw isara ng Android, gaya ng app store nito.</string>
+    <string name="kids_lock_not_home">Hindi ang Lounge ang home screen ng TV na ito, kaya papunta ang Home button sa sariling home screen ng TV, na hindi bahagi ng Kids mode. Kayang gawing home screen ng Advanced na setup ang Lounge.</string>
+    <string name="kids_home_title">Gawing home screen ang Lounge</string>
+    <string name="kids_home_about">Para manatili sa Kids mode ang Home button</string>
+    <string name="kids_lock_soft">Hindi lubos na naka-lock. Ang mga piniling app lang ang ipinapakita ng Lounge, pero puwede pang magbukas ng iba ang isang button sa remote o ang voice assistant ng TV. Maisasara iyon kapag ikinonekta ang Advanced na setup.</string>
+    <string name="kids_power_title">Ikonekta ang Advanced na setup</string>
+    <string name="kids_power_about">Para manatiling sarado ang ibang app sa Kids mode</string>
+    <string name="kids_footnote_phone">Kayang i-on at i-off ng nakapares na telepono ang Kids mode at magtakda ng bagong code nang hindi kailangan ang luma.</string>
+    <string name="kids_footnote_inside">Hindi nakikita ng Kids mode ang loob ng isang app. Para sa ipinapakita ng app mismo, gamitin ang sariling profile pambata ng app na iyon.</string>
+    <string name="kids_footnote_settings">Abot-kamay pa rin ang sariling Mga Setting ng TV, at mare-reset doon ang Lounge. Ginawa ang Kids mode para sa maliliit na bata.</string>
+    <string name="kids_apps_sheet_title">Mga app para sa Kids mode</string>
+    <string name="kids_apps_sheet_subtitle">Ito lang ang mabubuksan ng mga bata. Lalabas lang ang mapapanood kapag bumubukas ito sa isa sa mga ito.</string>
+    <string name="kids_app_allowed">Pinapayagan</string>
+    <string name="kids_grownups">Matatanda</string>
+    <string name="kids_grownups_description">Lumabas sa Kids mode, gamit ang code</string>
+    <string name="kids_code_leave_title">Para sa matatanda lang</string>
+    <string name="kids_code_leave_body">Pindutin ang apat na arrow ng code para lumabas sa Kids mode.</string>
+    <string name="kids_code_choose_title">Pumili ng code</string>
+    <string name="kids_code_choose_body">Pumindot ng apat na arrow sa remote, gaya ng taas, taas, kaliwa, kanan.</string>
+    <string name="kids_code_again_title">Isa pa</string>
+    <string name="kids_code_again_body">Pindutin ulit ang parehong apat na arrow.</string>
+    <string name="kids_code_mismatch">Hindi nagtugma ang dalawa. Magsimula ulit.</string>
+    <string name="kids_code_saved">Nakatakda na ang code para sa Kids mode</string>
+    <string name="kids_code_wait">Masyadong maraming subok. Ang susunod ay sa loob ng %1$s.</string>
+    <string name="kids_code_forgot_hint">Nakalimutan? Pindutin ang OK.</string>
+    <string name="kids_code_progress">%1$d sa %2$d ang napindot</string>
+    <string name="kids_forgot_title">Nakalimutan ang code?</string>
+    <string name="kids_forgot_body">Puwedeng kusang matapos ang Kids mode sa loob ng 24 na oras, at mabubura ang code pagkatapos. May abisong mananatili sa screen hanggang doon. Agad na io-off ng nakapares na telepono ang Kids mode.</string>
+    <string name="kids_forgot_start">Simulan ang 24 na oras</string>
+    <string name="kids_forgot_back">Bumalik</string>
+    <string name="kids_reset_notice">Iniulat na nakalimutan ang code, kaya matatapos ang Kids mode sa %1$s, %2$s. Mapipigilan iyon kapag inilagay ang code.</string>
+    <string name="kids_reset_short">Matatapos ang Kids mode sa %1$s, %2$s</string>
+    <string name="kids_held_notice">May ilang app pang sarado mula sa Kids mode. Ikonekta ang Advanced na setup para mapalaya ang mga ito.</string>
+    <string name="kids_left">Naka-off ang Kids mode</string>
+    <string name="kids_started">Naka-on ang Kids mode. Lumabas dito gamit ang lock sa itaas.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="one">Hindi iyon ang code. %1$d subok pa.</item>
+        <item quantity="other">Hindi iyon ang code. %1$d subok pa.</item>
+    </plurals>
+</resources>

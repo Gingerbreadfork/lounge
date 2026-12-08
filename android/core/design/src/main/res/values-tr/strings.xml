@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">tr</string>
+
+    <string name="common_on">Açık</string>
+    <string name="common_off">Kapalı</string>
+    <string name="common_open">Aç</string>
+    <string name="common_show">Göster</string>
+    <string name="common_hide">Gizle</string>
+    <string name="common_hidden">Gizli</string>
+    <string name="common_cancel">İptal</string>
+    <string name="common_back">Geri</string>
+    <string name="common_done">Bitti</string>
+    <string name="common_try_again">Tekrar dene</string>
+    <string name="common_settings">Ayarlar</string>
+    <string name="common_search">Ara</string>
+    <string name="common_speak">Konuş</string>
+    <string name="common_search_by_voice">Sesle ara</string>
+    <string name="common_all_apps">Tüm uygulamalar</string>
+    <string name="common_tv_guide">TV rehberi</string>
+    <string name="common_tv_controls">TV kontrolleri</string>
+    <string name="common_notifications">Bildirimler</string>
+    <string name="common_screensaver">Ekran koruyucu</string>
+    <string name="common_power_setup">Gelişmiş kurulum</string>
+    <string name="common_phone_companion">Telefonda Lounge</string>
+
+    <string name="words_just_now">az önce</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">%1$d dakika önce</item>
+        <item quantity="other">%1$d dakika önce</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">%1$d saat önce</item>
+        <item quantity="other">%1$d saat önce</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">%1$d gün önce</item>
+        <item quantity="other">%1$d gün önce</item>
+    </plurals>
+    <string name="words_clock_am">ÖÖ %1$s</string>
+    <string name="words_clock_pm">ÖS %1$s</string>
+</resources>

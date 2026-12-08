@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">To otwiera się na ekranie aplikacji Lounge. Otwórz Lounge na telewizorze i spróbuj ponownie.</string>
+    <string name="android_platform_opened_from_behind">Lounge nie jest na ekranie telewizora, a spod innej aplikacji może otwierać rzeczy tylko jako ekran główny telewizora. Otwórz Lounge na telewizorze i spróbuj ponownie.</string>
+    <string name="android_platform_still_starting">Lounge na telewizorze jeszcze się uruchamia. Spróbuj ponownie za chwilę.</string>
+    <string name="android_platform_unknown_key">Lounge na telewizorze nie zna tego przycisku. Zaktualizuj Lounge i spróbuj ponownie.</string>
+    <string name="android_platform_keys_need_power_setup">Na wierzchu jest inna aplikacja. Połącz Konfigurację zaawansowaną na telewizorze, aby przyciski z telefonu do niej docierały.</string>
+    <string name="android_platform_busy">Telewizor obsługuje jeszcze ostatnie naciśnięcia. Spróbuj ponownie za chwilę.</string>
+    <string name="android_platform_typing_needs_lounge">Na wierzchu jest inna aplikacja, a telefon pisze tylko w Lounge. Naciśnij Home i spróbuj ponownie.</string>
+    <string name="android_platform_no_field">Najpierw otwórz Wyszukiwanie lub pole tekstowe w Lounge.</string>
+    <string name="android_platform_settings_not_saved">Telewizor nie mógł zapisać ustawień. Sprawdź, czy ma wolne miejsce, i spróbuj ponownie.</string>
+    <string name="android_platform_link_unknown">Lounge nie potrafi otworzyć tego linku</string>
+    <string name="android_platform_link_refused">Lounge nie otworzy tego linku</string>
+    <string name="android_platform_needs_notification_access">Teraz odtwarzane wymaga dostępu do powiadomień</string>
+    <string name="android_platform_not_playing">Ta aplikacja niczego nie odtwarza</string>
+    <string name="android_platform_no_player">Żaden odtwarzacz nie otworzy tego strumienia. Zainstaluj VLC lub inny odtwarzacz.</string>
+    <string name="android_platform_no_video_player">Żaden odtwarzacz wideo nie otworzy tego strumienia. Zainstaluj VLC lub inny odtwarzacz.</string>
+</resources>

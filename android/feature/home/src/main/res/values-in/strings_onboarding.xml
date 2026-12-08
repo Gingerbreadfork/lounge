@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Berikutnya</string>
+    <string name="onboarding_start">Mulai</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_look_title">Selamat datang di Lounge</string>
+    <string name="onboarding_look_body">TV Anda, ditata di sekitar yang benar-benar Anda tonton. Pertama, seperti apa tampilannya? Anda dapat mengubahnya kapan saja.</string>
+    <string name="onboarding_look_controller">Di controller, A memilih, B kembali, Y membuka opsi kartu, Start mencari, dan Select membuka Setelan.</string>
+    <string name="onboarding_access_title">Apa yang boleh dilihat Lounge?</string>
+    <string name="onboarding_access_body">Masing-masing menambahkan satu bagian layar utama. Tidak ada yang keluar dari TV ini; Anda boleh menolak yang mana pun.</string>
+    <string name="onboarding_access_power">Penyiapan lanjutan, langkah berikutnya, juga dapat mengizinkan semua ini.</string>
+    <string name="onboarding_power_title">Jadikan layar utama Anda</string>
+    <string name="onboarding_power_body_done">Selesai: menekan Home membuka Lounge. Penyiapan lanjutan juga dapat mengizinkan akses dari langkah sebelumnya, serta menyalakan TV dan mengganti inputnya.</string>
+    <string name="onboarding_power_body">Google TV tidak punya setelan untuk ini. Penyiapan lanjutan dapat melakukannya lewat Proses debug USB di TV, dan TV akan bertanya sekali: centang “Selalu izinkan”, lalu pilih Izinkan.</string>
+    <string name="onboarding_power_connect">Sambungkan Penyiapan lanjutan</string>
+    <string name="onboarding_power_connected">Tersambung</string>
+    <string name="onboarding_power_waiting">Menunggu Anda mengizinkannya…</string>
+    <string name="onboarding_power_debugging_first">Aktifkan Proses debug USB dulu</string>
+    <string name="onboarding_power_by_usb_debugging">Proses debug USB</string>
+    <string name="onboarding_power_look_at_prompt">Lihat permintaan di layar</string>
+    <string name="onboarding_power_open_developer_options">Buka Opsi developer</string>
+    <string name="onboarding_power_connecting">Menyambungkan…</string>
+    <string name="onboarding_power_asks_once">TV akan bertanya sekali</string>
+    <string name="onboarding_home_title">Jadikan Lounge layar utama</string>
+    <string name="onboarding_home_done">Selesai</string>
+    <string name="onboarding_home_working">Memproses…</string>
+    <string name="onboarding_home_failed">Gagal</string>
+    <string name="onboarding_home_do">Lakukan</string>
+    <string name="onboarding_home_connect_first">Sambungkan dulu</string>
+    <string name="onboarding_home_not_taken">Android tidak menjadikan Lounge layar utama. Coba lagi, atau di Setelan buka Layar utama default untuk cara lain.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="other">Layar utama bawaan TV ini didahulukan dari pilihan apa pun, jadi Lounge juga menonaktifkan %1$s. Tidak ada yang di-uninstal; untuk mengaktifkannya lagi, buka Penyiapan lanjutan di Setelan, dan lakukan itu sebelum Anda meng-uninstal Lounge.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s dan %2$s</string>
+    <string name="onboarding_power_home_stays">Layar utama bawaan TV tetap terpasang, jadi transmisi, tombol roda gigi, dan Panduan TV tetap berfungsi. Untuk membatalkannya, buka Penyiapan lanjutan di Setelan.</string>
+    <string name="onboarding_phone_title">Tambahkan ponsel Anda</string>
+    <string name="onboarding_phone_body_on">Pindai kode dengan kamera ponsel Anda. Ponsel menjadi remote dan keyboard, serta tempat untuk menata baris dan menginstal plugin.</string>
+    <string name="onboarding_phone_body_off">Aktifkan “Lounge di ponsel” untuk menampilkan kode yang dapat dipindai ponsel. Ponsel menjadi remote dan keyboard, serta tempat untuk menata baris dan menginstal plugin.</string>
+    <string name="onboarding_phone_footnote">Semuanya tetap di jaringan rumah Anda. Untuk melupakan ponsel nanti, buka “Lounge di ponsel” di Setelan.</string>
+    <string name="onboarding_phone_qr">Kode penyambungan</string>
+    <string name="onboarding_phone_type_code">Atau ketik kode ini</string>
+    <string name="onboarding_phone_at">di %1$s</string>
+    <string name="onboarding_done_title">Semua siap</string>
+    <string name="onboarding_done_body">Tekan Home kapan saja untuk kembali ke Sorotan. Tahan OK pada kartu untuk membuka menunya, Setelan berisi hal-hal penting, dan sisanya ada di ponsel Anda.</string>
+    <string name="onboarding_done_reach">Atas dari Sorotan menuju Cari dan Setelan.</string>
+    <string name="onboarding_done_reach_controls">Atas dari Sorotan menuju Cari, Kontrol TV, dan Setelan.</string>
+    <string name="onboarding_done_reach_guide">Atas dari Sorotan menuju Cari, Panduan TV, dan Setelan.</string>
+    <string name="onboarding_done_reach_guide_controls">Atas dari Sorotan menuju Cari, Panduan TV, Kontrol TV, dan Setelan.</string>
+    <string name="onboarding_done_back">Kembali selalu naik satu tingkat; dari baris, Kembali menuju Sorotan.</string>
+    <string name="onboarding_done_plugins">Plugin menghadirkan server media, TV siaran langsung, dan lampu di rumah. Di Setelan, buka Plugin.</string>
+</resources>

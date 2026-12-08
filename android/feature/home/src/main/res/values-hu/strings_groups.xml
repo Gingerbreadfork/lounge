@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Alkalmazáscsoportok</string>
+    <string name="groups_subtitle">Általad összeállított és elnevezett alkalmazássorok.</string>
+    <string name="groups_subtitle_app">Az OK hozzáadja egy csoporthoz vagy eltávolítja belőle: %1$s.</string>
+    <string name="groups_none">Még nincsenek csoportok. Adj nevet egynek lent, és létrejön.</string>
+    <string name="groups_new_label">Új csoport</string>
+    <string name="groups_new_hint">Adj nevet, például Gyerekek vagy Sport</string>
+    <string name="groups_added">Hozzáadva</string>
+    <string name="groups_not_added">Nincs hozzáadva</string>
+    <string name="groups_no_apps">Még nincsenek alkalmazások</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d alkalmazás</item>
+        <item quantity="other">%1$d alkalmazás</item>
+    </plurals>
+    <string name="groups_footnote">Az a csoport, amelyben van alkalmazás, egy sor a kezdőképernyőn. A Beállítások, Sorok helyen mozgathatod vagy rejtheted el.</string>
+    <string name="group_subtitle">Alkalmazások sora a kezdőképernyőn.</string>
+    <string name="group_name_label">Név</string>
+    <string name="group_apps_heading">Alkalmazások</string>
+    <string name="group_delete">A csoport törlése</string>
+    <string name="group_delete_confirm">Igen, a csoport törlése</string>
+    <string name="group_delete_subtitle">Az alkalmazásai a tévén maradnak</string>
+</resources>

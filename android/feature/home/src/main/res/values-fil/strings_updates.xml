@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Tinitingnan…</string>
+    <string name="updates_word_available">May %1$s na</string>
+    <string name="updates_word_downloading">Dina-download…</string>
+    <string name="updates_word_ready">Handa na ang %1$s</string>
+    <string name="updates_word_installing">Ini-install…</string>
+    <string name="updates_word_problem">May problema</string>
+    <string name="updates_word_up_to_date">Pinakabago na</string>
+    <string name="updates_word_manual">Mano-mano</string>
+    <string name="updates_title">Mga update</string>
+    <string name="updates_not_checked">Hindi pa natitingnan</string>
+    <string name="updates_checked_ago">Tiningnan %1$s</string>
+    <string name="updates_checked_never">Hindi pa kailanman tiningnan</string>
+    <string name="updates_press_to_check">Pindutin para tingnan ngayon</string>
+    <string name="updates_check_twice">Tingnan dalawang beses sa isang araw</string>
+    <string name="updates_get">Kunin ang Lounge %1$s</string>
+    <string name="updates_download">I-download</string>
+    <string name="updates_downloading">Dina-download ang Lounge %1$s</string>
+    <string name="updates_percent">%1$d%%</string>
+    <string name="updates_install">I-install ang Lounge %1$s</string>
+    <string name="updates_confirm">Kumpirmahin</string>
+    <string name="updates_now">Ngayon</string>
+    <string name="updates_installing">Ini-install ang Lounge %1$s…</string>
+    <string name="updates_allow_install">Payagan ang Lounge na mag-install ng mga update</string>
+    <string name="updates_install_hint">Binubuksan ng OK ang listahan ng Android: i-on doon ang Lounge, pagkatapos ay pindutin ang Bumalik</string>
+    <string name="updates_whats_new">Ano ang bago sa %1$s</string>
+    <string name="updates_how_silent">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Kusang nag-i-install ang mga update habang nasa ibang app ka, at babalik ang Lounge gaya ng dati.</string>
+    <string name="updates_how_power_setup">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Nag-i-install ng mga update ang Advanced na setup nang hindi nagtatanong, habang nasa ibang app ka.</string>
+    <string name="updates_how_confirm">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Hihilingin ng Android na kumpirmahin mo ang update na ito, at maaaring sabihin ng Play Protect na hindi pa nito kilala ang developer na ito: piliin ang Higit pang detalye, pagkatapos ay I-install pa rin. Pagkatapos nito, kusa nang mag-i-install ang mga update.</string>
+    <string name="updates_how_needs_permission">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Hindi pa pinapayagan ng Android ang Lounge na mag-install ng mga app. Para payagan ito, sa mga setting ng TV buksan ang Mga App, pagkatapos ang Espesyal na access sa app, pagkatapos ang Mag-install ng mga hindi kilalang app; o ikonekta ang Advanced na setup.</string>
+</resources>

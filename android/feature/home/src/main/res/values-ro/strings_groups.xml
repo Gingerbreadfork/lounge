@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Grupuri de aplicații</string>
+    <string name="groups_subtitle">Rânduri de aplicații pe care le alcătuiți și le denumiți.</string>
+    <string name="groups_subtitle_app">OK adaugă %1$s într-un grup sau o scoate.</string>
+    <string name="groups_none">Niciun grup încă. Denumiți unul mai jos ca să-l creați.</string>
+    <string name="groups_new_label">Grup nou</string>
+    <string name="groups_new_hint">Denumiți-l, de exemplu Copii sau Sport</string>
+    <string name="groups_added">Adăugat</string>
+    <string name="groups_not_added">Neadăugat</string>
+    <string name="groups_no_apps">Nicio aplicație încă</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d aplicație</item>
+        <item quantity="few">%1$d aplicații</item>
+        <item quantity="other">%1$d de aplicații</item>
+    </plurals>
+    <string name="groups_footnote">Un grup cu o aplicație în el este un rând pe ecranul de pornire. Setări, Rânduri îl mută sau îl ascunde.</string>
+    <string name="group_subtitle">Un rând de aplicații pe ecranul de pornire.</string>
+    <string name="group_name_label">Nume</string>
+    <string name="group_apps_heading">Aplicații</string>
+    <string name="group_delete">Ștergeți acest grup</string>
+    <string name="group_delete_confirm">Da, ștergeți acest grup</string>
+    <string name="group_delete_subtitle">Aplicațiile lui rămân pe televizor</string>
+</resources>

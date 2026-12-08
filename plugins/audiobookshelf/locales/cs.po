@@ -1,0 +1,103 @@
+# Lounge, audiobookshelf: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Add a username and password, or an API key, in the plugin's settings."
+msgstr "V nastavení pluginu doplňte uživatelské jméno a heslo, nebo klíč API."
+
+#: src/lib.rs
+msgid "Audiobookshelf rejected the username or password. Check them in the plugin's settings."
+msgstr "Audiobookshelf odmítl uživatelské jméno nebo heslo. Zkontrolujte je v nastavení pluginu."
+
+#: src/lib.rs
+msgid "Audiobookshelf didn't accept the API key. Check it in the plugin's settings, or make a new one."
+msgstr "Audiobookshelf nepřijal klíč API. Zkontrolujte ho v nastavení pluginu, nebo vytvořte nový."
+
+#: src/lib.rs
+msgid "Audiobookshelf is turning sign-ins away after too many tries. Wait a few minutes, then try again."
+msgstr "Audiobookshelf po příliš mnoha pokusech odmítá přihlášení. Počkejte pár minut a zkuste to znovu."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Audiobookshelf no longer has that. Press Refresh now on the plugin's page to bring its rows up to date."
+msgstr "Tohle už Audiobookshelf nemá. Na stránce pluginu stiskněte Obnovit nyní, aby se jeho řady aktualizovaly."
+
+#: src/lib.rs
+msgid "Continue listening and what's new on your Audiobookshelf server, played in a player app such as VLC, though your place on the server doesn't move when you listen on the TV."
+msgstr "Pokračovat v poslechu a novinky z vašeho serveru Audiobookshelf, přehrávané v aplikaci přehrávače, jako je VLC. Při poslechu na televizi se ale vaše pozice na serveru neposouvá."
+
+#: src/lib.rs
+msgid "Recently added on Audiobookshelf"
+msgstr "Nově přidané – Audiobookshelf"
+
+#: src/lib.rs
+msgid "New episodes on Audiobookshelf"
+msgstr "Nové díly – Audiobookshelf"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serveru"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:13378"
+msgstr "Například http://192.168.0.10:13378"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Uživatelské jméno"
+
+#: src/lib.rs
+msgid "Leave it empty when you use an API key instead."
+msgstr "Pokud místo toho používáte klíč API, nechte pole prázdné."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Heslo"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "Klíč API"
+
+#. "Settings" and "API Keys" are pages of Audiobookshelf's own website.
+#: src/lib.rs
+msgid "Instead of a username and password. An admin makes one in Audiobookshelf under Settings, then API Keys, and it is easiest pasted from the phone companion."
+msgstr "Místo uživatelského jména a hesla. Vytvoří ho správce v Audiobookshelfu v části Nastavení a pak Klíče API. Nejsnáze ho vložíte přes Lounge v telefonu."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serveru"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hodina"
+msgstr[1] "{n} hodiny"
+msgstr[2] "{n} hodin"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuta"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {series} is the name of a series of books and {number} this book's place in it, such as 2.
+#: src/lib.rs
+msgid "{series}, book {number}"
+msgstr "{series}, kniha {number}"

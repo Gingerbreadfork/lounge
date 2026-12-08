@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Atrament</string>
+    <string name="shader_styles_ink_description">Światło przenikające atrament w wodzie</string>
+    <string name="shader_styles_current_name">Nurt</string>
+    <string name="shader_styles_current_description">Powolna woda zawijająca się pod jednym światłem</string>
+    <string name="shader_styles_rain_name">Deszcz</string>
+    <string name="shader_styles_rain_description">Okno nocą, krople spływające po szybie</string>
+    <string name="shader_styles_smoke_name">Dym</string>
+    <string name="shader_styles_smoke_description">Smugi wznoszące się i rzednące w górze</string>
+    <string name="shader_styles_embers_name">Żar</string>
+    <string name="shader_styles_embers_description">Iskry unoszące się z dogasającego ogniska</string>
+    <string name="shader_styles_shallows_name">Płycizna</string>
+    <string name="shader_styles_shallows_description">Światło na dnie basenu</string>
+    <string name="shader_styles_lava_name">Lawa</string>
+    <string name="shader_styles_lava_description">Lampa z lawą, powoli</string>
+    <string name="shader_styles_aurora_name">Zorza</string>
+    <string name="shader_styles_aurora_description">Zorza polarna nad wzgórzami</string>
+    <string name="shader_styles_silk_name">Jedwab</string>
+    <string name="shader_styles_silk_description">Fałdy satyny obracające się pod lampą</string>
+    <string name="shader_styles_curtain_name">Kurtyna</string>
+    <string name="shader_styles_curtain_description">Kurtyna przed spektaklem, oświetlona z rampy</string>
+    <string name="shader_styles_moonpath_name">Księżycowa ścieżka</string>
+    <string name="shader_styles_moonpath_description">Morze nocą i droga, którą kładzie na nim księżyc</string>
+    <string name="shader_styles_city_name">Miasto</string>
+    <string name="shader_styles_city_description">Miasto nocą, nieostre za szybą</string>
+    <string name="shader_styles_record_name">Płyta</string>
+    <string name="shader_styles_record_description">Płyta winylowa kręcąca się pod lampą</string>
+    <string name="shader_styles_eclipse_name">Zaćmienie</string>
+    <string name="shader_styles_eclipse_description">Słońce za księżycem i lśniący na krawędzi rąbek</string>
+    <string name="shader_styles_gravity_name">Grawitacja</string>
+    <string name="shader_styles_gravity_description">Czarna dziura i światło zakrzywione wokół niej</string>
+    <string name="shader_styles_orbit_name">Orbita</string>
+    <string name="shader_styles_orbit_description">Świt widziany z orbity nad światłami nocnej strony</string>
+    <string name="shader_styles_tide_name">Przypływ</string>
+    <string name="shader_styles_tide_description">Nocny przypływ, świecący tam, gdzie łamią się fale</string>
+    <string name="shader_styles_lanterns_name">Lampiony</string>
+    <string name="shader_styles_lanterns_description">Papierowe lampiony puszczone nad jeziorem</string>
+    <string name="shader_styles_snow_name">Śnieg</string>
+    <string name="shader_styles_snow_description">Uliczka z latarniami w padającym śniegu</string>
+    <string name="shader_styles_local_description">Z folderu wygaszaczy tego telewizora</string>
+    <string name="shader_styles_local_origin">Ten telewizor</string>
+</resources>

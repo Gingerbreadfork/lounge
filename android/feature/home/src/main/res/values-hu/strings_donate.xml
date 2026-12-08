@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">A Lounge támogatása</string>
+    <string name="donate_headline">Nincs reklám. Nincs követés. Nincs ára.</string>
+    <string name="donate_one_thing">Ez az egyetlen, amit a Lounge kér.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">%1$d hete használod a Lounge-ot ezen a tévén.</item>
+        <item quantity="other">%1$d hete használod a Lounge-ot ezen a tévén.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">%1$d hónapja használod a Lounge-ot ezen a tévén.</item>
+        <item quantity="other">%1$d hónapja használod a Lounge-ot ezen a tévén.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Több mint egy éve használod a Lounge-ot ezen a tévén.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Több mint %1$d éve használod a Lounge-ot ezen a tévén.</item>
+        <item quantity="other">Több mint %1$d éve használod a Lounge-ot ezen a tévén.</item>
+    </plurals>
+    <string name="donate_ask">Ha kiérdemelte a helyét, adj annyit, amennyit ér neked. Már egy kávé ára is életben tartja, és bármennyi segít.</string>
+    <string name="donate_how">A telefonodról körülbelül egy perc, és az egész összeg egyenesen a készítőjéhez kerül. A Lounge ugyanolyan marad, akár adsz, akár nem.</string>
+    <string name="donate_thank_you">Köszönöm:</string>
+    <string name="donate_point_camera">Irányítsd ide a telefonod kameráját</string>
+    <string name="donate_give_with">Fizetés módja</string>
+    <string name="donate_note_paypal">Olvasd be a telefonod kamerájával.\nAz összeget te választod.</string>
+    <string name="donate_note_coin">Olvasd be egy tárcával.\nErre a címre csak %1$s küldhető.</string>
+    <string name="donate_code_description">Kód adományozáshoz (%1$s), címzett: %2$s</string>
+</resources>

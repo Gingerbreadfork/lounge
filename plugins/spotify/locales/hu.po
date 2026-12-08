@@ -1,0 +1,204 @@
+# Lounge, spotify: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "A Spotify szünetet kér a kérések között. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Elfogyott az alkalmazás napi Spotify-kerete. Holnap újra lesz."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "A Spotify már nem fogadja el ezt a bejelentkezést. Nyomd meg a „Frissítés most” gombot az újbóli bejelentkezéshez."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "A Spotify szerint ez a bejelentkezés nem terjed ki arra, amit a bővítmény olvas. Nyomd meg a „Frissítés most” gombot az újbóli bejelentkezéshez."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Nemrég játszott tartalmak, a lejátszási listáid, mentett albumaid és podcastjaid a Spotify-fiókodból, vagy bármilyen beillesztett Spotify-link, a Spotifyban megnyitva."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Nemrég játszott – Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Lejátszási listáid – Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Mentett albumok – Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Podcastjaid – Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Válogatásod – Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Spotify-linkek"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Lejátszási listák, albumok, előadók vagy podcastok, amelyek a kezdőképernyőn maradnak, soronként egy megosztási link. Nem kell hozzá fiók. A Spotifyban a „Megosztás”, „Link másolása” ad egyet."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Spotify Client ID"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Hogy a saját hallgatásaid, lejátszási listáid, albumaid és podcastjaid is megjelenjenek, hozz létre egy alkalmazást a Spotifynál, és illeszd be ide a Client ID-ját. A developer.spotify.com/dashboard oldalon, Premium-fiókkal bejelentkezve hozz létre egy alkalmazást: jelöld be a „Web API” lehetőséget, és redirect URI-ként pontosan ezt add meg: {redirect}. Ha egy másik fiók is hallgatni fog, add hozzá a „User Management” alatt. A bejelentkezési link ezután itt és a tévén jelenik meg."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Bejelentkezési cím"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "Illeszd be annak az oldalnak a teljes címét, ahová a Spotify a bejelentkezés után küld. Miután a bejelentkezési oldalon jóváhagytad, a böngésző egy elérhetetlen oldalra kerül; ez így van rendjén, másold ki a címét a címsorból."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "„Nemrég játszott” sor"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "„Lejátszási listák” sor"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "„Mentett albumok” sor"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "„Podcastok” sor"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "A követett podcastok."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Még nincs mit mutatni. Illessz be néhány Spotify-linket, vagy egy Client ID-t a fiókodhoz, a bővítmény beállításaiban."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "Jóváhagyás után másold az elérhetetlen oldal teljes címét a „Bejelentkezési cím” beállításba."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Jelentkezz be a telefonodon: a „Lounge a telefonon” oldalon nyisd meg a „Bővítmények”, majd a „Spotify” részt, és koppints az ott lévő linkre, vagy nyisd meg ezt: {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "A Spotify hat hónap után minden bejelentkezést lezár, ezért ideje újra bejelentkezni."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "A bejelentkezést elutasították a telefonon."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Nem sikerült megújítani a Spotify-bejelentkezést. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "A Spotify nem ismeri ezt a Client ID-t. Vesd össze az alkalmazással a fejlesztői irányítópulton."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "Az alkalmazás redirect URI-jának pontosan ennek kell lennie: {redirect}. Állítsd be az alkalmazás irányítópultján, majd jelentkezz be újra."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Ez a bejelentkezés egy korábbi linkről érkezett."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Ez a bejelentkezési cím nem működött; egy kód csak néhány percig és csak egyszer érvényes."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "A Spotify nem ismeri ezt a Client ID-t. Ellenőrizd a bővítmény beállításaiban."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "A Spotify-alkalmazás fejlesztői módban van, és ez a fiók nincs a listáján. Add hozzá a fiókot az alkalmazás irányítópultján a „User Management” alatt."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "A Spotify megköveteli, hogy az alkalmazást létrehozó fiók Premium legyen. Hozd létre az alkalmazást Premium-fiókkal, majd illeszd be a Client ID-ját a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "A Spotify elutasította a kérést. Ellenőrizd az alkalmazást a fejlesztői irányítópulton."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Előadó"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Kedvelt dalok"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} dal"
+msgstr[1] "{n} dal"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} dal"
+msgstr[1] "{owner}, {n} dal"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Lejátszási lista"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} rész"
+msgstr[1] "{n} rész"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Album"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Rész"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Dal"

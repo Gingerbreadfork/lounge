@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Lounge to zatím nemůže zobrazit přes jinou aplikaci. Na televizi otevřete Nastavení, pak Pokročilé nastavení, a spusťte „Zobrazovat vyskakovací okna přes jiné aplikace“.</string>
+</resources>

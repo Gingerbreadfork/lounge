@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="top_bar_now_playing">Se redă acum, %1$s</string>
+    <string name="top_bar_no_connection">Fără conexiune</string>
+    <string name="top_bar_vpn">VPN</string>
+    <string name="top_bar_vpn_description">Conectat printr-un VPN</string>
+    <string name="top_bar_sound_through">Sunet prin %1$s</string>
+</resources>

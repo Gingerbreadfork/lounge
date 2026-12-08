@@ -1,0 +1,28 @@
+# Lounge, sample: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Sample library"
+msgstr "Ukázková knihovna"
+
+#: src/lib.rs
+msgid "Eighteen public-domain films with their posters, to see Lounge with something on it."
+msgstr "Osmnáct volných filmů s plakáty, abyste viděli Lounge s nějakým obsahem."
+
+#: src/lib.rs
+msgid "Films in the sample library"
+msgstr "Filmy v ukázkové knihovně"
+
+#. the name of a screensaver that draws a film projector's beam.
+#: src/lib.rs
+msgid "Projector"
+msgstr "Promítačka"
+
+#: src/lib.rs
+msgid "Smoke in the beam, from the back row"
+msgstr "Kouř ve světle projektoru, ze zadní řady"

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">Načítání TV programu</string>
+    <string name="guide_no_channels">Zatím žádné kanály</string>
+    <plurals name="guide_channels_at">
+        <item quantity="one">%1$d kanál, %2$s</item>
+        <item quantity="few">%1$d kanály, %2$s</item>
+        <item quantity="many">%1$d kanálů, %2$s</item>
+        <item quantity="other">%1$d kanálů, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">Kanály se tu ukážou, jakmile nějaká TV aplikace nebo plugin uvede, co se vysílá.</string>
+    <string name="guide_no_programme">Žádné informace o pořadu</string>
+    <string name="guide_watch">Sledovat</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Právě běží, do %1$s</string>
+    <string name="guide_from_to">%1$s až %2$s</string>
+</resources>

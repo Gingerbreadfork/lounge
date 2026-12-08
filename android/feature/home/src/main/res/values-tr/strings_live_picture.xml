@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Beklemede. Devam etmek için OK tuşuna basın.</string>
+    <string name="live_picture_stopped">Görüntü kesildi. Hâlâ deneniyor.</string>
+    <string name="live_picture_not_arriving">Görüntü gelmiyor. Hâlâ deneniyor.</string>
+    <string name="live_picture_waiting">Bir saniye</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Ana ekran sıraları</string>
+    <string name="rows_sheet_subtitle">OK bir sırayı gösterir veya gizler. Taşımak için OK tuşunu basılı tutun, Yukarı ve Aşağı ile kaydırın, OK veya Geri ile bırakın.</string>
+    <string name="rows_sheet_loading">Yükleniyor…</string>
+    <string name="rows_sheet_moving">Taşınıyor</string>
+    <string name="rows_sheet_shown">Gösteriliyor</string>
+    <string name="rows_sheet_empty">Boş</string>
+    <string name="rows_sheet_reset">Sıraları olağan düzenine getir</string>
+    <string name="rows_sheet_reset_confirm">Evet, geri getir</string>
+    <string name="rows_sheet_reset_keeps">Gizlediklerinizi korur</string>
+    <string name="rows_sheet_reset_done">Tamam. Gizledikleriniz gizli kalır.</string>
+    <string name="rows_sheet_hidden_group">Tüm sıralardan gizlenenler</string>
+    <string name="rows_sheet_hidden_none">Gizli bir şey yok. Herhangi bir kutucukta OK tuşunu basılı tutun ve “Gizle” seçeneğini belirleyin.</string>
+    <string name="rows_sheet_continue_group">İzlemeye devam et kaynakları</string>
+    <string name="rows_sheet_continue_none">Henüz devam edilecek bir şey yok. Uygulamalar ve eklentiler bir şey getirdiğinde burada listelenir.</string>
+    <string name="rows_sheet_source_nothing">Şu an devam edilecek bir şey yok</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d içerik</item>
+        <item quantity="other">%1$d içerik</item>
+    </plurals>
+    <string name="rows_sheet_footnote">İçi boş bir sıra, gösterecek bir şeyi olana kadar ekranda görünmez.</string>
+    <string name="rows_sheet_footnote_channels">Uygulamaların yayımladığı sıralar Ayarlar\'da “Uygulama kanalları” altından açılır.</string>
+</resources>

@@ -1,0 +1,204 @@
+# Lounge, spotify: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Humihingi ang Spotify ng pahinga sa pagitan ng mga request. Susubukan ulit ito sa susunod na refresh."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Ubos na ang pang-araw-araw na allowance ng Spotify para sa app na ito. Babalik ito bukas."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Hindi na tinatanggap ng Spotify ang pag-sign in na ito. Pindutin ang I-refresh ngayon para mag-sign in ulit."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Sabi ng Spotify, hindi saklaw ng pag-sign in na ito ang binabasa ng plugin. Pindutin ang I-refresh ngayon para mag-sign in ulit."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Mga kamakailang pinakinggan, iyong mga playlist, mga naka-save na album at mga podcast mula sa iyong Spotify account, o anumang Spotify link na i-paste mo, binubuksan sa Spotify."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Kamakailang pinakinggan sa Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Iyong mga playlist sa Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Mga naka-save na album sa Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Iyong mga podcast sa Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Iyong mga pinili sa Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Mga Spotify link"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Mga playlist, album, artist o podcast na mananatili sa home screen, isang share link bawat linya. Hindi kailangan ng account. Makakakuha ka ng isa sa Ibahagi, Kopyahin ang link sa Spotify."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Spotify Client ID"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Para ipakita ang sarili mong pinapakinggan, mga playlist, album at podcast, gumawa ng app sa Spotify at i-paste dito ang Client ID nito. Sa developer.spotify.com/dashboard, naka-sign in gamit ang Premium account, gumawa ng app: lagyan ng tsek ang Web API at ibigay ang redirect URI na {redirect}, nang eksakto. Kung ibang account ang makikinig, idagdag ito sa User Management. Lalabas na rito at sa TV ang link sa pag-sign in."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Address sa pag-sign in"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "I-paste ang buong address ng page na pinupuntahan mo mula sa Spotify pagkatapos mong mag-sign in. Pagkatapos mong pumayag sa page ng pag-sign in, pupunta ang browser sa page na hindi maabot; inaasahan iyon, kaya kopyahin ang address nito mula sa address bar."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "Hilera ng kamakailang pinakinggan"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Hilera ng mga playlist"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "Hilera ng mga naka-save na album"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "Hilera ng mga podcast"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "Ang mga palabas na fina-follow mo."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Wala pang maipapakita. Mag-paste ng ilang Spotify link, o Client ID para sa iyong account, sa mga setting ng plugin."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "Pagkatapos mong pumayag, kopyahin ang buong address ng page na hindi maabot papunta sa setting na Address sa pag-sign in."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Mag-sign in sa iyong telepono: sa Lounge sa telepono, buksan ang Mga plugin, pagkatapos ay ang Spotify, at i-tap ang link doon, o buksan ang {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Tinatapos ng Spotify ang bawat pag-sign in pagkalipas ng anim na buwan, kaya oras na para mag-sign in ulit."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "Tinanggihan ang pag-sign in sa telepono."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Hindi ma-renew ang pag-sign in sa Spotify. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Hindi kilala ng Spotify ang Client ID na ito. Ihambing ito sa app sa developer dashboard."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "Dapat {redirect} mismo ang redirect URI ng app. Itakda ito sa dashboard ng app, pagkatapos ay mag-sign in ulit."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Galing sa naunang link ang pag-sign in na iyon."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Hindi gumana ang address sa pag-sign in na iyon; gumagana ang code nang ilang minuto at isang beses lang."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Hindi kilala ng Spotify ang Client ID na ito. Tingnan ito sa mga setting ng plugin."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "Nasa development mode ang app sa Spotify at wala sa listahan nito ang account na ito. Idagdag ang account sa User Management sa dashboard ng app."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Kailangan ng Spotify na may Premium ang account na gumawa ng app. Gawin ang app gamit ang Premium account, pagkatapos ay i-paste ang Client ID nito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Tinanggihan ng Spotify ang request. Tingnan ang app sa developer dashboard."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Artist"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Mga Ni-like na Kanta"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} kanta"
+msgstr[1] "{n} kanta"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} kanta"
+msgstr[1] "{owner}, {n} kanta"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Playlist"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} episode"
+msgstr[1] "{n} episode"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Album"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Episode"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Kanta"

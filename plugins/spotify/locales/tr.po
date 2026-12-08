@@ -1,0 +1,204 @@
+# Lounge, spotify: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Spotify istekler arasında ara verilmesini istiyor. Bir sonraki yenilemede tekrar denenecek."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Spotify'ın bu uygulama için günlük kotası doldu. Yarın yenilenir."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Spotify bu oturumu artık kabul etmiyor. Tekrar oturum açmak için “Şimdi yenile” düğmesine basın."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Spotify'a göre bu oturum, eklentinin okuduklarını kapsamıyor. Tekrar oturum açmak için “Şimdi yenile” düğmesine basın."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Spotify hesabınızdan son çalınanlar, çalma listeleriniz, kaydedilen albümler ve podcast'ler ya da yapıştırdığınız Spotify bağlantıları; Spotify'da açılır."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Son çalınanlar (Spotify)"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Çalma listeleriniz (Spotify)"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Kaydedilen albümler (Spotify)"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Podcast'leriniz (Spotify)"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Seçtikleriniz (Spotify)"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Spotify bağlantıları"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Ana ekranda kalacak çalma listeleri, albümler, sanatçılar veya podcast'ler; her satıra bir paylaşım bağlantısı. Hesap gerekmez. Spotify'da “Paylaş”, “Bağlantıyı kopyala” ile bir bağlantı alabilirsiniz."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Spotify istemci kimliği"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Kendi dinlediklerinizi, çalma listelerinizi, albümlerinizi ve podcast'lerinizi göstermek için Spotify'da bir uygulama oluşturup istemci kimliğini buraya yapıştırın. developer.spotify.com/dashboard adresinde Premium hesapla oturum açıp bir uygulama oluşturun: “Web API” seçeneğini işaretleyin ve yönlendirme URI'si olarak tam olarak {redirect} girin. Başka bir hesap dinleyecekse onu “User Management” bölümüne ekleyin. Oturum açma bağlantısı ardından burada ve TV'de görünür."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Oturum açma adresi"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "Oturum açtıktan sonra Spotify'ın sizi gönderdiği sayfanın adresinin tamamını yapıştırın. Oturum açma sayfasında onay verdikten sonra tarayıcı ulaşılamayan bir sayfaya gider; bu beklenen bir durumdur, adresini adres çubuğundan kopyalayın."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "Son çalınanlar sırası"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Çalma listeleri sırası"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "Kaydedilen albümler sırası"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "Podcast'ler sırası"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "Takip ettiğiniz podcast'ler."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Henüz gösterilecek bir şey yok. Eklenti ayarlarına birkaç Spotify bağlantısı ya da hesabınız için bir istemci kimliği yapıştırın."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "Onay verdikten sonra, ulaşılamayan sayfanın adresinin tamamını “Oturum açma adresi” ayarına kopyalayın."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Telefonunuzda oturum açın: Telefonda Lounge'da “Eklentiler”, ardından “Spotify” bölümünü açıp oradaki bağlantıya dokunun ya da şu adresi açın: {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Spotify her oturumu altı ay sonra sonlandırır, bu yüzden tekrar oturum açmanız gerekiyor."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "Oturum açma telefonda reddedildi."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Spotify oturumu yenilenemedi. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Spotify bu istemci kimliğini tanımıyor. Geliştirici panelindeki uygulamayla karşılaştırın."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "Uygulamanın yönlendirme URI'si tam olarak {redirect} olmalı. Uygulamanın panelinden ayarlayın, sonra tekrar oturum açın."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Bu oturum açma daha eski bir bağlantıdan geldi."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Bu oturum açma adresi çalışmadı; bir kod yalnızca birkaç dakika ve bir kez geçerlidir."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Spotify bu istemci kimliğini tanımıyor. Eklenti ayarlarından kontrol edin."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "Spotify uygulaması geliştirme modunda ve bu hesap listesinde yok. Hesabı uygulamanın panelinde “User Management” bölümüne ekleyin."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Spotify, uygulamayı oluşturan hesabın Premium olmasını istiyor. Uygulamayı bir Premium hesapla oluşturun, sonra istemci kimliğini eklenti ayarlarına yapıştırın."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Spotify isteği reddetti. Geliştirici panelindeki uygulamayı kontrol edin."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Sanatçı"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Beğenilen Şarkılar"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} şarkı"
+msgstr[1] "{n} şarkı"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} şarkı"
+msgstr[1] "{owner}, {n} şarkı"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Çalma listesi"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} bölüm"
+msgstr[1] "{n} bölüm"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Albüm"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Bölüm"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Şarkı"

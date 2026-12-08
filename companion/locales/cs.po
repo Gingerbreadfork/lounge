@@ -1,0 +1,2003 @@
+# Lounge, phone: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Domů"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Ovladač"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Rozvržení"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Pluginy"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Další"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Sekce"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "Odpočívá. Klepnutím pokračujte."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "Obraz přestal přicházet. Zkouší se to dál."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "Obraz nepřichází. Zkouší se to dál."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "Okamžik"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "{title} je na televizi"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "Na televizi"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "Zavřeno na televizi"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Oznámení"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "Co vám chtějí říct aplikace v televizi."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "Televize nezobrazuje oznámení. Zapněte je v Nastavení na televizi."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "Na televizi není nic ke čtení."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "Zavřít {title}"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "Zavřít vše"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "Televize neodpovídá. Zkontrolujte, že je zapnutá, a otevřete to znovu."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "Načítání z televize…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Zpět"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "Televize to nemohla z pluginu načíst. Zavřete to a zkuste to znovu."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, méně"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, více"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "Načítání z televize…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "{name} je teď {place}. z {count}"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "Přetažením přesunete {name}, nebo použijte šipky"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "Posunout {name} nahoru"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "Posunout {name} dolů"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Odepnuto z Pódia"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Připnuto na Pódium"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Odepnuto z řady Vaše aplikace"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Připnuto na začátek řady Vaše aplikace"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Skryto ve všech řadách"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "Vše ze zdroje {source} je skryté"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Už se znovu nezobrazí"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "Řada „{row}“ je skrytá"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Teď se jmenuje {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Má zase svůj vlastní název"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Už nezobrazovat"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Stisknout"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "Otevřít na televizi"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Název v aplikaci Lounge"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Uložit"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "Použít {name}"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Přejmenovat"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Vlastní název v aplikaci Lounge"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "Skrýt vše ze zdroje {source}"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Odesílání…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Odesláno"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Nepodařilo se"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "Ovládání TV"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "Zapněte nebo vypněte televizi a přepněte vstup."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "Hlasitost a přehrávání najdete na ovladači a fungují i bez toho."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Lounge žádá televizi přes kabel HDMI; co udělá, rozhodne televize."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "Lounge v televizi neodpovídá. Zkontrolujte, že je televize zapnutá a tento telefon je ve stejné Wi-Fi."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "Televize odpovídala příliš dlouho. Zkontrolujte, že je zapnutá, a zkuste to znovu."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Nejdřív tento telefon spárujte s televizí."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "To je příliš mnoho najednou, aby se to dalo poslat do televize."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "Aplikace Lounge v televizi narazila na problém. Za chvíli to zkuste znovu."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "Televize to nemohla provést. Zkuste to znovu."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Nepodařilo se. Zkuste to znovu."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "Zdrojový kód"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Nahlásit problém"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Co je nového"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "Gingerbreadfork na X"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "Otevřeno na televizi"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Spárováno: {device}"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Připojeno"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Opětovné připojování…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Připojování…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "Televize tento telefon zapomněla. Pokračujte tak, že ho znovu spárujete."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "Na televizi se otevírá {title}"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "Připnout na začátek řady Vaše aplikace"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "Zůstane před nedávnými aplikacemi"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "Odepnout z řady Vaše aplikace"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Bude se zase řídit tím, co otevíráte"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "Připnout na Pódium"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "Zůstane mezi velkými obrázky nahoře"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "Odepnout z Pódia"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "Jeho místo zaujme to, co sledujete"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "Skrýt {title}"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Zmizí ze všech řad, dokud ho nezobrazíte"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Zmizí z řady Pokračovat ve sledování, dokud ho nezobrazíte"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "Skrýt tuto řadu"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Vrátíte ji na kartě Rozvržení"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Upravit"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "Vlastní nastavení, tady v telefonu"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} a {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "méně než minuta"
+
+#: src/lib/words.ts
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuta"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+#: src/lib/words.ts
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hodina"
+msgstr[1] "{n} hodiny"
+msgstr[2] "{n} hodin"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} hodina {minutes}"
+msgstr[1] "{n} hodiny {minutes}"
+msgstr[2] "{n} hodin {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} den"
+msgstr[1] "{n} dny"
+msgstr[2] "{n} dní"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "právě teď"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "před {n} minutou"
+msgstr[1] "před {n} minutami"
+msgstr[2] "před {n} minutami"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "před {n} hodinou"
+msgstr[1] "před {n} hodinami"
+msgstr[2] "před {n} hodinami"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "před {n} dnem"
+msgstr[1] "před {n} dny"
+msgstr[2] "před {n} dny"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Všechny aplikace"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "Vaše televize"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Najít aplikaci"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "Otevřít {title} na televizi"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "Žádná aplikace se nejmenuje „{query}“."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "Televize zatím nemá žádné aplikace k otevření."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "Televize neodpovídá, takže zatím nejde vypsat její aplikace."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Načítání aplikací z televize…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "zapnuto"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "vypnuto"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "živě"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "připnuto na Pódium"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "připnuto"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "Co běží"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "{n} oznámení na televizi"
+msgstr[1] "{n} oznámení na televizi"
+msgstr[2] "{n} oznámení na televizi"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "Oznámení na televizi"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Sdíleno s aplikací Lounge"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Teď ne"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Předchozí"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "Pozastavit"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "Přehrát"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Další"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "{action} na televizi"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Podržením dlaždice ji připnete na Pódium nebo na začátek řady Vaše aplikace, případně ji skryjete."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Pódium"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "Živě"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "Otevřít libovolnou aplikaci na televizi"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "Čekání na televizi…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Nejdřív níže vyberte alespoň jednu aplikaci."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Nejdřív níže nastavte kód, aby šlo dětský režim na televizi opustit."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Dětský režim je vypnutý"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Dětský režim je zapnutý"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Dětský režim potřebuje alespoň jednu aplikaci. Nejdřív ho vypněte."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Kód je nastavený"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Dětský režim"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Zapnuto. Televize zobrazuje jen aplikace, které jste povolili."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Vypnuto. Po zapnutí bude televize zobrazovat jen aplikace, které jste povolili."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "Někdo televizi oznámil, že kód je zapomenutý. Dětský režim skončí sám: {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Dětský režim zůstává zapnutý"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Nechat dětský režim zapnutý"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Aplikace, které děti smějí otevřít"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Vše ostatní v dětském režimu na televizi nebude. Co se dá sledovat, se zobrazí, jen když se to otevře v jedné z nich."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Kód"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Dětský režim se na ovladači ukončí čtyřmi stisky šipek. Zapomněli jste ho? Nastavte tady nový."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Dětský režim se na ovladači ukončí čtyřmi stisky šipek. Zatím není nastavený žádný kód."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "Vybráno {n} z {of}"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Nahoru"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Doleva"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Doprava"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Dolů"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Uložit kód"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Začít znovu"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Nastavit nový kód"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Nastavit kód"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Dětský režim nevidí dovnitř aplikací. Na to, co zobrazuje samotná aplikace, použijte její vlastní dětský profil."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "Dotazování televize…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "Uloženo do televize"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Pořadí řad změněno"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "Řada „{name}“ je na televizi skrytá"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "Řady jsou zase v obvyklém pořadí"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Pořadí v řadě Vaše aplikace změněno"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "Aplikace {app} připnuta na začátek řady Vaše aplikace"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "Aplikace {app} odepnuta z řady Vaše aplikace"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "Řada Vaše aplikace zobrazuje jen připnuté aplikace"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Řada Vaše aplikace zobrazuje {n} nedávnou aplikaci"
+msgstr[1] "Řada Vaše aplikace zobrazuje {n} nedávné aplikace"
+msgstr[2] "Řada Vaše aplikace zobrazuje {n} nedávných aplikací"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "Skupina {group} je vytvořená. Teď vyberte její aplikace."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Přejmenováno na {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "Aplikace {app} přidána do skupiny {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "Aplikace {app} odebrána ze skupiny {group}"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Pořadí ve skupině změněno"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "Skupina {group} smazána"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "Zdroj {source} je zase v řadě Pokračovat ve sledování"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "Zdroj {source} skrytý v řadě Pokračovat ve sledování"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "„{name}“ je zase na televizi"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Teď není v čem pokračovat"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} titul"
+msgstr[1] "{n} tituly"
+msgstr[2] "{n} titulů"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Skryto, teď není v čem pokračovat"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Skryto, {n} titul"
+msgstr[1] "Skryto, {n} tituly"
+msgstr[2] "Skryto, {n} titulů"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Domovská obrazovka"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Ukládání…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Řady shora dolů"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "{n} skrytá"
+msgstr[1] "{n} skryté"
+msgstr[2] "{n} skrytých"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Vše zobrazeno"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "Pořadí změníte přetažením za tečky. Prázdná řada se na obrazovce neukáže, dokud nebude mít co zobrazit."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Skryto, {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Skryto"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "Zobrazit {title}"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "Vrátit řady do obvyklého pořadí"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Co jste skryli, zůstane skryté."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "Na Pódiu"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "Připnuté zůstává mezi velkými obrázky nahoře. Podržte dlaždici na stránce Co běží a zvolte „{choice}“."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "Odepnout"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Vaše aplikace"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "Připnuté aplikace zůstávají vpředu v tomto pořadí a po nich následují naposledy otevřené. Vše ostatní najdete na televizi ve Všech aplikacích, kde aplikaci připnete podržením OK."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Nedávné aplikace za připnutými"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Jen připnuté"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} nedávná"
+msgstr[1] "{n} nedávné"
+msgstr[2] "{n} nedávných"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Připnuto"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Najít aplikaci k připnutí"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "Připnout"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "Žádná aplikace „{query}“."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Skupiny aplikací"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "Skupina je řada aplikací na televizi pod názvem, který jí dáte, třeba Děti nebo Sport. Přetáhněte ji na místo mezi řadami nahoře na této stránce."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Zatím žádné aplikace"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} aplikace"
+msgstr[1] "{n} aplikace"
+msgstr[2] "{n} aplikací"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Hotovo"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "Upravit"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Název"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Odebrat"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Přidat"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "Smazat tuto skupinu"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Ano, smazat tuto skupinu"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Její aplikace na televizi zůstanou."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Pojmenujte novou skupinu"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Vytvořit"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Skryto ve všech řadách"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Nic není skryté. Podržte dlaždici na stránce Co běží nebo OK na televizi a zvolte Skrýt."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Zobrazit"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "Zdroje řady Pokračovat ve sledování"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Zatím není v čem pokračovat. Aplikace a pluginy se tu objeví, jakmile něco přinesou."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Zobrazuje se vše, pokud to tady neskryjete, nebo pokud nepodržíte dlaždici a neskryjete vše z její aplikace."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Načítání rozvržení…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Klíč odstraněn. Teď už nic nemůže zobrazovat vyskakovací okna."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "Někdo je u dveří"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Zkopírováno"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Kopírování se nepodařilo. Zkopírujte text tak, že ho podržíte."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Rozvržení a nastavení televize obnoveno"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "Televize tento telefon zapomněla"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "Zapomenuto: {name}"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "Adresa {coin} zkopírována"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Kopírování se nepodařilo. Zkopírujte adresu tak, že ji podržíte."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} kB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Lounge {version} v této televizi."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "Lounge {version} na zařízení {model}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "Nainstalováno {installed}, zapnuto {on}"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Věci, o kterých Lounge ví"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Poslední sestavení trvalo"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Poslední změna přišla"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "nikdy"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Uložená data"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Čekající úlohy"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "žádné"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Zodpovězené požadavky"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Běží"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Verze domovské obrazovky"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Třída zařízení"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "Nastavení televize"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "Motiv, velikosti a přepínače z Nastavení na televizi"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Na televizi jen vámi vybrané aplikace, zapínané a vypínané odsud"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Dát vědět domácnosti"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Dejte službě Home Assistant vědět, když se něco přehrává, pozastaví nebo televize usne"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Zálohovat"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Vaše rozvržení, skryté položky, připnuté položky, nastavení pluginů a motiv, pozadí a zvuky televize v jednom souboru JSON. Hesla a soukromé adresy se neukládají."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "Stáhnout zálohu"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Obnovování…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "Obnovit {file}"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Ano, nahradit rozvržení a nastavení televize"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "Obnovit ze souboru"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "Obnovení nahradí řady, připnuté a skryté položky televize těmi ze souboru a také motiv, pozadí a zvuky, pokud je soubor obsahuje."
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Spárované telefony"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Tento telefon"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Naposledy {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Zapomenout"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Ano, zapomenout"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Vyskakovací okna z domácnosti"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Home Assistant nebo cokoli jiného ve vaší domácnosti, co umí zavolat adresu, může na televizi zobrazit vyskakovací okno, třeba obraz z kamery, když někdo zazvoní u dveří. Potřebuje k tomu klíč vytvořený tady, který mu dovolí zobrazovat vyskakovací okna a nic jiného."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Tento klíč se zobrazí jen jednou. Vložte tohle do souboru configuration.yaml v Home Assistant a pak Home Assistant restartujte."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Kopírovat"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Pak tohle přidejte do akcí automatizace, která se spustí při zazvonění, a místo zdejších údajů doplňte adresu svého serveru Home Assistant a svou kameru."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Odesláno. Podívejte se na televizi."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Poslat zkušební vyskakovací okno"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Vytvořit nový klíč"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Ano, starý klíč přestane fungovat"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "Odstranit klíč"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Ano, odstranit"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Vytvořit klíč"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Pro pohyb, dveře a další senzory existuje blueprint: když je příkaz výše na místě, Home Assistant se zeptá na senzory, text vyskakovacího okna a kameru a automatizaci vytvoří sám."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "Importovat blueprint"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "Vyskakovací okno se zobrazí přes cokoli, co běží na televizi, jakmile Pokročilé nastavení na televizi provede krok „Zobrazovat vyskakovací okna přes jiné aplikace“. Do té doby se zobrazuje jen na domovské obrazovce."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Diagnostika"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "aktualizuje se každých 5 sekund"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "Podpořit Lounge"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Bez reklam. Bez sledování. Zdarma."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Tohle je jediné, o co Lounge žádá."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "Pokud si Lounge místo ve vaší televizi zasloužil, dejte, kolik vám stálo za to. I cena kávy pomáhá v dalším vývoji a pomůže opravdu cokoli."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "Přispět přes PayPal"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Částku si zvolíte sami. Celá jde přímo autorovi a Lounge zůstane úplně stejný, ať přispějete, nebo ne."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Kopírovat adresu"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "Na tuto adresu posílejte jen {coin}."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Otevřít v peněžence"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "O aplikaci Lounge"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "Domovská obrazovka pro vaši televizi, uspořádaná podle toho, co sledujete. Zdarma a s otevřeným zdrojovým kódem pod licencí MIT."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Vše, co tyto stránky ukazují, putuje mezi tímto telefonem a televizí přes vaši vlastní síť. Odkazy níže a způsoby, jak přispět, se otevírají na internetu."
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Vytvořil"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "Zapomenout tento telefon"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Ano, zapomenout tento telefon"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "Na televizi v Nastavení otevřete {screen}. Naskenujte QR kód, nebo zadejte šest číslic, které se tam zobrazí."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "Spárovat s televizí"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge v telefonu"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Párovací kód"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Párování…"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Spárovat"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Vše zůstává ve vaší síti. Televize si tento telefon pamatuje, dokud ho nezapomenete, na televizi nebo tady v sekci Další."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Podepsaný balíček {ending}, ze souboru v tomto telefonu nebo z odkazu."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "Plugin {plugin} je zapnutý"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "Plugin {plugin} je vypnutý"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Obnovování…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Žádost o nový kód…"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "Plugin {plugin} odebrán"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Uloženo"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "Plugin {plugin} nainstalován"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (uloženo)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Přihlásit se"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Vyžaduje nastavení"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "Problém"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Zapnuto"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "Vypnuto aktualizací"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Vypnuto"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "to, co zadáte do pole {setting}"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "libovolný veřejný web"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "zařízení ve vaší domácí síti"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "tato televize"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Nemůže se nikam připojit."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Může se připojit k těmto místům: {places}, a přijímá vlastní certifikát domácího serveru."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Může se připojit k těmto místům: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Obnovuje se každou {n} sekundu, dokud je Lounge na obrazovce televize."
+msgstr[1] "Obnovuje se každé {n} sekundy, dokud je Lounge na obrazovce televize."
+msgstr[2] "Obnovuje se každých {n} sekund, dokud je Lounge na obrazovce televize."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "Obnovuje se každou {n} minutu, dokud je televize zapnutá."
+msgstr[1] "Obnovuje se každé {n} minuty, dokud je televize zapnutá."
+msgstr[2] "Obnovuje se každých {n} minut, dokud je televize zapnutá."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Tento plugin už na televizi není nainstalovaný."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "Televize neodpovídá, takže tento plugin zatím nejde zobrazit."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "Načítání pluginu z televize…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Verze {version}, vydavatel {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Verze {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "Otevřít {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "a zadejte"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "Jakmile se přihlásíte, televize bude pokračovat sama."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Server modelu AI odpověděl {when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} položka, obnoveno {when}"
+msgstr[1] "{n} položky, obnoveno {when}"
+msgstr[2] "{n} položek, obnoveno {when}"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "První načítání…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "Vypnuto jeho aktualizací, která navíc chce přístup k těmto místům: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Vyplňte nastavení a pak plugin zapněte."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "Vypnout"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "Povolit a zapnout"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "Zapnout"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "Obnovit nyní"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Získat nový kód"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Nastavení"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (nepovinné)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Zapnuto"
+
+#: src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Vypnuto"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Protokol"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Skrýt"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Zobrazit"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "Zatím nic nezaznamenáno."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "Dozví se, co označíte jako zhlédnuté nebo skryjete."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Aktualizace přijímá jen od svého vydavatele, jehož klíč začíná na {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Odebrat plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Ano, odebrat plugin i jeho nastavení"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Přidávají řady, kanály a data TV programu z vašich služeb. Každý plugin se může připojit jen k místům, která uvádí, a vidí jen svá vlastní nastavení."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} položka"
+msgstr[1] "{n} položky"
+msgstr[2] "{n} položek"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "Televize neodpovídá, takže zatím nejde vypsat její pluginy."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "Načítání pluginů z televize…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Zatím žádné pluginy. Nainstalujte nějaký níže."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Nainstalovat plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Instalace…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Vybrat soubor"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Odkaz na plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "Nainstalovat"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "Zobrazeno na televizi"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "Odesláno do aplikace Lounge v televizi"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "Hledání „{query}“ na televizi"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Otázka odeslána na televizi"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Nic nebylo slyšet. Stiskněte mikrofon a mluvte."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "Prohlížeč nepovolil mikrofon. V poli funguje diktování z klávesnice."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "Hlas tentokrát nefungoval. Zkuste to znovu, nebo použijte klávesnici."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "Napájení a vstup TV"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Směrová tlačítka"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Zpět"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Domů"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Nabídka"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Přehrávání a hlasitost"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "Přetočit zpět"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "Přehrát nebo pozastavit"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "Přetočit vpřed"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Snížit hlasitost"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "Ztlumit"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Zvýšit hlasitost"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "Psát na televizi"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Pište, hledejte nebo vložte odkaz"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Přestat poslouchat"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Mluvit"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "Napsat"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Zeptat se AI"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "Hledat na televizi"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Vložte odkaz, který se otevře na televizi, nebo napište otázku, na kterou tam odpoví Zeptat se AI."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "Vložte odkaz, který se otevře na televizi."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "Vzkaz na televizi"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "Pár slov, která se zobrazí na televizi"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Na několik sekund se zobrazí v rohu televize přes cokoli, co právě běží."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "Řady, skupiny aplikací a skryté položky najdete v sekci Rozvržení."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Něco se začne přehrávat nebo přejde na další titul"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Přehrávání se pozastaví"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Přehrávání skončí nebo se zavře"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "Televize se probudí"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "Televize přejde do režimu spánku"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Spustí se spořič obrazovky"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Spořič obrazovky skončí"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "Domovská obrazovka Lounge se dostane do popředí"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "Přes Lounge se na televizi něco otevře"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Zapne se dětský režim"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Dětský režim skončí"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Stiskne se tlačítko ovladače, které dostalo tento úkol"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Uloženo. Televize odteď hlásí na tuto adresu."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "Televize už nic nehlásí"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "Adresa to přijala"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "Televize může zavolat adresu ve vaší domácnosti, kdykoli se na ní něco stane: film začne nebo se pozastaví, televize se probudí nebo usne, otevře se aplikace. Home Assistant nebo cokoli jiného, co přijímá webhook, pak může k filmu ztlumit světla. Nic se neodesílá, dokud nezadáte adresu, a nic nejde nikam jinam."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "Adresa k volání"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Poslat test"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Přestat hlásit"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Ano, zapomenout adresu"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Naposledy nahlášeno: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Poslední pokus: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "S Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Importujte blueprint a zvolte v něm webhook ID, vlastní název, který se těžko uhodne. Adresa, kterou zadáte výše, je adresa vašeho serveru Home Assistant, pak /api/webhook/ a pak toto ID. Blueprint se pak zeptá, co dělat, když se něco přehrává, pozastaví nebo skončí a když se televize probudí nebo usne."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Home Assistant přijme volání pro jakékoli webhook ID, ať ho zná, nebo ne, takže přijatý test neznamená, že je ID správné. To ukáže až trasování automatizace."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Další příklady"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "Co televize hlásí"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Každé volání je POST s takovýmto JSON. Každé říká, co se stalo a v jakém stavu je televize, takže automatizace nepotřebuje vlastní paměť."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "Přehrávání, pozastavení a konec hlásí aplikace samy a Lounge to vidí díky přístupu k oznámením: Nastavení na televizi, pak Přístup. Pro adresu v domácí síti použijte http, pokud televize nedůvěřuje jejímu certifikátu."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Chcete-li tento úkol dát tlačítku ovladače, otevřete na televizi Nastavení, pak Ovladač a zvuky, Tlačítka ovladače, stiskněte tlačítko a zvolte „Dát vědět domácnosti“."

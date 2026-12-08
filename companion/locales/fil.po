@@ -1,0 +1,1985 @@
+# Lounge, phone: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Home"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Remote"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Layout"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Mga plugin"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Iba pa"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Mga seksyon"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+msgid "Close"
+msgstr "Isara"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "Nagpapahinga. I-tap para magpatuloy."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "Huminto ang pagdating ng larawan. Sinusubukan pa rin."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "Hindi dumarating ang larawan. Sinusubukan pa rin."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "Sandali lang"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "Nasa TV ang {title}"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "Sa TV"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "Na-dismiss sa TV"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Mga notification"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "Ang gustong sabihin sa iyo ng mga app sa TV."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "Hindi nagpapakita ng mga notification ang TV. I-on ang mga ito sa Mga Setting sa TV."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "Walang mababasa sa TV."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "I-dismiss ang {title}"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "I-dismiss lahat"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "Hindi sumasagot ang TV. Tingnan kung naka-on ito, pagkatapos ay buksan ulit ito."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "Binabasa ang mga ito mula sa TV…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Bumalik"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "Hindi ito mabasa ng TV mula sa plugin. Isara ito at subukan ulit."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, bawasan"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, dagdagan"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "Binabasa ito mula sa TV…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "Nasa ika-{place} na ng {count} ang {name}"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "I-drag para ilipat ang {name}, o gamitin ang mga arrow key"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "Itaas ang {name}"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "Ibaba ang {name}"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Na-unpin mula sa Entablado"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Naka-pin sa Entablado"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Na-unpin mula sa Iyong mga app"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Naka-pin sa unahan ng Iyong mga app"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Nakatago sa bawat hilera"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "Nakatago lahat mula sa {source}"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Hindi na ito ipapakita ulit"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "Nakatago ang hilerang {row}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "{name} na ang pangalan nito ngayon"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Sariling pangalan na ulit nito ang gamit"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Huwag nang ipakita ulit"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Pindutin"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "Buksan sa TV"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Pangalan nito sa Lounge"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "I-save"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "Gamitin ang {name}"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Palitan ang pangalan"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Sariling pangalan mo para dito sa Lounge"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "Itago lahat mula sa {source}"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Ipinapadala…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Naipadala"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Hindi gumana"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "Mga kontrol ng TV"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "I-on o i-off ang TV at palitan ang input nito."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "Nasa remote ang volume at playback, at gumagana ang mga ito kahit wala ito."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Nagtatanong ang Lounge sa TV sa pamamagitan ng HDMI cable nito; ang TV ang nagpapasya kung ano ang gagawin."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "Hindi sumasagot ang Lounge sa TV. Tingnan kung naka-on ang TV at nasa parehong Wi-Fi ang teleponong ito."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "Masyadong natagalan sumagot ang TV. Tingnan kung naka-on ito, pagkatapos ay subukan ulit."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Ipares muna ang teleponong ito sa TV."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "Masyadong marami iyan para ipadala sa TV nang sabay-sabay."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "Nagkaproblema ang Lounge sa TV. Subukan ulit maya-maya."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "Hindi iyon magawa ng TV. Subukan ulit."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Hindi iyon gumana. Subukan ulit."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "Ang source code"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Mag-ulat ng problema"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Ano ang bago"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "Gingerbreadfork sa X"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "Binuksan sa TV"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Nakapares sa {device}"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Nakakonekta"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Muling kumokonekta…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Kumokonekta…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "Kinalimutan na ng TV ang teleponong ito. Ipares ulit ito para magpatuloy."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "Binubuksan ang {title} sa TV"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "I-pin sa unahan ng Iyong mga app"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "Nananatili sa unahan ng mga kamakailang app"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "I-unpin mula sa Iyong mga app"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Susundan ulit ang binubuksan mo"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "I-pin sa Entablado"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "Nananatili sa malalaking larawan sa itaas"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "I-unpin mula sa Entablado"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "Ang pinapanood mo ang papalit dito"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "Itago ang {title}"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Wala sa bawat hilera hanggang ipakita mo ito"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Wala sa Ituloy ang panonood hanggang ipakita mo ito"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "Itago ang hilerang ito"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Ibinabalik ito ng tab na Layout"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Ayusin"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "Sarili nitong mga setting, dito sa telepono"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} at {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr "."
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "wala pang isang minuto"
+
+#: src/lib/words.ts
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuto"
+msgstr[1] "{n} minuto"
+
+#: src/lib/words.ts
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oras"
+msgstr[1] "{n} oras"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} oras {minutes}"
+msgstr[1] "{n} oras {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} araw"
+msgstr[1] "{n} araw"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "ngayon lang"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuto na ang nakalipas"
+msgstr[1] "{n} minuto na ang nakalipas"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} oras na ang nakalipas"
+msgstr[1] "{n} oras na ang nakalipas"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} araw na ang nakalipas"
+msgstr[1] "{n} araw na ang nakalipas"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Lahat ng app"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "Iyong TV"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Maghanap ng app"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "Buksan ang {title} sa TV"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "Walang app na “{query}” ang pangalan."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "Wala pang mabubuksang app ang TV."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "Hindi sumasagot ang TV, kaya hindi pa mailista ang mga app nito."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Binabasa ang mga app mula sa TV…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "naka-on"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "naka-off"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "live"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "naka-pin sa Entablado"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "naka-pin"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "Ano'ng palabas"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "{n} notification sa TV"
+msgstr[1] "{n} notification sa TV"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "Mga notification sa TV"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Ibinahagi sa Lounge"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Hindi ngayon"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Nakaraan"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "I-pause"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "I-play"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Susunod"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "{action} sa TV"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Pindutin nang matagal ang isang tile para i-pin ito sa Entablado o sa unahan ng Iyong mga app, o para itago ito."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Entablado"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "Live"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "Magbukas ng anumang app sa TV"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "Hinihintay ang TV…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Pumili muna ng kahit isang app sa ibaba."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Magtakda muna ng code sa ibaba, para makalabas sa Kids mode sa TV."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Naka-off ang Kids mode"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Naka-on ang Kids mode"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Kailangan ng Kids mode ng kahit isang app. I-off muna ito."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Nakatakda na ang code"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Kids mode"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Naka-on. Ang mga app lang na pinayagan mo ang ipinapakita ng TV."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Naka-off. I-on ito at ang mga app lang na pinayagan mo ang ipapakita ng TV."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "May nagsabi sa TV na nakalimutan ang code. Kusang matatapos ang Kids mode sa {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Mananatiling naka-on ang Kids mode"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Panatilihing naka-on ang Kids mode"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Mga app na puwedeng buksan ng mga bata"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Hindi lalabas sa TV ang lahat ng iba pa habang naka-Kids mode. Lalabas lang ang mapapanood kapag bumukas ito sa isa sa mga ito."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Code"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Lumalabas sa Kids mode gamit ang apat na pindot ng arrow sa remote ng TV. Nakalimutan mo? Magtakda ng bago dito."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Lumalabas sa Kids mode gamit ang apat na pindot ng arrow sa remote ng TV. Wala pang nakatakda."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "{n} sa {of} ang napili"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Taas"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Kaliwa"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Kanan"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Baba"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "I-save ang code"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Magsimula ulit"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Magtakda ng bagong code"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Magtakda ng code"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Hindi nakikita ng Kids mode ang loob ng isang app. Para sa ipinapakita mismo ng app, gamitin ang sariling profile nito para sa mga bata."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "Tinatanong ang TV…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "Na-save sa TV"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Napalitan ang ayos ng mga hilera"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "Nakatago sa TV ang {name}"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "Nasa karaniwang ayos na ulit ang mga hilera"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Napalitan ang ayos ng Iyong mga app"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "Naka-pin ang {app} sa unahan ng Iyong mga app"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "Na-unpin ang {app} mula sa Iyong mga app"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "Mga naka-pin na app lang ang ipinapakita ng Iyong mga app"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Nagpapakita ang Iyong mga app ng {n} kamakailang app"
+msgstr[1] "Nagpapakita ang Iyong mga app ng {n} kamakailang app"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "Nagawa na ang {group}. Piliin na ang mga app nito."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Pinalitan ang pangalan ng {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "Idinagdag ang {app} sa {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "Inalis ang {app} sa {group}"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Napalitan ang ayos ng grupo"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "Binura ang {group}"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "Nasa Ituloy ang panonood na ulit ang {source}"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "Nakatago ang {source} sa Ituloy ang panonood"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "Nasa TV na ulit ang {name}"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Walang maitutuloy ngayon"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} pamagat"
+msgstr[1] "{n} pamagat"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Nakatago, walang maitutuloy ngayon"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Nakatago, {n} pamagat"
+msgstr[1] "Nakatago, {n} pamagat"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Home screen"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Sine-save…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Mga hilera, mula itaas pababa"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "{n} nakatago"
+msgstr[1] "{n} nakatago"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Ipinapakita lahat"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "I-drag ang mga tuldok para baguhin ang ayos. Hindi lalabas sa screen ang hilerang walang laman hangga't wala itong maipapakita."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Nakatago, {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Nakatago"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "Ipakita ang {title}"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "Ibalik sa karaniwang ayos ang mga hilera"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Mananatiling nakatago ang itinago mo."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "Nasa Entablado"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "Nananatili sa malalaking larawan sa itaas ang mga naka-pin. Pindutin nang matagal ang isang tile sa Ano'ng palabas at piliin ang “{choice}”."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "I-unpin"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Iyong mga app"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "Nananatili sa unahan sa ayos na ito ang mga naka-pin na app, kasunod ang mga huling binuksan mo. Nasa Lahat ng app sa TV ang lahat ng iba pa, kung saan napi-pin ang app kapag pinindot nang matagal ang OK dito."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Mga kamakailang app pagkatapos ng mga naka-pin"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Naka-pin lang"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} kamakailan"
+msgstr[1] "{n} kamakailan"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Naka-pin"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Maghanap ng app na ipi-pin"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "I-pin"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "Walang app na “{query}”."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Mga grupo ng app"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "Ang grupo ay isang hilera ng mga app sa TV na may pangalang ibinigay mo, gaya ng Mga bata o Sports. I-drag ito sa lugar nito sa mga hilera sa itaas ng page na ito."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Wala pang app"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} app"
+msgstr[1] "{n} app"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Tapos na"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "I-edit"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Pangalan"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Alisin"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Idagdag"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "Burahin ang grupong ito"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Oo, burahin ang grupong ito"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Mananatili sa TV ang mga app nito."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Pangalanan ang bagong grupo"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Gawin"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Nakatago sa bawat hilera"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Walang nakatago. Pindutin nang matagal ang isang tile sa Ano'ng palabas, o ang OK sa TV, at piliin ang Itago."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Ipakita"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "Pinagmumulan ng Ituloy ang panonood"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Wala pang maitutuloy. Ililista rito ang mga app at plugin kapag may dala na sila."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Ipinapakita ang lahat maliban kung itago mo ito rito, o pindutin nang matagal ang isang tile at itago ang lahat mula sa app nito."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Nilo-load ang layout…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Inalis ang key. Wala nang makakapagpakita ng mga pop-up."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "May tao sa pinto"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Nakopya"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Hindi ito makopya. Pindutin nang matagal ang text para kopyahin ito."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Na-restore sa TV ang layout at mga setting"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "Kinalimutan na ng TV ang teleponong ito"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "Kinalimutan ang {name}"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "Nakopya ang {coin} address"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Hindi ito makopya. Pindutin nang matagal ang address para kopyahin ito."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Lounge {version} sa TV na ito."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "Lounge {version} sa {model}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "{installed} naka-install, {on} naka-on"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Mga bagay na alam ng Lounge"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Tagal ng huling rebuild"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Huling dumating na pagbabago"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "hindi pa kailanman"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Naka-save na data"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Naghihintay na trabaho"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "wala"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Mga nasagot na request"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Tumatakbo nang"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Bersyon ng home screen"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Tier ng device"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "Mga setting ng TV"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "Ang tema, mga laki at mga switch mula sa Mga Setting sa TV"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Ang mga app lang na pipiliin mo sa TV, ino-on at ino-off mula rito"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Sabihan ang iyong bahay"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Ipaalam sa Home Assistant kapag may nag-play, nag-pause o natulog ang TV"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Mag-back up"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Ang iyong layout, mga nakatago, mga naka-pin, mga setting ng plugin at ang tema, background at mga tunog ng TV bilang isang JSON file. Hindi kasama ang mga password at pribadong address."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "I-download ang backup"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Nire-restore…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "I-restore ang {file}"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Oo, palitan ang layout at mga setting ng TV"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "I-restore mula sa file"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "Papalitan ng pag-restore ang mga hilera, naka-pin at nakatago sa TV ng mga nasa file, pati ang tema, background at mga tunog nito kung mayroon ang file."
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Mga nakapares na telepono"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Ang teleponong ito"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Nakita {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Kalimutan"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Oo, kalimutan ito"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Mga pop-up mula sa iyong bahay"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Ang Home Assistant, o anumang bagay sa bahay mo na kayang tumawag sa isang address, ay makakapaglagay ng pop-up sa TV: halimbawa, ang larawan ng camera kapag may nag-doorbell. Kailangan nito ng key na ginawa rito, na pinapayagan itong magpakita ng mga pop-up at wala nang iba."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Isang beses lang ipinapakita ang key na ito. Ilagay ito sa configuration.yaml sa Home Assistant, pagkatapos ay i-restart ito."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Kopyahin"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Pagkatapos, idagdag ito sa mga action ng isang automation na tumatakbo kapag tumunog ang doorbell, gamit ang address ng iyong Home Assistant at ang iyong camera sa halip ng mga narito."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Naipadala. Tumingin sa TV."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Magpadala ng test na pop-up"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Gumawa ng bagong key"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Oo, hindi na gagana ang lumang key"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "Alisin ang key"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Oo, alisin ito"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Gumawa ng key"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "May blueprint para sa motion, mga pinto at iba pang sensor: kapag nakalagay na ang command sa itaas, itatanong ng Home Assistant kung aling mga sensor, ano ang sasabihin ng pop-up at aling camera, at ito na ang gagawa ng automation."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "I-import ang blueprint"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "Lalabas ang pop-up sa ibabaw ng anumang nasa TV kapag napatakbo na ng Advanced na setup sa TV ang “Mga pop-up sa ibabaw ng ibang app”. Hanggang doon, sa home screen lang ito lalabas."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Pagsusuri"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "nag-a-update kada 5 segundo"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "Suportahan ang Lounge"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Walang ads. Walang tracking. Walang bayad."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Ito lang ang hinihingi ng Lounge."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "Kung nakuha na nito ang puwesto nito sa iyong TV, ibigay ang halaga nito para sa iyo. Kahit ang presyo ng isang kape ay nakakatulong para magtuloy ito, at malaking tulong ang kahit ano."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "Magbigay gamit ang PayPal"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Ikaw ang pipili ng halaga. Diretso lahat sa gumawa nito, at pareho pa rin ang Lounge magbigay ka man o hindi."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Kopyahin ang address"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "{coin} lang ang ipadala sa address na ito."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Buksan ito sa isang wallet"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "Tungkol dito"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "Isang home screen para sa iyong TV, inayos batay sa pinapanood mo. Libre at open source sa ilalim ng MIT licence."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Lahat ng ipinapakita ng mga page na ito ay dumadaan sa pagitan ng teleponong ito at ng TV sa sarili mong network. Bumubukas sa internet ang mga link sa ibaba at ang mga paraan ng pagbibigay."
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Gawa ni"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "Kalimutan ang teleponong ito"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Oo, kalimutan ang teleponong ito"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "Sa Mga Setting sa TV, buksan ang {screen}. I-scan ang QR code, o i-type ang anim na numerong ipinapakita nito."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "Ipares sa iyong TV"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge sa telepono"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Code sa pagpapares"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Ipinapares…"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Ipares"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Nananatili ang lahat sa iyong network. Tatandaan ng TV ang teleponong ito hanggang kalimutan mo ito, mula sa TV o mula sa Iba pa rito."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Isang naka-sign na {ending} bundle, mula sa file sa teleponong ito o sa isang link."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "Naka-on ang {plugin}"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "Naka-off ang {plugin}"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Nire-refresh…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Humihingi ng bagong code…"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "Inalis ang {plugin}"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Na-save"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "Na-install ang {plugin}"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (naka-save)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Mag-sign in"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Kailangang i-set up"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "May problema"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Naka-on"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "In-off ng update nito"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Naka-off"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "ang ilalagay mo sa {setting}"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "anumang pampublikong site"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "mga device sa iyong home network"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "ang TV na ito"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Wala itong naaabot."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Naaabot nito ang {places}, at tinatanggap ang sariling certificate ng home server."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Naaabot nito ang {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Nagre-refresh ito kada {n} segundo habang nasa screen ng TV ang Lounge."
+msgstr[1] "Nagre-refresh ito kada {n} segundo habang nasa screen ng TV ang Lounge."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "Nagre-refresh ito kada {n} minuto habang naka-on ang TV."
+msgstr[1] "Nagre-refresh ito kada {n} minuto habang naka-on ang TV."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Hindi na naka-install sa TV ang plugin na iyon."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "Hindi sumasagot ang TV, kaya hindi pa maipakita ang plugin na ito."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "Binabasa ang plugin mula sa TV…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Bersyon {version}, gawa ng {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Bersyon {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "Buksan ang {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "at ilagay ang"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "Kusang magpapatuloy ang TV kapag naka-sign in ka na."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Sumagot ang server ng AI model {when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} item, na-refresh {when}"
+msgstr[1] "{n} item, na-refresh {when}"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "Kinukuha sa unang pagkakataon…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "In-off ng update nito, na humihingi ring maabot ang {places}."
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Punan ang mga setting, pagkatapos ay i-on ito."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "I-off"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "Payagan at i-on"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "I-on"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "I-refresh ngayon"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Kumuha ng bagong code"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Mga Setting"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (opsyonal)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Naka-on"
+
+#: src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Naka-off"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Log"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Itago"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Ipakita"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "Wala pang naka-log."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "Sinasabihan ito kung ano ang minarkahan mong napanood na o itinago."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Tinatanggap lang ang mga update mula sa publisher nito, na ang key ay nagsisimula sa {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Alisin ang plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Oo, alisin ito at ang mga setting nito"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Nagdadagdag ang mga ito ng mga hilera, channel at data ng gabay mula sa iyong mga serbisyo. Ang mga lugar lang na pinangalanan nito ang naaabot ng bawat plugin, at sariling mga setting lang nito ang nakikita nito."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} item"
+msgstr[1] "{n} item"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "Hindi sumasagot ang TV, kaya hindi pa mailista ang mga plugin nito."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "Binabasa ang mga plugin sa TV…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Wala pang plugin. Mag-install ng isa sa ibaba."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Mag-install ng plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Ini-install…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Pumili ng file"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Link sa isang plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "I-install"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "Ipinakita sa TV"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "Ipinadala sa Lounge sa TV"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "Hinahanap sa TV ang “{query}”"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Itinanong sa TV"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Walang narinig. Pindutin ang mikropono at magsalita."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "Hindi pinayagan ng browser ang mikropono. Gumagana sa field ang sariling dictation ng keyboard."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "Hindi gumana ang boses ngayon. Subukan ulit, o gamitin ang keyboard."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "Power at input ng TV"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Direction pad"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Bumalik"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Home"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Menu"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Playback at volume"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "I-rewind"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "I-play o i-pause"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "I-fast forward"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Hinaan ang volume"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "I-mute"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Lakasan ang volume"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "Mag-type sa TV"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Mag-type, maghanap o mag-paste ng link"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Ihinto ang pakikinig"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Magsalita"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "I-type"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Magtanong sa AI"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "Maghanap sa TV"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Mag-paste ng link para buksan ito sa TV, o mag-type ng tanong para sagutin doon ng Magtanong sa AI."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "Mag-paste ng link para buksan ito sa TV."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "Sabihin sa TV"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "Ilang salitang ipapakita sa TV"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Lalabas ito sa sulok ng TV nang ilang segundo, sa ibabaw ng anumang nasa screen."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "Nasa ilalim ng Layout ang mga hilera, mga grupo ng app at ang mga nakatago."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "May nagsimulang mag-play, o lumipat sa susunod na pamagat"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Na-pause ito"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Natapos ito o isinara"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "Nagising ang TV"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "Natulog ang TV"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Nagsimula ang screensaver"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Natapos ang screensaver"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "Napunta sa harap ang home screen ng Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "May binuksan sa TV gamit ang Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Nagsimula ang Kids mode"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Natapos ang Kids mode"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Pinindot ang button sa remote na binigyan ng trabahong ito"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Na-save. Mula ngayon, sa address na iyon magsasabi ang TV."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "Wala nang sinasabi ang TV"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "Tinanggap ito ng address"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "Kayang tumawag ng TV sa isang address sa iyong bahay tuwing may nangyayari dito: nagsimula o na-pause ang pelikula, nagising o natulog ang TV, may binuksang app. Ang Home Assistant, o anumang tumatanggap ng webhook, ay puwede nang magpadilim ng ilaw para sa pelikula. Walang ipapadala hangga't hindi ka nagbibigay ng address, at doon lang ito pupunta."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "Address na tatawagan"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Magpadala ng test"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Itigil ang pagsasabi"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Oo, kalimutan ang address"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Huling sinabi: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Huling subok: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Gamit ang Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "I-import ang blueprint at pumili ng webhook ID doon, isang sariling pangalang mahirap hulaan. Ang address na ilalagay sa itaas ay ang address ng iyong Home Assistant, sunod ang /api/webhook/, sunod ang ID na iyon. Pagkatapos, itatanong ng blueprint kung ano ang gagawin kapag may nag-play, na-pause o natapos, at kapag nagising o natulog ang TV."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Tumatanggap ang Home Assistant ng tawag para sa anumang webhook ID, kilala man nito o hindi, kaya hindi pinapatunayan ng tinanggap na test na tama ang ID. Ang trace ng automation ang nagpapakita nito."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Iba pang halimbawa"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "Ang sinasabi ng TV"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Bawat tawag ay POST na may JSON na ganito. Sinasabi ng bawat isa kung ano ang nangyari at ang kalagayan ng TV, kaya hindi kailangan ng automation ng sarili nitong memorya."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "Ang pag-play, pag-pause at pagtatapos ay iniuulat ng mga app tungkol sa sarili nila, na nakikita ng Lounge sa pamamagitan ng access nito sa mga notification: Mga Setting sa TV, pagkatapos ay Mga pahintulot. Para sa address sa iyong home network, gumamit ng http, maliban kung pinagkakatiwalaan ng TV ang certificate nito."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Para bigyan ng trabahong ito ang isang button sa remote, buksan ang Mga Setting sa TV, pagkatapos ay Remote at mga tunog, Mga button ng remote, pindutin ang button at piliin ang Sabihan ang iyong bahay."

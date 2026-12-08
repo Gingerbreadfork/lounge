@@ -1,0 +1,66 @@
+# Lounge, radio: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser už tuto stanici neuvádí."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Internetové rádio"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Stanice, které zadáte, a nejoblíbenější stanice z adresáře radio-browser.info, přehrávané v aplikaci přehrávače, jako je VLC."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Vaše rozhlasové stanice"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Oblíbená rádia"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Vaše stanice"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Názvy stanic, odkazy na stanice na radio-browser.info nebo adresy streamů, jedna na řádek nebo oddělené čárkami. Stanice najde i vyhledávání v aplikaci Lounge."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Země pro oblíbené stanice"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Anglický název nebo dvě písmena, například Australia nebo AU. Pokud pole necháte prázdné, řada ukáže nejoblíbenější stanice z celého světa."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser nezná zemi s názvem {country}. Zkontrolujte zemi v nastavení pluginu."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser pro {country} neuvádí žádné stanice. Zkontrolujte zemi v nastavení pluginu."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Oblíbená rádia: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} poslal odpověď, kterou tento plugin neumí přečíst."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Stream, který jste přidali"

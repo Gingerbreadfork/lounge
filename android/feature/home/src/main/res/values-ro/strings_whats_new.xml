@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Noutăți</string>
+    <string name="whats_new_row_about">Ce a adus fiecare versiune Lounge</string>
+    <string name="whats_new_unread">Nou</string>
+    <string name="whats_new_not_installed">Neinstalată încă</string>
+    <string name="whats_new_none">Această versiune nu are note.</string>
+    <string name="whats_new_in_english">Aceste note sunt scrise în engleză.</string>
+    <string name="whats_new_waiting">Așteaptă instalarea</string>
+    <string name="whats_new_earlier">Versiuni anterioare</string>
+</resources>

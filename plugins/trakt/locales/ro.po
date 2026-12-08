@@ -1,0 +1,83 @@
+# Lounge, trakt: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Trakt nu mai acceptă această conectare; se reînnoiește la următoarea actualizare sau apăsați „Actualizați acum”."
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Trakt cere o pauză între solicitări. Pluginul încearcă din nou la următoarea actualizare."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "Continuați vizionarea, urmează și lista dvs. de vizionare din Trakt, de pe orice serviciu."
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "Urmează pe Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "Listă de vizionare pe Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "ID-ul clientului"
+
+#: src/lib.rs
+msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
+msgstr "Pe trakt.tv/oauth/applications creați o aplicație (orice nume, redirect urn:ietf:wg:oauth:2.0:oob) și copiați Client ID și Client Secret."
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Secretul clientului"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "Rândul „Urmează”"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "Următorul episod din fiecare serial pe care l-ați început."
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "Rândul „Listă de vizionare”"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Deschideți cu căutarea televizorului"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "Activat: un titlu se deschide în căutarea televizorului, care pe Google TV arată unde rulează în streaming. Dezactivat: Lounge îl caută în aplicațiile și pluginurile dvs."
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "Conectarea la Trakt nu a putut fi reînnoită. Pluginul încearcă din nou la următoarea actualizare."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "ID-ul clientului"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client secret"
+msgstr "secretul clientului"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "Conectarea a fost refuzată pe trakt.tv. Apăsați „Actualizați acum” pentru un cod nou."
+
+#: src/lib.rs
+msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
+msgstr "Trakt nu recunoaște acest ID al clientului. Comparați-l cu aplicația dvs. de pe trakt.tv/oauth/applications."

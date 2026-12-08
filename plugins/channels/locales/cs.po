@@ -1,0 +1,50 @@
+# Lounge, channels: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "Živé kanály, TV program a vaše nahrávky ze serveru Channels DVR."
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "Nahrávky – Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serveru"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "Například http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "Jen oblíbené kanály"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Počet nahrávek"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Nejnovější."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serveru"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Na adrese {address} neodpověděl žádný Channels DVR. Zkontrolujte server a jeho adresu a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "Channels DVR nemá žádné kanály k zobrazení. Přidejte v jeho nastavení zdroj, nebo vypněte Jen oblíbené kanály."

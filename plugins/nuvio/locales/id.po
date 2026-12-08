@@ -1,0 +1,106 @@
+# Lounge, nuvio: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Nuvio rejected the email or password. Check them in the plugin's settings."
+msgstr "Nuvio menolak email atau sandi. Periksa keduanya di setelan plugin."
+
+#: src/lib.rs
+msgid "TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty."
+msgstr "TMDB tidak menerima kunci API. Periksa kunci API TMDB di setelan plugin, atau biarkan kosong."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your library from your Nuvio account's sync, opened in Nuvio."
+msgstr "Lanjutkan menonton, Berikutnya, dan koleksi Anda dari sinkronisasi akun Nuvio, dibuka di Nuvio."
+
+#: src/lib.rs
+msgid "Library on Nuvio"
+msgstr "Koleksi di Nuvio"
+
+#: src/lib.rs
+msgid "Email"
+msgstr "Email"
+
+#. a position is how far into a film or an episode someone stopped.
+#: src/lib.rs
+msgid "The email of your Nuvio account. Positions come from Nuvio's own sync: a profile that follows Trakt, Simkl or MDBList for its progress keeps none there, so use the Trakt plugin for that one."
+msgstr "Email akun Nuvio Anda. Posisi tontonan berasal dari sinkronisasi Nuvio sendiri: profil yang mengikuti Trakt, Simkl, atau MDBList untuk progresnya tidak menyimpan posisi di sana, jadi gunakan plugin Trakt untuk profil itu."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Sandi"
+
+#. one of the profiles of a Nuvio account, each a person with their own lists.
+#: src/lib.rs
+msgid "Profile"
+msgstr "Profil"
+
+#: src/lib.rs
+msgid "Leave empty for the first profile, or type another profile's name as Nuvio shows it."
+msgstr "Biarkan kosong untuk profil pertama, atau ketik nama profil lain seperti yang ditampilkan Nuvio."
+
+#: src/lib.rs
+msgid "Library row"
+msgstr "Baris Koleksi"
+
+#: src/lib.rs
+msgid "The movies and shows saved in your Nuvio library, newest first."
+msgstr "Film dan serial yang disimpan di koleksi Nuvio Anda, yang terbaru lebih dulu."
+
+#: src/lib.rs
+msgid "TMDB API key"
+msgstr "Kunci API TMDB"
+
+#. "API Key (v3)" and "Read Access Token" are what TMDB's settings page calls them.
+#: src/lib.rs
+msgid "Fill this in when tiles show a code like tmdb:1234 instead of a name. Use the API Key (v3) from themoviedb.org/settings/api, not the Read Access Token."
+msgstr "Isi ini jika kartu menampilkan kode seperti tmdb:1234, bukan nama. Gunakan API Key (v3) dari themoviedb.org/settings/api, bukan Read Access Token."
+
+#: src/lib.rs
+msgid "Self-hosted server address"
+msgstr "Alamat server sendiri"
+
+#: src/lib.rs
+msgid "Leave empty for Nuvio's own. For a self-hosted backend, its address, like https://nuvio.example.com."
+msgstr "Biarkan kosong untuk server Nuvio. Untuk backend yang di-host sendiri, isi alamatnya, misalnya https://nuvio.example.com."
+
+#: src/lib.rs
+msgid "Installed from Google Play"
+msgstr "Diinstal dari Google Play"
+
+#: src/lib.rs
+msgid "On if you installed Nuvio from Google Play, off if from GitHub or a downloaded APK."
+msgstr "Aktif jika Anda menginstal Nuvio dari Google Play, nonaktif jika dari GitHub atau APK yang diunduh."
+
+#. {name} is the profile name typed in the plugin's settings.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Leave the field empty for the first profile."
+msgstr "Nuvio tidak punya profil bernama {name}. Biarkan kolom kosong untuk profil pertama."
+
+#. {name} is the profile name typed in the plugin's settings, and {names} the account's profiles with commas between them.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Besides the first, it has: {names}."
+msgstr "Nuvio tidak punya profil bernama {name}. Selain profil pertama, ada: {names}."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "email"
+msgstr "email"
+
+#: src/lib.rs
+msgid "This Nuvio server doesn't allow signing in with an email and password, which is the only way this plugin can."
+msgstr "Server Nuvio ini tidak mengizinkan login dengan email dan sandi, satu-satunya cara yang bisa dipakai plugin ini."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "password"
+msgstr "sandi"
+
+#: src/lib.rs
+msgid "The Nuvio server turned the sign-in away. Lounge checks the server's settings again on the next refresh."
+msgstr "Server Nuvio menolak login. Lounge memeriksa setelan server lagi saat dimuat ulang berikutnya."

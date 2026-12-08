@@ -20,6 +20,15 @@ class LanguageTest {
     fun followTheTv() = Language.choose(null)
 
     @Test
+    fun everyShippedLanguageHasItsOwnResources() {
+        val spoken = SpokenResources(ContextWrapper(app))
+        for (language in Language.shipped) {
+            Language.choose(language.tag)
+            assertEquals(language.tag, spoken.over(app.resources).getString(R.string.language_tag))
+        }
+    }
+
+    @Test
     fun aChosenLanguageIsReadThroughTheResources() {
         val spoken = SpokenResources(ContextWrapper(app))
         fun tag() = spoken.over(app.resources).getString(R.string.language_tag)

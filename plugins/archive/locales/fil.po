@@ -1,0 +1,60 @@
+# Lounge, archive: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Ang Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Mga feature film sa Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Koleksyon ng mga feature film"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Mga klasikong cartoon sa Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Koleksyon ng mga klasikong cartoon"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Klasikong telebisyon sa Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Koleksyon ng klasikong telebisyon"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "Libreng pelikula, cartoon at telebisyon mula sa archive.org, pinapanood sa TV."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "Ang id ng isang koleksyon sa archive.org, ang huling bahagi ng address nito, gaya ng feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Bilang ng item bawat hilera"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Walang laman ang mga koleksyong ito sa Internet Archive. Tingnan ang mga koleksyon sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Luma na ang tile na ito. I-refresh ang plugin, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "Walang video file ang item na ito na kayang i-play ng TV. Sumubok ng iba."

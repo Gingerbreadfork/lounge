@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Reporniți acest televizor</string>
+    <string name="restart_tv_confirm">Da, reporniți acest televizor</string>
+    <string name="restart_tv_subtitle">Îl oprește și îl pornește din nou</string>
+    <string name="restart_tv_needs_power_setup">Necesită Configurarea avansată. OK o deschide.</string>
+    <string name="restart_tv_restarting">Se repornește…</string>
+    <string name="restart_tv_did_not_restart">Acest televizor nu a repornit. Încercați Reporniți din setările televizorului.</string>
+    <string name="restart_lounge_title">Reporniți Lounge</string>
+    <string name="restart_lounge_subtitle">Închide Lounge și îl deschide din nou, pentru când ceva nu arată bine</string>
+</resources>

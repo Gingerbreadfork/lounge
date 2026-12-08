@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Kontrol ediliyor…</string>
+    <string name="updates_word_available">%1$s mevcut</string>
+    <string name="updates_word_downloading">İndiriliyor…</string>
+    <string name="updates_word_ready">%1$s hazır</string>
+    <string name="updates_word_installing">Yükleniyor…</string>
+    <string name="updates_word_problem">Sorun var</string>
+    <string name="updates_word_up_to_date">Güncel</string>
+    <string name="updates_word_manual">Elle</string>
+
+    <string name="updates_title">Güncellemeler</string>
+    <string name="updates_not_checked">Henüz kontrol edilmedi</string>
+    <string name="updates_checked_ago">%1$s kontrol edildi</string>
+    <string name="updates_checked_never">Hiç kontrol edilmedi</string>
+    <string name="updates_press_to_check">Şimdi kontrol etmek için basın</string>
+    <string name="updates_check_twice">Günde iki kez kontrol et</string>
+    <string name="updates_get">Lounge %1$s sürümünü al</string>
+    <string name="updates_download">İndir</string>
+    <string name="updates_downloading">Lounge %1$s indiriliyor</string>
+    <string name="updates_percent">%%%1$d</string>
+    <string name="updates_install">Lounge %1$s sürümünü yükle</string>
+    <string name="updates_confirm">Onayla</string>
+    <string name="updates_now">Şimdi</string>
+    <string name="updates_installing">Lounge %1$s yükleniyor…</string>
+    <string name="updates_allow_install">Lounge\'un güncelleme yüklemesine izin ver</string>
+    <string name="updates_install_hint">OK, Android\'in listesini açar: orada Lounge\'u açın, sonra Geri tuşuna basın</string>
+    <string name="updates_whats_new">%1$s sürümündeki yenilikler</string>
+    <string name="updates_how_silent">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Güncellemeler siz başka bir uygulamadayken kendiliğinden yüklenir ve Lounge eskisi gibi geri gelir.</string>
+    <string name="updates_how_power_setup">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Gelişmiş kurulum, güncellemeleri siz başka bir uygulamadayken sormadan yükler.</string>
+    <string name="updates_how_confirm">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Android bu güncellemeyi onaylamanızı ister ve Play Protect bu geliştiriciyi tanımadığını ekleyebilir: “Daha fazla ayrıntı”, sonra “Yine de yükle” seçeneğini belirleyin. Bundan sonra güncellemeler kendiliğinden yüklenir.</string>
+    <string name="updates_how_needs_permission">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Android henüz Lounge\'un uygulama yüklemesine izin vermiyor. İzin vermek için TV ayarlarında “Uygulamalar”, sonra “Özel uygulama erişimi”, sonra “Bilinmeyen uygulamaları yükle” bölümünü açın veya Gelişmiş kurulumu bağlayın.</string>
+</resources>

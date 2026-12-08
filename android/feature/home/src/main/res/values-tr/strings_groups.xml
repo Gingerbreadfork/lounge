@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Uygulama grupları</string>
+    <string name="groups_subtitle">Bir araya getirip adlandırdığınız uygulama sıraları.</string>
+    <string name="groups_subtitle_app">OK, %1$s uygulamasını gruba ekler veya gruptan çıkarır.</string>
+    <string name="groups_none">Henüz grup yok. Oluşturmak için aşağıda bir ad verin.</string>
+    <string name="groups_new_label">Yeni grup</string>
+    <string name="groups_new_hint">Ad verin, örneğin Çocuklar veya Spor</string>
+    <string name="groups_added">Eklendi</string>
+    <string name="groups_not_added">Eklenmedi</string>
+    <string name="groups_no_apps">Henüz uygulama yok</string>
+    <plurals name="groups_apps">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
+    <string name="groups_footnote">İçinde uygulama olan bir grup, ana ekranda bir sıradır. Ayarlar > Sıralar bölümünden taşınabilir veya gizlenebilir.</string>
+    <string name="group_subtitle">Ana ekranda bir uygulama sırası.</string>
+    <string name="group_name_label">Ad</string>
+    <string name="group_apps_heading">Uygulamalar</string>
+    <string name="group_delete">Bu grubu sil</string>
+    <string name="group_delete_confirm">Evet, bu grubu sil</string>
+    <string name="group_delete_subtitle">Uygulamaları TV\'de kalır</string>
+</resources>

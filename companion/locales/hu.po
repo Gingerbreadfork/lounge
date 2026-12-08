@@ -1,0 +1,1985 @@
+# Lounge, phone: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Kezdőlap"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Távirányító"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Elrendezés"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Bővítmények"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Továbbiak"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Részek"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+msgid "Close"
+msgstr "Bezárás"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "Szünetel. Koppints a folytatáshoz."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "A kép már nem érkezik. Továbbra is próbálkozik."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "A kép nem érkezik. Továbbra is próbálkozik."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "Egy pillanat"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "{title} látható a tévén"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "A tévén"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "Elvetve a tévén"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Értesítések"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "Amit a tévén lévő alkalmazások üzennek neked."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "A tévé nem jelenít meg értesítéseket. Kapcsold be őket a tévén a Beállításokban."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "A tévén nincs mit elolvasni."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "{title} elvetése"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "Az összes elvetése"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "A tévé nem válaszol. Ellenőrizd, hogy be van-e kapcsolva, majd nyisd meg ezt újra."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "Beolvasás a tévéről…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Vissza"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "A tévé nem tudta ezt beolvasni a bővítménytől. Zárd be, és próbáld újra."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, kevesebb"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, több"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "Beolvasás a tévéről…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "{name} helye most: {place}/{count}"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "Húzással áthelyezheted: {name}. A nyílgombok is működnek."
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "{name} feljebb helyezése"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "{name} lejjebb helyezése"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Levéve a Színpadról"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Kitűzve a Színpadra"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Levéve az Alkalmazásaid sorból"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Kitűzve az Alkalmazásaid sor elejére"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Minden sorból elrejtve"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "Minden elrejtve innen: {source}"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Többé nem jelenik meg"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "{row} sor elrejtve"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Mostantól ez a neve: {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Újra a saját nevét viseli"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Ne jelenjen meg többé"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Megnyomás"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "Megnyitás a tévén"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "A neve a Lounge-ban"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Mentés"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "{name} használata"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Átnevezés"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Saját név hozzá a Lounge-ban"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "Minden elrejtése innen: {source}"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Küldés…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Elküldve"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Nem sikerült"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "TV-vezérlés"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "Kapcsold be vagy ki a tévét, és válts bemenetet."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "A hangerő és a lejátszás a távirányítón van, és enélkül is működik."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "A Lounge a HDMI-kábelen keresztül kéri a tévét; hogy mit tesz, azt a tévé dönti el."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "A tévén futó Lounge nem válaszol. Ellenőrizd, hogy a tévé be van-e kapcsolva, és ez a telefon ugyanazon a Wi-Fi-hálózaton van-e."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "A tévé túl sokáig nem válaszolt. Ellenőrizd, hogy be van-e kapcsolva, majd próbáld újra."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Előbb párosítsd ezt a telefont a tévével."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "Ez túl sok ahhoz, hogy egyszerre elküldd a tévére."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "A tévén futó Lounge hibába ütközött. Próbáld újra egy pillanat múlva."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "A tévé ezt nem tudta végrehajtani. Próbáld újra."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Nem sikerült. Próbáld újra."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "A forráskód"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Hiba bejelentése"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Újdonságok"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "Gingerbreadfork az X-en"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "Megnyitva a tévén"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Párosítva: {device}"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Csatlakozva"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Újracsatlakozás…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Csatlakozás…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "A tévé elfelejtette ezt a telefont. A folytatáshoz párosítsd újra."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "{title} megnyitása a tévén"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "Kitűzés az Alkalmazásaid sor elejére"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "A nemrég megnyitott alkalmazások előtt marad"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "Levétel az Alkalmazásaid sorból"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Újra követi, mit nyitsz meg"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "Kitűzés a Színpadra"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "A nagy képek között marad fent"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "Levétel a Színpadról"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "A helyét az veszi át, amit nézel"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "{title} elrejtése"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Egyik sorban sem jelenik meg, amíg vissza nem hozod"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Nem jelenik meg a Nézd tovább sorban, amíg vissza nem hozod"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "A sor elrejtése"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Az Elrendezés lapon visszahozható"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Beállítás"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "A saját beállításai, itt a telefonon"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} és {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "kevesebb mint egy perc"
+
+#: src/lib/words.ts
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} perc"
+msgstr[1] "{n} perc"
+
+#: src/lib/words.ts
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} óra"
+msgstr[1] "{n} óra"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} óra {minutes}"
+msgstr[1] "{n} óra {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} nap"
+msgstr[1] "{n} nap"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "épp most"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} perce"
+msgstr[1] "{n} perce"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} órája"
+msgstr[1] "{n} órája"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} napja"
+msgstr[1] "{n} napja"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Összes alkalmazás"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "A tévéd"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Alkalmazás keresése"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "{title} megnyitása a tévén"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "Nincs „{query}” nevű alkalmazás."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "A tévén még nincs megnyitható alkalmazás."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "A tévé nem válaszol, így az alkalmazásai még nem listázhatók."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Alkalmazások beolvasása a tévéről…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "be"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "ki"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "élő"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "kitűzve a Színpadra"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "kitűzve"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "Mi megy most"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "{n} értesítés a tévén"
+msgstr[1] "{n} értesítés a tévén"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "Értesítések a tévén"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Megosztva a Lounge-dzsal"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Most nem"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Előző"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "Szünet"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "Lejátszás"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Következő"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "{action} a tévén"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Tarts lenyomva egy kártyát, hogy kitűzd a Színpadra vagy az Alkalmazásaid sor elejére, vagy hogy elrejtsd."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Színpad"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "Élő"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "Bármely alkalmazás megnyitása a tévén"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "Várakozás a tévére…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Előbb válassz lent legalább egy alkalmazást."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Előbb állíts be lent egy kódot, hogy a tévén ki lehessen lépni a Gyerekmódból."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "A Gyerekmód ki van kapcsolva"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "A Gyerekmód be van kapcsolva"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "A Gyerekmódhoz legalább egy alkalmazás kell. Előbb kapcsold ki."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "A kód be van állítva"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Gyerekmód"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Be. A tévé csak az engedélyezett alkalmazásokat mutatja."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Ki. Ha bekapcsolod, a tévé csak az engedélyezett alkalmazásokat mutatja."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "Valaki jelezte a tévén, hogy elfelejtette a kódot. A Gyerekmód magától véget ér ekkor: {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "A Gyerekmód bekapcsolva marad"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Gyerekmód megtartása"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Alkalmazások, amelyeket a gyerekek megnyithatnak"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Gyerekmódban minden más rejtve marad a tévén. A nézhető tartalom csak akkor jelenik meg, ha valamelyik ilyen alkalmazásban nyílik meg."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Kód"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Négy nyílgomb-lenyomás a tévé távirányítóján kilép a Gyerekmódból. Elfelejtetted? Itt beállíthatsz újat."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Négy nyílgomb-lenyomás a tévé távirányítóján kilép a Gyerekmódból. Még nincs beállítva kód."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "{n}/{of} kiválasztva"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Fel"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Balra"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Jobbra"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Le"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Kód mentése"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Újrakezdés"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Új kód beállítása"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Kód beállítása"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "A Gyerekmód nem lát bele az alkalmazásokba. Ahhoz, amit maga az alkalmazás mutat, használd annak saját gyerekprofilját."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "Kérés a tévétől…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "Mentve a tévére"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Sorok átrendezve"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "{name} elrejtve a tévén"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "A sorok visszaálltak a megszokott sorrendre"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Az Alkalmazásaid sor átrendezve"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "{app} kitűzve az Alkalmazásaid sor elejére"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "{app} levéve az Alkalmazásaid sorból"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "Az Alkalmazásaid sor csak a kitűzött alkalmazásokat mutatja"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Az Alkalmazásaid sor {n} nemrég megnyitott alkalmazást mutat"
+msgstr[1] "Az Alkalmazásaid sor {n} nemrég megnyitott alkalmazást mutat"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "Kész: {group}. Most válaszd ki az alkalmazásait."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Új név: {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "{app} hozzáadva ehhez a csoporthoz: {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "{app} eltávolítva ebből a csoportból: {group}"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Csoport átrendezve"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "Törölve: {group}"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "{source} újra a Nézd tovább sorban"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "{source} elrejtve a Nézd tovább sorból"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "{name} újra látható a tévén"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Most nincs mit folytatni"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} cím"
+msgstr[1] "{n} cím"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Rejtett, most nincs mit folytatni"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Rejtett, {n} cím"
+msgstr[1] "Rejtett, {n} cím"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Kezdőképernyő"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Mentés…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Sorok, fentről lefelé"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "{n} rejtett"
+msgstr[1] "{n} rejtett"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Mind látható"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "Az átrendezéshez húzd a pontokat. Az üres sor addig nem jelenik meg, amíg nincs mit mutatnia."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Rejtett, {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Rejtett"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "{title} megjelenítése"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "A sorok visszaállítása a megszokott sorrendre"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Ami rejtett, az rejtve marad."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "A Színpadon"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "A kitűzött elemek fent, a nagy képek között maradnak. Tarts lenyomva egy kártyát a Mi megy most lapon, és válaszd ezt: „{choice}”."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "Levétel"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Alkalmazásaid"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "A kitűzött alkalmazások ebben a sorrendben elöl maradnak, utánuk jönnek a legutóbb megnyitottak. Minden más a tévén az Összes alkalmazás képernyőn van, ahol az OK gombot egy alkalmazáson lenyomva tartva kitűzheted."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Nemrég megnyitott alkalmazások a kitűzöttek után"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Csak kitűzöttek"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} nemrég megnyitott"
+msgstr[1] "{n} nemrég megnyitott"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Kitűzve"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Kitűzendő alkalmazás keresése"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "Kitűzés"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "Nincs „{query}” nevű alkalmazás."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Alkalmazáscsoportok"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "A csoport alkalmazások egy sora a tévén, általad adott névvel, például Gyerekek vagy Sport. Húzd a helyére az oldal tetején lévő sorok között."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Még nincsenek alkalmazások"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} alkalmazás"
+msgstr[1] "{n} alkalmazás"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Kész"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "Szerkesztés"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Név"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Eltávolítás"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Hozzáadás"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "A csoport törlése"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Igen, a csoport törlése"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Az alkalmazásai a tévén maradnak."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Új csoport neve"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Létrehozás"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Minden sorból elrejtve"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Semmi sincs elrejtve. Tarts lenyomva egy kártyát a Mi megy most lapon, vagy az OK gombot a tévén, és válaszd az Elrejtés lehetőséget."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Megjelenítés"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "A Nézd tovább sor forrásai"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Még nincs mit folytatni. Az alkalmazások és bővítmények akkor jelennek meg itt, amikor már hoznak valamit."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Minden látható, hacsak itt el nem rejted, vagy egy kártyát lenyomva tartva el nem rejtesz mindent az alkalmazásától."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Elrendezés betöltése…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Kulcs eltávolítva. Most semmi sem tud felugró ablakot megjeleníteni."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "Valaki az ajtóban van"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Másolva"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Nem sikerült másolni. A másoláshoz tartsd lenyomva a szöveget."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Az elrendezés és a beállítások visszaállítva a tévén"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "A tévé elfelejtette ezt a telefont"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "Elfelejtve: {name}"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "{coin}-cím másolva"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Nem sikerült másolni. A másoláshoz tartsd lenyomva a címet."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Lounge {version} ezen a tévén."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "Lounge {version}, {model}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "{installed} telepítve, {on} bekapcsolva"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Amiről a Lounge tud"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Utolsó újraépítés ideje"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Utolsó változás érkezése"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "soha"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Mentett adatok"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Várakozó feladatok"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "nincs"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Megválaszolt kérések"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Futásidő"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Kezdőképernyő-verzió"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Eszközszint"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "TV-beállítások"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "A téma, a méretek és a kapcsolók a tévé Beállításaiból"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Csak a tévén kiválasztott alkalmazások, innen be- és kikapcsolva"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Jelzés az otthonnak"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Szólj a Home Assistantnek, ha valami elindul, szünetel, vagy a tévé alvó módba lép"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Biztonsági mentés"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Az elrendezés, a rejtett elemek, a kitűzések, a bővítménybeállítások, valamint a tévé témája, háttere és hangjai egyetlen JSON-fájlban. Jelszavakat és privát címeket nem tartalmaz."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "Biztonsági mentés letöltése"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Visszaállítás…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "Visszaállítás: {file}"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Igen, a tévé elrendezésének és beállításainak cseréje"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "Visszaállítás fájlból"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "A visszaállítás a fájlban lévőkre cseréli a tévé sorait, kitűzéseit és rejtett elemeit, valamint a témáját, hátterét és hangjait, ha a fájl tartalmazza őket."
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Párosított telefonok"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Ez a telefon"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Utoljára látva: {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Elfelejtés"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Igen, elfelejtés"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Felugró ablakok az otthonodból"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "A Home Assistant vagy bármi az otthonodban, ami meg tud hívni egy címet, felugró ablakot jeleníthet meg a tévén: például a kamera képét, amikor csengetnek. Ehhez egy itt készített kulcs kell, amellyel csak felugró ablakokat jeleníthet meg, mást nem."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Ez a kulcs csak egyszer látható. Írd be ezt a Home Assistant configuration.yaml fájljába, majd indítsd újra."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Másolás"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Ezután add hozzá ezt egy olyan automatizálás műveleteihez, amely csengetéskor fut, az itteniek helyett a saját Home Assistant-címeddel és kameráddal."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Elküldve. Nézz a tévére."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Felugró próbaablak küldése"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Új kulcs készítése"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Igen, a régi kulcs megszűnik működni"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "A kulcs eltávolítása"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Igen, eltávolítás"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Kulcs készítése"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Mozgás-, ajtó- és más érzékelőkhöz van egy tervrajz (blueprint): ha a fenti parancs a helyén van, a Home Assistant megkérdezi, mely érzékelőket, milyen szöveget és melyik kamerát használja, és maga készíti el az automatizálást."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "A tervrajz importálása"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "A felugró ablak bármi felett megjelenik a tévén, miután a tévén a Haladó beállítás lefuttatta ezt: „Felugró ablakok bármi felett”. Addig csak a kezdőképernyőn jelenik meg."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Diagnosztika"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "5 másodpercenként frissül"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "A Lounge támogatása"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Nincs reklám. Nincs követés. Nincs ára."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Ez az egyetlen dolog, amit a Lounge kér."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "Ha kiérdemelte a helyét a tévéden, adj annyit, amennyit ér neked. Már egy kávé ára is segít a fenntartásában, és bármekkora összeg számít."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "Adományozás PayPallal"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Az összeget te választod. Mind egyenesen a készítőjéhez kerül, és a Lounge ugyanolyan marad, akár adsz, akár nem."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Cím másolása"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "Erre a címre csak ezt küldd: {coin}."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Megnyitás tárcában"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "Névjegy"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "Kezdőképernyő a tévédhez, amelynek középpontjában az áll, amit nézel. Ingyenes és nyílt forráskódú, MIT-licenc alatt."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Minden, amit ezek az oldalak mutatnak, a saját hálózatodon jut el a telefon és a tévé között. Az alábbi hivatkozások és az adományozási lehetőségek az interneten nyílnak meg."
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Készítette"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "A telefon elfelejtése"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Igen, a telefon elfelejtése"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "A tévén a Beállításokban nyisd meg ezt: {screen}. Olvasd be a QR-kódot, vagy írd be a megjelenő hat számjegyet."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "Párosítás a tévéddel"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge a telefonon"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Párosítókód"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Párosítás…"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Párosítás"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Minden a hálózatodon marad. A tévé addig emlékszik erre a telefonra, amíg el nem felejteted vele, a tévén vagy itt a Továbbiak lapon."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Aláírt {ending} csomag, a telefonon lévő fájlból vagy hivatkozásról."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "{plugin} bekapcsolva"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "{plugin} kikapcsolva"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Frissítés…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Új kód kérése…"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "{plugin} eltávolítva"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Mentve"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "{plugin} telepítve"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (mentve)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Bejelentkezés"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Beállítás szükséges"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "Hiba"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Be"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "A frissítése kikapcsolta"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Ki"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "a megadott hely ({setting})"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "bármely nyilvános webhely"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "az otthoni hálózatod eszközei"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "ez a tévé"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Semmit sem érhet el."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Elérheti: {places}, és elfogadja az otthoni szerver saját tanúsítványát."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Elérheti: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "{n} másodpercenként frissül, amíg a Lounge látható a tévén."
+msgstr[1] "{n} másodpercenként frissül, amíg a Lounge látható a tévén."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "{n} percenként frissül, amíg a tévé be van kapcsolva."
+msgstr[1] "{n} percenként frissül, amíg a tévé be van kapcsolva."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Ez a bővítmény már nincs telepítve a tévén."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "A tévé nem válaszol, így ez a bővítmény még nem jeleníthető meg."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "A bővítmény beolvasása a tévéről…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Verzió: {version}, kiadó: {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Verzió: {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "{page} megnyitása"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "és írd be:"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "Ha bejelentkeztél, a tévé magától folytatja."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Az MI-modell szervere válaszolt: {when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} elem, frissítve: {when}"
+msgstr[1] "{n} elem, frissítve: {when}"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "Első lekérés…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "A frissítése kikapcsolta, mert ezeket is el akarja érni: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Töltsd ki a beállításokat, majd kapcsold be."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "Kikapcsolás"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "Engedélyezés és bekapcsolás"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "Bekapcsolás"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "Frissítés most"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Új kód kérése"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Beállítások"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (nem kötelező)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Be"
+
+#: src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Ki"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Napló"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Elrejtés"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Megjelenítés"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "A napló még üres."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "Értesül arról, mit jelölsz megnézettnek vagy rejtesz el."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Frissítést csak a kiadójától fogad el, akinek kulcsa így kezdődik: {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Bővítmény eltávolítása"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Igen, eltávolítás a beállításaival együtt"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Sorokat, csatornákat és műsorújság-adatokat hoznak a szolgáltatásaidból. Minden bővítmény csak az általa megnevezett helyeket érheti el, és csak a saját beállításait látja."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} elem"
+msgstr[1] "{n} elem"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "A tévé nem válaszol, így a bővítményei még nem listázhatók."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "A bővítmények beolvasása a tévéről…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Még nincsenek bővítmények. Telepíts egyet lent."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Bővítmény telepítése"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Telepítés…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Fájl kiválasztása"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Hivatkozás egy bővítményre"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "Telepítés"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "Megjelenítve a tévén"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "Elküldve a tévén futó Lounge-nak"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "Keresés a tévén: „{query}”"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Megkérdezve a tévén"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Nem hallatszott semmi. Nyomd meg a mikrofont, és beszélj."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "A böngésző nem engedélyezte a mikrofont. A billentyűzet saját diktálása működik a mezőben."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "A hangbevitel most nem működött. Próbáld újra, vagy használd a billentyűzetet."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "TV be/ki és bemenet"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Iránygombok"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Vissza"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Kezdőlap"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Menü"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Lejátszás és hangerő"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "Visszatekerés"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "Lejátszás vagy szünet"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "Előretekerés"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Hangerő le"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "Némítás"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Hangerő fel"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "Gépelés a tévén"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Gépelés, keresés vagy hivatkozás beillesztése"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Hallgatás leállítása"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Beszéd"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "Beírás"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Kérdezd az MI-t"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "Keresés a tévén"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Illessz be egy hivatkozást, hogy megnyisd a tévén, vagy írj be egy kérdést, amelyre a „Kérdezd az MI-t” ott válaszol."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "Illessz be egy hivatkozást, hogy megnyisd a tévén."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "Üzenet a tévére"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "Néhány szó, ami megjelenik a tévén"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Néhány másodpercig a tévé sarkában látszik, bármi is megy éppen."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "A sorok, az alkalmazáscsoportok és a rejtett elemek az Elrendezés lapon vannak."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Valami elindul, vagy továbblép a következő címre"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Szünetel"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Véget ér, vagy bezárják"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "A tévé felébred"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "A tévé alvó módba lép"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Elindul a képernyővédő"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Véget ér a képernyővédő"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "A Lounge kezdőképernyője kerül előtérbe"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "Valamit megnyitnak a tévén a Lounge-on keresztül"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Elindul a Gyerekmód"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Véget ér a Gyerekmód"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Megnyomják a távirányító egyik gombját, amely ezt a feladatot kapta"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Mentve. A tévé mostantól erre a címre jelez."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "A tévé már semmit sem jelez"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "A cím fogadta"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "A tévé meg tud hívni egy címet az otthonodban, valahányszor valami történik rajta: elindul vagy szünetel egy film, a tévé felébred vagy elalszik, megnyílik egy alkalmazás. A Home Assistant vagy bármi más, ami webhookot fogad, ilyenkor például letompíthatja a fényeket a filmhez. Semmi sem megy el, amíg nem adsz meg címet, és csak oda megy."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "A meghívandó cím"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Próba küldése"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Jelzések leállítása"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Igen, a cím elfelejtése"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Utolsó jelzés: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Utolsó próbálkozás: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Home Assistanttel"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Importáld a tervrajzot, és válassz benne egy webhook-azonosítót: egy saját, nehezen kitalálható nevet. A fenti címhez a Home Assistant címét írd, utána /api/webhook/, majd ezt az azonosítót. A tervrajz ezután megkérdezi, mi történjen, ha valami elindul, szünetel vagy véget ér, illetve ha a tévé felébred vagy elalszik."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "A Home Assistant bármilyen webhook-azonosítóra fogad hívást, akár ismeri, akár nem, így egy sikeres próba nem bizonyítja, hogy az azonosító helyes. Az automatizálás nyomkövetése igen."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "További példák"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "Amit a tévé jelez"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Minden hívás egy ilyen JSON-t tartalmazó POST. Mindegyik elmondja, mi történt, és milyen állapotban van a tévé, így az automatizálásnak nem kell semmit megjegyeznie."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "A lejátszásról, a szünetről és a befejezésről maguk az alkalmazások adnak hírt, amit a Lounge az értesítési hozzáférésén keresztül lát: a tévén Beállítások, majd Hozzáférés. Az otthoni hálózatodon lévő címhez http-t használj, hacsak a tanúsítványa nem olyan, amelyben a tévé megbízik."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Ha a távirányító egyik gombjának ezt a feladatot akarod adni, a tévén nyisd meg a Beállításokat, majd a Távirányító és hangok, végül a Távirányító-gombok pontot, nyomd meg a gombot, és válaszd a Jelzés az otthonnak lehetőséget."

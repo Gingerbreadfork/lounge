@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Chwileczkę</string>
+    <string name="plugin_sheets_not_answering">Nie odpowiada</string>
+    <string name="plugin_sheets_no_answer">Wtyczka nie odpowiedziała. Spróbuj ponownie za chwilę.</string>
+    <string name="plugin_sheets_didnt_work">Nie udało się</string>
+    <string name="plugin_sheets_stale">Teraz nie odpowiada. Oto co podała ostatnio.</string>
+</resources>

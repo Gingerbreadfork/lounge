@@ -1,0 +1,132 @@
+# Lounge, ai: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "Model AI"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Oferă răspunsurile pentru „Întrebați AI-ul” cu un model ales de dvs., în rețeaua dvs. sau online. Funcționează cu orice server care folosește API-ul de chat OpenAI, cum ar fi Ollama, LM Studio, OpenRouter sau OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serverului"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "De exemplu http://192.168.0.20:11434 pentru Ollama acasă sau https://api.openai.com pentru OpenAI."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "Cheie API"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Lăsați gol pentru un server care nu cere niciuna. Se lipește cel mai ușor din Lounge pe telefon."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Model"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Numele modelului, așa cum îl listează serverul. Lăsați gol pentru a-l folosi pe primul din listă."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Acest plugin nu mai are nimic de afișat aici."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Răspunsurile vin de la {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "În setările pluginului este trecut {model}, deci acesta se folosește. Ștergeți numele de acolo ca să alegeți din această listă."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Acest plugin nu poate deschide asta."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Serverul nu listează niciun model."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} a răspuns în {seconds} secunde."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "Pe acest server"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "În uz"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Verificați"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Puneți o întrebare de test"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Modelul {model} nu poate folosi instrumentele de care are nevoie „Întrebați AI-ul”. Alegeți alt model în setările pluginului."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "Serverul de la {address} nu are API de chat, deci adresa din setările pluginului poate fi greșită."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "Serverul de la {address} nu are niciun model numit {model}. Verificați numele modelului în setările pluginului."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "Serverul de la {address} nu a acceptat o întrebare pentru {model}. Încercați alt model în setările pluginului."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Modelul AI de la {address} a trimis un răspuns pe care acest plugin nu îl poate citi."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Modelul AI nu a răspuns nimic. Întrebați din nou, cu alte cuvinte."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serverului"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "Serverul modelului AI de la {address} a răspuns prea greu. Poate încă încarcă modelul. Încercați din nou peste câteva momente."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Serverul modelului AI nu a răspuns la {address}. Verificați dacă rulează, apoi încercați din nou."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Serverul modelului AI de la {address} nu a acceptat cheia API. Verificați-o în setările pluginului."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Serverul modelului AI de la {address} nu mai acceptă întrebări deocamdată. Încercați din nou mai târziu."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Serverul modelului AI de la {address} a răspuns cu eroarea {status}. Verificați serverul, apoi încercați din nou."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "Serverul de la {address} nu listează niciun model. Adăugați numele modelului în setările pluginului."

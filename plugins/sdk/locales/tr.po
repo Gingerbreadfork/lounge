@@ -1,0 +1,94 @@
+# Lounge, plugin SDK: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} ve {last}"
+
+#: core/lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Bu eklenti bunu açamıyor."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Bu eklentinin burada gösterecek başka bir şeyi yok."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't answer questions."
+msgstr "Bu eklenti soruları yanıtlayamıyor."
+
+#. {shown} is a web address and {code} a short code. "Refresh now" is the button on the plugin's page on the TV.
+#: plugins/sdk/src/lib.rs
+msgid "Sign in: on your phone open {shown} and enter {code}, then press Refresh now here."
+msgstr "Oturum açın: telefonunuzda {shown} adresini açıp {code} kodunu girin, sonra burada “Şimdi yenile” düğmesine basın."
+
+#: plugins/sdk/src/lib.rs
+msgid "The request is larger than the 1 MB a plugin may send."
+msgstr "İstek, bir eklentinin gönderebileceği 1 MB sınırını aşıyor."
+
+#: plugins/sdk/src/lib.rs
+msgid "This needs a newer Lounge than this TV has. Update Lounge, then try again."
+msgstr "Bunun için bu TV'deki sürümden daha yeni bir Lounge gerekiyor. Lounge'u güncelleyin, sonra tekrar deneyin."
+
+#: plugins/sdk/src/lib.rs
+msgid "The answer is larger than the 8 MB a plugin may read."
+msgstr "Yanıt, bir eklentinin okuyabileceği 8 MB sınırını aşıyor."
+
+#: plugins/sdk/src/lib.rs
+msgid "The plugin reached the most it may fetch in one refresh, so it stopped early. It tries again in a few minutes."
+msgstr "Eklenti bir yenilemede alabileceği en fazla veriye ulaştı ve erken durdu. Birkaç dakika sonra tekrar deneyecek."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} answered with error {status}. Check the address, then try again."
+msgstr "{address} adresindeki sunucu {status} hatası verdi. Adresi kontrol edin, sonra tekrar deneyin."
+
+#: plugins/sdk/src/lib.rs
+msgid "The guide didn't come through, so the TV is showing the last one it had. It tries again in a few minutes."
+msgstr "Rehber alınamadı, TV elindeki son rehberi gösteriyor. Birkaç dakika sonra tekrar deneyecek."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer at {address}. Check the server, then try again."
+msgstr "{service} sunucusu {address} adresinde yanıt vermedi. Sunucuyu kontrol edin, sonra tekrar deneyin."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} answered with error {status}. Check the server, then try again."
+msgstr "{address} adresindeki {service} sunucusu {status} hatası verdi. Sunucuyu kontrol edin, sonra tekrar deneyin."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like an {service} server. Check the server address in the plugin's settings."
+msgstr "{address} adresindeki sunucu bir {service} sunucusu gibi yanıt vermedi. Eklenti ayarlarındaki sunucu adresini kontrol edin."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like a {service} server. Check the server address in the plugin's settings."
+msgstr "{address} adresindeki sunucu bir {service} sunucusu gibi yanıt vermedi. Eklenti ayarlarındaki sunucu adresini kontrol edin."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} sent a reply this plugin can't read."
+msgstr "{address} adresindeki {service} sunucusu bu eklentinin okuyamadığı bir yanıt gönderdi."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer. Check the TV's internet connection, then try again."
+msgstr "{service} yanıt vermedi. TV'nin internet bağlantısını kontrol edin, sonra tekrar deneyin."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} answered with error {status}. Try again later."
+msgstr "{service} {status} hatası verdi. Daha sonra tekrar deneyin."
+
+#. {label} names a setting, already translated, such as "server address". Word the sentence so the name can stand as it is, for example after a colon.
+#: plugins/sdk/src/lib.rs
+msgid "Add the {label} in the plugin's settings."
+msgstr "Eklenti ayarlarına şunu ekleyin: {label}."

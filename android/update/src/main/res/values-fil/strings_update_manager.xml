@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_manager_next_later">Susubukan ulit ng Lounge mamaya.</string>
+    <string name="update_manager_next_when_asked">Subukan ulit kapag handa ka na.</string>
+    <string name="update_manager_next_release">Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_install_unfinished">Hindi natapos ang pag-install.</string>
+    <string name="update_manager_install_not_started">Hindi masimulan ng Android ang pag-install.</string>
+    <string name="update_manager_install_failed">Hindi ma-install ng Android ang update.</string>
+    <string name="update_manager_rate_limited">Nililimitahan ng GitHub ang pagtingin mula sa network na ito.</string>
+    <string name="update_manager_unexpected_answer">Hindi inaasahan ang sagot ng GitHub.</string>
+    <string name="update_manager_not_sent">Hindi ipinadala ng GitHub ang update.</string>
+    <string name="update_manager_too_large">Mas malaki ang download kaysa sa sinasabi ng release nito, kaya itinigil ito ng Lounge.</string>
+    <string name="update_manager_checksum_mismatch">Hindi tugma ang download sa checksum nito, kaya itinapon ito ng Lounge.</string>
+    <string name="update_manager_changed">Nagbago ang update matapos itong tingnan, kaya itinapon ito ng Lounge.</string>
+    <string name="update_manager_not_stored">Hindi ma-save ng Lounge ang update sa storage ng TV. Magbakante ng espasyo sa TV.</string>
+    <string name="update_manager_not_staged">Hindi maabot ng Advanced na setup ang update sa storage ng TV.</string>
+    <string name="update_manager_unreachable">Hindi maabot ng Lounge ang GitHub. Tingnan ang koneksyon sa internet ng TV.</string>
+    <string name="update_manager_timed_out">Masyadong natagalan ang GitHub bago sumagot.</string>
+    <string name="update_manager_not_secure">Hindi ligtas na makakonekta ang Lounge sa GitHub. Tingnan kung tama ang petsa at oras ng TV.</string>
+    <string name="update_manager_dropped">Naputol ang koneksyon sa GitHub.</string>
+    <string name="update_manager_did_not_go_through">Hindi natuloy ang update.</string>
+    <string name="update_manager_power_setup_failed">Hindi ma-install ng Advanced na setup ang update. Subukan ulit, o payagan ang Lounge na mag-install ng mga app.</string>
+    <string name="update_manager_no_checksum">Walang checksum ang release na ito para suriin ang download, kaya hindi ito i-install ng Lounge.</string>
+    <string name="update_manager_unreadable">Hindi app na mababasa ng Android ang update. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_not_lounge">Hindi Lounge ang update. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_other_signer">Hindi naka-sign ang update gaya ng kopyang ito ng Lounge. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_gave_up">Hindi na-install ang Lounge %1$s sa TV na ito, kaya hihintayin nito ang susunod na release.</string>
+    <string name="update_manager_install_cancelled">Kinansela ang pag-install. Piliin ang Subukan ulit para i-install ito.</string>
+    <string name="update_manager_install_blocked">Hinarang ng Android ang pag-install. Subukan ulit, o ikonekta ang Advanced na setup para i-install ito.</string>
+    <string name="update_manager_install_no_space">Kulang ang storage para sa update. Magbakante ng espasyo sa TV, pagkatapos ay subukan ulit.</string>
+    <string name="update_manager_install_incompatible">Hindi gumagana ang update na ito sa TV na ito. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_install_refused">Hindi ii-install ng Android ang update na ito sa TV na ito. Hihintayin ng Lounge ang susunod na release.</string>
+    <string name="update_manager_install_hint">Hanapin ang Lounge sa listahan ng Android at i-on ito, pagkatapos ay pindutin ang Bumalik.</string>
+    <string name="update_manager_no_install_screen">Walang screen para diyan ang TV na ito. Sa mga setting nito, buksan ang Mga App, pagkatapos ang Espesyal na access sa app, pagkatapos ang Mag-install ng mga hindi kilalang app, o ikonekta ang Advanced na setup.</string>
+</resources>

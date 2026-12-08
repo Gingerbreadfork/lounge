@@ -1,0 +1,249 @@
+# Lounge, podcasts: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Tato dlaždice je zastaralá. Obnovte plugin a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Podcasts"
+msgstr "Podcasty"
+
+#: src/lib.rs
+msgid "New episodes of the podcasts you follow, from their feeds, played in a player app such as VLC."
+msgstr "Nové díly podcastů, které sledujete, přímo z jejich kanálů, přehrávané v aplikaci přehrávače, jako je VLC."
+
+#: src/lib.rs
+msgid "New podcast episodes"
+msgstr "Nové díly podcastů"
+
+#: src/lib.rs
+msgid "Your podcasts"
+msgstr "Vaše podcasty"
+
+#: src/lib.rs
+msgid "Podcasts you follow"
+msgstr "Sledované podcasty"
+
+#: src/lib.rs
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "Odkazy na kanály, odkazy na Apple Podcasts nebo odkaz na export OPML, jeden na řádek nebo oddělené čárkami. Soubor OPML z jiné podcastové aplikace můžete vložit celý. Podcasty můžete sledovat také z vyhledávání v aplikaci Lounge."
+
+#: src/lib.rs
+msgid "Episodes per podcast"
+msgstr "Dílů na podcast"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Jen posledních … dní"
+
+#: src/lib.rs
+msgid "0 shows each feed's newest episodes whatever their age."
+msgstr "Při 0 se zobrazí nejnovější díly každého kanálu bez ohledu na jejich stáří."
+
+#: src/lib.rs
+msgid "Your podcasts row"
+msgstr "Řada Vaše podcasty"
+
+#: src/lib.rs
+msgid "A tile per podcast that plays its latest episode."
+msgstr "Dlaždice pro každý podcast, která přehraje jeho nejnovější díl."
+
+#: src/lib.rs
+msgid "Country for search"
+msgstr "Země pro vyhledávání"
+
+#: src/lib.rs
+msgid "Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links."
+msgstr "Dvě písmena, například cz nebo sk, aby vyhledávání nejdřív našlo podcasty z vaší země. Prázdné pole se řídí vašimi odkazy na Apple."
+
+#: src/lib.rs
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "Zatím žádné podcasty. Začněte nějaký sledovat z vyhledávání v aplikaci Lounge, nebo v nastavení pluginu přidejte odkaz na kanál, odkaz na Apple Podcasts nebo export OPML."
+
+#: src/lib.rs
+msgid "This podcast has no episodes to play yet."
+msgstr "Tento podcast zatím nemá žádné díly k přehrání."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes to play yet."
+msgstr "{title} zatím nemá žádné díly k přehrání."
+
+#: src/lib.rs
+msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Kanál na adrese {address} je příliš velký na přečtení, i po částech. Stačí jen jeho nejnovější díly. Jiné odkazy vydavatele možná vedou na menší kanál."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte odkaz v nastavení pluginu a připojení televize."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
+msgstr "Na adrese {address} už žádný kanál není. Zkontrolujte odkaz v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The feed at {address} answered with error {status}. Try again later."
+msgstr "Kanál na adrese {address} odpověděl chybou {status}. Zkuste to později."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
+msgstr "„{piece}“ je odkaz na Apple bez ID podcastu. Otevřete vlastní stránku podcastu a zkopírujte její odkaz."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
+msgstr "„{piece}“ není odkaz, který Lounge dokáže načíst. Zkontrolujte podcasty v nastavení pluginu."
+
+#. {piece} is what was typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "„{piece}“ není odkaz na kanál ani na Apple Podcasts. Zkontrolujte podcasty v nastavení pluginu."
+
+#: src/lib.rs
+msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
+msgstr "Jeden z uvedených podcastů je jen na Apple Podcasts a nemá kanál, který by šel přečíst."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} is only on Apple Podcasts, with no feed to read."
+msgstr "{title} je jen na Apple Podcasts a nemá kanál, který by šel přečíst."
+
+#: src/lib.rs
+msgid "Apple has no podcast with the id {id}. Check the link in the plugin's settings."
+msgstr "Apple nemá žádný podcast s ID {id}. Zkontrolujte odkaz v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The list at {address} holds no podcast feeds. Check the link in the plugin's settings."
+msgstr "Seznam na adrese {address} neobsahuje žádné kanály podcastů. Zkontrolujte odkaz v nastavení pluginu."
+
+#: src/lib.rs
+msgid "The link {address} is not a podcast feed. Check it in the plugin's settings."
+msgstr "Odkaz {address} není kanál podcastu. Zkontrolujte ho v nastavení pluginu."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes with a file to play."
+msgstr "{title} nemá žádné díly se souborem k přehrání."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte připojení televize, nebo podcast přestaňte sledovat z jeho dlaždice na domovské obrazovce."
+
+#: src/lib.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Na adrese {address} už žádný kanál podcastu není. Přestaňte ho sledovat z jeho dlaždice na domovské obrazovce."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more."
+msgstr "Na adrese {address} už žádný kanál není."
+
+#: src/lib.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "Na adrese tohoto podcastu není žádný kanál podcastu, takže ho nelze sledovat."
+
+#: src/lib.rs
+msgid "Stop following"
+msgstr "Přestat sledovat"
+
+#: src/lib.rs
+msgid "Also added in the plugin's settings"
+msgstr "Přidáno i v nastavení pluginu"
+
+#: src/lib.rs
+msgid "Added in the plugin's settings"
+msgstr "Přidáno v nastavení pluginu"
+
+#: src/lib.rs
+msgid "Can't be followed"
+msgstr "Nelze sledovat"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address."
+msgstr "Na jeho adrese není žádný kanál podcastu."
+
+#: src/lib.rs
+msgid "Follow"
+msgstr "Sledovat"
+
+#: src/lib.rs
+msgid "No podcast feed"
+msgstr "Žádný kanál podcastu"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "Na jeho adrese už žádný kanál podcastu není."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "Jeho díly nelze zobrazit, ale sledovat ho můžete i tak."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "Jeho díly nelze zobrazit. Zkuste to později."
+
+#: src/lib.rs
+msgid "The feed didn't answer"
+msgstr "Kanál neodpověděl"
+
+#: src/lib.rs
+msgid "Latest episodes"
+msgstr "Nejnovější díly"
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
+msgstr "V nastavení pluginu je uvedeno {count} podcastů a Lounge jich přečte nejvýš {most}. Chcete-li sledovat tento, jeden tam odeberte."
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
+msgstr "Sledujete {count} podcastů a Lounge jich přečte nejvýš {most}. Jeden přestaňte sledovat a zkuste to znovu."
+
+#: src/lib.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "Tento díl už v kanálu podcastu není."
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hodina"
+msgstr[1] "{n} hodiny"
+msgstr[2] "{n} hodin"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuta"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "No episodes to show"
+msgstr "Žádné díly k zobrazení"
+
+#: src/lib.rs
+msgid "Episodes on their way"
+msgstr "Díly jsou na cestě"
+
+#. {title} is the title of a podcast's newest episode.
+#: src/lib.rs
+msgid "Latest: {title}"
+msgstr "Nejnovější: {title}"

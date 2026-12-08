@@ -1,0 +1,101 @@
+# Lounge, kodi: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Kodi turned down the plugin's request. Check that Kodi is up to date, then try again."
+msgstr "Kodi odrzuciło żądanie wtyczki. Sprawdź, czy Kodi jest aktualne, i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Ten kafelek jest nieaktualny. Odśwież wtyczkę i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "Continue watching, up next, recently added and Live TV from your Kodi library; Kodi plays them."
+msgstr "Kontynuuj oglądanie, Następne, ostatnio dodane i telewizja na żywo z twojej biblioteki Kodi; odtwarza je Kodi."
+
+#: src/lib.rs
+msgid "Up next on Kodi"
+msgstr "Następne w Kodi"
+
+#: src/lib.rs
+msgid "New on Kodi"
+msgstr "Nowe w Kodi"
+
+#: src/lib.rs
+msgid "Kodi address"
+msgstr "Adres Kodi"
+
+#. Settings, Services, Control and Allow remote control via HTTP are names in Kodi's own menus.
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8080, or http://localhost:8080 for Kodi on this TV. In Kodi's Settings, Services, Control, turn on Allow remote control via HTTP."
+msgstr "Na przykład http://192.168.0.20:8080 albo http://localhost:8080 dla Kodi na tym telewizorze. W Kodi w „Ustawienia”, „Usługi”, „Sterowanie” włącz „Zezwalaj na zdalne sterowanie przez HTTP”."
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Kodi's default is kodi."
+msgstr "Domyślnie w Kodi jest to kodi."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Hasło"
+
+#: src/lib.rs
+msgid "Kodi app"
+msgstr "Aplikacja Kodi"
+
+#: src/lib.rs
+msgid "The package brought to the front after Kodi starts playing."
+msgstr "Pakiet przywoływany na wierzch, gdy Kodi zacznie odtwarzać."
+
+#: src/lib.rs
+msgid "Bring Kodi to the front"
+msgstr "Przywołaj Kodi na wierzch"
+
+#: src/lib.rs
+msgid "On when Kodi runs on this TV. Off when it is another box: it starts playing and this TV stays where it is."
+msgstr "Włączone, gdy Kodi działa na tym telewizorze. Wyłączone, gdy to inne urządzenie: ono zaczyna odtwarzać, a ten telewizor zostaje tam, gdzie jest."
+
+#: src/lib.rs
+msgid "Live TV channels"
+msgstr "Kanały telewizji na żywo"
+
+#: src/lib.rs
+msgid "Kodi's PVR channels in Live now and the guide."
+msgstr "Kanały PVR z Kodi w „Teraz na żywo” i w programie TV."
+
+#: src/lib.rs
+msgid "Kodi has no episodes of this show. Update Kodi's library, then try again."
+msgstr "Kodi nie ma odcinków tego serialu. Zaktualizuj bibliotekę Kodi i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "Kodi would not play it. Refresh the plugin, then try again."
+msgstr "Kodi nie chce tego odtworzyć. Odśwież wtyczkę i spróbuj ponownie."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Kodi address"
+msgstr "adres Kodi"
+
+#. {address} is the address in the settings and {local} the one to use, such as http://localhost:8080.
+#: src/lib.rs
+msgid "The address {address} is this TV's own, which a plugin may not use. For Kodi on this TV, set the address to {local}."
+msgstr "Adres {address} należy do tego telewizora, a wtyczka nie może go używać. Dla Kodi na tym telewizorze ustaw adres {local}."
+
+#: src/lib.rs
+msgid "Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again."
+msgstr "Kodi nie odpowiada pod adresem {address}. Sprawdź, czy działa i zezwala na zdalne sterowanie przez HTTP, a potem spróbuj ponownie."
+
+#: src/lib.rs
+msgid "Kodi refused the username or password. Check them in the plugin's settings."
+msgstr "Kodi odrzuciło nazwę użytkownika lub hasło. Sprawdź je w ustawieniach wtyczki."

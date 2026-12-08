@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Magától megnyílik, amikor a tévé elindul vagy felébred, és a Lounge van a képernyőn. A Kezdőlap gomb továbbra is a Lounge-ra visz.</string>
+    <string name="start_with_home">A Lounge kezdőképernyője</string>
+    <string name="start_with_home_about">Semmi sem nyílik meg magától</string>
+    <string name="start_with_inputs">Bemenetek</string>
+    <string name="start_with_apps">Alkalmazások</string>
+    <string name="start_with_missing">Jelenleg nincs a tévén</string>
+</resources>

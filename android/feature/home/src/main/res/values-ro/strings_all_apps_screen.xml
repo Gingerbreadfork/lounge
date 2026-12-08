@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Aplicații care încep cu %1$s</string>
+    <string name="all_apps_screen_letter_other">Aplicații care încep cu o cifră sau un simbol</string>
+    <string name="all_apps_screen_empty">Aplicațiile apar aici după ce sunt instalate.</string>
+    <string name="all_apps_screen_empty_search">Nicio aplicație nu se numește „%1$s”. Înapoi șterge căutarea.</string>
+    <string name="all_apps_screen_nothing">Nimic aici deocamdată.</string>
+    <string name="all_apps_screen_no_match">Nimic nu corespunde cu „%1$s”.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%1$d din %2$d corespunde cu „%3$s”.</item>
+        <item quantity="few">%1$d din %2$d corespund cu „%3$s”.</item>
+        <item quantity="other">%1$d din %2$d corespund cu „%3$s”.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d aplicație, de la A la Z.</item>
+        <item quantity="few">%1$d aplicații, de la A la Z.</item>
+        <item quantity="other">%1$d de aplicații, de la A la Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d aplicație, cele deschise recent primele.</item>
+        <item quantity="few">%1$d aplicații, cele deschise recent primele.</item>
+        <item quantity="other">%1$d de aplicații, cele deschise recent primele.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d aplicație, cele mai noi primele.</item>
+        <item quantity="few">%1$d aplicații, cele mai noi primele.</item>
+        <item quantity="other">%1$d de aplicații, cele mai noi primele.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Țineți apăsat OK pe o aplicație ca s-o fixați în Aplicațiile dvs. Sus pentru căutare sau sortare.</string>
+    <string name="all_apps_screen_hint_alphabet">Țineți apăsat OK pe o aplicație ca s-o fixați în Aplicațiile dvs. Sus pentru căutare sau sortare, Stânga pentru alfabet.</string>
+    <string name="all_apps_screen_sort_az">A–Z</string>
+    <string name="all_apps_screen_sort_opened">Deschise recent</string>
+    <string name="all_apps_screen_sort_installed">Instalate recent</string>
+    <string name="all_apps_screen_sorted_az">Sortate de la A la Z. OK schimbă ordinea</string>
+    <string name="all_apps_screen_sorted_opened">Sortate după Deschise recent. OK schimbă ordinea</string>
+    <string name="all_apps_screen_sorted_installed">Sortate după Instalate recent. OK schimbă ordinea</string>
+    <string name="all_apps_screen_change_order">Schimbați ordinea</string>
+    <string name="all_apps_screen_find">Găsiți o aplicație</string>
+</resources>

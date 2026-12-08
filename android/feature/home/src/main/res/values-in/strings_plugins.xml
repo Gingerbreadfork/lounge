@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">Plugin</string>
+    <string name="plugins_subtitle">Menambahkan baris, saluran, dan data panduan dari layanan Anda.</string>
+    <string name="plugins_loading">Memuat…</string>
+    <string name="plugins_none">Belum ada plugin terinstal. Plugin diinstal dari “Lounge di ponsel”: di ponsel Anda, buka Plugin.</string>
+    <string name="plugins_footnote_reach">Setiap plugin hanya dapat menjangkau tempat yang disebutkannya, dan hanya melihat setelannya sendiri.</string>
+    <string name="plugins_footnote_more">Plugin lainnya diinstal dari “Lounge di ponsel”.</string>
+    <string name="plugins_status_on">Aktif</string>
+    <string name="plugins_status_off">Nonaktif</string>
+    <string name="plugins_status_sign_in">Login</string>
+    <string name="plugins_status_needs_setup">Perlu disiapkan</string>
+    <string name="plugins_status_problem">Ada masalah</string>
+    <string name="plugins_status_held">Dinonaktifkan oleh update-nya</string>
+    <string name="plugins_gone_title">Plugin</string>
+    <string name="plugins_gone_subtitle">Plugin ini sudah tidak terinstal.</string>
+    <string name="plugins_gone_back">Kembali ke Plugin</string>
+    <string name="plugins_version">Versi %1$s</string>
+    <string name="plugins_version_by">Versi %1$s, dari %2$s</string>
+    <string name="plugins_held">Dinonaktifkan oleh update-nya, yang juga meminta akses ke %1$s.</string>
+    <string name="plugins_allow">Izinkan dan aktifkan</string>
+    <string name="plugins_allow_subtitle">Plugin lalu juga dapat menjangkau %1$s</string>
+    <string name="plugins_settings">Setelan</string>
+    <string name="plugins_turn_on">Aktifkan %1$s</string>
+    <string name="plugins_fill_in_first">Isi %1$s dulu</string>
+    <string name="plugins_refresh">Muat ulang sekarang</string>
+    <string name="plugins_refreshing">Memuat ulang…</string>
+    <string name="plugins_new_code">Minta kode baru</string>
+    <string name="plugins_log">Log</string>
+    <string name="plugins_log_empty">Belum ada yang dicatat.</string>
+    <string name="plugins_remove">Hapus</string>
+    <string name="plugins_remove_confirm">Ya, hapus plugin dan setelannya</string>
+    <string name="plugins_removed">%1$s dihapus</string>
+    <string name="plugins_reach">Plugin dapat menjangkau %1$s.</string>
+    <string name="plugins_reach_self_signed">Plugin dapat menjangkau %1$s, dan menerima sertifikat buatan server rumah.</string>
+    <string name="plugins_reach_nothing">Plugin tidak dapat menjangkau apa pun.</string>
+    <string name="plugins_reach_setting">yang Anda isi di %1$s</string>
+    <string name="plugins_reach_anywhere">situs publik mana pun</string>
+    <string name="plugins_reach_home_network">perangkat di jaringan rumah Anda</string>
+    <string name="plugins_reach_this_tv">TV ini</string>
+    <string name="plugins_list_next">%1$s, %2$s</string>
+    <string name="plugins_list_last">%1$s dan %2$s</string>
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="other">Dimuat ulang setiap %1$d detik selama Lounge tampil di layar.</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="other">Dimuat ulang setiap %1$d menit selama TV menyala.</item>
+    </plurals>
+    <string name="plugins_publisher_key">Update hanya diterima dari penerbitnya, yang kuncinya berawalan %1$s.</string>
+    <string name="plugins_told">Plugin diberi tahu yang Anda tandai sudah ditonton atau sembunyikan.</string>
+    <string name="plugins_ask_sign_in_phone">Login di ponsel Anda</string>
+    <string name="plugins_ask_sign_in">Login</string>
+    <string name="plugins_ask_open">Pindai dengan kamera ponsel, atau buka %1$s</string>
+    <string name="plugins_ask_open_enter">Pindai dengan kamera ponsel, atau buka %1$s lalu masukkan</string>
+    <string name="plugins_ask_tap">Pindai dengan kamera ponsel, atau ketuk link di “Lounge di ponsel”</string>
+    <string name="plugins_ask_tap_enter">Pindai dengan kamera ponsel, atau ketuk link di “Lounge di ponsel” lalu masukkan</string>
+    <string name="plugins_ask_carries_on">TV melanjutkan sendiri setelah Anda login.</string>
+    <plurals name="plugins_items_refreshed">
+        <item quantity="other">%1$d item, dimuat ulang %2$s</item>
+    </plurals>
+    <string name="plugins_assistant_answered">Server model AI menjawab %1$s</string>
+    <string name="plugins_fetching_first">Mengambil data untuk pertama kali…</string>
+    <string name="plugins_fill_in_settings">Isi setelan di bawah, lalu aktifkan.</string>
+    <string name="plugins_help_on_phone">%1$s Ponsel Anda menampilkan langkah lengkapnya.</string>
+    <string name="plugins_setting_optional">%1$s (opsional)</string>
+    <string name="plugins_setting_secret_saved">•••••••• (disimpan)</string>
+    <string name="plugins_setting_not_set">Belum disetel</string>
+    <string name="plugins_setting_saved">Disimpan</string>
+    <string name="plugins_setting_not_set_uses">Belum disetel, menggunakan %1$s</string>
+</resources>

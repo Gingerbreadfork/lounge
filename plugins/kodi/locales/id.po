@@ -1,0 +1,101 @@
+# Lounge, kodi: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Kodi turned down the plugin's request. Check that Kodi is up to date, then try again."
+msgstr "Kodi menolak permintaan plugin. Pastikan Kodi sudah versi terbaru, lalu coba lagi."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Kartu ini sudah usang. Muat ulang plugin, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Continue watching, up next, recently added and Live TV from your Kodi library; Kodi plays them."
+msgstr "Lanjutkan menonton, Berikutnya, baru ditambahkan, dan TV Live dari perpustakaan Kodi Anda; Kodi yang memutarnya."
+
+#: src/lib.rs
+msgid "Up next on Kodi"
+msgstr "Berikutnya di Kodi"
+
+#: src/lib.rs
+msgid "New on Kodi"
+msgstr "Baru di Kodi"
+
+#: src/lib.rs
+msgid "Kodi address"
+msgstr "Alamat Kodi"
+
+#. Settings, Services, Control and Allow remote control via HTTP are names in Kodi's own menus.
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8080, or http://localhost:8080 for Kodi on this TV. In Kodi's Settings, Services, Control, turn on Allow remote control via HTTP."
+msgstr "Misalnya http://192.168.0.20:8080, atau http://localhost:8080 untuk Kodi di TV ini. Di Kodi, buka Pengaturan, Layanan, Kontrol, lalu aktifkan Izinkan kendali jarak jauh melalui HTTP."
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Username"
+msgstr "Nama pengguna"
+
+#. a setting and its help. The second kodi is the username itself, kept as it is.
+#: src/lib.rs
+msgid "Kodi's default is kodi."
+msgstr "Default Kodi adalah kodi."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Sandi"
+
+#: src/lib.rs
+msgid "Kodi app"
+msgstr "Aplikasi Kodi"
+
+#: src/lib.rs
+msgid "The package brought to the front after Kodi starts playing."
+msgstr "Paket yang dibawa ke depan setelah Kodi mulai memutar."
+
+#: src/lib.rs
+msgid "Bring Kodi to the front"
+msgstr "Bawa Kodi ke depan"
+
+#: src/lib.rs
+msgid "On when Kodi runs on this TV. Off when it is another box: it starts playing and this TV stays where it is."
+msgstr "Aktif jika Kodi berjalan di TV ini. Nonaktif jika di perangkat lain: Kodi mulai memutar dan TV ini tetap di tempatnya."
+
+#: src/lib.rs
+msgid "Live TV channels"
+msgstr "Saluran TV Live"
+
+#: src/lib.rs
+msgid "Kodi's PVR channels in Live now and the guide."
+msgstr "Saluran PVR Kodi di Sedang tayang dan Panduan TV."
+
+#: src/lib.rs
+msgid "Kodi has no episodes of this show. Update Kodi's library, then try again."
+msgstr "Kodi tidak punya episode untuk acara ini. Perbarui perpustakaan Kodi, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Kodi would not play it. Refresh the plugin, then try again."
+msgstr "Kodi tidak mau memutarnya. Muat ulang plugin, lalu coba lagi."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Kodi address"
+msgstr "alamat Kodi"
+
+#. {address} is the address in the settings and {local} the one to use, such as http://localhost:8080.
+#: src/lib.rs
+msgid "The address {address} is this TV's own, which a plugin may not use. For Kodi on this TV, set the address to {local}."
+msgstr "Alamat {address} adalah alamat TV ini sendiri, yang tidak boleh dipakai plugin. Untuk Kodi di TV ini, setel alamat ke {local}."
+
+#: src/lib.rs
+msgid "Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again."
+msgstr "Kodi tidak menjawab di {address}. Pastikan Kodi berjalan dan mengizinkan kendali jarak jauh melalui HTTP, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Kodi refused the username or password. Check them in the plugin's settings."
+msgstr "Kodi menolak nama pengguna atau sandi. Periksa keduanya di setelan plugin."

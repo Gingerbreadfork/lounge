@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Wesprzyj Lounge</string>
+    <string name="donate_headline">Bez reklam. Bez śledzenia. Bez opłat.</string>
+    <string name="donate_one_thing">To jedyne, o co prosi Lounge.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">Masz Lounge na tym telewizorze od %1$d tygodnia.</item>
+        <item quantity="few">Masz Lounge na tym telewizorze od %1$d tygodni.</item>
+        <item quantity="many">Masz Lounge na tym telewizorze od %1$d tygodni.</item>
+        <item quantity="other">Masz Lounge na tym telewizorze od %1$d tygodni.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">Masz Lounge na tym telewizorze od %1$d miesiąca.</item>
+        <item quantity="few">Masz Lounge na tym telewizorze od %1$d miesięcy.</item>
+        <item quantity="many">Masz Lounge na tym telewizorze od %1$d miesięcy.</item>
+        <item quantity="other">Masz Lounge na tym telewizorze od %1$d miesięcy.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Masz Lounge na tym telewizorze od ponad roku.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Masz Lounge na tym telewizorze od ponad %1$d roku.</item>
+        <item quantity="few">Masz Lounge na tym telewizorze od ponad %1$d lat.</item>
+        <item quantity="many">Masz Lounge na tym telewizorze od ponad %1$d lat.</item>
+        <item quantity="other">Masz Lounge na tym telewizorze od ponad %1$d lat.</item>
+    </plurals>
+    <string name="donate_ask">Jeśli zasłużył na swoje miejsce, daj tyle, ile był dla ciebie wart. Nawet cena kawy pomaga go rozwijać, a każda kwota się liczy.</string>
+    <string name="donate_how">Zajmuje to około minuty na telefonie, a całość trafia prosto do autora. Lounge pozostaje taki sam, czy wesprzesz go, czy nie.</string>
+    <string name="donate_thank_you">Dziękuję,</string>
+    <string name="donate_point_camera">Skieruj tu aparat telefonu</string>
+    <string name="donate_give_with">Wpłać przez</string>
+    <string name="donate_note_paypal">Zeskanuj aparatem telefonu.\nKwota do wyboru.</string>
+    <string name="donate_note_coin">Zeskanuj portfelem.\nWysyłaj na ten adres tylko %1$s.</string>
+    <string name="donate_code_description">Kod do wpłaty przez %1$s na adres %2$s</string>
+</resources>

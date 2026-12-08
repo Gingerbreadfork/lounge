@@ -1,0 +1,60 @@
+# Lounge, archive: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Filmy fabularne w Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Kolekcja filmów fabularnych"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Klasyczne kreskówki w Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Kolekcja klasycznych kreskówek"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Klasyczna telewizja w Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Kolekcja klasycznej telewizji"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "Darmowe filmy, kreskówki i telewizja z archive.org, odtwarzane na telewizorze."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "Identyfikator kolekcji na archive.org, czyli ostatnia część jej adresu, na przykład feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Pozycje w rzędzie"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Internet Archive nie ma nic w tych kolekcjach. Sprawdź kolekcje w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Ten kafelek jest nieaktualny. Odśwież wtyczkę i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "Ta pozycja nie ma pliku wideo, który telewizor może odtworzyć. Wybierz inną."

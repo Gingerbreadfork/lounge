@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">A Lounge névjegye</string>
+    <string name="about_what">Kezdőképernyő a tévédhez, amely aköré épül, amit nézel.</string>
+    <string name="about_terms">Ingyenes és nyílt forráskódú, MIT-licenc alatt. Nincs fiók, nincs reklám, és semmi sem hagyja el az otthonodat.</string>
+    <string name="about_version">Verzió: %1$s</string>
+    <string name="about_version_unknown">Ismeretlen verzió</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="one">bővítmény</item>
+        <item quantity="other">bővítmény</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="one">jelenet</item>
+        <item quantity="other">jelenet</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="one">téma</item>
+        <item quantity="other">téma</item>
+    </plurals>
+    <string name="about_made_by">Készítette:</string>
+    <string name="about_set_in">Betűtípusok: Bricolage Grotesque és Figtree.</string>
+    <string name="about_symbols">Időjárás-szimbólumok: Yr.</string>
+    <string name="about_scan">Olvasd be a telefonod kamerájával</string>
+    <string name="about_leads_to">Hová vezet</string>
+    <string name="about_link_source">Forráskód</string>
+    <string name="about_link_report">Hiba bejelentése</string>
+    <string name="about_link_whats_new">Újdonságok</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork az X-en</string>
+    <string name="about_code_description">Kód, amely megnyitja ezt: %1$s</string>
+    <string name="about_support">A Lounge támogatása</string>
+    <string name="about_support_value">Bármennyi segít</string>
+</resources>

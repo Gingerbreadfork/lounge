@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="groups_title">Grup aplikasi</string>
+    <string name="groups_subtitle">Baris aplikasi yang Anda kumpulkan dan beri nama.</string>
+    <string name="groups_subtitle_app">OK memasukkan %1$s ke grup atau mengeluarkannya.</string>
+    <string name="groups_none">Belum ada grup. Beri nama di bawah untuk membuatnya.</string>
+    <string name="groups_new_label">Grup baru</string>
+    <string name="groups_new_hint">Beri nama, misalnya Anak atau Olahraga</string>
+    <string name="groups_added">Ditambahkan</string>
+    <string name="groups_not_added">Tidak ditambahkan</string>
+    <string name="groups_no_apps">Belum ada aplikasi</string>
+    <plurals name="groups_apps">
+        <item quantity="other">%1$d aplikasi</item>
+    </plurals>
+    <string name="groups_footnote">Grup yang berisi aplikasi menjadi baris di layar utama. Setelan, Baris memindahkan atau menyembunyikannya.</string>
+    <string name="group_subtitle">Baris aplikasi di layar utama.</string>
+    <string name="group_name_label">Nama</string>
+    <string name="group_apps_heading">Aplikasi</string>
+    <string name="group_delete">Hapus grup ini</string>
+    <string name="group_delete_confirm">Ya, hapus grup ini</string>
+    <string name="group_delete_subtitle">Aplikasinya tetap ada di TV</string>
+</resources>

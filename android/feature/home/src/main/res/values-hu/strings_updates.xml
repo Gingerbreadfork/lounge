@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Ellenőrzés…</string>
+    <string name="updates_word_available">%1$s elérhető</string>
+    <string name="updates_word_downloading">Letöltés…</string>
+    <string name="updates_word_ready">%1$s kész</string>
+    <string name="updates_word_installing">Telepítés…</string>
+    <string name="updates_word_problem">Hiba</string>
+    <string name="updates_word_up_to_date">Naprakész</string>
+    <string name="updates_word_manual">Kézi</string>
+
+    <string name="updates_title">Frissítések</string>
+    <string name="updates_not_checked">Még nincs ellenőrizve</string>
+    <string name="updates_checked_ago">Ellenőrizve: %1$s</string>
+    <string name="updates_checked_never">Még sosem ellenőrizve</string>
+    <string name="updates_press_to_check">Nyomd meg az ellenőrzéshez</string>
+    <string name="updates_check_twice">Ellenőrzés naponta kétszer</string>
+    <string name="updates_get">Lounge %1$s beszerzése</string>
+    <string name="updates_download">Letöltés</string>
+    <string name="updates_downloading">Lounge %1$s letöltése</string>
+    <string name="updates_percent">%1$d%%</string>
+    <string name="updates_install">Lounge %1$s telepítése</string>
+    <string name="updates_confirm">Megerősítés</string>
+    <string name="updates_now">Most</string>
+    <string name="updates_installing">Lounge %1$s telepítése…</string>
+    <string name="updates_allow_install">Frissítések telepítésének engedélyezése</string>
+    <string name="updates_install_hint">Az OK megnyitja az Android listáját: ott kapcsold be a Lounge-ot, majd nyomd meg a Vissza gombot</string>
+    <string name="updates_whats_new">Újdonságok: %1$s</string>
+    <string name="updates_how_silent">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. A frissítések maguktól települnek, amíg egy másik alkalmazásban vagy, és a Lounge ugyanúgy tér vissza, ahogy volt.</string>
+    <string name="updates_how_power_setup">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. A Haladó beállítás kérdés nélkül telepíti a frissítéseket, amíg egy másik alkalmazásban vagy.</string>
+    <string name="updates_how_confirm">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. Az Android megerősítést kér ehhez a frissítéshez, a Play Protect pedig jelezheti, hogy nem ismeri ezt a fejlesztőt: válaszd a További részletek, majd a Telepítés mindenképp lehetőséget. Ezután a frissítések maguktól települnek.</string>
+    <string name="updates_how_needs_permission">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. Az Android még nem engedi, hogy a Lounge alkalmazásokat telepítsen. Az engedélyezéshez a tévé beállításaiban nyisd meg az Alkalmazások, majd a Speciális alkalmazás-hozzáférés, végül az Ismeretlen alkalmazások telepítése menüt, vagy csatlakoztasd a Haladó beállítást.</string>
+</resources>

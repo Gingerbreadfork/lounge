@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">id</string>
+    <string name="common_on">Aktif</string>
+    <string name="common_off">Nonaktif</string>
+    <string name="common_open">Buka</string>
+    <string name="common_show">Tampilkan</string>
+    <string name="common_hide">Sembunyikan</string>
+    <string name="common_hidden">Disembunyikan</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_back">Kembali</string>
+    <string name="common_done">Selesai</string>
+    <string name="common_try_again">Coba lagi</string>
+    <string name="common_settings">Setelan</string>
+    <string name="common_search">Cari</string>
+    <string name="common_speak">Bicara</string>
+    <string name="common_search_by_voice">Cari dengan suara</string>
+    <string name="common_all_apps">Semua aplikasi</string>
+    <string name="common_tv_guide">Panduan TV</string>
+    <string name="common_tv_controls">Kontrol TV</string>
+    <string name="common_notifications">Notifikasi</string>
+    <string name="common_screensaver">Screensaver</string>
+    <string name="common_power_setup">Penyiapan lanjutan</string>
+    <string name="common_phone_companion">Lounge di ponsel</string>
+    <string name="words_just_now">baru saja</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="other">%1$d menit lalu</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="other">%1$d jam lalu</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="other">%1$d hari lalu</item>
+    </plurals>
+    <string name="words_clock_am">%1$s AM</string>
+    <string name="words_clock_pm">%1$s PM</string>
+</resources>

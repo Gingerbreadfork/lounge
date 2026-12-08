@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Sprijiniți Lounge</string>
+    <string name="donate_headline">Fără reclame. Fără urmărire. Fără preț.</string>
+    <string name="donate_one_thing">Este singurul lucru pe care îl cere Lounge.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">Aveți Lounge pe acest televizor de o săptămână.</item>
+        <item quantity="few">Aveți Lounge pe acest televizor de %1$d săptămâni.</item>
+        <item quantity="other">Aveți Lounge pe acest televizor de %1$d de săptămâni.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">Aveți Lounge pe acest televizor de o lună.</item>
+        <item quantity="few">Aveți Lounge pe acest televizor de %1$d luni.</item>
+        <item quantity="other">Aveți Lounge pe acest televizor de %1$d de luni.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Aveți Lounge pe acest televizor de peste un an.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Aveți Lounge pe acest televizor de peste un an.</item>
+        <item quantity="few">Aveți Lounge pe acest televizor de peste %1$d ani.</item>
+        <item quantity="other">Aveți Lounge pe acest televizor de peste %1$d de ani.</item>
+    </plurals>
+    <string name="donate_ask">Dacă și-a câștigat locul, dați cât a valorat pentru dvs. Chiar și prețul unei cafele îl ține în viață și absolut orice ajută.</string>
+    <string name="donate_how">Durează cam un minut de pe telefon și totul ajunge direct la creatorul lui. Lounge rămâne la fel, fie că donați, fie că nu.</string>
+    <string name="donate_thank_you">Mulțumesc, din partea lui</string>
+    <string name="donate_point_camera">Îndreptați camera telefonului aici</string>
+    <string name="donate_give_with">Donați prin</string>
+    <string name="donate_note_paypal">Scanați cu camera telefonului.\nAlegeți dvs. suma.</string>
+    <string name="donate_note_coin">Scanați cu un portofel.\nTrimiteți doar %1$s la această adresă.</string>
+    <string name="donate_code_description">Un cod pentru a dona prin %1$s, către %2$s</string>
+</resources>

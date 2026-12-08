@@ -1,0 +1,407 @@
+# Lounge, arr: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Sonarr and Radarr"
+msgstr "Sonarr és Radarr"
+
+#: src/lib.rs
+msgid "What is coming up, downloading now and newly arrived, from your Sonarr and Radarr."
+msgstr "Ami hamarosan érkezik, épp letöltődik vagy most érkezett meg, a Sonarrból és a Radarrból."
+
+#: src/lib.rs
+msgid "Coming up on Sonarr and Radarr"
+msgstr "Hamarosan – Sonarr és Radarr"
+
+#: src/lib.rs
+msgid "Downloading on Sonarr and Radarr"
+msgstr "Letöltés alatt – Sonarr és Radarr"
+
+#: src/lib.rs
+msgid "New on Sonarr and Radarr"
+msgstr "Új – Sonarr és Radarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Sonarr address"
+msgstr "Sonarr-cím"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr."
+msgstr "Például http://192.168.0.10:8989, vagy …:8989/sonarr, ha megadtál „URL-alap” értéket. Hagyd üresen, ha csak Radarrt futtatsz."
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "Sonarr API key"
+msgstr "Sonarr API-kulcs"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "A Sonarrban a „Beállítások”, „Általános”, „Biztonság” alatt. 32 karakter hosszú; a legegyszerűbb a „Lounge a telefonon” oldalon beilleszteni."
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Radarr address"
+msgstr "Radarr-cím"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr."
+msgstr "Például http://192.168.0.10:7878, vagy …:7878/radarr, ha megadtál „URL-alap” értéket. Hagyd üresen, ha csak Sonarrt futtatsz."
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "Radarr API key"
+msgstr "Radarr API-kulcs"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "A Radarrban a „Beállítások”, „Általános”, „Biztonság” alatt. 32 karakter hosszú; a legegyszerűbb a „Lounge a telefonon” oldalon beilleszteni."
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "Days ahead"
+msgstr "Napok előre"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too."
+msgstr "Hány napra előre néz a „Hamarosan” sor, 1 és 60 között. A tegnapi nap mindig látszik."
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Megnyitás a tévé saját keresőjével"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it."
+msgstr "Be: a cím a tévé saját keresőjében nyílik meg, amely Google TV-n megmutatja, hol streamelhető. Ki: a Lounge az alkalmazásaidban és bővítményeidben keresi, így egy bekapcsolt Jellyfin vagy Plex bővítmény megtalálja."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
+msgstr "Még nincs mit mutatni. Adj meg egy Sonarr- vagy Radarr-címet és API-kulcsot a bővítmény beállításaiban."
+
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "Hamarosan – {service}"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "Letöltés alatt – {service}"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "Új – {service}"
+
+#. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "{service} API key"
+msgstr "{service} API-kulcs"
+
+#: src/lib.rs
+msgid "{service} sent more than this plugin can read in one go. Try again later."
+msgstr "{service} többet küldött, mint amennyit ez a bővítmény egyszerre be tud olvasni. Próbáld újra később."
+
+#: src/lib.rs
+msgid "{service} rejected the API key. Check it in the plugin's settings."
+msgstr "{service} elutasította az API-kulcsot. Ellenőrizd a bővítmény beállításaiban."
+
+#. {service} and {other} are each Sonarr or Radarr, or another program's name.
+#: src/lib.rs
+msgid "The {service} address answers as {other}. Check the addresses in the plugin's settings."
+msgstr "{service} címén ez válaszol: {other}. Ellenőrizd a címeket a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "Series finale"
+msgstr "Sorozatzáró"
+
+#: src/lib.rs
+msgid "Season finale"
+msgstr "Évadzáró"
+
+#: src/lib.rs
+msgid "Midseason finale"
+msgstr "Évadközi finálé"
+
+#: src/lib.rs
+msgid "Series premiere"
+msgstr "Sorozatpremier"
+
+#: src/lib.rs
+msgid "Season premiere"
+msgstr "Évadpremier"
+
+#. a download that has finished and is being added to the library.
+#: src/lib.rs
+msgid "Arriving"
+msgstr "Érkezik"
+
+#. a download someone paused.
+#: src/lib.rs
+msgid "Paused"
+msgstr "Szüneteltetve"
+
+#. a download that has not started yet.
+#: src/lib.rs
+msgid "Waiting"
+msgstr "Várakozik"
+
+#. a download that failed or needs someone to look at it.
+#: src/lib.rs
+msgid "Stuck"
+msgstr "Elakadt"
+
+#. a download in progress.
+#: src/lib.rs
+msgid "Downloading"
+msgstr "Letöltődik"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Tegnap"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Ma"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Holnap"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "January"
+msgstr "január"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "February"
+msgstr "február"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "March"
+msgstr "március"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "April"
+msgstr "április"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "May"
+msgstr "május"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "June"
+msgstr "június"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "July"
+msgstr "július"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "August"
+msgstr "augusztus"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "September"
+msgstr "szeptember"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "October"
+msgstr "október"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "November"
+msgstr "november"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "December"
+msgstr "december"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Vasárnap"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Monday"
+msgstr "Hétfő"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Kedd"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Szerda"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Csütörtök"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Friday"
+msgstr "Péntek"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Szombat"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Sunday"
+msgstr "vasárnap"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Monday"
+msgstr "hétfő"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Tuesday"
+msgstr "kedd"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Wednesday"
+msgstr "szerda"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Thursday"
+msgstr "csütörtök"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Friday"
+msgstr "péntek"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Saturday"
+msgstr "szombat"
+
+#. a date without its year, as in 16 November.
+#: src/lib.rs
+msgid "{day} {month}"
+msgstr "{month} {day}."
+
+#: src/lib.rs
+msgid "Out on digital yesterday"
+msgstr "Digitális megjelenés: tegnap"
+
+#: src/lib.rs
+msgid "Out on digital today"
+msgstr "Digitális megjelenés: ma"
+
+#: src/lib.rs
+msgid "Out on digital tomorrow"
+msgstr "Digitális megjelenés: holnap"
+
+#: src/lib.rs
+msgid "Out on digital {weekday}"
+msgstr "Digitális megjelenés: {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "Out on digital {date}"
+msgstr "Digitális megjelenés: {date}"
+
+#: src/lib.rs
+msgid "On disc yesterday"
+msgstr "Lemezes megjelenés: tegnap"
+
+#: src/lib.rs
+msgid "On disc today"
+msgstr "Lemezes megjelenés: ma"
+
+#: src/lib.rs
+msgid "On disc tomorrow"
+msgstr "Lemezes megjelenés: holnap"
+
+#: src/lib.rs
+msgid "On disc {weekday}"
+msgstr "Lemezes megjelenés: {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "On disc {date}"
+msgstr "Lemezes megjelenés: {date}"
+
+#: src/lib.rs
+msgid "In cinemas yesterday"
+msgstr "Mozibemutató: tegnap"
+
+#: src/lib.rs
+msgid "In cinemas today"
+msgstr "Mozibemutató: ma"
+
+#: src/lib.rs
+msgid "In cinemas tomorrow"
+msgstr "Mozibemutató: holnap"
+
+#: src/lib.rs
+msgid "In cinemas {weekday}"
+msgstr "Mozibemutató: {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "In cinemas {date}"
+msgstr "Mozibemutató: {date}"
+
+#: src/lib.rs
+msgid "Ready to watch"
+msgstr "Megnézhető"
+
+#: src/lib.rs
+msgid "Aired yesterday"
+msgstr "Tegnap adták le"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} rész"
+msgstr[1] "{n} rész"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
+#: src/lib.rs
+msgid "{when}, {about}"
+msgstr "{when}, {about}"
+
+#. {state} is where a download is, such as Downloading or Paused. {about} is the episode's title or a count such as 2 episodes.
+#: src/lib.rs
+msgid "{state}, {about}"
+msgstr "{state}, {about}"
+
+#: src/lib.rs
+msgid "{n} new episode"
+msgid_plural "{n} new episodes"
+msgstr[0] "{n} új rész"
+msgstr[1] "{n} új rész"

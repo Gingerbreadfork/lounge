@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Amurg</string>
+    <string name="themes_dusk_tagline">Noapte indigo, lampă coral</string>
+    <string name="themes_house_title">Sală</string>
+    <string name="themes_house_tagline">Prună caldă, lumină de bec</string>
+    <string name="themes_hearth_title">Vatră</string>
+    <string name="themes_hearth_tagline">Pereți de umbră, lumină de foc</string>
+    <string name="themes_opera_title">Operă</string>
+    <string name="themes_opera_tagline">Catifea roșie și aurituri</string>
+    <string name="themes_marquee_title">Afiș luminos</string>
+    <string name="themes_marquee_tagline">Bleumarin, becuri de afiș</string>
+    <string name="themes_green_room_title">Culise</string>
+    <string name="themes_green_room_tagline">Verde închis, lampă de alamă</string>
+    <string name="themes_moonlight_title">Clar de lună</string>
+    <string name="themes_moonlight_tagline">Ardezie rece, lumină de lună</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Fără culoare, alb cald</string>
+    <string name="themes_cabaret_title">Cabaret</string>
+    <string name="themes_cabaret_tagline">Violet-negru, neon roz</string>
+    <string name="themes_aquarium_title">Acvariu</string>
+    <string name="themes_aquarium_tagline">Turcoaz închis, lumina unui acvariu</string>
+    <string name="themes_absinthe_title">Absint</string>
+    <string name="themes_absinthe_tagline">Oliv închis, strălucire verde-aurie</string>
+    <string name="themes_ultraviolet_title">Ultraviolet</string>
+    <string name="themes_ultraviolet_tagline">Aproape negru, lumină UV</string>
+    <string name="themes_blackout_title">Beznă</string>
+    <string name="themes_blackout_tagline">Negru absolut pentru ecrane OLED</string>
+    <string name="themes_high_contrast_title">Contrast ridicat</string>
+    <string name="themes_high_contrast_tagline">Text și margini mai pronunțate</string>
+</resources>

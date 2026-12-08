@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Tekan</string>
+    <string name="tiles_options">Opsi</string>
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">siaran langsung</string>
+    <string name="tiles_spoken_new">baru</string>
+    <string name="tiles_spoken_connected">tersambung</string>
+    <string name="tiles_spoken_pinned_stage">disematkan ke Sorotan</string>
+    <string name="tiles_spoken_pinned">disematkan</string>
+    <string name="tiles_spoken_hidden">disembunyikan dari semua baris</string>
+    <string name="tiles_spoken_episode">Musim %1$s, Episode %2$s</string>
+    <string name="tiles_badge_live">Live</string>
+    <string name="tiles_badge_new">Baru</string>
+</resources>

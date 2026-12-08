@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Rândurile ecranului de pornire</string>
+    <string name="rows_sheet_subtitle">OK afișează sau ascunde un rând. Țineți apăsat OK ca să-l ridicați, Sus și Jos îl mută, iar OK sau Înapoi îl lasă jos.</string>
+    <string name="rows_sheet_loading">Se încarcă…</string>
+    <string name="rows_sheet_moving">Se mută</string>
+    <string name="rows_sheet_shown">Afișat</string>
+    <string name="rows_sheet_empty">Gol</string>
+    <string name="rows_sheet_reset">Readuceți rândurile în ordinea obișnuită</string>
+    <string name="rows_sheet_reset_confirm">Da, readuceți-le</string>
+    <string name="rows_sheet_reset_keeps">Păstrează ce ați ascuns</string>
+    <string name="rows_sheet_reset_done">Gata. Ce ați ascuns rămâne ascuns.</string>
+    <string name="rows_sheet_hidden_group">Ascunse din toate rândurile</string>
+    <string name="rows_sheet_hidden_none">Nimic nu este ascuns. Țineți apăsat OK pe orice card și alegeți Ascundeți.</string>
+    <string name="rows_sheet_continue_group">„Continuați vizionarea” vine de la</string>
+    <string name="rows_sheet_continue_none">Nimic de continuat încă. Aplicațiile și pluginurile apar aici după ce aduc ceva.</string>
+    <string name="rows_sheet_source_nothing">Nimic de continuat acum</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d titlu</item>
+        <item quantity="few">%1$d titluri</item>
+        <item quantity="other">%1$d de titluri</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Un rând gol rămâne ascuns până are ceva de arătat.</string>
+    <string name="rows_sheet_footnote_channels">Rândurile publicate de aplicații se activează în Setări, la Canale din aplicații.</string>
+</resources>

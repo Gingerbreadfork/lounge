@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Újdonságok</string>
+    <string name="whats_new_row_about">A Lounge verzióinak újdonságai</string>
+    <string name="whats_new_unread">Új</string>
+    <string name="whats_new_not_installed">Még nincs telepítve</string>
+    <string name="whats_new_none">Ehhez a verzióhoz nem tartoznak megjegyzések.</string>
+    <string name="whats_new_in_english">Ezek a megjegyzések angolul vannak.</string>
+    <string name="whats_new_waiting">Telepítésre vár</string>
+    <string name="whats_new_earlier">Korábbi verziók</string>
+</resources>

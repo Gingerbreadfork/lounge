@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">Wczytywanie programu</string>
+    <string name="guide_no_channels">Brak kanałów</string>
+    <plurals name="guide_channels_at">
+        <item quantity="one">%1$d kanał, %2$s</item>
+        <item quantity="few">%1$d kanały, %2$s</item>
+        <item quantity="many">%1$d kanałów, %2$s</item>
+        <item quantity="other">%1$d kanałów, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">Kanały pojawią się tutaj, gdy aplikacja telewizyjna lub wtyczka poda, co jest nadawane.</string>
+    <string name="guide_no_programme">Brak informacji o programie</string>
+    <string name="guide_watch">Oglądaj</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Teraz, do %1$s</string>
+    <string name="guide_from_to">%1$s–%2$s</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">A Lounge eltávolítása</string>
+    <string name="remove_row_subtitle">Visszaállítja a tévét, majd eltávolítja a Lounge-ot</string>
+    <string name="remove_title">A Lounge eltávolítása</string>
+    <string name="remove_subtitle">Előbb visszaáll minden, amit a Lounge módosított a tévén, aztán az Android megerősítést kér az eltávolításhoz.</string>
+    <string name="remove_checking">A Lounge módosításainak felmérése</string>
+    <string name="remove_unreadable">Nem sikerült beolvasni a tévé beállításait</string>
+    <string name="remove_unreadable_subtitle">Az OK újra megnézi</string>
+    <string name="remove_put_back_heading">Előbb visszaállítandó</string>
+    <string name="remove_nothing">Itt semmit sem kell visszaállítani.</string>
+    <string name="remove_held_title">A Gyerekmód által zárva tartott alkalmazások feloldása</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d alkalmazás még zárva van tartva.</item>
+        <item quantity="other">%1$d alkalmazás még zárva van tartva.</item>
+    </plurals>
+    <string name="remove_step_put_back">Visszaállítás</string>
+    <string name="remove_step_running">Visszaállítás folyamatban</string>
+    <string name="remove_step_done">Kész</string>
+    <string name="remove_step_failed">Nem sikerült</string>
+    <string name="remove_step_not_taken">Ez még úgy van, ahogy a Lounge hagyta. Próbáld újra, vagy végezd el a Haladó beállításban.</string>
+    <string name="remove_connect_first">Előbb csatlakoztasd a Haladó beállítást</string>
+    <string name="remove_connect_first_subtitle">Ezeket csak a Haladó beállítás tudja visszaállítani</string>
+    <string name="remove_go">Visszaállítás és eltávolítás</string>
+    <string name="remove_go_confirm">Igen, visszaállítás és eltávolítás</string>
+    <string name="remove_working">Visszaállítás folyamatban</string>
+    <string name="remove_uninstall">A Lounge eltávolítása</string>
+    <string name="remove_uninstall_confirm">Igen, a Lounge eltávolítása</string>
+    <string name="remove_uninstall_anyway">Eltávolítás visszaállítás nélkül</string>
+    <string name="remove_uninstall_anyway_confirm">Igen, eltávolítás visszaállítás nélkül</string>
+    <string name="remove_footnote_goes">A Lounge beállításai, engedélyei és a Távirányító-gombok szolgáltatás is törlődnek vele. Az USB-hibakeresés bekapcsolva marad, amíg ki nem kapcsolod a Fejlesztői beállításokban.</string>
+    <string name="remove_footnote_keep">Ha mégis megtartod a Lounge-ot, a Haladó beállítás újra kezdőképernyővé teheti.</string>
+</resources>

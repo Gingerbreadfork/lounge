@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">Membaca Panduan TV</string>
+    <string name="guide_no_channels">Belum ada saluran</string>
+    <plurals name="guide_channels_at">
+        <item quantity="other">%1$d saluran, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">Saluran muncul di sini setelah aplikasi TV atau plugin mencantumkan acaranya.</string>
+    <string name="guide_no_programme">Tidak ada info acara</string>
+    <string name="guide_watch">Tonton</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Sedang tayang, sampai %1$s</string>
+    <string name="guide_from_to">%1$s sampai %2$s</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Lounge diupdate ke %1$s. Yang baru ada di Setelan</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">%1$s terlalu berat untuk TV ini, jadi latar belakang dibuat diam</string>
+    <string name="home_screen_background_not_drawn">%1$s tidak dapat digambar di TV ini, jadi latar belakang dibuat diam</string>
+    <string name="home_screen_hidden">Disembunyikan dari semua baris</string>
+    <string name="home_screen_shown">Ditampilkan lagi di semua baris</string>
+    <string name="home_screen_source_hidden">Semua dari %1$s disembunyikan. Setelan, Baris mengembalikannya</string>
+    <string name="home_screen_row_hidden">%1$s disembunyikan. Setelan, Baris mengembalikannya</string>
+    <string name="home_screen_row_hidden_unnamed">Baris disembunyikan. Setelan, Baris mengembalikannya</string>
+    <string name="home_screen_pinned_app">Disematkan di depan Aplikasi Anda</string>
+    <string name="home_screen_unpinned_app">Sematan dilepas dari Aplikasi Anda</string>
+    <string name="home_screen_pinned_stage">Disematkan ke Sorotan</string>
+    <string name="home_screen_unpinned_stage">Sematan dilepas dari Sorotan</string>
+    <string name="home_screen_that_channel">saluran itu</string>
+    <string name="home_screen_error_storage_full">Penyimpanan TV penuh. Kosongkan sebagian ruang di setelan TV, lalu coba lagi.</string>
+    <string name="home_screen_error_gone">%1$s sudah tidak ada di TV ini. Aplikasinya mungkin telah menghapusnya.</string>
+    <string name="home_screen_error_nothing_opens">Tidak ada yang dapat membuka %1$s di TV ini. Apakah aplikasinya masih terpasang?</string>
+    <string name="home_screen_error_not_installed">%1$s tidak terpasang di TV ini. Instal dari Play Store, lalu coba lagi.</string>
+    <string name="home_screen_error_no_video_player">Tidak ada yang dapat memutar %1$s di TV ini. Instal VLC atau pemutar video lain, lalu coba lagi.</string>
+    <string name="home_screen_error_no_player">Tidak ada yang dapat memutar %1$s di TV ini. Instal VLC atau pemutar lain, lalu coba lagi.</string>
+    <string name="home_screen_error_notification_access">Lounge belum dapat menjangkau yang sedang diputar. Di Setelan, izinkan Akses notifikasi.</string>
+    <string name="home_screen_error_not_playing">Aplikasi itu berhenti memutar. Buka aplikasinya untuk memutar lagi.</string>
+    <string name="home_screen_error_no_answer">Sumber %1$s tidak menjawab. Pastikan sumber itu berjalan, lalu coba lagi.</string>
+    <string name="home_screen_error_busy">TV sedang sibuk. Coba lagi sebentar lagi.</string>
+    <string name="home_screen_error_wrong_link">Lounge tidak dapat membuka %1$s dari sini. Buka dari aplikasinya.</string>
+    <string name="home_screen_error_not_allowed">Android tidak mengizinkan Lounge membuka %1$s. Buka dari aplikasinya.</string>
+    <string name="home_screen_error_plugin_stopped">Plugin %1$s berhenti di tengah jalan. Coba lagi sebentar lagi.</string>
+    <string name="home_screen_error_other">Tidak dapat membuka %1$s. Coba lagi sebentar lagi.</string>
+    <string name="home_screen_rows_all_shown">Semua ditampilkan</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="other">%1$d disembunyikan</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Notifikasi ditutup</string>
+    <string name="home_screen_notification_dismissed">Ditutup</string>
+    <string name="home_screen_notifications_app_hidden">Notifikasi dari %1$s disembunyikan. Setelan, Notifikasi mengembalikannya</string>
+    <string name="home_screen_removed_from_group">Dihapus dari %1$s</string>
+    <string name="home_screen_group_deleted">%1$s dihapus</string>
+    <string name="home_screen_cant_listen">TV tidak dapat mulai mendengarkan. Coba lagi.</string>
+    <string name="home_screen_accessory_low">Baterai %1$s hampir habis, tinggal %2$s.</string>
+    <string name="home_screen_marked_watched">Ditandai sudah ditonton</string>
+</resources>

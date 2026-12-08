@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Egy pillanat…</string>
+    <string name="voice_listening">Figyelek…</string>
+    <string name="voice_hint">Mondd, mit keresel</string>
+    <string name="voice_not_heard">Nem értettem</string>
+    <string name="voice_not_heard_hint">Mondd újra, kicsit közelebb a mikrofonhoz.</string>
+    <string name="voice_failed">A tévé nem tudott figyelni</string>
+    <string name="voice_failed_hint">Próbáld újra, vagy írd be a távirányítóval.</string>
+    <string name="voice_ask_title">Hallgathat a Lounge?</string>
+    <string name="voice_ask_body">Ahhoz, hogy itt figyelhessen, a Lounge-nak szüksége van a mikrofonra. A hallgatást a tévé beszédszolgáltatása végzi, és elküldheti, amit mondasz, a gyártójának. A Lounge csak a szavakat tartja meg.</string>
+    <string name="voice_ask_allow">Mikrofon engedélyezése</string>
+    <string name="voice_ask_tv">A tévé saját képernyője</string>
+</resources>

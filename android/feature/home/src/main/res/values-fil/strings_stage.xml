@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">ang Entablado</string>
+    <string name="stage_spoken_source">sa %1$s</string>
+    <string name="stage_empty_category">Iyong home screen</string>
+    <string name="stage_empty_title">I-set up natin ang iyong home screen</string>
+    <string name="stage_empty_body">Ilang mabilis na hakbang, pagkatapos ay lalabas dito ang iyong mga app at palabas.</string>
+    <string name="stage_empty_start">Simulan</string>
+    <string name="stage_indexing_title">Sine-set up ang iyong home screen</string>
+    <string name="stage_indexing_body">Tinitingnan ang laman ng TV na ito.</string>
+</resources>

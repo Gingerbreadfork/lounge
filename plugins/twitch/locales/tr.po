@@ -1,0 +1,87 @@
+# Lounge, twitch: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "Takip ettiğiniz ve şu an canlı olan kanallar, Şu an canlı sırasında ve rehberde; Twitch uygulamasında açılır."
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "İstemci kimliği"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "dev.twitch.tv/console adresinde bir uygulama kaydedin (kategori “Other”, tür “Public”, yönlendirme http://localhost) ve istemci kimliğini kopyalayın."
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Twitch uygulaması"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "Yayınları açan paket."
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "Twitch oturumu yenilenemedi. Bir sonraki yenilemede tekrar denenecek."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "istemci kimliği"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Twitch bu oturumu artık kabul etmiyor; bir sonraki yenilemede yenilenecek ya da “Şimdi yenile” düğmesine basın."
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "Twitch kimin oturum açtığını bildirmedi. Bir sonraki yenilemede tekrar denenecek."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "Oturum açma twitch.tv'de reddedildi. Yeni bir kod için “Şimdi yenile” düğmesine basın."
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "Twitch bu istemci kimliğini tanımıyor. dev.twitch.tv/console adresindeki uygulamanızla karşılaştırın."
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "Henüz izleyen yok"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} izleyici"
+msgstr[1] "{n} izleyici"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands} B izleyici"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}, henüz izleyen yok"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}, {n} izleyici"
+msgstr[1] "{game}, {n} izleyici"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}, {thousands} B izleyici"

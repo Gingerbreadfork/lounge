@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">A műsorújság betöltése</string>
+    <string name="guide_no_channels">Még nincsenek csatornák</string>
+    <plurals name="guide_channels_at">
+        <item quantity="one">%1$d csatorna, %2$s</item>
+        <item quantity="other">%1$d csatorna, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">A csatornák itt jelennek meg, amint egy TV-alkalmazás vagy egy bővítmény megadja a műsort.</string>
+    <string name="guide_no_programme">Nincs műsorinformáció</string>
+    <string name="guide_watch">Megtekintés</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Most megy, %1$s-ig</string>
+    <string name="guide_from_to">%1$s – %2$s</string>
+</resources>

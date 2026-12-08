@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Suportahan ang Lounge</string>
+    <string name="donate_headline">Walang ads. Walang tracking. Walang bayad.</string>
+    <string name="donate_one_thing">Ito lang ang hinihingi ng Lounge.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">%1$d linggo nang nasa TV na ito ang Lounge.</item>
+        <item quantity="other">%1$d linggo nang nasa TV na ito ang Lounge.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">%1$d buwan nang nasa TV na ito ang Lounge.</item>
+        <item quantity="other">%1$d buwan nang nasa TV na ito ang Lounge.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Mahigit isang taon nang nasa TV na ito ang Lounge.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Mahigit %1$d taon nang nasa TV na ito ang Lounge.</item>
+        <item quantity="other">Mahigit %1$d taon nang nasa TV na ito ang Lounge.</item>
+    </plurals>
+    <string name="donate_ask">Kung napatunayan na nito ang sarili, ibigay ang halaga nito para sa iyo. Kahit presyo ng isang kape ay nakakatulong para magpatuloy ito, at malaking tulong ang kahit ano.</string>
+    <string name="donate_how">Mga isang minuto lang ito mula sa iyong telepono, at diretso lahat sa gumawa nito. Pareho pa rin ang Lounge magbigay ka man o hindi.</string>
+    <string name="donate_thank_you">Salamat, mula kay</string>
+    <string name="donate_point_camera">Itutok dito ang camera ng iyong telepono</string>
+    <string name="donate_give_with">Magbigay gamit ang</string>
+    <string name="donate_note_paypal">I-scan gamit ang camera ng iyong telepono.\nIkaw ang pipili ng halaga.</string>
+    <string name="donate_note_coin">I-scan gamit ang wallet.\n%1$s lang ang ipadala sa address na ito.</string>
+    <string name="donate_code_description">Isang code para magbigay gamit ang %1$s, papunta sa %2$s</string>
+</resources>

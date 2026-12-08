@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Mga hilera ng home screen</string>
+    <string name="rows_sheet_subtitle">Ipinapakita o itinatago ng OK ang hilera. Pindutin nang matagal ang OK para buhatin ito, inililipat ito ng Pataas at Pababa, at ibinababa ito ng OK o Bumalik.</string>
+    <string name="rows_sheet_loading">Naglo-load…</string>
+    <string name="rows_sheet_moving">Inililipat</string>
+    <string name="rows_sheet_shown">Ipinapakita</string>
+    <string name="rows_sheet_empty">Walang laman</string>
+    <string name="rows_sheet_reset">Ibalik ang mga hilera sa karaniwang ayos</string>
+    <string name="rows_sheet_reset_confirm">Oo, ibalik ang mga ito</string>
+    <string name="rows_sheet_reset_keeps">Nananatili ang mga itinago mo</string>
+    <string name="rows_sheet_reset_done">Tapos na. Nakatago pa rin ang mga itinago mo.</string>
+    <string name="rows_sheet_hidden_group">Nakatago sa bawat hilera</string>
+    <string name="rows_sheet_hidden_none">Walang nakatago. Pindutin nang matagal ang OK sa anumang tile at piliin ang Itago.</string>
+    <string name="rows_sheet_continue_group">Pinagmumulan ng Ituloy ang panonood</string>
+    <string name="rows_sheet_continue_none">Wala pang maitutuloy. Ililista dito ang mga app at plugin kapag may dala na sila.</string>
+    <string name="rows_sheet_source_nothing">Walang maitutuloy ngayon</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d pamagat</item>
+        <item quantity="other">%1$d pamagat</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Hindi lalabas sa screen ang hilerang walang laman hanggang may maipakita ito.</string>
+    <string name="rows_sheet_footnote_channels">Ino-on ang mga hilerang inilalathala ng mga app sa Mga Setting, sa ilalim ng Mga channel mula sa mga app.</string>
+</resources>

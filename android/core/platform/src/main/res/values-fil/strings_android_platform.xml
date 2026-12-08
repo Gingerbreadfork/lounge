@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Bubukas iyon sa sariling screen ng Lounge. Buksan ang Lounge sa TV, pagkatapos ay subukan ulit.</string>
+    <string name="android_platform_opened_from_behind">Wala ang Lounge sa screen ng TV, at makakapagbukas lang ito mula sa likod ng ibang app kapag ito ang home screen ng TV. Buksan ang Lounge sa TV, pagkatapos ay subukan ulit.</string>
+    <string name="android_platform_still_starting">Nagsisimula pa ang Lounge sa TV. Subukan ulit maya-maya.</string>
+    <string name="android_platform_unknown_key">Hindi kilala ng Lounge sa TV ang key na iyon. I-update ang Lounge, pagkatapos ay subukan ulit.</string>
+    <string name="android_platform_keys_need_power_setup">May ibang app sa harap. Ikonekta ang Advanced na setup sa TV para maabot ito ng mga key ng telepono.</string>
+    <string name="android_platform_busy">Abala pa ang TV sa mga huling pindot. Subukan ulit maya-maya.</string>
+    <string name="android_platform_typing_needs_lounge">May ibang app sa harap, at sa Lounge lang nagta-type ang telepono. Pindutin ang Home, pagkatapos ay subukan ulit.</string>
+    <string name="android_platform_no_field">Buksan muna ang Paghahanap o isang field sa Lounge.</string>
+    <string name="android_platform_settings_not_saved">Hindi ma-save ng TV ang mga setting nito. Tingnan kung may libreng espasyo ito, pagkatapos ay subukan ulit.</string>
+    <string name="android_platform_link_unknown">Hindi kayang buksan ng Lounge ang link na iyon</string>
+    <string name="android_platform_link_refused">Hindi bubuksan ng Lounge ang link na iyon</string>
+    <string name="android_platform_needs_notification_access">Kailangan ng Nagpe-play ngayon ang access sa notification</string>
+    <string name="android_platform_not_playing">Walang pine-play ang app na iyon</string>
+    <string name="android_platform_no_player">Walang player na makakapagbukas ng stream na ito. Mag-install ng VLC o ibang player.</string>
+    <string name="android_platform_no_video_player">Walang video player na makakapagbukas ng stream na ito. Mag-install ng VLC o ibang player.</string>
+</resources>

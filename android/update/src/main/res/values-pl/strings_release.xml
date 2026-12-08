@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Ta aktualizacja nie jest nowsza niż ta kopia Lounge. Lounge czeka na następne wydanie.</string>
+    <string name="release_other_version">Wydanie podaje wersję %1$s, ale aplikacja w nim podaje %2$s. Lounge czeka na następne wydanie.</string>
+    <string name="release_no_version">Wydanie podaje wersję %1$s, ale aplikacja w nim nie podaje żadnej. Lounge czeka na następne wydanie.</string>
+</resources>

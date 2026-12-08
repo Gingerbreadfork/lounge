@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Yenilikler</string>
+    <string name="whats_new_row_about">Lounge\'un her sürümünün getirdikleri</string>
+    <string name="whats_new_unread">Yeni</string>
+    <string name="whats_new_not_installed">Henüz yüklenmedi</string>
+    <string name="whats_new_none">Bu sürümle birlikte not gelmedi.</string>
+    <string name="whats_new_in_english">Bu notlar İngilizce yazılmıştır.</string>
+    <string name="whats_new_waiting">Yüklenmeyi bekliyor</string>
+    <string name="whats_new_earlier">Önceki sürümler</string>
+</resources>

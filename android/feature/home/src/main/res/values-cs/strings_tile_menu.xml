@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Možnosti: %1$s</string>
+    <string name="tile_menu_dismiss_notice">Už nezobrazovat</string>
+    <string name="tile_menu_app_info">Informace o aplikaci</string>
+    <string name="tile_menu_play_store">Otevřít v Obchodě Play</string>
+    <string name="tile_menu_uninstall">Odinstalovat</string>
+    <string name="tile_menu_move_left">Posunout doleva</string>
+    <string name="tile_menu_move_right">Posunout doprava</string>
+    <string name="tile_menu_adjust">Upravit</string>
+    <string name="tile_menu_pin_app">Připnout na začátek řady Vaše aplikace</string>
+    <string name="tile_menu_pin_app_detail">Zůstane před nedávnými aplikacemi</string>
+    <string name="tile_menu_unpin_app">Odepnout z řady Vaše aplikace</string>
+    <string name="tile_menu_unpin_app_detail">Bude se zase řídit tím, co otevíráte</string>
+    <string name="tile_menu_pin_stage">Připnout na Pódium</string>
+    <string name="tile_menu_pin_stage_detail">Zůstane mezi velkými obrázky nahoře</string>
+    <string name="tile_menu_unpin_stage">Odepnout z Pódia</string>
+    <string name="tile_menu_unpin_stage_detail">Jeho místo zaujme to, co sledujete</string>
+    <string name="tile_menu_hide_detail">Zmizí ze všech řad, dokud ho nezobrazíte</string>
+    <string name="tile_menu_show_detail">Vrátí se do všech řad, kam patří</string>
+    <string name="tile_menu_hide_all_from">Skrýt vše ze zdroje %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Zmizí z řady Pokračovat ve sledování, dokud ho nezobrazíte</string>
+    <string name="tile_menu_hide_row">Skrýt tuto řadu</string>
+    <string name="tile_menu_hide_row_detail">Vrátíte ji v Nastavení, Řady</string>
+    <string name="tile_menu_groups">Přidat do skupiny</string>
+    <string name="tile_menu_groups_detail">Řada aplikací, kterou pojmenujete</string>
+    <string name="tile_menu_remove_from_group">Odebrat ze skupiny %1$s</string>
+    <string name="tile_menu_edit_group">Upravit tuto skupinu</string>
+    <string name="tile_menu_edit_group_detail">Přejmenovat ji nebo změnit její aplikace</string>
+    <string name="tile_menu_mark_watched">Označit jako zhlédnuté</string>
+    <string name="tile_menu_mark_watched_detail">Zmizí z řady Pokračovat ve sledování, než se k němu vrátíte</string>
+    <string name="tile_menu_rename">Přejmenovat</string>
+    <string name="tile_menu_rename_detail">Vlastní název v aplikaci Lounge</string>
+    <string name="app_name_subtitle">Název, pod kterým tuto aplikaci zná Lounge.</string>
+    <string name="app_name_label">Název</string>
+    <string name="app_name_own">Použít vlastní název aplikace</string>
+    <string name="app_name_footnote">Tento název používá jen Lounge. Obrazovky televize a jiné aplikace ji dál nazývají tak, jak ji pojmenoval výrobce.</string>
+</resources>

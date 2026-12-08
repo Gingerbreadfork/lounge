@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Alacakaranlık</string>
+    <string name="themes_dusk_tagline">Çivit gece, mercan lamba</string>
+    <string name="themes_house_title">Salon</string>
+    <string name="themes_house_tagline">Sıcak erik rengi, tungsten ışığı</string>
+    <string name="themes_hearth_title">Ocak başı</string>
+    <string name="themes_hearth_tagline">Toprak rengi duvarlar, ateş ışığı</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Kırmızı kadife ve yaldız</string>
+    <string name="themes_marquee_title">Işıklı tabela</string>
+    <string name="themes_marquee_tagline">Lacivert, tabela ampulleri</string>
+    <string name="themes_green_room_title">Kulis</string>
+    <string name="themes_green_room_tagline">Koyu yeşil, pirinç lamba</string>
+    <string name="themes_moonlight_title">Ay ışığı</string>
+    <string name="themes_moonlight_tagline">Serin arduvaz, ay ışığı</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Renksiz, sıcak beyaz</string>
+    <string name="themes_cabaret_title">Kabare</string>
+    <string name="themes_cabaret_tagline">Siyah mor, pembe neon</string>
+    <string name="themes_aquarium_title">Akvaryum</string>
+    <string name="themes_aquarium_tagline">Koyu camgöbeği, akvaryum ışıltısı</string>
+    <string name="themes_absinthe_title">Absent</string>
+    <string name="themes_absinthe_tagline">Koyu zeytin, yeşil altın ışıltı</string>
+    <string name="themes_ultraviolet_title">Ultraviyole</string>
+    <string name="themes_ultraviolet_tagline">Siyaha yakın, kara ışık</string>
+    <string name="themes_blackout_title">Karanlık</string>
+    <string name="themes_blackout_tagline">OLED paneller için tam siyah</string>
+    <string name="themes_high_contrast_title">Yüksek kontrast</string>
+    <string name="themes_high_contrast_tagline">Daha kalın yazı ve kenarlar</string>
+</resources>

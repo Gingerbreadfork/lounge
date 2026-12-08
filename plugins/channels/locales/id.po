@@ -1,0 +1,50 @@
+# Lounge, channels: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "Saluran live, Panduan TV, dan rekaman Anda dari server Channels DVR."
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "Rekaman di Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Alamat server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "Misalnya http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "Hanya saluran favorit"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Rekaman yang ditampilkan"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Yang terbaru."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "alamat server"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Tidak ada Channels DVR yang menjawab di {address}. Periksa server dan alamatnya, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "Channels DVR tidak punya saluran untuk ditampilkan. Tambahkan sumber di setelannya, atau nonaktifkan “Hanya saluran favorit”."

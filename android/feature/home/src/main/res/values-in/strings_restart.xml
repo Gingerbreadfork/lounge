@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Mulai ulang TV ini</string>
+    <string name="restart_tv_confirm">Ya, mulai ulang TV ini</string>
+    <string name="restart_tv_subtitle">Mematikan lalu menyalakannya lagi</string>
+    <string name="restart_tv_needs_power_setup">Memerlukan Penyiapan lanjutan. OK membukanya.</string>
+    <string name="restart_tv_restarting">Memulai ulang…</string>
+    <string name="restart_tv_did_not_restart">TV ini tidak dimulai ulang. Coba Mulai ulang di setelan TV.</string>
+    <string name="restart_lounge_title">Mulai ulang Lounge</string>
+    <string name="restart_lounge_subtitle">Menutup Lounge lalu membukanya lagi, jika ada yang tampak salah</string>
+</resources>

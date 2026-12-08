@@ -1,0 +1,407 @@
+# Lounge, arr: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Sonarr and Radarr"
+msgstr "Sonarr ve Radarr"
+
+#: src/lib.rs
+msgid "What is coming up, downloading now and newly arrived, from your Sonarr and Radarr."
+msgstr "Sonarr ve Radarr'ınızdan yakında gelecekler, şu an indirilenler ve yeni gelenler."
+
+#: src/lib.rs
+msgid "Coming up on Sonarr and Radarr"
+msgstr "Yakında (Sonarr ve Radarr)"
+
+#: src/lib.rs
+msgid "Downloading on Sonarr and Radarr"
+msgstr "İndiriliyor (Sonarr ve Radarr)"
+
+#: src/lib.rs
+msgid "New on Sonarr and Radarr"
+msgstr "Yeni (Sonarr ve Radarr)"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Sonarr address"
+msgstr "Sonarr adresi"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr."
+msgstr "http://192.168.0.10:8989 gibi ya da bir URL tabanı verdiyseniz …:8989/sonarr. Yalnızca Radarr kullanıyorsanız boş bırakın."
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "Sonarr API key"
+msgstr "Sonarr API anahtarı"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "Sonarr'da “Ayarlar”, “Genel”, “Güvenlik” bölümünde. 32 karakterdir; en kolayı Telefonda Lounge üzerinden yapıştırmaktır."
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Radarr address"
+msgstr "Radarr adresi"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr."
+msgstr "http://192.168.0.10:7878 gibi ya da bir URL tabanı verdiyseniz …:7878/radarr. Yalnızca Sonarr kullanıyorsanız boş bırakın."
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "Radarr API key"
+msgstr "Radarr API anahtarı"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "Radarr'da “Ayarlar”, “Genel”, “Güvenlik” bölümünde. 32 karakterdir; en kolayı Telefonda Lounge üzerinden yapıştırmaktır."
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "Days ahead"
+msgstr "İleriye dönük gün"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too."
+msgstr "Yakında sırasının kaç gün ilerisine bakacağı, 1 ile 60 arası. Dün de her zaman gösterilir."
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "TV'nin kendi aramasıyla aç"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it."
+msgstr "Açıkken bir içerik TV'nin kendi aramasında açılır; Google TV'de bu arama içeriğin nerede yayınlandığını listeler. Kapalıyken Lounge içeriği uygulamalarınızda ve eklentilerinizde arar, böylece açık bir Jellyfin veya Plex eklentisi onu bulur."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
+msgstr "Henüz gösterilecek bir şey yok. Eklenti ayarlarına bir Sonarr veya Radarr adresi ve API anahtarı ekleyin."
+
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "Yakında ({service})"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "İndiriliyor ({service})"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "Yeni ({service})"
+
+#. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "{service} API key"
+msgstr "{service} API anahtarı"
+
+#: src/lib.rs
+msgid "{service} sent more than this plugin can read in one go. Try again later."
+msgstr "{service}, bu eklentinin tek seferde okuyabileceğinden fazlasını gönderdi. Daha sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "{service} rejected the API key. Check it in the plugin's settings."
+msgstr "{service} API anahtarını kabul etmedi. Eklenti ayarlarından kontrol edin."
+
+#. {service} and {other} are each Sonarr or Radarr, or another program's name.
+#: src/lib.rs
+msgid "The {service} address answers as {other}. Check the addresses in the plugin's settings."
+msgstr "{service} adresinden {other} yanıt veriyor. Eklenti ayarlarındaki adresleri kontrol edin."
+
+#: src/lib.rs
+msgid "Series finale"
+msgstr "Dizi finali"
+
+#: src/lib.rs
+msgid "Season finale"
+msgstr "Sezon finali"
+
+#: src/lib.rs
+msgid "Midseason finale"
+msgstr "Sezon arası finali"
+
+#: src/lib.rs
+msgid "Series premiere"
+msgstr "Dizi prömiyeri"
+
+#: src/lib.rs
+msgid "Season premiere"
+msgstr "Sezon prömiyeri"
+
+#. a download that has finished and is being added to the library.
+#: src/lib.rs
+msgid "Arriving"
+msgstr "Ekleniyor"
+
+#. a download someone paused.
+#: src/lib.rs
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#. a download that has not started yet.
+#: src/lib.rs
+msgid "Waiting"
+msgstr "Bekliyor"
+
+#. a download that failed or needs someone to look at it.
+#: src/lib.rs
+msgid "Stuck"
+msgstr "Takıldı"
+
+#. a download in progress.
+#: src/lib.rs
+msgid "Downloading"
+msgstr "İndiriliyor"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Dün"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Bugün"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Yarın"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "January"
+msgstr "Ocak"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "February"
+msgstr "Şubat"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "March"
+msgstr "Mart"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "April"
+msgstr "Nisan"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "May"
+msgstr "Mayıs"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "June"
+msgstr "Haziran"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "July"
+msgstr "Temmuz"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "August"
+msgstr "Ağustos"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "September"
+msgstr "Eylül"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "October"
+msgstr "Ekim"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "November"
+msgstr "Kasım"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "December"
+msgstr "Aralık"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Pazar"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pazartesi"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Salı"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Perşembe"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Friday"
+msgstr "Cuma"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Sunday"
+msgstr "pazar"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Monday"
+msgstr "pazartesi"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Tuesday"
+msgstr "salı"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Wednesday"
+msgstr "çarşamba"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Thursday"
+msgstr "perşembe"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Friday"
+msgstr "cuma"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Saturday"
+msgstr "cumartesi"
+
+#. a date without its year, as in 16 November.
+#: src/lib.rs
+msgid "{day} {month}"
+msgstr "{day} {month}"
+
+#: src/lib.rs
+msgid "Out on digital yesterday"
+msgstr "Dün dijitalde çıktı"
+
+#: src/lib.rs
+msgid "Out on digital today"
+msgstr "Bugün dijitalde"
+
+#: src/lib.rs
+msgid "Out on digital tomorrow"
+msgstr "Yarın dijitalde"
+
+#: src/lib.rs
+msgid "Out on digital {weekday}"
+msgstr "{weekday} günü dijitalde"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "Out on digital {date}"
+msgstr "{date} tarihinde dijitalde"
+
+#: src/lib.rs
+msgid "On disc yesterday"
+msgstr "Dün diskte çıktı"
+
+#: src/lib.rs
+msgid "On disc today"
+msgstr "Bugün diskte"
+
+#: src/lib.rs
+msgid "On disc tomorrow"
+msgstr "Yarın diskte"
+
+#: src/lib.rs
+msgid "On disc {weekday}"
+msgstr "{weekday} günü diskte"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "On disc {date}"
+msgstr "{date} tarihinde diskte"
+
+#: src/lib.rs
+msgid "In cinemas yesterday"
+msgstr "Dün sinemalarda çıktı"
+
+#: src/lib.rs
+msgid "In cinemas today"
+msgstr "Bugün sinemalarda"
+
+#: src/lib.rs
+msgid "In cinemas tomorrow"
+msgstr "Yarın sinemalarda"
+
+#: src/lib.rs
+msgid "In cinemas {weekday}"
+msgstr "{weekday} günü sinemalarda"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "In cinemas {date}"
+msgstr "{date} tarihinde sinemalarda"
+
+#: src/lib.rs
+msgid "Ready to watch"
+msgstr "İzlemeye hazır"
+
+#: src/lib.rs
+msgid "Aired yesterday"
+msgstr "Dün yayınlandı"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} bölüm"
+msgstr[1] "{n} bölüm"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
+#: src/lib.rs
+msgid "{when}, {about}"
+msgstr "{when}, {about}"
+
+#. {state} is where a download is, such as Downloading or Paused. {about} is the episode's title or a count such as 2 episodes.
+#: src/lib.rs
+msgid "{state}, {about}"
+msgstr "{state}, {about}"
+
+#: src/lib.rs
+msgid "{n} new episode"
+msgid_plural "{n} new episodes"
+msgstr[0] "{n} yeni bölüm"
+msgstr[1] "{n} yeni bölüm"

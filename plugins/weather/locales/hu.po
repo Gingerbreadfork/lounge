@@ -1,0 +1,187 @@
+# Lounge, weather: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Időjárás"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "A megadott település időjárása most és a következő héten, az Open-Meteo.com adataival."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Település"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Ha a név többször előfordul, vessző után add meg a régiót, például Portland, Maine. Koordináták is megadhatók, például 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Megjelenített név"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Saját név a helynek, például Otthon. Enélkül a koordináták számokként jelennek meg."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Hőmérséklet Fahrenheitben"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "település"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} nem találta: „{asked}”. Ellenőrizd az írásmódot, próbáld angol névvel, vagy tegyél vesszőt a régió elé, például Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Napos"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Derült"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Többnyire napos"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Többnyire derült"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Részben felhős"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Felhős"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Köd"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Gyenge szitálás"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Szitálás"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Ónos szitálás"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Gyenge eső"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Eső"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Erős eső"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Ónos eső"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Gyenge havazás"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Havazás"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Erős havazás"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Gyenge zápor"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Zápor"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Erős zápor"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Gyenge hózápor"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Erős hózápor"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Zivatar"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Zivatar jégesővel"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Most {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Csütörtök"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Péntek"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Szombat"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Vasárnap"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Hétfő"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Kedd"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Szerda"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "Ma {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "Holnap {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

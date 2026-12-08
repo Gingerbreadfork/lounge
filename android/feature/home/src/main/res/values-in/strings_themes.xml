@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Senja</string>
+    <string name="themes_dusk_tagline">Malam nila, lampu koral</string>
+    <string name="themes_house_title">Rumah</string>
+    <string name="themes_house_tagline">Plum hangat, cahaya pijar</string>
+    <string name="themes_hearth_title">Perapian</string>
+    <string name="themes_hearth_tagline">Dinding cokelat tanah, cahaya api</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Beludru merah dan emas</string>
+    <string name="themes_marquee_title">Papan Lampu</string>
+    <string name="themes_marquee_tagline">Biru dongker, bohlam papan lampu</string>
+    <string name="themes_green_room_title">Ruang Hijau</string>
+    <string name="themes_green_room_tagline">Hijau tua, lampu kuningan</string>
+    <string name="themes_moonlight_title">Cahaya Bulan</string>
+    <string name="themes_moonlight_tagline">Abu-abu sejuk, cahaya bulan</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Tanpa warna, putih hangat</string>
+    <string name="themes_cabaret_title">Kabaret</string>
+    <string name="themes_cabaret_tagline">Ungu kehitaman, neon merah muda</string>
+    <string name="themes_aquarium_title">Akuarium</string>
+    <string name="themes_aquarium_tagline">Hijau toska tua, pendar akuarium</string>
+    <string name="themes_absinthe_title">Absinth</string>
+    <string name="themes_absinthe_tagline">Zaitun gelap, pendar hijau keemasan</string>
+    <string name="themes_ultraviolet_title">Ultraviolet</string>
+    <string name="themes_ultraviolet_tagline">Nyaris hitam, lampu UV</string>
+    <string name="themes_blackout_title">Gelap Total</string>
+    <string name="themes_blackout_tagline">Hitam pekat untuk layar OLED</string>
+    <string name="themes_high_contrast_title">Kontras tinggi</string>
+    <string name="themes_high_contrast_tagline">Teks dan tepi lebih tegas</string>
+</resources>

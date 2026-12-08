@@ -1,0 +1,69 @@
+# Lounge, iptv: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "IPTV oynatma listesi"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Bir M3U oynatma listesinden kanallar, program bilgileri bir XMLTV rehberinden."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Oynatma listesi adresi (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "Sağlayıcınızın verdiği .m3u veya .m3u8 oynatma listesi."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Rehber adresi (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
+msgstr "Oynatma listesinin belirttiği rehberi ya da Xtream sağlayıcısının kendi rehberini kullanmak için boş bırakın. Düz veya .gz XMLTV çalışır."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Yalnızca bu grup"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Çok büyük oynatma listeleri için yalnızca bu gruptaki kanalları gösterir."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "oynatma listesi adresi"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "Oynatma listesinde “{group}” grubunda kanal yok. Eklenti ayarlarındaki grup adını kontrol edin."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "Oynatma listesinde kanal yok. Eklenti ayarlarındaki oynatma listesi adresini kontrol edin."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "Oynatma listesi, bir eklentinin okuyabileceği 8 MB sınırından büyük. Sağlayıcınızdan daha küçük bir liste isteyin, örneğin yalnızca canlı kanallar."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "{host} adresindeki oynatma listesi sunucusu {status} hata koduyla yanıt verdi. Oynatma listesi adresini kontrol edin, sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "{host} adresindeki oynatma listesi sunucusu yanıt vermedi. Oynatma listesi adresini kontrol edin, sonra tekrar deneyin."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "Kanal {number}"

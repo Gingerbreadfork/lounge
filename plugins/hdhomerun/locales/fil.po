@@ -1,0 +1,52 @@
+# Lounge, hdhomerun: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Over-the-air channels and a guide from an HDHomeRun tuner on your network."
+msgstr "Mga over-the-air na channel at gabay mula sa isang HDHomeRun tuner sa iyong network."
+
+#: src/lib.rs
+msgid "Tuner address"
+msgstr "Address ng tuner"
+
+#: src/lib.rs
+msgid "Leave it empty and the tuner is found automatically. Otherwise use its address, like http://192.168.0.20."
+msgstr "Iwanang blangko at awtomatikong mahahanap ang tuner. Kung hindi, gamitin ang address nito, gaya ng http://192.168.0.20."
+
+#: src/lib.rs
+msgid "Hide channels marked DRM"
+msgstr "Itago ang mga channel na may DRM"
+
+#: src/lib.rs
+msgid "They cannot play outside HDHomeRun's own app."
+msgstr "Hindi mape-play ang mga ito sa labas ng sariling app ng HDHomeRun."
+
+#: src/lib.rs
+msgid "No HDHomeRun answered at {address}. Check the tuner and its address, then try again."
+msgstr "Walang HDHomeRun na sumagot sa {address}. Tingnan ang tuner at ang address nito, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again."
+msgstr "Hindi ipinadala ng HDHomeRun sa {address} ang mga channel nito. Tingnan ang tuner, pagkatapos ay subukan ulit."
+
+#. {tuner} is the name the tuner gives itself, such as HDHomeRun FLEX 4K.
+#: src/lib.rs
+msgid "{tuner} has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "Wala pang channel ang {tuner}. Mag-scan muna ng mga channel sa HDHomeRun app."
+
+#: src/lib.rs
+msgid "The tuner has no channels yet. Run a channel scan in the HDHomeRun app first."
+msgstr "Wala pang channel ang tuner. Mag-scan muna ng mga channel sa HDHomeRun app."
+
+#: src/lib.rs
+msgid "Could not look for tuners. Check the TV's internet connection, or enter the tuner's address in the plugin's settings."
+msgstr "Hindi makahanap ng tuner. Tingnan ang koneksyon sa internet ng TV, o ilagay ang address ng tuner sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "No HDHomeRun tuner was found on this network. Enter its address in the plugin's settings."
+msgstr "Walang nakitang HDHomeRun tuner sa network na ito. Ilagay ang address nito sa mga setting ng plugin."

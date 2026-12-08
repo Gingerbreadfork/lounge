@@ -1,0 +1,54 @@
+# Lounge, emby: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Emby server."
+msgstr "Lanjutkan menonton, baru ditambahkan, dan favorit dari server Emby Anda."
+
+#: src/lib.rs
+msgid "Recently added on Emby"
+msgstr "Baru ditambahkan di Emby"
+
+#: src/lib.rs
+msgid "Favourites on Emby"
+msgstr "Favorit di Emby"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Alamat server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Misalnya http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Nama pengguna"
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Sandi"
+
+#. a row's title on the TV's home. {library} is the name of a library on the Emby server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Emby"
+msgstr "Baru ditambahkan ke {library} di Emby"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "alamat server"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "username"
+msgstr "nama pengguna"
+
+#: src/lib.rs
+msgid "Emby rejected the username or password. Check them in the plugin's settings."
+msgstr "Emby menolak nama pengguna atau sandi. Periksa keduanya di setelan plugin."

@@ -1,0 +1,239 @@
+# Lounge, youtube: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google už toto přihlášení nepřijímá. Znovu se přihlaste stisknutím Obnovit nyní."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Denní limit YouTube pro tuto aplikaci je vyčerpaný. Obnoví se o půlnoci tichomořského času."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "YouTube Data API v3 není pro tento projekt Google Cloud povolené. Povolte ho a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google odmítl Client secret. Zkontrolujte ho a také, že patří ke stejnému klientovi OAuth jako Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Nová videa z kanálů, které sledujete, a po přihlášení přes Google i vaše odběry, playlisty a videa s označením Líbí se mi."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Nové – YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Playlist – YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Vaše playlisty – YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Líbí se mi – YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Kanály"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Kanály a playlisty ke sledování jako odkazy, @handly nebo ID, jeden na řádek nebo oddělené čárkami. ID kanálu začíná na UC a ID playlistu na PL. Export odběrů z Google Takeout, soubor CSV, můžete vložit celý. S přihlášením níže to není potřeba."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Playlist jako řada"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Odkaz nebo ID playlistu. Jeho videa dostanou vlastní řadu v pořadí playlistu, takže playlist, do kterého přidáváte v telefonu, funguje jako seznam pro televizi. Playlist Přehrát později YouTube nevydává. Soukromý playlist vyžaduje přihlášení níže."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Google Client ID"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Chcete-li vidět své odběry, playlisty a videa s označením Líbí se mi, vytvořte si vlastní projekt Google Cloud a vložte sem jeho Client ID a Client secret.\n1. Vytvořte projekt na console.cloud.google.com/projectcreate.\n2. Otevřete console.cloud.google.com/apis/library/youtube.googleapis.com, stránku YouTube Data API v3, a stiskněte Enable.\n3. Na console.developers.google.com/auth/overview stiskněte Get started a zvolte External.\n4. Na console.developers.google.com/auth/audience stiskněte Publish app.\n5. Na console.developers.google.com/auth/clients vytvořte klienta typu TVs and Limited Input devices a hned zkopírujte jeho secret, protože Google ho ukáže jen v tu chvíli.\n6. Vložte sem Client ID a secret. Tato stránka pak ukáže kód, který zadáte v telefonu."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Odběry"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Nová videa z kanálů, které odebíráte, v řadě Nové – YouTube."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Řada Playlisty"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Vaše vlastní playlisty. Playlist Přehrát později YouTube nevydává."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Řada pro každý playlist"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Po přihlášení a se zapnutým nastavením Řada Playlisty dostane až šest vašich playlistů místo dlaždice vlastní řadu svých videí."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Řada Líbí se mi"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Videí na kanál"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Jen posledních … dní"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "Při 0 se zobrazí nejnovější videa kanálu bez ohledu na jejich stáří."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Zahrnout Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Zatím tu nic není. V nastavení pluginu doplňte odkaz nebo ID kanálu, nebo Google Client ID."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, právě živě"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Právě živě"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hodina"
+msgstr[1] "{n} hodiny"
+msgstr[2] "{n} hodin"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuta"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube neposlal feed kanálu {id}. Pokud je ID správné, přijde při některém z dalších obnovení."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube neposlal feed playlistu {id}. Pokud je ID správné, přijde při některém z dalších obnovení."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Přihlášení přes Google se nepodařilo obnovit. Plugin to zkusí znovu při příštím obnovení."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google toto Client ID nezná. Zkontrolujte ho a také, že je klient OAuth typu TVs and Limited Input devices."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Přihlášení bylo v telefonu odmítnuto. Pro nový kód stiskněte Obnovit nyní."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Tento projekt Google Cloud povoluje přihlášení jen účtům vlastní organizace. Nastavte jeho okruh uživatelů na External, nebo použijte takový účet, a pak stiskněte Získat nový kód."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Organizace tohoto účtu Google toto přihlášení nepovoluje. Stiskněte Získat nový kód a přihlaste se jiným účtem Google."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube takový playlist nemá, nebo je soukromý a patří jinému účtu. Zkontrolujte playlist v nastavení pluginu."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} video"
+msgstr[1] "{n} videa"
+msgstr[2] "{n} videí"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "Playlist Přehrát později YouTube nevydává. V nastavení pluginu zadejte vlastní playlist."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "„{piece}“ není ID ani odkaz playlistu. Zkontrolujte playlist v nastavení pluginu."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} – YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}“ není ID ani odkaz kanálu nebo playlistu. Zkontrolujte kanály v nastavení pluginu."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube nemá kanál {name}. Zkontrolujte kanály v nastavení pluginu."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Stránka YouTube pro {name} neuvádí, o jaký kanál jde. Použijte místo toho ID kanálu, které začíná na UC."

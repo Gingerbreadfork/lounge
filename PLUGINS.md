@@ -792,8 +792,10 @@ tn!(left, "{n} episode left", "{n} episodes left")      // {n} is the count
 tc!("cover", "Open")                                    // a context, when a word means two things
 ```
 
-- `sdk::locales!` with no tags ships the languages Lounge itself does: `de`, `es`, `fr`, `it`,
-  `nl`, `pt-BR` and `pt-PT`. Name tags to ship others; any language tag works, and one that
+- `sdk::locales!` with no tags ships the languages Lounge itself does: `cs`, `de`, `es`, `fil`,
+  `fr`, `hu`, `id`, `it`, `nl`, `pl`, `pt-BR`, `pt-PT`, `ro` and `tr`. That list grows with
+  Lounge, so after taking a newer SDK run `lgp-tool words sync` to start the catalogs it now
+  asks for. Name tags to ship others; any language tag works, and one that
   Lounge has no translation of its own for is used when the TV is set to it only once Lounge
   offers that language.
 - The catalogs are gettext `.po` files. `lgp-tool words sync` writes one for each language

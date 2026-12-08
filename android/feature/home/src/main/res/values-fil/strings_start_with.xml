@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Kusang bubukas kapag nagsimula o nagising ang TV habang nasa screen ang Lounge. Dadalhin ka pa rin sa Lounge ng Home button.</string>
+    <string name="start_with_home">Home screen ng Lounge</string>
+    <string name="start_with_home_about">Walang kusang bubukas</string>
+    <string name="start_with_inputs">Mga input</string>
+    <string name="start_with_apps">Mga app</string>
+    <string name="start_with_missing">Wala sa TV na ito sa ngayon</string>
+</resources>

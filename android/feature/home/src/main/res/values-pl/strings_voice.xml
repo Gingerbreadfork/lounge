@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Chwileczkę…</string>
+    <string name="voice_listening">Słucham…</string>
+    <string name="voice_hint">Powiedz, czego szukasz</string>
+    <string name="voice_not_heard">Nie dosłyszano</string>
+    <string name="voice_not_heard_hint">Powiedz to jeszcze raz, trochę bliżej mikrofonu.</string>
+    <string name="voice_failed">Telewizor nie mógł słuchać</string>
+    <string name="voice_failed_hint">Spróbuj ponownie lub wpisz to pilotem.</string>
+    <string name="voice_ask_title">Pozwolić Lounge słuchać?</string>
+    <string name="voice_ask_body">Aby tu słuchać, Lounge potrzebuje mikrofonu. Słuchaniem zajmuje się usługa mowy telewizora, która może wysyłać to, co mówisz, do swojego producenta. Lounge zachowuje tylko słowa.</string>
+    <string name="voice_ask_allow">Zezwól na mikrofon</string>
+    <string name="voice_ask_tv">Użyj ekranu telewizora</string>
+</resources>

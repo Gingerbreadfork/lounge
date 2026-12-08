@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">fil</string>
+    <string name="common_on">Naka-on</string>
+    <string name="common_off">Naka-off</string>
+    <string name="common_open">Buksan</string>
+    <string name="common_show">Ipakita</string>
+    <string name="common_hide">Itago</string>
+    <string name="common_hidden">Nakatago</string>
+    <string name="common_cancel">Kanselahin</string>
+    <string name="common_back">Bumalik</string>
+    <string name="common_done">Tapos na</string>
+    <string name="common_try_again">Subukan ulit</string>
+    <string name="common_settings">Mga Setting</string>
+    <string name="common_search">Maghanap</string>
+    <string name="common_speak">Magsalita</string>
+    <string name="common_search_by_voice">Maghanap gamit ang boses</string>
+    <string name="common_all_apps">Lahat ng app</string>
+    <string name="common_tv_guide">Gabay sa TV</string>
+    <string name="common_tv_controls">Mga kontrol ng TV</string>
+    <string name="common_notifications">Mga notification</string>
+    <string name="common_screensaver">Screensaver</string>
+    <string name="common_power_setup">Advanced na setup</string>
+    <string name="common_phone_companion">Lounge sa telepono</string>
+    <string name="words_just_now">ngayon lang</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">%1$d minuto ang nakalipas</item>
+        <item quantity="other">%1$d minuto ang nakalipas</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">%1$d oras ang nakalipas</item>
+        <item quantity="other">%1$d oras ang nakalipas</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">%1$d araw ang nakalipas</item>
+        <item quantity="other">%1$d araw ang nakalipas</item>
+    </plurals>
+    <string name="words_clock_am">%1$s am</string>
+    <string name="words_clock_pm">%1$s pm</string>
+</resources>

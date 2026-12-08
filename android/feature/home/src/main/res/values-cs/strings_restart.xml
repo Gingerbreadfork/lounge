@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Restartovat tuto TV</string>
+    <string name="restart_tv_confirm">Ano, restartovat tuto TV</string>
+    <string name="restart_tv_subtitle">Vypne ji a znovu spustí</string>
+    <string name="restart_tv_needs_power_setup">Vyžaduje Pokročilé nastavení. OK ho otevře.</string>
+    <string name="restart_tv_restarting">Restartování…</string>
+    <string name="restart_tv_did_not_restart">Tato televize se nerestartovala. Zkuste Restartovat ve vlastním nastavení televize.</string>
+    <string name="restart_lounge_title">Restartovat Lounge</string>
+    <string name="restart_lounge_subtitle">Zavře Lounge a znovu ho otevře, když něco nevypadá správně</string>
+</resources>

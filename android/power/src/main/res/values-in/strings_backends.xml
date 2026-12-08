@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">TV terlalu lama menjawab. Coba lagi.</string>
+    <string name="backends_unreachable">Lounge tidak dapat menjangkau Proses debug USB. Pastikan setelan itu masih aktif di Opsi developer, lalu coba lagi.</string>
+    <string name="backends_dropped">Koneksi ke Proses debug USB terputus. Coba lagi.</string>
+    <string name="backends_tls">TV ini meminta kode penyambungan proses debug nirkabel, yang tidak dapat digunakan Penyiapan lanjutan. Aktifkan Proses debug USB di Opsi developer, lalu coba lagi.</string>
+    <string name="backends_not_this_tv">Yang menjawab bukan layanan debug TV ini, jadi Lounge tidak tersambung. Mulai ulang TV, lalu coba lagi.</string>
+    <string name="backends_key_not_approved">TV ini tidak lagi mengizinkan Lounge. Di Setelan, buka Penyiapan lanjutan dan pilih Sambungkan.</string>
+    <string name="backends_shizuku_not_allowed">Shizuku belum mengizinkan Lounge. Buka Shizuku, izinkan Lounge, lalu coba lagi.</string>
+    <string name="backends_shizuku_not_running">Shizuku tidak dapat menjalankannya. Buka Shizuku dan pastikan Shizuku sedang berjalan.</string>
+    <string name="power_setup_kids_hold_title">Tahan aplikasi lain tetap tertutup untuk Mode anak</string>
+    <string name="power_setup_kids_release_title">Buka lagi aplikasi yang ditahan Mode anak</string>
+</resources>

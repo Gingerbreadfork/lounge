@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d bildirim</item>
+        <item quantity="other">%1$d bildirim</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d bildirim, %2$s</item>
+        <item quantity="other">%1$d bildirim, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d yeni</item>
+        <item quantity="other">%1$d yeni</item>
+    </plurals>
+
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Az önce</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">%1$d dakika önce</item>
+        <item quantity="other">%1$d dakika önce</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">%1$d saat önce</item>
+        <item quantity="other">%1$d saat önce</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">%1$d gün önce</item>
+        <item quantity="other">%1$d gün önce</item>
+    </plurals>
+
+    <string name="notifications_dismiss_all">Tümünü kapat</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d bildirim, uygulaması geri alana kadar kalır</item>
+        <item quantity="other">%1$d bildirim, uygulamaları geri alana kadar kalır</item>
+    </plurals>
+    <string name="notifications_taken_back">Uygulaması bunu geri aldı, bu yüzden açılacak bir şey yok.</string>
+    <string name="notifications_offered">Uygulamalarınızın bildirimleri artık üst çubukta görünebilir. Ayarlar > Bildirimler bölümünden açabilirsiniz</string>
+    <string name="notifications_stays">Bu bildirim, uygulaması geri alana kadar kalır.</string>
+
+    <string name="notifications_sent">Gönderildi</string>
+    <string name="notifications_dismiss">Kapat</string>
+    <string name="notifications_hide_app">%1$s uygulamasından gelen her şeyi gizle</string>
+    <string name="notifications_hide_app_subtitle">Lounge bu uygulamanın bildirimlerini artık göstermez</string>
+
+    <string name="notifications_settings_subtitle">Bu TV\'deki uygulamaların size söylemek istedikleri, üst çubukta bir tuş uzağınızda.</string>
+    <string name="notifications_needs_access">Bildirim erişimi gerekir. OK ile izin isteyin.</string>
+    <string name="notifications_not_allowed">İzin verilmedi</string>
+    <string name="notifications_hidden_apps">Gizli uygulamalar</string>
+    <string name="notifications_footnote_privacy">Lounge bildirimleri yalnızca burada göstermek için okur, bu ayar kapalıyken hiç okumaz. Hiçbirini saklamaz ve hiçbiri bu TV\'den çıkmaz.</string>
+    <string name="notifications_footnote_left_out">İndirme gibi hâlâ süren işler ve oynatılan içerik burada gösterilmez.</string>
+</resources>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Înainte</string>
+    <string name="onboarding_start">Începeți</string>
+    <string name="onboarding_skip">Omiteți</string>
+    <string name="onboarding_look_title">Bun venit în Lounge</string>
+    <string name="onboarding_look_body">Televizorul dvs., organizat în jurul a ceea ce vizionați de fapt. Mai întâi, cum să arate? Puteți schimba asta oricând.</string>
+    <string name="onboarding_look_controller">Pe un controller, A alege, B revine, Y deschide opțiunile unui card, Start caută și Select deschide Setări.</string>
+    <string name="onboarding_access_title">Ce poate vedea Lounge?</string>
+    <string name="onboarding_access_body">Fiecare adaugă o parte din ecranul de pornire. Nimic nu părăsește acest televizor; puteți refuza oricare dintre ele.</string>
+    <string name="onboarding_access_power">Configurarea avansată, pasul următor, le poate permite și ea pe oricare.</string>
+    <string name="onboarding_power_title">Faceți-l ecranul de pornire</string>
+    <string name="onboarding_power_body_done">Gata: butonul Home deschide Lounge. Configurarea avansată poate permite și accesele de la pasul anterior, poate porni televizorul și îi poate schimba intrarea.</string>
+    <string name="onboarding_power_body">Google TV nu are o setare pentru asta. Configurarea avansată o poate face prin remedierea erorilor prin USB a televizorului, iar televizorul vă întreabă o singură dată: bifați „Permiteți întotdeauna de pe acest computer”, apoi alegeți Permiteți.</string>
+    <string name="onboarding_power_connect">Conectați Configurarea avansată</string>
+    <string name="onboarding_power_connected">Conectat</string>
+    <string name="onboarding_power_waiting">Se așteaptă permisiunea dvs.…</string>
+    <string name="onboarding_power_debugging_first">Activați mai întâi remedierea erorilor prin USB</string>
+    <string name="onboarding_power_by_usb_debugging">Remedierea erorilor prin USB</string>
+    <string name="onboarding_power_look_at_prompt">Uitați-vă la solicitare</string>
+    <string name="onboarding_power_open_developer_options">Deschideți Opțiuni pentru dezvoltatori</string>
+    <string name="onboarding_power_connecting">Se conectează…</string>
+    <string name="onboarding_power_asks_once">Televizorul întreabă o singură dată</string>
+    <string name="onboarding_home_title">Setați Lounge ca ecran de pornire</string>
+    <string name="onboarding_home_done">Gata</string>
+    <string name="onboarding_home_working">Se lucrează…</string>
+    <string name="onboarding_home_failed">Nu a funcționat</string>
+    <string name="onboarding_home_do">Faceți asta</string>
+    <string name="onboarding_home_connect_first">Conectați mai întâi</string>
+    <string name="onboarding_home_not_taken">Android nu a setat Lounge ca ecran de pornire. Încercați din nou sau, în Setări, deschideți Ecran de pornire implicit pentru alte variante.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">Ecranul de pornire al televizorului are prioritate față de cel ales, așa că Lounge dezactivează și %1$s. Nu se dezinstalează nimic; ca s-o reactivați, deschideți Configurare avansată din Setări și faceți asta înainte să dezinstalați Lounge.</item>
+        <item quantity="few">Ecranul de pornire al televizorului are prioritate față de cel ales, așa că Lounge dezactivează și %1$s. Nu se dezinstalează nimic; ca să le reactivați, deschideți Configurare avansată din Setări și faceți asta înainte să dezinstalați Lounge.</item>
+        <item quantity="other">Ecranul de pornire al televizorului are prioritate față de cel ales, așa că Lounge dezactivează și %1$s. Nu se dezinstalează nimic; ca să le reactivați, deschideți Configurare avansată din Setări și faceți asta înainte să dezinstalați Lounge.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s și %2$s</string>
+    <string name="onboarding_power_home_stays">Ecranul de pornire al televizorului rămâne instalat, așa că proiectarea, butonul cu rotiță și ghidul TV funcționează în continuare. Ca să anulați asta, deschideți Configurare avansată din Setări.</string>
+    <string name="onboarding_phone_title">Adăugați telefonul</string>
+    <string name="onboarding_phone_body_on">Scanați codul cu camera telefonului. Telefonul devine telecomandă, tastatură și locul unde aranjați rândurile și instalați pluginuri.</string>
+    <string name="onboarding_phone_body_off">Activați Lounge pe telefon ca să apară un cod de scanat cu telefonul. Telefonul devine telecomandă, tastatură și locul unde aranjați rândurile și instalați pluginuri.</string>
+    <string name="onboarding_phone_footnote">Totul rămâne în rețeaua de acasă. Ca să eliminați mai târziu un telefon, deschideți Lounge pe telefon din Setări.</string>
+    <string name="onboarding_phone_qr">Cod de asociere</string>
+    <string name="onboarding_phone_type_code">Sau introduceți acest cod</string>
+    <string name="onboarding_phone_at">la %1$s</string>
+    <string name="onboarding_done_title">Asta e tot</string>
+    <string name="onboarding_done_body">Apăsați oricând Home ca să reveniți la Vitrină. Țineți apăsat OK pe un card pentru meniul lui, Setări conține esențialul, iar restul este pe telefon.</string>
+    <string name="onboarding_done_reach">Sus din Vitrină ajungeți la Căutare și Setări.</string>
+    <string name="onboarding_done_reach_controls">Sus din Vitrină ajungeți la Căutare, Comenzi TV și Setări.</string>
+    <string name="onboarding_done_reach_guide">Sus din Vitrină ajungeți la Căutare, Ghid TV și Setări.</string>
+    <string name="onboarding_done_reach_guide_controls">Sus din Vitrină ajungeți la Căutare, Ghid TV, Comenzi TV și Setări.</string>
+    <string name="onboarding_done_back">Înapoi urcă mereu un nivel; din rânduri revine la Vitrină.</string>
+    <string name="onboarding_done_plugins">Pluginurile aduc serverul media, televiziunea în direct și luminile din casă. În Setări, deschideți Pluginuri.</string>
+</resources>

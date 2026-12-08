@@ -1,0 +1,50 @@
+# Lounge, channels: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Channels DVR server."
+msgstr "Élő csatornák, a műsorújság és a felvételeid egy Channels DVR-szerverről."
+
+#: src/lib.rs
+msgid "Recordings on Channels DVR"
+msgstr "Felvételek – Channels DVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Szervercím"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8089"
+msgstr "Például http://192.168.0.10:8089"
+
+#: src/lib.rs
+msgid "Only favourite channels"
+msgstr "Csak kedvenc csatornák"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Megjelenített felvételek"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "A legújabbak."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "szervercím"
+
+#: src/lib.rs
+msgid "No Channels DVR answered at {address}. Check the server and its address, then try again."
+msgstr "Nem válaszolt Channels DVR ezen a címen: {address}. Ellenőrizd a szervert és a címét, majd próbáld újra."
+
+#: src/lib.rs
+msgid "Channels DVR has no channels to show. Add a source in its settings, or turn off the favourites filter."
+msgstr "A Channels DVR-ben nincsenek megjeleníthető csatornák. Adj hozzá forrást a beállításaiban, vagy kapcsold ki a „Csak kedvenc csatornák” beállítást."

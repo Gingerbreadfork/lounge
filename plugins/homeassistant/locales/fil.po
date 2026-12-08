@@ -1,0 +1,1986 @@
+# Lounge, homeassistant: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."
+msgstr "Hindi tinanggap ng Home Assistant ang access token. Tingnan ito sa mga setting ng plugin, o gumawa ng bago."
+
+#: src/lib.rs
+msgid "Home Assistant no longer accepts this TV's sign-in. Refresh the plugin to sign in again."
+msgstr "Hindi na tinatanggap ng Home Assistant ang pag-sign in ng TV na ito. I-refresh ang plugin para mag-sign in ulit."
+
+#: src/lib.rs
+msgid "Sign in to Home Assistant on your phone: scan the code on the plugin's page, or tap the link in the phone companion."
+msgstr "Mag-sign in sa Home Assistant sa iyong telepono: i-scan ang code sa page ng plugin, o i-tap ang link sa Lounge sa telepono."
+
+#: src/lib.rs
+msgid "Sign in there as you do in Home Assistant. This TV carries on by itself."
+msgstr "Mag-sign in doon gaya ng ginagawa mo sa Home Assistant. Kusang magpapatuloy ang TV na ito."
+
+#: src/lib.rs
+msgid "To sign in on your phone, turn on Phone companion in Lounge's settings. Or paste an access token in this plugin's settings."
+msgstr "Para mag-sign in sa iyong telepono, i-on ang Lounge sa telepono sa mga setting ng Lounge. O mag-paste ng access token sa mga setting ng plugin na ito."
+
+#: src/lib.rs
+msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant."
+msgstr "Bina-block ng Home Assistant ang TV na ito dahil sa sobrang daming tinanggihang pag-sign in. Alisin ang address ng TV sa ip_bans.yaml doon, pagkatapos ay i-restart ang Home Assistant."
+
+#: src/lib.rs
+msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."
+msgstr "Pinapayagan ng Home Assistant ang access token na ito na basahin ang bahay pero hindi ito kontrolin. Gumamit ng token ng administrator sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
+msgstr "Mas malaki ang listahan ng mga device ng Home Assistant kaysa sa 8 MB na kayang basahin ng plugin, kaya hindi pa maipakita ng plugin na ito ang ganoon kalaking bahay."
+
+#: src/lib.rs
+msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
+msgstr "Kailangan ng mga label ang Home Assistant 2024.4 o mas bago. Burahin ang label sa mga setting ng plugin, o i-update ang Home Assistant."
+
+#: src/lib.rs
+msgid "Home Assistant lets only an administrator's access token read labels. Clear the label in the plugin's settings, or use an administrator's token."
+msgstr "Access token lang ng administrator ang pinapayagan ng Home Assistant na magbasa ng mga label. Burahin ang label sa mga setting ng plugin, o gumamit ng token ng administrator."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Luma na ang tile na ito. I-refresh ang plugin, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Home Assistant has no label called {label}. Check the label in the plugin's settings."
+msgstr "Walang label na {label} ang Home Assistant. Tingnan ang label sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it."
+msgstr "Hindi mailista ng Home Assistant sa {address} ang mga device nito habang may isa sa mga ito na nag-uulat ng hindi nito maipadala. Hanapin ang device na iyon sa log ng Home Assistant, o kumonekta bilang administrator para malampasan ito."
+
+#: src/lib.rs
+msgid "Home Assistant at {address} is still starting. The tiles come back by themselves in a minute."
+msgstr "Nagsisimula pa ang Home Assistant sa {address}. Kusang babalik ang mga tile sa loob ng isang minuto."
+
+#: src/lib.rs
+msgid "Home Assistant no longer has {name}. If it was renamed there, its tile catches up in a few minutes."
+msgstr "Wala na sa Home Assistant ang {name}. Kung pinalitan ang pangalan nito roon, makakahabol ang tile nito sa loob ng ilang minuto."
+
+#: src/lib.rs
+msgid "Home Assistant can't reach {name}. Check its power and connection, then try again."
+msgstr "Hindi maabot ng Home Assistant ang {name}. Tingnan ang power at koneksyon nito, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Home Assistant turned that down for {name}. Check the device in Home Assistant."
+msgstr "Tinanggihan iyon ng Home Assistant para sa {name}. Tingnan ang device sa Home Assistant."
+
+#: src/lib.rs
+msgid "Home Assistant couldn't get {name} to do that. Check the device there, then try again."
+msgstr "Hindi iyon napagawa ng Home Assistant sa {name}. Tingnan ang device doon, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Home Assistant is still working on {name}. Look at its tile in a moment."
+msgstr "Inaasikaso pa ng Home Assistant ang {name}. Tingnan ang tile nito maya-maya."
+
+#: src/lib.rs
+msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
+msgstr "Mga ilaw, eksena, blind, heating, lock at camera mula sa Home Assistant, simula sa kuwartong kinaroroonan ng TV na ito."
+
+#: src/lib.rs
+msgid "This room"
+msgstr "Kuwartong ito"
+
+#: src/lib.rs
+msgid "Rooms"
+msgstr "Mga kuwarto"
+
+#: src/lib.rs
+msgid "Scenes"
+msgstr "Mga eksena"
+
+#: src/lib.rs
+msgid "Cameras"
+msgstr "Mga camera"
+
+#: src/lib.rs
+msgid "Around the home"
+msgstr "Sa buong bahay"
+
+#: src/lib.rs
+msgid "Home Assistant address"
+msgstr "Address ng Home Assistant"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8123 or http://homeassistant.local:8123."
+msgstr "Gaya ng http://192.168.0.20:8123 o http://homeassistant.local:8123."
+
+#: src/lib.rs
+msgid "Access token"
+msgstr "Access token"
+
+#: src/lib.rs
+msgid "Leave it empty to sign in on your phone. Or make a long-lived access token in an administrator's Home Assistant profile, under Security, and paste it here."
+msgstr "Iwanang blangko para mag-sign in sa iyong telepono. O gumawa ng long-lived access token sa profile ng administrator sa Home Assistant, sa Security, at i-paste ito rito."
+
+#: src/lib.rs
+msgid "Label"
+msgstr "Label"
+
+#: src/lib.rs
+msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
+msgstr "Ipinapakita lang ang may ganitong label sa Home Assistant, sa entity, device o buong area. Kapag blangko, lahat ay ipinapakita."
+
+#: src/lib.rs
+msgid "Scripts"
+msgstr "Mga script"
+
+#: src/lib.rs
+msgid "Adds scripts to the Scenes row. Leave it off when most of yours are parts of automations."
+msgstr "Nagdadagdag ng mga script sa hilera ng Mga eksena. I-off ito kapag bahagi ng mga automation ang karamihan sa mga script mo."
+
+#: src/lib.rs
+msgid "Home Assistant was given nothing to answer."
+msgstr "Walang ibinigay sa Home Assistant na sasagutin."
+
+#: src/lib.rs
+msgid "Home Assistant took too long to answer. Try again in a moment."
+msgstr "Masyadong natagalan sumagot ang Home Assistant. Subukan ulit maya-maya."
+
+#: src/lib.rs
+msgid "This Home Assistant has no assistant to ask. Add Assist there, under Settings, Voice assistants."
+msgstr "Walang assistant na matatanong sa Home Assistant na ito. Idagdag ang Assist doon, sa Settings, Voice assistants."
+
+#: src/lib.rs
+msgid "In Home Assistant"
+msgstr "Nasa Home Assistant"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Ginagamit"
+
+#: src/lib.rs
+msgid "Assistant"
+msgstr "Assistant"
+
+#: src/lib.rs
+msgid "Answers come from {assistant}"
+msgstr "Galing sa {assistant} ang mga sagot"
+
+#: src/lib.rs
+msgid "These are the conversation agents set up in Home Assistant. Each answers by its own rules and switches what Home Assistant lets it."
+msgstr "Ito ang mga conversation agent na naka-set up sa Home Assistant. Sumasagot ang bawat isa ayon sa sarili nitong mga patakaran at kinokontrol ang pinapayagan ng Home Assistant."
+
+#: src/lib.rs
+msgid "{assistant} answers now."
+msgstr "Ang {assistant} na ang sumasagot."
+
+#: src/lib.rs
+msgid "This TV has no room"
+msgstr "Walang kuwarto ang TV na ito"
+
+#: src/lib.rs
+msgid "This TV is in {room}"
+msgstr "Nasa {room} ang TV na ito"
+
+#: src/lib.rs
+msgid "Only {n} room can have its own row on the home screen. Turn it off first."
+msgid_plural "Only {n} rooms can have their own row on the home screen. Turn one of them off first."
+msgstr[0] "{n} kuwarto lang ang puwedeng magkaroon ng sariling hilera sa home screen. I-off muna ito."
+msgstr[1] "{n} kuwarto lang ang puwedeng magkaroon ng sariling hilera sa home screen. I-off muna ang isa sa mga ito."
+
+#: src/lib.rs
+msgid "{room} has its own row on the home screen"
+msgstr "May sariling hilera sa home screen ang {room}"
+
+#: src/lib.rs
+msgid "{room} has no row of its own"
+msgstr "Walang sariling hilera ang {room}"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Home Assistant address"
+msgstr "address ng Home Assistant"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "access token"
+msgstr "access token"
+
+#: src/lib.rs
+msgid "Home Assistant is still working on the lights. Look at its tile in a moment."
+msgstr "Inaasikaso pa ng Home Assistant ang mga ilaw. Tingnan ang tile nito maya-maya."
+
+#: src/lib.rs
+msgid "Home Assistant turned that down for the lights. Check the device in Home Assistant."
+msgstr "Tinanggihan iyon ng Home Assistant para sa mga ilaw. Tingnan ang device sa Home Assistant."
+
+#: src/lib.rs
+msgid "Home Assistant couldn't get the lights to do that. Check the device there, then try again."
+msgstr "Hindi iyon napagawa ng Home Assistant sa mga ilaw. Tingnan ang device doon, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Scene"
+msgstr "Eksena"
+
+#: src/lib.rs
+msgid "Script"
+msgstr "Script"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Light"
+msgstr "Ilaw"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Blind"
+msgstr "Blind"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Thermostat"
+msgstr "Thermostat"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Fan"
+msgstr "Bentilador"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Speaker"
+msgstr "Speaker"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Switch"
+msgstr "Switch"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Lock"
+msgstr "Lock"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Vacuum"
+msgstr "Vacuum"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Humidifier"
+msgstr "Humidifier"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Water heater"
+msgstr "Water heater"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Alarm"
+msgstr "Alarm"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Camera"
+msgstr "Camera"
+
+#: src/lib.rs
+msgid "Person"
+msgstr "Tao"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Panahon"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Sensor"
+msgstr "Sensor"
+
+#: src/lib.rs
+msgid "Lights"
+msgstr "Mga ilaw"
+
+#: src/lib.rs
+msgid "Blinds and doors"
+msgstr "Mga blind at pinto"
+
+#: src/lib.rs
+msgid "Climate"
+msgstr "Klima"
+
+#: src/lib.rs
+msgid "Fans"
+msgstr "Mga bentilador"
+
+#: src/lib.rs
+msgid "Speakers and TVs"
+msgstr "Mga speaker at TV"
+
+#: src/lib.rs
+msgid "Switches"
+msgstr "Mga switch"
+
+#: src/lib.rs
+msgid "Locks"
+msgstr "Mga lock"
+
+#: src/lib.rs
+msgid "Vacuums"
+msgstr "Mga vacuum"
+
+#: src/lib.rs
+msgid "Alarm"
+msgstr "Alarm"
+
+#: src/lib.rs
+msgid "Sensors"
+msgstr "Mga sensor"
+
+#: src/lib.rs
+msgid "Lights off"
+msgstr "Naka-off ang mga ilaw"
+
+#: src/lib.rs
+msgid "{n} light on"
+msgid_plural "{n} lights on"
+msgstr[0] "{n} ilaw na naka-on"
+msgstr[1] "{n} ilaw na naka-on"
+
+#. {lights} says how many lights are on, as in "2 lights on", and {temperature} how warm the room is, as in 21°.
+#: src/lib.rs
+msgid "{lights}, {temperature}"
+msgstr "{lights}, {temperature}"
+
+#: src/lib.rs
+msgid "{n} device"
+msgid_plural "{n} devices"
+msgstr[0] "{n} device"
+msgstr[1] "{n} device"
+
+#: src/lib.rs
+msgid "TV"
+msgstr "TV"
+
+#. {share} is a whole number, as in 60%.
+#: src/lib.rs
+msgid "{share}%"
+msgstr "{share}%"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} minute"
+msgid_plural "For {n} minutes"
+msgstr[0] "{n} minuto na"
+msgstr[1] "{n} minuto na"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} hour"
+msgid_plural "For {n} hours"
+msgstr[0] "{n} oras na"
+msgstr[1] "{n} oras na"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} day"
+msgid_plural "For {n} days"
+msgstr[0] "{n} araw na"
+msgstr[1] "{n} araw na"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "on"
+msgstr "naka-on"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "On"
+msgstr "Naka-on"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "off"
+msgstr "naka-off"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Off"
+msgstr "Naka-off"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unknown"
+msgstr "hindi alam"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Hindi alam"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "open"
+msgstr "bukas"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Open"
+msgstr "Bukas"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "closed"
+msgstr "sarado"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Closed"
+msgstr "Sarado"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "opening"
+msgstr "bumubukas"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Opening"
+msgstr "Bumubukas"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "closing"
+msgstr "sumasara"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Closing"
+msgstr "Sumasara"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "locked"
+msgstr "naka-lock"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Locked"
+msgstr "Naka-lock"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unlocked"
+msgstr "naka-unlock"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unlocked"
+msgstr "Naka-unlock"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "locking"
+msgstr "nila-lock"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Locking"
+msgstr "Nila-lock"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unlocking"
+msgstr "ina-unlock"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unlocking"
+msgstr "Ina-unlock"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "jammed"
+msgstr "na-jam"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Jammed"
+msgstr "Na-jam"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "playing"
+msgstr "nagpe-play"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Playing"
+msgstr "Nagpe-play"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "paused"
+msgstr "naka-pause"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Paused"
+msgstr "Naka-pause"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "idle"
+msgstr "idle"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Idle"
+msgstr "Idle"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "standby"
+msgstr "standby"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Standby"
+msgstr "Standby"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "buffering"
+msgstr "nagba-buffer"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Buffering"
+msgstr "Nagba-buffer"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "cleaning"
+msgstr "naglilinis"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Cleaning"
+msgstr "Naglilinis"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "docked"
+msgstr "naka-dock"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Docked"
+msgstr "Naka-dock"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "disarmed"
+msgstr "naka-disarm"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Disarmed"
+msgstr "Naka-disarm"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "arming"
+msgstr "ina-arm"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Arming"
+msgstr "Ina-arm"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "disarming"
+msgstr "dini-disarm"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Disarming"
+msgstr "Dini-disarm"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "triggered"
+msgstr "na-trigger"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Triggered"
+msgstr "Na-trigger"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "recording"
+msgstr "nagre-record"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Recording"
+msgstr "Nagre-record"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "streaming"
+msgstr "nagsi-stream"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Streaming"
+msgstr "Nagsi-stream"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat"
+msgstr "heat"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat"
+msgstr "Heat"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "cool"
+msgstr "cool"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Cool"
+msgstr "Cool"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat and cool"
+msgstr "heat and cool"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat and cool"
+msgstr "Heat and cool"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "auto"
+msgstr "auto"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Auto"
+msgstr "Auto"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "dry"
+msgstr "dry"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Dry"
+msgstr "Dry"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "fan only"
+msgstr "fan only"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Fan only"
+msgstr "Fan only"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "none"
+msgstr "none"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "None"
+msgstr "None"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "eco"
+msgstr "eco"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Eco"
+msgstr "Eco"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "away"
+msgstr "away"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Away"
+msgstr "Away"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "boost"
+msgstr "boost"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Boost"
+msgstr "Boost"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "comfort"
+msgstr "comfort"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Comfort"
+msgstr "Comfort"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "home"
+msgstr "home"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Home"
+msgstr "Home"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "sleep"
+msgstr "sleep"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Sleep"
+msgstr "Sleep"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "activity"
+msgstr "activity"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Activity"
+msgstr "Activity"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "low"
+msgstr "low"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Low"
+msgstr "Low"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "medium"
+msgstr "medium"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Medium"
+msgstr "Medium"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "high"
+msgstr "high"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "High"
+msgstr "High"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "top"
+msgstr "top"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Top"
+msgstr "Top"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "middle"
+msgstr "middle"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Middle"
+msgstr "Middle"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "focus"
+msgstr "focus"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Focus"
+msgstr "Focus"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "diffuse"
+msgstr "diffuse"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Diffuse"
+msgstr "Diffuse"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "electric"
+msgstr "electric"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Electric"
+msgstr "Electric"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "performance"
+msgstr "performance"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Performance"
+msgstr "Performance"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "high demand"
+msgstr "high demand"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "High demand"
+msgstr "High demand"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat pump"
+msgstr "heat pump"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat pump"
+msgstr "Heat pump"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "gas"
+msgstr "gas"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Gas"
+msgstr "Gas"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "normal"
+msgstr "normal"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Normal"
+msgstr "Normal"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "baby"
+msgstr "baby"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Baby"
+msgstr "Baby"
+
+#. two names in a list, as in "Kitchen, Hall, Office".
+#: src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "not responding"
+msgstr "hindi sumasagot"
+
+#: src/lib.rs
+msgid "Not responding"
+msgstr "Hindi sumasagot"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "on, {mode}"
+msgstr "naka-on, {mode}"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/lib.rs
+msgid "On, {mode}"
+msgstr "Naka-on, {mode}"
+
+#. how far a blind is open, as in "40% open".
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{position} open"
+msgstr "{position} bukas"
+
+#. how far a blind is open, as in "40% open".
+#: src/lib.rs
+msgid "{position} open"
+msgstr "{position} bukas"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "playing, {title}"
+msgstr "nagpe-play, {title}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/lib.rs
+msgid "Playing, {title}"
+msgstr "Nagpe-play, {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "paused, {title}"
+msgstr "naka-pause, {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/lib.rs
+msgid "Paused, {title}"
+msgstr "Naka-pause, {title}"
+
+#. a robot vacuum on its way back to its dock.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "going home"
+msgstr "pabalik sa dock"
+
+#. a robot vacuum on its way back to its dock.
+#: src/lib.rs
+msgid "Going home"
+msgstr "Pabalik sa dock"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "needs attention"
+msgstr "kailangang tingnan"
+
+#: src/lib.rs
+msgid "Needs attention"
+msgstr "Kailangang tingnan"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "scene"
+msgstr "eksena"
+
+#. a script that is running now.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "running"
+msgstr "tumatakbo"
+
+#. a script that is running now.
+#: src/lib.rs
+msgid "Running"
+msgstr "Tumatakbo"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "script"
+msgstr "script"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, home"
+msgstr "naka-arm, home"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/lib.rs
+msgid "Armed, home"
+msgstr "Naka-arm, home"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, away"
+msgstr "naka-arm, away"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/lib.rs
+msgid "Armed, away"
+msgstr "Naka-arm, away"
+
+#. an alarm armed in its mode for the night.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, night"
+msgstr "naka-arm, night"
+
+#. an alarm armed in its mode for the night.
+#: src/lib.rs
+msgid "Armed, night"
+msgstr "Naka-arm, night"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, vacation"
+msgstr "naka-arm, vacation"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/lib.rs
+msgid "Armed, vacation"
+msgstr "Naka-arm, vacation"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "armed"
+msgstr "naka-arm"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Armed"
+msgstr "Naka-arm"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "entry delay"
+msgstr "palugit sa pagpasok"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/lib.rs
+msgid "Entry delay"
+msgstr "Palugit sa pagpasok"
+
+#: src/lib.rs
+msgctxt "presence, after a comma"
+msgid "home"
+msgstr "nasa bahay"
+
+#: src/lib.rs
+msgctxt "presence"
+msgid "Home"
+msgstr "Nasa bahay"
+
+#: src/lib.rs
+msgctxt "presence, after a comma"
+msgid "away"
+msgstr "wala sa bahay"
+
+#: src/lib.rs
+msgctxt "presence"
+msgid "Away"
+msgstr "Wala sa bahay"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "on, {level}"
+msgstr "naka-on, {level}"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/lib.rs
+msgid "On, {level}"
+msgstr "Naka-on, {level}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, set to {target}"
+msgstr "{now}, nakatakda sa {target}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/lib.rs
+msgid "{now}, set to {target}"
+msgstr "{now}, nakatakda sa {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "set to {target}"
+msgstr "nakatakda sa {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/lib.rs
+msgid "Set to {target}"
+msgstr "Nakatakda sa {target}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "off, {now}"
+msgstr "naka-off, {now}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/lib.rs
+msgid "Off, {now}"
+msgstr "Naka-off, {now}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low} hanggang {high}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/lib.rs
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low} hanggang {high}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, heating to {target}"
+msgstr "{now}, nagpapainit hanggang {target}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/lib.rs
+msgid "{now}, heating to {target}"
+msgstr "{now}, nagpapainit hanggang {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, cooling to {target}"
+msgstr "{now}, nagpapalamig hanggang {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/lib.rs
+msgid "{now}, cooling to {target}"
+msgstr "{now}, nagpapalamig hanggang {target}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{low} to {high}"
+msgstr "{low} hanggang {high}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/lib.rs
+msgid "{low} to {high}"
+msgstr "{low} hanggang {high}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "heating to {target}"
+msgstr "nagpapainit hanggang {target}"
+
+#: src/lib.rs
+msgid "Heating to {target}"
+msgstr "Nagpapainit hanggang {target}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "cooling to {target}"
+msgstr "nagpapalamig hanggang {target}"
+
+#: src/lib.rs
+msgid "Cooling to {target}"
+msgstr "Nagpapalamig hanggang {target}"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Maaliwalas"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Maulap"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Hamog"
+
+#: src/lib.rs
+msgid "Hail"
+msgstr "Graniso"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Kulog at kidlat"
+
+#: src/lib.rs
+msgid "Thunder and rain"
+msgstr "Kulog at ulan"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Bahagyang maulap"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Malakas na ulan"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Ulan"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Niyebe"
+
+#: src/lib.rs
+msgid "Sleet"
+msgstr "Ulang may yelo"
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Maaraw"
+
+#: src/lib.rs
+msgid "Windy"
+msgstr "Mahangin"
+
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/lib.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Bahay"
+
+#: src/lib.rs
+msgid "Other rooms"
+msgstr "Ibang kuwarto"
+
+#: src/lib.rs
+msgid "Whole room"
+msgstr "Buong kuwarto"
+
+#: src/lib.rs
+msgid "Choose this room"
+msgstr "Piliin ang kuwartong ito"
+
+#: src/lib.rs
+msgid "See its lights here"
+msgstr "Makita rito ang mga ilaw nito"
+
+#: src/lib.rs
+msgid "No rooms shown"
+msgstr "Walang ipinapakitang kuwarto"
+
+#: src/lib.rs
+msgid "Needs an admin token"
+msgstr "Kailangan ng admin token"
+
+#: src/lib.rs
+msgid "No rooms yet"
+msgstr "Wala pang kuwarto"
+
+#: src/lib.rs
+msgid "Areas show as rooms"
+msgstr "Ipinapakita ang mga area bilang kuwarto"
+
+#: src/lib.rs
+msgid "Not in a room"
+msgstr "Wala sa kuwarto"
+
+#: src/lib.rs
+msgid "Gas detected"
+msgstr "May natukoy na gas"
+
+#. CO is carbon monoxide.
+#: src/lib.rs
+msgid "CO detected"
+msgstr "May natukoy na CO"
+
+#: src/lib.rs
+msgid "Smoke detected"
+msgstr "May natukoy na usok"
+
+#: src/lib.rs
+msgid "Water leak"
+msgstr "Tagas ng tubig"
+
+#. every lock in the home is locked.
+#: src/lib.rs
+msgid "All locked"
+msgstr "Naka-lock lahat"
+
+#. every lock in the home is locked.
+#: src/lib.rs
+msgid "{n} lock"
+msgid_plural "{n} locks"
+msgstr[0] "{n} lock"
+msgstr[1] "{n} lock"
+
+#: src/lib.rs
+msgid "{n} lock unlocked"
+msgid_plural "{n} locks unlocked"
+msgstr[0] "{n} lock na naka-unlock"
+msgstr[1] "{n} lock na naka-unlock"
+
+#. every door and window in the home is closed.
+#: src/lib.rs
+msgid "All closed"
+msgstr "Sarado lahat"
+
+#. every door and window in the home is closed.
+#: src/lib.rs
+msgid "{n} door or window"
+msgid_plural "{n} doors and windows"
+msgstr[0] "{n} pinto o bintana"
+msgstr[1] "{n} pinto at bintana"
+
+#. {name} is a door, a window or a lock that stands open.
+#: src/lib.rs
+msgid "{name} open"
+msgstr "Bukas ang {name}"
+
+#. how many doors and windows stand open.
+#: src/lib.rs
+msgid "{n} left open"
+msgid_plural "{n} left open"
+msgstr[0] "{n} ang nakabukas"
+msgstr[1] "{n} ang nakabukas"
+
+#. {name} is what a battery is in and {level} how full it is, such as 9%.
+#: src/lib.rs
+msgid "{name}, {level}"
+msgstr "{name}, {level}"
+
+#: src/lib.rs
+msgid "Battery low"
+msgstr "Mahina ang baterya"
+
+#: src/lib.rs
+msgid "{n} battery low"
+msgid_plural "{n} batteries low"
+msgstr[0] "{n} baterya ang mahina"
+msgstr[1] "{n} baterya ang mahina"
+
+#. {name} is a person who is out.
+#: src/lib.rs
+msgid "{name} away"
+msgstr "Wala si {name}"
+
+#. {first} and {second} are two people who are out.
+#: src/lib.rs
+msgid "{first} and {second} away"
+msgstr "Wala sina {first} at {second}"
+
+#. how many people are out.
+#: src/lib.rs
+msgid "{n} away"
+msgid_plural "{n} away"
+msgstr[0] "{n} ang wala"
+msgstr[1] "{n} ang wala"
+
+#: src/lib.rs
+msgid "Nobody home"
+msgstr "Walang tao sa bahay"
+
+#. {name} is a person who is at home.
+#: src/lib.rs
+msgid "{name} home"
+msgstr "Nasa bahay si {name}"
+
+#. {first} and {second} are two people who are at home.
+#: src/lib.rs
+msgid "{first} and {second} home"
+msgstr "Nasa bahay sina {first} at {second}"
+
+#: src/lib.rs
+msgid "{n} person home"
+msgid_plural "{n} people home"
+msgstr[0] "{n} tao sa bahay"
+msgstr[1] "{n} tao sa bahay"
+
+#. {reading} is a temperature with its scale, such as 12°C.
+#: src/lib.rs
+msgid "{reading} outside"
+msgstr "{reading} sa labas"
+
+#. no light in the home is on.
+#: src/lib.rs
+msgctxt "state"
+msgid "All lights off"
+msgstr "Naka-off lahat ng ilaw"
+
+#: src/lib.rs
+msgid "{name} unlocked"
+msgstr "Naka-unlock ang {name}"
+
+#: src/lib.rs
+msgid "{name} unlocking"
+msgstr "Ina-unlock ang {name}"
+
+#: src/lib.rs
+msgid "{name} locking"
+msgstr "Nila-lock ang {name}"
+
+#: src/lib.rs
+msgid "{name} jammed"
+msgstr "Na-jam ang {name}"
+
+#: src/lib.rs
+msgid "{name} opening"
+msgstr "Bumubukas ang {name}"
+
+#. {name} is a lock and {state} how it stands, in a word this plugin has no wording for.
+#: src/lib.rs
+msgid "{name} {state}"
+msgstr "{name} {state}"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Candlelight"
+msgstr "Liwanag ng kandila"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Warm"
+msgstr "Mainit"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Neutral"
+msgstr "Neutral"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Cool"
+msgstr "Malamig"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Daylight"
+msgstr "Liwanag ng araw"
+
+#: src/lib.rs
+msgid "Red"
+msgstr "Pula"
+
+#: src/lib.rs
+msgid "Orange"
+msgstr "Kahel"
+
+#: src/lib.rs
+msgid "Yellow"
+msgstr "Dilaw"
+
+#: src/lib.rs
+msgid "Green"
+msgstr "Berde"
+
+#: src/lib.rs
+msgid "Turquoise"
+msgstr "Turkesa"
+
+#: src/lib.rs
+msgid "Sky blue"
+msgstr "Asul-langit"
+
+#: src/lib.rs
+msgid "Blue"
+msgstr "Asul"
+
+#: src/lib.rs
+msgid "Purple"
+msgstr "Lila"
+
+#: src/lib.rs
+msgid "Pink"
+msgstr "Rosas"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/lib.rs
+msgctxt "a setting's switch"
+msgid "On"
+msgstr "Naka-on"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/lib.rs
+msgctxt "a setting's switch"
+msgid "Off"
+msgstr "Naka-off"
+
+#: src/lib.rs
+msgid "Needs its code, so use it in Home Assistant"
+msgstr "Kailangan ang code nito, kaya gamitin ito sa Home Assistant"
+
+#: src/lib.rs
+msgid "Yes, unlock {name}"
+msgstr "Oo, i-unlock ang {name}"
+
+#: src/lib.rs
+msgid "This TV"
+msgstr "Ang TV na ito"
+
+#: src/lib.rs
+msgid "None of these"
+msgstr "Wala sa mga ito"
+
+#: src/lib.rs
+msgid "Home Assistant has no areas yet. Add some there and they show here as rooms."
+msgstr "Wala pang area ang Home Assistant. Magdagdag ng ilan doon at lalabas ang mga ito rito bilang mga kuwarto."
+
+#: src/lib.rs
+msgid "The first row of the home screen shows this room's lights and scenes."
+msgstr "Ipinapakita ng unang hilera ng home screen ang mga ilaw at eksena ng kuwartong ito."
+
+#: src/lib.rs
+msgid "This TV's room"
+msgstr "Kuwarto ng TV na ito"
+
+#: src/lib.rs
+msgid "Choose the room this TV is in"
+msgstr "Piliin ang kuwartong kinaroroonan ng TV na ito"
+
+#. how many of a room's lights are on, beside "All lights".
+#: src/lib.rs
+msgid "{n} on"
+msgid_plural "{n} on"
+msgstr[0] "{n} naka-on"
+msgstr[1] "{n} naka-on"
+
+#: src/lib.rs
+msgid "All lights"
+msgstr "Lahat ng ilaw"
+
+#. the heading over a room's lesser switches.
+#: src/lib.rs
+msgid "More"
+msgstr "Iba pa"
+
+#: src/lib.rs
+msgid "This TV is in this room"
+msgstr "Nasa kuwartong ito ang TV na ito"
+
+#. a switch in a room's sheet that gives the room a row of its own on the home screen.
+#: src/lib.rs
+msgid "Its own row on the home screen"
+msgstr "Sariling hilera sa home screen"
+
+#: src/lib.rs
+msgid "Give these an area in Home Assistant and they move to its room."
+msgstr "Bigyan ang mga ito ng area sa Home Assistant at lilipat ang mga ito sa kuwarto nito."
+
+#. a button that turns off every light that is on.
+#: src/lib.rs
+msgctxt "button"
+msgid "All lights off"
+msgstr "I-off lahat ng ilaw"
+
+#: src/lib.rs
+msgid "Yes, turn off {n} light"
+msgid_plural "Yes, turn off {n} lights"
+msgstr[0] "Oo, i-off ang {n} ilaw"
+msgstr[1] "Oo, i-off ang {n} ilaw"
+
+#: src/lib.rs
+msgid "All lights are off"
+msgstr "Naka-off ang lahat ng ilaw"
+
+#: src/lib.rs
+msgid "{n} light"
+msgid_plural "{n} lights"
+msgstr[0] "{n} ilaw"
+msgstr[1] "{n} ilaw"
+
+#. ends "3 lights in 2 rooms".
+#: src/lib.rs
+msgid "in {n} room"
+msgid_plural "in {n} rooms"
+msgstr[0] "sa {n} kuwarto"
+msgstr[1] "sa {n} kuwarto"
+
+#. {spread} is the rest of the line, such as "in 2 rooms".
+#: src/lib.rs
+msgid "{n} light {spread}"
+msgid_plural "{n} lights {spread}"
+msgstr[0] "{n} ilaw {spread}"
+msgstr[1] "{n} ilaw {spread}"
+
+#. the title of the list of lights that are on.
+#: src/lib.rs
+msgid "Lights on"
+msgstr "Mga ilaw na naka-on"
+
+#: src/lib.rs
+msgid "Doors and windows"
+msgstr "Mga pinto at bintana"
+
+#: src/lib.rs
+msgid "Who is home"
+msgstr "Sino ang nasa bahay"
+
+#: src/lib.rs
+msgid "Batteries"
+msgstr "Mga baterya"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/lib.rs
+msgid "Source"
+msgstr "Pinagmulan"
+
+#. the row that turns a device on or off.
+#: src/lib.rs
+msgctxt "on or off"
+msgid "Power"
+msgstr "Power"
+
+#: src/lib.rs
+msgid "Mode"
+msgstr "Mode"
+
+#: src/lib.rs
+msgid "Check its power and connection"
+msgstr "Tingnan ang power at koneksyon nito"
+
+#: src/lib.rs
+msgid "Brightness"
+msgstr "Liwanag"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Warmth"
+msgstr "Init ng liwanag"
+
+#: src/lib.rs
+msgid "Colour"
+msgstr "Kulay"
+
+#: src/lib.rs
+msgid "In this group"
+msgstr "Sa grupong ito"
+
+#: src/lib.rs
+msgid "Speed"
+msgstr "Bilis"
+
+#. whether a fan turns from side to side.
+#: src/lib.rs
+msgid "Oscillate"
+msgstr "Pag-ikot"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Stop"
+msgstr "Ihinto"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Open"
+msgstr "Buksan"
+
+#: src/lib.rs
+msgid "Yes, open {name}"
+msgstr "Oo, buksan ang {name}"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Close"
+msgstr "Isara"
+
+#: src/lib.rs
+msgid "Yes, close {name}"
+msgstr "Oo, isara ang {name}"
+
+#. shown before a garage door or a gate is moved.
+#: src/lib.rs
+msgid "Check that nothing is in its way first."
+msgstr "Tiyakin munang walang nakaharang dito."
+
+#. how far a blind is open.
+#: src/lib.rs
+msgid "Position"
+msgstr "Posisyon"
+
+#. the angle of a blind's slats.
+#: src/lib.rs
+msgid "Tilt"
+msgstr "Tilt"
+
+#: src/lib.rs
+msgid "Needs its code, so unlock it in Home Assistant"
+msgstr "Kailangan ang code nito, kaya i-unlock ito sa Home Assistant"
+
+#: src/lib.rs
+msgid "Needs its code, so lock it in Home Assistant"
+msgstr "Kailangan ang code nito, kaya i-lock ito sa Home Assistant"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Lock"
+msgstr "I-lock"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Unlock"
+msgstr "I-unlock"
+
+#. how warm and how humid it is now, as in "21°, 45%".
+#: src/lib.rs
+msgid "{temperature}, {humidity}"
+msgstr "{temperature}, {humidity}"
+
+#. the row that shows the reading as it is now.
+#: src/lib.rs
+msgid "Now"
+msgstr "Ngayon"
+
+#. the temperature below which the heating comes on.
+#: src/lib.rs
+msgid "Heat to"
+msgstr "Painitin hanggang"
+
+#. the temperature above which the cooling comes on.
+#: src/lib.rs
+msgid "Cool to"
+msgstr "Palamigin hanggang"
+
+#: src/lib.rs
+msgid "Temperature"
+msgstr "Temperatura"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/lib.rs
+msgid "Preset"
+msgstr "Preset"
+
+#. how hard a thermostat's own fan blows.
+#: src/lib.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "Bentilador"
+
+#. a water heater's setting for when nobody is home.
+#: src/lib.rs
+msgid "Away mode"
+msgstr "Away mode"
+
+#: src/lib.rs
+msgid "Humidity"
+msgstr "Halumigmig"
+
+#: src/lib.rs
+msgid "Turn on"
+msgstr "I-on"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Pause"
+msgstr "I-pause"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Play"
+msgstr "I-play"
+
+#: src/lib.rs
+msgid "Volume"
+msgstr "Volume"
+
+#: src/lib.rs
+msgid "Muted"
+msgstr "Naka-mute"
+
+#. a button that skips to the next track.
+#: src/lib.rs
+msgctxt "track"
+msgid "Next"
+msgstr "Susunod"
+
+#. a button that goes back to the track before.
+#: src/lib.rs
+msgctxt "track"
+msgid "Previous"
+msgstr "Nakaraan"
+
+#: src/lib.rs
+msgid "Turn off"
+msgstr "I-off"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Start"
+msgstr "Simulan"
+
+#. a button that sends a robot vacuum back to its dock.
+#: src/lib.rs
+msgid "Send home"
+msgstr "Pabalikin sa dock"
+
+#. a button that makes a robot vacuum sound, so it can be found.
+#: src/lib.rs
+msgid "Find it"
+msgstr "Hanapin ito"
+
+#. how hard a robot vacuum sucks.
+#: src/lib.rs
+msgctxt "suction"
+msgid "Power"
+msgstr "Lakas"
+
+#: src/lib.rs
+msgid "Needs its code, so arm it in Home Assistant"
+msgstr "Kailangan ang code nito, kaya i-arm ito sa Home Assistant"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm home"
+msgstr "Arm home"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm away"
+msgstr "Arm away"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm night"
+msgstr "Arm night"
+
+#: src/lib.rs
+msgid "Needs its code, so disarm it in Home Assistant"
+msgstr "Kailangan ang code nito, kaya i-disarm ito sa Home Assistant"
+
+#: src/lib.rs
+msgid "Disarm"
+msgstr "I-disarm"
+
+#: src/lib.rs
+msgid "Yes, disarm {name}"
+msgstr "Oo, i-disarm ang {name}"
+
+#. the row that says how a device stands.
+#: src/lib.rs
+msgid "State"
+msgstr "Estado"
+
+#. {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".
+#: src/lib.rs
+msgid "{room}, {state}"
+msgstr "{room}, {state}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} locked"
+msgstr "Naka-lock ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} off"
+msgstr "Naka-off ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} on"
+msgstr "Naka-on ang {name}"
+
+#. said once a scene has been set. {name} is the scene's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} set"
+msgstr "Na-set ang {name}"
+
+#. said once a script has been started. {name} is the script's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} started"
+msgstr "Sinimulan ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "Naka-unlock ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} stopped"
+msgstr "Inihinto ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} opening"
+msgstr "Bumubukas ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} closing"
+msgstr "Sumasara ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} paused"
+msgstr "Naka-pause ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} playing"
+msgstr "Nagpe-play ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} cleaning"
+msgstr "Naglilinis ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} going home"
+msgstr "Pabalik sa dock ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "Naka-arm ang {name}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} disarmed"
+msgstr "Naka-disarm ang {name}"
+
+#. said once a room's lights have been turned on. {room} is the room's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{room} lights on"
+msgstr "Naka-on ang mga ilaw sa {room}"
+
+#. said once a room's lights have been turned off. {room} is the room's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{room} lights off"
+msgstr "Naka-off ang mga ilaw sa {room}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "All lights off"
+msgstr "Naka-off ang lahat ng ilaw"
+
+#. said once the lights that were on have been turned off.
+#: src/lib.rs
+msgid "{n} light off"
+msgid_plural "{n} lights off"
+msgstr[0] "{n} ilaw ang na-off"
+msgstr[1] "{n} ilaw ang na-off"

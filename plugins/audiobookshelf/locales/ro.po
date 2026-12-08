@@ -1,0 +1,103 @@
+# Lounge, audiobookshelf: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Add a username and password, or an API key, in the plugin's settings."
+msgstr "Adăugați un nume de utilizator și o parolă sau o cheie API în setările pluginului."
+
+#: src/lib.rs
+msgid "Audiobookshelf rejected the username or password. Check them in the plugin's settings."
+msgstr "Audiobookshelf a respins numele de utilizator sau parola. Verificați-le în setările pluginului."
+
+#: src/lib.rs
+msgid "Audiobookshelf didn't accept the API key. Check it in the plugin's settings, or make a new one."
+msgstr "Audiobookshelf nu a acceptat cheia API. Verificați-o în setările pluginului sau creați una nouă."
+
+#: src/lib.rs
+msgid "Audiobookshelf is turning sign-ins away after too many tries. Wait a few minutes, then try again."
+msgstr "Audiobookshelf refuză conectările după prea multe încercări. Așteptați câteva minute, apoi încercați din nou."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Audiobookshelf no longer has that. Press Refresh now on the plugin's page to bring its rows up to date."
+msgstr "Audiobookshelf nu mai are asta. Apăsați „Actualizați acum” pe pagina pluginului ca să-i aduceți rândurile la zi."
+
+#: src/lib.rs
+msgid "Continue listening and what's new on your Audiobookshelf server, played in a player app such as VLC, though your place on the server doesn't move when you listen on the TV."
+msgstr "Continuați ascultarea și noutățile de pe serverul dvs. Audiobookshelf, redate într-o aplicație de redare precum VLC, deși poziția dvs. pe server nu avansează când ascultați pe televizor."
+
+#: src/lib.rs
+msgid "Recently added on Audiobookshelf"
+msgstr "Adăugate recent pe Audiobookshelf"
+
+#: src/lib.rs
+msgid "New episodes on Audiobookshelf"
+msgstr "Episoade noi pe Audiobookshelf"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adresa serverului"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:13378"
+msgstr "De exemplu http://192.168.0.10:13378"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Nume de utilizator"
+
+#: src/lib.rs
+msgid "Leave it empty when you use an API key instead."
+msgstr "Lăsați gol când folosiți în schimb o cheie API."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Parolă"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "Cheie API"
+
+#. "Settings" and "API Keys" are pages of Audiobookshelf's own website.
+#: src/lib.rs
+msgid "Instead of a username and password. An admin makes one in Audiobookshelf under Settings, then API Keys, and it is easiest pasted from the phone companion."
+msgstr "În locul unui nume de utilizator și al unei parole. Un administrator o creează în Audiobookshelf la „Setări”, apoi „API Keys”, și se lipește cel mai ușor din Lounge pe telefon."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adresa serverului"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oră"
+msgstr[1] "{n} ore"
+msgstr[2] "{n} de ore"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minut"
+msgstr[1] "{n} minute"
+msgstr[2] "{n} de minute"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {series} is the name of a series of books and {number} this book's place in it, such as 2.
+#: src/lib.rs
+msgid "{series}, book {number}"
+msgstr "{series}, cartea {number}"

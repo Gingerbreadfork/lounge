@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Rzędy ekranu głównego</string>
+    <string name="rows_sheet_subtitle">OK pokazuje lub ukrywa rząd. Przytrzymaj OK, aby go podnieść, w górę i w dół go przesuwają, a OK lub Wstecz go odkłada.</string>
+    <string name="rows_sheet_loading">Wczytywanie…</string>
+    <string name="rows_sheet_moving">Przenoszenie</string>
+    <string name="rows_sheet_shown">Widoczne</string>
+    <string name="rows_sheet_empty">Pusty</string>
+    <string name="rows_sheet_reset">Przywróć zwykłą kolejność rzędów</string>
+    <string name="rows_sheet_reset_confirm">Tak, przywróć</string>
+    <string name="rows_sheet_reset_keeps">Ukryte pozostają ukryte</string>
+    <string name="rows_sheet_reset_done">Gotowe. Ukryte pozostają ukryte.</string>
+    <string name="rows_sheet_hidden_group">Ukryte we wszystkich rzędach</string>
+    <string name="rows_sheet_hidden_none">Nic nie jest ukryte. Przytrzymaj OK na kafelku i wybierz Ukryj.</string>
+    <string name="rows_sheet_continue_group">Źródła rzędu „Kontynuuj oglądanie”</string>
+    <string name="rows_sheet_continue_none">Na razie nie ma czego kontynuować. Aplikacje i wtyczki pojawią się tu, gdy coś dodadzą.</string>
+    <string name="rows_sheet_source_nothing">Teraz nic do kontynuowania</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d tytuł</item>
+        <item quantity="few">%1$d tytuły</item>
+        <item quantity="many">%1$d tytułów</item>
+        <item quantity="other">%1$d tytułów</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Pusty rząd nie pojawia się na ekranie, dopóki nie będzie miał czego pokazać.</string>
+    <string name="rows_sheet_footnote_channels">Rzędy publikowane przez aplikacje włączysz w Ustawieniach, w sekcji Kanały z aplikacji.</string>
+</resources>

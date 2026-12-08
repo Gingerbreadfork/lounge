@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Aplikasi berawalan %1$s</string>
+    <string name="all_apps_screen_letter_other">Aplikasi berawalan angka atau simbol</string>
+    <string name="all_apps_screen_empty">Aplikasi muncul di sini setelah diinstal.</string>
+    <string name="all_apps_screen_empty_search">Tidak ada aplikasi bernama “%1$s”. Kembali menghapus pencarian.</string>
+    <string name="all_apps_screen_nothing">Belum ada apa pun di sini.</string>
+    <string name="all_apps_screen_no_match">Tidak ada yang cocok dengan “%1$s”.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="other">%1$d dari %2$d cocok dengan “%3$s”.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="other">%1$d aplikasi, A sampai Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="other">%1$d aplikasi, yang terakhir dibuka lebih dulu.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="other">%1$d aplikasi, yang terbaru lebih dulu.</item>
+    </plurals>
+    <string name="all_apps_screen_hint">Tahan OK pada aplikasi untuk menyematkannya ke Aplikasi Anda. Atas untuk mencari atau mengurutkan.</string>
+    <string name="all_apps_screen_hint_alphabet">Tahan OK pada aplikasi untuk menyematkannya ke Aplikasi Anda. Atas untuk mencari atau mengurutkan, Kiri untuk abjad.</string>
+    <string name="all_apps_screen_sort_az">A sampai Z</string>
+    <string name="all_apps_screen_sort_opened">Baru dibuka</string>
+    <string name="all_apps_screen_sort_installed">Baru diinstal</string>
+    <string name="all_apps_screen_sorted_az">Urutan A sampai Z. OK mengubah urutan</string>
+    <string name="all_apps_screen_sorted_opened">Urutan Baru dibuka. OK mengubah urutan</string>
+    <string name="all_apps_screen_sorted_installed">Urutan Baru diinstal. OK mengubah urutan</string>
+    <string name="all_apps_screen_change_order">Ubah urutan</string>
+    <string name="all_apps_screen_find">Cari aplikasi</string>
+</resources>

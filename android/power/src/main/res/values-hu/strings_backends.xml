@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">A tévé túl lassan válaszolt. Próbáld újra.</string>
+    <string name="backends_unreachable">A Lounge nem érte el az USB-hibakeresést. Ellenőrizd, hogy még be van-e kapcsolva a Fejlesztői beállításokban, majd próbáld újra.</string>
+    <string name="backends_dropped">Megszakadt a kapcsolat az USB-hibakereséssel. Próbáld újra.</string>
+    <string name="backends_tls">Ez a tévé a vezeték nélküli hibakeresés párosítókódját kéri, amelyet a Haladó beállítás nem tud használni. Inkább kapcsold be az USB-hibakeresést a Fejlesztői beállításokban, majd próbáld újra.</string>
+    <string name="backends_not_this_tv">Nem a tévé saját hibakereső szolgáltatása válaszolt, ezért a Lounge nem csatlakozott. Indítsd újra a tévét, majd próbáld újra.</string>
+    <string name="backends_key_not_approved">Ez a tévé már nem engedélyezi a Lounge-ot. A Beállításokban nyisd meg a Haladó beállítást, és válaszd a Csatlakozás lehetőséget.</string>
+    <string name="backends_shizuku_not_allowed">A Shizuku nem engedélyezte a Lounge-ot. Nyisd meg a Shizuku alkalmazást, engedélyezd a Lounge-ot, majd próbáld újra.</string>
+    <string name="backends_shizuku_not_running">A Shizuku nem tudta ezt futtatni. Nyisd meg a Shizuku alkalmazást, és ellenőrizd, hogy fut-e.</string>
+    <string name="power_setup_kids_hold_title">Más alkalmazások zárva tartása a Gyerekmódhoz</string>
+    <string name="power_setup_kids_release_title">A Gyerekmód által zárva tartott alkalmazások feloldása</string>
+</resources>

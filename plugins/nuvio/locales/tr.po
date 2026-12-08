@@ -1,0 +1,106 @@
+# Lounge, nuvio: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Nuvio rejected the email or password. Check them in the plugin's settings."
+msgstr "Nuvio e-postayı veya şifreyi kabul etmedi. Eklenti ayarlarından kontrol edin."
+
+#: src/lib.rs
+msgid "TMDB didn't accept the API key. Check the TMDB API key in the plugin's settings, or leave it empty."
+msgstr "TMDB API anahtarını kabul etmedi. Eklenti ayarlarındaki TMDB API anahtarını kontrol edin ya da boş bırakın."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your library from your Nuvio account's sync, opened in Nuvio."
+msgstr "Nuvio hesabınızın eşitlemesinden izlemeye devam edecekleriniz, sıradakiler ve kitaplığınız; Nuvio'da açılır."
+
+#: src/lib.rs
+msgid "Library on Nuvio"
+msgstr "Kitaplık (Nuvio)"
+
+#: src/lib.rs
+msgid "Email"
+msgstr "E-posta"
+
+#. a position is how far into a film or an episode someone stopped.
+#: src/lib.rs
+msgid "The email of your Nuvio account. Positions come from Nuvio's own sync: a profile that follows Trakt, Simkl or MDBList for its progress keeps none there, so use the Trakt plugin for that one."
+msgstr "Nuvio hesabınızın e-postası. Kaldığınız yerler Nuvio'nun kendi eşitlemesinden gelir: İlerlemesini Trakt, Simkl veya MDBList ile izleyen bir profil orada hiçbir şey tutmaz, o profil için Trakt eklentisini kullanın."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Şifre"
+
+#. one of the profiles of a Nuvio account, each a person with their own lists.
+#: src/lib.rs
+msgid "Profile"
+msgstr "Profil"
+
+#: src/lib.rs
+msgid "Leave empty for the first profile, or type another profile's name as Nuvio shows it."
+msgstr "İlk profil için boş bırakın ya da başka bir profilin adını Nuvio'da göründüğü gibi yazın."
+
+#: src/lib.rs
+msgid "Library row"
+msgstr "Kitaplık sırası"
+
+#: src/lib.rs
+msgid "The movies and shows saved in your Nuvio library, newest first."
+msgstr "Nuvio kitaplığınıza kaydedilen filmler ve diziler, en yenisi önce."
+
+#: src/lib.rs
+msgid "TMDB API key"
+msgstr "TMDB API anahtarı"
+
+#. "API Key (v3)" and "Read Access Token" are what TMDB's settings page calls them.
+#: src/lib.rs
+msgid "Fill this in when tiles show a code like tmdb:1234 instead of a name. Use the API Key (v3) from themoviedb.org/settings/api, not the Read Access Token."
+msgstr "Kutucuklarda ad yerine tmdb:1234 gibi bir kod görünüyorsa bunu doldurun. themoviedb.org/settings/api adresindeki “API Key (v3)” değerini kullanın, “Read Access Token” değerini değil."
+
+#: src/lib.rs
+msgid "Self-hosted server address"
+msgstr "Kendi sunucunuzun adresi"
+
+#: src/lib.rs
+msgid "Leave empty for Nuvio's own. For a self-hosted backend, its address, like https://nuvio.example.com."
+msgstr "Nuvio'nun kendi sunucusu için boş bırakın. Kendi barındırdığınız bir sunucu için adresini girin, örneğin https://nuvio.example.com."
+
+#: src/lib.rs
+msgid "Installed from Google Play"
+msgstr "Google Play'den yüklendi"
+
+#: src/lib.rs
+msgid "On if you installed Nuvio from Google Play, off if from GitHub or a downloaded APK."
+msgstr "Nuvio'yu Google Play'den yüklediyseniz açık, GitHub'dan ya da indirilmiş bir APK'dan yüklediyseniz kapalı."
+
+#. {name} is the profile name typed in the plugin's settings.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Leave the field empty for the first profile."
+msgstr "Nuvio'da {name} adlı bir profil yok. İlk profil için alanı boş bırakın."
+
+#. {name} is the profile name typed in the plugin's settings, and {names} the account's profiles with commas between them.
+#: src/lib.rs
+msgid "Nuvio has no profile called {name}. Besides the first, it has: {names}."
+msgstr "Nuvio'da {name} adlı bir profil yok. İlki dışındaki profiller: {names}."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "email"
+msgstr "e-posta"
+
+#: src/lib.rs
+msgid "This Nuvio server doesn't allow signing in with an email and password, which is the only way this plugin can."
+msgstr "Bu Nuvio sunucusu e-posta ve şifreyle oturum açmaya izin vermiyor; bu eklenti yalnızca bu yolla oturum açabilir."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "password"
+msgstr "şifre"
+
+#: src/lib.rs
+msgid "The Nuvio server turned the sign-in away. Lounge checks the server's settings again on the next refresh."
+msgstr "Nuvio sunucusu oturum açmayı reddetti. Lounge sunucunun ayarlarını bir sonraki yenilemede tekrar kontrol eder."

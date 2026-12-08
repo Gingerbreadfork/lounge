@@ -1,0 +1,161 @@
+# Lounge, immich: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Fotografii Immich"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Un album partajat din Immich devine economizorul de ecran."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Linkul albumului partajat"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "În Immich deschideți albumul, „Distribuie”, „Creează link” și lipiți adresa întreagă, de exemplu https://photos.example.com/share/AbC123… sau adresa ei personalizată /s/."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Parola linkului"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Doar dacă linkul partajat are una."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Ce imagini"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "În fiecare zi se alege din album o nouă selecție."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "Cele mai noi"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "O selecție din tot albumul"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Imagini afișate"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Imaginile vin la dimensiunea de previzualizare din Immich; pentru un ecran 4K setați-o la 2160 în setările de imagine din Immich."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "linkul albumului partajat"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Fotografii"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Albumul este prea mare pentru a fi citit: Immich a trimis mai mult decât cei 8 MB pe care un plugin îi poate citi dintr-odată. Dezactivați „Afișează metadatele” la linkul partajat sau partajați un album mai mic."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Immich nu mai recunoaște acest link. Creați un nou link partajat pentru album."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Immich a respins parola linkului. Verificați-o în setările pluginului."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "Acest link are o parolă. Introduceți-o în setările pluginului."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Immich a refuzat linkul. Dacă are o parolă, introduceți-o în setările pluginului."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Acesta nu este un link de album partajat, care conține /share/ sau /s/. Copiați din nou linkul din meniul „Distribuie” din Immich în setările pluginului."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Acesta nu este un link de album partajat, care arată ca https://photos.example.com/share/AbC123. Copiați din nou linkul din meniul „Distribuie” din Immich în setările pluginului."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "ianuarie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "februarie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "martie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "aprilie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "mai"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "iunie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "iulie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "august"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "septembrie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "octombrie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "noiembrie"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "decembrie"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{month} {year}"

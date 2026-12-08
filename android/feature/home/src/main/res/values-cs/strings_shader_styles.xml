@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Inkoust</string>
+    <string name="shader_styles_ink_description">Světlo procházející inkoustem ve vodě</string>
+    <string name="shader_styles_current_name">Proud</string>
+    <string name="shader_styles_current_description">Pomalá voda přelévající se pod jediným světlem</string>
+    <string name="shader_styles_rain_name">Déšť</string>
+    <string name="shader_styles_rain_description">Okno v noci a kapky stékající po skle</string>
+    <string name="shader_styles_smoke_name">Kouř</string>
+    <string name="shader_styles_smoke_description">Stoupající obláčky, které se cestou vzhůru ztrácejí</string>
+    <string name="shader_styles_embers_name">Uhlíky</string>
+    <string name="shader_styles_embers_description">Jiskry stoupající z dohořívajícího ohně</string>
+    <string name="shader_styles_shallows_name">Mělčina</string>
+    <string name="shader_styles_shallows_description">Světlo na dně bazénu</string>
+    <string name="shader_styles_lava_name">Láva</string>
+    <string name="shader_styles_lava_description">Lávová lampa, pomalu</string>
+    <string name="shader_styles_aurora_name">Polární záře</string>
+    <string name="shader_styles_aurora_description">Polární záře nad kopci</string>
+    <string name="shader_styles_silk_name">Hedvábí</string>
+    <string name="shader_styles_silk_description">Záhyby saténu vlnící se pod lampou</string>
+    <string name="shader_styles_curtain_name">Opona</string>
+    <string name="shader_styles_curtain_description">Divadelní opona před představením, nasvícená od rampy</string>
+    <string name="shader_styles_moonpath_name">Měsíční cesta</string>
+    <string name="shader_styles_moonpath_description">Moře v noci a cesta, kterou přes ně klade měsíc</string>
+    <string name="shader_styles_city_name">Město</string>
+    <string name="shader_styles_city_description">Noční město, rozostřené za sklem</string>
+    <string name="shader_styles_record_name">Gramodeska</string>
+    <string name="shader_styles_record_description">Deska otáčející se pod lampou</string>
+    <string name="shader_styles_eclipse_name">Zatmění</string>
+    <string name="shader_styles_eclipse_description">Slunce za měsícem a jeho zářící perla na okraji</string>
+    <string name="shader_styles_gravity_name">Gravitace</string>
+    <string name="shader_styles_gravity_description">Černá díra a světlo ohnuté kolem ní</string>
+    <string name="shader_styles_orbit_name">Orbita</string>
+    <string name="shader_styles_orbit_description">Svítání z oběžné dráhy nad světly noční strany</string>
+    <string name="shader_styles_tide_name">Příliv</string>
+    <string name="shader_styles_tide_description">Moře, které se v noci vrací a září tam, kde se láme</string>
+    <string name="shader_styles_lanterns_name">Lampiony</string>
+    <string name="shader_styles_lanterns_description">Papírové lampiony vypuštěné nad jezerem</string>
+    <string name="shader_styles_snow_name">Sníh</string>
+    <string name="shader_styles_snow_description">Ulička pouličních lamp v padajícím sněhu</string>
+    <string name="shader_styles_local_description">Ze složky spořičů obrazovky této televize</string>
+    <string name="shader_styles_local_origin">Tato televize</string>
+</resources>

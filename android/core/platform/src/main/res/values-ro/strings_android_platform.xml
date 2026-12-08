@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Se deschide pe ecranul aplicației Lounge. Deschideți Lounge pe televizor, apoi încercați din nou.</string>
+    <string name="android_platform_opened_from_behind">Lounge nu este pe ecranul televizorului și poate deschide lucruri din spatele altei aplicații doar când este ecranul de pornire al televizorului. Deschideți Lounge pe televizor, apoi încercați din nou.</string>
+    <string name="android_platform_still_starting">Lounge pornește încă pe televizor. Încercați din nou peste câteva momente.</string>
+    <string name="android_platform_unknown_key">Lounge de pe televizor nu cunoaște această tastă. Actualizați Lounge, apoi încercați din nou.</string>
+    <string name="android_platform_keys_need_power_setup">Altă aplicație este în prim-plan. Conectați Configurarea avansată pe televizor, ca tastele telefonului să ajungă la ea.</string>
+    <string name="android_platform_busy">Televizorul este ocupat cu ultimele apăsări. Încercați din nou peste câteva momente.</string>
+    <string name="android_platform_typing_needs_lounge">Altă aplicație este în prim-plan, iar telefonul scrie doar în Lounge. Apăsați Home, apoi încercați din nou.</string>
+    <string name="android_platform_no_field">Deschideți mai întâi Căutare sau un câmp în Lounge.</string>
+    <string name="android_platform_settings_not_saved">Televizorul nu și-a putut salva setările. Verificați dacă are spațiu liber, apoi încercați din nou.</string>
+    <string name="android_platform_link_unknown">Lounge nu poate deschide acest link</string>
+    <string name="android_platform_link_refused">Lounge nu deschide acest link</string>
+    <string name="android_platform_needs_notification_access">„Se redă acum” are nevoie de acces la notificări</string>
+    <string name="android_platform_not_playing">Aplicația nu redă nimic</string>
+    <string name="android_platform_no_player">Niciun player nu poate deschide acest stream. Instalați VLC sau alt player.</string>
+    <string name="android_platform_no_video_player">Niciun player video nu poate deschide acest stream. Instalați VLC sau alt player.</string>
+</resources>

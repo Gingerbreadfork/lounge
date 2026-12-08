@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_output_speakers">Difuzoarele TV-ului</string>
+    <string name="sound_output_optical">Optic</string>
+    <string name="sound_output_line">Ieșire de linie</string>
+    <string name="sound_output_headphones">Căști</string>
+    <string name="sound_output_usb">Audio USB</string>
+</resources>

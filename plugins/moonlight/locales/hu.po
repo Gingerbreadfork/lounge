@@ -1,0 +1,127 @@
+# Lounge, moonlight: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Your gaming PCs and the games on them, streamed with Moonlight; a game left running comes back in Continue watching."
+msgstr "A gamer PC-id és a rajtuk lévő játékok, a Moonlighttal streamelve; a futva hagyott játék megjelenik a „Nézd tovább” sorban."
+
+#: src/lib.rs
+msgid "Games on Moonlight"
+msgstr "Játékok – Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs on Moonlight"
+msgstr "Gamer PC-k – Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs"
+msgstr "Gamer PC-k"
+
+#: src/lib.rs
+msgid "Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games."
+msgstr "A Sunshine-t futtató PC-k neve vagy címe, például gaming-pc vagy 192.168.0.50, mindegyik előbb párosítva a Moonlightban. Többet szóközzel vagy vesszővel válassz el, és írd mögé a :portot, ha a Sunshine portja nem a 47989. Minden PC-t párosíts a Moonlightban, és nyisd meg ott egyszer, hogy a Moonlight ismerje a játékait."
+
+#: src/lib.rs
+msgid "Sunshine username"
+msgstr "Sunshine-felhasználónév"
+
+#: src/lib.rs
+msgid "The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games."
+msgstr "A Sunshine weboldalának bejelentkezési adatai, amelyekkel a Lounge kilistázza az egyes PC-k játékait. Minden PC-n ugyanezek érvényesek; a 192.168.0.50 című PC oldala a https://192.168.0.50:47990 címen érhető el. Enélkül csak a PC-k jelennek meg. Az Apollo oldalán nincs olyan bejelentkezés, amelyet bővítmény használhat, ezért az Apollo PC-k játékai nem jelennek meg."
+
+#: src/lib.rs
+msgid "Sunshine password"
+msgstr "Sunshine-jelszó"
+
+#: src/lib.rs
+msgid "Moonlight app"
+msgstr "Moonlight-alkalmazás"
+
+#: src/lib.rs
+msgid "The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis."
+msgstr "Az alkalmazás, amelyet a kártyák megnyitnak: com.limelight a Moonlighthoz, com.limelight.noir az Artemishez."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "addresses of your gaming PCs"
+msgstr "gamer PC-k címei"
+
+#. the setting is the one labelled "Gaming PCs".
+#: src/lib.rs
+msgid "The gaming PCs setting holds no name or address. Add one in the plugin's settings, like gaming-pc or 192.168.0.50."
+msgstr "A „Gamer PC-k” beállításban nincs név vagy cím. Adj meg egyet a bővítmény beállításaiban, például gaming-pc vagy 192.168.0.50."
+
+#: src/lib.rs
+msgid "Sunshine refused the username or password. Check them in the plugin's settings."
+msgstr "A Sunshine elutasította a felhasználónevet vagy a jelszót. Ellenőrizd őket a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The PC at {address} can't be reached by that name. Use its IP address, or a name ending in .local or .lan."
+msgstr "A PC ezen a néven nem érhető el: {address}. Használd az IP-címét, vagy .local vagy .lan végű nevet."
+
+#: src/lib.rs
+msgid "The PC at {address} didn't answer. Check that it is on and Sunshine is running, then try again."
+msgstr "A PC nem válaszolt: {address}. Ellenőrizd, hogy be van-e kapcsolva, és fut-e rajta a Sunshine, majd próbáld újra."
+
+#: src/lib.rs
+msgid "Game in progress"
+msgstr "Futó játék"
+
+#. {pc} is a gaming PC's name.
+#: src/lib.rs
+msgid "Running on {pc}"
+msgstr "Fut ezen: {pc}"
+
+#. {game} is the name of the game a PC is running.
+#: src/lib.rs
+msgid "{game} running"
+msgstr "{game} fut"
+
+#: src/lib.rs
+msgid "Game running"
+msgstr "Játék fut"
+
+#: src/lib.rs
+msgid "Online, sign-in refused"
+msgstr "Online, bejelentkezés elutasítva"
+
+#: src/lib.rs
+msgid "Online, Apollo lists no games"
+msgstr "Online, az Apollo nem listáz játékot"
+
+#: src/lib.rs
+msgid "Online, web page refused this TV"
+msgstr "Online, a weboldal elutasította a tévét"
+
+#: src/lib.rs
+msgid "Online, Sunshine has no sign-in yet"
+msgstr "Online, a Sunshine-ban még nincs bejelentkezés"
+
+#: src/lib.rs
+msgid "Online, {n} game"
+msgid_plural "Online, {n} games"
+msgstr[0] "Online, {n} játék"
+msgstr[1] "Online, {n} játék"
+
+#. a gaming PC that is on and answering.
+#: src/lib.rs
+msgid "Online"
+msgstr "Online"
+
+#: src/lib.rs
+msgid "Not reachable by this name"
+msgstr "Ezen a néven nem érhető el"
+
+#: src/lib.rs
+msgid "Not answering"
+msgstr "Nem válaszol"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "{pc} játékai"

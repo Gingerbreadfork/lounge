@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donate_title">Lounge\'u destekle</string>
+    <string name="donate_headline">Reklam yok. Takip yok. Ücret yok.</string>
+    <string name="donate_one_thing">Lounge\'un istediği tek şey bu.</string>
+    <plurals name="donate_had_weeks">
+        <item quantity="one">Lounge %1$d haftadır bu TV\'de.</item>
+        <item quantity="other">Lounge %1$d haftadır bu TV\'de.</item>
+    </plurals>
+    <plurals name="donate_had_months">
+        <item quantity="one">Lounge %1$d aydır bu TV\'de.</item>
+        <item quantity="other">Lounge %1$d aydır bu TV\'de.</item>
+    </plurals>
+    <string name="donate_had_over_a_year">Lounge bir yılı aşkın süredir bu TV\'de.</string>
+    <plurals name="donate_had_over_years">
+        <item quantity="one">Lounge %1$d yılı aşkın süredir bu TV\'de.</item>
+        <item quantity="other">Lounge %1$d yılı aşkın süredir bu TV\'de.</item>
+    </plurals>
+    <string name="donate_ask">Yerini hak ettiyse, size kattığı değer kadar verin. Bir kahve parası bile onu ayakta tutar ve her katkı işe yarar.</string>
+    <string name="donate_how">Telefonunuzdan yaklaşık bir dakika sürer ve tamamı doğrudan geliştiricisine gider. Bağış yapsanız da yapmasanız da Lounge aynı kalır.</string>
+    <string name="donate_thank_you">Teşekkürler,</string>
+    <string name="donate_point_camera">Telefonunuzun kamerasını buraya tutun</string>
+    <string name="donate_give_with">Bağış yolu</string>
+    <string name="donate_note_paypal">Telefonunuzun kamerasıyla tarayın.\nTutarı siz seçersiniz.</string>
+    <string name="donate_note_coin">Bir cüzdanla tarayın.\nBu adrese yalnızca %1$s gönderin.</string>
+    <string name="donate_code_description">%1$s ile bağış kodu, alıcı: %2$s</string>
+</resources>

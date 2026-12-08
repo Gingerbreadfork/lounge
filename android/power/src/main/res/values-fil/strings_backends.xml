@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">Masyadong natagalan ang TV bago sumagot. Subukan ulit.</string>
+    <string name="backends_unreachable">Hindi maabot ng Lounge ang Pag-debug ng USB. Tingnan kung naka-on pa ito sa Mga opsyon ng developer, pagkatapos ay subukan ulit.</string>
+    <string name="backends_dropped">Naputol ang koneksyon sa Pag-debug ng USB. Subukan ulit.</string>
+    <string name="backends_tls">Humihingi ang TV na ito ng code sa pagpapares ng wireless debugging, na hindi magagamit ng Advanced na setup. I-on na lang ang Pag-debug ng USB sa Mga opsyon ng developer, pagkatapos ay subukan ulit.</string>
+    <string name="backends_not_this_tv">Iba ang sumagot at hindi ang debugging service ng TV na ito, kaya hindi kumonekta ang Lounge. I-restart ang TV, pagkatapos ay subukan ulit.</string>
+    <string name="backends_key_not_approved">Hindi na pinapayagan ng TV na ito ang Lounge. Sa Mga Setting, buksan ang Advanced na setup at piliin ang Ikonekta.</string>
+    <string name="backends_shizuku_not_allowed">Hindi pa pinapayagan ng Shizuku ang Lounge. Buksan ang Shizuku, payagan ang Lounge, pagkatapos ay subukan ulit.</string>
+    <string name="backends_shizuku_not_running">Hindi iyon mapatakbo ng Shizuku. Buksan ang Shizuku at tingnan kung tumatakbo ito.</string>
+    <string name="power_setup_kids_hold_title">Panatilihing sarado ang ibang app para sa Kids mode</string>
+    <string name="power_setup_kids_release_title">Palayain ang mga app na hinawakan ng Kids mode</string>
+</resources>

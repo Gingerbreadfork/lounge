@@ -1,0 +1,132 @@
+# Lounge, ai: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "MI-modell"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "A „Kérdezd az MI-t” válaszait adja egy általad választott modellel, a hálózatodon vagy online. Bármely szerverrel működik, amely az OpenAI chat API-ját ismeri, például Ollama, LM Studio, OpenRouter vagy OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Szervercím"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Például http://192.168.0.20:11434 az otthoni Ollamához, vagy https://api.openai.com az OpenAI-hoz."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API-kulcs"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Hagyd üresen, ha a szerver nem kér kulcsot. A legegyszerűbb a „Lounge a telefonon” oldalon beilleszteni."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Modell"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "A modell neve, ahogy a szerver listázza. Hagyd üresen, és az első listázott modell lesz használva."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Ez a bővítmény itt nem mutat többet."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "A válaszokat adja: {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "A bővítmény beállításaiban ez a modell szerepel: {model}, ezért ezt használja. Ha ebből a listából választanál, töröld ott a nevet."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Ezt a bővítmény nem tudja megnyitni."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "A szerver nem listáz modelleket."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} {seconds} másodperc alatt válaszolt."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "Ezen a szerveren"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Használatban"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Ellenőrzés"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Tesztkérdés feltevése"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Ez a modell nem tudja használni a „Kérdezd az MI-t” eszközeit: {model}. Válassz másik modellt a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "A szerver nem kínál chat API-t ezen a címen: {address}. Lehet, hogy rossz a cím a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "A szerveren nincs ilyen nevű modell: {model} ({address}). Ellenőrizd a modell nevét a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "A szerver nem fogadott kérdést ehhez a modellhez: {model} ({address}). Próbálj másik modellt a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Az MI-modell olyan választ küldött, amelyet ez a bővítmény nem tud értelmezni ({address})."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Az MI-modell üres választ adott. Kérdezz újra, más szavakkal."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "szervercím"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "Az MI-modell szervere túl sokáig nem válaszolt ({address}). Lehet, hogy még tölti a modellt. Próbáld újra kicsit később."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Az MI-modell szervere nem válaszolt ezen a címen: {address}. Ellenőrizd, hogy fut-e, majd próbáld újra."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Az MI-modell szervere nem fogadta el az API-kulcsot ({address}). Ellenőrizd a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Az MI-modell szervere egyelőre nem fogad több kérdést ({address}). Próbáld újra kicsit később."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Az MI-modell szervere {status} hibakóddal válaszolt ({address}). Ellenőrizd a szervert, majd próbáld újra."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "A szerver nem listáz modelleket ({address}). Add meg a modell nevét a bővítmény beállításaiban."

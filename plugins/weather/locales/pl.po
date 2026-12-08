@@ -1,0 +1,187 @@
+# Lounge, weather: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Pogoda"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Pogoda teraz i na najbliższy tydzień dla wybranej miejscowości, z danymi z Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Miejscowość"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Gdy nazwa się powtarza, dodaj region po przecinku, na przykład Portland, Maine. Działają też współrzędne, na przykład 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Wyświetlana nazwa"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Własna nazwa miejsca, na przykład Dom. Bez niej współrzędne są pokazywane jako liczby."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Temperatura w stopniach Fahrenheita"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "miejscowość"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} nie znalazł „{asked}”. Sprawdź pisownię, wpisz nazwę po angielsku albo dodaj przecinek przed regionem, na przykład Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Słonecznie"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Bezchmurnie"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Przeważnie słonecznie"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Przeważnie bezchmurnie"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Częściowe zachmurzenie"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Pochmurno"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Mgła"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Słaba mżawka"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Mżawka"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Marznąca mżawka"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Słaby deszcz"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Deszcz"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Silny deszcz"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Marznący deszcz"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Słabe opady śniegu"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Śnieg"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Silne opady śniegu"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Słabe przelotne opady"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Przelotne opady"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Silne przelotne opady"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Słabe przelotne opady śniegu"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Silne przelotne opady śniegu"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Burza"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Burza z gradem"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Teraz {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Czwartek"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Piątek"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sobota"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Niedziela"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Poniedziałek"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Wtorek"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Środa"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "Dziś {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "Jutro {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

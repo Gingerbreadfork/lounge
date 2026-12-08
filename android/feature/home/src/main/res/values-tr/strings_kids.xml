@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_title">Çocuk modu</string>
+    <string name="kids_row_about">Yalnızca seçtiğiniz uygulamalar, bir kodla çıkılır</string>
+    <string name="kids_sheet_subtitle">Yalnızca seçtiğiniz uygulamaların olduğu bir ana ekran. Kumandada dört ok tuşuna basarak çıkılır.</string>
+    <string name="kids_apps_title">Uygulamalar</string>
+    <string name="kids_apps_none">Çocukların neyi açabileceğini seçin</string>
+    <string name="kids_apps_more">%1$s ve %2$d tane daha</string>
+    <string name="kids_code_title">Kod</string>
+    <string name="kids_code_about">Çocuk modundan çıkaran dört ok basışı</string>
+    <string name="kids_code_set">Seçildi</string>
+    <string name="kids_code_not_set">Belirlenmedi</string>
+    <string name="kids_start_title">Çocuk modunu başlat</string>
+    <string name="kids_start_about">Kod girilene kadar bu TV yalnızca bu uygulamaları gösterir</string>
+    <string name="kids_start_needs_apps">Önce en az bir uygulama seçin</string>
+    <string name="kids_start_needs_code">Önce bir kod belirleyin</string>
+    <string name="kids_lock_group">Ne kadar kilitli</string>
+    <string name="kids_lock_full">Kilitli. Çocuk modu açıkken diğer uygulamalar, hangi tuş veya sesli komut açmaya çalışırsa çalışsın kapalı tutulur. TV\'nin kendi ayarları ve Android\'in kapalı tutmaya izin vermediği her şey, örneğin uygulama mağazası, açık kalır.</string>
+    <string name="kids_lock_not_home">Lounge bu TV\'nin ana ekranı değil, bu yüzden Ana ekran tuşu TV\'nin kendi ana ekranını açar ve o ekran Çocuk modunun parçası değildir. Gelişmiş kurulum Lounge\'u ana ekran yapabilir.</string>
+    <string name="kids_home_title">Lounge\'u ana ekran yap</string>
+    <string name="kids_home_about">Böylece Ana ekran tuşu Çocuk modunda kalır</string>
+    <string name="kids_lock_soft">Tam kilitli değil. Lounge yalnızca seçilen uygulamaları gösterir, ama kumandadaki bir tuş veya TV\'nin sesli asistanı yine de başka uygulamaları açabilir. Gelişmiş kurulumu bağlamak bu açığı kapatır.</string>
+    <string name="kids_power_title">Gelişmiş kurulumu bağla</string>
+    <string name="kids_power_about">Böylece Çocuk modunda diğer uygulamalar kapalı tutulur</string>
+    <string name="kids_footnote_phone">Eşlenmiş bir telefon Çocuk modunu açıp kapatabilir ve eski kodu bilmeden yeni bir kod belirleyebilir.</string>
+    <string name="kids_footnote_inside">Çocuk modu bir uygulamanın içini göremez. Uygulamanın kendi gösterdikleri için o uygulamanın çocuk profilini kullanın.</string>
+    <string name="kids_footnote_settings">TV\'nin kendi ayarlarına erişilebilir ve Lounge oradan sıfırlanabilir. Çocuk modu küçük çocuklar için tasarlandı.</string>
+    <string name="kids_apps_sheet_title">Çocuk modu uygulamaları</string>
+    <string name="kids_apps_sheet_subtitle">Çocuklar yalnızca bunları açabilir. İzlenecek içerik ancak bunlardan birinde açılıyorsa gösterilir.</string>
+    <string name="kids_app_allowed">İzin verildi</string>
+    <string name="kids_grownups">Yetişkinler</string>
+    <string name="kids_grownups_description">Kodla Çocuk modundan çık</string>
+    <string name="kids_code_leave_title">Yalnızca yetişkinler</string>
+    <string name="kids_code_leave_body">Çocuk modundan çıkmak için kodun dört okuna basın.</string>
+    <string name="kids_code_choose_title">Bir kod seçin</string>
+    <string name="kids_code_choose_body">Kumandada dört oka basın, örneğin yukarı, yukarı, sol, sağ.</string>
+    <string name="kids_code_again_title">Bir kez daha</string>
+    <string name="kids_code_again_body">Aynı dört oka yeniden basın.</string>
+    <string name="kids_code_mismatch">İkisi eşleşmedi. Baştan başlayın.</string>
+    <string name="kids_code_saved">Çocuk modu kodu belirlendi</string>
+    <string name="kids_code_wait">Çok fazla deneme. Sonraki deneme için kalan süre: %1$s.</string>
+    <string name="kids_code_forgot_hint">Unuttunuz mu? OK tuşuna basın.</string>
+    <string name="kids_code_progress">%1$d / %2$d basıldı</string>
+    <string name="kids_forgot_title">Kodu mu unuttunuz?</string>
+    <string name="kids_forgot_body">Çocuk modu 24 saat içinde kendiliğinden kapanabilir ve kod o zaman silinir. O zamana kadar ekranda bir uyarı kalır. Eşlenmiş bir telefon Çocuk modunu hemen kapatır.</string>
+    <string name="kids_forgot_start">24 saati başlat</string>
+    <string name="kids_forgot_back">Geri dön</string>
+    <string name="kids_reset_notice">Kodun unutulduğu bildirildi, bu yüzden Çocuk modu %1$s, saat %2$s itibarıyla kapanır. Kodu girmek bunu durdurur.</string>
+    <string name="kids_reset_short">Çocuk modu bitişi: %1$s %2$s</string>
+    <string name="kids_held_notice">Bazı uygulamalar Çocuk modu yüzünden hâlâ kapalı tutuluyor. Gelişmiş kurulumu bağlayınca serbest bırakılırlar.</string>
+    <string name="kids_left">Çocuk modu kapalı</string>
+    <string name="kids_started">Çocuk modu açık. Üstteki kilitle çıkabilirsiniz.</string>
+    <plurals name="kids_code_wrong">
+        <item quantity="one">Kod bu değil. Bir deneme hakkı kaldı.</item>
+        <item quantity="other">Kod bu değil. %1$d deneme hakkı kaldı.</item>
+    </plurals>
+</resources>

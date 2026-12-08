@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d notificare</item>
+        <item quantity="few">%1$d notificări</item>
+        <item quantity="other">%1$d de notificări</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d notificare, %2$s</item>
+        <item quantity="few">%1$d notificări, %2$s</item>
+        <item quantity="other">%1$d de notificări, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d nouă</item>
+        <item quantity="few">%1$d noi</item>
+        <item quantity="other">%1$d noi</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Chiar acum</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">Acum %1$d minut</item>
+        <item quantity="few">Acum %1$d minute</item>
+        <item quantity="other">Acum %1$d de minute</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">Acum %1$d oră</item>
+        <item quantity="few">Acum %1$d ore</item>
+        <item quantity="other">Acum %1$d de ore</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">Acum %1$d zi</item>
+        <item quantity="few">Acum %1$d zile</item>
+        <item quantity="other">Acum %1$d de zile</item>
+    </plurals>
+    <string name="notifications_dismiss_all">Închideți tot</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d rămâne până o retrage aplicația sa</item>
+        <item quantity="few">%1$d rămân până le retrag aplicațiile lor</item>
+        <item quantity="other">%1$d rămân până le retrag aplicațiile lor</item>
+    </plurals>
+    <string name="notifications_taken_back">Aplicația a retras-o, așa că nu este nimic de deschis.</string>
+    <string name="notifications_offered">Notificările aplicațiilor pot apărea acum în bara de sus. Setări, Notificări le activează</string>
+    <string name="notifications_stays">Aceasta rămâne până o retrage aplicația sa.</string>
+    <string name="notifications_sent">Trimis</string>
+    <string name="notifications_dismiss">Închideți</string>
+    <string name="notifications_hide_app">Ascundeți tot de la %1$s</string>
+    <string name="notifications_hide_app_subtitle">Lounge nu-i mai afișează notificările</string>
+    <string name="notifications_settings_subtitle">Ce vor să vă transmită aplicațiile de pe acest televizor, la o apăsare distanță în bara de sus.</string>
+    <string name="notifications_needs_access">Necesită acces la notificări. OK îl solicită.</string>
+    <string name="notifications_not_allowed">Nepermis</string>
+    <string name="notifications_hidden_apps">Aplicații ascunse</string>
+    <string name="notifications_footnote_privacy">Lounge citește notificările doar ca să le afișeze aici și deloc cât timp opțiunea este dezactivată. Nu păstrează niciuna și niciuna nu părăsește acest televizor.</string>
+    <string name="notifications_footnote_left_out">Activitățile în curs, cum ar fi o descărcare, nu apar, la fel ca ceea ce se redă.</string>
+</resources>

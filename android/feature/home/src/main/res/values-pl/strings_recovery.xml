@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Nie udało się uruchomić Lounge</string>
+    <string name="recovery_storage_full">Pamięć telewizora jest pełna, więc Lounge nie może otworzyć zapisanego układu i ustawień. Zwolnij trochę miejsca w Ustawieniach i spróbuj ponownie.</string>
+    <string name="recovery_storage">Nie udało się otworzyć zapisanego układu i ustawień. Najpierw spróbuj ponownie. Jeśli to się powtarza, zacznij od nowa: zostaną odłożone na bok, Lounge zacznie od początku, a aplikacje, kanały i wejścia wrócą same.</string>
+    <string name="recovery_other">Rdzeń Lounge się nie wczytał. Najpierw spróbuj ponownie. Jeśli to się powtarza, zacznij od nowa albo zainstaluj Lounge ponownie.</string>
+    <string name="recovery_opening">Otwieranie…</string>
+    <string name="recovery_start_fresh">Zacznij od nowa</string>
+    <string name="recovery_start_fresh_confirm">Tak, zacznij od nowa</string>
+    <string name="recovery_settings">Ustawienia</string>
+    <string name="recovery_settings_stuck">Ustawienia tego telewizora się nie otworzyły. Otwórz je z własnego ekranu głównego telewizora.</string>
+    <string name="recovery_open_home">Otwórz %1$s</string>
+    <string name="recovery_turn_home_on">Włącz z powrotem %1$s</string>
+    <string name="recovery_home_stuck">%1$s: nie udało się otworzyć. W ustawieniach telewizora otwórz Aplikacje, aby to znaleźć.</string>
+    <string name="recovery_still_wont_open">Nadal się nie otwiera.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Tentang Lounge</string>
+    <string name="about_what">Layar utama untuk TV Anda, ditata di sekitar yang sedang Anda tonton.</string>
+    <string name="about_terms">Gratis dan open source dengan lisensi MIT. Tanpa akun, tanpa iklan, dan tidak ada data yang keluar dari rumah.</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="about_version_unknown">Versi tidak diketahui</string>
+    <plurals name="about_fact_plugins">
+        <item quantity="other">plugin</item>
+    </plurals>
+    <plurals name="about_fact_scenes">
+        <item quantity="other">suasana</item>
+    </plurals>
+    <plurals name="about_fact_themes">
+        <item quantity="other">tema</item>
+    </plurals>
+    <string name="about_made_by">Dibuat oleh</string>
+    <string name="about_set_in">Menggunakan huruf Bricolage Grotesque dan Figtree.</string>
+    <string name="about_symbols">Simbol cuaca dari Yr.</string>
+    <string name="about_scan">Pindai dengan kamera ponsel Anda</string>
+    <string name="about_leads_to">Menuju ke</string>
+    <string name="about_link_source">Kode sumber</string>
+    <string name="about_link_report">Laporkan masalah</string>
+    <string name="about_link_whats_new">Yang baru</string>
+    <string name="about_link_maker_on_x">Gingerbreadfork di X</string>
+    <string name="about_code_description">Kode yang membuka %1$s</string>
+    <string name="about_support">Dukung Lounge</string>
+    <string name="about_support_value">Berapa pun membantu</string>
+</resources>

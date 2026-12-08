@@ -1,0 +1,45 @@
+# Lounge, art: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "Režim umění"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "Obrazy z Metropolitního muzea a Clevelandského muzea umění, zavěšené ve spořiči obrazovky se jménem malíře a rokem."
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "The Met, New York"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "Obrazy na stěně"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "Spořič obrazovky je střídá. Při každém obnovení přibude několik nových."
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "Jen obrazy odpovídající"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "Malíř nebo námět anglicky, například Monet nebo landscape. Prázdné pole zobrazí to nejlepší ze sbírek muzeí."
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "Obě muzea jsou vypnutá. V nastavení pluginu zapněte aspoň jedno."
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "Hledání „{query}“ neodpovídá žádný obraz. Zkuste příjmení malíře nebo námět."

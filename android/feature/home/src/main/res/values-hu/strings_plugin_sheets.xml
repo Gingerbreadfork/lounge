@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Egy pillanat</string>
+    <string name="plugin_sheets_not_answering">Nem válaszol</string>
+    <string name="plugin_sheets_no_answer">A bővítmény nem válaszolt. Próbáld újra egy kis idő múlva.</string>
+    <string name="plugin_sheets_didnt_work">Nem sikerült</string>
+    <string name="plugin_sheets_stale">Most nem válaszol. Ezt mondta legutóbb.</string>
+</resources>

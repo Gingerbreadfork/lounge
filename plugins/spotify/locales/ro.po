@@ -1,0 +1,207 @@
+# Lounge, spotify: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Spotify cere o pauză între solicitări. Pluginul încearcă din nou la următoarea actualizare."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Cota zilnică Spotify pentru această aplicație s-a epuizat. Se reface mâine."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Spotify nu mai acceptă această conectare. Apăsați „Actualizați acum” ca să vă conectați din nou."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Spotify spune că această conectare nu acoperă ce citește pluginul. Apăsați „Actualizați acum” ca să vă conectați din nou."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Redate recent, playlisturile dvs., albume salvate și podcasturi din contul dvs. Spotify sau orice linkuri Spotify lipite de dvs., deschise în Spotify."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Redate recent pe Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Playlisturile dvs. pe Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Albume salvate pe Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Podcasturile dvs. pe Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Alegerile dvs. pe Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Linkuri Spotify"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Playlisturi, albume, artiști sau podcasturi de păstrat pe ecranul de pornire, câte un link de distribuire pe rând. Nu necesită cont. Obțineți unul în Spotify cu „Distribuie”, „Copiază linkul”."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "ID-ul clientului Spotify"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Ca să vedeți ce ascultați, playlisturile, albumele și podcasturile dvs., creați o aplicație la Spotify și lipiți aici ID-ul ei de client. Pe developer.spotify.com/dashboard, conectat cu un cont Premium, creați o aplicație: bifați „Web API” și dați-i exact URI-ul de redirecționare {redirect}. Dacă ascultă alt cont, adăugați-l la „User Management”. Linkul de conectare apare apoi aici și pe televizor."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Adresa de conectare"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "Lipiți adresa întreagă a paginii la care vă trimite Spotify după conectare. După ce acceptați pe pagina de conectare, browserul ajunge pe o pagină inaccesibilă; este normal, așa că copiați adresa ei din bara de adrese."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "Rândul „Redate recent”"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Rândul „Playlisturi”"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "Rândul „Albume salvate”"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "Rândul „Podcasturi”"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "Podcasturile pe care le urmăriți."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Nimic de afișat încă. Lipiți câteva linkuri Spotify sau un ID al clientului pentru contul dvs. în setările pluginului."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "După ce acceptați, copiați adresa întreagă a paginii inaccesibile în setarea „Adresa de conectare”."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Conectați-vă pe telefon: în Lounge pe telefon deschideți „Pluginuri”, apoi „Spotify”, și atingeți linkul de acolo sau deschideți {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Spotify încheie fiecare conectare după șase luni, așa că trebuie să vă conectați din nou."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "Conectarea a fost refuzată pe telefon."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Conectarea la Spotify nu a putut fi reînnoită. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Spotify nu recunoaște acest ID al clientului. Comparați-l cu aplicația din developer dashboard."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "URI-ul de redirecționare al aplicației trebuie să fie exact {redirect}. Setați-l în dashboardul aplicației, apoi conectați-vă din nou."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Această conectare provine de la un link mai vechi."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Adresa de conectare nu a funcționat; un cod este valabil doar câteva minute și o singură dată."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Spotify nu recunoaște acest ID al clientului. Verificați-l în setările pluginului."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "Aplicația Spotify este în modul de dezvoltare, iar acest cont nu este pe lista ei. Adăugați contul la „User Management” în dashboardul aplicației."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Spotify cere ca acel cont care a creat aplicația să aibă Premium. Creați aplicația cu un cont Premium, apoi lipiți ID-ul ei de client în setările pluginului."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Spotify a refuzat solicitarea. Verificați aplicația în developer dashboard."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Artist"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Melodii apreciate"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} melodie"
+msgstr[1] "{n} melodii"
+msgstr[2] "{n} de melodii"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} melodie"
+msgstr[1] "{owner}, {n} melodii"
+msgstr[2] "{owner}, {n} de melodii"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Playlist"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} episod"
+msgstr[1] "{n} episoade"
+msgstr[2] "{n} de episoade"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Album"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Episod"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Melodie"

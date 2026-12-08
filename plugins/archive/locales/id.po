@@ -1,0 +1,60 @@
+# Lounge, archive: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Film panjang di Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Koleksi film panjang"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Kartun klasik di Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Koleksi kartun klasik"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Acara TV klasik di Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Koleksi acara TV klasik"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "Film, kartun, dan acara TV gratis dari archive.org, diputar di TV."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "ID koleksi archive.org, yaitu bagian terakhir alamatnya, seperti feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Item per baris"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "Internet Archive tidak punya apa-apa di koleksi ini. Periksa koleksi di setelan plugin."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Kartu ini sudah usang. Muat ulang plugin, lalu coba lagi."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "Item ini tidak punya file video yang bisa diputar TV. Coba yang lain."

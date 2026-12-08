@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_tag">cs</string>
+    <string name="common_on">Zapnuto</string>
+    <string name="common_off">Vypnuto</string>
+    <string name="common_open">Otevřít</string>
+    <string name="common_show">Zobrazit</string>
+    <string name="common_hide">Skrýt</string>
+    <string name="common_hidden">Skryto</string>
+    <string name="common_cancel">Zrušit</string>
+    <string name="common_back">Zpět</string>
+    <string name="common_done">Hotovo</string>
+    <string name="common_try_again">Zkusit znovu</string>
+    <string name="common_settings">Nastavení</string>
+    <string name="common_search">Hledat</string>
+    <string name="common_speak">Mluvit</string>
+    <string name="common_search_by_voice">Hledat hlasem</string>
+    <string name="common_all_apps">Všechny aplikace</string>
+    <string name="common_tv_guide">TV program</string>
+    <string name="common_tv_controls">Ovládání TV</string>
+    <string name="common_notifications">Oznámení</string>
+    <string name="common_screensaver">Spořič obrazovky</string>
+    <string name="common_power_setup">Pokročilé nastavení</string>
+    <string name="common_phone_companion">Lounge v telefonu</string>
+    <string name="words_just_now">právě teď</string>
+    <plurals name="words_minutes_ago">
+        <item quantity="one">před %1$d minutou</item>
+        <item quantity="few">před %1$d minutami</item>
+        <item quantity="many">před %1$d minutami</item>
+        <item quantity="other">před %1$d minutami</item>
+    </plurals>
+    <plurals name="words_hours_ago">
+        <item quantity="one">před %1$d hodinou</item>
+        <item quantity="few">před %1$d hodinami</item>
+        <item quantity="many">před %1$d hodinami</item>
+        <item quantity="other">před %1$d hodinami</item>
+    </plurals>
+    <plurals name="words_days_ago">
+        <item quantity="one">před %1$d dnem</item>
+        <item quantity="few">před %1$d dny</item>
+        <item quantity="many">před %1$d dny</item>
+        <item quantity="other">před %1$d dny</item>
+    </plurals>
+    <string name="words_clock_am">%1$s dop.</string>
+    <string name="words_clock_pm">%1$s odp.</string>
+</resources>

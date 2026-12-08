@@ -1,0 +1,66 @@
+# Lounge, radio: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser sudah tidak mencantumkan stasiun itu."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Radio internet"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Stasiun pilihan Anda dan yang paling populer dari direktori radio-browser.info, diputar di aplikasi pemutar seperti VLC."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Stasiun radio Anda"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Radio populer"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Stasiun Anda"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Nama stasiun, link ke stasiun di radio-browser.info, atau alamat stream, satu per baris atau dipisahkan koma. Pencarian Lounge juga menemukan stasiun."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Negara untuk stasiun populer"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Nama dalam bahasa Inggris atau dua huruf, seperti Indonesia atau ID. Jika kosong, baris menampilkan stasiun paling populer di seluruh dunia."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser tidak punya negara bernama {country}. Periksa negara di setelan plugin."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser tidak mencantumkan stasiun untuk {country}. Periksa negara di setelan plugin."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Radio populer: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} mengirim balasan yang tidak bisa dibaca plugin ini."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Stream yang Anda tambahkan"

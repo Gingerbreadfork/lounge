@@ -1,0 +1,239 @@
+# Lounge, youtube: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google nie akceptuje już tego logowania. Wybierz „Odśwież teraz”, aby zalogować się ponownie."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Dzienny limit YouTube dla tej aplikacji został wyczerpany. Odnowi się o północy czasu pacyficznego."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "YouTube Data API v3 nie jest włączone w tym projekcie Google Cloud. Włącz je i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google odrzucił Client secret. Sprawdź go i upewnij się, że należy do tego samego klienta OAuth co Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Nowe filmy z obserwowanych kanałów, a po zalogowaniu przez Google także twoje subskrypcje, playlisty i polubione filmy."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Nowe w YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Playlista w YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Twoje playlisty w YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Polubione w YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Kanały"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Kanały i playlisty do obserwowania jako linki, @nazwy lub identyfikatory, jeden w wierszu lub oddzielone przecinkami. Identyfikator kanału zaczyna się od UC, a playlisty od PL. Eksport subskrypcji z Google Takeout, plik CSV, można wkleić w całości. Niepotrzebne po zalogowaniu poniżej."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Playlista jako rząd"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Link lub identyfikator playlisty. Jej filmy dostają własny rząd w kolejności playlisty, więc playlista uzupełniana na telefonie działa jak lista dla telewizora. YouTube nie udostępnia playlisty „Do obejrzenia”. Prywatna playlista wymaga zalogowania poniżej."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Client ID Google"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Aby pokazać swoje subskrypcje, playlisty i polubione filmy, utwórz własny projekt Google Cloud i wklej tu jego Client ID oraz Client secret.\n1. Utwórz projekt na console.cloud.google.com/projectcreate.\n2. Otwórz console.cloud.google.com/apis/library/youtube.googleapis.com, stronę YouTube Data API v3, i wybierz „Enable”.\n3. Na console.developers.google.com/auth/overview wybierz „Get started” i zaznacz „External”.\n4. Na console.developers.google.com/auth/audience wybierz „Publish app”.\n5. Na console.developers.google.com/auth/clients utwórz klienta typu „TVs and Limited Input devices” i od razu skopiuj jego secret, bo Google pokazuje go tylko wtedy.\n6. Wklej tu Client ID i secret. Ta strona pokaże potem kod do wpisania na telefonie."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Client secret Google"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Subskrypcje"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Nowe filmy z subskrybowanych kanałów w „Nowe w YouTube”."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Rząd „Playlisty”"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Twoje własne playlisty. YouTube nie udostępnia playlisty „Do obejrzenia”."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Rząd dla każdej playlisty"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Po zalogowaniu i z włączonym ustawieniem Rząd „Playlisty” maksymalnie sześć twoich playlist dostaje własny rząd z filmami zamiast kafelka."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Rząd „Polubione filmy”"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Filmy na kanał"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Tylko z ostatnich … dni"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "0 pokazuje najnowsze filmy bez względu na ich wiek."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Pokazuj Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Nie ma jeszcze nic do pokazania. Dodaj w ustawieniach wtyczki link lub identyfikator kanału albo Client ID Google."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, teraz na żywo"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Teraz na żywo"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} godzina"
+msgstr[1] "{n} godziny"
+msgstr[2] "{n} godzin"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuta"
+msgstr[1] "{n} minuty"
+msgstr[2] "{n} minut"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube nie podał kanału RSS dla kanału {id}. Jeśli identyfikator jest dobry, pojawi się przy późniejszym odświeżeniu."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube nie podał kanału RSS dla playlisty {id}. Jeśli identyfikator jest dobry, pojawi się przy późniejszym odświeżeniu."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Nie udało się odnowić logowania w Google. Wtyczka spróbuje ponownie przy następnym odświeżeniu."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "client secret Google"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google nie zna tego Client ID. Sprawdź je i upewnij się, że klient OAuth jest typu „TVs and Limited Input devices”."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Logowanie zostało odrzucone na telefonie. Wybierz „Odśwież teraz”, aby dostać nowy kod."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Ten projekt Google Cloud pozwala logować się tylko kontom z własnej organizacji. Ustaw jego odbiorców na „External” albo użyj takiego konta, a potem wybierz „Pobierz nowy kod”."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Organizacja tego konta Google nie zezwala na to logowanie. Wybierz „Pobierz nowy kod” i zaloguj się innym kontem Google."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube nie ma takiej playlisty albo jest ona prywatna i należy do innego konta. Sprawdź playlistę w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} film"
+msgstr[1] "{n} filmy"
+msgstr[2] "{n} filmów"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube nie udostępnia playlisty „Do obejrzenia”. Podaj własną playlistę w ustawieniach wtyczki."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "„{piece}” nie jest identyfikatorem ani linkiem playlisty. Sprawdź playlistę w ustawieniach wtyczki."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} w YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}” nie jest identyfikatorem ani linkiem kanału lub playlisty. Sprawdź kanały w ustawieniach wtyczki."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube nie ma kanału {name}. Sprawdź kanały w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Strona YouTube dla {name} nie mówi, który to kanał. Użyj zamiast tego identyfikatora kanału, który zaczyna się od UC."

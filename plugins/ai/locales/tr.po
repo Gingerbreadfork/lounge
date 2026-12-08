@@ -1,0 +1,132 @@
+# Lounge, ai: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "Yapay zeka modeli"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Yapay zekaya sor özelliğini, yerel ağınızda ya da çevrim içi olarak seçtiğiniz bir modelle yanıtlar. Ollama, LM Studio, OpenRouter veya OpenAI gibi OpenAI sohbet API'sini kullanan her sunucuyla çalışır."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Sunucu adresi"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Evdeki Ollama için http://192.168.0.20:11434, OpenAI için https://api.openai.com gibi."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API anahtarı"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Anahtar istemeyen bir sunucu için boş bırakın. En kolayı Telefonda Lounge üzerinden yapıştırmaktır."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Model"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Modelin sunucuda listelenen adı. Listedeki ilk modeli kullanmak için boş bırakın."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Bu eklentinin burada gösterecek başka bir şeyi yok."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Yanıtları veren model: {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "Eklenti ayarlarında {model} adı yazılı, bu yüzden o kullanılıyor. Bu listeden seçmek için oradaki adı silin."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Bu eklenti bunu açamıyor."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Sunucuda hiç model yok."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} {seconds} saniyede yanıt verdi."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "Bu sunucuda"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Kullanımda"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Kontrol et"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Deneme sorusu sor"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "{model} modeli, Yapay zekaya sor özelliğinin gerektirdiği araçları kullanamıyor. Eklenti ayarlarından başka bir model seçin."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "{address} adresindeki sunucuda sohbet API'si yok, eklenti ayarlarındaki adres yanlış olabilir."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "{address} adresindeki sunucuda {model} adlı bir model yok. Eklenti ayarlarındaki model adını kontrol edin."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "{address} adresindeki sunucu {model} için soru kabul etmedi. Eklenti ayarlarından başka bir model deneyin."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "{address} adresindeki yapay zeka modeli, bu eklentinin okuyamadığı bir yanıt gönderdi."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Yapay zeka modeli boş yanıt verdi. Başka sözcüklerle tekrar sorun."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "sunucu adresi"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "{address} adresindeki yapay zeka sunucusu yanıt vermekte çok gecikti. Model hâlâ yükleniyor olabilir. Biraz sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "{address} adresindeki yapay zeka sunucusu yanıt vermedi. Çalıştığını kontrol edin, sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "{address} adresindeki yapay zeka sunucusu API anahtarını kabul etmedi. Eklenti ayarlarından kontrol edin."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "{address} adresindeki yapay zeka sunucusu şu an başka soru kabul etmiyor. Bir süre sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "{address} adresindeki yapay zeka sunucusu {status} hata koduyla yanıt verdi. Sunucuyu kontrol edin, sonra tekrar deneyin."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "{address} adresindeki sunucuda hiç model listelenmiyor. Eklenti ayarlarına modelin adını ekleyin."

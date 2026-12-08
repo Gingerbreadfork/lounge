@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Memeriksa…</string>
+    <string name="updates_word_available">%1$s tersedia</string>
+    <string name="updates_word_downloading">Mengunduh…</string>
+    <string name="updates_word_ready">%1$s siap</string>
+    <string name="updates_word_installing">Menginstal…</string>
+    <string name="updates_word_problem">Ada masalah</string>
+    <string name="updates_word_up_to_date">Terbaru</string>
+    <string name="updates_word_manual">Manual</string>
+    <string name="updates_title">Update</string>
+    <string name="updates_not_checked">Belum diperiksa</string>
+    <string name="updates_checked_ago">Diperiksa %1$s</string>
+    <string name="updates_checked_never">Belum pernah diperiksa</string>
+    <string name="updates_press_to_check">Tekan untuk memeriksa sekarang</string>
+    <string name="updates_check_twice">Periksa dua kali sehari</string>
+    <string name="updates_get">Dapatkan Lounge %1$s</string>
+    <string name="updates_download">Unduh</string>
+    <string name="updates_downloading">Mengunduh Lounge %1$s</string>
+    <string name="updates_percent">%1$d%%</string>
+    <string name="updates_install">Instal Lounge %1$s</string>
+    <string name="updates_confirm">Konfirmasi</string>
+    <string name="updates_now">Sekarang</string>
+    <string name="updates_installing">Menginstal Lounge %1$s…</string>
+    <string name="updates_allow_install">Izinkan Lounge menginstal update</string>
+    <string name="updates_install_hint">OK membuka daftar Android: aktifkan Lounge di sana, lalu tekan Kembali</string>
+    <string name="updates_whats_new">Yang baru di %1$s</string>
+    <string name="updates_how_silent">Lounge memeriksa rilisnya di GitHub dua kali sehari. Update terinstal sendiri saat Anda berada di aplikasi lain, dan Lounge kembali seperti semula.</string>
+    <string name="updates_how_power_setup">Lounge memeriksa rilisnya di GitHub dua kali sehari. Penyiapan lanjutan menginstal update tanpa bertanya, saat Anda berada di aplikasi lain.</string>
+    <string name="updates_how_confirm">Lounge memeriksa rilisnya di GitHub dua kali sehari. Android meminta Anda mengonfirmasi update ini, dan Play Protect mungkin menyebut belum mengenal developer ini: pilih Detail selengkapnya, lalu Tetap instal. Setelah ini, update terinstal sendiri.</string>
+    <string name="updates_how_needs_permission">Lounge memeriksa rilisnya di GitHub dua kali sehari. Android belum mengizinkan Lounge menginstal aplikasi. Untuk mengizinkannya, di setelan TV buka Aplikasi, lalu Akses khusus aplikasi, lalu Instal aplikasi tak dikenal; atau sambungkan Penyiapan lanjutan.</string>
+</resources>

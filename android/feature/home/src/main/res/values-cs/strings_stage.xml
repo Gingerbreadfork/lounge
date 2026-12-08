@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Pódium</string>
+    <string name="stage_spoken_source">přes %1$s</string>
+    <string name="stage_empty_category">Vaše domovská obrazovka</string>
+    <string name="stage_empty_title">Nastavme vaši domovskou obrazovku</string>
+    <string name="stage_empty_body">Pár rychlých kroků a pak se tu objeví vaše aplikace a pořady.</string>
+    <string name="stage_empty_start">Začít</string>
+    <string name="stage_indexing_title">Nastavování domovské obrazovky</string>
+    <string name="stage_indexing_body">Zjišťuje se, co je na této televizi.</string>
+</resources>

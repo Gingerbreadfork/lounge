@@ -1,0 +1,161 @@
+# Lounge, immich: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Mga larawan sa Immich"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Ang album na ibinahagi mula sa Immich ang nagiging screensaver."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Link ng ibinahaging album"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "Sa Immich, buksan ang album, ang Share, ang Create link, at i-paste ang buong address, gaya ng https://photos.example.com/share/AbC123… o ang custom na /s/ address nito."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Password ng link"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Kung mayroon lang ang ibinahaging link."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Aling mga larawan"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Bagong halo mula sa album ang pinipili bawat araw."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "Ang mga pinakabago"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Halo mula sa buong album"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Mga larawang ipapakita"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Dumarating ang mga larawan sa preview size ng Immich; para sa 4K na screen, gawin itong 2160 sa image settings ng Immich."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "link ng ibinahaging album"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Mga larawan"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Masyadong malaki ang album para mabasa: sumagot ang Immich nang higit sa 8 MB na kayang basahin ng plugin nang isang beses. I-off ang Show metadata sa ibinahaging link, o magbahagi ng mas maliit na album."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Hindi na kilala ng Immich ang link na ito. Gumawa ng bagong ibinahaging link para sa album."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Tinanggihan ng Immich ang password ng link. Tingnan ito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "May password ang link na ito. Ilagay ito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Tinanggihan ng Immich ang link. Kung may password ito, ilagay ito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Hindi iyan link ng ibinahaging album, na may /share/ o /s/. Kopyahin ulit ang link mula sa Share menu ng Immich papunta sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Hindi iyan link ng ibinahaging album, na mukhang https://photos.example.com/share/AbC123. Kopyahin ulit ang link mula sa Share menu ng Immich papunta sa mga setting ng plugin."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "Enero"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "Pebrero"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "Marso"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "Abril"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "Mayo"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "Hunyo"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "Hulyo"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "Agosto"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "Setyembre"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "Oktubre"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "Nobyembre"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "Disyembre"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{month} {year}"

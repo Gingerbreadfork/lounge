@@ -22,13 +22,20 @@ pub const MAX_ITEMS: usize = 2_000;
 
 /// The SDK's own sentences in the languages Lounge ships.
 const LOCALES: words::Catalogs = &[
+    ("cs", include_str!("../locales/cs.po")),
     ("de", include_str!("../locales/de.po")),
     ("es", include_str!("../locales/es.po")),
+    ("fil", include_str!("../locales/fil.po")),
     ("fr", include_str!("../locales/fr.po")),
+    ("hu", include_str!("../locales/hu.po")),
+    ("id", include_str!("../locales/id.po")),
     ("it", include_str!("../locales/it.po")),
     ("nl", include_str!("../locales/nl.po")),
+    ("pl", include_str!("../locales/pl.po")),
     ("pt-BR", include_str!("../locales/pt-BR.po")),
     ("pt-PT", include_str!("../locales/pt-PT.po")),
+    ("ro", include_str!("../locales/ro.po")),
+    ("tr", include_str!("../locales/tr.po")),
 ];
 
 pub trait Plugin {
@@ -204,7 +211,7 @@ pub fn __manifest<P: Plugin>() -> Manifest {
 #[macro_export]
 macro_rules! locales {
     () => {
-        $crate::locales!("de", "es", "fr", "it", "nl", "pt-BR", "pt-PT");
+        $crate::locales!("cs", "de", "es", "fil", "fr", "hu", "id", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "tr");
     };
     ($($tag:literal),+ $(,)?) => {
         fn locales() -> $crate::words::Catalogs {

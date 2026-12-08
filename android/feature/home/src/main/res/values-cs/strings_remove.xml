@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Odebrat Lounge</string>
+    <string name="remove_row_subtitle">Vrátí televizi do původního stavu a pak Lounge odinstaluje</string>
+    <string name="remove_title">Odebrat Lounge</string>
+    <string name="remove_subtitle">Nejdřív se vrátí, co Lounge na této televizi změnil, a pak vás Android požádá o potvrzení odinstalace.</string>
+    <string name="remove_checking">Zjišťuje se, co Lounge změnil</string>
+    <string name="remove_unreadable">Nastavení této televize nešlo přečíst</string>
+    <string name="remove_unreadable_subtitle">OK se podívá znovu</string>
+    <string name="remove_put_back_heading">Nejdřív vrátit</string>
+    <string name="remove_nothing">Není tu nic k vrácení.</string>
+    <string name="remove_held_title">Uvolnit aplikace, které drží dětský režim</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d aplikace je stále držena zavřená.</item>
+        <item quantity="few">%1$d aplikace jsou stále drženy zavřené.</item>
+        <item quantity="many">%1$d aplikací je stále drženo zavřených.</item>
+        <item quantity="other">%1$d aplikací je stále drženo zavřených.</item>
+    </plurals>
+    <string name="remove_step_put_back">Vrátit</string>
+    <string name="remove_step_running">Vrací se</string>
+    <string name="remove_step_done">Hotovo</string>
+    <string name="remove_step_failed">Nepodařilo se</string>
+    <string name="remove_step_not_taken">Je to pořád tak, jak to Lounge nechal. Zkuste to znovu, nebo to udělejte v Pokročilém nastavení.</string>
+    <string name="remove_connect_first">Nejdřív připojte Pokročilé nastavení</string>
+    <string name="remove_connect_first_subtitle">Vrátit to může jen Pokročilé nastavení</string>
+    <string name="remove_go">Vrátit a odinstalovat</string>
+    <string name="remove_go_confirm">Ano, vrátit a odinstalovat</string>
+    <string name="remove_working">Vrací se změny</string>
+    <string name="remove_uninstall">Odinstalovat Lounge</string>
+    <string name="remove_uninstall_confirm">Ano, odinstalovat Lounge</string>
+    <string name="remove_uninstall_anyway">Odinstalovat bez vrácení změn</string>
+    <string name="remove_uninstall_anyway_confirm">Ano, odinstalovat bez vrácení změn</string>
+    <string name="remove_footnote_goes">Nastavení aplikace Lounge, její oprávnění i služba Tlačítka ovladače odejdou s ní. Ladění přes USB zůstane zapnuté, dokud ho nevypnete v nabídce Pro vývojáře.</string>
+    <string name="remove_footnote_keep">Pokud si Lounge nakonec necháte, Pokročilé nastavení z něj může znovu udělat domovskou obrazovku.</string>
+</resources>

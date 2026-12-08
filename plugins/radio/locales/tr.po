@@ -1,0 +1,66 @@
+# Lounge, radio: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser artık bu istasyonu listelemiyor."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "İnternet radyosu"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Adını verdiğiniz istasyonlar ve radio-browser.info dizinindeki en popüler istasyonlar, VLC gibi bir oynatıcı uygulamasında çalınır."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Radyo istasyonlarınız"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Popüler radyo"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "İstasyonlarınız"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "İstasyon adları, radio-browser.info'daki istasyonların bağlantıları ya da yayın adresleri; her satıra bir tane veya virgülle ayrılmış. Lounge'un araması da istasyon bulur."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Popüler istasyonlar için ülke"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "İngilizce bir ad ya da iki harf, örneğin Australia veya AU. Boş bırakılırsa sıra dünya genelindeki en popüler istasyonları gösterir."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser'da {country} adlı bir ülke yok. Eklenti ayarlarındaki ülkeyi kontrol edin."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser {country} için hiç istasyon listelemiyor. Eklenti ayarlarındaki ülkeyi kontrol edin."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Popüler radyo: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} bu eklentinin okuyamadığı bir yanıt gönderdi."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Eklediğiniz bir yayın"

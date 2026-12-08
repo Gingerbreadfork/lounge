@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Lounge başlatılamadı</string>
+    <string name="recovery_storage_full">TV\'nin depolama alanı dolu, bu yüzden Lounge kayıtlı düzenini ve ayarlarını açamıyor. Ayarlar\'dan biraz yer açın, sonra tekrar deneyin.</string>
+    <string name="recovery_storage">Kayıtlı düzen ve ayarlar açılamadı. Önce tekrar deneyin. Sorun sürerse sıfırdan başlayın: bunlar bir kenara alınır, Lounge baştan başlar ve uygulamalarınız, kanallarınız ve girişleriniz kendiliğinden geri gelir.</string>
+    <string name="recovery_other">Lounge\'un çekirdeği yüklenmedi. Önce tekrar deneyin. Sorun sürerse sıfırdan başlayın veya Lounge\'u yeniden yükleyin.</string>
+    <string name="recovery_opening">Açılıyor…</string>
+    <string name="recovery_start_fresh">Sıfırdan başla</string>
+    <string name="recovery_start_fresh_confirm">Evet, sıfırdan başla</string>
+    <string name="recovery_settings">Ayarlar</string>
+    <string name="recovery_settings_stuck">Bu TV\'nin ayarları açılmadı. Bunun yerine TV\'nin kendi ana ekranından açın.</string>
+    <string name="recovery_open_home">%1$s uygulamasını aç</string>
+    <string name="recovery_turn_home_on">%1$s uygulamasını yeniden etkinleştir</string>
+    <string name="recovery_home_stuck">%1$s açılmadı. Bulmak için TV ayarlarında “Uygulamalar” bölümünü açın.</string>
+    <string name="recovery_still_wont_open">Hâlâ açılmıyor.</string>
+</resources>

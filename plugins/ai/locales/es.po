@@ -79,16 +79,16 @@ msgid "Ask a test question"
 msgstr "Hacer una pregunta de prueba"
 
 #: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "El modelo {model} no puede usar las herramientas que «Preguntar a la IA» necesita. Elige otro modelo en los ajustes del plugin."
+
+#: src/lib.rs
 msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
 msgstr "El servidor en {address} no tiene API de chat, así que puede que la dirección en los ajustes del plugin esté mal."
 
 #: src/lib.rs
 msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
 msgstr "El servidor en {address} no tiene ningún modelo llamado {model}. Revisa el nombre del modelo en los ajustes del plugin."
-
-#: src/lib.rs
-msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
-msgstr "El modelo {model} no puede usar las herramientas que «Preguntar a la IA» necesita. Elige otro modelo en los ajustes del plugin."
 
 #: src/lib.rs
 msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."

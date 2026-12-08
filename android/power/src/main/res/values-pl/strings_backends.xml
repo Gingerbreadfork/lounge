@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">Telewizor odpowiadał za długo. Spróbuj ponownie.</string>
+    <string name="backends_unreachable">Lounge nie może połączyć się z debugowaniem USB. Sprawdź, czy jest nadal włączone w Opcjach programistycznych, i spróbuj ponownie.</string>
+    <string name="backends_dropped">Połączenie z debugowaniem USB zostało przerwane. Spróbuj ponownie.</string>
+    <string name="backends_tls">Ten telewizor prosi o kod parowania debugowania bezprzewodowego, którego Konfiguracja zaawansowana nie obsługuje. Włącz zamiast tego Debugowanie USB w Opcjach programistycznych i spróbuj ponownie.</string>
+    <string name="backends_not_this_tv">Odpowiedziała inna usługa niż debugowanie tego telewizora, więc Lounge się nie połączył. Uruchom telewizor ponownie i spróbuj jeszcze raz.</string>
+    <string name="backends_key_not_approved">Ten telewizor nie zezwala już aplikacji Lounge. W Ustawieniach otwórz Konfigurację zaawansowaną i wybierz Połącz.</string>
+    <string name="backends_shizuku_not_allowed">Shizuku nie zezwolił aplikacji Lounge. Otwórz Shizuku, zezwól aplikacji Lounge i spróbuj ponownie.</string>
+    <string name="backends_shizuku_not_running">Shizuku nie mógł tego uruchomić. Otwórz Shizuku i sprawdź, czy działa.</string>
+    <string name="power_setup_kids_hold_title">Zamykaj inne aplikacje w trybie dla dzieci</string>
+    <string name="power_setup_kids_release_title">Zwolnij aplikacje zatrzymane przez tryb dla dzieci</string>
+</resources>

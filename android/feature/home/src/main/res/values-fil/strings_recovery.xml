@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Hindi makapagsimula ang Lounge</string>
+    <string name="recovery_storage_full">Puno ang storage ng TV, kaya hindi mabuksan ng Lounge ang naka-save nitong layout at mga setting. Magbakante ng espasyo sa Mga Setting, pagkatapos ay subukan ulit.</string>
+    <string name="recovery_storage">Hindi mabuksan ang naka-save nitong layout at mga setting. Subukan ulit muna. Kung patuloy itong nangyayari, magsimula ulit nang bago: itatabi ang mga ito, magsisimula ulit ang Lounge, at kusang babalik ang iyong mga app, channel at input.</string>
+    <string name="recovery_other">Hindi nag-load ang core ng Lounge. Subukan ulit muna. Kung patuloy itong nangyayari, magsimula ulit nang bago, o i-install ulit ang Lounge.</string>
+    <string name="recovery_opening">Binubuksan…</string>
+    <string name="recovery_start_fresh">Magsimula ulit nang bago</string>
+    <string name="recovery_start_fresh_confirm">Oo, magsimula ulit nang bago</string>
+    <string name="recovery_settings">Mga Setting</string>
+    <string name="recovery_settings_stuck">Hindi bumukas ang mga setting ng TV na ito. Buksan na lang ang mga ito mula sa sariling home screen ng TV.</string>
+    <string name="recovery_open_home">Buksan ang %1$s</string>
+    <string name="recovery_turn_home_on">I-on ulit ang %1$s</string>
+    <string name="recovery_home_stuck">Hindi bumukas ang %1$s. Sa mga setting ng TV, buksan ang Mga App para hanapin ito.</string>
+    <string name="recovery_still_wont_open">Hindi pa rin ito bumubukas.</string>
+</resources>

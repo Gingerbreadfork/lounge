@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">Se citește ghidul</string>
+    <string name="guide_no_channels">Niciun canal încă</string>
+    <plurals name="guide_channels_at">
+        <item quantity="one">%1$d canal, %2$s</item>
+        <item quantity="few">%1$d canale, %2$s</item>
+        <item quantity="other">%1$d de canale, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">Canalele apar aici după ce o aplicație TV sau un plugin arată ce rulează.</string>
+    <string name="guide_no_programme">Nicio informație despre emisiune</string>
+    <string name="guide_watch">Vizionați</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Acum, până la %1$s</string>
+    <string name="guide_from_to">%1$s – %2$s</string>
+</resources>

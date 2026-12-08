@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d oznámení</item>
+        <item quantity="few">%1$d oznámení</item>
+        <item quantity="many">%1$d oznámení</item>
+        <item quantity="other">%1$d oznámení</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d oznámení, %2$s</item>
+        <item quantity="few">%1$d oznámení, %2$s</item>
+        <item quantity="many">%1$d oznámení, %2$s</item>
+        <item quantity="other">%1$d oznámení, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d nové</item>
+        <item quantity="few">%1$d nová</item>
+        <item quantity="many">%1$d nových</item>
+        <item quantity="other">%1$d nových</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Právě teď</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">Před %1$d minutou</item>
+        <item quantity="few">Před %1$d minutami</item>
+        <item quantity="many">Před %1$d minutami</item>
+        <item quantity="other">Před %1$d minutami</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">Před %1$d hodinou</item>
+        <item quantity="few">Před %1$d hodinami</item>
+        <item quantity="many">Před %1$d hodinami</item>
+        <item quantity="other">Před %1$d hodinami</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">Před %1$d dnem</item>
+        <item quantity="few">Před %1$d dny</item>
+        <item quantity="many">Před %1$d dny</item>
+        <item quantity="other">Před %1$d dny</item>
+    </plurals>
+    <string name="notifications_dismiss_all">Zavřít vše</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d zůstane, dokud ho jeho aplikace nestáhne</item>
+        <item quantity="few">%1$d zůstanou, dokud je jejich aplikace nestáhnou</item>
+        <item quantity="many">%1$d zůstane, dokud je jejich aplikace nestáhnou</item>
+        <item quantity="other">%1$d zůstane, dokud je jejich aplikace nestáhnou</item>
+    </plurals>
+    <string name="notifications_taken_back">Aplikace ho už stáhla, takže není co otevřít.</string>
+    <string name="notifications_offered">Oznámení vašich aplikací se teď mohou zobrazovat v horní liště. Zapnete je v Nastavení, Oznámení</string>
+    <string name="notifications_stays">Toto zůstane, dokud ho jeho aplikace nestáhne.</string>
+    <string name="notifications_sent">Odesláno</string>
+    <string name="notifications_dismiss">Zavřít</string>
+    <string name="notifications_hide_app">Skrýt vše z aplikace %1$s</string>
+    <string name="notifications_hide_app_subtitle">Lounge přestane zobrazovat její oznámení</string>
+    <string name="notifications_settings_subtitle">Co vám chtějí říct aplikace na této televizi, jedním stiskem v horní liště.</string>
+    <string name="notifications_needs_access">Vyžaduje přístup k oznámením. OK o něj požádá.</string>
+    <string name="notifications_not_allowed">Nepovoleno</string>
+    <string name="notifications_hidden_apps">Skryté aplikace</string>
+    <string name="notifications_footnote_privacy">Lounge čte oznámení jen proto, aby je tu ukázal, a když je tohle vypnuté, nečte je vůbec. Žádné neukládá a žádné neopouští tuto televizi.</string>
+    <string name="notifications_footnote_left_out">Probíhající věci, jako je stahování, se vynechávají, stejně jako to, co právě hraje.</string>
+</resources>

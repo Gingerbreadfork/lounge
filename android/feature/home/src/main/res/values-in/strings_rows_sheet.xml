@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Baris layar utama</string>
+    <string name="rows_sheet_subtitle">OK menampilkan atau menyembunyikan baris. Tahan OK untuk mengangkatnya, Atas dan Bawah memindahkannya, dan OK atau Kembali meletakkannya.</string>
+    <string name="rows_sheet_loading">Memuat…</string>
+    <string name="rows_sheet_moving">Dipindahkan</string>
+    <string name="rows_sheet_shown">Ditampilkan</string>
+    <string name="rows_sheet_empty">Kosong</string>
+    <string name="rows_sheet_reset">Kembalikan baris ke urutan biasanya</string>
+    <string name="rows_sheet_reset_confirm">Ya, kembalikan</string>
+    <string name="rows_sheet_reset_keeps">Yang Anda sembunyikan tetap tersembunyi</string>
+    <string name="rows_sheet_reset_done">Selesai. Yang Anda sembunyikan tetap tersembunyi.</string>
+    <string name="rows_sheet_hidden_group">Disembunyikan dari semua baris</string>
+    <string name="rows_sheet_hidden_none">Tidak ada yang disembunyikan. Tahan OK pada kartu mana saja dan pilih Sembunyikan.</string>
+    <string name="rows_sheet_continue_group">Lanjutkan menonton berasal dari</string>
+    <string name="rows_sheet_continue_none">Belum ada yang dapat dilanjutkan. Aplikasi dan plugin tercantum di sini setelah membawa sesuatu.</string>
+    <string name="rows_sheet_source_nothing">Tidak ada yang dapat dilanjutkan saat ini</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="other">%1$d judul</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Baris yang kosong tidak ditampilkan sampai ada isinya.</string>
+    <string name="rows_sheet_footnote_channels">Baris yang diterbitkan aplikasi diaktifkan di Setelan, pada Saluran dari aplikasi.</string>
+</resources>

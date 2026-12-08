@@ -1,0 +1,87 @@
+# Lounge, twitch: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "The channels you follow that are live now, in Live now and the guide, opening in the Twitch app."
+msgstr "Az általad követett csatornák, amelyek most élőben vannak, a „Most élőben” sorban és a műsorújságban, a Twitch alkalmazásban megnyitva."
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "Other" and "Public" are choices on Twitch's developer console.
+#: src/lib.rs
+msgid "At dev.twitch.tv/console register an application (category Other, type Public, redirect http://localhost) and copy its Client ID."
+msgstr "A dev.twitch.tv/console oldalon regisztrálj egy alkalmazást („Other” kategória, „Public” típus, átirányítás: http://localhost), és másold ki a Client ID-ját."
+
+#: src/lib.rs
+msgid "Twitch app"
+msgstr "Twitch-alkalmazás"
+
+#: src/lib.rs
+msgid "The package that opens streams."
+msgstr "A csomag, amely a streameket megnyitja."
+
+#: src/lib.rs
+msgid "Could not renew the Twitch sign-in. It tries again on the next refresh."
+msgstr "Nem sikerült megújítani a Twitch-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Twitch no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "A Twitch már nem fogadja el ezt a bejelentkezést; a következő frissítéskor megújul, vagy nyomd meg a „Frissítés most” gombot."
+
+#: src/lib.rs
+msgid "Twitch did not say who is signed in. It tries again on the next refresh."
+msgstr "A Twitch nem közölte, ki van bejelentkezve. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on twitch.tv. Press Refresh now for a new code."
+msgstr "A bejelentkezést elutasították a twitch.tv oldalon. Új kódért nyomd meg a „Frissítés most” gombot."
+
+#: src/lib.rs
+msgid "Twitch does not know this Client ID. Check it against your application at dev.twitch.tv/console."
+msgstr "A Twitch nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a dev.twitch.tv/console oldalon."
+
+#: src/lib.rs
+msgid "Nobody watching yet"
+msgstr "Még nincs néző"
+
+#: src/lib.rs
+msgid "{n} watching"
+msgid_plural "{n} watching"
+msgstr[0] "{n} néző"
+msgstr[1] "{n} néző"
+
+#. {thousands} is a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{thousands}k watching"
+msgstr "{thousands} ezer néző"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, nobody watching yet"
+msgstr "{game}, még nincs néző"
+
+#. {game} is the name of the game being streamed.
+#: src/lib.rs
+msgid "{game}, {n} watching"
+msgid_plural "{game}, {n} watching"
+msgstr[0] "{game}, {n} néző"
+msgstr[1] "{game}, {n} néző"
+
+#. {game} is the name of the game being streamed and {thousands} a count of viewers in thousands, such as 2.7.
+#: src/lib.rs
+msgid "{game}, {thousands}k watching"
+msgstr "{game}, {thousands} ezer néző"

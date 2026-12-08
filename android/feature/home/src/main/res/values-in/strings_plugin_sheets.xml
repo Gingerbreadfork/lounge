@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Sebentar</string>
+    <string name="plugin_sheets_not_answering">Tidak menjawab</string>
+    <string name="plugin_sheets_no_answer">Plugin tidak menjawab. Coba lagi sebentar lagi.</string>
+    <string name="plugin_sheets_didnt_work">Gagal</string>
+    <string name="plugin_sheets_stale">Sedang tidak menjawab. Ini jawaban terakhirnya.</string>
+</resources>

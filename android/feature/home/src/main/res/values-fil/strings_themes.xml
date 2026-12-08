@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Takipsilim</string>
+    <string name="themes_dusk_tagline">Indigong gabi, coral na lampara</string>
+    <string name="themes_house_title">Bulwagan</string>
+    <string name="themes_house_tagline">Mainit na plum, ilaw na tungsten</string>
+    <string name="themes_hearth_title">Apuyan</string>
+    <string name="themes_hearth_tagline">Pader na umber, liwanag ng apoy</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Pulang velvet at ginto</string>
+    <string name="themes_marquee_title">Marquee</string>
+    <string name="themes_marquee_tagline">Navy, mga bumbilya ng marquee</string>
+    <string name="themes_green_room_title">Green room</string>
+    <string name="themes_green_room_tagline">Malalim na berde, lamparang tanso</string>
+    <string name="themes_moonlight_title">Sinag ng buwan</string>
+    <string name="themes_moonlight_tagline">Malamig na slate, sinag ng buwan</string>
+    <string name="themes_graphite_title">Grapito</string>
+    <string name="themes_graphite_tagline">Walang kulay, mainit na puti</string>
+    <string name="themes_cabaret_title">Kabaret</string>
+    <string name="themes_cabaret_tagline">Itim na violet, pink na neon</string>
+    <string name="themes_aquarium_title">Akwaryum</string>
+    <string name="themes_aquarium_tagline">Malalim na teal, liwanag ng akwaryum</string>
+    <string name="themes_absinthe_title">Absinthe</string>
+    <string name="themes_absinthe_tagline">Madilim na olive, berdeng-gintong liwanag</string>
+    <string name="themes_ultraviolet_title">Ultraviolet</string>
+    <string name="themes_ultraviolet_tagline">Halos itim, isang blacklight</string>
+    <string name="themes_blackout_title">Blackout</string>
+    <string name="themes_blackout_tagline">Tunay na itim para sa mga OLED panel</string>
+    <string name="themes_high_contrast_title">Mataas na contrast</string>
+    <string name="themes_high_contrast_tagline">Mas makapal na text at gilid</string>
+</resources>

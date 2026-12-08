@@ -1,0 +1,187 @@
+# Lounge, weather: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Hava durumu"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Seçtiğiniz yer için şu anki hava ve önümüzdeki hafta; hava verileri Open-Meteo.com'dan."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Şehir veya kasaba"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Ad birden fazla yerde kullanılıyorsa virgülden sonra bölgeyi ekleyin, örneğin Portland, Maine. Koordinatlar da çalışır, örneğin 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Gösterilecek ad"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Yer için kendi verdiğiniz ad, örneğin Ev. Ad yoksa koordinatlar sayı olarak gösterilir."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Sıcaklıklar Fahrenheit olarak"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "şehir veya kasaba"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} “{asked}” yerini bulamadı. Yazımı kontrol edin, İngilizce adını deneyin ya da bölgeden önce virgül koyun, örneğin Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Güneşli"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Açık"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Çoğunlukla güneşli"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Çoğunlukla açık"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Parçalı bulutlu"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Bulutlu"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Sis"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Hafif çisenti"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Çisenti"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Donan çisenti"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Hafif yağmur"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Yağmur"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Şiddetli yağmur"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Donan yağmur"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Hafif kar"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Kar"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Yoğun kar"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Hafif sağanak"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Sağanak"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Şiddetli sağanak"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Hafif kar sağanağı"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Yoğun kar sağanağı"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Gök gürültülü fırtına"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Gök gürültüsü ve dolu"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Şu an {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Perşembe"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Cuma"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Pazar"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pazartesi"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Salı"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "Bugün {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "Yarın {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

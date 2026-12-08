@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Nagpe-play</string>
+    <string name="ambient_tv_own">Sariling screensaver ng TV</string>
+    <string name="ambient_subtitle_ours">Ang iyong artwork o isang mabagal na abstract na eksena, may orasan; gumagalaw at dumidilim ito para alagaan ang mga OLED panel.</string>
+    <string name="ambient_subtitle_other">Ipakita ang iyong artwork o isang mabagal na abstract na eksena na may orasan kapag walang ginagawa ang TV.</string>
+    <string name="ambient_switching">Lumilipat…</string>
+    <string name="ambient_ok_puts_back">Ibinabalik ng OK ang dati</string>
+    <string name="ambient_power_puts_back">Maibabalik ng Advanced na setup ang dati</string>
+    <string name="ambient_ok_makes_lounge">Ginagawa ng OK na screensaver ang sa Lounge</string>
+    <string name="ambient_ok_opens_tv_settings">Binubuksan ng OK ang mga setting ng screensaver ng TV: piliin doon ang Lounge, pagkatapos ay pindutin ang Bumalik</string>
+    <string name="ambient_tv_did_not_take">Hindi naging screensaver ang Lounge sa sariling mga setting ng TV. Binubuksan ng OK ang Advanced na setup, na kayang gawin ito kapag naka-on ang Pag-debug ng USB</string>
+    <string name="ambient_tv_cannot_choose">Hindi makakapili ng screensaver ang sariling mga setting ng TV na ito. Binubuksan ng OK ang Advanced na setup, na kayang gawin ito kapag naka-on ang Pag-debug ng USB</string>
+    <string name="ambient_ok_opens_power_setup">Binubuksan ng OK ang Advanced na setup, na kayang gawing screensaver ang sa Lounge</string>
+    <string name="ambient_not_taken">Hindi tinanggap ng TV ang pagbabago. Subukan ulit, o sa mga setting ng TV buksan ang System, pagkatapos ang Screen saver.</string>
+    <string name="ambient_style_title">Istilo</string>
+    <string name="ambient_style_pictures">Mga larawan</string>
+    <string name="ambient_style_pictures_about">Artwork mula sa iyong home screen</string>
+    <string name="ambient_style_mix">Halo-halo</string>
+    <string name="ambient_style_mix_about">Bawat eksena nang paiba-iba ang ayos, ilang minuto bawat isa</string>
+    <string name="ambient_style_too_heavy">Masyadong mabigat ang %1$s para sa TV na ito, kaya Mga larawan ang ipinapakita</string>
+    <string name="ambient_style_not_drawn">Hindi maiguhit ang %1$s sa TV na ito, kaya Mga larawan ang ipinapakita</string>
+    <string name="ambient_preview_title">Tingnan nang full screen</string>
+    <string name="ambient_preview_subtitle">Babalik ka sa anumang key</string>
+    <string name="ambient_footnote_pictures">Galing ang mga larawan sa nasa home screen mo na at iginuguhit sa TV ang mga abstract na eksena; walang dina-download para dito.</string>
+    <string name="ambient_footnote_when">Ang TV ang nagpapasya kung kailan magsisimula ang screensaver. Para baguhin ito, sa mga setting ng TV buksan ang System, pagkatapos ang Screen saver.</string>
+    <string name="ambient_after_title">Magsisimula pagkalipas ng</string>
+    <string name="ambient_after_subtitle">Gaano katagal walang gumagamit sa TV bago lumabas ang screensaver</string>
+    <string name="ambient_after_needs_power">Kailangan ng Advanced na setup para baguhin ito. Binubuksan ito ng OK.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuto</item>
+    </plurals>
+</resources>

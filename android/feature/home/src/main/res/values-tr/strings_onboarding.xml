@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_start">Başla</string>
+    <string name="onboarding_skip">Atla</string>
+
+    <string name="onboarding_look_title">Lounge\'a hoş geldiniz</string>
+    <string name="onboarding_look_body">TV\'niz, gerçekten izlediklerinizin etrafında düzenlenir. Önce görünümü seçin. Bunu istediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="onboarding_look_controller">Oyun kumandasında A seçer, B geri gider, Y kutucuğun seçeneklerini açar, Start arama yapar ve Select Ayarlar\'ı açar.</string>
+
+    <string name="onboarding_access_title">Lounge neleri görebilir?</string>
+    <string name="onboarding_access_body">Her biri ana ekrana bir bölüm ekler. Hiçbir şey bu TV\'den çıkmaz; istediğinizi reddedebilirsiniz.</string>
+    <string name="onboarding_access_power">Sonraki adım olan Gelişmiş kurulum da bunların hepsine izin verebilir.</string>
+
+    <string name="onboarding_power_title">Ana ekranınız olsun</string>
+    <string name="onboarding_power_body_done">Tamam: Ana ekran tuşu artık Lounge\'u açar. Gelişmiş kurulum ayrıca önceki adımdaki erişimlere izin verebilir, TV\'yi açabilir ve girişini değiştirebilir.</string>
+    <string name="onboarding_power_body">Google TV\'de bunun için bir ayar yok. Gelişmiş kurulum bunu TV\'nin USB hata ayıklaması üzerinden yapabilir ve TV size bir kez sorar: “Bu bilgisayardan her zaman izin ver” kutusunu işaretleyin, sonra “İzin ver” düğmesine basın.</string>
+    <string name="onboarding_power_connect">Gelişmiş kurulumu bağla</string>
+    <string name="onboarding_power_connected">Bağlandı</string>
+    <string name="onboarding_power_waiting">İzin vermeniz bekleniyor…</string>
+    <string name="onboarding_power_debugging_first">Önce USB hata ayıklamayı açın</string>
+    <string name="onboarding_power_by_usb_debugging">USB hata ayıklama</string>
+    <string name="onboarding_power_look_at_prompt">İsteme bakın</string>
+    <string name="onboarding_power_open_developer_options">Geliştirici seçeneklerini aç</string>
+    <string name="onboarding_power_connecting">Bağlanıyor…</string>
+    <string name="onboarding_power_asks_once">TV size bir kez sorar</string>
+    <string name="onboarding_home_title">Lounge\'u ana ekran yap</string>
+    <string name="onboarding_home_done">Tamam</string>
+    <string name="onboarding_home_working">Yapılıyor…</string>
+    <string name="onboarding_home_failed">Başarısız</string>
+    <string name="onboarding_home_do">Yap</string>
+    <string name="onboarding_home_connect_first">Önce bağlayın</string>
+    <string name="onboarding_home_not_taken">Android, Lounge\'u ana ekran yapmadı. Tekrar deneyin veya diğer yollar için Ayarlar\'da “Varsayılan ana ekran” bölümünü açın.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">Bu TV\'nin kendi ana ekranı seçilen her ana ekrandan önce gelir, bu yüzden Lounge %1$s uygulamasını da devre dışı bırakır. Hiçbir şey kaldırılmaz; yeniden etkinleştirmek için Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve bunu Lounge\'u kaldırmadan önce yapın.</item>
+        <item quantity="other">Bu TV\'nin kendi ana ekranı seçilen her ana ekrandan önce gelir, bu yüzden Lounge %1$s uygulamalarını da devre dışı bırakır. Hiçbir şey kaldırılmaz; yeniden etkinleştirmek için Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve bunu Lounge\'u kaldırmadan önce yapın.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s ve %2$s</string>
+    <string name="onboarding_power_home_stays">TV\'nin kendi ana ekranı yüklü kalır, böylece yayınlama, dişli tuşu ve TV rehberi çalışmaya devam eder. Bunu geri almak için Ayarlar\'da “Gelişmiş kurulum” bölümünü açın.</string>
+
+    <string name="onboarding_phone_title">Telefonunuzu ekleyin</string>
+    <string name="onboarding_phone_body_on">Kodu telefonunuzun kamerasıyla tarayın. Telefonunuz bir kumanda ve klavye olur; sıraları düzenleyip eklenti yükleyebileceğiniz yer de orasıdır.</string>
+    <string name="onboarding_phone_body_off">Telefonunuzun tarayacağı bir kod göstermek için Telefonda Lounge özelliğini açın. Telefonunuz bir kumanda ve klavye olur; sıraları düzenleyip eklenti yükleyebileceğiniz yer de orasıdır.</string>
+    <string name="onboarding_phone_footnote">Her şey ev ağınızda kalır. Bir telefonu daha sonra unutmak için Ayarlar\'da “Telefonda Lounge” bölümünü açın.</string>
+    <string name="onboarding_phone_qr">Eşleme kodu</string>
+    <string name="onboarding_phone_type_code">Veya bu kodu yazın</string>
+    <string name="onboarding_phone_at">adres: %1$s</string>
+
+    <string name="onboarding_done_title">Hepsi bu kadar</string>
+    <string name="onboarding_done_body">Vitrine dönmek için istediğiniz zaman Ana ekran tuşuna basın. Bir kutucuğun menüsü için üzerinde OK tuşunu basılı tutun; temel ayarlar Ayarlar\'da, gerisi telefonunuzda.</string>
+    <string name="onboarding_done_reach">Vitrinden yukarı çıkınca Arama ve Ayarlar\'a ulaşırsınız.</string>
+    <string name="onboarding_done_reach_controls">Vitrinden yukarı çıkınca Arama, TV kontrolleri ve Ayarlar\'a ulaşırsınız.</string>
+    <string name="onboarding_done_reach_guide">Vitrinden yukarı çıkınca Arama, TV rehberi ve Ayarlar\'a ulaşırsınız.</string>
+    <string name="onboarding_done_reach_guide_controls">Vitrinden yukarı çıkınca Arama, TV rehberi, TV kontrolleri ve Ayarlar\'a ulaşırsınız.</string>
+    <string name="onboarding_done_back">Geri tuşu her zaman bir seviye yukarı çıkar; sıralardan Vitrine döner.</string>
+    <string name="onboarding_done_plugins">Eklentiler medya sunucunuzu, canlı TV\'yi ve evdeki ışıkları getirir. Ayarlar\'da “Eklentiler” bölümünü açın.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">Televizorul nu are această setare.</string>
+    <string name="phone_views_no_notification">Televizorul nu mai afișează această notificare.</string>
+</resources>

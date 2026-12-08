@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps_screen_letter">Alkalmazások ezzel a betűvel: %1$s</string>
+    <string name="all_apps_screen_letter_other">Számmal vagy jellel kezdődő alkalmazások</string>
+
+    <string name="all_apps_screen_empty">Az alkalmazások telepítésük után jelennek meg itt.</string>
+    <string name="all_apps_screen_empty_search">Nincs ilyen nevű alkalmazás: „%1$s”. A Vissza törli a keresést.</string>
+
+    <string name="all_apps_screen_nothing">Itt még nincs semmi.</string>
+    <string name="all_apps_screen_no_match">Semmi sem egyezik ezzel: „%1$s”.</string>
+    <plurals name="all_apps_screen_matching">
+        <item quantity="one">%2$d közül %1$d egyezik ezzel: „%3$s”.</item>
+        <item quantity="other">%2$d közül %1$d egyezik ezzel: „%3$s”.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_az">
+        <item quantity="one">%1$d alkalmazás, A–Z.</item>
+        <item quantity="other">%1$d alkalmazás, A–Z.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_opened">
+        <item quantity="one">%1$d alkalmazás, legutóbb megnyitottak elöl.</item>
+        <item quantity="other">%1$d alkalmazás, legutóbb megnyitottak elöl.</item>
+    </plurals>
+    <plurals name="all_apps_screen_count_installed">
+        <item quantity="one">%1$d alkalmazás, legújabbak elöl.</item>
+        <item quantity="other">%1$d alkalmazás, legújabbak elöl.</item>
+    </plurals>
+
+    <string name="all_apps_screen_hint">Tartsd lenyomva az OK gombot egy alkalmazáson, hogy kitűzd az Alkalmazásaid sorba. Fel: keresés vagy rendezés.</string>
+    <string name="all_apps_screen_hint_alphabet">Tartsd lenyomva az OK gombot egy alkalmazáson, hogy kitűzd az Alkalmazásaid sorba. Fel: keresés vagy rendezés, Balra: ábécé.</string>
+
+    <string name="all_apps_screen_sort_az">A–Z</string>
+    <string name="all_apps_screen_sort_opened">Nemrég megnyitott</string>
+    <string name="all_apps_screen_sort_installed">Nemrég telepített</string>
+    <string name="all_apps_screen_sorted_az">Rendezés: A–Z. Az OK módosítja a sorrendet</string>
+    <string name="all_apps_screen_sorted_opened">Rendezés: Nemrég megnyitott. Az OK módosítja a sorrendet</string>
+    <string name="all_apps_screen_sorted_installed">Rendezés: Nemrég telepített. Az OK módosítja a sorrendet</string>
+    <string name="all_apps_screen_change_order">Sorrend módosítása</string>
+
+    <string name="all_apps_screen_find">Alkalmazás keresése</string>
+</resources>

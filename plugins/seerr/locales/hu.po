@@ -1,0 +1,204 @@
+# Lounge, seerr: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Seerr didn't accept the API key. Check it in the plugin's settings."
+msgstr "A Seerr nem fogadta el az API-kulcsot. Ellenőrizd a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "To request from here, turn on \"Request titles from the TV\" in the plugin's settings."
+msgstr "Ha innen szeretnél kérni, kapcsold be a „Címek kérése a tévéről” beállítást a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "This title is on Seerr's blocklist, so it can't be requested."
+msgstr "Ez a cím a Seerr tiltólistáján van, ezért nem kérhető."
+
+#: src/lib.rs
+msgid "Seerr no longer knows this title."
+msgstr "A Seerr már nem ismeri ezt a címet."
+
+#: src/lib.rs
+msgid "What has been requested and is on its way, and what has just become available, from Seerr, Jellyseerr or Overseerr."
+msgstr "A kért és úton lévő, valamint az épp elérhetővé vált tartalmak a Seerrből, Jellyseerrből vagy Overseerrből."
+
+#: src/lib.rs
+msgid "Requested on Seerr"
+msgstr "Kért tartalmak – Seerr"
+
+#: src/lib.rs
+msgid "Now available on Seerr"
+msgstr "Most elérhető – Seerr"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Szervercím"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:5055"
+msgstr "Például http://192.168.0.10:5055"
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API-kulcs"
+
+#. "Settings, General" is where the key is in Seerr's own menus. The phone companion is Lounge's page on a phone.
+#: src/lib.rs
+msgid "In Seerr, Jellyseerr or Overseerr under Settings, General. It is easiest pasted from the phone companion."
+msgstr "A Seerrben, Jellyseerrben vagy Overseerrben a „Beállítások”, „Általános” alatt. A legegyszerűbb a „Lounge a telefonon” oldalon beilleszteni."
+
+#: src/lib.rs
+msgid "Request titles from the TV"
+msgstr "Címek kérése a tévéről"
+
+#. the API key acts as Seerr's administrator, whose requests need no approval.
+#: src/lib.rs
+msgid "Anyone at the TV can then ask the server for a film or show, and Seerr approves it at once as the administrator's own request."
+msgstr "Ekkor a tévé előtt bárki kérhet filmet vagy sorozatot a szervertől, és a Seerr azonnal jóváhagyja, mintha a rendszergazda kérte volna."
+
+#: src/lib.rs
+msgid "Every season of this show is already there or asked for."
+msgstr "Ennek a sorozatnak minden évada megvan már, vagy kérték."
+
+#: src/lib.rs
+msgid "Someone has already asked for this film."
+msgstr "Valaki már kérte ezt a filmet."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "szervercím"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "API key"
+msgstr "API-kulcs"
+
+#. "Enable CSRF Protection" is the setting as Seerr's own menus name it, under "Settings, Network", or "Settings, General" on servers without a Network page. Use the names Seerr shows in your language.
+#: src/lib.rs
+msgid "Seerr refuses requests from the TV while \"Enable CSRF Protection\" is on. Turn it off under Settings, Network, or Settings, General where there is no Network."
+msgstr "A Seerr elutasítja a tévéről érkező kéréseket, amíg a „CSRF védelem engedélyezése” be van kapcsolva. Kapcsold ki a „Beállítások”, „Hálózat” alatt, vagy ahol nincs „Hálózat”, a „Beállítások”, „Általános” alatt."
+
+#: src/lib.rs
+msgid "Seerr's limit on requests has been reached. Raise it under Users in Seerr, or try again later."
+msgstr "Elérted a Seerr kéréskorlátját. Emeld meg a Seerrben a „Felhasználók” alatt, vagy próbáld újra később."
+
+#: src/lib.rs
+msgid "The Seerr user behind the API key may not request this. Allow it under Users in Seerr."
+msgstr "Az API-kulcshoz tartozó Seerr-felhasználó ezt nem kérheti. Engedélyezd a Seerrben a „Felhasználók” alatt."
+
+#. the one season of a show that was requested, by its number.
+#: src/lib.rs
+msgid "Season {number}"
+msgstr "{number}. évad"
+
+#. how many seasons of a show were requested, always two or more.
+#: src/lib.rs
+msgid "{n} season"
+msgid_plural "{n} seasons"
+msgstr[0] "{n} évad"
+msgstr[1] "{n} évad"
+
+#. after a comma, as in "2008, requested by sam". {name} may be several names, as in "sam and alex".
+#: src/lib.rs
+msgid "requested by {name}"
+msgstr "kérte: {name}"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Already requested"
+msgstr "Már kérve"
+
+#. the state of a film or show on the Seerr server, on a line of its own.
+#: src/lib.rs
+msgid "Not requested yet"
+msgstr "Még nincs kérve"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Request this show"
+msgstr "Sorozat kérése"
+
+#. a button, and the question its first press asks. A show is requested with all its seasons.
+#: src/lib.rs
+msgid "Yes, request every season"
+msgstr "Igen, minden évad kérése"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Request this film"
+msgstr "Film kérése"
+
+#. a button, and the question its first press asks.
+#: src/lib.rs
+msgid "Yes, request this film"
+msgstr "Igen, a film kérése"
+
+#. the state of a request for a film or a show, at the start of the line under its title.
+#: src/lib.rs
+msgid "Waiting for approval"
+msgstr "Jóváhagyásra vár"
+
+#. the same state after a comma, as in "Season 1, waiting for approval".
+#: src/lib.rs
+msgid "waiting for approval"
+msgstr "jóváhagyásra vár"
+
+#: src/lib.rs
+msgid "The request failed"
+msgstr "A kérés nem sikerült"
+
+#. after a comma, as in "Season 1, the request failed".
+#: src/lib.rs
+msgid "the request failed"
+msgstr "a kérés nem sikerült"
+
+#. {percent} is how much of the download is done, as in "Downloading, 40%".
+#: src/lib.rs
+msgid "Downloading, {percent}%"
+msgstr "Letöltés, {percent}%"
+
+#. after a comma, as in "2 seasons, downloading, 40%".
+#: src/lib.rs
+msgid "downloading, {percent}%"
+msgstr "letöltés, {percent}%"
+
+#. some of the episodes or seasons asked for have arrived.
+#: src/lib.rs
+msgid "Partly available"
+msgstr "Részben elérhető"
+
+#. after a comma, as in "2 seasons, partly available".
+#: src/lib.rs
+msgid "partly available"
+msgstr "részben elérhető"
+
+#. the request is approved and what was asked for has not arrived yet.
+#: src/lib.rs
+msgid "On its way"
+msgstr "Úton van"
+
+#. after a comma, as in "Season 1, on its way".
+#: src/lib.rs
+msgid "on its way"
+msgstr "úton van"
+
+#. {name} is the Seerr user who asked for the film or show.
+#: src/lib.rs
+msgid "Requested by {name}"
+msgstr "Kérte: {name}"
+
+#. the film or show is on the server, ready to watch.
+#: src/lib.rs
+msgid "Available to watch"
+msgstr "Megtekinthető"
+
+#. after a comma, as in "2008, available to watch".
+#: src/lib.rs
+msgid "available to watch"
+msgstr "megtekinthető"

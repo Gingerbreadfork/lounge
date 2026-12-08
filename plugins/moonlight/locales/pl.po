@@ -1,0 +1,128 @@
+# Lounge, moonlight: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Your gaming PCs and the games on them, streamed with Moonlight; a game left running comes back in Continue watching."
+msgstr "Twoje komputery do gier i gry na nich, streamowane przez Moonlight; gra, która nadal działa, wraca w „Kontynuuj oglądanie”."
+
+#: src/lib.rs
+msgid "Games on Moonlight"
+msgstr "Gry w Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs on Moonlight"
+msgstr "Komputery do gier w Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs"
+msgstr "Komputery do gier"
+
+#: src/lib.rs
+msgid "Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games."
+msgstr "Nazwy lub adresy komputerów z Sunshine, na przykład gaming-pc albo 192.168.0.50, każdy najpierw sparowany w Moonlight. Kilka oddziel spacjami lub przecinkami i dopisz :port, jeśli port Sunshine zmieniono z 47989. Sparuj każdy komputer w Moonlight i otwórz go tam raz, aby Moonlight poznał jego gry."
+
+#: src/lib.rs
+msgid "Sunshine username"
+msgstr "Nazwa użytkownika Sunshine"
+
+#: src/lib.rs
+msgid "The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games."
+msgstr "Dane logowania do strony WWW Sunshine, dzięki którym Lounge wyświetla gry każdego komputera. Te same dane obowiązują na każdym komputerze, a strona komputera o adresie 192.168.0.50 to https://192.168.0.50:47990. Bez nich widać tylko komputery. Strona Apollo nie ma logowania, z którego wtyczka może skorzystać, więc komputer z Apollo jest pokazywany bez gier."
+
+#: src/lib.rs
+msgid "Sunshine password"
+msgstr "Hasło Sunshine"
+
+#: src/lib.rs
+msgid "Moonlight app"
+msgstr "Aplikacja Moonlight"
+
+#: src/lib.rs
+msgid "The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis."
+msgstr "Aplikacja otwierana przez kafelki: com.limelight dla Moonlight, com.limelight.noir dla Artemis."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "addresses of your gaming PCs"
+msgstr "adresy twoich komputerów do gier"
+
+#. the setting is the one labelled "Gaming PCs".
+#: src/lib.rs
+msgid "The gaming PCs setting holds no name or address. Add one in the plugin's settings, like gaming-pc or 192.168.0.50."
+msgstr "Ustawienie „Komputery do gier” nie zawiera nazwy ani adresu. Wpisz go w ustawieniach wtyczki, na przykład gaming-pc albo 192.168.0.50."
+
+#: src/lib.rs
+msgid "Sunshine refused the username or password. Check them in the plugin's settings."
+msgstr "Sunshine odrzucił nazwę użytkownika lub hasło. Sprawdź je w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "The PC at {address} can't be reached by that name. Use its IP address, or a name ending in .local or .lan."
+msgstr "Komputer {address} jest nieosiągalny pod tą nazwą. Użyj jego adresu IP albo nazwy kończącej się na .local lub .lan."
+
+#: src/lib.rs
+msgid "The PC at {address} didn't answer. Check that it is on and Sunshine is running, then try again."
+msgstr "Komputer {address} nie odpowiedział. Sprawdź, czy jest włączony i czy działa Sunshine, a potem spróbuj ponownie."
+
+#: src/lib.rs
+msgid "Game in progress"
+msgstr "Gra w toku"
+
+#. {pc} is a gaming PC's name.
+#: src/lib.rs
+msgid "Running on {pc}"
+msgstr "Działa na {pc}"
+
+#. {game} is the name of the game a PC is running.
+#: src/lib.rs
+msgid "{game} running"
+msgstr "Uruchomiono: {game}"
+
+#: src/lib.rs
+msgid "Game running"
+msgstr "Gra uruchomiona"
+
+#: src/lib.rs
+msgid "Online, sign-in refused"
+msgstr "Online, logowanie odrzucone"
+
+#: src/lib.rs
+msgid "Online, Apollo lists no games"
+msgstr "Online, Apollo nie podaje gier"
+
+#: src/lib.rs
+msgid "Online, web page refused this TV"
+msgstr "Online, strona WWW odrzuca ten telewizor"
+
+#: src/lib.rs
+msgid "Online, Sunshine has no sign-in yet"
+msgstr "Online, Sunshine bez logowania"
+
+#: src/lib.rs
+msgid "Online, {n} game"
+msgid_plural "Online, {n} games"
+msgstr[0] "Online, {n} gra"
+msgstr[1] "Online, {n} gry"
+msgstr[2] "Online, {n} gier"
+
+#. a gaming PC that is on and answering.
+#: src/lib.rs
+msgid "Online"
+msgstr "Online"
+
+#: src/lib.rs
+msgid "Not reachable by this name"
+msgstr "Nieosiągalny pod tą nazwą"
+
+#: src/lib.rs
+msgid "Not answering"
+msgstr "Nie odpowiada"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "Gry na {pc}"

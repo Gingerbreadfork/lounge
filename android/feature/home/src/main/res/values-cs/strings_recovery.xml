@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recovery_title">Lounge se nepodařilo spustit</string>
+    <string name="recovery_storage_full">Úložiště televize je plné, takže Lounge nemůže otevřít uložené rozvržení a nastavení. Uvolněte místo v Nastavení a zkuste to znovu.</string>
+    <string name="recovery_storage">Uložené rozvržení a nastavení nešlo otevřít. Nejdřív to zkuste znovu. Pokud se to opakuje, začněte od začátku: uložená data se odloží stranou, Lounge začne nanovo a vaše aplikace, kanály a vstupy se vrátí samy.</string>
+    <string name="recovery_other">Jádro aplikace Lounge se nenačetlo. Nejdřív to zkuste znovu. Pokud se to opakuje, začněte od začátku, nebo Lounge přeinstalujte.</string>
+    <string name="recovery_opening">Otevírání…</string>
+    <string name="recovery_start_fresh">Začít od začátku</string>
+    <string name="recovery_start_fresh_confirm">Ano, začít od začátku</string>
+    <string name="recovery_settings">Nastavení</string>
+    <string name="recovery_settings_stuck">Nastavení této televize se neotevřelo. Otevřete ho raději z vlastní domovské obrazovky televize.</string>
+    <string name="recovery_open_home">Otevřít %1$s</string>
+    <string name="recovery_turn_home_on">Znovu zapnout %1$s</string>
+    <string name="recovery_home_stuck">%1$s se neotevřela. V nastavení televize ji najdete v části Aplikace.</string>
+    <string name="recovery_still_wont_open">Pořád se neotevírá.</string>
+</resources>

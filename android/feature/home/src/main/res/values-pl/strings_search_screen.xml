@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">Szukaj na telewizorze</string>
+    <string name="search_screen_clear">Wyczyść</string>
+    <string name="search_screen_hint_empty">Pisz pilotem. Wyniki zmieniają się w trakcie pisania.</string>
+    <string name="search_screen_hint_empty_voice">Pisz pilotem albo wybierz Mów i powiedz. Wyniki zmieniają się w trakcie pisania.</string>
+    <string name="search_screen_no_match">Na razie nic nie pasuje do „%1$s”.</string>
+    <string name="search_screen_hint_results">Przycisk wyszukiwania na klawiaturze lub strzałka w dół przenosi do wyników.</string>
+    <string name="search_screen_row_apps">Aplikacje</string>
+    <string name="search_screen_row_continue">Kontynuuj oglądanie</string>
+    <string name="search_screen_row_your_apps">Twoje aplikacje</string>
+</resources>

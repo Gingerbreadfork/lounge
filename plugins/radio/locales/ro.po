@@ -1,0 +1,66 @@
+# Lounge, radio: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "Radio Browser nu mai listează acest post."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Radio pe internet"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Posturi alese de dvs. și cele mai populare din directorul radio-browser.info, redate într-o aplicație de redare precum VLC."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Posturile dvs. de radio"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Radio popular"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Posturile dvs."
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Nume de posturi, linkuri către posturi de pe radio-browser.info sau adrese de stream, câte unul pe rând sau separate prin virgule. Căutarea Lounge găsește și ea posturi."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Țara pentru posturile populare"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Un nume în engleză sau două litere, de exemplu Romania sau RO. Dacă e gol, rândul arată cele mai populare posturi de oriunde."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser nu are nicio țară numită {country}. Verificați țara în setările pluginului."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "Radio Browser nu listează niciun post pentru {country}. Verificați țara în setările pluginului."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Radio popular: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} a trimis un răspuns pe care acest plugin nu îl poate citi."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Un stream adăugat de dvs."

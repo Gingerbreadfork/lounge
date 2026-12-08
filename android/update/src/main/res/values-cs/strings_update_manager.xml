@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_manager_next_later">Lounge to zkusí znovu později.</string>
+    <string name="update_manager_next_when_asked">Zkuste to znovu, až budete chtít.</string>
+    <string name="update_manager_next_release">Lounge počká na další verzi.</string>
+    <string name="update_manager_install_unfinished">Instalace nebyla dokončena.</string>
+    <string name="update_manager_install_not_started">Android nemohl spustit instalaci.</string>
+    <string name="update_manager_install_failed">Android nemohl aktualizaci nainstalovat.</string>
+    <string name="update_manager_rate_limited">GitHub omezuje kontroly z této sítě.</string>
+    <string name="update_manager_unexpected_answer">GitHub neodpověděl podle očekávání.</string>
+    <string name="update_manager_not_sent">GitHub aktualizaci neposlal.</string>
+    <string name="update_manager_too_large">Stahovaný soubor byl větší, než uvádí vydání, takže ho Lounge zastavil.</string>
+    <string name="update_manager_checksum_mismatch">Stažený soubor neodpovídal kontrolnímu součtu, takže ho Lounge zahodil.</string>
+    <string name="update_manager_changed">Aktualizace se po kontrole změnila, takže ji Lounge zahodil.</string>
+    <string name="update_manager_not_stored">Lounge nemohl uložit aktualizaci do úložiště televize. Uvolněte na televizi místo.</string>
+    <string name="update_manager_not_staged">Pokročilé nastavení se nedostalo k aktualizaci v úložišti televize.</string>
+    <string name="update_manager_unreachable">Lounge se nemohl spojit s GitHubem. Zkontrolujte připojení televize k internetu.</string>
+    <string name="update_manager_timed_out">GitHub odpovídal příliš dlouho.</string>
+    <string name="update_manager_not_secure">Lounge se nemohl bezpečně spojit s GitHubem. Zkontrolujte, že má televize správné datum a čas.</string>
+    <string name="update_manager_dropped">Spojení s GitHubem se přerušilo.</string>
+    <string name="update_manager_did_not_go_through">Aktualizace neproběhla.</string>
+    <string name="update_manager_power_setup_failed">Pokročilé nastavení nemohlo aktualizaci nainstalovat. Zkuste to znovu, nebo povolte aplikaci Lounge instalovat aplikace.</string>
+    <string name="update_manager_no_checksum">Toto vydání nemá kontrolní součet, podle kterého by šlo stažený soubor ověřit, takže ho Lounge nenainstaluje.</string>
+    <string name="update_manager_unreadable">Aktualizace není aplikace, kterou Android dokáže přečíst. Lounge počká na další verzi.</string>
+    <string name="update_manager_not_lounge">Aktualizace není Lounge. Lounge počká na další verzi.</string>
+    <string name="update_manager_other_signer">Aktualizace není podepsaná stejně jako tato kopie aplikace Lounge. Lounge počká na další verzi.</string>
+    <string name="update_manager_gave_up">Lounge %1$s se na tuto televizi nenainstaloval, takže počká na další verzi.</string>
+    <string name="update_manager_install_cancelled">Instalace byla zrušena. Nainstalujete ji volbou Zkusit znovu.</string>
+    <string name="update_manager_install_blocked">Android instalaci zablokoval. Zkuste to znovu, nebo ji nainstalujte přes Pokročilé nastavení.</string>
+    <string name="update_manager_install_no_space">Na aktualizaci není dost místa. Uvolněte na televizi místo a zkuste to znovu.</string>
+    <string name="update_manager_install_incompatible">Tato aktualizace na této televizi nefunguje. Lounge počká na další verzi.</string>
+    <string name="update_manager_install_refused">Android tuto aktualizaci na této televizi nenainstaluje. Lounge počká na další verzi.</string>
+    <string name="update_manager_install_hint">Najděte Lounge v seznamu Androidu, zapněte ho a stiskněte Zpět.</string>
+    <string name="update_manager_no_install_screen">Tato televize tu takovou obrazovku nemá. V jejím nastavení otevřete Aplikace, pak Speciální přístup aplikací a pak Instalace neznámých aplikací, nebo připojte Pokročilé nastavení.</string>
+</resources>

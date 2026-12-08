@@ -1,0 +1,236 @@
+# Lounge, youtube: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Hindi na tinatanggap ng Google ang pag-sign in na ito. Pindutin ang I-refresh ngayon para mag-sign in ulit."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Ubos na ang pang-araw-araw na allowance ng YouTube para sa app na ito. Babalik ito pagsapit ng hatinggabi, oras sa Pacific."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "Hindi naka-enable ang YouTube Data API v3 para sa Google Cloud project na ito. I-enable ito, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Tinanggihan ng Google ang Client secret. Tingnan ito, at kung kabilang ito sa parehong OAuth client ng Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Mga bagong video mula sa mga channel na fina-follow mo, at kapag naka-sign in sa Google, ang iyong mga subscription, playlist at ni-like na video."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Bago sa YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Playlist sa YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Iyong mga playlist sa YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Ni-like sa YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Mga channel"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Ang mga channel at playlist na susundan, bilang mga link, @handle o id, isa bawat linya o pinaghihiwalay ng kuwit. Nagsisimula sa UC ang id ng channel at sa PL ang sa playlist. Puwedeng i-paste nang buo ang Google Takeout export ng iyong mga subscription, ang CSV file. Hindi kailangan kapag naka-sign in sa ibaba."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Playlist bilang hilera"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Link o id ng isang playlist. May sariling hilera ang mga video nito, ayon sa pagkakasunod-sunod ng playlist, kaya nagagamit bilang listahan para sa TV ang playlist na dinadagdagan mo sa iyong telepono. Hindi ibinibigay ng YouTube ang Panoorin mamaya. Kailangan ng private na playlist ang pag-sign in sa ibaba."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Google Client ID"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Para ipakita ang iyong mga subscription, playlist at ni-like na video, gumawa ng sarili mong Google Cloud project at i-paste dito ang Client ID at Client secret nito.\n1. Gumawa ng project sa console.cloud.google.com/projectcreate.\n2. Buksan ang console.cloud.google.com/apis/library/youtube.googleapis.com, ang page ng YouTube Data API v3, at pindutin ang Enable.\n3. Sa console.developers.google.com/auth/overview, pindutin ang Get started at piliin ang External.\n4. Sa console.developers.google.com/auth/audience, pindutin ang Publish app.\n5. Sa console.developers.google.com/auth/clients, gumawa ng client na may type na TVs and Limited Input devices, at kopyahin agad ang secret nito, dahil doon lang ito ipinapakita ng Google.\n6. I-paste dito ang Client ID at ang secret. Magpapakita ang page na ito ng code na ilalagay sa iyong telepono."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Mga subscription"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Mga bagong video mula sa mga channel na naka-subscribe ka, sa Bago sa YouTube."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Hilera ng mga playlist"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Iyong sariling mga playlist. Hindi ibinibigay ng YouTube ang Panoorin mamaya."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Isang hilera bawat playlist"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Kapag naka-sign in at naka-on ang setting na Hilera ng mga playlist, hanggang anim sa mga playlist mo ang may sariling hilera ng mga video sa halip na tile."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Hilera ng mga ni-like na video"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Mga video bawat channel"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Sa huling … araw lang"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "Sa 0, ipinapakita ang mga pinakabagong video ng feed kahit gaano na katagal."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Isama ang Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Wala pang maipapakita. Magdagdag ng link o id ng channel, o Google Client ID, sa mga setting ng plugin."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, live ngayon"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Live ngayon"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oras"
+msgstr[1] "{n} oras"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuto"
+msgstr[1] "{n} minuto"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "Walang ibinigay na feed ang YouTube para sa channel na {id}. Kung tama ang id, darating ito sa susunod na refresh."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "Walang ibinigay na feed ang YouTube para sa playlist na {id}. Kung tama ang id, darating ito sa susunod na refresh."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Hindi ma-renew ang pag-sign in sa Google. Susubukan ulit ito sa susunod na refresh."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Hindi kilala ng Google ang Client ID na ito. Tingnan ito, at kung TVs and Limited Input devices ang type ng OAuth client."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Tinanggihan ang pag-sign in sa telepono. Pindutin ang I-refresh ngayon para sa bagong code."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Mga account lang ng sarili nitong organisasyon ang pinapayagang mag-sign in ng Google Cloud project na ito. Gawing External ang audience nito o gumamit ng ganoong account, pagkatapos ay pindutin ang Kumuha ng bagong code."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Hindi pinapayagan ng organisasyon ng Google account na ito ang pag-sign in na ito. Pindutin ang Kumuha ng bagong code at mag-sign in gamit ang ibang Google account."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "Walang ganoong playlist ang YouTube, o private ito at pag-aari ng ibang account. Tingnan ang playlist sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} video"
+msgstr[1] "{n} video"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "Hindi ibinibigay ng YouTube ang Panoorin mamaya. Pangalanan ang sarili mong playlist sa mga setting ng plugin."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "Hindi id o link ng playlist ang “{piece}”. Tingnan ang playlist sa mga setting ng plugin."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} sa YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "Hindi id o link ng channel o playlist ang “{piece}”. Tingnan ang mga channel sa mga setting ng plugin."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "Walang channel na {name} ang YouTube. Tingnan ang mga channel sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Hindi sinasabi ng page ng YouTube para sa {name} kung aling channel ito. Gamitin na lang ang id ng channel, na nagsisimula sa UC."

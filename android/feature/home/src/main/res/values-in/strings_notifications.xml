@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="other">%1$d notifikasi</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="other">%1$d notifikasi, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="other">%1$d baru</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Baru saja</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="other">%1$d menit lalu</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="other">%1$d jam lalu</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="other">%1$d hari lalu</item>
+    </plurals>
+    <string name="notifications_dismiss_all">Tutup semua</string>
+    <plurals name="notifications_staying">
+        <item quantity="other">%1$d tetap ada sampai aplikasinya menariknya</item>
+    </plurals>
+    <string name="notifications_taken_back">Aplikasinya sudah menarik notifikasi itu, jadi tidak ada yang dapat dibuka.</string>
+    <string name="notifications_offered">Notifikasi aplikasi Anda kini dapat muncul di bilah atas. Setelan, Notifikasi mengaktifkannya</string>
+    <string name="notifications_stays">Notifikasi ini tetap ada sampai aplikasinya menariknya.</string>
+    <string name="notifications_sent">Terkirim</string>
+    <string name="notifications_dismiss">Tutup</string>
+    <string name="notifications_hide_app">Sembunyikan semua dari %1$s</string>
+    <string name="notifications_hide_app_subtitle">Lounge berhenti menampilkan notifikasinya</string>
+    <string name="notifications_settings_subtitle">Pesan dari aplikasi di TV ini, cukup sekali tekan di bilah atas.</string>
+    <string name="notifications_needs_access">Memerlukan akses notifikasi. OK memintanya.</string>
+    <string name="notifications_not_allowed">Tidak diizinkan</string>
+    <string name="notifications_hidden_apps">Aplikasi yang disembunyikan</string>
+    <string name="notifications_footnote_privacy">Lounge membaca notifikasi hanya untuk menampilkannya di sini, dan sama sekali tidak saat setelan ini nonaktif. Tidak ada yang disimpan dan tidak ada yang keluar dari TV ini.</string>
+    <string name="notifications_footnote_left_out">Proses yang masih berjalan, seperti unduhan, tidak ditampilkan, begitu juga yang sedang diputar.</string>
+</resources>

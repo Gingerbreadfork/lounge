@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">Mga plugin</string>
+    <string name="plugins_subtitle">Nagdadagdag ang mga ito ng mga hilera, channel at data ng gabay mula sa iyong mga serbisyo.</string>
+    <string name="plugins_loading">Naglo-load…</string>
+    <string name="plugins_none">Walang naka-install na plugin. Ini-install ang mga ito mula sa Lounge sa telepono: sa iyong telepono, buksan ang Mga plugin.</string>
+    <string name="plugins_footnote_reach">Ang mga lugar lang na pinangalanan nito ang naaabot ng bawat plugin, at ang sarili lang nitong mga setting ang nakikita nito.</string>
+    <string name="plugins_footnote_more">Mag-install ng iba pang plugin mula sa Lounge sa telepono.</string>
+    <string name="plugins_status_on">Naka-on</string>
+    <string name="plugins_status_off">Naka-off</string>
+    <string name="plugins_status_sign_in">Mag-sign in</string>
+    <string name="plugins_status_needs_setup">Kailangang i-set up</string>
+    <string name="plugins_status_problem">May problema</string>
+    <string name="plugins_status_held">In-off ng update nito</string>
+    <string name="plugins_gone_title">Plugin</string>
+    <string name="plugins_gone_subtitle">Hindi na naka-install ang plugin na ito.</string>
+    <string name="plugins_gone_back">Bumalik sa Mga plugin</string>
+    <string name="plugins_version">Bersyon %1$s</string>
+    <string name="plugins_version_by">Bersyon %1$s, gawa ng %2$s</string>
+    <string name="plugins_held">In-off ng update nito, na humihingi ring maabot ang %1$s.</string>
+    <string name="plugins_allow">Payagan at i-on</string>
+    <string name="plugins_allow_subtitle">Maaabot na rin nito ang %1$s</string>
+    <string name="plugins_settings">Mga Setting</string>
+    <string name="plugins_turn_on">I-on ang %1$s</string>
+    <string name="plugins_fill_in_first">Punan muna ang %1$s</string>
+    <string name="plugins_refresh">I-refresh ngayon</string>
+    <string name="plugins_refreshing">Nire-refresh…</string>
+    <string name="plugins_new_code">Kumuha ng bagong code</string>
+    <string name="plugins_log">Log</string>
+    <string name="plugins_log_empty">Wala pang naka-log.</string>
+    <string name="plugins_remove">Alisin</string>
+    <string name="plugins_remove_confirm">Oo, alisin ito at ang mga setting nito</string>
+    <string name="plugins_removed">Inalis ang %1$s</string>
+    <string name="plugins_reach">Naaabot nito ang %1$s.</string>
+    <string name="plugins_reach_self_signed">Naaabot nito ang %1$s, at tinatanggap ang sariling certificate ng home server.</string>
+    <string name="plugins_reach_nothing">Wala itong naaabot.</string>
+    <string name="plugins_reach_setting">ang inilagay mo sa %1$s</string>
+    <string name="plugins_reach_anywhere">anumang pampublikong site</string>
+    <string name="plugins_reach_home_network">mga device sa iyong home network</string>
+    <string name="plugins_reach_this_tv">ang TV na ito</string>
+    <string name="plugins_list_next">%1$s, %2$s</string>
+    <string name="plugins_list_last">%1$s at %2$s</string>
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="one">Nagre-refresh ito bawat %1$d segundo habang nasa screen ang Lounge.</item>
+        <item quantity="other">Nagre-refresh ito bawat %1$d segundo habang nasa screen ang Lounge.</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="one">Nagre-refresh ito bawat %1$d minuto habang naka-on ang TV.</item>
+        <item quantity="other">Nagre-refresh ito bawat %1$d minuto habang naka-on ang TV.</item>
+    </plurals>
+    <string name="plugins_publisher_key">Kinukuha lang ang mga update mula sa publisher nito, na ang key ay nagsisimula sa %1$s.</string>
+    <string name="plugins_told">Sinasabihan ito kapag minarkahan mong napanood o itinago mo ang isang bagay.</string>
+    <string name="plugins_ask_sign_in_phone">Mag-sign in sa iyong telepono</string>
+    <string name="plugins_ask_sign_in">Mag-sign in</string>
+    <string name="plugins_ask_open">I-scan ito gamit ang camera nito, o buksan ang %1$s</string>
+    <string name="plugins_ask_open_enter">I-scan ito gamit ang camera nito, o buksan ang %1$s at ilagay ang</string>
+    <string name="plugins_ask_tap">I-scan ito gamit ang camera nito, o i-tap ang link sa Lounge sa telepono</string>
+    <string name="plugins_ask_tap_enter">I-scan ito gamit ang camera nito, o i-tap ang link sa Lounge sa telepono at ilagay ang</string>
+    <string name="plugins_ask_carries_on">Kusang magpapatuloy ang TV kapag naka-sign in ka na.</string>
+    <plurals name="plugins_items_refreshed">
+        <item quantity="one">%1$d item, na-refresh %2$s</item>
+        <item quantity="other">%1$d item, na-refresh %2$s</item>
+    </plurals>
+    <string name="plugins_assistant_answered">Sumagot ang server ng AI model %1$s</string>
+    <string name="plugins_fetching_first">Kumukuha sa unang pagkakataon…</string>
+    <string name="plugins_fill_in_settings">Punan ang mga setting sa ibaba, pagkatapos ay i-on ito.</string>
+    <string name="plugins_help_on_phone">%1$s Ipinapakita ng iyong telepono ang buong hakbang.</string>
+    <string name="plugins_setting_optional">%1$s (opsyonal)</string>
+    <string name="plugins_setting_secret_saved">•••••••• (naka-save)</string>
+    <string name="plugins_setting_not_set">Hindi nakatakda</string>
+    <string name="plugins_setting_saved">Naka-save</string>
+    <string name="plugins_setting_not_set_uses">Hindi nakatakda, gumagamit ng %1$s</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_screen_field">Hledat v televizi</string>
+    <string name="search_screen_clear">Vymazat</string>
+    <string name="search_screen_hint_empty">Pište ovladačem. Výsledky se mění během psaní.</string>
+    <string name="search_screen_hint_empty_voice">Pište ovladačem, nebo zvolte Mluvit a řekněte to. Výsledky se mění během psaní.</string>
+    <string name="search_screen_no_match">„%1$s“ zatím nic neodpovídá.</string>
+    <string name="search_screen_hint_results">K výsledkům se dostanete klávesou hledání na klávesnici nebo šipkou dolů.</string>
+    <string name="search_screen_row_apps">Aplikace</string>
+    <string name="search_screen_row_continue">Pokračovat ve sledování</string>
+    <string name="search_screen_row_your_apps">Vaše aplikace</string>
+</resources>

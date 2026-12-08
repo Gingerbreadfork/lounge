@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Otevře se samo, když se televize zapne nebo probudí s aplikací Lounge na obrazovce. Tlačítko Domů vás pořád vrátí do aplikace Lounge.</string>
+    <string name="start_with_home">Domovská obrazovka Lounge</string>
+    <string name="start_with_home_about">Nic se samo neotevře</string>
+    <string name="start_with_inputs">Vstupy</string>
+    <string name="start_with_apps">Aplikace</string>
+    <string name="start_with_missing">Na této televizi teď není</string>
+</resources>

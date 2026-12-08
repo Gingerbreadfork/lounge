@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Eliminați Lounge</string>
+    <string name="remove_row_subtitle">Readuce televizorul cum era, apoi dezinstalează Lounge</string>
+    <string name="remove_title">Eliminați Lounge</string>
+    <string name="remove_subtitle">Mai întâi se anulează ce a schimbat Lounge pe acest televizor, apoi Android vă cere să confirmați dezinstalarea.</string>
+    <string name="remove_checking">Se verifică ce a schimbat Lounge</string>
+    <string name="remove_unreadable">Setările acestui televizor nu au putut fi citite</string>
+    <string name="remove_unreadable_subtitle">OK verifică din nou</string>
+    <string name="remove_put_back_heading">De readus mai întâi</string>
+    <string name="remove_nothing">Nu este nimic de readus aici.</string>
+    <string name="remove_held_title">Eliberați aplicațiile ținute de Modul copii</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">O aplicație este încă ținută închisă.</item>
+        <item quantity="few">%1$d aplicații sunt încă ținute închise.</item>
+        <item quantity="other">%1$d de aplicații sunt încă ținute închise.</item>
+    </plurals>
+    <string name="remove_step_put_back">Readuceți</string>
+    <string name="remove_step_running">Se readuce</string>
+    <string name="remove_step_done">Gata</string>
+    <string name="remove_step_failed">Nu a funcționat</string>
+    <string name="remove_step_not_taken">Este încă așa cum l-a lăsat Lounge. Încercați din nou sau faceți asta în Configurarea avansată.</string>
+    <string name="remove_connect_first">Conectați mai întâi Configurarea avansată</string>
+    <string name="remove_connect_first_subtitle">Doar Configurarea avansată le poate readuce</string>
+    <string name="remove_go">Readuceți și dezinstalați</string>
+    <string name="remove_go_confirm">Da, readuceți și dezinstalați</string>
+    <string name="remove_working">Se readuc setările</string>
+    <string name="remove_uninstall">Dezinstalați Lounge</string>
+    <string name="remove_uninstall_confirm">Da, dezinstalați Lounge</string>
+    <string name="remove_uninstall_anyway">Dezinstalați fără să le readuceți</string>
+    <string name="remove_uninstall_anyway_confirm">Da, dezinstalați fără să le readuceți</string>
+    <string name="remove_footnote_goes">Setările aplicației Lounge, permisiunile sale și serviciul Butoanele telecomenzii dispar odată cu ea. Remedierea erorilor prin USB rămâne activată până o dezactivați din Opțiuni pentru dezvoltatori.</string>
+    <string name="remove_footnote_keep">Dacă păstrați totuși Lounge, Configurarea avansată îl poate seta din nou ca ecran de pornire.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Mürekkep</string>
+    <string name="shader_styles_ink_description">Sudaki mürekkebin içinden geçen ışık</string>
+    <string name="shader_styles_current_name">Akıntı</string>
+    <string name="shader_styles_current_description">Tek bir ışığın altında kendi üstüne katlanan ağır su</string>
+    <string name="shader_styles_rain_name">Yağmur</string>
+    <string name="shader_styles_rain_description">Gece bir pencere, camdan süzülen damlalar</string>
+    <string name="shader_styles_smoke_name">Duman</string>
+    <string name="shader_styles_smoke_description">Yükseldikçe incelen duman telleri</string>
+    <string name="shader_styles_embers_name">Kor</string>
+    <string name="shader_styles_embers_description">Sönmeye yüz tutmuş bir ateşten yükselen kıvılcımlar</string>
+    <string name="shader_styles_shallows_name">Sığlık</string>
+    <string name="shader_styles_shallows_description">Bir havuzun dibinde oynaşan ışık</string>
+    <string name="shader_styles_lava_name">Lav</string>
+    <string name="shader_styles_lava_description">Bir lav lambası, ağır ağır</string>
+    <string name="shader_styles_aurora_name">Aurora</string>
+    <string name="shader_styles_aurora_description">Tepelerin üzerinde kuzey ışıkları</string>
+    <string name="shader_styles_silk_name">İpek</string>
+    <string name="shader_styles_silk_description">Lambanın altında dönen saten kıvrımları</string>
+    <string name="shader_styles_curtain_name">Perde</string>
+    <string name="shader_styles_curtain_description">Gösteriden önce sahne ışıklarıyla aydınlanan tiyatro perdesi</string>
+    <string name="shader_styles_moonpath_name">Gümüşservi</string>
+    <string name="shader_styles_moonpath_description">Gece deniz ve ayın üzerine serdiği yol</string>
+    <string name="shader_styles_city_name">Şehir</string>
+    <string name="shader_styles_city_description">Camın ötesinde, bulanık bir gece şehri</string>
+    <string name="shader_styles_record_name">Plak</string>
+    <string name="shader_styles_record_description">Lambanın altında dönen bir plak</string>
+    <string name="shader_styles_eclipse_name">Tutulma</string>
+    <string name="shader_styles_eclipse_description">Ayın ardındaki güneş ve kenarında parlayan bir ışık tanesi</string>
+    <string name="shader_styles_gravity_name">Yerçekimi</string>
+    <string name="shader_styles_gravity_description">Bir kara delik ve çevresinde bükülen ışık</string>
+    <string name="shader_styles_orbit_name">Yörünge</string>
+    <string name="shader_styles_orbit_description">Yörüngeden şafak, dünyanın gece yüzündeki ışıkların üzerinde</string>
+    <string name="shader_styles_tide_name">Gelgit</string>
+    <string name="shader_styles_tide_description">Gece kıyıya gelen deniz, kırıldığı yerde parlıyor</string>
+    <string name="shader_styles_lanterns_name">Fenerler</string>
+    <string name="shader_styles_lanterns_description">Gölün üzerine salınan kağıt fenerler</string>
+    <string name="shader_styles_snow_name">Kar</string>
+    <string name="shader_styles_snow_description">Yağan karda sokak lambalarıyla dizili bir yol</string>
+    <string name="shader_styles_local_description">Bu TV\'nin ekran koruyucu klasöründen</string>
+    <string name="shader_styles_local_origin">Bu TV</string>
+</resources>

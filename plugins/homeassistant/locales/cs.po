@@ -1,0 +1,2005 @@
+# Lounge, homeassistant: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."
+msgstr "Home Assistant nepřijal přístupový token. Zkontrolujte ho v nastavení pluginu, nebo vytvořte nový."
+
+#: src/lib.rs
+msgid "Home Assistant no longer accepts this TV's sign-in. Refresh the plugin to sign in again."
+msgstr "Home Assistant už nepřijímá přihlášení této televize. Obnovte plugin a přihlaste se znovu."
+
+#: src/lib.rs
+msgid "Sign in to Home Assistant on your phone: scan the code on the plugin's page, or tap the link in the phone companion."
+msgstr "Přihlaste se do Home Assistantu v telefonu: naskenujte kód na stránce pluginu, nebo klepněte na odkaz v aplikaci Lounge v telefonu."
+
+#: src/lib.rs
+msgid "Sign in there as you do in Home Assistant. This TV carries on by itself."
+msgstr "Přihlaste se tam jako obvykle do Home Assistantu. Televize pak pokračuje sama."
+
+#: src/lib.rs
+msgid "To sign in on your phone, turn on Phone companion in Lounge's settings. Or paste an access token in this plugin's settings."
+msgstr "Chcete-li se přihlásit v telefonu, zapněte v nastavení aplikace Lounge položku Lounge v telefonu. Nebo vložte přístupový token do nastavení tohoto pluginu."
+
+#: src/lib.rs
+msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant."
+msgstr "Home Assistant tuto televizi po příliš mnoha odmítnutých přihlášeních zablokoval. Odeberte tam adresu televize ze souboru ip_bans.yaml a restartujte Home Assistant."
+
+#: src/lib.rs
+msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."
+msgstr "Home Assistant tomuto přístupovému tokenu dovoluje domácnost jen číst, ne ovládat. V nastavení pluginu použijte token správce."
+
+#: src/lib.rs
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
+msgstr "Seznam zařízení Home Assistantu je větší než 8 MB, které plugin smí přečíst, takže tak velkou domácnost tento plugin zatím neumí zobrazit."
+
+#: src/lib.rs
+msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
+msgstr "Štítky vyžadují Home Assistant 2024.4 nebo novější. Smažte štítek v nastavení pluginu, nebo Home Assistant aktualizujte."
+
+#: src/lib.rs
+msgid "Home Assistant lets only an administrator's access token read labels. Clear the label in the plugin's settings, or use an administrator's token."
+msgstr "Home Assistant dovoluje číst štítky jen přístupovému tokenu správce. Smažte štítek v nastavení pluginu, nebo použijte token správce."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Tato dlaždice je zastaralá. Obnovte plugin a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Home Assistant has no label called {label}. Check the label in the plugin's settings."
+msgstr "Home Assistant nemá štítek s názvem {label}. Zkontrolujte štítek v nastavení pluginu."
+
+#: src/lib.rs
+msgid "Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it."
+msgstr "Home Assistant na adrese {address} nemůže vypsat svá zařízení, protože jedno z nich hlásí něco, co nejde odeslat. Najděte to zařízení v protokolu Home Assistantu, nebo se připojte jako správce, který ho dokáže obejít."
+
+#: src/lib.rs
+msgid "Home Assistant at {address} is still starting. The tiles come back by themselves in a minute."
+msgstr "Home Assistant na adrese {address} se ještě spouští. Dlaždice se samy vrátí do minuty."
+
+#: src/lib.rs
+msgid "Home Assistant no longer has {name}. If it was renamed there, its tile catches up in a few minutes."
+msgstr "Home Assistant už {name} nemá. Pokud se tam přejmenovalo, dlaždice se za pár minut aktualizuje."
+
+#: src/lib.rs
+msgid "Home Assistant can't reach {name}. Check its power and connection, then try again."
+msgstr "Home Assistant se nemůže spojit s {name}. Zkontrolujte napájení a připojení a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Home Assistant turned that down for {name}. Check the device in Home Assistant."
+msgstr "Home Assistant to pro {name} odmítl. Zkontrolujte zařízení v Home Assistantu."
+
+#: src/lib.rs
+msgid "Home Assistant couldn't get {name} to do that. Check the device there, then try again."
+msgstr "Home Assistant nedokázal provést s {name} tuto akci. Zkontrolujte tam zařízení a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Home Assistant is still working on {name}. Look at its tile in a moment."
+msgstr "Home Assistant s {name} ještě pracuje. Za chvíli se podívejte na jeho dlaždici."
+
+#: src/lib.rs
+msgid "Lights, scenes, blinds, heating, locks and cameras from Home Assistant, starting with the room this TV is in."
+msgstr "Světla, scény, žaluzie, topení, zámky a kamery z Home Assistantu, počínaje místností, kde stojí tato televize."
+
+#: src/lib.rs
+msgid "This room"
+msgstr "Tato místnost"
+
+#: src/lib.rs
+msgid "Rooms"
+msgstr "Místnosti"
+
+#: src/lib.rs
+msgid "Scenes"
+msgstr "Scény"
+
+#: src/lib.rs
+msgid "Cameras"
+msgstr "Kamery"
+
+#: src/lib.rs
+msgid "Around the home"
+msgstr "Po domě"
+
+#: src/lib.rs
+msgid "Home Assistant address"
+msgstr "Adresa Home Assistantu"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:8123 or http://homeassistant.local:8123."
+msgstr "Například http://192.168.0.20:8123 nebo http://homeassistant.local:8123."
+
+#: src/lib.rs
+msgid "Access token"
+msgstr "Přístupový token"
+
+#: src/lib.rs
+msgid "Leave it empty to sign in on your phone. Or make a long-lived access token in an administrator's Home Assistant profile, under Security, and paste it here."
+msgstr "Pokud se chcete přihlásit v telefonu, nechte pole prázdné. Nebo vytvořte dlouhodobý přístupový token v profilu správce v Home Assistantu v části Zabezpečení a vložte ho sem."
+
+#: src/lib.rs
+msgid "Label"
+msgstr "Štítek"
+
+#: src/lib.rs
+msgid "Shows only what carries this label in Home Assistant, on an entity, a device or a whole area. Left empty, everything shows."
+msgstr "Zobrazí jen to, co v Home Assistantu nese tento štítek, ať jde o entitu, zařízení nebo celou oblast. Pokud pole necháte prázdné, zobrazí se vše."
+
+#: src/lib.rs
+msgid "Scripts"
+msgstr "Skripty"
+
+#: src/lib.rs
+msgid "Adds scripts to the Scenes row. Leave it off when most of yours are parts of automations."
+msgstr "Přidá skripty do řady Scény. Nechte vypnuté, pokud je většina vašich skriptů součástí automatizací."
+
+#: src/lib.rs
+msgid "Home Assistant was given nothing to answer."
+msgstr "Home Assistant nedostal nic, na co by odpověděl."
+
+#: src/lib.rs
+msgid "Home Assistant took too long to answer. Try again in a moment."
+msgstr "Home Assistant odpovídal příliš dlouho. Zkuste to za chvíli znovu."
+
+#: src/lib.rs
+msgid "This Home Assistant has no assistant to ask. Add Assist there, under Settings, Voice assistants."
+msgstr "Tento Home Assistant nemá žádného asistenta, kterého by šlo se ptát. Přidejte tam Assist v části Nastavení, Hlasoví asistenti."
+
+#: src/lib.rs
+msgid "In Home Assistant"
+msgstr "V Home Assistantu"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Používá se"
+
+#: src/lib.rs
+msgid "Assistant"
+msgstr "Asistent"
+
+#: src/lib.rs
+msgid "Answers come from {assistant}"
+msgstr "Odpovídá {assistant}"
+
+#: src/lib.rs
+msgid "These are the conversation agents set up in Home Assistant. Each answers by its own rules and switches what Home Assistant lets it."
+msgstr "Toto jsou konverzační agenti nastavení v Home Assistantu. Každý odpovídá podle vlastních pravidel a ovládá to, co mu Home Assistant dovolí."
+
+#: src/lib.rs
+msgid "{assistant} answers now."
+msgstr "Teď odpovídá {assistant}."
+
+#: src/lib.rs
+msgid "This TV has no room"
+msgstr "Televize nemá přiřazenou místnost"
+
+#: src/lib.rs
+msgid "This TV is in {room}"
+msgstr "Televize je v místnosti {room}"
+
+#: src/lib.rs
+msgid "Only {n} room can have its own row on the home screen. Turn it off first."
+msgid_plural "Only {n} rooms can have their own row on the home screen. Turn one of them off first."
+msgstr[0] "Vlastní řadu na domovské obrazovce může mít jen {n} místnost. Nejdřív ji vypněte."
+msgstr[1] "Vlastní řadu na domovské obrazovce mohou mít jen {n} místnosti. Nejdřív jednu z nich vypněte."
+msgstr[2] "Vlastní řadu na domovské obrazovce může mít jen {n} místností. Nejdřív jednu z nich vypněte."
+
+#: src/lib.rs
+msgid "{room} has its own row on the home screen"
+msgstr "Místnost {room} má vlastní řadu na domovské obrazovce"
+
+#: src/lib.rs
+msgid "{room} has no row of its own"
+msgstr "Místnost {room} nemá vlastní řadu"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Home Assistant address"
+msgstr "adresa Home Assistantu"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "access token"
+msgstr "přístupový token"
+
+#: src/lib.rs
+msgid "Home Assistant is still working on the lights. Look at its tile in a moment."
+msgstr "Home Assistant se světly ještě pracuje. Za chvíli se podívejte na jejich dlaždici."
+
+#: src/lib.rs
+msgid "Home Assistant turned that down for the lights. Check the device in Home Assistant."
+msgstr "Home Assistant to pro světla odmítl. Zkontrolujte zařízení v Home Assistantu."
+
+#: src/lib.rs
+msgid "Home Assistant couldn't get the lights to do that. Check the device there, then try again."
+msgstr "Home Assistant nedokázal se světly provést tuto akci. Zkontrolujte tam zařízení a zkuste to znovu."
+
+#: src/lib.rs
+msgid "Scene"
+msgstr "Scéna"
+
+#: src/lib.rs
+msgid "Script"
+msgstr "Skript"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Light"
+msgstr "Světlo"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Blind"
+msgstr "Žaluzie"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Thermostat"
+msgstr "Termostat"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Fan"
+msgstr "Ventilátor"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Speaker"
+msgstr "Reproduktor"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Switch"
+msgstr "Vypínač"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Lock"
+msgstr "Zámek"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Vacuum"
+msgstr "Vysavač"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Humidifier"
+msgstr "Zvlhčovač"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Water heater"
+msgstr "Ohřívač vody"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Alarm"
+msgstr "Alarm"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Camera"
+msgstr "Kamera"
+
+#: src/lib.rs
+msgid "Person"
+msgstr "Osoba"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Počasí"
+
+#: src/lib.rs
+msgctxt "device"
+msgid "Sensor"
+msgstr "Senzor"
+
+#: src/lib.rs
+msgid "Lights"
+msgstr "Světla"
+
+#: src/lib.rs
+msgid "Blinds and doors"
+msgstr "Žaluzie a dveře"
+
+#: src/lib.rs
+msgid "Climate"
+msgstr "Klima"
+
+#: src/lib.rs
+msgid "Fans"
+msgstr "Ventilátory"
+
+#: src/lib.rs
+msgid "Speakers and TVs"
+msgstr "Reproduktory a televize"
+
+#: src/lib.rs
+msgid "Switches"
+msgstr "Vypínače"
+
+#: src/lib.rs
+msgid "Locks"
+msgstr "Zámky"
+
+#: src/lib.rs
+msgid "Vacuums"
+msgstr "Vysavače"
+
+#: src/lib.rs
+msgid "Alarm"
+msgstr "Alarm"
+
+#: src/lib.rs
+msgid "Sensors"
+msgstr "Senzory"
+
+#: src/lib.rs
+msgid "Lights off"
+msgstr "Zhasnuto"
+
+#: src/lib.rs
+msgid "{n} light on"
+msgid_plural "{n} lights on"
+msgstr[0] "Svítí {n} světlo"
+msgstr[1] "Svítí {n} světla"
+msgstr[2] "Svítí {n} světel"
+
+#. {lights} says how many lights are on, as in "2 lights on", and {temperature} how warm the room is, as in 21°.
+#: src/lib.rs
+msgid "{lights}, {temperature}"
+msgstr "{lights}, {temperature}"
+
+#: src/lib.rs
+msgid "{n} device"
+msgid_plural "{n} devices"
+msgstr[0] "{n} zařízení"
+msgstr[1] "{n} zařízení"
+msgstr[2] "{n} zařízení"
+
+#: src/lib.rs
+msgid "TV"
+msgstr "Televize"
+
+#. {share} is a whole number, as in 60%.
+#: src/lib.rs
+msgid "{share}%"
+msgstr "{share} %"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} minute"
+msgid_plural "For {n} minutes"
+msgstr[0] "Už {n} minutu"
+msgstr[1] "Už {n} minuty"
+msgstr[2] "Už {n} minut"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} hour"
+msgid_plural "For {n} hours"
+msgstr[0] "Už {n} hodinu"
+msgstr[1] "Už {n} hodiny"
+msgstr[2] "Už {n} hodin"
+
+#. how long a door has been open or a lock unlocked.
+#: src/lib.rs
+msgid "For {n} day"
+msgid_plural "For {n} days"
+msgstr[0] "Už {n} den"
+msgstr[1] "Už {n} dny"
+msgstr[2] "Už {n} dní"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "on"
+msgstr "zapnuto"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "On"
+msgstr "Zapnuto"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "off"
+msgstr "vypnuto"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unknown"
+msgstr "neznámý"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Neznámý"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "open"
+msgstr "otevřeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Open"
+msgstr "Otevřeno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "closed"
+msgstr "zavřeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Closed"
+msgstr "Zavřeno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "opening"
+msgstr "otevírání"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Opening"
+msgstr "Otevírání"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "closing"
+msgstr "zavírání"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Closing"
+msgstr "Zavírání"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "locked"
+msgstr "zamčeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Locked"
+msgstr "Zamčeno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unlocked"
+msgstr "odemčeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unlocked"
+msgstr "Odemčeno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "locking"
+msgstr "zamykání"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Locking"
+msgstr "Zamykání"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "unlocking"
+msgstr "odemykání"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Unlocking"
+msgstr "Odemykání"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "jammed"
+msgstr "zaseknuto"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Jammed"
+msgstr "Zaseknuto"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "playing"
+msgstr "přehrává"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Playing"
+msgstr "Přehrává"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "paused"
+msgstr "pozastaveno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Paused"
+msgstr "Pozastaveno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "idle"
+msgstr "nečinný"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Idle"
+msgstr "Nečinný"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "standby"
+msgstr "pohotovostní režim"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Standby"
+msgstr "Pohotovostní režim"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "buffering"
+msgstr "načítání"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Buffering"
+msgstr "Načítání"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "cleaning"
+msgstr "uklízí"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Cleaning"
+msgstr "Uklízí"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "docked"
+msgstr "v doku"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Docked"
+msgstr "V doku"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "disarmed"
+msgstr "nezabezpečeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Disarmed"
+msgstr "Nezabezpečeno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "arming"
+msgstr "zabezpečování"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Arming"
+msgstr "Zabezpečování"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "disarming"
+msgstr "odbezpečování"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Disarming"
+msgstr "Odbezpečování"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "triggered"
+msgstr "spuštěno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Triggered"
+msgstr "Spuštěno"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "recording"
+msgstr "nahrává"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Recording"
+msgstr "Nahrává"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "streaming"
+msgstr "streamuje"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Streaming"
+msgstr "Streamuje"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat"
+msgstr "topení"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat"
+msgstr "Topení"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "cool"
+msgstr "chlazení"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Cool"
+msgstr "Chlazení"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat and cool"
+msgstr "topení a chlazení"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat and cool"
+msgstr "Topení a chlazení"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "auto"
+msgstr "automatika"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Auto"
+msgstr "Automatika"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "dry"
+msgstr "vysoušení"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Dry"
+msgstr "Vysoušení"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "fan only"
+msgstr "pouze ventilátor"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Fan only"
+msgstr "Pouze ventilátor"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "none"
+msgstr "žádný"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "None"
+msgstr "Žádný"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "eco"
+msgstr "eco"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Eco"
+msgstr "Eco"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "away"
+msgstr "pryč"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Away"
+msgstr "Pryč"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "boost"
+msgstr "turbo"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Boost"
+msgstr "Turbo"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "comfort"
+msgstr "komfort"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Comfort"
+msgstr "Komfort"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "home"
+msgstr "doma"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Home"
+msgstr "Doma"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "sleep"
+msgstr "spánek"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Sleep"
+msgstr "Spánek"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "activity"
+msgstr "aktivita"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Activity"
+msgstr "Aktivita"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "low"
+msgstr "nízký"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Low"
+msgstr "Nízký"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "medium"
+msgstr "střední"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Medium"
+msgstr "Střední"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "high"
+msgstr "vysoký"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "High"
+msgstr "Vysoký"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "top"
+msgstr "nahoře"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Top"
+msgstr "Nahoře"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "middle"
+msgstr "uprostřed"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Middle"
+msgstr "Uprostřed"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "focus"
+msgstr "soustředěný"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Focus"
+msgstr "Soustředěný"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "diffuse"
+msgstr "rozptýlený"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Diffuse"
+msgstr "Rozptýlený"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "electric"
+msgstr "elektrický"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Electric"
+msgstr "Elektrický"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "performance"
+msgstr "výkon"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Performance"
+msgstr "Výkon"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "high demand"
+msgstr "vysoká spotřeba"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "High demand"
+msgstr "Vysoká spotřeba"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "heat pump"
+msgstr "tepelné čerpadlo"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Heat pump"
+msgstr "Tepelné čerpadlo"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "gas"
+msgstr "plyn"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Gas"
+msgstr "Plyn"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "normal"
+msgstr "normální"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Normal"
+msgstr "Normální"
+
+#: src/lib.rs
+msgctxt "mode, after a comma"
+msgid "baby"
+msgstr "dítě"
+
+#: src/lib.rs
+msgctxt "mode"
+msgid "Baby"
+msgstr "Dítě"
+
+#. two names in a list, as in "Kitchen, Hall, Office".
+#: src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "not responding"
+msgstr "nereaguje"
+
+#: src/lib.rs
+msgid "Not responding"
+msgstr "Nereaguje"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "on, {mode}"
+msgstr "zapnuto, {mode}"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/lib.rs
+msgid "On, {mode}"
+msgstr "Zapnuto, {mode}"
+
+#. how far a blind is open, as in "40% open".
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{position} open"
+msgstr "otevřeno na {position}"
+
+#. how far a blind is open, as in "40% open".
+#: src/lib.rs
+msgid "{position} open"
+msgstr "Otevřeno na {position}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "playing, {title}"
+msgstr "přehrává {title}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/lib.rs
+msgid "Playing, {title}"
+msgstr "Přehrává {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "paused, {title}"
+msgstr "pozastaveno, {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/lib.rs
+msgid "Paused, {title}"
+msgstr "Pozastaveno, {title}"
+
+#. a robot vacuum on its way back to its dock.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "going home"
+msgstr "vrací se do doku"
+
+#. a robot vacuum on its way back to its dock.
+#: src/lib.rs
+msgid "Going home"
+msgstr "Vrací se do doku"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "needs attention"
+msgstr "vyžaduje pozornost"
+
+#: src/lib.rs
+msgid "Needs attention"
+msgstr "Vyžaduje pozornost"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "scene"
+msgstr "scéna"
+
+#. a script that is running now.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "running"
+msgstr "běží"
+
+#. a script that is running now.
+#: src/lib.rs
+msgid "Running"
+msgstr "Běží"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "script"
+msgstr "skript"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, home"
+msgstr "zabezpečeno doma"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/lib.rs
+msgid "Armed, home"
+msgstr "Zabezpečeno doma"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, away"
+msgstr "zabezpečeno mimo domov"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/lib.rs
+msgid "Armed, away"
+msgstr "Zabezpečeno mimo domov"
+
+#. an alarm armed in its mode for the night.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, night"
+msgstr "zabezpečeno na noc"
+
+#. an alarm armed in its mode for the night.
+#: src/lib.rs
+msgid "Armed, night"
+msgstr "Zabezpečeno na noc"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "armed, vacation"
+msgstr "zabezpečeno na dovolenou"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/lib.rs
+msgid "Armed, vacation"
+msgstr "Zabezpečeno na dovolenou"
+
+#: src/lib.rs
+msgctxt "state, after a comma"
+msgid "armed"
+msgstr "zabezpečeno"
+
+#: src/lib.rs
+msgctxt "state"
+msgid "Armed"
+msgstr "Zabezpečeno"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "entry delay"
+msgstr "zpoždění při příchodu"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/lib.rs
+msgid "Entry delay"
+msgstr "Zpoždění při příchodu"
+
+#: src/lib.rs
+msgctxt "presence, after a comma"
+msgid "home"
+msgstr "doma"
+
+#: src/lib.rs
+msgctxt "presence"
+msgid "Home"
+msgstr "Doma"
+
+#: src/lib.rs
+msgctxt "presence, after a comma"
+msgid "away"
+msgstr "pryč"
+
+#: src/lib.rs
+msgctxt "presence"
+msgid "Away"
+msgstr "Pryč"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "on, {level}"
+msgstr "zapnuto, {level}"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/lib.rs
+msgid "On, {level}"
+msgstr "Zapnuto, {level}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, set to {target}"
+msgstr "{now}, nastaveno na {target}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/lib.rs
+msgid "{now}, set to {target}"
+msgstr "{now}, nastaveno na {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "set to {target}"
+msgstr "nastaveno na {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/lib.rs
+msgid "Set to {target}"
+msgstr "Nastaveno na {target}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "off, {now}"
+msgstr "vypnuto, {now}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/lib.rs
+msgid "Off, {now}"
+msgstr "Vypnuto, {now}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low} až {high}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/lib.rs
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low} až {high}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, heating to {target}"
+msgstr "{now}, topí na {target}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/lib.rs
+msgid "{now}, heating to {target}"
+msgstr "{now}, topí na {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{now}, cooling to {target}"
+msgstr "{now}, chladí na {target}"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/lib.rs
+msgid "{now}, cooling to {target}"
+msgstr "{now}, chladí na {target}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "{low} to {high}"
+msgstr "{low} až {high}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/lib.rs
+msgid "{low} to {high}"
+msgstr "{low} až {high}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "heating to {target}"
+msgstr "topí na {target}"
+
+#: src/lib.rs
+msgid "Heating to {target}"
+msgstr "Topí na {target}"
+
+#: src/lib.rs
+msgctxt "after a comma"
+msgid "cooling to {target}"
+msgstr "chladí na {target}"
+
+#: src/lib.rs
+msgid "Cooling to {target}"
+msgstr "Chladí na {target}"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Jasno"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Zataženo"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Mlha"
+
+#: src/lib.rs
+msgid "Hail"
+msgstr "Krupobití"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Bouřka"
+
+#: src/lib.rs
+msgid "Thunder and rain"
+msgstr "Bouřka s deštěm"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Polojasno"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Liják"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Déšť"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Sněžení"
+
+#: src/lib.rs
+msgid "Sleet"
+msgstr "Déšť se sněhem"
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Slunečno"
+
+#: src/lib.rs
+msgid "Windy"
+msgstr "Větrno"
+
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/lib.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Domácnost"
+
+#: src/lib.rs
+msgid "Other rooms"
+msgstr "Ostatní místnosti"
+
+#: src/lib.rs
+msgid "Whole room"
+msgstr "Celá místnost"
+
+#: src/lib.rs
+msgid "Choose this room"
+msgstr "Vybrat tuto místnost"
+
+#: src/lib.rs
+msgid "See its lights here"
+msgstr "Zde uvidíte její světla"
+
+#: src/lib.rs
+msgid "No rooms shown"
+msgstr "Žádné místnosti k zobrazení"
+
+#: src/lib.rs
+msgid "Needs an admin token"
+msgstr "Vyžaduje token správce"
+
+#: src/lib.rs
+msgid "No rooms yet"
+msgstr "Zatím žádné místnosti"
+
+#: src/lib.rs
+msgid "Areas show as rooms"
+msgstr "Oblasti se zobrazují jako místnosti"
+
+#: src/lib.rs
+msgid "Not in a room"
+msgstr "Není v žádné místnosti"
+
+#: src/lib.rs
+msgid "Gas detected"
+msgstr "Zjištěn plyn"
+
+#. CO is carbon monoxide.
+#: src/lib.rs
+msgid "CO detected"
+msgstr "Zjištěn CO"
+
+#: src/lib.rs
+msgid "Smoke detected"
+msgstr "Zjištěn kouř"
+
+#: src/lib.rs
+msgid "Water leak"
+msgstr "Únik vody"
+
+#. every lock in the home is locked.
+#: src/lib.rs
+msgid "All locked"
+msgstr "Vše zamčeno"
+
+#. every lock in the home is locked.
+#: src/lib.rs
+msgid "{n} lock"
+msgid_plural "{n} locks"
+msgstr[0] "{n} zámek"
+msgstr[1] "{n} zámky"
+msgstr[2] "{n} zámků"
+
+#: src/lib.rs
+msgid "{n} lock unlocked"
+msgid_plural "{n} locks unlocked"
+msgstr[0] "{n} odemčený zámek"
+msgstr[1] "{n} odemčené zámky"
+msgstr[2] "{n} odemčených zámků"
+
+#. every door and window in the home is closed.
+#: src/lib.rs
+msgid "All closed"
+msgstr "Vše zavřeno"
+
+#. every door and window in the home is closed.
+#: src/lib.rs
+msgid "{n} door or window"
+msgid_plural "{n} doors and windows"
+msgstr[0] "{n} dveře nebo okno"
+msgstr[1] "{n} dveře a okna"
+msgstr[2] "{n} dveří a oken"
+
+#. {name} is a door, a window or a lock that stands open.
+#: src/lib.rs
+msgid "{name} open"
+msgstr "{name}: otevřeno"
+
+#. how many doors and windows stand open.
+#: src/lib.rs
+msgid "{n} left open"
+msgid_plural "{n} left open"
+msgstr[0] "{n} otevřené"
+msgstr[1] "{n} otevřené"
+msgstr[2] "{n} otevřených"
+
+#. {name} is what a battery is in and {level} how full it is, such as 9%.
+#: src/lib.rs
+msgid "{name}, {level}"
+msgstr "{name}, {level}"
+
+#: src/lib.rs
+msgid "Battery low"
+msgstr "Slabá baterie"
+
+#: src/lib.rs
+msgid "{n} battery low"
+msgid_plural "{n} batteries low"
+msgstr[0] "{n} slabá baterie"
+msgstr[1] "{n} slabé baterie"
+msgstr[2] "{n} slabých baterií"
+
+#. {name} is a person who is out.
+#: src/lib.rs
+msgid "{name} away"
+msgstr "{name} je pryč"
+
+#. {first} and {second} are two people who are out.
+#: src/lib.rs
+msgid "{first} and {second} away"
+msgstr "{first} a {second} jsou pryč"
+
+#. how many people are out.
+#: src/lib.rs
+msgid "{n} away"
+msgid_plural "{n} away"
+msgstr[0] "Pryč je {n}"
+msgstr[1] "Pryč jsou {n}"
+msgstr[2] "Pryč je {n}"
+
+#: src/lib.rs
+msgid "Nobody home"
+msgstr "Nikdo doma"
+
+#. {name} is a person who is at home.
+#: src/lib.rs
+msgid "{name} home"
+msgstr "{name} je doma"
+
+#. {first} and {second} are two people who are at home.
+#: src/lib.rs
+msgid "{first} and {second} home"
+msgstr "{first} a {second} jsou doma"
+
+#: src/lib.rs
+msgid "{n} person home"
+msgid_plural "{n} people home"
+msgstr[0] "Doma je {n} osoba"
+msgstr[1] "Doma jsou {n} osoby"
+msgstr[2] "Doma je {n} osob"
+
+#. {reading} is a temperature with its scale, such as 12°C.
+#: src/lib.rs
+msgid "{reading} outside"
+msgstr "Venku {reading}"
+
+#. no light in the home is on.
+#: src/lib.rs
+msgctxt "state"
+msgid "All lights off"
+msgstr "Všechna světla zhasnutá"
+
+#: src/lib.rs
+msgid "{name} unlocked"
+msgstr "{name}: odemčeno"
+
+#: src/lib.rs
+msgid "{name} unlocking"
+msgstr "{name}: odemykání"
+
+#: src/lib.rs
+msgid "{name} locking"
+msgstr "{name}: zamykání"
+
+#: src/lib.rs
+msgid "{name} jammed"
+msgstr "{name}: zaseknuto"
+
+#: src/lib.rs
+msgid "{name} opening"
+msgstr "{name}: otevírání"
+
+#. {name} is a lock and {state} how it stands, in a word this plugin has no wording for.
+#: src/lib.rs
+msgid "{name} {state}"
+msgstr "{name}: {state}"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Candlelight"
+msgstr "Světlo svíčky"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Warm"
+msgstr "Teplá bílá"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Neutral"
+msgstr "Neutrální bílá"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Cool"
+msgstr "Studená bílá"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Daylight"
+msgstr "Denní světlo"
+
+#: src/lib.rs
+msgid "Red"
+msgstr "Červená"
+
+#: src/lib.rs
+msgid "Orange"
+msgstr "Oranžová"
+
+#: src/lib.rs
+msgid "Yellow"
+msgstr "Žlutá"
+
+#: src/lib.rs
+msgid "Green"
+msgstr "Zelená"
+
+#: src/lib.rs
+msgid "Turquoise"
+msgstr "Tyrkysová"
+
+#: src/lib.rs
+msgid "Sky blue"
+msgstr "Blankytná"
+
+#: src/lib.rs
+msgid "Blue"
+msgstr "Modrá"
+
+#: src/lib.rs
+msgid "Purple"
+msgstr "Fialová"
+
+#: src/lib.rs
+msgid "Pink"
+msgstr "Růžová"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/lib.rs
+msgctxt "a setting's switch"
+msgid "On"
+msgstr "Zapnuto"
+
+#. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
+#: src/lib.rs
+msgctxt "a setting's switch"
+msgid "Off"
+msgstr "Vypnuto"
+
+#: src/lib.rs
+msgid "Needs its code, so use it in Home Assistant"
+msgstr "Vyžaduje kód, ovládejte v Home Assistantu"
+
+#: src/lib.rs
+msgid "Yes, unlock {name}"
+msgstr "Ano, odemknout {name}"
+
+#: src/lib.rs
+msgid "This TV"
+msgstr "Tato televize"
+
+#: src/lib.rs
+msgid "None of these"
+msgstr "Žádná z nich"
+
+#: src/lib.rs
+msgid "Home Assistant has no areas yet. Add some there and they show here as rooms."
+msgstr "Home Assistant zatím nemá žádné oblasti. Přidejte je tam a zobrazí se tady jako místnosti."
+
+#: src/lib.rs
+msgid "The first row of the home screen shows this room's lights and scenes."
+msgstr "První řada domovské obrazovky ukazuje světla a scény této místnosti."
+
+#: src/lib.rs
+msgid "This TV's room"
+msgstr "Místnost televize"
+
+#: src/lib.rs
+msgid "Choose the room this TV is in"
+msgstr "Vyberte místnost, kde je televize"
+
+#. how many of a room's lights are on, beside "All lights".
+#: src/lib.rs
+msgid "{n} on"
+msgid_plural "{n} on"
+msgstr[0] "Svítí {n}"
+msgstr[1] "Svítí {n}"
+msgstr[2] "Svítí {n}"
+
+#: src/lib.rs
+msgid "All lights"
+msgstr "Všechna světla"
+
+#. the heading over a room's lesser switches.
+#: src/lib.rs
+msgid "More"
+msgstr "Další"
+
+#: src/lib.rs
+msgid "This TV is in this room"
+msgstr "Televize je v této místnosti"
+
+#. a switch in a room's sheet that gives the room a row of its own on the home screen.
+#: src/lib.rs
+msgid "Its own row on the home screen"
+msgstr "Vlastní řada na domovské obrazovce"
+
+#: src/lib.rs
+msgid "Give these an area in Home Assistant and they move to its room."
+msgstr "Přiřaďte jim v Home Assistantu oblast a přesunou se do její místnosti."
+
+#. a button that turns off every light that is on.
+#: src/lib.rs
+msgctxt "button"
+msgid "All lights off"
+msgstr "Zhasnout všechna světla"
+
+#: src/lib.rs
+msgid "Yes, turn off {n} light"
+msgid_plural "Yes, turn off {n} lights"
+msgstr[0] "Ano, vypnout {n} světlo"
+msgstr[1] "Ano, vypnout {n} světla"
+msgstr[2] "Ano, vypnout {n} světel"
+
+#: src/lib.rs
+msgid "All lights are off"
+msgstr "Všechna světla jsou zhasnutá"
+
+#: src/lib.rs
+msgid "{n} light"
+msgid_plural "{n} lights"
+msgstr[0] "{n} světlo"
+msgstr[1] "{n} světla"
+msgstr[2] "{n} světel"
+
+#. ends "3 lights in 2 rooms".
+#: src/lib.rs
+msgid "in {n} room"
+msgid_plural "in {n} rooms"
+msgstr[0] "v {n} místnosti"
+msgstr[1] "v {n} místnostech"
+msgstr[2] "v {n} místnostech"
+
+#. {spread} is the rest of the line, such as "in 2 rooms".
+#: src/lib.rs
+msgid "{n} light {spread}"
+msgid_plural "{n} lights {spread}"
+msgstr[0] "{n} světlo {spread}"
+msgstr[1] "{n} světla {spread}"
+msgstr[2] "{n} světel {spread}"
+
+#. the title of the list of lights that are on.
+#: src/lib.rs
+msgid "Lights on"
+msgstr "Rozsvícená světla"
+
+#: src/lib.rs
+msgid "Doors and windows"
+msgstr "Dveře a okna"
+
+#: src/lib.rs
+msgid "Who is home"
+msgstr "Kdo je doma"
+
+#: src/lib.rs
+msgid "Batteries"
+msgstr "Baterie"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/lib.rs
+msgid "Source"
+msgstr "Zdroj"
+
+#. the row that turns a device on or off.
+#: src/lib.rs
+msgctxt "on or off"
+msgid "Power"
+msgstr "Napájení"
+
+#: src/lib.rs
+msgid "Mode"
+msgstr "Režim"
+
+#: src/lib.rs
+msgid "Check its power and connection"
+msgstr "Zkontrolujte napájení a připojení"
+
+#: src/lib.rs
+msgid "Brightness"
+msgstr "Jas"
+
+#. how warm a lamp's white light is.
+#: src/lib.rs
+msgid "Warmth"
+msgstr "Teplota barvy"
+
+#: src/lib.rs
+msgid "Colour"
+msgstr "Barva"
+
+#: src/lib.rs
+msgid "In this group"
+msgstr "V této skupině"
+
+#: src/lib.rs
+msgid "Speed"
+msgstr "Rychlost"
+
+#. whether a fan turns from side to side.
+#: src/lib.rs
+msgid "Oscillate"
+msgstr "Oscilace"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Stop"
+msgstr "Zastavit"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/lib.rs
+msgid "Yes, open {name}"
+msgstr "Ano, otevřít {name}"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Close"
+msgstr "Zavřít"
+
+#: src/lib.rs
+msgid "Yes, close {name}"
+msgstr "Ano, zavřít {name}"
+
+#. shown before a garage door or a gate is moved.
+#: src/lib.rs
+msgid "Check that nothing is in its way first."
+msgstr "Nejdřív zkontrolujte, že nic nestojí v cestě."
+
+#. how far a blind is open.
+#: src/lib.rs
+msgid "Position"
+msgstr "Poloha"
+
+#. the angle of a blind's slats.
+#: src/lib.rs
+msgid "Tilt"
+msgstr "Naklopení"
+
+#: src/lib.rs
+msgid "Needs its code, so unlock it in Home Assistant"
+msgstr "Vyžaduje kód, odemkněte v Home Assistantu"
+
+#: src/lib.rs
+msgid "Needs its code, so lock it in Home Assistant"
+msgstr "Vyžaduje kód, zamkněte v Home Assistantu"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Lock"
+msgstr "Zamknout"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Unlock"
+msgstr "Odemknout"
+
+#. how warm and how humid it is now, as in "21°, 45%".
+#: src/lib.rs
+msgid "{temperature}, {humidity}"
+msgstr "{temperature}, {humidity}"
+
+#. the row that shows the reading as it is now.
+#: src/lib.rs
+msgid "Now"
+msgstr "Nyní"
+
+#. the temperature below which the heating comes on.
+#: src/lib.rs
+msgid "Heat to"
+msgstr "Topit na"
+
+#. the temperature above which the cooling comes on.
+#: src/lib.rs
+msgid "Cool to"
+msgstr "Chladit na"
+
+#: src/lib.rs
+msgid "Temperature"
+msgstr "Teplota"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/lib.rs
+msgid "Preset"
+msgstr "Předvolba"
+
+#. how hard a thermostat's own fan blows.
+#: src/lib.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "Ventilátor"
+
+#. a water heater's setting for when nobody is home.
+#: src/lib.rs
+msgid "Away mode"
+msgstr "Režim nepřítomnosti"
+
+#: src/lib.rs
+msgid "Humidity"
+msgstr "Vlhkost"
+
+#: src/lib.rs
+msgid "Turn on"
+msgstr "Zapnout"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Pause"
+msgstr "Pozastavit"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Play"
+msgstr "Přehrát"
+
+#: src/lib.rs
+msgid "Volume"
+msgstr "Hlasitost"
+
+#: src/lib.rs
+msgid "Muted"
+msgstr "Ztlumeno"
+
+#. a button that skips to the next track.
+#: src/lib.rs
+msgctxt "track"
+msgid "Next"
+msgstr "Další"
+
+#. a button that goes back to the track before.
+#: src/lib.rs
+msgctxt "track"
+msgid "Previous"
+msgstr "Předchozí"
+
+#: src/lib.rs
+msgid "Turn off"
+msgstr "Vypnout"
+
+#: src/lib.rs
+msgctxt "button"
+msgid "Start"
+msgstr "Spustit"
+
+#. a button that sends a robot vacuum back to its dock.
+#: src/lib.rs
+msgid "Send home"
+msgstr "Poslat do doku"
+
+#. a button that makes a robot vacuum sound, so it can be found.
+#: src/lib.rs
+msgid "Find it"
+msgstr "Najít"
+
+#. how hard a robot vacuum sucks.
+#: src/lib.rs
+msgctxt "suction"
+msgid "Power"
+msgstr "Sací výkon"
+
+#: src/lib.rs
+msgid "Needs its code, so arm it in Home Assistant"
+msgstr "Vyžaduje kód, zabezpečte v Home Assistantu"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm home"
+msgstr "Zabezpečit doma"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm away"
+msgstr "Zabezpečit mimo domov"
+
+#. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
+#: src/lib.rs
+msgid "Arm night"
+msgstr "Zabezpečit na noc"
+
+#: src/lib.rs
+msgid "Needs its code, so disarm it in Home Assistant"
+msgstr "Vyžaduje kód, deaktivujte v Home Assistantu"
+
+#: src/lib.rs
+msgid "Disarm"
+msgstr "Deaktivovat"
+
+#: src/lib.rs
+msgid "Yes, disarm {name}"
+msgstr "Ano, deaktivovat {name}"
+
+#. the row that says how a device stands.
+#: src/lib.rs
+msgid "State"
+msgstr "Stav"
+
+#. {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".
+#: src/lib.rs
+msgid "{room}, {state}"
+msgstr "{room}, {state}"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} locked"
+msgstr "{name}: zamčeno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} off"
+msgstr "{name}: vypnuto"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} on"
+msgstr "{name}: zapnuto"
+
+#. said once a scene has been set. {name} is the scene's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} set"
+msgstr "{name}: nastaveno"
+
+#. said once a script has been started. {name} is the script's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} started"
+msgstr "{name}: spuštěno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name}: odemčeno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} stopped"
+msgstr "{name}: zastaveno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} opening"
+msgstr "{name}: otevírání"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} closing"
+msgstr "{name}: zavírání"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} paused"
+msgstr "{name}: pozastaveno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} playing"
+msgstr "{name}: přehrává"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} cleaning"
+msgstr "{name}: uklízí"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} going home"
+msgstr "{name}: vrací se do doku"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name}: zabezpečeno"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{name} disarmed"
+msgstr "{name}: nezabezpečeno"
+
+#. said once a room's lights have been turned on. {room} is the room's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{room} lights on"
+msgstr "{room}: světla rozsvícena"
+
+#. said once a room's lights have been turned off. {room} is the room's name.
+#: src/lib.rs
+msgctxt "after a press"
+msgid "{room} lights off"
+msgstr "{room}: světla zhasnuta"
+
+#: src/lib.rs
+msgctxt "after a press"
+msgid "All lights off"
+msgstr "Všechna světla zhasnuta"
+
+#. said once the lights that were on have been turned off.
+#: src/lib.rs
+msgid "{n} light off"
+msgid_plural "{n} lights off"
+msgstr[0] "Zhasnuto {n} světlo"
+msgstr[1] "Zhasnuta {n} světla"
+msgstr[2] "Zhasnuto {n} světel"

@@ -1,0 +1,28 @@
+# Lounge, sample: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Sample library"
+msgstr "Mintakönyvtár"
+
+#: src/lib.rs
+msgid "Eighteen public-domain films with their posters, to see Lounge with something on it."
+msgstr "Tizennyolc közkincsnek számító film a plakátjával, hogy lásd, milyen a Lounge tartalommal."
+
+#: src/lib.rs
+msgid "Films in the sample library"
+msgstr "Filmek a mintakönyvtárban"
+
+#. the name of a screensaver that draws a film projector's beam.
+#: src/lib.rs
+msgid "Projector"
+msgstr "Vetítőgép"
+
+#: src/lib.rs
+msgid "Smoke in the beam, from the back row"
+msgstr "Füst a fénycsóvában, a hátsó sorból"

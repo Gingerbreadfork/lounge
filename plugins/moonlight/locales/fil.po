@@ -1,0 +1,127 @@
+# Lounge, moonlight: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Your gaming PCs and the games on them, streamed with Moonlight; a game left running comes back in Continue watching."
+msgstr "Ang iyong mga gaming PC at ang mga laro sa mga ito, ini-stream gamit ang Moonlight; bumabalik sa Ituloy ang panonood ang larong iniwang tumatakbo."
+
+#: src/lib.rs
+msgid "Games on Moonlight"
+msgstr "Mga laro sa Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs on Moonlight"
+msgstr "Mga gaming PC sa Moonlight"
+
+#: src/lib.rs
+msgid "Gaming PCs"
+msgstr "Mga gaming PC"
+
+#: src/lib.rs
+msgid "Names or addresses of the PCs running Sunshine, like gaming-pc or 192.168.0.50, each paired in Moonlight first. Separate several with spaces or commas, and add :port if Sunshine's port was changed from 47989. Pair each PC in Moonlight and open it there once, so Moonlight knows its games."
+msgstr "Mga pangalan o address ng mga PC na nagpapatakbo ng Sunshine, gaya ng gaming-pc o 192.168.0.50, na bawat isa ay naipares muna sa Moonlight. Paghiwalayin ang ilan gamit ang espasyo o kuwit, at idagdag ang :port kung binago ang port ng Sunshine mula 47989. Ipares ang bawat PC sa Moonlight at buksan ito roon nang isang beses, para malaman ng Moonlight ang mga laro nito."
+
+#: src/lib.rs
+msgid "Sunshine username"
+msgstr "Username sa Sunshine"
+
+#: src/lib.rs
+msgid "The sign-in for Sunshine's web page, which lets Lounge list each PC's games. The same one is used on every PC, and the page is at https://192.168.0.50:47990 for a PC at 192.168.0.50. Without it only the PCs are shown. Apollo's page has no sign-in a plugin can use, so an Apollo PC is shown without its games."
+msgstr "Ang pag-sign in para sa web page ng Sunshine, na nagbibigay-daan sa Lounge na ilista ang mga laro ng bawat PC. Pareho ang ginagamit sa bawat PC, at nasa https://192.168.0.50:47990 ang page para sa PC na nasa 192.168.0.50. Kung wala ito, ang mga PC lang ang ipinapakita. Walang pag-sign in ang page ng Apollo na magagamit ng plugin, kaya ipinapakita ang Apollo PC nang wala ang mga laro nito."
+
+#: src/lib.rs
+msgid "Sunshine password"
+msgstr "Password sa Sunshine"
+
+#: src/lib.rs
+msgid "Moonlight app"
+msgstr "Moonlight app"
+
+#: src/lib.rs
+msgid "The app the tiles open: com.limelight for Moonlight, com.limelight.noir for Artemis."
+msgstr "Ang app na binubuksan ng mga tile: com.limelight para sa Moonlight, com.limelight.noir para sa Artemis."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "addresses of your gaming PCs"
+msgstr "mga address ng iyong mga gaming PC"
+
+#. the setting is the one labelled "Gaming PCs".
+#: src/lib.rs
+msgid "The gaming PCs setting holds no name or address. Add one in the plugin's settings, like gaming-pc or 192.168.0.50."
+msgstr "Walang pangalan o address sa setting na Mga gaming PC. Magdagdag ng isa sa mga setting ng plugin, gaya ng gaming-pc o 192.168.0.50."
+
+#: src/lib.rs
+msgid "Sunshine refused the username or password. Check them in the plugin's settings."
+msgstr "Tinanggihan ng Sunshine ang username o password. Tingnan ang mga ito sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The PC at {address} can't be reached by that name. Use its IP address, or a name ending in .local or .lan."
+msgstr "Hindi maabot ang PC sa {address} gamit ang pangalang iyan. Gamitin ang IP address nito, o pangalang nagtatapos sa .local o .lan."
+
+#: src/lib.rs
+msgid "The PC at {address} didn't answer. Check that it is on and Sunshine is running, then try again."
+msgstr "Hindi sumagot ang PC sa {address}. Tiyaking naka-on ito at tumatakbo ang Sunshine, pagkatapos ay subukan ulit."
+
+#: src/lib.rs
+msgid "Game in progress"
+msgstr "Larong kasalukuyang nilalaro"
+
+#. {pc} is a gaming PC's name.
+#: src/lib.rs
+msgid "Running on {pc}"
+msgstr "Tumatakbo sa {pc}"
+
+#. {game} is the name of the game a PC is running.
+#: src/lib.rs
+msgid "{game} running"
+msgstr "Tumatakbo ang {game}"
+
+#: src/lib.rs
+msgid "Game running"
+msgstr "May larong tumatakbo"
+
+#: src/lib.rs
+msgid "Online, sign-in refused"
+msgstr "Online, tinanggihan ang pag-sign in"
+
+#: src/lib.rs
+msgid "Online, Apollo lists no games"
+msgstr "Online, walang nakalistang laro ang Apollo"
+
+#: src/lib.rs
+msgid "Online, web page refused this TV"
+msgstr "Online, tinanggihan ng web page ang TV na ito"
+
+#: src/lib.rs
+msgid "Online, Sunshine has no sign-in yet"
+msgstr "Online, wala pang pag-sign in ang Sunshine"
+
+#: src/lib.rs
+msgid "Online, {n} game"
+msgid_plural "Online, {n} games"
+msgstr[0] "Online, {n} laro"
+msgstr[1] "Online, {n} laro"
+
+#. a gaming PC that is on and answering.
+#: src/lib.rs
+msgid "Online"
+msgstr "Online"
+
+#: src/lib.rs
+msgid "Not reachable by this name"
+msgstr "Hindi maabot sa pangalang ito"
+
+#: src/lib.rs
+msgid "Not answering"
+msgstr "Hindi sumasagot"
+
+#. the title of a row of one gaming PC's games. {pc} is the PC's name.
+#: src/lib.rs
+msgid "Games on {pc}"
+msgstr "Mga laro sa {pc}"

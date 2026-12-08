@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Zaktualizowano Lounge do wersji %1$s. Zobacz „Co nowego” w Ustawieniach</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">Sceneria %1$s jest za ciężka dla tego telewizora, więc tło jest nieruchome</string>
+    <string name="home_screen_background_not_drawn">Nie udało się narysować scenerii %1$s, więc tło jest nieruchome</string>
+    <string name="home_screen_hidden">Ukryto we wszystkich rzędach</string>
+    <string name="home_screen_shown">Znów widoczne we wszystkich rzędach</string>
+    <string name="home_screen_source_hidden">Ukryto wszystko z %1$s. Przywrócisz w Ustawieniach, w sekcji Rzędy</string>
+    <string name="home_screen_row_hidden">Ukryto: %1$s. Przywrócisz w Ustawieniach, w sekcji Rzędy</string>
+    <string name="home_screen_row_hidden_unnamed">Ukryto rząd. Przywrócisz go w Ustawieniach, w sekcji Rzędy</string>
+    <string name="home_screen_pinned_app">Przypięto na początku Twoich aplikacji</string>
+    <string name="home_screen_unpinned_app">Odpięto od Twoich aplikacji</string>
+    <string name="home_screen_pinned_stage">Przypięto do Sceny</string>
+    <string name="home_screen_unpinned_stage">Odpięto od Sceny</string>
+    <string name="home_screen_that_channel">Ten kanał</string>
+    <string name="home_screen_error_storage_full">Pamięć telewizora jest pełna. Zwolnij trochę miejsca w ustawieniach telewizora i spróbuj ponownie.</string>
+    <string name="home_screen_error_gone">%1$s: nie ma tego już na telewizorze. Aplikacja mogła to usunąć.</string>
+    <string name="home_screen_error_nothing_opens">%1$s: nic na tym telewizorze tego nie otworzy. Czy aplikacja jest nadal zainstalowana?</string>
+    <string name="home_screen_error_not_installed">%1$s: brak na tym telewizorze. Zainstaluj ze Sklepu Play i spróbuj ponownie.</string>
+    <string name="home_screen_error_no_video_player">%1$s: nic na tym telewizorze tego nie odtworzy. Zainstaluj VLC lub inny odtwarzacz wideo i spróbuj ponownie.</string>
+    <string name="home_screen_error_no_player">%1$s: nic na tym telewizorze tego nie odtworzy. Zainstaluj VLC lub inny odtwarzacz i spróbuj ponownie.</string>
+    <string name="home_screen_error_notification_access">Lounge nie widzi jeszcze, co jest odtwarzane. W Ustawieniach zezwól na dostęp do powiadomień.</string>
+    <string name="home_screen_error_not_playing">Ta aplikacja przestała odtwarzać. Otwórz ją, aby znów coś włączyć.</string>
+    <string name="home_screen_error_no_answer">%1$s: źródło nie odpowiedziało. Sprawdź, czy działa, i spróbuj ponownie.</string>
+    <string name="home_screen_error_busy">Telewizor jest zajęty. Spróbuj ponownie za chwilę.</string>
+    <string name="home_screen_error_wrong_link">%1$s: Lounge nie może tego stąd otworzyć. Otwórz to w jego aplikacji.</string>
+    <string name="home_screen_error_not_allowed">%1$s: Android nie pozwolił aplikacji Lounge tego otworzyć. Otwórz to w jego aplikacji.</string>
+    <string name="home_screen_error_plugin_stopped">%1$s: wtyczka przerwała w trakcie. Spróbuj ponownie za chwilę.</string>
+    <string name="home_screen_error_other">%1$s: nie udało się otworzyć. Spróbuj ponownie za chwilę.</string>
+    <string name="home_screen_rows_all_shown">Wszystkie widoczne</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d ukryty</item>
+        <item quantity="few">%1$d ukryte</item>
+        <item quantity="many">%1$d ukrytych</item>
+        <item quantity="other">%1$d ukrytych</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Odrzucono powiadomienia</string>
+    <string name="home_screen_notification_dismissed">Odrzucono</string>
+    <string name="home_screen_notifications_app_hidden">Ukryto powiadomienia z %1$s. Przywrócisz je w Ustawieniach, w sekcji Powiadomienia</string>
+    <string name="home_screen_removed_from_group">Usunięto z grupy %1$s</string>
+    <string name="home_screen_group_deleted">Usunięto grupę %1$s</string>
+    <string name="home_screen_cant_listen">Telewizor nie mógł zacząć słuchać. Spróbuj ponownie.</string>
+    <string name="home_screen_accessory_low">%1$s: słaba bateria, %2$s.</string>
+    <string name="home_screen_marked_watched">Oznaczono jako obejrzane</string>
+</resources>

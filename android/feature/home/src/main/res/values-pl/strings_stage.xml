@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Scena</string>
+    <string name="stage_spoken_source">w %1$s</string>
+    <string name="stage_empty_category">Twój ekran główny</string>
+    <string name="stage_empty_title">Skonfigurujmy ekran główny</string>
+    <string name="stage_empty_body">Kilka szybkich kroków, a potem pojawią się tu twoje aplikacje i seriale.</string>
+    <string name="stage_empty_start">Zaczynamy</string>
+    <string name="stage_indexing_title">Konfigurowanie ekranu głównego</string>
+    <string name="stage_indexing_body">Sprawdzanie, co jest na tym telewizorze.</string>
+</resources>

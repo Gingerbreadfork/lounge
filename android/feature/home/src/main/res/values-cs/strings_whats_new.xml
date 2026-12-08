@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Co je nového</string>
+    <string name="whats_new_row_about">Co přinesla každá verze aplikace Lounge</string>
+    <string name="whats_new_unread">Nové</string>
+    <string name="whats_new_not_installed">Zatím nenainstalováno</string>
+    <string name="whats_new_none">Tato verze nemá žádné poznámky.</string>
+    <string name="whats_new_in_english">Tyto poznámky jsou psané anglicky.</string>
+    <string name="whats_new_waiting">Čeká na instalaci</string>
+    <string name="whats_new_earlier">Starší verze</string>
+</resources>

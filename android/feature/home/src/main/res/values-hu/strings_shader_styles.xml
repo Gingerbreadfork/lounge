@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Tinta</string>
+    <string name="shader_styles_ink_description">Fény a vízben oldódó tintán át</string>
+    <string name="shader_styles_current_name">Áramlat</string>
+    <string name="shader_styles_current_description">Lassan önmagára boruló víz egyetlen fény alatt</string>
+    <string name="shader_styles_rain_name">Eső</string>
+    <string name="shader_styles_rain_description">Ablak éjjel, az üvegen lefutó cseppekkel</string>
+    <string name="shader_styles_smoke_name">Füst</string>
+    <string name="shader_styles_smoke_description">Felszálló, egyre ritkuló füstfoszlányok</string>
+    <string name="shader_styles_embers_name">Parázs</string>
+    <string name="shader_styles_embers_description">Szikrák egy leégett tűz fölött</string>
+    <string name="shader_styles_shallows_name">Sekély víz</string>
+    <string name="shader_styles_shallows_description">Fényjáték a medence alján</string>
+    <string name="shader_styles_lava_name">Láva</string>
+    <string name="shader_styles_lava_description">Lávalámpa, lassan</string>
+    <string name="shader_styles_aurora_name">Sarki fény</string>
+    <string name="shader_styles_aurora_description">Északi fény a dombok fölött</string>
+    <string name="shader_styles_silk_name">Selyem</string>
+    <string name="shader_styles_silk_description">Szatén redői forognak a lámpa alatt</string>
+    <string name="shader_styles_curtain_name">Függöny</string>
+    <string name="shader_styles_curtain_description">A színházi függöny az előadás előtt, a rivaldafényben</string>
+    <string name="shader_styles_moonpath_name">Holdút</string>
+    <string name="shader_styles_moonpath_description">A tenger éjjel, és az út, amelyet a hold rajzol rá</string>
+    <string name="shader_styles_city_name">Város</string>
+    <string name="shader_styles_city_description">Az éjszakai város, életlenül az üvegen túl</string>
+    <string name="shader_styles_record_name">Hanglemez</string>
+    <string name="shader_styles_record_description">Forgó hanglemez a lámpa alatt</string>
+    <string name="shader_styles_eclipse_name">Napfogyatkozás</string>
+    <string name="shader_styles_eclipse_description">A nap a hold mögött, a peremén egy izzó gyönggyel</string>
+    <string name="shader_styles_gravity_name">Gravitáció</string>
+    <string name="shader_styles_gravity_description">Fekete lyuk, és a körülötte elhajló fény</string>
+    <string name="shader_styles_orbit_name">Pálya</string>
+    <string name="shader_styles_orbit_description">Hajnal a világűrből, az éjszakai oldal fényei fölött</string>
+    <string name="shader_styles_tide_name">Dagály</string>
+    <string name="shader_styles_tide_description">Éjjel érkező tenger, amely ott izzik, ahol megtörik</string>
+    <string name="shader_styles_lanterns_name">Lampionok</string>
+    <string name="shader_styles_lanterns_description">Papírlampionok szállnak a tó fölött</string>
+    <string name="shader_styles_snow_name">Hó</string>
+    <string name="shader_styles_snow_description">Utcai lámpák sora a hulló hóban</string>
+    <string name="shader_styles_local_description">A tévé képernyővédő-mappájából</string>
+    <string name="shader_styles_local_origin">Ez a tévé</string>
+</resources>

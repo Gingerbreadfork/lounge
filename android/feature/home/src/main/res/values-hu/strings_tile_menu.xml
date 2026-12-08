@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Lehetőségek: %1$s</string>
+
+    <string name="tile_menu_dismiss_notice">Ne jelenjen meg többé</string>
+    <string name="tile_menu_app_info">Alkalmazásinformáció</string>
+    <string name="tile_menu_play_store">Megnyitás a Play Áruházban</string>
+    <string name="tile_menu_uninstall">Eltávolítás</string>
+    <string name="tile_menu_move_left">Mozgatás balra</string>
+    <string name="tile_menu_move_right">Mozgatás jobbra</string>
+    <string name="tile_menu_adjust">Beállítás</string>
+    <string name="tile_menu_pin_app">Kitűzés az Alkalmazásaid sor elejére</string>
+    <string name="tile_menu_pin_app_detail">A legutóbbi alkalmazások előtt marad</string>
+    <string name="tile_menu_unpin_app">Levétel az Alkalmazásaid sorból</string>
+    <string name="tile_menu_unpin_app_detail">Újra azt követi, amit megnyitsz</string>
+    <string name="tile_menu_pin_stage">Kitűzés a Színpadra</string>
+    <string name="tile_menu_pin_stage_detail">A fenti nagy képek között marad</string>
+    <string name="tile_menu_unpin_stage">Levétel a Színpadról</string>
+    <string name="tile_menu_unpin_stage_detail">Amit nézel, átveszi a helyét</string>
+    <string name="tile_menu_hide_detail">Minden sorból eltűnik, amíg meg nem jeleníted</string>
+    <string name="tile_menu_show_detail">Visszakerül minden sorba, ahová tartozik</string>
+    <string name="tile_menu_hide_all_from">Minden elrejtése innen: %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Eltűnik a Nézd tovább sorból, amíg meg nem jeleníted</string>
+    <string name="tile_menu_hide_row">A sor elrejtése</string>
+    <string name="tile_menu_hide_row_detail">A Beállítások, Sorok helyen visszahozhatod</string>
+    <string name="tile_menu_groups">Hozzáadás csoporthoz</string>
+    <string name="tile_menu_groups_detail">Általad elnevezett alkalmazássor</string>
+    <string name="tile_menu_remove_from_group">Eltávolítás innen: %1$s</string>
+    <string name="tile_menu_edit_group">A csoport szerkesztése</string>
+    <string name="tile_menu_edit_group_detail">Átnevezés vagy az alkalmazásai módosítása</string>
+    <string name="tile_menu_mark_watched">Megjelölés megnézettként</string>
+    <string name="tile_menu_mark_watched_detail">Eltűnik a Nézd tovább sorból, amíg tovább nem nézed</string>
+    <string name="tile_menu_rename">Átnevezés</string>
+    <string name="tile_menu_rename_detail">Saját név neki a Lounge-ban</string>
+    <string name="app_name_subtitle">Ezen a néven szerepel az alkalmazás a Lounge-ban.</string>
+    <string name="app_name_label">Név</string>
+    <string name="app_name_own">A saját neve</string>
+    <string name="app_name_footnote">Ezt a nevet csak a Lounge használja. A tévé saját képernyői és a többi alkalmazás továbbra is a készítője által adott néven hívja.</string>
+</resources>

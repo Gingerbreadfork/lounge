@@ -1,0 +1,45 @@
+# Lounge, art: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "Művészeti mód"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "Festmények a The Met és a Cleveland Museum of Art gyűjteményéből a képernyővédőn, a festő nevével és az évszámmal."
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "The Met, New York"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "Festmények a falon"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "A képernyővédő ezeket váltogatja; minden frissítéskor néhány új kerül a falra."
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "Csak ehhez illő festmények"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "Egy festő vagy egy téma angolul, például Monet vagy landscape. Üresen a múzeumok kiemelt művei látszanak."
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "Mindkét múzeum ki van kapcsolva. Kapcsolj be legalább egyet a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "Egy festmény sem illik ehhez: „{query}”. Próbáld egy festő vezetéknevével vagy egy témával."

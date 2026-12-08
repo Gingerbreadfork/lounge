@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Sedang diputar</string>
+    <string name="ambient_tv_own">Bawaan TV</string>
+    <string name="ambient_subtitle_ours">Karya seni Anda atau suasana abstrak yang lambat, dengan jam; gambarnya bergeser dan meredup agar aman untuk layar OLED.</string>
+    <string name="ambient_subtitle_other">Tampilkan karya seni Anda atau suasana abstrak yang lambat dengan jam saat TV tidak digunakan.</string>
+    <string name="ambient_switching">Mengganti…</string>
+    <string name="ambient_ok_puts_back">OK mengembalikan screensaver sebelumnya</string>
+    <string name="ambient_power_puts_back">Penyiapan lanjutan dapat mengembalikan screensaver sebelumnya</string>
+    <string name="ambient_ok_makes_lounge">OK menjadikan Lounge sebagai screensaver</string>
+    <string name="ambient_ok_opens_tv_settings">OK membuka setelan screensaver TV: pilih Lounge di sana, lalu tekan Kembali</string>
+    <string name="ambient_tv_did_not_take">Setelan TV tidak menjadikan Lounge sebagai screensaver. OK membuka Penyiapan lanjutan, yang dapat melakukannya setelah Proses debug USB aktif</string>
+    <string name="ambient_tv_cannot_choose">Setelan TV ini tidak dapat memilih screensaver. OK membuka Penyiapan lanjutan, yang dapat melakukannya setelah Proses debug USB aktif</string>
+    <string name="ambient_ok_opens_power_setup">OK membuka Penyiapan lanjutan, yang dapat menjadikan Lounge sebagai screensaver</string>
+    <string name="ambient_not_taken">TV tidak menerima perubahan ini. Coba lagi, atau di setelan TV buka Sistem, lalu Screensaver.</string>
+    <string name="ambient_style_title">Gaya</string>
+    <string name="ambient_style_pictures">Gambar</string>
+    <string name="ambient_style_pictures_about">Karya seni dari layar utama Anda</string>
+    <string name="ambient_style_mix">Campuran</string>
+    <string name="ambient_style_mix_about">Semua suasana dalam urutan acak, masing-masing beberapa menit</string>
+    <string name="ambient_style_too_heavy">%1$s terlalu berat untuk TV ini, jadi Gambar ditampilkan sebagai gantinya</string>
+    <string name="ambient_style_not_drawn">%1$s tidak dapat digambar di TV ini, jadi Gambar ditampilkan sebagai gantinya</string>
+    <string name="ambient_preview_title">Lihat dalam layar penuh</string>
+    <string name="ambient_preview_subtitle">Tekan tombol apa saja untuk kembali</string>
+    <string name="ambient_footnote_pictures">Gambar berasal dari yang sudah ada di layar utama Anda, dan suasana abstrak digambar di TV; tidak ada yang diunduh untuk ini.</string>
+    <string name="ambient_footnote_when">TV yang menentukan kapan screensaver dimulai. Untuk mengubahnya, di setelan TV buka Sistem, lalu Screensaver.</string>
+    <string name="ambient_after_title">Mulai setelah</string>
+    <string name="ambient_after_subtitle">Berapa lama TV dibiarkan sebelum screensaver muncul</string>
+    <string name="ambient_after_needs_power">Untuk mengubahnya, diperlukan Penyiapan lanjutan. OK membukanya.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+</resources>

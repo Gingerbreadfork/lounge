@@ -1,0 +1,45 @@
+# Lounge, art: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Art mode"
+msgstr "Tryb sztuki"
+
+#: src/lib.rs
+msgid "Paintings from the Met and the Cleveland Museum of Art, hung on the screensaver with the painter and the year."
+msgstr "Obrazy z Met i Cleveland Museum of Art na wygaszaczu ekranu, z nazwiskiem malarza i rokiem."
+
+#. The Met is the Metropolitan Museum of Art's own short name.
+#: src/lib.rs
+msgid "The Met, New York"
+msgstr "The Met, Nowy Jork"
+
+#: src/lib.rs
+msgid "Paintings on the wall"
+msgstr "Obrazy na ścianie"
+
+#: src/lib.rs
+msgid "The screensaver cycles through these; each refresh hangs some new ones."
+msgstr "Wygaszacz ekranu pokazuje je po kolei; każde odświeżenie wiesza kilka nowych."
+
+#: src/lib.rs
+msgid "Only paintings matching"
+msgstr "Tylko obrazy pasujące do"
+
+#. the museums' catalogues are in English, so a subject is typed in English.
+#: src/lib.rs
+msgid "A painter or a subject, such as Monet or landscape. Empty shows the museums' highlights."
+msgstr "Malarz lub temat po angielsku, na przykład Monet albo landscape. Puste pole pokazuje najważniejsze dzieła muzeów."
+
+#: src/lib.rs
+msgid "Both museums are turned off. Turn on at least one in the plugin's settings."
+msgstr "Oba muzea są wyłączone. Włącz co najmniej jedno w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "No paintings match \"{query}\". Try a painter's surname or a subject."
+msgstr "Żaden obraz nie pasuje do „{query}”. Wpisz nazwisko malarza lub temat."

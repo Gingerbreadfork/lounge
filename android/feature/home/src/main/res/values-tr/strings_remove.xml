@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Lounge\'u kaldır</string>
+    <string name="remove_row_subtitle">TV\'yi eski haline getirir, sonra Lounge\'u kaldırır</string>
+    <string name="remove_title">Lounge\'u kaldır</string>
+    <string name="remove_subtitle">Önce Lounge\'un bu TV\'de değiştirdikleri eski haline getirilir, sonra Android kaldırmayı onaylamanızı ister.</string>
+    <string name="remove_checking">Lounge\'un değiştirdikleri kontrol ediliyor</string>
+    <string name="remove_unreadable">Bu TV\'nin ayarları okunamadı</string>
+    <string name="remove_unreadable_subtitle">OK ile yeniden bakın</string>
+    <string name="remove_put_back_heading">Önce eski haline getir</string>
+    <string name="remove_nothing">Burada eski haline getirilecek bir şey yok.</string>
+    <string name="remove_held_title">Çocuk modunun kapalı tuttuğu uygulamaları serbest bırak</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d uygulama hâlâ kapalı tutuluyor.</item>
+        <item quantity="other">%1$d uygulama hâlâ kapalı tutuluyor.</item>
+    </plurals>
+    <string name="remove_step_put_back">Geri al</string>
+    <string name="remove_step_running">Geri alınıyor</string>
+    <string name="remove_step_done">Tamam</string>
+    <string name="remove_step_failed">Başarısız</string>
+    <string name="remove_step_not_taken">Bu hâlâ Lounge\'un bıraktığı gibi. Tekrar deneyin veya Gelişmiş kurulumda yapın.</string>
+    <string name="remove_connect_first">Önce Gelişmiş kurulumu bağlayın</string>
+    <string name="remove_connect_first_subtitle">Bunları yalnızca Gelişmiş kurulum geri alabilir</string>
+    <string name="remove_go">Geri al ve kaldır</string>
+    <string name="remove_go_confirm">Evet, geri al ve kaldır</string>
+    <string name="remove_working">Değişiklikler geri alınıyor</string>
+    <string name="remove_uninstall">Lounge\'u kaldır</string>
+    <string name="remove_uninstall_confirm">Evet, Lounge\'u kaldır</string>
+    <string name="remove_uninstall_anyway">Bunları geri almadan kaldır</string>
+    <string name="remove_uninstall_anyway_confirm">Evet, bunları geri almadan kaldır</string>
+    <string name="remove_footnote_goes">Lounge\'un ayarları, izinleri ve Kumanda tuşları hizmeti de onunla birlikte gider. USB hata ayıklama, “Geliştirici seçenekleri” bölümünden kapatana kadar açık kalır.</string>
+    <string name="remove_footnote_keep">Lounge\'u yine de tutarsanız Gelişmiş kurulum onu yeniden ana ekran yapabilir.</string>
+</resources>

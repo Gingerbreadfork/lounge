@@ -1,0 +1,83 @@
+# Lounge, trakt: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "A Trakt már nem fogadja el ezt a bejelentkezést; a következő frissítéskor megújul, vagy nyomd meg a „Frissítés most” gombot."
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "A Trakt szünetet kér a kérések között. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "Nézd tovább, Következik és a figyelőlistád a Traktról, minden szolgáltatásból."
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "Következik – Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "Figyelőlista – Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
+msgstr "A trakt.tv/oauth/applications oldalon hozz létre egy alkalmazást (bármilyen névvel, átirányítás: urn:ietf:wg:oauth:2.0:oob), és másold ki a Client ID és a Client Secret értékét."
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "„Következik” sor"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "Minden olyan sorozat következő része, amelynek a közepén tartasz."
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "„Figyelőlista” sor"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Megnyitás a tévé saját keresőjével"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "Be: a cím a tévé saját keresőjében nyílik meg, amely Google TV-n megmutatja, hol streamelhető. Ki: a Lounge az alkalmazásaidban és bővítményeidben keresi."
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "Nem sikerült megújítani a Trakt-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client secret"
+msgstr "Client secret"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "A bejelentkezést elutasították a trakt.tv oldalon. Új kódért nyomd meg a „Frissítés most” gombot."
+
+#: src/lib.rs
+msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
+msgstr "A Trakt nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a trakt.tv/oauth/applications oldalon."

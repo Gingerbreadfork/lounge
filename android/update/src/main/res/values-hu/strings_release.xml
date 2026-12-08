@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">A frissítés nem újabb, mint a Lounge itt futó példánya. A Lounge megvárja a következő kiadást.</string>
+    <string name="release_other_version">A kiadás szerint a verzió %1$s, de a benne lévő alkalmazás szerint %2$s. A Lounge megvárja a következő kiadást.</string>
+    <string name="release_no_version">A kiadás szerint a verzió %1$s, de a benne lévő alkalmazás nem ad meg verziót. A Lounge megvárja a következő kiadást.</string>
+</resources>

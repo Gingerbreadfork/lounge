@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Szünetel. A folytatáshoz nyomd meg az OK gombot.</string>
+    <string name="live_picture_stopped">A kép már nem érkezik. Továbbra is próbálkozik.</string>
+    <string name="live_picture_not_arriving">A kép nem érkezik meg. Továbbra is próbálkozik.</string>
+    <string name="live_picture_waiting">Egy pillanat</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">Lounge a fost actualizat la %1$s. Noutățile sunt în Setări</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+    <string name="home_screen_background_too_heavy">Scena %1$s este prea solicitantă pentru acest televizor, așa că fundalul rămâne static</string>
+    <string name="home_screen_background_not_drawn">Scena %1$s nu a putut fi desenată pe acest televizor, așa că fundalul rămâne static</string>
+    <string name="home_screen_hidden">Ascuns din toate rândurile</string>
+    <string name="home_screen_shown">Afișat din nou în toate rândurile</string>
+    <string name="home_screen_source_hidden">Tot ce vine de la %1$s a fost ascuns. Setări, Rânduri îl readuce</string>
+    <string name="home_screen_row_hidden">%1$s a fost ascuns. Setări, Rânduri îl readuce</string>
+    <string name="home_screen_row_hidden_unnamed">Rând ascuns. Setări, Rânduri îl readuce</string>
+    <string name="home_screen_pinned_app">Fixat la începutul rândului Aplicațiile dvs.</string>
+    <string name="home_screen_unpinned_app">Nu mai este fixat în Aplicațiile dvs.</string>
+    <string name="home_screen_pinned_stage">Fixat în Vitrină</string>
+    <string name="home_screen_unpinned_stage">Nu mai este fixat în Vitrină</string>
+    <string name="home_screen_that_channel">canalul respectiv</string>
+    <string name="home_screen_error_storage_full">Spațiul de stocare al televizorului este plin. Eliberați spațiu din setările televizorului, apoi încercați din nou.</string>
+    <string name="home_screen_error_gone">%1$s nu mai este pe acest televizor. Poate l-a eliminat aplicația sa.</string>
+    <string name="home_screen_error_nothing_opens">Nimic de pe acest televizor nu poate deschide %1$s. Mai este instalată aplicația?</string>
+    <string name="home_screen_error_not_installed">%1$s nu este instalat pe acest televizor. Instalați-l din Play Store, apoi încercați din nou.</string>
+    <string name="home_screen_error_no_video_player">Nimic de pe acest televizor nu poate reda %1$s. Instalați VLC sau alt player video, apoi încercați din nou.</string>
+    <string name="home_screen_error_no_player">Nimic de pe acest televizor nu poate reda %1$s. Instalați VLC sau alt player, apoi încercați din nou.</string>
+    <string name="home_screen_error_notification_access">Lounge nu poate accesa încă ce se redă. În Setări, permiteți Acces la notificări.</string>
+    <string name="home_screen_error_not_playing">Aplicația a oprit redarea. Deschideți-o ca să porniți din nou ceva.</string>
+    <string name="home_screen_error_no_answer">Sursa pentru %1$s nu a răspuns. Verificați dacă rulează, apoi încercați din nou.</string>
+    <string name="home_screen_error_busy">Televizorul este ocupat. Încercați din nou peste câteva momente.</string>
+    <string name="home_screen_error_wrong_link">Lounge nu poate deschide %1$s de aici. Deschideți-l din aplicația sa.</string>
+    <string name="home_screen_error_not_allowed">Android nu a permis aplicației Lounge să deschidă %1$s. Deschideți-l din aplicația sa.</string>
+    <string name="home_screen_error_plugin_stopped">Pluginul pentru %1$s s-a oprit la jumătatea drumului. Încercați din nou peste câteva momente.</string>
+    <string name="home_screen_error_other">Nu s-a putut deschide %1$s. Încercați din nou peste câteva momente.</string>
+    <string name="home_screen_rows_all_shown">Toate afișate</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d ascuns</item>
+        <item quantity="few">%1$d ascunse</item>
+        <item quantity="other">%1$d ascunse</item>
+    </plurals>
+    <string name="home_screen_notifications_dismissed">Notificări închise</string>
+    <string name="home_screen_notification_dismissed">Închisă</string>
+    <string name="home_screen_notifications_app_hidden">Notificările de la %1$s au fost ascunse. Setări, Notificări le readuce</string>
+    <string name="home_screen_removed_from_group">Eliminat din %1$s</string>
+    <string name="home_screen_group_deleted">Grupul %1$s a fost șters</string>
+    <string name="home_screen_cant_listen">Televizorul nu a putut începe să asculte. Încercați din nou.</string>
+    <string name="home_screen_accessory_low">Bateria pentru %1$s este aproape descărcată, la %2$s.</string>
+    <string name="home_screen_marked_watched">Marcat ca vizionat</string>
+</resources>

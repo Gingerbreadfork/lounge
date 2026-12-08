@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">TV açıldığında veya Lounge ekrandayken uyandığında kendiliğinden açılır. Ana ekran tuşu sizi yine Lounge\'a getirir.</string>
+    <string name="start_with_home">Lounge ana ekranı</string>
+    <string name="start_with_home_about">Hiçbir şey kendiliğinden açılmaz</string>
+    <string name="start_with_inputs">Girişler</string>
+    <string name="start_with_apps">Uygulamalar</string>
+    <string name="start_with_missing">Şu an bu TV\'de yok</string>
+</resources>

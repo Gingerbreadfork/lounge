@@ -1,0 +1,239 @@
+# Lounge, youtube: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google nu mai acceptă această conectare. Apăsați „Actualizați acum” ca să vă conectați din nou."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Cota zilnică YouTube pentru această aplicație s-a epuizat. Se reface la miezul nopții, ora Pacificului."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "YouTube Data API v3 nu este activat pentru acest proiect Google Cloud. Activați-l, apoi încercați din nou."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google a refuzat secretul clientului. Verificați-l și asigurați-vă că aparține aceluiași client OAuth ca ID-ul clientului."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Videoclipuri noi de pe canalele pe care le urmăriți și, cu o conectare Google, abonamentele, playlisturile și videoclipurile apreciate."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Noutăți pe YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Playlist pe YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Playlisturile dvs. pe YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Apreciate pe YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Canale"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Canalele și playlisturile de urmărit, ca linkuri, @handle-uri sau ID-uri, câte unul pe rând sau separate prin virgule. ID-ul unui canal începe cu UC, iar al unui playlist cu PL. Un export Google Takeout al abonamentelor dvs., fișierul CSV, poate fi lipit întreg. Nu este necesar cu o conectare mai jos."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Playlist ca rând"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Linkul sau ID-ul unui playlist. Videoclipurile lui primesc un rând propriu, în ordinea din playlist, așa că un playlist completat de pe telefon devine o listă pentru televizor. YouTube nu oferă „Vizionează mai târziu”. Un playlist privat necesită conectarea de mai jos."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "ID-ul clientului Google"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Ca să vedeți abonamentele, playlisturile și videoclipurile apreciate, creați un proiect Google Cloud propriu și lipiți aici ID-ul și secretul clientului.\n1. Creați un proiect pe console.cloud.google.com/projectcreate.\n2. Deschideți console.cloud.google.com/apis/library/youtube.googleapis.com, pagina YouTube Data API v3, și apăsați „Enable”.\n3. Pe console.developers.google.com/auth/overview apăsați „Get started” și alegeți „External”.\n4. Pe console.developers.google.com/auth/audience apăsați „Publish app”.\n5. Pe console.developers.google.com/auth/clients creați un client de tipul „TVs and Limited Input devices” și copiați imediat secretul, pentru că Google îl arată doar atunci.\n6. Lipiți aici ID-ul clientului și secretul. Această pagină arată apoi un cod de introdus pe telefon."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Secretul clientului Google"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Abonamente"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Videoclipuri noi de pe canalele la care sunteți abonat, în „Noutăți pe YouTube”."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Rândul „Playlisturi”"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Playlisturile proprii. YouTube nu oferă „Vizionează mai târziu”."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Câte un rând pentru fiecare playlist"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "După conectare, cu setarea Rândul „Playlisturi” activată, până la șase playlisturi primesc fiecare un rând cu videoclipurile lor în loc de un card."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Rândul „Apreciate”"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Videoclipuri pe canal"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Doar ultimele … zile"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "0 afișează cele mai noi videoclipuri din flux, oricât de vechi ar fi."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Includeți Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Nimic de afișat încă. Adăugați un link sau un ID de canal ori un ID al clientului Google în setările pluginului."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, în direct acum"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "În direct acum"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oră"
+msgstr[1] "{n} ore"
+msgstr[2] "{n} de ore"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minut"
+msgstr[1] "{n} minute"
+msgstr[2] "{n} de minute"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube nu a trimis niciun flux pentru canalul {id}. Dacă ID-ul este corect, va apărea la o actualizare ulterioară."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube nu a trimis niciun flux pentru playlistul {id}. Dacă ID-ul este corect, va apărea la o actualizare ulterioară."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Conectarea la Google nu a putut fi reînnoită. Pluginul încearcă din nou la următoarea actualizare."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "secretul clientului Google"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google nu recunoaște acest ID al clientului. Verificați-l și asigurați-vă că clientul OAuth este de tipul „TVs and Limited Input devices”."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Conectarea a fost refuzată pe telefon. Apăsați „Actualizați acum” pentru un cod nou."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Acest proiect Google Cloud permite conectarea doar conturilor din propria organizație. Setați publicul la „External” sau folosiți un astfel de cont, apoi apăsați „Obțineți un cod nou”."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Organizația acestui cont Google nu permite această conectare. Apăsați „Obțineți un cod nou” și conectați-vă cu alt cont Google."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube nu are un astfel de playlist sau este privat și aparține altui cont. Verificați playlistul în setările pluginului."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} videoclip"
+msgstr[1] "{n} videoclipuri"
+msgstr[2] "{n} de videoclipuri"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube nu oferă „Vizionează mai târziu”. Indicați un playlist propriu în setările pluginului."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "„{piece}” nu este ID-ul sau linkul unui playlist. Verificați playlistul în setările pluginului."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} pe YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}” nu este ID-ul sau linkul unui canal ori al unui playlist. Verificați canalele în setările pluginului."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube nu are niciun canal {name}. Verificați canalele în setările pluginului."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Pagina YouTube pentru {name} nu spune ce canal este. Folosiți în schimb ID-ul canalului, care începe cu UC."

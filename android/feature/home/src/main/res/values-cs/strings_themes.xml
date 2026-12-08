@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="themes_dusk_title">Soumrak</string>
+    <string name="themes_dusk_tagline">Indigová noc, korálová lampa</string>
+    <string name="themes_house_title">Sál</string>
+    <string name="themes_house_tagline">Teplá švestková, wolframové světlo</string>
+    <string name="themes_hearth_title">Krb</string>
+    <string name="themes_hearth_tagline">Umbrové stěny, světlo ohně</string>
+    <string name="themes_opera_title">Opera</string>
+    <string name="themes_opera_tagline">Rudý samet a zlacení</string>
+    <string name="themes_marquee_title">Biograf</string>
+    <string name="themes_marquee_tagline">Námořnická modř, žárovky nad vchodem</string>
+    <string name="themes_green_room_title">Zákulisí</string>
+    <string name="themes_green_room_tagline">Hluboká zelená, mosazná lampa</string>
+    <string name="themes_moonlight_title">Měsíční svit</string>
+    <string name="themes_moonlight_tagline">Chladná břidlice, měsíční světlo</string>
+    <string name="themes_graphite_title">Grafit</string>
+    <string name="themes_graphite_tagline">Bez barvy, teplá bílá</string>
+    <string name="themes_cabaret_title">Kabaret</string>
+    <string name="themes_cabaret_tagline">Černofialová, růžový neon</string>
+    <string name="themes_aquarium_title">Akvárium</string>
+    <string name="themes_aquarium_tagline">Hluboká modrozelená, záře akvária</string>
+    <string name="themes_absinthe_title">Absint</string>
+    <string name="themes_absinthe_tagline">Tmavá olivová, zlatozelená záře</string>
+    <string name="themes_ultraviolet_title">Ultrafialová</string>
+    <string name="themes_ultraviolet_tagline">Téměř černá, UV světlo</string>
+    <string name="themes_blackout_title">Zatemnění</string>
+    <string name="themes_blackout_tagline">Pravá černá pro OLED panely</string>
+    <string name="themes_high_contrast_title">Vysoký kontrast</string>
+    <string name="themes_high_contrast_tagline">Výraznější text a okraje</string>
+</resources>

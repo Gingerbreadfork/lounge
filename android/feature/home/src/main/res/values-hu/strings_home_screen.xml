@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_screen_updated">A Lounge frissült: %1$s. Az újdonságokat a Beállításokban találod</string>
+    <string name="home_screen_two_notes">%1$s. %2$s</string>
+
+    <string name="home_screen_background_too_heavy">%1$s: túl nehéz ennek a tévének, ezért a háttér állókép marad</string>
+    <string name="home_screen_background_not_drawn">%1$s: nem rajzolható meg ezen a tévén, ezért a háttér állókép marad</string>
+
+    <string name="home_screen_hidden">Minden sorból elrejtve</string>
+    <string name="home_screen_shown">Újra látható minden sorban</string>
+    <string name="home_screen_source_hidden">Minden elrejtve innen: %1$s. A Beállítások, Sorok helyen visszahozhatod</string>
+    <string name="home_screen_row_hidden">%1$s elrejtve. A Beállítások, Sorok helyen visszahozhatod</string>
+    <string name="home_screen_row_hidden_unnamed">Sor elrejtve. A Beállítások, Sorok helyen visszahozhatod</string>
+    <string name="home_screen_pinned_app">Kitűzve az Alkalmazásaid sor elejére</string>
+    <string name="home_screen_unpinned_app">Levéve az Alkalmazásaid sorból</string>
+    <string name="home_screen_pinned_stage">Kitűzve a Színpadra</string>
+    <string name="home_screen_unpinned_stage">Levéve a Színpadról</string>
+
+    <string name="home_screen_that_channel">ez a csatorna</string>
+
+    <string name="home_screen_error_storage_full">A tévé tárhelye megtelt. Szabadíts fel helyet a tévé beállításaiban, majd próbáld újra.</string>
+    <string name="home_screen_error_gone">%1$s már nincs ezen a tévén. Lehet, hogy az alkalmazása eltávolította.</string>
+    <string name="home_screen_error_nothing_opens">Ezen a tévén semmi sem tudja megnyitni: %1$s. Telepítve van még az alkalmazása?</string>
+    <string name="home_screen_error_not_installed">%1$s nincs telepítve ezen a tévén. Telepítsd a Play Áruházból, majd próbáld újra.</string>
+    <string name="home_screen_error_no_video_player">Ezen a tévén semmi sem tudja lejátszani: %1$s. Telepítsd a VLC-t vagy egy másik videolejátszót, majd próbáld újra.</string>
+    <string name="home_screen_error_no_player">Ezen a tévén semmi sem tudja lejátszani: %1$s. Telepítsd a VLC-t vagy egy másik lejátszót, majd próbáld újra.</string>
+    <string name="home_screen_error_notification_access">A Lounge még nem látja, mi megy. A Beállításokban engedélyezd az Értesítési hozzáférést.</string>
+    <string name="home_screen_error_not_playing">Az alkalmazás leállította a lejátszást. Nyisd meg, és indíts el valamit újra.</string>
+    <string name="home_screen_error_no_answer">%1$s forrása nem válaszolt. Ellenőrizd, hogy fut-e, majd próbáld újra.</string>
+    <string name="home_screen_error_busy">A tévé foglalt. Próbáld újra egy kis idő múlva.</string>
+    <string name="home_screen_error_wrong_link">A Lounge innen nem tudja megnyitni: %1$s. Nyisd meg inkább az alkalmazásából.</string>
+    <string name="home_screen_error_not_allowed">Az Android nem engedte, hogy a Lounge megnyissa: %1$s. Nyisd meg inkább az alkalmazásából.</string>
+    <string name="home_screen_error_plugin_stopped">%1$s bővítménye menet közben leállt. Próbáld újra egy kis idő múlva.</string>
+    <string name="home_screen_error_other">Nem sikerült megnyitni: %1$s. Próbáld újra egy kis idő múlva.</string>
+
+    <string name="home_screen_rows_all_shown">Mind látható</string>
+    <plurals name="home_screen_rows_hidden">
+        <item quantity="one">%1$d rejtett</item>
+        <item quantity="other">%1$d rejtett</item>
+    </plurals>
+
+    <string name="home_screen_notifications_dismissed">Értesítések elvetve</string>
+    <string name="home_screen_notification_dismissed">Elvetve</string>
+    <string name="home_screen_notifications_app_hidden">%1$s értesítései elrejtve. A Beállítások, Értesítések helyen visszahozhatod őket</string>
+    <string name="home_screen_removed_from_group">Eltávolítva innen: %1$s</string>
+    <string name="home_screen_group_deleted">%1$s törölve</string>
+    <string name="home_screen_cant_listen">A tévé nem tudott figyelni kezdeni. Próbáld újra.</string>
+    <string name="home_screen_accessory_low">%1$s akkumulátora lemerülőben: %2$s.</string>
+    <string name="home_screen_marked_watched">Megjelölve megnézettként</string>
+</resources>

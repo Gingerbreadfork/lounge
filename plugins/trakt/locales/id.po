@@ -1,0 +1,83 @@
+# Lounge, trakt: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now."
+msgstr "Trakt tidak lagi menerima login ini; login diperbarui saat dimuat ulang berikutnya, atau tekan “Muat ulang sekarang”."
+
+#: src/lib.rs
+msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Trakt meminta jeda di antara permintaan. Plugin mencoba lagi saat dimuat ulang berikutnya."
+
+#: src/lib.rs
+msgid "Continue watching, up next and your watchlist from Trakt, across every service."
+msgstr "Lanjutkan menonton, Berikutnya, dan watchlist Anda dari Trakt, dari semua layanan."
+
+#: src/lib.rs
+msgid "Up next on Trakt"
+msgstr "Berikutnya di Trakt"
+
+#: src/lib.rs
+msgid "Watchlist on Trakt"
+msgstr "Watchlist di Trakt"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
+msgstr "Di trakt.tv/oauth/applications, buat aplikasi (nama apa saja, redirect urn:ietf:wg:oauth:2.0:oob) lalu salin Client ID dan Client Secret-nya."
+
+#: src/lib.rs
+msgid "Client secret"
+msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "Baris Berikutnya"
+
+#: src/lib.rs
+msgid "The next episode of each show you are part-way through."
+msgstr "Episode berikutnya dari setiap serial yang sedang Anda tonton."
+
+#: src/lib.rs
+msgid "Watchlist row"
+msgstr "Baris Watchlist"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Buka dengan pencarian TV"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it."
+msgstr "Aktif: judul dibuka di pencarian TV, yang di Google TV menunjukkan tempat judul itu di-streaming. Nonaktif: Lounge mencarinya di aplikasi dan plugin Anda."
+
+#: src/lib.rs
+msgid "Could not renew the Trakt sign-in. It tries again on the next refresh."
+msgstr "Tidak bisa memperbarui login Trakt. Plugin mencoba lagi saat dimuat ulang berikutnya."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "client ID"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client secret"
+msgstr "client secret"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
+msgstr "Login ditolak di trakt.tv. Tekan “Muat ulang sekarang” untuk mendapatkan kode baru."
+
+#: src/lib.rs
+msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
+msgstr "Trakt tidak mengenal Client ID ini. Cocokkan dengan aplikasi Anda di trakt.tv/oauth/applications."

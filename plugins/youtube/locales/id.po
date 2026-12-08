@@ -1,0 +1,233 @@
+# Lounge, youtube: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Google tidak lagi menerima login ini. Tekan “Muat ulang sekarang” untuk login lagi."
+
+#: src/lib.rs
+msgid "YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time."
+msgstr "Jatah harian YouTube untuk aplikasi ini sudah habis. Jatahnya pulih tengah malam, waktu Pasifik."
+
+#: src/lib.rs
+msgid "The YouTube Data API v3 is not enabled for this Google Cloud project. Enable it, then try again."
+msgstr "YouTube Data API v3 belum diaktifkan untuk project Google Cloud ini. Aktifkan, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Google refused the Client secret. Check it, and that it belongs to the same OAuth client as the Client ID."
+msgstr "Google menolak Client secret. Periksa secret itu, dan pastikan milik klien OAuth yang sama dengan Client ID."
+
+#: src/lib.rs
+msgid "New videos from the channels you follow, and with a Google sign-in your subscriptions, playlists and liked videos."
+msgstr "Video baru dari channel yang Anda ikuti, dan dengan login Google, langganan, playlist, serta video yang Anda sukai."
+
+#: src/lib.rs
+msgid "New on YouTube"
+msgstr "Baru di YouTube"
+
+#. the title of a row of one playlist's videos, until the playlist's own name is known.
+#: src/lib.rs
+msgid "Playlist on YouTube"
+msgstr "Playlist di YouTube"
+
+#: src/lib.rs
+msgid "Your playlists on YouTube"
+msgstr "Playlist Anda di YouTube"
+
+#: src/lib.rs
+msgid "Liked on YouTube"
+msgstr "Disukai di YouTube"
+
+#: src/lib.rs
+msgid "Channels"
+msgstr "Channel"
+
+#: src/lib.rs
+msgid "The channels and playlists to follow, as links, @handles or ids, one per line or separated by commas. A channel's id starts with UC and a playlist's with PL. A Google Takeout export of your subscriptions, the CSV file, can be pasted in whole. Not needed with a sign-in below."
+msgstr "Channel dan playlist yang diikuti, berupa link, @handle, atau ID, satu per baris atau dipisahkan koma. ID channel diawali UC dan ID playlist diawali PL. Ekspor langganan Anda dari Google Takeout, yaitu file CSV, bisa ditempel seluruhnya. Tidak perlu jika login di bawah."
+
+#: src/lib.rs
+msgid "Playlist as a row"
+msgstr "Playlist sebagai baris"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "A playlist's link or id. Its videos get a row of their own, in the playlist's order, so a playlist you add to on your phone works as a list for the TV. YouTube does not hand out Watch later. A private playlist needs the sign-in below."
+msgstr "Link atau ID playlist. Videonya mendapat baris sendiri, sesuai urutan playlist, jadi playlist yang Anda isi di ponsel bisa menjadi daftar untuk TV. YouTube tidak memberikan Tonton Nanti. Playlist pribadi memerlukan login di bawah."
+
+#: src/lib.rs
+msgid "Google Client ID"
+msgstr "Client ID Google"
+
+#. numbered steps, one a line, which the phone shows as a list; keep the line breaks, the numbers and the addresses. "Enable", "Get started", "External", "Publish app" and "TVs and Limited Input devices" are names in the Google Cloud console.
+#: src/lib.rs
+msgid "To show your subscriptions, playlists and liked videos, make a Google Cloud project of your own and paste its Client ID and Client secret here.\n1. Make a project at console.cloud.google.com/projectcreate.\n2. Open console.cloud.google.com/apis/library/youtube.googleapis.com, the page of the YouTube Data API v3, and press Enable.\n3. At console.developers.google.com/auth/overview press Get started and choose External.\n4. At console.developers.google.com/auth/audience press Publish app.\n5. At console.developers.google.com/auth/clients make a client of the type TVs and Limited Input devices, and copy its secret at once, since Google shows it only then.\n6. Paste the Client ID and the secret here. This page then shows a code to enter on your phone."
+msgstr "Untuk menampilkan langganan, playlist, dan video yang Anda sukai, buat project Google Cloud sendiri dan tempel Client ID dan Client secret-nya di sini.\n1. Buat project di console.cloud.google.com/projectcreate.\n2. Buka console.cloud.google.com/apis/library/youtube.googleapis.com, halaman YouTube Data API v3, lalu tekan Aktifkan.\n3. Di console.developers.google.com/auth/overview, tekan Mulai dan pilih Eksternal.\n4. Di console.developers.google.com/auth/audience, tekan Publikasikan aplikasi.\n5. Di console.developers.google.com/auth/clients, buat klien berjenis TV dan Perangkat Input Terbatas, lalu segera salin secret-nya, karena Google hanya menampilkannya saat itu.\n6. Tempel Client ID dan secret di sini. Halaman ini lalu menampilkan kode untuk dimasukkan di ponsel."
+
+#: src/lib.rs
+msgid "Google Client secret"
+msgstr "Client secret Google"
+
+#: src/lib.rs
+msgid "Subscriptions"
+msgstr "Langganan"
+
+#. "New on YouTube" is the title of this plugin's first row.
+#: src/lib.rs
+msgid "New videos from the channels you subscribe to, in New on YouTube."
+msgstr "Video baru dari channel yang Anda langgani, di “Baru di YouTube”."
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Baris Playlist"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "Your own playlists. Watch later is not one YouTube hands out."
+msgstr "Playlist Anda sendiri. Tonton Nanti tidak diberikan oleh YouTube."
+
+#: src/lib.rs
+msgid "A row per playlist"
+msgstr "Satu baris per playlist"
+
+#. "Playlists row" is the label of this plugin's setting that shows the row of playlists.
+#: src/lib.rs
+msgid "With a sign-in and the Playlists row setting turned on, up to six of your playlists each get a row of their videos instead of a tile."
+msgstr "Dengan login dan setelan “Baris Playlist” aktif, hingga enam playlist Anda masing-masing mendapat baris berisi videonya, bukan satu kartu."
+
+#: src/lib.rs
+msgid "Liked videos row"
+msgstr "Baris Video yang disukai"
+
+#: src/lib.rs
+msgid "Videos per channel"
+msgstr "Video per channel"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Hanya … hari terakhir"
+
+#: src/lib.rs
+msgid "0 shows the feed's newest videos whatever their age."
+msgstr "0 menampilkan video terbaru feed, berapa pun umurnya."
+
+#: src/lib.rs
+msgid "Include Shorts"
+msgstr "Sertakan Shorts"
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."
+msgstr "Belum ada yang bisa ditampilkan. Tambahkan link atau ID channel, atau Client ID Google, di setelan plugin."
+
+#. a tile's second line. {channel} is a YouTube channel's name; the video is a live stream on air now.
+#: src/lib.rs
+msgid "{channel}, live now"
+msgstr "{channel}, sedang live"
+
+#. a tile's second line, for a live stream on air now whose channel is not known.
+#: src/lib.rs
+msgid "Live now"
+msgstr "Sedang tayang"
+
+#. a tile's second line. {channel} is a YouTube channel's name and {length} how long the video runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{channel}, {length}"
+msgstr "{channel}, {length}"
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} jam"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} menit"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#: src/lib.rs
+msgid "YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube tidak memberikan feed untuk channel {id}. Jika ID-nya benar, feed akan muncul saat dimuat ulang nanti."
+
+#: src/lib.rs
+msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
+msgstr "YouTube tidak memberikan feed untuk playlist {id}. Jika ID-nya benar, feed akan muncul saat dimuat ulang nanti."
+
+#: src/lib.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Tidak bisa memperbarui login Google. Plugin mencoba lagi saat dimuat ulang berikutnya."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Client secret Google"
+
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/lib.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google tidak mengenal Client ID ini. Periksa ID itu, dan pastikan klien OAuth berjenis TV dan Perangkat Input Terbatas."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Login ditolak di ponsel. Tekan “Muat ulang sekarang” untuk mendapatkan kode baru."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Project Google Cloud ini hanya mengizinkan login dari akun organisasinya sendiri. Setel audiensnya ke Eksternal atau gunakan akun seperti itu, lalu tekan “Minta kode baru”."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/lib.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Organisasi akun Google ini tidak mengizinkan login ini. Tekan “Minta kode baru” dan login dengan akun Google lain."
+
+#: src/lib.rs
+msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
+msgstr "YouTube tidak punya playlist itu, atau playlist itu pribadi dan milik akun lain. Periksa playlist di setelan plugin."
+
+#: src/lib.rs
+msgid "{n} video"
+msgid_plural "{n} videos"
+msgstr[0] "{n} video"
+
+#. "Watch later" is YouTube's own playlist of that name.
+#: src/lib.rs
+msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
+msgstr "YouTube tidak memberikan Tonton Nanti. Sebutkan playlist Anda sendiri di setelan plugin."
+
+#. {piece} is what was typed into the "Playlist as a row" setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
+msgstr "“{piece}” bukan ID atau link playlist. Periksa playlist di setelan plugin."
+
+#. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
+#: src/lib.rs
+msgid "{playlist} on YouTube"
+msgstr "{playlist} di YouTube"
+
+#. {piece} is what was typed into the Channels setting.
+#: src/lib.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "“{piece}” bukan ID atau link channel maupun playlist. Periksa channel di setelan plugin."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/lib.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube tidak punya channel {name}. Periksa channel di setelan plugin."
+
+#: src/lib.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Halaman YouTube untuk {name} tidak menyebutkan channel mana itu. Gunakan ID channel, yang diawali UC."

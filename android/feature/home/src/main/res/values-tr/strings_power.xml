@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_debugging_stays_on">USB hata ayıklama bundan sonra açık kalır. Ev ağınızdaki diğer cihazlar bağlanmak isteyebilir, ama TV her birinden önce size sorar. TV kontrolleri ve diğer uygulamalarda telefonun tuşları buna ihtiyaç duyar; kapatırsanız çalışmazlar. Güncellemeler yine gelir, ancak TV birini onaylamanızı isteyebilir.</string>
+    <string name="power_debugging_how_heading">USB hata ayıklamayı açmak için:</string>
+    <string name="power_debugging_how_1">1. TV ayarlarında “Sistem”, sonra “Hakkında” bölümünü açın ve “Android TV OS derlemesi” üzerinde OK tuşuna yedi kez basın.</string>
+    <string name="power_debugging_how_2">2. “Sistem” bölümüne dönün, “Geliştirici seçenekleri” bölümünü açın ve “USB hata ayıklama” ayarını açın.</string>
+    <string name="power_debugging_how_3">3. Buraya dönün ve “Bağlan” düğmesine basın.</string>
+
+    <string name="power_status_shizuku">Shizuku üzerinden bağlı.</string>
+    <string name="power_status_debugging">Bu TV\'nin USB hata ayıklamasına bağlı.</string>
+    <string name="power_status_waiting">TV\'nin gösterdiği istemde izin verin. Bunu yalnızca bir kez yapmak için “Bu bilgisayardan her zaman izin ver” kutusunu işaretleyin.</string>
+    <string name="power_status_not_paired">Lounge\'un bir uygulamanın yapamadığı birkaç şeyi yapmasını sağlar: ana ekran olmak, kendi erişimlerine izin vermek, TV\'yi açmak ve girişini değiştirmek.</string>
+
+    <string name="power_connect">Bağlan</string>
+    <string name="power_connect_connected">Bağlandı</string>
+    <string name="power_connect_waiting">İzin vermeniz bekleniyor…</string>
+    <string name="power_connect_open_developer_options">Geliştirici seçeneklerini aç</string>
+    <string name="power_connect_by_debugging">USB hata ayıklama</string>
+    <string name="power_connect_key">Anahtar %1$s…</string>
+    <string name="power_connect_look_at_prompt">İsteme bakın</string>
+    <string name="power_connect_turn_on_debugging">USB hata ayıklamayı açın</string>
+    <string name="power_connect_connecting">Bağlanıyor…</string>
+    <string name="power_connect_asks_once">TV size bir kez sorar</string>
+    <string name="power_shizuku_instead">Bunun yerine Shizuku kullan</string>
+    <string name="power_shizuku_ask">İzin iste</string>
+
+    <string name="power_actions_heading">Neler yapabilir</string>
+    <string name="power_action_running">Çalışıyor…</string>
+    <string name="power_action_done">Tamam</string>
+    <string name="power_action_failed">Başarısız</string>
+    <string name="power_action_didnt_take">Değişmedi</string>
+    <string name="power_action_run">Çalıştır</string>
+    <string name="power_action_connect_first">Önce bağlayın</string>
+    <string name="power_not_taken">TV bunu çalıştırdı ama hiçbir şey değişmedi. Tekrar deneyin.</string>
+    <string name="power_not_taken_homes_first">TV hâlâ önce kendi ana ekranını açıyor. Aşağıdan onu devre dışı bırakın.</string>
+    <string name="power_home_not_taken">Android, Lounge\'u ana ekran yapmadı. Tekrar deneyin veya diğer yollar için Ayarlar\'da “Varsayılan ana ekran” bölümünü açın.</string>
+
+    <string name="power_forget">Bu bağlantıyı unut</string>
+    <string name="power_forget_confirm">Evet, bu bağlantıyı unut</string>
+    <string name="power_forget_subtitle">Bir sonraki bağlanışta TV size yeniden sorar</string>
+    <string name="power_forgotten">Bağlantı unutuldu</string>
+    <string name="power_footnote_shown_first">Siz basmadan hiçbir şey çalışmaz ve her komut önce gösterilir.</string>
+    <string name="power_footnote_key">Anahtar bu TV\'de kalır: %1$s</string>
+    <string name="power_footnote_key_unknown">Anahtar bu TV\'de kalır.</string>
+
+    <string name="power_control_no_sleep">Uyku moduna geçmedi. Tekrar deneyin.</string>
+    <string name="power_control_no_answer">TV yanıt vermedi. TV ayarlarında HDMI-CEC ayarının açık olduğunu kontrol edin, sonra tekrar deneyin.</string>
+
+    <string name="power_phone_needs_power_setup">Güç ve giriş için Gelişmiş kurulum gerekir. TV\'de Ayarlar\'ı, sonra “Gelişmiş kurulum” bölümünü açın.</string>
+    <string name="power_phone_turn_tv_off">TV\'yi kapat</string>
+    <string name="power_phone_sleep">Uyku moduna geç</string>
+    <string name="power_phone_wake">TV\'yi aç ve Lounge\'a geç</string>
+    <string name="power_phone_control_gone">Bu kontrol artık yok. TV kontrollerini kapatıp yeniden açın.</string>
+
+    <string name="power_controls_subtitle_ready">TV\'yi açın, girişini değiştirin ve sesin nereden çıkacağını seçin.</string>
+    <string name="power_controls_subtitle_not_ready">Ses düzeyi ve oynatma şimdi çalışıyor. Güç ve giriş için Gelişmiş kurulum gerekir.</string>
+    <string name="power_controls_wake">TV\'yi aç ve bu cihaza geç</string>
+    <string name="power_controls_set_up">TV gücünü ve girişini kur</string>
+    <string name="power_controls_needs_debugging">USB hata ayıklama gerekir</string>
+    <string name="power_tv_is_on">TV açık</string>
+    <string name="power_tv_is_off">TV kapalı</string>
+    <string name="power_tv_power">TV gücü</string>
+    <string name="power_tv_power_value">Aç veya kapat</string>
+    <string name="power_everything_off">Her şeyi kapat</string>
+    <string name="power_everything_off_value">Uyku, TV de kapanır</string>
+    <string name="power_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="power_sleep_timer_subtitle">Süre dolunca her şeyi kapatır</string>
+    <plurals name="power_sleep_timer_left">
+        <item quantity="one">%1$d dk kaldı</item>
+        <item quantity="other">%1$d dk kaldı</item>
+    </plurals>
+    <string name="power_controls_sound_soundbar">Sesi ses çubuğundan ver</string>
+    <string name="power_controls_sound_tv">Sesi TV\'den ver</string>
+    <string name="power_switch_tv_to">TV\'yi şuna geçir</string>
+    <string name="power_device_on">Açık</string>
+    <string name="power_device_standby">Beklemede</string>
+    <string name="power_control_sending">Gönderiliyor…</string>
+    <string name="power_control_sent">Gönderildi</string>
+    <string name="power_control_didnt_work">Başarısız</string>
+    <string name="power_controls_sound_heading">Ses ve oynatma</string>
+    <string name="power_controls_sound_output">Ses çıkışı</string>
+    <string name="power_controls_volume_up">Sesi aç</string>
+    <string name="power_controls_volume_down">Sesi kıs</string>
+    <string name="power_controls_mute">Sessiz</string>
+    <string name="power_controls_play_pause">Oynat veya duraklat</string>
+    <string name="power_controls_footnote_ready">Lounge, TV\'ye HDMI kablosu üzerinden sorar; ne yapacağına TV karar verir.</string>
+    <string name="power_controls_footnote_not_ready">Ses düzeyi, kumandanın kendi tuşlarında olduğu gibi TV\'ye veya ses çubuğuna ulaşır.</string>
+</resources>

@@ -1,0 +1,409 @@
+# Lounge, arr: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Sonarr and Radarr"
+msgstr "Sonarr și Radarr"
+
+#: src/lib.rs
+msgid "What is coming up, downloading now and newly arrived, from your Sonarr and Radarr."
+msgstr "Ce apare în curând, ce se descarcă acum și ce tocmai a sosit, din Sonarr și Radarr."
+
+#: src/lib.rs
+msgid "Coming up on Sonarr and Radarr"
+msgstr "În curând pe Sonarr și Radarr"
+
+#: src/lib.rs
+msgid "Downloading on Sonarr and Radarr"
+msgstr "Se descarcă pe Sonarr și Radarr"
+
+#: src/lib.rs
+msgid "New on Sonarr and Radarr"
+msgstr "Noutăți pe Sonarr și Radarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Sonarr address"
+msgstr "Adresa Sonarr"
+
+#. URL base is the name of a setting in Sonarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8989, or …:8989/sonarr if you gave it a URL base. Leave empty if you only run Radarr."
+msgstr "De exemplu http://192.168.0.10:8989 sau …:8989/sonarr dacă i-ați dat o bază URL. Lăsați gol dacă folosiți doar Radarr."
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "Sonarr API key"
+msgstr "Cheia API Sonarr"
+
+#. Settings, General and Security are names in Sonarr's own pages.
+#: src/lib.rs
+msgid "In Sonarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "În Sonarr, la „Setări”, „General”, „Securitate”. Are 32 de caractere și se lipește cel mai ușor din Lounge pe telefon."
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Radarr address"
+msgstr "Adresa Radarr"
+
+#. URL base is the name of a setting in Radarr.
+#: src/lib.rs
+msgid "Like http://192.168.0.10:7878, or …:7878/radarr if you gave it a URL base. Leave empty if you only run Sonarr."
+msgstr "De exemplu http://192.168.0.10:7878 sau …:7878/radarr dacă i-ați dat o bază URL. Lăsați gol dacă folosiți doar Sonarr."
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "Radarr API key"
+msgstr "Cheia API Radarr"
+
+#. Settings, General and Security are names in Radarr's own pages.
+#: src/lib.rs
+msgid "In Radarr under Settings, General, Security. It is 32 characters, easiest pasted from the phone companion."
+msgstr "În Radarr, la „Setări”, „General”, „Securitate”. Are 32 de caractere și se lipește cel mai ușor din Lounge pe telefon."
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "Days ahead"
+msgstr "Zile în avans"
+
+#. Coming up is this plugin's row of what airs or is released soon.
+#: src/lib.rs
+msgid "How many days ahead Coming up looks, from 1 to 60. Yesterday is always shown too."
+msgstr "Câte zile în avans arată rândul „În curând”, de la 1 la 60. Ziua de ieri apare mereu."
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Deschideți cu căutarea televizorului"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it, so a Jellyfin or Plex plugin that is on finds it."
+msgstr "Activat: un titlu se deschide în căutarea televizorului, care pe Google TV arată unde rulează în streaming. Dezactivat: Lounge îl caută în aplicațiile și pluginurile dvs., așa că îl găsește un plugin Jellyfin sau Plex activat."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."
+msgstr "Nimic de afișat încă. Adăugați o adresă și o cheie API Sonarr sau Radarr în setările pluginului."
+
+#. {service} is Sonarr or Radarr. The title of the row of what airs or is released soon.
+#: src/lib.rs
+msgid "Coming up on {service}"
+msgstr "În curând pe {service}"
+
+#. {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "Downloading on {service}"
+msgstr "Se descarcă pe {service}"
+
+#. {service} is Sonarr or Radarr. The title of the row of what has just arrived.
+#: src/lib.rs
+msgid "New on {service}"
+msgstr "Noutăți pe {service}"
+
+#. names the setting inside "Add the {label} in the plugin's settings." {service} is Sonarr or Radarr.
+#: src/lib.rs
+msgid "{service} API key"
+msgstr "cheia API {service}"
+
+#: src/lib.rs
+msgid "{service} sent more than this plugin can read in one go. Try again later."
+msgstr "{service} a trimis mai mult decât poate citi acest plugin dintr-odată. Încercați din nou mai târziu."
+
+#: src/lib.rs
+msgid "{service} rejected the API key. Check it in the plugin's settings."
+msgstr "{service} a respins cheia API. Verificați-o în setările pluginului."
+
+#. {service} and {other} are each Sonarr or Radarr, or another program's name.
+#: src/lib.rs
+msgid "The {service} address answers as {other}. Check the addresses in the plugin's settings."
+msgstr "La adresa {service} răspunde {other}. Verificați adresele în setările pluginului."
+
+#: src/lib.rs
+msgid "Series finale"
+msgstr "Final de serial"
+
+#: src/lib.rs
+msgid "Season finale"
+msgstr "Final de sezon"
+
+#: src/lib.rs
+msgid "Midseason finale"
+msgstr "Final de jumătate de sezon"
+
+#: src/lib.rs
+msgid "Series premiere"
+msgstr "Premieră de serial"
+
+#: src/lib.rs
+msgid "Season premiere"
+msgstr "Premieră de sezon"
+
+#. a download that has finished and is being added to the library.
+#: src/lib.rs
+msgid "Arriving"
+msgstr "Se adaugă"
+
+#. a download someone paused.
+#: src/lib.rs
+msgid "Paused"
+msgstr "Întrerupt"
+
+#. a download that has not started yet.
+#: src/lib.rs
+msgid "Waiting"
+msgstr "În așteptare"
+
+#. a download that failed or needs someone to look at it.
+#: src/lib.rs
+msgid "Stuck"
+msgstr "Blocat"
+
+#. a download in progress.
+#: src/lib.rs
+msgid "Downloading"
+msgstr "Se descarcă"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Ieri"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Azi"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Mâine"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "January"
+msgstr "ianuarie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "February"
+msgstr "februarie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "March"
+msgstr "martie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "April"
+msgstr "aprilie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "May"
+msgstr "mai"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "June"
+msgstr "iunie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "July"
+msgstr "iulie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "August"
+msgstr "august"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "September"
+msgstr "septembrie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "October"
+msgstr "octombrie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "November"
+msgstr "noiembrie"
+
+#. a month's name as written in a date such as 16 November.
+#: src/lib.rs
+msgid "December"
+msgstr "decembrie"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Duminică"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Monday"
+msgstr "Luni"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Marți"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Miercuri"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Joi"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Friday"
+msgstr "Vineri"
+
+#. a weekday's name on its own, as at the start of a line.
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sâmbătă"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Sunday"
+msgstr "duminică"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Monday"
+msgstr "luni"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Tuesday"
+msgstr "marți"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Wednesday"
+msgstr "miercuri"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Thursday"
+msgstr "joi"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Friday"
+msgstr "vineri"
+
+#: src/lib.rs
+msgctxt "inside a sentence"
+msgid "Saturday"
+msgstr "sâmbătă"
+
+#. a date without its year, as in 16 November.
+#: src/lib.rs
+msgid "{day} {month}"
+msgstr "{day} {month}"
+
+#: src/lib.rs
+msgid "Out on digital yesterday"
+msgstr "Digital de ieri"
+
+#: src/lib.rs
+msgid "Out on digital today"
+msgstr "Digital de azi"
+
+#: src/lib.rs
+msgid "Out on digital tomorrow"
+msgstr "Digital de mâine"
+
+#: src/lib.rs
+msgid "Out on digital {weekday}"
+msgstr "Digital de {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "Out on digital {date}"
+msgstr "Digital din {date}"
+
+#: src/lib.rs
+msgid "On disc yesterday"
+msgstr "Pe disc de ieri"
+
+#: src/lib.rs
+msgid "On disc today"
+msgstr "Pe disc de azi"
+
+#: src/lib.rs
+msgid "On disc tomorrow"
+msgstr "Pe disc de mâine"
+
+#: src/lib.rs
+msgid "On disc {weekday}"
+msgstr "Pe disc de {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "On disc {date}"
+msgstr "Pe disc din {date}"
+
+#: src/lib.rs
+msgid "In cinemas yesterday"
+msgstr "În cinematografe de ieri"
+
+#: src/lib.rs
+msgid "In cinemas today"
+msgstr "În cinematografe de azi"
+
+#: src/lib.rs
+msgid "In cinemas tomorrow"
+msgstr "În cinematografe de mâine"
+
+#: src/lib.rs
+msgid "In cinemas {weekday}"
+msgstr "În cinematografe de {weekday}"
+
+#. {date} is a day and month, such as 16 November.
+#: src/lib.rs
+msgid "In cinemas {date}"
+msgstr "În cinematografe din {date}"
+
+#: src/lib.rs
+msgid "Ready to watch"
+msgstr "Gata de vizionare"
+
+#: src/lib.rs
+msgid "Aired yesterday"
+msgstr "Difuzat ieri"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} episod"
+msgstr[1] "{n} episoade"
+msgstr[2] "{n} de episoade"
+
+#. {when} is when an episode airs, such as Tomorrow, Wednesday or 16 November. {about} is the episode's title, its occasion such as Season finale, or a count such as 3 episodes.
+#: src/lib.rs
+msgid "{when}, {about}"
+msgstr "{when}, {about}"
+
+#. {state} is where a download is, such as Downloading or Paused. {about} is the episode's title or a count such as 2 episodes.
+#: src/lib.rs
+msgid "{state}, {about}"
+msgstr "{state}, {about}"
+
+#: src/lib.rs
+msgid "{n} new episode"
+msgid_plural "{n} new episodes"
+msgstr[0] "{n} episod nou"
+msgstr[1] "{n} episoade noi"
+msgstr[2] "{n} de episoade noi"

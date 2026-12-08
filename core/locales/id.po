@@ -1,0 +1,1170 @@
+# Lounge, core: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. names a paired device by its browser and what it is, as in "Chrome on Pixel 8".
+#: lounge-companion/src/auth.rs lounge-companion/src/server.rs
+msgid "{browser} on {device}"
+msgstr "{browser} di {device}"
+
+#: lounge-companion/src/server.rs
+msgid "Pair this phone with the TV first."
+msgstr "Sambungkan ponsel ini dengan TV terlebih dahulu."
+
+#: lounge-companion/src/server.rs
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "TV sudah melupakan ponsel ini. Sambungkan lagi untuk melanjutkan."
+
+#: lounge-companion/src/server.rs
+msgid "The TV answers only phones on its own network. Join the TV's Wi-Fi, then try again."
+msgstr "TV hanya menerima ponsel di jaringannya sendiri. Hubungkan ke Wi-Fi TV, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Open the phone companion at the address the TV shows. In Settings on the TV, open Phone companion to find it."
+msgstr "Buka “Lounge di ponsel” di alamat yang ditampilkan TV. Alamatnya ada di Setelan TV, di “Lounge di ponsel”."
+
+#. "New code" is a button on the TV's Phone companion screen.
+#: lounge-companion/src/server.rs
+msgid "That code has been used or has expired. Choose New code on the TV and try again."
+msgstr "Kode itu sudah dipakai atau kedaluwarsa. Pilih Kode baru di TV, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Phone"
+msgstr "Ponsel"
+
+#: lounge-companion/src/server.rs
+msgid "Too many wrong codes. Scan the QR code on the TV instead, or wait a few minutes and try again."
+msgstr "Terlalu banyak kode salah. Pindai kode QR di TV, atau tunggu beberapa menit lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Type the six digits the TV shows."
+msgstr "Ketik enam angka yang ditampilkan TV."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save this phone, so it isn't paired. Check the TV has free space, then try again."
+msgstr "TV tidak dapat menyimpan ponsel ini, jadi belum tersambung. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't start a session for this phone. Try again in a moment."
+msgstr "TV tidak dapat memulai sesi untuk ponsel ini. Coba lagi sebentar lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Android phone"
+msgstr "Ponsel Android"
+
+#: lounge-companion/src/server.rs
+msgid "Windows PC"
+msgstr "PC Windows"
+
+#. names a paired device whose browser is not known. {device} is what it is, such as "iPhone" or "Phone".
+#: lounge-companion/src/server.rs
+msgid "A browser on {device}"
+msgstr "Browser di {device}"
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "Lounge di TV mengalami masalah. Coba lagi sebentar lagi."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take that key. Try again."
+msgstr "TV tidak menerima tombol itu. Coba lagi."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV didn't take the text. Try again."
+msgstr "TV tidak menerima teksnya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't open that. Try it from the TV."
+msgstr "TV tidak dapat membukanya. Coba dari TV."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't open that app. Is it still installed?"
+msgstr "TV tidak dapat membuka aplikasi itu. Apakah masih terinstal?"
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't start the search. Try again."
+msgstr "TV tidak dapat memulai pencarian. Coba lagi."
+
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "The TV couldn't take the question. Try again."
+msgstr "TV tidak dapat menerima pertanyaannya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change Kids mode. Try again."
+msgstr "TV tidak dapat mengubah Mode anak. Coba lagi."
+
+#: lounge-companion/src/server.rs lounge-core/src/tell.rs
+msgid "The TV couldn't keep that address. Try again."
+msgstr "TV tidak dapat menyimpan alamat itu. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The address didn't take the test. Check it and try again."
+msgstr "Alamat itu tidak lolos uji. Periksa, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that change. Try again."
+msgstr "TV tidak dapat menyimpan perubahan itu. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "That file is too big for the TV."
+msgstr "File itu terlalu besar untuk TV."
+
+#: lounge-companion/src/server.rs
+msgid "The file didn't arrive in full. Try again."
+msgstr "File tidak diterima utuh. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The file stopped arriving. Check this phone's Wi-Fi, then try again."
+msgstr "Pengiriman file terhenti. Periksa Wi-Fi ponsel ini, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't store the file. Check it has free space, then try again."
+msgstr "TV tidak dapat menyimpan file. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Lounge on the TV is stopping. Try again in a moment."
+msgstr "Lounge di TV sedang berhenti. Coba lagi sebentar lagi."
+
+#: lounge-companion/src/server.rs
+msgid "That file is empty. Choose the plugin's .lgp file."
+msgstr "File itu kosong. Pilih file .lgp plugin."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install that plugin. Check it is a Lounge plugin, then try again."
+msgstr "TV tidak dapat menginstal plugin itu. Pastikan itu plugin Lounge, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't install from that link. Check the address, then try again."
+msgstr "TV tidak dapat menginstal dari link itu. Periksa alamatnya, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't save that setting. Try again."
+msgstr "TV tidak dapat menyimpan setelan itu. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't read that from the plugin. Try again."
+msgstr "TV tidak dapat membaca itu dari plugin. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that. Try again."
+msgstr "TV tidak dapat melakukannya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The picture isn't arriving."
+msgstr "Gambar tidak masuk."
+
+#: lounge-companion/src/server.rs lounge-core/src/engine.rs
+msgid "The picture has no address now."
+msgstr "Gambar tidak punya alamat lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its controls. Try again."
+msgstr "TV tidak dapat menampilkan daftar kontrolnya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV didn't answer. Check that HDMI-CEC is on in the TV's settings, then try again."
+msgstr "TV tidak menjawab. Pastikan HDMI-CEC aktif di setelan TV, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "That isn't the key the TV made for pop-ups. Make a new one in the phone companion, under More."
+msgstr "Itu bukan kunci yang dibuat TV untuk pop-up. Buat kunci baru di “Lounge di ponsel”, di bagian Lainnya."
+
+#: lounge-companion/src/server.rs
+msgid "A pop-up needs a title to show."
+msgstr "Pop-up perlu judul untuk ditampilkan."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't show that pop-up. Try again."
+msgstr "TV tidak dapat menampilkan pop-up itu. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its settings. Try again."
+msgstr "TV tidak dapat menampilkan daftar setelannya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that setting."
+msgstr "TV tidak punya setelan itu."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't change that setting. Try again."
+msgstr "TV tidak dapat mengubah setelan itu. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't list its notifications. Try again."
+msgstr "TV tidak dapat menampilkan daftar notifikasinya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV doesn't have that notification."
+msgstr "TV tidak punya notifikasi itu."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't dismiss that. Try again."
+msgstr "TV tidak dapat menutupnya. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "Write something to show on the TV first."
+msgstr "Tulis dulu sesuatu untuk ditampilkan di TV."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't make a key. Check it has free space, then try again."
+msgstr "TV tidak dapat membuat kunci. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't remove the key. Try again."
+msgstr "TV tidak dapat menghapus kunci. Coba lagi."
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "This is a pop-up from your home"
+msgstr "Ini pop-up dari rumah Anda"
+
+#. the title and the line under it of a pop-up sent to the TV as a test.
+#: lounge-companion/src/server.rs
+msgid "A ring at the door would show here."
+msgstr "Bel pintu yang berbunyi akan muncul di sini."
+
+#: lounge-companion/src/server.rs
+msgid "The TV couldn't do that with the plugin. Try again."
+msgstr "TV tidak dapat melakukannya dengan plugin. Coba lagi."
+
+#: lounge-companion/src/server.rs
+msgid "The TV had already forgotten that phone."
+msgstr "TV sudah melupakan ponsel itu."
+
+#: lounge-companion/src/server.rs
+msgid "Forgotten, but the TV couldn't save that, so a restart could bring it back. Try again."
+msgstr "Sudah dilupakan, tetapi TV tidak dapat menyimpannya, jadi ponsel bisa kembali setelah mulai ulang. Coba lagi."
+
+#. "Download backup" is a button in the phone app.
+#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
+msgstr "File itu bukan cadangan Lounge. Pilih file yang disimpan oleh Unduh cadangan."
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "Signed in"
+msgstr "Sudah login"
+
+#. the heading and the words of the page a sign-in ends on. {plugin} is the plugin that asked for it, such as Spotify.
+#: lounge-companion/src/server.rs
+msgid "{plugin} has what it needs. Look at the TV."
+msgstr "{plugin} sudah mendapat yang dibutuhkan. Lihat TV."
+
+#. the heading of the page a sign-in ends on when it did not go through.
+#: lounge-companion/src/server.rs
+msgid "Not signed in"
+msgstr "Belum login"
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Lounge di TV sedang dimulai ulang. Coba lagi sebentar lagi."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't save that. Check it has free space, then try again."
+msgstr "TV tidak dapat menyimpannya. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
+msgstr "Itu sudah tidak ada di layar utama TV. Pilih lagi dari yang sekarang ditampilkan TV."
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open {title}. Is its app still installed?"
+msgstr "Tidak dapat membuka {title}. Apakah aplikasinya masih terinstal?"
+
+#: lounge-core/src/companion.rs
+msgid "Couldn't open that. Is its app still installed?"
+msgstr "Tidak dapat membukanya. Apakah aplikasinya masih terinstal?"
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV can open that link. Install an app for it, then try again."
+msgstr "Tidak ada aplikasi di TV yang dapat membuka link itu. Instal aplikasinya, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't control what is playing. Try it from the TV."
+msgstr "TV tidak dapat mengontrol yang sedang diputar. Coba dari TV."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't do that. Try it from the TV."
+msgstr "TV tidak dapat melakukannya. Coba dari TV."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin's signature doesn't check out, so the TV won't install it. Get it again from its publisher."
+msgstr "Tanda tangan plugin itu tidak valid, jadi TV tidak akan menginstalnya. Unduh lagi dari penerbitnya."
+
+#: lounge-core/src/companion.rs
+msgid "That file isn't a Lounge plugin, or it was damaged on the way. Get it again, then install it."
+msgstr "File itu bukan plugin Lounge, atau rusak saat dikirim. Unduh lagi, lalu instal."
+
+#: lounge-core/src/companion.rs
+msgid "The phone companion is off. Turn it on, then try again."
+msgstr "“Lounge di ponsel” nonaktif. Aktifkan, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
+msgstr "TV tidak terhubung ke jaringan. Hubungkan ke Wi-Fi Anda, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "That has changed since it was shown. Close this and open it again."
+msgstr "Itu sudah berubah sejak ditampilkan. Tutup ini dan buka lagi."
+
+#: lounge-core/src/companion.rs
+msgid "The picture has no address now. Open it again."
+msgstr "Gambar tidak punya alamat lagi. Buka lagi."
+
+#: lounge-core/src/companion.rs
+msgid "Type a question first."
+msgstr "Ketik pertanyaan dulu."
+
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+msgid "That isn't part of Kids mode."
+msgstr "Itu bukan bagian dari Mode anak."
+
+#: lounge-core/src/companion.rs
+msgid "Ask AI is off on the TV. Turn it on there in Settings, under Ask AI."
+msgstr "Tanya AI nonaktif di TV. Aktifkan di Setelan TV, di Tanya AI."
+
+#: lounge-core/src/companion.rs
+msgid "The answer is in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "Jawabannya ada di Lounge, tetapi aplikasi lain masih di depan di TV. Tekan Home untuk melihatnya."
+
+#: lounge-core/src/companion.rs
+msgid "The search is open in Lounge, but another app is still in front on the TV. Press Home to see it."
+msgstr "Pencarian sudah terbuka di Lounge, tetapi aplikasi lain masih di depan di TV. Tekan Home untuk melihatnya."
+
+#: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Halaman ini sudah usang. Muat ulang di ponsel ini, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "That plugin isn't installed any more."
+msgstr "Plugin itu sudah tidak terinstal."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't remove that plugin. Try again."
+msgstr "TV tidak dapat menghapus plugin itu. Coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV doesn't know that command. Update Lounge, then try again."
+msgstr "Lounge di TV tidak mengenal perintah itu. Update Lounge, lalu coba lagi."
+
+#: lounge-core/src/companion.rs
+msgid "Nothing on the TV is waiting for this sign-in. Start it again from the plugin's page on the TV."
+msgstr "Tidak ada yang menunggu login ini di TV. Mulai lagi dari halaman plugin di TV."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
+msgstr "TV tidak dapat menyimpan login. Kosongkan ruang di TV, lalu mulai lagi."
+
+#: lounge-core/src/companion.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Cadangan itu dari Lounge yang lebih baru. Update Lounge di TV, lalu pulihkan."
+
+#: lounge-core/src/companion.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Tata letak sudah dipulihkan, tetapi TV tidak dapat menyimpan setelan tampilan dan suaranya. Pastikan TV punya ruang kosong, lalu pulihkan lagi."
+
+#: lounge-core/src/companion.rs
+msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
+msgstr "Link itu mengarah kembali ke TV ini sendiri. Gunakan link ke plugin di internet atau di perangkat lain."
+
+#: lounge-core/src/companion.rs
+msgid "The TV couldn't download that link. Check the address, then try again."
+msgstr "TV tidak dapat mengunduh link itu. Periksa alamatnya, lalu coba lagi."
+
+#: lounge-core/src/engine.rs
+msgid "Offline, showing what we have"
+msgstr "Offline, menampilkan data terakhir"
+
+#: lounge-core/src/engine.rs
+msgid "Continue watching"
+msgstr "Lanjutkan menonton"
+
+#: lounge-core/src/engine.rs lounge-core/src/kids.rs
+msgid "Your apps"
+msgstr "Aplikasi Anda"
+
+#: lounge-core/src/engine.rs
+msgid "Games"
+msgstr "Game"
+
+#: lounge-core/src/engine.rs
+msgid "Live now"
+msgstr "Sedang tayang"
+
+#: lounge-core/src/engine.rs
+msgid "TV controls"
+msgstr "Kontrol TV"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing yet"
+msgstr "Belum ada apa-apa"
+
+#: lounge-core/src/engine.rs
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} aplikasi"
+
+#. names a channel by its number when nothing more is known about it.
+#: lounge-core/src/engine.rs
+msgid "Channel {number}"
+msgstr "Saluran {number}"
+
+#. {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+#: lounge-core/src/engine.rs
+msgid "{app}: {channel}"
+msgstr "{app}: {channel}"
+
+#. {plugin} is a plugin's name. Its row has nothing in it yet.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, nothing yet"
+msgstr "{plugin}, belum ada apa-apa"
+
+#. {plugin} is a plugin's name, and a title is a film, a show or the like in its row.
+#: lounge-core/src/engine.rs
+msgid "{plugin}, {n} title"
+msgid_plural "{plugin}, {n} titles"
+msgstr[0] "{plugin}, {n} judul"
+
+#: lounge-core/src/engine.rs
+msgid "{n} programme"
+msgid_plural "{n} programmes"
+msgstr[0] "{n} acara"
+
+#: lounge-core/src/engine.rs
+msgid "Inputs"
+msgstr "Input"
+
+#. a title is a film, a show or the like. The Stage is the large area at the top of the home screen.
+#: lounge-core/src/engine.rs
+msgid "{n} title, all on the Stage"
+msgid_plural "{n} titles, all on the Stage"
+msgstr[0] "{n} judul, semua di Sorotan"
+
+#: lounge-core/src/engine.rs
+msgid "Nothing to continue yet"
+msgstr "Belum ada yang bisa dilanjutkan"
+
+#. a title is a film, a show or the like.
+#: lounge-core/src/engine.rs
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} judul"
+
+#. says what the Your apps row holds when no app is pinned: only the tile that opens All apps.
+#: lounge-core/src/engine.rs
+msgid "Only the way to All apps, until you pin one"
+msgstr "Hanya pintasan ke Semua aplikasi, sampai ada aplikasi yang disematkan"
+
+#: lounge-core/src/engine.rs
+msgid "Allow usage access in Settings to follow what you open"
+msgstr "Izinkan Akses penggunaan di Setelan agar baris ini terisi"
+
+#. the apps in the Your apps row, all there because they were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent app"
+msgid_plural "{n} recent apps"
+msgstr[0] "{n} aplikasi terbaru"
+
+#. the apps in the Your apps row, all there because they are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} app, pinned only"
+msgid_plural "{n} apps, pinned only"
+msgstr[0] "{n} aplikasi, hanya yang disematkan"
+
+#. how many apps in the Your apps row are pinned.
+#: lounge-core/src/engine.rs
+msgid "{n} pinned"
+msgid_plural "{n} pinned"
+msgstr[0] "{n} disematkan"
+
+#. how many apps in the Your apps row were opened lately.
+#: lounge-core/src/engine.rs
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} terbaru"
+
+#. {pinned} is "3 pinned" and {recent} "2 recent", in your language.
+#: lounge-core/src/engine.rs
+msgid "{pinned}, {recent}"
+msgstr "{pinned}, {recent}"
+
+#: lounge-core/src/engine.rs
+msgid "No games installed"
+msgstr "Tidak ada game terinstal"
+
+#: lounge-core/src/engine.rs
+msgid "{n} game"
+msgid_plural "{n} games"
+msgstr[0] "{n} game"
+
+#: lounge-core/src/engine.rs
+msgid "No channels yet"
+msgstr "Belum ada saluran"
+
+#: lounge-core/src/engine.rs
+msgid "{n} channel"
+msgid_plural "{n} channels"
+msgstr[0] "{n} saluran"
+
+#: lounge-core/src/engine.rs
+msgid "No inputs found"
+msgstr "Tidak ada input"
+
+#: lounge-core/src/engine.rs
+msgid "{n} input"
+msgid_plural "{n} inputs"
+msgstr[0] "{n} input"
+
+#. stands in for a film or show whose name is gone. {app} is the app it came from.
+#: lounge-core/src/engine.rs
+msgid "A title {app} no longer lists"
+msgstr "Judul yang tidak lagi ada di {app}"
+
+#. stands in for a film or show whose name is gone.
+#: lounge-core/src/engine.rs
+msgid "A title that is no longer listed"
+msgstr "Judul yang tidak lagi tersedia"
+
+#: lounge-core/src/engine.rs
+msgid "Plugins for your apps"
+msgstr "Plugin untuk aplikasi Anda"
+
+#: lounge-core/src/engine.rs
+msgid "Notifications"
+msgstr "Notifikasi"
+
+#. the title of a tile with room for about 265 pixels, roughly what "Turn on TV listings" takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on notifications"
+msgstr "Aktifkan notifikasi"
+
+#: lounge-core/src/engine.rs
+msgid "See what your apps tell you"
+msgstr "Lihat pesan dari aplikasi Anda"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} siap"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Tekan untuk menginstal update"
+
+#. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
+#: lounge-core/src/engine.rs
+msgid "Turn on TV listings"
+msgstr "Aktifkan jadwal TV"
+
+#: lounge-core/src/engine.rs
+msgid "See what you were watching"
+msgstr "Lihat yang tadi Anda tonton"
+
+#. {plugin} is a plugin's name. The tile opens the plugin's page so it can be turned on.
+#: lounge-core/src/engine.rs
+msgid "Set up {plugin}"
+msgstr "Siapkan {plugin}"
+
+#. says what turning a plugin on brings. {rows} lists the titles of its rows, as in "Adds recently added and favourites".
+#: lounge-core/src/engine.rs
+msgid "Adds {rows}"
+msgstr "Menambahkan {rows}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} on {plugin}"
+msgstr "{row} di {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} from {plugin}"
+msgstr "{row} dari {plugin}"
+
+#. how a row's title ends with its plugin's name, as in "Recently added on Jellyfin". That ending is left out where the plugin is already named. Keep {row} first.
+#: lounge-core/src/engine.rs
+msgid "{row} in {plugin}"
+msgstr "{row} di {plugin}"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "All apps"
+msgstr "Aplikasi"
+
+#. the title of a small tile with room for about 140 pixels, about nine letters. Where the sheet's usual name is longer, use a shorter word for it here.
+#: lounge-core/src/engine.rs
+msgctxt "a small tile"
+msgid "TV controls"
+msgstr "Kontrol TV"
+
+#. a season and an episode by number, as short as they are written, then the episode's name: "S2 E4, Honeydew".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}, {title}"
+msgstr "M{season} E{episode}, {title}"
+
+#. a season and an episode by number, as short as they are written: "S2 E4".
+#: lounge-core/src/engine.rs
+msgid "S{season} E{episode}"
+msgstr "M{season} E{episode}"
+
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}"
+msgstr "Episode {episode}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}"
+msgstr "Musim {season}"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}: {title}"
+msgstr "Musim {season}, Episode {episode}: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "Season {season}, Episode {episode}"
+msgstr "Musim {season}, Episode {episode}"
+
+#. {title} is the episode's name.
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}: {title}"
+msgstr "Episode {episode}: {title}"
+
+#. {title} is the name of what is on.
+#: lounge-core/src/engine.rs
+msgid "Season {season}: {title}"
+msgstr "Musim {season}: {title}"
+
+#: lounge-core/src/engine.rs
+msgid "All apps"
+msgstr "Semua aplikasi"
+
+#. "there" is the All apps screen. OK is the remote's centre button.
+#: lounge-core/src/engine.rs
+msgid "Hold OK on an app there to pin it"
+msgstr "Tahan OK pada aplikasi di sana untuk menyematkannya"
+
+#. a button that opens an app or a picture.
+#: lounge-core/src/engine.rs
+msgid "Open"
+msgstr "Buka"
+
+#: lounge-core/src/engine.rs
+msgid "Your TV"
+msgstr "TV Anda"
+
+#: lounge-core/src/engine.rs
+msgid "Turn the TV on, switch inputs and change the sound"
+msgstr "Nyalakan TV, ganti input, dan atur suara"
+
+#: lounge-core/src/engine.rs
+msgid "Open TV controls"
+msgstr "Buka Kontrol TV"
+
+#. a button that goes on with what was being watched.
+#: lounge-core/src/engine.rs
+msgid "Continue"
+msgstr "Lanjutkan"
+
+#. a button that starts a programme, a film or a channel.
+#: lounge-core/src/engine.rs
+msgid "Watch"
+msgstr "Tonton"
+
+#. a button that starts a game.
+#: lounge-core/src/engine.rs
+msgctxt "games"
+msgid "Play"
+msgstr "Main"
+
+#. a button that switches the TV to an input, such as an HDMI port.
+#: lounge-core/src/engine.rs
+msgid "Switch"
+msgstr "Ganti"
+
+#. stands above a picture on the Stage, saying what kind of thing it is.
+#: lounge-core/src/engine.rs
+msgid "Pictures"
+msgstr "Gambar"
+
+#. stands above a programme on the Stage, as something to watch this evening.
+#: lounge-core/src/engine.rs
+msgid "Tonight"
+msgstr "Malam ini"
+
+#. stands above a film or show on the Stage that an app has newly added.
+#: lounge-core/src/engine.rs
+msgid "New for you"
+msgstr "Baru untuk Anda"
+
+#. stands above the next episode or film in line, on the Stage.
+#: lounge-core/src/engine.rs
+msgid "Up next"
+msgstr "Berikutnya"
+
+#. stands above an app on the Stage that was opened lately.
+#: lounge-core/src/engine.rs
+msgid "Jump back in"
+msgstr "Buka lagi"
+
+#: lounge-core/src/engine.rs
+msgid "App info"
+msgstr "Info aplikasi"
+
+#: lounge-core/src/engine.rs
+msgid "Almost finished"
+msgstr "Hampir selesai"
+
+#: lounge-core/src/engine.rs
+msgid "{n} minute left"
+msgid_plural "{n} minutes left"
+msgstr[0] "{n} menit lagi"
+
+#: lounge-core/src/engine.rs
+msgid "{n} hour left"
+msgid_plural "{n} hours left"
+msgstr[0] "{n} jam lagi"
+
+#. fills {hours} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} jam"
+
+#. fills {minutes} in "{hours} {minutes} left".
+#: lounge-core/src/engine.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} menit"
+
+#. how much of a programme is left. {hours} is "1 hour" and {minutes} "20 minutes", in your language.
+#: lounge-core/src/engine.rs
+msgid "{hours} {minutes} left"
+msgstr "{hours} {minutes} lagi"
+
+#: lounge-core/src/engine.rs
+msgid "Opened just now"
+msgstr "Dibuka barusan"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} minute ago"
+msgid_plural "Opened {n} minutes ago"
+msgstr[0] "Dibuka {n} menit lalu"
+
+#: lounge-core/src/engine.rs
+msgid "Opened an hour ago"
+msgstr "Dibuka satu jam lalu"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} hour ago"
+msgid_plural "Opened {n} hours ago"
+msgstr[0] "Dibuka {n} jam lalu"
+
+#: lounge-core/src/engine.rs
+msgid "Opened yesterday"
+msgstr "Dibuka kemarin"
+
+#: lounge-core/src/engine.rs
+msgid "Opened {n} day ago"
+msgid_plural "Opened {n} days ago"
+msgstr[0] "Dibuka {n} hari lalu"
+
+#: lounge-core/src/kids.rs
+msgid "A code is four arrow presses."
+msgstr "Kode terdiri dari empat tekanan tombol panah."
+
+#: lounge-core/src/kids.rs
+msgid "Set a code first, so Kids mode can be left again."
+msgstr "Atur kode dulu, agar Mode anak bisa ditinggalkan lagi."
+
+#: lounge-core/src/kids.rs
+msgid "Choose at least one app for Kids mode first."
+msgstr "Pilih setidaknya satu aplikasi untuk Mode anak dulu."
+
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins.rs
+msgid "servers with a certificate of their own"
+msgstr "server dengan sertifikat sendiri"
+
+#. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
+msgstr "{plugin} memerlukan Lounge {needed} atau yang lebih baru, sedangkan TV ini punya {installed}. Update Lounge, lalu instal lagi."
+
+#: lounge-core/src/plugins.rs
+msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
+msgstr "{plugin} memerlukan Lounge yang lebih baru dari yang ada di TV ini. Update Lounge, lalu instal lagi."
+
+#: lounge-core/src/plugins.rs
+msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
+msgstr "Salinan {plugin} ini ditandatangani penerbit yang berbeda dari yang terinstal, jadi Lounge tidak akan menggantinya. Hapus yang terinstal dulu jika Anda memercayai file ini."
+
+#. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
+#: lounge-core/src/plugins.rs
+msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
+msgstr "{plugin} {installed} yang terinstal lebih baru dari {offered} ini, jadi tidak ada yang perlu diupdate."
+
+#: lounge-core/src/plugins.rs
+msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
+msgstr "Modul plugin ini tidak cocok dengan manifesnya. Minta versi yang sudah diperbaiki dari penerbitnya."
+
+#: lounge-core/src/plugins.rs
+msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
+msgstr "Plugin-nya nonaktif atau sudah tidak terinstal. Aktifkan plugin, lalu coba lagi."
+
+#: lounge-core/src/plugins.rs
+msgid "The AI model took too long to answer. Try again in a moment."
+msgstr "Model AI terlalu lama menjawab. Coba lagi sebentar lagi."
+
+#: lounge-core/src/plugins.rs
+msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
+msgstr "Belum ada model AI yang disiapkan. Aktifkan Tanya AI di Setelan dan pilih model yang dipakai."
+
+#: lounge-core/src/plugins.rs
+msgid "the refresh stopped on an error inside Lounge"
+msgstr "pemuatan ulang berhenti karena error di dalam Lounge"
+
+#: lounge-core/src/plugins.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Plugin bawaan Lounge bisa dinonaktifkan, tetapi tidak bisa dihapus"
+
+#. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+#: lounge-core/src/plugins.rs
+msgid "{setting} can't take that value."
+msgstr "{setting} tidak menerima nilai itu."
+
+#: lounge-core/src/tell.rs
+msgid "No address is set."
+msgstr "Belum ada alamat."
+
+#: lounge-core/src/tell.rs
+msgid "The address has moved. Put in the one it moved to."
+msgstr "Alamatnya sudah pindah. Masukkan alamat barunya."
+
+#: lounge-core/src/tell.rs
+msgid "The address answered with error {status}."
+msgstr "Alamat itu menjawab dengan error {status}."
+
+#: lounge-core/src/tell.rs
+msgid "An address starts with http:// or https:// and has no spaces."
+msgstr "Alamat diawali http:// atau https:// dan tanpa spasi."
+
+#. names the TV's own tuner among its inputs.
+#: lounge-core/src/worker.rs
+msgid "Live TV"
+msgstr "TV Siaran"
+
+#. one of the TV's inputs, such as an HDMI port, when its kind is not known.
+#: lounge-core/src/worker.rs
+msgid "Input"
+msgstr "Input"
+
+#. {input} is an input's name, such as HDMI 2. Standby says the device plugged into it is asleep.
+#: lounge-core/src/worker.rs
+msgid "{input}, standby"
+msgstr "{input}, standby"
+
+#. says the device plugged into an input is asleep.
+#: lounge-core/src/worker.rs
+msgid "Standby"
+msgstr "Standby"
+
+#. {source} is the app or plugin something came from, such as Jellyfin.
+#: lounge-graph/src/rank.rs
+msgid "Added to {source} today"
+msgstr "Ditambahkan ke {source} hari ini"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this just now"
+msgstr "Anda baru saja memainkan ini"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this today"
+msgstr "Anda memainkan ini hari ini"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this yesterday"
+msgstr "Anda memainkan ini kemarin"
+
+#: lounge-graph/src/rank.rs
+msgid "You played this recently"
+msgstr "Anda memainkan ini baru-baru ini"
+
+#. why a game is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {time}"
+msgstr "Karena Anda bermain pukul {time}"
+
+#. why an app is suggested. {time} is a time of day on a 24-hour clock, such as 21:00.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {time}"
+msgstr "Karena Anda menonton pukul {time}"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at midnight"
+msgstr "Karena Anda bermain tengah malam"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at midnight"
+msgstr "Karena Anda menonton tengah malam"
+
+#. why a game is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at noon"
+msgstr "Karena Anda bermain siang hari"
+
+#. why an app is suggested.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at noon"
+msgstr "Karena Anda menonton siang hari"
+
+#. why a game is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} am"
+msgstr "Karena Anda bermain pukul {hour} pagi"
+
+#. why an app is suggested. {hour} is an hour of the morning on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} am"
+msgstr "Karena Anda menonton pukul {hour} pagi"
+
+#. why a game is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you play at {hour} pm"
+msgstr "Karena Anda bermain pukul {hour} sore"
+
+#. why an app is suggested. {hour} is an hour of the afternoon or evening on a 12-hour clock, 1 to 11.
+#: lounge-graph/src/rank.rs
+msgid "Because you watch at {hour} pm"
+msgstr "Karena Anda menonton pukul {hour} sore"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it lists too many files"
+msgstr "berisi terlalu banyak file"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is malformed"
+msgstr "{file} rusak"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is too large"
+msgstr "{file} terlalu besar"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} is missing"
+msgstr "{file} tidak ada"
+
+#. {file} names a file inside the plugin. Fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "{file} has the wrong length"
+msgstr "panjang {file} salah"
+
+#. fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+#: lounge-plugins/src/bundle.rs
+msgid "it is not a zip file"
+msgstr "bukan file zip"
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "{plugin} tidak dapat berjalan di versi Lounge ini. Minta versi yang bisa dari penerbitnya."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't run on this version of Lounge. Ask its publisher for a version that can."
+msgstr "Plugin tidak dapat berjalan di versi Lounge ini. Minta versi yang bisa dari penerbitnya."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't open that."
+msgstr "{plugin} tidak dapat membukanya."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't open that."
+msgstr "Plugin tidak dapat membukanya."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} has nothing more to show here."
+msgstr "{plugin} tidak punya apa-apa lagi untuk ditampilkan di sini."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin has nothing more to show here."
+msgstr "Plugin tidak punya apa-apa lagi untuk ditampilkan di sini."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} can't answer questions."
+msgstr "{plugin} tidak dapat menjawab pertanyaan."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin can't answer questions."
+msgstr "Plugin tidak dapat menjawab pertanyaan."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through. It tries again in a few minutes."
+msgstr "{plugin} berhenti di tengah jalan. Plugin akan mencoba lagi dalam beberapa menit."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through. It tries again in a few minutes."
+msgstr "Plugin berhenti di tengah jalan. Plugin akan mencoba lagi dalam beberapa menit."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could open this. Try again in a moment."
+msgstr "{plugin} berhenti sebelum dapat membuka ini. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could open this. Try again in a moment."
+msgstr "Plugin berhenti sebelum dapat membuka ini. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could show this. Try again in a moment."
+msgstr "{plugin} berhenti sebelum dapat menampilkan ini. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could show this. Try again in a moment."
+msgstr "Plugin berhenti sebelum dapat menampilkan ini. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped before it could answer. Try again in a moment."
+msgstr "{plugin} berhenti sebelum dapat menjawab. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped before it could answer. Try again in a moment."
+msgstr "Plugin berhenti sebelum dapat menjawab. Coba lagi sebentar lagi."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "{plugin} berhenti saat Lounge menginstalnya. Minta versi yang berfungsi dari penerbitnya."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped while Lounge was installing it. Ask its publisher for a version that works."
+msgstr "Plugin berhenti saat Lounge menginstalnya. Minta versi yang berfungsi dari penerbitnya."
+
+#: lounge-plugins/src/host.rs
+msgid "{plugin} stopped partway through."
+msgstr "{plugin} berhenti di tengah jalan."
+
+#: lounge-plugins/src/host.rs
+msgid "The plugin stopped partway through."
+msgstr "Plugin berhenti di tengah jalan."
+
+#. a plugin is told this once it has made every request one call may make. The budget is that limit.
+#: lounge-plugins/src/host.rs
+msgid "fetch budget for this call is used up"
+msgstr "batas pengambilan untuk panggilan ini sudah habis"
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}. Check that it is on and reachable, then try again."
+msgstr "Tidak ada yang menjawab di {address}. Pastikan alamat itu aktif dan dapat dijangkau, lalu coba lagi."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} took too long to answer. Check that it is on, then try again."
+msgstr "Server di {address} terlalu lama menjawab. Pastikan server aktif, lalu coba lagi."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Server di {address} tidak ditemukan. Periksa alamatnya dan koneksi internet TV."
+
+#. {address} is a web address and {reason} what was wrong with its certificate, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge couldn't trust the certificate of {address}: {reason}."
+msgstr "Lounge tidak dapat memercayai sertifikat {address}: {reason}."
+
+#. {address} is a web address and {reason} what went wrong, in English.
+#: lounge-plugins/src/http.rs
+msgid "Nothing answered at {address}: {reason}."
+msgstr "Tidak ada yang menjawab di {address}: {reason}."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads into the home network, where the plugin may reach only the addresses it is given."
+msgstr "Lounge tidak mengambil {address}: {host} mengarah ke jaringan rumah, tempat plugin hanya boleh menjangkau alamat yang diberikan kepadanya."
+
+#. {address} is a web address and {host} the name of the server in it.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to the public internet, where a certificate is always checked."
+msgstr "Lounge tidak mengambil {address}: {host} mengarah ke internet publik, tempat sertifikat selalu diperiksa."
+
+#. {address} is a web address and {host} the name of the server in it. "This device" is the TV.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {host} leads to this device itself."
+msgstr "Lounge tidak mengambil {address}: {host} mengarah ke perangkat ini sendiri."
+
+#. {address} is a web address and {reason} why it was refused, in English.
+#: lounge-plugins/src/http.rs
+msgid "Lounge didn't fetch {address}: {reason}."
+msgstr "Lounge tidak mengambil {address}: {reason}."
+
+#. {address} is a web address and {megabytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {megabytes} MB."
+msgstr "Server di {address} mengirim terlalu banyak: isinya lebih dari {megabytes} MB."
+
+#. {address} is a web address and {kilobytes} a whole number.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent too much: the body is larger than {kilobytes} KB."
+msgstr "Server di {address} mengirim terlalu banyak: isinya lebih dari {kilobytes} KB."
+
+#. {host} is the name of a server. The allow list is the plugin's list of the servers it may reach.
+#: lounge-plugins/src/http.rs
+msgid "This plugin may not reach {host}, which isn't on its allow list. Check the addresses in its settings."
+msgstr "Plugin ini tidak boleh menjangkau {host} karena tidak ada di daftar izinnya. Periksa alamat di setelannya."
+
+#. {address} is what the plugin gave as a web address.
+#: lounge-plugins/src/http.rs
+msgid "Lounge can't fetch {address}, which isn't a web address."
+msgstr "Lounge tidak dapat mengambil {address} karena itu bukan alamat web."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The address {address} redirected too many times. Check it, then try again."
+msgstr "Alamat {address} dialihkan terlalu banyak kali. Periksa, lalu coba lagi."
+
+#. {reason} is the system's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."
+msgstr "Lounge tidak dapat membaca atau menulis file plugin: {reason}. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#. {reason} says what is wrong with the file, such as "manifest.json is missing".
+#: lounge-plugins/src/lib.rs
+msgid "This file isn't a plugin Lounge can install: {reason}. Check that it is the plugin's .lgp file."
+msgstr "File ini bukan plugin yang dapat diinstal Lounge: {reason}. Pastikan itu file .lgp plugin."
+
+#. {reason} is the reader's own words for what went wrong, in English.
+#: lounge-plugins/src/lib.rs
+msgid "Lounge couldn't read this plugin's manifest: {reason}. Ask its publisher for a corrected one."
+msgstr "Lounge tidak dapat membaca manifes plugin ini: {reason}. Minta versi yang sudah diperbaiki dari penerbitnya."
+
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's signature doesn't match its contents, so it may have been changed. Get it again from its publisher."
+msgstr "Tanda tangan plugin ini tidak cocok dengan isinya, jadi mungkin sudah diubah. Unduh lagi dari penerbitnya."
+
+#. {reason} says what is wrong with the manifest, in English, for its publisher.
+#: lounge-plugins/src/lib.rs
+msgid "This plugin's manifest isn't valid: {reason}. Ask its publisher for a corrected one."
+msgstr "Manifes plugin ini tidak valid: {reason}. Minta versi yang sudah diperbaiki dari penerbitnya."
+
+#: lounge-plugins/src/lib.rs
+msgid "The plugin was stopped because its answer was no longer needed."
+msgstr "Plugin dihentikan karena jawabannya sudah tidak diperlukan."
+
+#: lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} dan {last}"
+
+#: lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Hraje</string>
+    <string name="ambient_tv_own">Vlastní spořič televize</string>
+    <string name="ambient_subtitle_ours">Vaše obrázky nebo pomalá abstraktní scéna s hodinami; posouvá se a ztlumuje, aby šetřila OLED panely.</string>
+    <string name="ambient_subtitle_other">Když je televize nečinná, zobrazí vaše obrázky nebo pomalou abstraktní scénu s hodinami.</string>
+    <string name="ambient_switching">Přepínání…</string>
+    <string name="ambient_ok_puts_back">OK vrátí ten předchozí</string>
+    <string name="ambient_power_puts_back">Pokročilé nastavení může vrátit ten předchozí</string>
+    <string name="ambient_ok_makes_lounge">OK nastaví spořič obrazovky z aplikace Lounge</string>
+    <string name="ambient_ok_opens_tv_settings">OK otevře nastavení spořiče obrazovky televize: zvolte tam Lounge a stiskněte Zpět</string>
+    <string name="ambient_tv_did_not_take">Vlastní nastavení televize nenastavilo Lounge jako spořič obrazovky. OK otevře Pokročilé nastavení, které to zvládne po zapnutí ladění přes USB</string>
+    <string name="ambient_tv_cannot_choose">Vlastní nastavení této televize neumí spořič obrazovky vybrat. OK otevře Pokročilé nastavení, které to zvládne po zapnutí ladění přes USB</string>
+    <string name="ambient_ok_opens_power_setup">OK otevře Pokročilé nastavení, které může nastavit spořič obrazovky z aplikace Lounge</string>
+    <string name="ambient_not_taken">Televize změnu nepřijala. Zkuste to znovu, nebo v nastavení televize otevřete Systém a pak Spořič obrazovky.</string>
+    <string name="ambient_style_title">Styl</string>
+    <string name="ambient_style_pictures">Obrázky</string>
+    <string name="ambient_style_pictures_about">Obrázky z domovské obrazovky</string>
+    <string name="ambient_style_mix">Mix</string>
+    <string name="ambient_style_mix_about">Všechny scény v náhodném pořadí, každá na pár minut</string>
+    <string name="ambient_style_too_heavy">Scéna %1$s je na tuto televizi moc náročná, takže se zobrazí Obrázky</string>
+    <string name="ambient_style_not_drawn">Scénu %1$s nešlo na této televizi vykreslit, takže se zobrazí Obrázky</string>
+    <string name="ambient_preview_title">Zobrazit na celou obrazovku</string>
+    <string name="ambient_preview_subtitle">Libovolné tlačítko vás vrátí zpět</string>
+    <string name="ambient_footnote_pictures">Obrázky pocházejí z toho, co už je na domovské obrazovce, a abstraktní scény kreslí televize; nic se kvůli tomu nestahuje.</string>
+    <string name="ambient_footnote_when">Kdy se spořič obrazovky spustí, rozhoduje televize. Chcete-li to změnit, otevřete v nastavení televize Systém a pak Spořič obrazovky.</string>
+    <string name="ambient_after_title">Doba do spuštění</string>
+    <string name="ambient_after_subtitle">Jak dlouho musí být televize v klidu, než se spořič obrazovky zobrazí</string>
+    <string name="ambient_after_needs_power">Ke změně je potřeba Pokročilé nastavení. OK ho otevře.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+</resources>

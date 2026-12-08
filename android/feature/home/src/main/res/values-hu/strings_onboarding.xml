@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Tovább</string>
+    <string name="onboarding_start">Kezdés</string>
+    <string name="onboarding_skip">Kihagyás</string>
+
+    <string name="onboarding_look_title">Üdvözöl a Lounge</string>
+    <string name="onboarding_look_body">A tévéd aköré rendezve, amit tényleg nézel. Először: hogyan nézzen ki? Ezt bármikor módosíthatod.</string>
+    <string name="onboarding_look_controller">Kontrolleren az A választ, a B visszalép, az Y megnyitja egy kártya lehetőségeit, a Start keres, a Select pedig megnyitja a Beállításokat.</string>
+
+    <string name="onboarding_access_title">Mit láthat a Lounge?</string>
+    <string name="onboarding_access_body">Mindegyik a kezdőképernyő egy részét adja hozzá. Semmi sem hagyja el a tévét; bármelyiket elutasíthatod.</string>
+    <string name="onboarding_access_power">A Haladó beállítás, a következő lépés, ezek bármelyikét is engedélyezheti.</string>
+
+    <string name="onboarding_power_title">Legyen ez a kezdőképernyőd</string>
+    <string name="onboarding_power_body_done">Kész: a Kezdőlap gomb a Lounge-ot hozza elő. A Haladó beállítás az előző lépés hozzáféréseit is engedélyezheti, be tudja kapcsolni a tévét, és bemenetet tud váltani.</string>
+    <string name="onboarding_power_body">A Google TV-ben nincs erre beállítás. A Haladó beállítás a tévé USB-hibakeresésén keresztül meg tudja tenni, és a tévé egyszer rákérdez: jelöld be ezt: „Mindig engedélyezze erről a számítógépről”, majd válaszd az Engedélyezés lehetőséget.</string>
+    <string name="onboarding_power_connect">A Haladó beállítás csatlakoztatása</string>
+    <string name="onboarding_power_connected">Csatlakoztatva</string>
+    <string name="onboarding_power_waiting">Várakozás az engedélyezésre…</string>
+    <string name="onboarding_power_debugging_first">Előbb kapcsold be az USB-hibakeresést</string>
+    <string name="onboarding_power_by_usb_debugging">USB-hibakeresés</string>
+    <string name="onboarding_power_look_at_prompt">Nézd meg a kérdést a tévén</string>
+    <string name="onboarding_power_open_developer_options">Fejlesztői beállítások megnyitása</string>
+    <string name="onboarding_power_connecting">Csatlakozás…</string>
+    <string name="onboarding_power_asks_once">A tévé egyszer rákérdez</string>
+    <string name="onboarding_home_title">A Lounge legyen a kezdőképernyő</string>
+    <string name="onboarding_home_done">Kész</string>
+    <string name="onboarding_home_working">Folyamatban…</string>
+    <string name="onboarding_home_failed">Nem sikerült</string>
+    <string name="onboarding_home_do">Mehet</string>
+    <string name="onboarding_home_connect_first">Előbb csatlakozz</string>
+    <string name="onboarding_home_not_taken">Az Android nem tette a Lounge-ot kezdőképernyővé. Próbáld újra, vagy más módokért a Beállításokban nyisd meg az Alapértelmezett kezdőképernyő részt.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">A tévé saját kezdőképernyője minden választott elé kerül, ezért a Lounge ezt is kikapcsolja: %1$s. Semmi sem lesz eltávolítva; a visszakapcsoláshoz a Beállításokban nyisd meg a Haladó beállítást, és ezt még a Lounge eltávolítása előtt tedd meg.</item>
+        <item quantity="other">A tévé saját kezdőképernyője minden választott elé kerül, ezért a Lounge ezeket is kikapcsolja: %1$s. Semmi sem lesz eltávolítva; a visszakapcsolásukhoz a Beállításokban nyisd meg a Haladó beállítást, és ezt még a Lounge eltávolítása előtt tedd meg.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s és %2$s</string>
+    <string name="onboarding_power_home_stays">A tévé saját kezdőképernyője telepítve marad, így a képernyőküldés, a fogaskerék gomb és a műsorújság továbbra is működik. A visszavonáshoz a Beállításokban nyisd meg a Haladó beállítást.</string>
+
+    <string name="onboarding_phone_title">Add hozzá a telefonodat</string>
+    <string name="onboarding_phone_body_on">Olvasd be a kódot a telefonod kamerájával. A telefonod távirányító és billentyűzet lesz, és ott rendezheted a sorokat és telepíthetsz bővítményeket.</string>
+    <string name="onboarding_phone_body_off">Kapcsold be a „Lounge a telefonon” funkciót, hogy megjelenjen egy kód, amelyet a telefonod beolvashat. A telefonod távirányító és billentyűzet lesz, és ott rendezheted a sorokat és telepíthetsz bővítményeket.</string>
+    <string name="onboarding_phone_footnote">Minden az otthoni hálózatodon marad. Ha később el akarsz felejteni egy telefont, a Beállításokban nyisd meg a „Lounge a telefonon” részt.</string>
+    <string name="onboarding_phone_qr">Párosítókód</string>
+    <string name="onboarding_phone_type_code">Vagy írd be ezt a kódot</string>
+    <string name="onboarding_phone_at">itt: %1$s</string>
+
+    <string name="onboarding_done_title">Ennyi az egész</string>
+    <string name="onboarding_done_body">Nyomd meg bármikor a Kezdőlap gombot, hogy visszatérj a Színpadhoz. Egy kártyán tartsd lenyomva az OK gombot a menüjéhez, a Beállításokban vannak a legfontosabbak, a többi pedig a telefonodon.</string>
+    <string name="onboarding_done_reach">A Színpadról felfelé éred el a Keresést és a Beállításokat.</string>
+    <string name="onboarding_done_reach_controls">A Színpadról felfelé éred el a Keresést, a TV-vezérlést és a Beállításokat.</string>
+    <string name="onboarding_done_reach_guide">A Színpadról felfelé éred el a Keresést, a műsorújságot és a Beállításokat.</string>
+    <string name="onboarding_done_reach_guide_controls">A Színpadról felfelé éred el a Keresést, a műsorújságot, a TV-vezérlést és a Beállításokat.</string>
+    <string name="onboarding_done_back">A Vissza mindig egy szinttel feljebb visz; a sorokból a Színpadra tér vissza.</string>
+    <string name="onboarding_done_plugins">A bővítmények hozzák be a médiaszerveredet, az élő tévét és az otthoni lámpákat. A Beállításokban nyisd meg a Bővítmények részt.</string>
+</resources>

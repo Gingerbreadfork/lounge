@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Tinta</string>
+    <string name="shader_styles_ink_description">Liwanag na gumagalaw sa tinta sa tubig</string>
+    <string name="shader_styles_current_name">Agos</string>
+    <string name="shader_styles_current_description">Mabagal na tubig na tumitiklop sa sarili sa ilalim ng iisang ilaw</string>
+    <string name="shader_styles_rain_name">Ulan</string>
+    <string name="shader_styles_rain_description">Bintana sa gabi, umaagos ang mga patak sa salamin</string>
+    <string name="shader_styles_smoke_name">Usok</string>
+    <string name="shader_styles_smoke_description">Mga hibla ng usok na umaakyat at numinipis</string>
+    <string name="shader_styles_embers_name">Baga</string>
+    <string name="shader_styles_embers_description">Mga kislap na lumilipad mula sa apoy na paubos na</string>
+    <string name="shader_styles_shallows_name">Banaag</string>
+    <string name="shader_styles_shallows_description">Liwanag sa sahig ng isang pool</string>
+    <string name="shader_styles_lava_name">Lava</string>
+    <string name="shader_styles_lava_description">Isang lava lamp, dahan-dahan</string>
+    <string name="shader_styles_aurora_name">Aurora</string>
+    <string name="shader_styles_aurora_description">Northern lights sa ibabaw ng mga burol</string>
+    <string name="shader_styles_silk_name">Seda</string>
+    <string name="shader_styles_silk_description">Mga tupi ng satin na umiikot sa ilalim ng lampara</string>
+    <string name="shader_styles_curtain_name">Telon</string>
+    <string name="shader_styles_curtain_description">Ang telon bago ang palabas, iniilawan mula sa ibaba ng entablado</string>
+    <string name="shader_styles_moonpath_name">Landas ng buwan</string>
+    <string name="shader_styles_moonpath_description">Ang dagat sa gabi, at ang daang inilalatag ng buwan dito</string>
+    <string name="shader_styles_city_name">Lungsod</string>
+    <string name="shader_styles_city_description">Ang lungsod sa gabi, malabo sa kabila ng salamin</string>
+    <string name="shader_styles_record_name">Plaka</string>
+    <string name="shader_styles_record_description">Plakang umiikot sa ilalim ng lampara</string>
+    <string name="shader_styles_eclipse_name">Eklipse</string>
+    <string name="shader_styles_eclipse_description">Ang araw sa likod ng buwan, at isang butil nito na nagliliyab sa gilid</string>
+    <string name="shader_styles_gravity_name">Grabidad</string>
+    <string name="shader_styles_gravity_description">Isang black hole, at ang liwanag na nakabaluktot sa paligid nito</string>
+    <string name="shader_styles_orbit_name">Orbit</string>
+    <string name="shader_styles_orbit_description">Bukang-liwayway mula sa orbit, sa ibabaw ng mga ilaw ng gabi</string>
+    <string name="shader_styles_tide_name">Taog</string>
+    <string name="shader_styles_tide_description">Ang dagat na dumarating sa gabi, kumikinang kung saan ito humahampas</string>
+    <string name="shader_styles_lanterns_name">Mga parol</string>
+    <string name="shader_styles_lanterns_description">Mga papel na parol na pinakawalan sa ibabaw ng lawa</string>
+    <string name="shader_styles_snow_name">Niyebe</string>
+    <string name="shader_styles_snow_description">Isang daan ng mga poste ng ilaw sa bumabagsak na niyebe</string>
+    <string name="shader_styles_local_description">Mula sa folder ng mga screensaver ng TV na ito</string>
+    <string name="shader_styles_local_origin">Ang TV na ito</string>
+</resources>

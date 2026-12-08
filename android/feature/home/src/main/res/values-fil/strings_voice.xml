@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Sandali lang…</string>
+    <string name="voice_listening">Nakikinig…</string>
+    <string name="voice_hint">Sabihin ang hinahanap mo</string>
+    <string name="voice_not_heard">Hindi iyon narinig</string>
+    <string name="voice_not_heard_hint">Sabihin ulit, nang mas malapit nang kaunti sa mikropono.</string>
+    <string name="voice_failed">Hindi makapakinig ang TV</string>
+    <string name="voice_failed_hint">Subukan ulit, o i-type ito gamit ang remote.</string>
+    <string name="voice_ask_title">Hayaang makinig ang Lounge?</string>
+    <string name="voice_ask_body">Para makinig dito, kailangan ng Lounge ang mikropono. Ang speech service ng TV ang nakikinig at maaari nitong ipadala ang sinasabi mo sa gumawa nito. Ang mga salita lang ang itinatabi ng Lounge.</string>
+    <string name="voice_ask_allow">Payagan ang mikropono</string>
+    <string name="voice_ask_tv">Gamitin ang sariling screen ng TV</string>
+</resources>

@@ -1,0 +1,201 @@
+# Lounge, spotify: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Spotify meminta jeda di antara permintaan. Plugin mencoba lagi saat dimuat ulang berikutnya."
+
+#: src/lib.rs
+msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
+msgstr "Jatah harian Spotify untuk aplikasi ini sudah habis. Jatahnya pulih besok."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify no longer accepts this sign-in. Press Refresh now to sign in again."
+msgstr "Spotify tidak lagi menerima login ini. Tekan “Muat ulang sekarang” untuk login lagi."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Spotify says this sign-in doesn't cover what the plugin reads. Press Refresh now to sign in again."
+msgstr "Menurut Spotify, login ini tidak mencakup data yang dibaca plugin. Tekan “Muat ulang sekarang” untuk login lagi."
+
+#: src/lib.rs
+msgid "Recently played, your playlists, saved albums and podcasts from your Spotify account, or any Spotify links you paste, opened in Spotify."
+msgstr "Baru diputar, playlist Anda, album tersimpan, dan podcast dari akun Spotify Anda, atau link Spotify apa pun yang Anda tempel, dibuka di Spotify."
+
+#: src/lib.rs
+msgid "Recently played on Spotify"
+msgstr "Baru diputar di Spotify"
+
+#: src/lib.rs
+msgid "Your playlists on Spotify"
+msgstr "Playlist Anda di Spotify"
+
+#: src/lib.rs
+msgid "Saved albums on Spotify"
+msgstr "Album tersimpan di Spotify"
+
+#: src/lib.rs
+msgid "Your podcasts on Spotify"
+msgstr "Podcast Anda di Spotify"
+
+#: src/lib.rs
+msgid "Your picks on Spotify"
+msgstr "Pilihan Anda di Spotify"
+
+#: src/lib.rs
+msgid "Spotify links"
+msgstr "Link Spotify"
+
+#. "Share" and "Copy link" are menu entries in the Spotify app.
+#: src/lib.rs
+msgid "Playlists, albums, artists or podcasts to keep on the home, one share link per line. Needs no account. Share, Copy link in Spotify gives you one."
+msgstr "Playlist, album, artis, atau podcast yang tetap ada di layar utama, satu link berbagi per baris. Tidak perlu akun. Dapatkan link di Spotify lewat Bagikan, Salin link."
+
+#: src/lib.rs
+msgid "Spotify Client ID"
+msgstr "Client ID Spotify"
+
+#. {redirect} is a web address. "Web API" and "User Management" are names on Spotify's developer dashboard.
+#: src/lib.rs
+msgid "To show your own listening, playlists, albums and podcasts, make an app at Spotify and paste its Client ID here. At developer.spotify.com/dashboard, signed in with a Premium account, create an app: tick Web API and give it the redirect URI {redirect}, exactly. If another account will listen, add it under User Management. The sign-in link then appears here and on the TV."
+msgstr "Untuk menampilkan riwayat dengar, playlist, album, dan podcast Anda sendiri, buat aplikasi di Spotify dan tempel Client ID-nya di sini. Di developer.spotify.com/dashboard, dengan akun Premium yang sudah login, buat aplikasi: centang Web API dan beri redirect URI {redirect}, persis seperti itu. Jika akun lain akan mendengarkan, tambahkan akun itu di User Management. Link login lalu muncul di sini dan di TV."
+
+#: src/lib.rs
+msgid "Sign-in address"
+msgstr "Alamat login"
+
+#: src/lib.rs
+msgid "Paste the whole address of the page Spotify sends you to after you sign in. After you agree on the sign-in page, the browser goes to a page that can't be reached; that is expected, so copy its address from the address bar."
+msgstr "Tempel seluruh alamat halaman yang dituju Spotify setelah Anda login. Setelah Anda menyetujui di halaman login, browser membuka halaman yang tidak bisa dijangkau; memang begitu seharusnya, jadi salin alamatnya dari kolom alamat."
+
+#: src/lib.rs
+msgid "Recently played row"
+msgstr "Baris Baru diputar"
+
+#: src/lib.rs
+msgid "Playlists row"
+msgstr "Baris Playlist"
+
+#: src/lib.rs
+msgid "Saved albums row"
+msgstr "Baris Album tersimpan"
+
+#: src/lib.rs
+msgid "Podcasts row"
+msgstr "Baris Podcast"
+
+#: src/lib.rs
+msgid "The shows you follow."
+msgstr "Podcast yang Anda ikuti."
+
+#: src/lib.rs
+msgid "Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."
+msgstr "Belum ada yang bisa ditampilkan. Tempel beberapa link Spotify, atau Client ID untuk akun Anda, di setelan plugin."
+
+#. "Sign-in address" is the name of one of this plugin's settings.
+#: src/lib.rs
+msgid "After you agree, copy the whole address of the page that can't be reached into the Sign-in address setting."
+msgstr "Setelah menyetujui, salin seluruh alamat halaman yang tidak bisa dijangkau itu ke setelan “Alamat login”."
+
+#. "Plugins" is a page of the phone companion and {link} a web address.
+#: src/lib.rs
+msgid "Sign in on your phone: in the phone companion open Plugins, then Spotify, and tap the link there, or open {link}."
+msgstr "Login di ponsel: di “Lounge di ponsel”, buka Plugin, lalu Spotify, dan ketuk link di sana, atau buka {link}."
+
+#: src/lib.rs
+msgid "Spotify ends every sign-in after six months, so it is time to sign in again."
+msgstr "Spotify mengakhiri setiap login setelah enam bulan, jadi saatnya login lagi."
+
+#: src/lib.rs
+msgid "The sign-in was declined on the phone."
+msgstr "Login ditolak di ponsel."
+
+#. {why} is a sentence or two of its own saying what went wrong.
+#: src/lib.rs
+msgid "Couldn't renew the Spotify sign-in. {why}"
+msgstr "Tidak bisa memperbarui login Spotify. {why}"
+
+#: src/lib.rs
+msgid "Spotify does not know this Client ID. Check it against the app in the developer dashboard."
+msgstr "Spotify tidak mengenal Client ID ini. Cocokkan dengan aplikasi di developer dashboard."
+
+#. {redirect} is a web address.
+#: src/lib.rs
+msgid "The app's redirect URI must be {redirect}, exactly. Set it in the app's dashboard, then sign in again."
+msgstr "Redirect URI aplikasi harus {redirect}, persis seperti itu. Setel di dashboard aplikasi, lalu login lagi."
+
+#: src/lib.rs
+msgid "That sign-in came from an earlier link."
+msgstr "Login itu berasal dari link yang lebih lama."
+
+#: src/lib.rs
+msgid "That sign-in address did not work; a code is good for a few minutes and once."
+msgstr "Alamat login itu tidak berhasil; kode hanya berlaku beberapa menit dan sekali pakai."
+
+#: src/lib.rs
+msgid "Spotify doesn't know this Client ID. Check it in the plugin's settings."
+msgstr "Spotify tidak mengenal Client ID ini. Periksa di setelan plugin."
+
+#. "User Management" is a page of Spotify's developer dashboard.
+#: src/lib.rs
+msgid "Spotify's app is in development mode and this account is not on its list. Add the account under User Management in the app's dashboard."
+msgstr "Aplikasi Spotify dalam mode pengembangan dan akun ini tidak ada di daftarnya. Tambahkan akun di User Management di dashboard aplikasi."
+
+#: src/lib.rs
+msgid "Spotify needs the account that made the app to have Premium. Make the app with a Premium account, then paste its Client ID in the plugin's settings."
+msgstr "Spotify mengharuskan akun pembuat aplikasi memiliki Premium. Buat aplikasi dengan akun Premium, lalu tempel Client ID-nya di setelan plugin."
+
+#: src/lib.rs
+msgid "Spotify refused the request. Check the app in the developer dashboard."
+msgstr "Spotify menolak permintaan. Periksa aplikasi di developer dashboard."
+
+#: src/lib.rs
+msgid "Artist"
+msgstr "Artis"
+
+#. Spotify's own name for the songs a person has liked, as the Spotify app shows it.
+#: src/lib.rs
+msgid "Liked Songs"
+msgstr "Lagu yang Disukai"
+
+#: src/lib.rs
+msgid "{n} song"
+msgid_plural "{n} songs"
+msgstr[0] "{n} lagu"
+
+#. {owner} is the name of the person whose playlist it is.
+#: src/lib.rs
+msgid "{owner}, {n} song"
+msgid_plural "{owner}, {n} songs"
+msgstr[0] "{owner}, {n} lagu"
+
+#: src/lib.rs
+msgid "Playlist"
+msgstr "Playlist"
+
+#: src/lib.rs
+msgid "{n} episode"
+msgid_plural "{n} episodes"
+msgstr[0] "{n} episode"
+
+#: src/lib.rs
+msgid "Album"
+msgstr "Album"
+
+#: src/lib.rs
+msgid "Podcast"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "Episode"
+msgstr "Episode"
+
+#: src/lib.rs
+msgid "Song"
+msgstr "Lagu"

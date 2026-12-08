@@ -1,0 +1,245 @@
+# Lounge, podcasts: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Kartu ini sudah usang. Muat ulang plugin, lalu coba lagi."
+
+#: src/lib.rs
+msgid "Podcasts"
+msgstr "Podcast"
+
+#: src/lib.rs
+msgid "New episodes of the podcasts you follow, from their feeds, played in a player app such as VLC."
+msgstr "Episode baru dari podcast yang Anda ikuti, langsung dari feed-nya, diputar di aplikasi pemutar seperti VLC."
+
+#: src/lib.rs
+msgid "New podcast episodes"
+msgstr "Episode podcast baru"
+
+#: src/lib.rs
+msgid "Your podcasts"
+msgstr "Podcast Anda"
+
+#: src/lib.rs
+msgid "Podcasts you follow"
+msgstr "Podcast yang diikuti"
+
+#: src/lib.rs
+msgid "Feed links, Apple Podcasts links or a link to an OPML export, one per line or separated by commas. An OPML file from another podcast app can be pasted in whole. Podcasts can also be followed from Lounge's search."
+msgstr "Link feed, link Apple Podcasts, atau link ke ekspor OPML, satu per baris atau dipisahkan koma. File OPML dari aplikasi podcast lain bisa ditempel seluruhnya. Podcast juga bisa diikuti dari pencarian Lounge."
+
+#: src/lib.rs
+msgid "Episodes per podcast"
+msgstr "Episode per podcast"
+
+#. the label of a field that takes a number, which stands where the … is.
+#: src/lib.rs
+msgid "Only the last … days"
+msgstr "Hanya … hari terakhir"
+
+#: src/lib.rs
+msgid "0 shows each feed's newest episodes whatever their age."
+msgstr "0 menampilkan episode terbaru setiap feed, berapa pun umurnya."
+
+#: src/lib.rs
+msgid "Your podcasts row"
+msgstr "Baris Podcast Anda"
+
+#: src/lib.rs
+msgid "A tile per podcast that plays its latest episode."
+msgstr "Satu kartu per podcast yang memutar episode terbarunya."
+
+#: src/lib.rs
+msgid "Country for search"
+msgstr "Negara untuk pencarian"
+
+#: src/lib.rs
+msgid "Two letters, like au or gb, so search finds the podcasts of your country first. Left empty, it follows your Apple links."
+msgstr "Dua huruf, seperti id atau gb, agar pencarian menemukan podcast dari negara Anda lebih dulu. Jika kosong, mengikuti link Apple Anda."
+
+#: src/lib.rs
+msgid "No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."
+msgstr "Belum ada podcast. Ikuti podcast dari pencarian Lounge, atau tambahkan link feed, link Apple Podcasts, atau ekspor OPML di setelan plugin."
+
+#: src/lib.rs
+msgid "This podcast has no episodes to play yet."
+msgstr "Podcast ini belum punya episode untuk diputar."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes to play yet."
+msgstr "{title} belum punya episode untuk diputar."
+
+#: src/lib.rs
+msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Feed di {address} terlalu besar untuk dibaca, bahkan sebagian. Hanya episode terbarunya yang diperlukan; link lain dari penerbitnya mungkin memberi feed yang lebih kecil."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Feed di {address} tidak menjawab. Periksa link di setelan plugin dan koneksi TV."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
+msgstr "Feed di {address} sudah tidak ada. Periksa link di setelan plugin."
+
+#: src/lib.rs
+msgid "The feed at {address} answered with error {status}. Try again later."
+msgstr "Feed di {address} menjawab dengan error {status}. Coba lagi nanti."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
+msgstr "“{piece}” adalah link Apple tanpa ID podcast. Buka halaman podcast itu sendiri dan salin link-nya."
+
+#. {piece} is a link typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
+msgstr "“{piece}” bukan link yang bisa diambil Lounge. Periksa podcast di setelan plugin."
+
+#. {piece} is what was typed into the plugin's settings.
+#: src/lib.rs
+msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "“{piece}” bukan link feed atau link Apple Podcasts. Periksa podcast di setelan plugin."
+
+#: src/lib.rs
+msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
+msgstr "Salah satu podcast yang Anda cantumkan hanya ada di Apple Podcasts, tanpa feed untuk dibaca."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} is only on Apple Podcasts, with no feed to read."
+msgstr "{title} hanya ada di Apple Podcasts, tanpa feed untuk dibaca."
+
+#: src/lib.rs
+msgid "Apple has no podcast with the id {id}. Check the link in the plugin's settings."
+msgstr "Apple tidak punya podcast dengan ID {id}. Periksa link di setelan plugin."
+
+#: src/lib.rs
+msgid "The list at {address} holds no podcast feeds. Check the link in the plugin's settings."
+msgstr "Daftar di {address} tidak berisi feed podcast. Periksa link di setelan plugin."
+
+#: src/lib.rs
+msgid "The link {address} is not a podcast feed. Check it in the plugin's settings."
+msgstr "Link {address} bukan feed podcast. Periksa link itu di setelan plugin."
+
+#. {title} is a podcast's name.
+#: src/lib.rs
+msgid "{title} has no episodes with a file to play."
+msgstr "{title} tidak punya episode dengan file yang bisa diputar."
+
+#: src/lib.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Feed di {address} tidak menjawab. Periksa koneksi TV, atau berhenti mengikuti podcast ini dari kartunya di layar utama."
+
+#: src/lib.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Feed podcast di {address} sudah tidak ada. Berhenti mengikutinya dari kartunya di layar utama."
+
+#: src/lib.rs
+msgid "There is no feed at {address} any more."
+msgstr "Feed di {address} sudah tidak ada."
+
+#: src/lib.rs
+msgid "There is no podcast feed at this podcast's address, so it can't be followed."
+msgstr "Tidak ada feed podcast di alamat podcast ini, jadi podcast ini tidak bisa diikuti."
+
+#: src/lib.rs
+msgid "Stop following"
+msgstr "Berhenti mengikuti"
+
+#: src/lib.rs
+msgid "Also added in the plugin's settings"
+msgstr "Juga ditambahkan di setelan plugin"
+
+#: src/lib.rs
+msgid "Added in the plugin's settings"
+msgstr "Ditambahkan di setelan plugin"
+
+#: src/lib.rs
+msgid "Can't be followed"
+msgstr "Tidak bisa diikuti"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address."
+msgstr "Tidak ada feed podcast di alamatnya."
+
+#: src/lib.rs
+msgid "Follow"
+msgstr "Ikuti"
+
+#: src/lib.rs
+msgid "No podcast feed"
+msgstr "Tidak ada feed podcast"
+
+#: src/lib.rs
+msgid "There is no podcast feed at its address any more."
+msgstr "Feed podcast di alamatnya sudah tidak ada."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown, but it can be followed all the same."
+msgstr "Episodenya tidak bisa ditampilkan, tetapi podcast ini tetap bisa diikuti."
+
+#: src/lib.rs
+msgid "Its episodes can't be shown. Try again later."
+msgstr "Episodenya tidak bisa ditampilkan. Coba lagi nanti."
+
+#: src/lib.rs
+msgid "The feed didn't answer"
+msgstr "Feed tidak menjawab"
+
+#: src/lib.rs
+msgid "Latest episodes"
+msgstr "Episode terbaru"
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
+msgstr "Setelan plugin mencantumkan {count} podcast, dan Lounge membaca paling banyak {most}. Hapus satu di sana untuk mengikuti podcast ini."
+
+#. {count} is never less than {most}, which is 40.
+#: src/lib.rs
+msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
+msgstr "Anda mengikuti {count} podcast, dan Lounge membaca paling banyak {most}. Berhenti mengikuti satu, lalu coba lagi."
+
+#: src/lib.rs
+msgid "This episode is no longer in the podcast's feed."
+msgstr "Episode ini sudah tidak ada di feed podcast."
+
+#: src/lib.rs
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} jam"
+
+#: src/lib.rs
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} menit"
+
+#. a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
+#: src/lib.rs
+msgid "{hours} {minutes}"
+msgstr "{hours} {minutes}"
+
+#. {show} is a podcast's name and {length} how long the episode runs, such as "48 minutes".
+#: src/lib.rs
+msgid "{show}, {length}"
+msgstr "{show}, {length}"
+
+#: src/lib.rs
+msgid "No episodes to show"
+msgstr "Tidak ada episode untuk ditampilkan"
+
+#: src/lib.rs
+msgid "Episodes on their way"
+msgstr "Episode sedang dalam perjalanan"
+
+#. {title} is the title of a podcast's newest episode.
+#: src/lib.rs
+msgid "Latest: {title}"
+msgstr "Terbaru: {title}"

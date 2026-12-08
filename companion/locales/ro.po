@@ -1,0 +1,2003 @@
+# Lounge, phone: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Acasă"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Telecomandă"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Aranjare"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Pluginuri"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Mai multe"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Secțiuni"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+msgid "Close"
+msgstr "Închideți"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "În pauză. Atingeți pentru a continua."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "Imaginea nu mai sosește. Se încearcă în continuare."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "Imaginea nu sosește. Se încearcă în continuare."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "O clipă"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "{title} este pe televizor"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "Pe televizor"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "Închisă pe televizor"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Notificări"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "Ce vor să vă spună aplicațiile de pe televizor."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "Televizorul nu afișează notificări. Activați-le pe televizor, în Setări."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "Nimic de citit pe televizor."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "Închideți {title}"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "Închideți tot"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "Televizorul nu răspunde. Verificați dacă este pornit, apoi deschideți din nou."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "Se citesc de pe televizor…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Înapoi"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "Televizorul nu a putut citi asta din plugin. Închideți și încercați din nou."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, mai puțin"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, mai mult"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "Se citește de pe televizor…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "{name} este acum pe locul {place} din {count}"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "Trageți pentru a muta {name} sau folosiți tastele săgeată"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "Mutați {name} în sus"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "Mutați {name} în jos"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Nu mai este fixat în Vitrină"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Fixat în Vitrină"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Nu mai este fixat în Aplicațiile dvs."
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Fixat la începutul rândului Aplicațiile dvs."
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Ascuns din toate rândurile"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "Tot ce vine de la {source} este ascuns"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Nu va mai fi afișat"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "Rândul {row} este ascuns"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Acum se numește {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Are din nou numele său propriu"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Nu mai afișați asta"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Apăsați"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "Deschideți pe televizor"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Numele său în Lounge"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Salvați"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "Folosiți {name}"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Redenumiți"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Un nume ales de dvs. în Lounge"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "Ascundeți tot de la {source}"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Se trimite…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Trimis"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Nu a funcționat"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "Comenzi TV"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "Porniți sau opriți televizorul și schimbați intrarea."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "Volumul și redarea sunt pe Telecomandă și funcționează și fără Configurarea avansată."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Lounge transmite cererea televizorului prin cablul HDMI; televizorul decide ce face."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "Lounge de pe televizor nu răspunde. Verificați dacă televizorul este pornit și dacă acest telefon este în aceeași rețea Wi-Fi."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "Televizorul nu a răspuns la timp. Verificați dacă este pornit, apoi încercați din nou."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Mai întâi asociați acest telefon cu televizorul."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "Este prea mult de trimis la televizor dintr-odată."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "Lounge de pe televizor a întâmpinat o problemă. Încercați din nou peste câteva momente."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "Televizorul nu a putut face asta. Încercați din nou."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Nu a funcționat. Încercați din nou."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "Codul sursă"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Raportați o problemă"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Noutăți"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "Gingerbreadfork pe X"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "Deschis pe televizor"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Asociat cu {device}"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Conectat"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Se reconectează…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Se conectează…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "Televizorul a uitat acest telefon. Asociați-l din nou pentru a continua."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "Se deschide {title} pe televizor"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "Fixați la începutul rândului Aplicațiile dvs."
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "Rămâne înaintea aplicațiilor recente"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "Anulați fixarea în Aplicațiile dvs."
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Urmează din nou ce deschideți"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "Fixați în Vitrină"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "Rămâne printre imaginile mari de sus"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "Anulați fixarea în Vitrină"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "Ce vizionați îi ia locul"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "Ascundeți {title}"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Dispare din toate rândurile până îl afișați"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Dispare din „Continuați vizionarea” până îl afișați"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "Ascundeți acest rând"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Fila Aranjare îl readuce"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Reglați"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "Setările sale, aici pe telefon"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} și {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "sub un minut"
+
+#: src/lib/words.ts
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minut"
+msgstr[1] "{n} minute"
+msgstr[2] "{n} de minute"
+
+#: src/lib/words.ts
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} oră"
+msgstr[1] "{n} ore"
+msgstr[2] "{n} de ore"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} oră și {minutes}"
+msgstr[1] "{n} ore și {minutes}"
+msgstr[2] "{n} de ore și {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} zi"
+msgstr[1] "{n} zile"
+msgstr[2] "{n} de zile"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "chiar acum"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "acum {n} minut"
+msgstr[1] "acum {n} minute"
+msgstr[2] "acum {n} de minute"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "acum {n} oră"
+msgstr[1] "acum {n} ore"
+msgstr[2] "acum {n} de ore"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "acum {n} zi"
+msgstr[1] "acum {n} zile"
+msgstr[2] "acum {n} de zile"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Toate aplicațiile"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "Televizorul dvs."
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Găsiți o aplicație"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "Deschideți {title} pe televizor"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "Nicio aplicație nu se numește „{query}”."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "Televizorul nu are încă aplicații de deschis."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "Televizorul nu răspunde, așa că aplicațiile sale nu pot fi afișate încă."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Se citesc aplicațiile de pe televizor…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "activat"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "dezactivat"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "în direct"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "fixat în Vitrină"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "fixat"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "Ce rulează"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "{n} notificare pe televizor"
+msgstr[1] "{n} notificări pe televizor"
+msgstr[2] "{n} de notificări pe televizor"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "Notificări pe televizor"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Partajat cu Lounge"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Nu acum"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Anteriorul"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "Pauză"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "Redați"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Următorul"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "{action} pe televizor"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Țineți apăsat pe un card pentru a-l fixa în Vitrină sau la începutul rândului Aplicațiile dvs. ori pentru a-l ascunde."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Vitrină"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "În direct"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "Deschideți orice aplicație pe televizor"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "Se așteaptă televizorul…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Mai întâi alegeți mai jos cel puțin o aplicație."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Mai întâi setați mai jos un cod, ca să se poată ieși din Modul copii pe televizor."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Modul copii este dezactivat"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Modul copii este activat"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Modul copii are nevoie de cel puțin o aplicație. Mai întâi dezactivați-l."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Codul este setat"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Mod copii"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Activat. Televizorul afișează doar aplicațiile permise de dvs."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Dezactivat. Activați-l, iar televizorul va afișa doar aplicațiile permise de dvs."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "Cineva a indicat televizorului că a uitat codul. Modul copii se oprește singur {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Modul copii rămâne activat"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Păstrați Modul copii activat"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Aplicații pe care le pot deschide copiii"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "În Modul copii, restul nu apare pe televizor. Conținutul de vizionat apare doar dacă se deschide într-una dintre aceste aplicații."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Cod"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "Patru apăsări pe săgețile telecomenzii televizorului închid Modul copii. L-ați uitat? Setați aici unul nou."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "Patru apăsări pe săgețile telecomenzii televizorului închid Modul copii. Încă nu este setat niciun cod."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "{n} din {of} alese"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Sus"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Stânga"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Dreapta"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Jos"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Salvați codul"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Începeți din nou"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Setați un cod nou"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Setați un cod"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Modul copii nu vede în interiorul aplicațiilor. Pentru ce afișează o aplicație, folosiți profilul pentru copii al aplicației respective."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "Se întreabă televizorul…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "Salvat pe televizor"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Rândurile au fost reordonate"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "{name} a fost ascuns pe televizor"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "Rândurile au revenit în ordinea obișnuită"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Aplicațiile dvs. au fost reordonate"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "{app} a fost fixată la începutul rândului Aplicațiile dvs."
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "{app} nu mai este fixată în Aplicațiile dvs."
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "Aplicațiile dvs. afișează doar aplicațiile fixate"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Aplicațiile dvs. afișează {n} aplicație recentă"
+msgstr[1] "Aplicațiile dvs. afișează {n} aplicații recente"
+msgstr[2] "Aplicațiile dvs. afișează {n} de aplicații recente"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "Grupul {group} a fost creat. Acum alegeți aplicațiile."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Redenumit {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "{app} a fost adăugată în {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "{app} a fost eliminată din {group}"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Grupul a fost reordonat"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "Grupul {group} a fost șters"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "{source} a revenit în „Continuați vizionarea”"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "{source} a fost ascuns din „Continuați vizionarea”"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "{name} a revenit pe televizor"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Nimic de continuat acum"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} titlu"
+msgstr[1] "{n} titluri"
+msgstr[2] "{n} de titluri"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Ascuns, nimic de continuat acum"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Ascuns, {n} titlu"
+msgstr[1] "Ascuns, {n} titluri"
+msgstr[2] "Ascuns, {n} de titluri"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Ecran de pornire"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Se salvează…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Rânduri, de sus în jos"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "{n} ascuns"
+msgstr[1] "{n} ascunse"
+msgstr[2] "{n} de ascunse"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Toate afișate"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "Trageți de puncte pentru a reordona. Un rând gol nu apare pe ecran până nu are ceva de afișat."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Ascuns, {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Ascuns"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "Afișați {title}"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "Readuceți rândurile în ordinea obișnuită"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Ce ați ascuns rămâne ascuns."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "În Vitrină"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "Elementele fixate rămân printre imaginile mari de sus. Țineți apăsat pe un card în Ce rulează și alegeți „{choice}”."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "Anulați fixarea"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Aplicațiile dvs."
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "Aplicațiile fixate rămân la început, în această ordine, urmate de cele deschise recent. Restul sunt în Toate aplicațiile pe televizor, unde le puteți fixa ținând apăsat OK pe o aplicație."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Aplicații recente afișate după cele fixate"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Doar fixate"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} recentă"
+msgstr[1] "{n} recente"
+msgstr[2] "{n} de recente"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Fixată"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Găsiți o aplicație de fixat"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "Fixați"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "Nicio aplicație numită „{query}”."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Grupuri de aplicații"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "Un grup este un rând de aplicații pe televizor, cu un nume dat de dvs., cum ar fi Copii sau Sport. Trageți-l la locul dorit printre rândurile din partea de sus a acestei pagini."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Nicio aplicație deocamdată"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} aplicație"
+msgstr[1] "{n} aplicații"
+msgstr[2] "{n} de aplicații"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Gata"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "Editați"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Nume"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Eliminați"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Adăugați"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "Ștergeți acest grup"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Da, ștergeți acest grup"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Aplicațiile sale rămân pe televizor."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Denumiți un grup nou"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Creați-l"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Ascunse din toate rândurile"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Nimic nu este ascuns. Țineți apăsat pe un card în Ce rulează sau țineți apăsat OK pe televizor și alegeți Ascundeți."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Afișați"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "„Continuați vizionarea” vine de la"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Nimic de continuat deocamdată. Aplicațiile și pluginurile apar aici după ce aduc ceva."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Totul este afișat, cu excepția a ce ascundeți aici sau ținând apăsat pe un card și ascunzând tot ce vine din aplicația sa."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Se încarcă aranjarea…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Cheia a fost eliminată. Acum nimic nu mai poate afișa ferestre pop-up."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "Cineva este la ușă"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Copiat"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Nu s-a putut copia. Țineți apăsat pe text pentru a-l copia."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Aranjarea și setările au fost restabilite pe televizor"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "Televizorul a uitat acest telefon"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "{name} a fost uitat"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "Adresa {coin} a fost copiată"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Nu s-a putut copia. Țineți apăsat pe adresă pentru a o copia."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Lounge {version} pe acest televizor."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "Lounge {version} pe {model}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "{installed} instalate, {on} activate"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Elemente cunoscute de Lounge"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Ultima reconstruire a durat"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Ultima modificare a sosit"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "niciodată"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Date salvate"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Sarcini în așteptare"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "niciuna"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Cereri la care s-a răspuns"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Rulează de"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Versiunea ecranului de pornire"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Clasa dispozitivului"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "Setările televizorului"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "Tema, dimensiunile și comutatoarele din Setări de pe televizor"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Doar aplicațiile alese de dvs. pe televizor; îl activați și îl dezactivați de aici"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Anunțați casa"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Anunțați Home Assistant când ceva pornește, se întrerupe sau când televizorul intră în repaus"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Backup"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Aranjarea, elementele ascunse și fixate, setările pluginurilor și tema, fundalul și sunetele televizorului, într-un singur fișier JSON. Parolele și adresele private nu sunt incluse."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "Descărcați copia de rezervă"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Se restabilește…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "Restabiliți {file}"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Da, înlocuiți aranjarea și setările televizorului"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "Restabiliți din fișier"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "Restabilirea înlocuiește rândurile, elementele fixate și cele ascunse de pe televizor cu cele din fișier, precum și tema, fundalul și sunetele, dacă fișierul le conține."
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Telefoane asociate"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Acest telefon"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Văzut {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Uitați"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Da, uitați-l"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Ferestre pop-up de la casa dvs."
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Home Assistant sau orice alt sistem din casă care poate apela o adresă poate afișa o fereastră pop-up pe televizor, de exemplu imaginea camerei când sună cineva la ușă. Are nevoie de o cheie creată aici, care îi permite să afișeze doar ferestre pop-up."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Această cheie este afișată o singură dată. Puneți textul în configuration.yaml din Home Assistant, apoi reporniți Home Assistant."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Copiați"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Apoi adăugați acest text la acțiunile unei automatizări care rulează când sună soneria, înlocuind adresa și camera de aici cu adresa Home Assistant și camera dvs."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Trimis. Uitați-vă la televizor."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Trimiteți o fereastră pop-up de test"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Creați o cheie nouă"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Da, cheia veche nu va mai funcționa"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "Eliminați cheia"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Da, eliminați-o"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Creați o cheie"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Pentru mișcare, uși și alți senzori există un blueprint: cu comanda de mai sus adăugată, Home Assistant vă întreabă ce senzori, ce scrie în fereastra pop-up și ce cameră, apoi creează singur automatizarea."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "Importați blueprintul"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "O fereastră pop-up apare peste orice rulează pe televizor după ce rulați „Afișați ferestre peste alte aplicații” din Configurarea avansată de pe televizor. Până atunci apare doar pe ecranul de pornire."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Diagnosticare"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "se actualizează la fiecare 5 secunde"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "Sprijiniți Lounge"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Fără reclame. Fără urmărire. Fără preț."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Este singurul lucru pe care îl cere Lounge."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "Dacă și-a câștigat locul pe televizorul dvs., oferiți cât valorează pentru dvs. Chiar și prețul unei cafele îl ține în viață și orice sumă ajută."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "Donați prin PayPal"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Dvs. alegeți suma. Toată ajunge direct la autor, iar Lounge rămâne la fel, fie că donați, fie că nu."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Copiați adresa"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "Trimiteți doar {coin} la această adresă."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Deschideți-o într-un portofel"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "Despre"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "Un ecran de pornire pentru televizor, organizat în jurul a ce vizionați. Gratuit și open source, sub licența MIT."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Tot ce afișează aceste pagini circulă între acest telefon și televizor prin propria dvs. rețea. Linkurile de mai jos și opțiunile de donație se deschid pe internet."
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Creat de"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "Uitați acest telefon"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Da, uitați acest telefon"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "Pe televizor, în Setări, deschideți {screen}. Scanați codul QR sau introduceți cele șase cifre afișate."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "Asociați cu televizorul"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Lounge pe telefon"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Cod de asociere"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Se asociază…"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Asociați"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Totul rămâne în rețeaua dvs. Televizorul reține acest telefon până când îl uitați, de pe televizor sau de aici, din Mai multe."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Un pachet {ending} semnat, dintr-un fișier de pe acest telefon sau de la un link."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "{plugin} este activat"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "{plugin} este dezactivat"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Se actualizează…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Se cere un cod nou…"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "{plugin} a fost eliminat"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Salvat"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "{plugin} a fost instalat"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (salvată)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Conectați-vă"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Necesită configurare"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "Problemă"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Activat"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "Dezactivat de actualizare"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Dezactivat"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "ce introduceți în „{setting}”"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "orice site public"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "dispozitivele din rețeaua de acasă"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "acest televizor"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Nu poate accesa nimic."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Poate accesa {places}, acceptând certificatul propriu al unui server de acasă."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Poate accesa {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Se actualizează la fiecare secundă cât timp Lounge este pe ecranul televizorului."
+msgstr[1] "Se actualizează la fiecare {n} secunde cât timp Lounge este pe ecranul televizorului."
+msgstr[2] "Se actualizează la fiecare {n} de secunde cât timp Lounge este pe ecranul televizorului."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "Se actualizează la fiecare minut cât timp televizorul este pornit."
+msgstr[1] "Se actualizează la fiecare {n} minute cât timp televizorul este pornit."
+msgstr[2] "Se actualizează la fiecare {n} de minute cât timp televizorul este pornit."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Pluginul nu mai este instalat pe televizor."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "Televizorul nu răspunde, așa că acest plugin nu poate fi afișat încă."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "Se citește pluginul de pe televizor…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Versiunea {version}, de la {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Versiunea {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "Deschideți {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "și introduceți"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "După ce vă conectați, televizorul continuă singur."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Serverul modelului AI a răspuns {when}"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} element, actualizat {when}"
+msgstr[1] "{n} elemente, actualizate {when}"
+msgstr[2] "{n} de elemente, actualizate {when}"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "Se preiau datele prima dată…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "Dezactivat de actualizare, care cere și acces la {places}."
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Completați setările, apoi activați-l."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "Dezactivați"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "Permiteți și activați"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "Activați"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "Actualizați acum"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Obțineți un cod nou"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Setări"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (opțional)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Activat"
+
+#: src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Dezactivat"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Jurnal"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Ascundeți"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Afișați"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "Nimic în jurnal încă."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "Află ce marcați ca vizionat sau ce ascundeți."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Actualizările sunt preluate doar de la editorul său, a cărui cheie începe cu {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Eliminați pluginul"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Da, eliminați-l împreună cu setările"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Pluginurile adaugă rânduri, canale și date pentru ghid din serviciile dvs. Fiecare plugin poate accesa doar locurile pe care le declară și vede doar propriile setări."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} element"
+msgstr[1] "{n} elemente"
+msgstr[2] "{n} de elemente"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "Televizorul nu răspunde, așa că pluginurile sale nu pot fi afișate încă."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "Se citesc pluginurile de pe televizor…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Niciun plugin deocamdată. Instalați unul mai jos."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Instalați un plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Se instalează…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Alegeți fișierul"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Link către un plugin"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "Instalați"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "Afișat pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "Trimis către Lounge pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "Se caută „{query}” pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "Întrebarea a fost pusă pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Nu s-a auzit nimic. Apăsați pe microfon și vorbiți."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "Browserul nu a permis accesul la microfon. Dictarea tastaturii funcționează în câmpul de text."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "Vocea nu a funcționat de data aceasta. Încercați din nou sau folosiți tastatura."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "Alimentare și intrare TV"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Tastele direcționale"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Înapoi"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Home"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Meniu"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Redare și volum"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "Derulare înapoi"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "Redare sau pauză"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "Derulare înainte"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Volum mai încet"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "Fără sunet"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Volum mai tare"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "Scrieți pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Scrieți, căutați sau inserați un link"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Opriți ascultarea"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Vorbiți"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "Scrieți"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Întrebați AI-ul"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "Căutați pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "Inserați un link pentru a-l deschide pe televizor sau scrieți o întrebare la care „Întrebați AI-ul” să răspundă acolo."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "Inserați un link pentru a-l deschide pe televizor."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "Afișați pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "Câteva cuvinte de afișat pe televizor"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Apare în colțul televizorului câteva secunde, peste orice rulează."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "Rândurile, grupurile de aplicații și elementele ascunse sunt în Aranjare."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Ceva începe să ruleze sau trece la titlul următor"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Redarea este întreruptă"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Redarea se termină sau este închisă"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "Televizorul iese din repaus"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "Televizorul intră în repaus"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Economizorul de ecran pornește"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Economizorul de ecran se oprește"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "Ecranul de pornire Lounge trece în prim-plan"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "Ceva este deschis pe televizor prin Lounge"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Modul copii pornește"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Modul copii se oprește"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Este apăsat un buton al telecomenzii căruia i s-a dat această sarcină"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Salvat. De acum, televizorul anunță această adresă."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "Televizorul nu mai anunță nimic"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "Adresa a acceptat apelul"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "Televizorul poate apela o adresă din casa dvs. ori de câte ori se întâmplă ceva pe el: un film pornește sau este întrerupt, televizorul iese din repaus sau intră în repaus, se deschide o aplicație. Home Assistant sau orice altceva care acceptă un webhook poate apoi să reducă luminile pentru film. Nu se trimite nimic până nu dați o adresă și nimic nu ajunge în altă parte."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "Adresa de apelat"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Trimiteți un test"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Opriți anunțarea"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Da, uitați adresa"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Ultimul anunț: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Ultima încercare: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Cu Home Assistant"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Importați blueprintul și alegeți în el un ID de webhook, un nume ales de dvs., greu de ghicit. Adresa de introdus mai sus este adresa Home Assistant, urmată de /api/webhook/ și apoi de acel ID. Blueprintul vă întreabă apoi ce să facă atunci când ceva rulează, este întrerupt sau se termină și când televizorul iese din repaus sau intră în repaus."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Home Assistant acceptă apeluri pentru orice ID de webhook, cunoscut sau nu, așa că un test acceptat nu arată că ID-ul este corect. Urmărirea automatizării arată acest lucru."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Mai multe exemple"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "Ce anunță televizorul"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Fiecare apel este un POST cu JSON ca acesta. Fiecare spune ce s-a întâmplat și în ce stare este televizorul, așa că o automatizare nu are nevoie de memorie proprie."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "Redarea, întreruperea și sfârșitul sunt raportate chiar de aplicații, iar Lounge le vede prin accesul la notificări: pe televizor, Setări, apoi Acces. Pentru o adresă din rețeaua de acasă, folosiți http, cu excepția cazului în care certificatul ei este de încredere pentru televizor."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Pentru a da această sarcină unui buton al telecomenzii, deschideți pe televizor Setări, apoi Telecomandă și sunete, Butoanele telecomenzii, apăsați butonul și alegeți Anunțați casa."

@@ -1,0 +1,72 @@
+# Lounge, stremio: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Stremio rejected the email or password. Check them in the plugin's settings."
+msgstr "Stremio odrzuciło e-mail lub hasło. Sprawdź je w ustawieniach wtyczki."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Stremio no longer knows this sign-in. Press Refresh now to sign in again."
+msgstr "Stremio nie zna już tego logowania. Wybierz „Odśwież teraz”, aby zalogować się ponownie."
+
+#: src/lib.rs
+msgid "Continue watching, new episodes and your library from your Stremio account, opened in Stremio."
+msgstr "Kontynuuj oglądanie, nowe odcinki i twoja biblioteka z konta Stremio, otwierane w Stremio."
+
+#: src/lib.rs
+msgid "Library on Stremio"
+msgstr "Biblioteka w Stremio"
+
+#: src/lib.rs
+msgid "Email"
+msgstr "E-mail"
+
+#. "both" are the email and the password, the two settings this sits between.
+#: src/lib.rs
+msgid "Leave both empty to sign in with a code on your phone instead; this page shows the code. Accounts made with Facebook or Apple have no password, so they sign in that way."
+msgstr "Zostaw oba pola puste, aby zalogować się kodem na telefonie; ta strona pokaże kod. Konta założone przez Facebook lub Apple nie mają hasła, więc logują się w ten sposób."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Hasło"
+
+#: src/lib.rs
+msgid "Only with an email above."
+msgstr "Tylko razem z e-mailem powyżej."
+
+#: src/lib.rs
+msgid "New episodes"
+msgstr "Nowe odcinki"
+
+#. "Continue watching" is the row on Lounge's home screen.
+#: src/lib.rs
+msgid "A show in your library with an episode out since you last watched it joins Continue watching as up next."
+msgstr "Serial z twojej biblioteki, który ma nowy odcinek od ostatniego oglądania, trafia do „Kontynuuj oglądanie” jako następny odcinek."
+
+#: src/lib.rs
+msgid "Library row"
+msgstr "Rząd „Biblioteka”"
+
+#: src/lib.rs
+msgid "The movies and shows in your Stremio library, most recently watched first."
+msgstr "Filmy i seriale z twojej biblioteki Stremio, od ostatnio oglądanych."
+
+#: src/lib.rs
+msgid "Add the password in the plugin's settings. To sign in with a code instead, leave the email empty too."
+msgstr "Wpisz hasło w ustawieniach wtyczki. Aby zamiast tego zalogować się kodem, zostaw puste także pole e-mail."
+
+#. {code} ends the web address. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on your phone open link.stremio.com/{code} and sign in to Stremio, then press Refresh now here."
+msgstr "Logowanie: na telefonie otwórz link.stremio.com/{code} i zaloguj się do Stremio, a potem wybierz tutaj „Odśwież teraz”."
+
+#. the step to take once link.stremio.com is open on the phone.
+#: src/lib.rs
+msgid "Sign in to Stremio on that page."
+msgstr "Zaloguj się do Stremio na tej stronie."

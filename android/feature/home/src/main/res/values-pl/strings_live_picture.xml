@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Wstrzymano. Naciśnij OK, aby kontynuować.</string>
+    <string name="live_picture_stopped">Obraz przestał docierać. Nadal próbuję.</string>
+    <string name="live_picture_not_arriving">Obraz nie dociera. Nadal próbuję.</string>
+    <string name="live_picture_waiting">Chwileczkę</string>
+</resources>

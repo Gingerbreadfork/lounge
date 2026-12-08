@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Okamžik…</string>
+    <string name="voice_listening">Poslouchám…</string>
+    <string name="voice_hint">Řekněte, co hledáte</string>
+    <string name="voice_not_heard">Tomu nebylo rozumět</string>
+    <string name="voice_not_heard_hint">Řekněte to znovu, trochu blíž k mikrofonu.</string>
+    <string name="voice_failed">Televize nemohla poslouchat</string>
+    <string name="voice_failed_hint">Zkuste to znovu, nebo to napište ovladačem.</string>
+    <string name="voice_ask_title">Povolit aplikaci Lounge poslouchat?</string>
+    <string name="voice_ask_body">Aby tu mohl Lounge poslouchat, potřebuje mikrofon. Poslouchá služba rozpoznávání řeči v televizi, která může to, co řeknete, posílat svému výrobci. Lounge si nechává jen slova.</string>
+    <string name="voice_ask_allow">Povolit mikrofon</string>
+    <string name="voice_ask_tv">Použít obrazovku televize</string>
+</resources>

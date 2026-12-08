@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Se verifică…</string>
+    <string name="updates_word_available">%1$s disponibilă</string>
+    <string name="updates_word_downloading">Se descarcă…</string>
+    <string name="updates_word_ready">%1$s pregătită</string>
+    <string name="updates_word_installing">Se instalează…</string>
+    <string name="updates_word_problem">Problemă</string>
+    <string name="updates_word_up_to_date">La zi</string>
+    <string name="updates_word_manual">Manual</string>
+    <string name="updates_title">Actualizări</string>
+    <string name="updates_not_checked">Neverificat încă</string>
+    <string name="updates_checked_ago">Verificat %1$s</string>
+    <string name="updates_checked_never">Neverificat niciodată</string>
+    <string name="updates_press_to_check">Apăsați ca să verificați acum</string>
+    <string name="updates_check_twice">Verificați de două ori pe zi</string>
+    <string name="updates_get">Obțineți Lounge %1$s</string>
+    <string name="updates_download">Descărcați</string>
+    <string name="updates_downloading">Se descarcă Lounge %1$s</string>
+    <string name="updates_percent">%1$d %%</string>
+    <string name="updates_install">Instalați Lounge %1$s</string>
+    <string name="updates_confirm">Confirmați</string>
+    <string name="updates_now">Acum</string>
+    <string name="updates_installing">Se instalează Lounge %1$s…</string>
+    <string name="updates_allow_install">Permiteți aplicației Lounge să instaleze actualizări</string>
+    <string name="updates_install_hint">OK deschide lista Android: activați Lounge acolo, apoi apăsați Înapoi</string>
+    <string name="updates_whats_new">Noutăți în %1$s</string>
+    <string name="updates_how_silent">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Actualizările se instalează singure cât timp sunteți în altă aplicație, iar Lounge revine cum era.</string>
+    <string name="updates_how_power_setup">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Configurarea avansată instalează actualizările fără să întrebe, cât timp sunteți în altă aplicație.</string>
+    <string name="updates_how_confirm">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Android vă cere să confirmați această actualizare, iar Play Protect poate adăuga că nu cunoaște acest dezvoltator: alegeți Mai multe detalii, apoi Instalați oricum. După aceasta, actualizările se instalează singure.</string>
+    <string name="updates_how_needs_permission">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Android nu permite încă aplicației Lounge să instaleze aplicații. Ca să permiteți, în setările televizorului deschideți Aplicații, apoi Acces special pentru aplicații, apoi Instalați aplicații necunoscute, sau conectați Configurarea avansată.</string>
+</resources>

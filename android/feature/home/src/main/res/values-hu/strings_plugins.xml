@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugins_title">Bővítmények</string>
+    <string name="plugins_subtitle">Sorokat, csatornákat és műsoradatokat hoznak a szolgáltatásaidból.</string>
+    <string name="plugins_loading">Betöltés…</string>
+    <string name="plugins_none">Nincs telepített bővítmény. A telefonodról telepítheted őket: a „Lounge a telefonon” oldalon nyisd meg a Bővítmények részt.</string>
+    <string name="plugins_footnote_reach">Minden bővítmény csak az általa megnevezett helyeket érheti el, és csak a saját beállításait látja.</string>
+    <string name="plugins_footnote_more">További bővítményeket a telefonodról, a „Lounge a telefonon” oldalon telepíthetsz.</string>
+
+    <string name="plugins_status_on">Be</string>
+    <string name="plugins_status_off">Ki</string>
+    <string name="plugins_status_sign_in">Bejelentkezés</string>
+    <string name="plugins_status_needs_setup">Beállítás szükséges</string>
+    <string name="plugins_status_problem">Hiba</string>
+    <string name="plugins_status_held">A frissítése kikapcsolta</string>
+
+    <string name="plugins_gone_title">Bővítmény</string>
+    <string name="plugins_gone_subtitle">Ez a bővítmény már nincs telepítve.</string>
+    <string name="plugins_gone_back">Vissza a Bővítményekhez</string>
+
+    <string name="plugins_version">Verzió: %1$s</string>
+    <string name="plugins_version_by">Verzió: %1$s, kiadó: %2$s</string>
+
+    <string name="plugins_held">A frissítése kikapcsolta, mert további helyeket is el szeretne érni: %1$s.</string>
+    <string name="plugins_allow">Engedélyezés és bekapcsolás</string>
+    <string name="plugins_allow_subtitle">Ezután ezeket is elérheti: %1$s</string>
+
+    <string name="plugins_settings">Beállítások</string>
+    <string name="plugins_turn_on">Bekapcsolás: %1$s</string>
+    <string name="plugins_fill_in_first">Előbb töltsd ki: %1$s</string>
+    <string name="plugins_refresh">Frissítés most</string>
+    <string name="plugins_refreshing">Frissítés…</string>
+    <string name="plugins_new_code">Új kód kérése</string>
+    <string name="plugins_log">Napló</string>
+    <string name="plugins_log_empty">Még nincs naplóbejegyzés.</string>
+    <string name="plugins_remove">Eltávolítás</string>
+    <string name="plugins_remove_confirm">Igen, eltávolítás a beállításaival együtt</string>
+    <string name="plugins_removed">%1$s eltávolítva</string>
+
+    <string name="plugins_reach">Elérheti: %1$s.</string>
+    <string name="plugins_reach_self_signed">Elérheti: %1$s, és elfogadja az otthoni szerver saját tanúsítványát.</string>
+    <string name="plugins_reach_nothing">Semmit sem érhet el.</string>
+    <string name="plugins_reach_setting">a megadott hely (%1$s)</string>
+    <string name="plugins_reach_anywhere">bármely nyilvános webhely</string>
+    <string name="plugins_reach_home_network">az otthoni hálózatod eszközei</string>
+    <string name="plugins_reach_this_tv">ez a tévé</string>
+    <string name="plugins_list_next">%1$s, %2$s</string>
+    <string name="plugins_list_last">%1$s és %2$s</string>
+
+    <plurals name="plugins_refreshes_seconds">
+        <item quantity="one">%1$d másodpercenként frissül, amíg a Lounge a képernyőn van.</item>
+        <item quantity="other">%1$d másodpercenként frissül, amíg a Lounge a képernyőn van.</item>
+    </plurals>
+    <plurals name="plugins_refreshes_minutes">
+        <item quantity="one">%1$d percenként frissül, amíg a tévé be van kapcsolva.</item>
+        <item quantity="other">%1$d percenként frissül, amíg a tévé be van kapcsolva.</item>
+    </plurals>
+    <string name="plugins_publisher_key">Frissítést csak a kiadójától fogad el, akinek a kulcsa így kezdődik: %1$s.</string>
+    <string name="plugins_told">Értesül arról, mit jelölsz megnézettnek vagy rejtesz el.</string>
+
+    <string name="plugins_ask_sign_in_phone">Jelentkezz be a telefonodon</string>
+    <string name="plugins_ask_sign_in">Bejelentkezés</string>
+    <string name="plugins_ask_open">Olvasd be a kamerájával, vagy nyisd meg ezt: %1$s</string>
+    <string name="plugins_ask_open_enter">Olvasd be a kamerájával, vagy nyisd meg ezt: %1$s, és írd be:</string>
+    <string name="plugins_ask_tap">Olvasd be a kamerájával, vagy koppints a linkre a „Lounge a telefonon” oldalon</string>
+    <string name="plugins_ask_tap_enter">Olvasd be a kamerájával, vagy koppints a linkre a „Lounge a telefonon” oldalon, és írd be:</string>
+    <string name="plugins_ask_carries_on">A bejelentkezés után a tévé magától folytatja.</string>
+
+    <plurals name="plugins_items_refreshed">
+        <item quantity="one">%1$d elem, frissítve: %2$s</item>
+        <item quantity="other">%1$d elem, frissítve: %2$s</item>
+    </plurals>
+    <string name="plugins_assistant_answered">Az MI-modell szervere válaszolt: %1$s</string>
+    <string name="plugins_fetching_first">Első lekérés…</string>
+    <string name="plugins_fill_in_settings">Töltsd ki az alábbi beállításokat, majd kapcsold be.</string>
+
+    <string name="plugins_help_on_phone">%1$s A teljes lépéseket a telefonod mutatja.</string>
+    <string name="plugins_setting_optional">%1$s (nem kötelező)</string>
+    <string name="plugins_setting_secret_saved">•••••••• (mentve)</string>
+    <string name="plugins_setting_not_set">Nincs megadva</string>
+    <string name="plugins_setting_saved">Mentve</string>
+    <string name="plugins_setting_not_set_uses">Nincs megadva, helyette: %1$s</string>
+</resources>

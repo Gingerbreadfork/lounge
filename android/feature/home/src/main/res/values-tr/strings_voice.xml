@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">Bir saniye…</string>
+    <string name="voice_listening">Dinleniyor…</string>
+    <string name="voice_hint">Ne aradığınızı söyleyin</string>
+    <string name="voice_not_heard">Anlaşılamadı</string>
+    <string name="voice_not_heard_hint">Mikrofona biraz daha yakından tekrar söyleyin.</string>
+    <string name="voice_failed">TV dinleyemedi</string>
+    <string name="voice_failed_hint">Tekrar deneyin veya kumandayla yazın.</string>
+    <string name="voice_ask_title">Lounge dinlesin mi?</string>
+    <string name="voice_ask_body">Burada dinleyebilmek için Lounge\'un mikrofona ihtiyacı var. Dinlemeyi TV\'nin konuşma hizmeti yapar ve söylediklerinizi üreticisine gönderebilir. Lounge yalnızca sözcükleri tutar.</string>
+    <string name="voice_ask_allow">Mikrofona izin ver</string>
+    <string name="voice_ask_tv">TV\'nin kendi ekranını kullan</string>
+</resources>

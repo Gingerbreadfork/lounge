@@ -1,0 +1,73 @@
+# Lounge, jellyfin: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Quick Connect, Dashboard and General are names in Jellyfin's own pages.
+#: src/lib.rs
+msgid "Quick Connect is turned off on this Jellyfin server. Turn it on in the Dashboard under General, or enter a username and password in the plugin's settings."
+msgstr "Quick Connect dinonaktifkan di server Jellyfin ini. Aktifkan di Dasbor pada bagian Umum, atau masukkan nama pengguna dan sandi di setelan plugin."
+
+#: src/lib.rs
+msgid "Continue watching, recently added and favourites from your Jellyfin server."
+msgstr "Lanjutkan menonton, baru ditambahkan, dan favorit dari server Jellyfin Anda."
+
+#: src/lib.rs
+msgid "Recently added on Jellyfin"
+msgstr "Baru ditambahkan di Jellyfin"
+
+#: src/lib.rs
+msgid "Favourites on Jellyfin"
+msgstr "Favorit di Jellyfin"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Alamat server"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8096"
+msgstr "Misalnya http://192.168.0.10:8096"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Nama pengguna"
+
+#: src/lib.rs
+msgid "Leave empty to sign in with Quick Connect: this page shows a code to enter in Jellyfin on a phone or computer that is already signed in."
+msgstr "Biarkan kosong untuk login dengan Quick Connect: halaman ini menampilkan kode untuk dimasukkan di Jellyfin pada ponsel atau komputer yang sudah login."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Sandi"
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."
+msgstr "Jellyfin belum login. Tekan “Muat ulang sekarang” untuk login."
+
+#. a row's title on the TV's home. {library} is the name of a library on the Jellyfin server, such as Movies.
+#: src/lib.rs
+msgid "Recently added in {library} on Jellyfin"
+msgstr "Baru ditambahkan ke {library} di Jellyfin"
+
+#. {code} is a short code. Settings and Quick Connect are names in Jellyfin. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Sign in: on a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter {code}, then press Refresh now here."
+msgstr "Login: di ponsel atau komputer yang sudah login ke Jellyfin, buka Pengaturan, lalu Quick Connect, masukkan {code}, lalu tekan “Muat ulang sekarang” di sini."
+
+#. shown on the TV with the code.
+#: src/lib.rs
+msgid "On a phone or computer signed in to Jellyfin, open Settings, then Quick Connect, and enter this code."
+msgstr "Di ponsel atau komputer yang sudah login ke Jellyfin, buka Pengaturan, lalu Quick Connect, dan masukkan kode ini."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "alamat server"
+
+#: src/lib.rs
+msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
+msgstr "Jellyfin menolak nama pengguna atau sandi. Periksa keduanya di setelan plugin."

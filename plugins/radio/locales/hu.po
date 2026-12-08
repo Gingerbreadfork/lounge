@@ -1,0 +1,66 @@
+# Lounge, radio: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "A Radio Browser már nem listázza ezt az adót."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Internetes rádió"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Az általad megadott adók és a radio-browser.info katalógusának legnépszerűbb adói, egy lejátszóalkalmazásban, például VLC-ben lejátszva."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Rádióadóid"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Népszerű rádióadók"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Adóid"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Adónevek, a radio-browser.info adóira mutató linkek vagy streamcímek, soronként egy vagy vesszővel elválasztva. A Lounge keresője is talál adókat."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Ország a népszerű adókhoz"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Angol név vagy két betű, például Australia vagy AU. Üresen a sor a világ legnépszerűbb adóit mutatja."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "A Radio Browser nem ismer ilyen nevű országot: {country}. Ellenőrizd az országot a bővítmény beállításaiban."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "A Radio Browser nem listáz adót ehhez az országhoz: {country}. Ellenőrizd az országot a bővítmény beállításaiban."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Népszerű rádióadók: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} olyan választ küldött, amelyet ez a bővítmény nem tud értelmezni."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Általad hozzáadott stream"

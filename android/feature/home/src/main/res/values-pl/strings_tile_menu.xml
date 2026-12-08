@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_menu_pane_title">Opcje: %1$s</string>
+    <string name="tile_menu_dismiss_notice">Nie pokazuj więcej</string>
+    <string name="tile_menu_app_info">Informacje o aplikacji</string>
+    <string name="tile_menu_play_store">Otwórz w Sklepie Play</string>
+    <string name="tile_menu_uninstall">Odinstaluj</string>
+    <string name="tile_menu_move_left">Przesuń w lewo</string>
+    <string name="tile_menu_move_right">Przesuń w prawo</string>
+    <string name="tile_menu_adjust">Dostosuj</string>
+    <string name="tile_menu_pin_app">Przypnij na początku Twoich aplikacji</string>
+    <string name="tile_menu_pin_app_detail">Zostaje przed ostatnio otwartymi</string>
+    <string name="tile_menu_unpin_app">Odepnij od Twoich aplikacji</string>
+    <string name="tile_menu_unpin_app_detail">Znów zależy od tego, co otwierasz</string>
+    <string name="tile_menu_pin_stage">Przypnij do Sceny</string>
+    <string name="tile_menu_pin_stage_detail">Zostaje wśród dużych obrazów na górze</string>
+    <string name="tile_menu_unpin_stage">Odepnij od Sceny</string>
+    <string name="tile_menu_unpin_stage_detail">Jego miejsce zajmie to, co oglądasz</string>
+    <string name="tile_menu_hide_detail">Znika ze wszystkich rzędów, dopóki go nie pokażesz</string>
+    <string name="tile_menu_show_detail">Wraca do każdego rzędu, w którym powinien być</string>
+    <string name="tile_menu_hide_all_from">Ukryj wszystko z %1$s</string>
+    <string name="tile_menu_hide_all_from_detail">Znika z rzędu „Kontynuuj oglądanie”, dopóki tego nie pokażesz</string>
+    <string name="tile_menu_hide_row">Ukryj ten rząd</string>
+    <string name="tile_menu_hide_row_detail">Przywrócisz go w Ustawieniach, w sekcji Rzędy</string>
+    <string name="tile_menu_groups">Dodaj do grupy</string>
+    <string name="tile_menu_groups_detail">Nazwany przez ciebie rząd aplikacji</string>
+    <string name="tile_menu_remove_from_group">Usuń z grupy %1$s</string>
+    <string name="tile_menu_edit_group">Edytuj tę grupę</string>
+    <string name="tile_menu_edit_group_detail">Zmień nazwę lub aplikacje</string>
+    <string name="tile_menu_mark_watched">Oznacz jako obejrzane</string>
+    <string name="tile_menu_mark_watched_detail">Znika z rzędu „Kontynuuj oglądanie”, dopóki nie obejrzysz dalej</string>
+    <string name="tile_menu_rename">Zmień nazwę</string>
+    <string name="tile_menu_rename_detail">Własna nazwa w Lounge</string>
+    <string name="app_name_subtitle">Nazwa tej aplikacji w Lounge.</string>
+    <string name="app_name_label">Nazwa</string>
+    <string name="app_name_own">Użyj jej własnej nazwy</string>
+    <string name="app_name_footnote">Tej nazwy używa tylko Lounge. Ekrany telewizora i inne aplikacje nadal nazywają ją tak, jak jej twórca.</string>
+</resources>

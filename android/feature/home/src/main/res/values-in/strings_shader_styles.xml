@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shader_styles_ink_name">Tinta</string>
+    <string name="shader_styles_ink_description">Cahaya yang bergerak menembus tinta di air</string>
+    <string name="shader_styles_current_name">Arus</string>
+    <string name="shader_styles_current_description">Air tenang yang berlipat di bawah satu cahaya</string>
+    <string name="shader_styles_rain_name">Hujan</string>
+    <string name="shader_styles_rain_description">Jendela di malam hari, tetesan mengalir di kaca</string>
+    <string name="shader_styles_smoke_name">Asap</string>
+    <string name="shader_styles_smoke_description">Kepulan yang naik dan menipis saat membubung</string>
+    <string name="shader_styles_embers_name">Bara</string>
+    <string name="shader_styles_embers_description">Percikan yang naik dari api yang hampir padam</string>
+    <string name="shader_styles_shallows_name">Dangkal</string>
+    <string name="shader_styles_shallows_description">Cahaya di dasar kolam</string>
+    <string name="shader_styles_lava_name">Lava</string>
+    <string name="shader_styles_lava_description">Lampu lava, perlahan</string>
+    <string name="shader_styles_aurora_name">Aurora</string>
+    <string name="shader_styles_aurora_description">Cahaya utara di atas perbukitan</string>
+    <string name="shader_styles_silk_name">Sutra</string>
+    <string name="shader_styles_silk_description">Lipatan satin yang berputar di bawah lampu</string>
+    <string name="shader_styles_curtain_name">Tirai</string>
+    <string name="shader_styles_curtain_description">Tirai panggung sebelum pertunjukan, diterangi lampu kaki</string>
+    <string name="shader_styles_moonpath_name">Jalan Bulan</string>
+    <string name="shader_styles_moonpath_description">Laut di malam hari, dan jalan cahaya bulan di atasnya</string>
+    <string name="shader_styles_city_name">Kota</string>
+    <string name="shader_styles_city_description">Kota di malam hari, buram di balik kaca</string>
+    <string name="shader_styles_record_name">Piringan</string>
+    <string name="shader_styles_record_description">Piringan hitam yang berputar di bawah lampu</string>
+    <string name="shader_styles_eclipse_name">Gerhana</string>
+    <string name="shader_styles_eclipse_description">Matahari di balik bulan, dengan secercah cahaya menyala di tepinya</string>
+    <string name="shader_styles_gravity_name">Gravitasi</string>
+    <string name="shader_styles_gravity_description">Lubang hitam, dan cahaya yang melengkung di sekitarnya</string>
+    <string name="shader_styles_orbit_name">Orbit</string>
+    <string name="shader_styles_orbit_description">Fajar dari orbit, di atas lampu-lampu sisi malam</string>
+    <string name="shader_styles_tide_name">Pasang</string>
+    <string name="shader_styles_tide_description">Laut pasang di malam hari, berpendar di tempat ombak pecah</string>
+    <string name="shader_styles_lanterns_name">Lampion</string>
+    <string name="shader_styles_lanterns_description">Lampion kertas yang dilepas di atas danau</string>
+    <string name="shader_styles_snow_name">Salju</string>
+    <string name="shader_styles_snow_description">Jalan berlampu di tengah salju yang turun</string>
+    <string name="shader_styles_local_description">Dari folder screensaver TV ini</string>
+    <string name="shader_styles_local_origin">TV ini</string>
+</resources>

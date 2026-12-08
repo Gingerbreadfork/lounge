@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backends_took_too_long">Televize odpovídala příliš dlouho. Zkuste to znovu.</string>
+    <string name="backends_unreachable">Lounge se nemohl spojit s laděním přes USB. Zkontrolujte, že je v nabídce Pro vývojáře stále zapnuté, a zkuste to znovu.</string>
+    <string name="backends_dropped">Spojení s laděním přes USB se přerušilo. Zkuste to znovu.</string>
+    <string name="backends_tls">Tato televize chce párovací kód bezdrátového ladění, který Pokročilé nastavení použít neumí. Zapněte místo toho v nabídce Pro vývojáře ladění přes USB a zkuste to znovu.</string>
+    <string name="backends_not_this_tv">Neodpověděla ladicí služba této televize, ale něco jiného, takže se Lounge nepřipojil. Restartujte televizi a zkuste to znovu.</string>
+    <string name="backends_key_not_approved">Tato televize už Lounge nepovoluje. V Nastavení otevřete Pokročilé nastavení a zvolte Připojit.</string>
+    <string name="backends_shizuku_not_allowed">Shizuku nepovolil aplikaci Lounge přístup. Otevřete Shizuku, povolte Lounge a zkuste to znovu.</string>
+    <string name="backends_shizuku_not_running">Shizuku to nemohl spustit. Otevřete Shizuku a zkontrolujte, že běží.</string>
+    <string name="power_setup_kids_hold_title">Držet ostatní aplikace zavřené pro dětský režim</string>
+    <string name="power_setup_kids_release_title">Uvolnit aplikace, které držel dětský režim</string>
+</resources>

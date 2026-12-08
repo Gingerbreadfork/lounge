@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Susunod</string>
+    <string name="onboarding_start">Simulan</string>
+    <string name="onboarding_skip">Laktawan</string>
+    <string name="onboarding_look_title">Maligayang pagdating sa Lounge</string>
+    <string name="onboarding_look_body">Ang iyong TV, nakaayos ayon sa talagang pinapanood mo. Una, ano ang gusto mong itsura nito? Puwede mo itong baguhin kahit kailan.</string>
+    <string name="onboarding_look_controller">Sa controller, pumipili ang A, bumabalik ang B, binubuksan ng Y ang mga opsyon ng tile, naghahanap ang Start at binubuksan ng Select ang Mga Setting.</string>
+    <string name="onboarding_access_title">Ano ang puwedeng makita ng Lounge?</string>
+    <string name="onboarding_access_body">Bawat isa ay nagdadagdag ng bahagi ng home screen. Walang lumalabas sa TV na ito; puwede kang tumanggi sa alinman.</string>
+    <string name="onboarding_access_power">Kaya ring payagan ng Advanced na setup, ang susunod na hakbang, ang alinman sa mga ito.</string>
+    <string name="onboarding_power_title">Gawin itong iyong home screen</string>
+    <string name="onboarding_power_body_done">Tapos na: lalabas ang Lounge kapag pinindot ang Home. Kaya ring payagan ng Advanced na setup ang mga access mula sa nakaraang hakbang, at i-on ang TV at ilipat ang input nito.</string>
+    <string name="onboarding_power_body">Walang setting para dito ang Google TV. Kaya itong gawin ng Advanced na setup sa Pag-debug ng USB ng TV, at isang beses kang tatanungin ng TV: lagyan ng tsek ang “Palaging payagan mula sa computer na ito”, pagkatapos ay piliin ang Payagan.</string>
+    <string name="onboarding_power_connect">Ikonekta ang Advanced na setup</string>
+    <string name="onboarding_power_connected">Nakakonekta</string>
+    <string name="onboarding_power_waiting">Hinihintay mong payagan ito…</string>
+    <string name="onboarding_power_debugging_first">I-on muna ang Pag-debug ng USB</string>
+    <string name="onboarding_power_by_usb_debugging">Pag-debug ng USB</string>
+    <string name="onboarding_power_look_at_prompt">Tingnan ang prompt</string>
+    <string name="onboarding_power_open_developer_options">Buksan ang Mga opsyon ng developer</string>
+    <string name="onboarding_power_connecting">Kumokonekta…</string>
+    <string name="onboarding_power_asks_once">Isang beses kang tatanungin ng TV</string>
+    <string name="onboarding_home_title">Gawing home screen ang Lounge</string>
+    <string name="onboarding_home_done">Tapos na</string>
+    <string name="onboarding_home_working">Ginagawa…</string>
+    <string name="onboarding_home_failed">Hindi gumana</string>
+    <string name="onboarding_home_do">Gawin</string>
+    <string name="onboarding_home_connect_first">Ikonekta muna</string>
+    <string name="onboarding_home_not_taken">Hindi ginawang home screen ng Android ang Lounge. Subukan ulit, o sa Mga Setting buksan ang Default na home screen para sa ibang paraan.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">Nauuna ang sariling home ng TV na ito sa anumang pinili, kaya io-off din ng Lounge ang %1$s. Walang ina-uninstall; para i-on ulit, sa Mga Setting buksan ang Advanced na setup, at gawin iyon bago mo i-uninstall ang Lounge.</item>
+        <item quantity="other">Nauuna ang sariling home ng TV na ito sa anumang pinili, kaya io-off din ng Lounge ang %1$s. Walang ina-uninstall; para i-on ulit, sa Mga Setting buksan ang Advanced na setup, at gawin iyon bago mo i-uninstall ang Lounge.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s at %2$s</string>
+    <string name="onboarding_power_home_stays">Mananatiling naka-install ang sariling home screen ng TV, kaya gagana pa rin ang pag-cast, ang gear button at ang Gabay sa TV. Para i-undo ito, sa Mga Setting buksan ang Advanced na setup.</string>
+    <string name="onboarding_phone_title">Idagdag ang iyong telepono</string>
+    <string name="onboarding_phone_body_on">I-scan ang code gamit ang camera ng iyong telepono. Magiging remote at keyboard ang iyong telepono, at ang lugar para ayusin ang mga hilera at mag-install ng mga plugin.</string>
+    <string name="onboarding_phone_body_off">I-on ang Lounge sa telepono para magpakita ng code na ii-scan ng iyong telepono. Magiging remote at keyboard ang iyong telepono, at ang lugar para ayusin ang mga hilera at mag-install ng mga plugin.</string>
+    <string name="onboarding_phone_footnote">Nananatili ang lahat sa iyong home network. Para kalimutan ang isang telepono sa ibang pagkakataon, sa Mga Setting buksan ang Lounge sa telepono.</string>
+    <string name="onboarding_phone_qr">Code sa pagpapares</string>
+    <string name="onboarding_phone_type_code">O i-type ang code na ito</string>
+    <string name="onboarding_phone_at">sa %1$s</string>
+    <string name="onboarding_done_title">Iyan ang bahay</string>
+    <string name="onboarding_done_body">Pindutin ang Home kahit kailan para bumalik sa Entablado. Pindutin nang matagal ang OK sa isang tile para sa menu nito, nasa Mga Setting ang mahahalaga, at nasa iyong telepono ang iba pa.</string>
+    <string name="onboarding_done_reach">Mula sa Entablado, pataas papunta sa Paghahanap at Mga Setting.</string>
+    <string name="onboarding_done_reach_controls">Mula sa Entablado, pataas papunta sa Paghahanap, Mga kontrol ng TV at Mga Setting.</string>
+    <string name="onboarding_done_reach_guide">Mula sa Entablado, pataas papunta sa Paghahanap, Gabay sa TV at Mga Setting.</string>
+    <string name="onboarding_done_reach_guide_controls">Mula sa Entablado, pataas papunta sa Paghahanap, Gabay sa TV, Mga kontrol ng TV at Mga Setting.</string>
+    <string name="onboarding_done_back">Laging umaakyat ng isang antas ang Bumalik; mula sa mga hilera, bumabalik ito sa Entablado.</string>
+    <string name="onboarding_done_plugins">Dinadala ng mga plugin ang iyong media server, live TV at mga ilaw sa bahay. Sa Mga Setting, buksan ang Mga plugin.</string>
+</resources>

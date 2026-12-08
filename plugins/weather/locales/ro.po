@@ -1,0 +1,187 @@
+# Lounge, weather: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Vremea"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Acum și săptămâna următoare pentru localitatea aleasă de dvs., cu date meteo de la Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Localitate"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Adăugați regiunea după o virgulă când numele se repetă, de exemplu Portland, Maine. Merg și coordonatele, de exemplu 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Nume afișat"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Numele dvs. pentru loc, de exemplu Acasă. Fără el, coordonatele apar ca numere."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Temperaturi în Fahrenheit"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "localitatea"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "{service} nu a găsit „{asked}”. Verificați ortografia, încercați numele în engleză sau puneți o virgulă înaintea regiunii, de exemplu Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Însorit"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Senin"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Predominant însorit"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Predominant senin"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Parțial noros"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Noros"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Ceață"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Burniță slabă"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Burniță"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Burniță înghețată"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Ploaie slabă"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Ploaie"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Ploaie abundentă"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Ploaie înghețată"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Ninsoare slabă"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Ninsoare"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Ninsoare abundentă"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Averse slabe"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Averse"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Averse puternice"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Averse slabe de ninsoare"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Averse puternice de ninsoare"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Furtună"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Furtună cu grindină"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "Acum {reading}"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Joi"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Vineri"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sâmbătă"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Duminică"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Luni"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Marți"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Miercuri"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "Azi {degrees}"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "Mâine {degrees}"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{day} {degrees}"

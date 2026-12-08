@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Kontrola…</string>
+    <string name="updates_word_available">K dispozici %1$s</string>
+    <string name="updates_word_downloading">Stahování…</string>
+    <string name="updates_word_ready">Připraveno %1$s</string>
+    <string name="updates_word_installing">Instalace…</string>
+    <string name="updates_word_problem">Problém</string>
+    <string name="updates_word_up_to_date">Aktuální</string>
+    <string name="updates_word_manual">Ručně</string>
+    <string name="updates_title">Aktualizace</string>
+    <string name="updates_not_checked">Zatím nezkontrolováno</string>
+    <string name="updates_checked_ago">Zkontrolováno %1$s</string>
+    <string name="updates_checked_never">Nikdy nezkontrolováno</string>
+    <string name="updates_press_to_check">Stisknutím zkontrolujete hned</string>
+    <string name="updates_check_twice">Kontrolovat dvakrát denně</string>
+    <string name="updates_get">Získat Lounge %1$s</string>
+    <string name="updates_download">Stáhnout</string>
+    <string name="updates_downloading">Stahuje se Lounge %1$s</string>
+    <string name="updates_percent">%1$d %%</string>
+    <string name="updates_install">Nainstalovat Lounge %1$s</string>
+    <string name="updates_confirm">Potvrdit</string>
+    <string name="updates_now">Hned</string>
+    <string name="updates_installing">Instaluje se Lounge %1$s…</string>
+    <string name="updates_allow_install">Povolit aplikaci Lounge instalovat aktualizace</string>
+    <string name="updates_install_hint">OK otevře seznam Androidu: zapněte v něm Lounge a stiskněte Zpět</string>
+    <string name="updates_whats_new">Co je nového ve verzi %1$s</string>
+    <string name="updates_how_silent">Lounge dvakrát denně hledá svá vydání na GitHubu. Aktualizace se nainstalují samy, když jste v jiné aplikaci, a Lounge se vrátí do původního stavu.</string>
+    <string name="updates_how_power_setup">Lounge dvakrát denně hledá svá vydání na GitHubu. Pokročilé nastavení instaluje aktualizace bez ptaní, když jste v jiné aplikaci.</string>
+    <string name="updates_how_confirm">Lounge dvakrát denně hledá svá vydání na GitHubu. Android vás požádá o potvrzení této aktualizace a Play Protect může dodat, že tohoto vývojáře nezná: zvolte Další podrobnosti a pak Přesto nainstalovat. Další aktualizace se už nainstalují samy.</string>
+    <string name="updates_how_needs_permission">Lounge dvakrát denně hledá svá vydání na GitHubu. Android zatím aplikaci Lounge nedovoluje instalovat aplikace. Povolíte to v nastavení televize v části Aplikace, pak Speciální přístup aplikací a pak Instalace neznámých aplikací; nebo připojte Pokročilé nastavení.</string>
+</resources>

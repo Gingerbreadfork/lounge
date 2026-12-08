@@ -1,0 +1,161 @@
+# Lounge, immich: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Immich photos"
+msgstr "Immich fotoğrafları"
+
+#: src/lib.rs
+msgid "An album shared from Immich becomes the screensaver."
+msgstr "Immich'ten paylaşılan bir albüm ekran koruyucu olur."
+
+#: src/lib.rs
+msgid "Shared album link"
+msgstr "Paylaşılan albüm bağlantısı"
+
+#. Share and Create link are names in Immich's own menus.
+#: src/lib.rs
+msgid "In Immich open the album, Share, Create link, and paste the whole address, like https://photos.example.com/share/AbC123… or its custom /s/ address."
+msgstr "Immich'te albümü açın, “Paylaş”, ardından “Bağlantı oluştur” seçeneğine gidin ve adresin tamamını yapıştırın; örneğin https://photos.example.com/share/AbC123… ya da bağlantının özel /s/ adresi."
+
+#: src/lib.rs
+msgid "Link password"
+msgstr "Bağlantı şifresi"
+
+#: src/lib.rs
+msgid "Only if the shared link has one."
+msgstr "Yalnızca paylaşılan bağlantının şifresi varsa."
+
+#: src/lib.rs
+msgid "Which pictures"
+msgstr "Hangi görseller"
+
+#: src/lib.rs
+msgid "A new mix is drawn from the album each day."
+msgstr "Her gün albümden yeni bir karışım seçilir."
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "The newest"
+msgstr "En yeniler"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A mix from the whole album"
+msgstr "Tüm albümden bir karışım"
+
+#: src/lib.rs
+msgid "Pictures to show"
+msgstr "Gösterilecek görseller"
+
+#: src/lib.rs
+msgid "Pictures come at Immich's preview size; for a 4K panel set that to 2160 in Immich's image settings."
+msgstr "Görseller Immich'in önizleme boyutunda gelir; 4K bir ekran için Immich'in görsel ayarlarında bunu 2160 yapın."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "shared album link"
+msgstr "paylaşılan albüm bağlantısı"
+
+#: src/lib.rs
+msgid "Photos"
+msgstr "Fotoğraflar"
+
+#. Show metadata is the name of a switch on a shared link in Immich.
+#: src/lib.rs
+msgid "The album is too big to read: Immich answered with more than the 8 MB a plugin may read at once. Turn off Show metadata on the shared link, or share a smaller album."
+msgstr "Albüm okunamayacak kadar büyük: Immich, bir eklentinin tek seferde okuyabileceği 8 MB sınırından fazlasını gönderdi. Paylaşılan bağlantıda “Meta verileri göster” seçeneğini kapatın ya da daha küçük bir albüm paylaşın."
+
+#: src/lib.rs
+msgid "Immich does not know this link any more. Create a new shared link for the album."
+msgstr "Immich bu bağlantıyı artık tanımıyor. Albüm için yeni bir paylaşım bağlantısı oluşturun."
+
+#: src/lib.rs
+msgid "Immich turned down the link's password. Check it in the plugin's settings."
+msgstr "Immich bağlantının şifresini kabul etmedi. Eklenti ayarlarından kontrol edin."
+
+#: src/lib.rs
+msgid "This link has a password. Enter it in the plugin's settings."
+msgstr "Bu bağlantının şifresi var. Şifreyi eklenti ayarlarına girin."
+
+#: src/lib.rs
+msgid "Immich refused the link. If it has a password, enter it in the plugin's settings."
+msgstr "Immich bağlantıyı reddetti. Bağlantının şifresi varsa eklenti ayarlarına girin."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which has /share/ or /s/ in it. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Bu bir paylaşılan albüm bağlantısı değil; bu tür bağlantılarda /share/ veya /s/ bulunur. Bağlantıyı Immich'in “Paylaş” menüsünden yeniden eklenti ayarlarına kopyalayın."
+
+#: src/lib.rs
+msgid "That isn't a shared album link, which looks like https://photos.example.com/share/AbC123. Copy the link again from Immich's Share menu into the plugin's settings."
+msgstr "Bu bir paylaşılan albüm bağlantısı değil; bu tür bağlantılar https://photos.example.com/share/AbC123 gibi görünür. Bağlantıyı Immich'in “Paylaş” menüsünden yeniden eklenti ayarlarına kopyalayın."
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "January"
+msgstr "Ocak"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "February"
+msgstr "Şubat"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "March"
+msgstr "Mart"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "April"
+msgstr "Nisan"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "May"
+msgstr "Mayıs"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "June"
+msgstr "Haziran"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "July"
+msgstr "Temmuz"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "August"
+msgstr "Ağustos"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "September"
+msgstr "Eylül"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "October"
+msgstr "Ekim"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "November"
+msgstr "Kasım"
+
+#. a month's name as written before a year, as in October 2025.
+#: src/lib.rs
+msgid "December"
+msgstr "Aralık"
+
+#. when a photo was taken, as in October 2025.
+#: src/lib.rs
+msgid "{month} {year}"
+msgstr "{month} {year}"

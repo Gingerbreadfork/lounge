@@ -1,0 +1,69 @@
+# Lounge, iptv: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "IPTV playlist"
+msgstr "Playlista IPTV"
+
+#: src/lib.rs
+msgid "Channels from an M3U playlist, with programme information from an XMLTV guide."
+msgstr "Kanały z playlisty M3U z programem TV ze źródła XMLTV."
+
+#: src/lib.rs
+msgid "Playlist address (M3U)"
+msgstr "Adres playlisty (M3U)"
+
+#: src/lib.rs
+msgid "The .m3u or .m3u8 playlist your provider gave you."
+msgstr "Playlista .m3u lub .m3u8 od twojego dostawcy."
+
+#: src/lib.rs
+msgid "Guide address (XMLTV)"
+msgstr "Adres programu TV (XMLTV)"
+
+#: src/lib.rs
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
+msgstr "Zostaw puste, aby użyć programu TV wskazanego w playliście albo programu dostawcy Xtream. Działa XMLTV zwykły i spakowany .gz."
+
+#: src/lib.rs
+msgid "Only this group"
+msgstr "Tylko ta grupa"
+
+#: src/lib.rs
+msgid "Shows only the channels in this group, for very large playlists."
+msgstr "Pokazuje tylko kanały z tej grupy, przydatne przy bardzo dużych playlistach."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "playlist address"
+msgstr "adres playlisty"
+
+#: src/lib.rs
+msgid "The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings."
+msgstr "Playlista nie ma kanałów w grupie „{group}”. Sprawdź nazwę grupy w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
+msgstr "Playlista nie ma kanałów. Sprawdź adres playlisty w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
+msgstr "Playlista jest większa niż 8 MB, które może odczytać wtyczka. Poproś dostawcę o mniejszą, na przykład tylko z kanałami na żywo."
+
+#: src/lib.rs
+msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."
+msgstr "Serwer playlisty {host} odpowiedział błędem {status}. Sprawdź adres playlisty i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "The playlist server didn't answer at {host}. Check the playlist address, then try again."
+msgstr "Serwer playlisty {host} nie odpowiedział. Sprawdź adres playlisty i spróbuj ponownie."
+
+#. the name shown for a playlist channel that has none. {number} is its place in the playlist.
+#: src/lib.rs
+msgid "Channel {number}"
+msgstr "Kanał {number}"

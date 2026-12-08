@@ -1,0 +1,1985 @@
+# Lounge, phone: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. the first tab, which shows what is on the TV's home screen
+#: src/App.svelte src/pages/Apps.svelte
+msgid "Home"
+msgstr "Ana ekran"
+
+#. the tab with the remote control for the TV
+#: src/App.svelte src/pages/Remote.svelte
+msgid "Remote"
+msgstr "Kumanda"
+
+#. the tab that arranges the TV's home screen
+#: src/App.svelte src/pages/Layout.svelte
+msgid "Layout"
+msgstr "Düzen"
+
+#: src/App.svelte src/pages/More.svelte src/pages/Plugins.svelte
+msgid "Plugins"
+msgstr "Eklentiler"
+
+#. the last tab, for backups, paired phones, diagnostics and about
+#: src/App.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "More"
+msgstr "Diğer"
+
+#: src/App.svelte
+msgid "Sections"
+msgstr "Bölümler"
+
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+msgid "Close"
+msgstr "Kapat"
+
+#: src/lib/LiveView.svelte
+msgid "Resting. Tap to carry on."
+msgstr "Beklemede. Devam etmek için dokunun."
+
+#: src/lib/LiveView.svelte
+msgid "The picture has stopped arriving. Still trying."
+msgstr "Görüntü kesildi. Hâlâ deneniyor."
+
+#: src/lib/LiveView.svelte
+msgid "The picture isn't arriving. Still trying."
+msgstr "Görüntü gelmiyor. Hâlâ deneniyor."
+
+#: src/lib/LiveView.svelte src/lib/PluginPanel.svelte
+msgid "One moment"
+msgstr "Bir saniye"
+
+#. {title} is the name of a live picture, such as a camera
+#: src/lib/LiveView.svelte
+msgid "{title} is on the TV"
+msgstr "{title} TV'de"
+
+#. a button that puts this live picture on the TV's screen
+#: src/lib/LiveView.svelte
+msgid "On the TV"
+msgstr "TV'de göster"
+
+#: src/lib/Notifications.svelte
+msgid "Dismissed on the TV"
+msgstr "TV'de kapatıldı"
+
+#: src/lib/Notifications.svelte
+msgid "Notifications"
+msgstr "Bildirimler"
+
+#: src/lib/Notifications.svelte
+msgid "What apps on the TV want to tell you."
+msgstr "TV'deki uygulamaların size söylemek istedikleri."
+
+#: src/lib/Notifications.svelte
+msgid "The TV isn't showing notifications. Turn them on in Settings on the TV."
+msgstr "TV bildirimleri göstermiyor. TV'de Ayarlar'dan açın."
+
+#: src/lib/Notifications.svelte
+msgid "Nothing on the TV to read."
+msgstr "TV'de okunacak bir şey yok."
+
+#. over a notification: the app it is from and how long ago, such as "Plex, 3 minutes ago"
+#: src/lib/Notifications.svelte
+msgid "{app}, {when}"
+msgstr "{app}, {when}"
+
+#. a button that removes one notification from the TV; {title} is the notification's title
+#: src/lib/Notifications.svelte
+msgid "Dismiss {title}"
+msgstr "Kapat: {title}"
+
+#: src/lib/Notifications.svelte
+msgid "Dismiss all"
+msgstr "Tümünü kapat"
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Kids.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "The TV isn't answering. Check it is on, then open this again."
+msgstr "TV yanıt vermiyor. Açık olduğunu kontrol edin, sonra bunu yeniden açın."
+
+#. in the notifications sheet; "this" is the sheet and "them" are the TV's notifications
+#. in the TV controls sheet; "this" is the sheet and "them" are the TV's power and input controls
+#. on the TV settings page; "this" is the page and "them" are the TV's settings
+#: src/lib/Notifications.svelte src/lib/TvControls.svelte src/pages/Settings.svelte
+msgid "Reading them from the TV…"
+msgstr "TV'den okunuyor…"
+
+#. a button that goes back to the panel this one was opened from
+#: src/lib/PluginPanel.svelte
+msgid "Back"
+msgstr "Geri"
+
+#. "this" and "it" are a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "The TV couldn't read this from the plugin. Close it and try again."
+msgstr "TV bunu eklentiden okuyamadı. Kapatıp tekrar deneyin."
+
+#. a button that turns down what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, less"
+msgstr "{title}, azalt"
+
+#. a button that turns up what {title} names, such as a light's brightness
+#: src/lib/PluginPanel.svelte
+msgid "{title}, more"
+msgstr "{title}, artır"
+
+#. "it" is a plugin's panel, such as a room or a thermostat
+#: src/lib/PluginPanel.svelte
+msgid "Reading it from the TV…"
+msgstr "TV'den okunuyor…"
+
+#. read out after a row is moved; {place} is its new place in a list of {count} rows
+#: src/lib/Reorder.svelte
+msgid "{name} is now {place} of {count}"
+msgstr "{name} artık {count} sıra içinde {place}. sırada"
+
+#: src/lib/Reorder.svelte
+msgid "Drag to move {name}, or use the arrow keys"
+msgstr "{name} öğesini taşımak için sürükleyin veya ok tuşlarını kullanın"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} up"
+msgstr "{name} öğesini yukarı taşı"
+
+#: src/lib/Reorder.svelte
+msgid "Move {name} down"
+msgstr "{name} öğesini aşağı taşı"
+
+#: src/lib/TileSheet.svelte src/pages/Layout.svelte
+msgid "Unpinned from the Stage"
+msgstr "Vitrindeki sabitleme kaldırıldı"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the Stage"
+msgstr "Vitrine sabitlendi"
+
+#: src/lib/TileSheet.svelte
+msgid "Unpinned from Your apps"
+msgstr "Uygulamalarınız sırasındaki sabitleme kaldırıldı"
+
+#: src/lib/TileSheet.svelte
+msgid "Pinned to the front of Your apps"
+msgstr "Uygulamalarınız sırasının başına sabitlendi"
+
+#: src/lib/TileSheet.svelte
+msgid "Hidden from every row"
+msgstr "Tüm sıralardan gizlendi"
+
+#. {source} is the app or plugin whose titles are hidden from Continue watching
+#: src/lib/TileSheet.svelte
+msgid "Everything from {source} hidden"
+msgstr "{source} kaynağından gelen her şey gizlendi"
+
+#: src/lib/TileSheet.svelte
+msgid "It will not be shown again"
+msgstr "Bir daha gösterilmeyecek"
+
+#. {row} is a home screen row's title, such as "Continue watching"
+#: src/lib/TileSheet.svelte
+msgid "{row} row hidden"
+msgstr "{row} sırası gizlendi"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by {name} now"
+msgstr "Artık adı: {name}"
+
+#. {name} is the name an app now goes by
+#: src/lib/TileSheet.svelte
+msgid "It goes by its own name again"
+msgstr "Yine kendi adını kullanıyor"
+
+#: src/lib/TileSheet.svelte
+msgid "Don't show this again"
+msgstr "Bunu bir daha gösterme"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte
+msgid "Press"
+msgstr "Bas"
+
+#. menu choices; "Press" works a control such as a light switch, as a tap on it does
+#: src/lib/TileSheet.svelte src/pages/Home.svelte src/pages/Remote.svelte
+msgid "Open on the TV"
+msgstr "TV'de aç"
+
+#: src/lib/TileSheet.svelte
+msgid "Its name on Lounge"
+msgstr "Lounge'daki adı"
+
+#: src/lib/TileSheet.svelte src/pages/Tell.svelte
+msgid "Save"
+msgstr "Kaydet"
+
+#. a button; {name} is what the app's maker calls it
+#: src/lib/TileSheet.svelte
+msgid "Use {name}"
+msgstr "{name} adını kullan"
+
+#: src/lib/TileSheet.svelte
+msgid "Rename"
+msgstr "Yeniden adlandır"
+
+#: src/lib/TileSheet.svelte
+msgid "A name of your own for it on Lounge"
+msgstr "Lounge'da ona sizin verdiğiniz bir ad"
+
+#. a menu choice; {source} is the app or plugin a title comes from
+#: src/lib/TileSheet.svelte
+msgid "Hide everything from {source}"
+msgstr "{source} kaynağından gelen her şeyi gizle"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sending…"
+msgstr "Gönderiliyor…"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Sent"
+msgstr "Gönderildi"
+
+#. beside one of the TV's controls after it is pressed: how telling the TV went
+#: src/lib/TvControls.svelte
+msgid "Didn't work"
+msgstr "Başarısız"
+
+#: src/lib/TvControls.svelte
+msgid "TV controls"
+msgstr "TV kontrolleri"
+
+#: src/lib/TvControls.svelte
+msgid "Turn the TV on or off and switch its input."
+msgstr "TV'yi açın veya kapatın ve girişini değiştirin."
+
+#: src/lib/TvControls.svelte
+msgid "Volume and playback are on the remote, and work without it."
+msgstr "Ses ve oynatma kumandadadır ve bu olmadan da çalışır."
+
+#: src/lib/TvControls.svelte
+msgid "Lounge asks the TV through its HDMI cable; the TV decides what it does."
+msgstr "Lounge, TV'ye HDMI kablosu üzerinden sorar; ne yapacağına TV karar verir."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV isn't answering. Check the TV is on and this phone is on the same Wi-Fi."
+msgstr "TV'deki Lounge yanıt vermiyor. TV'nin açık olduğunu ve bu telefonun aynı Wi-Fi ağında olduğunu kontrol edin."
+
+#: src/lib/api.ts
+msgid "The TV took too long to answer. Check it is on, then try again."
+msgstr "TV'nin yanıtı çok uzun sürdü. Açık olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: src/lib/api.ts
+msgid "Pair this phone with the TV first."
+msgstr "Önce bu telefonu TV ile eşleyin."
+
+#: src/lib/api.ts
+msgid "That is too much to send to the TV at once."
+msgstr "Bu, TV'ye tek seferde gönderilemeyecek kadar fazla."
+
+#: src/lib/api.ts
+msgid "Lounge on the TV ran into a problem. Try again in a moment."
+msgstr "TV'deki Lounge bir sorunla karşılaştı. Biraz sonra tekrar deneyin."
+
+#: src/lib/api.ts
+msgid "The TV couldn't do that. Try again."
+msgstr "TV bunu yapamadı. Tekrar deneyin."
+
+#: src/lib/api.ts
+msgid "That didn't work. Try again."
+msgstr "Bu işe yaramadı. Tekrar deneyin."
+
+#: src/lib/giving.ts
+msgid "The source code"
+msgstr "Kaynak kodu"
+
+#: src/lib/giving.ts
+msgid "Report a problem"
+msgstr "Sorun bildir"
+
+#: src/lib/giving.ts
+msgid "What's new"
+msgstr "Yenilikler"
+
+#: src/lib/giving.ts
+msgid "Gingerbreadfork on X"
+msgstr "X'te Gingerbreadfork"
+
+#: src/lib/state.svelte.ts src/pages/Remote.svelte
+msgid "Opened on the TV"
+msgstr "TV'de açıldı"
+
+#. {device} is the TV's name
+#: src/lib/state.svelte.ts
+msgid "Paired with {device}"
+msgstr "Eşlendi: {device}"
+
+#: src/lib/state.svelte.ts
+msgid "Connected"
+msgstr "Bağlandı"
+
+#: src/lib/state.svelte.ts
+msgid "Reconnecting…"
+msgstr "Yeniden bağlanıyor…"
+
+#: src/lib/state.svelte.ts
+msgid "Connecting…"
+msgstr "Bağlanıyor…"
+
+#: src/lib/state.svelte.ts
+msgid "The TV has forgotten this phone. Pair it again to carry on."
+msgstr "TV bu telefonu unuttu. Devam etmek için yeniden eşleyin."
+
+#. {title} is the name of an app, a film or anything else on the home screen
+#: src/lib/state.svelte.ts
+msgid "Opening {title} on the TV"
+msgstr "TV'de açılıyor: {title}"
+
+#: src/lib/words.ts
+msgid "Pin to the front of Your apps"
+msgstr "Uygulamalarınız sırasının başına sabitle"
+
+#. under "Pin to the front of Your apps": what the app does once pinned
+#: src/lib/words.ts
+msgid "Stays put ahead of recent apps"
+msgstr "Son kullanılan uygulamaların önünde sabit kalır"
+
+#: src/lib/words.ts
+msgid "Unpin from Your apps"
+msgstr "Uygulamalarınız sırasındaki sabitlemeyi kaldır"
+
+#. under "Unpin from Your apps": the app moves with the ones opened lately
+#: src/lib/words.ts
+msgid "Follows what you open again"
+msgstr "Açtıklarınızı yeniden takip eder"
+
+#: src/lib/words.ts
+msgid "Pin to the Stage"
+msgstr "Vitrine sabitle"
+
+#. under "Pin to the Stage": where the pinned thing stays
+#: src/lib/words.ts
+msgid "Stays in the big pictures up top"
+msgstr "Üstteki büyük görsellerde kalır"
+
+#: src/lib/words.ts
+msgid "Unpin from the Stage"
+msgstr "Vitrindeki sabitlemeyi kaldır"
+
+#. under "Unpin from the Stage": what follows for the place it held
+#: src/lib/words.ts
+msgid "What you watch takes its place"
+msgstr "Yerini izledikleriniz alır"
+
+#. a menu choice; {title} is the name of the tile or row it hides
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/lib/words.ts src/pages/Layout.svelte
+msgid "Hide {title}"
+msgstr "Gizle: {title}"
+
+#. under "Hide {title}": the tile is left out of every row
+#: src/lib/words.ts
+msgid "Off every row until you show it"
+msgstr "Siz gösterene kadar hiçbir sırada görünmez"
+
+#. under "Hide everything from {source}": the app or plugin is left out of the Continue watching row
+#: src/lib/words.ts
+msgid "Off Continue watching until you show it"
+msgstr "Siz gösterene kadar İzlemeye devam et sırasında görünmez"
+
+#: src/lib/words.ts
+msgid "Hide this row"
+msgstr "Bu sırayı gizle"
+
+#. under "Hide this row": the phone's Layout tab shows the row again
+#: src/lib/words.ts
+msgid "The Layout tab brings it back"
+msgstr "Düzen sekmesinden geri getirilebilir"
+
+#. a menu choice that opens a control's own settings
+#: src/lib/words.ts
+msgid "Adjust"
+msgstr "Ayarla"
+
+#. under "Adjust": what the choice opens
+#: src/lib/words.ts
+msgid "Its own settings, here on the phone"
+msgstr "Kendi ayarları, burada telefonda"
+
+#. two items of a list that goes on
+#: src/lib/words.ts
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#. the end of a list
+#: src/lib/words.ts
+msgid "{first} and {last}"
+msgstr "{first} ve {last}"
+
+#. the mark between a whole number and its decimals, a comma in many languages
+#: src/lib/words.ts
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: src/lib/words.ts
+msgid "under a minute"
+msgstr "bir dakikadan az"
+
+#: src/lib/words.ts
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} dakika"
+msgstr[1] "{n} dakika"
+
+#: src/lib/words.ts
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} saat"
+msgstr[1] "{n} saat"
+
+#. a length of time; {minutes} is a count of minutes such as "5 minutes"
+#: src/lib/words.ts
+msgid "{n} hour {minutes}"
+msgid_plural "{n} hours {minutes}"
+msgstr[0] "{n} saat {minutes}"
+msgstr[1] "{n} saat {minutes}"
+
+#: src/lib/words.ts
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} gün"
+msgstr[1] "{n} gün"
+
+#: src/lib/words.ts
+msgid "just now"
+msgstr "az önce"
+
+#: src/lib/words.ts
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} dakika önce"
+msgstr[1] "{n} dakika önce"
+
+#: src/lib/words.ts
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} saat önce"
+msgstr[1] "{n} saat önce"
+
+#: src/lib/words.ts
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} gün önce"
+msgstr[1] "{n} gün önce"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte
+msgid "All apps"
+msgstr "Tüm uygulamalar"
+
+#: src/pages/Apps.svelte src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte src/pages/Plugins.svelte src/pages/Remote.svelte src/pages/Settings.svelte src/pages/Tell.svelte
+msgid "Your TV"
+msgstr "TV'niz"
+
+#: src/pages/Apps.svelte
+msgid "Find an app"
+msgstr "Uygulama bul"
+
+#: src/pages/Apps.svelte
+msgid "Open {title} on the TV"
+msgstr "TV'de aç: {title}"
+
+#: src/pages/Apps.svelte
+msgid "No app is called “{query}”."
+msgstr "“{query}” adlı bir uygulama yok."
+
+#: src/pages/Apps.svelte
+msgid "The TV has no apps to open yet."
+msgstr "TV'de henüz açılacak uygulama yok."
+
+#: src/pages/Apps.svelte
+msgid "The TV isn't answering, so its apps can't be listed yet."
+msgstr "TV yanıt vermiyor, bu yüzden uygulamaları henüz listelenemiyor."
+
+#: src/pages/Apps.svelte
+msgid "Reading the apps from the TV…"
+msgstr "Uygulamalar TV'den okunuyor…"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "on"
+msgstr "açık"
+
+#. read out after a tile's title, for a control such as a light that is on or off
+#: src/pages/Home.svelte
+msgid "off"
+msgstr "kapalı"
+
+#. read out after a tile's title, for something broadcast live
+#: src/pages/Home.svelte
+msgid "live"
+msgstr "canlı"
+
+#. read out after a tile's title, for something pinned to the Stage
+#: src/pages/Home.svelte
+msgid "pinned to the Stage"
+msgstr "Vitrine sabitlenmiş"
+
+#. read out after a tile's title, for an app pinned to the front of Your apps
+#: src/pages/Home.svelte
+msgid "pinned"
+msgstr "sabitlenmiş"
+
+#: src/pages/Home.svelte
+msgid "What's on"
+msgstr "Neler var"
+
+#: src/pages/Home.svelte
+msgid "{n} notification on the TV"
+msgid_plural "{n} notifications on the TV"
+msgstr[0] "TV'de {n} bildirim"
+msgstr[1] "TV'de {n} bildirim"
+
+#: src/pages/Home.svelte
+msgid "Notifications on the TV"
+msgstr "TV'deki bildirimler"
+
+#. above a link another app shared with Lounge, which can then be opened on the TV
+#: src/pages/Home.svelte
+msgid "Shared with Lounge"
+msgstr "Lounge ile paylaşıldı"
+
+#: src/pages/Home.svelte src/pages/Kids.svelte src/pages/More.svelte
+msgid "Not now"
+msgstr "Şimdi değil"
+
+#. a button for what is playing on the TV: skips back to the track or episode before
+#: src/pages/Home.svelte
+msgid "Previous"
+msgstr "Önceki"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Pause"
+msgstr "Duraklat"
+
+#. a button for what is playing on the TV: pauses it, or plays it again
+#: src/pages/Home.svelte
+msgid "Play"
+msgstr "Oynat"
+
+#. a button for what is playing on the TV: skips to the next track or episode
+#: src/pages/Home.svelte
+msgid "Next"
+msgstr "Sonraki"
+
+#. said after a button is pressed; {action} is the button's own label, such as "Play" or "Resume"
+#: src/pages/Home.svelte
+msgid "{action} on the TV"
+msgstr "TV'de: {action}"
+
+#: src/pages/Home.svelte
+msgid "Hold a tile to pin it to the Stage or the front of Your apps, or to hide it."
+msgstr "Bir kutucuğu Vitrine veya Uygulamalarınız sırasının başına sabitlemek ya da gizlemek için basılı tutun."
+
+#. Lounge's name for the big pictures at the top of the TV's home screen
+#: src/pages/Home.svelte
+msgid "Stage"
+msgstr "Vitrin"
+
+#. a small label on something broadcast live
+#: src/pages/Home.svelte
+msgid "Live"
+msgstr "Canlı"
+
+#: src/pages/Home.svelte
+msgid "Open any app on the TV"
+msgstr "TV'de herhangi bir uygulamayı açın"
+
+#: src/pages/Home.svelte src/pages/More.svelte
+msgid "Waiting for the TV…"
+msgstr "TV bekleniyor…"
+
+#: src/pages/Kids.svelte
+msgid "Choose at least one app below first."
+msgstr "Önce aşağıdan en az bir uygulama seçin."
+
+#: src/pages/Kids.svelte
+msgid "Set a code below first, so Kids mode can be left on the TV."
+msgstr "Çocuk modundan TV'de çıkılabilmesi için önce aşağıda bir kod belirleyin."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is off"
+msgstr "Çocuk modu kapalı"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode is on"
+msgstr "Çocuk modu açık"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode needs at least one app. Turn it off first."
+msgstr "Çocuk modu için en az bir uygulama gerekir. Önce modu kapatın."
+
+#: src/pages/Kids.svelte
+msgid "The code is set"
+msgstr "Kod belirlendi"
+
+#: src/pages/Kids.svelte src/pages/More.svelte
+msgid "Kids mode"
+msgstr "Çocuk modu"
+
+#: src/pages/Kids.svelte
+msgid "On. The TV shows only the apps you allowed."
+msgstr "Açık. TV yalnızca izin verdiğiniz uygulamaları gösteriyor."
+
+#: src/pages/Kids.svelte
+msgid "Off. Turn it on and the TV shows only the apps you allowed."
+msgstr "Kapalı. Açtığınızda TV yalnızca izin verdiğiniz uygulamaları gösterir."
+
+#. {when} is a weekday and a time, such as "Friday 16:40"
+#: src/pages/Kids.svelte
+msgid "Someone told the TV the code was forgotten. Kids mode ends by itself on {when}."
+msgstr "Biri TV'ye kodun unutulduğunu bildirdi. Çocuk modu kendiliğinden sona erecek: {when}."
+
+#: src/pages/Kids.svelte
+msgid "Kids mode stays on"
+msgstr "Çocuk modu açık kalıyor"
+
+#: src/pages/Kids.svelte
+msgid "Keep Kids mode on"
+msgstr "Çocuk modunu açık tut"
+
+#: src/pages/Kids.svelte
+msgid "Apps children may open"
+msgstr "Çocukların açabileceği uygulamalar"
+
+#: src/pages/Kids.svelte
+msgid "Everything else stays off the TV in Kids mode. What there is to watch shows only when it opens in one of these."
+msgstr "Çocuk modunda diğer her şey TV'de kapalı kalır. İzlenecek içerikler yalnızca bunlardan birinde açıldığında görünür."
+
+#: src/pages/Kids.svelte
+msgid "Code"
+msgstr "Kod"
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. Forgotten it? Set a new one here."
+msgstr "TV kumandasında dört ok tuşuna basınca Çocuk modundan çıkılır. Unuttunuz mu? Burada yeni bir kod belirleyin."
+
+#: src/pages/Kids.svelte
+msgid "Four arrow presses on the TV remote leave Kids mode. None is set yet."
+msgstr "TV kumandasında dört ok tuşuna basınca Çocuk modundan çıkılır. Henüz kod belirlenmedi."
+
+#. read out as the arrows of a new code are tapped; {n} of {of}
+#: src/pages/Kids.svelte
+msgid "{n} of {of} chosen"
+msgstr "{n}/{of} seçildi"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Up"
+msgstr "Yukarı"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Left"
+msgstr "Sol"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Right"
+msgstr "Sağ"
+
+#: src/pages/Kids.svelte src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Down"
+msgstr "Aşağı"
+
+#: src/pages/Kids.svelte
+msgid "Save code"
+msgstr "Kodu kaydet"
+
+#: src/pages/Kids.svelte
+msgid "Start again"
+msgstr "Baştan başla"
+
+#: src/pages/Kids.svelte
+msgid "Set a new code"
+msgstr "Yeni kod belirle"
+
+#: src/pages/Kids.svelte
+msgid "Set a code"
+msgstr "Kod belirle"
+
+#: src/pages/Kids.svelte
+msgid "Kids mode cannot see inside an app. For what an app itself shows, use that app's own profile for children."
+msgstr "Çocuk modu bir uygulamanın içini göremez. Uygulamanın kendi gösterdikleri için o uygulamanın çocuk profilini kullanın."
+
+#: src/pages/Kids.svelte src/pages/Tell.svelte
+msgid "Asking the TV…"
+msgstr "TV'ye soruluyor…"
+
+#: src/pages/Layout.svelte
+msgid "Saved to the TV"
+msgstr "TV'ye kaydedildi"
+
+#: src/pages/Layout.svelte
+msgid "Rows reordered"
+msgstr "Sıralar yeniden düzenlendi"
+
+#. {name} is the title of a home screen row
+#: src/pages/Layout.svelte
+msgid "{name} hidden on the TV"
+msgstr "{name} TV'de gizlendi"
+
+#: src/pages/Layout.svelte
+msgid "Rows back to their usual order"
+msgstr "Sıralar olağan düzenine döndü"
+
+#. "Your apps" is the row's name: its pinned apps are in a new order
+#: src/pages/Layout.svelte
+msgid "Your apps reordered"
+msgstr "Uygulamalarınız yeniden sıralandı"
+
+#: src/pages/Layout.svelte
+msgid "{app} pinned to the front of Your apps"
+msgstr "{app} Uygulamalarınız sırasının başına sabitlendi"
+
+#: src/pages/Layout.svelte
+msgid "{app} unpinned from Your apps"
+msgstr "{app} artık Uygulamalarınız sırasına sabitli değil"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows pinned apps only"
+msgstr "Uygulamalarınız yalnızca sabitlenmiş uygulamaları gösteriyor"
+
+#. "Your apps" is the row's name; {n} is how many recently opened apps follow the pinned ones
+#: src/pages/Layout.svelte
+msgid "Your apps shows {n} recent app"
+msgid_plural "Your apps shows {n} recent apps"
+msgstr[0] "Uygulamalarınız {n} son kullanılan uygulamayı gösteriyor"
+msgstr[1] "Uygulamalarınız {n} son kullanılan uygulamayı gösteriyor"
+
+#. {group} is the name of a group of apps just made; its apps are chosen next
+#: src/pages/Layout.svelte
+msgid "{group} made. Now choose its apps."
+msgstr "{group} oluşturuldu. Şimdi uygulamalarını seçin."
+
+#. {group} is the new name of a group of apps
+#: src/pages/Layout.svelte
+msgid "Renamed to {group}"
+msgstr "Yeni ad: {group}"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} added to {group}"
+msgstr "{app}, {group} grubuna eklendi"
+
+#. {app} is an app's name and {group} the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{app} removed from {group}"
+msgstr "{app}, {group} grubundan çıkarıldı"
+
+#. the apps in a group are in a new order
+#: src/pages/Layout.svelte
+msgid "Group reordered"
+msgstr "Grup yeniden sıralandı"
+
+#. {group} is the name of a group of apps
+#: src/pages/Layout.svelte
+msgid "{group} deleted"
+msgstr "{group} silindi"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} is back in Continue watching"
+msgstr "{source} yeniden İzlemeye devam et sırasında"
+
+#. {source} is an app or plugin that brings titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "{source} hidden from Continue watching"
+msgstr "{source}, İzlemeye devam et sırasından gizlendi"
+
+#. {name} is the title of a row, an app, a film or anything else that was hidden
+#: src/pages/Layout.svelte
+msgid "{name} is back on the TV"
+msgstr "{name} yeniden TV'de"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "Nothing to continue now"
+msgstr "Şu an devam edilecek bir şey yok"
+
+#. how many titles an app or plugin brings to Continue watching just now
+#: src/pages/Layout.svelte
+msgid "{n} title"
+msgid_plural "{n} titles"
+msgstr[0] "{n} içerik"
+msgstr[1] "{n} içerik"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, nothing to continue now"
+msgstr "Gizli, şu an devam edilecek bir şey yok"
+
+#. for an app or plugin hidden from Continue watching: how many titles it would bring
+#: src/pages/Layout.svelte
+msgid "Hidden, {n} title"
+msgid_plural "Hidden, {n} titles"
+msgstr[0] "Gizli, {n} içerik"
+msgstr[1] "Gizli, {n} içerik"
+
+#: src/pages/Layout.svelte
+msgid "Home screen"
+msgstr "Ana ekran"
+
+#: src/pages/Layout.svelte
+msgid "Saving…"
+msgstr "Kaydediliyor…"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "Rows, top to bottom"
+msgstr "Sıralar, yukarıdan aşağıya"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "{n} hidden"
+msgid_plural "{n} hidden"
+msgstr[0] "{n} gizli"
+msgstr[1] "{n} gizli"
+
+#. the heading over the home screen's rows, and beside it how many of them are hidden
+#: src/pages/Layout.svelte
+msgid "All shown"
+msgstr "Tümü gösteriliyor"
+
+#: src/pages/Layout.svelte
+msgid "Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show."
+msgstr "Sırayı değiştirmek için noktaları sürükleyin. İçi boş bir sıra, gösterecek bir şeyi olana kadar ekranda yer almaz."
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden, {detail}"
+msgstr "Gizli, {detail}"
+
+#. under a hidden row's title; {detail} is a line on what the row holds
+#: src/pages/Layout.svelte
+msgid "Hidden"
+msgstr "Gizli"
+
+#. a button; {title} is the title of a home screen row
+#. a button; {title} is the name of an app or plugin
+#: src/pages/Layout.svelte
+msgid "Show {title}"
+msgstr "Göster: {title}"
+
+#: src/pages/Layout.svelte
+msgid "Put the rows back in their usual order"
+msgstr "Sıraları olağan düzenine getir"
+
+#. under the button "Put the rows back in their usual order": hidden rows stay hidden
+#: src/pages/Layout.svelte
+msgid "Keeps what you have hidden."
+msgstr "Gizlediklerinizi korur."
+
+#. the heading over the things pinned to the Stage
+#: src/pages/Layout.svelte
+msgid "On the Stage"
+msgstr "Vitrinde"
+
+#. "What's on" is the phone's first page; {choice} is the menu choice "Pin to the Stage"
+#: src/pages/Layout.svelte
+msgid "Pinned things stay among the big pictures at the top. Hold a tile on What's on and choose “{choice}”."
+msgstr "Sabitlenenler üstteki büyük görseller arasında kalır. Neler var sayfasında bir kutucuğa basılı tutun ve “{choice}” seçeneğini seçin."
+
+#: src/pages/Layout.svelte
+msgid "Unpin"
+msgstr "Sabitlemeyi kaldır"
+
+#: src/pages/Layout.svelte
+msgid "Your apps"
+msgstr "Uygulamalarınız"
+
+#: src/pages/Layout.svelte
+msgid "Pinned apps stay at the front in this order, then the apps you opened last. Everything else is in All apps on the TV, where holding OK on an app pins it."
+msgstr "Sabitlenmiş uygulamalar bu sırayla başta kalır, ardından son açtığınız uygulamalar gelir. Diğer her şey TV'de Tüm uygulamalar ekranındadır; orada bir uygulamada OK tuşunu basılı tutarak onu sabitleyebilirsiniz."
+
+#: src/pages/Layout.svelte
+msgid "Recent apps shown after the pins"
+msgstr "Sabitlenenlerden sonra gösterilen son kullanılan uygulamalar"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned only"
+msgstr "Yalnızca sabitlenmiş"
+
+#. a choice of how many recently opened apps follow the pinned ones in Your apps
+#: src/pages/Layout.svelte
+msgid "{n} recent"
+msgid_plural "{n} recent"
+msgstr[0] "{n} son kullanılan"
+msgstr[1] "{n} son kullanılan"
+
+#. under the name of an app that is pinned to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pinned"
+msgstr "Sabitlenmiş"
+
+#: src/pages/Layout.svelte
+msgid "Find an app to pin"
+msgstr "Sabitlenecek uygulamayı bul"
+
+#. a button that pins the app to the front of Your apps
+#: src/pages/Layout.svelte
+msgid "Pin"
+msgstr "Sabitle"
+
+#: src/pages/Layout.svelte
+msgid "No app called “{query}”."
+msgstr "“{query}” adlı bir uygulama yok."
+
+#. the heading over the groups of apps, each a row of its own on the TV
+#: src/pages/Layout.svelte
+msgid "App groups"
+msgstr "Uygulama grupları"
+
+#: src/pages/Layout.svelte
+msgid "A group is a row of apps on the TV under a name you give it, such as Kids or Sport. Drag it into place among the rows at the top of this page."
+msgstr "Grup, TV'de sizin verdiğiniz bir adla duran bir uygulama sırasıdır; örneğin Çocuklar veya Spor. Onu bu sayfanın üstündeki sıralar arasında yerine sürükleyin."
+
+#: src/pages/Layout.svelte
+msgid "No apps yet"
+msgstr "Henüz uygulama yok"
+
+#: src/pages/Layout.svelte
+msgid "{n} app"
+msgid_plural "{n} apps"
+msgstr[0] "{n} uygulama"
+msgstr[1] "{n} uygulama"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Done"
+msgstr "Bitti"
+
+#. buttons that open and close a group of apps for change
+#: src/pages/Layout.svelte
+msgid "Edit"
+msgstr "Düzenle"
+
+#. the label of the field that holds a group's name
+#: src/pages/Layout.svelte
+msgid "Name"
+msgstr "Ad"
+
+#. a button that takes an app out of a group
+#: src/pages/Layout.svelte
+msgid "Remove"
+msgstr "Çıkar"
+
+#. a button that puts an app in a group
+#: src/pages/Layout.svelte
+msgid "Add"
+msgstr "Ekle"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Delete this group"
+msgstr "Bu grubu sil"
+
+#. the button that deletes a group of apps, and the question it asks first
+#: src/pages/Layout.svelte
+msgid "Yes, delete this group"
+msgstr "Evet, bu grubu sil"
+
+#: src/pages/Layout.svelte
+msgid "Its apps stay on the TV."
+msgstr "Uygulamaları TV'de kalır."
+
+#. the field that names a new group of apps, and the button that makes it
+#: src/pages/Layout.svelte
+msgid "Name a new group"
+msgstr "Yeni gruba ad verin"
+
+#: src/pages/Layout.svelte
+msgid "Make it"
+msgstr "Oluştur"
+
+#. the heading over the list of things hidden from every row
+#: src/pages/Layout.svelte
+msgctxt "heading"
+msgid "Hidden from every row"
+msgstr "Tüm sıralardan gizlenenler"
+
+#. "What's on" is the phone's first page, OK is the remote's button and Hide is the menu choice
+#: src/pages/Layout.svelte
+msgid "Nothing is hidden. Hold a tile on What's on, or OK on the TV, and choose Hide."
+msgstr "Gizlenen bir şey yok. Neler var sayfasında bir kutucuğa ya da TV'de OK tuşuna basılı tutun ve Gizle'yi seçin."
+
+#. a button that puts a hidden thing back on the home screen
+#. a button that shows the words just typed as a pop-up on the TV
+#: src/pages/Layout.svelte src/pages/Remote.svelte
+msgid "Show"
+msgstr "Göster"
+
+#. the heading over the apps and plugins that bring titles to the Continue watching row
+#: src/pages/Layout.svelte
+msgid "Continue watching comes from"
+msgstr "İzlemeye devam et kaynakları"
+
+#: src/pages/Layout.svelte
+msgid "Nothing to continue yet. Apps and plugins are listed here once they bring something."
+msgstr "Henüz devam edilecek bir şey yok. Uygulamalar ve eklentiler bir şey getirdiğinde burada listelenir."
+
+#: src/pages/Layout.svelte
+msgid "Everything is shown unless you hide it here, or hold a tile and hide everything from its app."
+msgstr "Burada gizlemediğiniz ya da bir kutucuğa basılı tutup uygulamasından gelen her şeyi gizlemediğiniz sürece her şey gösterilir."
+
+#: src/pages/Layout.svelte
+msgid "Loading the layout…"
+msgstr "Düzen yükleniyor…"
+
+#: src/pages/More.svelte
+msgid "Key removed. Nothing can show pop-ups now."
+msgstr "Anahtar kaldırıldı. Artık hiçbir şey açılır bildirim gösteremez."
+
+#. the example title of a doorbell pop-up
+#: src/pages/More.svelte
+msgid "Someone is at the door"
+msgstr "Kapıda biri var"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copied"
+msgstr "Kopyalandı"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Couldn't copy it. Press and hold the text to copy it."
+msgstr "Kopyalanamadı. Kopyalamak için metne basılı tutun."
+
+#: src/pages/More.svelte
+msgid "Layout and settings restored on the TV"
+msgstr "Düzen ve ayarlar TV'de geri yüklendi"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "The TV has forgotten this phone"
+msgstr "TV bu telefonu unuttu"
+
+#. said once the TV has forgotten a paired phone; {name} is that phone's name
+#: src/pages/More.svelte
+msgid "{name} forgotten"
+msgstr "Unutuldu: {name}"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "{coin} address copied"
+msgstr "{coin} adresi kopyalandı"
+
+#. {coin} is a currency's name, such as Bitcoin; "it" is the address to send that currency to
+#: src/pages/More.svelte
+msgid "Couldn't copy it. Press and hold the address to copy it."
+msgstr "Kopyalanamadı. Kopyalamak için adrese basılı tutun."
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. a size in megabytes or kilobytes
+#: src/pages/More.svelte
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on this TV."
+msgstr "Bu TV'de Lounge {version}."
+
+#. {version} is a number such as 0.9.1 and {model} is the TV's make and model
+#: src/pages/More.svelte
+msgid "Lounge {version} on {model}."
+msgstr "{model} üzerinde Lounge {version}."
+
+#. how many plugins are installed and how many of those are turned on
+#: src/pages/More.svelte
+msgid "{installed} installed, {on} on"
+msgstr "{installed} yüklü, {on} açık"
+
+#. diagnostics: how many films, apps and other things the TV holds
+#: src/pages/More.svelte
+msgid "Things Lounge knows about"
+msgstr "Lounge'un bildiği öğeler"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "Last rebuild took"
+msgstr "Son yeniden oluşturma süresi"
+
+#. diagnostics: how long building the home screen last took, in milliseconds
+#: src/pages/More.svelte
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "Last change arrived"
+msgstr "Son değişiklik"
+
+#. diagnostics: when the TV last took in something new, such as "3 minutes ago", or that it never has
+#: src/pages/More.svelte
+msgid "never"
+msgstr "hiç"
+
+#. diagnostics: the size of what Lounge keeps on the TV
+#: src/pages/More.svelte
+msgid "Saved data"
+msgstr "Kayıtlı veri"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "Work waiting"
+msgstr "Bekleyen işler"
+
+#. diagnostics: how many jobs are queued on the TV, or that none is
+#: src/pages/More.svelte
+msgid "none"
+msgstr "yok"
+
+#. diagnostics: how many requests the TV app has made of Lounge's core
+#: src/pages/More.svelte
+msgid "Requests answered"
+msgstr "Yanıtlanan istekler"
+
+#. diagnostics: how long Lounge has been running, such as "2 hours 5 minutes"
+#: src/pages/More.svelte
+msgid "Running for"
+msgstr "Çalışma süresi"
+
+#. diagnostics: a number that goes up each time the home screen changes
+#: src/pages/More.svelte
+msgid "Home screen version"
+msgstr "Ana ekran sürümü"
+
+#. diagnostics: how capable the TV's hardware is
+#: src/pages/More.svelte
+msgid "Device tier"
+msgstr "Cihaz sınıfı"
+
+#: src/pages/More.svelte src/pages/Settings.svelte
+msgid "TV settings"
+msgstr "TV ayarları"
+
+#: src/pages/More.svelte
+msgid "The theme, the sizes and the switches from Settings on the TV"
+msgstr "TV'deki Ayarlar'dan tema, boyutlar ve anahtarlar"
+
+#: src/pages/More.svelte
+msgid "Only the apps you choose on the TV, turned on and off from here"
+msgstr "Yalnızca TV'de seçtiğiniz uygulamalar, buradan açılıp kapatılır"
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Tell your home"
+msgstr "Evinize bildir"
+
+#: src/pages/More.svelte
+msgid "Let Home Assistant know when something plays, pauses or the TV sleeps"
+msgstr "Bir şey oynatıldığında, duraklatıldığında veya TV uyku moduna geçtiğinde Home Assistant'a haber verin"
+
+#: src/pages/More.svelte
+msgid "Back up"
+msgstr "Yedekle"
+
+#: src/pages/More.svelte
+msgid "Your layout, hidden items, pins, plugin settings and the TV's theme, background and sounds as one JSON file. Passwords and private addresses are not included."
+msgstr "Düzeniniz, gizlenen öğeler, sabitlemeler, eklenti ayarları ve TV'nin teması, arka planı ve sesleri tek bir JSON dosyasında. Şifreler ve özel adresler dahil edilmez."
+
+#: src/pages/More.svelte
+msgid "Download backup"
+msgstr "Yedeği indir"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restoring…"
+msgstr "Geri yükleniyor…"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Restore {file}"
+msgstr "Geri yükle: {file}"
+
+#. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#: src/pages/More.svelte
+msgid "Yes, replace the TV's layout and settings"
+msgstr "Evet, TV'nin düzenini ve ayarlarını değiştir"
+
+#: src/pages/More.svelte
+msgid "Restore from file"
+msgstr "Dosyadan geri yükle"
+
+#: src/pages/More.svelte
+msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
+msgstr "Geri yükleme, TV'nin sıralarını, sabitlemelerini ve gizlenen öğelerini dosyadakilerle değiştirir; dosyada varsa temasını, arka planını ve seslerini de."
+
+#: src/pages/More.svelte
+msgid "Paired phones"
+msgstr "Eşlenmiş telefonlar"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "This phone"
+msgstr "Bu telefon"
+
+#. under a paired phone's name; {when} is how long ago the TV heard from it, such as "3 minutes ago" or "just now"
+#: src/pages/More.svelte
+msgid "Seen {when}"
+msgstr "Son görülme: {when}"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Forget"
+msgstr "Unut"
+
+#. a button that makes the TV forget a paired phone, and the question it asks first
+#: src/pages/More.svelte
+msgid "Yes, forget it"
+msgstr "Evet, unut"
+
+#: src/pages/More.svelte
+msgid "Pop-ups from your home"
+msgstr "Evinizden açılır bildirimler"
+
+#: src/pages/More.svelte
+msgid "Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else."
+msgstr "Home Assistant veya evinizde bir adrese istek gönderebilen herhangi bir şey TV'de açılır bildirim gösterebilir; örneğin kapı çalındığında kameranın görüntüsünü. Bunun için burada oluşturulan bir anahtar gerekir; bu anahtar yalnızca açılır bildirim göstermeye izin verir."
+
+#: src/pages/More.svelte
+msgid "This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it."
+msgstr "Bu anahtar yalnızca bir kez gösterilir. Bunu Home Assistant'ta configuration.yaml dosyasına ekleyin, sonra Home Assistant'ı yeniden başlatın."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Copy"
+msgstr "Kopyala"
+
+#: src/pages/More.svelte
+msgid "Then add this to the actions of an automation that runs when the bell rings, with your Home Assistant's address and your camera in place of the ones here."
+msgstr "Ardından bunu, zil çaldığında çalışan bir otomasyonun eylemlerine ekleyin; buradakilerin yerine kendi Home Assistant adresinizi ve kameranızı yazın."
+
+#: src/pages/More.svelte
+msgid "Sent. Look at the TV."
+msgstr "Gönderildi. TV'ye bakın."
+
+#: src/pages/More.svelte
+msgid "Send a test pop-up"
+msgstr "Deneme açılır bildirimi gönder"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Make a new key"
+msgstr "Yeni anahtar oluştur"
+
+#. buttons under Pop-ups from your home, and the question each asks first
+#: src/pages/More.svelte
+msgid "Yes, the old key stops working"
+msgstr "Evet, eski anahtar çalışmayı bıraksın"
+
+#: src/pages/More.svelte
+msgid "Remove the key"
+msgstr "Anahtarı kaldır"
+
+#: src/pages/More.svelte
+msgid "Yes, remove it"
+msgstr "Evet, kaldır"
+
+#: src/pages/More.svelte
+msgid "Make a key"
+msgstr "Anahtar oluştur"
+
+#: src/pages/More.svelte
+msgid "For motion, doors and other sensors there is a blueprint: with the command above in place, Home Assistant asks which sensors, what the pop-up says and which camera, and makes the automation itself."
+msgstr "Hareket, kapı ve diğer sensörler için bir taslak var: yukarıdaki komut eklendikten sonra Home Assistant hangi sensörlerin kullanılacağını, açılır bildirimde ne yazacağını ve hangi kameranın görüneceğini sorar ve otomasyonu kendisi oluşturur."
+
+#: src/pages/More.svelte src/pages/Tell.svelte
+msgid "Import the blueprint"
+msgstr "Taslağı içe aktar"
+
+#: src/pages/More.svelte
+msgid "A pop-up shows over whatever is on the TV once Power Setup on the TV has run “Show pop-ups over other apps”. Until then it shows on the home screen only."
+msgstr "TV'deki Gelişmiş kurulum “Diğer uygulamaların üzerinde göster” adımını çalıştırdıktan sonra açılır bildirim, TV'de ne açıksa onun üzerinde görünür. O zamana kadar yalnızca ana ekranda görünür."
+
+#: src/pages/More.svelte
+msgid "Diagnostics"
+msgstr "Tanılama"
+
+#: src/pages/More.svelte
+msgid "updates every 5 seconds"
+msgstr "5 saniyede bir güncellenir"
+
+#: src/pages/More.svelte
+msgid "Support Lounge"
+msgstr "Lounge'u destekle"
+
+#: src/pages/More.svelte
+msgid "No adverts. No tracking. No price."
+msgstr "Reklam yok. Takip yok. Ücret yok."
+
+#: src/pages/More.svelte
+msgid "This is the one thing Lounge asks for."
+msgstr "Lounge'un istediği tek şey bu."
+
+#: src/pages/More.svelte
+msgid "If it has earned its place on your TV, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps."
+msgstr "TV'nizde yerini hak ettiyse, sizin için değeri ne kadarsa o kadarını verin. Bir kahve parası bile projeyi yaşatır; ne kadar olursa olsun her katkı işe yarar."
+
+#: src/pages/More.svelte
+msgid "Give with PayPal"
+msgstr "PayPal ile bağış yap"
+
+#: src/pages/More.svelte
+msgid "You choose the amount. All of it goes straight to its maker, and Lounge stays just the same whether you give or not."
+msgstr "Tutarı siz seçersiniz. Tamamı doğrudan geliştiricisine gider ve bağış yapsanız da yapmasanız da Lounge aynı kalır."
+
+#: src/pages/More.svelte
+msgid "Copy address"
+msgstr "Adresi kopyala"
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Send only {coin} to this address."
+msgstr "Bu adrese yalnızca {coin} gönderin."
+
+#. {coin} is a currency's name, such as Bitcoin; the link opens the address in a wallet app
+#: src/pages/More.svelte
+msgid "Open it in a wallet"
+msgstr "Cüzdan uygulamasında aç"
+
+#: src/pages/More.svelte
+msgid "About"
+msgstr "Hakkında"
+
+#: src/pages/More.svelte
+msgid "A home screen for your TV, laid out around what you're watching. Free and open source under the MIT licence."
+msgstr "İzlediğiniz şeyler etrafında düzenlenen, TV'niz için bir ana ekran. MIT lisansı altında ücretsiz ve açık kaynak."
+
+#: src/pages/More.svelte
+msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
+msgstr "Bu sayfaların gösterdiği her şey, kendi ağınız üzerinden bu telefon ile TV arasında gider. Aşağıdaki bağlantılar ve bağış yolları internette açılır."
+
+#. a label above the name of the person who makes Lounge
+#: src/pages/More.svelte
+msgid "Made by"
+msgstr "Geliştiren"
+
+#: src/pages/More.svelte
+msgid "Forget this phone"
+msgstr "Bu telefonu unut"
+
+#: src/pages/More.svelte
+msgid "Yes, forget this phone"
+msgstr "Evet, bu telefonu unut"
+
+#. {screen} is where "Phone companion" goes, the name of a screen in the TV's Settings
+#: src/pages/Pair.svelte
+msgid "In Settings on the TV, open {screen}. Scan the QR code, or type the six digits it shows."
+msgstr "TV'de Ayarlar'dan şu bölümü açın: {screen}. QR kodunu tarayın veya gösterilen altı haneli kodu yazın."
+
+#: src/pages/Pair.svelte
+msgid "Pair with your TV"
+msgstr "TV'nizle eşleyin"
+
+#: src/pages/Pair.svelte
+msgid "Phone companion"
+msgstr "Telefonda Lounge"
+
+#: src/pages/Pair.svelte
+msgid "Pairing code"
+msgstr "Eşleme kodu"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pairing…"
+msgstr "Eşleniyor…"
+
+#. the button that pairs this phone with the TV, and what it says while it does
+#: src/pages/Pair.svelte
+msgid "Pair"
+msgstr "Eşle"
+
+#: src/pages/Pair.svelte
+msgid "Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here."
+msgstr "Her şey kendi ağınızda kalır. TV, siz TV'den veya buradaki Diğer sekmesinden unutana kadar bu telefonu hatırlar."
+
+#. {ending} is where the file ending .lgp goes
+#: src/pages/Plugins.svelte
+msgid "A signed {ending} bundle, from a file on this phone or a link."
+msgstr "Bu telefondaki bir dosyadan veya bir bağlantıdan imzalı bir {ending} paketi."
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is on"
+msgstr "{plugin} açık"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} is off"
+msgstr "{plugin} kapalı"
+
+#: src/pages/Plugins.svelte
+msgid "Refreshing…"
+msgstr "Yenileniyor…"
+
+#: src/pages/Plugins.svelte
+msgid "Asking for a new code…"
+msgstr "Yeni kod isteniyor…"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} removed"
+msgstr "{plugin} kaldırıldı"
+
+#: src/pages/Plugins.svelte src/pages/Settings.svelte
+msgid "Saved"
+msgstr "Kaydedildi"
+
+#: src/pages/Plugins.svelte
+msgid "{plugin} installed"
+msgstr "Yüklendi: {plugin}"
+
+#. stands in a password field that already has a value saved
+#: src/pages/Plugins.svelte
+msgid "•••••••• (saved)"
+msgstr "•••••••• (kayıtlı)"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Sign in"
+msgstr "Oturum açın"
+
+#. a plugin's state, in a small label beside its name: it waits for a sign-in, or for its settings
+#: src/pages/Plugins.svelte
+msgid "Needs setup"
+msgstr "Kurulum gerekli"
+
+#. a plugin's state, in a small label beside its name: its last try failed
+#: src/pages/Plugins.svelte
+msgid "Problem"
+msgstr "Sorun var"
+
+#. the state of a plugin or of one of its settings: turned on
+#. a plugin's state in the list: it is turned on.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "On"
+msgstr "Açık"
+
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update"
+msgstr "Güncellemesi nedeniyle kapalı"
+
+#. the state of a plugin or of one of its settings: turned off
+#. a plugin's state in the list: it is turned off.
+#: src/pages/Plugins.svelte
+msgctxt "a plugin"
+msgid "Off"
+msgstr "Kapalı"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."; {setting} is the label of one of its settings
+#: src/pages/Plugins.svelte
+msgid "what you enter in {setting}"
+msgstr "{setting} alanına yazdığınız adres"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "any public site"
+msgstr "herkese açık tüm siteler"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "devices on your home network"
+msgstr "ev ağınızdaki cihazlar"
+
+#. a place a plugin may connect to, listed in "It can reach {places}."
+#: src/pages/Plugins.svelte
+msgid "this TV"
+msgstr "bu TV"
+
+#: src/pages/Plugins.svelte
+msgid "It can reach nothing."
+msgstr "Hiçbir yere erişemez."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}, accepting a home server's own certificate."
+msgstr "Erişebildiği yerler: {places}. Ev sunucularının kendi sertifikasını kabul eder."
+
+#. {places} lists where a plugin may connect, such as "example.com and devices on your home network"
+#: src/pages/Plugins.svelte
+msgid "It can reach {places}."
+msgstr "Erişebildiği yerler: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} second while Lounge is on the TV's screen."
+msgid_plural "It refreshes every {n} seconds while Lounge is on the TV's screen."
+msgstr[0] "Lounge TV ekranındayken {n} saniyede bir yenilenir."
+msgstr[1] "Lounge TV ekranındayken {n} saniyede bir yenilenir."
+
+#: src/pages/Plugins.svelte
+msgid "It refreshes every {n} minute while the TV is on."
+msgid_plural "It refreshes every {n} minutes while the TV is on."
+msgstr[0] "TV açıkken {n} dakikada bir yenilenir."
+msgstr[1] "TV açıkken {n} dakikada bir yenilenir."
+
+#: src/pages/Plugins.svelte
+msgid "That plugin isn't installed on the TV any more."
+msgstr "Bu eklenti artık TV'de yüklü değil."
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so this plugin can't be shown yet."
+msgstr "TV yanıt vermiyor, bu yüzden bu eklenti henüz gösterilemiyor."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugin from the TV…"
+msgstr "Eklenti TV'den okunuyor…"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}, by {publisher}"
+msgstr "Sürüm {version}, yayıncı: {publisher}"
+
+#. {version} is a plugin's version number and {publisher} is who made it
+#: src/pages/Plugins.svelte
+msgid "Version {version}"
+msgstr "Sürüm {version}"
+
+#. a button; {page} is the name or address of a sign-in page
+#: src/pages/Plugins.svelte
+msgid "Open {page}"
+msgstr "Aç: {page}"
+
+#. between the button "Open {page}" and a sign-in code set large below: open the page and enter the code
+#: src/pages/Plugins.svelte
+msgid "and enter"
+msgstr "ve şu kodu girin"
+
+#: src/pages/Plugins.svelte
+msgid "The TV carries on by itself once you have signed in."
+msgstr "Oturum açtığınızda TV kendiliğinden devam eder."
+
+#. for the plugin that reaches an AI model, which brings no items; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "The AI model's server answered {when}"
+msgstr "Yapay zeka modelinin sunucusu {when} yanıt verdi"
+
+#. how many items a plugin brought; {when} is how long ago, such as "3 minutes ago" or "just now"
+#: src/pages/Plugins.svelte
+msgid "{n} item, refreshed {when}"
+msgid_plural "{n} items, refreshed {when}"
+msgstr[0] "{n} öğe, {when} yenilendi"
+msgstr[1] "{n} öğe, {when} yenilendi"
+
+#: src/pages/Plugins.svelte
+msgid "Fetching for the first time…"
+msgstr "İlk kez getiriliyor…"
+
+#. {places} lists the sites a plugin's update wants to connect to
+#: src/pages/Plugins.svelte
+msgid "Turned off by its update, which also asks to reach {places}."
+msgstr "Güncellemesi nedeniyle kapatıldı. Güncelleme ayrıca şu yerlere erişmek istiyor: {places}."
+
+#: src/pages/Plugins.svelte
+msgid "Fill in the settings, then turn it on."
+msgstr "Ayarları doldurun, sonra eklentiyi açın."
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn off"
+msgstr "Kapat"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Allow and turn on"
+msgstr "İzin ver ve aç"
+
+#. buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for
+#: src/pages/Plugins.svelte
+msgid "Turn on"
+msgstr "Aç"
+
+#: src/pages/Plugins.svelte
+msgid "Refresh now"
+msgstr "Şimdi yenile"
+
+#. a button beside a sign-in code: has the plugin ask its service for another code
+#: src/pages/Plugins.svelte
+msgid "Get a new code"
+msgstr "Yeni kod al"
+
+#: src/pages/Plugins.svelte
+msgid "Settings"
+msgstr "Ayarlar"
+
+#. {label} is the label of a setting that may be left empty
+#: src/pages/Plugins.svelte
+msgid "{label} (optional)"
+msgstr "{label} (isteğe bağlı)"
+
+#: src/pages/Plugins.svelte
+msgid "On"
+msgstr "Açık"
+
+#: src/pages/Plugins.svelte
+msgid "Off"
+msgstr "Kapalı"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgid "Log"
+msgstr "Kayıt"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Hide"
+msgstr "Gizle"
+
+#. the heading over what a plugin has written down while working, and the button that hides or shows it
+#: src/pages/Plugins.svelte
+msgctxt "log"
+msgid "Show"
+msgstr "Göster"
+
+#: src/pages/Plugins.svelte
+msgid "Nothing logged yet."
+msgstr "Henüz kayıt yok."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "It is told what you mark as watched or hide."
+msgstr "İzlendi olarak işaretledikleriniz ve gizledikleriniz ona bildirilir."
+
+#. {key} is the first eight characters of the key the plugin's publisher signs with
+#: src/pages/Plugins.svelte
+msgid "Updates are taken only from its publisher, whose key starts {key}."
+msgstr "Güncellemeler yalnızca yayıncısından alınır. Yayıncının anahtarı şununla başlar: {key}."
+
+#: src/pages/Plugins.svelte
+msgid "Remove plugin"
+msgstr "Eklentiyi kaldır"
+
+#: src/pages/Plugins.svelte
+msgid "Yes, remove it and its settings"
+msgstr "Evet, ayarlarıyla birlikte kaldır"
+
+#: src/pages/Plugins.svelte
+msgid "They add rows, channels and guide data from your services. Each plugin can reach only the places it names, and sees only its own settings."
+msgstr "Eklentiler, hizmetlerinizden sıralar, kanallar ve rehber verileri ekler. Her eklenti yalnızca belirttiği yerlere erişebilir ve yalnızca kendi ayarlarını görür."
+
+#. under the name of a plugin that is on: how many things it brings to the TV
+#: src/pages/Plugins.svelte
+msgid "{n} item"
+msgid_plural "{n} items"
+msgstr[0] "{n} öğe"
+msgstr[1] "{n} öğe"
+
+#: src/pages/Plugins.svelte
+msgid "The TV isn't answering, so its plugins can't be listed yet."
+msgstr "TV yanıt vermiyor, bu yüzden eklentileri henüz listelenemiyor."
+
+#: src/pages/Plugins.svelte
+msgid "Reading the plugins on the TV…"
+msgstr "TV'deki eklentiler okunuyor…"
+
+#: src/pages/Plugins.svelte
+msgid "No plugins yet. Install one below."
+msgstr "Henüz eklenti yok. Aşağıdan bir tane yükleyin."
+
+#: src/pages/Plugins.svelte
+msgid "Install a plugin"
+msgstr "Eklenti yükle"
+
+#: src/pages/Plugins.svelte
+msgid "Installing…"
+msgstr "Yükleniyor…"
+
+#: src/pages/Plugins.svelte
+msgid "Choose file"
+msgstr "Dosya seç"
+
+#: src/pages/Plugins.svelte
+msgid "Link to a plugin"
+msgstr "Eklenti bağlantısı"
+
+#: src/pages/Plugins.svelte
+msgid "Install"
+msgstr "Yükle"
+
+#: src/pages/Remote.svelte
+msgid "Shown on the TV"
+msgstr "TV'de gösterildi"
+
+#: src/pages/Remote.svelte
+msgid "Sent to Lounge on the TV"
+msgstr "TV'deki Lounge'a gönderildi"
+
+#: src/pages/Remote.svelte
+msgid "Searching the TV for “{query}”"
+msgstr "TV'de aranıyor: “{query}”"
+
+#: src/pages/Remote.svelte
+msgid "Asked on the TV"
+msgstr "TV'de soruldu"
+
+#: src/pages/Remote.svelte
+msgid "Nothing was heard. Press the microphone and speak."
+msgstr "Hiçbir şey duyulmadı. Mikrofona basıp konuşun."
+
+#: src/pages/Remote.svelte
+msgid "The browser did not allow the microphone. The keyboard's own dictation works in the field."
+msgstr "Tarayıcı mikrofona izin vermedi. Alanda klavyenin kendi dikte özelliği çalışır."
+
+#: src/pages/Remote.svelte
+msgid "Voice did not work this time. Try again, or use the keyboard."
+msgstr "Ses bu kez çalışmadı. Tekrar deneyin veya klavyeyi kullanın."
+
+#: src/pages/Remote.svelte
+msgid "TV power and input"
+msgstr "TV gücü ve girişi"
+
+#: src/pages/Remote.svelte
+msgid "Direction pad"
+msgstr "Yön tuşları"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "OK"
+msgstr "OK"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Back"
+msgstr "Geri"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Home"
+msgstr "Ana ekran"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Menu"
+msgstr "Menü"
+
+#: src/pages/Remote.svelte
+msgid "Playback and volume"
+msgstr "Oynatma ve ses"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Rewind"
+msgstr "Geri sar"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Play or pause"
+msgstr "Oynat veya duraklat"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Fast forward"
+msgstr "İleri sar"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume down"
+msgstr "Sesi kıs"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Mute"
+msgstr "Sessiz"
+
+#: src/pages/Remote.svelte
+msgctxt "remote key"
+msgid "Volume up"
+msgstr "Sesi aç"
+
+#: src/pages/Remote.svelte
+msgid "Type on the TV"
+msgstr "TV'de yazın"
+
+#: src/pages/Remote.svelte
+msgid "Type, search or paste a link"
+msgstr "Yazın, arayın veya bağlantı yapıştırın"
+
+#: src/pages/Remote.svelte
+msgid "Stop listening"
+msgstr "Dinlemeyi durdur"
+
+#: src/pages/Remote.svelte
+msgid "Speak"
+msgstr "Konuş"
+
+#. a button that types the text into the field open on the TV
+#: src/pages/Remote.svelte
+msgid "Type"
+msgstr "Yaz"
+
+#: src/pages/Remote.svelte
+msgid "Ask AI"
+msgstr "Yapay zekaya sor"
+
+#: src/pages/Remote.svelte
+msgid "Search the TV"
+msgstr "TV'de ara"
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV, or type a question for Ask AI to answer there."
+msgstr "TV'de açmak için bir bağlantı yapıştırın ya da Yapay zekaya sor özelliğinin orada yanıtlaması için bir soru yazın."
+
+#: src/pages/Remote.svelte
+msgid "Paste a link to open it on the TV."
+msgstr "TV'de açmak için bir bağlantı yapıştırın."
+
+#: src/pages/Remote.svelte
+msgid "Say it on the TV"
+msgstr "TV'de göster"
+
+#: src/pages/Remote.svelte
+msgid "A few words to show on the TV"
+msgstr "TV'de gösterilecek birkaç kelime"
+
+#: src/pages/Remote.svelte
+msgid "It shows in the corner of the TV for a few seconds, over whatever is on."
+msgstr "Birkaç saniye boyunca TV'nin köşesinde, açık olan her şeyin üzerinde görünür."
+
+#: src/pages/Settings.svelte
+msgid "Rows, groups of apps and what is hidden are under Layout."
+msgstr "Sıralar, uygulama grupları ve gizlenenler Düzen sekmesindedir."
+
+#: src/pages/Tell.svelte
+msgid "Something starts playing, or goes on to its next title"
+msgstr "Bir şey oynatılmaya başlar veya sıradaki içeriğe geçer"
+
+#: src/pages/Tell.svelte
+msgid "It is paused"
+msgstr "Duraklatılır"
+
+#: src/pages/Tell.svelte
+msgid "It ends or is closed"
+msgstr "Biter veya kapatılır"
+
+#: src/pages/Tell.svelte
+msgid "The TV wakes"
+msgstr "TV uyanır"
+
+#: src/pages/Tell.svelte
+msgid "The TV goes to sleep"
+msgstr "TV uyku moduna geçer"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver starts"
+msgstr "Ekran koruyucu başlar"
+
+#: src/pages/Tell.svelte
+msgid "The screensaver ends"
+msgstr "Ekran koruyucu sona erer"
+
+#: src/pages/Tell.svelte
+msgid "Lounge's home screen comes to the front"
+msgstr "Lounge'un ana ekranı öne gelir"
+
+#: src/pages/Tell.svelte
+msgid "Something is opened on the TV through Lounge"
+msgstr "TV'de Lounge üzerinden bir şey açılır"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode starts"
+msgstr "Çocuk modu başlar"
+
+#: src/pages/Tell.svelte
+msgid "Kids mode ends"
+msgstr "Çocuk modu sona erer"
+
+#: src/pages/Tell.svelte
+msgid "A button on the remote that was given this job is pressed"
+msgstr "Bu görev verilmiş bir kumanda tuşuna basılır"
+
+#: src/pages/Tell.svelte
+msgid "Saved. The TV tells that address from now on."
+msgstr "Kaydedildi. TV artık bu adrese haber veriyor."
+
+#: src/pages/Tell.svelte
+msgid "The TV tells nothing any more"
+msgstr "TV artık hiçbir yere haber vermiyor"
+
+#: src/pages/Tell.svelte
+msgid "The address took it"
+msgstr "Adres isteği aldı"
+
+#: src/pages/Tell.svelte
+msgid "The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there."
+msgstr "TV'de bir şey olduğunda TV, evinizdeki bir adrese istek gönderebilir: bir film başlar veya duraklatılır, TV uyanır veya uyku moduna geçer, bir uygulama açılır. Home Assistant veya webhook alabilen başka bir şey de film için ışıkları kısabilir. Siz bir adres verene kadar hiçbir şey gönderilmez ve gönderilenler yalnızca oraya gider."
+
+#: src/pages/Tell.svelte
+msgid "Address to call"
+msgstr "İstek gönderilecek adres"
+
+#: src/pages/Tell.svelte
+msgid "Send a test"
+msgstr "Deneme gönder"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Stop telling"
+msgstr "Haber vermeyi durdur"
+
+#. a button that stops the TV telling the home anything, and the question it asks first
+#: src/pages/Tell.svelte
+msgid "Yes, forget the address"
+msgstr "Evet, adresi unut"
+
+#: src/pages/Tell.svelte
+msgid "Last told: {event}, {when}."
+msgstr "Son bildirilen: {event}, {when}."
+
+#: src/pages/Tell.svelte
+msgid "Last try: {event}, {when}. {problem}"
+msgstr "Son deneme: {event}, {when}. {problem}"
+
+#: src/pages/Tell.svelte
+msgid "With Home Assistant"
+msgstr "Home Assistant ile"
+
+#: src/pages/Tell.svelte
+msgid "Import the blueprint and choose a webhook ID in it, a name of your own that is hard to guess. The address to put above is your Home Assistant's address, then /api/webhook/, then that ID. The blueprint then asks what to do when something plays, is paused or ends, and when the TV wakes or sleeps."
+msgstr "Taslağı içe aktarın ve içinde bir webhook kimliği seçin; tahmin edilmesi zor, size ait bir ad. Yukarıya yazılacak adres, Home Assistant adresiniz, ardından /api/webhook/ ve ardından bu kimliktir. Taslak daha sonra bir şey oynatıldığında, duraklatıldığında veya bittiğinde ve TV uyandığında veya uyku moduna geçtiğinde ne yapılacağını sorar."
+
+#: src/pages/Tell.svelte
+msgid "Home Assistant takes a call for any webhook ID, known to it or not, so a test that is taken does not show the ID is right. The trace of the automation does."
+msgstr "Home Assistant, bilsin ya da bilmesin her webhook kimliği için isteği kabul eder; bu yüzden kabul edilen bir deneme, kimliğin doğru olduğunu göstermez. Bunu otomasyonun izleme kaydı gösterir."
+
+#: src/pages/Tell.svelte
+msgid "More examples"
+msgstr "Diğer örnekler"
+
+#: src/pages/Tell.svelte
+msgid "What the TV tells"
+msgstr "TV'nin bildirdikleri"
+
+#: src/pages/Tell.svelte
+msgid "Each call is a POST with JSON like this. Every one says what happened and how the TV stands, so an automation needs no memory of its own."
+msgstr "Her istek, buna benzer JSON içeren bir POST isteğidir. Her biri ne olduğunu ve TV'nin durumunu bildirir, böylece bir otomasyonun kendi hafızası olması gerekmez."
+
+#: src/pages/Tell.svelte
+msgid "Playing, pausing and ending are what apps report of themselves, which Lounge sees through its access to notifications: Settings on the TV, then Access. For an address on your home network use http, unless its certificate is one the TV trusts."
+msgstr "Oynatma, duraklatma ve bitme, uygulamaların kendileri hakkında bildirdikleridir; Lounge bunları bildirim erişimi sayesinde görür: TV'de Ayarlar, ardından “Erişim”. Ev ağınızdaki bir adres için, sertifikası TV'nin güvendiği bir sertifika değilse http kullanın."
+
+#: src/pages/Tell.svelte
+msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
+msgstr "Kumandadaki bir tuşa bu görevi vermek için TV'de Ayarlar'ı açın, ardından “Kumanda ve sesler”, “Kumanda tuşları” bölümüne gidin, tuşa basın ve “Evinize bildir” seçeneğini belirleyin."

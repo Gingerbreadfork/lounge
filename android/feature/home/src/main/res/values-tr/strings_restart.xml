@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Bu TV\'yi yeniden başlat</string>
+    <string name="restart_tv_confirm">Evet, bu TV\'yi yeniden başlat</string>
+    <string name="restart_tv_subtitle">TV\'yi kapatıp yeniden başlatır</string>
+    <string name="restart_tv_needs_power_setup">Gelişmiş kurulum gerekir. OK onu açar.</string>
+    <string name="restart_tv_restarting">Yeniden başlatılıyor…</string>
+    <string name="restart_tv_did_not_restart">Bu TV yeniden başlamadı. TV\'nin kendi ayarlarındaki “Yeniden başlat” seçeneğini deneyin.</string>
+    <string name="restart_lounge_title">Lounge\'u yeniden başlat</string>
+    <string name="restart_lounge_subtitle">Bir şeyler yanlış göründüğünde Lounge\'u kapatıp yeniden açar</string>
+</resources>

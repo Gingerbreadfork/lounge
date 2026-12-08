@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Uruchom ponownie ten telewizor</string>
+    <string name="restart_tv_confirm">Tak, uruchom ponownie</string>
+    <string name="restart_tv_subtitle">Wyłącza go i uruchamia od nowa</string>
+    <string name="restart_tv_needs_power_setup">Wymaga Konfiguracji zaawansowanej. OK ją otwiera.</string>
+    <string name="restart_tv_restarting">Ponowne uruchamianie…</string>
+    <string name="restart_tv_did_not_restart">Telewizor nie uruchomił się ponownie. Użyj opcji Uruchom ponownie w ustawieniach telewizora.</string>
+    <string name="restart_lounge_title">Uruchom ponownie Lounge</string>
+    <string name="restart_lounge_subtitle">Zamyka Lounge i otwiera go od nowa, gdy coś wygląda nie tak</string>
+</resources>

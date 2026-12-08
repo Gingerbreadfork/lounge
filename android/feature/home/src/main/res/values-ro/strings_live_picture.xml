@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">În pauză. Apăsați OK pentru a continua.</string>
+    <string name="live_picture_stopped">Imaginea nu mai sosește. Se încearcă în continuare.</string>
+    <string name="live_picture_not_arriving">Imaginea nu sosește. Se încearcă în continuare.</string>
+    <string name="live_picture_waiting">O clipă</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="now_playing_pane_title">Právě hraje</string>
+    <string name="now_playing_previous">Předchozí</string>
+    <string name="now_playing_pause">Pozastavit</string>
+    <string name="now_playing_play">Přehrát</string>
+    <string name="now_playing_next">Další</string>
+</resources>

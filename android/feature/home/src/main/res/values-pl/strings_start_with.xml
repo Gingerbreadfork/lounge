@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_with_about">Otwiera się samo, gdy telewizor się włącza lub budzi z Lounge na ekranie. Przycisk Home nadal przenosi do Lounge.</string>
+    <string name="start_with_home">Ekran główny Lounge</string>
+    <string name="start_with_home_about">Nic nie otwiera się samo</string>
+    <string name="start_with_inputs">Wejścia</string>
+    <string name="start_with_apps">Aplikacje</string>
+    <string name="start_with_missing">Obecnie nie ma tego na telewizorze</string>
+</resources>

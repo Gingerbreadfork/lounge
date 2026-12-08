@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Update ini tidak lebih baru dari Lounge yang terpasang. Lounge menunggu rilis berikutnya.</string>
+    <string name="release_other_version">Rilis ini menyebut versi %1$s, tetapi aplikasi di dalamnya menyebut %2$s. Lounge menunggu rilis berikutnya.</string>
+    <string name="release_no_version">Rilis ini menyebut versi %1$s, tetapi aplikasi di dalamnya tidak menyebut versi apa pun. Lounge menunggu rilis berikutnya.</string>
+</resources>

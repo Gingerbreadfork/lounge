@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rows_sheet_title">Řady na domovské obrazovce</string>
+    <string name="rows_sheet_subtitle">OK řadu zobrazí nebo skryje. Podržením OK ji zvednete, Nahoru a Dolů ji přesunou a OK nebo Zpět ji položí.</string>
+    <string name="rows_sheet_loading">Načítání…</string>
+    <string name="rows_sheet_moving">Přesouvá se</string>
+    <string name="rows_sheet_shown">Zobrazeno</string>
+    <string name="rows_sheet_empty">Prázdné</string>
+    <string name="rows_sheet_reset">Vrátit řady do obvyklého pořadí</string>
+    <string name="rows_sheet_reset_confirm">Ano, vrátit je</string>
+    <string name="rows_sheet_reset_keeps">Co jste skryli, zůstane skryté</string>
+    <string name="rows_sheet_reset_done">Hotovo. Co jste skryli, zůstává skryté.</string>
+    <string name="rows_sheet_hidden_group">Skryto ve všech řadách</string>
+    <string name="rows_sheet_hidden_none">Nic není skryté. Podržte OK na libovolné dlaždici a zvolte Skrýt.</string>
+    <string name="rows_sheet_continue_group">Zdroje řady Pokračovat ve sledování</string>
+    <string name="rows_sheet_continue_none">Zatím není v čem pokračovat. Aplikace a pluginy se tu objeví, jakmile něco přinesou.</string>
+    <string name="rows_sheet_source_nothing">Teď není v čem pokračovat</string>
+    <plurals name="rows_sheet_source_titles">
+        <item quantity="one">%1$d titul</item>
+        <item quantity="few">%1$d tituly</item>
+        <item quantity="many">%1$d titulů</item>
+        <item quantity="other">%1$d titulů</item>
+    </plurals>
+    <string name="rows_sheet_footnote">Prázdná řada zůstane mimo obrazovku, dokud nebude mít co ukázat.</string>
+    <string name="rows_sheet_footnote_channels">Řady, které publikují aplikace, zapnete v Nastavení v části Kanály z aplikací.</string>
+</resources>

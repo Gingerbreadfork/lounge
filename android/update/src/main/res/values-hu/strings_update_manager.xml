@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_manager_next_later">A Lounge később újra megpróbálja.</string>
+    <string name="update_manager_next_when_asked">Próbáld újra, amikor készen állsz.</string>
+    <string name="update_manager_next_release">A Lounge megvárja a következő kiadást.</string>
+
+    <string name="update_manager_install_unfinished">A telepítés nem fejeződött be.</string>
+    <string name="update_manager_install_not_started">Az Android nem tudta elindítani a telepítést.</string>
+    <string name="update_manager_install_failed">Az Android nem tudta telepíteni a frissítést.</string>
+    <string name="update_manager_rate_limited">A GitHub korlátozza az ellenőrzéseket erről a hálózatról.</string>
+    <string name="update_manager_unexpected_answer">A GitHub nem a várt módon válaszolt.</string>
+    <string name="update_manager_not_sent">A GitHub nem küldte el a frissítést.</string>
+    <string name="update_manager_too_large">A letöltés nagyobb volt, mint amit a kiadás megad, ezért a Lounge leállította.</string>
+    <string name="update_manager_checksum_mismatch">A letöltés nem egyezett az ellenőrzőösszegével, ezért a Lounge eldobta.</string>
+    <string name="update_manager_changed">A frissítés az ellenőrzés után megváltozott, ezért a Lounge eldobta.</string>
+    <string name="update_manager_not_stored">A Lounge nem tudta menteni a frissítést a tévé tárhelyére. Szabadíts fel helyet a tévén.</string>
+    <string name="update_manager_not_staged">A Haladó beállítás nem érte el a frissítést a tévé tárhelyén.</string>
+    <string name="update_manager_unreachable">A Lounge nem érte el a GitHubot. Ellenőrizd a tévé internetkapcsolatát.</string>
+    <string name="update_manager_timed_out">A GitHub túl lassan válaszolt.</string>
+    <string name="update_manager_not_secure">A Lounge nem tudott biztonságosan csatlakozni a GitHubhoz. Ellenőrizd, hogy pontos-e a tévén a dátum és az idő.</string>
+    <string name="update_manager_dropped">Megszakadt a kapcsolat a GitHubbal.</string>
+    <string name="update_manager_did_not_go_through">A frissítés nem sikerült.</string>
+
+    <string name="update_manager_power_setup_failed">A Haladó beállítás nem tudta telepíteni a frissítést. Próbáld újra, vagy engedélyezd a Lounge-nak az alkalmazások telepítését.</string>
+    <string name="update_manager_no_checksum">Ehhez a kiadáshoz nincs ellenőrzőösszeg, amellyel a letöltés ellenőrizhető lenne, ezért a Lounge nem telepíti.</string>
+    <string name="update_manager_unreadable">A frissítés nem olyan alkalmazás, amelyet az Android be tud olvasni. A Lounge megvárja a következő kiadást.</string>
+    <string name="update_manager_not_lounge">A frissítés nem a Lounge. A Lounge megvárja a következő kiadást.</string>
+    <string name="update_manager_other_signer">A frissítés aláírása eltér a Lounge itt futó példányáétól. A Lounge megvárja a következő kiadást.</string>
+    <string name="update_manager_gave_up">A Lounge %1$s nem települt erre a tévére, ezért megvárja a következő kiadást.</string>
+    <string name="update_manager_install_cancelled">A telepítés megszakadt. Válaszd az Újra lehetőséget a telepítéshez.</string>
+    <string name="update_manager_install_blocked">Az Android letiltotta a telepítést. Próbáld újra, vagy csatlakoztasd a Haladó beállítást a telepítéshez.</string>
+    <string name="update_manager_install_no_space">Nincs elég tárhely a frissítéshez. Szabadíts fel helyet a tévén, majd próbáld újra.</string>
+    <string name="update_manager_install_incompatible">Ez a frissítés nem működik ezen a tévén. A Lounge megvárja a következő kiadást.</string>
+    <string name="update_manager_install_refused">Az Android nem telepíti ezt a frissítést erre a tévére. A Lounge megvárja a következő kiadást.</string>
+
+    <string name="update_manager_install_hint">Keresd meg a Lounge-ot az Android listájában, kapcsold be, majd nyomd meg a Vissza gombot.</string>
+    <string name="update_manager_no_install_screen">Ezen a tévén ehhez nincs képernyő itt. A beállításaiban nyisd meg az Alkalmazások, majd a Speciális alkalmazás-hozzáférés, végül az Ismeretlen alkalmazások telepítése menüt, vagy csatlakoztasd a Haladó beállítást.</string>
+</resources>

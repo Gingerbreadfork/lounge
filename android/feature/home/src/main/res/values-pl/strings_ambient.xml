@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ambient_playing_description">Odtwarzane</string>
+    <string name="ambient_tv_own">Wbudowany w telewizor</string>
+    <string name="ambient_subtitle_ours">Twoje obrazy lub powolna abstrakcyjna sceneria z zegarem; przesuwa się i przygasa, by oszczędzać ekrany OLED.</string>
+    <string name="ambient_subtitle_other">Pokazuj obrazy lub powolną abstrakcyjną scenerię z zegarem, gdy telewizor jest bezczynny.</string>
+    <string name="ambient_switching">Przełączanie…</string>
+    <string name="ambient_ok_puts_back">OK przywraca poprzedni</string>
+    <string name="ambient_power_puts_back">Konfiguracja zaawansowana może przywrócić poprzedni</string>
+    <string name="ambient_ok_makes_lounge">OK ustawia wygaszacz Lounge</string>
+    <string name="ambient_ok_opens_tv_settings">OK otwiera ustawienia wygaszacza telewizora: wybierz tam Lounge i naciśnij Wstecz</string>
+    <string name="ambient_tv_did_not_take">Ustawienia telewizora nie ustawiły wygaszacza Lounge. OK otwiera Konfigurację zaawansowaną, która to zrobi po włączeniu debugowania USB</string>
+    <string name="ambient_tv_cannot_choose">Ustawienia tego telewizora nie pozwalają wybrać wygaszacza. OK otwiera Konfigurację zaawansowaną, która to zrobi po włączeniu debugowania USB</string>
+    <string name="ambient_ok_opens_power_setup">OK otwiera Konfigurację zaawansowaną, która może ustawić wygaszacz Lounge</string>
+    <string name="ambient_not_taken">Telewizor nie przyjął zmiany. Spróbuj ponownie albo w ustawieniach telewizora otwórz System, potem Wygaszacz ekranu.</string>
+    <string name="ambient_style_title">Styl</string>
+    <string name="ambient_style_pictures">Obrazy</string>
+    <string name="ambient_style_pictures_about">Grafiki z ekranu głównego</string>
+    <string name="ambient_style_mix">Mieszanka</string>
+    <string name="ambient_style_mix_about">Każda sceneria w losowej kolejności, po kilka minut</string>
+    <string name="ambient_style_too_heavy">Sceneria %1$s jest za ciężka dla tego telewizora, więc pokazywane są Obrazy</string>
+    <string name="ambient_style_not_drawn">Nie udało się narysować scenerii %1$s, więc pokazywane są Obrazy</string>
+    <string name="ambient_preview_title">Zobacz na pełnym ekranie</string>
+    <string name="ambient_preview_subtitle">Dowolny przycisk wraca tutaj</string>
+    <string name="ambient_footnote_pictures">Obrazy pochodzą z ekranu głównego, a abstrakcyjne scenerie są rysowane na telewizorze; nic nie jest pobierane.</string>
+    <string name="ambient_footnote_when">To telewizor decyduje, kiedy włącza się wygaszacz. Aby to zmienić, w ustawieniach telewizora otwórz System, potem Wygaszacz ekranu.</string>
+    <string name="ambient_after_title">Włącza się po</string>
+    <string name="ambient_after_subtitle">Jak długo telewizor czeka bezczynnie, zanim pokaże wygaszacz</string>
+    <string name="ambient_after_needs_power">Zmiana wymaga Konfiguracji zaawansowanej. OK ją otwiera.</string>
+    <plurals name="ambient_after_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">A tévé újraindítása</string>
+    <string name="restart_tv_confirm">Igen, a tévé újraindítása</string>
+    <string name="restart_tv_subtitle">Leállítja, majd újra elindítja</string>
+    <string name="restart_tv_needs_power_setup">Haladó beállítás kell hozzá. Az OK megnyitja.</string>
+    <string name="restart_tv_restarting">Újraindítás…</string>
+    <string name="restart_tv_did_not_restart">A tévé nem indult újra. Próbáld az Újraindítás lehetőséget a tévé saját beállításaiban.</string>
+    <string name="restart_lounge_title">A Lounge újraindítása</string>
+    <string name="restart_lounge_subtitle">Bezárja és újra megnyitja a Lounge-ot, ha valami nem úgy néz ki, ahogy kellene</string>
+</resources>

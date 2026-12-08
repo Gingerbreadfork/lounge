@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_buttons_service_name">Lounge kumanda tuşları</string>
+    <string name="remote_buttons_service_summary">Kumandadaki bir tuşun başka bir şey açmasını sağlar</string>
+    <string name="remote_buttons_service_about">Lounge, kumandada hangi tuşlara basıldığını öğrenir; böylece seçtiğiniz bir tuş bir uygulamayı, bir girişi veya Lounge\'un ana ekranını açabilir. Ekrandaki hiçbir şeyi okumaz.</string>
+
+    <string name="remote_buttons_title">Kumanda tuşları</string>
+    <string name="remote_buttons_subtitle">Bir tuşa yeni bir görev verin, örneğin bir uygulama açmak</string>
+    <plurals name="remote_buttons_changed">
+        <item quantity="one">%1$d değişti</item>
+        <item quantity="other">%1$d değişti</item>
+    </plurals>
+    <string name="remote_buttons_about">Bir tuş, asıl görevi yerine bir uygulamayı, bir girişi veya Lounge\'un ana ekranını açabilir.</string>
+    <string name="remote_buttons_press">Değiştirilecek tuşa basın</string>
+    <string name="remote_buttons_press_about">Oklar, OK, Geri, Ana ekran, ses ve güç dışındaki her tuş; bunlar görevlerini korur.</string>
+    <string name="remote_buttons_press_say">Kumandada değiştirmek istediğiniz tuşa basın.</string>
+    <string name="remote_buttons_kept_by_tv">Bir tuş az önce kendi uygulamasını açtıysa TV o tuşu kendine ayırır ve Lounge onu değiştiremez.</string>
+    <string name="remote_buttons_changed_group">Değiştirilen tuşlar</string>
+    <string name="remote_buttons_access">Tuş basışları</string>
+    <string name="remote_buttons_access_about">Android bunu “Erişilebilirlik” altında tutar. Lounge yalnızca hangi tuşlara basıldığını öğrenir, ekrandaki hiçbir şeyi görmez.</string>
+    <string name="remote_buttons_access_about_power">OK, bunu Gelişmiş kurulumla açar. Lounge yalnızca hangi tuşlara basıldığını öğrenir, ekrandaki hiçbir şeyi görmez.</string>
+    <string name="remote_buttons_access_on_about">OK bunu kapatır. Her tuş yeniden kendi görevini yapar ve değişiklikler burada saklanır.</string>
+    <string name="remote_buttons_access_hint">Lounge kumanda tuşları listenin sonundadır. Açın, sonra Geri tuşuna basın.</string>
+    <string name="remote_buttons_access_no_screen">Bu TV\'de bunun için bir ekran yok. Gelişmiş kurulum bunu açabilir.</string>
+    <string name="remote_buttons_access_failed">Gelişmiş kurulum bunu açamadı. TV ayarlarında “Erişilebilirlik” bölümüne bakın.</string>
+    <string name="remote_buttons_access_off">Tuşlar yeniden kendi görevlerini yapıyor</string>
+    <string name="remote_buttons_access_warning">Android, böyle bir hizmetin klavyede yazılanları görebileceği konusunda uyaracak. Bunu, tuş basışlarını öğrenen her hizmet için söyler.</string>
+    <string name="remote_buttons_access_only">Lounge yalnızca basılan tuşun değiştirdiğiniz bir tuş olup olmadığına bakar ve hiçbir kayıt tutmaz. Bu sayfanın dışında, yalnızca değiştirilmiş bir tuş varken basışları öğrenir.</string>
+    <string name="remote_buttons_off_word">Değiştirdiğiniz kumanda tuşları şimdilik eski görevlerini yapıyor, çünkü Android “Tuş basışları” erişimini kapattı. Ayarlar\'da “Kumanda tuşları” altından yeniden izin verin.</string>
+
+    <string name="remote_buttons_job_about">Bu tuşun ne açacağını seçin. Başka bir tuşu değiştirmek için ona basın.</string>
+    <string name="remote_buttons_job_own">Asıl görevi</string>
+    <string name="remote_buttons_job_own_about">Lounge bu tuşa dokunmaz</string>
+
+    <string name="remote_buttons_name_play_pause">Oynat/Duraklat</string>
+    <string name="remote_buttons_name_play">Oynat</string>
+    <string name="remote_buttons_name_pause">Duraklat</string>
+    <string name="remote_buttons_name_stop">Durdur</string>
+    <string name="remote_buttons_name_next">Sonraki</string>
+    <string name="remote_buttons_name_previous">Önceki</string>
+    <string name="remote_buttons_name_rewind">Geri sar</string>
+    <string name="remote_buttons_name_fast_forward">İleri sar</string>
+    <string name="remote_buttons_name_record">Kaydet</string>
+    <string name="remote_buttons_name_red">Kırmızı</string>
+    <string name="remote_buttons_name_green">Yeşil</string>
+    <string name="remote_buttons_name_yellow">Sarı</string>
+    <string name="remote_buttons_name_blue">Mavi</string>
+    <string name="remote_buttons_name_guide">Rehber</string>
+    <string name="remote_buttons_name_info">Bilgi</string>
+    <string name="remote_buttons_name_menu">Menü</string>
+    <string name="remote_buttons_name_settings">Ayarlar</string>
+    <string name="remote_buttons_name_input">Giriş</string>
+    <string name="remote_buttons_name_channel_up">Kanal yukarı</string>
+    <string name="remote_buttons_name_channel_down">Kanal aşağı</string>
+    <string name="remote_buttons_name_search">Ara</string>
+    <string name="remote_buttons_name_assistant">Asistan</string>
+    <string name="remote_buttons_name_subtitles">Altyazı</string>
+    <string name="remote_buttons_name_app">Uygulama tuşu %1$d</string>
+    <string name="remote_buttons_name_number">Tuş %1$d</string>
+    <string name="remote_buttons_job_ask_about">Lounge\'u öne getirir ve sorunuzu dinler</string>
+    <string name="remote_buttons_job_tell">Evinize bildir</string>
+    <string name="remote_buttons_job_tell_about">Tuşa basıldığı evinize bildirilir; böylece orada bir lamba yakılabilir veya bir sahne çalıştırılabilir</string>
+</resources>

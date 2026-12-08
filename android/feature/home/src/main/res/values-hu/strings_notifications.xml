@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d értesítés</item>
+        <item quantity="other">%1$d értesítés</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d értesítés, %2$s</item>
+        <item quantity="other">%1$d értesítés, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d új</item>
+        <item quantity="other">%1$d új</item>
+    </plurals>
+
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Az imént</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">%1$d perce</item>
+        <item quantity="other">%1$d perce</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">%1$d órája</item>
+        <item quantity="other">%1$d órája</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">%1$d napja</item>
+        <item quantity="other">%1$d napja</item>
+    </plurals>
+
+    <string name="notifications_dismiss_all">Az összes elvetése</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d marad, amíg az alkalmazása vissza nem vonja</item>
+        <item quantity="other">%1$d marad, amíg az alkalmazásuk vissza nem vonja</item>
+    </plurals>
+    <string name="notifications_taken_back">Az alkalmazása már visszavonta, így nincs mit megnyitni.</string>
+    <string name="notifications_offered">Az alkalmazásaid értesítései most már megjelenhetnek a felső sávban. A Beállítások, Értesítések helyen kapcsolhatod be őket</string>
+    <string name="notifications_stays">Ez addig marad, amíg az alkalmazása vissza nem vonja.</string>
+
+    <string name="notifications_sent">Elküldve</string>
+    <string name="notifications_dismiss">Elvetés</string>
+    <string name="notifications_hide_app">Minden elrejtése innen: %1$s</string>
+    <string name="notifications_hide_app_subtitle">A Lounge nem jeleníti meg többé az értesítéseit</string>
+
+    <string name="notifications_settings_subtitle">Amit a tévé alkalmazásai közölni szeretnének, egy gombnyomásra a felső sávban.</string>
+    <string name="notifications_needs_access">Értesítési hozzáférés kell hozzá. Az OK kéri.</string>
+    <string name="notifications_not_allowed">Nem engedélyezett</string>
+    <string name="notifications_hidden_apps">Rejtett alkalmazások</string>
+    <string name="notifications_footnote_privacy">A Lounge csak azért olvassa az értesítéseket, hogy itt megjelenítse őket, kikapcsolt állapotban pedig egyáltalán nem. Egyet sem tárol, és egy sem hagyja el a tévét.</string>
+    <string name="notifications_footnote_left_out">A még folyamatban lévő dolgok, például egy letöltés, kimaradnak, ahogy az is, ami épp megy.</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_word_checking">Sprawdzanie…</string>
+    <string name="updates_word_available">Dostępna %1$s</string>
+    <string name="updates_word_downloading">Pobieranie…</string>
+    <string name="updates_word_ready">%1$s gotowa</string>
+    <string name="updates_word_installing">Instalowanie…</string>
+    <string name="updates_word_problem">Problem</string>
+    <string name="updates_word_up_to_date">Aktualne</string>
+    <string name="updates_word_manual">Ręcznie</string>
+    <string name="updates_title">Aktualizacje</string>
+    <string name="updates_not_checked">Jeszcze nie sprawdzano</string>
+    <string name="updates_checked_ago">Sprawdzono %1$s</string>
+    <string name="updates_checked_never">Nigdy nie sprawdzano</string>
+    <string name="updates_press_to_check">Naciśnij, aby sprawdzić teraz</string>
+    <string name="updates_check_twice">Sprawdzaj dwa razy dziennie</string>
+    <string name="updates_get">Pobierz Lounge %1$s</string>
+    <string name="updates_download">Pobierz</string>
+    <string name="updates_downloading">Pobieranie Lounge %1$s</string>
+    <string name="updates_percent">%1$d%%</string>
+    <string name="updates_install">Zainstaluj Lounge %1$s</string>
+    <string name="updates_confirm">Potwierdź</string>
+    <string name="updates_now">Teraz</string>
+    <string name="updates_installing">Instalowanie Lounge %1$s…</string>
+    <string name="updates_allow_install">Zezwól aplikacji Lounge na instalowanie aktualizacji</string>
+    <string name="updates_install_hint">OK otwiera listę Androida: włącz tam Lounge i naciśnij Wstecz</string>
+    <string name="updates_whats_new">Co nowego w %1$s</string>
+    <string name="updates_how_silent">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Aktualizacje instalują się same, gdy korzystasz z innej aplikacji, a Lounge wraca w tym samym stanie.</string>
+    <string name="updates_how_power_setup">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Konfiguracja zaawansowana instaluje aktualizacje bez pytania, gdy korzystasz z innej aplikacji.</string>
+    <string name="updates_how_confirm">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Android poprosi o potwierdzenie tej aktualizacji, a Play Protect może dodać, że nie zna tego dewelopera: wybierz Więcej szczegółów, a potem Zainstaluj mimo to. Kolejne aktualizacje zainstalują się same.</string>
+    <string name="updates_how_needs_permission">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Android nie pozwala jeszcze aplikacji Lounge instalować aplikacji. Aby na to zezwolić, w ustawieniach telewizora otwórz Aplikacje, potem Specjalny dostęp aplikacji, potem Instalowanie nieznanych aplikacji, albo połącz Konfigurację zaawansowaną.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Aktualizace není novější než tato kopie aplikace Lounge. Lounge počká na další verzi.</string>
+    <string name="release_other_version">Vydání uvádí %1$s, ale aplikace v něm uvádí %2$s. Lounge počká na další verzi.</string>
+    <string name="release_no_version">Vydání uvádí %1$s, ale aplikace v něm neuvádí nic. Lounge počká na další verzi.</string>
+</resources>

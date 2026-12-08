@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">I-restart ang TV na ito</string>
+    <string name="restart_tv_confirm">Oo, i-restart ang TV na ito</string>
+    <string name="restart_tv_subtitle">Pinapatay ito at binubuksan ulit</string>
+    <string name="restart_tv_needs_power_setup">Kailangan ng Advanced na setup. Binubuksan ito ng OK.</string>
+    <string name="restart_tv_restarting">Nire-restart…</string>
+    <string name="restart_tv_did_not_restart">Hindi nag-restart ang TV na ito. Subukan ang I-restart sa sariling mga setting ng TV.</string>
+    <string name="restart_lounge_title">I-restart ang Lounge</string>
+    <string name="restart_lounge_subtitle">Isinasara at binubuksan ulit ang Lounge, para kapag may mukhang mali</string>
+</resources>

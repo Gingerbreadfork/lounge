@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_picture_resting">Nagpapahinga. Pindutin ang OK para ituloy.</string>
+    <string name="live_picture_stopped">Huminto ang pagdating ng larawan. Sinusubukan pa rin.</string>
+    <string name="live_picture_not_arriving">Hindi dumarating ang larawan. Sinusubukan pa rin.</string>
+    <string name="live_picture_waiting">Sandali lang</string>
+</resources>

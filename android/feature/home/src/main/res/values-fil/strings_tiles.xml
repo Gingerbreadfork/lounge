@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Pindutin</string>
+    <string name="tiles_options">Mga opsyon</string>
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">live</string>
+    <string name="tiles_spoken_new">bago</string>
+    <string name="tiles_spoken_connected">nakakonekta</string>
+    <string name="tiles_spoken_pinned_stage">naka-pin sa Entablado</string>
+    <string name="tiles_spoken_pinned">naka-pin</string>
+    <string name="tiles_spoken_hidden">nakatago sa bawat hilera</string>
+    <string name="tiles_spoken_episode">Season %1$s, Episode %2$s</string>
+    <string name="tiles_badge_live">Live</string>
+    <string name="tiles_badge_new">Bago</string>
+</resources>

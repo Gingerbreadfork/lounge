@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alerts_not_over_apps">Hindi pa ito maipapakita ng Lounge sa ibabaw ng ibang app. Sa TV, buksan ang Mga Setting, pagkatapos ang Advanced na setup, at patakbuhin ang “Mga pop-up sa ibabaw ng ibang app”.</string>
+</resources>

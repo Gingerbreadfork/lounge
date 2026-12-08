@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Hapus Lounge</string>
+    <string name="remove_row_subtitle">Mengembalikan TV seperti semula, lalu meng-uninstal Lounge</string>
+    <string name="remove_title">Hapus Lounge</string>
+    <string name="remove_subtitle">Yang diubah Lounge di TV ini dikembalikan dulu, lalu Android meminta Anda mengonfirmasi uninstal.</string>
+    <string name="remove_checking">Memeriksa yang diubah Lounge</string>
+    <string name="remove_unreadable">Tidak dapat membaca setelan TV ini</string>
+    <string name="remove_unreadable_subtitle">OK memeriksa lagi</string>
+    <string name="remove_put_back_heading">Kembalikan dulu</string>
+    <string name="remove_nothing">Tidak ada yang perlu dikembalikan.</string>
+    <string name="remove_held_title">Lepaskan aplikasi yang ditahan Mode anak</string>
+    <plurals name="remove_held_detail">
+        <item quantity="other">%1$d aplikasi masih ditahan tertutup.</item>
+    </plurals>
+    <string name="remove_step_put_back">Kembalikan</string>
+    <string name="remove_step_running">Mengembalikan</string>
+    <string name="remove_step_done">Selesai</string>
+    <string name="remove_step_failed">Gagal</string>
+    <string name="remove_step_not_taken">Ini masih seperti yang ditinggalkan Lounge. Coba lagi, atau lakukan di Penyiapan lanjutan.</string>
+    <string name="remove_connect_first">Sambungkan Penyiapan lanjutan dulu</string>
+    <string name="remove_connect_first_subtitle">Hanya Penyiapan lanjutan yang dapat mengembalikannya</string>
+    <string name="remove_go">Kembalikan dan uninstal</string>
+    <string name="remove_go_confirm">Ya, kembalikan dan uninstal</string>
+    <string name="remove_working">Mengembalikan semuanya</string>
+    <string name="remove_uninstall">Uninstal Lounge</string>
+    <string name="remove_uninstall_confirm">Ya, uninstal Lounge</string>
+    <string name="remove_uninstall_anyway">Uninstal tanpa mengembalikannya</string>
+    <string name="remove_uninstall_anyway_confirm">Ya, uninstal tanpa mengembalikannya</string>
+    <string name="remove_footnote_goes">Setelan Lounge, izinnya, dan layanan Tombol remote ikut terhapus. Proses debug USB tetap aktif sampai Anda menonaktifkannya di Opsi developer.</string>
+    <string name="remove_footnote_keep">Jika Anda tetap memakai Lounge, Penyiapan lanjutan dapat menjadikannya layar utama lagi.</string>
+</resources>

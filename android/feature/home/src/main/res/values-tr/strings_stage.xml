@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">Vitrin</string>
+    <string name="stage_spoken_source">%1$s üzerinden</string>
+
+    <string name="stage_empty_category">Ana ekranınız</string>
+    <string name="stage_empty_title">Ana ekranınızı kuralım</string>
+    <string name="stage_empty_body">Birkaç hızlı adımdan sonra uygulamalarınız ve izledikleriniz burada görünür.</string>
+    <string name="stage_empty_start">Başla</string>
+    <string name="stage_indexing_title">Ana ekranınız kuruluyor</string>
+    <string name="stage_indexing_body">Bu TV\'de neler olduğuna bakılıyor.</string>
+</resources>

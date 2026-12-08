@@ -1,0 +1,64 @@
+# Lounge, nextpvr: pl
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a NextPVR server."
+msgstr "Kanały na żywo, program TV i twoje nagrania z serwera NextPVR."
+
+#: src/lib.rs
+msgid "Recordings on NextPVR"
+msgstr "Nagrania w NextPVR"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Adres serwera"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:8866"
+msgstr "Na przykład http://192.168.0.10:8866"
+
+#. a setting and its help. Settings and General are names in NextPVR's own menus.
+#: src/lib.rs
+msgid "PIN"
+msgstr "PIN"
+
+#. a setting and its help. Settings and General are names in NextPVR's own menus.
+#: src/lib.rs
+msgid "The server's PIN from Settings, General. New installs use 0000."
+msgstr "PIN serwera z „Settings”, „General”. Nowe instalacje używają 0000."
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Nagrania do pokazania"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Najnowsze."
+
+#: src/lib.rs
+msgid "NextPVR has no channels yet. Scan for channels in its settings first."
+msgstr "NextPVR nie ma jeszcze kanałów. Najpierw wyszukaj kanały w jego ustawieniach."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Ten kafelek jest nieaktualny. Odśwież wtyczkę i spróbuj ponownie."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "adres serwera"
+
+#: src/lib.rs
+msgid "NextPVR at {address} didn't start a session. Check the server, then try again."
+msgstr "NextPVR pod adresem {address} nie rozpoczął sesji. Sprawdź serwer i spróbuj ponownie."
+
+#: src/lib.rs
+msgid "NextPVR rejected the PIN. Check it in the plugin's settings."
+msgstr "NextPVR odrzucił PIN. Sprawdź go w ustawieniach wtyczki."

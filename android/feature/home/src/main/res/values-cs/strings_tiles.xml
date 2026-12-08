@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Stisknout</string>
+    <string name="tiles_options">Možnosti</string>
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">živě</string>
+    <string name="tiles_spoken_new">nové</string>
+    <string name="tiles_spoken_connected">připojeno</string>
+    <string name="tiles_spoken_pinned_stage">připnuto na Pódium</string>
+    <string name="tiles_spoken_pinned">připnuto</string>
+    <string name="tiles_spoken_hidden">skryto ve všech řadách</string>
+    <string name="tiles_spoken_episode">Série %1$s, díl %2$s</string>
+    <string name="tiles_badge_live">Živě</string>
+    <string name="tiles_badge_new">Nové</string>
+</resources>

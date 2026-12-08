@@ -1,0 +1,187 @@
+# Lounge, weather: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Weather"
+msgstr "Panahon"
+
+#: src/lib.rs
+msgid "Now and the week ahead for the town you name, with weather data by Open-Meteo.com."
+msgstr "Ngayon at ang darating na linggo para sa bayang pinangalanan mo, may weather data mula sa Open-Meteo.com."
+
+#: src/lib.rs
+msgid "Town or city"
+msgstr "Bayan o lungsod"
+
+#: src/lib.rs
+msgid "Add the region after a comma when the name is shared, as in Portland, Maine. Coordinates work too, as in 45.76, 4.84."
+msgstr "Idagdag ang rehiyon pagkatapos ng kuwit kapag may kapareho ang pangalan, gaya ng Portland, Maine. Gumagana rin ang coordinates, gaya ng 45.76, 4.84."
+
+#: src/lib.rs
+msgid "Name to show"
+msgstr "Pangalang ipapakita"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Sarili mong pangalan para sa lugar, gaya ng Bahay. Kung wala, ipinapakita ang coordinates bilang mga numero."
+
+#: src/lib.rs
+msgid "Temperatures in Fahrenheit"
+msgstr "Temperatura sa Fahrenheit"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "town or city"
+msgstr "bayan o lungsod"
+
+#: src/lib.rs
+msgid "{service} couldn't find \"{asked}\". Check the spelling, try the name in English, or put a comma before the region, as in Portland, Maine."
+msgstr "Hindi mahanap ng {service} ang “{asked}”. Tingnan ang spelling, subukan ang pangalan sa English, o lagyan ng kuwit bago ang rehiyon, gaya ng Portland, Maine."
+
+#: src/lib.rs
+msgid "Sunny"
+msgstr "Maaraw"
+
+#: src/lib.rs
+msgid "Clear"
+msgstr "Maaliwalas"
+
+#: src/lib.rs
+msgid "Mostly sunny"
+msgstr "Halos maaraw"
+
+#: src/lib.rs
+msgid "Mostly clear"
+msgstr "Halos maaliwalas"
+
+#: src/lib.rs
+msgid "Partly cloudy"
+msgstr "Bahagyang maulap"
+
+#: src/lib.rs
+msgid "Cloudy"
+msgstr "Maulap"
+
+#: src/lib.rs
+msgid "Fog"
+msgstr "Hamog"
+
+#: src/lib.rs
+msgid "Light drizzle"
+msgstr "Mahinang ambon"
+
+#: src/lib.rs
+msgid "Drizzle"
+msgstr "Ambon"
+
+#: src/lib.rs
+msgid "Freezing drizzle"
+msgstr "Nagyeyelong ambon"
+
+#: src/lib.rs
+msgid "Light rain"
+msgstr "Mahinang ulan"
+
+#: src/lib.rs
+msgid "Rain"
+msgstr "Ulan"
+
+#: src/lib.rs
+msgid "Heavy rain"
+msgstr "Malakas na ulan"
+
+#: src/lib.rs
+msgid "Freezing rain"
+msgstr "Nagyeyelong ulan"
+
+#: src/lib.rs
+msgid "Light snow"
+msgstr "Mahinang niyebe"
+
+#: src/lib.rs
+msgid "Snow"
+msgstr "Niyebe"
+
+#: src/lib.rs
+msgid "Heavy snow"
+msgstr "Malakas na niyebe"
+
+#: src/lib.rs
+msgid "Light showers"
+msgstr "Mahinang buhos ng ulan"
+
+#: src/lib.rs
+msgid "Showers"
+msgstr "Buhos ng ulan"
+
+#: src/lib.rs
+msgid "Heavy showers"
+msgstr "Malakas na buhos ng ulan"
+
+#: src/lib.rs
+msgid "Light snow showers"
+msgstr "Mahinang buhos ng niyebe"
+
+#: src/lib.rs
+msgid "Heavy snow showers"
+msgstr "Malakas na buhos ng niyebe"
+
+#: src/lib.rs
+msgid "Thunderstorm"
+msgstr "Kulog at kidlat"
+
+#: src/lib.rs
+msgid "Thunder and hail"
+msgstr "Kulog at graniso"
+
+#. {reading} is a temperature with its scale, such as 3°C.
+#: src/lib.rs
+msgid "{reading} now"
+msgstr "{reading} ngayon"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Huwebes"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Biyernes"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sabado"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Linggo"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Lunes"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Martes"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Miyerkules"
+
+#. {degrees} is a day's high, such as 5°.
+#: src/lib.rs
+msgid "{degrees} today"
+msgstr "{degrees} ngayong araw"
+
+#: src/lib.rs
+msgid "{degrees} tomorrow"
+msgstr "{degrees} bukas"
+
+#. {day} is a weekday's name, as in "6° Thursday".
+#: src/lib.rs
+msgid "{degrees} {day}"
+msgstr "{degrees} {day}"

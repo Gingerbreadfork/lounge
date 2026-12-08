@@ -1,0 +1,94 @@
+# Lounge, plugin SDK: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: core/lounge-words/src/lib.rs
+msgid "{first} and {last}"
+msgstr "{first} és {last}"
+
+#: core/lounge-words/src/lib.rs
+msgctxt "decimal mark"
+msgid "."
+msgstr ","
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Ezt a bővítmény nem tudja megnyitni."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "A bővítménynek itt nincs több megjeleníthető tartalma."
+
+#: plugins/sdk/src/lib.rs
+msgid "This plugin can't answer questions."
+msgstr "Ez a bővítmény nem tud kérdésekre válaszolni."
+
+#. {shown} is a web address and {code} a short code. "Refresh now" is the button on the plugin's page on the TV.
+#: plugins/sdk/src/lib.rs
+msgid "Sign in: on your phone open {shown} and enter {code}, then press Refresh now here."
+msgstr "Bejelentkezés: a telefonodon nyisd meg ezt a címet: {shown}, írd be a kódot: {code}, majd nyomd meg itt a „Frissítés most” gombot."
+
+#: plugins/sdk/src/lib.rs
+msgid "The request is larger than the 1 MB a plugin may send."
+msgstr "A kérés nagyobb, mint az 1 MB, amennyit egy bővítmény küldhet."
+
+#: plugins/sdk/src/lib.rs
+msgid "This needs a newer Lounge than this TV has. Update Lounge, then try again."
+msgstr "Ehhez a Lounge újabb verziója kell, mint ami ezen a tévén van. Frissítsd a Lounge-ot, majd próbáld újra."
+
+#: plugins/sdk/src/lib.rs
+msgid "The answer is larger than the 8 MB a plugin may read."
+msgstr "A válasz nagyobb, mint a 8 MB, amennyit egy bővítmény beolvashat."
+
+#: plugins/sdk/src/lib.rs
+msgid "The plugin reached the most it may fetch in one refresh, so it stopped early. It tries again in a few minutes."
+msgstr "A bővítmény elérte, amennyit egy frissítéskor letölthet, ezért korábban leállt. Néhány perc múlva újra próbálkozik."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} answered with error {status}. Check the address, then try again."
+msgstr "A szerver ({address}) {status} hibakóddal válaszolt. Ellenőrizd a címet, majd próbáld újra."
+
+#: plugins/sdk/src/lib.rs
+msgid "The guide didn't come through, so the TV is showing the last one it had. It tries again in a few minutes."
+msgstr "A műsorújság nem érkezett meg, ezért a tévé a legutóbbit mutatja. Néhány perc múlva újra próbálkozik."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer at {address}. Check the server, then try again."
+msgstr "Nem válaszolt a szolgáltatás: {service} ({address}). Ellenőrizd a szervert, majd próbáld újra."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} answered with error {status}. Check the server, then try again."
+msgstr "{service} ({address}) {status} hibakóddal válaszolt. Ellenőrizd a szervert, majd próbáld újra."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like an {service} server. Check the server address in the plugin's settings."
+msgstr "A szerver ({address}) nem úgy válaszolt, mint egy {service}-szerver. Ellenőrizd a szervercímet a bővítmény beállításaiban."
+
+#: plugins/sdk/src/lib.rs
+msgid "The server at {address} didn't answer like a {service} server. Check the server address in the plugin's settings."
+msgstr "A szerver ({address}) nem úgy válaszolt, mint egy {service}-szerver. Ellenőrizd a szervercímet a bővítmény beállításaiban."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} at {address} sent a reply this plugin can't read."
+msgstr "{service} ({address}) olyan választ küldött, amelyet ez a bővítmény nem tud beolvasni."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} didn't answer. Check the TV's internet connection, then try again."
+msgstr "Nem válaszolt a szolgáltatás: {service}. Ellenőrizd a tévé internetkapcsolatát, majd próbáld újra."
+
+#: plugins/sdk/src/lib.rs
+msgid "{service} answered with error {status}. Try again later."
+msgstr "{service} {status} hibakóddal válaszolt. Próbáld újra később."
+
+#. {label} names a setting, already translated, such as "server address". Word the sentence so the name can stand as it is, for example after a colon.
+#: plugins/sdk/src/lib.rs
+msgid "Add the {label} in the plugin's settings."
+msgstr "Add meg a bővítmény beállításaiban: {label}."

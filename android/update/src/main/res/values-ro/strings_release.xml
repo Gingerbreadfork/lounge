@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="release_no_newer">Actualizarea nu este mai nouă decât această copie a aplicației Lounge. Lounge așteaptă următoarea versiune.</string>
+    <string name="release_other_version">Versiunea publicată spune %1$s, dar aplicația din ea spune %2$s. Lounge așteaptă următoarea versiune.</string>
+    <string name="release_no_version">Versiunea publicată spune %1$s, dar aplicația din ea nu spune nimic. Lounge așteaptă următoarea versiune.</string>
+</resources>

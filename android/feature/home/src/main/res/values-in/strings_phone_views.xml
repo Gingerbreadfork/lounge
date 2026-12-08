@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_views_no_setting">TV tidak punya setelan itu.</string>
+    <string name="phone_views_no_notification">TV tidak lagi menampilkan notifikasi itu.</string>
+</resources>

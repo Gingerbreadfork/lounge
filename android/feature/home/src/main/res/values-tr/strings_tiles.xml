@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_press">Bas</string>
+    <string name="tiles_options">Seçenekler</string>
+
+    <string name="tiles_description">%1$s, %2$s</string>
+    <string name="tiles_description_state">%1$s, %2$s, %3$s</string>
+    <string name="tiles_spoken_join">%1$s, %2$s</string>
+    <string name="tiles_spoken_live">canlı</string>
+    <string name="tiles_spoken_new">yeni</string>
+    <string name="tiles_spoken_connected">bağlı</string>
+    <string name="tiles_spoken_pinned_stage">Vitrine sabitlenmiş</string>
+    <string name="tiles_spoken_pinned">sabitlenmiş</string>
+    <string name="tiles_spoken_hidden">tüm sıralardan gizlenmiş</string>
+    <string name="tiles_spoken_episode">Sezon %1$s, Bölüm %2$s</string>
+
+    <string name="tiles_badge_live">Canlı</string>
+    <string name="tiles_badge_new">Yeni</string>
+</resources>

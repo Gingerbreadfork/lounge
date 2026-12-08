@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_next">Další</string>
+    <string name="onboarding_start">Začít</string>
+    <string name="onboarding_skip">Přeskočit</string>
+    <string name="onboarding_look_title">Vítejte v aplikaci Lounge</string>
+    <string name="onboarding_look_body">Vaše televize uspořádaná podle toho, co opravdu sledujete. Nejdřív: jak má vypadat? Změnit to můžete kdykoli.</string>
+    <string name="onboarding_look_controller">Na herním ovladači A vybírá, B vrací zpět, Y otevírá možnosti dlaždice, Start hledá a Select otevírá Nastavení.</string>
+    <string name="onboarding_access_title">Co smí Lounge vidět?</string>
+    <string name="onboarding_access_body">Každá položka přidá část domovské obrazovky. Nic neopouští tuto televizi; kteroukoli můžete odmítnout.</string>
+    <string name="onboarding_access_power">Kterékoli z nich může povolit i Pokročilé nastavení v dalším kroku.</string>
+    <string name="onboarding_power_title">Udělejte z něj domovskou obrazovku</string>
+    <string name="onboarding_power_body_done">Hotovo: tlačítko Domů otevře Lounge. Pokročilé nastavení může také povolit přístupy z minulého kroku, zapínat televizi a přepínat její vstup.</string>
+    <string name="onboarding_power_body">Google TV na to nemá nastavení. Pokročilé nastavení to zvládne pomocí ladění přes USB a televize se vás jednou zeptá: zaškrtněte „Vždy povolit z tohoto počítače“ a zvolte Povolit.</string>
+    <string name="onboarding_power_connect">Připojit Pokročilé nastavení</string>
+    <string name="onboarding_power_connected">Připojeno</string>
+    <string name="onboarding_power_waiting">Čeká se na vaše povolení…</string>
+    <string name="onboarding_power_debugging_first">Nejdřív zapněte ladění přes USB</string>
+    <string name="onboarding_power_by_usb_debugging">Ladění přes USB</string>
+    <string name="onboarding_power_look_at_prompt">Podívejte se na výzvu</string>
+    <string name="onboarding_power_open_developer_options">Otevřít Pro vývojáře</string>
+    <string name="onboarding_power_connecting">Připojování…</string>
+    <string name="onboarding_power_asks_once">Televize se zeptá jednou</string>
+    <string name="onboarding_home_title">Nastavit Lounge jako domovskou obrazovku</string>
+    <string name="onboarding_home_done">Hotovo</string>
+    <string name="onboarding_home_working">Probíhá…</string>
+    <string name="onboarding_home_failed">Nepodařilo se</string>
+    <string name="onboarding_home_do">Provést</string>
+    <string name="onboarding_home_connect_first">Připojte</string>
+    <string name="onboarding_home_not_taken">Android nenastavil Lounge jako domovskou obrazovku. Zkuste to znovu, nebo v Nastavení otevřete Výchozí domovská obrazovka, kde najdete další možnosti.</string>
+    <plurals name="onboarding_power_homes_off">
+        <item quantity="one">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu ji zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
+        <item quantity="few">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu je zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
+        <item quantity="many">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu je zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
+        <item quantity="other">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu je zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
+    </plurals>
+    <string name="onboarding_power_homes_and">%1$s a %2$s</string>
+    <string name="onboarding_power_home_stays">Vlastní domovská obrazovka televize zůstane nainstalovaná, takže odesílání obsahu, tlačítko s ozubeným kolem i TV program dál fungují. Vrátíte to v Nastavení v části Pokročilé nastavení.</string>
+    <string name="onboarding_phone_title">Přidejte telefon</string>
+    <string name="onboarding_phone_body_on">Naskenujte kód fotoaparátem telefonu. Telefon se stane ovladačem a klávesnicí a místem, kde uspořádáte řady a nainstalujete pluginy.</string>
+    <string name="onboarding_phone_body_off">Zapněte Lounge v telefonu, aby se ukázal kód k naskenování. Telefon se stane ovladačem a klávesnicí a místem, kde uspořádáte řady a nainstalujete pluginy.</string>
+    <string name="onboarding_phone_footnote">Vše zůstává ve vaší domácí síti. Telefon později odeberete v Nastavení v části Lounge v telefonu.</string>
+    <string name="onboarding_phone_qr">Párovací kód</string>
+    <string name="onboarding_phone_type_code">Nebo zadejte tento kód</string>
+    <string name="onboarding_phone_at">na adrese %1$s</string>
+    <string name="onboarding_done_title">To je vše</string>
+    <string name="onboarding_done_body">Tlačítkem Domů se kdykoli vrátíte na Pódium. Podržením OK na dlaždici otevřete její nabídku, v Nastavení je to podstatné a zbytek najdete v telefonu.</string>
+    <string name="onboarding_done_reach">Nad Pódiem najdete vyhledávání a Nastavení.</string>
+    <string name="onboarding_done_reach_controls">Nad Pódiem najdete vyhledávání, Ovládání TV a Nastavení.</string>
+    <string name="onboarding_done_reach_guide">Nad Pódiem najdete vyhledávání, TV program a Nastavení.</string>
+    <string name="onboarding_done_reach_guide_controls">Nad Pódiem najdete vyhledávání, TV program, Ovládání TV a Nastavení.</string>
+    <string name="onboarding_done_back">Zpět vždy vede o úroveň výš; z řad se vrací na Pódium.</string>
+    <string name="onboarding_done_plugins">Pluginy přinesou váš mediální server, živé vysílání a světla doma. V Nastavení otevřete Pluginy.</string>
+</resources>

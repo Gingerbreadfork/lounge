@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_sheets_one_moment">Sandali lang</string>
+    <string name="plugin_sheets_not_answering">Hindi sumasagot</string>
+    <string name="plugin_sheets_no_answer">Hindi sumagot ang plugin. Subukan ulit maya-maya.</string>
+    <string name="plugin_sheets_didnt_work">Hindi gumana</string>
+    <string name="plugin_sheets_stale">Hindi sumasagot ngayon. Ito ang huli nitong sinabi.</string>
+</resources>

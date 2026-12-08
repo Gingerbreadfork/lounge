@@ -1379,11 +1379,12 @@ mod tests {
         let long = "Documentaries about the sea and its creatures";
         assert_eq!(library_title(long), "Recently added in Documentaries about… on Jellyfin");
         let tags: Vec<&str> = <Jellyfin as sdk::Plugin>::locales().iter().map(|(tag, _)| *tag).collect();
-        assert_eq!(tags.len(), 7);
+        assert_eq!(tags.len(), 14);
         for tag in tags {
             let title = sdk::words::in_language(tag, &[<Jellyfin as sdk::Plugin>::locales()], || library_title(long));
             assert!(title.chars().count() <= 60, "{tag}: {title}");
-            assert!(title.contains("Documentaries about…") && title.ends_with("Jellyfin") && !title.starts_with("Recently"), "{tag}: {title}");
+            // Turkish closes a bracket after the plugin's name.
+            assert!(title.contains("Documentaries about…") && title.trim_end_matches(')').ends_with("Jellyfin") && !title.starts_with("Recently"), "{tag}: {title}");
         }
     }
 

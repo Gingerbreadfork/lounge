@@ -1,0 +1,195 @@
+# Lounge, simkl: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Simkl is asking for a pause between requests. It tries again on the next refresh."
+msgstr "Simkl žádá o pauzu mezi požadavky. Plugin to zkusí znovu při příštím obnovení."
+
+#: src/lib.rs
+msgid "Simkl does not know this Client ID, or has paused it. Check it against your app at simkl.com/settings/developer."
+msgstr "Simkl toto Client ID nezná, nebo ho pozastavil. Porovnejte ho se svou aplikací na simkl.com/settings/developer."
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "Simkl does not accept this Client ID for signing in. Apps made before Simkl's new sign-in do not work: at simkl.com/settings/developer create an app of the type TV, devices and command line, and use its Client ID."
+msgstr "Simkl toto Client ID pro přihlášení nepřijímá. Aplikace vytvořené před novým přihlašováním Simkl nefungují: na simkl.com/settings/developer vytvořte aplikaci typu TV, devices and command line a použijte její Client ID."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/lib.rs
+msgid "Simkl no longer accepts this sign-in. Press Refresh now for a new code."
+msgstr "Simkl už toto přihlášení nepřijímá. Pro nový kód stiskněte Obnovit nyní."
+
+#: src/lib.rs
+msgid "Could not renew the Simkl sign-in. It tries again on the next refresh."
+msgstr "Přihlášení do Simkl se nepodařilo obnovit. Plugin to zkusí znovu při příštím obnovení."
+
+#: src/lib.rs
+msgid "Continue watching, up next, plan to watch and the week's new episodes from Simkl, for shows, anime and films across every service."
+msgstr "Pokračovat ve sledování, další díly, chci vidět a nové díly tohoto týdne ze Simkl, pro seriály, anime a filmy ze všech služeb."
+
+#: src/lib.rs
+msgid "Up next on Simkl"
+msgstr "Další díl – Simkl"
+
+#: src/lib.rs
+msgid "Coming up on Simkl"
+msgstr "Již brzy – Simkl"
+
+#: src/lib.rs
+msgid "Plan to watch on Simkl"
+msgstr "Chci vidět – Simkl"
+
+#: src/lib.rs
+msgid "Client ID"
+msgstr "Client ID"
+
+#. "TV, devices and command line" is a kind of app on Simkl's developer page, in Simkl's own words.
+#: src/lib.rs
+msgid "At simkl.com/settings/developer create an app of the type TV, devices and command line, any name, and copy its Client ID. Nothing else is needed; the sign-in code then appears on this page."
+msgstr "Na simkl.com/settings/developer vytvořte aplikaci typu TV, devices and command line s libovolným názvem a zkopírujte její Client ID. Nic dalšího není potřeba. Přihlašovací kód se pak objeví na této stránce."
+
+#: src/lib.rs
+msgid "Up next row"
+msgstr "Řada Další díl"
+
+#: src/lib.rs
+msgid "The next episode of each show and anime you are watching."
+msgstr "Další díl každého seriálu a anime, které sledujete."
+
+#: src/lib.rs
+msgid "Coming up row"
+msgstr "Řada Již brzy"
+
+#: src/lib.rs
+msgid "Episodes airing in the next week of the shows and anime you watch or plan to watch."
+msgstr "Díly seriálů a anime, které sledujete nebo chcete vidět, vysílané během příštího týdne."
+
+#: src/lib.rs
+msgid "Plan to watch row"
+msgstr "Řada Chci vidět"
+
+#: src/lib.rs
+msgid "Open with the TV's own search"
+msgstr "Otevírat ve vyhledávání televize"
+
+#: src/lib.rs
+msgid "On, a title opens in the TV's own search, which on Google TV lists where it streams. Off, Lounge searches your apps and plugins for it. A result of Lounge's search always opens the TV's search."
+msgstr "Zapnuto: titul se otevře ve vyhledávání televize, které na Google TV ukáže, kde se dá streamovat. Vypnuto: Lounge ho hledá ve vašich aplikacích a pluginech. Výsledek z vyhledávání v aplikaci Lounge vždy otevře vyhledávání televize."
+
+#: src/lib.rs
+msgid "Search all of Simkl"
+msgstr "Hledat v celém Simkl"
+
+#: src/lib.rs
+msgid "On, Lounge's search asks Simkl's whole catalogue, which counts against your account's daily allowance. Off, it finds titles on your Simkl lists without asking Simkl."
+msgstr "Zapnuto: vyhledávání v aplikaci Lounge se ptá celého katalogu Simkl, což se počítá do denního limitu vašeho účtu. Vypnuto: najde tituly na vašich seznamech Simkl, aniž by se ptalo Simkl."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "client ID"
+msgstr "Client ID"
+
+#: src/lib.rs
+msgid "Simkl's daily allowance for this account is used up. The rows stay as they are until it comes back."
+msgstr "Denní limit Simkl pro tento účet je vyčerpaný. Řady zůstanou, jak jsou, dokud se neobnoví."
+
+#. an anime episode by its number, among the facts under a title.
+#: src/lib.rs
+msgid "Episode {number}"
+msgstr "Díl {number}"
+
+#: src/lib.rs
+msgid "Anime"
+msgstr "Anime"
+
+#: src/lib.rs
+msgid "Film"
+msgstr "Film"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Friday"
+msgstr "Pátek"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sobota"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Neděle"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pondělí"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Úterý"
+
+#. a weekday that starts the line under a title, as in "Saturday, Episode 1101".
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Středa"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Thursday"
+msgstr "Příští čtvrtek"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Friday"
+msgstr "Příští pátek"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Saturday"
+msgstr "Příští sobota"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Sunday"
+msgstr "Příští neděle"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Monday"
+msgstr "Příští pondělí"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Tuesday"
+msgstr "Příští úterý"
+
+#. that weekday a week or more ahead, at the start of the line under a title.
+#: src/lib.rs
+msgid "Next Wednesday"
+msgstr "Příští středa"
+
+#. the day words start the line under a title, as in "Tomorrow, Honeydew, Hulu".
+#: src/lib.rs
+msgid "Today"
+msgstr "Dnes"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Zítra"
+
+#: src/lib.rs
+msgid "Yesterday"
+msgstr "Včera"

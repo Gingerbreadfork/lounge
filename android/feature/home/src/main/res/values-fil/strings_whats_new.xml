@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_title">Ano ang bago</string>
+    <string name="whats_new_row_about">Ang dinala ng bawat bersyon ng Lounge</string>
+    <string name="whats_new_unread">Bago</string>
+    <string name="whats_new_not_installed">Hindi pa naka-install</string>
+    <string name="whats_new_none">Walang kasamang tala ang bersyong ito.</string>
+    <string name="whats_new_in_english">Nakasulat sa English ang mga talang ito.</string>
+    <string name="whats_new_waiting">Naghihintay na ma-install</string>
+    <string name="whats_new_earlier">Mga naunang bersyon</string>
+</resources>

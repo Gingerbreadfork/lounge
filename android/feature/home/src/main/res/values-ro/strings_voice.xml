@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_starting">O clipă…</string>
+    <string name="voice_listening">Se ascultă…</string>
+    <string name="voice_hint">Spuneți ce căutați</string>
+    <string name="voice_not_heard">Nu s-a înțeles</string>
+    <string name="voice_not_heard_hint">Spuneți din nou, puțin mai aproape de microfon.</string>
+    <string name="voice_failed">Televizorul nu a putut asculta</string>
+    <string name="voice_failed_hint">Încercați din nou sau scrieți cu telecomanda.</string>
+    <string name="voice_ask_title">Permiteți aplicației Lounge să asculte?</string>
+    <string name="voice_ask_body">Ca să asculte aici, Lounge are nevoie de microfon. Serviciul de vorbire al televizorului ascultă și poate trimite ce spuneți producătorului său. Lounge păstrează doar cuvintele.</string>
+    <string name="voice_ask_allow">Permiteți microfonul</string>
+    <string name="voice_ask_tv">Folosiți ecranul televizorului</string>
+</resources>

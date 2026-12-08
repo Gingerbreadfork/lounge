@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_manager_next_later">Lounge akan mencoba lagi nanti.</string>
+    <string name="update_manager_next_when_asked">Coba lagi saat Anda siap.</string>
+    <string name="update_manager_next_release">Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_install_unfinished">Penginstalan tidak selesai.</string>
+    <string name="update_manager_install_not_started">Android tidak dapat memulai penginstalan.</string>
+    <string name="update_manager_install_failed">Android tidak dapat menginstal update.</string>
+    <string name="update_manager_rate_limited">GitHub membatasi pemeriksaan dari jaringan ini.</string>
+    <string name="update_manager_unexpected_answer">Jawaban GitHub tidak seperti yang diharapkan.</string>
+    <string name="update_manager_not_sent">GitHub tidak mengirim update.</string>
+    <string name="update_manager_too_large">Unduhan lebih besar dari yang disebut rilisnya, jadi Lounge menghentikannya.</string>
+    <string name="update_manager_checksum_mismatch">Unduhan tidak cocok dengan checksum-nya, jadi Lounge membuangnya.</string>
+    <string name="update_manager_changed">Update berubah setelah diperiksa, jadi Lounge membuangnya.</string>
+    <string name="update_manager_not_stored">Lounge tidak dapat menyimpan update di penyimpanan TV. Kosongkan sebagian ruang di TV.</string>
+    <string name="update_manager_not_staged">Penyiapan lanjutan tidak dapat menjangkau update di penyimpanan TV.</string>
+    <string name="update_manager_unreachable">Lounge tidak dapat menjangkau GitHub. Periksa koneksi internet TV.</string>
+    <string name="update_manager_timed_out">GitHub terlalu lama menjawab.</string>
+    <string name="update_manager_not_secure">Lounge tidak dapat terhubung ke GitHub dengan aman. Pastikan tanggal dan waktu TV sudah benar.</string>
+    <string name="update_manager_dropped">Koneksi ke GitHub terputus.</string>
+    <string name="update_manager_did_not_go_through">Update tidak berhasil.</string>
+    <string name="update_manager_power_setup_failed">Penyiapan lanjutan tidak dapat menginstal update. Coba lagi, atau izinkan Lounge menginstal aplikasi.</string>
+    <string name="update_manager_no_checksum">Rilis ini tidak punya checksum untuk memeriksa unduhan, jadi Lounge tidak akan menginstalnya.</string>
+    <string name="update_manager_unreadable">Update ini bukan aplikasi yang dapat dibaca Android. Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_not_lounge">Update ini bukan Lounge. Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_other_signer">Tanda tangan update ini berbeda dari Lounge yang terpasang. Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_gave_up">Lounge %1$s tidak terinstal di TV ini, jadi Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_install_cancelled">Penginstalan dibatalkan. Pilih Coba lagi untuk menginstalnya.</string>
+    <string name="update_manager_install_blocked">Android memblokir penginstalan. Coba lagi, atau sambungkan Penyiapan lanjutan untuk menginstalnya.</string>
+    <string name="update_manager_install_no_space">Ruang penyimpanan tidak cukup untuk update ini. Kosongkan sebagian ruang di TV, lalu coba lagi.</string>
+    <string name="update_manager_install_incompatible">Update ini tidak berfungsi di TV ini. Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_install_refused">Android tidak mau menginstal update ini di TV ini. Lounge menunggu rilis berikutnya.</string>
+    <string name="update_manager_install_hint">Cari Lounge di daftar Android dan aktifkan, lalu tekan Kembali.</string>
+    <string name="update_manager_no_install_screen">TV ini tidak punya layar untuk itu. Di setelan TV, buka Aplikasi, lalu Akses khusus aplikasi, lalu Instal aplikasi tak dikenal, atau sambungkan Penyiapan lanjutan.</string>
+</resources>
