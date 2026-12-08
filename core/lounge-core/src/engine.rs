@@ -1525,7 +1525,11 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
                 DeepLink::None
             };
             let on_phone = here && matches!(&link, DeepLink::Control(c) if phone_shows(c));
-            if link == DeepLink::None || on_phone {
+            if matches!(&link, DeepLink::LaunchApp { .. } | DeepLink::ViewUri(_) | DeepLink::ViewOrLaunch { .. } | DeepLink::Play { .. }) {
+                // Another app comes up, where what the plugin shows may change, so the plugin is
+                // refreshed on the way back. A row of its sheet counts as its tile does.
+                *inner.opened_plugin.lock() = Some(plugin.clone());
+            } else if link == DeepLink::None || on_phone {
                 // Nothing was opened on the TV, so there is nothing to come back from.
                 let mut opened = inner.opened_plugin.lock();
                 if opened.as_deref() == Some(plugin.as_str()) {

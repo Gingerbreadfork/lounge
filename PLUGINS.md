@@ -229,6 +229,10 @@ Presses in quick succession bring one refresh. So a tile that says "Off" says "O
 second after it is pressed, with no code for it in the plugin: let `refresh` read the state and
 `resolve` change it.
 
+When a press opens another app, the TV refreshes the plugin once the person is back on the home,
+since what the plugin shows may have changed there. A tile's press and a sheet row's both count;
+Lounge 0.9.9 and older do this for a tile's press alone.
+
 A sign-in that ends in a browser needs no code. `host::callback()` gives the address of a page
 on the TV, such as `http://192.168.0.20:8787/signin/tv.example.mine/Hq3…`, for the service to
 send the person's phone back to; it is there while the phone companion is on, so say so when it

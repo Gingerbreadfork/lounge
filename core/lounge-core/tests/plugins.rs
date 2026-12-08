@@ -642,6 +642,48 @@ fn lamp(core: &Core) -> Option<lounge_core::Tile> {
     lamp_row(core)?.tiles.into_iter().find(|t| t.id == format!("plugin:{LAMP_ID}:lamp"))
 }
 
+#[test]
+fn a_sheet_row_that_opens_an_app_brings_a_refresh_on_the_way_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let id = "tv.lounge.testvpn";
+    let manifest = format!(r#"{{"id":"{id}","name":"Tunnel","version":"1","kinds":["content"],"fetch_hosts":[],"rows":[{{"id":"r","title":"Tunnel"}}]}}"#);
+    let items = r#"[{"id":"state","title":"Not protected","row":"r","action":{"resolve":"connect"}}]"#;
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::B,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let platform = Arc::new(Recorder::default());
+    let core = Core::open(config, platform.clone()).unwrap();
+    core.install_plugin(resolving(dir.path(), &manifest, items, "[]", r#"{"ok":{"view":"tunnel://connect"}}"#).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(id.into(), true);
+    let refreshed = || core.plugin_log(id.into()).iter().filter(|line| line.contains("refreshed:")).count();
+    wait_for("the first refresh", || refreshed() == 1);
+    // Coming back to the home with nothing opened asks nothing of the plugin.
+    let away_and_back = || {
+        core.set_screen_state(false);
+        core.set_screen_state(true);
+    };
+    away_and_back();
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    assert_eq!(refreshed(), 1);
+
+    // A row of the plugin's sheet opens another app, where what the plugin shows may change.
+    core.plugin_sheet_press(id.into(), "connect".into()).unwrap();
+    assert_eq!(platform.calls.lock().as_slice(), ["view tunnel://connect"]);
+    away_and_back();
+    wait_for("the refresh on the way back", || refreshed() == 2);
+    // Once is enough: the next return brings none.
+    away_and_back();
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    assert_eq!(refreshed(), 2);
+}
+
 fn refreshes(core: &Core) -> usize {
     core.plugin_log(LAMP_ID.into()).iter().filter(|line| line.contains("refreshed:")).count()
 }
