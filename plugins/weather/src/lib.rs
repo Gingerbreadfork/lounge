@@ -55,6 +55,15 @@ impl sdk::Plugin for Weather {
                     default: None,
                     ..Default::default()
                 },
+                SettingSpec {
+                    key: "shown_as".into(),
+                    label: t!("Name to show"),
+                    kind: SettingKind::Text,
+                    required: false,
+                    help: Some(t!("Your own name for the place, as in Home. Without one, coordinates are shown as numbers.")),
+                    default: None,
+                    ..Default::default()
+                },
                 SettingSpec { key: "fahrenheit".into(), label: t!("Temperatures in Fahrenheit"), kind: SettingKind::Toggle, required: false, help: None, default: Some("false".into()), ..Default::default() },
             ],
             homepage: Some("https://open-meteo.com".into()),
@@ -81,7 +90,7 @@ impl sdk::Plugin for Weather {
         let url = forecast_url(&place, fahrenheit);
         match get_json::<Forecast>(&url) {
             Ok(forecast) => {
-                let items = tiles(&forecast, &place, fahrenheit, &Moment::fresh(&forecast, ctx.now_ms));
+                let items = tiles(&forecast, &place.called(shown_as()), fahrenheit, &Moment::fresh(&forecast, ctx.now_ms));
                 if !items.iter().any(|item| item.id.starts_with("day:")) {
                     sdk::warn!("the forecast held no day with a temperature");
                     return Err(sdk::unreadable(SERVICE, &url));
@@ -108,7 +117,7 @@ fn kept_forecast(asked: &str, place: Option<Place>, fahrenheit: bool, now_ms: i6
     let Some(kept) = kept.filter(|k| k.asked == asked && k.fahrenheit == fahrenheit) else { return Err(why) };
     let Some(place) = place.or(kept.place) else { return Err(why) };
     let age = now_ms - kept.fetched_ms;
-    let items = tiles(&kept.forecast, &place, fahrenheit, &Moment::later(&kept.forecast, now_ms, age));
+    let items = tiles(&kept.forecast, &place.called(shown_as()), fahrenheit, &Moment::later(&kept.forecast, now_ms, age));
     sdk::warn!("{why}");
     if !items.iter().any(|item| item.id.starts_with("day:")) {
         // Every day of it has passed, so the row is put away and the next failure shows.
@@ -161,6 +170,16 @@ impl Place {
             None => format!("{:.2}, {:.2}", self.latitude, self.longitude),
         }
     }
+
+    /// The place as the row shows it, under the name the person gave it when there is one.
+    fn called(&self, name: Option<String>) -> Place {
+        Place { town: name.or_else(|| self.town.clone()), ..self.clone() }
+    }
+}
+
+/// The name the person chose for the place. One left empty is none.
+fn shown_as() -> Option<String> {
+    host::setting("shown_as").map(|name| name.trim().to_string()).filter(|name| !name.is_empty())
 }
 
 #[derive(Deserialize, Default)]
@@ -785,6 +804,10 @@ mod tests {
         // Coordinates typed in have no town, so the tile shows them to the kilometre.
         let typed = Place { asked: "-37.813611, 144.963056".into(), town: None, region: None, latitude: -37.813_611, longitude: 144.963_056 };
         assert_eq!(lines(&[place_tile(&typed)]), [("place", "-37.81, 144.96", "")]);
+        // A name of the person's own stands for the coordinates, or for the town over its region.
+        assert_eq!(lines(&[place_tile(&typed.called(Some("Home".into())))]), [("place", "Home", "")]);
+        assert_eq!(lines(&[place_tile(&berlin().called(Some("Home".into())))]), [("place", "Home", "State of Berlin, Germany")]);
+        assert_eq!(typed.called(None), typed);
     }
 
     #[test]
@@ -930,6 +953,48 @@ mod tests {
         // A kept forecast for another town is not shown.
         tv.set("place", "Paris").fail("GET", &format!("{GEOCODING}?name=Paris&count=1&language=en&format=json"), "no network");
         assert!(at(THAT_EVENING_MS + 3_600_000).is_err());
+    }
+
+    #[test]
+    fn coordinates_go_under_the_name_given_them() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        let typed = Place { asked: "52.33, 7.21".into(), town: None, region: None, latitude: 52.33, longitude: 7.21 };
+        let url = forecast_url(&typed, false);
+        tv.at(THAT_EVENING_MS).set("place", "52.33, 7.21").answer(&url, BERLIN).answer(&url, BERLIN).answer(&url, BERLIN).fail("GET", &url, "no network");
+        let at = |ms: i64| <Weather as sdk::Plugin>::refresh(&RefreshContext { now_ms: ms, ..Default::default() });
+        assert_eq!(lines(&at(THAT_EVENING_MS).unwrap())[0], ("place", "52.33, 7.21", ""));
+        tv.set("shown_as", " Schüttorf ");
+        assert_eq!(lines(&at(THAT_EVENING_MS).unwrap())[0], ("place", "Schüttorf", ""));
+        // A name of nothing but spaces is no name.
+        tv.set("shown_as", "  ");
+        assert_eq!(lines(&at(THAT_EVENING_MS).unwrap())[0], ("place", "52.33, 7.21", ""));
+        // The kept forecast takes the name as it is now, and only the forecast is asked for.
+        tv.set("shown_as", "Home");
+        assert_eq!(lines(&at(THAT_EVENING_MS + 3_600_000).unwrap())[0], ("place", "Home", ""));
+        assert!(tv.requests().iter().all(|request| request.url == url));
+    }
+
+    #[test]
+    fn a_name_given_to_a_town_is_for_the_row_alone() {
+        let tv = sdk::testing::Host::of::<Weather>();
+        let found = r#"{"results":[{"id":2950159,"name":"Berlin","latitude":52.52437,"longitude":13.41053,"feature_code":"PPLC","population":3426354,"country":"Germany","admin1":"State of Berlin"}]}"#;
+        let english = format!("{GEOCODING}?name=Berlin&count=1&language=en&format=json");
+        tv.at(THAT_EVENING_MS).set("place", "Berlin").set("shown_as", "Home");
+        tv.answer(&english, found).fail("GET", &english, "no network");
+        tv.answer(&forecast_url(&berlin(), false), BERLIN).fail("GET", &forecast_url(&berlin(), false), "no network");
+        let at = |ms: i64| <Weather as sdk::Plugin>::refresh(&RefreshContext { now_ms: ms, ..Default::default() });
+        assert_eq!(lines(&at(THAT_EVENING_MS).unwrap())[0], ("place", "Home", "State of Berlin, Germany"));
+        // The log and the forecast kept still name the town.
+        assert!(tv.logs().iter().any(|line| line.ends_with("in Berlin, State of Berlin, Germany")), "{:?}", tv.logs());
+        let kept: Kept = serde_json::from_slice(&tv.kept(FORECAST_KEY).unwrap()).unwrap();
+        assert_eq!(kept.place, Some(berlin()));
+        // The kept forecast goes under the name too, with the town looked up before or not.
+        assert_eq!(lines(&at(THAT_EVENING_MS + 3_600_000).unwrap())[0], ("place", "Home", "State of Berlin, Germany"));
+        let in_german = sdk::words::in_language("de", &[<Weather as sdk::Plugin>::locales()], || at(THAT_EVENING_MS + 3_600_000)).unwrap();
+        assert_eq!(lines(&in_german)[0], ("place", "Home", "State of Berlin, Germany"));
+        // With the name taken away the town is back.
+        tv.set("shown_as", "");
+        assert_eq!(lines(&at(THAT_EVENING_MS + 3_600_000).unwrap())[0], ("place", "Berlin", "State of Berlin, Germany"));
     }
 
     #[test]

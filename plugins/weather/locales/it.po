@@ -23,6 +23,14 @@ msgid "Add the region after a comma when the name is shared, as in Portland, Mai
 msgstr "Se più località hanno lo stesso nome, aggiungi la regione dopo una virgola, come in Portland, Maine. Vanno bene anche le coordinate, come 45.76, 4.84."
 
 #: src/lib.rs
+msgid "Name to show"
+msgstr "Nome da mostrare"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Un nome tuo per il luogo, come Casa. Senza nome, le coordinate appaiono come numeri."
+
+#: src/lib.rs
 msgid "Temperatures in Fahrenheit"
 msgstr "Temperature in Fahrenheit"
 

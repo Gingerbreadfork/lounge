@@ -23,6 +23,14 @@ msgid "Add the region after a comma when the name is shared, as in Portland, Mai
 msgstr "Zet de regio achter een komma als meer plaatsen zo heten, zoals Portland, Maine. Coördinaten werken ook, zoals 45.76, 4.84."
 
 #: src/lib.rs
+msgid "Name to show"
+msgstr "Weergavenaam"
+
+#: src/lib.rs
+msgid "Your own name for the place, as in Home. Without one, coordinates are shown as numbers."
+msgstr "Je eigen naam voor de plek, zoals Thuis. Zonder naam worden coördinaten als getallen getoond."
+
+#: src/lib.rs
 msgid "Temperatures in Fahrenheit"
 msgstr "Temperaturen in Fahrenheit"
 
