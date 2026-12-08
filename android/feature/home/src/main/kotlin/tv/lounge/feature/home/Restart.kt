@@ -83,7 +83,11 @@ internal fun RestartTvRow(connected: Boolean, sending: Boolean, failure: String?
             failure != null -> stringResource(R.string.power_control_didnt_work)
             else -> null
         },
-        accent = if (sending) colors.houselight else colors.ember,
+        accent = when {
+            sending -> colors.houselight
+            failure != null -> colors.ember
+            else -> colors.dust
+        },
         modifier = Modifier.onFocusChanged { if (!it.isFocused) asking = false },
         onClick = {
             when {
