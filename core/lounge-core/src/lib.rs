@@ -1305,18 +1305,21 @@ impl Core {
         self.count();
         engine::wait_for_graph(&self.inner);
         let state = self.inner.state.lock();
-        state
+        let mut channels: Vec<ChannelInfo> = state
             .graph
             .preview_channels()
             .into_iter()
             .map(|(id, name, items)| ChannelInfo {
                 id,
-                name: if name.is_empty() { engine::channel_named(id) } else { name },
+                name: engine::channel_title(&state.graph, id, &name, &items),
                 package: items.first().and_then(|it| it.owner.clone()).unwrap_or_default(),
                 enabled: state.graph.layout.enabled_channels.contains(&id),
                 programmes: items.len() as u32,
             })
-            .collect()
+            .collect();
+        // In the order of the names as they now read.
+        channels.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()).then(a.id.cmp(&b.id)));
+        channels
     }
 
     pub fn command(&self, command: LayoutCommand) {

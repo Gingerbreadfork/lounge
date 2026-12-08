@@ -21,4 +21,5 @@
         <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="rows_sheet_footnote">Uma linha sem conteúdo fica fora do ecrã até ter algo para mostrar.</string>
+    <string name="rows_sheet_footnote_channels">As linhas que as apps publicam ativam-se nas Definições, em Canais das apps.</string>
 </resources>

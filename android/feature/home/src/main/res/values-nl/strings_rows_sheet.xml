@@ -20,4 +20,5 @@
         <item quantity="other">%1$d titels</item>
     </plurals>
     <string name="rows_sheet_footnote">Een lege rij verschijnt pas op het scherm als er iets te tonen is.</string>
+    <string name="rows_sheet_footnote_channels">Rijen die apps aanbieden zet je aan in Instellingen, onder Kanalen van apps.</string>
 </resources>

@@ -252,7 +252,7 @@ fun RowsSheet(
             }
         }
     }
-    SheetFootnote(stringResource(R.string.rows_sheet_footnote))
+    SheetFootnote(stringResource(R.string.rows_sheet_footnote), stringResource(R.string.rows_sheet_footnote_channels))
     // The list can arrive after the sheet's own request for focus has given up.
     LaunchedEffect(rows != null) { if (!rows.isNullOrEmpty()) firstFocus.requestWhenReady() }
 }

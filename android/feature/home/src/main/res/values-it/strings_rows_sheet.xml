@@ -21,4 +21,5 @@
         <item quantity="other">%1$d titoli</item>
     </plurals>
     <string name="rows_sheet_footnote">Una riga vuota resta fuori dallo schermo finché non ha qualcosa da mostrare.</string>
+    <string name="rows_sheet_footnote_channels">Le righe pubblicate dalle app si attivano nelle Impostazioni, in Canali delle app.</string>
 </resources>

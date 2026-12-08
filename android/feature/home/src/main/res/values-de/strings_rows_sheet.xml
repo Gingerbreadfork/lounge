@@ -20,4 +20,5 @@
         <item quantity="other">%1$d Titel</item>
     </plurals>
     <string name="rows_sheet_footnote">Eine leere Reihe erscheint erst auf dem Bildschirm, wenn sie etwas zu zeigen hat.</string>
+    <string name="rows_sheet_footnote_channels">Reihen, die Apps bereitstellen, schaltest du in den Einstellungen unter Kanäle aus Apps ein.</string>
 </resources>

@@ -21,4 +21,5 @@
         <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="rows_sheet_footnote">Uma fileira sem nada fica fora da tela até ter algo para mostrar.</string>
+    <string name="rows_sheet_footnote_channels">As fileiras que os apps publicam são ativadas nas Configurações, em Canais de apps.</string>
 </resources>

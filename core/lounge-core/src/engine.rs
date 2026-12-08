@@ -152,6 +152,30 @@ pub(crate) fn channel_named(id: i64) -> String {
     t!("Channel {number}", number = id)
 }
 
+/// Whether `name` has `app` in it as words of its own, in any case: "7PLUS: Featured" says
+/// 7plus, and "Curated talks" does not say TED.
+fn says(name: &str, app: &str) -> bool {
+    let (name, app) = (name.to_lowercase(), app.to_lowercase());
+    name.match_indices(&app).any(|(at, found)| {
+        let (before, after) = (name[..at].chars().next_back(), name[at + found.len()..].chars().next());
+        !before.is_some_and(char::is_alphanumeric) && !after.is_some_and(char::is_alphanumeric)
+    })
+}
+
+/// A preview channel's title wherever it is named: its own name after its app's, since an app
+/// names its channels as if no other app had any. A name that already says the app stands alone.
+pub(crate) fn channel_title(graph: &Graph, id: i64, name: &str, items: &[&Item]) -> String {
+    let name = if name.trim().is_empty() { channel_named(id) } else { name.trim().to_string() };
+    let app = items.first().and_then(|it| it.owner.as_deref()).and_then(|pkg| graph.get(&format!("app:{pkg}"))).map(|app| app.title.trim());
+    match app {
+        Some(app) if !app.is_empty() && !says(&name, app) => {
+            // Translators: {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+            t!("{app}: {channel}", app = app, channel = name)
+        }
+        _ => name,
+    }
+}
+
 /// Every row the home could show, in order, with what each holds, for the row editors on the
 /// TV and the phone. Rows with nothing in them are listed too: the editor is where you learn why
 /// a row is not on the screen.
@@ -183,8 +207,7 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
             } else if let Some(cid) = id.strip_prefix("channel:") {
                 let cid: i64 = cid.parse().unwrap_or(0);
                 let found = previews.iter().find(|(id, _, _)| *id == cid);
-                let (name, n) = found.map(|(_, name, items)| (name.clone(), items.len())).unwrap_or_default();
-                let title = if name.is_empty() { channel_named(cid) } else { name };
+                let (title, n) = found.map_or_else(|| (channel_named(cid), 0), |(_, name, items)| (channel_title(graph, cid, name, items), items.len()));
                 (title, n, if n == 0 { t!("Nothing yet") } else { tn!(n, "{n} programme", "{n} programmes") })
             } else {
                 let title = match id.as_str() {
@@ -585,7 +608,7 @@ fn channel_row(graph: &Graph, index: &BuildIndex, channel_id: i64) -> Option<Row
     let kind = if portrait { TileKind::Poster } else { TileKind::Landscape };
     Some(Row {
         id: format!("channel:{id}"),
-        title: if name.is_empty() { channel_named(id) } else { name },
+        title: channel_title(graph, id, &name, &items),
         kind,
         size: RowSize::M,
         badge: None,
@@ -1578,6 +1601,44 @@ mod tests {
         it.owner = Some(app.into());
         it.last_used_ms = Some(now_ms() - ago);
         it
+    }
+
+    /// A programme `app` put in its preview channel `channel`, which it calls `name`.
+    fn preview(id: &str, app: &str, channel: i64, name: &str) -> Item {
+        let mut it = Item::content(id, ItemKind::Program, "tvprovider", id, DeepLink::ViewUri(format!("app://{id}")));
+        it.owner = Some(app.into());
+        it.channel_id = Some(channel);
+        it.channel_name = Some(name.into());
+        it
+    }
+
+    #[test]
+    fn a_channel_is_named_with_the_app_it_comes_from() {
+        let mut g = Graph::default();
+        g.replace_source("apps", vec![Item::app("org.smarttube.stable", "Main", "SmartTube"), Item::app("tv.seven", "Main", "7plus"), Item::app("com.ted", "Main", "TED")]);
+        g.replace_source(
+            "tvprovider",
+            vec![
+                preview("preview:1", "org.smarttube.stable", 1, "Recommended"),
+                preview("preview:2", "tv.seven", 2, "7PLUS: Featured Shows"),
+                preview("preview:3", "tv.gone", 3, "Trending"),
+                preview("preview:4", "org.smarttube.stable", 4, " "),
+                // A name only says its app in words of their own.
+                preview("preview:5", "com.ted", 5, "Curated talks"),
+                preview("preview:6", "com.ted", 6, "New on TED"),
+            ],
+        );
+        g.layout.enabled_channels.extend(1..=6);
+        let s = state(g, Vec::new());
+        let named = ["SmartTube: Recommended", "7PLUS: Featured Shows", "Trending", "SmartTube: Channel 4", "TED: Curated talks", "New on TED"];
+        // The same name heads the row on the home and lists it in the row editor.
+        let snap = build(&s, &config(), 0);
+        let infos = row_infos(&s, &config());
+        for (id, name) in (1..=6).zip(named) {
+            let row = format!("channel:{id}");
+            assert_eq!(snap.rows.iter().find(|r| r.id == row).map(|r| r.title.as_str()), Some(name));
+            assert_eq!(infos.iter().find(|r| r.id == row).map(|r| r.title.as_str()), Some(name));
+        }
     }
 
     #[test]

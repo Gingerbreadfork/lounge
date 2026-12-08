@@ -414,6 +414,11 @@ msgstr[1] "{n} app"
 msgid "Channel {number}"
 msgstr "Canale {number}"
 
+#. {app} is an app's name and {channel} a row that app publishes, as in "SmartTube: Recommended".
+#: lounge-core/src/engine.rs
+msgid "{app}: {channel}"
+msgstr "{app}: {channel}"
+
 #. {plugin} is a plugin's name. Its row has nothing in it yet.
 #: lounge-core/src/engine.rs
 msgid "{plugin}, nothing yet"

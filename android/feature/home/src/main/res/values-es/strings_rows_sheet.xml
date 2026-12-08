@@ -21,4 +21,5 @@
         <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="rows_sheet_footnote">Una fila sin nada dentro no aparece en pantalla hasta que tenga algo que mostrar.</string>
+    <string name="rows_sheet_footnote_channels">Las filas que publican las apps se activan en Ajustes, en Canales de apps.</string>
 </resources>

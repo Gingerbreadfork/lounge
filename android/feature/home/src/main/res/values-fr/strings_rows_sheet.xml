@@ -21,4 +21,5 @@
         <item quantity="other">%1$d titres</item>
     </plurals>
     <string name="rows_sheet_footnote">Une rangée vide reste hors de l’écran tant qu’elle n’a rien à montrer.</string>
+    <string name="rows_sheet_footnote_channels">Les rangées publiées par les applis s’activent dans les Paramètres, sous Chaînes des applis.</string>
 </resources>

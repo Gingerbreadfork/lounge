@@ -27,4 +27,5 @@
         <item quantity="other">%1$d titles</item>
     </plurals>
     <string name="rows_sheet_footnote">A row with nothing in it stays off the screen until it has something to show.</string>
+    <string name="rows_sheet_footnote_channels">Rows that apps publish are turned on in Settings, under Channels from apps.</string>
 </resources>

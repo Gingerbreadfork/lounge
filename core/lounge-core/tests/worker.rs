@@ -428,6 +428,27 @@ fn on_channel_five(id: &str, kind: ProgramKind, start_ms: Option<i64>, end_ms: O
 }
 
 #[test]
+fn channels_from_apps_are_listed_under_their_apps_names() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_apps(vec![AppRecord { label: "SmartTube".into(), ..app("tube.app") }, AppRecord { label: "ABC iview".into(), ..app("abc.app") }]);
+    let preview = |id: &str, package: &str, channel: i64, name: &str| ProgramRecord {
+        package: package.into(),
+        channel_id: Some(channel),
+        channel_name: Some(name.into()),
+        ..on_channel_five(id, ProgramKind::Preview, None, None)
+    };
+    core.ingest_programs(vec![
+        preview("preview:1", "tube.app", 1, "Subscriptions"),
+        preview("preview:2", "abc.app", 2, "This Week's Most Watched"),
+        preview("preview:3", "tube.app", 3, "History"),
+    ]);
+    wait_for("the channels", || core.available_channels().len() == 3);
+    let listed: Vec<(i64, String)> = core.available_channels().into_iter().map(|c| (c.id, c.name)).collect();
+    assert_eq!(listed, [(2, "ABC iview: This Week's Most Watched".to_string()), (3, "SmartTube: History".to_string()), (1, "SmartTube: Subscriptions".to_string())]);
+}
+
+#[test]
 fn the_clock_alone_does_not_rewrite_the_stored_home() {
     let dir = tempfile::tempdir().unwrap();
     let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
