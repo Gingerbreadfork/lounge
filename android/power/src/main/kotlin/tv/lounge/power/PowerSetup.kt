@@ -321,6 +321,12 @@ class PowerSetup(private val context: Context) {
     val tvPower: PowerAction get() = action("cec_tv_power", R.string.power_setup_tv_power_title, R.string.power_setup_tv_power_detail, "input keyevent KEYCODE_TV_POWER")
     val everythingOff: PowerAction get() = action("sleep", R.string.power_setup_sleep_title, R.string.power_setup_sleep_detail, "input keyevent KEYCODE_SLEEP")
 
+    /**
+     * Shuts the system down in order and starts it again. The command waits for the TV to go down
+     * and the connection goes with it, so it is left running and this only says it was started.
+     */
+    val restart: PowerAction get() = action("restart", R.string.power_setup_restart_title, R.string.power_setup_restart_detail, RESTART_COMMAND)
+
     /** Turns everything off after a while, as Everything off does when pressed. */
     val sleepTimer: SleepTimer by lazy { SleepTimer(context) { run(everythingOff) } }
     val systemAudioOn: PowerAction get() = action("cec_sam_on", R.string.power_setup_soundbar_title, R.string.power_setup_soundbar_detail, "cmd hdmi_control setsystemaudiomode on")
@@ -549,6 +555,9 @@ class PowerSetup(private val context: Context) {
         fun didntTake(applied: Boolean?, last: PowerResult): Boolean = applied == false && last.ok && last.took == false
 
         /** Suspends or restores each package in turn. One that Android refuses does not stop the rest. */
+        // The hang-up that ends the connection is ignored before the restart is started, in a session of its own.
+        const val RESTART_COMMAND = "trap '' HUP PIPE TERM; setsid sh -c 'sleep 1; svc power reboot' </dev/null >/dev/null 2>&1 &"
+
         fun holdCommand(packages: List<String>, held: Boolean, userId: Int): String =
             packages.joinToString("; ") { "pm ${if (held) "suspend" else "unsuspend"} --user $userId ${shellQuote(it)} >/dev/null 2>&1" } + "; true"
 

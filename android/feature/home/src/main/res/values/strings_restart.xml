@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Restarting, in Settings: the TV under This TV, and Lounge itself under About and updates. -->
+    <string name="restart_tv_title">Restart this TV</string>
+    <string name="restart_tv_confirm">Yes, restart this TV</string>
+    <string name="restart_tv_subtitle">Shuts it down and starts it again</string>
+    <string name="restart_tv_needs_power_setup">Needs Power Setup. OK opens it.</string>
+    <string name="restart_tv_restarting">Restarting…</string>
+    <string name="restart_tv_did_not_restart">This TV didn\'t restart. Try Restart in the TV\'s own settings.</string>
+    <string name="restart_lounge_title">Restart Lounge</string>
+    <string name="restart_lounge_subtitle">Closes Lounge and opens it again, for when something looks wrong</string>
+</resources>

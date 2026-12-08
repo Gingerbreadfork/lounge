@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Diesen Fernseher neu starten</string>
+    <string name="restart_tv_confirm">Ja, diesen Fernseher neu starten</string>
+    <string name="restart_tv_subtitle">Fährt ihn herunter und startet ihn wieder</string>
+    <string name="restart_tv_needs_power_setup">Dafür ist die Erweiterte Einrichtung nötig. OK öffnet sie.</string>
+    <string name="restart_tv_restarting">Startet neu…</string>
+    <string name="restart_tv_did_not_restart">Der Fernseher hat nicht neu gestartet. Versuche den Neustart in den Einstellungen des Fernsehers.</string>
+    <string name="restart_lounge_title">Lounge neu starten</string>
+    <string name="restart_lounge_subtitle">Schließt Lounge und öffnet es wieder, wenn etwas nicht stimmt</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Riavvia questa TV</string>
+    <string name="restart_tv_confirm">Sì, riavvia questa TV</string>
+    <string name="restart_tv_subtitle">La spegne e la riaccende</string>
+    <string name="restart_tv_needs_power_setup">Serve la Configurazione avanzata. OK la apre.</string>
+    <string name="restart_tv_restarting">Riavvio…</string>
+    <string name="restart_tv_did_not_restart">La TV non si è riavviata. Prova Riavvia nelle impostazioni della TV.</string>
+    <string name="restart_lounge_title">Riavvia Lounge</string>
+    <string name="restart_lounge_subtitle">Chiude Lounge e lo riapre, per quando qualcosa non va</string>
+</resources>

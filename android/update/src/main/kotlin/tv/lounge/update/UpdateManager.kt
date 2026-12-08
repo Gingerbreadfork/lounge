@@ -1091,8 +1091,8 @@ class UpdatedReceiver : BroadcastReceiver() {
     }
 }
 
-/** What opens Lounge again after an update: the home screen when Lounge is the home app, otherwise its own entry. */
-internal fun reopenIntent(context: Context): Intent? {
+/** What opens Lounge again: the home screen when Lounge is the home app, otherwise its own entry. */
+fun reopenIntent(context: Context): Intent? {
     val pm = context.packageManager
     val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
     val isHome = pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName

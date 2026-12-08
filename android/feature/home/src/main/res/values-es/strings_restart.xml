@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Reiniciar esta TV</string>
+    <string name="restart_tv_confirm">Sí, reiniciar esta TV</string>
+    <string name="restart_tv_subtitle">La apaga y la vuelve a encender</string>
+    <string name="restart_tv_needs_power_setup">Hace falta la Configuración avanzada. OK la abre.</string>
+    <string name="restart_tv_restarting">Reiniciando…</string>
+    <string name="restart_tv_did_not_restart">La TV no se reinició. Prueba Reiniciar en los ajustes propios de la TV.</string>
+    <string name="restart_lounge_title">Reiniciar Lounge</string>
+    <string name="restart_lounge_subtitle">Cierra Lounge y lo abre de nuevo, para cuando algo se ve mal</string>
+</resources>

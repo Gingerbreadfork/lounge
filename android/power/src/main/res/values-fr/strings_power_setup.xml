@@ -43,6 +43,8 @@
     <string name="power_setup_tv_power_detail">Allume ou éteint la TV.</string>
     <string name="power_setup_sleep_title">Tout éteindre</string>
     <string name="power_setup_sleep_detail">Se met en veille, et la TV s’éteint avec.</string>
+    <string name="power_setup_restart_title">Redémarrer cette TV</string>
+    <string name="power_setup_restart_detail">Éteint la TV et la rallume.</string>
     <string name="power_setup_soundbar_title">Son sur la barre de son</string>
     <string name="power_setup_soundbar_detail">Diffuse le son sur la barre de son ou l’ampli.</string>
     <string name="power_setup_tv_sound_title">Son sur la TV</string>

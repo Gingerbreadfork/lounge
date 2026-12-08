@@ -893,6 +893,7 @@ fun QuickSettingsSheet(
                         onClick = { runCatching { context.startActivity(screen) } },
                     )
                 }
+                RestartTvRow()
             }
             SettingsSection.Lounge -> {
                 SheetRow(
@@ -939,6 +940,7 @@ fun QuickSettingsSheet(
                         }
                     }
                 }
+                RestartLoungeRow()
                 RemoveSettingsRow(focusFor(Overlay.Remove))
             }
         }

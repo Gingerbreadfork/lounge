@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Deze tv opnieuw opstarten</string>
+    <string name="restart_tv_confirm">Ja, deze tv opnieuw opstarten</string>
+    <string name="restart_tv_subtitle">Sluit hem af en start hem weer op</string>
+    <string name="restart_tv_needs_power_setup">Hiervoor is Geavanceerde configuratie nodig. OK opent die.</string>
+    <string name="restart_tv_restarting">Start opnieuw op…</string>
+    <string name="restart_tv_did_not_restart">De tv is niet opnieuw opgestart. Probeer Opnieuw opstarten in de instellingen van de tv.</string>
+    <string name="restart_lounge_title">Lounge opnieuw starten</string>
+    <string name="restart_lounge_subtitle">Sluit Lounge en opent het weer, voor als er iets niet klopt</string>
+</resources>

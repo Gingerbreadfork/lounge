@@ -43,6 +43,8 @@
     <string name="power_setup_tv_power_detail">Schaltet den Fernseher ein oder aus.</string>
     <string name="power_setup_sleep_title">Alles aus</string>
     <string name="power_setup_sleep_detail">Geht in den Ruhezustand, und der Fernseher schaltet sich mit aus.</string>
+    <string name="power_setup_restart_title">Diesen Fernseher neu starten</string>
+    <string name="power_setup_restart_detail">Fährt den Fernseher herunter und startet ihn wieder.</string>
     <string name="power_setup_soundbar_title">Ton über die Soundbar</string>
     <string name="power_setup_soundbar_detail">Spielt den Ton über die Soundbar oder den Receiver.</string>
     <string name="power_setup_tv_sound_title">Ton über den Fernseher</string>

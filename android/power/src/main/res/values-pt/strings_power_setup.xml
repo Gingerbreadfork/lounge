@@ -43,6 +43,8 @@
     <string name="power_setup_tv_power_detail">Liga ou desliga a TV.</string>
     <string name="power_setup_sleep_title">Desligar tudo</string>
     <string name="power_setup_sleep_detail">Entra em suspensão, e a TV desliga junto.</string>
+    <string name="power_setup_restart_title">Reiniciar esta TV</string>
+    <string name="power_setup_restart_detail">Desliga a TV e liga de novo.</string>
     <string name="power_setup_soundbar_title">Som pela soundbar</string>
     <string name="power_setup_soundbar_detail">Reproduz o som pela soundbar ou pelo receiver.</string>
     <string name="power_setup_tv_sound_title">Som pela TV</string>

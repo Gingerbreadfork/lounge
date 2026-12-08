@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Redémarrer cette TV</string>
+    <string name="restart_tv_confirm">Oui, redémarrer cette TV</string>
+    <string name="restart_tv_subtitle">L’éteint et la rallume</string>
+    <string name="restart_tv_needs_power_setup">Il faut la Configuration avancée. OK l’ouvre.</string>
+    <string name="restart_tv_restarting">Redémarrage…</string>
+    <string name="restart_tv_did_not_restart">La TV n’a pas redémarré. Essayez Redémarrer dans les paramètres de la TV.</string>
+    <string name="restart_lounge_title">Redémarrer Lounge</string>
+    <string name="restart_lounge_subtitle">Ferme Lounge et le rouvre, quand quelque chose s’affiche mal</string>
+</resources>

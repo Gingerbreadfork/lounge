@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restart_tv_title">Reiniciar esta TV</string>
+    <string name="restart_tv_confirm">Sim, reiniciar esta TV</string>
+    <string name="restart_tv_subtitle">Desliga e liga de novo</string>
+    <string name="restart_tv_needs_power_setup">É preciso a Configuração avançada. OK abre.</string>
+    <string name="restart_tv_restarting">Reiniciando…</string>
+    <string name="restart_tv_did_not_restart">A TV não reiniciou. Tente Reiniciar nas configurações da TV.</string>
+    <string name="restart_lounge_title">Reiniciar o Lounge</string>
+    <string name="restart_lounge_subtitle">Fecha o Lounge e abre de novo, para quando algo parece errado</string>
+</resources>

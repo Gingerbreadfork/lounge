@@ -1640,6 +1640,7 @@ private fun SheetContent(
                 LocalWhatsNewRow provides notes,
                 LocalOpenKids provides { open(Overlay.Kids) },
                 LocalOpenRemove provides { open(Overlay.Remove) },
+                LocalRestarts provides Restarts(power) { open(Overlay.PowerSetup) },
             ) {
                 QuickSettingsSheet(
                     prefs = prefs,

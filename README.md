@@ -204,7 +204,8 @@ hide the clock, and set how long OK is held before a tile's options open. On a f
 year the sofa in the top bar dresses for the day, with a pumpkin on Halloween, a Santa hat at
 Christmas and fireworks at New Year among them, and Look has a switch for that too. Settings, Look,
 Screensaver has Starts after, which sets how long the TV waits before the screensaver starts and
-needs Power Setup.
+needs Power Setup. This TV has Restart this TV, which asks once more and also needs Power Setup,
+and About and updates has Restart Lounge for when something on screen looks wrong.
 
 **Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,
 once they are on, Ask AI or an automation in your home instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button

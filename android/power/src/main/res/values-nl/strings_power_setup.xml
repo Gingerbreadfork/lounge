@@ -43,6 +43,8 @@
     <string name="power_setup_tv_power_detail">Zet de tv aan of uit.</string>
     <string name="power_setup_sleep_title">Alles uit</string>
     <string name="power_setup_sleep_detail">Gaat in slaapstand, en de tv gaat mee uit.</string>
+    <string name="power_setup_restart_title">Deze tv opnieuw opstarten</string>
+    <string name="power_setup_restart_detail">Sluit de tv af en start hem weer op.</string>
     <string name="power_setup_soundbar_title">Geluid via de soundbar</string>
     <string name="power_setup_soundbar_detail">Speelt het geluid af via de soundbar of receiver.</string>
     <string name="power_setup_tv_sound_title">Geluid via de tv</string>

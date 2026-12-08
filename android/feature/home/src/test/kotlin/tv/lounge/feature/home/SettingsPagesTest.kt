@@ -130,7 +130,7 @@ class SettingsPagesTest {
     @Test
     fun theAboutPageHoldsLoungeItself() {
         show(SettingsSection.Lounge)
-        shows("Updates", "About Lounge", "Support Lounge", "Run the setup steps again", "Diagnostics")
+        shows("Updates", "About Lounge", "Support Lounge", "Run the setup steps again", "Diagnostics", "Restart Lounge", "Remove Lounge")
     }
 
     @Test
