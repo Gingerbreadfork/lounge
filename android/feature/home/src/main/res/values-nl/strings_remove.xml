@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Lounge verwijderen</string>
+    <string name="remove_row_subtitle">Zet de tv terug zoals hij was en verwijdert dan Lounge</string>
+    <string name="remove_title">Lounge verwijderen</string>
+    <string name="remove_subtitle">Eerst wordt teruggezet wat Lounge op deze tv heeft veranderd. Daarna vraagt Android je het verwijderen te bevestigen.</string>
+    <string name="remove_checking">Kijken wat Lounge heeft veranderd</string>
+    <string name="remove_unreadable">De instellingen van deze tv konden niet worden gelezen</string>
+    <string name="remove_unreadable_subtitle">OK kijkt opnieuw</string>
+    <string name="remove_put_back_heading">Eerst terugzetten</string>
+    <string name="remove_nothing">Hier hoeft niets te worden teruggezet.</string>
+    <string name="remove_held_title">Apps vrijgeven die de kindermodus vasthoudt</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d app wordt nog vastgehouden.</item>
+        <item quantity="other">%1$d apps worden nog vastgehouden.</item>
+    </plurals>
+    <string name="remove_step_put_back">Terugzetten</string>
+    <string name="remove_step_running">Bezig met terugzetten</string>
+    <string name="remove_step_done">Klaar</string>
+    <string name="remove_step_failed">Niet gelukt</string>
+    <string name="remove_step_not_taken">Dit staat nog zoals Lounge het achterliet. Probeer het opnieuw of doe het in Geavanceerde configuratie.</string>
+    <string name="remove_connect_first">Eerst Geavanceerde configuratie verbinden</string>
+    <string name="remove_connect_first_subtitle">Alleen Geavanceerde configuratie kan dit terugzetten</string>
+    <string name="remove_go">Terugzetten en verwijderen</string>
+    <string name="remove_go_confirm">Ja, terugzetten en verwijderen</string>
+    <string name="remove_working">Bezig met terugzetten</string>
+    <string name="remove_uninstall">Lounge verwijderen</string>
+    <string name="remove_uninstall_confirm">Ja, Lounge verwijderen</string>
+    <string name="remove_uninstall_anyway">Verwijderen zonder terug te zetten</string>
+    <string name="remove_uninstall_anyway_confirm">Ja, verwijderen zonder terug te zetten</string>
+    <string name="remove_footnote_goes">De instellingen van Lounge, de rechten en de service voor Knoppen op de afstandsbediening gaan mee. USB-foutopsporing blijft aan tot je het uitzet in Ontwikkelaarsopties.</string>
+    <string name="remove_footnote_keep">Houd je Lounge toch, dan kan Geavanceerde configuratie het weer het startscherm maken.</string>
+</resources>

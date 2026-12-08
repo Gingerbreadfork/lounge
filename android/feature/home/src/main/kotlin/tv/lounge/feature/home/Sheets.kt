@@ -488,7 +488,7 @@ fun QuickSettingsSheet(
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids,
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
     )
     // Any release's notes lead back to the one row for What's new.
     val returnTo = (if (cameFrom is Overlay.WhatsNew) Overlay.WhatsNew() else cameFrom)?.takeIf { it in pages }
@@ -939,6 +939,7 @@ fun QuickSettingsSheet(
                         }
                     }
                 }
+                RemoveSettingsRow(focusFor(Overlay.Remove))
             }
         }
     }

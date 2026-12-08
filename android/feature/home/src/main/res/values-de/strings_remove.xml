@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Lounge entfernen</string>
+    <string name="remove_row_subtitle">Macht die Änderungen am Fernseher rückgängig und deinstalliert dann Lounge</string>
+    <string name="remove_title">Lounge entfernen</string>
+    <string name="remove_subtitle">Zuerst wird rückgängig gemacht, was Lounge auf diesem Fernseher geändert hat. Danach fragt Android, ob du Lounge deinstallieren willst.</string>
+    <string name="remove_checking">Prüft, was Lounge geändert hat</string>
+    <string name="remove_unreadable">Die Einstellungen des Fernsehers ließen sich nicht lesen</string>
+    <string name="remove_unreadable_subtitle">OK sieht noch einmal nach</string>
+    <string name="remove_put_back_heading">Zuerst rückgängig machen</string>
+    <string name="remove_nothing">Hier muss nichts rückgängig gemacht werden.</string>
+    <string name="remove_held_title">Die vom Kindermodus gehaltenen Apps freigeben</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d App ist noch geschlossen gehalten.</item>
+        <item quantity="other">%1$d Apps sind noch geschlossen gehalten.</item>
+    </plurals>
+    <string name="remove_step_put_back">Rückgängig machen</string>
+    <string name="remove_step_running">Wird rückgängig gemacht</string>
+    <string name="remove_step_done">Erledigt</string>
+    <string name="remove_step_failed">Hat nicht geklappt</string>
+    <string name="remove_step_not_taken">Das ist noch so, wie Lounge es eingestellt hat. Versuch es noch einmal oder mach es in der Erweiterten Einrichtung.</string>
+    <string name="remove_connect_first">Zuerst die Erweiterte Einrichtung verbinden</string>
+    <string name="remove_connect_first_subtitle">Nur die Erweiterte Einrichtung kann das rückgängig machen</string>
+    <string name="remove_go">Rückgängig machen und deinstallieren</string>
+    <string name="remove_go_confirm">Ja, rückgängig machen und deinstallieren</string>
+    <string name="remove_working">Wird rückgängig gemacht</string>
+    <string name="remove_uninstall">Lounge deinstallieren</string>
+    <string name="remove_uninstall_confirm">Ja, Lounge deinstallieren</string>
+    <string name="remove_uninstall_anyway">Deinstallieren, ohne das rückgängig zu machen</string>
+    <string name="remove_uninstall_anyway_confirm">Ja, deinstallieren, ohne das rückgängig zu machen</string>
+    <string name="remove_footnote_goes">Die Einstellungen von Lounge, seine Berechtigungen und der Dienst für Fernbedienungstasten verschwinden mit der App. USB-Debugging bleibt an, bis du es in den Entwickleroptionen ausschaltest.</string>
+    <string name="remove_footnote_keep">Wenn du Lounge doch behältst, kann die Erweiterte Einrichtung es wieder zum Startbildschirm machen.</string>
+</resources>

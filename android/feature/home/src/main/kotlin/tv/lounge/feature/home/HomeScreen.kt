@@ -1496,7 +1496,7 @@ private data class TopInsetShape(val top: Float) : androidx.compose.ui.graphics.
 private fun Overlay.isSheet(): Boolean = when (this) {
     Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
-    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew, Overlay.Kids, Overlay.KidsApps,
+    Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew, Overlay.Kids, Overlay.KidsApps, Overlay.Remove,
     is Overlay.AppGroups, is Overlay.AppName, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,
     -> true
     else -> false
@@ -1639,6 +1639,7 @@ private fun SheetContent(
                 LocalAskRow provides AskRow(askOn) { open(Overlay.AskAi) },
                 LocalWhatsNewRow provides notes,
                 LocalOpenKids provides { open(Overlay.Kids) },
+                LocalOpenRemove provides { open(Overlay.Remove) },
             ) {
                 QuickSettingsSheet(
                     prefs = prefs,
@@ -1855,6 +1856,13 @@ private fun SheetContent(
             onPreview = { open(Overlay.AmbientPreview) },
             firstFocus = first,
             fromPreview = cameFrom == Overlay.AmbientPreview,
+        )
+        Overlay.Remove -> RemoveSheet(
+            power = power,
+            prefs = prefs,
+            onPowerSetup = { open(Overlay.PowerSetup) },
+            onHomeChanged = onHomeChanged,
+            firstFocus = first,
         )
         Overlay.PowerSetup -> PowerSetupSheet(power = power, onHomeRoleChanged = onHomeChanged, say = say, firstFocus = first)
         Overlay.TvControls -> TvControlsSheet(

@@ -497,7 +497,8 @@ adb shell cmd package set-home-activity tv.lounge.launcher/.MainActivity
 
 On Google TV the stock home and its setup app outrank any home you choose, so switch them off
 too. They stay installed, and `pm enable` with the same names brings them back; do that before
-you uninstall Lounge, or the TV is left without a home screen.
+you uninstall Lounge, or the TV is left without a home screen (see
+[Removing Lounge](#removing-lounge)).
 
 ```sh
 adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
@@ -521,6 +522,31 @@ none at all; otherwise a tile on the home screen offers it. On Google TV, Play P
 first time that it doesn't know the developer: choose More details, then Install anyway. Settings,
 Updates turns the check off if you'd rather manage updates yourself, for example with
 [Obtainium](https://github.com/ImranR98/Obtainium) pointed at this repository.
+
+### Removing Lounge
+
+A few things Lounge changes stay changed after it is gone: home screens Power Setup switched
+off, apps Kids mode holds closed, faster animations and Lounge as the screensaver. In Settings,
+About and updates, **Remove Lounge** lists the ones on this TV, puts each back through Power
+Setup, and then opens Android's own uninstall dialog. It will not uninstall while a home screen
+is still switched off or apps are still held, so the TV is never left without a home screen or
+with apps nothing can open. If Kids mode is on, turn it off first.
+
+To do the same by hand: turn Kids mode off, run each "Turn … back on" in Power Setup, and
+Normal system animations if you ran the faster ones, and put the screensaver back under
+Settings, Look, Screensaver. Then uninstall Lounge from the TV's own settings, under Apps, or
+with `adb uninstall tv.lounge.launcher`. Press Home and the TV's own home comes back; if Android
+asks which home to use, pick it and choose Always. Permissions and the Remote buttons service go
+with the app. USB debugging stays on until you turn it off in Developer options.
+
+Already uninstalled and stuck without a home screen? Turn the stock home back on over ADB, and
+let go of any app Kids mode still holds by its package name:
+
+```sh
+adb shell pm enable com.google.android.apps.tv.launcherx
+adb shell pm enable com.google.android.tungsten.setupwraith
+adb shell pm unsuspend <package>
+```
 
 ## How it's built
 

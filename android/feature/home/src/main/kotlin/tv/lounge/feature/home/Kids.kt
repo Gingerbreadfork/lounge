@@ -110,6 +110,10 @@ internal fun neverHeld(context: Context): Set<String> {
     return setOfNotNull(context.packageName, settings, keyboard, SHIZUKU) + homes
 }
 
+/** Whether Android holds [packageName] closed, as Kids mode does with Power Setup. */
+internal fun isSuspended(context: Context, packageName: String): Boolean =
+    runCatching { context.packageManager.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SUSPENDED != 0 }.getOrDefault(false)
+
 /** The apps to hold closed while Kids mode is on: all of [all] but the allowed and the never held. */
 internal fun toHold(all: List<String>, allowed: Set<String>, never: Set<String>): List<String> = all.filter { it !in allowed && it !in never }
 
@@ -130,8 +134,7 @@ class KidsLock(private val context: Context, private val power: PowerSetup, priv
         }
     }
 
-    private fun suspended(packageName: String): Boolean =
-        runCatching { context.packageManager.getApplicationInfo(packageName, 0).flags and ApplicationInfo.FLAG_SUSPENDED != 0 }.getOrDefault(false)
+    private fun suspended(packageName: String): Boolean = isSuspended(context, packageName)
 
     private suspend fun hold(allowed: List<String>, connected: Boolean) {
         if (!connected) {

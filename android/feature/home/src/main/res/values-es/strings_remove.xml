@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Quitar Lounge</string>
+    <string name="remove_row_subtitle">Deja la TV como estaba y después desinstala Lounge</string>
+    <string name="remove_title">Quitar Lounge</string>
+    <string name="remove_subtitle">Primero se deshace lo que Lounge cambió en esta TV y después Android te pide que confirmes la desinstalación.</string>
+    <string name="remove_checking">Revisando lo que cambió Lounge</string>
+    <string name="remove_unreadable">No se pudieron leer los ajustes de esta TV</string>
+    <string name="remove_unreadable_subtitle">OK vuelve a mirar</string>
+    <string name="remove_put_back_heading">Deshacer primero</string>
+    <string name="remove_nothing">Aquí no hay nada que deshacer.</string>
+    <string name="remove_held_title">Liberar las apps que retiene el modo infantil</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d app sigue retenida.</item>
+        <item quantity="many">%1$d apps siguen retenidas.</item>
+        <item quantity="other">%1$d apps siguen retenidas.</item>
+    </plurals>
+    <string name="remove_step_put_back">Deshacer</string>
+    <string name="remove_step_running">Deshaciendo</string>
+    <string name="remove_step_done">Hecho</string>
+    <string name="remove_step_failed">No funcionó</string>
+    <string name="remove_step_not_taken">Esto sigue como lo dejó Lounge. Vuelve a intentarlo o hazlo en la Configuración avanzada.</string>
+    <string name="remove_connect_first">Conecta primero la Configuración avanzada</string>
+    <string name="remove_connect_first_subtitle">Solo la Configuración avanzada puede deshacer estos cambios</string>
+    <string name="remove_go">Deshacer y desinstalar</string>
+    <string name="remove_go_confirm">Sí, deshacer y desinstalar</string>
+    <string name="remove_working">Deshaciendo los cambios</string>
+    <string name="remove_uninstall">Desinstalar Lounge</string>
+    <string name="remove_uninstall_confirm">Sí, desinstalar Lounge</string>
+    <string name="remove_uninstall_anyway">Desinstalar sin deshacer los cambios</string>
+    <string name="remove_uninstall_anyway_confirm">Sí, desinstalar sin deshacer los cambios</string>
+    <string name="remove_footnote_goes">Los ajustes de Lounge, sus permisos y el servicio de Botones del control remoto se van con la app. La depuración por USB sigue activada hasta que la desactives en Opciones para desarrolladores.</string>
+    <string name="remove_footnote_keep">Si al final te quedas con Lounge, la Configuración avanzada puede volver a hacerla la pantalla de inicio.</string>
+</resources>

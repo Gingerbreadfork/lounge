@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Supprimer Lounge</string>
+    <string name="remove_row_subtitle">Remet la TV comme avant, puis désinstalle Lounge</string>
+    <string name="remove_title">Supprimer Lounge</string>
+    <string name="remove_subtitle">Ce que Lounge a modifié sur cette TV est d’abord rétabli, puis Android vous demande de confirmer la désinstallation.</string>
+    <string name="remove_checking">Recherche de ce que Lounge a modifié</string>
+    <string name="remove_unreadable">Impossible de lire les paramètres de cette TV</string>
+    <string name="remove_unreadable_subtitle">OK vérifie à nouveau</string>
+    <string name="remove_put_back_heading">À rétablir d’abord</string>
+    <string name="remove_nothing">Il n’y a rien à rétablir ici.</string>
+    <string name="remove_held_title">Libérer les applis retenues par le mode enfants</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d appli est encore retenue.</item>
+        <item quantity="many">%1$d applis sont encore retenues.</item>
+        <item quantity="other">%1$d applis sont encore retenues.</item>
+    </plurals>
+    <string name="remove_step_put_back">Rétablir</string>
+    <string name="remove_step_running">Rétablissement</string>
+    <string name="remove_step_done">Terminé</string>
+    <string name="remove_step_failed">Échec</string>
+    <string name="remove_step_not_taken">C’est toujours tel que Lounge l’a laissé. Réessayez, ou faites-le dans la Configuration avancée.</string>
+    <string name="remove_connect_first">Connecter d’abord la Configuration avancée</string>
+    <string name="remove_connect_first_subtitle">Seule la Configuration avancée peut rétablir ces réglages</string>
+    <string name="remove_go">Rétablir et désinstaller</string>
+    <string name="remove_go_confirm">Oui, rétablir et désinstaller</string>
+    <string name="remove_working">Rétablissement en cours</string>
+    <string name="remove_uninstall">Désinstaller Lounge</string>
+    <string name="remove_uninstall_confirm">Oui, désinstaller Lounge</string>
+    <string name="remove_uninstall_anyway">Désinstaller sans rien rétablir</string>
+    <string name="remove_uninstall_anyway_confirm">Oui, désinstaller sans rien rétablir</string>
+    <string name="remove_footnote_goes">Les paramètres de Lounge, ses autorisations et le service des Touches de la télécommande partent avec lui. Le débogage USB reste activé jusqu’à ce que vous le désactiviez dans les Options pour les développeurs.</string>
+    <string name="remove_footnote_keep">Si vous gardez finalement Lounge, la Configuration avancée peut en refaire l’écran d’accueil.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Rimuovi Lounge</string>
+    <string name="remove_row_subtitle">Rimette la TV com\'era, poi disinstalla Lounge</string>
+    <string name="remove_title">Rimuovi Lounge</string>
+    <string name="remove_subtitle">Prima viene ripristinato ciò che Lounge ha cambiato su questa TV, poi Android ti chiede di confermare la disinstallazione.</string>
+    <string name="remove_checking">Controllo di ciò che Lounge ha cambiato</string>
+    <string name="remove_unreadable">Impossibile leggere le impostazioni di questa TV</string>
+    <string name="remove_unreadable_subtitle">OK controlla di nuovo</string>
+    <string name="remove_put_back_heading">Da ripristinare prima</string>
+    <string name="remove_nothing">Qui non c\'è nulla da ripristinare.</string>
+    <string name="remove_held_title">Libera le app trattenute dalla modalità bambini</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d app è ancora trattenuta.</item>
+        <item quantity="many">%1$d app sono ancora trattenute.</item>
+        <item quantity="other">%1$d app sono ancora trattenute.</item>
+    </plurals>
+    <string name="remove_step_put_back">Ripristina</string>
+    <string name="remove_step_running">Ripristino</string>
+    <string name="remove_step_done">Fatto</string>
+    <string name="remove_step_failed">Non ha funzionato</string>
+    <string name="remove_step_not_taken">È ancora come l\'ha lasciato Lounge. Riprova, o fallo in Configurazione avanzata.</string>
+    <string name="remove_connect_first">Collega prima Configurazione avanzata</string>
+    <string name="remove_connect_first_subtitle">Solo Configurazione avanzata può ripristinare queste cose</string>
+    <string name="remove_go">Ripristina e disinstalla</string>
+    <string name="remove_go_confirm">Sì, ripristina e disinstalla</string>
+    <string name="remove_working">Ripristino in corso</string>
+    <string name="remove_uninstall">Disinstalla Lounge</string>
+    <string name="remove_uninstall_confirm">Sì, disinstalla Lounge</string>
+    <string name="remove_uninstall_anyway">Disinstalla senza ripristinare</string>
+    <string name="remove_uninstall_anyway_confirm">Sì, disinstalla senza ripristinare</string>
+    <string name="remove_footnote_goes">Le impostazioni di Lounge, i suoi permessi e il servizio Tasti del telecomando se ne vanno con l\'app. Il debug USB resta attivo finché non lo disattivi in Opzioni sviluppatore.</string>
+    <string name="remove_footnote_keep">Se alla fine tieni Lounge, Configurazione avanzata può renderla di nuovo la schermata Home.</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remove_row_title">Remover o Lounge</string>
+    <string name="remove_row_subtitle">Repõe a TV como estava e depois desinstala o Lounge</string>
+    <string name="remove_title">Remover o Lounge</string>
+    <string name="remove_subtitle">Primeiro é reposto o que o Lounge alterou nesta TV. Depois o Android pede para confirmar a desinstalação.</string>
+    <string name="remove_checking">A verificar o que o Lounge alterou</string>
+    <string name="remove_unreadable">Não foi possível ler as definições desta TV</string>
+    <string name="remove_unreadable_subtitle">OK verifica novamente</string>
+    <string name="remove_put_back_heading">Repor primeiro</string>
+    <string name="remove_nothing">Não há nada a repor aqui.</string>
+    <string name="remove_held_title">Libertar as apps retidas pelo modo infantil</string>
+    <plurals name="remove_held_detail">
+        <item quantity="one">%1$d app ainda está retida.</item>
+        <item quantity="many">%1$d apps ainda estão retidas.</item>
+        <item quantity="other">%1$d apps ainda estão retidas.</item>
+    </plurals>
+    <string name="remove_step_put_back">Repor</string>
+    <string name="remove_step_running">A repor</string>
+    <string name="remove_step_done">Concluído</string>
+    <string name="remove_step_failed">Não resultou</string>
+    <string name="remove_step_not_taken">Isto continua como o Lounge deixou. Tente novamente ou faça-o na Configuração avançada.</string>
+    <string name="remove_connect_first">Ligar primeiro a Configuração avançada</string>
+    <string name="remove_connect_first_subtitle">Só a Configuração avançada pode repor isto</string>
+    <string name="remove_go">Repor e desinstalar</string>
+    <string name="remove_go_confirm">Sim, repor e desinstalar</string>
+    <string name="remove_working">A repor as alterações</string>
+    <string name="remove_uninstall">Desinstalar o Lounge</string>
+    <string name="remove_uninstall_confirm">Sim, desinstalar o Lounge</string>
+    <string name="remove_uninstall_anyway">Desinstalar sem repor</string>
+    <string name="remove_uninstall_anyway_confirm">Sim, desinstalar sem repor</string>
+    <string name="remove_footnote_goes">As definições do Lounge, as suas permissões e o serviço Botões do comando saem com ele. A depuração USB fica ativada até a desativar nas Opções de programador.</string>
+    <string name="remove_footnote_keep">Se ficar com o Lounge afinal, a Configuração avançada pode voltar a torná-lo o ecrã principal.</string>
+</resources>

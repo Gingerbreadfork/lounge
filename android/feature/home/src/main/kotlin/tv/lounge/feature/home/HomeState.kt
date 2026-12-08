@@ -79,6 +79,8 @@ sealed interface Overlay {
     data object Onboarding : Overlay
     /** What Lounge is, where its code lives and who made it. */
     data object About : Overlay
+    /** Puts back what Lounge changed on the TV, then uninstalls it. */
+    data object Remove : Overlay
     /** The ways to give to Lounge's maker. */
     data object Donate : Overlay
     /** What the version on this TV brought, or with [version] what that release did. */
