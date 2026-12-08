@@ -72,6 +72,7 @@ import tv.lounge.core.PlaybackStatus
 import tv.lounge.design.Dimens
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
+import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.R as DesignR
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEventType
@@ -423,10 +424,14 @@ private fun Modifier.unseenDot(color: Color): Modifier = this
         drawCircle(color, radius = 5.dp.toPx(), center = centre)
     }
 
+/** Whether the Now Playing bars move: only while something plays, the room is awake and nothing asks for stillness. */
+internal fun barsMove(playing: Boolean, idle: Boolean, reducedMotion: Boolean, visuals: LoungeVisuals): Boolean =
+    playing && !idle && !reducedMotion && visuals.movingBars
+
 /**
  * What is playing, as a top-bar entry: three bars that move while sound is on, the title in `meta`,
  * the artwork's light as its colour. The bars step eight times a second and hold still when the
- * room is idle.
+ * room is idle, under reduced motion and in Lite mode.
  */
 @Composable
 private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFocus, modifier: Modifier = Modifier) {
@@ -443,7 +448,7 @@ private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFoc
     val glow = animateFloatAsState(if (focused) visuals.glowAlpha else 0f, if (focused) motion.snap() else motion.settle(), label = "chipGlow")
     val phase = remember { mutableFloatStateOf(0f) }
     // Idle is read here, so the room going quiet recomposes this chip and nothing around it.
-    val animate = playing && !LoungeTheme.lightState.idle && !motion.reducedMotion
+    val animate = barsMove(playing, LoungeTheme.lightState.idle, motion.reducedMotion, visuals)
     LaunchedEffect(animate) {
         while (animate) {
             delay(125)

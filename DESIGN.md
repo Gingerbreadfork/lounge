@@ -332,9 +332,9 @@ On Tier A and B, the Stage artwork has three layers if the source provides them 
   install needs the person (a confirmation, or permission to install). Before OK hands over to
   Android's list of apps allowed to install, a toast says what to do there.
 - **Now Playing chip** (top bar, between Search and Settings): three bars in the artwork's `light`
-  that move while sound is playing (static in reduced motion), then the title in `meta`, at most
-  280 px. Selecting it opens the Now Playing card (5.4): artwork 200 × 200 on the left, app name
-  in `caption`, title in `title`, artist in `meta`, round 56 px transport buttons (previous,
+  that move while sound is playing (static in reduced motion and in Lite), then the title in
+  `meta`, at most 280 px. Selecting it opens the Now Playing card (5.4): artwork 200 × 200 on the
+  left, app name in `caption`, title in `title`, artist in `meta`, round 56 px transport buttons (previous,
   play/pause filled with the `light`, next), an "Open" secondary button and a 4 px elapsed bar
   that advances locally while playing.
 - **Notifications chip** (top bar, after Now Playing and before Settings): the bell and how many
@@ -532,6 +532,7 @@ No sound on Home, on scroll end, or on errors (the toast is enough).
 | Light field clock | 333 ms steps; sleeps after 60 s idle | 500 ms steps; sleeps after 60 s idle | Off |
 | Live background | Optional; 30 fps at half resolution, slowing to 20 fps and then a third by GPU time | Same | Off |
 | Screensaver push-in | Stepped at 4 Hz | Stepped at 2 Hz | Off |
+| Now Playing bars | Stepped at 8 Hz | Same | Still |
 | Abstract scenes | 30 fps, half the resolution, slowing to 20 fps before each step down to a sixth by frame time; fine scenes climb to full size where it holds | Same | Same; Android 13 or later |
 
 ## 13. Streamer-specific (primary device)

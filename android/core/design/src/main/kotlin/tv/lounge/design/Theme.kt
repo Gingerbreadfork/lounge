@@ -50,11 +50,13 @@ data class LoungeVisuals(
     val previews: Boolean,
     /** A Tier A TV, with room for the faster light clock, more prefetching and a smoother push-in. */
     val tierA: Boolean = false,
+    /** Whether the Now Playing bars move. Each step costs the TV a frame, which a slow one feels. */
+    val movingBars: Boolean = true,
 ) {
     companion object {
         val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, tierA = true)
         val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true)
-        val Lite = LoungeVisuals(spill = false, glowAlpha = 0.24f, parallax = false, shaderWallpaper = false, previews = false)
+        val Lite = LoungeVisuals(spill = false, glowAlpha = 0.24f, parallax = false, shaderWallpaper = false, previews = false, movingBars = false)
     }
 }
 
