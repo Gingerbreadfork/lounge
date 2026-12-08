@@ -142,11 +142,8 @@ impl sdk::Plugin for Jellyfin {
             "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
             session.user_id
         ))?;
-        let latest = |parent: &str| {
-            session.get_json::<Vec<MediaItem>>(&format!(
-                "/Users/{}/Items/Latest?{parent}Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
-                session.user_id
-            ))
+        let latest = |of: &str| {
+            session.get_json::<Vec<MediaItem>>(&format!("/Users/{}/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop", session.user_id))
         };
         let mut libraries = session.libraries();
         if libraries.len() > MAX_ROWS {
@@ -154,9 +151,12 @@ impl sdk::Plugin for Jellyfin {
             libraries.truncate(MAX_ROWS);
         }
         if libraries.len() > 1 {
+            // A library is asked as Jellyfin's own home asks it, without naming kinds: some
+            // servers answer nothing when a library of shows is asked for series.
             for (library, newest) in read_libraries(&libraries, |library| latest(&format!("ParentId={}&", url_encode(&library.id)))) {
                 items.push(Item::new_row(library.id.clone(), library_title(&library.name)).styled(RowStyle::Poster));
-                for it in newest {
+                // A mixed library may answer with photos or music too, which have no place in the row.
+                for it in newest.into_iter().filter(|it| matches!(it.kind.as_str(), "Movie" | "Series" | "Season" | "Episode")) {
                     let mut item = session.latest_item(&it);
                     item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
                     item.row = Some(library.id.clone());
@@ -164,7 +164,7 @@ impl sdk::Plugin for Jellyfin {
                 }
             }
         } else {
-            for it in latest("")? {
+            for it in latest(ALL_LIBRARIES)? {
                 let mut item = session.latest_item(&it);
                 item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
                 items.push(item);
@@ -200,6 +200,10 @@ impl sdk::Plugin for Jellyfin {
 }
 
 sdk::export_plugin!(Jellyfin);
+
+/// The newest of every library at once is asked for as films and episodes, which keeps music and
+/// photos out. A show's new episodes come back as the show, and a lone one as itself.
+const ALL_LIBRARIES: &str = "IncludeItemTypes=Movie,Episode&";
 
 /// A library row's heading, with the library's name cut short to fit.
 fn library_title(name: &str) -> String {
@@ -361,10 +365,15 @@ fn read_libraries<'a>(libraries: &'a [Library], newest_in: impl Fn(&Library) -> 
 }
 
 impl MediaItem {
+    /// Whether it is an episode or a season, which belong under their show's name.
+    fn is_part_of_a_show(&self) -> bool {
+        matches!(self.kind.as_str(), "Episode" | "Season")
+    }
+
     /// Adds what the server knows of it that no tile draws.
     fn told(&self, mut item: Item) -> Item {
-        // An episode's year is its own, not its show's, so it is left out.
-        item.year = self.year.filter(|_| self.kind != "Episode").and_then(|y| i32::try_from(y).ok());
+        // An episode's or a season's year is its own, not its show's, so it is left out.
+        item.year = self.year.filter(|_| !self.is_part_of_a_show()).and_then(|y| i32::try_from(y).ok());
         item.genres = self.genres.iter().take(sdk::FACT_GENRES).cloned().collect();
         item.summary = self.overview.as_deref().map(str::trim).filter(|o| !o.is_empty()).map(|o| o.chars().take(sdk::FACT_SUMMARY).collect());
         item
@@ -618,11 +627,15 @@ impl Session {
         format!("{}/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg", self.server)
     }
 
-    /// The item's poster, where the server says it has one. An episode of a show has its show's.
+    /// The item's poster, where the server says it has one. An episode of a show has its show's,
+    /// and so has a season with none of its own.
     fn poster(&self, it: &MediaItem) -> Option<String> {
-        match it.series_id.as_deref().filter(|_| it.kind == "Episode") {
-            Some(series) => it.series_image_tag.is_some().then(|| self.image(series, "Primary", "maxHeight=600")),
-            None => it.image_tags.contains_key("Primary").then(|| self.image(&it.id, "Primary", "maxHeight=600")),
+        let own = || it.image_tags.contains_key("Primary").then(|| self.image(&it.id, "Primary", "maxHeight=600"));
+        let shows = || it.series_id.as_deref().filter(|_| it.series_image_tag.is_some()).map(|series| self.image(series, "Primary", "maxHeight=600"));
+        match it.kind.as_str() {
+            "Episode" if it.series_id.is_some() => shows(),
+            "Season" => own().or_else(shows),
+            _ => own(),
         }
     }
 
@@ -726,14 +739,16 @@ impl Session {
     }
 
     fn latest_item(&self, it: &MediaItem) -> Item {
-        let is_episode = it.kind == "Episode";
+        let (is_episode, of_a_show) = (it.kind == "Episode", it.is_part_of_a_show());
         it.told(Item {
             id: format!("latest:{}", it.id),
             kind: ItemKind::Program,
-            title: if is_episode { it.series_name.clone().unwrap_or_else(|| it.name.clone()) } else { it.name.clone() },
-            subtitle: if is_episode { Some(it.name.clone()) } else { it.year.map(|y| y.to_string()) },
-            season: it.season.map(|n| n.to_string()),
-            episode: it.episode.map(|n| n.to_string()),
+            // An episode or a season goes under its show's name, with its own beneath.
+            title: if of_a_show { it.series_name.clone().unwrap_or_else(|| it.name.clone()) } else { it.name.clone() },
+            subtitle: if of_a_show { Some(it.name.clone()) } else { it.year.map(|y| y.to_string()) },
+            // A season's own number is where an episode's is, so only an episode gives them.
+            season: it.season.filter(|_| is_episode).map(|n| n.to_string()),
+            episode: it.episode.filter(|_| is_episode).map(|n| n.to_string()),
             duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
             added_ms: it.date_created.as_deref().and_then(parse_iso8601),
             poster: self.poster(it),
@@ -1122,8 +1137,10 @@ mod tests {
         format!(r#"{{"Id":"{id}","Name":"{name}","CollectionType":"{kind}"}}"#)
     }
 
+    /// The request for the newest in one library, as `ParentId=lm&`, or in all of them, as nothing.
     fn latest_in(parent: &str) -> String {
-        format!("{JF}/Users/u1/Items/Latest?{parent}Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
+        let of = if parent.is_empty() { ALL_LIBRARIES } else { parent };
+        format!("{JF}/Users/u1/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
     }
 
     /// A refresh against a server whose user has the libraries `views`, each holding `latest`.
@@ -1149,16 +1166,39 @@ mod tests {
             &views,
             &[
                 ("ParentId=lm&", r#"[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]"#),
-                ("ParentId=ltv&", r#"[{"Id":"s1","Name":"The Bear","Type":"Series"},{"Id":"s2","Name":"Patience","Type":"Series"}]"#),
+                // New episodes come back as their show, as their season when they share one, or one alone as itself.
+                (
+                    "ParentId=ltv&",
+                    r#"[{"Id":"s1","Name":"The Bear","Type":"Series","ChildCount":3},
+                        {"Id":"e9","Name":"Pilot","Type":"Episode","SeriesName":"Patience","SeriesId":"s2","SeriesPrimaryImageTag":"p","ParentIndexNumber":1,"IndexNumber":1},
+                        {"Id":"se4","Name":"Season 4","Type":"Season","SeriesName":"Slow Horses","SeriesId":"s3","SeriesPrimaryImageTag":"p","IndexNumber":4,"ProductionYear":2024,"ImageTags":{"Primary":"q"}},
+                        {"Id":"se2","Name":"Season 2","Type":"Season","SeriesName":"Severance","SeriesId":"s4","SeriesPrimaryImageTag":"p","IndexNumber":2},
+                        {"Id":"ph1","Name":"A holiday photo","Type":"Photo"}]"#,
+                ),
             ],
         );
         let rows: Vec<(&str, &str)> = items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| (it.id.as_str(), it.title.as_str())).collect();
         assert_eq!(rows, [("lm", "Recently added in Movies on Jellyfin"), ("ltv", "Recently added in Shows on Jellyfin")]);
         assert!(items.iter().filter(|it| it.kind == ItemKind::Row).all(|row| row.row_style == Some(RowStyle::Poster)));
         let placed: Vec<(&str, Option<&str>)> = items.iter().filter(|it| it.kind == ItemKind::Program).map(|it| (it.id.as_str(), it.row.as_deref())).collect();
-        assert_eq!(placed, [("latest:m1", Some("lm")), ("latest:s1", Some("ltv")), ("latest:s2", Some("ltv"))]);
-        // One call for each library, and none across all of them.
+        assert_eq!(placed, [("latest:m1", Some("lm")), ("latest:s1", Some("ltv")), ("latest:e9", Some("ltv")), ("latest:se4", Some("ltv")), ("latest:se2", Some("ltv"))]);
+        let episode = items.iter().find(|it| it.id == "latest:e9").unwrap();
+        assert_eq!((episode.title.as_str(), episode.subtitle.as_deref()), ("Patience", Some("Pilot")));
+        // The episode wears its show's poster.
+        assert!(episode.poster.as_deref().is_some_and(|url| url.contains("/Items/s2/Images/Primary")), "{:?}", episode.poster);
+        // A season goes under its show's name with its own poster, or its show's where it has none,
+        // and its number is not taken for an episode's.
+        let seasons: Vec<&Item> = items.iter().filter(|it| it.id.starts_with("latest:se")).collect();
+        assert_eq!(seasons.iter().map(|it| (it.title.as_str(), it.subtitle.as_deref(), it.episode.as_deref(), it.year)).collect::<Vec<_>>(), [
+            ("Slow Horses", Some("Season 4"), None, None),
+            ("Severance", Some("Season 2"), None, None),
+        ]);
+        assert!(seasons[0].poster.as_deref().is_some_and(|url| url.contains("/Items/se4/Images/Primary")), "{:?}", seasons[0].poster);
+        assert!(seasons[1].poster.as_deref().is_some_and(|url| url.contains("/Items/s4/Images/Primary")), "{:?}", seasons[1].poster);
+        // One call for each library, and none across all of them. Naming kinds would get
+        // nothing back from a library of shows, so none is named.
         assert_eq!(latest_asked(&tv), [latest_in("ParentId=lm&"), latest_in("ParentId=ltv&")]);
+        assert!(latest_asked(&tv).iter().all(|url| !url.contains("IncludeItemTypes")));
         assert_eq!(tv.requests().iter().filter(|r| r.url.ends_with("/Views")).count(), 1);
     }
 
@@ -1169,6 +1209,8 @@ mod tests {
             assert!(items.iter().all(|it| it.kind != ItemKind::Row));
             assert_eq!(items.iter().map(|it| (it.id.as_str(), it.row.as_deref())).collect::<Vec<_>>(), [("latest:m1", Some("recent"))]);
             assert_eq!(latest_asked(&tv), [latest_in("")]);
+            // Films and episodes are named, since naming series gets nothing from a server of shows alone.
+            assert!(latest_asked(&tv)[0].contains("/Items/Latest?IncludeItemTypes=Movie,Episode&Limit=20&"));
         }
         // A server that will not list the libraries is left to the one row too.
         let tv = signed_in();
