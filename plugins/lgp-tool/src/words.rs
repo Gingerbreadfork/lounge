@@ -6,7 +6,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 /// The languages `sdk::locales!()` carries when it names none.
-const LOUNGE_LANGUAGES: [&str; 7] = ["de", "es", "fr", "it", "nl", "pt-BR", "pt-PT"];
+const LOUNGE_LANGUAGES: [&str; 8] = ["de", "es", "fr", "it", "nl", "pt-BR", "pt-PT", "ru"];
 
 /// The plural rule gettext tools expect in a catalog's header, by language.
 const PLURAL_HEADERS: [(&str, &str); 17] = [
@@ -1111,7 +1111,7 @@ mod tests {
     fn the_languages_a_plugin_names_are_read_from_its_source() {
         let named = |src: &str| declared(&[("src/lib.rs".into(), src.into())]).unwrap();
         assert_eq!(named("impl sdk::Plugin for Mine {\n    sdk::locales!(\"de\", \"pt-BR\",);\n}"), Some(vec!["de".to_string(), "pt-BR".to_string()]));
-        assert_eq!(named("impl Plugin for Mine { locales!(); }").map(|tags| tags.len()), Some(7));
+        assert_eq!(named("impl Plugin for Mine { locales!(); }").map(|tags| tags.len()), Some(8));
         assert_eq!(named("// sdk::locales!(\"de\");\nimpl Plugin for Mine {}"), None);
         assert_eq!(named("impl Plugin for Mine { sdk::locales!{\"de\"} }"), Some(vec!["de".to_string()]));
         // A tag is also a file's name, so one that could name a file elsewhere is refused.

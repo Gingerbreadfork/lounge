@@ -36,6 +36,7 @@ pub(crate) const CATALOGS: lounge_words::Catalogs = &[
     ("nl", include_str!("../../locales/nl.po")),
     ("pt-BR", include_str!("../../locales/pt-BR.po")),
     ("pt-PT", include_str!("../../locales/pt-PT.po")),
+    ("ru", include_str!("../../locales/ru.po")),
 ];
 
 /// The store's key for the language its rows and plugin items were written in.

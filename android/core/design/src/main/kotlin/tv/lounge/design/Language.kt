@@ -27,6 +27,7 @@ object Language {
         Shipped("nl", "Nederlands"),
         Shipped("pt-BR", "Português (Brasil)"),
         Shipped("pt-PT", "Português (Portugal)"),
+        Shipped("ru", "Русский"),
     )
 
     /** The tag the person chose, or null while Lounge follows the TV. */

@@ -1061,7 +1061,7 @@ mod tests {
         drop(tv);
 
         // A heading keeps to its length in every language whatever the library is called, and an id to its letters.
-        for lang in ["en", "de", "es", "fr", "it", "nl", "pt-BR", "pt-PT"] {
+        for lang in ["en", "de", "es", "fr", "it", "nl", "pt-BR", "pt-PT", "ru"] {
             let heading = sdk::words::in_language(lang, &[<Plex as sdk::Plugin>::locales()], || library_title(&"Extraordinarily long library name ".repeat(3)));
             assert!(heading.chars().count() <= 60 && heading.contains('…'), "{lang}: {heading}");
         }

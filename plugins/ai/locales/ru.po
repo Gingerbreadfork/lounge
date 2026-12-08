@@ -1,0 +1,132 @@
+# Lounge, ai: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "AI model"
+msgstr "Модель ИИ"
+
+#: src/lib.rs
+msgid "Answers Ask AI with a model you choose, on your network or online. It works with any server that speaks the OpenAI chat API, such as Ollama, LM Studio, OpenRouter or OpenAI."
+msgstr "Отвечает на «Спросить ИИ» выбранной вами моделью, в вашей сети или в интернете. Работает с любым сервером, понимающим чат-API OpenAI: Ollama, LM Studio, OpenRouter или OpenAI."
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.20:11434 for Ollama at home, or https://api.openai.com for OpenAI."
+msgstr "Например, http://192.168.0.20:11434 для Ollama дома или https://api.openai.com для OpenAI."
+
+#: src/lib.rs
+msgid "API key"
+msgstr "API-ключ"
+
+#: src/lib.rs
+msgid "Leave it empty for a server that asks for none. It is easiest pasted from the phone companion."
+msgstr "Оставьте пустым для сервера, которому ключ не нужен. Удобнее всего вставить его через Lounge на телефоне."
+
+#: src/lib.rs
+msgid "Model"
+msgstr "Модель"
+
+#: src/lib.rs
+msgid "The model's name as the server lists it. Leave it empty to use the first one listed."
+msgstr "Название модели, как его показывает сервер. Если пусто — используется первая из списка."
+
+#: src/lib.rs
+msgid "This plugin has nothing more to show here."
+msgstr "Этому плагину больше нечего здесь показать."
+
+#: src/lib.rs
+msgid "Answers come from {model}"
+msgstr "Отвечает {model}"
+
+#: src/lib.rs
+msgid "The plugin's settings name {model}, so that is the one used. Clear the name there to choose from this list."
+msgstr "В настройках плагина указана {model}, поэтому используется она. Очистите название там, чтобы выбрать из этого списка."
+
+#: src/lib.rs
+msgid "This plugin can't open that."
+msgstr "Этот плагин не умеет это открывать."
+
+#: src/lib.rs
+msgid "The server lists no models."
+msgstr "Сервер не показывает ни одной модели."
+
+#: src/lib.rs
+msgid "{model} answered in {seconds} seconds."
+msgstr "{model} ответила за {seconds} с."
+
+#: src/lib.rs
+msgid "On this server"
+msgstr "На этом сервере"
+
+#: src/lib.rs
+msgid "In use"
+msgstr "Используется"
+
+#: src/lib.rs
+msgid "Check it"
+msgstr "Проверить"
+
+#: src/lib.rs
+msgid "Ask a test question"
+msgstr "Задать пробный вопрос"
+
+#: src/lib.rs
+msgid "The model {model} can't use the tools Ask AI needs. Choose another model in the plugin's settings."
+msgstr "Модель {model} не умеет пользоваться инструментами, нужными «Спросить ИИ». Выберите другую модель в настройках плагина."
+
+#: src/lib.rs
+msgid "The server at {address} has no chat API, so the address in the plugin's settings may be wrong."
+msgstr "У сервера {address} нет чат-API, возможно, адрес в настройках плагина неверен."
+
+#: src/lib.rs
+msgid "The server at {address} has no model called {model}. Check the model's name in the plugin's settings."
+msgstr "На сервере {address} нет модели {model}. Проверьте название модели в настройках плагина."
+
+#: src/lib.rs
+msgid "The server at {address} wouldn't take a question for {model}. Try another model in the plugin's settings."
+msgstr "Сервер {address} не принял вопрос для {model}. Попробуйте другую модель в настройках плагина."
+
+#: src/lib.rs
+msgid "The AI model at {address} sent an answer this plugin can't read."
+msgstr "Модель ИИ на {address} прислала ответ, который этот плагин не может прочитать."
+
+#: src/lib.rs
+msgid "The AI model answered with nothing. Ask again in other words."
+msgstr "Модель ИИ ответила пустотой. Спросите другими словами."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#: src/lib.rs
+msgid "The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment."
+msgstr "Сервер модели ИИ {address} слишком долго отвечал. Возможно, он ещё загружает модель. Повторите через минуту."
+
+#: src/lib.rs
+msgid "The AI model's server didn't answer at {address}. Check that it is running, then try again."
+msgstr "Сервер модели ИИ не ответил по адресу {address}. Проверьте, что он запущен, и повторите."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} didn't accept the API key. Check it in the plugin's settings."
+msgstr "Сервер модели ИИ {address} не принял API-ключ. Проверьте его в настройках плагина."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} is taking no more questions for now. Try again in a while."
+msgstr "Сервер модели ИИ {address} пока не принимает вопросы. Повторите позже."
+
+#: src/lib.rs
+msgid "The AI model's server at {address} answered with error {status}. Check the server, then try again."
+msgstr "Сервер модели ИИ {address} ответил ошибкой {status}. Проверьте сервер и повторите."
+
+#: src/lib.rs
+msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
+msgstr "Сервер {address} не показывает ни одной модели. Укажите название модели в настройках плагина."

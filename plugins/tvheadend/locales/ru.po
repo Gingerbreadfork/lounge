@@ -1,0 +1,137 @@
+# Lounge, tvheadend: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Live channels, the guide and your recordings from a Tvheadend server."
+msgstr "Эфирные каналы, телегид и ваши записи с сервера Tvheadend."
+
+#: src/lib.rs
+msgid "Recordings on Tvheadend"
+msgstr "Записи в Tvheadend"
+
+#: src/lib.rs
+msgid "Server address"
+msgstr "Адрес сервера"
+
+#: src/lib.rs
+msgid "Like http://192.168.0.10:9981"
+msgstr "Например, http://192.168.0.10:9981"
+
+#: src/lib.rs
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: src/lib.rs
+msgid "Leave both empty if the server allows anonymous access."
+msgstr "Оставьте оба поля пустыми, если сервер разрешает анонимный доступ."
+
+#: src/lib.rs
+msgid "Password"
+msgstr "Пароль"
+
+#: src/lib.rs
+msgid "Persistent auth token"
+msgstr "Постоянный токен"
+
+#. Configuration, Users, Access entries and Persistent authentication are names in Tvheadend's own menus.
+#: src/lib.rs
+msgid "Lets the TV play streams without a password. In Tvheadend go to Configuration, Users, Access entries, open your user and turn on Persistent authentication; the token appears there."
+msgstr "Позволяет телевизору воспроизводить потоки без пароля. В Tvheadend откройте Configuration → Users → Access entries, откройте своего пользователя и включите Persistent authentication — там появится токен."
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "Stream profile"
+msgstr "Профиль потока"
+
+#. a setting and its help. Configuration and Stream are menus in Tvheadend, and pass is a profile's name, kept as it is.
+#: src/lib.rs
+msgid "A profile from Configuration, Stream. The default, pass, sends the channel as it is."
+msgstr "Профиль из Configuration → Stream. По умолчанию pass — канал передаётся как есть."
+
+#: src/lib.rs
+msgid "Only channels tagged"
+msgstr "Только каналы с тегом"
+
+#: src/lib.rs
+msgid "A channel tag name such as TV. Empty means every enabled channel."
+msgstr "Название тега канала, например TV. Если пусто — все включённые каналы."
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "Recordings to show"
+msgstr "Сколько записей показывать"
+
+#. a setting that takes a number, and its help, which says which recordings are kept.
+#: src/lib.rs
+msgid "The newest ones."
+msgstr "Самые новые."
+
+#: src/lib.rs
+msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
+msgstr "В Tvheadend нет включённых каналов. Сначала сопоставьте сервисы с каналами в Tvheadend."
+
+#. {algorithm} is a technical name as the server sent it, such as SHA-256.
+#: src/lib.rs
+msgid "Tvheadend asks for Digest sign-in with {algorithm}, which the plugin cannot answer. In Tvheadend's general settings, set the digest hash type to MD5."
+msgstr "Tvheadend просит вход Digest с {algorithm}, а плагин так не умеет. В общих настройках Tvheadend выберите тип хеша digest MD5."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "server address"
+msgstr "адрес сервера"
+
+#: src/lib.rs
+msgid "Tvheadend refused this user. Check that its access entry allows the web interface."
+msgstr "Tvheadend не пускает этого пользователя. Проверьте, что его запись доступа разрешает веб-интерфейс."
+
+#: src/lib.rs
+msgid "Tvheadend wants a username and password. Enter them in the plugin's settings."
+msgstr "Tvheadend требует имя пользователя и пароль. Укажите их в настройках плагина."
+
+#: src/lib.rs
+msgid "Tvheadend refused the request without saying how to sign in. In Tvheadend's general settings, check the authentication type."
+msgstr "Tvheadend отклонил запрос, не сказав, как войти. Проверьте тип аутентификации в общих настройках Tvheadend."
+
+#: src/lib.rs
+msgid "Tvheadend rejected the username or password. Check them in the plugin's settings."
+msgstr "Tvheadend не принял имя пользователя или пароль. Проверьте их в настройках плагина."
+
+#: src/lib.rs
+msgid "Tvheadend has no channel tag called \"{name}\". Check the tag's name in the plugin's settings."
+msgstr "В Tvheadend нет тега канала «{name}». Проверьте название тега в настройках плагина."
+
+#. {when} is a phrase such as "On now" or "Starts in 20 minutes", and {channel} is a channel's name.
+#: src/lib.rs
+msgid "{when}, {channel}"
+msgstr "{when}, {channel}"
+
+#. said of a programme that is being broadcast at this moment.
+#: src/lib.rs
+msgid "On now"
+msgstr "Сейчас в эфире"
+
+#: src/lib.rs
+msgid "Starts in {n} minute"
+msgid_plural "Starts in {n} minutes"
+msgstr[0] "Через {n} минуту"
+msgstr[1] "Через {n} минуты"
+msgstr[2] "Через {n} минут"
+
+#: src/lib.rs
+msgid "Starts in {n} hour"
+msgid_plural "Starts in {n} hours"
+msgstr[0] "Через {n} час"
+msgstr[1] "Через {n} часа"
+msgstr[2] "Через {n} часов"
+
+#: src/lib.rs
+msgid "Starts in {n} day"
+msgid_plural "Starts in {n} days"
+msgstr[0] "Через {n} день"
+msgstr[1] "Через {n} дня"
+msgstr[2] "Через {n} дней"

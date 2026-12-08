@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="android_platform_not_in_front">Это открывается на экране самого Lounge. Откройте Lounge на телевизоре и повторите.</string>
+    <string name="android_platform_opened_from_behind">Lounge сейчас не на экране телевизора, а из-под другого приложения он может открывать что-то, только когда он главный экран. Откройте Lounge на телевизоре и повторите.</string>
+    <string name="android_platform_still_starting">Lounge на телевизоре ещё запускается. Повторите через минуту.</string>
+    <string name="android_platform_unknown_key">Lounge на телевизоре не знает эту кнопку. Обновите Lounge и повторите.</string>
+    <string name="android_platform_keys_need_power_setup">Открыто другое приложение. Подключите расширенную настройку на телевизоре, чтобы кнопки с телефона доходили до него.</string>
+    <string name="android_platform_busy">Телевизор ещё обрабатывает последние нажатия. Повторите через минуту.</string>
+    <string name="android_platform_typing_needs_lounge">Открыто другое приложение, а телефон печатает только в Lounge. Нажмите «Домой» и повторите.</string>
+    <string name="android_platform_no_field">Сначала откройте поиск или поле ввода в Lounge.</string>
+    <string name="android_platform_settings_not_saved">Телевизору не удалось сохранить настройки. Проверьте, что на нём есть свободное место, и повторите.</string>
+    <string name="android_platform_link_unknown">Lounge не умеет открывать такие ссылки</string>
+    <string name="android_platform_link_refused">Lounge не откроет эту ссылку</string>
+    <string name="android_platform_needs_notification_access">Для «Сейчас играет» нужен доступ к уведомлениям</string>
+    <string name="android_platform_not_playing">Это приложение сейчас ничего не воспроизводит</string>
+    <string name="android_platform_no_player">Нет проигрывателя, который откроет этот поток. Установите VLC или другой проигрыватель.</string>
+    <string name="android_platform_no_video_player">Нет видеопроигрывателя, который откроет этот поток. Установите VLC или другой проигрыватель.</string>
+</resources>

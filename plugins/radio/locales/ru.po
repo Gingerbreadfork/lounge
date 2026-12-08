@@ -1,0 +1,66 @@
+# Lounge, radio: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Radio Browser no longer lists that station."
+msgstr "В Radio Browser больше нет этой станции."
+
+#: src/lib.rs
+msgid "Internet radio"
+msgstr "Интернет-радио"
+
+#: src/lib.rs
+msgid "Stations you name and the most popular ones from the radio-browser.info directory, played in a player app such as VLC."
+msgstr "Указанные вами станции и самые популярные из каталога radio-browser.info, играют в проигрывателе вроде VLC."
+
+#: src/lib.rs
+msgid "Your radio stations"
+msgstr "Ваши радиостанции"
+
+#: src/lib.rs
+msgid "Popular radio"
+msgstr "Популярное радио"
+
+#: src/lib.rs
+msgid "Your stations"
+msgstr "Ваши станции"
+
+#: src/lib.rs
+msgid "Station names, links to stations on radio-browser.info or stream addresses, one per line or separated by commas. Lounge's search finds stations too."
+msgstr "Названия станций, ссылки на станции на radio-browser.info или адреса потоков, по одному в строке или через запятую. Поиск Lounge тоже находит станции."
+
+#: src/lib.rs
+msgid "Country for popular stations"
+msgstr "Страна для популярных станций"
+
+#: src/lib.rs
+msgid "A name or two letters, like Australia or AU. Left empty, the row shows the most popular stations anywhere."
+msgstr "Название или две буквы, например «Россия» или RU. Если пусто, в ряду самые популярные станции со всего мира."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser has no country called {country}. Check the country in the plugin's settings."
+msgstr "В Radio Browser нет страны «{country}». Проверьте страну в настройках плагина."
+
+#. {country} is the country as typed into the plugin's settings.
+#: src/lib.rs
+msgid "Radio Browser lists no stations for {country}. Check the country in the plugin's settings."
+msgstr "В Radio Browser нет станций для страны «{country}». Проверьте страну в настройках плагина."
+
+#. a row's title. {country} is the country's English name as Radio Browser gives it, such as France.
+#: src/lib.rs
+msgid "Popular radio: {country}"
+msgstr "Популярное радио: {country}"
+
+#: src/lib.rs
+msgid "{service} sent a reply this plugin can't read."
+msgstr "{service} прислал ответ, который этот плагин не может прочитать."
+
+#: src/lib.rs
+msgid "A stream you added"
+msgstr "Добавленный вами поток"

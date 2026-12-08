@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_reading">Читаем телегид</string>
+    <string name="guide_no_channels">Каналов пока нет</string>
+    <plurals name="guide_channels_at">
+        <item quantity="one">%1$d канал, %2$s</item>
+        <item quantity="few">%1$d канала, %2$s</item>
+        <item quantity="many">%1$d каналов, %2$s</item>
+        <item quantity="other">%1$d канала, %2$s</item>
+    </plurals>
+    <string name="guide_no_channels_help">Каналы появятся здесь, когда приложение ТВ или плагин передаст программу.</string>
+    <string name="guide_no_programme">Нет данных о передаче</string>
+    <string name="guide_watch">Смотреть</string>
+    <string name="guide_programme_spoken">%1$s, %2$s, %3$s</string>
+    <string name="guide_on_now_until">Сейчас в эфире, до %1$s</string>
+    <string name="guide_from_to">с %1$s до %2$s</string>
+</resources>

@@ -1,0 +1,60 @@
+# Lounge, archive: ru
+#
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. names the service where a sentence starts with it, as in "The Internet Archive didn't answer."
+#: src/lib.rs
+msgid "The Internet Archive"
+msgstr "Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films on the Internet Archive"
+msgstr "Художественные фильмы в Internet Archive"
+
+#: src/lib.rs
+msgid "Feature films collection"
+msgstr "Коллекция художественных фильмов"
+
+#: src/lib.rs
+msgid "Classic cartoons on the Internet Archive"
+msgstr "Классические мультфильмы в Internet Archive"
+
+#: src/lib.rs
+msgid "Classic cartoons collection"
+msgstr "Коллекция классических мультфильмов"
+
+#: src/lib.rs
+msgid "Classic television on the Internet Archive"
+msgstr "Классическое телевидение в Internet Archive"
+
+#: src/lib.rs
+msgid "Classic television collection"
+msgstr "Коллекция классического телевидения"
+
+#: src/lib.rs
+msgid "Free films, cartoons and television from archive.org, played on the TV."
+msgstr "Бесплатные фильмы, мультфильмы и телепередачи с archive.org, на телевизоре."
+
+#: src/lib.rs
+msgid "An archive.org collection id, the last part of its address, such as feature_films."
+msgstr "ID коллекции archive.org — последняя часть её адреса, например feature_films."
+
+#: src/lib.rs
+msgid "Items per row"
+msgstr "Элементов в ряду"
+
+#: src/lib.rs
+msgid "The Internet Archive has nothing in these collections. Check the collections in the plugin's settings."
+msgstr "В этих коллекциях Internet Archive ничего нет. Проверьте коллекции в настройках плагина."
+
+#: src/lib.rs
+msgid "This tile is out of date. Refresh the plugin, then try again."
+msgstr "Эта плитка устарела. Обновите плагин и повторите."
+
+#: src/lib.rs
+msgid "This item has no video file the TV can play. Try another one."
+msgstr "У этого элемента нет видеофайла, который может воспроизвести телевизор. Попробуйте другой."

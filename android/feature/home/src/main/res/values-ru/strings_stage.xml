@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stage_row_name">витрина</string>
+    <string name="stage_spoken_source">из %1$s</string>
+    <string name="stage_empty_category">Ваш главный экран</string>
+    <string name="stage_empty_title">Настроим главный экран</string>
+    <string name="stage_empty_body">Несколько быстрых шагов, и здесь появятся ваши приложения и передачи.</string>
+    <string name="stage_empty_start">Начать</string>
+    <string name="stage_indexing_title">Настраиваем главный экран</string>
+    <string name="stage_indexing_body">Смотрим, что есть на этом телевизоре.</string>
+</resources>

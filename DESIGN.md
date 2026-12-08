@@ -505,7 +505,7 @@ No sound on Home, on scroll end, or on errors (the toast is enough).
 - Errors state the cause and the fix: "Jellyfin didn't answer at 192.168.0.20. Check the server, then try again."
 - Never "Oops", never exclamation marks, never emoji.
 - An answer from Ask AI is written by a model, not by Lounge, so it always wears its mark and names the model. The model is asked to keep this voice: one short sentence, or two, with no lists and no exclamation marks. What Lounge says about what Ask AI did is Lounge's own text, translated like the rest.
-- Lounge speaks the TV's language where it has it: German, Spanish, French, Italian, Dutch and Portuguese, Brazil's and Portugal's, beside English. A translation keeps this voice in its own idiom, written as someone at home in the language would say it on a TV, and keeps one name for each of Lounge's own things on the TV, the phone and in every plugin. docs/TRANSLATING.md has each language's form of address, its typography and the glossary. Text with no translation falls back to English, never to a blank.
+- Lounge speaks the TV's language where it has it: German, Spanish, French, Italian, Dutch, Portuguese, Brazil's and Portugal's, and Russian, beside English. A translation keeps this voice in its own idiom, written as someone at home in the language would say it on a TV, and keeps one name for each of Lounge's own things on the TV, the phone and in every plugin. docs/TRANSLATING.md has each language's form of address, its typography and the glossary. Text with no translation falls back to English, never to a blank.
 - Text is written to be translated: whole sentences with named places for what varies, counts through the language's plural forms, and no sentence assembled from parts.
 
 ## 11. Accessibility

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="notifications_count">
+        <item quantity="one">%1$d уведомление</item>
+        <item quantity="few">%1$d уведомления</item>
+        <item quantity="many">%1$d уведомлений</item>
+        <item quantity="other">%1$d уведомления</item>
+    </plurals>
+    <plurals name="notifications_count_spoken">
+        <item quantity="one">%1$d уведомление, %2$s</item>
+        <item quantity="few">%1$d уведомления, %2$s</item>
+        <item quantity="many">%1$d уведомлений, %2$s</item>
+        <item quantity="other">%1$d уведомления, %2$s</item>
+    </plurals>
+    <plurals name="notifications_new">
+        <item quantity="one">%1$d новое</item>
+        <item quantity="few">%1$d новых</item>
+        <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
+    </plurals>
+    <string name="notifications_byline">%1$s, %2$s</string>
+    <string name="notifications_when_just_now">Только что</string>
+    <plurals name="notifications_when_minutes_ago">
+        <item quantity="one">%1$d минуту назад</item>
+        <item quantity="few">%1$d минуты назад</item>
+        <item quantity="many">%1$d минут назад</item>
+        <item quantity="other">%1$d минуты назад</item>
+    </plurals>
+    <plurals name="notifications_when_hours_ago">
+        <item quantity="one">%1$d час назад</item>
+        <item quantity="few">%1$d часа назад</item>
+        <item quantity="many">%1$d часов назад</item>
+        <item quantity="other">%1$d часа назад</item>
+    </plurals>
+    <plurals name="notifications_when_days_ago">
+        <item quantity="one">%1$d день назад</item>
+        <item quantity="few">%1$d дня назад</item>
+        <item quantity="many">%1$d дней назад</item>
+        <item quantity="other">%1$d дня назад</item>
+    </plurals>
+    <string name="notifications_dismiss_all">Закрыть все</string>
+    <plurals name="notifications_staying">
+        <item quantity="one">%1$d останется, пока его не уберёт приложение</item>
+        <item quantity="few">%1$d останутся, пока их не уберут приложения</item>
+        <item quantity="many">%1$d останутся, пока их не уберут приложения</item>
+        <item quantity="other">%1$d останутся, пока их не уберут приложения</item>
+    </plurals>
+    <string name="notifications_taken_back">Приложение уже убрало это уведомление, открывать нечего.</string>
+    <string name="notifications_offered">Теперь уведомления приложений можно показывать в верхней строке. Включить: «Настройки → Уведомления»</string>
+    <string name="notifications_stays">Это уведомление останется, пока его не уберёт приложение.</string>
+    <string name="notifications_sent">Отправлено</string>
+    <string name="notifications_dismiss">Закрыть</string>
+    <string name="notifications_hide_app">Скрыть всё от %1$s</string>
+    <string name="notifications_hide_app_subtitle">Lounge перестанет показывать его уведомления</string>
+    <string name="notifications_settings_subtitle">Что хотят сообщить приложения на этом телевизоре — в одно нажатие в верхней строке.</string>
+    <string name="notifications_needs_access">Нужен доступ к уведомлениям. OK запросит его.</string>
+    <string name="notifications_not_allowed">Не разрешено</string>
+    <string name="notifications_hidden_apps">Скрытые приложения</string>
+    <string name="notifications_footnote_privacy">Lounge читает уведомления только чтобы показать их здесь, а при выключенной настройке не читает вовсе. Он их не хранит, и они не покидают этот телевизор.</string>
+    <string name="notifications_footnote_left_out">Текущие процессы, например загрузка, сюда не попадают, как и то, что сейчас играет.</string>
+</resources>
