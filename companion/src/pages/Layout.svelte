@@ -8,7 +8,7 @@
   import { t, tc, tn } from '../lib/lang.svelte';
   import Reorder from '../lib/Reorder.svelte';
   import { act, app, quiet } from '../lib/state.svelte';
-  import { words } from '../lib/words';
+  import { plain, words } from '../lib/words';
 
   let layout = $state<Layout | null>(null);
   let busy = $state(false);
@@ -106,8 +106,8 @@
   });
   let otherApps = $derived.by(() => {
     if (!layout) return [] as AppRef[];
-    const q = appQuery.trim().toLowerCase();
-    return layout.apps.filter((a) => !layout!.pinnedApps.includes(a.package)).filter((a) => !q || a.title.toLowerCase().includes(q));
+    const q = plain(appQuery.trim());
+    return layout.apps.filter((a) => !layout!.pinnedApps.includes(a.package)).filter((a) => !q || plain(a.title).includes(q));
   });
   function movePinned(from: number, to: number) {
     if (!layout) return;

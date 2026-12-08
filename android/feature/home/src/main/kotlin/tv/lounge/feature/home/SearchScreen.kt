@@ -393,8 +393,8 @@ private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
 private val episodeWord = Regex("[se]\\d+|s\\d+e\\d+")
 private val accents = Regex("[\\p{Mn}'’]+")
 
-/** Lower case without accents or apostrophes, so "pokemon" finds "Pokémon" and "greys" finds "Grey's". */
-private fun plain(text: String): String = accents.replace(java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD), "")
+/** Lower case without accents or apostrophes, so "pokemon" finds "Pokémon" and "greys" finds "Grey's". Turkish's dotless i counts as i. */
+internal fun plain(text: String): String = accents.replace(java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD), "").replace('ı', 'i')
 
 /** What was typed, as the words to look for. */
 internal fun searchWords(query: String): List<String> = plain(query).split(wordBreak).filter { it.isNotEmpty() }

@@ -93,6 +93,11 @@ class NotificationsTest {
         assertEquals("OK", NotificationWords.button("OK"))
         assertEquals("Turn off TV", NotificationWords.button("TURN OFF TV"))
         assertEquals("Yes", NotificationWords.button("YES"))
+        val turkish = java.util.Locale.forLanguageTag("tr")
+        assertEquals("Çıkış", NotificationWords.button("ÇIKIŞ", turkish))
+        assertEquals("İptal et", NotificationWords.button("İPTAL ET", turkish))
+        assertEquals("Dismiss", NotificationWords.button("DISMISS", turkish))
+        assertEquals("Öffnen", NotificationWords.button("ÖFFNEN", java.util.Locale.GERMAN))
         assertNull(NotificationWords.staying(resources, 0))
         assertEquals("2 stay until their apps take them back", NotificationWords.staying(resources, 2))
     }

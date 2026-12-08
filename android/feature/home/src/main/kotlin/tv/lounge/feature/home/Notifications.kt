@@ -56,6 +56,7 @@ import tv.lounge.design.Words
 import tv.lounge.design.sounds
 import tv.lounge.platform.AppNotification
 import tv.lounge.platform.Prefs
+import java.util.Locale
 
 /** The notifications the home shows, newest first, and how many arrived since the panel was last looked at. */
 @Immutable
@@ -105,18 +106,25 @@ internal object NotificationWords {
     /** Words that are capitals by right, and stay so in a label that is otherwise lowered. */
     private val initials = setOf("OK", "TV", "USB", "HDMI", "VPN", "PIN", "DVR", "HD", "UHD", "HDR", "APK", "SD", "PC", "ID", "URL", "DNS", "IP")
 
-    /** A button's label as its app wrote it, in sentence case where the app wrote capitals alone. */
-    fun button(label: String): String {
+    /** Languages that lower I to a dotless ı. */
+    private val dotless = setOf("tr", "az")
+
+    /**
+     * A button's label as its app wrote it, in sentence case where the app wrote capitals alone.
+     * It is lowered as [language] does when it has a letter English lacks, since an app may still speak English.
+     */
+    fun button(label: String, language: Locale = Locale.getDefault()): String {
         val letters = label.filter { it.isLetter() }
         if (letters.length < 2 || letters.any { !it.isUpperCase() }) return label
+        val locale = if (language.language in dotless && letters.any { it.code > 0x7F }) language else Locale.ROOT
         var first = true
         return label.split(' ').joinToString(" ") { word ->
             val leads = first && word.isNotEmpty()
             if (word.isNotEmpty()) first = false
             when {
                 word.trim { !it.isLetterOrDigit() } in initials -> word
-                leads -> word.lowercase().replaceFirstChar { it.uppercase() }
-                else -> word.lowercase()
+                leads -> word.lowercase(locale).replaceFirstChar { it.uppercase(locale) }
+                else -> word.lowercase(locale)
             }
         }
     }

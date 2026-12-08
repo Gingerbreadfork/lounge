@@ -1,5 +1,8 @@
 import { t, tc, tn } from './lang.svelte';
 
+/** Lower case without accents, so a filter finds "İzle" from "izle". Turkish's dotless i counts as i. */
+export const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/ı/g, 'i');
+
 // What each pin does, in the same words the TV's menu uses, so both screens explain themselves alike.
 export const words = {
   get pinApp() { return t('Pin to the front of Your apps'); },

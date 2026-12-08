@@ -4,6 +4,7 @@
   import Icon from '../lib/Icon.svelte';
   import { language, t } from '../lib/lang.svelte';
   import { act, app, goBack, openingOnTv, quiet } from '../lib/state.svelte';
+  import { plain } from '../lib/words';
 
   let apps = $state<AppRef[] | null>(null);
   let unread = $state(false);
@@ -16,8 +17,8 @@
   });
 
   const found = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    return (apps ?? []).filter((a) => !q || a.title.toLowerCase().includes(q));
+    const q = plain(query.trim());
+    return (apps ?? []).filter((a) => !q || plain(a.title).includes(q));
   });
 
   async function open(a: AppRef) {

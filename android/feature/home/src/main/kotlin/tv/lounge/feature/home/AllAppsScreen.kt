@@ -496,8 +496,8 @@ private val collator: java.text.Collator = java.text.Collator.getInstance().appl
 
 /** The apps in the chosen order, narrowed to those whose name has every word typed. */
 private fun arrange(apps: List<Tile>, sort: String, query: String): List<Tile> {
-    val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
-    val matching = if (words.isEmpty()) apps else apps.filter { t -> val name = t.title.lowercase(); words.all { name.contains(it) } }
+    val words = plain(query).split(' ').filter { it.isNotEmpty() }
+    val matching = if (words.isEmpty()) apps else apps.filter { t -> val name = plain(t.title); words.all { name.contains(it) } }
     // Names sort as a person reads them, so "Équipe" sits with the Es and case does not matter.
     val byName = Comparator<Tile> { a, b -> collator.compare(a.title, b.title) }
     return when (sort) {
