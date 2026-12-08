@@ -484,7 +484,6 @@ fun QuickSettingsSheet(
         val screen = now?.open.takeIf { granted }
         if (screen != null) runCatching { context.startActivity(screen) } else findInTvSettings(now?.settings)
     }
-    val link by rememberLink()
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
         Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
@@ -859,23 +858,7 @@ fun QuickSettingsSheet(
                     onClick = onLanguage,
                     focusRequester = focusFor(Overlay.Language) ?: focusFor(null),
                 )
-                networkSettings?.let { screen ->
-                    SheetRow(
-                        icon = if (link == Link.Ethernet) LoungeIcons.Ethernet else LoungeIcons.Network,
-                        title = stringResource(R.string.sheets_network_title),
-                        subtitle = stringResource(R.string.sheets_network_subtitle),
-                        value = stringResource(
-                            when (link) {
-                                Link.Wifi -> R.string.sheets_network_wifi
-                                Link.Ethernet -> R.string.sheets_network_ethernet
-                                Link.Other -> R.string.sheets_network_connected
-                                Link.None -> R.string.top_bar_no_connection
-                            },
-                        ),
-                        accent = if (link == Link.None) colors.ember else colors.signal,
-                        onClick = { runCatching { context.startActivity(screen) } },
-                    )
-                }
+                networkSettings?.let { screen -> NetworkSettingsRow(screen) }
                 soundSettings?.let { screen ->
                     SheetRow(
                         icon = LoungeIcons.Soundbar,

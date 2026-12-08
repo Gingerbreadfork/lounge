@@ -95,8 +95,8 @@ import java.time.LocalTime
 /**
  * Top bar (DESIGN.md §5.1): the mark on the left; Search, Speak, TV controls, Settings and the clock on
  * the right, with what is playing, what apps have posted, a missing network and a Bluetooth device
- * the sound is going to between them while there is any. Left off Search and Right off Settings
- * nudge the button instead of leaving the bar.
+ * the sound is going to between them while there is any, and a VPN mark before the clock while a
+ * VPN is up. Left off Search and Right off Settings nudge the button instead of leaving the bar.
  */
 @Composable
 fun TopBar(
@@ -229,11 +229,35 @@ fun TopBar(
                 // The way out of Kids mode keeps its words.
                 gives = if (kids) null else Gives.Settings,
             )
+            if (!kids) VpnMark()
             if (showClock) {
                 Spacer(Modifier.width(12.dp))
                 Clock()
             }
         }
+    }
+}
+
+/**
+ * A shield and "VPN" before the clock while the TV's traffic goes through one. It only says so:
+ * it takes no focus, so Left and Right never stop on it. Its state is read here, so a VPN coming
+ * or going recomposes the mark alone.
+ */
+@Composable
+private fun VpnMark() {
+    val connection by rememberConnection()
+    if (!connection.vpn) return
+    val colors = LoungeTheme.colors
+    val spoken = stringResource(R.string.top_bar_vpn_description)
+    Row(
+        Modifier.layoutId(Gives.Vpn).semantics(mergeDescendants = true) { contentDescription = spoken }.height(48.dp).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(LoungeIcons.Vpn, contentDescription = null, tint = colors.dust, modifier = Modifier.size(28.dp))
+        WholeOrShort(
+            whole = { Text(stringResource(R.string.top_bar_vpn), style = LoungeTheme.typography.meta, color = colors.dust, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 10.dp)) },
+            short = {},
+        )
     }
 }
 
@@ -256,13 +280,13 @@ private fun Mark(holiday: Holiday?, kids: Boolean) {
 }
 
 /** The buttons that give way on a full bar, in the order they do. */
-private enum class Gives { Playing, Notifications, Sound, Search, Voice, Settings, Guide, TvControls, Offline }
+private enum class Gives { Playing, Vpn, Notifications, Sound, Search, Voice, Settings, Guide, TvControls, Offline }
 
 /**
  * The bar's buttons in a row kept to the right. When they cannot all fit they give way in turn
- * until they do: the playing title is cut, down to a short one, then the notifications label keeps
- * to its number, then one label after another goes and leaves its glyph. The clock never gives way
- * (DESIGN.md §7.1).
+ * until they do: the playing title is cut, down to a short one, then the VPN mark keeps to its
+ * shield and the notifications label to its number, then one label after another goes and leaves
+ * its glyph. The clock never gives way (DESIGN.md §7.1).
  */
 @Composable
 private fun BarButtons(modifier: Modifier, content: @Composable () -> Unit) {

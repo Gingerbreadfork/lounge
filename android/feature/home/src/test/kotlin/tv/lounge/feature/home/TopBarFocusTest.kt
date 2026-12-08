@@ -1,5 +1,7 @@
 package tv.lounge.feature.home
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,8 +33,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowNetworkCapabilities
 import tv.lounge.design.LoungeTheme
 import tv.lounge.platform.AppNotification
 
@@ -97,6 +102,35 @@ class TopBarFocusTest {
     }
 
     private fun assertFocusedButton(label: String) = rule.onNode(isFocused()).assert(hasContentDescription(label))
+
+    /** Puts the TV's traffic through a VPN over Wi-Fi, or takes the VPN away. */
+    private fun vpn(up: Boolean) {
+        val manager = RuntimeEnvironment.getApplication().getSystemService(ConnectivityManager::class.java)
+        val reach = ShadowNetworkCapabilities.newInstance().also {
+            shadowOf(it).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            shadowOf(it).addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+            if (up) shadowOf(it).addTransportType(NetworkCapabilities.TRANSPORT_VPN)
+        }
+        shadowOf(manager).setNetworkCapabilities(manager.activeNetwork, reach)
+        shadowOf(manager).networkCallbacks.forEach { it.onCapabilitiesChanged(manager.activeNetwork!!, reach) }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun aVpnIsMarkedBeforeTheClockAndTakesNoFocus() {
+        vpn(up = true)
+        showTopBar()
+        rule.onNode(hasContentDescription("Connected through a VPN")).assertExists()
+        // Right from Settings stays on Settings: the mark is not a stop.
+        rule.runOnIdle { focus.settings.requestFocus() }
+        press(Key.DirectionRight)
+        assertFocusedButton("Settings")
+        // It leaves with the VPN and comes back with it.
+        vpn(up = false)
+        rule.onNode(hasContentDescription("Connected through a VPN")).assertDoesNotExist()
+        vpn(up = true)
+        rule.onNode(hasContentDescription("Connected through a VPN")).assertExists()
+    }
 
     @Test
     fun leftFromTheFirstButtonStaysInTheTopBar() {

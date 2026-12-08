@@ -107,6 +107,8 @@
     <string name="sheets_network_wifi">Wi-Fi</string>
     <string name="sheets_network_ethernet">Ethernet</string>
     <string name="sheets_network_connected">Connected</string>
+    <!-- The Network row's value when the link goes through a VPN, as in "Wi-Fi, VPN". -->
+    <string name="sheets_network_vpn">%1$s, VPN</string>
     <!-- The row that opens the TV's sound screen. Its value says where the sound comes out now. -->
     <string name="sheets_sound_title">Sound</string>
     <string name="sheets_sound_subtitle">In the TV\'s settings</string>

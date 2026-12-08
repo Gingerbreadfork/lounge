@@ -331,6 +331,14 @@ object LoungeIcons {
         }
     }
 
+    /** A shield with a tick: the TV's traffic goes through a VPN. */
+    val Vpn: ImageVector by lazy {
+        icon("vpn") {
+            stroke { moveTo(14f, 3.5f); lineTo(22.5f, 6.8f); lineTo(22.5f, 13.5f); curveTo(22.5f, 19f, 19f, 22.8f, 14f, 24.5f); curveTo(9f, 22.8f, 5.5f, 19f, 5.5f, 13.5f); lineTo(5.5f, 6.8f); lineTo(14f, 3.5f) }
+            stroke { moveTo(10.2f, 13.8f); lineTo(13f, 16.6f); lineTo(18f, 11.2f) }
+        }
+    }
+
     /** Wi-Fi arcs over a dot: the TV's network. */
     val Network: ImageVector by lazy {
         icon("network") {

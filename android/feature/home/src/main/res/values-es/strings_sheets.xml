@@ -86,6 +86,7 @@
     <string name="sheets_network_wifi">Wi-Fi</string>
     <string name="sheets_network_ethernet">Ethernet</string>
     <string name="sheets_network_connected">Conectada</string>
+    <string name="sheets_network_vpn">%1$s, VPN</string>
     <string name="sheets_sound_title">Sonido</string>
     <string name="sheets_sound_subtitle">En los ajustes de la TV</string>
     <string name="sheets_accessories_title">Controles remotos y accesorios</string>

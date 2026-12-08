@@ -6,7 +6,10 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.compose.runtime.State
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -111,5 +114,23 @@ class NetworkTest {
         assertEquals(Link.Other, linkOf(reach(NetworkCapabilities.TRANSPORT_BLUETOOTH)))
         assertEquals(Link.None, linkOf(reach(NetworkCapabilities.TRANSPORT_WIFI, internet = false)))
         assertEquals(Link.None, linkOf(null))
+    }
+
+    @Test
+    fun aVpnIsSeenWhateverItRunsOver() {
+        assertTrue(throughVpn(reach(NetworkCapabilities.TRANSPORT_VPN, NetworkCapabilities.TRANSPORT_WIFI)))
+        assertTrue(throughVpn(reach(NetworkCapabilities.TRANSPORT_VPN)))
+        assertFalse(throughVpn(reach(NetworkCapabilities.TRANSPORT_WIFI)))
+        assertFalse(throughVpn(null))
+    }
+
+    @Test
+    fun theNetworkRowSaysTheLinkAndTheVpn() {
+        val resources = ApplicationProvider.getApplicationContext<android.content.Context>().resources
+        assertEquals("Wi-Fi", connectionWords(resources, Connection(Link.Wifi, vpn = false)))
+        assertEquals("Wi-Fi, VPN", connectionWords(resources, Connection(Link.Wifi, vpn = true)))
+        assertEquals("Ethernet, VPN", connectionWords(resources, Connection(Link.Ethernet, vpn = true)))
+        // Without a link there is nothing for a VPN to go through.
+        assertEquals("No connection", connectionWords(resources, Connection(Link.None, vpn = true)))
     }
 }

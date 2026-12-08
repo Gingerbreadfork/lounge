@@ -155,7 +155,8 @@ schedule out by channel and time.
 **The TV itself.** HDMI inputs carry the names their devices announce over CEC and show whether
 anything is plugged in. On a streamer, a TV controls card turns the TV on, switches input, sends
 sound to a soundbar, changes the volume or turns everything off, now or when a sleep timer ends.
-Volume works at once, and power and input need Power Setup.
+Volume works at once, and power and input need Power Setup. While the TV's traffic goes through a
+VPN, a shield and "VPN" stand beside the clock, whichever VPN app made the connection.
 
 **The room.** With the Home Assistant plugin, the room the TV is in has a row of its own. Any
 other room can have one too, up to four: open the room and turn on Its own row on the home

@@ -82,6 +82,7 @@
     <string name="sheets_network_wifi">Wifi</string>
     <string name="sheets_network_ethernet">Ethernet</string>
     <string name="sheets_network_connected">Verbonden</string>
+    <string name="sheets_network_vpn">%1$s, VPN</string>
     <string name="sheets_sound_title">Geluid</string>
     <string name="sheets_sound_subtitle">In de instellingen van de tv</string>
     <string name="sheets_accessories_title">Afstandsbedieningen en accessoires</string>
