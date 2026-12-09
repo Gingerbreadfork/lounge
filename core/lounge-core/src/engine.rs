@@ -944,7 +944,8 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
             _ => it.subtitle.clone(),
         },
         _ => it.subtitle.clone(),
-    };
+    }
+    .filter(|line| says_more(line, &it.title));
     Tile {
         id: it.id.clone(),
         kind,
@@ -983,6 +984,12 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
 }
 
 /// "S2 E4, Netflix": where you are, and which app has it (commas, never dots: DESIGN.md §4.2).
+/// Whether a line under a title adds to it: one that is empty or only repeats the title does not.
+fn says_more(line: &str, title: &str) -> bool {
+    let line = line.trim();
+    !line.is_empty() && line.to_lowercase() != title.trim().to_lowercase()
+}
+
 fn content_meta(graph: &Graph, it: &Item) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some(se) = season_episode_short(it) {
@@ -1217,6 +1224,8 @@ fn spotlight_for(graph: &Graph, index: &BuildIndex, it: &Item, now: i64, hour_lo
             }
         }
     }
+
+    lines.retain(|line| says_more(line, &title));
 
     let secondary = match it.kind {
         ItemKind::App | ItemKind::Game => Some(StageAction {
@@ -1938,6 +1947,19 @@ msgstr "{first} und {last}"
         assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle.as_deref(), Some("S2 E4, Honeydew"));
         it.season = None;
         assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle.as_deref(), Some("Honeydew"));
+    }
+
+    #[test]
+    fn a_line_that_only_repeats_the_title_is_left_out() {
+        let g = Graph::default();
+        let mut it = Item::content("plugin:trakt:next:1", ItemKind::Program, "plugin:trakt", "Sunrise Early News", DeepLink::None);
+        it.subtitle = Some(" sunrise early news ".into());
+        assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle, None);
+        it.subtitle = Some("  ".into());
+        assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle, None);
+        it.subtitle = Some("Tuesday".into());
+        assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle.as_deref(), Some("Tuesday"));
+        assert!(says_more("Élan", "elan") && !says_more("ÉLAN", "élan"));
     }
 
     #[test]

@@ -38,6 +38,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
@@ -228,13 +230,16 @@ private fun rememberLongestWord(text: String, style: TextStyle): Int {
     return remember(text, style) { text.split(' ').maxOf { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width } }
 }
 
+/** A little longer than a sheet takes to change pages. */
+private const val SHEET_SETTLES_MS = 240L
+
 /** The value goes under the words once it would take more of the row than this. */
 private const val VALUE_SHARE = 0.42f
 
 /**
  * A row's words with its value beside them, at the row's end. The value goes under the words
- * where beside them it would take too much of the row, or leave less than [longestWord], the
- * width the words need to keep each one whole. [chevrons] is the width focus adds to the value,
+ * where beside them it would take too much of the row, squeeze the words into a taller row than
+ * the two stacked, or leave less than [longestWord], the width the words need to keep each one whole. [chevrons] is the width focus adds to the value,
  * and [chevronsShown] whether it has, so the row keeps one shape with and without focus.
  */
 @Composable
@@ -252,9 +257,14 @@ private fun RowScope.WordsAndValue(longestWord: Int, chevrons: Int, chevronsShow
         val gap = 16.dp.roundToPx()
         val plain = (valueBox?.width ?: 0) - if (chevronsShown) chevrons else 0
         val beside = if (valueBox == null) width else width - plain - chevrons - gap
-        val stacked = valueBox != null && (longestWord > beside || plain + gap > width * VALUE_SHARE)
-        val wordsBox = measurables[0].measure(Constraints(maxWidth = if (stacked) width else beside.coerceAtLeast(0)))
         val under = 4.dp.roundToPx()
+        val words = measurables[0]
+        val stacked = valueBox != null && (
+            longestWord > beside || plain + gap > width * VALUE_SHARE ||
+                // Squeezed beside the value, the words would make a taller row than the two stacked.
+                words.minIntrinsicHeight(beside.coerceAtLeast(1)) > words.minIntrinsicHeight(width) + valueBox.height + 2 * under
+            )
+        val wordsBox = words.measure(Constraints(maxWidth = if (stacked) width else beside.coerceAtLeast(0)))
         val height = if (stacked) wordsBox.height + under + valueBox!!.height + under else maxOf(wordsBox.height, valueBox?.height ?: 0)
         layout(width, height) {
             if (stacked) {
@@ -311,9 +321,18 @@ fun SheetRow(
     }
     val valueColor = if (accent == colors.signal || accent == colors.houselight || accent == colors.ember) accent else colors.dust
     var direction by remember { mutableStateOf(1) }
+    // Focus can arrive while the sheet is still changing pages, before the row is where it will rest.
+    val inView = remember { BringIntoViewRequester() }
+    LaunchedEffect(focused) {
+        if (focused) {
+            delay(SHEET_SETTLES_MS)
+            inView.bringIntoView()
+        }
+    }
     Row(
         modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .bringIntoViewRequester(inView)
             .fillMaxWidth()
             .heightIn(min = height)
             .lightGlow(colors.houselight, { glow.value }, cornerRadius = 16.dp)
@@ -995,7 +1014,8 @@ fun QuickSettingsSheet(
             }
         }
     }
-    SheetFootnote(stringResource(R.string.sheets_footnote))
+    // Only these pages have rows that Left and Right change.
+    if (section != null && section <= SettingsSection.Remote) SheetFootnote(stringResource(R.string.sheets_footnote))
 }
 
 /**

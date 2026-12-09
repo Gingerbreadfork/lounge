@@ -818,7 +818,7 @@ fun HomeScreen(
                 // and a clip hides what sits under the lowered Stage, so neither the proscenium
                 // nor the band closing lays them out.
                 val density = androidx.compose.ui.platform.LocalDensity.current
-                val headerPx = with(density) { tv.lounge.design.Dimens.rowHeaderHeight.toPx() }
+                val headerPx = with(density) { rowHeaderHeight().toPx() }
                 val collapsedPx = with(density) { StageCollapsedHeight.toPx() }
                 val belowStage = remember(collapsedPx) { TopInsetShape(collapsedPx) }
                 if (uiPrefs.showStage) BandRise(state, firstRowId)

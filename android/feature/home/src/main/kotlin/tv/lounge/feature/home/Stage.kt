@@ -810,8 +810,16 @@ private fun Playbill(
             PlaybillPart(spotlight, delayMs = 40) { s ->
                 Column {
                     Column(Modifier.height(metaLine * 2 + 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // A line with no second one under it may run on into that slot. Either way it is cut at a word.
+                        val each = if (s.lines.size == 1) 2 else 1
                         s.lines.take(2).forEachIndexed { i, line ->
-                            Text(line, style = type.meta, color = if (i == 0) colors.limelight else colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                rememberFittedLines(line, type.meta, Dimens.playbillWidth, each),
+                                style = type.meta,
+                                color = if (i == 0) colors.limelight else colors.dust,
+                                maxLines = each,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                     Spacer(Modifier.height(12.dp))

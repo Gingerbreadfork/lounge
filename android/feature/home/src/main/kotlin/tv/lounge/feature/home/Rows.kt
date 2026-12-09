@@ -51,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import android.hardware.input.InputManager
 import android.view.InputDevice
+import androidx.compose.ui.unit.Dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
@@ -100,6 +101,10 @@ internal fun keptOnceMeasured(): Modifier {
     }
     return Modifier.onSizeChanged { if (pin[0] == null) pin[0] = container.pin() }
 }
+
+/** A row header's height: as designed, and taller by what larger text adds to its line. */
+@Composable
+internal fun rowHeaderHeight(): Dp = Dimens.rowHeaderHeight + 40.dp * (LoungeTheme.textScale - 1f)
 
 /**
  * A content row: a header with an optional badge and a pivot-scrolling tile list that remembers its
@@ -160,7 +165,7 @@ fun ContentRow(
         Row(
             Modifier
                 .padding(start = Dimens.safeX)
-                .height(Dimens.rowHeaderHeight)
+                .height(rowHeaderHeight())
                 .graphicsLayer {
                     alpha = headerAlpha.toward(if (focusedRow.value) 1f else 0.62f, light, motion.settleMs, motion.settleEasing)
                     // Nothing in a header overlaps, so its alpha needs no layer of its own.

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,6 +61,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -191,6 +193,9 @@ fun AllAppsScreen(
     // The focused row sits a glow's width below the fade, so its light is never under it.
     val pivotPx = with(LocalDensity.current) { (Dimens.glowRoom * 2).toPx() }
     val allApps = stringResource(DesignR.string.common_all_apps)
+    // The heading block is as tall as its words need, which larger text and a wrapped hint add to.
+    var headerPx by remember { mutableIntStateOf(0) }
+    val headerHeight = maxOf(HeaderHeight, with(LocalDensity.current) { headerPx.toDp() })
 
     AnimatedVisibility(visibleState, enter = fadeIn(motion.timed(180)), exit = fadeOut(motion.settle())) {
         Box(
@@ -216,7 +221,7 @@ fun AllAppsScreen(
             // The grid comes first so the heading paints over it: scrolled rows pass under a fade
             // rather than through the words. The keyboard covers the grid's lower rows rather than
             // resizing it, so the rows above stay where they were when it goes.
-            Row(Modifier.fillMaxSize().padding(start = Dimens.safeX, end = Dimens.safeX, top = HeaderHeight + FadeHeight)) {
+            Row(Modifier.fillMaxSize().padding(start = Dimens.safeX, end = Dimens.safeX, top = headerHeight + FadeHeight)) {
                 // The alphabet: letters with apps are live, the one the grid is at glows. It only
                 // means something A to Z, so it fades for the other orders and while narrowed.
                 Box(Modifier.width(RailWidth)) {
@@ -349,7 +354,7 @@ fun AllAppsScreen(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.fillMaxWidth().height(HeaderHeight).background(colors.velvet).padding(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.safeY),
+                        Modifier.fillMaxWidth().heightIn(min = HeaderHeight).onSizeChanged { headerPx = it.height }.background(colors.velvet).padding(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.safeY, bottom = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Top,
                     ) {

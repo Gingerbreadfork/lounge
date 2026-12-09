@@ -9,9 +9,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +29,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +55,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -171,7 +175,7 @@ fun SearchScreen(
         delay(PLUGIN_SEARCH_PAUSE_MS)
         fromPlugins = withContext(Dispatchers.IO) { searchPlugins(q) }
     }
-    val results: List<CoreRow> = remember(local, fromPlugins) { mergedResults(local, fromPlugins) }
+    val results: List<CoreRow> = remember(local, fromPlugins, query) { mergedResults(local, fromPlugins, query) }
     val recent: List<CoreRow> = remember(snapshot, titles) { recentlyOpened(snapshot, titles) }
     val shown = if (query.isBlank()) recent else results
     // What was typed can be asked of the AI once it is more than a letter.
@@ -302,7 +306,10 @@ fun SearchScreen(
             }
             Spacer(Modifier.height(48.dp))
             // The keyboard takes the bottom of the screen; rows scroll above it rather than behind it.
-            LazyColumn(Modifier.fillMaxSize().imePadding()) {
+            // The focused row rests with its heading whole at the top of the list, and the last row can reach there.
+            val headerPx = with(LocalDensity.current) { rowHeaderHeight().toPx() }
+            CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(headerPx)) {
+            LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(bottom = 760.dp)) {
                 items(shown, key = { it.id }) { row ->
                     ContentRow(
                         row = row,
@@ -337,6 +344,7 @@ fun SearchScreen(
                         ) { onAsk(query.trim(), askFocus) }
                     }
                 }
+            }
             }
         }
     }
@@ -455,13 +463,17 @@ internal fun Tile.leadsAway(): Boolean = action.startsWith("control:") && !actio
  * a tile among the home's results is left out, so a lamp found in its room's row is not shown
  * again under its plugin's name.
  */
-internal fun mergedResults(local: List<CoreRow>, fromPlugins: List<CoreRow>): List<CoreRow> {
+internal fun mergedResults(local: List<CoreRow>, fromPlugins: List<CoreRow>, query: String = ""): List<CoreRow> {
     val found = local.flatMap { it.tiles }.mapTo(HashSet()) { it.id }
+    val tokens = searchWords(query)
     val more = fromPlugins
         .filter { p -> local.none { it.id == p.id } }
         .mapNotNull { row ->
-            val tiles = row.tiles.filter { "plugin:" + it.id.removePrefix("search:") !in found }
-            if (tiles.isEmpty()) null else if (tiles.size == row.tiles.size) row else row.copy(tiles = tiles)
+            val tiles = row.tiles
+                .filter { "plugin:" + it.id.removePrefix("search:") !in found }
+                // The service found each of them its own way; the closest to what was typed lead, in its order otherwise.
+                .let { kept -> if (tokens.isEmpty()) kept else kept.sortedByDescending { matchScore(it.title, it.subtitle, tokens) ?: 0 } }
+            if (tiles.isEmpty()) null else if (tiles == row.tiles) row else row.copy(tiles = tiles)
         }
     return local + more
 }

@@ -299,7 +299,7 @@ internal class AskSession(
         if (q.length < 2) return "Give a word or two to look for."
         val home = snapshot()
         val atHome = homePlugins(home)
-        val rows = mergedResults(search(home, q, titles), searchPlugins(q))
+        val rows = mergedResults(search(home, q, titles), searchPlugins(q), q)
         val tiles = rows.flatMap { row -> row.tiles.filter { may.tells(it, atHome) }.take(FOUND_PER_ROW).map { row to it } }.take(FOUND)
         learn(tiles.map { it.second })
         val found = tiles.map { (row, tile) -> things.named(tile, row.title, row.kind) }

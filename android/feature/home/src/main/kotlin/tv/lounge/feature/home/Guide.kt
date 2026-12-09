@@ -57,12 +57,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -116,6 +118,8 @@ fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<
     val hasChannels = guide?.channels?.isNotEmpty() == true
     // The heading lets go of focus only once a programme has it, so focus is never dropped between them.
     var landed by remember { mutableStateOf(false) }
+    // The focused programme in full, since its cell may be too narrow to say it.
+    var focusedProgramme by remember { mutableStateOf<String?>(null) }
 
     val title = stringResource(DesignR.string.common_tv_guide)
     Box(Modifier.fillMaxSize()) {
@@ -141,10 +145,10 @@ fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<
             ) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(colors.curtainEdge))
                 val g = guide
-                GuideHeader(g, headingFocus, holdsFocus = !hasChannels || !landed)
+                GuideHeader(g, headingFocus, holdsFocus = !hasChannels || !landed, focusedProgramme = focusedProgramme.takeIf { hasChannels })
                 if (g != null && hasChannels) {
                     TimeRuler(g)
-                    GuideGrid(g, firstFocus, onTune)
+                    GuideGrid(g, firstFocus, onTune) { focusedProgramme = it }
                 }
             }
         }
@@ -154,16 +158,18 @@ fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<
 }
 
 /**
- * "TV guide" with how many channels and the time, or what it is waiting for. Until there is a
- * programme to land on, the heading itself holds focus, so Back still closes the sheet.
+ * "TV guide" with how many channels and the time, or what it is waiting for, or [focusedProgramme]
+ * while one has focus. Until there is a programme to land on, the heading itself holds focus, so
+ * Back still closes the sheet.
  */
 @Composable
-private fun GuideHeader(g: Guide?, focus: FocusRequester, holdsFocus: Boolean) {
+private fun GuideHeader(g: Guide?, focus: FocusRequester, holdsFocus: Boolean, focusedProgramme: String?) {
     val colors = LoungeTheme.colors
     val is24Hour = is24HourClock()
     val status = when {
         g == null -> stringResource(R.string.guide_reading)
         g.channels.isEmpty() -> stringResource(R.string.guide_no_channels)
+        focusedProgramme != null -> focusedProgramme
         else -> pluralStringResource(R.plurals.guide_channels_at, g.channels.size, g.channels.size, Words.clock(LocalResources.current, g.nowMs, is24Hour))
     }
     Column(
@@ -173,9 +179,19 @@ private fun GuideHeader(g: Guide?, focus: FocusRequester, holdsFocus: Boolean) {
             .then(if (holdsFocus) Modifier.focusable() else Modifier)
             .padding(start = Dimens.safeX, end = Dimens.safeX, top = 24.dp, bottom = 12.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(48.dp)) {
             Text(stringResource(DesignR.string.common_tv_guide), style = LoungeTheme.typography.headline, color = colors.limelight, modifier = Modifier.semantics { heading() })
-            Text(status, style = LoungeTheme.typography.meta, color = colors.dust, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            // The focused cell is read out by itself, so its copy here is not announced a second time.
+            Text(
+                status,
+                style = LoungeTheme.typography.meta,
+                color = colors.dust,
+                maxLines = 1,
+                // Too long a line gives up the middle of its title and keeps the times at its end.
+                overflow = if (focusedProgramme != null) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f).then(if (focusedProgramme == null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier.clearAndSetSemantics {}),
+            )
         }
         if (g != null && g.channels.isEmpty()) {
             Spacer(Modifier.height(16.dp))
@@ -207,7 +223,7 @@ private fun TimeRuler(g: Guide) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> Unit) {
+private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
     val colors = LoungeTheme.colors
     val gridWidth = 1920.dp - Dimens.safeX * 2 - ChannelColumn
     val nowX = gridWidth * ((g.nowMs - g.fromMs).toFloat() / WINDOW_MS).coerceIn(0f, 1f)
@@ -219,7 +235,7 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
         CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(rowHeaderPx)) {
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(g.channels, key = { it.id }) { ch ->
-                    ChannelRow(ch, g, gridWidth, rowHeight, if (ch.id == g.channels.firstOrNull()?.id) firstFocus else null, onTune)
+                    ChannelRow(ch, g, gridWidth, rowHeight, if (ch.id == g.channels.firstOrNull()?.id) firstFocus else null, onTune, onFocused)
                 }
             }
         }
@@ -235,7 +251,7 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
 }
 
 @Composable
-private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp, firstFocus: FocusRequester?, onTune: (String) -> Unit) {
+private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp, firstFocus: FocusRequester?, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
     val colors = LoungeTheme.colors
     Row(Modifier.fillMaxWidth().height(rowHeight)) {
         Row(Modifier.width(ChannelColumn).fillMaxHeight().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -252,12 +268,14 @@ private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp,
             if (visible.isEmpty()) {
                 ProgrammeCell(
                     GuideProgramme(id = "${ch.id}:none", title = stringResource(R.string.guide_no_programme), subtitle = null, startMs = g.fromMs, endMs = g.fromMs + WINDOW_MS, isNow = false),
-                    ch, g, gridWidth, firstFocus,
+                    ch, g, gridWidth, firstFocus, onFocused,
                 ) { onTune(ch.action) }
             } else {
+                // The guide opens on what is on now, not on what the window still shows of the hour before.
+                val first = visible.indexOfFirst { it.isNow }.takeIf { it >= 0 } ?: visible.indexOfFirst { it.endMs > g.nowMs }.coerceAtLeast(0)
                 // Keyed by programme, so a refresh keeps each cell, and the focus in it, in place.
                 visible.forEachIndexed { i, p ->
-                    key(p.id) { ProgrammeCell(p, ch, g, gridWidth, if (i == 0) firstFocus else null) { onTune(ch.action) } }
+                    key(p.id) { ProgrammeCell(p, ch, g, gridWidth, if (i == first) firstFocus else null, onFocused) { onTune(ch.action) } }
                 }
             }
         }
@@ -269,7 +287,7 @@ private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp,
  * `houselight` underline under focus, so the present is never told by colour alone.
  */
 @Composable
-private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWidth: Dp, focusRequester: FocusRequester?, onClick: () -> Unit) {
+private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWidth: Dp, focusRequester: FocusRequester?, onFocused: (String) -> Unit, onClick: () -> Unit) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
     val visuals = LoungeTheme.visuals
@@ -298,15 +316,21 @@ private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWid
                 if (p.isNow) drawLine(colors.houselight, Offset(0f, size.height - 1f), Offset(size.width, size.height - 1f), strokeWidth = 2f)
             }
             .focusRim(colors, { rim.value }, 10.dp)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocused(spoken)
+            }
             .tilePress(onClick, onClick, clickLabel = watch)
             .focusable()
             .semantics { role = Role.Button; contentDescription = spoken }
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(p.title, style = LoungeTheme.typography.meta, color = colors.limelight, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(times, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 1)
+        // A sliver of a cell has no room for words; a narrow one cuts them at a word.
+        if (w >= 96.dp) {
+            Text(rememberFittedLine(p.title, LoungeTheme.typography.meta, w - 28.dp), style = LoungeTheme.typography.meta, color = colors.limelight, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(rememberFittedLine(times, LoungeTheme.typography.caption, w - 28.dp), style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

@@ -125,6 +125,19 @@ class ControlsTest {
     }
 
     @Test
+    fun aPluginsResultsLeadWithTheClosestToWhatWasTyped() {
+        val episode = testTile("search:j:1", title = "12 Monkeys", subtitle = "Die Glocke", kind = TileKind.POSTER)
+        val inside = testTile("search:j:2", title = "Stick", subtitle = "The Birdie Machine", kind = TileKind.POSTER)
+        val alone = testTile("search:j:3", title = "Die Alone", kind = TileKind.POSTER)
+        val love = testTile("search:j:4", title = "Die My Love", kind = TileKind.POSTER)
+        val row = testRow("search:plugin:j", episode, inside, alone, love, title = "Jellyfin")
+        val ids = mergedResults(emptyList(), listOf(row), "die").single().tiles.map { it.id }
+        assertEquals(listOf("search:j:3", "search:j:4", "search:j:1", "search:j:2"), ids)
+        // With nothing typed the service's own order stands.
+        assertEquals(row.tiles, mergedResults(emptyList(), listOf(row)).single().tiles)
+    }
+
+    @Test
     fun searchFindsATileThatOpensASheetAndNotOneThatLeadsAway() {
         val room = testTile("plugin:h:den", title = "Den", kind = TileKind.COMPACT, action = "control:sheet:h:room:den", glyph = "home")
         val allApps = testTile("control:allapps", title = "Den of apps", action = "control:allapps")

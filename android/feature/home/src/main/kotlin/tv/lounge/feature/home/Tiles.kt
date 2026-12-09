@@ -542,7 +542,9 @@ private fun LandscapeContent(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (words.isNotEmpty()) RunningTitle(words, LoungeTheme.typography.title, size.width - 40.dp, focused)
-                tile.subtitle?.let { Text(it, style = LoungeTheme.typography.meta, color = colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                tile.subtitle?.let {
+                    Text(rememberFittedLine(it, LoungeTheme.typography.meta, size.width - 40.dp), style = LoungeTheme.typography.meta, color = colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
         tile.progress?.let {
