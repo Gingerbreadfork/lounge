@@ -276,7 +276,7 @@ private fun ActionRow(action: PowerAction, state: RunState?, enabled: Boolean, o
             }.trim()
             val mono = LoungeTheme.typography.caption.copy(fontFamily = FontFamily.Monospace)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(colors.velvet).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text(action.command, style = mono, color = colors.houselight, maxLines = 3)
+                Text(action.command, style = mono, color = colors.houselight)
                 // What the command printed stays in its box; the row itself speaks in sentences.
                 if (printed.isNotEmpty()) Text(printed, style = mono, color = colors.dust, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }

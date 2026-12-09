@@ -197,7 +197,7 @@ fun TileView(
     // A compact tile grows with large text rather than cutting its two lines (DESIGN.md §4.1).
     val type = LoungeTheme.typography
     val compactHeight = with(LocalDensity.current) { type.title.lineHeight.toDp() + type.caption.lineHeight.toDp() } + 12.dp
-    val drawn = if (kind == TileKind.COMPACT && compactHeight > size.height) size.copy(height = compactHeight) else size
+    val drawn = if (kind == TileKind.COMPACT) DpSize(size.width * LoungeTheme.textScale, maxOf(size.height, compactHeight)) else size
 
     // The curtain only shows where no picture covers it; an opaque JPEG over it would be pure overdraw.
     val needsCurtain = kind == TileKind.COMPACT || tile.artworkPath == null
@@ -448,9 +448,11 @@ private fun PosterContent(tile: Tile, filter: () -> androidx.compose.ui.graphics
         Artwork(tile.artworkPath, filter, LoungeTheme.colors.light(tile.lightArgb).copy(alpha = 0.25f), size)
         TileBadge(tile.badge, Modifier.align(Alignment.TopStart).padding(16.dp))
         if (tile.artworkPath == null) {
+            // A size down where a word would not fit the poster whole.
+            val type = LoungeTheme.typography
             Text(
                 tile.title,
-                style = LoungeTheme.typography.title,
+                style = if (rememberWordsFit(tile.title, type.title, size.width - 32.dp)) type.title else type.meta,
                 color = colors.limelight,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,

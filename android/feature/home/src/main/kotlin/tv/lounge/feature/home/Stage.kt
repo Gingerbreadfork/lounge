@@ -414,12 +414,13 @@ private fun BandChrome(
                 translationY = -closing() * 40.dp.toPx()
             },
         ) {
-            // A long title takes a second line before it is cut at a word; the band has the height for it.
+            // A long title takes a second line before it is cut at a word, where the band has the height for it.
+            val titleLines = if (LoungeTheme.textScale >= 1.29f) 1 else 2
             Text(
-                rememberFittedLines(spotlight.title, LoungeTheme.typography.displayL, 960.dp, 2),
+                rememberFittedLines(spotlight.title, LoungeTheme.typography.displayL, 960.dp, titleLines),
                 style = LoungeTheme.typography.displayL,
                 color = colors.limelight,
-                maxLines = 2,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.widthIn(max = 960.dp),
             )
@@ -775,8 +776,8 @@ private fun Playbill(
         val metaLine = with(density) { type.meta.lineHeight.toDp() }
         // Large text keeps the playbill whole: from 1.3 times the explanation goes, and past it the
         // title keeps to one line and the secondary button goes too (DESIGN.md §4.1, §11).
-        val large = density.fontScale >= 1.29f
-        val larger = density.fontScale > 1.31f
+        val large = LoungeTheme.textScale >= 1.29f
+        val larger = LoungeTheme.textScale > 1.31f
         val titleLines = if (larger) 1 else 2
         val titleBlock = with(density) { type.displayXl.lineHeight.toDp() } * titleLines
         val captionLine = with(density) { type.caption.lineHeight.toDp() }

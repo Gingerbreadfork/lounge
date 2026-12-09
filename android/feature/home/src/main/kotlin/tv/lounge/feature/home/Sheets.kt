@@ -64,8 +64,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +77,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -215,6 +221,53 @@ internal const val WHOLE = Int.MAX_VALUE
 /** The width a sheet row leaves its words beside a glyph and with no value: the sheet less its edge, its padding and the row's own. */
 internal val SheetRowWordsWidth: Dp = Dimens.sheetWidth - 1.dp - 96.dp - 40.dp - 28.dp - 16.dp
 
+/** The width of the widest word in [text], taking only a space as the end of a word, as a line of text does before it breaks one. */
+@Composable
+private fun rememberLongestWord(text: String, style: TextStyle): Int {
+    val measurer = rememberTextMeasurer()
+    return remember(text, style) { text.split(' ').maxOf { measurer.measure(AnnotatedString(it), style, maxLines = 1, softWrap = false).size.width } }
+}
+
+/** The value goes under the words once it would take more of the row than this. */
+private const val VALUE_SHARE = 0.42f
+
+/**
+ * A row's words with its value beside them, at the row's end. The value goes under the words
+ * where beside them it would take too much of the row, or leave less than [longestWord], the
+ * width the words need to keep each one whole. [chevrons] is the width focus adds to the value,
+ * and [chevronsShown] whether it has, so the row keeps one shape with and without focus.
+ */
+@Composable
+private fun RowScope.WordsAndValue(longestWord: Int, chevrons: Int, chevronsShown: Boolean, words: @Composable () -> Unit, value: (@Composable () -> Unit)?) {
+    Layout(
+        content = {
+            Box { words() }
+            if (value != null) Box { value() }
+        },
+        modifier = Modifier.weight(1f),
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val loose = Constraints(maxWidth = width)
+        val valueBox = measurables.getOrNull(1)?.measure(loose)
+        val gap = 16.dp.roundToPx()
+        val plain = (valueBox?.width ?: 0) - if (chevronsShown) chevrons else 0
+        val beside = if (valueBox == null) width else width - plain - chevrons - gap
+        val stacked = valueBox != null && (longestWord > beside || plain + gap > width * VALUE_SHARE)
+        val wordsBox = measurables[0].measure(Constraints(maxWidth = if (stacked) width else beside.coerceAtLeast(0)))
+        val under = 4.dp.roundToPx()
+        val height = if (stacked) wordsBox.height + under + valueBox!!.height + under else maxOf(wordsBox.height, valueBox?.height ?: 0)
+        layout(width, height) {
+            if (stacked) {
+                wordsBox.place(0, 0)
+                valueBox!!.place(0, wordsBox.height + under)
+            } else {
+                wordsBox.place(0, (height - wordsBox.height) / 2)
+                valueBox?.place(width - valueBox.width, (height - valueBox.height) / 2)
+            }
+        }
+    }
+}
+
 /**
  * A 72 dp sheet row: glyph, title, optional trailing value. Focus is a lifted `curtainEdge` surface
  * with a glow and the tiles' rim, and a rested row paints nothing. An [accent] of `signal`,
@@ -238,7 +291,7 @@ fun SheetRow(
     /** Holding OK, where a row has a second action; a plain press otherwise. */
     onLongClick: (() -> Unit)? = null,
     /** How many lines [subtitle] may take; [WHOLE] for a failure or a state, which is never cut. */
-    subtitleLines: Int = 2,
+    subtitleLines: Int = 3,
     /** `ember` for the second step of something that cannot be undone. */
     titleColor: Color = LoungeTheme.colors.limelight,
     /** Lines of the row's own under the title, where a subtitle is not enough; the row grows for them. */
@@ -295,26 +348,40 @@ fun SheetRow(
     ) {
         if (leading != null) leading()
         if (icon != null) Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(28.dp))
-        if (subtitle != null || lines != null) {
-            Column(Modifier.weight(1f).padding(vertical = if (lines != null) 12.dp else 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = LoungeTheme.typography.title, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (subtitle != null) Text(subtitle, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = subtitleLines, overflow = TextOverflow.Ellipsis)
-                if (lines != null) lines()
-            }
-        } else {
-            // A long title wraps to a second line and the row grows, rather than losing its end.
-            Text(title, style = LoungeTheme.typography.title, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
-        }
-        if (value != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (status) Dot(colors.signal)
-                if (onCycle != null && focused) Text("‹", style = LoungeTheme.typography.meta, color = colors.dust)
-                Swap(value, rise = 0.dp, shiftX = if (onCycle != null) (8 * direction).dp else 0.dp, durationMs = 180) { v ->
-                    Text(v, style = LoungeTheme.typography.meta, color = valueColor, maxLines = 1)
+        // Larger words get a line more before they are cut.
+        val more = if (LoungeTheme.textScale >= 1.1f) 1 else 0
+        val chevrons = onCycle != null
+        WordsAndValue(
+            longestWord = rememberLongestWord(title, LoungeTheme.typography.title),
+            chevrons = if (chevrons) rememberLongestWord("‹›", LoungeTheme.typography.meta) + with(LocalDensity.current) { 20.dp.roundToPx() } else 0,
+            chevronsShown = chevrons && focused,
+            words = {
+                if (subtitle != null || lines != null) {
+                    Column(Modifier.padding(vertical = if (lines != null) 12.dp else 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(title, style = LoungeTheme.typography.title, color = titleColor, maxLines = 2 + more, overflow = TextOverflow.Ellipsis)
+                        if (subtitle != null) {
+                            Text(subtitle, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = if (subtitleLines == WHOLE) WHOLE else subtitleLines + more, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (lines != null) lines()
+                    }
+                } else {
+                    // A long title wraps to a second line and the row grows, rather than losing its end.
+                    Text(title, style = LoungeTheme.typography.title, color = titleColor, maxLines = 2 + more, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(vertical = 8.dp))
                 }
-                if (onCycle != null && focused) Text("›", style = LoungeTheme.typography.meta, color = colors.dust)
-            }
-        }
+            },
+            value = if (value == null) null else {
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        if (status) Dot(colors.signal)
+                        if (chevrons && focused) Text("‹", style = LoungeTheme.typography.meta, color = colors.dust)
+                        Swap(value, rise = 0.dp, shiftX = if (chevrons) (8 * direction).dp else 0.dp, durationMs = 180) { v ->
+                            Text(v, style = LoungeTheme.typography.meta, color = valueColor, maxLines = 1)
+                        }
+                        if (chevrons && focused) Text("›", style = LoungeTheme.typography.meta, color = colors.dust)
+                    }
+                }
+            },
+        )
     }
 }
 

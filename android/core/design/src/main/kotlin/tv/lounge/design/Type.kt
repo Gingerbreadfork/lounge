@@ -91,6 +91,18 @@ data class LoungeTypography(
     val meta: TextStyle,
     val caption: TextStyle,
 ) {
+    /** Every style [by] times as large, its line height with it. */
+    fun scaled(by: Float): LoungeTypography = if (by == 1f) this else LoungeTypography(
+        displayXl = displayXl.scaled(by),
+        displayL = displayL.scaled(by),
+        headline = headline.scaled(by),
+        clock = clock.scaled(by),
+        title = title.scaled(by),
+        body = body.scaled(by),
+        meta = meta.scaled(by),
+        caption = caption.scaled(by),
+    )
+
     companion object {
         val Default = LoungeTypography(
             displayXl = TextStyle(
@@ -176,4 +188,9 @@ data class LoungeTypography(
     }
 }
 
+private fun TextStyle.scaled(by: Float): TextStyle = copy(fontSize = fontSize * by, lineHeight = lineHeight * by)
+
 val LocalLoungeTypography = staticCompositionLocalOf { LoungeTypography.Default }
+
+/** How much larger than designed the words are drawn: the TV's font scale times the Text size setting. */
+val LocalTextScale = staticCompositionLocalOf { 1f }
