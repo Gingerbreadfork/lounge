@@ -1359,6 +1359,9 @@ private fun Modifier.tallerBy(extra: Int): Modifier = layout { measurable, const
     layout(placeable.width, constraints.maxHeight) { placeable.place(0, 0) }
 }
 
+/** How long a live background that proved too heavy rests before it is tried again. */
+private const val LIVE_RETRY_MS = 6 * 60 * 60 * 1000L
+
 /**
  * What is behind the room: the live scene [backdrop] names when one is chosen and this TV can
  * draw it, and the still field otherwise and again when a scene proves too heavy.
@@ -1373,12 +1376,24 @@ private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, say:
     }
     val liveStyle = chosenStyle
     var liveFailed by remember(backdrop) { mutableStateOf(false) }
+    // When a scene last proved too heavy, by the clock that runs through sleep, and whether that has been said.
+    val heavyAt = remember(backdrop) { longArrayOf(0L) }
+    val told = remember(backdrop) { booleanArrayOf(false) }
+    // The home runs for weeks on a TV, so a scene that was too heavy once is tried again: when Lounge
+    // next comes to the front, hours later. One that could not be drawn at all is not.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        val rested = heavyAt[0] != 0L && android.os.SystemClock.elapsedRealtime() - heavyAt[0] >= LIVE_RETRY_MS
+        if (liveFailed && rested) liveFailed = false
+    }
     if (liveStyle != null && !liveFailed && android.os.Build.VERSION.SDK_INT >= 33) {
         LiveBackdrop(liveStyle, light, onUnusable = { why ->
             android.util.Log.w("Lounge", "background: ${liveStyle.id} falls back to the still field: $why")
+            val heavy = "too heavy" in why
+            heavyAt[0] = if (heavy) android.os.SystemClock.elapsedRealtime() else 0L
             liveFailed = true
-            // A compile error's own text is for the log, not the screen (DESIGN.md §8).
-            say(context.getString(if ("too heavy" in why) R.string.home_screen_background_too_heavy else R.string.home_screen_background_not_drawn, liveStyle.nameIn(context.resources)))
+            // Said once, not at every later try. A compile error's own text is for the log, not the screen (DESIGN.md §8).
+            if (!told[0]) say(context.getString(if (heavy) R.string.home_screen_background_too_heavy else R.string.home_screen_background_not_drawn, liveStyle.nameIn(context.resources)))
+            told[0] = true
         })
     } else {
         LightField(light)
