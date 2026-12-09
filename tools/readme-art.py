@@ -741,27 +741,34 @@ def glance(freeze=None):
         return [(0, hidden), (to_b + lead, hidden), (to_b + lead + fade, shown), (to_a + lead, shown), (to_a + lead + fade, hidden), (LOOP, hidden)]
 
     defs, body, rules, frames = [], [], [], []
-    # Every plugin by name, in as few lines as hold them beside the tile's own words, and those lines even.
+    # Names set out as chips beside a tile's own words: in as few lines as hold them, and those lines even.
     chip_left, chip_room = M + 440, W - M - 36 - (M + 440)
-    widths = [text_width(name, "meta", 22) + 34 for name in PLUGINS]
 
-    def wrapped(limit):
-        rows, used = [[]], 0
-        for name, cw in zip(PLUGINS, widths):
-            if rows[-1] and used + cw > limit:
-                rows.append([])
-                used = 0
-            rows[-1].append((name, chip_left + used, cw))
-            used += cw + 8
-        return rows
+    def chips_for(names):
+        widths = [text_width(name, "meta", 22) + 34 for name in names]
 
-    chip_rows = wrapped(chip_room)
-    # Narrow the lines while they stay as few, so the last is not left with a couple.
-    for limit in range(int(chip_room), 0, -4):
-        if len(wrapped(limit)) > len(chip_rows):
-            break
-        chip_rows = wrapped(limit)
-    plugins_h = max(180, 36 + len(chip_rows) * 40 + (len(chip_rows) - 1) * 8 + 36)
+        def wrapped(limit):
+            rows, used = [[]], 0
+            for name, cw in zip(names, widths):
+                if rows[-1] and used + cw > limit:
+                    rows.append([])
+                    used = 0
+                rows[-1].append((name, chip_left + used, cw))
+                used += cw + 8
+            return rows
+
+        rows = wrapped(chip_room)
+        # Narrow the lines while they stay as few, so the last is not left with a couple.
+        for limit in range(int(chip_room), 0, -4):
+            if len(wrapped(limit)) > len(rows):
+                break
+            rows = wrapped(limit)
+        return rows, max(180, 36 + len(rows) * 40 + (len(rows) - 1) * 8 + 36)
+
+    plugin_rows, plugins_h = chips_for(PLUGINS)
+    # The languages as Settings lists them, each in its own words.
+    languages = re.findall(r'Shipped\("[^"]+", "([^"]+)"\)', open(os.path.join(DESIGN, "kotlin/tv/lounge/design/Language.kt")).read())
+    language_rows, languages_h = chips_for(languages)
     cards = dict(
         stage=(M, M, 1184, 560),
         resume=(M + 1184 + G, M, 604, 270),
@@ -772,8 +779,9 @@ def glance(freeze=None):
         tv=(M + 392 + G, M + 560 + G + 340 + G, 584, 340),
         saver=(M + 392 + G + 584 + G, M + 560 + G + 340 + G, 792, 340),
         plugins=(M, M + 560 + G + 700 + G, 1808, plugins_h),
+        languages=(M, M + 560 + G + 700 + G + plugins_h + G, 1808, languages_h),
     )
-    H = cards["plugins"][1] + cards["plugins"][3] + M
+    H = cards["languages"][1] + cards["languages"][3] + M
 
     defs.append(f'<clipPath id="room"><rect width="{W}" height="{H}" rx="30"/></clipPath>')
     defs.append(f'<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["velvet"]}"/><stop offset="1" stop-color="{c["horizon"]}"/></linearGradient>')
@@ -970,21 +978,26 @@ def glance(freeze=None):
         saver.append(f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#scene-{i})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "scenes", name + ".jpg"))}"/>')
     body.append(f'<g clip-path="url(#in-saver)">{"".join(saver)}</g>')
 
-    # The plugins, every one by name.
-    x, y, w, h = cards["plugins"]
-    body.append(card("plugins", "Plugins", "Sandboxed and signed."))
-    chips = []
-    for r, row in enumerate(chip_rows):
-        cy = y + 36 + r * 48
-        for name, cx, cw in row:
-            chips.append(f'<rect x="{num(cx)}" y="{cy}" width="{num(cw)}" height="40" rx="20" fill="{c["velvet"]}" opacity=".75"/>' + text(name, "meta", cx + 17, cy + 27.5, c["limelight"], size=22))
-    body.append("".join(chips))
+    # The plugins and the languages, every one by name.
+    for name, title, line, rows in [
+        ("plugins", "Plugins", "Sandboxed and signed.", plugin_rows),
+        ("languages", "Languages", "The TV\u2019s own, or yours.", language_rows),
+    ]:
+        x, y, w, h = cards[name]
+        body.append(card(name, title, line))
+        chips = []
+        for r, row in enumerate(rows):
+            cy = y + (h - len(rows) * 40 - (len(rows) - 1) * 8) / 2 + r * 48
+            for label, cx, cw in row:
+                chips.append(f'<rect x="{num(cx)}" y="{num(cy)}" width="{num(cw)}" height="40" rx="20" fill="{c["velvet"]}" opacity=".75"/>' + text(label, "meta", cx + 17, cy + 27.5, c["limelight"], size=22))
+        body.append("".join(chips))
 
     features = (
         "The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. "
         "Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. "
         "The whole TV: inputs, power and sound. A screensaver of nineteen scenes or your own art. "
-        "Plugins, sandboxed and signed: " + ", ".join(PLUGINS[:-1]) + " and " + PLUGINS[-1] + "."
+        "Plugins, sandboxed and signed: " + ", ".join(PLUGINS[:-1]) + " and " + PLUGINS[-1] + ". "
+        "Languages, the TV\u2019s own or yours: " + ", ".join(languages[:-1]) + " and " + languages[-1] + "."
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">'
