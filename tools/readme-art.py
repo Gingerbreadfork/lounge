@@ -727,11 +727,16 @@ POSTER_LIGHTS = {1: "#8B58B7", 2: "#B79361", 5: "#B74642"}
 def glance(freeze=None):
     """
     The key features as one wall of tiles, lit by the Stage's picture: its light falls across the
-    others and changes with the film. Every tile is drawn from the app's own parts.
+    others and changes with the film. The phone's tile works the rest: a press there moves the
+    Stage's focus, presses its button or lights the TV's sound buttons. Every tile is drawn from
+    the app's own parts.
     """
     c = themes()["Dusk"]
     every = themes()
-    LOOP, to_b, to_a = 16, 7.0, 15.0
+    # Twelve seconds, told from the phone: a press there, and a quarter of a second later the TV answers.
+    LOOP, to_b, to_a = 12, 1.45, 7.45
+    TAPS = [(1.2, "right"), (3.6, "ok"), (5.6, "louder"), (7.2, "left"), (10.2, "mute")]
+    ANSWER = 0.25
     W, M, G = 1920, 56, 20
     films = FILMS
 
@@ -840,12 +845,19 @@ def glance(freeze=None):
             text(f["title"], "display", x + 35, y + 322, c["limelight"], size=size),
             text(f["left"], "meta", x + 37, y + 366, c["limelight"]),
             f'<rect x="{x + 37}" y="{y + 386}" width="{num(360 * f["seen"])}" height="5" rx="2.5" fill="{c["houselight"]}"/>',
-            f'<rect x="{x + 37}" y="{y + 418}" width="{num(label_w + 64)}" height="56" rx="28" fill="{f["light"]}"/>',
-            text("Continue", "title", x + 69, y + 456, ON_LIGHT),
+            f'<g transform="translate({num(x + 37 + (label_w + 64) / 2)} {y + 446})"><g class="m press">'
+            f'<rect x="{num(-(label_w + 64) / 2)}" y="-28" width="{num(label_w + 64)}" height="56" rx="28" fill="{f["light"]}"/>'
+            + text("Continue", "title", -(label_w + 64) / 2 + 32, 10, ON_LIGHT)
+            + "</g></g>",
         ]
         body.append(f'<g class="m" id="copy-{k}" opacity="{1 - i}">{"".join(parts)}</g>')
         rules.append(f"#copy-{k}{{animation-name:copy-{k}}}")
         frames.append(keyframes(f"copy-{k}", LOOP, on(k, lead=0.1 if k == "b" else 0.0, fade=0.4)))
+
+    # The phone's OK presses the Stage's button.
+    ok_at = next(at for at, key in TAPS if key == "ok") + ANSWER
+    rules.append(".press{animation-name:press}")
+    frames.append(keyframes("press", LOOP, [(0, "transform:scale(1)"), (ok_at, "transform:scale(1)"), (ok_at + 0.12, "transform:scale(.92)"), (ok_at + 0.4, "transform:scale(1)"), (LOOP, "transform:scale(1)")]))
 
     # Continue watching: the strip, running on past the tile's edge.
     x, y, w, h = cards["resume"]
@@ -881,9 +893,15 @@ def glance(freeze=None):
     body.append(card("rows", "Your rows", "Pin, move and hide."))
     apps = [("play", "#3A2A7A"), ("controller", "#7A2A52"), ("guide", "#2A5A7A"), ("frame", "#7A5A2A")]
     row = []
-    for i, (glyph, fill) in enumerate(apps):
+    # The app in hand is drawn last, so it passes over the one it changes places with.
+    for i, (glyph, fill) in sorted(enumerate(apps), key=lambda app: app[0] == 1):
         tx, ty, tw, th = x + 36 + i * 150, y + 152, 136, 77
         held = i == 1
+        # The app in hand is carried one place along and back, and the one beside it makes way.
+        row.append(f'<g class="m" id="app-{i}">')
+        if i in (1, 2):
+            rules.append(f"#app-{i}{{animation-name:app-{i}}}")
+            frames.append(keyframes(f"app-{i}", LOOP, during(LOOP, [(2.6, 8.8)], shown=f"transform:translateX({150 if held else -150}px)", hidden="transform:translateX(0)", fade=0.45)))
         if held:
             ty -= 16
             row.append(f'<rect x="{tx - 2}" y="{ty + 10}" width="{tw + 4}" height="{th + 4}" rx="12" fill="#000" opacity=".4"/>')
@@ -892,6 +910,7 @@ def glance(freeze=None):
         if held:
             row.append(f'<rect x="{tx - 4.5}" y="{ty - 4.5}" width="{tw + 9}" height="{th + 9}" rx="13" fill="none" stroke="{c["houselight"]}" stroke-width="3"/>')
             row.append(f'<circle cx="{tx + tw - 4}" cy="{ty + 4}" r="17" fill="{c["houselight"]}"/>' + icon("pin", tx + tw - 15, ty - 7, 22, ON_LIGHT))
+        row.append("</g>")
     body.append(f'<g clip-path="url(#in-rows)">{"".join(row)}</g>')
 
     # The phone: the remote page as a phone shows it, running off the foot of its tile.
@@ -903,8 +922,25 @@ def glance(freeze=None):
     body.append(
         f'<g clip-path="url(#in-phone)">'
         f'<rect x="{num(px - 9)}" y="{py - 9}" width="{pw + 18}" height="{ph + 18}" rx="39" fill="{c["velvet"]}" stroke="{c["curtainEdge"]}" stroke-width="2"/>'
-        f'<image x="{num(px)}" y="{py}" width="{pw}" height="{ph}" clip-path="url(#screen)" href="{picture(os.path.join(ART, "phone-remote.jpg"))}"/></g>'
+        f'<image x="{num(px)}" y="{py}" width="{pw}" height="{ph}" clip-path="url(#screen)" href="{picture(os.path.join(ART, "phone-remote.jpg"))}"/>'
+        "PHONE_TAPS</g>"
     )
+    # Where each button sits in the phone's picture, which is 468 wide.
+    buttons = dict(left=(110, 306), ok=(234, 306), right=(358, 306), mute=(343, 641), louder=(417, 641))
+    taps = []
+    for i, (at, key) in enumerate(TAPS):
+        bx, by = (v * pw / 468 for v in buttons[key])
+        # A finger's mark: the button brightens, and a ring opens out from it and is gone.
+        taps.append(
+            f'<g transform="translate({num(px + bx)} {num(py + by)})">'
+            f'<circle class="m" id="touch-{i}" r="27" fill="{c["limelight"]}" opacity="0"/>'
+            f'<circle class="m" id="ring-{i}" r="30" fill="none" stroke="{c["limelight"]}" stroke-width="3" opacity="0"/></g>'
+        )
+        rules.append(f"#touch-{i}{{animation-name:touch-{i}}}#ring-{i}{{animation-name:ring-{i}}}")
+        frames.append(keyframes(f"touch-{i}", LOOP, [(0, "opacity:0"), (at, "opacity:0"), (at + 0.07, "opacity:.42"), (at + 0.34, "opacity:0"), (LOOP, "opacity:0")]))
+        still, wide = "opacity:0;transform:scale(.55)", "opacity:0;transform:scale(1.75)"
+        frames.append(keyframes(f"ring-{i}", LOOP, [(0, still), (at, still), (at + 0.06, "opacity:.95;transform:scale(.7)"), (at + 0.6, wide), (LOOP, wide)]))
+    body[-1] = body[-1].replace("PHONE_TAPS", "".join(taps))
 
     # Lit by the artwork: three posters, each throwing its own colour, over the fourteen themes.
     x, y, w, h = cards["light"]
@@ -915,8 +951,14 @@ def glance(freeze=None):
         tx, ty = x + w - 44 - (3 - i) * (tw + 20) + 20, y + 124
         defs.append(f'<radialGradient id="poster-{n}"><stop offset="0" stop-color="{POSTER_LIGHTS[n]}" stop-opacity=".75"/><stop offset="1" stop-color="{POSTER_LIGHTS[n]}" stop-opacity="0"/></radialGradient>')
         defs.append(f'<clipPath id="poster-clip-{n}"><rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10"/></clipPath>')
-        lit.append(f'<ellipse cx="{tx + tw / 2}" cy="{ty + th - 6}" rx="{tw * 0.95}" ry="{th * 0.62}" fill="url(#poster-{n})"/>')
+        # Focus goes along the three in turn, and each one's light comes up as it does.
+        span = [(i * LOOP / 3, (i + 1) * LOOP / 3 - 0.35)]
+        lit.append(f'<ellipse class="m" id="poster-light-{n}" opacity=".3" cx="{tx + tw / 2}" cy="{ty + th - 6}" rx="{tw * 0.95}" ry="{th * 0.62}" fill="url(#poster-{n})"/>')
         lit.append(f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#poster-clip-{n})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "posters", f"{n}.jpg"))}"/>')
+        lit.append(f'<rect class="m" id="poster-rim-{n}" opacity="0" x="{tx - 4.5}" y="{ty - 4.5}" width="{tw + 9}" height="{th + 9}" rx="13" fill="none" stroke="{c["limelight"]}" stroke-opacity=".7" stroke-width="3"/>')
+        rules.append(f"#poster-light-{n}{{animation-name:poster-light-{n}}}#poster-rim-{n}{{animation-name:poster-rim-{n}}}")
+        frames.append(keyframes(f"poster-light-{n}", LOOP, during(LOOP, span, hidden="opacity:.3", fade=0.35)))
+        frames.append(keyframes(f"poster-rim-{n}", LOOP, during(LOOP, span, fade=0.35)))
     names = list(every)
     for i, name in enumerate(names):
         t = every[name]
@@ -949,7 +991,14 @@ def glance(freeze=None):
             if title:
                 guide.append(text(title, "meta", cx0 + 14, ry + 29, c["limelight"] if live else c["dust"], size=21))
     nx = gx + 76 + now * (gw - 76)
-    guide.append(f'<rect x="{num(nx - 1)}" y="{gy + 12}" width="2" height="162" fill="{c["houselight"]}"/><circle cx="{num(nx)}" cy="{gy + 12}" r="5" fill="{c["houselight"]}"/>')
+    guide.append(f'<rect x="{num(nx - 1)}" y="{gy + 12}" width="2" height="162" fill="{c["houselight"]}"/>')
+    # The mark of the present beats slowly, as something live does.
+    guide.append(f'<g transform="translate({num(nx)} {gy + 12})"><circle class="m" id="now-halo" r="5" fill="{c["houselight"]}" opacity="0"/><circle r="5" fill="{c["houselight"]}"/></g>')
+    rules.append("#now-halo{animation-name:now-halo}")
+    beats = []
+    for k in range(int(LOOP / 2)):
+        beats += [(k * 2, "opacity:.7;transform:scale(1)"), (k * 2 + 1.3, "opacity:0;transform:scale(3.2)"), (k * 2 + 1.99, "opacity:0;transform:scale(1)")]
+    frames.append(keyframes("now-halo", LOOP, beats + [(LOOP, "opacity:.7;transform:scale(1)")]))
     body.append(f'<g clip-path="url(#in-live)">{"".join(guide)}</g>')
 
     # The whole TV: inputs under the names of what is plugged in, and the set's own controls.
@@ -963,7 +1012,14 @@ def glance(freeze=None):
         tv.append(text(name, "title", tx + 62, ty + 36, c["limelight"], size=24) + text(port, "meta", tx + 62, ty + 62, c["dust"], size=20))
     for i, glyph in enumerate(["power", "volume", "mute", "sleep"]):
         bx, by = x + 36 + i * 72, y + 252
-        tv.append(f'<circle cx="{bx + 28}" cy="{by + 28}" r="28" fill="{c["velvet"]}" opacity=".8"/>' + icon(glyph, bx + 15, by + 15, 26, c["limelight"]))
+        tv.append(f'<circle cx="{bx + 28}" cy="{by + 28}" r="28" fill="{c["velvet"]}" opacity=".8"/>')
+        # A press of the phone's sound buttons lights the TV's own.
+        pressed = [at + ANSWER for at, key in TAPS if key == {"volume": "louder", "mute": "mute"}.get(glyph)]
+        if pressed:
+            tv.append(f'<circle class="m" id="lit-{glyph}" cx="{bx + 28}" cy="{by + 28}" r="28" fill="{c["houselight"]}" opacity="0"/>')
+            rules.append(f"#lit-{glyph}{{animation-name:lit-{glyph}}}")
+            frames.append(keyframes(f"lit-{glyph}", LOOP, during(LOOP, [(at, at + 0.45) for at in pressed], shown="opacity:.5", fade=0.12)))
+        tv.append(icon(glyph, bx + 15, by + 15, 26, c["limelight"]))
     body.append(f'<g clip-path="url(#in-tv)">{"".join(tv)}</g>')
 
     # The screensaver: three of its scenes, one over another.
@@ -976,6 +1032,11 @@ def glance(freeze=None):
         defs.append(f'<clipPath id="scene-{i}"><rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="14"/></clipPath>')
         saver.append(f'<rect x="{tx - 3}" y="{ty + 6}" width="{tw + 6}" height="{th + 4}" rx="16" fill="#000" opacity=".45"/>')
         saver.append(f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#scene-{i})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "scenes", name + ".jpg"))}"/>')
+        if i == 2:
+            # The one in front gives way to another scene for a while, as the screensaver's Mix does.
+            saver.append(f'<image class="m" id="scene-next" opacity="0" x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#scene-{i})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "scenes", "silk.jpg"))}"/>')
+            rules.append("#scene-next{animation-name:scene-next}")
+            frames.append(keyframes("scene-next", LOOP, during(LOOP, [(4.4, 10.4)], fade=1.0)))
     body.append(f'<g clip-path="url(#in-saver)">{"".join(saver)}</g>')
 
     # The plugins and the languages, every one by name.
