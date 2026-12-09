@@ -2,8 +2,8 @@
 
     python3 tools/readme-art.py [name ...] [--freeze SECONDS --out DIR]
 
-Each picture goes to docs/readme/<name>.svg; with no names, all of them. Four move (hero, themes,
-remote, sandbox) and one is still (scenes). Text is written as outlines, since an SVG shown as an
+Each picture goes to docs/readme/<name>.svg; with no names, all of them. Five move (hero, glance,
+themes, remote, sandbox) and one is still (scenes). Text is written as outlines, since an SVG shown as an
 image cannot load a font, and photographs are embedded from docs/readme/art: the made-up films'
 artwork, and one capture of each screensaver scene taken on a TV in the Dusk theme. --freeze
 writes each moving picture stopped at that moment of its loop, for looking at a single frame.
@@ -715,7 +715,285 @@ def look(freeze=None):
     )
 
 
-PICTURES = {"hero": hero, "themes": look, "remote": remote, "sandbox": sandbox, "scenes": scenes}
+PLUGINS = (
+    "Jellyfin|Plex|Emby|Kodi|Stremio|IPTV playlist|Trakt|Twitch|YouTube|Home Assistant|"
+    "Spotify|Podcasts|Internet radio|Tvheadend|HDHomeRun|Channels DVR|NextPVR|Simkl|Nuvio|Moonlight|"
+    "Sonarr and Radarr|Seerr|Audiobookshelf|Immich photos|Internet Archive|Weather|Art mode|AI model"
+).split("|")
+# Each poster's own colour, as the home screen would throw it on the wall.
+POSTER_LIGHTS = {1: "#8B58B7", 2: "#B79361", 5: "#B74642"}
+
+
+def glance(freeze=None):
+    """
+    The key features as one wall of tiles, lit by the Stage's picture: its light falls across the
+    others and changes with the film. Every tile is drawn from the app's own parts.
+    """
+    c = themes()["Dusk"]
+    every = themes()
+    LOOP, to_b, to_a = 16, 7.0, 15.0
+    W, M, G = 1920, 56, 20
+    films = FILMS
+
+    def on(key, lead=0.0, fade=0.9, shown="opacity:1", hidden="opacity:0"):
+        if key == "a":
+            return [(0, shown), (to_b + lead, shown), (to_b + lead + fade, hidden), (to_a + lead, hidden), (to_a + lead + fade, shown), (LOOP, shown)]
+        return [(0, hidden), (to_b + lead, hidden), (to_b + lead + fade, shown), (to_a + lead, shown), (to_a + lead + fade, hidden), (LOOP, hidden)]
+
+    defs, body, rules, frames = [], [], [], []
+    # Every plugin by name, in as few lines as hold them beside the tile's own words, and those lines even.
+    chip_left, chip_room = M + 440, W - M - 36 - (M + 440)
+    widths = [text_width(name, "meta", 22) + 34 for name in PLUGINS]
+
+    def wrapped(limit):
+        rows, used = [[]], 0
+        for name, cw in zip(PLUGINS, widths):
+            if rows[-1] and used + cw > limit:
+                rows.append([])
+                used = 0
+            rows[-1].append((name, chip_left + used, cw))
+            used += cw + 8
+        return rows
+
+    chip_rows = wrapped(chip_room)
+    # Narrow the lines while they stay as few, so the last is not left with a couple.
+    for limit in range(int(chip_room), 0, -4):
+        if len(wrapped(limit)) > len(chip_rows):
+            break
+        chip_rows = wrapped(limit)
+    plugins_h = max(180, 36 + len(chip_rows) * 40 + (len(chip_rows) - 1) * 8 + 36)
+    cards = dict(
+        stage=(M, M, 1184, 560),
+        resume=(M + 1184 + G, M, 604, 270),
+        rows=(M + 1184 + G, M + 270 + G, 604, 270),
+        phone=(M, M + 560 + G, 392, 700),
+        light=(M + 392 + G, M + 560 + G, 792, 340),
+        live=(M + 392 + G + 792 + G, M + 560 + G, 584, 340),
+        tv=(M + 392 + G, M + 560 + G + 340 + G, 584, 340),
+        saver=(M + 392 + G + 584 + G, M + 560 + G + 340 + G, 792, 340),
+        plugins=(M, M + 560 + G + 700 + G, 1808, plugins_h),
+    )
+    H = cards["plugins"][1] + cards["plugins"][3] + M
+
+    defs.append(f'<clipPath id="room"><rect width="{W}" height="{H}" rx="30"/></clipPath>')
+    defs.append(f'<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c["velvet"]}"/><stop offset="1" stop-color="{c["horizon"]}"/></linearGradient>')
+    for f in films:
+        k = f["key"]
+        defs.append(f'<radialGradient id="spill-{k}"><stop offset="0" stop-color="{f["light"]}" stop-opacity=".78"/><stop offset=".45" stop-color="{f["light"]}" stop-opacity=".3"/><stop offset="1" stop-color="{f["light"]}" stop-opacity="0"/></radialGradient>')
+        defs.append(f'<image id="art-{k}" width="1120" height="630" href="{picture(os.path.join(ART, f["art"] + ".jpg"))}"/>')
+    for name, (x, y, w, h) in cards.items():
+        defs.append(f'<clipPath id="in-{name}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="26"/></clipPath>')
+
+    body.append(f'<rect width="{W}" height="{H}" fill="url(#wall)"/>')
+    # The light on the wall comes from the Stage's picture and reaches the tiles around it.
+    sx, sy = 900, 340
+    for i, f in enumerate(films):
+        k = f["key"]
+        body.append(
+            f'<g class="m" id="light-{k}" opacity="{1 - i}">'
+            f'<ellipse cx="{sx}" cy="{sy}" rx="1180" ry="760" fill="url(#spill-{k})"/>'
+            f'<ellipse cx="{sx + 380}" cy="{sy + 640}" rx="980" ry="640" fill="url(#spill-{k})" opacity=".55"/></g>'
+        )
+        rules.append(f"#light-{k}{{animation-name:light-{k}}}")
+        frames.append(keyframes(f"light-{k}", LOOP, on(k)))
+
+    def card(name, title, line, under=""):
+        """A tile: its ground, anything that lies `under` its words, its rim, its name and its one line."""
+        x, y, w, h = cards[name]
+        return (
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="26" fill="{c["curtain"]}" fill-opacity=".62"/>{under}'
+            f'<rect x="{x + 0.75}" y="{y + 0.75}" width="{w - 1.5}" height="{h - 1.5}" rx="25.25" fill="none" stroke="{c["limelight"]}" stroke-opacity=".09" stroke-width="1.5"/>'
+            + text(title, "displayL", x + 36, y + 74, c["limelight"], size=44)
+            + text(line, "body", x + 37, y + 117, c["dust"], size=30)
+        )
+
+    # The Stage: one thing to carry on with, its picture the lamp for the whole wall.
+    x, y, w, h = cards["stage"]
+    # Its picture fills the tile's far side from edge to edge, and fades into the words.
+    ah = h
+    aw = ah * 16 / 9
+    ax, ay = x + w - aw, y
+    defs.append(f'<linearGradient id="into-words" x1="0" x2="1"><stop offset="0" stop-color="{c["curtain"]}"/><stop offset=".4" stop-color="{c["curtain"]}" stop-opacity=".9"/><stop offset="1" stop-color="{c["curtain"]}" stop-opacity="0"/></linearGradient>')
+    place = f'transform="translate({num(ax)} {ay}) scale({aw / 1120:.5f})"'
+    stage_art = (
+        f'<g clip-path="url(#in-stage)"><use href="#art-a" {place}/><use class="m" id="art-top" opacity="0" href="#art-b" {place}/>'
+        f'<rect x="{num(ax - 2)}" y="{y}" width="660" height="{h}" fill="url(#into-words)"/></g>'
+    )
+    rules.append("#art-top{animation-name:art-top}")
+    frames.append(keyframes("art-top", LOOP, on("b", fade=0.7)))
+    body.append(card("stage", "The Stage", "What you were watching, up front.", under=stage_art))
+    body.append(text("Continue watching", "meta", x + 37, y + 258, c["dust"]))
+    body.append(f'<rect x="{x + 37}" y="{y + 386}" width="360" height="5" rx="2.5" fill="{c["limelight"]}" opacity=".24"/>')
+    for i, f in enumerate(films):
+        k = f["key"]
+        size = min(60, 60 * 400 / text_width(f["title"], "display", 60))
+        label_w = text_width("Continue", "title")
+        parts = [
+            text(f["title"], "display", x + 35, y + 322, c["limelight"], size=size),
+            text(f["left"], "meta", x + 37, y + 366, c["limelight"]),
+            f'<rect x="{x + 37}" y="{y + 386}" width="{num(360 * f["seen"])}" height="5" rx="2.5" fill="{c["houselight"]}"/>',
+            f'<rect x="{x + 37}" y="{y + 418}" width="{num(label_w + 64)}" height="56" rx="28" fill="{f["light"]}"/>',
+            text("Continue", "title", x + 69, y + 456, ON_LIGHT),
+        ]
+        body.append(f'<g class="m" id="copy-{k}" opacity="{1 - i}">{"".join(parts)}</g>')
+        rules.append(f"#copy-{k}{{animation-name:copy-{k}}}")
+        frames.append(keyframes(f"copy-{k}", LOOP, on(k, lead=0.1 if k == "b" else 0.0, fade=0.4)))
+
+    # Continue watching: the strip, running on past the tile's edge.
+    x, y, w, h = cards["resume"]
+    body.append(card("resume", "Continue watching", "One list, not one per app."))
+    strip = [("art-a", 0.37), ("art-b", 0.69), ("strip-3", 0.2), ("strip-5", 0.55)]
+    tiles = []
+    for i, (art, seen) in enumerate(strip):
+        tx, ty, tw, th = x + 36 + i * 196, y + 146, 180, 101
+        defs.append(f'<clipPath id="strip-{i}"><rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10"/></clipPath>')
+        # The first two are the films the Stage shows in turn, and the one it shows is in focus.
+        dim = f' class="m" id="strip-dim-{i}"' if i < 2 else ""
+        if i < 2:
+            rules.append(f"#strip-dim-{i}{{animation-name:strip-dim-{i}}}")
+            frames.append(keyframes(f"strip-dim-{i}", LOOP, on("ab"[i], fade=0.3, shown="opacity:0", hidden="opacity:.2")))
+        inner = (
+            f'<use href="#{art}" transform="translate({tx} {ty}) scale({tw / 1120:.5f})"/>'
+            if art.startswith("art-")
+            else f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, art + ".jpg"))}"/>'
+        )
+        tiles.append(
+            f'<g clip-path="url(#strip-{i})">{inner}<rect{dim} x="{tx}" y="{ty}" width="{tw}" height="{th}" fill="#000" opacity="{0 if i == 0 else 0.2}"/></g>'
+            f'<rect x="{tx + 12}" y="{ty + th - 14}" width="{tw - 24}" height="4" rx="2" fill="{c["limelight"]}" opacity=".3"/>'
+            f'<rect x="{tx + 12}" y="{ty + th - 14}" width="{num((tw - 24) * seen)}" height="4" rx="2" fill="{c["houselight"]}"/>'
+        )
+    tx, ty = x + 36, y + 146
+    tiles.append(f'<rect class="m" id="strip-rim" x="{tx - 4.5}" y="{ty - 4.5}" width="189" height="110" rx="13" fill="none" stroke="{c["limelight"]}" stroke-opacity=".7" stroke-width="3"/>')
+    rules.append("#strip-rim{animation-name:strip-rim}")
+    frames.append(keyframes("strip-rim", LOOP, on("a", fade=0.3, shown="transform:translateX(0)", hidden="transform:translateX(196px)")))
+    body.append(f'<g clip-path="url(#in-resume)">{"".join(tiles)}</g>')
+
+    # Your rows: apps in an order of your own, one of them picked up to move.
+    x, y, w, h = cards["rows"]
+    body.append(card("rows", "Your rows", "Pin, move and hide."))
+    apps = [("play", "#3A2A7A"), ("controller", "#7A2A52"), ("guide", "#2A5A7A"), ("frame", "#7A5A2A")]
+    row = []
+    for i, (glyph, fill) in enumerate(apps):
+        tx, ty, tw, th = x + 36 + i * 150, y + 152, 136, 77
+        held = i == 1
+        if held:
+            ty -= 16
+            row.append(f'<rect x="{tx - 2}" y="{ty + 10}" width="{tw + 4}" height="{th + 4}" rx="12" fill="#000" opacity=".4"/>')
+        row.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10" fill="{fill}" opacity="{1 if held else 0.82}"/>')
+        row.append(icon(glyph, tx + tw / 2 - 17, ty + th / 2 - 17, 34, c["limelight"]))
+        if held:
+            row.append(f'<rect x="{tx - 4.5}" y="{ty - 4.5}" width="{tw + 9}" height="{th + 9}" rx="13" fill="none" stroke="{c["houselight"]}" stroke-width="3"/>')
+            row.append(f'<circle cx="{tx + tw - 4}" cy="{ty + 4}" r="17" fill="{c["houselight"]}"/>' + icon("pin", tx + tw - 15, ty - 7, 22, ON_LIGHT))
+    body.append(f'<g clip-path="url(#in-rows)">{"".join(row)}</g>')
+
+    # The phone: the remote page as a phone shows it, running off the foot of its tile.
+    x, y, w, h = cards["phone"]
+    body.append(card("phone", "Phone remote", "A page the TV serves."))
+    pw, ph = 268, 580
+    px, py = x + (w - pw) / 2, y + 156
+    defs.append(f'<clipPath id="screen"><rect x="{num(px)}" y="{py}" width="{pw}" height="{ph}" rx="30"/></clipPath>')
+    body.append(
+        f'<g clip-path="url(#in-phone)">'
+        f'<rect x="{num(px - 9)}" y="{py - 9}" width="{pw + 18}" height="{ph + 18}" rx="39" fill="{c["velvet"]}" stroke="{c["curtainEdge"]}" stroke-width="2"/>'
+        f'<image x="{num(px)}" y="{py}" width="{pw}" height="{ph}" clip-path="url(#screen)" href="{picture(os.path.join(ART, "phone-remote.jpg"))}"/></g>'
+    )
+
+    # Lit by the artwork: three posters, each throwing its own colour, over the fourteen themes.
+    x, y, w, h = cards["light"]
+    body.append(card("light", "Lit by the artwork", "Fourteen themes."))
+    lit = []
+    for i, n in enumerate(POSTER_LIGHTS):
+        tw, th = 116, 174
+        tx, ty = x + w - 44 - (3 - i) * (tw + 20) + 20, y + 124
+        defs.append(f'<radialGradient id="poster-{n}"><stop offset="0" stop-color="{POSTER_LIGHTS[n]}" stop-opacity=".75"/><stop offset="1" stop-color="{POSTER_LIGHTS[n]}" stop-opacity="0"/></radialGradient>')
+        defs.append(f'<clipPath id="poster-clip-{n}"><rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10"/></clipPath>')
+        lit.append(f'<ellipse cx="{tx + tw / 2}" cy="{ty + th - 6}" rx="{tw * 0.95}" ry="{th * 0.62}" fill="url(#poster-{n})"/>')
+        lit.append(f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#poster-clip-{n})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "posters", f"{n}.jpg"))}"/>')
+    names = list(every)
+    for i, name in enumerate(names):
+        t = every[name]
+        cx, cy = x + 36 + 18 + (i % 7) * 45, y + 210 + (i // 7) * 48
+        lit.append(f'<circle cx="{cx}" cy="{cy}" r="18" fill="{t["velvet"]}" stroke="{c["limelight"]}" stroke-opacity=".22" stroke-width="1.5"/><circle cx="{cx}" cy="{cy}" r="7.5" fill="{t["houselight"]}"/>')
+    body.append(f'<g clip-path="url(#in-light)">{"".join(lit)}</g>')
+
+    # Live TV: a corner of the guide, with the present as a line of house light.
+    x, y, w, h = cards["live"]
+    body.append(card("live", "Live TV and a guide", "Tuner and plugin channels."))
+    gx, gy, gw = x + 36, y + 150, w - 72
+    guide = []
+    for i, label in enumerate(["9:00", "9:30", "10:00"]):
+        guide.append(text(label, "caption", gx + 76 + i * (gw - 76) / 3, gy + 4, c["dust"], size=20))
+    listings = [
+        ("#7A2A52", [(0, 0.72, "Night Bus"), (0.72, 1.2, "The Late Round")]),
+        ("#2A5A7A", [(0, 0.2, ""), (0.2, 1.2, "Small Hours")]),
+        ("#7A5A2A", [(0, 0.32, "Harbour"), (0.32, 0.92, "Sign-off"), (0.92, 1.2, "")]),
+    ]
+    now = 0.6
+    for r, (logo, shows) in enumerate(listings):
+        ry = gy + 18 + r * 50
+        guide.append(f'<rect x="{gx}" y="{ry}" width="60" height="42" rx="8" fill="{logo}"/>')
+        for a, b, title in shows:
+            cx0, cx1 = gx + 76 + a * (gw - 76), gx + 76 + b * (gw - 76)
+            live = a <= now < b
+            guide.append(f'<rect x="{num(cx0)}" y="{ry}" width="{num(cx1 - cx0 - 6)}" height="42" rx="8" fill="{c["velvet"]}" opacity="{0.85 if live else 0.5}"/>')
+            if live:
+                guide.append(f'<rect x="{num(cx0 + 8)}" y="{ry + 40}" width="{num(cx1 - cx0 - 22)}" height="2" fill="{c["houselight"]}"/>')
+            if title:
+                guide.append(text(title, "meta", cx0 + 14, ry + 29, c["limelight"] if live else c["dust"], size=21))
+    nx = gx + 76 + now * (gw - 76)
+    guide.append(f'<rect x="{num(nx - 1)}" y="{gy + 12}" width="2" height="162" fill="{c["houselight"]}"/><circle cx="{num(nx)}" cy="{gy + 12}" r="5" fill="{c["houselight"]}"/>')
+    body.append(f'<g clip-path="url(#in-live)">{"".join(guide)}</g>')
+
+    # The whole TV: inputs under the names of what is plugged in, and the set's own controls.
+    x, y, w, h = cards["tv"]
+    body.append(card("tv", "The whole TV", "Inputs, power and sound."))
+    tv = []
+    for i, (name, port, lit_up) in enumerate([("Console", "HDMI 1", True), ("Blu-ray", "HDMI 2", False)]):
+        tx, ty = x + 36 + i * 262, y + 156
+        tv.append(f'<rect x="{tx}" y="{ty}" width="246" height="76" rx="12" fill="{c["velvet"]}" opacity=".8"/>')
+        tv.append(icon("hdmi", tx + 18, ty + 24, 28, c["houselight"] if lit_up else c["dust"]))
+        tv.append(text(name, "title", tx + 62, ty + 36, c["limelight"], size=24) + text(port, "meta", tx + 62, ty + 62, c["dust"], size=20))
+    for i, glyph in enumerate(["power", "volume", "mute", "sleep"]):
+        bx, by = x + 36 + i * 72, y + 252
+        tv.append(f'<circle cx="{bx + 28}" cy="{by + 28}" r="28" fill="{c["velvet"]}" opacity=".8"/>' + icon(glyph, bx + 15, by + 15, 26, c["limelight"]))
+    body.append(f'<g clip-path="url(#in-tv)">{"".join(tv)}</g>')
+
+    # The screensaver: three of its scenes, one over another.
+    x, y, w, h = cards["saver"]
+    body.append(card("saver", "Screensaver", "Nineteen scenes, or your art."))
+    saver = []
+    for i, name in enumerate(["aurora", "lava", "eclipse"]):
+        tw, th = 244, 137
+        tx, ty = x + w - 40 - tw - i * 110, y + 62 + i * 60
+        defs.append(f'<clipPath id="scene-{i}"><rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="14"/></clipPath>')
+        saver.append(f'<rect x="{tx - 3}" y="{ty + 6}" width="{tw + 6}" height="{th + 4}" rx="16" fill="#000" opacity=".45"/>')
+        saver.append(f'<image x="{tx}" y="{ty}" width="{tw}" height="{th}" clip-path="url(#scene-{i})" preserveAspectRatio="xMidYMid slice" href="{picture(os.path.join(ART, "scenes", name + ".jpg"))}"/>')
+    body.append(f'<g clip-path="url(#in-saver)">{"".join(saver)}</g>')
+
+    # The plugins, every one by name.
+    x, y, w, h = cards["plugins"]
+    body.append(card("plugins", "Plugins", "Sandboxed and signed."))
+    chips = []
+    for r, row in enumerate(chip_rows):
+        cy = y + 36 + r * 48
+        for name, cx, cw in row:
+            chips.append(f'<rect x="{num(cx)}" y="{cy}" width="{num(cw)}" height="40" rx="20" fill="{c["velvet"]}" opacity=".75"/>' + text(name, "meta", cx + 17, cy + 27.5, c["limelight"], size=22))
+    body.append("".join(chips))
+
+    features = (
+        "The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. "
+        "Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. "
+        "The whole TV: inputs, power and sound. A screensaver of nineteen scenes or your own art. "
+        "Plugins, sandboxed and signed: " + ", ".join(PLUGINS[:-1]) + " and " + PLUGINS[-1] + "."
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">'
+        f'<title id="t">Lounge at a glance. {features}</title>'
+        f'{sheet(LOOP, rules, frames, freeze)}<defs>{"".join(defs)}</defs><g clip-path="url(#room)">{"".join(body)}</g></svg>\n'
+    )
+
+
+PICTURES = {"hero": hero, "glance": glance, "themes": look, "remote": remote, "sandbox": sandbox, "scenes": scenes}
 
 
 def main(argv):

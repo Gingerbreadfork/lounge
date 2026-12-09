@@ -28,59 +28,9 @@
 
 ## At a glance
 
-<table>
-<tr>
-<td width="33%" valign="top">
-<img src="docs/icons/play.svg" width="28" height="28" alt=""><br>
-<b>The Stage</b><br>
-The top of the screen shows one thing: the episode you were on, the channel that's live, or the app you usually open at this hour.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/tv.svg" width="28" height="28" alt=""><br>
-<b>The whole TV</b><br>
-HDMI inputs named after what's plugged in. On a streamer, the TV's power, input and sound as well.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/apps.svg" width="28" height="28" alt=""><br>
-<b>Your rows</b><br>
-Pin, reorder and hide. Your apps in your order, and games in a row of their own.
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-<img src="docs/icons/resume.svg" width="28" height="28" alt=""><br>
-<b>Continue watching</b><br>
-One list from every app that publishes Watch Next, the TV's own listings and your media server.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/theme.svg" width="28" height="28" alt=""><br>
-<b>Lit by the artwork</b><br>
-The focused tile's colour spills onto the wall behind it. Fourteen themes, including Blackout and High contrast.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/phone.svg" width="28" height="28" alt=""><br>
-<b>Your phone as a remote</b><br>
-A web page the TV serves. It types, rearranges the home screen and installs plugins.
-</td>
-</tr>
-<tr>
-<td width="33%" valign="top">
-<img src="docs/icons/guide.svg" width="28" height="28" alt=""><br>
-<b>Live TV and a guide</b><br>
-Channels from the tuner and from plugins, with a programme guide.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/frame.svg" width="28" height="28" alt=""><br>
-<b>Screensaver</b><br>
-Your artwork or nineteen abstract scenes, which can also play behind the home screen.
-</td>
-<td width="33%" valign="top">
-<img src="docs/icons/plugin.svg" width="28" height="28" alt=""><br>
-<b>Twenty-eight plugins</b><br>
-Jellyfin, Plex, Kodi, Stremio, IPTV, Trakt, Twitch, Home Assistant and more. Each is sandboxed WebAssembly in a signed bundle.
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/readme/glance.svg" width="100%" alt="Lounge's key features as a wall of tiles, lit by the picture on the first. The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. The whole TV: inputs, power and sound. A screensaver of nineteen scenes or your own art. Plugins, sandboxed and signed: Jellyfin, Plex, Emby, Kodi, Stremio, IPTV playlist, Trakt, Twitch, YouTube, Home Assistant, Spotify, Podcasts, Internet radio, Tvheadend, HDHomeRun, Channels DVR, NextPVR, Simkl, Nuvio, Moonlight, Sonarr and Radarr, Seerr, Audiobookshelf, Immich photos, Internet Archive, Weather, Art mode and AI model.">
+</p>
 
 <p align="center"><sub>Updates itself from this repository's releases. Android 9 and up, arm64 and 32-bit ARM.</sub></p>
 
