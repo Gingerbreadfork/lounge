@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -87,6 +89,7 @@ fun RowsSheet(
                 key(row.id) {
                     val isMoving = moving == row.id
                     val own = requesterFor(row.id)
+                    val inView = remember { BringIntoViewRequester() }
                     val focusedNow = remember { booleanArrayOf(false) }
                     SheetRow(
                         icon = rowIcon(row.id),
@@ -122,6 +125,7 @@ fun RowsSheet(
                         focusRequester = if (i == 0) firstFocus else null,
                         modifier = Modifier
                             .focusRequester(own)
+                            .bringIntoViewRequester(inView)
                             .onFocusChanged {
                                 focusedNow[0] = it.hasFocus
                                 // A row set down elsewhere stops moving, once the frame has settled
@@ -148,6 +152,10 @@ fun RowsSheet(
                                     scope.launch {
                                         withFrameNanos { }
                                         own.requestWhenReady()
+                                        // Focus never left the row, so nothing else scrolls the sheet after it.
+                                        // A frame on, the row is laid out in its new place.
+                                        withFrameNanos { }
+                                        inView.bringIntoView()
                                     }
                                 }
                                 true
