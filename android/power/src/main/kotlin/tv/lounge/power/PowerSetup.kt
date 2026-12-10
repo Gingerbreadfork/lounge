@@ -566,12 +566,20 @@ class PowerSetup(private val context: Context) {
         fun disableCommand(packageName: String, userId: Int) = "pm disable-user --user $userId ${shellQuote(packageName)}"
         fun enableCommand(packageName: String, userId: Int) = "pm enable --user $userId ${shellQuote(packageName)}"
 
-        /** Adds [component] to the accessibility services that are on, unless it is among them, and keeps the others. */
+        /**
+         * Turns [component] on among the accessibility services and keeps the others. One already
+         * listed is taken out and put back, which has Android start it again where it had stopped.
+         * A TCL TV starts the service of an app that is not running, as after an update, only for
+         * an app with its auto-start permission, so that is given where the TV has one.
+         */
         fun allowServiceCommand(component: String): String {
             val c = shellQuote(component)
-            return "c=$c; s=\$(settings get secure enabled_accessibility_services); " +
-                "case \":\$s:\" in *\":\$c:\"*) ;; *) if [ -z \"\$s\" ] || [ \"\$s\" = null ]; then s=\$c; else s=\"\$s:\$c\"; fi; " +
-                "settings put secure enabled_accessibility_services \"\$s\";; esac; settings put secure accessibility_enabled 1"
+            val app = shellQuote(component.substringBefore('/'))
+            val put = "settings put secure enabled_accessibility_services"
+            return "c=$c; s=\$(settings get secure enabled_accessibility_services); if [ \"\$s\" = null ]; then s=; fi; " +
+                "case \":\$s:\" in *\":\$c:\"*) o=:\$s:; o=\${o%%\":\$c:\"*}:\${o#*\":\$c:\"}; o=\${o#:}; o=\${o%:}; $put \"\$o\"; sleep 1;; " +
+                "*) s=\${s:+\$s:}\$c;; esac; " +
+                "$put \"\$s\"; appops set $app AUTO_START allow >/dev/null 2>&1; settings put secure accessibility_enabled 1"
         }
 
         /** The enabled flag [useAmbient] printed before switching: "1", "0" or "null", else null. */

@@ -44,7 +44,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.Tile
 import tv.lounge.design.Hairline
@@ -252,7 +254,9 @@ fun RemoteButtonsSheet(
         if (powerReady) {
             asking = true
             scope.launch {
-                if (!onAllowWithPower()) say(resources.getString(R.string.remote_buttons_access_failed))
+                // The command can run and Android still not start the service, so the service is what says it worked.
+                val on = onAllowWithPower() && withTimeoutOrNull(SERVICE_SETTLE_MS) { RemoteButtonKeys.on.first { it } } != null
+                if (!on) say(resources.getString(R.string.remote_buttons_access_failed))
                 asking = false
             }
             return
@@ -361,7 +365,7 @@ fun RemoteButtonsSheet(
     if (!allowed) SheetFootnote(stringResource(R.string.remote_buttons_access_warning), stringResource(R.string.remote_buttons_access_only))
 }
 
-/** How long after Lounge comes forward Android has had to start the key service again. */
+/** How long Android is given to start the key service, after Lounge comes forward and after it is turned on here. */
 private const val SERVICE_SETTLE_MS = 8_000L
 
 /**

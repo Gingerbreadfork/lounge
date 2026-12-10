@@ -209,30 +209,55 @@ class PowerTest {
         assertEquals("pm grant --user 10 tv.lounge android.permission.READ_TV_LISTINGS", PowerSetup.grantCommand("tv.lounge", "android.permission.READ_TV_LISTINGS", 10))
     }
 
+    /**
+     * Runs the command that turns the key service on in a shell where `settings` keeps each value
+     * in a file, and returns every list it wrote in turn, the switch, and what `appops` was asked.
+     */
+    private fun allowed(component: String, before: String?): Triple<List<String>, String, String> {
+        val dir = java.nio.file.Files.createTempDirectory("settings").toFile()
+        try {
+            if (before != null) java.io.File(dir, "enabled_accessibility_services").writeText(before)
+            val settings = "settings() { f=${dir.path}/\$3; case \$1 in get) if [ -f \"\$f\" ]; then cat \"\$f\"; else echo null; fi;; " +
+                "put) printf %s \"\$4\" > \"\$f\"; printf '%s\\n' \"\$4\" >> \"\$f.puts\";; esac; }"
+            val others = "sleep() { :; }; appops() { echo \"\$*\" > ${dir.path}/appops; }"
+            val process = ProcessBuilder("sh", "-c", "$settings; $others; ${PowerSetup.allowServiceCommand(component)}").redirectErrorStream(true).start()
+            assertEquals(process.inputStream.readBytes().toString(Charsets.UTF_8), 0, process.waitFor())
+            return Triple(
+                java.io.File(dir, "enabled_accessibility_services.puts").readLines(),
+                java.io.File(dir, "accessibility_enabled").readText(),
+                java.io.File(dir, "appops").readText().trim(),
+            )
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test
     fun theKeyServiceIsTurnedOnBesideWhateverElseIsOn() {
         val lounge = "tv.lounge.launcher/tv.lounge.launcher.RemoteButtonService"
         val talkback = "com.google.android.marvin.talkback/.TalkBackService"
-        // Runs the command in a shell where `settings` keeps each value in a file, and returns the list and the switch.
-        fun after(before: String?): Pair<String, String> {
-            val dir = java.nio.file.Files.createTempDirectory("settings").toFile()
-            try {
-                if (before != null) java.io.File(dir, "enabled_accessibility_services").writeText(before)
-                val settings = "settings() { f=${dir.path}/\$3; case \$1 in get) if [ -f \"\$f\" ]; then cat \"\$f\"; else echo null; fi;; put) printf %s \"\$4\" > \"\$f\";; esac; }"
-                val process = ProcessBuilder("sh", "-c", "$settings; ${PowerSetup.allowServiceCommand(lounge)}").redirectErrorStream(true).start()
-                assertEquals(process.inputStream.readBytes().toString(Charsets.UTF_8), 0, process.waitFor())
-                return java.io.File(dir, "enabled_accessibility_services").readText() to java.io.File(dir, "accessibility_enabled").readText()
-            } finally {
-                dir.deleteRecursively()
-            }
-        }
-        assertEquals(lounge to "1", after(null))
-        assertEquals(lounge to "1", after(""))
-        assertEquals("$talkback:$lounge" to "1", after(talkback))
-        // Already on, the list is left as it is.
-        assertEquals("$lounge:$talkback" to "1", after("$lounge:$talkback"))
-        assertEquals(lounge to "1", after(lounge))
+        fun after(before: String?) = allowed(lounge, before).let { (lists, switch, _) -> lists to switch }
+        assertEquals(listOf(lounge) to "1", after(null))
+        assertEquals(listOf(lounge) to "1", after(""))
+        assertEquals(listOf("$talkback:$lounge") to "1", after(talkback))
         // Another app's service of a longer name is not taken for Lounge's.
-        assertEquals("${lounge}Two:$lounge" to "1", after("${lounge}Two"))
+        assertEquals(listOf("${lounge}Two:$lounge") to "1", after("${lounge}Two"))
+    }
+
+    @Test
+    fun aKeyServiceListedAlreadyIsTakenOutAndPutBack() {
+        val lounge = "tv.lounge.launcher/tv.lounge.launcher.RemoteButtonService"
+        val talkback = "com.google.android.marvin.talkback/.TalkBackService"
+        fun lists(before: String) = allowed(lounge, before).first
+        assertEquals(listOf("", lounge), lists(lounge))
+        assertEquals(listOf(talkback, "$lounge:$talkback"), lists("$lounge:$talkback"))
+        assertEquals(listOf(talkback, "$talkback:$lounge"), lists("$talkback:$lounge"))
+        assertEquals(listOf("$talkback:${lounge}Two", "$talkback:$lounge:${lounge}Two"), lists("$talkback:$lounge:${lounge}Two"))
+    }
+
+    @Test
+    fun turningTheKeyServiceOnAsksForLoungeToStartByItself() {
+        val lounge = "tv.lounge.launcher.debug/tv.lounge.launcher.RemoteButtonService"
+        assertEquals("set tv.lounge.launcher.debug AUTO_START allow", allowed(lounge, null).third)
     }
 }
