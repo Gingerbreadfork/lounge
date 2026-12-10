@@ -129,12 +129,12 @@ impl sdk::Plugin for Plex {
         let mut recent: Vec<(Option<String>, Metadata)> = Vec::new();
         for section in chosen {
             let row = apart.then(|| library_row(&section.key));
-            match server.get_json::<Container>(&format!("/library/sections/{}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT}", url_encode(&section.key))) {
+            match server.get_json::<Container>(&recently_added(section)) {
                 Ok(c) => {
                     if let Some(row) = &row {
                         items.push(Item::new_row(row.clone(), library_title(&section.title)).styled(RowStyle::Poster));
                     }
-                    recent.extend(c.media_container.metadata.into_iter().map(|m| (row.clone(), m)));
+                    recent.extend(gathered(c.media_container.metadata).into_iter().take(RECENT).map(|m| (row.clone(), m)));
                 }
                 Err(e) => sdk::warn!("{}: {e}", section.title),
             }
@@ -214,6 +214,67 @@ fn date_in_order(deck: &mut [Item]) {
 
 /// Items in the Recently added row, and in each library's row when there are several.
 const RECENT: usize = 40;
+
+/// Items asked of a TV library. It answers with each new episode by itself, so one show's can
+/// fill a shorter answer before they are gathered into a tile.
+const RECENT_EPISODES: usize = 120;
+
+/// The request for what a library has newly added.
+fn recently_added(section: &Section) -> String {
+    let size = if section.kind == "show" { RECENT_EPISODES } else { RECENT };
+    format!("/library/sections/{}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={size}", url_encode(&section.key))
+}
+
+/// Gathers a show's new episodes into one item where there are several, so the show takes one
+/// place in the row: their season when they share one, else the show. An episode alone stays
+/// as it is, and so does everything else. The order is kept, by each show's newest episode.
+fn gathered(recent: Vec<Metadata>) -> Vec<Metadata> {
+    fn show_of(m: &Metadata) -> Option<&str> {
+        if m.kind == "episode" { m.grandparent_rating_key.as_deref().or(m.grandparent_title.as_deref()) } else { None }
+    }
+    let mut done: Vec<&str> = Vec::new();
+    let mut out = Vec::with_capacity(recent.len());
+    for (at, m) in recent.iter().enumerate() {
+        let Some(show) = show_of(m) else {
+            out.push(m.clone());
+            continue;
+        };
+        if done.contains(&show) {
+            continue;
+        }
+        done.push(show);
+        let episodes: Vec<&Metadata> = recent[at..].iter().filter(|e| show_of(e) == Some(show)).collect();
+        out.push(if episodes.len() == 1 { m.clone() } else { together(&episodes) });
+    }
+    out
+}
+
+/// The season or show that stands for several of its episodes, the newest of them first.
+fn together(episodes: &[&Metadata]) -> Metadata {
+    let first = episodes[0];
+    let watched = episodes.iter().filter(|e| e.view_count.unwrap_or(0) > 0).count() as i64;
+    let both = Metadata { added_at: episodes.iter().filter_map(|e| e.added_at).max(), viewed_leaf_count: Some(watched), art: first.grandparent_art.clone(), ..Default::default() };
+    let one_season = episodes.iter().all(|e| e.parent_rating_key == first.parent_rating_key);
+    match (&first.parent_rating_key, &first.parent_title, &first.grandparent_rating_key) {
+        (Some(season), Some(name), _) if one_season => Metadata {
+            rating_key: season.clone(),
+            kind: "season".into(),
+            title: name.clone(),
+            parent_title: first.grandparent_title.clone(),
+            thumb: first.parent_thumb.clone().or_else(|| first.grandparent_thumb.clone()),
+            ..both
+        },
+        (_, _, Some(show)) => Metadata {
+            rating_key: show.clone(),
+            kind: "show".into(),
+            title: first.grandparent_title.clone().unwrap_or_else(|| first.title.clone()),
+            thumb: first.grandparent_thumb.clone(),
+            ..both
+        },
+        // Nothing says which show to open, so the newest episode stands for the rest.
+        _ => first.clone(),
+    }
+}
 
 /// The id of the row for the library with this key. The person's place for the row is kept
 /// by it, so it is the same at every refresh.
@@ -312,6 +373,10 @@ pub struct Metadata {
     pub grandparent_title: Option<String>,
     #[serde(rename = "parentTitle")]
     pub parent_title: Option<String>,
+    #[serde(rename = "grandparentRatingKey")]
+    pub grandparent_rating_key: Option<String>,
+    #[serde(rename = "parentRatingKey")]
+    pub parent_rating_key: Option<String>,
     #[serde(rename = "parentIndex")]
     pub parent_index: Option<i64>,
     #[serde(default)]
@@ -985,7 +1050,7 @@ mod tests {
     #[test]
     fn library_names_that_match_nothing_fall_back_and_say_so_in_the_log() {
         use sdk::Plugin;
-        let recent = |key: &str| format!("http://plex:32400/library/sections/{key}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT}");
+        let recent = |key: &str| format!("http://plex:32400/library/sections/{key}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={}", if key == "1" { RECENT_EPISODES } else { RECENT });
         let serve = |libraries: &str| {
             let tv = with_token();
             tv.set("libraries", libraries);
@@ -1154,6 +1219,72 @@ mod tests {
         assert!(m.settings.iter().all(|s| !s.required));
         assert_eq!(m.fetch_hosts, ["$server", "plex.tv"]);
         assert_eq!(m.for_apps, [APP_PACKAGE]);
+    }
+
+    #[test]
+    fn a_show_s_new_episodes_share_one_tile() {
+        use sdk::Plugin;
+        let episode = |key: u32, show: (u32, &str), season: (u32, u32), number: u32, at: i64, seen: u32| {
+            format!(
+                r#"{{"ratingKey": "{key}", "type": "episode", "title": "Episode {number}", "grandparentTitle": "{}", "grandparentRatingKey": "{}", "parentTitle": "Season {}", "parentRatingKey": "{}",
+                    "parentIndex": {}, "index": {number}, "addedAt": {at}, "viewCount": {seen}, "thumb": "/e{key}", "parentThumb": "/s{}", "grandparentThumb": "/g{}", "grandparentArt": "/a{}"}}"#,
+                show.1, show.0, season.1, season.0, season.1, season.0, show.0, show.0
+            )
+        };
+        let (arcane, bear, shogun) = ((100, "Arcane"), (200, "The Bear"), (300, "Shogun"));
+        let listed = [
+            episode(105, arcane, (120, 2), 5, 1_760_850_000, 0),
+            episode(104, arcane, (120, 2), 4, 1_760_850_000, 0),
+            episode(301, shogun, (310, 1), 1, 1_760_840_000, 0),
+            episode(103, arcane, (120, 2), 3, 1_760_830_000, 0),
+            episode(202, bear, (220, 2), 1, 1_760_820_000, 0),
+            episode(201, bear, (210, 1), 8, 1_760_810_000, 1),
+            r#"{"ratingKey": "410", "type": "season", "title": "Season 4", "parentTitle": "Slow Horses", "addedAt": 1760800000, "thumb": "/s410"}"#.to_string(),
+        ];
+        let tv = with_token();
+        tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den"}}"#);
+        tv.answer("http://plex:32400/library/onDeck", r#"{"MediaContainer": {}}"#);
+        tv.answer("http://plex:32400/library/sections", r#"{"MediaContainer": {"Directory": [{"key": "2", "title": "TV Shows", "type": "show"}]}}"#);
+        // A library of shows is asked for more, since several of its answers become one tile.
+        tv.answer(
+            &format!("http://plex:32400/library/sections/2/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={RECENT_EPISODES}"),
+            &format!(r#"{{"MediaContainer": {{"Metadata": [{}]}}}}"#, listed.join(",")),
+        );
+        let items = Plex::refresh(&RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() }).unwrap();
+        let shown: Vec<(&str, &str, Option<&str>, bool)> = items.iter().map(|i| (i.id.as_str(), i.title.as_str(), i.subtitle.as_deref(), i.is_new)).collect();
+        assert_eq!(
+            shown,
+            [
+                // Three episodes of one season are that season, where the newest of them stood.
+                ("recent:120", "Arcane", Some("Season 2"), true),
+                // One episode alone is itself.
+                ("recent:301", "Shogun", Some("Episode 1"), true),
+                // Episodes of two seasons are the show, and one of them watched takes the badge away.
+                ("recent:200", "The Bear", None, false),
+                ("recent:410", "Slow Horses", Some("Season 4"), true),
+            ]
+        );
+        // The season's tile opens the season and carries its poster; the show's opens the show.
+        assert!(items[0].action.view.as_deref().is_some_and(|v| v.contains("%2Flibrary%2Fmetadata%2F120")), "{:?}", items[0].action.view);
+        assert!(items[0].poster.as_deref().is_some_and(|p| p.contains("%2Fs120")), "{:?}", items[0].poster);
+        assert_eq!(items[0].added_ms, Some(1_760_850_000_000));
+        assert!(items[2].action.view.as_deref().is_some_and(|v| v.contains("%2Flibrary%2Fmetadata%2F200")));
+        assert!(items[2].poster.as_deref().is_some_and(|p| p.contains("%2Fg200")));
+        assert_eq!((items[1].season.as_deref(), items[1].episode.as_deref()), (Some("1"), Some("1")));
+    }
+
+    #[test]
+    fn episodes_that_name_no_show_to_open_leave_the_newest() {
+        let c: Container = serde_json::from_str(
+            r#"{"MediaContainer": {"Metadata": [
+            {"ratingKey": "2", "type": "episode", "title": "Two", "grandparentTitle": "Patience", "addedAt": 1760000100},
+            {"ratingKey": "1", "type": "episode", "title": "One", "grandparentTitle": "Patience", "addedAt": 1760000000},
+            {"ratingKey": "9", "type": "movie", "title": "Charade"}
+        ]}}"#,
+        )
+        .unwrap();
+        let kept: Vec<String> = gathered(c.media_container.metadata).into_iter().map(|m| m.rating_key).collect();
+        assert_eq!(kept, ["2", "9"]);
     }
 
     #[test]
