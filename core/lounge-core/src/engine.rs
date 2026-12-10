@@ -18,6 +18,7 @@ pub(crate) struct BuildIndex<'a> {
     habits: &'a HashMap<String, [u32; 24]>,
     /// What the Stage strip shows, in order, so Continue watching can start after it.
     stage: Vec<&'a Item>,
+    stage_shown: bool,
     /// Plugins whose last refresh failed, so their rows say they show what was kept.
     offline: HashSet<String>,
     clock_24h: bool,
@@ -32,6 +33,7 @@ impl<'a> BuildIndex<'a> {
             plugin_names: state.plugins.iter().map(|p| (p.id.as_str(), p.manifest.name.as_str())).collect(),
             habits: &state.habits,
             stage: state.graph.stage_candidates(STAGE_CAP),
+            stage_shown: !state.graph.layout.stage_off,
             offline: offline_plugins(state),
             clock_24h: state.clock_24h,
         }
@@ -41,8 +43,9 @@ impl<'a> BuildIndex<'a> {
         ch.channel_id.and_then(|id| self.airing.get(&id).copied())
     }
 
+    /// Whether the home shows `id` on its Stage, which it does not on a TV with the Stage off.
     fn on_stage(&self, id: &str) -> bool {
-        self.stage.iter().any(|it| it.id == id)
+        self.stage_shown && self.stage.iter().any(|it| it.id == id)
     }
 
     /// The plugin's name as its manifest gives it, or its id when it is not installed.
@@ -218,7 +221,7 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
                     "continue" => {
                         // The row holds what the Stage strip does not already show.
                         let all = graph.continue_watching();
-                        let stage = graph.stage_candidates(STAGE_CAP);
+                        let stage = if graph.layout.stage_off { Vec::new() } else { graph.stage_candidates(STAGE_CAP) };
                         let n = all.iter().filter(|it| !stage.iter().any(|s| s.id == it.id)).count();
                         let detail = if n == 0 && !all.is_empty() {
                             // Translators: a title is a film, a show or the like. The Stage is the large area at the top of the home screen.
@@ -1672,6 +1675,21 @@ mod tests {
         assert!(build(&s, &config(), 0).rows.iter().all(|r| r.id != "continue"));
         let info = row_infos(&s, &config()).into_iter().find(|r| r.id == "continue").unwrap();
         assert_eq!((info.count, info.detail.as_str()), (0, "2 titles, all on the Stage"));
+    }
+
+    #[test]
+    fn continue_watching_holds_everything_on_a_tv_with_the_stage_off() {
+        let mut g = Graph::default();
+        g.replace_source("tvprovider", vec![resume("wn:a", "tv.a", 0), resume("wn:b", "tv.b", 60_000)]);
+        g.layout.stage_off = true;
+        let s = state(g, Vec::new());
+        let snap = build(&s, &config(), 0);
+        let row = snap.rows.iter().find(|r| r.id == "continue").expect("a row for what the Stage would have shown");
+        let mut ids: Vec<&str> = row.tiles.iter().map(|t| t.id.as_str()).collect();
+        ids.sort();
+        assert_eq!(ids, ["wn:a", "wn:b"]);
+        let info = row_infos(&s, &config()).into_iter().find(|r| r.id == "continue").unwrap();
+        assert_eq!((info.count, info.detail.as_str()), (2, "2 titles"));
     }
 
     #[test]

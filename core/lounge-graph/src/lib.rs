@@ -336,6 +336,10 @@ pub struct Layout {
     /// Stage of apps alone.
     #[serde(default)]
     pub apps_only: bool,
+    /// Whether the TV's home shows no Stage. Continue watching then holds what the Stage would
+    /// have shown.
+    #[serde(default)]
+    pub stage_off: bool,
     /// The packages of the apps children may open in Kids mode.
     #[serde(default)]
     pub kids_apps: Vec<String>,
@@ -421,6 +425,7 @@ impl Default for Layout {
             groups: Vec::new(),
             watched: HashMap::new(),
             apps_only: false,
+            stage_off: false,
             kids_apps: Vec::new(),
             app_names: HashMap::new(),
         }

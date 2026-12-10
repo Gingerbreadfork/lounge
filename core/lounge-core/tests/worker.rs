@@ -563,6 +563,30 @@ fn watching(id: &str, package: &str) -> ProgramRecord {
 }
 
 #[test]
+fn continue_watching_takes_back_what_the_stage_showed_when_the_stage_is_turned_off() {
+    use lounge_core::LayoutCommand;
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_programs(vec![watching("wn:a", "tv.a"), watching("wn:b", "tv.b")]);
+    let in_row = |core: &Core| core.snapshot().rows.iter().find(|r| r.id == "continue").map_or(0, |r| r.tiles.len());
+    wait_for("both titles on the Stage", || core.snapshot().stage.strip.len() == 2);
+    assert_eq!(in_row(&core), 0);
+
+    core.command(LayoutCommand::SetStageShown { on: false });
+    wait_for("both titles in the row", || in_row(&core) == 2);
+    assert_eq!(core.home_rows().into_iter().find(|r| r.id == "continue").map(|r| r.detail), Some("2 titles".to_string()));
+    drop(core);
+
+    // It is kept, so a home built after a restart still has the row whole.
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_programs(vec![watching("wn:a", "tv.a"), watching("wn:b", "tv.b"), watching("wn:c", "tv.c")]);
+    wait_for("three titles in the row", || in_row(&core) == 3);
+
+    core.command(LayoutCommand::SetStageShown { on: true });
+    wait_for("the row gone again", || in_row(&core) == 0);
+}
+
+#[test]
 fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
     use lounge_core::{KidsLeave, LayoutCommand};
     let dir = tempfile::tempdir().unwrap();

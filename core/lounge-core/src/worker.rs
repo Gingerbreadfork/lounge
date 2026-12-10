@@ -1455,6 +1455,13 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
         }
         LayoutCommand::SetRecentApps { count } => state.graph.layout.recent_apps = count.min(60),
         LayoutCommand::SetAppsOnly { on } => state.graph.layout.apps_only = on,
+        LayoutCommand::SetStageShown { on } => {
+            // The TV says this at every start, so one that changes nothing writes nothing.
+            if state.graph.layout.stage_off != on {
+                return Ok(());
+            }
+            state.graph.layout.stage_off = !on;
+        }
         LayoutCommand::CreateGroup { name, package } => state.graph.create_group(&name, package.as_deref()),
         LayoutCommand::RenameGroup { group_id, name } => state.graph.rename_group(&group_id, &name),
         LayoutCommand::RenameApp { package, name } => state.graph.rename_app(&package, name.as_deref()),

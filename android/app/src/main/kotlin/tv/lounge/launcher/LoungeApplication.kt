@@ -18,7 +18,9 @@ import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.DeviceTierDetector
@@ -107,6 +109,13 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                     runCatching { c.setUtcOffsetMinutes(now) }
                     sent = now
                 }
+            }
+        }
+        // The core keeps what the Stage shows out of Continue watching, so it is told when the home has no Stage.
+        appScope.launch {
+            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            prefs.all.map { it.showStage }.distinctUntilChanged().collect { shown ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { opened.command(tv.lounge.core.LayoutCommand.SetStageShown(shown)) } }
             }
         }
         // Kids mode holds other apps closed whichever app is on the screen.

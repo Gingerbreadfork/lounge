@@ -845,6 +845,9 @@ pub enum LayoutCommand {
     SetRecentApps { count: u32 },
     /// Whether the home keeps to apps alone.
     SetAppsOnly { on: bool },
+    /// Whether the TV's home shows the Stage. With it off, Continue watching holds every title,
+    /// those the Stage would have shown among them.
+    SetStageShown { on: bool },
     /// Starts a group of apps, a row of its own, with `package` in it if one is given.
     CreateGroup { name: String, package: Option<String> },
     RenameGroup { group_id: String, name: String },
