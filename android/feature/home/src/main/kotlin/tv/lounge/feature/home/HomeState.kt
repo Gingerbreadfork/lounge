@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Stable
@@ -268,11 +269,21 @@ class HomeState(private val tierA: Boolean = true) {
 
     val stageExpanded: Boolean get() = region != FocusRegion.Rows
 
-    /** The Stage's animated height, published by the Stage slot so the rows can follow it in draw. */
-    var stageHeight: State<Dp>? = null
+    /**
+     * The Stage's animated height, published by the Stage slot so the rows can follow it in draw.
+     * Held as state, so the rows take up the new one when the Stage is shown again.
+     */
+    var stageHeight by mutableStateOf<State<Dp>?>(null)
 
-    /** How far the lowered Stage has shut, 0 open and 1 gone, for the rows and the Stage to follow in draw. */
-    var bandRise: State<Float>? = null
+    /** How far the lowered Stage has shut, 0 open and 1 gone, for the rows and the Stage to follow in draw. Held as state like [stageHeight]. */
+    var bandRise by mutableStateOf<State<Float>?>(null)
+
+    /**
+     * How far the rows' layer sits below its place while the Stage is shown, in px: the Stage's
+     * height less its band of [collapsedPx] and less what of the band has shut. Read while drawing.
+     */
+    fun rowsOffset(density: Density, collapsedPx: Float): Float =
+        (stageHeight?.value?.let { with(density) { it.toPx() } } ?: 0f) - collapsedPx * (1f + (bandRise?.value ?: 0f))
 
     fun touched() {
         lastInputAt = System.currentTimeMillis()

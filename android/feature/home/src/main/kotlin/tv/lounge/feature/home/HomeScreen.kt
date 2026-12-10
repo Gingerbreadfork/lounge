@@ -834,7 +834,7 @@ fun HomeScreen(
                             .tallerBy(collapsedPx.roundToInt())
                             .graphicsLayer {
                                 // With no Stage the rows sit where they do once its lowered band has shut.
-                                translationY = if (stageHidden) -collapsedPx else (state.stageHeight?.value?.toPx() ?: 0f) - collapsedPx * (1f + (state.bandRise?.value ?: 0f))
+                                translationY = if (stageHidden) -collapsedPx else state.rowsOffset(this, collapsedPx)
                                 shape = belowStage
                                 clip = true
                             }
