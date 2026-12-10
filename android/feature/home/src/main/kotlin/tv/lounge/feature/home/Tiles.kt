@@ -672,6 +672,12 @@ private fun TileBadge(badge: Badge?, modifier: Modifier) {
     }
 }
 
+/**
+ * What stands under a focused poster: its title, or for a season or an episode which one it is,
+ * since the poster names the show and the line has only the poster's width (DESIGN.md §7.1).
+ */
+internal fun posterLine(tile: Tile): String = tile.subtitle?.takeIf { tile.part && it.isNotBlank() } ?: tile.title
+
 /** Title that appears under a focused poster tile (DESIGN.md §7.1). */
 @Composable
 fun FocusedTitle(visible: Boolean, title: String, width: Dp) {

@@ -246,7 +246,7 @@ fun ContentRow(
                         if (row.kind == TileKind.POSTER) {
                             val showTitle = remember(index) { derivedStateOf { focusedRow.value && focusedIndex.value == index } }
                             // The line keeps its height while empty, so the rows below stay where they are as focus comes and goes.
-                            Box(Modifier.height(titleLine)) { FocusedTitle(visible = showTitle.value, title = tile.title, width = size.width) }
+                            Box(Modifier.height(titleLine)) { FocusedTitle(visible = showTitle.value, title = posterLine(tile), width = size.width) }
                         }
                     }
                 }

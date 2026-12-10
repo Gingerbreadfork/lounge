@@ -147,6 +147,7 @@ fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
                     on: it.on,
                     more: None,
                     also_called: None,
+                    part: false,
                 });
                 links.insert(id, Found { link, facts: Facts::kept(it.year, &it.genres, it.summary.as_deref(), FACT_GENRES, FACT_SUMMARY), duration_ms: it.duration_ms });
             }

@@ -556,6 +556,10 @@ pub struct Tile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[uniffi(default = None)]
     pub also_called: Option<String>,
+    /// Whether the tile is one season or one episode of its title, so its second line says which.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[uniffi(default = false)]
+    pub part: bool,
 }
 
 /// A QR code for the screen to draw itself: `size` modules a side, and row by row whether

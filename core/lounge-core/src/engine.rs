@@ -670,6 +670,7 @@ fn plugin_suggestions(state: &State) -> Vec<Tile> {
                 on: None,
                 more: None,
                 also_called: None,
+                part: false,
             })
         })
         .collect()
@@ -740,6 +741,7 @@ fn notice_row(id: &str, row_title: &str, title: &str, subtitle: &str, action: &s
             on: None,
             more: None,
             also_called: None,
+            part: false,
         }],
         note: None,
     }
@@ -799,6 +801,7 @@ fn all_apps_tile(count: usize) -> Tile {
         on: None,
         more: None,
         also_called: None,
+        part: false,
     }
 }
 
@@ -829,6 +832,7 @@ fn tv_controls_tile(config: &CoreConfig) -> Tile {
         on: None,
         more: None,
         also_called: None,
+        part: false,
     }
 }
 
@@ -944,6 +948,8 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
             (Some(s), Some(e), Some(sub)) => Some(t!("S{season} E{episode}, {title}", season = s, episode = e, title = sub)),
             // Translators: a season and an episode by number, as short as they are written: "S2 E4".
             (Some(s), Some(e), None) => Some(t!("S{season} E{episode}", season = s, episode = e)),
+            // A season with no name of its own goes by its number.
+            (Some(s), None, None) => Some(t!("Season {season}", season = s)),
             _ => it.subtitle.clone(),
         },
         _ => it.subtitle.clone(),
@@ -983,6 +989,7 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
         on: it.on,
         more: it.more.as_ref().and_then(|m| it.source.strip_prefix("plugin:").map(|plugin| format!("{plugin}:{m}"))),
         also_called: it.own_title.clone(),
+        part: it.kind == ItemKind::Program && (it.season.is_some() || it.episode.is_some()),
     }
 }
 
@@ -1965,6 +1972,29 @@ msgstr "{first} und {last}"
         assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle.as_deref(), Some("S2 E4, Honeydew"));
         it.season = None;
         assert_eq!(tile_for(&g, &it, TileKind::Landscape).subtitle.as_deref(), Some("Honeydew"));
+    }
+
+    #[test]
+    fn a_season_or_an_episode_is_marked_as_part_of_its_title() {
+        let g = Graph::default();
+        let mut it = Item::content("plugin:plex:recent:1", ItemKind::Program, "plugin:plex", "Arcane", DeepLink::None);
+        it.subtitle = Some("1963".into());
+        let film = tile_for(&g, &it, TileKind::Poster);
+        assert_eq!((film.part, film.subtitle.as_deref()), (false, Some("1963")));
+
+        // A season given by its number alone is worded here, in the TV's language.
+        it.subtitle = None;
+        it.season = Some("2".into());
+        let season = tile_for(&g, &it, TileKind::Poster);
+        assert_eq!((season.part, season.subtitle.as_deref()), (true, Some("Season 2")));
+        // One with a name of its own keeps it.
+        it.subtitle = Some("Book Two".into());
+        assert_eq!(tile_for(&g, &it, TileKind::Poster).subtitle.as_deref(), Some("Book Two"));
+
+        it.subtitle = Some("Honeydew".into());
+        it.episode = Some("4".into());
+        let episode = tile_for(&g, &it, TileKind::Poster);
+        assert_eq!((episode.part, episode.subtitle.as_deref()), (true, Some("S2 E4, Honeydew")));
     }
 
     #[test]

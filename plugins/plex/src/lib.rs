@@ -260,6 +260,7 @@ fn together(episodes: &[&Metadata]) -> Metadata {
             rating_key: season.clone(),
             kind: "season".into(),
             title: name.clone(),
+            index: first.parent_index,
             parent_title: first.grandparent_title.clone(),
             thumb: first.parent_thumb.clone().or_else(|| first.grandparent_thumb.clone()),
             ..both
@@ -840,10 +841,12 @@ impl Server {
     }
 
     fn recent_item(&self, m: &Metadata) -> Option<Item> {
+        // A season goes by its number, which Lounge words. One without a number, as Specials is, keeps its name.
+        let numbered = m.kind == "season" && m.index.is_some_and(|n| n > 0);
         let (title, subtitle) = match m.kind.as_str() {
             "movie" => (m.title.clone(), m.year.map(|y| y.to_string())),
             "show" => (m.title.clone(), m.year.map(|y| y.to_string())),
-            "season" => (m.parent_title.clone().unwrap_or_else(|| m.title.clone()), Some(m.title.clone())),
+            "season" => (m.parent_title.clone().unwrap_or_else(|| m.title.clone()), (!numbered).then(|| m.title.clone())),
             "episode" => (m.grandparent_title.clone().unwrap_or_else(|| m.title.clone()), Some(m.title.clone())),
             _ => return None,
         };
@@ -855,7 +858,7 @@ impl Server {
             kind: ItemKind::Program,
             title,
             subtitle,
-            season: if m.kind == "episode" { m.parent_index.map(|n| n.to_string()) } else { None },
+            season: if m.kind == "episode" { m.parent_index } else { m.index.filter(|_| numbered) }.map(|n| n.to_string()),
             episode: if m.kind == "episode" { m.index.map(|n| n.to_string()) } else { None },
             added_ms: m.added_at.map(|s| s * 1000),
             poster,
@@ -1252,11 +1255,13 @@ mod tests {
         );
         let items = Plex::refresh(&RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() }).unwrap();
         let shown: Vec<(&str, &str, Option<&str>, bool)> = items.iter().map(|i| (i.id.as_str(), i.title.as_str(), i.subtitle.as_deref(), i.is_new)).collect();
+        // A season is given by its number, for Lounge to word, and one the server gives without a number by its name.
+        assert_eq!(items.iter().map(|i| (i.season.as_deref(), i.episode.as_deref())).collect::<Vec<_>>(), [(Some("2"), None), (Some("1"), Some("1")), (None, None), (None, None)]);
         assert_eq!(
             shown,
             [
                 // Three episodes of one season are that season, where the newest of them stood.
-                ("recent:120", "Arcane", Some("Season 2"), true),
+                ("recent:120", "Arcane", None, true),
                 // One episode alone is itself.
                 ("recent:301", "Shogun", Some("Episode 1"), true),
                 // Episodes of two seasons are the show, and one of them watched takes the badge away.
@@ -1270,7 +1275,6 @@ mod tests {
         assert_eq!(items[0].added_ms, Some(1_760_850_000_000));
         assert!(items[2].action.view.as_deref().is_some_and(|v| v.contains("%2Flibrary%2Fmetadata%2F200")));
         assert!(items[2].poster.as_deref().is_some_and(|p| p.contains("%2Fg200")));
-        assert_eq!((items[1].season.as_deref(), items[1].episode.as_deref()), (Some("1"), Some("1")));
     }
 
     #[test]

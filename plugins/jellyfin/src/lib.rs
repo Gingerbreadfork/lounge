@@ -740,14 +740,16 @@ impl Session {
 
     fn latest_item(&self, it: &MediaItem) -> Item {
         let (is_episode, of_a_show) = (it.kind == "Episode", it.is_part_of_a_show());
+        // A season's own number is where an episode's is. Lounge words a season by it, and one
+        // without a number, as Specials is, keeps its name.
+        let numbered = it.kind == "Season" && it.episode.is_some_and(|n| n > 0);
         it.told(Item {
             id: format!("latest:{}", it.id),
             kind: ItemKind::Program,
             // An episode or a season goes under its show's name, with its own beneath.
             title: if of_a_show { it.series_name.clone().unwrap_or_else(|| it.name.clone()) } else { it.name.clone() },
-            subtitle: if of_a_show { Some(it.name.clone()) } else { it.year.map(|y| y.to_string()) },
-            // A season's own number is where an episode's is, so only an episode gives them.
-            season: it.season.filter(|_| is_episode).map(|n| n.to_string()),
+            subtitle: if numbered { None } else if of_a_show { Some(it.name.clone()) } else { it.year.map(|y| y.to_string()) },
+            season: if numbered { it.episode } else { it.season.filter(|_| is_episode) }.map(|n| n.to_string()),
             episode: it.episode.filter(|_| is_episode).map(|n| n.to_string()),
             duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
             added_ms: it.date_created.as_deref().and_then(parse_iso8601),
@@ -1186,12 +1188,12 @@ mod tests {
         assert_eq!((episode.title.as_str(), episode.subtitle.as_deref()), ("Patience", Some("Pilot")));
         // The episode wears its show's poster.
         assert!(episode.poster.as_deref().is_some_and(|url| url.contains("/Items/s2/Images/Primary")), "{:?}", episode.poster);
-        // A season goes under its show's name with its own poster, or its show's where it has none,
-        // and its number is not taken for an episode's.
+        // A season goes under its show's name with its own poster, or its show's where it has none.
+        // Its number is its season's, for Lounge to word, and is not taken for an episode's.
         let seasons: Vec<&Item> = items.iter().filter(|it| it.id.starts_with("latest:se")).collect();
-        assert_eq!(seasons.iter().map(|it| (it.title.as_str(), it.subtitle.as_deref(), it.episode.as_deref(), it.year)).collect::<Vec<_>>(), [
-            ("Slow Horses", Some("Season 4"), None, None),
-            ("Severance", Some("Season 2"), None, None),
+        assert_eq!(seasons.iter().map(|it| (it.title.as_str(), it.subtitle.as_deref(), it.season.as_deref(), it.episode.as_deref(), it.year)).collect::<Vec<_>>(), [
+            ("Slow Horses", None, Some("4"), None, None),
+            ("Severance", None, Some("2"), None, None),
         ]);
         assert!(seasons[0].poster.as_deref().is_some_and(|url| url.contains("/Items/se4/Images/Primary")), "{:?}", seasons[0].poster);
         assert!(seasons[1].poster.as_deref().is_some_and(|url| url.contains("/Items/s4/Images/Primary")), "{:?}", seasons[1].poster);
