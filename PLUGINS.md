@@ -1101,8 +1101,9 @@ and the recipes' code.
   to copy from.
 - `plugins/iptv`: an M3U playlist becomes channels, an XMLTV feed fills the guide. Settings,
   a gzipped guide read in chunks within a memory and time budget, the 2,000 places shared
-  fairly between channels, and the headers a playlist names for a stream handed on to the
-  player.
+  fairly between channels, the headers a playlist names for a stream handed on to the
+  player, and an Xtream provider's API read one group at a time, with typed answers that keep
+  little in memory, when groups are chosen.
 - `plugins/jellyfin` and `plugins/emby`: sign in to a server with a password, publish resume
   points and new arrivals, answer search. Secrets, a cached token in the key-value store, and
   in Jellyfin's case deep links into another app and a sign-in by a code approved where the
