@@ -489,6 +489,33 @@ pub mod host {
         setting(lounge_plugin_api::UTC_OFFSET_SETTING)?.trim().parse().ok()
     }
 
+    /// When the TV's clock next changes for daylight saving, in epoch milliseconds, and its
+    /// minutes from UTC from then on. None where it never changes, and on Lounge 1.0.1 and older.
+    pub fn next_utc_offset() -> Option<(i64, i32)> {
+        let told = setting(lounge_plugin_api::NEXT_UTC_OFFSET_SETTING)?;
+        let (at_ms, minutes) = told.trim().split_once(' ')?;
+        Some((at_ms.parse().ok()?, minutes.parse().ok()?))
+    }
+
+    /// How far the TV's clock is from UTC at `at_ms`, in minutes, going by the offset now and
+    /// the next change the TV knows of. `now` is the offset a refresh is given in its context.
+    pub fn utc_offset_at(at_ms: i64, now: i32) -> i32 {
+        match next_utc_offset() {
+            Some((change_ms, then)) if at_ms >= change_ms => then,
+            _ => now,
+        }
+    }
+
+    /// Whether the TV shows a 24-hour clock, for writing a time of day as the TV does. None on
+    /// Lounge 1.0.1 and older, which do not say.
+    pub fn clock_24h() -> Option<bool> {
+        match setting(lounge_plugin_api::CLOCK_SETTING)?.trim() {
+            "24" => Some(true),
+            "12" => Some(false),
+            _ => None,
+        }
+    }
+
     /// The device's tier, `a`, `b` or `c`, where `c` is the least able, in any call. None on
     /// Lounge 0.9.8 and older, where only `refresh` is told, in its context.
     pub fn tier() -> Option<String> {

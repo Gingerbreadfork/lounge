@@ -844,6 +844,8 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 | `take_callback()` | The query that page was last opened with, read once and then forgotten. |
 | `now_ms()` | Milliseconds since the epoch. |
 | `utc_offset_minutes()`, `tier()` | How far the TV's clock is from UTC, in minutes, and the device's tier, in any call: `search`, `resolve`, `sheet` and `chat` are handed no context as `refresh` is. Nothing on Lounge 0.9.8 and older. |
+| `clock_24h()` | Whether the TV shows a 24-hour clock, for writing a time of day as the TV does: "21:42", or "9:42 pm" on a 12-hour clock. Nothing on Lounge 1.0.1 and older, so decide what the plugin writes without. |
+| `next_utc_offset()`, `utc_offset_at(ms, now)` | When the TV's clock next changes for daylight saving with its minutes from UTC from then on, and the offset at a moment to come, worked out from that and the offset now. For a time of day some days ahead, which the offset now gets wrong across a change. Nothing where the clock never changes, and on Lounge 1.0.1 and older, where `utc_offset_at` answers the offset now. |
 | `hidden_rows()` | The ids of the plugin's own rows the person keeps off the home, in any call: each one hidden in Settings, Rows or from the row's menu, declared in the manifest or made at a refresh, and every one while the home keeps to apps. Kids mode hides nothing here. A plugin that has read it is refreshed when one of its rows is hidden or shown. Empty on Lounge 0.9.8 and older. |
 | `random()` | 32 bytes of chance from the TV, new at every call, for a sign-in's verifier, its state or a nonce. Nothing on Lounge 0.9.8 and older, so decide what the plugin does without. |
 | `lounge_version()`, `lounge_at_least(version)` | The version of the Lounge the plugin runs on, and whether it is that version or a later one. See [Older and newer Lounges](#older-and-newer-lounges). |
@@ -891,7 +893,8 @@ would allow them, so a host refused here is refused on the TV too.
 | `--chat words` | Sends an assistant one message and prints its reply as JSON. Give it a file's name instead to send a whole `ChatRequest`, tools and all, and `--language de` to say which language is on screen. |
 | `--fixtures dir` | Answers every `fetch` from a file in that directory instead of the network; see below. |
 | `--now ms` | Gives the refresh a fixed time in milliseconds. With fixtures, a run is then the same every time, and offline. |
-| `--utc-offset minutes`, `--tier a` | Say where the TV's clock stands and which tier it is. UTC and `a` otherwise. |
+| `--utc-offset minutes`, `--clock 24`, `--tier a` | Say where the TV's clock stands, whether it shows 12 hours or 24, and which tier it is. UTC, `12` and `a` otherwise. |
+| `--next-utc-offset ms,minutes` | Says when the TV's clock next changes for daylight saving and its minutes from UTC from then on. It never changes otherwise. |
 | `--hidden-row id` | Names a row of the plugin's that the person hid. Give it once for each row. |
 | `--lang tag` | Runs the plugin in a language, as a TV set to it would. |
 | `--artwork` | Downloads every picture the way the TV does, with its item's `picture_headers`, to find the ones that fail. |
@@ -935,7 +938,7 @@ whole response and `fail` with an error; several answers for one address are giv
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
 password comes only through `secret`, an unset setting reads as its default, a value too big
 for one key of the store fails the test, and a manifest a TV would refuse fails it too. `utc_offset` and `tier` say where its clock stands and which
-tier it is, and `hide_row` and `show_row` hide one of the plugin's rows and show it again. `lounge(None)` makes it a Lounge too old to say its version, its clock, its tier or the hidden rows, or to
+tier it is, `clock_24h` and `next_utc_offset` which clock it shows and when it next changes, and `hide_row` and `show_row` hide one of the plugin's rows and show it again. `lounge(None)` makes it a Lounge too old to say its version, its clock, its tier or the hidden rows, or to
 give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
 time. It does not count fuel,
 memory or time; `lgp-tool run` does. With no `Host` alive the host functions find nothing and
@@ -1019,7 +1022,7 @@ boundary as UTF-8 JSON in linear memory, and a `(ptr, len)` pair is packed into 
 | `now() -> i64` | | milliseconds since the epoch |
 | `log(level, ptr, len)` | | 0 debug, 1 info, 2 warn, 3 error |
 | `secret(k, kl) -> packed` | | a `password` setting's value |
-| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, the key `$utc_offset` is how far the TV's clock is from UTC in minutes, the key `$tier` is the device's tier, the key `$hidden_rows` is a JSON array of the ids of the plugin's rows the person keeps off the home, and the key `$random` is 32 bytes of chance as 64 hex characters, new at every read; Lounge 0.9.8 and older answer nothing for the last five |
+| `setting(k, kl) -> packed` | | any other setting's value, or its default; the key `$callback` is the address of the plugin's sign-in page on the TV, with its key, the key `$locale` is the tag of the language Lounge is shown in, such as `de` or `pt-BR`, or nothing on a TV whose Lounge has no translations, the key `$lounge` is the version of Lounge, the key `$utc_offset` is how far the TV's clock is from UTC in minutes, the key `$tier` is the device's tier, the key `$hidden_rows` is a JSON array of the ids of the plugin's rows the person keeps off the home, the key `$random` is 32 bytes of chance as 64 hex characters, new at every read, the key `$clock` is `24` or `12` as the TV's clock shows, and the key `$utc_offset_next` is when the clock next changes for daylight saving and its minutes from UTC from then on, as epoch milliseconds and minutes with a space between; Lounge 0.9.8 and older answer nothing for the last seven, and Lounge 1.0.1 and older nothing for the last two |
 
 Memory the host hands to the plugin (fetch responses, settings) is allocated with the plugin's
 `lg_alloc` and belongs to the plugin; memory the plugin returns is freed by the host with

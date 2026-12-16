@@ -876,6 +876,18 @@ mod tests {
         // The offset follows the TV's clock as it changes, as at the turn of daylight saving.
         core.set_utc_offset_minutes(-210);
         assert_eq!(told(lounge_plugin_api::UTC_OFFSET_SETTING).as_deref(), Some("-210"));
+        // The next change is told once the TV has said when it is, and not where there is none.
+        assert_eq!(told(lounge_plugin_api::NEXT_UTC_OFFSET_SETTING), None);
+        core.set_next_utc_offset(1_767_456_000_000, 660);
+        assert_eq!(told(lounge_plugin_api::NEXT_UTC_OFFSET_SETTING).as_deref(), Some("1767456000000 660"));
+        core.set_next_utc_offset(0, 0);
+        assert_eq!(told(lounge_plugin_api::NEXT_UTC_OFFSET_SETTING), None);
+        // The clock is the TV's own choice of twelve hours or twenty-four, and unknown until told.
+        assert_eq!(told(lounge_plugin_api::CLOCK_SETTING), None);
+        core.set_clock_24h(false);
+        assert_eq!(told(lounge_plugin_api::CLOCK_SETTING).as_deref(), Some("12"));
+        core.set_clock_24h(true);
+        assert_eq!(told(lounge_plugin_api::CLOCK_SETTING).as_deref(), Some("24"));
     }
 
     #[test]

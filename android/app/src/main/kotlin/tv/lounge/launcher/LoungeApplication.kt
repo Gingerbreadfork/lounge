@@ -70,7 +70,11 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // both ready.
         Thread({
             try {
-                core = CoreClient(Core.open(coreConfig(), platform))
+                val opened = CoreClient(Core.open(coreConfig(), platform))
+                // Plugins ask for these at their first refresh, which can be before the home is drawn.
+                opened.setClock24h(android.text.format.DateFormat.is24HourFormat(this))
+                nextUtcOffset().let { (atMs, minutes) -> opened.setNextUtcOffset(atMs, minutes) }
+                core = opened
             } catch (t: Throwable) {
                 android.util.Log.e("Lounge", "core failed to open", t)
                 coreError = t
@@ -101,13 +105,19 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // A daylight-saving change sends no broadcast, so the offset is looked at again now and then.
         appScope.launch {
             var sent = utcOffsetMinutes()
+            var sentNext = nextUtcOffset()
             while (true) {
                 kotlinx.coroutines.delay(5 * 60_000L)
                 val now = utcOffsetMinutes()
+                val next = nextUtcOffset()
                 val c = core
                 if (c != null && now != sent) {
                     runCatching { c.setUtcOffsetMinutes(now) }
                     sent = now
+                }
+                if (c != null && next != sentNext) {
+                    runCatching { c.setNextUtcOffset(next.first, next.second) }
+                    sentNext = next
                 }
             }
         }
@@ -224,6 +234,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     }
 
     private fun utcOffsetMinutes(): Int = java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000
+
+    /** When the clock next changes for daylight saving and its minutes from UTC from then, or a time of zero where it never does. */
+    private fun nextUtcOffset(): Pair<Long, Int> {
+        val change = java.time.ZoneId.systemDefault().rules.nextTransition(java.time.Instant.now()) ?: return 0L to 0
+        return change.instant.toEpochMilli() to change.offsetAfter.totalSeconds / 60
+    }
 
     companion object {
         @Volatile var startedAt: Long = android.os.SystemClock.uptimeMillis()

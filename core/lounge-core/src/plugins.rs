@@ -313,10 +313,23 @@ impl Services for CoreServices {
         if key == lounge_plugin_api::UTC_OFFSET_SETTING {
             return Some(self.inner.get()?.upgrade()?.utc_offset_minutes.load(Ordering::Relaxed).to_string());
         }
+        if key == lounge_plugin_api::NEXT_UTC_OFFSET_SETTING {
+            let (at_ms, minutes) = (*self.inner.get()?.upgrade()?.next_utc_offset.lock())?;
+            return Some(format!("{at_ms} {minutes}"));
+        }
         if key == lounge_plugin_api::TIER_SETTING {
             return Some(self.inner.get()?.upgrade()?.config.tier.letter().to_string());
         }
-        // No plugin is called with the state locked, as the store read below also relies on.
+        // No plugin is called with the state locked, as the reads below also rely on.
+        // Nothing is said of the clock until the TV has told which one it shows.
+        if key == lounge_plugin_api::CLOCK_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            if !inner.clock_known.load(Ordering::Relaxed) {
+                return None;
+            }
+            let clock_24h = inner.state.lock().clock_24h;
+            return Some(if clock_24h { "24" } else { "12" }.to_string());
+        }
         if key == lounge_plugin_api::HIDDEN_ROWS_SETTING {
             let inner = self.inner.get()?.upgrade()?;
             let hidden = hidden_rows(&inner.state.lock(), plugin);

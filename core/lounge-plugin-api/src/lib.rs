@@ -1405,6 +1405,16 @@ pub const LOUNGE_SETTING: &str = "$lounge";
 /// `600` or `-300`. Nothing on Lounge 0.9.8 and older.
 pub const UTC_OFFSET_SETTING: &str = "$utc_offset";
 
+/// The setting key that returns when the TV's clock next changes for daylight saving and how
+/// far it is from UTC from then on, as epoch milliseconds and minutes with a space between,
+/// such as `1767456000000 600`. Nothing where the clock never changes, and on Lounge 1.0.1 and
+/// older.
+pub const NEXT_UTC_OFFSET_SETTING: &str = "$utc_offset_next";
+
+/// The setting key that returns which clock the TV shows, `24` or `12`. Nothing until the TV
+/// has said, and on Lounge 1.0.1 and older.
+pub const CLOCK_SETTING: &str = "$clock";
+
 /// The setting key that returns the device's tier, `a`, `b` or `c`, where `c` is the least
 /// able. Nothing on Lounge 0.9.8 and older.
 pub const TIER_SETTING: &str = "$tier";

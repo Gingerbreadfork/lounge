@@ -76,6 +76,9 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun setUtcOffsetMinutes(minutes: Int) = core.setUtcOffsetMinutes(minutes)
 
+    /** When the TV's clock next changes for daylight saving and its minutes from UTC from then; a time of zero says never. */
+    fun setNextUtcOffset(atMs: Long, minutes: Int) = core.setNextUtcOffset(atMs, minutes)
+
     /** Whether the TV shows a 24-hour clock, so the times the core writes match it. */
     fun setClock24h(on: Boolean) = core.setClock24h(on)
 

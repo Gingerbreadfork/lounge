@@ -37,6 +37,8 @@ pub(crate) struct State {
     requests: Vec<HttpRequest>,
     lounge: Option<String>,
     utc_offset_minutes: i32,
+    next_utc_offset: Option<(i64, i32)>,
+    clock_24h: bool,
     tier: String,
     /// The plugin's rows the person keeps off the home, sorted.
     hidden_rows: Vec<String>,
@@ -63,6 +65,8 @@ impl State {
             crate::LOUNGE_SETTING => self.lounge.clone(),
             // A Lounge too old to say its version says nothing of the clock or the device either.
             crate::UTC_OFFSET_SETTING => self.lounge.as_ref().map(|_| self.utc_offset_minutes.to_string()),
+            crate::NEXT_UTC_OFFSET_SETTING => self.lounge.as_ref().and(self.next_utc_offset).map(|(at_ms, minutes)| format!("{at_ms} {minutes}")),
+            crate::CLOCK_SETTING => self.lounge.as_ref().map(|_| if self.clock_24h { "24" } else { "12" }.to_string()),
             crate::TIER_SETTING => self.lounge.as_ref().map(|_| self.tier.clone()),
             crate::HIDDEN_ROWS_SETTING => self.lounge.as_ref().and_then(|_| serde_json::to_string(&self.hidden_rows).ok()),
             // A Lounge too old to say its version has no chance to give either.
@@ -147,6 +151,8 @@ impl Host {
             requests: Vec::new(),
             lounge: Some(env!("CARGO_PKG_VERSION").to_string()),
             utc_offset_minutes: 0,
+            next_utc_offset: None,
+            clock_24h: false,
             tier: "a".into(),
             hidden_rows: Vec::new(),
             callback: None,
@@ -201,6 +207,17 @@ impl Host {
     /// How far the TV's clock is from UTC, in minutes. It is at UTC until then.
     pub fn utc_offset(&self, minutes: i32) -> &Host {
         self.change(|host| host.utc_offset_minutes = minutes)
+    }
+
+    /// When the TV's clock next changes for daylight saving and its minutes from UTC from then
+    /// on. It never changes until then.
+    pub fn next_utc_offset(&self, at_ms: i64, minutes: i32) -> &Host {
+        self.change(|host| host.next_utc_offset = Some((at_ms, minutes)))
+    }
+
+    /// Whether the TV shows a 24-hour clock. It shows twelve hours until then.
+    pub fn clock_24h(&self, on: bool) -> &Host {
+        self.change(|host| host.clock_24h = on)
     }
 
     /// The device's tier, `a`, `b` or `c`. It is `a` until then. Panics for any other.
@@ -368,6 +385,10 @@ mod tests {
         assert_eq!((host::utc_offset_minutes(), host::tier().as_deref()), (Some(0), Some("a")));
         tv.utc_offset(-300).tier("c");
         assert_eq!((host::utc_offset_minutes(), host::tier().as_deref()), (Some(-300), Some("c")));
+        assert_eq!((host::next_utc_offset(), host::clock_24h(), host::utc_offset_at(5_000, -300)), (None, Some(false), -300));
+        tv.next_utc_offset(4_000, -240).clock_24h(true);
+        assert_eq!((host::next_utc_offset(), host::clock_24h()), (Some((4_000, -240)), Some(true)));
+        assert_eq!((host::utc_offset_at(3_999, -300), host::utc_offset_at(4_000, -300)), (-300, -240));
         tv.lounge(None);
         assert_eq!((host::lounge_version(), host::lounge_at_least("0.1"), host::random()), (None, false, None));
         assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));

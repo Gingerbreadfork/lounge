@@ -994,6 +994,10 @@ pub(crate) struct Inner {
     pub queue_depth: AtomicU64,
     pub loaded: parking_lot::Condvar,
     pub utc_offset_minutes: AtomicI32,
+    /// When the TV's clock next changes for daylight saving, and its minutes from UTC from then.
+    pub next_utc_offset: Mutex<Option<(i64, i32)>>,
+    /// Whether the TV has said which clock it shows, twelve hours or twenty-four.
+    pub clock_known: AtomicBool,
     pub plugins: Arc<plugins::PluginManager>,
     pub companion: Mutex<Option<lounge_companion::Companion>>,
     pub started_ms: i64,
@@ -1140,6 +1144,8 @@ impl Core {
             queue_depth: AtomicU64::new(0),
             loaded: parking_lot::Condvar::new(),
             utc_offset_minutes: AtomicI32::new(utc_offset),
+            next_utc_offset: Mutex::new(None),
+            clock_known: AtomicBool::new(false),
             plugins: plugin_manager,
             companion: Mutex::new(None),
             started_ms: now_ms(),
@@ -1433,15 +1439,30 @@ impl Core {
         self.enqueue(worker::Job::UtcOffset(minutes));
     }
 
-    /// Whether the TV shows a 24-hour clock; times the core writes follow it.
+    /// When the TV's clock next changes for daylight saving, in epoch milliseconds, and how far
+    /// it is from UTC from then on. A time of zero or less says it never changes.
+    pub fn set_next_utc_offset(&self, at_ms: i64, minutes: i32) {
+        self.count();
+        *self.inner.next_utc_offset.lock() = (at_ms > 0).then_some((at_ms, minutes));
+    }
+
+    /// Whether the TV shows a 24-hour clock; times the core and the plugins write follow it.
+    /// When the person changes it, every plugin that is on is refreshed so its times do too.
     pub fn set_clock_24h(&self, on: bool) {
         self.count();
-        let changed = {
+        let known = self.inner.clock_known.swap(true, Ordering::Relaxed);
+        let (changed, plugins_on): (bool, Vec<String>) = {
             let mut state = self.inner.state.lock();
-            std::mem::replace(&mut state.clock_24h, on) != on
+            (std::mem::replace(&mut state.clock_24h, on) != on, state.plugins.iter().filter(|p| p.enabled).map(|p| p.id.clone()).collect())
         };
         if changed {
             self.enqueue(worker::Job::Rebuild);
+        }
+        if changed && known {
+            for id in &plugins_on {
+                self.inner.plugins.refresh_soon(id);
+            }
+            self.inner.plugins.wake_schedule();
         }
     }
 
