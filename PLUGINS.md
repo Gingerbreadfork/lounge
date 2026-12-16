@@ -1086,7 +1086,7 @@ and the recipes' code.
 | Open another app at the right place | `plugins/jellyfin`, `plugins/stremio`, `plugins/moonlight` |
 | Answer search | `plugins/jellyfin`, `plugins/podcasts`, `plugins/seerr`, `plugins/archive` |
 | Make a row for each thing in a list | `plugins/plex`, `plugins/youtube`, `plugins/moonlight`, `plugins/homeassistant` |
-| Show tiles to read, with a picture carried in the plugin | `plugins/weather` |
+| Show tiles to read, with a picture carried in the plugin | `plugins/weather`, `plugins/calendar` |
 | Show tiles that switch things, and sheets to adjust them | `plugins/homeassistant` |
 | Open a sheet from a search result | `plugins/seerr`, `plugins/podcasts` |
 | Ask before doing something that is hard to take back | `plugins/seerr`, `plugins/homeassistant` |
@@ -1173,6 +1173,13 @@ and the recipes' code.
   row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
   the last forecast kept so its days still show, named against the clock, while the network
   is away.
+- `plugins/calendar`: addresses the person pastes into one `secret_url` setting and reaches
+  through `$key`, with only their hosts ever written down, a file format read by hand with its
+  repeating events and time zones, times written as the TV's clock shows them and kept right
+  across a change of daylight saving, a picture for each day of the month carried in the
+  bundle, one tile that says so when there is nothing to show, a sheet of text rows that a
+  tile opens, answered from what the refresh kept, and a file asked for again only when its
+  server says it has changed.
 - `plugins/crypto`: one request to a public API each refresh, names typed as tickers or as
   names looked up once and kept by id, a second list asked for once a day to leave some
   entries out, pictures the service hosts as each tile's `logo`, a `choice` setting of

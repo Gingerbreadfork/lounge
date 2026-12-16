@@ -1,0 +1,195 @@
+# calendar: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Lunes"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Martes"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Miyerkules"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Huwebes"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Biyernes"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sabado"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Linggo"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "Kalendaryo"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "Ang mga paparating sa mga kalendaryo mo, binabasa mula sa mga pribadong link na ibinibigay ng Google, iCloud, Outlook at iba pa."
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "Paparating sa kalendaryo mo"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "Mga link ng kalendaryo"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "Ang pribadong iCal link ng bawat kalendaryo, na may espasyo sa pagitan. Pinakamadaling i-paste ang mga ito mula sa telepono.\nTinatawag ito ng Google Calendar na secret address in iCal format, ng iCloud na link ng public calendar, at ng Outlook na ICS link ng na-publish na kalendaryo."
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "Gaano kalayo ang ipapakita"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "Isang linggo"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "Dalawang linggo"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "Isang buwan"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "Mga event na buong araw"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "link ng kalendaryo"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "Tapos na ang event na iyon o wala na ito sa kalendaryo."
+
+#: src/lib.rs
+msgid "When"
+msgstr "Kailan"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "Saan"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "Mga tala"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "May link ng kalendaryo na hindi nagsisimula sa https:// o webcal://. Kopyahin nang buo ang bawat link mula sa sharing settings ng kalendaryo."
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "May ipinadala ang {host} na hindi kalendaryo. Gamitin ang iCal link ng kalendaryo, na madalas nagtatapos sa .ics."
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "Mas malaki ang kalendaryo sa {host} kaysa sa 8 MB na puwedeng basahin ng plugin."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "Ipinapasa ng {host} ang TV sa ibang address na hindi puwedeng buksan ng plugin na ito. Gamitin ang link na ibinibigay mismo ng serbisyo ng kalendaryo."
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "Wala nang kalendaryo sa link na iyon sa {host}. Kopyahin ulit ang link mula sa sharing settings ng kalendaryo."
+
+#: src/lib.rs
+msgid "No title"
+msgstr "Walang pamagat"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "Sa susunod na 7 araw"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "Sa susunod na 30 araw"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "Sa susunod na 14 araw"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "Walang paparating"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Ngayong araw"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Bukas"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "Hanggang {time}"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "Ngayon"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "Ngayong araw, {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "Bukas, {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day}, {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{weekday} {number}"
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} am"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} pm"

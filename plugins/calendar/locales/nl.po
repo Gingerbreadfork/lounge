@@ -1,0 +1,195 @@
+# calendar: nl
+#
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Maandag"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Dinsdag"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Woensdag"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Donderdag"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Vrijdag"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Zaterdag"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Zondag"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "Agenda"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "Wat eraan komt in je agenda's, gelezen via de privélinks die Google, iCloud, Outlook en andere ervoor geven."
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "Binnenkort in je agenda"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "Agendalinks"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "De privé-iCal-link van elke agenda, met een spatie ertussen. Plakken op je telefoon is het makkelijkst.\nGoogle Agenda noemt het het geheime adres in iCal-indeling, iCloud de link van een openbare agenda en Outlook de ICS-link van een gepubliceerde agenda."
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "Hoe ver vooruit"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "Een week"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "Twee weken"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "Een maand"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "Afspraken van de hele dag"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "agendalink"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "Die afspraak is voorbij of staat niet meer in de agenda."
+
+#: src/lib.rs
+msgid "When"
+msgstr "Wanneer"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "Waar"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "Notities"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "Een van de agendalinks begint niet met https:// of webcal://. Kopieer elke link helemaal uit de deelinstellingen van de agenda."
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "{host} stuurde iets dat geen agenda is. Gebruik de iCal-link van de agenda, die vaak op .ics eindigt."
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "De agenda op {host} is groter dan de 8 MB die een plugin mag lezen."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "{host} stuurt de tv door naar een ander adres, dat deze plugin niet mag openen. Gebruik de link die de agendadienst zelf geeft."
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "{host} geeft op die link geen agenda meer. Kopieer de link opnieuw uit de deelinstellingen van de agenda."
+
+#: src/lib.rs
+msgid "No title"
+msgstr "Geen titel"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "In de komende week"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "In de komende maand"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "In de komende 2 weken"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "Niets op komst"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Vandaag"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Morgen"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "Nu, tot {time}"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "Nu"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "Vandaag, {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "Morgen, {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day}, {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{weekday} {number}"
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} a.m."
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} p.m."

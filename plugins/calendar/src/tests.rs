@@ -1,0 +1,505 @@
+use super::*;
+use sdk::testing::Host;
+use sdk::Plugin;
+use time::days_from_civil;
+
+const HOME: &str = "https://calendar.example.com/calendar/ical/someone/private-0123abcd/basic.ics";
+const WORK: &str = "https://outlook.example.com/owa/calendar/1234/5678/calendar.ics";
+
+/// Sydney in summer: eleven hours ahead of UTC until the first Sunday of April.
+const SUMMER: i32 = 660;
+
+const SYDNEY: &str = "BEGIN:VTIMEZONE\r\nTZID:Australia/Sydney\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:+1100\r\nTZOFFSETTO:+1000\r\nDTSTART:19700405T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nTZOFFSETFROM:+1000\r\nTZOFFSETTO:+1100\r\nDTSTART:19701004T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\n";
+
+fn at(year: i64, month: u32, day: u32, hour: i64, minute: i64) -> Wall {
+    Wall { day: days_from_civil(year, month, day), secs: hour * 3600 + minute * 60 }
+}
+
+/// Two in the afternoon on Thursday 17 December 2026, in Sydney.
+fn that_afternoon() -> i64 {
+    at(2026, 12, 17, 14, 0).at_offset(SUMMER)
+}
+
+fn event(lines: &str) -> String {
+    format!("BEGIN:VEVENT\r\n{}\r\nEND:VEVENT\r\n", lines.replace('\n', "\r\n"))
+}
+
+fn calendar(parts: &[String]) -> String {
+    format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//Calendar//EN\r\n{SYDNEY}{}END:VCALENDAR\r\n", parts.concat())
+}
+
+/// A home calendar as Google writes one: single events in UTC, repeating ones on a named clock.
+fn home() -> String {
+    calendar(&[
+        event("UID:dentist@x\nSUMMARY:Dentist\nDTSTART:20261218T223000Z\nDTEND:20261218T233000Z"),
+        event("UID:swim@x\nSUMMARY:Swimming\nDTSTART;TZID=Australia/Sydney:20261103T160000\nDTEND;TZID=Australia/Sydney:20261103T170000\nRRULE:FREQ=WEEKLY;BYDAY=TU\nEXDATE;TZID=Australia/Sydney:20261222T160000"),
+        event("UID:books@x\nSUMMARY:Book club\nDTSTART;TZID=Australia/Sydney:20260115T190000\nDTEND;TZID=Australia/Sydney:20260115T210000\nRRULE:FREQ=MONTHLY;BYDAY=3TH"),
+        event("UID:books@x\nSUMMARY:Book club at Jo's\nRECURRENCE-ID;TZID=Australia/Sydney:20261217T190000\nDTSTART;TZID=Australia/Sydney:20261218T193000\nDTEND;TZID=Australia/Sydney:20261218T213000"),
+        event("UID:holidays@x\nSUMMARY:School holidays\nDTSTART;VALUE=DATE:20261215\nDTEND;VALUE=DATE:20261224"),
+        event("UID:sam@x\nSUMMARY:Sam's birthday\nDTSTART;VALUE=DATE:19901220\nDTEND;VALUE=DATE:19901221\nRRULE:FREQ=YEARLY"),
+        event("UID:lunch@x\nSUMMARY:Lunch\nDTSTART:20261217T023000Z\nDTEND:20261217T033000Z"),
+        event("UID:breakfast@x\nSUMMARY:Breakfast\nDTSTART:20261216T210000Z\nDTEND:20261216T220000Z"),
+        event("UID:off@x\nSUMMARY:Called off\nDTSTART:20261219T000000Z\nDTEND:20261219T010000Z\nSTATUS:CANCELLED"),
+        event("UID:far@x\nSUMMARY:Far off\nDTSTART:20270115T000000Z\nDTEND:20270115T010000Z"),
+    ])
+}
+
+fn tv() -> Host {
+    let tv = Host::of::<Calendars>();
+    tv.set("calendars", HOME).utc_offset(SUMMER).clock_24h(true).at(that_afternoon());
+    tv.next_utc_offset(at(2027, 4, 4, 3, 0).at_offset(SUMMER), 600);
+    tv
+}
+
+fn refresh(tv: &Host) -> Result<Vec<Item>, String> {
+    Calendars::refresh(&tv.context())
+}
+
+fn lines(items: &[Item]) -> Vec<(&str, &str)> {
+    items.iter().map(|i| (i.title.as_str(), i.subtitle.as_deref().unwrap_or(""))).collect()
+}
+
+fn leaves(items: &[Item]) -> Vec<&str> {
+    items.iter().map(|i| i.logo.as_deref().and_then(|named| named.strip_prefix("asset:day-")).map(|file| file.trim_end_matches(".png")).unwrap_or("")).collect()
+}
+
+#[test]
+fn a_calendar_becomes_what_is_coming_up_soonest_first() {
+    let tv = tv();
+    tv.answer(HOME, &home());
+    let items = refresh(&tv).unwrap();
+    assert_eq!(
+        lines(&items),
+        [
+            // A whole day's events come before the timed ones, and one under way says when it ends.
+            ("School holidays", "Today"),
+            ("Lunch", "Now, until 14:30"),
+            // The book club was moved from this evening, so only its new time shows.
+            ("Book club at Jo's", "Tomorrow, 19:30"),
+            ("Dentist", "Saturday, 09:30"),
+            ("Sam's birthday", "Sunday"),
+            // Next Tuesday's swimming was taken out, which leaves the one after.
+            ("Swimming", "Tuesday, 16:00"),
+        ]
+    );
+    assert_eq!(leaves(&items), ["17", "17", "18", "19", "20", "29"]);
+    // In order, in the plugin's one row, and each opens the sheet that goes by its id.
+    assert!(items.windows(2).all(|pair| pair[0].weight > pair[1].weight));
+    assert!(items.iter().all(|i| i.row.as_deref() == Some(ROW) && i.id.starts_with("event:") && i.action == Action::sheet(&i.id)));
+    // The same events keep their ids at the next refresh, and each has its own.
+    let again = refresh(&tv).unwrap();
+    assert_eq!(items.iter().map(|i| &i.id).collect::<Vec<_>>(), again.iter().map(|i| &i.id).collect::<Vec<_>>());
+    let mut ids: Vec<&String> = items.iter().map(|i| &i.id).collect();
+    ids.dedup();
+    assert_eq!(ids.len(), items.len());
+}
+
+#[test]
+fn nothing_of_a_link_but_its_host_is_written_down_or_shown() {
+    let tv = tv();
+    // The TV's own words for a fetch that failed name the whole link.
+    let said_by_the_tv = format!("The server at {HOME} took too long to answer. Check it, then try again.");
+    tv.fail("GET", HOME, &said_by_the_tv);
+    let shown = refresh(&tv).unwrap_err();
+    assert_eq!(shown, "calendar.example.com didn't answer. Check the TV's internet connection, then try again.");
+    assert!(!tv.logs().is_empty() && tv.logs().iter().all(|line| !line.contains("private-0123abcd") && !line.contains("/calendar/ical")), "{:?}", tv.logs());
+    // A link that passes the TV on to a host it was not given says so, and one too large says which.
+    tv.set("calendars", WORK).fail("GET", WORK, "This plugin may not reach elsewhere.example.net, which isn't on its allow list. Check the addresses in its settings.");
+    assert_eq!(refresh(&tv).unwrap_err(), "outlook.example.com passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives.");
+    let large = "https://large.example.com/secret-path/basic.ics";
+    tv.set("calendars", large).fail("GET", large, host::TOO_LARGE);
+    assert_eq!(refresh(&tv).unwrap_err(), "The calendar at large.example.com is larger than the 8 MB a plugin may read.");
+    assert!(tv.logs().iter().all(|line| !line.contains("secret-path") && !line.contains("/owa/")), "{:?}", tv.logs());
+    // An event's id is made from what the calendar calls it, never from the link.
+    let other = "https://ids.example.com/private-0123abcd/basic.ics";
+    tv.set("calendars", other).answer(other, &home());
+    assert!(refresh(&tv).unwrap().iter().all(|i| !i.id.contains("private") && i.id.len() == 22));
+}
+
+#[test]
+fn a_tile_opens_the_event_whole() {
+    let tv = tv();
+    tv.answer(
+        HOME,
+        &format!(
+            "BEGIN:VCALENDAR\r\nX-WR-CALNAME:Family\r\n{SYDNEY}{}{}{}{}END:VCALENDAR\r\n",
+            event("UID:a\nSUMMARY:Dentist\nDTSTART:20261218T223000Z\nDTEND:20261218T233000Z\nLOCATION:12 High St\\, Leichhardt\nDESCRIPTION:Bring the <b>forms</b>.\\nCall 555 0100 to change."),
+            event("UID:b\nSUMMARY:School holidays\nDTSTART;VALUE=DATE:20261215\nDTEND;VALUE=DATE:20261224"),
+            event("UID:c\nSUMMARY:Night shift\nDTSTART:20261217T100000Z\nDTEND:20261217T200000Z"),
+            event("UID:d\nDTSTART;VALUE=DATE:20261228"),
+        ),
+    );
+    let items = refresh(&tv).unwrap();
+    let sheet_of = |title: &str| Calendars::sheet(&items.iter().find(|i| i.title == title).unwrap().id).unwrap();
+    let rows = |sheet: &Sheet| sheet.rows.iter().map(|row| format!("{}: {}", row.title, row.subtitle.as_deref().unwrap_or(""))).collect::<Vec<_>>();
+    let dentist = sheet_of("Dentist");
+    assert_eq!(dentist.title, "Dentist");
+    assert_eq!(rows(&dentist), ["When: Saturday 19, 09:30 – 10:30", "Where: 12 High St, Leichhardt", "Notes: Bring the forms. Call 555 0100 to change.", "Calendar: Family"]);
+    // Whole days say their first and last, and a night that ends tomorrow says both ends.
+    assert_eq!(rows(&sheet_of("School holidays"))[..1], ["When: Tuesday 15 – Wednesday 23"]);
+    assert_eq!(rows(&sheet_of("Night shift"))[..1], ["When: Today, 21:00 – Tomorrow, 07:00"]);
+    // An event that says little has a sheet of what there is.
+    assert_eq!((sheet_of("No title").title.as_str(), rows(&sheet_of("No title"))), ("No title", vec!["When: Monday 28".to_string(), "Calendar: Family".to_string()]));
+    assert!(dentist.rows.iter().all(|row| row.kind == sdk::SheetRowKind::Text));
+    assert_eq!(Calendars::sheet("event:0000000000000000").unwrap_err(), "That event has passed or left the calendar.");
+    // The sheet follows the TV's clock as it is now, and an event that is over has none.
+    tv.clock_24h(false);
+    assert_eq!(rows(&sheet_of("Dentist"))[0], "When: Saturday 19, 9:30 am – 10:30 am");
+    tv.at(that_afternoon() + 3 * DAY_MS);
+    assert_eq!(Calendars::sheet(&items.iter().find(|i| i.title == "Dentist").unwrap().id).unwrap_err(), "That event has passed or left the calendar.");
+    assert_eq!(rows(&sheet_of("School holidays"))[0], "When: Tuesday 15 – Wednesday 23");
+}
+
+#[test]
+fn an_event_that_ends_at_midnight_ends_that_day() {
+    let tv = tv();
+    tv.answer(HOME, &calendar(&[event("UID:a\nSUMMARY:Late film\nDTSTART;TZID=Australia/Sydney:20261217T220000\nDTEND;TZID=Australia/Sydney:20261218T000000")]));
+    let items = refresh(&tv).unwrap();
+    assert_eq!(Calendars::sheet(&items[0].id).unwrap().rows[0].subtitle.as_deref(), Some("Today, 22:00 – 00:00"));
+}
+
+#[test]
+fn all_day_events_can_be_left_out() {
+    let tv = tv();
+    tv.answer(HOME, &home());
+    tv.set("all_day", "false");
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Lunch", "Now, until 14:30"), ("Book club at Jo's", "Tomorrow, 19:30"), ("Dentist", "Saturday, 09:30"), ("Swimming", "Tuesday, 16:00")]);
+    tv.set("all_day", "true");
+    assert_eq!(refresh(&tv).unwrap().len(), 6);
+}
+
+#[test]
+fn a_file_the_server_says_is_unchanged_is_not_read_again() {
+    let tv = tv();
+    let versioned = |body: &str, etag: &str| sdk::HttpResponse { status: 200, body: body.into(), headers: [("ETag".to_string(), etag.to_string()), ("last-modified".to_string(), "Wed, 16 Dec 2026 14:28:52 GMT".to_string())].into(), ..Default::default() };
+    // The answers to one address are given in turn: the file, word that it stands, then a new file.
+    tv.answer_with("GET", HOME, versioned(&home(), "\"v1\""));
+    tv.answer_with("GET", HOME, sdk::HttpResponse { status: 304, ..Default::default() });
+    tv.answer_with("GET", HOME, versioned(&calendar(&[event("UID:new\nSUMMARY:New\nDTSTART:20261218T223000Z")]), "\"v2\""));
+    let first = refresh(&tv).unwrap();
+    assert!(tv.requests()[0].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+    // Half an hour on the lunch is over, and the rest is as it was, without the file.
+    tv.at(that_afternoon() + 31 * 60_000);
+    let second = refresh(&tv).unwrap();
+    assert_eq!((tv.requests()[1].headers["If-None-Match"].as_str(), tv.requests()[1].headers["If-Modified-Since"].as_str()), ("\"v1\"", "Wed, 16 Dec 2026 14:28:52 GMT"));
+    assert_eq!(lines(&second), lines(&first).into_iter().filter(|(title, _)| *title != "Lunch").collect::<Vec<_>>());
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("New", "Saturday, 09:30")]);
+    assert_eq!(tv.requests()[2].headers["If-None-Match"], "\"v1\"");
+    // Nothing of the link is in what is kept, and what is kept goes when the link does.
+    let key = format!("kept:{:016x}", hash(HOME));
+    assert!(tv.kept(&key).is_some_and(|kept| !String::from_utf8_lossy(&kept).contains("private-0123abcd")));
+    tv.set("calendars", WORK).answer(WORK, &calendar(&[]));
+    refresh(&tv).unwrap();
+    assert!(tv.kept(&key).is_none() && tv.kept(&format!("kept:{:016x}", hash(WORK))).is_some());
+}
+
+#[test]
+fn what_was_kept_serves_on_later_days_and_not_on_another_clock() {
+    let tv = tv();
+    let versioned = |body: &str| sdk::HttpResponse { status: 200, body: body.into(), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    let unchanged = || sdk::HttpResponse { status: 304, ..Default::default() };
+    tv.answer_with("GET", HOME, versioned(&home())).answer_with("GET", HOME, unchanged()).answer_with("GET", HOME, unchanged()).answer_with("GET", HOME, versioned(&home()));
+    refresh(&tv).unwrap();
+    // Four days on, what has passed is gone, the days are named afresh and the far end has moved on.
+    tv.at(that_afternoon() + 4 * DAY_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("School holidays", "Today"), ("Swimming", "Tuesday, 16:00")]);
+    // A day after the server last said the file stood, it cannot be reached, and the copy still serves.
+    tv.at(that_afternoon() + 4 * DAY_MS + 23 * 3_600_000);
+    refresh(&tv).unwrap();
+    tv.fail("GET", HOME, "timed out");
+    let requests = tv.requests().len();
+    // On another clock the copy is not asked about: the file is fetched whole.
+    tv.utc_offset(600);
+    refresh(&tv).unwrap();
+    assert!(tv.requests()[requests].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+    tv.at(that_afternoon() + 5 * DAY_MS + 22 * 3_600_000);
+    assert!(refresh(&tv).is_ok() && tv.logs().iter().any(|line| line.contains("as it was read before")));
+}
+
+#[test]
+fn a_busy_calendar_is_kept_only_while_it_fits_and_cleared_links_leave_nothing() {
+    let tv = tv();
+    // Six meetings a day for weeks, each with long words, are more than one key may hold.
+    let long = "x".repeat(400);
+    let busy: Vec<String> = (0..6).map(|n| event(&format!("UID:{long}{n}\nSUMMARY:{long}\nLOCATION:{long}\nDESCRIPTION:{long}\nDTSTART;TZID=Australia/Sydney:20261201T{:02}0000\nRRULE:FREQ=DAILY", 8 + n))).collect();
+    tv.answer(HOME, &format!("BEGIN:VCALENDAR\r\nX-WR-CALNAME:{long}\r\n{SYDNEY}{}END:VCALENDAR\r\n", busy.concat()));
+    let items = refresh(&tv).unwrap();
+    let key = format!("kept:{:016x}", hash(HOME));
+    assert!(items.len() == MOST_TILES && tv.kept(&key).is_none_or(|kept| kept.len() <= MOST_KEPT_BYTES));
+    assert_eq!(items[0].title.chars().count(), MOST_WORDS);
+    // A calendar of ordinary size is kept, and goes with what was shown when the links do.
+    let other = "https://calendar.example.com/other/basic.ics";
+    tv.set("calendars", other).answer(other, &home());
+    refresh(&tv).unwrap();
+    let kept = [format!("kept:{:016x}", hash(other)), format!("seen:{:016x}", hash(other)), SHOWN_KEY.to_string()];
+    assert!(kept.iter().all(|key| tv.kept(key).is_some()));
+    tv.set("calendars", " ");
+    assert_eq!(refresh(&tv).unwrap_err(), "Add the calendar link in the plugin's settings.");
+    assert!(kept.iter().all(|key| tv.kept(key).is_none()), "{:?}", kept.iter().map(|key| tv.kept(key).is_some()).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_calendar_that_cannot_be_reached_shows_as_it_was_read_for_a_day() {
+    let tv = tv();
+    tv.answer(HOME, &home()).fail("GET", HOME, "timed out");
+    let first = refresh(&tv).unwrap();
+    tv.at(that_afternoon() + 60_000);
+    assert_eq!(lines(&refresh(&tv).unwrap()), lines(&first));
+    assert!(tv.logs().iter().any(|line| line.contains("Showing the calendar as it was read before")), "{:?}", tv.logs());
+    // A day on, what was read is too old to stand in.
+    tv.at(that_afternoon() + DAY_MS);
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com didn't answer. Check the TV's internet connection, then try again.");
+    // A server that asks to be left alone a while is one that cannot be reached for now.
+    let busy = "https://busy.example.com/secret/basic.ics";
+    tv.at(that_afternoon()).set("calendars", busy);
+    tv.answer(busy, &home()).answer_with("GET", busy, sdk::HttpResponse { status: 429, ..Default::default() });
+    assert_eq!(refresh(&tv).unwrap().len(), refresh(&tv).unwrap().len());
+    // A link that is refused is not covered by what was read before.
+    let gone = "https://gone.example.com/secret/basic.ics";
+    tv.at(that_afternoon()).set("calendars", gone);
+    tv.answer(gone, &home()).answer_with("GET", gone, sdk::HttpResponse { status: 404, ..Default::default() });
+    refresh(&tv).unwrap();
+    assert!(refresh(&tv).unwrap_err().contains("no longer gives a calendar"));
+}
+
+#[test]
+fn how_far_ahead_is_the_person_s_choice() {
+    let tv = tv();
+    tv.answer(HOME, &home());
+    let titles = |items: &[Item]| items.iter().map(|i| i.title.clone()).collect::<Vec<_>>();
+    tv.set("ahead", "7");
+    assert_eq!(titles(&refresh(&tv).unwrap()), ["School holidays", "Lunch", "Book club at Jo's", "Dentist", "Sam's birthday"]);
+    tv.set("ahead", "30");
+    assert_eq!(titles(&refresh(&tv).unwrap())[5..], ["Swimming", "Swimming", "Swimming", "Far off"]);
+    tv.set("ahead", "400");
+    assert_eq!(refresh(&tv).unwrap().len(), 6);
+}
+
+#[test]
+fn a_twelve_hour_clock_is_written_as_the_tv_shows_it() {
+    let tv = tv();
+    tv.clock_24h(false).answer(
+        HOME,
+        &calendar(&[
+            event("UID:a\nSUMMARY:Film\nDTSTART;TZID=Australia/Sydney:20261217T193000\nDTEND;TZID=Australia/Sydney:20261217T220000"),
+            event("UID:b\nSUMMARY:Noon\nDTSTART;TZID=Australia/Sydney:20261218T120000"),
+            event("UID:c\nSUMMARY:Midnight\nDTSTART;TZID=Australia/Sydney:20261219T000000"),
+            event("UID:d\nSUMMARY:Lunch\nDTSTART;TZID=Australia/Sydney:20261217T133000\nDTEND;TZID=Australia/Sydney:20261217T143000"),
+        ]),
+    );
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Lunch", "Now, until 2:30 pm"), ("Film", "Today, 7:30 pm"), ("Noon", "Tomorrow, 12:00 pm"), ("Midnight", "Saturday, 12:00 am")]);
+}
+
+#[test]
+fn times_follow_the_tv_s_clock_through_a_change_of_daylight_saving() {
+    let tv = tv();
+    // The Tuesday before the clocks go back.
+    tv.at(at(2027, 3, 30, 9, 0).at_offset(SUMMER));
+    tv.answer(
+        HOME,
+        &calendar(&[
+            // Ten at night in UTC is nine the next morning once Sydney is ten hours ahead.
+            event("UID:a\nSUMMARY:After the change\nDTSTART:20270405T230000Z"),
+            event("UID:b\nSUMMARY:Before the change\nDTSTART:20270401T220000Z"),
+            event("UID:c\nSUMMARY:On no clock\nDTSTART:20270406T170000"),
+            event("UID:d\nSUMMARY:Each week\nDTSTART;TZID=Australia/Sydney:20270301T080000\nRRULE:FREQ=WEEKLY"),
+        ]),
+    );
+    assert_eq!(
+        lines(&refresh(&tv).unwrap()),
+        [("Before the change", "Friday, 09:00"), ("Each week", "Monday, 08:00"), ("After the change", "Tuesday, 09:00"), ("On no clock", "Tuesday, 17:00"), ("Each week", "Monday, 08:00")]
+    );
+}
+
+#[test]
+fn a_calendar_from_outlook_names_its_zones_its_own_way() {
+    let tv = tv();
+    let outlook = "BEGIN:VCALENDAR\r\nMETHOD:PUBLISH\r\nPRODID:Microsoft Exchange Server 2010\r\nVERSION:2.0\r\nX-WR-CALNAME:Calendar\r\nBEGIN:VTIMEZONE\r\nTZID:AUS Eastern Standard Time\r\nBEGIN:STANDARD\r\nDTSTART:16010101T030000\r\nTZOFFSETFROM:+1100\r\nTZOFFSETTO:+1000\r\nRRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=1SU;BYMONTH=4\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:16010101T020000\r\nTZOFFSETFROM:+1000\r\nTZOFFSETTO:+1100\r\nRRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=1SU;BYMONTH=10\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\nBEGIN:VTIMEZONE\r\nTZID:W. Europe Standard Time\r\nBEGIN:STANDARD\r\nDTSTART:16010101T030000\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nRRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=10\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:16010101T020000\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nRRULE:FREQ=YEARLY;INTERVAL=1;BYDAY=-1SU;BYMONTH=3\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:040000008200E00074C5B7101A82E008\r\nSUMMARY:Stand-up\r\nDTSTART;TZID=AUS Eastern Standard Time:20261221T090000\r\nDTEND;TZID=AUS Eastern Standard Time:20261221T091500\r\nCLASS:PUBLIC\r\nBEGIN:VALARM\r\nSUMMARY:Reminder\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:2\r\nSUMMARY:Call with Berlin\r\nDTSTART;TZID=\"W. Europe Standard Time\":20261221T100000\r\nDTEND;TZID=\"W. Europe Standard Time\":20261221T110000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:3\r\nSUMMARY:Review\r\nDTSTART;TZID=Customized Time Zone:20261222T110000\r\nDTEND;TZID=Customized Time Zone:20261222T120000\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:5\r\nSUMMARY:Conference\r\nDTSTART;TZID=AUS Eastern Standard Time:20261223T000000\r\nDTEND;TZID=AUS Eastern Standard Time:20261225T000000\r\nX-MICROSOFT-CDO-ALLDAYEVENT:TRUE\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:4\r\nSUMMARY:Pay day\r\nDTSTART;VALUE=DATE:20260130\r\nRRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    tv.set("calendars", WORK).answer(WORK, outlook);
+    assert_eq!(
+        lines(&refresh(&tv).unwrap()),
+        [
+            ("Stand-up", "Monday, 09:00"),
+            // Ten in the morning in Berlin is eight in the evening in Sydney.
+            ("Call with Berlin", "Monday, 20:00"),
+            // A zone the file does not describe is read on the TV's own clock, and the log says so.
+            ("Review", "Tuesday, 11:00"),
+            // Midnight to midnight with Outlook's mark is an event of whole days.
+            ("Conference", "Wednesday"),
+        ]
+    );
+    assert!(tv.logs().iter().any(|line| line.contains("does not describe Customized Time Zone")), "{:?}", tv.logs());
+    tv.set("ahead", "30");
+    assert_eq!(lines(&refresh(&tv).unwrap())[4], ("Pay day", "Thursday"));
+}
+
+#[test]
+fn several_calendars_share_the_row_and_one_that_fails_leaves_the_rest() {
+    let tv = tv();
+    let both = format!("{HOME}  webcal://outlook.example.com/owa/calendar/1234/5678/calendar.ics\n{HOME}");
+    tv.set("calendars", &both);
+    let home = calendar(&[event("UID:a\nSUMMARY:Dentist\nDTSTART:20261218T223000Z"), event("UID:shared\nSUMMARY:Dinner\nDTSTART:20261218T080000Z")]);
+    let work = calendar(&[event("UID:b\nSUMMARY:Stand-up\nDTSTART:20261217T220000Z"), event("UID:shared\nSUMMARY:Dinner\nDTSTART:20261218T080000Z")]);
+    // The answers to one address are given in turn: both calendars, then one, then neither.
+    let gone = || sdk::HttpResponse { status: 404, ..Default::default() };
+    tv.answer(HOME, &home).answer(HOME, &home).answer_with("GET", HOME, gone());
+    tv.answer(WORK, &work).answer_with("GET", WORK, gone());
+    // The same dinner in both calendars is shown once.
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Stand-up", "Tomorrow, 09:00"), ("Dinner", "Tomorrow, 19:00"), ("Dentist", "Saturday, 09:30")]);
+    assert_eq!(tv.requests().into_iter().map(|r| r.url).collect::<Vec<_>>(), [HOME, WORK]);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Dinner", "Tomorrow, 19:00"), ("Dentist", "Saturday, 09:30")]);
+    assert!(tv.logs().iter().any(|line| line.contains("outlook.example.com no longer gives a calendar")), "{:?}", tv.logs());
+    // With none of them read, the first one's trouble is what the person is told.
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again.");
+}
+
+#[test]
+fn what_goes_wrong_is_said_without_the_link() {
+    let tv = tv();
+    // The answers to one address are given in turn.
+    tv.answer(HOME, "<!DOCTYPE html><html><body>Sign in to continue</body></html>");
+    tv.answer_with("GET", HOME, sdk::HttpResponse { status: 404, ..Default::default() });
+    tv.answer_with("GET", HOME, sdk::HttpResponse { status: 503, ..Default::default() });
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics.");
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again.");
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com answered with error 503. Try again later.");
+    tv.set("calendars", "calendar.example.com/basic.ics");
+    assert_eq!(refresh(&tv).unwrap_err(), "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings.");
+    tv.set("calendars", "  ");
+    assert_eq!(refresh(&tv).unwrap_err(), "Add the calendar link in the plugin's settings.");
+}
+
+#[test]
+fn an_empty_stretch_says_so_on_one_tile() {
+    let tv = tv();
+    tv.answer(HOME, &calendar(&[event("UID:far@x\nSUMMARY:Far off\nDTSTART:20270315T000000Z")]));
+    let within = |ahead: &str| {
+        tv.set("ahead", ahead);
+        let items = refresh(&tv).unwrap();
+        assert_eq!((items.len(), items[0].id.as_str(), items[0].title.as_str(), leaves(&items)[0]), (1, "nothing", "Nothing coming up", "17"));
+        items[0].subtitle.clone().unwrap()
+    };
+    assert_eq!((within("7"), within("14"), within("30")), ("In the next week".into(), "In the next two weeks".into(), "In the next month".into()));
+}
+
+#[test]
+fn events_are_read_as_they_are_meant() {
+    let tv = tv();
+    let served = std::cell::Cell::new(0);
+    // Each calendar is served at a link of its own, since an address keeps the answers it was given.
+    let shown = |parts: &[String]| {
+        served.set(served.get() + 1);
+        let link = format!("https://calendar.example.com/{}/basic.ics", served.get());
+        tv.set("calendars", &link).answer(&link, &calendar(parts));
+        refresh(&tv).unwrap().into_iter().map(|i| format!("{}: {}", i.title, i.subtitle.unwrap_or_default())).collect::<Vec<_>>()
+    };
+    // A length of time stands in for an end, and a reminder with no length shows until its moment.
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Film\nDTSTART:20261217T020000Z\nDURATION:PT2H"), event("UID:b\nSUMMARY:Call Mum\nDTSTART:20261217T040000Z")]), ["Film: Now, until 15:00", "Call Mum: Today, 15:00"]);
+    // Something under way that ends another day says only that it is on now.
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Night shift\nDTSTART:20261217T010000Z\nDTEND:20261217T200000Z")]), ["Night shift: Now"]);
+    // A rule that ends on a day, at a moment or after a count stops there.
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Course\nDTSTART;TZID=Australia/Sydney:20261201T180000\nRRULE:FREQ=WEEKLY;UNTIL=20261222T070000Z")]), ["Course: Tuesday, 18:00"]);
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Course\nDTSTART;TZID=Australia/Sydney:20261201T180000\nRRULE:FREQ=WEEKLY;UNTIL=20261222T065959Z")]).len(), 1);
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Course\nDTSTART;VALUE=DATE:20261203\nRRULE:FREQ=WEEKLY;COUNT=4")]), ["Course: Today", "Course: Thursday"]);
+    // A day added beside the rule's, and a rule this does not work out, which shows its first time.
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Market\nDTSTART;VALUE=DATE:20261205\nRRULE:FREQ=MONTHLY;BYDAY=1SA\nRDATE;VALUE=DATE:20261219")]), ["Market: Saturday"]);
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Pills\nDTSTART;TZID=Australia/Sydney:20261218T080000\nRRULE:FREQ=HOURLY;INTERVAL=8")]), ["Pills: Tomorrow, 08:00"]);
+    assert!(tv.logs().iter().any(|line| line.contains("does not work out (FREQ=HOURLY;INTERVAL=8)")), "{:?}", tv.logs());
+    // An event with no title still has a tile, and one with no identifier is told apart by its title.
+    assert_eq!(shown(&[event("UID:a\nDTSTART:20261218T000000Z"), event("SUMMARY:One\nDTSTART:20261218T010000Z"), event("SUMMARY:Two\nDTSTART:20261218T010000Z")]), ["No title: Tomorrow, 11:00", "One: Tomorrow, 12:00", "Two: Tomorrow, 12:00"]);
+    // A moved meeting that was then called off leaves nothing behind.
+    assert!(shown(&[
+        event("UID:a\nSUMMARY:Review\nDTSTART;TZID=Australia/Sydney:20261211T100000\nRRULE:FREQ=WEEKLY;COUNT=2"),
+        event("UID:a\nSUMMARY:Review\nRECURRENCE-ID;TZID=Australia/Sydney:20261218T100000\nDTSTART;TZID=Australia/Sydney:20261218T110000\nSTATUS:CANCELLED"),
+    ])[0]
+    .starts_with("Nothing coming up"));
+}
+
+#[test]
+fn a_long_calendar_shows_its_soonest_and_no_more() {
+    let tv = tv();
+    tv.answer(HOME, &calendar(&[event("UID:a\nSUMMARY:Morning\nDTSTART;TZID=Australia/Sydney:20200101T060000\nRRULE:FREQ=DAILY"), event("UID:b\nSUMMARY:Evening\nDTSTART;TZID=Australia/Sydney:20200101T200000\nRRULE:FREQ=DAILY")]));
+    tv.set("ahead", "30");
+    let items = refresh(&tv).unwrap();
+    assert_eq!(items.len(), MOST_TILES);
+    assert_eq!(lines(&items)[..3], [("Evening", "Today, 20:00"), ("Morning", "Tomorrow, 06:00"), ("Evening", "Tomorrow, 20:00")]);
+}
+
+#[test]
+fn a_lounge_that_says_nothing_of_its_clock_gets_a_24_hour_one() {
+    let tv = tv();
+    tv.lounge(None).answer(HOME, &calendar(&[event("UID:a\nSUMMARY:Film\nDTSTART;TZID=Australia/Sydney:20261217T193000"), event("UID:b\nSUMMARY:After the change\nDTSTART:20270405T230000Z")]));
+    assert_eq!((host::clock_24h(), host::next_utc_offset()), (None, None));
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Film", "Today, 19:30")]);
+}
+
+#[test]
+fn calendars_past_what_one_refresh_reads_are_left_for_the_log() {
+    let tv = tv();
+    let links: Vec<String> = (1..=3).map(|n| format!("https://big{n}.example.com/secret/basic.ics")).collect();
+    tv.set("calendars", &links.join(" "));
+    // A calendar is mostly lines the plugin passes over, which is what makes one large.
+    let padded = |title: &str| format!("BEGIN:VCALENDAR\r\nX-PAD:{}\r\n{}END:VCALENDAR\r\n", "a".repeat(11 << 20), event(&format!("UID:{title}\nSUMMARY:{title}\nDTSTART:20261218T223000Z")));
+    for (link, title) in links.iter().zip(["One", "Two", "Three"]) {
+        tv.answer(link, &padded(title));
+    }
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("One", "Saturday, 09:30"), ("Two", "Saturday, 09:30")]);
+    assert_eq!(tv.requests().len(), 2);
+    assert!(tv.logs().iter().any(|line| line.contains("the calendar at big3.example.com was left out")), "{:?}", tv.logs());
+}
+
+#[test]
+fn links_are_read_forgivingly() {
+    assert_eq!(links("webcal://p01.example.com/published/2/abc").unwrap(), ["https://p01.example.com/published/2/abc"]);
+    assert_eq!(links(" HTTPS://a.example/x.ics, http://nas.local/cal.ics;WEBCALS://b.example/y ").unwrap(), ["https://a.example/x.ics", "http://nas.local/cal.ics", "https://b.example/y"]);
+    let many: Vec<String> = (0..12).map(|n| format!("https://c{n}.example/cal.ics")).collect();
+    assert_eq!(links(&many.join(" ")).unwrap().len(), MOST_CALENDARS);
+    assert!(links("ftp://a.example/x.ics").is_err() && links("basic.ics").is_err());
+    let tv = Host::of::<Calendars>();
+    assert_eq!(ahead(), 14);
+    tv.set("ahead", " 30 ");
+    assert_eq!(ahead(), 30);
+}
+
+#[test]
+fn the_manifest_is_sound_and_every_day_has_its_leaf() {
+    let manifest = Calendars::manifest();
+    manifest.validate().unwrap();
+    let setting = |key: &str| (key == "calendars").then(|| format!("{HOME} webcal://p01.example.com/published/2/abc"));
+    for host in ["calendar.example.com", "p01.example.com"] {
+        assert!(manifest.allows_host_with(host, &setting), "{host}");
+    }
+    assert!(!manifest.allows_host_with("elsewhere.example.com", &setting));
+    let ahead = manifest.settings.iter().find(|s| s.key == "ahead").unwrap();
+    assert_eq!(ahead.options.iter().map(|o| o.value.parse::<i64>().unwrap()).collect::<Vec<_>>(), AHEAD);
+    let carried = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    for day in 1..=31 {
+        assert!(carried.join(format!("day-{day:02}.png")).is_file(), "day {day}");
+    }
+    assert_eq!(leaf(days_from_civil(2026, 12, 5)), "asset:day-05.png");
+}
+
+#[test]
+fn each_language_names_the_days_and_fits_the_tile() {
+    for (tag, _) in Calendars::locales() {
+        let shipped = [Calendars::locales()];
+        let tv = TvClock { offset: SUMMER, next: None };
+        let today = days_from_civil(2026, 12, 17);
+        let now = that_afternoon();
+        let said_for = |span: Span, clock_24h: bool| sdk::words::in_language(tag, &shipped, || said(&Happening { span, ..Default::default() }, &tv, today, now, clock_24h));
+        let fits = |line: String| assert!(line.chars().count() <= 22, "{tag}: {line}");
+        for ahead in 0..7 {
+            let start_ms = at(2026, 12, 17, 22, 30).at_offset(SUMMER) + ahead * DAY_MS;
+            // A compact tile's second line fits about this much.
+            fits(said_for(Span::Times { start_ms, end_ms: start_ms }, false));
+            fits(said_for(Span::Days { first: today + ahead, last: today + ahead }, true));
+        }
+        // Something under way, ending at half past ten at night on a 12-hour clock.
+        fits(said_for(Span::Times { start_ms: now - 1, end_ms: at(2026, 12, 17, 22, 30).at_offset(SUMMER) }, false));
+        for ahead in AHEAD {
+            let nothing = sdk::words::in_language(tag, &shipped, || tiles(&Shown { tv, clock_24h: true, coming: Vec::new() }, now, ahead)).remove(0);
+            fits(nothing.subtitle.unwrap());
+            fits(nothing.title);
+        }
+    }
+}

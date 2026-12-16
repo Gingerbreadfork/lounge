@@ -1,0 +1,195 @@
+# calendar: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Pondělí"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Úterý"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Středa"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Pátek"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sobota"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Neděle"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "Kalendář"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "Co se chystá ve vašich kalendářích, načtené ze soukromých odkazů, které k nim dávají Google, iCloud, Outlook a další."
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "Co se chystá ve vašem kalendáři"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "Odkazy na kalendáře"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "Soukromý odkaz iCal každého kalendáře, oddělené mezerou. Nejsnáze je vložíte z telefonu.\nKalendář Google mu říká tajná adresa ve formátu iCal, iCloud odkaz veřejného kalendáře a Outlook odkaz ICS publikovaného kalendáře."
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "Jak daleko dopředu"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "Týden"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "Dva týdny"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "Měsíc"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "Celodenní události"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "odkaz na kalendář"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "Tato událost už proběhla nebo v kalendáři není."
+
+#: src/lib.rs
+msgid "When"
+msgstr "Kdy"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "Kde"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "Poznámky"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "Jeden z odkazů na kalendář nezačíná na https:// nebo webcal://. Zkopírujte každý odkaz celý z nastavení sdílení kalendáře."
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "Server {host} poslal něco, co není kalendář. Použijte odkaz iCal daného kalendáře, který často končí na .ics."
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "Kalendář na serveru {host} je větší než 8 MB, které smí plugin načíst."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "Server {host} přesměrovává televizi na jinou adresu, kterou tento plugin nesmí otevřít. Použijte odkaz, který dává přímo služba kalendáře."
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "Server {host} už na tomto odkazu kalendář nenabízí. Zkopírujte odkaz znovu z nastavení sdílení kalendáře."
+
+#: src/lib.rs
+msgid "No title"
+msgstr "Bez názvu"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "V příštích 7 dnech"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "V příštích 30 dnech"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "V příštích 14 dnech"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "Nic se nechystá"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Dnes"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Zítra"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "Teď, do {time}"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "Teď"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "Dnes, {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "Zítra, {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day}, {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{weekday} {number}."
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} dop."
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} odp."

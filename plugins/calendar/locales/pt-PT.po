@@ -1,0 +1,195 @@
+# calendar: pt-PT
+#
+msgid ""
+msgstr ""
+"Language: pt-PT\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Segunda"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Terça"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Quarta"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Quinta"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Sexta"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Sábado"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Domingo"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "Calendário"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "O que aí vem nos seus calendários, lido das ligações privadas que o Google, o iCloud, o Outlook e outros fornecem."
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "A seguir no seu calendário"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "Ligações dos calendários"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "A ligação iCal privada de cada calendário, com um espaço entre elas. O mais fácil é colá-las a partir do telemóvel.\nO Calendário Google chama-lhe endereço secreto em formato iCal, o iCloud a ligação de um calendário público e o Outlook a ligação ICS de um calendário publicado."
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "Até quando mostrar"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "Uma semana"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "Duas semanas"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "Um mês"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "Eventos de dia inteiro"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "ligação do calendário"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "Esse evento já passou ou saiu do calendário."
+
+#: src/lib.rs
+msgid "When"
+msgstr "Quando"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "Onde"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "Notas"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "Uma das ligações de calendário não começa por https:// ou webcal://. Copie cada ligação por inteiro das definições de partilha do calendário."
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "{host} enviou algo que não é um calendário. Utilize a ligação iCal do calendário, que costuma terminar em .ics."
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "O calendário em {host} é maior do que os 8 MB que um plugin pode ler."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "{host} encaminha a TV para outro endereço, que este plugin não pode abrir. Utilize a ligação fornecida pelo próprio serviço do calendário."
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "{host} já não fornece um calendário nessa ligação. Copie de novo a ligação das definições de partilha do calendário."
+
+#: src/lib.rs
+msgid "No title"
+msgstr "Sem título"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "Nos próximos 7 dias"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "Nos próximos 30 dias"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "Nos próximos 14 dias"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "Nada a seguir"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Hoje"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Amanhã"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "Até às {time}"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "Agora"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "Hoje, {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "Amanhã, {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day}, {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{weekday} {number}"
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "{time} a.m."
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "{time} p.m."

@@ -1,0 +1,195 @@
+# calendar: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Monday"
+msgstr "Hétfő"
+
+#: src/lib.rs
+msgid "Tuesday"
+msgstr "Kedd"
+
+#: src/lib.rs
+msgid "Wednesday"
+msgstr "Szerda"
+
+#: src/lib.rs
+msgid "Thursday"
+msgstr "Csütörtök"
+
+#: src/lib.rs
+msgid "Friday"
+msgstr "Péntek"
+
+#: src/lib.rs
+msgid "Saturday"
+msgstr "Szombat"
+
+#: src/lib.rs
+msgid "Sunday"
+msgstr "Vasárnap"
+
+#: src/lib.rs
+msgid "Calendar"
+msgstr "Naptár"
+
+#: src/lib.rs
+msgid "What is coming up in your calendars, read from the private links that Google, iCloud, Outlook and others give for them."
+msgstr "Ami a naptáraidban következik, a Google, az iCloud, az Outlook és mások által adott privát hivatkozásokból kiolvasva."
+
+#: src/lib.rs
+msgid "Coming up in your calendar"
+msgstr "Közelgő események a naptáradban"
+
+#: src/lib.rs
+msgid "Calendar links"
+msgstr "Naptárhivatkozások"
+
+#: src/lib.rs
+msgid "The private iCal link of each calendar, with a space between them. Pasting them on the phone is easiest.\nGoogle Calendar calls it the secret address in iCal format, iCloud the link of a public calendar, and Outlook the ICS link of a published calendar."
+msgstr "Minden naptár privát iCal-hivatkozása, szóközzel elválasztva. A legegyszerűbb a telefonról beilleszteni őket.\nA Google Naptár ezt iCal formátumú titkos címnek hívja, az iCloud nyilvános naptár hivatkozásának, az Outlook pedig a közzétett naptár ICS-hivatkozásának."
+
+#: src/lib.rs
+msgid "How far ahead"
+msgstr "Meddig előre"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A week"
+msgstr "Egy hét"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "Two weeks"
+msgstr "Két hét"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A month"
+msgstr "Egy hónap"
+
+#: src/lib.rs
+msgid "All-day events"
+msgstr "Egész napos események"
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "calendar link"
+msgstr "naptárhivatkozás"
+
+#: src/lib.rs
+msgid "That event has passed or left the calendar."
+msgstr "Ez az esemény már elmúlt, vagy kikerült a naptárból."
+
+#: src/lib.rs
+msgid "When"
+msgstr "Mikor"
+
+#: src/lib.rs
+msgid "Where"
+msgstr "Hol"
+
+#: src/lib.rs
+msgid "Notes"
+msgstr "Jegyzetek"
+
+#: src/lib.rs
+msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
+msgstr "Az egyik naptárhivatkozás nem https:// vagy webcal:// előtaggal kezdődik. Másold ki mindegyik hivatkozást teljes egészében a naptár megosztási beállításaiból."
+
+#: src/lib.rs
+msgid "{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics."
+msgstr "{host}: amit küldött, az nem naptár. A naptár iCal-hivatkozását használd, amely gyakran .ics végű."
+
+#: src/lib.rs
+msgid "The calendar at {host} is larger than the 8 MB a plugin may read."
+msgstr "{host}: a naptár nagyobb, mint az a 8 MB, amennyit egy bővítmény beolvashat."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives."
+msgstr "{host} másik címre irányítja a tévét, amelyet ez a bővítmény nem nyithat meg. Azt a hivatkozást használd, amelyet maga a naptárszolgáltatás ad."
+
+#: src/lib.rs
+msgid "{host} no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again."
+msgstr "{host}: ezen a hivatkozáson már nincs naptár. Másold ki újra a hivatkozást a naptár megosztási beállításaiból."
+
+#: src/lib.rs
+msgid "No title"
+msgstr "Nincs cím"
+
+#: src/lib.rs
+msgid "In the next week"
+msgstr "A következő 7 napban"
+
+#: src/lib.rs
+msgid "In the next month"
+msgstr "A következő 30 napban"
+
+#: src/lib.rs
+msgid "In the next two weeks"
+msgstr "A következő 14 napban"
+
+#: src/lib.rs
+msgid "Nothing coming up"
+msgstr "Nincs közelgő esemény"
+
+#: src/lib.rs
+msgid "Today"
+msgstr "Ma"
+
+#: src/lib.rs
+msgid "Tomorrow"
+msgstr "Holnap"
+
+#. for something under way. {time} is when it ends, as in "Now, until 16:30".
+#: src/lib.rs
+msgid "Now, until {time}"
+msgstr "Most, vége: {time}"
+
+#. for something under way.
+#: src/lib.rs
+msgid "Now"
+msgstr "Most"
+
+#. {time} is a time of day, as in "Today, 15:30".
+#: src/lib.rs
+msgid "Today, {time}"
+msgstr "Ma, {time}"
+
+#: src/lib.rs
+msgid "Tomorrow, {time}"
+msgstr "Holnap, {time}"
+
+#. {day} is a weekday's name and {time} a time of day, as in "Friday, 09:00".
+#: src/lib.rs
+msgid "{day}, {time}"
+msgstr "{day}, {time}"
+
+#. a weekday with the day of the month, as in "Friday 18".
+#: src/lib.rs
+msgctxt "a date"
+msgid "{weekday} {number}"
+msgstr "{weekday} {number}."
+
+#. from one time or day to another, as in "15:30 – 16:30" and "Friday 18 – Sunday 20".
+#: src/lib.rs
+msgctxt "from one to another"
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
+
+#. a time before noon on a 12-hour clock, as in "9:30 am".
+#: src/lib.rs
+msgctxt "before noon"
+msgid "{time} am"
+msgstr "de. {time}"
+
+#. a time from noon on, on a 12-hour clock, as in "3:30 pm".
+#: src/lib.rs
+msgctxt "from noon"
+msgid "{time} pm"
+msgstr "du. {time}"

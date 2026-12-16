@@ -404,6 +404,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lounge-plugin-calendar"
+version = "1.0.1"
+dependencies = [
+ "lounge-plugin-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lounge-plugin-channels"
 version = "1.0.1"
 dependencies = [
