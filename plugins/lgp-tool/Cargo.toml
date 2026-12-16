@@ -13,7 +13,7 @@ ed25519-dalek = { version = "3", default-features = false, features = ["fast", "
 getrandom = "0.3"
 hex = "0.4"
 parking_lot = "0.13"
-sha2 = "0.10"
+sha2 = "0.11"
 tracing = "0.1"
 ureq = { version = "~3.4", default-features = false }
 

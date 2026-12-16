@@ -41,7 +41,7 @@ wasmi = { version = "2.0", default-features = false, features = ["stable", "std"
 ureq = { version = "~3.4", default-features = false, features = ["rustls", "gzip"] }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
 
 lounge-graph = { path = "lounge-graph" }
