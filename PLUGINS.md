@@ -1092,6 +1092,7 @@ and the recipes' code.
 | Show tiles to read, with a picture carried in the plugin | `plugins/weather`, `plugins/calendar` |
 | Show tiles that switch things, and sheets to adjust them | `plugins/homeassistant` |
 | Open a sheet from a search result | `plugins/seerr`, `plugins/podcasts` |
+| Open a sheet with a row that opens a web page | `plugins/feeds` |
 | Ask before doing something that is hard to take back | `plugins/seerr`, `plugins/homeassistant` |
 | Give pictures to the screensaver | `plugins/immich`, `plugins/art` |
 | Draw a screensaver on the TV | `plugins/sample` |
@@ -1187,6 +1188,12 @@ and the recipes' code.
   names looked up once and kept by id, a second list asked for once a day to leave some
   entries out, pictures the service hosts as each tile's `logo`, a `choice` setting of
   currencies, and numbers written as each language writes them through the catalogs.
+- `plugins/feeds`: a `list` setting of addresses reached through `$key` beside `*` for the
+  pictures, three feed formats read into one shape, a site's page read for the feed it names,
+  each feed kept on its own so an unchanged one is not read again and one out of reach still
+  shows, `landscape` tiles with the article's picture or the feed's own mark and a headline
+  wrapped onto two lines with `wrap_title`, rows made for each feed when asked, and a sheet
+  whose last row is resolved to a web address at the press.
 - `plugins/audiobookshelf`: a username and password whose one-hour access token is renewed
   from a refresh token, or an API key instead, a request sent again once after a renewal,
   shelves read from one call per library with each entry parsed on its own so shelves of

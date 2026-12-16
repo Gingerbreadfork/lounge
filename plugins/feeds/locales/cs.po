@@ -1,0 +1,124 @@
+# feeds: cs
+#
+msgid ""
+msgstr ""
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Zprávy"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Nejnovější titulky z kanálů RSS, Atom a JSON, které zadáte, každý s obrázkem a shrnutím ke čtení."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Titulky z vašich kanálů"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Adresy kanálů"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Adresy kanálů RSS, Atom nebo JSON oddělené mezerou. Stačí i adresa webu, pokud web svůj kanál uvádí."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Řady"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Jedna řada titulků"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Řada pro každý kanál"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Otevírat články v prohlížeči"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Pro televizi s nainstalovaným webovým prohlížečem. Každý článek pak má řádek, který otevře jeho stránku."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "adresa kanálu"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Titulek"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Shrnutí"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Otevřít článek"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Tento titulek už v kanálu není."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Jedna z adres kanálů není webová adresa. Adresa kanálu začíná na https://."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "Server {host} na této adrese žádný kanál neposkytl. Použijte adresu kanálu RSS nebo Atom daného webu."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Kanál na serveru {host} je větší, než smí plugin načíst, i když čte jen jeho začátek."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "Server {host} přesměrovává televizi na adresu, kterou tento plugin nesmí otevřít. Použijte adresu samotného kanálu."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "Server {host} televizi svůj kanál nevydal. Některé weby ho vydávají jen webovému prohlížeči."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "Server {host} už na této adrese kanál neposkytuje. Zkontrolujte adresu v nastavení pluginu."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "právě teď"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "před {n} minutou"
+msgstr[1] "před {n} minutami"
+msgstr[2] "před {n} minutami"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "před {n} hodinou"
+msgstr[1] "před {n} hodinami"
+msgstr[2] "před {n} hodinami"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "před {n} dnem"
+msgstr[1] "před {n} dny"
+msgstr[2] "před {n} dny"

@@ -1,0 +1,121 @@
+# feeds: fil
+#
+msgid ""
+msgstr ""
+"Language: fil\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Mga balita"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Ang pinakabagong mga headline mula sa mga RSS, Atom at JSON feed na ibinigay mo, bawat isa ay may larawan at buod na mababasa."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Mga headline mula sa mga feed mo"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Mga address ng feed"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Ang mga address ng RSS, Atom o JSON feed, na may espasyo sa pagitan. Puwede rin ang address ng site kung binabanggit ng site ang feed nito."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Mga hilera"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Isang hilera ng mga headline"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Isang hilera sa bawat feed"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Buksan ang mga artikulo sa browser"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Para sa TV na may naka-install na web browser. Magkakaroon ang bawat artikulo ng hilerang nagbubukas ng page nito."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "address ng feed"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Headline"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Buod"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Buksan ang artikulo"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Wala na sa feed ang headline na iyon."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "May address ng feed na hindi web address. Nagsisimula sa https:// ang address ng feed."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "Walang ibinigay na feed ang {host} sa address na iyon. Gamitin ang address ng RSS o Atom feed ng site."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Mas malaki ang feed sa {host} kaysa sa puwedeng basahin ng plugin, kahit ang simula lang nito."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "Ipinapasa ng {host} ang TV sa address na hindi puwedeng buksan ng plugin na ito. Gamitin ang address ng feed mismo."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "Ayaw ibigay ng {host} ang feed nito sa TV. May mga site na sa web browser lang nagbibigay ng feed."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "Wala nang feed sa address na iyon sa {host}. Tingnan ang address sa mga setting ng plugin."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "ngayon lang"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuto na ang nakalipas"
+msgstr[1] "{n} minuto na ang nakalipas"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} oras na ang nakalipas"
+msgstr[1] "{n} oras na ang nakalipas"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} araw na ang nakalipas"
+msgstr[1] "{n} araw na ang nakalipas"

@@ -1,0 +1,15 @@
+[package]
+name = "lounge-plugin-feeds"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "News feeds: the latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+lounge-plugin-sdk.workspace = true
+quick-xml.workspace = true
+serde.workspace = true
+serde_json.workspace = true

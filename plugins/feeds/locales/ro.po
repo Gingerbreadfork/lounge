@@ -1,0 +1,124 @@
+# feeds: ro
+#
+msgid ""
+msgstr ""
+"Language: ro\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Știri"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Cele mai noi titluri din fluxurile RSS, Atom și JSON pe care le indicați, fiecare cu imagine și un rezumat de citit."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Titluri din fluxurile dvs."
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Adresele fluxurilor"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Adresele fluxurilor RSS, Atom sau JSON, cu un spațiu între ele. Merge și adresa unui site, dacă site-ul își indică fluxul."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Rânduri"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Un rând de titluri"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Un rând pentru fiecare flux"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Deschideți articolele într-un browser"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Pentru un televizor cu un browser web instalat. Fiecare articol are atunci un rând care îi deschide pagina."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "adresa fluxului"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Titlu"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Rezumat"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Deschideți articolul"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Titlul nu mai este în flux."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Una dintre adresele de flux nu este o adresă web. Adresa unui flux începe cu https://."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host} nu a oferit niciun flux la acea adresă. Folosiți adresa fluxului RSS sau Atom al site-ului."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Fluxul de la {host} este mai mare decât poate citi un plugin, chiar și citind doar începutul."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host} trimite televizorul către o adresă pe care acest plugin nu o poate deschide. Folosiți adresa fluxului însuși."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} nu a vrut să ofere fluxul televizorului. Unele site-uri îl oferă doar unui browser web."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host} nu mai oferă un flux la acea adresă. Verificați adresa în setările pluginului."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "chiar acum"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "acum {n} minut"
+msgstr[1] "acum {n} minute"
+msgstr[2] "acum {n} de minute"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "acum {n} oră"
+msgstr[1] "acum {n} ore"
+msgstr[2] "acum {n} de ore"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "acum {n} zi"
+msgstr[1] "acum {n} zile"
+msgstr[2] "acum {n} de zile"

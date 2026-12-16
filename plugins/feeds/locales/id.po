@@ -1,0 +1,118 @@
+# feeds: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Berita"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Judul terbaru dari feed RSS, Atom, dan JSON yang Anda tentukan, masing-masing dengan gambar dan ringkasan untuk dibaca."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Judul dari feed Anda"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Alamat feed"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Alamat feed RSS, Atom, atau JSON, dipisahkan spasi. Alamat situs juga bisa dipakai jika situs itu menyebutkan feed-nya."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Baris"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Satu baris judul"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Satu baris untuk tiap feed"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Buka artikel di browser"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Untuk TV yang memiliki browser web. Setiap artikel lalu memiliki baris yang membuka halamannya."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "alamat feed"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Judul"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Ringkasan"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Buka artikel"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Judul itu sudah tidak ada di feed."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Salah satu alamat feed bukan alamat web. Alamat feed diawali https://."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host} tidak memberikan feed di alamat itu. Gunakan alamat feed RSS atau Atom situs tersebut."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Feed di {host} lebih besar dari yang boleh dibaca plugin, bahkan jika hanya bagian awalnya."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host} mengalihkan TV ke alamat yang tidak boleh dibuka plugin ini. Gunakan alamat feed itu sendiri."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} tidak mau memberikan feed-nya ke TV. Beberapa situs hanya memberikannya ke browser web."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host} tidak lagi menyediakan feed di alamat itu. Periksa alamat di setelan plugin."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "baru saja"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} menit lalu"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} jam lalu"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} hari lalu"

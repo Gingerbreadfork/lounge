@@ -1,0 +1,121 @@
+# feeds: tr
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Haber akışları"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Belirttiğiniz RSS, Atom ve JSON akışlarından en yeni başlıklar; her biri görseli ve okunacak bir özetiyle."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Akışlarınızdan başlıklar"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Akış adresleri"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "RSS, Atom veya JSON akışlarının adresleri, aralarında boşlukla. Site akışını belirtiyorsa sitenin kendi adresi de olur."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Sıralar"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Tek sıra başlık"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Her akış için bir sıra"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Makaleleri tarayıcıda aç"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Web tarayıcısı yüklü bir TV için. Her makalede o zaman sayfasını açan bir satır olur."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "akış adresi"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Başlık"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Özet"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Makaleyi aç"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Bu başlık artık akışta yok."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Akış adreslerinden biri bir web adresi değil. Bir akışın adresi https:// ile başlar."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host} bu adreste bir akış vermedi. Sitenin RSS veya Atom akışının adresini kullanın."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "{host} adresindeki akış, yalnızca başı okunsa bile bir eklentinin okuyabileceğinden büyük."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host}, TV'yi bu eklentinin açamayacağı bir adrese yönlendiriyor. Akışın kendi adresini kullanın."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} akışını TV'ye vermedi. Bazı siteler akışlarını yalnızca bir web tarayıcısına verir."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host} bu adreste artık akış vermiyor. Eklentinin ayarlarındaki adresi kontrol edin."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "az önce"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} dakika önce"
+msgstr[1] "{n} dakika önce"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} saat önce"
+msgstr[1] "{n} saat önce"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} gün önce"
+msgstr[1] "{n} gün önce"

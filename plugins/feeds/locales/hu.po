@@ -1,0 +1,121 @@
+# feeds: hu
+#
+msgid ""
+msgstr ""
+"Language: hu\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Hírcsatornák"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "A megadott RSS-, Atom- és JSON-hírcsatornák legfrissebb címei, mindegyik képpel és olvasható összefoglalóval."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Címek a hírcsatornáidból"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Hírcsatornák címei"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "RSS-, Atom- vagy JSON-hírcsatornák címei, szóközzel elválasztva. Egy webhely saját címe is megfelel, ha a webhely megnevezi a hírcsatornáját."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Sorok"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Egy sor a címeknek"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Külön sor minden hírcsatornának"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Cikkek megnyitása böngészőben"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Olyan tévéhez, amelyre webböngésző van telepítve. Minden cikknél megjelenik egy sor, amely megnyitja az oldalát."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "hírcsatorna címe"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Cím"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Összefoglaló"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "A cikk megnyitása"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Ez a cím már nincs a hírcsatornában."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Az egyik hírcsatornacím nem webcím. A hírcsatorna címe https:// előtaggal kezdődik."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host}: ezen a címen nincs hírcsatorna. A webhely RSS- vagy Atom-hírcsatornájának címét használd."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "{host}: a hírcsatorna nagyobb, mint amennyit egy bővítmény beolvashat, még ha csak az elejét olvassa is."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host} olyan címre irányítja a tévét, amelyet ez a bővítmény nem nyithat meg. Magának a hírcsatornának a címét használd."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} nem adta ki a hírcsatornáját a tévének. Egyes webhelyek csak webböngészőnek adják ki."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host}: ezen a címen már nincs hírcsatorna. Ellenőrizd a címet a bővítmény beállításaiban."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "épp most"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} perce"
+msgstr[1] "{n} perce"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} órája"
+msgstr[1] "{n} órája"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} napja"
+msgstr[1] "{n} napja"

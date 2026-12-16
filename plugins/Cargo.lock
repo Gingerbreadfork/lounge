@@ -448,6 +448,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "lounge-plugin-feeds"
+version = "1.0.1"
+dependencies = [
+ "lounge-plugin-sdk",
+ "quick-xml",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lounge-plugin-hdhomerun"
 version = "1.0.1"
 dependencies = [

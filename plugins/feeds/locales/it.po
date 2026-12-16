@@ -1,0 +1,121 @@
+# feeds: it
+#
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "News feeds"
+msgstr "Notizie"
+
+#: src/lib.rs
+msgid "The latest headlines from the RSS, Atom and JSON feeds you name, each with its picture and a summary to read."
+msgstr "Gli ultimi titoli dai feed RSS, Atom e JSON che indichi, ciascuno con la sua immagine e un riassunto da leggere."
+
+#: src/lib.rs
+msgid "Headlines from your feeds"
+msgstr "Titoli dai tuoi feed"
+
+#: src/lib.rs
+msgid "Feed addresses"
+msgstr "Indirizzi dei feed"
+
+#: src/lib.rs
+msgid "The addresses of RSS, Atom or JSON feeds, with a space between them. A site's own address works too where the site names its feed."
+msgstr "Gli indirizzi di feed RSS, Atom o JSON, con uno spazio tra l'uno e l'altro. Va bene anche l'indirizzo di un sito, se il sito indica il suo feed."
+
+#: src/lib.rs
+msgid "Rows"
+msgstr "Righe"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "One row of headlines"
+msgstr "Una riga di titoli"
+
+#. each option is at most 32 characters.
+#: src/lib.rs
+msgid "A row for each feed"
+msgstr "Una riga per ogni feed"
+
+#: src/lib.rs
+msgid "Open articles in a browser"
+msgstr "Apri gli articoli in un browser"
+
+#: src/lib.rs
+msgid "For a TV with a web browser installed. Each article then has a row that opens its page."
+msgstr "Per una TV con un browser web installato. Ogni articolo ha allora una riga che ne apre la pagina."
+
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/lib.rs
+msgid "feed address"
+msgstr "indirizzo del feed"
+
+#: src/lib.rs
+msgid "Headline"
+msgstr "Titolo"
+
+#: src/lib.rs
+msgid "Summary"
+msgstr "Riassunto"
+
+#: src/lib.rs
+msgid "Open the article"
+msgstr "Apri l'articolo"
+
+#: src/lib.rs
+msgid "That headline has left the feed."
+msgstr "Quel titolo non è più nel feed."
+
+#: src/lib.rs
+msgid "One of the feed addresses is not a web address. A feed's address opens with https://."
+msgstr "Uno degli indirizzi dei feed non è un indirizzo web. L'indirizzo di un feed inizia con https://."
+
+#: src/lib.rs
+msgid "{host} gave no feed at that address. Use the address of the site's RSS or Atom feed."
+msgstr "{host} non ha fornito nessun feed a quell'indirizzo. Usa l'indirizzo del feed RSS o Atom del sito."
+
+#: src/lib.rs
+msgid "The feed at {host} is larger than a plugin may read, even by its start alone."
+msgstr "Il feed di {host} è più grande di quanto un plugin possa leggere, anche leggendone solo l'inizio."
+
+#: src/lib.rs
+msgid "{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself."
+msgstr "{host} rimanda la TV a un indirizzo che questo plugin non può aprire. Usa l'indirizzo del feed stesso."
+
+#: src/lib.rs
+msgid "{host} would not give its feed to the TV. Some sites give theirs only to a web browser."
+msgstr "{host} non ha voluto dare il suo feed alla TV. Alcuni siti lo danno solo a un browser web."
+
+#: src/lib.rs
+msgid "{host} no longer gives a feed at that address. Check the address in the plugin's settings."
+msgstr "{host} non fornisce più un feed a quell'indirizzo. Controlla l'indirizzo nelle impostazioni del plugin."
+
+#. under a headline: the feed it is from and how long ago, as in "ABC News, 2 hours ago".
+#: src/lib.rs
+msgid "{source}, {age}"
+msgstr "{source}, {age}"
+
+#: src/lib.rs
+msgid "just now"
+msgstr "adesso"
+
+#: src/lib.rs
+msgid "{n} minute ago"
+msgid_plural "{n} minutes ago"
+msgstr[0] "{n} minuto fa"
+msgstr[1] "{n} minuti fa"
+
+#: src/lib.rs
+msgid "{n} hour ago"
+msgid_plural "{n} hours ago"
+msgstr[0] "{n} ora fa"
+msgstr[1] "{n} ore fa"
+
+#: src/lib.rs
+msgid "{n} day ago"
+msgid_plural "{n} days ago"
+msgstr[0] "{n} giorno fa"
+msgstr[1] "{n} giorni fa"
