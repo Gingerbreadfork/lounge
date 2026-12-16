@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="docs/readme/hero.svg" width="100%" alt="Lounge on a TV. Focus moves along the strip under the Stage, and the large picture, the title and the colour of the light on the wall change with it. Focus goes down, the Stage lowers to a band, and the light follows focus along a row of new films. Holding OK opens a tile's menu. Left alone, the lights go down and the screensaver shows two of its scenes.">
-</p>
-
-<p align="center">
   <img src="docs/logo.png" width="96" alt="">
 </p>
 
@@ -25,6 +21,10 @@
 </p>
 
 <p align="center"><sub>One APK, no account. Copy it to a USB stick, open it on the TV, and you're about five minutes from a new home screen. <a href="#installing-on-a-tv">Full steps</a>.</sub></p>
+
+<p align="center">
+  <img src="docs/readme/hero.svg" width="100%" alt="Lounge on a TV. Focus moves along the strip under the Stage, and the large picture, the title and the colour of the light on the wall change with it. Focus goes down, the Stage lowers to a band, and the light follows focus along a row of new films. Holding OK opens a tile's menu. Left alone, the lights go down and the screensaver shows two of its scenes.">
+</p>
 
 ## At a glance
 
