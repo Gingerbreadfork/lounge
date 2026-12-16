@@ -71,3 +71,15 @@ msgstr "serveradres"
 #: src/lib.rs
 msgid "Jellyfin rejected the username or password. Check them in the plugin's settings."
 msgstr "Jellyfin heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer ze in de instellingen van de plug-in."
+
+#: src/lib.rs
+msgid "Live TV channels"
+msgstr "Live-tv-zenders"
+
+#: src/lib.rs
+msgid "Jellyfin's Live TV channels in Live now and the guide."
+msgstr "De live-tv-zenders van Jellyfin in Nu live en de gids."
+
+#: src/lib.rs
+msgid "This channel cannot be opened. Refresh Jellyfin and try again."
+msgstr "Deze zender kan niet worden geopend. Vernieuw Jellyfin en probeer het opnieuw."

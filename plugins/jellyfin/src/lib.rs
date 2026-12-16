@@ -5,15 +5,24 @@
 
 use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub struct Jellyfin;
 
 const APP_PACKAGE: &str = "org.jellyfin.androidtv";
+const STARTUP_ACTIVITY: &str = "org.jellyfin.androidtv.ui.startup.StartupActivity";
 const QUICK_KEY: &str = "quick";
 /// The most library rows the plugin makes. Each costs a fetch at every refresh, and more would
 /// crowd the home.
 const MAX_ROWS: usize = 8;
+/// The most Live TV channels to load per refresh, keeping channel artwork below the TV's cap and
+/// leaving room in `sdk::MAX_ITEMS` for guide programmes.
+const MAX_LIVE_CHANNELS: usize = 300;
+const LIVE_CHANNEL_PAGE_SIZE: usize = 150;
+const LIVE_PROGRAM_BATCH_SIZE: usize = 50;
+const LIVE_PROGRAM_BATCH_LIMIT: usize = 300;
+const LIVE_OVERVIEW_CHARS: usize = 200;
+const LIVE_CLOCK_SKEW_MS: i64 = 60_000;
 /// Where the libraries last listed are kept, for a refresh that cannot list them.
 const LIBRARIES_KEY: &str = "libraries";
 /// The most libraries kept, and the most characters of each one's name.
@@ -59,7 +68,7 @@ impl sdk::Plugin for Jellyfin {
             version: env!("CARGO_PKG_VERSION").into(),
             description: t!("Continue watching, recently added and favourites from your Jellyfin server."),
             publisher_name: "Lounge".into(),
-            kinds: vec![Kind::Content, Kind::Search],
+            kinds: vec![Kind::Content, Kind::Epg, Kind::Search],
             fetch_hosts: vec!["$server".into()],
             refresh_minutes: 30,
             refresh_seconds: 0,
@@ -79,6 +88,15 @@ impl sdk::Plugin for Jellyfin {
                     ..Default::default()
                 },
                 SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
+                SettingSpec {
+                    key: "live_tv".into(),
+                    label: t!("Live TV channels"),
+                    kind: SettingKind::Toggle,
+                    required: false,
+                    help: Some(t!("Jellyfin's Live TV channels in Live now and the guide.")),
+                    default: Some("true".into()),
+                    ..Default::default()
+                },
             ],
             homepage: Some("https://jellyfin.org".into()),
             self_signed_servers: false,
@@ -145,7 +163,7 @@ impl sdk::Plugin for Jellyfin {
         let latest = |of: &str| {
             session.get_json::<Vec<MediaItem>>(&format!("/Users/{}/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop", session.user_id))
         };
-        let mut libraries = session.libraries();
+        let (mut libraries, livetv_view_id) = session.views();
         if libraries.len() > MAX_ROWS {
             sdk::info!("{} libraries of films and shows; rows for the first {MAX_ROWS}", libraries.len());
             libraries.truncate(MAX_ROWS);
@@ -174,9 +192,51 @@ impl sdk::Plugin for Jellyfin {
         for (i, it) in favourites.items.iter().enumerate() {
             items.push(session.favourite_item(it, count - i as i32));
         }
+        let live_tv_on = host::setting("live_tv").map(|v| v != "false").unwrap_or(true);
+        if live_tv_on && livetv_view_id.is_some() {
+            let budget = sdk::MAX_ITEMS.saturating_sub(items.len());
+            if budget > 0 {
+                match session.live_tv(ctx, budget) {
+                    Ok(live_items) => items.extend(live_items),
+                    Err(e) => sdk::warn!("Live TV could not be read: {e}"),
+                }
+            }
+        }
         sdk::dedup_ids(&mut items);
+        if items.len() > sdk::MAX_ITEMS {
+            items.truncate(sdk::MAX_ITEMS);
+        }
         sdk::info!("{} items from {}", items.len(), sdk::redact_url(&session.server));
         Ok(items)
+    }
+
+    /// Resolves a Live TV channel press to the programme currently airing (or the Live TV view
+    /// when the channel has no active guide entry), asking Jellyfin Android TV to start playback.
+    fn resolve(action: &str) -> Result<Action, String> {
+        let Some(channel_id) = action.strip_prefix("channel:").map(str::trim).filter(|id| !id.is_empty()) else {
+            return Err(t!("This channel cannot be opened. Refresh Jellyfin and try again."));
+        };
+        let Ok(session) = Session::kept() else {
+            // Translators: "Refresh now" is the button on the plugin's page on the TV.
+            return Err(t!("Jellyfin isn't signed in yet. Press Refresh now to sign in."));
+        };
+        let path = format!("/LiveTv/Channels/{}?UserId={}", url_encode(channel_id), url_encode(&session.user_id));
+        let ch: LiveChannel = session.get_json(&path)?;
+        let now_ms = host::now_ms();
+
+        if let Some(cp) = ch.current_program.as_ref() {
+            let prog_id = cp.id.trim();
+            if !prog_id.is_empty() && is_live_program_active(cp, now_ms) {
+                let title = if cp.name.trim().is_empty() { ch.name.clone() } else { cp.name.clone() };
+                return Ok(open_live_program(prog_id, &title));
+            }
+        }
+
+        if let Some(view_id) = session.kept_livetv_view_id() {
+            return Ok(open_live_channel_fallback(&view_id, channel_id, &ch.name));
+        }
+
+        Ok(Action::launch(APP_PACKAGE))
     }
 
     /// A search uses the sign-in a refresh left and never makes, renews or forgets one. Without a
@@ -334,6 +394,52 @@ struct LibrariesResponse {
 struct KeptLibraries {
     owner: String,
     libraries: Vec<Library>,
+    #[serde(default)]
+    livetv_view_id: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+struct LiveChannelsResponse {
+    #[serde(rename = "Items", default)]
+    items: Vec<LiveChannel>,
+    #[serde(rename = "TotalRecordCount", default)]
+    total_record_count: Option<usize>,
+}
+
+#[derive(Deserialize, Default)]
+struct LiveChannel {
+    #[serde(rename = "Id", default)]
+    id: String,
+    #[serde(rename = "Name", default)]
+    name: String,
+    #[serde(rename = "Number", default)]
+    number: Option<String>,
+    #[serde(rename = "ImageTags", default)]
+    image_tags: HashMap<String, String>,
+    #[serde(rename = "CurrentProgram", default)]
+    current_program: Option<LiveProgram>,
+}
+
+#[derive(Deserialize, Default)]
+struct LiveProgramsResponse {
+    #[serde(rename = "Items", default)]
+    items: Vec<LiveProgram>,
+}
+
+#[derive(Deserialize, Default)]
+struct LiveProgram {
+    #[serde(rename = "Id", default)]
+    id: String,
+    #[serde(rename = "ChannelId", default)]
+    channel_id: Option<String>,
+    #[serde(rename = "Name", default)]
+    name: String,
+    #[serde(rename = "Overview", default)]
+    overview: Option<String>,
+    #[serde(rename = "StartDate", default)]
+    start_date: Option<String>,
+    #[serde(rename = "EndDate", default)]
+    end_date: Option<String>,
 }
 
 /// Reads the newest of each library, starting with the one where the last refresh ran out of
@@ -640,12 +746,19 @@ impl Session {
     }
 
     /// The user's libraries that may hold films and shows, in the server's order, without those
-    /// the user leaves out of what is newest. When the server will not list them, the list last
-    /// read for this server and user stands in, and without one the newest share one row.
-    fn libraries(&self) -> Vec<Library> {
+    /// the user leaves out of what is newest, plus the Live TV view id when the server lists one.
+    /// When the server will not list them, the list last read for this server and user stands in,
+    /// and without one the newest share one row.
+    fn views(&self) -> (Vec<Library>, Option<String>) {
         let owner = format!("{}\n{}", self.server, self.user_id);
-        let listed = match self.get_json::<LibrariesResponse>(&format!("/Users/{}/Views", self.user_id)) {
+        let (listed, livetv_view_id) = match self.get_json::<LibrariesResponse>(&format!("/Users/{}/Views", self.user_id)) {
             Ok(views) => {
+                let livetv_view_id = views
+                    .items
+                    .iter()
+                    .find(|v| v.collection_type.as_deref().is_some_and(|k| k.eq_ignore_ascii_case("livetv")))
+                    .map(|v| v.id.trim().to_string())
+                    .filter(|id| (1..=64).contains(&id.len()));
                 let listed: Vec<Library> = views
                     .items
                     .into_iter()
@@ -654,19 +767,19 @@ impl Session {
                     .take(KEPT_LIBRARIES)
                     .map(|view| Library { name: view.name.trim().chars().take(KEPT_NAME_CHARS).collect(), ..view })
                     .collect();
-                let kept = KeptLibraries { owner, libraries: listed };
+                let kept = KeptLibraries { owner, libraries: listed, livetv_view_id };
                 let bytes = serde_json::to_vec(&kept).unwrap_or_default();
                 if host::kv_get(LIBRARIES_KEY).as_deref() != Some(bytes.as_slice()) {
                     host::kv_set(LIBRARIES_KEY, &bytes);
                 }
-                kept.libraries
+                (kept.libraries, kept.livetv_view_id)
             }
             Err(_) => match host::kv_get(LIBRARIES_KEY).and_then(|v| serde_json::from_slice::<KeptLibraries>(&v).ok()).filter(|kept| kept.owner == owner) {
                 Some(kept) => {
                     sdk::info!("the libraries could not be listed; the {} listed before stand in", kept.libraries.len());
-                    kept.libraries
+                    (kept.libraries, kept.livetv_view_id)
                 }
-                None => Vec::new(),
+                None => (Vec::new(), None),
             },
         };
         let left_out = |library: &Library| self.latest_excludes.iter().any(|id| same_id(id, &library.id));
@@ -675,9 +788,150 @@ impl Session {
         let hidden_left_out = self.latest_excludes.iter().any(|id| !listed.iter().any(|library| same_id(id, &library.id)));
         if hidden_left_out && listed.iter().any(|library| library.kind == "UserView") {
             sdk::info!("a view groups libraries and one may be left out of the newest; the newest share one row");
-            return Vec::new();
+            return (Vec::new(), livetv_view_id);
         }
-        listed.into_iter().filter(|library| !left_out(library)).collect()
+        (listed.into_iter().filter(|library| !left_out(library)).collect(), livetv_view_id)
+    }
+
+    fn kept_livetv_view_id(&self) -> Option<String> {
+        let owner = format!("{}\n{}", self.server, self.user_id);
+        host::kv_get(LIBRARIES_KEY)
+            .and_then(|v| serde_json::from_slice::<KeptLibraries>(&v).ok())
+            .filter(|kept| kept.owner == owner)
+            .and_then(|kept| kept.livetv_view_id)
+            .filter(|id| !id.trim().is_empty())
+    }
+
+    /// Reads Live TV channels and upcoming guide programmes within `budget` items.
+    fn live_tv(&self, ctx: &RefreshContext, budget: usize) -> Result<Vec<Item>, String> {
+        let max_channels = MAX_LIVE_CHANNELS.min(budget);
+        let mut channels = Vec::new();
+        let mut seen = BTreeSet::new();
+        let mut start_index = 0usize;
+
+        while channels.len() < max_channels {
+            let limit = LIVE_CHANNEL_PAGE_SIZE.min(max_channels - channels.len());
+            let path = format!(
+                "/LiveTv/Channels?UserId={}&StartIndex={start_index}&Limit={limit}&AddCurrentProgram=true&EnableImageTypes=Primary",
+                url_encode(&self.user_id)
+            );
+            let page: LiveChannelsResponse = match self.get_json(&path) {
+                Ok(page) => page,
+                Err(e) if e == host::BUDGET_SPENT => break,
+                Err(e) => return Err(e),
+            };
+            if page.items.is_empty() {
+                break;
+            }
+            let page_len = page.items.len();
+            for ch in page.items {
+                if ch.id.trim().is_empty() || ch.name.trim().is_empty() {
+                    continue;
+                }
+                if seen.insert(ch.id.clone()) {
+                    channels.push(ch);
+                    if channels.len() >= max_channels {
+                        break;
+                    }
+                }
+            }
+            start_index = start_index.saturating_add(page_len);
+            if page.total_record_count.is_some_and(|total| start_index >= total) || page_len < limit {
+                break;
+            }
+        }
+
+        if channels.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut out = Vec::with_capacity(channels.len());
+        let mut meta: HashMap<&str, (&str, Option<&str>)> = HashMap::with_capacity(channels.len());
+        let mut schedule_map: BTreeMap<String, Item> = BTreeMap::new();
+
+        for ch in &channels {
+            meta.insert(ch.id.as_str(), (ch.name.as_str(), ch.number.as_deref()));
+            let logo = ch
+                .image_tags
+                .get("Primary")
+                .filter(|t| !t.trim().is_empty())
+                .map(|tag| format!("{}/Items/{}/Images/Primary?tag={}&maxWidth=300", self.server, url_encode(&ch.id), url_encode(tag)));
+
+            out.push(Item {
+                id: format!("ch:{}", ch.id),
+                kind: ItemKind::Channel,
+                title: ch.name.clone(),
+                subtitle: ch.number.clone(),
+                logo,
+                channel_id: Some(ch.id.clone()),
+                channel_name: Some(ch.name.clone()),
+                channel_number: ch.number.clone(),
+                action: Action {
+                    resolve: Some(format!("channel:{}", ch.id)),
+                    fallback_launch: Some(APP_PACKAGE.into()),
+                    title: Some(ch.name.clone()),
+                    ..Default::default()
+                },
+                ..Default::default()
+            });
+
+            if let Some(cp) = ch.current_program.as_ref() {
+                if let Some(item) = live_program_item(&ch.id, &ch.name, ch.number.as_deref(), cp, ctx.now_ms) {
+                    schedule_map.entry(item.id.clone()).or_insert(item);
+                }
+            }
+        }
+
+        let schedule_budget = budget.saturating_sub(out.len());
+        if schedule_budget > 0 {
+            let window_hours = i64::from(ctx.window_hours.clamp(1, 24));
+            let window_end_ms = ctx.now_ms.saturating_add(window_hours * 3_600_000);
+            let min_end = format_iso8601_utc(ctx.now_ms);
+            let max_start = format_iso8601_utc(window_end_ms);
+
+            for batch in channels.chunks(LIVE_PROGRAM_BATCH_SIZE) {
+                let ids: Vec<String> = batch.iter().map(|c| url_encode(&c.id)).collect();
+                let path = format!(
+                    "/LiveTv/Programs?UserId={}&ChannelIds={}&MinEndDate={}&MaxStartDate={}&SortBy=StartDate&SortOrder=Ascending&Limit={LIVE_PROGRAM_BATCH_LIMIT}&EnableImages=false&EnableUserData=false",
+                    url_encode(&self.user_id),
+                    ids.join(","),
+                    url_encode(&min_end),
+                    url_encode(&max_start),
+                );
+                match self.get_json::<LiveProgramsResponse>(&path) {
+                    Ok(resp) => {
+                        for prog in resp.items {
+                            let Some(cid) = prog.channel_id.as_deref() else { continue };
+                            let Some(&(cname, cnum)) = meta.get(cid) else { continue };
+                            if let Some(item) = live_program_item(cid, cname, cnum, &prog, ctx.now_ms) {
+                                if item.start_ms.unwrap_or(i64::MAX) >= window_end_ms {
+                                    continue;
+                                }
+                                schedule_map
+                                    .entry(item.id.clone())
+                                    .and_modify(|existing| {
+                                        if existing.subtitle.is_none() && item.subtitle.is_some() {
+                                            existing.subtitle = item.subtitle.clone();
+                                        }
+                                    })
+                                    .or_insert(item);
+                            }
+                        }
+                    }
+                    Err(e) if e == host::BUDGET_SPENT => break,
+                    Err(e) => sdk::warn!("Live TV guide batch could not be read: {e}"),
+                }
+            }
+        }
+
+        let mut schedule: Vec<Item> = schedule_map.into_values().collect();
+        schedule.sort_by_key(|it| (it.start_ms.unwrap_or(i64::MAX), it.id.clone()));
+        let fitted = sdk::fit_schedule(schedule, schedule_budget);
+        if !fitted.is_empty() {
+            sdk::guide_shown(ctx);
+        }
+        out.extend(fitted);
+        Ok(out)
     }
 
     /// The year each show of these episodes came out, in one request. Without it an episode
@@ -790,13 +1044,107 @@ impl ShowYears {
 fn open(item: &MediaItem) -> Action {
     Action {
         view: Some(format!(
-            "intent:#Intent;component={APP_PACKAGE}/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId={};end",
+            "intent:#Intent;component={APP_PACKAGE}/{STARTUP_ACTIVITY};S.ItemId={};end",
             url_encode(&item.id)
         )),
         fallback_launch: Some(APP_PACKAGE.into()),
         title: Some(item.name.clone()),
         ..Default::default()
     }
+}
+
+/// Opens a live TV programme in Jellyfin Android TV. `PlayNow=true` tunes directly on clients
+/// that support it, while older releases ignore the extra and open the programme page.
+fn open_live_program(program_id: &str, title: &str) -> Action {
+    Action {
+        view: Some(format!(
+            "intent:#Intent;component={APP_PACKAGE}/{STARTUP_ACTIVITY};S.ItemId={};B.PlayNow=true;end",
+            url_encode(program_id)
+        )),
+        fallback_launch: Some(APP_PACKAGE.into()),
+        title: Some(title.to_string()),
+        ..Default::default()
+    }
+}
+
+/// Fallback when a channel has no active programme: opens the Live TV view on older clients,
+/// while clients supporting `PlayNow` + `ChannelId` tune the channel directly.
+fn open_live_channel_fallback(view_id: &str, channel_id: &str, title: &str) -> Action {
+    Action {
+        view: Some(format!(
+            "intent:#Intent;component={APP_PACKAGE}/{STARTUP_ACTIVITY};S.ItemId={};B.ItemIsUserView=true;S.ChannelId={};B.PlayNow=true;end",
+            url_encode(view_id),
+            url_encode(channel_id)
+        )),
+        fallback_launch: Some(APP_PACKAGE.into()),
+        title: Some(title.to_string()),
+        ..Default::default()
+    }
+}
+
+fn is_live_program_active(prog: &LiveProgram, now_ms: i64) -> bool {
+    let Some(start_ms) = prog.start_date.as_deref().and_then(parse_iso8601) else { return false };
+    let Some(end_ms) = prog.end_date.as_deref().and_then(parse_iso8601) else { return false };
+    start_ms < end_ms && start_ms <= now_ms.saturating_add(LIVE_CLOCK_SKEW_MS) && now_ms < end_ms
+}
+
+fn live_program_item(channel_id: &str, channel_name: &str, channel_number: Option<&str>, prog: &LiveProgram, now_ms: i64) -> Option<Item> {
+    let title = prog.name.trim();
+    if title.is_empty() {
+        return None;
+    }
+    let start_ms = prog.start_date.as_deref().and_then(parse_iso8601)?;
+    let end_ms = prog.end_date.as_deref().and_then(parse_iso8601)?;
+    if start_ms >= end_ms || end_ms <= now_ms {
+        return None;
+    }
+    let subtitle = prog
+        .overview
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| truncate_chars(s, LIVE_OVERVIEW_CHARS));
+    Some(Item {
+        id: format!("prog:{channel_id}:{start_ms}"),
+        kind: ItemKind::Schedule,
+        title: title.to_string(),
+        subtitle,
+        duration_ms: Some(end_ms - start_ms),
+        channel_id: Some(channel_id.to_string()),
+        channel_name: Some(channel_name.to_string()),
+        channel_number: channel_number.map(str::to_string),
+        start_ms: Some(start_ms),
+        end_ms: Some(end_ms),
+        ..Default::default()
+    })
+}
+
+fn truncate_chars(s: &str, max_chars: usize) -> String {
+    let mut chars = s.chars();
+    let collected: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() { format!("{collected}…") } else { collected }
+}
+
+fn format_iso8601_utc(ms: i64) -> String {
+    let total_secs = ms.div_euclid(1_000);
+    let days = total_secs.div_euclid(86_400);
+    let secs_of_day = total_secs.rem_euclid(86_400);
+    let hour = secs_of_day / 3_600;
+    let minute = (secs_of_day % 3_600) / 60;
+    let second = secs_of_day % 60;
+
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = (z - era * 146_097) as u64;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = (yoe as i64) + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = y + i64::from(m <= 2);
+
+    format!("{year:04}-{m:02}-{d:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
 /// The next episodes not yet started. Older servers ignore `EnableResumable=false`, and a started
@@ -1485,5 +1833,105 @@ mod tests {
         );
         let found = Jellyfin::search("bear", 5).unwrap();
         assert_eq!(found.iter().map(|it| (it.id.as_str(), it.year)).collect::<Vec<_>>(), [("latest:e5", None), ("latest:s1", Some(2022))]);
+    }
+
+    #[test]
+    fn live_tv_channels_and_guide_appear_when_server_has_live_tv() {
+        let now = 1_796_668_200_000; // 2026-12-07T18:30:00Z
+        let tv = signed_in();
+        tv.at(now);
+        serve_refresh(&tv, "", "");
+        tv.answer(
+            &format!("{JF}/Users/u1/Views"),
+            r#"{"Items":[{"Id":"v-live","Name":"Live TV","Type":"UserView","CollectionType":"livetv"}]}"#,
+        );
+        tv.answer(&latest_in(""), "[]");
+        tv.answer(
+            &format!("{JF}/LiveTv/Channels?UserId=u1&StartIndex=0&Limit=150&AddCurrentProgram=true&EnableImageTypes=Primary"),
+            r#"{"TotalRecordCount":2,"Items":[
+                {"Id":"ch1","Name":"Channel One","Number":"1","ImageTags":{"Primary":"t1"},
+                 "CurrentProgram":{"Id":"p1","Name":"Evening News","StartDate":"2026-12-07T18:00:00.0000000Z","EndDate":"2026-12-07T19:00:00.0000000Z"}},
+                {"Id":"ch2","Name":"Channel Two","Number":"2"}
+            ]}"#,
+        );
+        tv.answer(
+            &format!(
+                "{JF}/LiveTv/Programs?UserId=u1&ChannelIds=ch1,ch2&MinEndDate=2026-12-07T18%3A30%3A00Z&MaxStartDate=2026-12-08T06%3A30%3A00Z&SortBy=StartDate&SortOrder=Ascending&Limit=300&EnableImages=false&EnableUserData=false"
+            ),
+            r#"{"Items":[
+                {"Id":"p1","ChannelId":"ch1","Name":"Evening News","Overview":"Top stories","StartDate":"2026-12-07T18:00:00.0000000Z","EndDate":"2026-12-07T19:00:00.0000000Z"},
+                {"Id":"p2","ChannelId":"ch1","Name":"Late Film","StartDate":"2026-12-07T19:00:00.0000000Z","EndDate":"2026-12-07T21:00:00.0000000Z"}
+            ]}"#,
+        );
+
+        let items = Jellyfin::refresh(&tv.context()).unwrap();
+        let channels: Vec<&Item> = items.iter().filter(|i| i.kind == ItemKind::Channel).collect();
+        let schedules: Vec<&Item> = items.iter().filter(|i| i.kind == ItemKind::Schedule).collect();
+        assert_eq!(channels.len(), 2);
+        assert_eq!(channels[0].id, "ch:ch1");
+        assert_eq!(channels[0].action.resolve.as_deref(), Some("channel:ch1"));
+        assert_eq!(channels[0].logo.as_deref(), Some("http://jf:8096/Items/ch1/Images/Primary?tag=t1&maxWidth=300"));
+        assert_eq!(schedules.len(), 2);
+        assert_eq!(schedules[0].subtitle.as_deref(), Some("Top stories"));
+
+        // Turning live_tv off skips Live TV completely.
+        tv.set("live_tv", "false");
+        let off = Jellyfin::refresh(&tv.context()).unwrap();
+        assert!(off.iter().all(|i| i.kind != ItemKind::Channel && i.kind != ItemKind::Schedule));
+    }
+
+    #[test]
+    fn resolving_a_channel_opens_live_programme_or_falls_back_to_live_tv_view() {
+        let now = 1_796_668_200_000; // 2026-12-07T18:30:00Z
+        let tv = signed_in();
+        tv.at(now);
+        let kept = serde_json::to_vec(&KeptLibraries {
+            owner: format!("{JF}\nu1"),
+            libraries: Vec::new(),
+            livetv_view_id: Some("v-live".into()),
+        })
+        .unwrap();
+        tv.keep(LIBRARIES_KEY, kept);
+
+        tv.answer(
+            &format!("{JF}/LiveTv/Channels/ch1?UserId=u1"),
+            r#"{"Id":"ch1","Name":"Channel One","CurrentProgram":{"Id":"p-live","Name":"Evening News","StartDate":"2026-12-07T18:00:00Z","EndDate":"2026-12-07T19:00:00Z"}}"#,
+        );
+        let act = Jellyfin::resolve("channel:ch1").unwrap();
+        assert_eq!(
+            act.view.as_deref(),
+            Some("intent:#Intent;component=org.jellyfin.androidtv/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId=p-live;B.PlayNow=true;end")
+        );
+        assert_eq!(act.fallback_launch.as_deref(), Some(APP_PACKAGE));
+
+        tv.answer(
+            &format!("{JF}/LiveTv/Channels/ch2?UserId=u1"),
+            r#"{"Id":"ch2","Name":"No Guide","CurrentProgram":{"Id":"p-old","Name":"Ended","StartDate":"2026-12-07T16:00:00Z","EndDate":"2026-12-07T17:00:00Z"}}"#,
+        );
+        let fb = Jellyfin::resolve("channel:ch2").unwrap();
+        assert_eq!(
+            fb.view.as_deref(),
+            Some("intent:#Intent;component=org.jellyfin.androidtv/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId=v-live;B.ItemIsUserView=true;S.ChannelId=ch2;B.PlayNow=true;end")
+        );
+    }
+
+    #[test]
+    fn live_tv_failure_keeps_films_and_shows_intact() {
+        let tv = signed_in();
+        tv.at(1_796_668_200_000);
+        serve_refresh(&tv, "", "");
+        tv.answer(
+            &format!("{JF}/Users/u1/Views"),
+            r#"{"Items":[{"Id":"v-live","Name":"Live TV","Type":"UserView","CollectionType":"livetv"}]}"#,
+        );
+        tv.answer(&latest_in(""), r#"[{"Id":"m1","Name":"Film","Type":"Movie"}]"#);
+        tv.fail(
+            "GET",
+            &format!("{JF}/LiveTv/Channels?UserId=u1&StartIndex=0&Limit=150&AddCurrentProgram=true&EnableImageTypes=Primary"),
+            SPENT,
+        );
+
+        let items = Jellyfin::refresh(&tv.context()).unwrap();
+        assert_eq!(items.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["latest:m1"]);
     }
 }
