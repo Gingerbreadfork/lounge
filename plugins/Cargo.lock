@@ -300,7 +300,7 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
 name = "lgp-tool"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.3.4",
@@ -351,7 +351,7 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lounge-plugin-ai"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-api"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-words",
  "serde",
@@ -369,7 +369,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-archive"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-arr"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -387,7 +387,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-art"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -396,7 +396,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-audiobookshelf"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -405,7 +405,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-calendar"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-channels"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -423,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-crypto"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -432,7 +432,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-emby"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -441,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-examples"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -449,7 +449,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-feeds"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "quick-xml",
@@ -459,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-hdhomerun"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-homeassistant"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -477,7 +477,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-immich"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -486,7 +486,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-iptv"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "flate2",
  "lounge-plugin-sdk",
@@ -496,7 +496,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-jellyfin"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-kodi"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -514,7 +514,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-moonlight"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -524,7 +524,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-nextpvr"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "md-5",
@@ -534,7 +534,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-nuvio"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -543,7 +543,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-plex"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -552,7 +552,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-podcasts"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "quick-xml",
@@ -562,7 +562,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-radio"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -571,14 +571,14 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-sample"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
 ]
 
 [[package]]
 name = "lounge-plugin-sdk"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-api",
  "lounge-words",
@@ -588,7 +588,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-seerr"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -597,7 +597,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-simkl"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -606,7 +606,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-spotify"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -616,7 +616,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-stremio"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-trakt"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -634,7 +634,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-tvheadend"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "md-5",
@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-twitch"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-weather"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "serde",
@@ -662,7 +662,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugin-youtube"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "lounge-plugin-sdk",
  "quick-xml",
@@ -672,7 +672,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-plugins"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "ed25519-dalek",
  "getrandom 0.3.4",
@@ -692,7 +692,7 @@ dependencies = [
 
 [[package]]
 name = "lounge-words"
-version = "1.0.1"
+version = "1.0.2"
 
 [[package]]
 name = "md-5"
