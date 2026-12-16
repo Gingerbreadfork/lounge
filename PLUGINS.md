@@ -1069,7 +1069,7 @@ and the recipes' code.
 
 | To see how to | Read |
 |---|---|
-| Read a public API that asks for no key | `plugins/weather`, `plugins/radio`, `plugins/archive`, `plugins/art` |
+| Read a public API that asks for no key | `plugins/weather`, `plugins/crypto`, `plugins/radio`, `plugins/archive`, `plugins/art` |
 | Reach a server the person names, with a password | `plugins/jellyfin`, `plugins/emby`, `plugins/kodi` |
 | Reach one with a token or an API key | `plugins/plex`, `plugins/seerr`, `plugins/arr`, `plugins/audiobookshelf` |
 | Sign in with a code shown on the TV | `plugins/trakt`, `plugins/simkl`, `plugins/stremio`, `plugins/youtube`, `plugins/twitch` |
@@ -1170,6 +1170,10 @@ and the recipes' code.
   row of tiles to read with a `logo` as their symbol, each symbol carried in the bundle, and
   the last forecast kept so its days still show, named against the clock, while the network
   is away.
+- `plugins/crypto`: one request to a public API each refresh, names typed as tickers or as
+  names looked up once and kept by id, a second list asked for once a day to leave some
+  entries out, pictures the service hosts as each tile's `logo`, a `choice` setting of
+  currencies, and numbers written as each language writes them through the catalogs.
 - `plugins/audiobookshelf`: a username and password whose one-hour access token is renewed
   from a refresh token, or an API key instead, a request sent again once after a renewal,
   shelves read from one call per library with each entry parsed on its own so shelves of

@@ -1,0 +1,64 @@
+# crypto: es
+#
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/lib.rs
+msgid "Crypto prices"
+msgstr "Precios de criptomonedas"
+
+#: src/lib.rs
+msgid "What the coins you follow cost now and how each moved in 24 hours, powered by CoinGecko."
+msgstr "Lo que cuestan ahora las criptomonedas que sigues y cuánto ha variado cada una en 24 horas, con datos de CoinGecko."
+
+#: src/lib.rs
+msgid "Crypto prices from CoinGecko"
+msgstr "Precios de criptomonedas de CoinGecko"
+
+#: src/lib.rs
+msgid "Coins"
+msgstr "Criptomonedas"
+
+#: src/lib.rs
+msgid "Tickers or names with commas between them, as in BTC, ETH, Dogecoin. Left empty, the ten largest are shown, leaving out stablecoins."
+msgstr "Tickers o nombres separados por comas, por ejemplo BTC, ETH, Dogecoin. Si se deja vacío, se muestran las diez mayores, sin contar las stablecoins."
+
+#: src/lib.rs
+msgid "Currency"
+msgstr "Divisa"
+
+#: src/lib.rs
+msgid "{service} knows none of the coins named in this plugin's settings. Use tickers with commas between them, as in BTC, ETH."
+msgstr "{service} no conoce ninguna de las criptomonedas indicadas en los ajustes de este plugin. Usa tickers separados por comas, por ejemplo BTC, ETH."
+
+#. a coin's price and its change over a day, as in "$44,168, −3.6%". {direction} is a plus or minus sign, or nothing.
+#: src/lib.rs
+msgid "{price}, {direction}{change}%"
+msgstr "{price}, {direction}{change} %"
+
+#. how a price is written, as in $44,168. {sign} is the currency's sign and {amount} the number.
+#: src/lib.rs
+msgctxt "price"
+msgid "{sign}{amount}"
+msgstr "{sign}{amount}"
+
+#. a price in billions, kept short, as in $1.70B. {number} is the number.
+#: src/lib.rs
+msgctxt "billions"
+msgid "{number}B"
+msgstr "{number} mil M"
+
+#. a price in millions, kept short, as in $6.90M. {number} is the number.
+#: src/lib.rs
+msgctxt "millions"
+msgid "{number}M"
+msgstr "{number} M"
+
+#. one thousand as the language writes it, such as 1.000 or 1 000. Prices set off their thousands the same way.
+#: src/lib.rs
+msgctxt "a number"
+msgid "1,000"
+msgstr "1.000"

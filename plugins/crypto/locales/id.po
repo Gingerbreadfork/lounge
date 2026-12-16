@@ -1,0 +1,64 @@
+# crypto: id
+#
+msgid ""
+msgstr ""
+"Language: id\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/lib.rs
+msgid "Crypto prices"
+msgstr "Harga kripto"
+
+#: src/lib.rs
+msgid "What the coins you follow cost now and how each moved in 24 hours, powered by CoinGecko."
+msgstr "Harga koin yang Anda ikuti saat ini dan pergerakannya dalam 24 jam, dengan data dari CoinGecko."
+
+#: src/lib.rs
+msgid "Crypto prices from CoinGecko"
+msgstr "Harga kripto dari CoinGecko"
+
+#: src/lib.rs
+msgid "Coins"
+msgstr "Koin"
+
+#: src/lib.rs
+msgid "Tickers or names with commas between them, as in BTC, ETH, Dogecoin. Left empty, the ten largest are shown, leaving out stablecoins."
+msgstr "Ticker atau nama yang dipisahkan koma, misalnya BTC, ETH, Dogecoin. Jika kosong, ditampilkan sepuluh koin terbesar selain stablecoin."
+
+#: src/lib.rs
+msgid "Currency"
+msgstr "Mata uang"
+
+#: src/lib.rs
+msgid "{service} knows none of the coins named in this plugin's settings. Use tickers with commas between them, as in BTC, ETH."
+msgstr "{service} tidak mengenal satu pun koin yang tertulis di setelan plugin ini. Gunakan ticker yang dipisahkan koma, misalnya BTC, ETH."
+
+#. a coin's price and its change over a day, as in "$44,168, −3.6%". {direction} is a plus or minus sign, or nothing.
+#: src/lib.rs
+msgid "{price}, {direction}{change}%"
+msgstr "{price}, {direction}{change}%"
+
+#. how a price is written, as in $44,168. {sign} is the currency's sign and {amount} the number.
+#: src/lib.rs
+msgctxt "price"
+msgid "{sign}{amount}"
+msgstr "{sign}{amount}"
+
+#. a price in billions, kept short, as in $1.70B. {number} is the number.
+#: src/lib.rs
+msgctxt "billions"
+msgid "{number}B"
+msgstr "{number} M"
+
+#. a price in millions, kept short, as in $6.90M. {number} is the number.
+#: src/lib.rs
+msgctxt "millions"
+msgid "{number}M"
+msgstr "{number} jt"
+
+#. one thousand as the language writes it, such as 1.000 or 1 000. Prices set off their thousands the same way.
+#: src/lib.rs
+msgctxt "a number"
+msgid "1,000"
+msgstr "1.000"

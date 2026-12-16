@@ -718,7 +718,7 @@ def look(freeze=None):
 PLUGINS = (
     "Jellyfin|Plex|Emby|Kodi|Stremio|IPTV playlist|Trakt|Twitch|YouTube|Home Assistant|"
     "Spotify|Podcasts|Internet radio|Tvheadend|HDHomeRun|Channels DVR|NextPVR|Simkl|Nuvio|Moonlight|"
-    "Sonarr and Radarr|Seerr|Audiobookshelf|Immich photos|Internet Archive|Weather|Art mode|AI model"
+    "Sonarr and Radarr|Seerr|Audiobookshelf|Immich photos|Internet Archive|Weather|Crypto prices|Art mode|AI model"
 ).split("|")
 # Each poster's own colour, as the home screen would throw it on the wall.
 POSTER_LIGHTS = {1: "#8B58B7", 2: "#B79361", 5: "#B74642"}

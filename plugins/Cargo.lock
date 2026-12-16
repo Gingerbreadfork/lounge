@@ -413,6 +413,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lounge-plugin-crypto"
+version = "1.0.1"
+dependencies = [
+ "lounge-plugin-sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lounge-plugin-emby"
 version = "1.0.1"
 dependencies = [
