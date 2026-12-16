@@ -262,6 +262,7 @@ fn together(episodes: &[&Metadata]) -> Metadata {
             title: name.clone(),
             index: first.parent_index,
             parent_title: first.grandparent_title.clone(),
+            parent_rating_key: first.grandparent_rating_key.clone(),
             thumb: first.parent_thumb.clone().or_else(|| first.grandparent_thumb.clone()),
             ..both
         },
@@ -794,14 +795,21 @@ impl Server {
         format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}&X-Plex-Token={}", self.base, url_encode(path), self.token)
     }
 
-    /// Opens the item in the Plex app, or just the app when the server's identity is not known.
+    /// Opens the item's page in the Plex app, or just the app when the server's identity is not known.
     fn open(&self, m: &Metadata) -> Action {
         if self.machine.is_empty() {
             return Action { launch: Some(APP_PACKAGE.into()), title: Some(m.title.clone()), ..Default::default() };
         }
-        let key = url_encode(&format!("/library/metadata/{}", m.rating_key));
+        // The app takes a show's key after "tv/", and a season opens its show's page.
+        let show = match m.kind.as_str() {
+            "show" => Some(m.rating_key.as_str()),
+            "season" => Some(m.parent_rating_key.as_deref().filter(|k| !k.is_empty()).unwrap_or(&m.rating_key)),
+            _ => None,
+        };
+        let key = url_encode(&format!("/library/metadata/{}", show.unwrap_or(&m.rating_key)));
+        let tv = if show.is_some() { "tv/" } else { "" };
         Action {
-            view: Some(format!("plex://preplay/?metadataKey={key}&server={}", self.machine)),
+            view: Some(format!("plex://libraries/{}/unmatched/{tv}{key}", url_encode(&self.machine))),
             fallback_launch: Some(APP_PACKAGE.into()),
             title: Some(m.title.clone()),
             ..Default::default()
@@ -1012,7 +1020,7 @@ mod tests {
         assert_eq!((found[0].action.view.as_deref(), found[0].action.launch.as_deref()), (None, Some(APP_PACKAGE)));
         // After a refresh of this server the result opens the item on it.
         tv.keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
-        assert_eq!(Plex::search("nos", 10).unwrap()[0].action.view.as_deref(), Some("plex://preplay/?metadataKey=%2Flibrary%2Fmetadata%2F9&server=abc"));
+        assert_eq!(Plex::search("nos", 10).unwrap()[0].action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F9"));
         // A machine noted for another server is not used.
         tv.keep(TILES_FROM_KEY, "http://old:32400");
         assert_eq!(Plex::search("nos", 10).unwrap()[0].action.view, None);
@@ -1269,11 +1277,20 @@ mod tests {
                 ("recent:410", "Slow Horses", Some("Season 4"), true),
             ]
         );
-        // The season's tile opens the season and carries its poster; the show's opens the show.
-        assert!(items[0].action.view.as_deref().is_some_and(|v| v.contains("%2Flibrary%2Fmetadata%2F120")), "{:?}", items[0].action.view);
+        // The season's tile carries its poster and opens its show's page, as the show's tile does. An episode opens its own.
+        let opens: Vec<&str> = items.iter().filter_map(|i| i.action.view.as_deref()).collect();
+        assert_eq!(
+            opens,
+            [
+                "plex://libraries/abc/unmatched/tv/%2Flibrary%2Fmetadata%2F100",
+                "plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F301",
+                "plex://libraries/abc/unmatched/tv/%2Flibrary%2Fmetadata%2F200",
+                // A season that names no show is all there is to ask for.
+                "plex://libraries/abc/unmatched/tv/%2Flibrary%2Fmetadata%2F410",
+            ]
+        );
         assert!(items[0].poster.as_deref().is_some_and(|p| p.contains("%2Fs120")), "{:?}", items[0].poster);
         assert_eq!(items[0].added_ms, Some(1_760_850_000_000));
-        assert!(items[2].action.view.as_deref().is_some_and(|v| v.contains("%2Flibrary%2Fmetadata%2F200")));
         assert!(items[2].poster.as_deref().is_some_and(|p| p.contains("%2Fg200")));
     }
 
@@ -1331,7 +1348,7 @@ mod tests {
         assert_eq!(item.last_used_ms, Some(1760800000000));
         assert!(item.poster.unwrap().contains("url=%2Flibrary%2Fmetadata%2F1100%2Fthumb%2F1&X-Plex-Token=tok"));
         assert!(item.thumbnail.unwrap().contains("width=1280"));
-        assert_eq!(item.action.view.as_deref(), Some("plex://preplay/?metadataKey=%2Flibrary%2Fmetadata%2F1201&server=abc"));
+        assert_eq!(item.action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F1201"));
         assert_eq!(item.action.fallback_launch.as_deref(), Some(APP_PACKAGE));
     }
 
@@ -1340,7 +1357,7 @@ mod tests {
         let c: Container = serde_json::from_str(r#"{"MediaContainer": {"Metadata": [
             {"ratingKey": "1", "type": "movie", "title": "Charade", "year": 1963, "thumb": "/t1", "art": "/a1", "addedAt": 1760000000, "duration": 6780000,
              "summary": "A widow is chased through Paris.", "Genre": [{"tag": "Comedy"}, {"tag": "Mystery"}]},
-            {"ratingKey": "2", "type": "season", "title": "Season 2", "parentTitle": "The Bear", "thumb": "/t2", "parentThumb": "/pt2"},
+            {"ratingKey": "2", "type": "season", "title": "Season 2", "parentTitle": "The Bear", "parentRatingKey": "20", "thumb": "/t2", "parentThumb": "/pt2"},
             {"ratingKey": "3", "type": "artist", "title": "Someone"}
         ]}}"#).unwrap();
         let s = server();
@@ -1354,6 +1371,8 @@ mod tests {
         assert_eq!((items[1].year, items[1].genres.len(), items[1].summary.as_deref()), (None, 0, None));
         assert_eq!((items[1].title.as_str(), items[1].subtitle.as_deref()), ("The Bear", Some("Season 2")));
         assert!(items[1].poster.is_some());
+        assert_eq!(items[0].action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F1"));
+        assert_eq!(items[1].action.view.as_deref(), Some("plex://libraries/abc/unmatched/tv/%2Flibrary%2Fmetadata%2F20"));
     }
 
     #[test]
