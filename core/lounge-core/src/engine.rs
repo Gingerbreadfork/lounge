@@ -671,6 +671,7 @@ fn plugin_suggestions(state: &State) -> Vec<Tile> {
                 more: None,
                 also_called: None,
                 part: false,
+                wrap_title: false,
             })
         })
         .collect()
@@ -742,6 +743,7 @@ fn notice_row(id: &str, row_title: &str, title: &str, subtitle: &str, action: &s
             more: None,
             also_called: None,
             part: false,
+            wrap_title: false,
         }],
         note: None,
     }
@@ -802,6 +804,7 @@ fn all_apps_tile(count: usize) -> Tile {
         more: None,
         also_called: None,
         part: false,
+        wrap_title: false,
     }
 }
 
@@ -833,6 +836,7 @@ fn tv_controls_tile(config: &CoreConfig) -> Tile {
         more: None,
         also_called: None,
         part: false,
+        wrap_title: false,
     }
 }
 
@@ -990,6 +994,7 @@ pub(crate) fn tile_for(graph: &Graph, it: &Item, kind: TileKind) -> Tile {
         more: it.more.as_ref().and_then(|m| it.source.strip_prefix("plugin:").map(|plugin| format!("{plugin}:{m}"))),
         also_called: it.own_title.clone(),
         part: it.kind == ItemKind::Program && (it.season.is_some() || it.episode.is_some()),
+        wrap_title: it.flags.wrap_title,
     }
 }
 
@@ -2037,6 +2042,15 @@ msgstr "{first} und {last}"
         assert_eq!(tile_for(&g, &airing, TileKind::Landscape).action, "open:plugin:tw:prog");
         let session = Item::content("session:au.com.seven:news", ItemKind::MediaSession, "sessions", "News", DeepLink::None);
         assert_eq!(tile_for(&g, &session, TileKind::Landscape).action, "open:session:au.com.seven:news");
+    }
+
+    #[test]
+    fn a_title_to_be_read_whole_is_marked_on_its_tile() {
+        let g = Graph::default();
+        let mut headline = Item::content("plugin:feeds:a", ItemKind::Program, "plugin:feeds", "Council votes to close the old bridge", DeepLink::None);
+        assert!(!tile_for(&g, &headline, TileKind::Landscape).wrap_title);
+        headline.flags.wrap_title = true;
+        assert!(tile_for(&g, &headline, TileKind::Landscape).wrap_title);
     }
 
     #[test]

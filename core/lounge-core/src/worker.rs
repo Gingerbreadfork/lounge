@@ -1042,6 +1042,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, publi
         it.row = p.row.clone();
         it.flags.is_new = p.is_new;
         it.flags.framed = p.framed;
+        it.flags.wrap_title = p.wrap_title;
         it.glyph = p.glyph.as_deref().map(|g| g.trim().to_ascii_lowercase()).filter(|g| !g.is_empty() && g.len() <= 32);
         it.on = p.on;
         it.tint = p.tint.as_deref().and_then(crate::screensavers::parse_color).map(lounge_graph::color::light_from_tint);
@@ -1594,6 +1595,7 @@ fn same_tiles(a: &[Tile], b: &[Tile]) -> bool {
             && a.glyph == b.glyph
             && a.on == b.on
             && a.more == b.more
+            && a.wrap_title == b.wrap_title
     })
 }
 

@@ -90,6 +90,9 @@ pub struct Flags {
     /// A wallpaper shown whole with the room around it, not filling the screen.
     #[serde(default)]
     pub framed: bool,
+    /// A title to be read whole, which a landscape tile gives two lines.
+    #[serde(default)]
+    pub wrap_title: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

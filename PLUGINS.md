@@ -445,7 +445,10 @@ as "S2 E4" when both are given. `duration_ms` with `position_ms`, or `progress` 
 draws the progress bar and "19 minutes left". `last_used_ms` orders Continue watching, newest
 first; a resume item without one keeps the time Lounge first saw it. `added_ms` and `is_new` mark
 new arrivals; `sdk::new_this_week` keeps the New badge to the past week. `weight` orders a row when recency does not. A row on the home shows its first 60
-items in that order; search and the guide still reach the rest.
+items in that order; search and the guide still reach the rest. A tile's title keeps to one
+line, and one too long for it runs across while the tile is focused. `wrap_title: true` marks a
+title to be read whole, such as a headline: in a `landscape` row it takes a second line, and is
+cut at a word if it needs a third. Lounge 1.0.1 and older show it on one line.
 
 **Controls.** A tile can be something to switch or set instead of something to watch. In a
 `compact` row, give it a `glyph` from Lounge's own set and the TV draws that where the `logo`

@@ -886,6 +886,9 @@ pub struct Item {
     /// The id of a sheet with more to do with this item, offered as Adjust in its menu.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub more: Option<String>,
+    /// A title to be read whole, such as a headline: a landscape tile gives it two lines.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wrap_title: bool,
     /// The year it came out, and for an episode the year its show did. Like `genres` and
     /// `summary` it is never drawn: Ask AI reads it, and it tells two shows of one name apart
     /// when a mark is passed on to a plugin.
@@ -1762,9 +1765,9 @@ mod control_tests {
     #[test]
     fn an_older_answer_reads_without_the_new_fields() {
         let item: Item = serde_json::from_str(r#"{"id": "a", "title": "A"}"#).unwrap();
-        assert_eq!((item.glyph, item.on, item.tint, item.row_style, item.more), (None, None, None, None, None));
+        assert_eq!((item.glyph, item.on, item.tint, item.row_style, item.more, item.wrap_title), (None, None, None, None, None, false));
         let written = serde_json::to_string(&Item::default()).unwrap();
-        for field in ["glyph", "\"on\"", "tint", "row_style", "more"] {
+        for field in ["glyph", "\"on\"", "tint", "row_style", "more", "wrap_title"] {
             assert!(!written.contains(field), "{field} is written when unset");
         }
         let action: Action = serde_json::from_str(r#"{"resolve": "x"}"#).unwrap();

@@ -560,6 +560,10 @@ pub struct Tile {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[uniffi(default = false)]
     pub part: bool,
+    /// Whether the title is to be read whole, so a landscape tile gives it two lines.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[uniffi(default = false)]
+    pub wrap_title: bool,
 }
 
 /// A QR code for the screen to draw itself: `size` modules a side, and row by row whether

@@ -484,7 +484,10 @@ private fun LandscapeContent(
     // Where the words sit, measured up from the tile's foot, so the scrim can be deep enough behind each line.
     val type = LoungeTheme.typography
     val density = LocalDensity.current
-    val titleLine = if (words.isNotEmpty()) with(density) { type.title.lineHeight.toDp() } + 2.dp else 0.dp
+    // A title to be read whole wraps onto a second line, cut at a word when it needs a third.
+    val wrapped = if (tile.wrapTitle && words.isNotEmpty()) rememberFittedLines(words, type.title, size.width - 40.dp, 2) else null
+    val titleLines = if (wrapped != null && rememberFittedLine(words, type.title, size.width - 40.dp) != words) 2 else 1
+    val titleLine = if (words.isNotEmpty()) with(density) { type.title.lineHeight.toDp() } * titleLines + 2.dp else 0.dp
     val metaLine = if (tile.subtitle != null) with(density) { type.meta.lineHeight.toDp() } else 0.dp
     val wordsHeight = (if (tile.progress != null) 32.dp else 20.dp) + titleLine + metaLine
     val plainScrim = (wordsHeight + ScrimFade).coerceAtMost(size.height)
@@ -541,7 +544,11 @@ private fun LandscapeContent(
                 Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, bottom = if (tile.progress != null) 32.dp else 20.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                if (words.isNotEmpty()) RunningTitle(words, LoungeTheme.typography.title, size.width - 40.dp, focused)
+                when {
+                    words.isEmpty() -> Unit
+                    wrapped != null -> Text(wrapped, style = type.title, color = colors.limelight, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    else -> RunningTitle(words, type.title, size.width - 40.dp, focused)
+                }
                 tile.subtitle?.let {
                     Text(rememberFittedLine(it, LoungeTheme.typography.meta, size.width - 40.dp), style = LoungeTheme.typography.meta, color = colors.dust, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
