@@ -21,7 +21,7 @@ rust-version = "1.88"
 [workspace.dependencies]
 uniffi = { version = "0.32", features = ["tokio"] }
 tokio = { version = "1.53", features = ["rt-multi-thread", "sync", "time", "macros"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -38,7 +38,7 @@ blake3 = "1"
 parking_lot = "0.12"
 crossbeam-channel = "0.5"
 wasmi = { version = "2.0", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"] }
-ureq = { version = "3.4", default-features = false, features = ["rustls", "gzip"] }
+ureq = { version = "~3.4", default-features = false, features = ["rustls", "gzip"] }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 sha2 = "0.10"
