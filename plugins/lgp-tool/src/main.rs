@@ -776,8 +776,10 @@ impl Services for RunServices {
     fn secret(&self, _p: &str, key: &str) -> Option<String> {
         self.secrets.lock().get(key).cloned()
     }
+    /// The TV keeps secrets beside the other settings, so a host named in a secret address is
+    /// one the plugin may reach. The plugin itself is handed a secret only through `secret`.
     fn setting(&self, _p: &str, key: &str) -> Option<String> {
-        self.settings.lock().get(key).cloned()
+        self.settings.lock().get(key).cloned().or_else(|| self.secrets.lock().get(key).cloned())
     }
     fn log(&self, _p: &str, level: i32, message: &str) {
         let tag = ["debug", "info", "warn", "error"].get(level as usize).unwrap_or(&"log");
