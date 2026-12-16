@@ -362,7 +362,8 @@ private fun SheetText(row: PluginSheetRow, glyph: androidx.compose.ui.graphics.v
         }
         Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(row.title, style = LoungeTheme.typography.title, color = colors.limelight, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            row.subtitle?.let { Text(it, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            // A row to read shows all a plugin may send as its second line.
+            row.subtitle?.let { Text(it, style = LoungeTheme.typography.caption, color = colors.dust, maxLines = 6, overflow = TextOverflow.Ellipsis) }
         }
         row.value?.let { Text(it, style = LoungeTheme.typography.meta, color = if (row.on == true) colors.houselight else colors.dust, maxLines = 1) }
     }
