@@ -160,6 +160,8 @@ pub(crate) struct PluginManager {
     rows_tx: crossbeam_channel::Sender<String>,
     /// The plugins that have read their hidden rows since Lounge started.
     reads_hidden_rows: Mutex<HashSet<String>>,
+    /// The plugins that have asked which of their apps are on the TV since Lounge started.
+    reads_apps: Mutex<HashSet<String>>,
     /// When each such plugin's hidden rows last changed, while its refresh for that is still to come.
     rows_changed: Mutex<HashMap<String, Instant>>,
     /// The part of each plugin's sign-in page address that only the plugin is told.
@@ -335,6 +337,13 @@ impl Services for CoreServices {
             let hidden = hidden_rows(&inner.state.lock(), plugin);
             inner.plugins.reads_hidden_rows.lock().insert(plugin.to_string());
             return serde_json::to_string(&hidden).ok();
+        }
+        if key == lounge_plugin_api::APPS_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            // Noted before the look, so a change that lands between the two still brings a refresh.
+            inner.plugins.reads_apps.lock().insert(plugin.to_string());
+            let apps = apps_on_tv(&inner.state.lock(), plugin);
+            return serde_json::to_string(&apps).ok();
         }
         self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
     }
@@ -520,6 +529,7 @@ impl PluginManager {
             pressed_tx,
             rows_tx,
             reads_hidden_rows: Mutex::new(HashSet::new()),
+            reads_apps: Mutex::new(HashSet::new()),
             rows_changed: Mutex::new(HashMap::new()),
             landings: Mutex::new(HashMap::new()),
             live: Mutex::new(HashMap::new()),
@@ -809,6 +819,11 @@ impl PluginManager {
         if !waiting {
             let _ = self.pressed_tx.send(id.to_string());
         }
+    }
+
+    /// The plugins that have asked which of their apps are on the TV.
+    pub(crate) fn readers_of_apps(&self) -> Vec<String> {
+        self.reads_apps.lock().iter().cloned().collect()
     }
 
     /// Has a plugin that reads its hidden rows refreshed once one of them was hidden or shown.
@@ -1488,6 +1503,17 @@ pub(crate) fn hidden_rows(state: &crate::State, plugin: &str) -> Vec<String> {
 /// The hidden rows of every plugin that is on, to compare before and after a change to the layout.
 pub(crate) fn hidden_rows_of_all(state: &crate::State) -> HashMap<String, Vec<String>> {
     state.plugins.iter().filter(|p| p.enabled).map(|p| (p.id.clone(), hidden_rows(state, &p.id))).collect()
+}
+
+/// How many of a manifest's `for_apps` a plugin may ask after, so a long list cannot be used to
+/// find out what else is on the TV.
+const APPS_ASKED_AFTER: usize = 16;
+
+/// Which of the apps a plugin's manifest is for are on the TV, in the manifest's order.
+pub(crate) fn apps_on_tv(state: &crate::State, plugin: &str) -> Vec<String> {
+    let Some(stored) = state.plugins.iter().find(|p| p.id == plugin) else { return Vec::new() };
+    let asked = stored.manifest.for_apps.iter().take(APPS_ASKED_AFTER);
+    asked.filter(|package| state.graph.get(&format!("app:{package}")).is_some()).cloned().collect()
 }
 
 /// The plugins that are on whose hidden rows differ from `before`.

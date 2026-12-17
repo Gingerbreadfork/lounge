@@ -911,6 +911,50 @@ mod tests {
     }
 
     #[test]
+    fn a_plugin_is_told_which_of_its_own_apps_are_on_the_tv_and_refreshed_when_that_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let (media, other) = ("tv.example.media", "tv.example.other");
+        {
+            let mut state = core.inner.state.lock();
+            for (id, for_apps) in [(media, vec!["tv.first", "tv.second"]), (other, vec![])] {
+                let manifest = lounge_plugin_api::Manifest { id: id.into(), name: id.into(), version: "1".into(), for_apps: for_apps.into_iter().map(String::from).collect(), ..Default::default() };
+                let row = lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: Some(now_ms() - 60_000), last_error: None, last_success_ms: None };
+                state.store.plugin_upsert(&row).unwrap();
+            }
+            let rows = state.store.plugins().unwrap();
+            state.plugins = plugins::entries_from_rows(&rows);
+        }
+        let app = |package: &str| crate::AppRecord { package: package.into(), activity: ".Main".into(), label: package.into(), banner_path: None, icon_path: None, is_game: false, is_leanback: true, installed_ms: 0, last_used_ms: None };
+        let told = |plugin: &str| -> Vec<String> { serde_json::from_str(&core.inner.plugins.answered(plugin, lounge_plugin_api::APPS_SETTING).unwrap()).unwrap() };
+        let arrives = |apps: Vec<crate::AppRecord>| crate::worker::ingest_apps(&core.inner, apps).unwrap();
+        // Only the apps its manifest is for, in the manifest's order, and nothing of any other.
+        arrives(vec![app("tv.unrelated"), app("tv.second"), app("tv.first")]);
+        assert_eq!(told(media), ["tv.first", "tv.second"]);
+        assert_eq!(told(other), Vec::<String>::new());
+        // A plugin the TV does not have is told of none.
+        assert_eq!(told("tv.example.unknown"), Vec::<String>::new());
+        // Each refresh of these plugins fails, as they have no module, and logs a line.
+        let refreshes = |plugin: &str| core.inner.plugins.logs(plugin).len();
+        let wait_until = |done: &dyn Fn() -> bool| {
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            while !done() && std::time::Instant::now() < deadline {
+                std::thread::sleep(std::time::Duration::from_millis(15));
+            }
+        };
+        // One of its apps going is a reason to refresh it; an unrelated app coming is not.
+        let (before, quiet) = (refreshes(media), refreshes(other));
+        arrives(vec![app("tv.unrelated"), app("tv.newcomer"), app("tv.second")]);
+        assert_eq!(told(media), ["tv.second"]);
+        wait_until(&|| refreshes(media) > before);
+        assert!(refreshes(media) > before);
+        let settled = refreshes(media);
+        arrives(vec![app("tv.second"), app("tv.another")]);
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        assert_eq!((refreshes(media), refreshes(other)), (settled, quiet));
+    }
+
+    #[test]
     fn a_plugin_is_told_which_of_its_own_rows_the_person_hid() {
         let dir = tempfile::tempdir().unwrap();
         let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();

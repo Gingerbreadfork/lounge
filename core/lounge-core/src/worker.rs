@@ -744,7 +744,7 @@ fn aspect(p: Option<&Prepared>) -> f32 {
 // Apps
 // ---------------------------------------------------------------------------
 
-fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::StoreError> {
+pub(crate) fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::StoreError> {
     let mut plan = ArtPlan::new();
     let wants: Vec<ItemArt> = apps
         .iter()
@@ -773,9 +773,11 @@ fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::
         items.push(it);
     }
     let rows = lounge_store::encode_items(&items)?;
-    {
+    let readers = inner.plugins.readers_of_apps();
+    let changed: Vec<String> = {
         let mut state = inner.state.lock();
         let state = &mut *state;
+        let before: Vec<Vec<String>> = readers.iter().map(|id| crate::plugins::apps_on_tv(state, id)).collect();
         state.stored_rows.replace(&mut state.store, "apps", &rows, now_ms());
         state.graph.replace_source("apps", items);
         // A name given while the apps were being read is put on now.
@@ -788,6 +790,14 @@ fn ingest_apps(inner: &Inner, apps: Vec<AppRecord>) -> Result<(), lounge_store::
             }
             Err(e) => tracing::error!("could not read app usage: {e}"),
         }
+        readers.iter().zip(before).filter(|(id, before)| crate::plugins::apps_on_tv(state, id) != *before).map(|(id, _)| id.clone()).collect()
+    };
+    // A plugin that chose by which of its apps are here chooses again once that has changed.
+    if !changed.is_empty() {
+        for id in &changed {
+            inner.plugins.refresh_soon(id);
+        }
+        inner.plugins.wake_schedule();
     }
     defer(inner, "apps", done.backlog("apps", dressed, dress_app, |_| true));
     Ok(())

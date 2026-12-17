@@ -516,6 +516,12 @@ pub mod host {
         }
     }
 
+    /// Which of the manifest's `for_apps` are on the TV, in the manifest's order, for a plugin
+    /// whose items can open in more than one app. None on Lounge 1.0.3 and older, which do not say.
+    pub fn installed_apps() -> Option<Vec<String>> {
+        serde_json::from_str(&setting(lounge_plugin_api::APPS_SETTING)?).ok()
+    }
+
     /// The device's tier, `a`, `b` or `c`, where `c` is the least able, in any call. None on
     /// Lounge 0.9.8 and older, where only `refresh` is told, in its context.
     pub fn tier() -> Option<String> {

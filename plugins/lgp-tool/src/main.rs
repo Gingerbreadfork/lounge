@@ -12,7 +12,7 @@
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
 //! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
@@ -20,7 +20,8 @@
 //! the `--state` file between runs as the TV keeps them between refreshes, reads settings from
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
 //! describes them. `--now` fixes the clock a refresh is given, `--lang` the language the
-//! plugin answers in, and each `--hidden-row` one of its rows the person hid. It prints the
+//! plugin answers in, each `--hidden-row` one of its rows the person hid, and each `--app` one
+//! of the manifest's `for_apps` that is on the TV. It prints the
 //! log, the fuel used and the items, or with `--json` every item as JSON and the log on stderr,
 //! then any pictures the TV would not show; `--artwork` downloads each one as the TV would to
 //! find out. `--resolve` prints each field of the action that came back on a line of its own, or
@@ -245,7 +246,7 @@ fn run(args: &[String]) -> Result<(), String> {
     };
     // What the TV tells a plugin of itself has flags of its own and is not a setting to fill in.
     if let Some(own) = pairs(args, "--set").into_keys().chain(pairs(args, "--secret").into_keys()).find(|key| key.starts_with('$')) {
-        return Err(format!("--set {own}: a key that opens with $ is the TV's own. Use --lang, --utc-offset, --next-utc-offset, --clock, --tier or --hidden-row."));
+        return Err(format!("--set {own}: a key that opens with $ is the TV's own. Use --lang, --utc-offset, --next-utc-offset, --clock, --tier, --hidden-row or --app."));
     }
     let tier = flag(args, "--tier").unwrap_or_else(|| "a".into());
     if !["a", "b", "c"].contains(&tier.as_str()) {
@@ -265,7 +266,7 @@ fn run(args: &[String]) -> Result<(), String> {
     }
     let services = Arc::new(RunServices {
         kv: Mutex::new(state.as_deref().map(load_state).transpose()?.unwrap_or_default()),
-        settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), (utc_offset_minutes, next_utc_offset), &clock, &tier, &every(args, "--hidden-row"))),
+        settings: Mutex::new(as_the_tv_tells(pairs(args, "--set"), flag(args, "--lang").as_deref(), (utc_offset_minutes, next_utc_offset), &clock, &tier, &every(args, "--hidden-row"), &every(args, "--app"))),
         secrets: Mutex::new(pairs(args, "--secret")),
         fixtures: flag(args, "--fixtures").map(PathBuf::from),
         ..Default::default()
@@ -724,9 +725,9 @@ fn every(args: &[String], name: &str) -> Vec<String> {
 }
 
 /// `settings` with what the TV tells a plugin of itself: the language it is asked to speak,
-/// how far its clock is from UTC and which clock it shows, its tier and which of the plugin's
-/// rows the person hid.
-fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, (utc_offset_minutes, next_utc_offset): (i32, Option<(i64, i32)>), clock: &str, tier: &str, hidden_rows: &[String]) -> HashMap<String, String> {
+/// how far its clock is from UTC and which clock it shows, its tier, which of the plugin's
+/// rows the person hid and which of its apps are there.
+fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, (utc_offset_minutes, next_utc_offset): (i32, Option<(i64, i32)>), clock: &str, tier: &str, hidden_rows: &[String], apps: &[String]) -> HashMap<String, String> {
     if let Some(lang) = lang {
         settings.insert(lounge_plugin_api::LOCALE_SETTING.to_string(), lang.to_string());
     }
@@ -740,6 +741,7 @@ fn as_the_tv_tells(mut settings: HashMap<String, String>, lang: Option<&str>, (u
     hidden.sort();
     hidden.dedup();
     settings.insert(lounge_plugin_api::HIDDEN_ROWS_SETTING.to_string(), serde_json::to_string(&hidden).unwrap_or_else(|_| "[]".into()));
+    settings.insert(lounge_plugin_api::APPS_SETTING.to_string(), serde_json::to_string(apps).unwrap_or_else(|_| "[]".into()));
     settings
 }
 
@@ -1004,14 +1006,16 @@ mod tests {
     #[test]
     fn hidden_rows_are_told_as_the_tv_tells_them() {
         let args: Vec<String> = ["run", "--hidden-row", "room:kitchen, hall", "--tier", "b", "--hidden-row", "films", "--hidden-row", "films"].map(String::from).to_vec();
-        let told = as_the_tv_tells(HashMap::new(), None, (0, Some((5_000, 60))), "24", "b", &every(&args, "--hidden-row"));
+        let told = as_the_tv_tells(HashMap::new(), None, (0, Some((5_000, 60))), "24", "b", &every(&args, "--hidden-row"), &["tv.example.app".to_string()]);
         assert_eq!((told[lounge_plugin_api::NEXT_UTC_OFFSET_SETTING].as_str(), told[lounge_plugin_api::CLOCK_SETTING].as_str()), ("5000 60", "24"));
         let services = RunServices { settings: Mutex::new(told), ..Default::default() };
         assert_eq!(services.setting("p", lounge_plugin_api::HIDDEN_ROWS_SETTING).as_deref(), Some(r#"["films","room:kitchen, hall"]"#));
+        assert_eq!(services.setting("p", lounge_plugin_api::APPS_SETTING).as_deref(), Some(r#"["tv.example.app"]"#));
         // Without the flag every row is shown, as on a TV where none is hidden.
-        let none = as_the_tv_tells(HashMap::new(), None, (0, None), "12", "a", &[]);
+        let none = as_the_tv_tells(HashMap::new(), None, (0, None), "12", "a", &[], &[]);
         assert!(!none.contains_key(lounge_plugin_api::NEXT_UTC_OFFSET_SETTING));
         assert_eq!(none[lounge_plugin_api::HIDDEN_ROWS_SETTING], "[]");
+        assert_eq!(none[lounge_plugin_api::APPS_SETTING], "[]");
     }
 
     #[test]

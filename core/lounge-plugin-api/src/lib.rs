@@ -1430,6 +1430,11 @@ pub const HIDDEN_ROWS_SETTING: &str = "$hidden_rows";
 /// Nothing on Lounge 0.9.8 and older.
 pub const RANDOM_SETTING: &str = "$random";
 
+/// The setting key that returns which of the manifest's first sixteen `for_apps` are on the TV,
+/// as a JSON array of package names in the manifest's order, such as
+/// `["org.jellyfin.androidtv"]`. Nothing is said of any other app. Nothing on Lounge 1.0.3 and older.
+pub const APPS_SETTING: &str = "$apps";
+
 /// The key the query of that landing page is kept under, for the plugin to read and delete.
 pub const CALLBACK_KEY: &str = "callback";
 

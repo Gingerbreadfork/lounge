@@ -42,6 +42,8 @@ pub(crate) struct State {
     tier: String,
     /// The plugin's rows the person keeps off the home, sorted.
     hidden_rows: Vec<String>,
+    /// The apps on the TV, of which the plugin is told those its manifest is for.
+    apps: Vec<String>,
     callback: Option<String>,
     /// How many times chance was asked for, which is what the next bytes are made from.
     drawn: u64,
@@ -69,6 +71,10 @@ impl State {
             crate::CLOCK_SETTING => self.lounge.as_ref().map(|_| if self.clock_24h { "24" } else { "12" }.to_string()),
             crate::TIER_SETTING => self.lounge.as_ref().map(|_| self.tier.clone()),
             crate::HIDDEN_ROWS_SETTING => self.lounge.as_ref().and_then(|_| serde_json::to_string(&self.hidden_rows).ok()),
+            crate::APPS_SETTING => self.lounge.as_ref().and_then(|_| {
+                let here: Vec<&String> = self.manifest.for_apps.iter().filter(|package| self.apps.contains(package)).collect();
+                serde_json::to_string(&here).ok()
+            }),
             // A Lounge too old to say its version has no chance to give either.
             crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
             _ => {
@@ -155,6 +161,7 @@ impl Host {
             clock_24h: false,
             tier: "a".into(),
             hidden_rows: Vec::new(),
+            apps: Vec::new(),
             callback: None,
             drawn: 0,
         };
@@ -218,6 +225,12 @@ impl Host {
     /// Whether the TV shows a 24-hour clock. It shows twelve hours until then.
     pub fn clock_24h(&self, on: bool) -> &Host {
         self.change(|host| host.clock_24h = on)
+    }
+
+    /// The apps on the TV, by package name. There are none until then, and the plugin is only
+    /// ever told of the ones its manifest is for.
+    pub fn apps(&self, packages: &[&str]) -> &Host {
+        self.change(|host| host.apps = packages.iter().map(|p| p.to_string()).collect())
     }
 
     /// The device's tier, `a`, `b` or `c`. It is `a` until then. Panics for any other.
@@ -289,6 +302,7 @@ mod tests {
                 name: "Shelf".into(),
                 version: "1".into(),
                 fetch_hosts: vec!["$server".into()],
+                for_apps: vec!["tv.first".into(), "tv.second".into()],
                 settings: vec![
                     SettingSpec { key: "server".into(), label: "Server address".into(), kind: SettingKind::Url, required: true, ..Default::default() },
                     SettingSpec { key: "password".into(), label: "Password".into(), kind: SettingKind::Password, ..Default::default() },
@@ -394,6 +408,17 @@ mod tests {
         assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));
         tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
         assert!(host::callback().unwrap().ends_with("/key"));
+    }
+
+    #[test]
+    fn a_plugin_is_told_only_of_the_apps_its_manifest_is_for() {
+        let tv = Host::of::<Shelf>();
+        assert_eq!(host::installed_apps(), Some(Vec::new()));
+        tv.apps(&["tv.unrelated", "tv.second", "tv.first"]);
+        assert_eq!(host::installed_apps(), Some(vec!["tv.first".to_string(), "tv.second".to_string()]));
+        // A Lounge too old to say its version does not say what is on the TV either.
+        tv.lounge(None);
+        assert_eq!(host::installed_apps(), None);
     }
 
     #[test]
