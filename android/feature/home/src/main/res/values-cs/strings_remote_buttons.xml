@@ -26,8 +26,7 @@
     <string name="remote_buttons_access_failed">Pokročilé nastavení to nemohlo zapnout. Podívejte se do části Přístupnost v nastavení televize.</string>
     <string name="remote_buttons_access_off">Tlačítka zase dělají své původní úkoly</string>
     <string name="remote_buttons_access_warning">Android upozorní, že taková služba by mohla vidět, co se píše na klávesnici. Říká to o každé službě, která se dozvídá o stiscích kláves.</string>
-    <string name="remote_buttons_access_only">Lounge jen kontroluje, jestli stisknuté tlačítko je jedno z těch, která jste změnili, a o žádném si nevede záznam. Mimo tuto stránku se o stiscích dozvídá, jen když je nějaké tlačítko změněné.</string>
-    <string name="remote_buttons_off_word">Vaše změněná tlačítka ovladače zatím dělají své staré úkoly, protože Android vypnul Stisky tlačítek. Znovu to povolte v Nastavení v části Tlačítka ovladače.</string>
+    <string name="remote_buttons_access_only">Lounge jen kontroluje, zda je stisknuté tlačítko jedno z těch, která jste změnili, nebo tlačítko Domů, pokud smí otevírat Lounge, a nic si nezaznamenává. Mimo tuto stránku se o stiscích dozví jen tehdy, když je nějaké tlačítko změněné nebo když tlačítko Domů otevírá Lounge.</string>
     <string name="remote_buttons_job_about">Vyberte, co toto tlačítko otevře. Jiné tlačítko změníte tak, že ho stisknete.</string>
     <string name="remote_buttons_job_own">Původní úkol</string>
     <string name="remote_buttons_job_own_about">Lounge toto tlačítko nechá být</string>
@@ -59,4 +58,16 @@
     <string name="remote_buttons_job_ask_about">Přenese Lounge do popředí a poslouchá vaši otázku</string>
     <string name="remote_buttons_job_tell">Dát vědět domácnosti</string>
     <string name="remote_buttons_job_tell_about">Vaše domácnost se dozví o stisku tlačítka a může rozsvítit lampu nebo spustit scénu</string>
+    <string name="remote_buttons_access_hint_again">Tlačítka ovladače Lounge najdete na konci seznamu. Vypněte je a znovu zapněte, pak stiskněte Zpět.</string>
+    <string name="remote_buttons_access_hint_restricted">Tlačítka ovladače Lounge najdete na konci seznamu. Pokud je jejich přepínač šedý, zvolte nejdřív Povolit omezená nastavení na stránce aplikace Lounge v části Aplikace. Pak je zapněte a stiskněte Zpět.</string>
+    <string name="remote_buttons_home_title">Domů otevře Lounge</string>
+    <string name="remote_buttons_home_about">Lounge není domovskou obrazovkou této televize. Udělat ji z něj umí Pokročilé nastavení. Kde to nejde, mohou Stisky tlačítek převzít tlačítko Domů, a když ho podržíte, otevře se dál vlastní domovská obrazovka televize.</string>
+    <string name="remote_buttons_home_on_about">Stisk tlačítka Domů otevře Lounge a jeho podržení vlastní domovskou obrazovku televize. Lounge se také jednou otevře, když se televize spustí z úplného vypnutí, pokud k Lounge předtím nedorazí stisk tlačítka.</string>
+    <string name="remote_buttons_home_is_home">Lounge je teď domovskou obrazovkou, takže ho tlačítko Domů otevře i bez tohoto.</string>
+    <string name="remote_buttons_home_try">Stiskněte teď tlačítko Domů na ovladači. Pokud se místo toho objeví vlastní domovská obrazovka televize, vraťte se do Lounge a uvidíte, jak to dopadlo.</string>
+    <string name="remote_buttons_home_works">Tlačítko Domů na této televizi otevře Lounge. Podržte ho pro vlastní domovskou obrazovku televize.</string>
+    <string name="remote_buttons_home_off">Tlačítko Domů zase otevírá vlastní domovskou obrazovku televize</string>
+    <string name="remote_buttons_home_needs_access">K tomu jsou potřeba Stisky tlačítek, které zapne poslední řádek zde.</string>
+    <string name="remote_buttons_home_unseen">Od zapnutí této volby nebo od poslední aktualizace softwaru televize k Lounge nedorazil žádný stisk tlačítka Domů, takže se neví, jestli to jde. Vyzkoušejte to stiskem tlačítka Domů.</string>
+    <string name="remote_buttons_home_not_reached">Tlačítko Domů zatím Lounge nedosáhlo. Pokud jste ho stiskli a objevila se vlastní domovská obrazovka televize, tato televize si tlačítko Domů nechává pro sebe a tento přepínač můžete vypnout.</string>
 </resources>

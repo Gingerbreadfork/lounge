@@ -53,4 +53,5 @@
     <plurals name="kids_code_wrong">
         <item quantity="other">Kode salah. Sisa %1$d percobaan.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge bukan layar utama TV ini. Penekanan tombol mengambil alih tombol Home, jadi menekannya membuka Lounge, tetapi menahan Home membuka layar utama bawaan TV, yang tidak termasuk Mode anak. Penyiapan lanjutan dapat menjadikan Lounge layar utama.</string>
 </resources>

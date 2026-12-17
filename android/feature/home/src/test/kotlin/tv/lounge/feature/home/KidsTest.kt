@@ -53,6 +53,9 @@ class KidsTest {
         assertEquals(R.string.kids_lock_full, lockStatement(locked = true, isHome = true))
         assertEquals(R.string.kids_lock_soft, lockStatement(locked = false, isHome = true))
         assertEquals(R.string.kids_lock_not_home, lockStatement(locked = true, isHome = false))
+        // With Home taken by Button presses the sentence says what a held Home still opens.
+        assertEquals(R.string.kids_lock_home_button, lockStatement(locked = false, isHome = false, homeTaken = true))
+        assertEquals(R.string.kids_lock_full, lockStatement(locked = true, isHome = true, homeTaken = true))
         assertEquals("4:05", clock(244_100))
         assertEquals("0:01", clock(1))
     }

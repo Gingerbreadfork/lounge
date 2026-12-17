@@ -55,4 +55,5 @@
         <item quantity="many">Non è il codice. Ancora %1$d tentativi.</item>
         <item quantity="other">Non è il codice. Ancora %1$d tentativi.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge non è la schermata Home di questa TV. Pressione dei tasti prende il tasto Home, quindi premerlo apre Lounge, ma tenerlo premuto apre la schermata Home della TV, che non fa parte della modalità bambini. Configurazione avanzata può rendere Lounge la schermata Home.</string>
 </resources>

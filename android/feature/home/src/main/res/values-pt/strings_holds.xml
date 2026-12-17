@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Permite que um botão do controle remoto faça uma função nova. OK abre Botões do controle remoto.</string>
+    <string name="holds_value_changed">Alterado</string>
+    <string name="holds_value_stopped">Parado</string>
+    <string name="holds_home_lost">O Lounge era a tela inicial até algo mudar isso, como uma atualização.</string>
+    <string name="holds_home_back_on">%1$s está ativado de novo, como uma atualização pode fazer, e pode assumir o botão Início.</string>
+    <string name="holds_buttons_stalled">O Android mostra Pressionamentos de botões como ativado, mas não o iniciou, como pode acontecer depois de uma atualização.</string>
+    <string name="holds_buttons_off">O Android desativou Pressionamentos de botões, então os botões do controle remoto voltam a fazer a própria função.</string>
+    <string name="holds_power_lost">A Configuração avançada estava conectada e agora não está, e o modo infantil precisa dela para manter os outros apps fechados.</string>
+    <string name="holds_ok_power_setup_mends">OK corrige isso com a Configuração avançada.</string>
+    <string name="holds_ok_mends">OK ativa de novo.</string>
+    <string name="holds_ok_shows_how">OK mostra como corrigir isso nesta TV.</string>
+    <string name="holds_ok_accessibility_again">OK abre Acessibilidade, onde desativar e ativar de novo “Botões do controle remoto do Lounge” faz ele iniciar.</string>
+    <string name="holds_ok_accessibility">OK abre Acessibilidade para ativar de novo.</string>
+    <string name="holds_ok_power_setup">OK abre a Configuração avançada.</string>
+    <string name="holds_home_mended">O Lounge voltou a ser a tela inicial</string>
+    <string name="holds_buttons_mended">Pressionamentos de botões voltou a funcionar</string>
+    <string name="holds_buttons_not_mended">Pressionamentos de botões não iniciou. Procure em Acessibilidade, nas configurações da TV.</string>
+    <string name="holds_home_choose">Escolha o Lounge como tela inicial lá e pressione Voltar.</string>
+    <string name="holds_home_back_off">A outra tela inicial está desativada de novo</string>
+    <string name="holds_home_not_mended">A Configuração avançada não conseguiu tornar o Lounge a tela inicial de novo. A página dela mostra o que foi tentado.</string>
+    <string name="holds_home_back_not_off">A Configuração avançada não conseguiu desativar a outra tela inicial de novo.</string>
+</resources>

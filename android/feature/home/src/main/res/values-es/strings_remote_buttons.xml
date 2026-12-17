@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">Configuración avanzada no pudo activarlo. Mira en Accesibilidad, en los ajustes de la TV.</string>
     <string name="remote_buttons_access_off">Los botones vuelven a su propia función</string>
     <string name="remote_buttons_access_warning">Android avisará de que un servicio así podría ver lo que se escribe con un teclado. Lo dice de cualquier servicio que sepa qué teclas se pulsan.</string>
-    <string name="remote_buttons_access_only">Lounge solo comprueba si el botón pulsado es uno que cambiaste y no guarda registro de ninguno. Fuera de esta página solo sabe de las pulsaciones mientras haya un botón cambiado.</string>
-    <string name="remote_buttons_off_word">Tus botones cambiados hacen por ahora su función de antes, porque Android desactivó Pulsaciones de botones. Vuelve a permitirlo en Ajustes, en Botones del control remoto.</string>
+    <string name="remote_buttons_access_only">Lounge solo comprueba si el botón pulsado es uno que cambiaste, o Inicio si dejaste que abra Lounge, y no guarda registro de ninguno. Fuera de esta página solo sabe de las pulsaciones mientras hay un botón cambiado o Inicio abre Lounge.</string>
     <string name="remote_buttons_job_about">Elige qué abre este botón. Para cambiar otro botón, púlsalo.</string>
     <string name="remote_buttons_job_own">Aquello para lo que se hizo</string>
     <string name="remote_buttons_job_own_about">Lounge deja este botón como está</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Trae Lounge a primer plano y escucha tu pregunta</string>
     <string name="remote_buttons_job_tell">Avisar a tu casa</string>
     <string name="remote_buttons_job_tell_about">Tu casa sabe que se pulsó el botón, para encender una lámpara o lanzar una escena allí</string>
+    <string name="remote_buttons_access_hint_again">«Botones del control remoto de Lounge» está al final de la lista. Desactívalo y vuelve a activarlo, y pulsa Atrás.</string>
+    <string name="remote_buttons_access_hint_restricted">«Botones del control remoto de Lounge» está al final de la lista. Si su interruptor está atenuado, elige primero Permitir ajustes restringidos en la página de Lounge, en Aplicaciones. Luego actívalo y pulsa Atrás.</string>
+    <string name="remote_buttons_home_title">Inicio abre Lounge</string>
+    <string name="remote_buttons_home_about">Lounge no es la pantalla de inicio de esta TV. Configuración avanzada es la forma de hacerlo. Donde eso no se puede, Pulsaciones de botones puede quedarse con el botón Inicio, y mantener pulsado Inicio sigue abriendo la pantalla de inicio propia de la TV.</string>
+    <string name="remote_buttons_home_on_about">Pulsar Inicio abre Lounge, y mantenerlo pulsado abre la pantalla de inicio propia de la TV. Lounge también se abre una vez cuando la TV arranca desde apagada del todo, salvo que antes llegue a Lounge una pulsación.</string>
+    <string name="remote_buttons_home_is_home">Lounge ya es la pantalla de inicio, así que Inicio lo abre sin esto.</string>
+    <string name="remote_buttons_home_try">Pulsa ahora Inicio en el control remoto. Si en su lugar aparece la pantalla de inicio propia de la TV, vuelve a Lounge para ver cómo fue.</string>
+    <string name="remote_buttons_home_works">Inicio abre Lounge en esta TV. Mantenlo pulsado para la pantalla de inicio propia de la TV.</string>
+    <string name="remote_buttons_home_off">Inicio vuelve a abrir la pantalla de inicio propia de la TV</string>
+    <string name="remote_buttons_home_needs_access">Esto necesita Pulsaciones de botones, que se activa en la última fila de aquí.</string>
+    <string name="remote_buttons_home_unseen">Ninguna pulsación de Inicio ha llegado a Lounge desde que se activó esto o desde la última actualización del software de la TV, así que no se sabe si puede. Pulsa Inicio para probarlo.</string>
+    <string name="remote_buttons_home_not_reached">Inicio aún no ha llegado a Lounge. Si lo pulsaste y apareció la pantalla de inicio propia de la TV, esta TV se guarda el botón Inicio y puedes desactivar este interruptor.</string>
 </resources>

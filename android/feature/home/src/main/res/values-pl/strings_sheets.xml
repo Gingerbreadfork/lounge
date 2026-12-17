@@ -235,4 +235,6 @@
     <string name="sheets_sounds_subtitle">Ciche kliknięcia przy przechodzeniu i otwieraniu</string>
     <string name="sheets_updates_subtitle">Nowe wersje Lounge i to, czy ich szukać</string>
     <string name="sheets_setup_again_subtitle">Kroki z pierwszego uruchomienia Lounge</string>
+    <string name="sheets_home_button_title">Albo niech Home otwiera Lounge</string>
+    <string name="sheets_home_button_about">Gdzie żadnego z tych sposobów nie da się użyć, Naciśnięcia przycisków mogą przejąć przycisk Home i otwierać Lounge. Lounge jest wtedy otwierany, a nie ustawiany jako ekran główny. Przełącznik jest w sekcji Przyciski pilota.</string>
 </resources>

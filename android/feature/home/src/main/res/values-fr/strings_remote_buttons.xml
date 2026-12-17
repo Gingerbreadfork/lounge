@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">Configuration avancée n’a pas pu l’activer. Regardez dans Accessibilité, dans les paramètres de la TV.</string>
     <string name="remote_buttons_access_off">Les touches retrouvent leur propre rôle</string>
     <string name="remote_buttons_access_warning">Android avertira qu’un service de ce genre pourrait voir ce qui est saisi au clavier. Il le dit de tout service informé des appuis sur les touches.</string>
-    <string name="remote_buttons_access_only">Lounge vérifie seulement si la touche pressée est l’une de celles que vous avez modifiées, et n’en garde aucune trace. En dehors de cette page, il n’est informé des appuis que tant qu’une touche est modifiée.</string>
-    <string name="remote_buttons_off_word">Vos touches modifiées reprennent leur ancien rôle pour l’instant, car Android a désactivé Appuis sur les touches. Autorisez-le à nouveau dans Paramètres, sous Touches de la télécommande.</string>
+    <string name="remote_buttons_access_only">Lounge vérifie seulement si la touche pressée est l’une de celles que vous avez modifiées, ou Accueil si vous l’avez laissé ouvrir Lounge, et n’en garde aucune trace. En dehors de cette page, il n’est informé des appuis que tant qu’une touche est modifiée ou qu’Accueil ouvre Lounge.</string>
     <string name="remote_buttons_job_about">Choisissez ce que cette touche ouvre. Pour modifier une autre touche, appuyez dessus.</string>
     <string name="remote_buttons_job_own">Ce pour quoi elle a été faite</string>
     <string name="remote_buttons_job_own_about">Lounge laisse cette touche telle quelle</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Ramène Lounge au premier plan et écoute votre question</string>
     <string name="remote_buttons_job_tell">Prévenir la maison</string>
     <string name="remote_buttons_job_tell_about">Votre maison apprend que le bouton a été pressé, pour y allumer une lampe ou lancer une scène</string>
+    <string name="remote_buttons_access_hint_again">« Touches de télécommande Lounge » se trouve à la fin de la liste. Désactivez-le puis réactivez-le, puis appuyez sur Retour.</string>
+    <string name="remote_buttons_access_hint_restricted">« Touches de télécommande Lounge » se trouve à la fin de la liste. Si son bouton est grisé, choisissez d’abord Autoriser les paramètres restreints sur la page de Lounge, sous Applications. Activez-le ensuite et appuyez sur Retour.</string>
+    <string name="remote_buttons_home_title">Accueil ouvre Lounge</string>
+    <string name="remote_buttons_home_about">Lounge n’est pas l’écran d’accueil de cette TV. La Configuration avancée permet d’en faire l’écran d’accueil. Là où ce n’est pas possible, Appuis sur les touches peut prendre le bouton Accueil à la place, et un appui long sur Accueil ouvre toujours l’écran d’accueil de la TV.</string>
+    <string name="remote_buttons_home_on_about">Un appui sur Accueil ouvre Lounge, et un appui long ouvre l’écran d’accueil de la TV. Lounge s’ouvre aussi une fois quand la TV démarre après avoir été complètement éteinte, sauf si un appui atteint Lounge avant.</string>
+    <string name="remote_buttons_home_is_home">Lounge est maintenant l’écran d’accueil, Accueil l’ouvre donc sans cela.</string>
+    <string name="remote_buttons_home_try">Appuyez maintenant sur Accueil sur la télécommande. Si l’écran d’accueil de la TV apparaît à la place, revenez dans Lounge pour voir ce qu’il en est.</string>
+    <string name="remote_buttons_home_works">Accueil ouvre Lounge sur cette TV. Maintenez-le pour l’écran d’accueil de la TV.</string>
+    <string name="remote_buttons_home_off">Accueil ouvre de nouveau l’écran d’accueil de la TV</string>
+    <string name="remote_buttons_home_needs_access">Cela nécessite Appuis sur les touches, que la dernière ligne ici active.</string>
+    <string name="remote_buttons_home_unseen">Aucun appui sur Accueil n’a atteint Lounge depuis que ce réglage est activé ou depuis la dernière mise à jour du logiciel de la TV, on ne sait donc pas si c’est possible. Appuyez sur Accueil pour essayer.</string>
+    <string name="remote_buttons_home_not_reached">Accueil n’a pas encore atteint Lounge. Si vous avez appuyé dessus et que l’écran d’accueil de la TV est apparu, cette TV garde le bouton Accueil pour elle, et vous pouvez désactiver ce réglage.</string>
 </resources>

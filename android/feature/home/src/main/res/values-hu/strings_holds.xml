@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Egy távirányító-gomb új feladatot kaphat. Az OK megnyitja a Távirányító-gombok részt.</string>
+    <string name="holds_value_changed">Megváltozott</string>
+    <string name="holds_value_stopped">Leállt</string>
+    <string name="holds_home_lost">A Lounge volt a kezdőképernyő, amíg valami, például egy frissítés, meg nem változtatta.</string>
+    <string name="holds_home_back_on">%1$s újra be van kapcsolva, ahogy egy frissítés megteheti, és átveheti a Kezdőlap gombot.</string>
+    <string name="holds_buttons_stalled">Az Android bekapcsoltként mutatja a Gombnyomások hozzáférést, de nem indította el, ahogy egy frissítés után előfordulhat.</string>
+    <string name="holds_buttons_off">Az Android kikapcsolta a Gombnyomások hozzáférést, ezért a távirányító gombjai újra a saját feladatukat végzik.</string>
+    <string name="holds_power_lost">A Haladó beállítás csatlakoztatva volt, most nincs, pedig a Gyerekmódnak szüksége van rá, hogy zárva tartsa a többi alkalmazást.</string>
+    <string name="holds_ok_power_setup_mends">Az OK rendbe teszi a Haladó beállítással.</string>
+    <string name="holds_ok_mends">Az OK újra bekapcsolja.</string>
+    <string name="holds_ok_shows_how">Az OK megmutatja, hogyan teheted rendbe ezen a tévén.</string>
+    <string name="holds_ok_accessibility_again">Az OK megnyitja a Kisegítő lehetőségeket, ahol a „Lounge távirányító-gombok” ki- és újra bekapcsolása elindítja.</string>
+    <string name="holds_ok_accessibility">Az OK megnyitja a Kisegítő lehetőségeket, ahol újra bekapcsolhatod.</string>
+    <string name="holds_ok_power_setup">Az OK megnyitja a Haladó beállítást.</string>
+    <string name="holds_home_mended">A Lounge újra a kezdőképernyő</string>
+    <string name="holds_buttons_mended">A Gombnyomások hozzáférés újra működik</string>
+    <string name="holds_buttons_not_mended">A Gombnyomások hozzáférés nem indult el. Nézd meg a tévé beállításaiban a Kisegítő lehetőségek között.</string>
+    <string name="holds_home_choose">Válaszd ott a Lounge-ot kezdőképernyőnek, majd nyomd meg a Vissza gombot.</string>
+    <string name="holds_home_back_off">A másik kezdőképernyő újra ki van kapcsolva</string>
+    <string name="holds_home_not_mended">A Haladó beállítás nem tudta újra kezdőképernyővé tenni a Lounge-ot. A saját oldala mutatja, mit próbált.</string>
+    <string name="holds_home_back_not_off">A Haladó beállítás nem tudta újra kikapcsolni a másik kezdőképernyőt.</string>
+</resources>

@@ -50,6 +50,7 @@ pub(crate) enum Job {
     Command(LayoutCommand),
     Permissions(Permissions),
     UpdateNotice(Option<String>),
+    LostNotice(Option<(String, u32)>),
     UtcOffset(i32),
     Rebuild,
     /// Rebuild for the clock alone, as when the screen comes back on.
@@ -294,6 +295,14 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                         Job::UpdateNotice(v) => {
                             inner.state.lock().update = v;
                             dirty = true;
+                        }
+                        Job::LostNotice(lost) => {
+                            let mut state = inner.state.lock();
+                            // Asked at every check, so the home is built again only for a change.
+                            if state.lost != lost {
+                                state.lost = lost;
+                                dirty = true;
+                            }
                         }
                         Job::UtcOffset(m) => {
                             utc_offset = m;

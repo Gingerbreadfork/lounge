@@ -164,6 +164,12 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun setUpdateNotice(version: String?) = core.setUpdateNotice(version)
 
+    /** The notice that Lounge lost something on the TV, by its key such as `home`, or null to take it down. */
+    fun setLostNotice(lost: String?, round: Int) = core.setLostNotice(lost, round.coerceAtLeast(0).toUInt())
+
+    /** Whether the notice [id] was dismissed with "Don't show this again". */
+    fun noticeDismissed(id: String): Boolean = core.noticeDismissed(id)
+
     fun availableChannels(): List<ChannelInfo> = core.availableChannels()
 
     /** How many recently opened apps follow the pins in Your apps. */

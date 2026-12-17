@@ -225,4 +225,6 @@
     <string name="sheets_sounds_subtitle">Clicurile discrete când navigați și deschideți</string>
     <string name="sheets_updates_subtitle">Versiunile noi ale aplicației Lounge și dacă să fie căutate</string>
     <string name="sheets_setup_again_subtitle">Pașii de la prima deschidere a aplicației Lounge</string>
+    <string name="sheets_home_button_title">Sau lăsați Home să deschidă Lounge</string>
+    <string name="sheets_home_button_about">Unde niciuna dintre acestea nu se poate folosi, „Apăsări de butoane” poate prelua butonul Home și deschide Lounge. Lounge este atunci deschis, nu setat ca ecran de pornire. Comutatorul este la Butoanele telecomenzii.</string>
 </resources>

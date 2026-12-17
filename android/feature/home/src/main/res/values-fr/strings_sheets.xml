@@ -225,4 +225,6 @@
     <string name="sheets_sounds_subtitle">Les petits clics quand vous vous déplacez et ouvrez</string>
     <string name="sheets_updates_subtitle">Les nouvelles versions de Lounge, et s’il faut les chercher</string>
     <string name="sheets_setup_again_subtitle">Les étapes du premier lancement de Lounge</string>
+    <string name="sheets_home_button_title">Ou laisser Accueil ouvrir Lounge</string>
+    <string name="sheets_home_button_about">Là où aucune de ces solutions n’est possible, Appuis sur les touches peut prendre le bouton Accueil et ouvrir Lounge. Lounge est alors ouvert, pas défini comme écran d’accueil. Le réglage se trouve dans Touches de la télécommande.</string>
 </resources>

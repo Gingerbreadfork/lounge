@@ -80,6 +80,10 @@ class PowerSetup(private val context: Context) {
     val applied: StateFlow<Map<String, Boolean>> = _applied.asStateFlow()
     /** Emits after one of Lounge's own accesses has been granted, so the app can read them again. */
     val accessGranted: SharedFlow<Unit> = _accessGranted.asSharedFlow()
+    private val _ran = MutableSharedFlow<String>(extraBufferCapacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Emits the id of each action that ran without an error, every time it does, whoever ran it. */
+    val ran: SharedFlow<String> = _ran.asSharedFlow()
     val packageName: String get() = context.packageName
     val hasKey: Boolean get() = keys.exists
 
@@ -228,6 +232,7 @@ class PowerSetup(private val context: Context) {
             if (!r.ok) android.util.Log.w("Lounge", "power setup: ${action.id} exited ${r.exitCode}: ${r.output.take(LOGGED_OUTPUT)}")
             keepResult(action, PowerResult(r.ok, r.output, if (r.ok) null else failureSentence(context.resources, r.output)))
             if (r.ok && (action.id == TV_LISTINGS || action.id == NOTIFICATIONS || action.id == USAGE)) _accessGranted.tryEmit(Unit)
+            if (r.ok) _ran.tryEmit(action.id)
             r
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -346,12 +351,16 @@ class PowerSetup(private val context: Context) {
         return PowerAction("key_$name", "Remote: $name", "Presses a remote key for the app in front.", command, timeoutMs = 5_000)
     }
 
-    /** Turns on the service that sees the remote's keys, beside whatever accessibility services are on already. */
+    /**
+     * Turns on the service that sees the remote's keys, beside whatever accessibility services are
+     * on already, and lets Lounge write that setting itself, so it can start the service again
+     * after an update without Power Setup.
+     */
     val remoteButtons: PowerAction get() = action(
         "buttons",
         R.string.power_setup_buttons_title,
         R.string.power_setup_buttons_detail,
-        allowServiceCommand(ComponentName(context.packageName, "tv.lounge.launcher.RemoteButtonService").flattenToString()),
+        allowServiceCommand(ComponentName(context.packageName, "tv.lounge.launcher.RemoteButtonService").flattenToString(), userId),
     )
 
     val setupActions: List<PowerAction> get() = listOf(homeRole, tvListings, notificationAccess, usageAccess, drawOverApps, quickAnimations, optimise)
@@ -379,11 +388,12 @@ class PowerSetup(private val context: Context) {
 
     /**
      * Everything that makes Lounge the home screen: choosing it, then switching off each home
-     * screen Android would still pick first. Reads the package list, so call it off the main thread.
+     * screen Android would still pick first and those in [alsoOff] that are on. Reads the package
+     * list, so call it off the main thread.
      */
-    fun takeHome(): List<PowerAction> {
+    fun takeHome(alsoOff: Set<String> = emptySet()): List<PowerAction> {
         val (own, others) = homes()
-        return listOf(homeRole) + outranking(others, own).map { home ->
+        return listOf(homeRole) + (outranking(others, own) + others.filter { it.enabled && it.packageName in alsoOff }).distinctBy { it.packageName }.map { home ->
             PowerAction(
                 "home_off_${home.packageName}",
                 context.getString(R.string.power_setup_home_off_title, home.label),
@@ -395,6 +405,9 @@ class PowerSetup(private val context: Context) {
 
     /** Home screens Android would open before Lounge. Reads the package list, so call it off the main thread. */
     fun homesFirst(): List<HomeApp> = homes().let { (own, others) -> outranking(others, own) }
+
+    /** Every other home screen Android can pick now, by package. Reads the package list, so call it off the main thread. */
+    fun homesOn(): Set<String> = homes().second.filter { it.enabled }.map { it.packageName }.toSet()
 
     /** Home screens switched off as a whole app. Reads the package list, so call it off the main thread. */
     fun homesOff(): List<HomeApp> = switchedOff(homes().second)
@@ -577,16 +590,18 @@ class PowerSetup(private val context: Context) {
          * Turns [component] on among the accessibility services and keeps the others. One already
          * listed is taken out and put back, which has Android start it again where it had stopped.
          * A TCL TV starts the service of an app that is not running, as after an update, only for
-         * an app with its auto-start permission, so that is given where the TV has one.
+         * an app with its auto-start permission, so that is given where the TV has one. The app
+         * may also write secure settings from then on, where the TV allows it.
          */
-        fun allowServiceCommand(component: String): String {
+        fun allowServiceCommand(component: String, userId: Int): String {
             val c = shellQuote(component)
             val app = shellQuote(component.substringBefore('/'))
             val put = "settings put secure enabled_accessibility_services"
             return "c=$c; s=\$(settings get secure enabled_accessibility_services); if [ \"\$s\" = null ]; then s=; fi; " +
                 "case \":\$s:\" in *\":\$c:\"*) o=:\$s:; o=\${o%%\":\$c:\"*}:\${o#*\":\$c:\"}; o=\${o#:}; o=\${o%:}; $put \"\$o\"; sleep 1;; " +
                 "*) s=\${s:+\$s:}\$c;; esac; " +
-                "$put \"\$s\"; appops set $app AUTO_START allow >/dev/null 2>&1; settings put secure accessibility_enabled 1"
+                "$put \"\$s\"; appops set $app AUTO_START allow >/dev/null 2>&1; " +
+                "pm grant --user $userId $app android.permission.WRITE_SECURE_SETTINGS >/dev/null 2>&1; settings put secure accessibility_enabled 1"
         }
 
         /** The enabled flag [useAmbient] printed before switching: "1", "0" or "null", else null. */

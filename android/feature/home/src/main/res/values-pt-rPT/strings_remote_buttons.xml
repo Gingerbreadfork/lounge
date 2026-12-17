@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">A Configuração avançada não conseguiu ativar isto. Procure em Acessibilidade, nas definições da TV.</string>
     <string name="remote_buttons_access_off">Os botões voltam às suas próprias funções</string>
     <string name="remote_buttons_access_warning">O Android vai avisar que um serviço como este poderia ver o que é escrito num teclado. Di-lo de qualquer serviço que fique a saber das teclas premidas.</string>
-    <string name="remote_buttons_access_only">O Lounge só verifica se o botão premido é um dos que foram alterados e não guarda registo de nenhum. Fora desta página, só fica a saber das pressões enquanto houver um botão alterado.</string>
-    <string name="remote_buttons_off_word">Por agora, os botões alterados fazem a função antiga, porque o Android desativou Pressões de botões. Volte a permitir em Definições, em Botões do comando.</string>
+    <string name="remote_buttons_access_only">O Lounge só verifica se o botão premido é um dos que alterou, ou Início se o deixou abrir o Lounge, e não guarda registo de nenhum. Fora desta página, só fica a saber das pressões enquanto houver um botão alterado ou Início abrir o Lounge.</string>
     <string name="remote_buttons_job_about">Escolha o que este botão abre. Para alterar outro botão, prima-o.</string>
     <string name="remote_buttons_job_own">Aquilo para que foi feito</string>
     <string name="remote_buttons_job_own_about">O Lounge deixa este botão como está</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Traz o Lounge para primeiro plano e ouve a sua pergunta</string>
     <string name="remote_buttons_job_tell">Avisar a casa</string>
     <string name="remote_buttons_job_tell_about">A sua casa fica a saber que o botão foi premido, para acender um candeeiro ou correr uma cena</string>
+    <string name="remote_buttons_access_hint_again">“Botões do comando do Lounge” está no fim da lista. Desative-o e volte a ativá-lo, depois prima Voltar.</string>
+    <string name="remote_buttons_access_hint_restricted">“Botões do comando do Lounge” está no fim da lista. Se o interruptor estiver a cinzento, escolha primeiro Permitir definições restritas na página do Lounge, em Aplicações. Depois ative-o e prima Voltar.</string>
+    <string name="remote_buttons_home_title">Início abre o Lounge</string>
+    <string name="remote_buttons_home_about">O Lounge não é o ecrã principal desta TV. A Configuração avançada é a forma de o tornar ecrã principal. Onde isso não é possível, Pressões de botões pode ficar com o botão Início, e manter Início premido continua a abrir o ecrã principal da própria TV.</string>
+    <string name="remote_buttons_home_on_about">Premir Início abre o Lounge, e mantê-lo premido abre o ecrã principal da própria TV. O Lounge também abre uma vez quando a TV arranca depois de estar totalmente desligada, a menos que uma pressão de botão chegue primeiro ao Lounge.</string>
+    <string name="remote_buttons_home_is_home">O Lounge já é o ecrã principal, pelo que Início o abre sem isto.</string>
+    <string name="remote_buttons_home_try">Prima agora Início no comando. Se aparecer em vez disso o ecrã principal da própria TV, volte ao Lounge para ver como correu.</string>
+    <string name="remote_buttons_home_works">Início abre o Lounge nesta TV. Mantenha-o premido para o ecrã principal da própria TV.</string>
+    <string name="remote_buttons_home_off">Início volta a abrir o ecrã principal da própria TV</string>
+    <string name="remote_buttons_home_needs_access">Isto precisa de Pressões de botões, que a última linha aqui ativa.</string>
+    <string name="remote_buttons_home_unseen">Nenhuma pressão em Início chegou ao Lounge desde que isto foi ativado ou desde a última atualização do software da TV, pelo que não se sabe se consegue. Prima Início para experimentar.</string>
+    <string name="remote_buttons_home_not_reached">Início ainda não chegou ao Lounge. Se o premiu e apareceu o ecrã principal da própria TV, esta TV guarda o botão Início para si, e pode desativar este interruptor.</string>
 </resources>

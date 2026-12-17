@@ -1035,6 +1035,8 @@ pub(crate) struct State {
     pub now_playing: Option<NowPlaying>,
     /// A downloaded update waiting for the person; the version it would install.
     pub update: Option<String>,
+    /// What Lounge has lost on this TV, `home`, `home_back_on` or `buttons`, with the round it was lost in.
+    pub lost: Option<(String, u32)>,
     /// Set once the worker has loaded the stored items into the graph.
     pub loaded: bool,
     /// Installed plugins with their manifests, for rows and refresh scheduling.
@@ -1123,6 +1125,7 @@ impl Core {
                 art_pool,
                 permissions: Permissions::default(),
                 update: None,
+                lost: None,
                 now_playing: None,
                 loaded: false,
                 plugins: plugin_entries,
@@ -1230,6 +1233,14 @@ impl Core {
         self.enqueue(worker::Job::UpdateNotice(version));
     }
 
+    /// Something Lounge was set up to hold and has lost, `home`, `home_back_on` or `buttons`, for a
+    /// notice at the top of the home; `None` takes it down. A new `round` brings back a notice that
+    /// was dismissed.
+    pub fn set_lost_notice(&self, lost: Option<String>, round: u32) {
+        self.count();
+        self.enqueue(worker::Job::LostNotice(lost.map(|what| (what, round))));
+    }
+
     /// The guide grid: every tuner channel with its schedule for `hours` from `from_ms`.
     pub fn guide(&self, from_ms: i64, hours: u32) -> Guide {
         self.count();
@@ -1300,6 +1311,13 @@ impl Core {
     pub fn apps_only(&self) -> bool {
         self.count();
         self.inner.state.lock().graph.layout.apps_only
+    }
+
+    /// Whether the notice `id` was dismissed with "Don't show this again".
+    pub fn notice_dismissed(&self, id: String) -> bool {
+        self.count();
+        engine::wait_for_graph(&self.inner);
+        self.inner.state.lock().graph.layout.dismissed_notices.contains(&id)
     }
 
     /// How many recently opened apps follow the pins in Your apps.

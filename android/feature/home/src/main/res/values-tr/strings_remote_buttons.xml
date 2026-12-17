@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">Gelişmiş kurulum bunu açamadı. TV ayarlarında “Erişilebilirlik” bölümüne bakın.</string>
     <string name="remote_buttons_access_off">Tuşlar yeniden kendi görevlerini yapıyor</string>
     <string name="remote_buttons_access_warning">Android, böyle bir hizmetin klavyede yazılanları görebileceği konusunda uyaracak. Bunu, tuş basışlarını öğrenen her hizmet için söyler.</string>
-    <string name="remote_buttons_access_only">Lounge yalnızca basılan tuşun değiştirdiğiniz bir tuş olup olmadığına bakar ve hiçbir kayıt tutmaz. Bu sayfanın dışında, yalnızca değiştirilmiş bir tuş varken basışları öğrenir.</string>
-    <string name="remote_buttons_off_word">Değiştirdiğiniz kumanda tuşları şimdilik eski görevlerini yapıyor, çünkü Android “Tuş basışları” erişimini kapattı. Ayarlar\'da “Kumanda tuşları” altından yeniden izin verin.</string>
+    <string name="remote_buttons_access_only">Lounge yalnızca basılan tuşun değiştirdiğiniz bir tuş ya da Lounge\'u açmasına izin verdiğiniz Ana ekran tuşu olup olmadığına bakar ve hiçbir kayıt tutmaz. Bu sayfanın dışında, yalnızca değiştirilmiş bir tuş varken veya Ana ekran tuşu Lounge\'u açarken basışları öğrenir.</string>
 
     <string name="remote_buttons_job_about">Bu tuşun ne açacağını seçin. Başka bir tuşu değiştirmek için ona basın.</string>
     <string name="remote_buttons_job_own">Asıl görevi</string>
@@ -60,4 +59,16 @@
     <string name="remote_buttons_job_ask_about">Lounge\'u öne getirir ve sorunuzu dinler</string>
     <string name="remote_buttons_job_tell">Evinize bildir</string>
     <string name="remote_buttons_job_tell_about">Tuşa basıldığı evinize bildirilir; böylece orada bir lamba yakılabilir veya bir sahne çalıştırılabilir</string>
+    <string name="remote_buttons_access_hint_again">Lounge kumanda tuşları listenin sonundadır. Kapatıp yeniden açın, sonra Geri tuşuna basın.</string>
+    <string name="remote_buttons_access_hint_restricted">Lounge kumanda tuşları listenin sonundadır. Anahtarı griyse önce Uygulamalar altında Lounge sayfasında “Kısıtlanmış ayarlara izin ver” seçeneğini seçin. Sonra açın ve Geri tuşuna basın.</string>
+    <string name="remote_buttons_home_title">Ana ekran tuşu Lounge\'u açar</string>
+    <string name="remote_buttons_home_about">Lounge bu TV\'nin ana ekranı değil. Onu ana ekran yapmanın yolu Gelişmiş kurulum\'dur. Bunun yapılamadığı yerde “Tuş basışları” Ana ekran tuşunu devralabilir; tuşu basılı tutmak yine TV\'nin kendi ana ekranını açar.</string>
+    <string name="remote_buttons_home_on_about">Ana ekran tuşuna basmak Lounge\'u, basılı tutmak TV\'nin kendi ana ekranını açar. TV tamamen kapalıyken açıldığında da, önce Lounge\'a bir tuş basışı ulaşmadıysa Lounge bir kez açılır.</string>
+    <string name="remote_buttons_home_is_home">Lounge artık ana ekran, bu yüzden Ana ekran tuşu bu olmadan da onu açar.</string>
+    <string name="remote_buttons_home_try">Şimdi kumandada Ana ekran tuşuna basın. Bunun yerine TV\'nin kendi ana ekranı gelirse, nasıl gittiğini görmek için Lounge\'a dönün.</string>
+    <string name="remote_buttons_home_works">Bu TV\'de Ana ekran tuşu Lounge\'u açar. TV\'nin kendi ana ekranı için basılı tutun.</string>
+    <string name="remote_buttons_home_off">Ana ekran tuşu yeniden TV\'nin kendi ana ekranını açar</string>
+    <string name="remote_buttons_home_needs_access">Bunun için “Tuş basışları” gerekir; buradaki son satır onu açar.</string>
+    <string name="remote_buttons_home_unseen">Bu açıldığından veya TV\'nin yazılımı en son güncellendiğinden beri Lounge\'a hiçbir Ana ekran tuşu basışı ulaşmadı, bu yüzden ulaşıp ulaşamayacağı bilinmiyor. Denemek için Ana ekran tuşuna basın.</string>
+    <string name="remote_buttons_home_not_reached">Ana ekran tuşu henüz Lounge\'a ulaşmadı. Bastığınızda TV\'nin kendi ana ekranı geldiyse bu TV, Ana ekran tuşunu kendine saklıyor; bu anahtarı kapatabilirsiniz.</string>
 </resources>

@@ -601,6 +601,36 @@ msgstr "{row} da {plugin}"
 msgid "{row} in {plugin}"
 msgstr "{row} in {plugin}"
 
+#. the title of a tile with room for about 265 pixels: Lounge has stopped being what the Home button opens.
+#: lounge-core/src/engine.rs
+msgid "Not the home screen now"
+msgstr "Non è più la schermata Home"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to put it back"
+msgstr "Premi per vedere come ripristinarla"
+
+#. the title of a tile with room for about 265 pixels: a home screen that was switched off, such as the TV's own, is switched on again while Lounge is still the home screen.
+#: lounge-core/src/engine.rs
+msgid "Another home screen is back"
+msgstr "È tornata un'altra schermata Home"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to switch it off"
+msgstr "Premi per vedere come disattivarla"
+
+#. the title of a tile with room for about 265 pixels. "Button presses" is the name of the setting that lets remote buttons do new jobs.
+#: lounge-core/src/engine.rs
+msgid "Button presses has stopped"
+msgstr "Pressione dei tasti si è fermata"
+
+#. under that title; the press opens the page that puts it right.
+#: lounge-core/src/engine.rs
+msgid "Press to see how to turn it back on"
+msgstr "Premi per vedere come riattivarla"
+
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
 msgctxt "a small tile"
@@ -624,12 +654,12 @@ msgid "S{season} E{episode}"
 msgstr "S{season} E{episode}"
 
 #: lounge-core/src/engine.rs
-msgid "Episode {episode}"
-msgstr "Episodio {episode}"
-
-#: lounge-core/src/engine.rs
 msgid "Season {season}"
 msgstr "Stagione {season}"
+
+#: lounge-core/src/engine.rs
+msgid "Episode {episode}"
+msgstr "Episodio {episode}"
 
 #. {title} is the episode's name.
 #: lounge-core/src/engine.rs

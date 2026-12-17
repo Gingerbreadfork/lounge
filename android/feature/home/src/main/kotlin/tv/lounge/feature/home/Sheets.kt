@@ -909,29 +909,15 @@ fun QuickSettingsSheet(
             }
             SettingsSection.Access -> {
                 Access.entries.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }
-                SheetRow(
-                    icon = SettingsGlyphs.Home,
-                    title = stringResource(R.string.sheets_default_home_title),
-                    subtitle = stringResource(R.string.sheets_default_home_subtitle),
-                    value = if (isDefaultHome) "Lounge" else stringResource(R.string.sheets_default_home_set_up),
-                    accent = if (isDefaultHome) colors.signal else colors.dust,
-                    onClick = onRecheckHome,
-                    focusRequester = focusFor(Overlay.HomeRole),
-                )
-                SheetRow(
-                    icon = LoungeIcons.Power,
-                    title = stringResource(DesignR.string.common_power_setup),
-                    subtitle = stringResource(R.string.sheets_power_subtitle),
-                    value = stringResource(
-                        when (powerStatus) {
-                            is tv.lounge.power.PowerStatus.Ready -> R.string.sheets_power_connected
-                            tv.lounge.power.PowerStatus.WaitingForApproval -> R.string.sheets_power_waiting
-                            else -> R.string.sheets_power_not_connected
-                        },
-                    ),
-                    accent = if (powerStatus is tv.lounge.power.PowerStatus.Ready) colors.signal else colors.dust,
-                    onClick = onPowerSetup,
-                    focusRequester = focusFor(Overlay.PowerSetup),
+                HoldRows(
+                    isDefaultHome = isDefaultHome,
+                    powerStatus = powerStatus,
+                    onRecheckHome = onRecheckHome,
+                    onPowerSetup = onPowerSetup,
+                    say = say,
+                    homeFocus = focusFor(Overlay.HomeRole),
+                    buttonsFocus = focusFor(Overlay.RemoteButtons),
+                    powerFocus = focusFor(Overlay.PowerSetup),
                 )
             }
             SettingsSection.ThisTv -> {
@@ -1397,6 +1383,9 @@ fun HomeRoleSheet(
     homesOff: List<String>,
     onDoItNow: () -> Unit,
     onPowerSetup: () -> Unit,
+    /** Whether Button presses takes the Home button instead, and the way to where that is switched. */
+    homeButton: Boolean,
+    onHomeButton: () -> Unit,
     onRecheck: () -> Unit,
     firstFocus: FocusRequester,
 ) {
@@ -1437,6 +1426,17 @@ fun HomeRoleSheet(
                 null,
             )
         }
+        Spacer(Modifier.height(20.dp))
+        // The last way, for a TV where none of these can be used: Lounge is opened, not made the home.
+        SheetRow(
+            icon = SettingsGlyphs.Remote,
+            title = stringResource(R.string.sheets_home_button_title),
+            subtitle = stringResource(R.string.sheets_home_button_about),
+            subtitleLines = WHOLE,
+            value = stringResource(if (homeButton) DesignR.string.common_on else DesignR.string.common_off),
+            accent = if (homeButton) colors.signal else colors.dust,
+            onClick = onHomeButton,
+        )
         Spacer(Modifier.height(24.dp))
         SheetRow(icon = LoungeIcons.Refresh, title = stringResource(R.string.sheets_home_check_again), onClick = onRecheck)
         SheetRow(

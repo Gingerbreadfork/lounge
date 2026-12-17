@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">Configurarea avansată nu a putut activa asta. Căutați la Accesibilitate în setările televizorului.</string>
     <string name="remote_buttons_access_off">Butoanele își fac din nou funcțiile proprii</string>
     <string name="remote_buttons_access_warning">Android va avertiza că un astfel de serviciu ar putea vedea ce se tastează. Spune asta despre orice serviciu care află de apăsările de taste.</string>
-    <string name="remote_buttons_access_only">Lounge verifică doar dacă butonul apăsat este unul schimbat de dvs. și nu păstrează nicio evidență. În afara acestei pagini, află de apăsări doar cât timp un buton este schimbat.</string>
-    <string name="remote_buttons_off_word">Butoanele schimbate ale telecomenzii își fac deocamdată vechile funcții, pentru că Android a dezactivat Apăsări de butoane. Permiteți din nou în Setări, la Butoanele telecomenzii.</string>
+    <string name="remote_buttons_access_only">Lounge verifică doar dacă butonul apăsat este unul pe care l-ați schimbat, sau Home dacă l-ați lăsat să deschidă Lounge, și nu păstrează nicio evidență. În afara acestei pagini află de apăsări doar cât timp un buton este schimbat sau Home deschide Lounge.</string>
     <string name="remote_buttons_job_about">Alegeți ce deschide acest buton. Ca să schimbați alt buton, apăsați-l.</string>
     <string name="remote_buttons_job_own">Funcția sa obișnuită</string>
     <string name="remote_buttons_job_own_about">Lounge nu schimbă acest buton</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Aduce Lounge în prim-plan și ascultă întrebarea dvs.</string>
     <string name="remote_buttons_job_tell">Anunțați casa</string>
     <string name="remote_buttons_job_tell_about">Casa află că butonul a fost apăsat, ca să aprindă o lampă sau să ruleze o scenă acolo</string>
+    <string name="remote_buttons_access_hint_again">Serviciul „Butoanele telecomenzii Lounge” este la finalul listei. Dezactivați-l și activați-l din nou, apoi apăsați Înapoi.</string>
+    <string name="remote_buttons_access_hint_restricted">Serviciul „Butoanele telecomenzii Lounge” este la finalul listei. Dacă comutatorul este gri, alegeți mai întâi Permiteți setări restricționate pe pagina Lounge, la Aplicații. Apoi activați-l și apăsați Înapoi.</string>
+    <string name="remote_buttons_home_title">Home deschide Lounge</string>
+    <string name="remote_buttons_home_about">Lounge nu este ecranul de pornire al acestui televizor. Configurarea avansată este calea de a-l face ecran de pornire. Unde asta nu se poate, „Apăsări de butoane” poate prelua butonul Home, iar ținând apăsat Home se deschide în continuare ecranul de pornire al televizorului.</string>
+    <string name="remote_buttons_home_on_about">O apăsare pe Home deschide Lounge, iar ținerea lui apăsată deschide ecranul de pornire al televizorului. Lounge se deschide și o dată când televizorul pornește după ce a fost oprit complet, dacă nu ajunge mai întâi la Lounge o apăsare de buton.</string>
+    <string name="remote_buttons_home_is_home">Lounge este acum ecranul de pornire, așa că Home îl deschide și fără asta.</string>
+    <string name="remote_buttons_home_try">Apăsați acum Home pe telecomandă. Dacă apare în schimb ecranul de pornire al televizorului, reveniți în Lounge ca să vedeți cum a mers.</string>
+    <string name="remote_buttons_home_works">Home deschide Lounge pe acest televizor. Țineți-l apăsat pentru ecranul de pornire al televizorului.</string>
+    <string name="remote_buttons_home_off">Home deschide din nou ecranul de pornire al televizorului</string>
+    <string name="remote_buttons_home_needs_access">Pentru asta e nevoie de „Apăsări de butoane”, pe care îl activează ultimul rând de aici.</string>
+    <string name="remote_buttons_home_unseen">Nicio apăsare pe Home nu a ajuns la Lounge de când ați activat asta sau de la ultima actualizare a software-ului televizorului, așa că nu se știe dacă poate. Apăsați Home ca să încercați.</string>
+    <string name="remote_buttons_home_not_reached">Home nu a ajuns încă la Lounge. Dacă l-ați apăsat și a apărut ecranul de pornire al televizorului, acest televizor păstrează butonul Home pentru el și puteți dezactiva acest comutator.</string>
 </resources>

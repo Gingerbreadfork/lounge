@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Permet à une touche de la télécommande de prendre un nouveau rôle. OK ouvre Touches de la télécommande.</string>
+    <string name="holds_value_changed">Modifié</string>
+    <string name="holds_value_stopped">Arrêté</string>
+    <string name="holds_home_lost">Lounge était l’écran d’accueil jusqu’à ce que quelque chose le change, comme une mise à jour.</string>
+    <string name="holds_home_back_on">%1$s est de nouveau activé, comme peut le faire une mise à jour, et peut prendre le bouton Accueil.</string>
+    <string name="holds_buttons_stalled">Android indique Appuis sur les touches comme activé mais ne l’a pas démarré, ce qui peut arriver après une mise à jour.</string>
+    <string name="holds_buttons_off">Android a désactivé Appuis sur les touches, les touches de la télécommande reprennent donc leur propre rôle.</string>
+    <string name="holds_power_lost">La Configuration avancée était connectée et ne l’est plus, et le mode enfants en a besoin pour garder les autres applis fermées.</string>
+    <string name="holds_ok_power_setup_mends">OK règle cela avec la Configuration avancée.</string>
+    <string name="holds_ok_mends">OK le réactive.</string>
+    <string name="holds_ok_shows_how">OK montre comment régler cela sur cette TV.</string>
+    <string name="holds_ok_accessibility_again">OK ouvre Accessibilité, où désactiver puis réactiver « Touches de télécommande Lounge » le démarre.</string>
+    <string name="holds_ok_accessibility">OK ouvre Accessibilité pour le réactiver.</string>
+    <string name="holds_ok_power_setup">OK ouvre la Configuration avancée.</string>
+    <string name="holds_home_mended">Lounge est de nouveau l’écran d’accueil</string>
+    <string name="holds_buttons_mended">Appuis sur les touches fonctionne de nouveau</string>
+    <string name="holds_buttons_not_mended">Appuis sur les touches n’a pas démarré. Regardez dans Accessibilité, dans les paramètres de la TV.</string>
+    <string name="holds_home_choose">Choisissez-y Lounge comme écran d’accueil, puis appuyez sur Retour.</string>
+    <string name="holds_home_back_off">L’autre écran d’accueil est de nouveau désactivé</string>
+    <string name="holds_home_not_mended">La Configuration avancée n’a pas pu refaire de Lounge l’écran d’accueil. Sa propre page montre ce qu’elle a essayé.</string>
+    <string name="holds_home_back_not_off">La Configuration avancée n’a pas pu désactiver de nouveau l’autre écran d’accueil.</string>
+</resources>

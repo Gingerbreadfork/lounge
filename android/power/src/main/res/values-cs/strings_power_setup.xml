@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Povolit přístup k oznámením</string>
     <string name="power_setup_notifications_detail">Lounge uvidí, co hraje, může to ovládat a ukáže, co vám chtějí říct aplikace.</string>
     <string name="power_setup_buttons_title">Dovolit Lounge vidět stisky tlačítek</string>
-    <string name="power_setup_buttons_detail">Tlačítko na ovladači pak může otevřít něco jiného.</string>
+    <string name="power_setup_buttons_detail">Tlačítko na ovladači pak může otevřít něco jiného. Lounge také smí měnit zabezpečená nastavení televize, což využívá jen k tomu, aby tuto funkci znovu spustil, když ji aktualizace zastaví.</string>
     <string name="power_setup_usage_title">Povolit přístup k údajům o využití</string>
     <string name="power_setup_usage_detail">Řada Vaše aplikace se řídí tím, co otevíráte.</string>
     <string name="power_setup_overlay_title">Zobrazovat vyskakovací okna přes jiné aplikace</string>

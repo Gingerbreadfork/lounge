@@ -21,7 +21,7 @@
     <string name="power_setup_notifications_title">Értesítési hozzáférés</string>
     <string name="power_setup_notifications_detail">A Lounge láthatja, mi megy, vezérelheti, és megjelenítheti, amit az alkalmazások üzennek.</string>
     <string name="power_setup_buttons_title">A Lounge láthatja a gombnyomásokat</string>
-    <string name="power_setup_buttons_detail">A távirányító egy gombja mást is megnyithat.</string>
+    <string name="power_setup_buttons_detail">A távirányító egy gombja mást is megnyithat. A Lounge a tévé védett beállításait is módosíthatja, de ezt csak arra használja, hogy újraindítsa ezt, ha egy frissítés leállítja.</string>
     <string name="power_setup_usage_title">Használati hozzáférés engedélyezése</string>
     <string name="power_setup_usage_detail">Az Alkalmazásaid sor követi, mit nyitsz meg.</string>
     <string name="power_setup_overlay_title">Felugró ablakok bármi felett</string>

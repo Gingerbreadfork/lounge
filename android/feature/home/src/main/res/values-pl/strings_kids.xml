@@ -56,4 +56,5 @@
         <item quantity="many">To nie ten kod. Jeszcze %1$d prób.</item>
         <item quantity="other">To nie ten kod. Jeszcze %1$d prób.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge nie jest ekranem głównym tego telewizora. Naciśnięcia przycisków przejmują przycisk Home, więc jego naciśnięcie otwiera Lounge, ale przytrzymanie Home otwiera własny ekran główny telewizora, który nie należy do trybu dla dzieci. Konfiguracja zaawansowana może ustawić Lounge jako ekran główny.</string>
 </resources>

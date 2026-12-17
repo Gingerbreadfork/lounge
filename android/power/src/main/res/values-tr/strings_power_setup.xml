@@ -21,7 +21,7 @@
     <string name="power_setup_notifications_title">Bildirim erişimine izin ver</string>
     <string name="power_setup_notifications_detail">Lounge oynatılanı görebilir, kontrol edebilir ve uygulamaların size söylemek istediklerini gösterebilir.</string>
     <string name="power_setup_buttons_title">Lounge tuş basışlarını görsün</string>
-    <string name="power_setup_buttons_detail">Kumandadaki bir tuş başka bir şeyi açabilir.</string>
+    <string name="power_setup_buttons_detail">Kumandadaki bir tuş başka bir şeyi açabilir. Lounge ayrıca TV\'nin güvenli ayarlarını değiştirebilir ve bunu yalnızca bir güncelleme bunu durdurduğunda yeniden başlatmak için kullanır.</string>
     <string name="power_setup_usage_title">Kullanım erişimine izin ver</string>
     <string name="power_setup_usage_detail">Uygulamalarınız sırası, açtıklarınızı takip edebilir.</string>
     <string name="power_setup_overlay_title">Diğer uygulamaların üzerinde göster</string>

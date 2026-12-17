@@ -26,8 +26,7 @@
     <string name="remote_buttons_access_failed">Konfiguracja zaawansowana nie mogła tego włączyć. Poszukaj w Ułatwieniach dostępu w ustawieniach telewizora.</string>
     <string name="remote_buttons_access_off">Przyciski znów robią swoje</string>
     <string name="remote_buttons_access_warning">Android ostrzeże, że taka usługa może widzieć to, co wpisujesz na klawiaturze. Mówi tak o każdej usłudze, która dowiaduje się o naciśnięciach klawiszy.</string>
-    <string name="remote_buttons_access_only">Lounge sprawdza tylko, czy naciśnięty przycisk jest jednym ze zmienionych, i niczego nie zapisuje. Poza tą stroną dowiaduje się o naciśnięciach tylko wtedy, gdy jakiś przycisk jest zmieniony.</string>
-    <string name="remote_buttons_off_word">Zmienione przyciski pilota na razie robią to co dawniej, bo Android wyłączył Naciśnięcia przycisków. Zezwól na nie ponownie w Ustawieniach, w sekcji Przyciski pilota.</string>
+    <string name="remote_buttons_access_only">Lounge sprawdza tylko, czy naciśnięty przycisk jest jednym z tych, które zmieniono, albo przyciskiem Home, jeśli może otwierać Lounge, i niczego nie zapisuje. Poza tą stroną dowiaduje się o naciśnięciach tylko wtedy, gdy jakiś przycisk jest zmieniony albo Home otwiera Lounge.</string>
     <string name="remote_buttons_job_about">Wybierz, co otwiera ten przycisk. Aby zmienić inny przycisk, naciśnij go.</string>
     <string name="remote_buttons_job_own">To, do czego służy</string>
     <string name="remote_buttons_job_own_about">Lounge nie zmienia tego przycisku</string>
@@ -59,4 +58,16 @@
     <string name="remote_buttons_job_ask_about">Przywołuje Lounge na wierzch i słucha pytania</string>
     <string name="remote_buttons_job_tell">Powiadom dom</string>
     <string name="remote_buttons_job_tell_about">Dom dowiaduje się o naciśnięciu, by włączyć lampę lub uruchomić tam scenę</string>
+    <string name="remote_buttons_access_hint_again">„Przyciski pilota Lounge” są na końcu listy. Wyłącz je i włącz ponownie, a potem naciśnij Wstecz.</string>
+    <string name="remote_buttons_access_hint_restricted">„Przyciski pilota Lounge” są na końcu listy. Jeśli przełącznik jest wyszarzony, najpierw wybierz Zezwól na ustawienia z ograniczeniami na stronie Lounge w sekcji Aplikacje. Potem włącz je i naciśnij Wstecz.</string>
+    <string name="remote_buttons_home_title">Home otwiera Lounge</string>
+    <string name="remote_buttons_home_about">Lounge nie jest ekranem głównym tego telewizora. Konfiguracja zaawansowana może to zmienić. Gdzie się nie da, Naciśnięcia przycisków mogą przejąć przycisk Home, a przytrzymanie Home nadal otwiera własny ekran główny telewizora.</string>
+    <string name="remote_buttons_home_on_about">Naciśnięcie Home otwiera Lounge, a przytrzymanie otwiera własny ekran główny telewizora. Lounge otwiera się też raz, gdy telewizor uruchamia się z całkowitego wyłączenia, chyba że wcześniej dotrze do Lounge naciśnięcie przycisku.</string>
+    <string name="remote_buttons_home_is_home">Lounge jest teraz ekranem głównym, więc Home otwiera go i bez tego.</string>
+    <string name="remote_buttons_home_try">Naciśnij teraz Home na pilocie. Jeśli zamiast tego pojawi się własny ekran główny telewizora, wróć do Lounge, aby zobaczyć, jak poszło.</string>
+    <string name="remote_buttons_home_works">Na tym telewizorze Home otwiera Lounge. Przytrzymaj go, aby otworzyć własny ekran główny telewizora.</string>
+    <string name="remote_buttons_home_off">Home znowu otwiera własny ekran główny telewizora</string>
+    <string name="remote_buttons_home_needs_access">Do tego potrzebne są Naciśnięcia przycisków, które włącza tu ostatni wiersz.</string>
+    <string name="remote_buttons_home_unseen">Od włączenia tej opcji lub od ostatniej aktualizacji oprogramowania telewizora żadne naciśnięcie Home nie dotarło do Lounge, więc nie wiadomo, czy może. Naciśnij Home, aby to sprawdzić.</string>
+    <string name="remote_buttons_home_not_reached">Home jeszcze nie dotarł do Lounge. Jeśli go naciśnięto i pojawił się własny ekran główny telewizora, ten telewizor zatrzymuje przycisk Home dla siebie i ten przełącznik można wyłączyć.</string>
 </resources>

@@ -54,4 +54,5 @@
         <item quantity="one">Kod bu değil. Bir deneme hakkı kaldı.</item>
         <item quantity="other">Kod bu değil. %1$d deneme hakkı kaldı.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge bu TV\'nin ana ekranı değil. “Tuş basışları” Ana ekran tuşunu devralır, bu yüzden tuşa basmak Lounge\'u açar, ama basılı tutmak TV\'nin kendi ana ekranını açar ve o ekran Çocuk modunun parçası değildir. Gelişmiş kurulum Lounge\'u ana ekran yapabilir.</string>
 </resources>

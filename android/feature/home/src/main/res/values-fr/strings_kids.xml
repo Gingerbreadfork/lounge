@@ -55,4 +55,5 @@
         <item quantity="many">Ce n’est pas le code. Encore %1$d essais.</item>
         <item quantity="other">Ce n’est pas le code. Encore %1$d essais.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge n’est pas l’écran d’accueil de cette TV. Appuis sur les touches prend le bouton Accueil, un appui ouvre donc Lounge, mais un appui long ouvre l’écran d’accueil de la TV, qui ne fait pas partie du mode enfants. La Configuration avancée peut faire de Lounge l’écran d’accueil.</string>
 </resources>

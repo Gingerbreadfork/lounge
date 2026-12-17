@@ -220,4 +220,6 @@
     <string name="sheets_sounds_subtitle">Gezinirken ve bir şey açarken çıkan yumuşak tık sesleri</string>
     <string name="sheets_updates_subtitle">Lounge\'un yeni sürümleri ve bunların aranıp aranmayacağı</string>
     <string name="sheets_setup_again_subtitle">Lounge ilk açıldığındaki adımlar</string>
+    <string name="sheets_home_button_title">Veya Ana ekran tuşu Lounge\'u açsın</string>
+    <string name="sheets_home_button_about">Bunların hiçbiri kullanılamıyorsa “Tuş basışları” Ana ekran tuşunu devralıp Lounge\'u açabilir. Lounge bu durumda açılır ama ana ekran yapılmaz. Anahtar “Kumanda tuşları” altındadır.</string>
 </resources>

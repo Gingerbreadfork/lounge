@@ -235,7 +235,7 @@ fn layout_doc(inner: &Inner) -> LayoutDoc {
         recent_apps: l.recent_apps,
         muted_providers: l.muted_providers.iter().cloned().collect(),
         continue_sources: engine::continue_sources(&state, &inner.plugins).into_iter().map(|s| SourceRef { id: s.id, title: s.title, icon_path: s.icon_path, count: s.count, shown: s.shown }).collect(),
-        dismissed_notices: l.dismissed_notices.iter().cloned().collect(),
+        dismissed_notices: l.dismissed_notices.iter().filter(|id| !engine::is_lost_notice(id)).cloned().collect(),
         groups: l.groups.iter().map(|g| GroupRef { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect(),
         renamed_apps: l.app_names.keys().filter_map(|p| graph.own_app_name(p).map(|own| (p.clone(), own.to_string()))).collect(),
     }
@@ -528,7 +528,7 @@ impl CompanionActions for CoreActions {
                 layout.muted_providers = muted.into_iter().collect();
             }
             if let Some(dismissed) = patch.dismissed_notices {
-                layout.dismissed_notices = dismissed.into_iter().collect();
+                layout.dismissed_notices = engine::merged_dismissals(&state, dismissed);
             }
             for g in patch.new_groups.unwrap_or_default() {
                 if !layout.groups.iter().any(|known| known.id == g.id) {
@@ -685,7 +685,10 @@ impl CompanionActions for CoreActions {
                     .collect(),
             })
             .collect();
-        let backup = Backup { version: 1, layout: state.graph.layout.clone(), plugins, preferences: preferences.into_iter().collect() };
+        // What this TV lost is no other TV's business, and a dismissal carried back would hide a new loss.
+        let mut layout = state.graph.layout.clone();
+        layout.dismissed_notices.retain(|id| !engine::is_lost_notice(id));
+        let backup = Backup { version: 1, layout, plugins, preferences: preferences.into_iter().collect() };
         serde_json::to_string_pretty(&backup).unwrap_or_else(|_| "{}".into())
     }
 
@@ -703,6 +706,8 @@ impl CompanionActions for CoreActions {
         let changed = {
             let mut state = inner.state.lock();
             let hidden_before = plugins::hidden_rows_of_all(&state);
+            let from_backup = std::mem::take(&mut layout.dismissed_notices);
+            layout.dismissed_notices = engine::merged_dismissals(&state, from_backup.into_iter().filter(|id| !engine::is_lost_notice(id)));
             state.store.save_layout(&layout).map_err(|e| {
                 tracing::warn!("companion: restored layout not saved ({e})");
                 tr(NOT_SAVED)
@@ -975,6 +980,28 @@ mod tests {
         actions.import_json(&backup.to_string()).unwrap();
         assert_eq!((told(lights), told(more)), (vec!["scenes".to_string()], Vec::new()));
         refreshed_once("a backup", before);
+    }
+
+    #[test]
+    fn a_backup_carries_no_notice_of_what_this_tv_lost() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+        let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+        {
+            let mut state = core.inner.state.lock();
+            state.graph.layout.dismissed_notices.insert("notice:lost:home:1".into());
+            state.graph.layout.dismissed_notices.insert("notice:tv_listings".into());
+        }
+        let backup: serde_json::Value = serde_json::from_str(&actions.export_json()).unwrap();
+        assert_eq!(backup["layout"]["dismissed_notices"], serde_json::json!(["notice:tv_listings"]));
+
+        // A backup from elsewhere that names one is restored without it, and this TV keeps its own.
+        let mut other = backup.clone();
+        other["layout"]["dismissed_notices"] = serde_json::json!(["notice:lost:buttons:1", "notice:plugins"]);
+        actions.import_json(&other.to_string()).unwrap();
+        let kept = core.inner.state.lock().graph.layout.dismissed_notices.clone();
+        let want: std::collections::HashSet<String> = ["notice:lost:home:1", "notice:plugins"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(kept, want);
     }
 
     #[test]

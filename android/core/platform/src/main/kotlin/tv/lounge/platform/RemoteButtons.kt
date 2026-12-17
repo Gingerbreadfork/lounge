@@ -106,11 +106,21 @@ class ButtonPresses {
      * about. Android stops waiting for an answer after half a second and hands the key to the
      * app in front, so a press answered [late] is left to that app.
      */
-    fun onKey(key: RemoteKey, down: Boolean, downTime: Long, late: Boolean = false, wanted: (RemoteKey) -> Boolean): Press {
+    fun onKey(key: RemoteKey, down: Boolean, downTime: Long, late: Boolean = false, wanted: (RemoteKey) -> Boolean): Press =
+        follow(key, down, downTime) { late || key.fixed || !wanted(key) }
+
+    /**
+     * As [onKey] for the Home button, which keeps its own job unless [takes] says the Home switch
+     * takes it. A press taken is taken whole, held or not, so the TV never sees half of one.
+     */
+    fun onHome(key: RemoteKey, down: Boolean, downTime: Long, late: Boolean = false, takes: () -> Boolean): Press =
+        follow(key, down, downTime) { late || !takes() }
+
+    private inline fun follow(key: RemoteKey, down: Boolean, downTime: Long, passes: () -> Boolean): Press {
         if (!down) return if (held.remove(key) != null) Press.Released(key) else Press.Passed
         // A remote that repeats by itself sends the same press down again and again.
         if (held[key] == downTime) return Press.Taken
-        if (late || key.fixed || !wanted(key)) {
+        if (passes()) {
             held.remove(key)
             return Press.Passed
         }
@@ -127,20 +137,56 @@ class ButtonPresses {
 /** Where the key service and the home meet, in the process they share. */
 object RemoteButtonKeys {
     private val running = MutableStateFlow(false)
+    private val taking = MutableStateFlow(false)
     private val asking = MutableStateFlow<((RemoteKey) -> Unit)?>(null)
+    private val askingHome = MutableStateFlow<(() -> Unit)?>(null)
+    private val answersHome = MutableStateFlow<Boolean?>(null)
 
     /** Whether Android has the key service running, which it does for as long as the person allows it. */
     val on: StateFlow<Boolean> = running.asStateFlow()
 
+    /** Whether the key service has asked Android for the keys, which it does only while it has a job for them. */
+    val filtering: StateFlow<Boolean> = taking.asStateFlow()
+
     /** Who is to be told of each button pressed, in place of the button doing its job. */
     val listener: StateFlow<((RemoteKey) -> Unit)?> = asking.asStateFlow()
 
+    /** Who is to be told that Home reached the key service, in place of it opening Lounge, to find out whether the TV hands it over. */
+    val homeListener: StateFlow<(() -> Unit)?> = askingHome.asStateFlow()
+
+    /** Whether Lounge is the TV's home screen as last read, or null before anything has read it. The key service takes Home only while it is not. */
+    val loungeIsHome: StateFlow<Boolean?> = answersHome.asStateFlow()
+
+    /** Called by whatever has just read which home screen answers Home. */
+    fun noteHome(isHome: Boolean) {
+        answersHome.value = isHome
+    }
+
     @Volatile private var stop: (() -> Unit)? = null
+
+    /** Set while Lounge itself takes the key service out of Android's list and puts it back, so its going is not taken for the person's. */
+    @Volatile var restarting: Boolean = false
 
     /** Called by the key service as Android starts it, with the way to turn itself off, and with null as it stops. */
     fun serviceOn(turnOff: (() -> Unit)?) {
         stop = turnOff
         running.value = turnOff != null
+        if (turnOff == null) taking.value = false
+    }
+
+    /** Called by the key service as it asks Android for the keys or gives them back. */
+    fun serviceFiltering(on: Boolean) {
+        taking.value = on
+    }
+
+    /** Has the key service tell [heard] of a press of Home until [stopListeningForHome]. */
+    fun listenForHome(heard: () -> Unit) {
+        askingHome.value = heard
+    }
+
+    /** Ends what [listenForHome] began, if [heard] is still the one listening. */
+    fun stopListeningForHome(heard: () -> Unit) {
+        askingHome.compareAndSet(heard, null)
     }
 
     /** Turns the key service off, as the person could under Accessibility. Buttons do their own jobs again. */

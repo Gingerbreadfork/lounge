@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Zezwól na dostęp do powiadomień</string>
     <string name="power_setup_notifications_detail">Lounge widzi, co jest odtwarzane, steruje tym i pokazuje, co mówią aplikacje.</string>
     <string name="power_setup_buttons_title">Pozwól Lounge widzieć naciśnięcia przycisków</string>
-    <string name="power_setup_buttons_detail">Przycisk na pilocie może otwierać coś innego.</string>
+    <string name="power_setup_buttons_detail">Przycisk na pilocie może otwierać coś innego. Lounge może też zmieniać zabezpieczone ustawienia telewizora, czego używa tylko do ponownego uruchomienia tej funkcji, gdy zatrzyma ją aktualizacja.</string>
     <string name="power_setup_usage_title">Zezwól na dostęp do danych o użytkowaniu</string>
     <string name="power_setup_usage_detail">Twoje aplikacje układają się według tego, co otwierasz.</string>
     <string name="power_setup_overlay_title">Pokazuj okienka nad innymi aplikacjami</string>

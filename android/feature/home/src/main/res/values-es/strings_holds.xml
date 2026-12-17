@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Permite que un botón del control remoto haga una función nueva. OK abre Botones del control remoto.</string>
+    <string name="holds_value_changed">Cambiado</string>
+    <string name="holds_value_stopped">Detenido</string>
+    <string name="holds_home_lost">Lounge era la pantalla de inicio hasta que algo lo cambió, como una actualización.</string>
+    <string name="holds_home_back_on">%1$s está activada de nuevo, como puede hacer una actualización, y puede quedarse con el botón Inicio.</string>
+    <string name="holds_buttons_stalled">Android tiene Pulsaciones de botones como activado, pero no lo ha iniciado, como puede pasar tras una actualización.</string>
+    <string name="holds_buttons_off">Android desactivó Pulsaciones de botones, así que los botones del control remoto vuelven a hacer su propia función.</string>
+    <string name="holds_power_lost">Configuración avanzada estaba conectada y ahora no, y el modo infantil la necesita para mantener cerradas las demás apps.</string>
+    <string name="holds_ok_power_setup_mends">OK lo arregla con Configuración avanzada.</string>
+    <string name="holds_ok_mends">OK lo vuelve a activar.</string>
+    <string name="holds_ok_shows_how">OK muestra cómo arreglarlo en esta TV.</string>
+    <string name="holds_ok_accessibility_again">OK abre Accesibilidad, donde se inicia al desactivar y volver a activar «Botones del control remoto de Lounge».</string>
+    <string name="holds_ok_accessibility">OK abre Accesibilidad para volver a activarlo.</string>
+    <string name="holds_ok_power_setup">OK abre Configuración avanzada.</string>
+    <string name="holds_home_mended">Lounge vuelve a ser la pantalla de inicio</string>
+    <string name="holds_buttons_mended">Pulsaciones de botones vuelve a funcionar</string>
+    <string name="holds_buttons_not_mended">Pulsaciones de botones no se inició. Mira en Accesibilidad, en los ajustes de la TV.</string>
+    <string name="holds_home_choose">Elige ahí Lounge como pantalla de inicio y pulsa Atrás.</string>
+    <string name="holds_home_back_off">La otra pantalla de inicio vuelve a estar desactivada</string>
+    <string name="holds_home_not_mended">Configuración avanzada no pudo volver a hacer de Lounge la pantalla de inicio. Su propia página muestra lo que intentó.</string>
+    <string name="holds_home_back_not_off">Configuración avanzada no pudo volver a desactivar la otra pantalla de inicio.</string>
+</resources>

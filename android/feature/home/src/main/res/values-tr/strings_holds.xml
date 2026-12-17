@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Bir kumanda tuşuna yeni bir görev verilebilir. OK, Kumanda tuşları\'nı açar.</string>
+    <string name="holds_value_changed">Değişti</string>
+    <string name="holds_value_stopped">Durdu</string>
+    <string name="holds_home_lost">Lounge, bir güncelleme gibi bir şey bunu değiştirene kadar ana ekrandı.</string>
+    <string name="holds_home_back_on">%1$s, bir güncellemenin yapabileceği gibi yeniden açıldı ve Ana ekran tuşunu devralabilir.</string>
+    <string name="holds_buttons_stalled">Android “Tuş basışları” erişimini açık gösteriyor ama başlatmadı; bu bir güncellemeden sonra olabilir.</string>
+    <string name="holds_buttons_off">Android “Tuş basışları” erişimini kapattı, bu yüzden kumanda tuşları yeniden kendi görevlerini yapıyor.</string>
+    <string name="holds_power_lost">Gelişmiş kurulum bağlıydı ve şimdi değil; Çocuk modu diğer uygulamaları kapalı tutmak için buna ihtiyaç duyar.</string>
+    <string name="holds_ok_power_setup_mends">OK, bunu Gelişmiş kurulum ile düzeltir.</string>
+    <string name="holds_ok_mends">OK, bunu yeniden açar.</string>
+    <string name="holds_ok_shows_how">OK, bunun bu TV\'de nasıl düzeltileceğini gösterir.</string>
+    <string name="holds_ok_accessibility_again">OK, “Erişilebilirlik” bölümünü açar; orada Lounge kumanda tuşlarını kapatıp yeniden açmak onu başlatır.</string>
+    <string name="holds_ok_accessibility">OK, yeniden açmanız için “Erişilebilirlik” bölümünü açar.</string>
+    <string name="holds_ok_power_setup">OK, Gelişmiş kurulum\'u açar.</string>
+    <string name="holds_home_mended">Lounge yeniden ana ekran</string>
+    <string name="holds_buttons_mended">“Tuş basışları” yeniden çalışıyor</string>
+    <string name="holds_buttons_not_mended">“Tuş basışları” başlamadı. TV ayarlarında “Erişilebilirlik” bölümüne bakın.</string>
+    <string name="holds_home_choose">Orada Lounge\'u ana ekran olarak seçin, sonra Geri tuşuna basın.</string>
+    <string name="holds_home_back_off">Diğer ana ekran yeniden kapalı</string>
+    <string name="holds_home_not_mended">Gelişmiş kurulum Lounge\'u yeniden ana ekran yapamadı. Neyi denediğini kendi sayfası gösterir.</string>
+    <string name="holds_home_back_not_off">Gelişmiş kurulum diğer ana ekranı yeniden kapatamadı.</string>
+</resources>

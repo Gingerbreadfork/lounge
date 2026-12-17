@@ -75,4 +75,48 @@ class PrefsBackupTest {
         assertNull(prefs.all.first().reducedMotion)
         assertEquals("Opera", platform.preferences()["theme"])
     }
+
+    @Test
+    fun what_lounge_holds_on_this_tv_stays_on_this_tv() = runBlocking {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = Prefs(app)
+        val platform = AndroidPlatform(app)
+        prefs.setHomeButton(true)
+        prefs.setHomeButtonSeen()
+        prefs.setRemoteButtonsExpected(true)
+        prefs.noteHolds(isHome = true, powerReady = true)
+        prefs.noteHomesOff(setOf("com.google.android.apps.tv.launcherx"), emptySet())
+        prefs.setRestarting("tv.lounge.launcher/tv.lounge.launcher.RemoteButtonService")
+        val kept = prefs.all.first()
+        assertTrue(kept.homeButton && kept.homeButtonSeen && kept.remoteButtonsExpected)
+        // The first frame is drawn from the shared file alone and never waits on this one.
+        assertEquals(false, prefs.firstFrame.first().homeButton)
+        assertEquals(HoldsExpected(home = true, homesOff = setOf("com.google.android.apps.tv.launcherx"), buttons = true, power = true), prefs.holdsExpected.first())
+
+        // Not in what the phone backs up, and not set by a restore that names them.
+        val exported = platform.preferences()
+        for (name in listOf("home_button", "home_button_seen", "home_button_seen_on", "home_expected", "homes_off_expected", "home_given_back", "power_expected", "remote_buttons_expected", "restarting", "lost_key", "lost_round")) {
+            assertTrue(name, name !in exported)
+        }
+        prefs.setHomeButton(false)
+        platform.restorePreferences(mapOf("home_button" to "true", "home_expected" to "false"))
+        assertEquals(false, prefs.all.first().homeButton)
+        assertEquals(true, prefs.holdsExpected.first().home)
+
+        // Not in the one file Android backs up, which backup_rules.xml names, but where Android backs up nothing.
+        val backedUp = java.io.File(app.filesDir, "datastore/lounge.preferences_pb").takeIf { it.exists() }?.readBytes()?.toString(Charsets.ISO_8859_1).orEmpty()
+        assertTrue(listOf("home_button", "home_expected", "homes_off_expected", "home_given_back", "power_expected", "remote_buttons_expected", "restarting").none { backedUp.contains(it) })
+        assertTrue(java.io.File(app.noBackupFilesDir, "this_tv.preferences_pb").readBytes().toString(Charsets.ISO_8859_1).contains("home_expected"))
+    }
+
+    @Test
+    fun the_home_given_back_and_taken_again_is_noted_again() = runBlocking {
+        val prefs = Prefs(RuntimeEnvironment.getApplication())
+        prefs.noteHolds(isHome = true, powerReady = false)
+        prefs.noteHomesOff(emptySet(), setOf("com.google.android.apps.tv.launcherx"))
+        assertEquals(false, prefs.noteHolds(isHome = true, powerReady = false).home)
+        prefs.noteHomeTaken()
+        assertEquals(true, prefs.noteHolds(isHome = true, powerReady = false).home)
+        assertEquals(false, prefs.holdsExpected.first().givenBack)
+    }
 }

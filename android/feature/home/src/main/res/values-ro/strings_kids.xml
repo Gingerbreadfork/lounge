@@ -55,4 +55,5 @@
         <item quantity="few">Cod greșit. Mai aveți %1$d încercări.</item>
         <item quantity="other">Cod greșit. Mai aveți %1$d de încercări.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge nu este ecranul de pornire al acestui televizor. „Apăsări de butoane” preia butonul Home, așa că o apăsare pe el deschide Lounge, dar ținerea lui apăsată deschide ecranul de pornire al televizorului, care nu face parte din Modul copii. Configurarea avansată poate seta Lounge ca ecran de pornire.</string>
 </resources>

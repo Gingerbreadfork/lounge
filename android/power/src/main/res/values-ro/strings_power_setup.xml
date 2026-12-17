@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Permiteți accesul la notificări</string>
     <string name="power_setup_notifications_detail">Lounge vede ce se redă, îl poate controla și arată ce vă transmit aplicațiile.</string>
     <string name="power_setup_buttons_title">Permiteți aplicației Lounge să vadă apăsările</string>
-    <string name="power_setup_buttons_detail">Un buton de pe telecomandă poate deschide altceva.</string>
+    <string name="power_setup_buttons_detail">Un buton de pe telecomandă poate deschide altceva. Lounge poate modifica și setările securizate ale televizorului, pe care le folosește doar ca să repornească această funcție când o actualizare o oprește.</string>
     <string name="power_setup_usage_title">Permiteți accesul la datele de utilizare</string>
     <string name="power_setup_usage_detail">Aplicațiile dvs. urmează ce deschideți.</string>
     <string name="power_setup_overlay_title">Afișați ferestre peste alte aplicații</string>

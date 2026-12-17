@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Laat een knop op de afstandsbediening een nieuwe taak doen. OK opent Knoppen op de afstandsbediening.</string>
+    <string name="holds_value_changed">Gewijzigd</string>
+    <string name="holds_value_stopped">Gestopt</string>
+    <string name="holds_home_lost">Lounge was het startscherm tot iets dat veranderde, zoals een update.</string>
+    <string name="holds_home_back_on">%1$s staat weer aan, zoals een update kan doen, en kan de Home-knop overnemen.</string>
+    <string name="holds_buttons_stalled">Android geeft Knopdrukken aan als aan, maar heeft het niet gestart, zoals na een update kan gebeuren.</string>
+    <string name="holds_buttons_off">Android heeft Knopdrukken uitgezet, dus de knoppen op de afstandsbediening doen weer hun eigen taak.</string>
+    <string name="holds_power_lost">Geavanceerde configuratie was verbonden en is dat nu niet, en de kindermodus heeft het nodig om andere apps dicht te houden.</string>
+    <string name="holds_ok_power_setup_mends">OK lost het op met Geavanceerde configuratie.</string>
+    <string name="holds_ok_mends">OK zet het weer aan.</string>
+    <string name="holds_ok_shows_how">OK laat zien hoe je het op deze tv oplost.</string>
+    <string name="holds_ok_accessibility_again">OK opent Toegankelijkheid, waar ‘Lounge-afstandsbedieningsknoppen’ uit- en weer aanzetten het start.</string>
+    <string name="holds_ok_accessibility">OK opent Toegankelijkheid om het weer aan te zetten.</string>
+    <string name="holds_ok_power_setup">OK opent Geavanceerde configuratie.</string>
+    <string name="holds_home_mended">Lounge is weer het startscherm</string>
+    <string name="holds_buttons_mended">Knopdrukken werkt weer</string>
+    <string name="holds_buttons_not_mended">Knopdrukken is niet gestart. Kijk onder Toegankelijkheid in de instellingen van de tv.</string>
+    <string name="holds_home_choose">Kies daar Lounge als startscherm en druk dan op Terug.</string>
+    <string name="holds_home_back_off">Het andere startscherm staat weer uit</string>
+    <string name="holds_home_not_mended">Geavanceerde configuratie kon Lounge niet weer het startscherm maken. De eigen pagina laat zien wat het heeft geprobeerd.</string>
+    <string name="holds_home_back_not_off">Geavanceerde configuratie kon het andere startscherm niet weer uitzetten.</string>
+</resources>

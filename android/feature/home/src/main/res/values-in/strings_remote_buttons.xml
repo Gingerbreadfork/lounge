@@ -23,8 +23,7 @@
     <string name="remote_buttons_access_failed">Penyiapan lanjutan tidak dapat mengaktifkannya. Lihat di Aksesibilitas pada setelan TV.</string>
     <string name="remote_buttons_access_off">Tombol kembali ke tugasnya sendiri</string>
     <string name="remote_buttons_access_warning">Android akan memperingatkan bahwa layanan seperti ini dapat melihat yang diketik di keyboard. Peringatan itu muncul untuk semua layanan yang diberi tahu penekanan tombol.</string>
-    <string name="remote_buttons_access_only">Lounge hanya memeriksa apakah tombol yang ditekan adalah tombol yang Anda ubah, dan tidak mencatat apa pun. Di luar halaman ini, Lounge hanya diberi tahu penekanan tombol selama ada tombol yang diubah.</string>
-    <string name="remote_buttons_off_word">Tombol remote yang Anda ubah kembali ke tugas lamanya untuk sementara, karena Android menonaktifkan Penekanan tombol. Izinkan lagi di Setelan, pada Tombol remote.</string>
+    <string name="remote_buttons_access_only">Lounge hanya memeriksa apakah tombol yang ditekan adalah tombol yang Anda ubah, atau Home jika Anda membiarkannya membuka Lounge, dan tidak menyimpan catatan apa pun. Di luar halaman ini, Lounge hanya diberi tahu penekanan selama ada tombol yang diubah atau Home membuka Lounge.</string>
     <string name="remote_buttons_job_about">Pilih yang dibuka tombol ini. Untuk mengubah tombol lain, tekan tombol itu.</string>
     <string name="remote_buttons_job_own">Fungsi aslinya</string>
     <string name="remote_buttons_job_own_about">Lounge tidak mengubah tombol ini</string>
@@ -56,4 +55,16 @@
     <string name="remote_buttons_job_ask_about">Membawa Lounge ke depan dan mendengarkan pertanyaan Anda</string>
     <string name="remote_buttons_job_tell">Beri tahu rumah</string>
     <string name="remote_buttons_job_tell_about">Rumah Anda diberi tahu bahwa tombol ditekan, untuk menyalakan lampu atau menjalankan adegan di sana</string>
+    <string name="remote_buttons_access_hint_again">Tombol remote Lounge ada di akhir daftar. Nonaktifkan lalu aktifkan lagi, kemudian tekan Kembali.</string>
+    <string name="remote_buttons_access_hint_restricted">Tombol remote Lounge ada di akhir daftar. Jika tombol aktifnya berwarna abu-abu, pilih dulu Izinkan setelan terbatas di halaman Lounge pada Aplikasi. Lalu aktifkan dan tekan Kembali.</string>
+    <string name="remote_buttons_home_title">Home membuka Lounge</string>
+    <string name="remote_buttons_home_about">Lounge bukan layar utama TV ini. Penyiapan lanjutan adalah cara untuk menjadikannya layar utama. Jika itu tidak bisa, Penekanan tombol dapat mengambil alih tombol Home, dan menahan Home tetap membuka layar utama bawaan TV.</string>
+    <string name="remote_buttons_home_on_about">Menekan Home membuka Lounge, dan menahannya membuka layar utama bawaan TV. Lounge juga terbuka sekali saat TV dinyalakan dari kondisi mati total, kecuali ada penekanan tombol yang lebih dulu sampai ke Lounge.</string>
+    <string name="remote_buttons_home_is_home">Lounge sekarang layar utama, jadi Home membukanya tanpa ini.</string>
+    <string name="remote_buttons_home_try">Tekan Home di remote sekarang. Jika yang muncul justru layar utama bawaan TV, kembali ke Lounge untuk melihat hasilnya.</string>
+    <string name="remote_buttons_home_works">Home membuka Lounge di TV ini. Tahan untuk layar utama bawaan TV.</string>
+    <string name="remote_buttons_home_off">Home membuka layar utama bawaan TV lagi</string>
+    <string name="remote_buttons_home_needs_access">Ini memerlukan Penekanan tombol, yang diaktifkan oleh baris terakhir di sini.</string>
+    <string name="remote_buttons_home_unseen">Belum ada penekanan Home yang sampai ke Lounge sejak ini diaktifkan atau sejak software TV terakhir diupdate, jadi belum diketahui apakah bisa. Tekan Home untuk mencobanya.</string>
+    <string name="remote_buttons_home_not_reached">Home belum sampai ke Lounge. Jika Anda sudah menekannya dan yang muncul layar utama bawaan TV, TV ini menyimpan tombol Home untuk dirinya sendiri, dan pengaturan ini dapat dinonaktifkan.</string>
 </resources>

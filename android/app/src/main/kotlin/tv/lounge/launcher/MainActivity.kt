@@ -136,6 +136,7 @@ class MainActivity : ComponentActivity() {
     /** Shows the home on [opened] and starts everything that feeds it. */
     private fun showHome(opened: CoreClient, startPrefs: Prefs.UiPrefs) {
         core = opened
+        val app = application as LoungeApplication
         val tier = DeviceTierDetector.detect(this)
         setContent {
             val uiPrefs by prefs.all.collectAsState(initial = startPrefs)
@@ -152,6 +153,7 @@ class MainActivity : ComponentActivity() {
                         LocalUiSounds provides soundsState.value,
                         tv.lounge.feature.home.LocalLargeTiles provides uiPrefs.largeTiles,
                         tv.lounge.feature.home.LocalHolidayMarks provides uiPrefs.holidayMarks,
+                        tv.lounge.feature.home.LocalHoldWatch provides app.holds,
                     ) {
                         HomeScreen(core = core, platform = platform, prefs = prefs, uiPrefs = uiPrefs, power = power, updates = updates, notifications = NotificationFeed)
                     }
@@ -494,6 +496,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var resumedBefore = false
+    private var holdsCheck: kotlinx.coroutines.Job? = null
 
     companion object {
         /** When the current activity instance started; the home screen logs its first composition against it. */
@@ -521,6 +524,9 @@ class MainActivity : ComponentActivity() {
         core.setUtcOffsetMinutes(TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000)
         if (resumedBefore) {
             pushPermissions()
+            // Back from another app, which may have been the TV's own settings, what Lounge holds is checked again.
+            holdsCheck?.cancel()
+            holdsCheck = lifecycleScope.launch { (application as LoungeApplication).holds.checkWhenSettled() }
         }
         resumedBefore = true
         lifecycleScope.launch(Dispatchers.IO) {

@@ -1,8 +1,6 @@
 package tv.lounge.feature.home
 
-import android.content.Intent
 import android.content.res.Resources
-import android.provider.Settings
 import android.view.KeyEvent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -41,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -54,6 +51,13 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.design.sounds
+import tv.lounge.platform.ButtonPressesState
+import tv.lounge.platform.HomeButton
+import tv.lounge.platform.Holds
+import tv.lounge.platform.Lost
+import tv.lounge.platform.Repair
+import tv.lounge.platform.HomeStanding
+import tv.lounge.platform.HomeTrial
 import tv.lounge.platform.RemoteButton
 import tv.lounge.platform.RemoteButtonKeys
 import tv.lounge.platform.RemoteButtons
@@ -211,6 +215,11 @@ fun RemoteButtonsSheet(
     onChange: (RemoteKey) -> Unit,
     /** The person turned the key service off here, so its being off is no news to them. */
     onTurnedOff: () -> Unit,
+    /** Whether the key service takes the Home button and opens Lounge, on a TV where Lounge is not the home screen. */
+    homeButton: Boolean,
+    /** Whether a press of Home has reached Lounge since that was turned on, so it is known to work on this TV. */
+    homeButtonSeen: Boolean,
+    onHomeButton: (Boolean) -> Unit,
     say: (String) -> Unit,
     firstFocus: FocusRequester,
     /** The button whose choices Back just left, to put focus on its row. */
@@ -226,10 +235,41 @@ fun RemoteButtonsSheet(
     // Another app coming up while this waited is how a button the TV keeps to itself shows.
     var wentAway by remember { mutableStateOf(false) }
     var cameBack by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (allowed && !asking) wentAway = true }
+    // Home just given to Lounge, waiting for a press of it to find out whether the TV hands it over.
+    var tryingHome by remember { mutableStateOf(false) }
+    var leftWhileTrying by remember { mutableStateOf(false) }
+    val seenNow = rememberUpdatedState(homeButtonSeen)
+    var isHome by remember { mutableStateOf(isDefaultHome(context)) }
+    // On in Android's settings but not started is told apart from off, as Settings, Access does.
+    var listed by remember { mutableStateOf(buttonPressesListed(context)) }
+    fun endTry(trial: HomeTrial) {
+        if (trial == HomeTrial.Waiting) return
+        tryingHome = false
+        leftWhileTrying = false
+        say(resources.getString(if (trial == HomeTrial.Works) R.string.remote_buttons_home_works else R.string.remote_buttons_home_not_reached))
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+        if (tryingHome) leftWhileTrying = true else if (allowed && !asking) wentAway = true
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         asking = false
+        isHome = isDefaultHome(context).also(RemoteButtonKeys::noteHome)
+        listed = buttonPressesListed(context)
         if (wentAway) cameBack = true
+        // Back in Lounge is where the try is told how it went, once the key service has had a moment to note a press.
+        if (tryingHome && leftWhileTrying) scope.launch {
+            delay(HOME_NOTED_MS)
+            endTry(HomeButton.trial(heard = false, seen = seenNow.value, cameBack = true))
+        }
+    }
+    if (tryingHome) {
+        val heardNow = rememberUpdatedState { endTry(HomeButton.trial(heard = true, seen = seenNow.value, cameBack = false)) }
+        // Only while Lounge is in front, so a press made in another app still opens Lounge.
+        LifecycleResumeEffect(Unit) {
+            val heard = { heardNow.value() }
+            RemoteButtonKeys.listenForHome(heard)
+            onPauseOrDispose { RemoteButtonKeys.stopListeningForHome(heard) }
+        }
     }
     val pressRow = remember { FocusRequester() }
     val rows = remember { HashMap<RemoteKey, FocusRequester>() }
@@ -248,34 +288,60 @@ fun RemoteButtonsSheet(
     }
     if (allowed) HearButtons { key -> onChange(key) }
 
+    LaunchedEffect(allowed) { listed = buttonPressesListed(context) }
+    val watch = LocalHoldWatch.current
+    val state = Holds.buttonPresses(allowed, listed)
+    // Pressed here, the person wants it running whether or not anything needs it now.
+    val restart = Holds.repair(Lost.ButtonsStalled, powerReady, watch?.canWriteSettings == true)
+
     fun allow() {
         if (asking) return
         askedHere = true
+        if (state == ButtonPressesState.Stalled && restart == Repair.OwnSetting && watch != null) {
+            asking = true
+            scope.launch {
+                if (!watch.startButtonPresses()) say(resources.getString(R.string.holds_buttons_not_mended))
+                listed = buttonPressesListed(context)
+                asking = false
+            }
+            return
+        }
         if (powerReady) {
             asking = true
             scope.launch {
                 // The command can run and Android still not start the service, so the service is what says it worked.
                 val on = onAllowWithPower() && withTimeoutOrNull(SERVICE_SETTLE_MS) { RemoteButtonKeys.on.first { it } } != null
                 if (!on) say(resources.getString(R.string.remote_buttons_access_failed))
+                listed = buttonPressesListed(context)
                 asking = false
             }
             return
         }
-        // Opened with nothing under it, so Back from there leads to Lounge and not to an older page of the TV's settings.
-        val screen = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        if (runCatching { screen.resolveActivity(context.packageManager) }.getOrNull() == null) {
+        val noScreen = {
+            asking = false
             say(resources.getString(R.string.remote_buttons_access_no_screen))
             onPowerSetup()
-            return
         }
         asking = true
-        say(resources.getString(R.string.remote_buttons_access_hint))
-        scope.launch {
-            delay(1_500)
-            runCatching { context.startActivity(screen) }.onFailure {
-                asking = false
-                say(resources.getString(R.string.remote_buttons_access_no_screen))
-                onPowerSetup()
+        if (!leaveForAccessibility(context, scope, buttonPressesListed(context), say, noScreen)) noScreen()
+    }
+
+    /** Gives Home to Lounge and asks for a press of it at once, so a TV that keeps Home to itself shows straight away. */
+    fun switchHome() {
+        sounds?.tick()
+        when {
+            homeButton -> {
+                tryingHome = false
+                leftWhileTrying = false
+                onHomeButton(false)
+                say(resources.getString(R.string.remote_buttons_home_off))
+            }
+            !allowed -> say(resources.getString(R.string.remote_buttons_home_needs_access))
+            else -> {
+                onHomeButton(true)
+                tryingHome = true
+                leftWhileTrying = false
+                say(resources.getString(R.string.remote_buttons_home_try))
             }
         }
     }
@@ -329,24 +395,71 @@ fun RemoteButtonsSheet(
                 }
             }
         }
+        // Offered while another home screen answers Home, as the second way after Power Setup.
+        val homeRow = !isHome || homeButton
+        val standing = HomeButton.standing(homeButton, homeButtonSeen, isHome, allowed)
+        if (homeRow) {
+            key("home") {
+                if (allowed || buttons.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Hairline(Modifier.fillMaxWidth())
+                }
+                SheetRow(
+                    icon = SettingsGlyphs.Home,
+                    title = stringResource(R.string.remote_buttons_home_title),
+                    subtitle = stringResource(
+                        when (standing) {
+                            HomeStanding.Off -> R.string.remote_buttons_home_about
+                            HomeStanding.LoungeIsHome -> R.string.remote_buttons_home_is_home
+                            HomeStanding.NeedsService -> R.string.remote_buttons_home_needs_access
+                            HomeStanding.NotSeen -> if (tryingHome) R.string.remote_buttons_home_try else R.string.remote_buttons_home_unseen
+                            HomeStanding.Works -> R.string.remote_buttons_home_on_about
+                        },
+                    ),
+                    subtitleLines = WHOLE,
+                    value = stringResource(if (homeButton) DesignR.string.common_on else DesignR.string.common_off),
+                    accent = if (standing == HomeStanding.Works && allowed) colors.signal else colors.dust,
+                    onClick = ::switchHome,
+                )
+            }
+        }
         key("access") {
-            if (allowed || buttons.isNotEmpty()) {
+            if (!homeRow && (allowed || buttons.isNotEmpty())) {
                 Spacer(Modifier.height(8.dp))
                 Hairline(Modifier.fillMaxWidth())
             }
             SheetRow(
                 icon = LoungeIcons.Show,
                 title = stringResource(R.string.remote_buttons_access),
-                subtitle = stringResource(
-                    when {
-                        allowed -> R.string.remote_buttons_access_on_about
-                        powerReady -> R.string.remote_buttons_access_about_power
-                        else -> R.string.remote_buttons_access_about
+                subtitle = when {
+                    state == ButtonPressesState.Stalled -> stringResource(
+                        R.string.holds_two_sentences,
+                        stringResource(R.string.holds_buttons_stalled),
+                        stringResource(
+                            when (restart) {
+                                Repair.PowerSetup -> R.string.holds_ok_power_setup_mends
+                                Repair.OwnSetting -> R.string.holds_ok_mends
+                                Repair.ByHand -> R.string.holds_ok_accessibility_again
+                            },
+                        ),
+                    )
+                    allowed -> stringResource(R.string.remote_buttons_access_on_about)
+                    powerReady -> stringResource(R.string.remote_buttons_access_about_power)
+                    else -> stringResource(R.string.remote_buttons_access_about)
+                },
+                subtitleLines = WHOLE,
+                value = stringResource(
+                    when (state) {
+                        ButtonPressesState.Running -> DesignR.string.common_on
+                        ButtonPressesState.Stalled -> R.string.holds_value_stopped
+                        ButtonPressesState.Off -> R.string.sheets_not_allowed
                     },
                 ),
-                subtitleLines = WHOLE,
-                value = stringResource(if (allowed) DesignR.string.common_on else R.string.sheets_not_allowed),
-                accent = if (allowed) colors.signal else colors.dust,
+                accent = when (state) {
+                    ButtonPressesState.Running -> colors.signal
+                    ButtonPressesState.Stalled -> colors.ember
+                    ButtonPressesState.Off -> colors.dust
+                },
                 onClick = {
                     sounds?.tick()
                     if (allowed) {
@@ -362,32 +475,14 @@ fun RemoteButtonsSheet(
         }
     }
     // Android's own prompt reads as a warning, so what it means here is said before anyone meets it.
-    if (!allowed) SheetFootnote(stringResource(R.string.remote_buttons_access_warning), stringResource(R.string.remote_buttons_access_only))
+    if (state == ButtonPressesState.Off) SheetFootnote(stringResource(R.string.remote_buttons_access_warning), stringResource(R.string.remote_buttons_access_only))
 }
 
-/** How long Android is given to start the key service, after Lounge comes forward and after it is turned on here. */
-private const val SERVICE_SETTLE_MS = 8_000L
+/** How long Android is given to start the key service after it is turned on here, which a TCL TV takes the longest over. */
+private const val SERVICE_SETTLE_MS = HoldWatch.RESTART_SETTLE_MS
 
-/**
- * Says once that the buttons given new jobs have stopped doing them, the next time Lounge is in
- * front after Android turned the key service off, as it does to an app that is force stopped.
- */
-@Composable
-internal fun ButtonsOffWord(buttons: List<RemoteButton>, expected: Boolean, onTold: () -> Unit, say: (String) -> Unit) {
-    val resources = LocalResources.current
-    val owner = LocalLifecycleOwner.current
-    val scope = rememberCoroutineScope()
-    val now = rememberUpdatedState(Triple(buttons.isNotEmpty() && expected, onTold, say))
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        scope.launch {
-            delay(SERVICE_SETTLE_MS)
-            val (owed, told, speak) = now.value
-            if (!owed || RemoteButtonKeys.on.value || !owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
-            told()
-            speak(resources.getString(R.string.remote_buttons_off_word))
-        }
-    }
-}
+/** How long the key service is given to note a press of Home that brought Lounge back. */
+private const val HOME_NOTED_MS = 600L
 
 /**
  * What one remote button opens: its own job, Lounge's home, one of the TV's inputs or an app.

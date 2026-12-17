@@ -54,4 +54,5 @@
         <item quantity="one">Nem ez a kód. Még egy próbálkozás van.</item>
         <item quantity="other">Nem ez a kód. Még %1$d próbálkozás van.</item>
     </plurals>
+    <string name="kids_lock_home_button">A Lounge nem a tévé kezdőképernyője. A Gombnyomások hozzáférés átveszi a Kezdőlap gombot, így megnyomva a Lounge nyílik meg, de nyomva tartva a tévé saját kezdőképernyője, amely nem része a Gyerekmódnak. A Haladó beállítás kezdőképernyővé teheti a Lounge-ot.</string>
 </resources>

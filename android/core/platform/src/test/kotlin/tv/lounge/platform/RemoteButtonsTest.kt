@@ -77,6 +77,26 @@ class RemoteButtonsTest {
     }
 
     @Test
+    fun home_is_taken_whole_only_while_the_switch_takes_it() {
+        val presses = ButtonPresses()
+        val home = RemoteKey(KeyEvent.KEYCODE_HOME, 102)
+        var asked = 0
+        val takes = { asked++; true }
+        assertEquals(Press.Pressed(home), presses.onHome(home, down = true, downTime = 10, takes = takes))
+        // A held Home repeats on some remotes; the press stays taken and is not asked about again.
+        assertEquals(Press.Taken, presses.onHome(home, down = true, downTime = 10, takes = takes))
+        assertEquals(Press.Released(home), presses.onHome(home, down = false, downTime = 10, takes = takes))
+        assertEquals(1, asked)
+        // Left to the TV, Home goes on whole, and so does a press answered too late.
+        assertEquals(Press.Passed, presses.onHome(home, down = true, downTime = 900) { false })
+        assertEquals(Press.Passed, presses.onHome(home, down = false, downTime = 900) { false })
+        assertEquals(Press.Passed, presses.onHome(home, down = true, downTime = 1_500, late = true) { true })
+        assertEquals(Press.Passed, presses.onHome(home, down = false, downTime = 1_500, late = true) { true })
+        // Home stays out of the buttons that can be given a job.
+        assertEquals(Press.Passed, presses.onKey(home, down = true, downTime = 2_000) { true })
+    }
+
+    @Test
     fun two_buttons_that_share_a_key_code_are_told_apart_by_scan_code() {
         // One remote sends three of its app buttons as the same key code.
         val youtube = RemoteKey(196, 485)
@@ -123,6 +143,12 @@ class RemoteButtonsTest {
         val first: (RemoteKey) -> Unit = {}
         val second: (RemoteKey) -> Unit = {}
         assertNull(RemoteButtonKeys.listener.value)
+        val tryingHome: () -> Unit = {}
+        RemoteButtonKeys.listenForHome(tryingHome)
+        RemoteButtonKeys.stopListeningForHome {}
+        assertEquals(tryingHome, RemoteButtonKeys.homeListener.value)
+        RemoteButtonKeys.stopListeningForHome(tryingHome)
+        assertNull(RemoteButtonKeys.homeListener.value)
         RemoteButtonKeys.listen(first)
         RemoteButtonKeys.listen(second)
         // A screen that has already been replaced does not end the listening of the one that replaced it.

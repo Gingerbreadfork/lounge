@@ -29,7 +29,7 @@
     <string name="power_setup_notifications_detail">Lets Lounge see what is playing, control it, and show what apps want to tell you.</string>
     <!-- Run from Settings, Remote buttons, and listed in what Power Setup has done. -->
     <string name="power_setup_buttons_title">Let Lounge see button presses</string>
-    <string name="power_setup_buttons_detail">Lets a button on the remote open something else.</string>
+    <string name="power_setup_buttons_detail">Lets a button on the remote open something else. Lounge may also change the TV\'s secure settings, which it uses only to start this again when an update stops it.</string>
     <string name="power_setup_usage_title">Allow usage access</string>
     <!-- "Your apps" is the row of apps on the home screen. -->
     <string name="power_setup_usage_detail">Lets Your apps follow what you open.</string>

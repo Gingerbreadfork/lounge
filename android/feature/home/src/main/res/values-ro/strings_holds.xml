@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Un buton al telecomenzii poate primi o funcție nouă. OK deschide Butoanele telecomenzii.</string>
+    <string name="holds_value_changed">Schimbat</string>
+    <string name="holds_value_stopped">Oprit</string>
+    <string name="holds_home_lost">Lounge era ecranul de pornire până când ceva a schimbat asta, de exemplu o actualizare.</string>
+    <string name="holds_home_back_on">%1$s este activat din nou, cum poate face o actualizare, și poate prelua butonul Home.</string>
+    <string name="holds_buttons_stalled">Android arată „Apăsări de butoane” ca activat, dar nu l-a pornit, cum se poate întâmpla după o actualizare.</string>
+    <string name="holds_buttons_off">Android a dezactivat „Apăsări de butoane”, așa că butoanele telecomenzii își fac din nou propriile funcții.</string>
+    <string name="holds_power_lost">Configurarea avansată era conectată și acum nu mai este, iar Modul copii are nevoie de ea ca să țină închise celelalte aplicații.</string>
+    <string name="holds_ok_power_setup_mends">OK rezolvă asta prin Configurarea avansată.</string>
+    <string name="holds_ok_mends">OK îl activează din nou.</string>
+    <string name="holds_ok_shows_how">OK arată cum rezolvați asta pe acest televizor.</string>
+    <string name="holds_ok_accessibility_again">OK deschide Accesibilitate, unde dezactivarea și reactivarea „Butoanele telecomenzii Lounge” îl pornește.</string>
+    <string name="holds_ok_accessibility">OK deschide Accesibilitate ca să îl activați din nou.</string>
+    <string name="holds_ok_power_setup">OK deschide Configurarea avansată.</string>
+    <string name="holds_home_mended">Lounge este din nou ecranul de pornire</string>
+    <string name="holds_buttons_mended">„Apăsări de butoane” funcționează din nou</string>
+    <string name="holds_buttons_not_mended">„Apăsări de butoane” nu a pornit. Căutați la Accesibilitate în setările televizorului.</string>
+    <string name="holds_home_choose">Alegeți acolo Lounge ca ecran de pornire, apoi apăsați Înapoi.</string>
+    <string name="holds_home_back_off">Celălalt ecran de pornire este din nou dezactivat</string>
+    <string name="holds_home_not_mended">Configurarea avansată nu a putut seta din nou Lounge ca ecran de pornire. Pagina ei arată ce a încercat.</string>
+    <string name="holds_home_back_not_off">Configurarea avansată nu a putut dezactiva din nou celălalt ecran de pornire.</string>
+</resources>

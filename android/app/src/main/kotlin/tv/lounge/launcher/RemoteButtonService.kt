@@ -2,8 +2,13 @@ package tv.lounge.launcher
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
@@ -12,10 +17,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.lounge.feature.home.canStartWith
+import tv.lounge.feature.home.firstRunSinceBoot
 import tv.lounge.platform.ButtonPresses
+import tv.lounge.platform.HomeButton
+import tv.lounge.platform.HomeJob
+import tv.lounge.platform.HomePresses
+import tv.lounge.platform.Holds
 import tv.lounge.platform.Press
 import tv.lounge.platform.RemoteButton
 import tv.lounge.platform.RemoteButtonKeys
@@ -23,43 +37,97 @@ import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.RemoteKey
 
 /**
- * Lets a remote button open something other than what it was made for. Android hands this
- * service each key before the app in front, and only while the person allows it under
- * Accessibility. It asks for no events and reads nothing that is on the screen.
+ * Lets a remote button open something other than what it was made for, and the Home button open
+ * Lounge on a TV where it cannot be the home screen. Android hands this service each key before
+ * the app in front, and only while the person allows it under Accessibility. It asks for no
+ * events and reads nothing that is on the screen.
  */
 class RemoteButtonService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val presses = ButtonPresses()
+    private val handler = Handler(Looper.getMainLooper())
+    private val homePresses = HomePresses(
+        HomeButton.HOLD_MS,
+        later = { delayMs, block ->
+            val run = Runnable(block)
+            handler.postDelayed(run, delayMs)
+            ({ handler.removeCallbacks(run) })
+        },
+        act = { job ->
+            when (job) {
+                HomeJob.Lounge -> openHome()
+                HomeJob.TvHome -> openTvHome()
+                HomeJob.Heard -> RemoteButtonKeys.homeListener.value?.invoke()
+            }
+        },
+    )
     private var buttons: List<RemoteButton> = emptyList()
+    private var homeSwitch = false
     private var filtering = false
     private var watching: Job? = null
+    /** Whether any key has reached the service since Android started it, which stops it opening Lounge at the start. */
+    @Volatile private var keyArrived = false
 
     override fun onServiceConnected() {
         val app = application as LoungeApplication
+        val startedAfterBoot = SystemClock.elapsedRealtime()
+        Log.i(TAG, "key service started ${startedAfterBoot / 1000} s after the TV was switched on")
         filtering = false
+        keyArrived = false
         watching?.cancel()
         watching = scope.launch {
-            combine(app.prefs.remoteButtons, RemoteButtonKeys.listener) { kept, listener -> kept to (listener != null) }.collect { (kept, listening) ->
+            val asked = combine(app.prefs.remoteButtons, app.prefs.homeButton, RemoteButtonKeys.listener, RemoteButtonKeys.homeListener) { kept, home, listener, homeListener ->
                 buttons = kept
-                filterKeys(kept.isNotEmpty() || listening)
+                homeSwitch = home
+                Triple(kept.isNotEmpty(), listener != null || homeListener != null, home)
             }
+            // Follows whether Lounge works, so a held-back start recovered in place takes Home again.
+            combine(asked, RemoteButtonKeys.loungeIsHome, app.working) { (changed, listening, home), isHome, working ->
+                // Home is asked for only while another home screen is known to answer it.
+                HomeButton.wantsKeys(changed, listening, home, isHome, working)
+            }.collect(::filterKeys)
         }
         scope.launch { app.prefs.setRemoteButtonsExpected(true) }
+        scope.launch {
+            if (RemoteButtonKeys.loungeIsHome.value == null) RemoteButtonKeys.noteHome(withContext(Dispatchers.IO) { isHome() })
+        }
         RemoteButtonKeys.serviceOn(::disableSelf)
+        scope.launch { openAtStart(app, startedAfterBoot) }
     }
 
-    /** Asks Android for the keys only while a button has a new job or a screen is asking which one is meant. */
+    /**
+     * Opens Lounge once as the TV starts, where Home is known to reach it, so the TV does not sit on
+     * its own home screen. A Lounge held back after crashing at every start, or whose core did not
+     * open in time, is left closed, and so is one the person has already pressed a key since.
+     */
+    private suspend fun openAtStart(app: LoungeApplication, startedAfterBoot: Long) {
+        if (!app.prefs.homeButton.first() || !app.prefs.homeButtonSeen.first()) return
+        if (!firstRunSinceBoot(OPENED_AT_START, HomeButton.START_WINDOW_MS)) return
+        // The TV's own home comes up as it starts, so Lounge goes over it a moment later.
+        delay(OPEN_AT_START_AFTER_MS)
+        withTimeoutOrNull(CORE_AT_START_MS) { while (!app.coreSettled) delay(100) } ?: return
+        if (app.coreOrNull == null) return
+        val isHome = withContext(Dispatchers.IO) { isHome() }
+        RemoteButtonKeys.noteHome(isHome)
+        if (HomeButton.opensAtStart(HomeButton.takes(homeSwitch, working()) { isHome }, startedAfterBoot, keyArrived)) openHome()
+    }
+
+    /** Asks Android for the keys only while a button or Home has a new job or a screen is asking which one is meant. */
     private fun filterKeys(on: Boolean) {
         if (on == filtering) return
+        if (!on) homePresses.stop()
         val info = serviceInfo ?: return
         info.flags = if (on) info.flags or AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS else info.flags and AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS.inv()
         serviceInfo = info
         filtering = on
+        RemoteButtonKeys.serviceFiltering(on)
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
-        val listener = RemoteButtonKeys.listener.value
+        keyArrived = true
         val late = SystemClock.uptimeMillis() - event.eventTime > ButtonPresses.IN_TIME_MS
+        if (event.keyCode == KeyEvent.KEYCODE_HOME) return onHome(event, late)
+        val listener = RemoteButtonKeys.listener.value
         val press = presses.onKey(RemoteKey(event.keyCode, event.scanCode), event.action == KeyEvent.ACTION_DOWN, event.downTime, late) { key ->
             listener != null || jobOf(key) != null
         }
@@ -79,6 +147,54 @@ class RemoteButtonService : AccessibilityService() {
         }
     }
 
+    /**
+     * Home opens Lounge as it comes up, and held for [HomeButton.HOLD_MS] it opens the TV's own
+     * home screen instead, so the TV's home and its settings stay within reach. A screen finding
+     * out whether the TV hands Home over is told instead. Which home answers Home is taken as last
+     * read, so nothing is looked up while the key waits.
+     */
+    private fun onHome(event: KeyEvent, late: Boolean): Boolean {
+        val listening = RemoteButtonKeys.homeListener.value != null
+        val press = presses.onHome(RemoteKey(event.keyCode, event.scanCode), event.action == KeyEvent.ACTION_DOWN, event.downTime, late) {
+            listening || HomeButton.takes(homeSwitch, working()) { RemoteButtonKeys.loungeIsHome.value != false }
+        }
+        val heldMs = event.eventTime - event.downTime
+        when (press) {
+            Press.Passed -> {
+                // Home left to the TV with the switch on: the home may have changed since it was last read.
+                if (homeSwitch && event.action == KeyEvent.ACTION_DOWN) scope.launch { RemoteButtonKeys.noteHome(withContext(Dispatchers.IO) { isHome() }) }
+                return false
+            }
+            Press.Taken -> Unit
+            is Press.Pressed -> {
+                if (homeSwitch) scope.launch { (application as LoungeApplication).prefs.setHomeButtonSeen() }
+                homePresses.pressed(SystemClock.uptimeMillis() - event.downTime, listening)
+            }
+            is Press.Released -> homePresses.released(heldMs, listening)
+        }
+        return true
+    }
+
+    /** Whether Lounge started as it should: not held back after crashing at every start, and with its core open. */
+    private fun working(): Boolean = (application as LoungeApplication).working.value
+
+    /** Whether Android picks Lounge for Home. Reads the package list, so it is never asked while a key waits. */
+    private fun isHome(): Boolean {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        return runCatching { packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == packageName }.getOrDefault(false)
+    }
+
+    private fun openHome() {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { startActivity(home) }.onFailure { Log.w(TAG, "a button did not open the home", it) }
+    }
+
+    /** The home screen Android picks for Home, which is the TV's own while Lounge is not the home. */
+    private fun openTvHome() {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { startActivity(home) }.onFailure { Log.w(TAG, "a held Home did not open the TV's home", it) }
+    }
+
     /** What [key] opens now, or null for a button left alone and for one whose app or input the TV no longer has. */
     private fun jobOf(key: RemoteKey): RemoteButton? {
         val button = RemoteButtons.find(buttons, key) ?: return null
@@ -91,8 +207,7 @@ class RemoteButtonService : AccessibilityService() {
 
     private fun open(button: RemoteButton) {
         if (button.action == RemoteButtons.HOME) {
-            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { startActivity(home) }.onFailure { Log.w(TAG, "a button did not open the home", it) }
+            openHome()
             return
         }
         if (button.action == RemoteButtons.ASK) {
@@ -117,18 +232,33 @@ class RemoteButtonService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         watching?.cancel()
+        homePresses.stop()
         RemoteButtonKeys.serviceOn(null)
+        // Turned off by the person, here or in Lounge, the service has already left Android's
+        // list. Android dropping it, as for an app force stopped, ends the process instead.
+        val list = runCatching { Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) }.getOrNull()
+        val me = ComponentName(this, RemoteButtonService::class.java)
+        // Lounge taking it out of the list to start it again is not the person turning it off.
+        if (!RemoteButtonKeys.restarting && !Holds.listed(list, me.flattenToString()) && !Holds.listed(list, me.flattenToShortString())) {
+            (application as LoungeApplication).buttonsTurnedOff()
+        }
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         RemoteButtonKeys.serviceOn(null)
+        homePresses.stop()
         scope.cancel()
         super.onDestroy()
     }
 
     private companion object {
         const val TAG = "Lounge"
+        /** The name the start Lounge was last opened at is kept under. */
+        const val OPENED_AT_START = "home_button"
+        const val OPEN_AT_START_AFTER_MS = 1_500L
+        /** How long the core is waited for before opening Lounge at the start is given up. */
+        const val CORE_AT_START_MS = 5_000L
     }
 }
 

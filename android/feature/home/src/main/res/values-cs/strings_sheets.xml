@@ -235,4 +235,6 @@
     <string name="sheets_sounds_subtitle">Jemná cvaknutí při pohybu a otevírání</string>
     <string name="sheets_updates_subtitle">Nové verze aplikace Lounge a zda je hledat</string>
     <string name="sheets_setup_again_subtitle">Kroky z prvního spuštění aplikace Lounge</string>
+    <string name="sheets_home_button_title">Nebo ať Domů otevře Lounge</string>
+    <string name="sheets_home_button_about">Kde nejde nic z toho, mohou Stisky tlačítek převzít tlačítko Domů a otevřít Lounge. Lounge se pak otevře, ale domovskou obrazovkou se nestane. Přepínač je v části Tlačítka ovladače.</string>
 </resources>

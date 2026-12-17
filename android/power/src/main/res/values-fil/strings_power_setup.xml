@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Payagan ang access sa notification</string>
     <string name="power_setup_notifications_detail">Hinahayaan ang Lounge na makita at kontrolin ang nagpe-play, at ipakita ang gustong sabihin sa iyo ng mga app.</string>
     <string name="power_setup_buttons_title">Hayaang makita ng Lounge ang mga pindot ng button</string>
-    <string name="power_setup_buttons_detail">Hinahayaan ang isang button sa remote na magbukas ng iba.</string>
+    <string name="power_setup_buttons_detail">Hinahayaan ang isang button sa remote na magbukas ng iba. Puwede ring baguhin ng Lounge ang mga secure na setting ng TV, na ginagamit lang nito para simulan ulit ito kapag pinahinto ng update.</string>
     <string name="power_setup_usage_title">Payagan ang access sa paggamit</string>
     <string name="power_setup_usage_detail">Hinahayaan ang Iyong mga app na sundan ang binubuksan mo.</string>
     <string name="power_setup_overlay_title">Mga pop-up sa ibabaw ng ibang app</string>

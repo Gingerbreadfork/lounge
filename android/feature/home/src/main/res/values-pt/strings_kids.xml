@@ -55,4 +55,5 @@
         <item quantity="many">Não é o código. Mais %1$d tentativas.</item>
         <item quantity="other">Não é o código. Mais %1$d tentativas.</item>
     </plurals>
+    <string name="kids_lock_home_button">O Lounge não é a tela inicial desta TV. Pressionamentos de botões assume o botão Início, então pressioná-lo abre o Lounge, mas segurar Início abre a tela inicial da própria TV, que não faz parte do modo infantil. A Configuração avançada pode tornar o Lounge a tela inicial.</string>
 </resources>

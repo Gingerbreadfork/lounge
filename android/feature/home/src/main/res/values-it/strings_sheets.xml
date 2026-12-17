@@ -225,4 +225,6 @@
     <string name="sheets_sounds_subtitle">I piccoli clic mentre ti sposti e apri</string>
     <string name="sheets_updates_subtitle">Nuove versioni di Lounge e se cercarle</string>
     <string name="sheets_setup_again_subtitle">I passi della prima apertura di Lounge</string>
+    <string name="sheets_home_button_title">Oppure lascia che Home apra Lounge</string>
+    <string name="sheets_home_button_about">Dove nessuno di questi si può usare, Pressione dei tasti può prendere il tasto Home e aprire Lounge. Lounge viene aperto, non reso la schermata Home. L\'interruttore è in Tasti del telecomando.</string>
 </resources>

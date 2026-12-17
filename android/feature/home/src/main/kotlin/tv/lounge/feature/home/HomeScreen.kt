@@ -323,7 +323,7 @@ fun HomeScreen(
     HoldHint(state, uiPrefs, snapshot.rows, prefs, hintedRow)
     StartsWith(uiPrefs, snapshot, overlayOpen = { state.overlay != Overlay.None }, perform = { action, title -> perform(action, title) })
     SideEffect { holdTimeMs = uiPrefs.holdTime.ms }
-    WordsOnComingForward(uiPrefs, prefs) { say(it) }
+    WordsOnComingForward { say(it) }
 
     // The top bar names a Bluetooth device while the sound goes to it and not into the room.
     val sound = rememberSoundOutput()
@@ -482,6 +482,11 @@ fun HomeScreen(
             openOverlay(Overlay.AllApps)
             return
         }
+        // The notice that something was lost opens the page that puts it right.
+        if (tile.action == "control:access") {
+            openOverlay(Overlay.SettingsPage(SettingsSection.Access))
+            return
+        }
         // So does a suggested plugin: its page is where it is turned on and set up.
         if (tile.action.startsWith("control:plugin:")) {
             openOverlay(Overlay.PluginDetail(tile.action.removePrefix("control:plugin:")))
@@ -508,6 +513,7 @@ fun HomeScreen(
                 UiCommand.OpenTvControls -> openOverlay(Overlay.TvControls)
                 // From the phone: only while Lounge is in front with nothing open, or the screen would wait behind another app.
                 UiCommand.OpenAllApps -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.AllApps) }
+                UiCommand.OpenAccess -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.SettingsPage(SettingsSection.Access)) }
                 is UiCommand.OpenPlugin -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.PluginDetail(cmd.id)) }
                 // A plugin's own screens open over the home, or over the sheet a press was made in.
                 is UiCommand.OpenPluginSheet -> if (state.overlay != Overlay.Onboarding && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
@@ -1463,10 +1469,8 @@ private fun StartsWith(uiPrefs: Prefs.UiPrefs, snapshot: HomeSnapshot, overlayOp
 
 /** What Lounge has to say of the remote the next time it comes to the front. */
 @Composable
-private fun WordsOnComingForward(uiPrefs: Prefs.UiPrefs, prefs: Prefs, say: (String) -> Unit) {
-    val scope = rememberCoroutineScope()
+private fun WordsOnComingForward(say: (String) -> Unit) {
     LowBatteryWord(say)
-    ButtonsOffWord(uiPrefs.remoteButtons, uiPrefs.remoteButtonsExpected, onTold = { scope.launch { prefs.setRemoteButtonsExpected(false) } }, say = say)
 }
 
 /**
@@ -1753,6 +1757,9 @@ private fun SheetContent(
                 onPowerSetup = { open(Overlay.PowerSetup) },
                 onChange = { button -> open(Overlay.RemoteButtonJob(button)) },
                 onTurnedOff = { scope.launch { prefs.setRemoteButtonsExpected(false) } },
+                homeButton = uiPrefs.homeButton,
+                homeButtonSeen = uiPrefs.homeButtonSeen,
+                onHomeButton = { on -> scope.launch { prefs.setHomeButton(on) } },
                 say = say,
                 firstFocus = first,
                 returnTo = (cameFrom as? Overlay.RemoteButtonJob)?.button,
@@ -1853,6 +1860,7 @@ private fun SheetContent(
             core = core,
             power = power,
             held = uiPrefs.kidsHeld,
+            homeButtonWorks = uiPrefs.homeButton && uiPrefs.homeButtonSeen,
             apps = core.snapshots.collectAsStateWithLifecycle().value.allApps,
             onApps = { open(Overlay.KidsApps) },
             onCode = { open(Overlay.KidsCode(setting = true)) },
@@ -1886,7 +1894,7 @@ private fun SheetContent(
             onHomeChanged = onHomeChanged,
             firstFocus = first,
         )
-        Overlay.PowerSetup -> PowerSetupSheet(power = power, onHomeRoleChanged = onHomeChanged, say = say, firstFocus = first)
+        Overlay.PowerSetup -> PowerSetupSheet(power = power, onHomeRoleChanged = onHomeChanged, onForgotten = { scope.launch { prefs.forgetPowerExpected() } }, say = say, firstFocus = first)
         Overlay.TvControls -> TvControlsSheet(
             power = power,
             deviceName = android.os.Build.MODEL,
@@ -2091,6 +2099,7 @@ private fun SheetContent(
             firstFocus = first,
         )
         Overlay.HomeRole -> {
+            val holds = LocalHoldWatch.current
             val takeHome by produceState(emptyList<tv.lounge.power.PowerAction>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.takeHome() } }
             val homesOff by produceState(emptyList<String>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.homesOff().map { it.label } } }
             HomeRoleSheet(
@@ -2105,9 +2114,12 @@ private fun SheetContent(
                             .onSuccess { if (!isDefaultHome(context)) say(context.getString(HOME_NOT_TAKEN)) }
                             .onFailure { say((it as? tv.lounge.power.PrivilegedException)?.message ?: context.getString(HOME_NOT_TAKEN)) }
                         onHomeChanged()
+                        holds?.check()
                     }
                 },
                 onPowerSetup = { open(Overlay.PowerSetup) },
+                homeButton = uiPrefs.homeButton,
+                onHomeButton = { open(Overlay.RemoteButtons) },
                 onRecheck = onHomeChanged,
                 firstFocus = first,
             )

@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">Configurazione avanzata non è riuscita ad attivarlo. Guarda in Accessibilità, nelle impostazioni della TV.</string>
     <string name="remote_buttons_access_off">I tasti tornano al loro compito</string>
     <string name="remote_buttons_access_warning">Android avviserà che un servizio come questo potrebbe vedere ciò che viene digitato su una tastiera. Lo dice di ogni servizio informato dei tasti premuti.</string>
-    <string name="remote_buttons_access_only">Lounge controlla solo se il tasto premuto è uno di quelli che hai modificato e non ne tiene traccia. Fuori da questa pagina viene informato dei tasti premuti solo finché un tasto è modificato.</string>
-    <string name="remote_buttons_off_word">Per ora i tuoi tasti modificati fanno il loro vecchio compito, perché Android ha disattivato Pressione dei tasti. Consentilo di nuovo in Impostazioni, in Tasti del telecomando.</string>
+    <string name="remote_buttons_access_only">Lounge controlla solo se il tasto premuto è uno di quelli che hai modificato, o Home se gli hai lasciato aprire Lounge, e non ne tiene traccia. Fuori da questa pagina viene informato delle pressioni solo mentre c\'è un tasto modificato o Home apre Lounge.</string>
     <string name="remote_buttons_job_about">Scegli cosa apre questo tasto. Per modificare un altro tasto, premilo.</string>
     <string name="remote_buttons_job_own">Ciò per cui è stato fatto</string>
     <string name="remote_buttons_job_own_about">Lounge lascia stare questo tasto</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Porta Lounge in primo piano e ascolta la tua domanda</string>
     <string name="remote_buttons_job_tell">Avvisa la casa</string>
     <string name="remote_buttons_job_tell_about">La tua casa viene avvisata che il tasto è stato premuto, per accendere una lampada o avviare una scena</string>
+    <string name="remote_buttons_access_hint_again">\"Tasti del telecomando di Lounge\" è in fondo all\'elenco. Disattivalo e riattivalo, poi premi Indietro.</string>
+    <string name="remote_buttons_access_hint_restricted">\"Tasti del telecomando di Lounge\" è in fondo all\'elenco. Se il suo interruttore è grigio, scegli prima Consenti impostazioni con limitazioni nella pagina di Lounge in App. Poi attivalo e premi Indietro.</string>
+    <string name="remote_buttons_home_title">Home apre Lounge</string>
+    <string name="remote_buttons_home_about">Lounge non è la schermata Home di questa TV. Configurazione avanzata è il modo per renderla tale. Dove non si può, Pressione dei tasti può prendere il tasto Home, e tenendo premuto Home si apre comunque la schermata Home della TV.</string>
+    <string name="remote_buttons_home_on_about">Premere Home apre Lounge, e tenerlo premuto apre la schermata Home della TV. Lounge si apre anche una volta quando la TV si avvia da completamente spenta, a meno che prima non arrivi a Lounge la pressione di un tasto.</string>
+    <string name="remote_buttons_home_is_home">Lounge ora è la schermata Home, quindi Home lo apre anche senza questo.</string>
+    <string name="remote_buttons_home_try">Premi ora Home sul telecomando. Se invece compare la schermata Home della TV, torna in Lounge per vedere com\'è andata.</string>
+    <string name="remote_buttons_home_works">Su questa TV Home apre Lounge. Tienilo premuto per la schermata Home della TV.</string>
+    <string name="remote_buttons_home_off">Home apre di nuovo la schermata Home della TV</string>
+    <string name="remote_buttons_home_needs_access">Serve Pressione dei tasti, che si attiva nell\'ultima riga qui.</string>
+    <string name="remote_buttons_home_unseen">Nessuna pressione di Home ha raggiunto Lounge da quando hai attivato questa opzione o dall\'ultimo aggiornamento del software della TV, quindi non si sa se può. Premi Home per provare.</string>
+    <string name="remote_buttons_home_not_reached">Home non ha ancora raggiunto Lounge. Se l\'hai premuto ed è comparsa la schermata Home della TV, questa TV tiene il tasto Home per sé, e puoi disattivare questo interruttore.</string>
 </resources>

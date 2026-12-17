@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Permite que um botão do comando faça uma função nova. OK abre Botões do comando.</string>
+    <string name="holds_value_changed">Alterado</string>
+    <string name="holds_value_stopped">Parado</string>
+    <string name="holds_home_lost">O Lounge era o ecrã principal até algo o alterar, como uma atualização.</string>
+    <string name="holds_home_back_on">%1$s está novamente ativado, como uma atualização pode fazer, e pode ficar com o botão Início.</string>
+    <string name="holds_buttons_stalled">O Android indica Pressões de botões como ativado, mas não o iniciou, como pode acontecer após uma atualização.</string>
+    <string name="holds_buttons_off">O Android desativou Pressões de botões, pelo que os botões do comando voltam à sua própria função.</string>
+    <string name="holds_power_lost">A Configuração avançada estava ligada e agora não está, e o modo infantil precisa dela para manter as outras aplicações fechadas.</string>
+    <string name="holds_ok_power_setup_mends">OK corrige isto com a Configuração avançada.</string>
+    <string name="holds_ok_mends">OK volta a ativá-lo.</string>
+    <string name="holds_ok_shows_how">OK mostra como corrigir isto nesta TV.</string>
+    <string name="holds_ok_accessibility_again">OK abre Acessibilidade, onde desativar e voltar a ativar “Botões do comando do Lounge” o inicia.</string>
+    <string name="holds_ok_accessibility">OK abre Acessibilidade para voltar a ativá-lo.</string>
+    <string name="holds_ok_power_setup">OK abre a Configuração avançada.</string>
+    <string name="holds_home_mended">O Lounge voltou a ser o ecrã principal</string>
+    <string name="holds_buttons_mended">Pressões de botões voltou a funcionar</string>
+    <string name="holds_buttons_not_mended">Pressões de botões não iniciou. Procure em Acessibilidade, nas definições da TV.</string>
+    <string name="holds_home_choose">Escolha aí o Lounge como ecrã principal e prima Voltar.</string>
+    <string name="holds_home_back_off">O outro ecrã principal está novamente desativado</string>
+    <string name="holds_home_not_mended">A Configuração avançada não conseguiu voltar a tornar o Lounge o ecrã principal. A página dela mostra o que tentou.</string>
+    <string name="holds_home_back_not_off">A Configuração avançada não conseguiu voltar a desativar o outro ecrã principal.</string>
+</resources>

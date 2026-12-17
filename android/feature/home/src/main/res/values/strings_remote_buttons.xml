@@ -42,9 +42,32 @@
     <string name="remote_buttons_access_off">Buttons do their own jobs again</string>
     <!-- Two lines at the foot of the sheet while the access is off. Android shows a prompt of its own before turning it on, which reads as a warning. -->
     <string name="remote_buttons_access_warning">Android will warn that a service like this could see what is typed on a keyboard. It says so of any service that is told of key presses.</string>
-    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, and keeps no record of any. Away from this page it is told of presses only while a button is changed.</string>
-    <!-- Said once when Lounge comes to the front and finds that Android has turned the access off, as it does when an app is force stopped. "Button presses" is the row's name. -->
-    <string name="remote_buttons_off_word">Your changed remote buttons do their old jobs for now, because Android turned Button presses off. Allow it again in Settings, under Remote buttons.</string>
+    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, or Home where you let it open Lounge, and keeps no record of any. Away from this page it is told of presses only while a button is changed or Home opens Lounge.</string>
+    <!-- Said just before Android's Accessibility page opens, when Button presses is on there but Android has not started it. -->
+    <string name="remote_buttons_access_hint_again">Lounge remote buttons is at the end of the list. Turn it off and on again, then press Back.</string>
+    <!-- The same as remote_buttons_access_hint, on Android 13 and later, where Android greys out the switch of an app installed from a file until "Allow restricted settings" is chosen on the app's page. Write that choice and "Apps" as the TV's own settings name them. -->
+    <string name="remote_buttons_access_hint_restricted">Lounge remote buttons is at the end of the list. If its switch is greyed out, first choose Allow restricted settings on Lounge\'s page under Apps. Then turn it on and press Back.</string>
+
+    <!-- A switch in the sheet, shown while Lounge is not the TV's home screen. Home is the Home button on the remote. -->
+    <string name="remote_buttons_home_title">Home opens Lounge</string>
+    <!-- Under it while it is off. Power Setup is the better way, and this the second choice. -->
+    <string name="remote_buttons_home_about">Lounge isn\'t this TV\'s home screen. Power Setup is the way to make it one. Where that can\'t be done, Button presses can take the Home button instead, and holding Home still opens the TV\'s own home screen.</string>
+    <!-- Under it while it is on. -->
+    <string name="remote_buttons_home_on_about">A press of Home opens Lounge, and holding it opens the TV\'s own home screen. Lounge also opens once after the TV starts from fully off, unless a key reaches Lounge first.</string>
+    <!-- Under it once Lounge has become the home screen with the switch still on. -->
+    <string name="remote_buttons_home_is_home">Lounge is the home screen now, so Home opens it without this.</string>
+    <!-- Said as it is turned on, and under it until Home is pressed. -->
+    <string name="remote_buttons_home_try">Press Home on the remote now. If the TV\'s own home screen comes up instead, come back to Lounge to see how it went.</string>
+    <!-- Said when Home was pressed and reached Lounge. -->
+    <string name="remote_buttons_home_works">Home opens Lounge on this TV. Hold it for the TV\'s own home screen.</string>
+    <!-- Under the switch while it is on and no press of Home has reached Lounge since it was turned on or since the TV's software was updated. -->
+    <string name="remote_buttons_home_unseen">No press of Home has reached Lounge since this was turned on or the TV\'s software was last updated, so it isn\'t known whether one can. Press Home to try it.</string>
+    <!-- Said on coming back to Lounge after it was left while it waited for a press of Home that never reached it. -->
+    <string name="remote_buttons_home_not_reached">Home hasn\'t reached Lounge yet. If you pressed it and the TV\'s own home screen came up, this TV keeps the Home button to itself, and this switch can be turned off.</string>
+    <!-- Said when it is turned off. -->
+    <string name="remote_buttons_home_off">Home opens the TV\'s own home screen again</string>
+    <!-- Said when it is pressed while Button presses, the sheet's last row, is off. -->
+    <string name="remote_buttons_home_needs_access">This needs Button presses, which the last row here turns on.</string>
 
     <!-- Under the heading of the list that chooses what one button opens. The heading is the button's name. -->
     <string name="remote_buttons_job_about">Choose what this button opens. To change another button, press it.</string>

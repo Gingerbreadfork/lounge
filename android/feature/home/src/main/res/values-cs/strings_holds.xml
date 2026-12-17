@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Tlačítko ovladače pak může dělat nový úkol. OK otevře Tlačítka ovladače.</string>
+    <string name="holds_value_changed">Změněno</string>
+    <string name="holds_value_stopped">Zastaveno</string>
+    <string name="holds_home_lost">Lounge byl domovskou obrazovkou, dokud to něco nezměnilo, třeba aktualizace.</string>
+    <string name="holds_home_back_on">%1$s je znovu zapnutá, jak to umí udělat aktualizace, a může převzít tlačítko Domů.</string>
+    <string name="holds_buttons_stalled">Android uvádí Stisky tlačítek jako zapnuté, ale nespustil je, jak se může stát po aktualizaci.</string>
+    <string name="holds_buttons_off">Android vypnul Stisky tlačítek, takže tlačítka ovladače zase dělají své vlastní úkoly.</string>
+    <string name="holds_power_lost">Pokročilé nastavení bylo připojené a teď není, a dětský režim ho potřebuje, aby držel ostatní aplikace zavřené.</string>
+    <string name="holds_ok_power_setup_mends">OK to napraví pomocí Pokročilého nastavení.</string>
+    <string name="holds_ok_mends">OK je znovu zapne.</string>
+    <string name="holds_ok_shows_how">OK ukáže, jak to na této televizi napravit.</string>
+    <string name="holds_ok_accessibility_again">OK otevře Přístupnost, kde je spustíte tím, že Tlačítka ovladače Lounge vypnete a znovu zapnete.</string>
+    <string name="holds_ok_accessibility">OK otevře Přístupnost, kde je znovu zapnete.</string>
+    <string name="holds_ok_power_setup">OK otevře Pokročilé nastavení.</string>
+    <string name="holds_home_mended">Lounge je zase domovskou obrazovkou</string>
+    <string name="holds_buttons_mended">Stisky tlačítek zase fungují</string>
+    <string name="holds_buttons_not_mended">Stisky tlačítek se nespustily. Podívejte se do části Přístupnost v nastavení televize.</string>
+    <string name="holds_home_choose">Vyberte tam Lounge jako domovskou obrazovku a stiskněte Zpět.</string>
+    <string name="holds_home_back_off">Druhá domovská obrazovka je zase vypnutá</string>
+    <string name="holds_home_not_mended">Pokročilé nastavení nedokázalo z aplikace Lounge znovu udělat domovskou obrazovku. Co zkusilo, ukazuje jeho vlastní stránka.</string>
+    <string name="holds_home_back_not_off">Pokročilé nastavení nedokázalo druhou domovskou obrazovku znovu vypnout.</string>
+</resources>

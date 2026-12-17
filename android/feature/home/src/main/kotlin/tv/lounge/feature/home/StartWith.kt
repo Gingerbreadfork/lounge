@@ -49,15 +49,16 @@ internal fun Context.starts(): Flow<Unit> = callbackFlow {
 }
 
 /**
- * Whether the TV has just been switched on and this is the first time since that it is asked.
- * Lounge first opened long after, by the Home button, is not a start. A TV that keeps no count says no.
+ * Whether the TV was switched on less than [withinMs] ago and this is the first time since that
+ * [asker] asks. Lounge first opened long after, by the Home button, is not a start. A TV that
+ * keeps no count says no.
  */
-private fun Context.firstRunSinceBoot(): Boolean {
+fun Context.firstRunSinceBoot(asker: String = "start_with", withinMs: Long = JUST_SWITCHED_ON_MS): Boolean {
     val boots = runCatching { Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT) }.getOrNull() ?: return false
-    val seen = getSharedPreferences("start_with", Context.MODE_PRIVATE)
+    val seen = getSharedPreferences(asker, Context.MODE_PRIVATE)
     if (seen.getInt("boot", -1) == boots) return false
     seen.edit().putInt("boot", boots).apply()
-    return SystemClock.elapsedRealtime() < JUST_SWITCHED_ON_MS
+    return SystemClock.elapsedRealtime() < withinMs
 }
 
 /** How long after switching on the TV still counts as starting. */

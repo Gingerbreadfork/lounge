@@ -24,8 +24,7 @@
     <string name="remote_buttons_access_failed">Geavanceerde configuratie kon dit niet aanzetten. Kijk onder Toegankelijkheid in de instellingen van de tv.</string>
     <string name="remote_buttons_access_off">Knoppen doen weer hun eigen taak</string>
     <string name="remote_buttons_access_warning">Android waarschuwt dat zo’n service kan zien wat er op een toetsenbord wordt getypt. Dat zegt het over elke service die te horen krijgt welke toetsen worden ingedrukt.</string>
-    <string name="remote_buttons_access_only">Lounge kijkt alleen of een ingedrukte knop er een is die je hebt gewijzigd en houdt er niets van bij. Buiten deze pagina krijgt het alleen knopdrukken te horen zolang er een knop gewijzigd is.</string>
-    <string name="remote_buttons_off_word">Je gewijzigde knoppen doen voorlopig hun oude taak, omdat Android Knopdrukken heeft uitgezet. Sta het weer toe in Instellingen, onder Knoppen op de afstandsbediening.</string>
+    <string name="remote_buttons_access_only">Lounge controleert alleen of een ingedrukte knop er een is die je hebt gewijzigd, of Home als je die Lounge laat openen, en houdt van geen enkele iets bij. Buiten deze pagina krijgt het alleen van knopdrukken te horen zolang er een knop is gewijzigd of Home Lounge opent.</string>
     <string name="remote_buttons_job_about">Kies wat deze knop opent. Druk op een andere knop om die te wijzigen.</string>
     <string name="remote_buttons_job_own">Waarvoor hij gemaakt is</string>
     <string name="remote_buttons_job_own_about">Lounge laat deze knop met rust</string>
@@ -57,4 +56,16 @@
     <string name="remote_buttons_job_ask_about">Haalt Lounge naar voren en luistert naar je vraag</string>
     <string name="remote_buttons_job_tell">Je huis laten weten</string>
     <string name="remote_buttons_job_tell_about">Je huis hoort dat de knop is ingedrukt, om daar een lamp te schakelen of een scène te starten</string>
+    <string name="remote_buttons_access_hint_again">‘Lounge-afstandsbedieningsknoppen’ staat onderaan de lijst. Zet het uit en weer aan en druk dan op Terug.</string>
+    <string name="remote_buttons_access_hint_restricted">‘Lounge-afstandsbedieningsknoppen’ staat onderaan de lijst. Is de schakelaar grijs, kies dan eerst Beperkte instellingen toestaan op de pagina van Lounge onder Apps. Zet het daarna aan en druk op Terug.</string>
+    <string name="remote_buttons_home_title">Home opent Lounge</string>
+    <string name="remote_buttons_home_about">Lounge is niet het startscherm van deze tv. Geavanceerde configuratie is de manier om het dat te maken. Waar dat niet kan, kan Knopdrukken de Home-knop overnemen, en Home ingedrukt houden opent nog steeds het eigen startscherm van de tv.</string>
+    <string name="remote_buttons_home_on_about">Een druk op Home opent Lounge, en ingedrukt houden opent het eigen startscherm van de tv. Lounge opent ook één keer als de tv opstart nadat hij helemaal uit was, tenzij er eerst een knopdruk bij Lounge aankomt.</string>
+    <string name="remote_buttons_home_is_home">Lounge is nu het startscherm, dus Home opent het ook zonder dit.</string>
+    <string name="remote_buttons_home_try">Druk nu op Home op de afstandsbediening. Komt in plaats daarvan het eigen startscherm van de tv, ga dan terug naar Lounge om te zien hoe het ging.</string>
+    <string name="remote_buttons_home_works">Home opent Lounge op deze tv. Houd hem ingedrukt voor het eigen startscherm van de tv.</string>
+    <string name="remote_buttons_home_off">Home opent weer het eigen startscherm van de tv</string>
+    <string name="remote_buttons_home_needs_access">Hiervoor is Knopdrukken nodig, dat de laatste regel hier aanzet.</string>
+    <string name="remote_buttons_home_unseen">Er is geen druk op Home bij Lounge aangekomen sinds dit aanstaat of sinds de laatste update van de tv-software, dus het is niet bekend of dat kan. Druk op Home om het te proberen.</string>
+    <string name="remote_buttons_home_not_reached">Home heeft Lounge nog niet bereikt. Als je erop drukte en het eigen startscherm van de tv kwam, houdt deze tv de Home-knop voor zichzelf en kun je deze schakelaar uitzetten.</string>
 </resources>

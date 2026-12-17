@@ -54,4 +54,5 @@
         <item quantity="one">Niet de code. Nog één poging.</item>
         <item quantity="other">Niet de code. Nog %1$d pogingen.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge is niet het startscherm van deze tv. Knopdrukken neemt de Home-knop over, dus een druk erop opent Lounge, maar Home ingedrukt houden opent het eigen startscherm van de tv, dat niet bij de kindermodus hoort. Geavanceerde configuratie kan Lounge het startscherm maken.</string>
 </resources>

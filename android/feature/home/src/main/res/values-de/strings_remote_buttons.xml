@@ -24,8 +24,7 @@
     <string name="remote_buttons_access_failed">Die Erweiterte Einrichtung konnte das nicht einschalten. Sieh in den Einstellungen des Fernsehers unter Bedienungshilfen nach.</string>
     <string name="remote_buttons_access_off">Die Tasten erledigen wieder ihre eigenen Aufgaben</string>
     <string name="remote_buttons_access_warning">Android warnt, dass ein solcher Dienst sehen könnte, was auf einer Tastatur getippt wird. Das sagt es bei jedem Dienst, der von Tastendrücken erfährt.</string>
-    <string name="remote_buttons_access_only">Lounge prüft nur, ob eine gedrückte Taste eine ist, die du geändert hast, und merkt sich keine. Außerhalb dieser Seite erfährt es nur dann von Tastendrücken, wenn eine Taste geändert ist.</string>
-    <string name="remote_buttons_off_word">Deine geänderten Fernbedienungstasten erledigen vorerst ihre alten Aufgaben, weil Android „Tastendrücke“ ausgeschaltet hat. Erlaube es wieder in den Einstellungen unter Fernbedienungstasten.</string>
+    <string name="remote_buttons_access_only">Lounge prüft nur, ob eine gedrückte Taste eine ist, die du geändert hast, oder Home, wo du es Lounge öffnen lässt, und merkt sich keine. Außerhalb dieser Seite erfährt es nur dann von Tastendrücken, wenn eine Taste geändert ist oder Home Lounge öffnet.</string>
     <string name="remote_buttons_job_about">Wähle, was diese Taste öffnet. Um eine andere Taste zu ändern, drücke sie.</string>
     <string name="remote_buttons_job_own">Wofür sie gedacht war</string>
     <string name="remote_buttons_job_own_about">Lounge lässt diese Taste in Ruhe</string>
@@ -57,4 +56,16 @@
     <string name="remote_buttons_job_ask_about">Holt Lounge nach vorn und wartet auf deine Frage</string>
     <string name="remote_buttons_job_tell">Dem Zuhause melden</string>
     <string name="remote_buttons_job_tell_about">Dein Zuhause erfährt, dass die Taste gedrückt wurde, um dort eine Lampe zu schalten oder eine Szene zu starten</string>
+    <string name="remote_buttons_access_hint_again">„Lounge-Fernbedienungstasten“ steht am Ende der Liste. Schalte es aus und wieder ein und drücke dann Zurück.</string>
+    <string name="remote_buttons_access_hint_restricted">„Lounge-Fernbedienungstasten“ steht am Ende der Liste. Ist der Schalter ausgegraut, wähle zuerst auf der Seite von Lounge unter Apps „Eingeschränkte Einstellungen zulassen“. Schalte es dann ein und drücke Zurück.</string>
+    <string name="remote_buttons_home_title">Home öffnet Lounge</string>
+    <string name="remote_buttons_home_about">Lounge ist nicht der Startbildschirm dieses Fernsehers. Die Erweiterte Einrichtung kann ihn dazu machen. Wo das nicht geht, kann „Tastendrücke“ stattdessen die Home-Taste übernehmen, und gedrückt gehalten öffnet Home weiter den eigenen Startbildschirm des Fernsehers.</string>
+    <string name="remote_buttons_home_on_about">Ein Druck auf Home öffnet Lounge, gedrückt gehalten öffnet es den eigenen Startbildschirm des Fernsehers. Lounge öffnet sich außerdem einmal, wenn der Fernseher nach dem vollständigen Ausschalten startet, nicht aus dem Standby, sofern vorher kein Tastendruck Lounge erreicht.</string>
+    <string name="remote_buttons_home_is_home">Lounge ist jetzt der Startbildschirm, daher öffnet Home es auch ohne das.</string>
+    <string name="remote_buttons_home_try">Drücke jetzt Home auf der Fernbedienung. Kommt stattdessen der eigene Startbildschirm des Fernsehers, kehre zu Lounge zurück, um zu sehen, wie es gelaufen ist.</string>
+    <string name="remote_buttons_home_works">Home öffnet auf diesem Fernseher Lounge. Halte es gedrückt für den eigenen Startbildschirm des Fernsehers.</string>
+    <string name="remote_buttons_home_off">Home öffnet wieder den eigenen Startbildschirm des Fernsehers</string>
+    <string name="remote_buttons_home_needs_access">Dafür braucht es „Tastendrücke“, das die letzte Zeile hier einschaltet.</string>
+    <string name="remote_buttons_home_unseen">Seit dies eingeschaltet oder die Software des Fernsehers zuletzt aktualisiert wurde, hat kein Druck auf Home Lounge erreicht, daher ist nicht bekannt, ob das geht. Drücke Home, um es auszuprobieren.</string>
+    <string name="remote_buttons_home_not_reached">Home hat Lounge noch nicht erreicht. Wenn du es gedrückt hast und der eigene Startbildschirm des Fernsehers kam, behält dieser Fernseher die Home-Taste für sich, und du kannst diesen Schalter ausschalten.</string>
 </resources>

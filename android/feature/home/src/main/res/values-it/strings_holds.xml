@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Permette a un tasto del telecomando di fare un nuovo compito. OK apre Tasti del telecomando.</string>
+    <string name="holds_value_changed">Cambiato</string>
+    <string name="holds_value_stopped">Fermo</string>
+    <string name="holds_home_lost">Lounge era la schermata Home finché qualcosa non l\'ha cambiato, come un aggiornamento.</string>
+    <string name="holds_home_back_on">%1$s è di nuovo attiva, come può fare un aggiornamento, e può prendere il tasto Home.</string>
+    <string name="holds_buttons_stalled">Android indica Pressione dei tasti come attiva ma non l\'ha avviata, come può succedere dopo un aggiornamento.</string>
+    <string name="holds_buttons_off">Android ha disattivato Pressione dei tasti, quindi i tasti del telecomando tornano al loro compito.</string>
+    <string name="holds_power_lost">Configurazione avanzata era connessa e ora non lo è, e la modalità bambini ne ha bisogno per tenere chiuse le altre app.</string>
+    <string name="holds_ok_power_setup_mends">OK lo sistema con Configurazione avanzata.</string>
+    <string name="holds_ok_mends">OK la riattiva.</string>
+    <string name="holds_ok_shows_how">OK mostra come sistemarlo su questa TV.</string>
+    <string name="holds_ok_accessibility_again">OK apre Accessibilità, dove disattivare e riattivare \"Tasti del telecomando di Lounge\" la avvia.</string>
+    <string name="holds_ok_accessibility">OK apre Accessibilità per riattivarla.</string>
+    <string name="holds_ok_power_setup">OK apre Configurazione avanzata.</string>
+    <string name="holds_home_mended">Lounge è di nuovo la schermata Home</string>
+    <string name="holds_buttons_mended">Pressione dei tasti funziona di nuovo</string>
+    <string name="holds_buttons_not_mended">Pressione dei tasti non è partita. Guarda in Accessibilità, nelle impostazioni della TV.</string>
+    <string name="holds_home_choose">Scegli lì Lounge come schermata Home, poi premi Indietro.</string>
+    <string name="holds_home_back_off">L\'altra schermata Home è di nuovo disattivata</string>
+    <string name="holds_home_not_mended">Configurazione avanzata non è riuscita a rendere di nuovo Lounge la schermata Home. La sua pagina mostra cosa ha provato.</string>
+    <string name="holds_home_back_not_off">Configurazione avanzata non è riuscita a disattivare di nuovo l\'altra schermata Home.</string>
+</resources>

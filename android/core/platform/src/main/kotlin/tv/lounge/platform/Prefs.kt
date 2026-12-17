@@ -3,6 +3,8 @@ package tv.lounge.platform
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -14,6 +16,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
@@ -23,6 +26,17 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "lounge",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
+
+/** What describes this TV alone, such as what Lounge was set up to hold on it. Kept out of Android's backup, so it never reaches another TV. */
+private val thisTvStores = java.util.concurrent.ConcurrentHashMap<String, DataStore<Preferences>>()
+
+/** One store for each file, as DataStore allows no more. */
+private fun Context.thisTv(): DataStore<Preferences> {
+    val file = java.io.File(applicationContext.noBackupFilesDir, "this_tv.preferences_pb")
+    return thisTvStores.computeIfAbsent(file.absolutePath) {
+        PreferenceDataStoreFactory.create(corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }) { file }
+    }
+}
 
 /** Whether notifications show. Until it is chosen they show only on a TV still in setup, which is about to be asked. */
 internal fun notificationsShown(chosen: Boolean?, setupDone: Boolean): Boolean = chosen ?: !setupDone
@@ -41,6 +55,18 @@ class Prefs(private val context: Context) {
     private val data: Flow<Preferences> = context.dataStore.data.catch { e ->
         if (e is IOException) {
             android.util.Log.w("Lounge", "preferences unreadable, using the defaults", e)
+            emit(emptyPreferences())
+        } else {
+            throw e
+        }
+    }
+
+    private val tvStore: DataStore<Preferences> = context.thisTv()
+
+    /** This TV's own state, or nothing while its file cannot be read. */
+    private val tvData: Flow<Preferences> = tvStore.data.catch { e ->
+        if (e is IOException) {
+            android.util.Log.w("Lounge", "this TV's state unreadable, starting from nothing", e)
             emit(emptyPreferences())
         } else {
             throw e
@@ -93,8 +119,12 @@ class Prefs(private val context: Context) {
         val startTitle: String? = null,
         /** The remote buttons given new jobs. */
         val remoteButtons: List<RemoteButton> = emptyList(),
-        /** Whether the key service was running when last heard of, so its being turned off since can be said once. */
+        /** Whether the key service was running when last heard of and has not been turned off by the person since. */
         val remoteButtonsExpected: Boolean = false,
+        /** Whether the key service takes the Home button and opens Lounge, on a TV where Lounge is not the home screen. */
+        val homeButton: Boolean = false,
+        /** Whether a press of Home has reached the key service since the switch was turned on, so it is known to work on this TV. */
+        val homeButtonSeen: Boolean = false,
         /** Whether Ask AI may switch the things plugins bring, such as lamps. */
         val askSwitches: Boolean = false,
         /** Whether Ask AI may use the TV's power, inputs and sleep timer. */
@@ -113,7 +143,15 @@ class Prefs(private val context: Context) {
         val loaded: Boolean = false,
     )
 
-    val all: Flow<UiPrefs> = data.map { p ->
+    val all: Flow<UiPrefs> = combine(data, tvData) { p, tv -> uiPrefs(p, tv) }
+
+    /**
+     * The settings the first frame is drawn with, read from the one file alone so the first frame
+     * never waits on this TV's own state, which it does not show.
+     */
+    val firstFrame: Flow<UiPrefs> = data.map { uiPrefs(it, emptyPreferences()) }
+
+    private fun uiPrefs(p: Preferences, tv: Preferences): UiPrefs =
         UiPrefs(
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
             sounds = p[SOUNDS] ?: true,
@@ -138,7 +176,9 @@ class Prefs(private val context: Context) {
             startAction = p[START_ACTION],
             startTitle = p[START_TITLE],
             remoteButtons = RemoteButtons.decode(p[REMOTE_BUTTONS]),
-            remoteButtonsExpected = p[REMOTE_BUTTONS_EXPECTED] ?: false,
+            remoteButtonsExpected = tv[REMOTE_BUTTONS_EXPECTED] ?: false,
+            homeButton = tv[HOME_BUTTON] ?: false,
+            homeButtonSeen = HomeButton.stillSeen(tv[HOME_BUTTON_SEEN] ?: false, tv[HOME_BUTTON_SEEN_ON], android.os.Build.FINGERPRINT.orEmpty()),
             askSwitches = p[ASK_SWITCHES] ?: false,
             askTv = p[ASK_TV] ?: false,
             askAloud = p[ASK_ALOUD] ?: false,
@@ -148,7 +188,6 @@ class Prefs(private val context: Context) {
             kidsHeldApps = p[KIDS_HELD_APPS].orEmpty(),
             loaded = true,
         )
-    }
 
     val theme: Flow<Theme> = data.map { p ->
         runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk)
@@ -288,13 +327,169 @@ class Prefs(private val context: Context) {
         }
     }
 
-    /** Notes whether the key service is expected to be running: yes once Android starts it, no once the person turns it off or has been told it went. */
+    /** Notes whether the key service is expected to be running: yes once Android starts it, no once the person turns it off. */
     suspend fun setRemoteButtonsExpected(expected: Boolean) {
         try {
-            context.dataStore.edit { if ((it[REMOTE_BUTTONS_EXPECTED] ?: false) != expected) it[REMOTE_BUTTONS_EXPECTED] = expected }
+            tvStore.edit { if ((it[REMOTE_BUTTONS_EXPECTED] ?: false) != expected) it[REMOTE_BUTTONS_EXPECTED] = expected }
         } catch (e: IOException) {
             android.util.Log.w("Lounge", "whether the key service runs was not saved", e)
         }
+    }
+
+    /**
+     * Moves what a Lounge before this one kept of the key service into this TV's own store, once.
+     * Only for a Lounge [updatedInPlace]: a fresh install may have its settings from another TV's backup.
+     */
+    suspend fun moveThisTvState(updatedInPlace: Boolean) {
+        try {
+            val old = data.first()[REMOTE_BUTTONS_EXPECTED]
+            tvStore.edit { tv ->
+                if (tv[MOVED] == true) return@edit
+                if (updatedInPlace && old != null && tv[REMOTE_BUTTONS_EXPECTED] == null) tv[REMOTE_BUTTONS_EXPECTED] = old
+                tv[MOVED] = true
+            }
+            if (old != null) context.dataStore.edit { it.remove(REMOTE_BUTTONS_EXPECTED) }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "this TV's state was not moved", e)
+        }
+    }
+
+    /** Whether the key service takes the Home button, for the service, which runs with no screen. */
+    val homeButton: Flow<Boolean> = tvData.map { it[HOME_BUTTON] ?: false }
+
+    /** Whether a press of Home has reached the key service since the switch was turned on, on the TV's software as it is now. */
+    val homeButtonSeen: Flow<Boolean> = tvData.map { HomeButton.stillSeen(it[HOME_BUTTON_SEEN] ?: false, it[HOME_BUTTON_SEEN_ON], android.os.Build.FINGERPRINT.orEmpty()) }
+
+    /** Turns the Home switch on or off. Either way it is not known to work on this TV until a press of Home reaches the key service. */
+    suspend fun setHomeButton(on: Boolean) {
+        tvStore.edit {
+            it[HOME_BUTTON] = on
+            it.remove(HOME_BUTTON_SEEN)
+            it.remove(HOME_BUTTON_SEEN_ON)
+        }
+    }
+
+    /** Notes that a press of Home reached the key service with the switch on. */
+    suspend fun setHomeButtonSeen() {
+        try {
+            tvStore.edit {
+                if (it[HOME_BUTTON] == true) {
+                    it[HOME_BUTTON_SEEN] = true
+                    it[HOME_BUTTON_SEEN_ON] = android.os.Build.FINGERPRINT.orEmpty()
+                }
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "a press of Home reaching Lounge was not saved", e)
+        }
+    }
+
+    private fun expectedIn(tv: Preferences) =
+        HoldsExpected(tv[HOME_EXPECTED] ?: false, tv[HOMES_OFF_EXPECTED].orEmpty(), tv[REMOTE_BUTTONS_EXPECTED] ?: false, tv[POWER_EXPECTED] ?: false, tv[HOME_GIVEN_BACK] ?: false)
+
+    private fun MutablePreferences.keep(before: HoldsExpected, after: HoldsExpected) {
+        if (after.home != before.home) this[HOME_EXPECTED] = after.home
+        if (after.homesOff != before.homesOff) this[HOMES_OFF_EXPECTED] = after.homesOff
+        if (after.buttons != before.buttons) this[REMOTE_BUTTONS_EXPECTED] = after.buttons
+        if (after.power != before.power) this[POWER_EXPECTED] = after.power
+        if (after.givenBack != before.givenBack) this[HOME_GIVEN_BACK] = after.givenBack
+    }
+
+    /** What Lounge was set up to hold on this TV, as noted when each was granted. */
+    val holdsExpected: Flow<HoldsExpected> = tvData.map { expectedIn(it) }
+
+    /** Notes what a check found that is now expected to hold, as [Holds.noted] says, and returns all that is expected. */
+    suspend fun noteHolds(isHome: Boolean, powerReady: Boolean): HoldsExpected = changeExpected { Holds.noted(it, isHome, powerReady) }
+
+    /** Takes the TV as it is after [lost] as the person's choice, once they dismissed its notice, as [Holds.accepted] says. */
+    suspend fun acceptLost(lost: Lost, backOn: Set<String>): HoldsExpected = changeExpected { Holds.accepted(it, lost, backOn) }
+
+    private suspend fun changeExpected(change: (HoldsExpected) -> HoldsExpected): HoldsExpected {
+        var expected = HoldsExpected()
+        try {
+            tvStore.edit { p ->
+                val before = expectedIn(p)
+                expected = change(before)
+                p.keep(before, expected)
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "what Lounge holds was not saved", e)
+            expected = holdsExpected.first()
+        }
+        return expected
+    }
+
+    /** Power Setup was forgotten on purpose, so its being gone is no news. */
+    suspend fun forgetPowerExpected() {
+        try {
+            tvStore.edit { it.remove(POWER_EXPECTED) }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "Power Setup being forgotten was not saved", e)
+        }
+    }
+
+    /** Notes the other home screens Power Setup just switched off, or back on. Switching one back on gives the home back. */
+    suspend fun noteHomesOff(off: Set<String>, on: Set<String>) {
+        try {
+            tvStore.edit { p ->
+                p[HOMES_OFF_EXPECTED] = p[HOMES_OFF_EXPECTED].orEmpty() + off - on
+                if (on.isNotEmpty()) {
+                    p[HOME_EXPECTED] = false
+                    p[HOME_GIVEN_BACK] = true
+                }
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the home screens switched off were not saved", e)
+        }
+    }
+
+    /** Power Setup made Lounge the home again, so it is noted as the home from now on. */
+    suspend fun noteHomeTaken() {
+        try {
+            tvStore.edit { it.remove(HOME_GIVEN_BACK) }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the home being taken again was not saved", e)
+        }
+    }
+
+    /** The key service Lounge is part way through starting again, by name, with the TV's start it was noted in, or null for none. */
+    suspend fun restarting(): Pair<String, Long?>? = tvData.first().let { p -> p[RESTARTING]?.let { it to p[RESTARTING_BOOT] } }
+
+    /** Notes the key service Lounge is about to take out of Android's list and put back, in the TV's start [boot], or null once it is back. */
+    suspend fun setRestarting(component: String?, boot: Long? = null) {
+        try {
+            tvStore.edit {
+                if (component == null) {
+                    it.remove(RESTARTING)
+                    it.remove(RESTARTING_BOOT)
+                } else {
+                    it[RESTARTING] = component
+                    if (boot == null) it.remove(RESTARTING_BOOT) else it[RESTARTING_BOOT] = boot
+                }
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "a restart of the key service was not noted", e)
+        }
+    }
+
+    /** The loss the home's notice last spoke of and its round, or null when it spoke of none. */
+    suspend fun lostNotice(): Pair<String, Int>? = tvData.first().let { p ->
+        val round = p[LOST_ROUND] ?: return@let null
+        p[LOST_KEY]?.takeIf { it.isNotEmpty() }?.let { it to round }
+    }
+
+    /** The round of the notice for [key] lost, or for nothing lost, kept for the next check as [Holds.round] counts them. */
+    suspend fun lostRound(key: String?): Int {
+        var round = 0
+        try {
+            tvStore.edit { p ->
+                round = Holds.round(p[LOST_KEY].orEmpty(), p[LOST_ROUND], key) { Holds.freshRound(System.currentTimeMillis()) }
+                p[LOST_ROUND] = round
+                p[LOST_KEY] = key.orEmpty()
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the notice of what was lost was not saved", e)
+        }
+        return round
     }
 
     suspend fun setAskSwitches(on: Boolean) { context.dataStore.edit { it[ASK_SWITCHES] = on } }
@@ -460,6 +655,19 @@ class Prefs(private val context: Context) {
         private val START_TITLE = stringPreferencesKey("start_title")
         private val REMOTE_BUTTONS = stringPreferencesKey("remote_buttons")
         private val REMOTE_BUTTONS_EXPECTED = booleanPreferencesKey("remote_buttons_expected")
+        // Kept in this TV's own store.
+        private val HOME_BUTTON = booleanPreferencesKey("home_button")
+        private val HOME_BUTTON_SEEN = booleanPreferencesKey("home_button_seen")
+        private val HOME_BUTTON_SEEN_ON = stringPreferencesKey("home_button_seen_on")
+        private val HOME_GIVEN_BACK = booleanPreferencesKey("home_given_back")
+        private val RESTARTING = stringPreferencesKey("restarting")
+        private val RESTARTING_BOOT = longPreferencesKey("restarting_boot")
+        private val MOVED = booleanPreferencesKey("moved")
+        private val HOME_EXPECTED = booleanPreferencesKey("home_expected")
+        private val HOMES_OFF_EXPECTED = stringSetPreferencesKey("homes_off_expected")
+        private val POWER_EXPECTED = booleanPreferencesKey("power_expected")
+        private val LOST_KEY = stringPreferencesKey("lost_key")
+        private val LOST_ROUND = intPreferencesKey("lost_round")
         private val ASK_SWITCHES = booleanPreferencesKey("ask_switches")
         private val ASK_TV = booleanPreferencesKey("ask_tv")
         private val ASK_ALOUD = booleanPreferencesKey("ask_aloud")

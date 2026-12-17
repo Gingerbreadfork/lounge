@@ -24,8 +24,7 @@
     <string name="remote_buttons_access_failed">Hindi ito ma-on ng Advanced na setup. Tumingin sa ilalim ng Accessibility sa mga setting ng TV.</string>
     <string name="remote_buttons_access_off">Bumalik sa sariling trabaho ang mga button</string>
     <string name="remote_buttons_access_warning">Magbababala ang Android na puwedeng makita ng ganitong service ang tina-type sa keyboard. Sinasabi nito iyon sa anumang service na sinasabihan ng mga pindot ng key.</string>
-    <string name="remote_buttons_access_only">Tinitingnan lang ng Lounge kung ang pinindot na button ay isa sa mga binago mo, at wala itong itinatalang anuman. Sa labas ng page na ito, sinasabihan lang ito ng mga pindot habang may binagong button.</string>
-    <string name="remote_buttons_off_word">Ginagawa muna ng mga binago mong button ng remote ang dati nilang trabaho, dahil in-off ng Android ang Mga pindot ng button. Payagan ulit ito sa Mga Setting, sa ilalim ng Mga button ng remote.</string>
+    <string name="remote_buttons_access_only">Tinitingnan lang ng Lounge kung ang pinindot na button ay isa sa mga binago mo, o ang Home kung hinayaan mo itong magbukas ng Lounge, at wala itong itinatagong tala. Sa labas ng page na ito, sinasabihan lang ito ng mga pindot habang may binagong button o habang binubuksan ng Home ang Lounge.</string>
     <string name="remote_buttons_job_about">Piliin kung ano ang bubuksan ng button na ito. Para baguhin ang ibang button, pindutin ito.</string>
     <string name="remote_buttons_job_own">Ang orihinal nitong trabaho</string>
     <string name="remote_buttons_job_own_about">Hindi gagalawin ng Lounge ang button na ito</string>
@@ -57,4 +56,16 @@
     <string name="remote_buttons_job_ask_about">Inilalabas ang Lounge sa harap at pinapakinggan ang iyong tanong</string>
     <string name="remote_buttons_job_tell">Sabihan ang iyong bahay</string>
     <string name="remote_buttons_job_tell_about">Sinasabihan ang iyong bahay na pinindot ang button, para magpalit ng ilaw o magpatakbo ng eksena doon</string>
+    <string name="remote_buttons_access_hint_again">Nasa dulo ng listahan ang Mga button ng remote ng Lounge. I-off ito at i-on ulit, pagkatapos ay pindutin ang Bumalik.</string>
+    <string name="remote_buttons_access_hint_restricted">Nasa dulo ng listahan ang Mga button ng remote ng Lounge. Kung naka-gray ang switch nito, piliin muna ang Payagan ang mga pinaghihigpitang setting sa page ng Lounge sa ilalim ng Mga App. Pagkatapos ay i-on ito at pindutin ang Bumalik.</string>
+    <string name="remote_buttons_home_title">Binubuksan ng Home ang Lounge</string>
+    <string name="remote_buttons_home_about">Hindi ang Lounge ang home screen ng TV na ito. Ang Advanced na setup ang paraan para gawin itong home screen. Kung hindi iyon kaya, puwedeng kunin ng Mga pindot ng button ang Home button, at kapag pinindot nang matagal ang Home, bubukas pa rin ang sariling home screen ng TV.</string>
+    <string name="remote_buttons_home_on_about">Binubuksan ng isang pindot ng Home ang Lounge, at kapag pinindot nang matagal, bubukas ang sariling home screen ng TV. Bumubukas din nang isang beses ang Lounge kapag nag-start ang TV mula sa tuluyang pagka-off, maliban kung may pindot na unang umabot sa Lounge.</string>
+    <string name="remote_buttons_home_is_home">Ang Lounge na ang home screen, kaya binubuksan ito ng Home kahit wala ito.</string>
+    <string name="remote_buttons_home_try">Pindutin ngayon ang Home sa remote. Kung ang sariling home screen ng TV ang lumabas, bumalik sa Lounge para makita kung ano ang nangyari.</string>
+    <string name="remote_buttons_home_works">Binubuksan ng Home ang Lounge sa TV na ito. Pindutin ito nang matagal para sa sariling home screen ng TV.</string>
+    <string name="remote_buttons_home_off">Binubuksan ulit ng Home ang sariling home screen ng TV</string>
+    <string name="remote_buttons_home_needs_access">Kailangan nito ang Mga pindot ng button, na ino-on ng huling row dito.</string>
+    <string name="remote_buttons_home_unseen">Walang pindot ng Home na umabot sa Lounge mula nang i-on ito o mula sa huling update ng software ng TV, kaya hindi pa alam kung kaya nito. Pindutin ang Home para subukan ito.</string>
+    <string name="remote_buttons_home_not_reached">Hindi pa umaabot sa Lounge ang Home. Kung pinindot mo ito at lumabas ang sariling home screen ng TV, sinasarili ng TV na ito ang Home button, at puwede mong i-off ang switch na ito.</string>
 </resources>

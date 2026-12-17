@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Lässt eine Fernbedienungstaste eine neue Aufgabe übernehmen. OK öffnet Fernbedienungstasten.</string>
+    <string name="holds_value_changed">Geändert</string>
+    <string name="holds_value_stopped">Gestoppt</string>
+    <string name="holds_home_lost">Lounge war der Startbildschirm, bis etwas das geändert hat, zum Beispiel ein Update.</string>
+    <string name="holds_home_back_on">%1$s ist wieder eingeschaltet, wie es ein Update tun kann, und kann die Home-Taste übernehmen.</string>
+    <string name="holds_buttons_stalled">Android führt „Tastendrücke“ als eingeschaltet, hat es aber nicht gestartet, wie es nach einem Update vorkommen kann.</string>
+    <string name="holds_buttons_off">Android hat „Tastendrücke“ ausgeschaltet, daher erledigen die Fernbedienungstasten wieder ihre eigenen Aufgaben.</string>
+    <string name="holds_power_lost">Die Erweiterte Einrichtung war verbunden und ist es jetzt nicht, und der Kindermodus braucht sie, um andere Apps geschlossen zu halten.</string>
+    <string name="holds_ok_power_setup_mends">OK behebt das mit der Erweiterten Einrichtung.</string>
+    <string name="holds_ok_mends">OK schaltet es wieder ein.</string>
+    <string name="holds_ok_shows_how">OK zeigt, wie du das auf diesem Fernseher behebst.</string>
+    <string name="holds_ok_accessibility_again">OK öffnet Bedienungshilfen, wo es startet, wenn du „Lounge-Fernbedienungstasten“ aus- und wieder einschaltest.</string>
+    <string name="holds_ok_accessibility">OK öffnet Bedienungshilfen, um es wieder einzuschalten.</string>
+    <string name="holds_ok_power_setup">OK öffnet die Erweiterte Einrichtung.</string>
+    <string name="holds_home_mended">Lounge ist wieder der Startbildschirm</string>
+    <string name="holds_buttons_mended">„Tastendrücke“ funktioniert wieder</string>
+    <string name="holds_buttons_not_mended">„Tastendrücke“ wurde nicht gestartet. Sieh in den Einstellungen des Fernsehers unter Bedienungshilfen nach.</string>
+    <string name="holds_home_choose">Wähle dort Lounge als Startbildschirm und drücke dann Zurück.</string>
+    <string name="holds_home_back_off">Der andere Startbildschirm ist wieder aus</string>
+    <string name="holds_home_not_mended">Die Erweiterte Einrichtung konnte Lounge nicht wieder zum Startbildschirm machen. Ihre eigene Seite zeigt, was sie versucht hat.</string>
+    <string name="holds_home_back_not_off">Die Erweiterte Einrichtung konnte den anderen Startbildschirm nicht wieder ausschalten.</string>
+</resources>

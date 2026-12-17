@@ -98,7 +98,7 @@ private fun glyphFor(action: PowerAction): ImageVector = when {
  * shows what is already so and how it last went.
  */
 @Composable
-fun PowerSetupSheet(power: PowerSetup, onHomeRoleChanged: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester) {
+fun PowerSetupSheet(power: PowerSetup, onHomeRoleChanged: () -> Unit, onForgotten: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -232,6 +232,7 @@ fun PowerSetupSheet(power: PowerSetup, onHomeRoleChanged: () -> Unit, say: (Stri
                 } else {
                     forgetting = false
                     power.forget()
+                    onForgotten()
                     say(forgotten)
                     scope.launch { firstFocus.requestWhenReady() }
                 }

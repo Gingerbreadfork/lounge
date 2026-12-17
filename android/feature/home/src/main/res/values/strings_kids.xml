@@ -20,6 +20,8 @@
     <string name="kids_lock_group">How locked it is</string>
     <string name="kids_lock_full">Locked. While Kids mode is on, other apps are held closed, whichever button or voice tries to open them. The TV\'s own Settings stays open, and so does anything Android refuses to hold, such as its app store.</string>
     <string name="kids_lock_not_home">Lounge is not this TV\'s home screen, so the Home button leads to the TV\'s own home screen, which is not part of Kids mode. Power Setup can make Lounge the home screen.</string>
+    <!-- In place of kids_lock_not_home while Button presses takes the Home button. -->
+    <string name="kids_lock_home_button">Lounge is not this TV\'s home screen. Button presses takes the Home button, so a press of it opens Lounge, but holding Home opens the TV\'s own home screen, which is not part of Kids mode. Power Setup can make Lounge the home screen.</string>
     <string name="kids_home_title">Make Lounge the home screen</string>
     <string name="kids_home_about">So the Home button stays in Kids mode</string>
     <string name="kids_lock_soft">Not fully locked. Lounge shows only the chosen apps, but a button on the remote or the TV\'s voice assistant can still open others. Connecting Power Setup closes that gap.</string>

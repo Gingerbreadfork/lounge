@@ -164,9 +164,41 @@ and About and updates has Restart Lounge for when something on screen looks wron
 **Remote buttons.** A button on the remote can open an app, an input, Lounge's home screen or,
 once they are on, Ask AI or an automation in your home instead of what it was made for. Under Remote and sounds, open Remote buttons, press the button
 you want to change and choose what it opens. There are no key codes to look up, and the arrows,
-OK, Back, Home, volume and power always keep their jobs. Android asks you to allow this under
-Accessibility first, or Power Setup turns it on in one press. Lounge is told which buttons are
-pressed and nothing that is on the screen, and it can be turned off again from the same sheet.
+OK, Back, volume and power always keep their jobs, as Home does unless you turn on Home opens
+Lounge, below. Android asks you to allow this under Accessibility first, or Power Setup turns it
+on in one press. On Android 13 and later the switch there can be greyed out for an app
+installed from a file until you choose Allow restricted settings on Lounge's page under Apps,
+and Lounge says so before it sends you there. Lounge is told which buttons are pressed and
+nothing that is on the screen, and it can be turned off again from the same sheet. When Power
+Setup turns it on, it also grants Lounge leave to change the TV's secure settings. Lounge uses
+that leave for one thing: if an update leaves Button presses listed as on but not running, it
+starts it again on its own. One it finds turned off is never turned back on without asking.
+
+**Home opens Lounge.** On a TV where Lounge cannot be made the home screen, because it has no
+choice of home and no USB debugging for Power Setup, Remote buttons offers a second way: Button
+presses takes the Home button. A press of Home then opens Lounge, and holding it for a second
+opens the TV's own home screen, so the TV's home and its settings stay within reach. When the
+TV starts from fully off, though not when it wakes from standby, Lounge opens once, but only in
+its first minute and only if no key has reached Lounge by then. Lounge is opened rather than made
+the home, so a voice assistant or the TV's own menus can still lead to the TV's home. Some TVs
+keep Home to themselves, so turning the switch on asks for a press of Home at once. The sheet
+says Home opens Lounge only once a press of it has reached Lounge and while Button presses is on,
+and asks again after an update of the TV's own software. If the TV's own home comes up instead,
+coming back to Lounge says what that means. A Lounge that crashed at every start and is held back
+leaves Home to the TV, and turning Button presses off in Android's settings ends it.
+
+**When something stops.** A firmware update can switch the TV's own home back on, and a stopped
+service can still be listed as on. Lounge checks what it was set up to hold when it starts, when
+the TV wakes and when you come back to it: that it is the home screen, that the home screens
+Power Setup switched off are still off, that Button presses is really running and that Power
+Setup is still connected while Kids mode needs it. Something it held and has lost shows as a
+notice at the top of the home. Settings, Access says what changed in plain words, and OK there
+puts it right through Power Setup, or says what to do on this TV and opens the screen for it.
+Don't show this again on the notice takes the TV as it now is for your choice, and nothing more
+is said of it. Something you never set up is not mentioned, and neither is anything you undid
+in Lounge or Button presses turned off in Android's settings while Lounge was running. These
+notes stay on the TV they were made on: neither Android's backup nor a backup through the phone
+carries them to another TV.
 
 **The TV's own settings.** Settings has a row for the TV's network screen, which shows whether
 the TV is on Wi-Fi or Ethernet, one for its sound screen, which shows where the sound comes out,
@@ -220,8 +252,9 @@ the code. With Power Setup connected, Android holds the other apps closed as wel
 on the remote or the TV's voice assistant gets a notice that the app isn't available. The TV's
 own Settings stays open, and so does anything Android refuses to hold, such as its app store.
 Without Power Setup the other apps are out of sight and not held, and where Lounge is not the
-home screen the Home button leads out to the TV's own. The sheet says which of these this TV
-has. Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a
+home screen the Home button leads out to the TV's own. With Home opens Lounge on and seen to
+work, a press of Home comes back to Lounge but holding it still leads to the TV's own home. The sheet says which of
+these this TV has. Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a
 wrong one takes a step off it again. A forgotten code has three ways out. A paired phone turns Kids mode off or
 sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
 in the top bar the whole time, after which Kids mode ends and the code is cleared; entering
@@ -466,7 +499,8 @@ adb shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
 ```
 
 Power Setup does all of this from the TV as well, and can undo it, including the faster
-animations it offers. It also grants the optional
+animations it offers. If an update later puts the TV's own home back, Lounge notices and Settings,
+Access puts it right in one press. It also grants the optional
 permissions, lets pop-ups from the home show over other apps, drives the TV over HDMI-CEC, sets
 the screensaver and compiles Lounge ahead of time. It shows each command before running it.
 

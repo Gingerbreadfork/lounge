@@ -18,7 +18,9 @@ import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -29,6 +31,7 @@ import tv.lounge.platform.Prefs
 import tv.lounge.platform.StartGuard
 
 @HiltAndroidApp
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge.power.PowerSetupOwner {
 
     lateinit var platform: AndroidPlatform
@@ -68,7 +71,17 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     /** Why the core did not open, while it has not. */
     @Volatile var coreError: Throwable? = null
         private set
+    private val workingNow = kotlinx.coroutines.flow.MutableStateFlow(true)
+
+    /** Whether Lounge started as it should: not held back after crashing at every start, and with its core open or still opening. */
+    val working: kotlinx.coroutines.flow.StateFlow<Boolean> = workingNow
+
+    private fun noteWorking() {
+        workingNow.value = !heldBack && coreError == null
+    }
     val prefs: Prefs by lazy { Prefs(this) }
+    /** Whether what Lounge was set up to hold on this TV still holds. */
+    val holds: tv.lounge.feature.home.HoldWatch by lazy { tv.lounge.feature.home.HoldWatch(this, prefs, power, working = { working.value }) { core } }
     /** The preferences as they were at process start, once read; the first frame is drawn in that theme. */
     @Volatile var startPrefs: Prefs.UiPrefs? = null
         private set
@@ -94,6 +107,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 } catch (t: Throwable) {
                     android.util.Log.e("Lounge", "core failed to open", t)
                     coreError = t
+                    noteWorking()
                 } finally {
                     coreReady.countDown()
                 }
@@ -102,13 +116,14 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         } else {
             android.util.Log.w("Lounge", "startup: the last starts ended early, so the core is left closed")
             heldBack = true
+            noteWorking()
             coreReady.countDown()
         }
         // Neither thread is needed to start, so a failure in one is logged rather than ending the process.
         Thread({
             // A sleep timer set before the process ended carries on.
             runCatching { power.sleepTimer.restore() }
-            startPrefs = runCatching { kotlinx.coroutines.runBlocking { prefs.all.first() } }
+            startPrefs = runCatching { kotlinx.coroutines.runBlocking { prefs.firstFrame.first() } }
                 .onFailure { android.util.Log.w("Lounge", "startup: preferences unreadable", it) }
                 .getOrNull()
                 ?.also { tv.lounge.design.Language.choose(it.language) }
@@ -155,6 +170,21 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val opened = opening.await()
             tv.lounge.feature.home.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots)
         }
+        // What Lounge holds is checked once the start has settled, never on the way to the first
+        // frame, and again whenever Button presses starts or stops or Power Setup changes something.
+        appScope.launch {
+            // A fresh install may carry another TV's settings from a backup, so only an update in place keeps this TV's notes.
+            prefs.moveThisTvState(updatedInPlace = installed?.let { it.firstInstallTime != it.lastUpdateTime } == true)
+            holds.finishCutRestart()
+            val opened = opening.await()
+            launch { holds.followPowerSetup() }
+            launch { holds.followNotice(opened.snapshots) }
+            holds.checkWhenSettled()
+            kotlinx.coroutines.flow.combine(tv.lounge.platform.RemoteButtonKeys.on, power.applied) { on, applied -> on to applied }
+                .drop(1)
+                .debounce(HOLDS_AGAIN_MS)
+                .collect { holds.check() }
+        }
         // The core is told when the TV wakes, sleeps or shows its screensaver, for the home to be told in turn.
         appScope.launch {
             val opened = opening.await()
@@ -172,6 +202,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                     when (intent.action) {
                         android.content.Intent.ACTION_DREAMING_STARTED -> screensaver = true
                         android.content.Intent.ACTION_DREAMING_STOPPED, android.content.Intent.ACTION_SCREEN_OFF -> screensaver = false
+                        // An update may have run while the TV slept, so what Lounge holds is checked once it has woken.
+                        android.content.Intent.ACTION_SCREEN_ON -> appScope.launch { holds.checkWhenSettled() }
                     }
                     opened.setDeviceState(intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive, screensaver)
                 }
@@ -207,6 +239,11 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         android.util.Log.i("Lounge", "startup: application onCreate took ${android.os.SystemClock.uptimeMillis() - startedAt} ms")
     }
 
+    /** The key service was turned off on purpose, in Android's settings or in Lounge, so its being off is no news. */
+    fun buttonsTurnedOff() {
+        appScope.launch { prefs.setRemoteButtonsExpected(false) }
+    }
+
     /** The core if it has opened, without waiting for it. */
     val coreOrNull: CoreClient? get() = core
 
@@ -238,10 +275,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 heldBack = false
                 settleSoon()
             }
+            noteWorking()
             null
         } catch (t: Throwable) {
             android.util.Log.e("Lounge", "core failed to open again", t)
             coreError = t
+            noteWorking()
             t
         }
     }
@@ -284,6 +323,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
 
     companion object {
         @Volatile var startedAt: Long = android.os.SystemClock.uptimeMillis()
+        /** How long a burst of changes to Button presses or Power Setup is let settle before what Lounge holds is checked again. */
+        private const val HOLDS_AGAIN_MS = 3_000L
     }
 
     override fun newImageLoader(context: coil3.PlatformContext): ImageLoader {

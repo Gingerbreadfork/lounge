@@ -225,4 +225,6 @@
     <string name="sheets_sounds_subtitle">Os cliques suaves ao navegar e abrir</string>
     <string name="sheets_updates_subtitle">Novas versões do Lounge e se devem ser procuradas</string>
     <string name="sheets_setup_again_subtitle">As etapas da primeira vez que o Lounge abriu</string>
+    <string name="sheets_home_button_title">Ou deixe Início abrir o Lounge</string>
+    <string name="sheets_home_button_about">Onde nenhum desses dá, Pressionamentos de botões pode assumir o botão Início e abrir o Lounge. O Lounge é aberto, mas não vira a tela inicial. A chave fica em Botões do controle remoto.</string>
 </resources>

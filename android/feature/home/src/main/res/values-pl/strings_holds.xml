@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Pozwala przyciskowi pilota robić coś nowego. OK otwiera Przyciski pilota.</string>
+    <string name="holds_value_changed">Zmieniono</string>
+    <string name="holds_value_stopped">Zatrzymano</string>
+    <string name="holds_home_lost">Lounge był ekranem głównym, dopóki coś tego nie zmieniło, na przykład aktualizacja.</string>
+    <string name="holds_home_back_on">Aplikacja %1$s jest znowu włączona, co może zrobić aktualizacja, i może przejąć przycisk Home.</string>
+    <string name="holds_buttons_stalled">Android pokazuje Naciśnięcia przycisków jako włączone, ale ich nie uruchomił, co może się zdarzyć po aktualizacji.</string>
+    <string name="holds_buttons_off">Android wyłączył Naciśnięcia przycisków, więc przyciski pilota znowu robią to co dawniej.</string>
+    <string name="holds_power_lost">Konfiguracja zaawansowana była połączona, a teraz nie jest, a tryb dla dzieci jej potrzebuje, by trzymać inne aplikacje zamknięte.</string>
+    <string name="holds_ok_power_setup_mends">OK naprawia to przez Konfigurację zaawansowaną.</string>
+    <string name="holds_ok_mends">OK włącza je ponownie.</string>
+    <string name="holds_ok_shows_how">OK pokazuje, jak naprawić to na tym telewizorze.</string>
+    <string name="holds_ok_accessibility_again">OK otwiera Ułatwienia dostępu, gdzie wyłączenie i ponowne włączenie „Przycisków pilota Lounge” je uruchamia.</string>
+    <string name="holds_ok_accessibility">OK otwiera Ułatwienia dostępu, by włączyć je ponownie.</string>
+    <string name="holds_ok_power_setup">OK otwiera Konfigurację zaawansowaną.</string>
+    <string name="holds_home_mended">Lounge znowu jest ekranem głównym</string>
+    <string name="holds_buttons_mended">Naciśnięcia przycisków znowu działają</string>
+    <string name="holds_buttons_not_mended">Nie uruchomiono Naciśnięć przycisków. Poszukaj w Ułatwieniach dostępu w ustawieniach telewizora.</string>
+    <string name="holds_home_choose">Wybierz tam Lounge jako ekran główny, a potem naciśnij Wstecz.</string>
+    <string name="holds_home_back_off">Drugi ekran główny znowu jest wyłączony</string>
+    <string name="holds_home_not_mended">Konfiguracja zaawansowana nie mogła znowu ustawić Lounge jako ekranu głównego. Jej własna strona pokazuje, czego próbowała.</string>
+    <string name="holds_home_back_not_off">Konfiguracja zaawansowana nie mogła znowu wyłączyć drugiego ekranu głównego.</string>
+</resources>

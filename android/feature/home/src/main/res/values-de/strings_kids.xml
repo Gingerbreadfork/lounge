@@ -54,4 +54,5 @@
         <item quantity="one">Nicht der Code. Noch ein Versuch.</item>
         <item quantity="other">Nicht der Code. Noch %1$d Versuche.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge ist nicht der Startbildschirm dieses Fernsehers. „Tastendrücke“ übernimmt die Home-Taste, ein Druck darauf öffnet also Lounge, aber gedrückt gehalten öffnet Home den eigenen Startbildschirm des Fernsehers, der nicht zum Kindermodus gehört. Die Erweiterte Einrichtung kann Lounge zum Startbildschirm machen.</string>
 </resources>

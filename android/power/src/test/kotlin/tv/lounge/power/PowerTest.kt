@@ -222,7 +222,7 @@ class PowerTest {
 
     /**
      * Runs the command that turns the key service on in a shell where `settings` keeps each value
-     * in a file, and returns every list it wrote in turn, the switch, and what `appops` was asked.
+     * in a file, and returns every list it wrote in turn, the switch, and what `appops` and then `pm` were asked.
      */
     private fun allowed(component: String, before: String?): Triple<List<String>, String, String> {
         val dir = java.nio.file.Files.createTempDirectory("settings").toFile()
@@ -230,13 +230,13 @@ class PowerTest {
             if (before != null) java.io.File(dir, "enabled_accessibility_services").writeText(before)
             val settings = "settings() { f=${dir.path}/\$3; case \$1 in get) if [ -f \"\$f\" ]; then cat \"\$f\"; else echo null; fi;; " +
                 "put) printf %s \"\$4\" > \"\$f\"; printf '%s\\n' \"\$4\" >> \"\$f.puts\";; esac; }"
-            val others = "sleep() { :; }; appops() { echo \"\$*\" > ${dir.path}/appops; }"
-            val process = ProcessBuilder("sh", "-c", "$settings; $others; ${PowerSetup.allowServiceCommand(component)}").redirectErrorStream(true).start()
+            val others = "sleep() { :; }; appops() { echo \"\$*\" >> ${dir.path}/asked; }; pm() { echo \"\$*\" >> ${dir.path}/asked; return 1; }"
+            val process = ProcessBuilder("sh", "-c", "$settings; $others; ${PowerSetup.allowServiceCommand(component, userId = 0)}").redirectErrorStream(true).start()
             assertEquals(process.inputStream.readBytes().toString(Charsets.UTF_8), 0, process.waitFor())
             return Triple(
                 java.io.File(dir, "enabled_accessibility_services.puts").readLines(),
                 java.io.File(dir, "accessibility_enabled").readText(),
-                java.io.File(dir, "appops").readText().trim(),
+                java.io.File(dir, "asked").readText().trim(),
             )
         } finally {
             dir.deleteRecursively()
@@ -267,8 +267,12 @@ class PowerTest {
     }
 
     @Test
-    fun turningTheKeyServiceOnAsksForLoungeToStartByItself() {
+    fun turningTheKeyServiceOnAsksForLoungeToStartByItselfAndToWriteTheSettingItself() {
         val lounge = "tv.lounge.launcher.debug/tv.lounge.launcher.RemoteButtonService"
-        assertEquals("set tv.lounge.launcher.debug AUTO_START allow", allowed(lounge, null).third)
+        // A TV that refuses the grant still has the service turned on.
+        assertEquals(
+            "set tv.lounge.launcher.debug AUTO_START allow\ngrant --user 0 tv.lounge.launcher.debug android.permission.WRITE_SECURE_SETTINGS",
+            allowed(lounge, null).third,
+        )
     }
 }

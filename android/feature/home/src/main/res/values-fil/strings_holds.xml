@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Hinahayaan ang isang button ng remote na gumawa ng bagong trabaho. Binubuksan ng OK ang Mga button ng remote.</string>
+    <string name="holds_value_changed">Nabago</string>
+    <string name="holds_value_stopped">Huminto</string>
+    <string name="holds_home_lost">Ang Lounge ang home screen hanggang may nagbago nito, gaya ng update.</string>
+    <string name="holds_home_back_on">Naka-on ulit ang %1$s, gaya ng kayang gawin ng update, at puwede nitong kunin ang Home button.</string>
+    <string name="holds_buttons_stalled">Naka-on ang Mga pindot ng button ayon sa Android pero hindi nito ito sinimulan, gaya ng puwedeng mangyari pagkatapos ng update.</string>
+    <string name="holds_buttons_off">In-off ng Android ang Mga pindot ng button, kaya ginagawa ulit ng mga button ng remote ang sarili nilang trabaho.</string>
+    <string name="holds_power_lost">Nakakonekta noon ang Advanced na setup at hindi na ngayon, at kailangan ito ng Kids mode para panatilihing sarado ang ibang app.</string>
+    <string name="holds_ok_power_setup_mends">Inaayos ito ng OK gamit ang Advanced na setup.</string>
+    <string name="holds_ok_mends">Ino-on ulit ito ng OK.</string>
+    <string name="holds_ok_shows_how">Ipinapakita ng OK kung paano ito ayusin sa TV na ito.</string>
+    <string name="holds_ok_accessibility_again">Binubuksan ng OK ang Accessibility, kung saan nagsisimula ito kapag in-off at in-on ulit ang Mga button ng remote ng Lounge.</string>
+    <string name="holds_ok_accessibility">Binubuksan ng OK ang Accessibility para i-on ulit ito.</string>
+    <string name="holds_ok_power_setup">Binubuksan ng OK ang Advanced na setup.</string>
+    <string name="holds_home_mended">Ang Lounge na ulit ang home screen</string>
+    <string name="holds_buttons_mended">Gumagana na ulit ang Mga pindot ng button</string>
+    <string name="holds_buttons_not_mended">Hindi nagsimula ang Mga pindot ng button. Tumingin sa ilalim ng Accessibility sa mga setting ng TV.</string>
+    <string name="holds_home_choose">Piliin doon ang Lounge bilang home screen, pagkatapos ay pindutin ang Bumalik.</string>
+    <string name="holds_home_back_off">Naka-off ulit ang ibang home screen</string>
+    <string name="holds_home_not_mended">Hindi nagawa ng Advanced na setup na gawing home screen ulit ang Lounge. Ipinapakita ng sarili nitong page kung ano ang sinubukan nito.</string>
+    <string name="holds_home_back_not_off">Hindi ma-off ulit ng Advanced na setup ang ibang home screen.</string>
+</resources>

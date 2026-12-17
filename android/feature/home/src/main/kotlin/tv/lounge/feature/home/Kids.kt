@@ -536,7 +536,7 @@ internal fun KidsSettingsRow(focusRequester: FocusRequester?) {
  * far the mode can lock the TV, which depends on Power Setup.
  */
 @Composable
-internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, apps: List<Tile>, onApps: () -> Unit, onCode: () -> Unit, onPowerSetup: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
+internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, homeButtonWorks: Boolean, apps: List<Tile>, onApps: () -> Unit, onCode: () -> Unit, onPowerSetup: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
     val colors = LoungeTheme.colors
     val scope = rememberCoroutineScope()
     val sounds = LoungeTheme.sounds
@@ -551,6 +551,7 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, apps
         }
     }
     val locked = power.status.collectAsStateWithLifecycle().value is PowerStatus.Ready
+    val buttonsOn = tv.lounge.platform.RemoteButtonKeys.on.collectAsStateWithLifecycle().value
     LaunchedEffect(Unit) { runCatching { power.refresh() } }
     val started = stringResource(R.string.kids_started)
     SheetHeading(stringResource(R.string.kids_title), stringResource(R.string.kids_sheet_subtitle))
@@ -611,7 +612,7 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, apps
         // Apps the mode held and could not let go stay closed until Power Setup is back.
         val stuck = held == true && !s.on && !locked
         Text(
-            stringResource(if (stuck) R.string.kids_held_notice else lockStatement(locked, isHome)),
+            stringResource(if (stuck) R.string.kids_held_notice else lockStatement(locked, isHome, homeButtonWorks && buttonsOn)),
             style = LoungeTheme.typography.meta,
             color = if (stuck) colors.houselight else colors.dust,
             modifier = Modifier.padding(horizontal = 20.dp),
@@ -631,8 +632,13 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, apps
 
 private const val NAMED_APPS = 3
 
-/** How far Kids mode locks this TV, as the sentence that says so. The way out by the Home button comes first. */
-internal fun lockStatement(locked: Boolean, isHome: Boolean): Int = when {
+/**
+ * How far Kids mode locks this TV, as the sentence that says so. The way out by the Home button
+ * comes first; [homeTaken] when Button presses takes Home on a TV where Lounge is not the home,
+ * and a press of Home has been seen to reach it.
+ */
+internal fun lockStatement(locked: Boolean, isHome: Boolean, homeTaken: Boolean = false): Int = when {
+    !isHome && homeTaken -> R.string.kids_lock_home_button
     !isHome -> R.string.kids_lock_not_home
     locked -> R.string.kids_lock_full
     else -> R.string.kids_lock_soft

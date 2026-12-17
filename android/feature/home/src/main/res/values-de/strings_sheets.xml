@@ -215,4 +215,6 @@
     <string name="sheets_sounds_subtitle">Die leisen Klicks beim Bewegen und Öffnen</string>
     <string name="sheets_updates_subtitle">Neue Versionen von Lounge und ob danach gesucht wird</string>
     <string name="sheets_setup_again_subtitle">Die Schritte vom ersten Start von Lounge</string>
+    <string name="sheets_home_button_title">Oder Home Lounge öffnen lassen</string>
+    <string name="sheets_home_button_about">Wo nichts davon geht, kann „Tastendrücke“ die Home-Taste übernehmen und Lounge öffnen. Lounge wird dann geöffnet, nicht zum Startbildschirm gemacht. Der Schalter ist unter Fernbedienungstasten.</string>
 </resources>

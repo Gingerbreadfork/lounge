@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">A Haladó beállítás nem tudta bekapcsolni. Nézd meg a tévé beállításaiban a Kisegítő lehetőségek között.</string>
     <string name="remote_buttons_access_off">A gombok újra a saját feladatukat végzik</string>
     <string name="remote_buttons_access_warning">Az Android figyelmeztetni fog, hogy egy ilyen szolgáltatás láthatja, mit gépelsz a billentyűzeten. Ezt minden olyan szolgáltatásról mondja, amely értesül a gombnyomásokról.</string>
-    <string name="remote_buttons_access_only">A Lounge csak azt nézi meg, hogy a megnyomott gomb olyan-e, amelyet módosítottál, és egyikről sem tárol semmit. Ezen az oldalon kívül csak akkor értesül a gombnyomásokról, ha van módosított gomb.</string>
-    <string name="remote_buttons_off_word">A módosított távirányító-gombok egyelőre a régi feladatukat végzik, mert az Android kikapcsolta a Gombnyomások hozzáférést. Engedélyezd újra a Beállításokban, a Távirányító-gombok részben.</string>
+    <string name="remote_buttons_access_only">A Lounge csak azt nézi, hogy a megnyomott gomb olyan-e, amelyet módosítottál, vagy a Kezdőlap gomb, ha engedted, hogy megnyissa a Lounge-ot, és semmiről nem vezet nyilvántartást. Ezen az oldalon kívül csak akkor tud a gombnyomásokról, ha van módosított gomb, vagy a Kezdőlap gomb a Lounge-ot nyitja meg.</string>
 
     <string name="remote_buttons_job_about">Válaszd ki, mit nyisson meg ez a gomb. Másik gomb módosításához nyomd meg azt.</string>
     <string name="remote_buttons_job_own">Az eredeti feladata</string>
@@ -60,4 +59,16 @@
     <string name="remote_buttons_job_ask_about">Előhozza a Lounge-ot, és meghallgatja a kérdésedet</string>
     <string name="remote_buttons_job_tell">Jelzés az otthonnak</string>
     <string name="remote_buttons_job_tell_about">Az otthonod értesül a gombnyomásról, hogy ott felkapcsoljon egy lámpát vagy elindítson egy jelenetet</string>
+    <string name="remote_buttons_access_hint_again">A „Lounge távirányító-gombok” a lista végén található. Kapcsold ki, majd újra be, aztán nyomd meg a Vissza gombot.</string>
+    <string name="remote_buttons_access_hint_restricted">A „Lounge távirányító-gombok” a lista végén található. Ha a kapcsolója szürke, először válaszd a Korlátozott beállítások engedélyezése lehetőséget a Lounge oldalán az Alkalmazások között. Utána kapcsold be, és nyomd meg a Vissza gombot.</string>
+    <string name="remote_buttons_home_title">A Kezdőlap a Lounge-ot nyitja meg</string>
+    <string name="remote_buttons_home_about">A Lounge nem a tévé kezdőképernyője. A Haladó beállítással azzá teheted. Ahol ez nem megy, a Gombnyomások hozzáférés átveheti a Kezdőlap gombot, és ha nyomva tartod, továbbra is a tévé saját kezdőképernyője nyílik meg.</string>
+    <string name="remote_buttons_home_on_about">A Kezdőlap gomb megnyomása a Lounge-ot nyitja meg, nyomva tartása a tévé saját kezdőképernyőjét. A Lounge egyszer akkor is megnyílik, amikor a tévé teljesen kikapcsolt állapotból indul, hacsak előbb el nem jut hozzá egy gombnyomás.</string>
+    <string name="remote_buttons_home_is_home">A Lounge most már a kezdőképernyő, így a Kezdőlap gomb enélkül is megnyitja.</string>
+    <string name="remote_buttons_home_try">Nyomd meg most a Kezdőlap gombot a távirányítón. Ha helyette a tévé saját kezdőképernyője jelenik meg, térj vissza a Lounge-ba, és megnézheted, mi történt.</string>
+    <string name="remote_buttons_home_works">Ezen a tévén a Kezdőlap gomb a Lounge-ot nyitja meg. Tartsd nyomva a tévé saját kezdőképernyőjéhez.</string>
+    <string name="remote_buttons_home_off">A Kezdőlap gomb újra a tévé saját kezdőképernyőjét nyitja meg</string>
+    <string name="remote_buttons_home_needs_access">Ehhez a Gombnyomások hozzáférés kell, amelyet itt az utolsó sor kapcsol be.</string>
+    <string name="remote_buttons_home_unseen">Amióta ezt bekapcsoltad, vagy a tévé szoftverét legutóbb frissítették, egyetlen Kezdőlap-gombnyomás sem jutott el a Lounge-hoz, így nem tudni, hogy el tud-e jutni. Nyomd meg a Kezdőlap gombot a kipróbáláshoz.</string>
+    <string name="remote_buttons_home_not_reached">A Kezdőlap gomb még nem jutott el a Lounge-hoz. Ha megnyomtad, és a tévé saját kezdőképernyője jelent meg, ez a tévé megtartja magának a Kezdőlap gombot, és ezt a kapcsolót kikapcsolhatod.</string>
 </resources>

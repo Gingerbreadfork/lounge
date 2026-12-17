@@ -18,7 +18,7 @@
     <string name="power_setup_notifications_title">Izinkan akses notifikasi</string>
     <string name="power_setup_notifications_detail">Lounge dapat melihat yang sedang diputar, mengontrolnya, dan menampilkan pesan dari aplikasi.</string>
     <string name="power_setup_buttons_title">Izinkan Lounge melihat tombol yang ditekan</string>
-    <string name="power_setup_buttons_detail">Tombol di remote dapat membuka hal lain.</string>
+    <string name="power_setup_buttons_detail">Tombol di remote dapat membuka hal lain. Lounge juga boleh mengubah setelan aman TV, yang hanya dipakai untuk menjalankan fitur ini lagi saat update menghentikannya.</string>
     <string name="power_setup_usage_title">Izinkan akses penggunaan</string>
     <string name="power_setup_usage_detail">Aplikasi Anda mengikuti yang Anda buka.</string>
     <string name="power_setup_overlay_title">Tampilkan pop-up di atas aplikasi lain</string>

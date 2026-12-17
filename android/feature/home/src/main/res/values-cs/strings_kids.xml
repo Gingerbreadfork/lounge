@@ -56,4 +56,5 @@
         <item quantity="many">To není kód. Zbývá %1$d pokusů.</item>
         <item quantity="other">To není kód. Zbývá %1$d pokusů.</item>
     </plurals>
+    <string name="kids_lock_home_button">Lounge není domovskou obrazovkou této televize. Stisky tlačítek převzaly tlačítko Domů, takže jeho stisk otevře Lounge, ale jeho podržení otevře vlastní domovskou obrazovku televize, která do dětského režimu nepatří. Pokročilé nastavení může z aplikace Lounge udělat domovskou obrazovku.</string>
 </resources>

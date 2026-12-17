@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="holds_buttons_about">Tombol remote dapat diberi tugas baru. OK membuka Tombol remote.</string>
+    <string name="holds_value_changed">Berubah</string>
+    <string name="holds_value_stopped">Berhenti</string>
+    <string name="holds_home_lost">Lounge sebelumnya layar utama sampai ada yang mengubahnya, misalnya update.</string>
+    <string name="holds_home_back_on">%1$s aktif lagi, seperti yang bisa dilakukan update, dan dapat mengambil alih tombol Home.</string>
+    <string name="holds_buttons_stalled">Android mencantumkan Penekanan tombol sebagai aktif tetapi belum menjalankannya, seperti yang bisa terjadi setelah update.</string>
+    <string name="holds_buttons_off">Android menonaktifkan Penekanan tombol, jadi tombol remote kembali ke tugasnya sendiri.</string>
+    <string name="holds_power_lost">Penyiapan lanjutan sebelumnya tersambung dan sekarang tidak, padahal Mode anak memerlukannya untuk menahan aplikasi lain tetap tertutup.</string>
+    <string name="holds_ok_power_setup_mends">OK memperbaikinya dengan Penyiapan lanjutan.</string>
+    <string name="holds_ok_mends">OK mengaktifkannya lagi.</string>
+    <string name="holds_ok_shows_how">OK menunjukkan cara memperbaikinya di TV ini.</string>
+    <string name="holds_ok_accessibility_again">OK membuka Aksesibilitas, tempat Tombol remote Lounge dijalankan dengan menonaktifkan lalu mengaktifkannya lagi.</string>
+    <string name="holds_ok_accessibility">OK membuka Aksesibilitas untuk mengaktifkannya lagi.</string>
+    <string name="holds_ok_power_setup">OK membuka Penyiapan lanjutan.</string>
+    <string name="holds_home_mended">Lounge menjadi layar utama lagi</string>
+    <string name="holds_buttons_mended">Penekanan tombol berfungsi lagi</string>
+    <string name="holds_buttons_not_mended">Penekanan tombol tidak berjalan. Lihat di Aksesibilitas pada setelan TV.</string>
+    <string name="holds_home_choose">Pilih Lounge sebagai layar utama di sana, lalu tekan Kembali.</string>
+    <string name="holds_home_back_off">Layar utama lain nonaktif lagi</string>
+    <string name="holds_home_not_mended">Penyiapan lanjutan tidak dapat menjadikan Lounge layar utama lagi. Halamannya sendiri menunjukkan apa yang dicoba.</string>
+    <string name="holds_home_back_not_off">Penyiapan lanjutan tidak dapat menonaktifkan layar utama lain itu lagi.</string>
+</resources>

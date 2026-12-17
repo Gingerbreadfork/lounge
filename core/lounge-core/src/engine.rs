@@ -425,6 +425,9 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
             rows.insert(0, notice_row(&id, "Lounge", &ready, &t!("Press to install the update"), "control:update"));
         }
     }
+    if let Some(row) = lost_notice(state) {
+        rows.insert(0, row);
+    }
     HomeSnapshot {
         revision: state.revision,
         generated_at_ms: now,
@@ -708,6 +711,57 @@ fn row_words(title: &str, plugin: &str) -> String {
     }
     let mut chars = words.chars();
     chars.next().map(|c| c.to_lowercase().chain(chars).collect()).unwrap_or_default()
+}
+
+/// The id of the notice of what Lounge lost, while there is one to show.
+pub(crate) fn lost_notice_id(state: &State) -> Option<String> {
+    state.lost.as_ref().map(|(what, round)| format!("notice:lost:{what}:{round}"))
+}
+
+/// Whether `id` is a notice of what Lounge lost on this TV, which belongs to this TV alone.
+pub(crate) fn is_lost_notice(id: &str) -> bool {
+    id.starts_with("notice:lost:")
+}
+
+/// The notices dismissed once `incoming` comes from a phone or a backup. Notices of what Lounge
+/// lost stay as this TV has them, but for the one on show now, which the person may dismiss
+/// there; any other such id is from another TV or another install and would hide a loss unseen.
+pub(crate) fn merged_dismissals(state: &State, incoming: impl IntoIterator<Item = String>) -> HashSet<String> {
+    let shown = lost_notice_id(state);
+    let mut merged: HashSet<String> = incoming.into_iter().filter(|id| !is_lost_notice(id) || Some(id) == shown.as_ref()).collect();
+    merged.extend(state.graph.layout.dismissed_notices.iter().filter(|id| is_lost_notice(id)).cloned());
+    merged
+}
+
+/// The notice that Lounge has lost the home screen or Button presses, or that a home screen it
+/// switched off is back, at the very top until it is put right or dismissed. A new round has a new id, so a dismissed one comes back only then.
+fn lost_notice(state: &State) -> Option<Row> {
+    let id = lost_notice_id(state)?;
+    if state.graph.layout.dismissed_notices.contains(&id) {
+        return None;
+    }
+    let (title, subtitle) = match state.lost.as_ref()?.0.as_str() {
+        "home" => (
+            // Translators: the title of a tile with room for about 265 pixels: Lounge has stopped being what the Home button opens.
+            t!("Not the home screen now"),
+            // Translators: under that title; the press opens the page that puts it right.
+            t!("Press to see how to put it back"),
+        ),
+        "home_back_on" => (
+            // Translators: the title of a tile with room for about 265 pixels: a home screen that was switched off, such as the TV's own, is switched on again while Lounge is still the home screen.
+            t!("Another home screen is back"),
+            // Translators: under that title; the press opens the page that puts it right.
+            t!("Press to see how to switch it off"),
+        ),
+        "buttons" => (
+            // Translators: the title of a tile with room for about 265 pixels. "Button presses" is the name of the setting that lets remote buttons do new jobs.
+            t!("Button presses has stopped"),
+            // Translators: under that title; the press opens the page that puts it right.
+            t!("Press to see how to turn it back on"),
+        ),
+        _ => return None,
+    };
+    Some(notice_row(&id, "Lounge", &title, &subtitle, "control:access"))
 }
 
 fn notice_row(id: &str, row_title: &str, title: &str, subtitle: &str, action: &str) -> Row {
@@ -1608,6 +1662,7 @@ mod tests {
             permissions: crate::Permissions { tv_listings: true, notifications: true, usage: true },
             now_playing: None,
             update: None,
+            lost: None,
             loaded: true,
             plugins,
             habits: Default::default(),
@@ -1867,6 +1922,45 @@ mod tests {
         assert_eq!((tile.title.as_str(), tile.action.as_str()), ("Turn on notifications", "permission:notifications"));
         s.graph.layout.dismissed_notices.insert(NOTICE_NOTIFICATIONS.to_string());
         assert!(!ids(&s).contains(&NOTICE_NOTIFICATIONS.to_string()));
+    }
+
+    #[test]
+    fn what_lounge_lost_is_said_at_the_top_until_dismissed_and_again_in_a_new_round() {
+        let mut g = Graph::default();
+        g.replace_source("apps", vec![Item::app("tv.a", "Main", "Alpha")]);
+        let mut s = state(g, Vec::new());
+        let first = |s: &State| build(s, &config(), 0).rows.into_iter().next().unwrap();
+        assert_eq!(first(&s).id, "apps");
+        s.update = Some("9.9.9".into());
+        s.lost = Some(("home".into(), 1));
+        let row = first(&s);
+        assert_eq!(row.id, "notice:lost:home:1");
+        assert_eq!((row.tiles[0].title.as_str(), row.tiles[0].action.as_str()), ("Not the home screen now", "control:access"));
+        s.graph.layout.dismissed_notices.insert("notice:lost:home:1".to_string());
+        assert_eq!(first(&s).id, "notice:update:9.9.9");
+        s.lost = Some(("buttons".into(), 1));
+        assert_eq!(first(&s).tiles[0].title, "Button presses has stopped");
+        s.lost = Some(("home_back_on".into(), 1));
+        assert_eq!(first(&s).tiles[0].title, "Another home screen is back");
+        s.lost = Some(("home".into(), 2));
+        assert_eq!(first(&s).id, "notice:lost:home:2");
+        s.lost = None;
+        assert_eq!(first(&s).id, "notice:update:9.9.9");
+    }
+
+    #[test]
+    fn a_phone_or_a_backup_never_hides_a_loss_this_tv_has_not_shown() {
+        let mut s = state(Graph::default(), Vec::new());
+        s.graph.layout.dismissed_notices.insert("notice:lost:buttons:4".into());
+        s.lost = Some(("home".into(), 1));
+        let incoming = vec!["notice:plugins".to_string(), "notice:lost:home:1".to_string(), "notice:lost:home:2".to_string()];
+        let merged = merged_dismissals(&s, incoming.clone());
+        // The one on show may be dismissed from the phone; an old id from elsewhere is dropped, and this TV's own are kept.
+        let want: HashSet<String> = ["notice:plugins", "notice:lost:home:1", "notice:lost:buttons:4"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(merged, want);
+        s.lost = None;
+        assert!(!merged_dismissals(&s, incoming).contains("notice:lost:home:1"));
+        assert!(is_lost_notice("notice:lost:home:1") && !is_lost_notice("notice:plugins"));
     }
 
     #[test]

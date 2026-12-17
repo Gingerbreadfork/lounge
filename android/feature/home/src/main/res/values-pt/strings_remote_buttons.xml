@@ -25,8 +25,7 @@
     <string name="remote_buttons_access_failed">A Configuração avançada não conseguiu ativar isso. Procure em Acessibilidade, nas configurações da TV.</string>
     <string name="remote_buttons_access_off">Os botões voltam às próprias funções</string>
     <string name="remote_buttons_access_warning">O Android vai avisar que um serviço como este poderia ver o que é digitado em um teclado. Ele diz isso de qualquer serviço que fica sabendo das teclas pressionadas.</string>
-    <string name="remote_buttons_access_only">O Lounge só verifica se o botão pressionado é um dos que você alterou e não guarda registro de nenhum. Fora desta página, ele só fica sabendo dos pressionamentos enquanto houver um botão alterado.</string>
-    <string name="remote_buttons_off_word">Por enquanto, seus botões alterados fazem a função antiga, porque o Android desativou Pressionamentos de botões. Permita de novo em Configurações, em Botões do controle remoto.</string>
+    <string name="remote_buttons_access_only">O Lounge só verifica se o botão pressionado é um dos que você alterou, ou Início se você deixou que ele abra o Lounge, e não guarda registro de nenhum. Fora desta página, ele só fica sabendo dos pressionamentos enquanto algum botão está alterado ou Início abre o Lounge.</string>
     <string name="remote_buttons_job_about">Escolha o que este botão abre. Para alterar outro botão, pressione-o.</string>
     <string name="remote_buttons_job_own">Aquilo para que foi feito</string>
     <string name="remote_buttons_job_own_about">O Lounge deixa este botão como está</string>
@@ -58,4 +57,16 @@
     <string name="remote_buttons_job_ask_about">Traz o Lounge para o primeiro plano e ouve sua pergunta</string>
     <string name="remote_buttons_job_tell">Avisar a casa</string>
     <string name="remote_buttons_job_tell_about">Sua casa fica sabendo que o botão foi pressionado, para acender uma lâmpada ou rodar uma cena</string>
+    <string name="remote_buttons_access_hint_again">“Botões do controle remoto do Lounge” fica no fim da lista. Desative e ative de novo, depois pressione Voltar.</string>
+    <string name="remote_buttons_access_hint_restricted">“Botões do controle remoto do Lounge” fica no fim da lista. Se a chave estiver esmaecida, escolha primeiro Permitir configurações restritas na página do Lounge, em Apps. Depois ative e pressione Voltar.</string>
+    <string name="remote_buttons_home_title">Início abre o Lounge</string>
+    <string name="remote_buttons_home_about">O Lounge não é a tela inicial desta TV. A Configuração avançada é o jeito de torná-lo a tela inicial. Onde isso não dá, Pressionamentos de botões pode assumir o botão Início, e segurar Início continua abrindo a tela inicial da própria TV.</string>
+    <string name="remote_buttons_home_on_about">Pressionar Início abre o Lounge, e segurar abre a tela inicial da própria TV. O Lounge também abre uma vez quando a TV liga depois de estar totalmente desligada, a menos que um botão pressionado chegue ao Lounge antes.</string>
+    <string name="remote_buttons_home_is_home">O Lounge já é a tela inicial, então Início o abre sem isso.</string>
+    <string name="remote_buttons_home_try">Pressione Início no controle remoto agora. Se a tela inicial da própria TV aparecer no lugar, volte ao Lounge para ver como foi.</string>
+    <string name="remote_buttons_home_works">Início abre o Lounge nesta TV. Segure para a tela inicial da própria TV.</string>
+    <string name="remote_buttons_home_off">Início volta a abrir a tela inicial da própria TV</string>
+    <string name="remote_buttons_home_needs_access">Isso precisa de Pressionamentos de botões, que a última linha aqui ativa.</string>
+    <string name="remote_buttons_home_unseen">Nenhum toque em Início chegou ao Lounge desde que isso foi ativado ou desde a última atualização do software da TV, então não se sabe se consegue. Pressione Início para testar.</string>
+    <string name="remote_buttons_home_not_reached">Início ainda não chegou ao Lounge. Se você pressionou e apareceu a tela inicial da própria TV, esta TV guarda o botão Início para si, e você pode desativar esta chave.</string>
 </resources>

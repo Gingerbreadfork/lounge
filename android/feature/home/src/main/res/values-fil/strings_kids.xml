@@ -54,4 +54,5 @@
         <item quantity="one">Hindi iyon ang code. %1$d subok pa.</item>
         <item quantity="other">Hindi iyon ang code. %1$d subok pa.</item>
     </plurals>
+    <string name="kids_lock_home_button">Hindi ang Lounge ang home screen ng TV na ito. Kinukuha ng Mga pindot ng button ang Home button, kaya binubuksan ng isang pindot nito ang Lounge, pero kapag pinindot nang matagal ang Home, bubukas ang sariling home screen ng TV, na hindi bahagi ng Kids mode. Kayang gawing home screen ng Advanced na setup ang Lounge.</string>
 </resources>
