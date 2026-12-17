@@ -126,3 +126,10 @@ listOf("debug", "release", "profile").forEach { variant ->
     }
     tasks.matching { it.name == "assemble${variant.replaceFirstChar { it.uppercase() }}" }.configureEach { finalizedBy(check) }
 }
+
+// Fails a release whose core library makes a system call that an older Android would end the app for.
+val checkNativeSyscalls = tasks.register<Exec>("checkReleaseNativeSyscalls") {
+    val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    commandLine("python3", rootProject.file("../tools/native_syscalls.py").path, apk.get().asFile.path)
+}
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(checkNativeSyscalls) }
