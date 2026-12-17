@@ -15,6 +15,11 @@ static ASKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 /// The pop-ups the fake TV was asked to show.
 static SHOWN: std::sync::Mutex<Vec<Alert>> = std::sync::Mutex::new(Vec::new());
 
+/// The last pop-up shown under `title`. Tests run side by side and share the list, so each looks for its own.
+fn shown_as(title: &str) -> Alert {
+    SHOWN.lock().unwrap().iter().rev().find(|a| a.title == title).cloned().unwrap()
+}
+
 impl CompanionActions for Fake {
     fn phone_view(&self, what: &str) -> Result<String, String> {
         match what {
@@ -473,19 +478,19 @@ fn the_home_shows_a_pop_up_with_its_own_key_and_nothing_else() {
     assert_eq!(status(&call("PUT", "/api/tell", &key, r#"{"address":"http://example.org/hook"}"#)), 401);
     assert_eq!(status(&call("POST", "/api/tell/test", &key, "")), 401);
     assert_eq!(status(&call("PUT", "/api/tell", &phone, r#"{"address":"http://example.org/hook"}"#)), 200);
-    let shown = SHOWN.lock().unwrap().last().cloned().unwrap();
-    assert_eq!((shown.title.as_str(), shown.message.as_deref(), shown.seconds), ("Someone is at the door", Some("Front door"), Alert::MAX_SECONDS));
+    let shown = shown_as("Someone is at the door");
+    assert_eq!((shown.message.as_deref(), shown.seconds), (Some("Front door"), Alert::MAX_SECONDS));
     assert!(shown.image.unwrap().starts_with("http://ha.local:8123/"));
     // What the Home Assistant blueprint sends for a sensor with no camera: empty lines are none.
     assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title": "Front Door", "message": "", "image": "", "seconds": 45}"#)), 204);
-    let shown = SHOWN.lock().unwrap().last().cloned().unwrap();
-    assert_eq!((shown.title.as_str(), shown.message, shown.image, shown.seconds), ("Front Door", None, None, 45));
+    let shown = shown_as("Front Door");
+    assert_eq!((shown.message, shown.image, shown.seconds), (None, None, 45));
     // The key opens nothing but pop-ups.
     assert_eq!(status(&call("GET", "/api/layout", &key, "")), 401);
     // No title is nothing to show, a picture must be a web address, and the TV's own refusal is passed on.
     assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title":"  "}"#)), 400);
     assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title":"Post","image":"file:///sdcard/x.png"}"#)), 204);
-    assert_eq!(SHOWN.lock().unwrap().last().unwrap().image, None);
+    assert_eq!(shown_as("Post").image, None);
     let refused = call("POST", "/api/alert", &key, r#"{"title":"behind"}"#);
     assert_eq!((status(&refused), json_body(&refused)["error"].as_str()), (400, Some("Lounge can't show this over another app yet.")));
     // The phone can send a test, and taking the key away shuts the door again.
