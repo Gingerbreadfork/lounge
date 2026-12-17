@@ -1189,7 +1189,7 @@ mod tests {
         assert_eq!(k.ending(&c), Some(KidsEnding { at_ms: c.now_ms + 6 * MINUTE_MS, bedtime: false }));
         let c = run(&mut k, c, 1);
         assert_eq!(k.ending_soon(&c).map(|e| e.at_ms), Some(c.now_ms + 5 * MINUTE_MS));
-        let c = run(&mut k, c, 5);
+        run(&mut k, c, 5);
         assert_eq!(k.rest().map(|r| r.bedtime), Some(false));
         assert!(k.counting_since.is_none(), "a rest counts nothing");
         // Paused, the limit does not end watching, so nothing is said of it.
@@ -1241,7 +1241,7 @@ mod tests {
         assert!(k.ending_soon(&c).is_none());
         let c = run(&mut k, c, 25);
         assert!(k.ending_soon(&c).is_some());
-        let c = run(&mut k, c, 5);
+        run(&mut k, c, 5);
         assert_eq!(k.rest(), Some(KidsRest { bedtime: true, until_ms: utc(2027, 3, 2, 7, 0) }));
         let c = run(&mut k, right(utc(2027, 3, 2, 6, 59)), 0);
         assert!(k.rest().is_some());
@@ -1425,7 +1425,7 @@ mod tests {
         assert!(!k.waiting());
         assert_eq!(left_minutes(&k), 3);
         assert_eq!(k.believed.map(|b| b.0 - (b.1 - believed.unwrap().1)), believed.map(|b| b.0));
-        let c = run(&mut k, c, 3);
+        run(&mut k, c, 3);
         assert_eq!(k.rest().map(|r| r.bedtime), Some(false));
         // Bedtime still keeps to the hour.
         run(&mut k, at(19, 30), 0);
