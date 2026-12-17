@@ -213,6 +213,26 @@ class PowerTest {
     }
 
     @Test
+    fun theTvsWakefulnessIsReadFromItsPowerDump() {
+        assertEquals("Awake", PowerSetup.wakefulnessIn("  mWakefulness=Awake\n"))
+        assertEquals("Dreaming", PowerSetup.wakefulnessIn("mWakefulness=Dreaming"))
+        assertEquals(null, PowerSetup.wakefulnessIn("Power Manager State:"))
+    }
+
+    @Test
+    fun kidsModeClosesItsAppsAndBringsLoungeForwardWhenTheTimeIsUp() {
+        assertEquals(
+            "am force-stop --user 0 'com.a' >/dev/null 2>&1; am start --user 0 -a android.intent.action.MAIN -c android.intent.category.HOME -n 'tv.lounge/.Main' >/dev/null 2>&1; true",
+            PowerSetup.kidsCloseCommand(listOf("com.a"), "tv.lounge/.Main", userId = 0),
+        )
+        // With nothing to close, Lounge still comes forward.
+        assertEquals(
+            "am start --user 10 -a android.intent.action.MAIN -c android.intent.category.HOME -n 'tv.lounge/.Main' >/dev/null 2>&1; true",
+            PowerSetup.kidsCloseCommand(emptyList(), "tv.lounge/.Main", userId = 10),
+        )
+    }
+
+    @Test
     fun homeCommandsNameTheUserAndQuoteThePackage() {
         assertEquals("pm disable-user --user 0 'com.google.android.apps.tv.launcherx'", PowerSetup.disableCommand("com.google.android.apps.tv.launcherx", 0))
         assertEquals("pm enable --user 10 'a'\\''b'", PowerSetup.enableCommand("a'b", 10))

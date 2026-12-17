@@ -426,8 +426,10 @@ impl CompanionActions for CoreActions {
 
     fn kids(&self) -> String {
         let Ok(inner) = self.inner() else { return "{}".into() };
-        let state = inner.state.lock();
-        let mut said = serde_json::to_value(crate::kids::status(&state, now_ms())).unwrap_or_default();
+        let clock = crate::kids::Clock::of(&inner);
+        let mut state = inner.state.lock();
+        crate::kids::account(&mut state, &clock);
+        let mut said = serde_json::to_value(crate::kids::status(&state, &clock)).unwrap_or_default();
         // The home a phone sees in Kids mode has only the allowed apps, so the whole list goes here.
         let installed: Vec<serde_json::Value> = state
             .graph
@@ -437,12 +439,15 @@ impl CompanionActions for CoreActions {
             .collect();
         if let Some(map) = said.as_object_mut() {
             map.insert("installed".into(), installed.into());
+            // So the phone writes times as the TV's clock shows them.
+            map.insert("clock24h".into(), state.clock_24h.into());
         }
         said.to_string()
     }
 
     fn set_kids(&self, change: lounge_companion::KidsChange) -> Result<String, String> {
         let inner = self.inner()?;
+        let clock = crate::kids::Clock::of(&inner);
         {
             let mut state = inner.state.lock();
             if let Some(apps) = change.apps {
@@ -465,10 +470,20 @@ impl CompanionActions for CoreActions {
             if change.cancel_reset {
                 crate::kids::cancel_reset(&mut state);
             }
+            if let Some(minutes) = change.daily_minutes {
+                crate::kids::set_daily(&mut state, Some(minutes), &clock)?;
+            }
+            if let Some(bedtime) = change.bedtime {
+                let bedtime = bedtime.map(|b| crate::KidsBedtime { from_minute: b.from_minute, to_minute: b.to_minute });
+                crate::kids::set_bedtime(&mut state, bedtime, &clock)?;
+            }
             match change.on {
-                Some(true) => crate::kids::start(&mut state)?,
+                Some(true) => crate::kids::start(&mut state, &clock)?,
                 Some(false) => crate::kids::end(&mut state),
                 None => {}
+            }
+            if let Some(minutes) = change.more_minutes {
+                crate::kids::more_time(&mut state, minutes, &clock)?;
             }
         }
         inner.enqueue_job(worker::Job::Rebuild);

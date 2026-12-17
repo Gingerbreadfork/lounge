@@ -55,5 +55,49 @@
         <item quantity="few">Cod greșit. Mai aveți %1$d încercări.</item>
         <item quantity="other">Cod greșit. Mai aveți %1$d de încercări.</item>
     </plurals>
+    <string name="kids_time_group">Timp</string>
+    <string name="kids_daily_title">Timp pe zi</string>
+    <string name="kids_daily_about">Se numără cât televizorul e pornit în Modul copii, dar nu și cât rulează economizorul de ecran. Reîncepe în fiecare zi la %1$s.</string>
+    <string name="kids_bedtime_title">Ora de culcare</string>
+    <string name="kids_bedtime_about">De la această oră până dimineața, Modul copii se odihnește</string>
+    <string name="kids_morning_title">Sfârșitul orei de culcare</string>
+    <string name="kids_morning_about">Aplicațiile revin la această oră</string>
+    <string name="kids_limits_locked">Când timpul s-a terminat, și aplicațiile permise sunt ținute închise, iar cea deschisă se închide, până când e din nou timp.</string>
+    <string name="kids_limits_open">Când timpul s-a terminat, Lounge arată că e timpul de odihnă, dar o aplicație deja deschisă continuă să ruleze.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d oră</item>
+        <item quantity="few">%1$d ore</item>
+        <item quantity="other">%1$d de ore</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Mai este %1$d minut de televizor</item>
+        <item quantity="few">Mai sunt %1$d minute de televizor</item>
+        <item quantity="other">Mai sunt %1$d de minute de televizor</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Ora de culcare în %1$d minut</item>
+        <item quantity="few">Ora de culcare în %1$d minute</item>
+        <item quantity="other">Ora de culcare în %1$d de minute</item>
+    </plurals>
+    <string name="kids_warn_message">E momentul să găsiți un loc bun de oprire.</string>
+    <string name="kids_rest_day">Gata cu televizorul pentru azi.</string>
+    <string name="kids_rest_bedtime">E ora de culcare. Televizorul revine la %1$s.</string>
+    <string name="kids_code_rest_body">Apăsați cele patru săgeți ale codului pentru mai mult timp sau ca să părăsiți Modul copii.</string>
+    <string name="kids_rest_more_title">Încă puțin timp?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">Încă %1$d minut</item>
+        <item quantity="few">Încă %1$d minute</item>
+        <item quantity="other">Încă %1$d de minute</item>
+    </plurals>
+    <string name="kids_rest_leave">Părăsiți Modul copii</string>
+    <string name="kids_held_home">Unele aplicații sunt încă ținute închise după odihnă. Conectați Configurarea avansată și vor fi eliberate.</string>
     <string name="kids_lock_home_button">Lounge nu este ecranul de pornire al acestui televizor. „Apăsări de butoane” preia butonul Home, așa că o apăsare pe el deschide Lounge, dar ținerea lui apăsată deschide ecranul de pornire al televizorului, care nu face parte din Modul copii. Configurarea avansată poate seta Lounge ca ecran de pornire.</string>
+    <string name="kids_clock_waiting">Ceasul televizorului s-a schimbat, așa că ora de culcare și începutul unei zile noi așteaptă până când arată ora corectă o vreme, sau până când un adult schimbă o setare de timp din Modul copii.</string>
+    <string name="kids_clock_unset">Ceasul televizorului nu este setat, așa că timpul pe zi și ora de culcare din Modul copii sunt oprite până când va fi.</string>
+    <string name="kids_clock_after_start">Televizorul a repornit și ceasul lui nu este încă confirmat, așa că timpul pe zi și ora de culcare sunt oprite până când arată ora corectă o vreme, sau până când un adult schimbă o setare de timp din Modul copii.</string>
 </resources>

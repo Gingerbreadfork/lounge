@@ -2001,3 +2001,73 @@ msgstr "Přehrávání, pozastavení a konec hlásí aplikace samy a Lounge to v
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Chcete-li tento úkol dát tlačítku ovladače, otevřete na televizi Nastavení, pak Ovladač a zvuky, Tlačítka ovladače, stiskněte tlačítko a zvolte „Dát vědět domácnosti“."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Dnes zbývá {hours} h {minutes} min"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Dnes zbývá {n} minuta"
+msgstr[1] "Dnes zbývají {n} minuty"
+msgstr[2] "Dnes zbývá {n} minut"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Čas"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Večerka. Televize bude zpátky v {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Dnešní čas je vyčerpaný."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Večerka začíná v {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "O {n} minutu víc"
+msgstr[1] "O {n} minuty víc"
+msgstr[2] "O {n} minut víc"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Čas na den"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Počítá se, když je televize zapnutá v dětském režimu, ale ne při spořiči obrazovky. Každý den začíná znovu v {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Večerka"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Konec večerky"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Když čas vyprší, televize odpočívá, dokud zase nebude čas. Kolik to zamyká, říká nastavení dětského režimu v televizi."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Hodiny televize se změnily, takže večerka a začátek nového dne počkají, dokud nějakou dobu nepůjdou správně, nebo dokud dospělý nezmění nastavení času v dětském režimu."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Hodiny televize nejsou nastavené, takže čas na den a večerka v dětském režimu jsou vypnuté, dokud nebudou."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Televize se znovu spustila a její hodiny ještě nejsou ověřené, takže čas na den a večerka jsou vypnuté, dokud nějakou dobu nepůjdou správně, nebo dokud dospělý nezmění nastavení času v dětském režimu."

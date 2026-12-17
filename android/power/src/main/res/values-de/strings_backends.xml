@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Andere Apps für den Kindermodus geschlossen halten</string>
     <string name="power_setup_kids_release_title">Die vom Kindermodus gehaltenen Apps wieder freigeben</string>
     <string name="power_setup_force_stop_title">Beenden von „%1$s“ erzwingen</string>
+    <string name="power_setup_kids_close_title">Die Apps schließen, wenn die Zeit im Kindermodus abläuft</string>
+    <string name="power_setup_kids_awake_title">Fragen, ob der Fernseher benutzt wird, für den Kindermodus</string>
 </resources>

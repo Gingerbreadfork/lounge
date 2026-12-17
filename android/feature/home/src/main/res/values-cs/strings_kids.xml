@@ -56,5 +56,54 @@
         <item quantity="many">To není kód. Zbývá %1$d pokusů.</item>
         <item quantity="other">To není kód. Zbývá %1$d pokusů.</item>
     </plurals>
+    <string name="kids_time_group">Čas</string>
+    <string name="kids_daily_title">Čas na den</string>
+    <string name="kids_daily_about">Počítá se, když je televize zapnutá v dětském režimu, ale ne při spořiči obrazovky. Každý den začíná znovu v %1$s.</string>
+    <string name="kids_bedtime_title">Večerka</string>
+    <string name="kids_bedtime_about">Od této doby do rána dětský režim odpočívá</string>
+    <string name="kids_morning_title">Konec večerky</string>
+    <string name="kids_morning_about">V tuto dobu se aplikace vrátí</string>
+    <string name="kids_limits_locked">Když čas vyprší, zůstanou zavřené i povolené aplikace a ta, která je otevřená, se zavře, dokud zase nebude čas.</string>
+    <string name="kids_limits_open">Když čas vyprší, Lounge ukáže, že je čas odpočívat, ale aplikace, která už je otevřená, hraje dál.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d hodina</item>
+        <item quantity="few">%1$d hodiny</item>
+        <item quantity="many">%1$d hodin</item>
+        <item quantity="other">%1$d hodin</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Zbývá %1$d minuta televize</item>
+        <item quantity="few">Zbývají %1$d minuty televize</item>
+        <item quantity="many">Zbývá %1$d minut televize</item>
+        <item quantity="other">Zbývá %1$d minut televize</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Večerka za %1$d minutu</item>
+        <item quantity="few">Večerka za %1$d minuty</item>
+        <item quantity="many">Večerka za %1$d minut</item>
+        <item quantity="other">Večerka za %1$d minut</item>
+    </plurals>
+    <string name="kids_warn_message">Je čas najít dobré místo, kde přestat.</string>
+    <string name="kids_rest_day">Pro dnešek televize končí.</string>
+    <string name="kids_rest_bedtime">Je čas jít spát. Televize bude zpátky v %1$s.</string>
+    <string name="kids_code_rest_body">Čtyřmi šipkami kódu přidáte čas nebo opustíte dětský režim.</string>
+    <string name="kids_rest_more_title">Ještě chvilku?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">O %1$d minutu víc</item>
+        <item quantity="few">O %1$d minuty víc</item>
+        <item quantity="many">O %1$d minut víc</item>
+        <item quantity="other">O %1$d minut víc</item>
+    </plurals>
+    <string name="kids_rest_leave">Opustit dětský režim</string>
+    <string name="kids_held_home">Některé aplikace jsou po odpočinku stále zavřené. Po připojení Pokročilého nastavení se uvolní.</string>
     <string name="kids_lock_home_button">Lounge není domovskou obrazovkou této televize. Stisky tlačítek převzaly tlačítko Domů, takže jeho stisk otevře Lounge, ale jeho podržení otevře vlastní domovskou obrazovku televize, která do dětského režimu nepatří. Pokročilé nastavení může z aplikace Lounge udělat domovskou obrazovku.</string>
+    <string name="kids_clock_waiting">Hodiny televize se změnily, takže večerka a začátek nového dne počkají, dokud nějakou dobu nepůjdou správně, nebo dokud dospělý nezmění nastavení času v dětském režimu.</string>
+    <string name="kids_clock_unset">Hodiny televize nejsou nastavené, takže čas na den a večerka v dětském režimu jsou vypnuté, dokud nebudou.</string>
+    <string name="kids_clock_after_start">Televize se znovu spustila a její hodiny ještě nejsou ověřené, takže čas na den a večerka jsou vypnuté, dokud nějakou dobu nepůjdou správně, nebo dokud dospělý nezmění nastavení času v dětském režimu.</string>
 </resources>

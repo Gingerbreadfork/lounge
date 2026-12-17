@@ -1983,3 +1983,71 @@ msgstr "Ang pag-play, pag-pause at pagtatapos ay iniuulat ng mga app tungkol sa 
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Para bigyan ng trabahong ito ang isang button sa remote, buksan ang Mga Setting sa TV, pagkatapos ay Remote at mga tunog, Mga button ng remote, pindutin ang button at piliin ang Sabihan ang iyong bahay."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "{hours} oras at {minutes} min na lang ngayong araw"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "{n} minuto na lang ngayong araw"
+msgstr[1] "{n} minuto na lang ngayong araw"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Oras"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Oras na ng tulog. Babalik ang TV nang {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Ubos na ang oras para ngayong araw."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Magsisimula ang oras ng tulog nang {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "{n} minuto pa"
+msgstr[1] "{n} minuto pa"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Oras bawat araw"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Binibilang habang naka-on ang TV sa Kids mode, pero hindi habang nakalabas ang screensaver. Nagsisimula ulit ito araw-araw nang {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Oras ng tulog"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Pagtatapos ng oras ng tulog"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Kapag ubos na ang oras, magpapahinga ang TV hanggang may oras ulit. Sinasabi ng mga setting ng Kids mode sa TV kung gaano karami ang nila-lock nito."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Nagbago ang orasan ng TV, kaya maghihintay ang oras ng tulog at ang simula ng bagong araw hanggang tama na ang oras nito nang ilang sandali, o hanggang baguhin ng isang matanda ang isang setting ng oras sa Kids mode."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Hindi nakatakda ang orasan ng TV, kaya naka-off ang oras bawat araw at oras ng tulog ng Kids mode hanggang maitakda ito."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Nag-restart ang TV at hindi pa kumpirmado ang orasan nito, kaya naka-off ang oras bawat araw at oras ng tulog hanggang tama na ang oras nito nang ilang sandali, o hanggang baguhin ng isang matanda ang isang setting ng oras sa Kids mode."

@@ -510,6 +510,11 @@ class MainActivity : ComponentActivity() {
         private const val TV_LISTINGS_KEPT_MS = 15 * 60_000L
     }
 
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) (application as? LoungeApplication)?.someoneAtTheTv()
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onResume() {
         super.onResume()
         // Neither the recovery screen nor the wait for the core counts as the home being in front,

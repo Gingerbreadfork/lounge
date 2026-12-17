@@ -55,6 +55,8 @@ pub(crate) enum Job {
     Rebuild,
     /// Rebuild for the clock alone, as when the screen comes back on.
     Tick,
+    /// Something shows a person is watching, which Kids mode's count waits for after a start.
+    KidsWatched,
     /// Delete prepared pictures and downloads nothing uses any more.
     Housekeeping,
 }
@@ -206,6 +208,11 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                         .min(TICK);
                     wake = wake.min(now + until_change);
                 }
+                // Kids mode's time is looked at whether or not Lounge is on the screen.
+                let kids_look = crate::kids::look_at(&inner);
+                if let Some(at) = kids_look {
+                    wake = wake.min(now + Duration::from_millis((at - now_ms()).max(0) as u64 + 250));
+                }
                 let first = match rx.recv_timeout(wake.saturating_duration_since(now)) {
                     Ok(job) => {
                         inner.queue_depth.fetch_sub(1, Ordering::Relaxed);
@@ -226,8 +233,13 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                 // Nothing arrived: the clock moved on, so what the screen says may have too.
                 let mut dirty = pending.is_empty() && screen_on;
                 // The stored snapshot is only the first frame after a restart, so what the clock
-                // alone changed is published but not written.
-                let persist = pending.iter().any(|job| !matches!(job, Job::Tick));
+                // alone changed is published but not written. Kids mode resting is written, so a
+                // restart does not let the apps go for a moment.
+                let mut persist = pending.iter().any(|job| !matches!(job, Job::Tick | Job::KidsWatched));
+                if kids_look.is_some_and(|at| now_ms() >= at) && crate::kids::look(&inner) {
+                    dirty = true;
+                    persist = true;
+                }
                 let only_art = !pending.is_empty() && pending.iter().all(|job| matches!(job, Job::MoreArt));
                 for job in pending {
                     // A job that panics is lost on its own; whatever it changed is still published.
@@ -314,6 +326,10 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             // not read stale until the next minute's check.
                             crate::plugins::refresh_what_is_due(&inner);
                             dirty = true;
+                        }
+                        Job::KidsWatched => {
+                            let clock = crate::kids::Clock::of(&inner);
+                            crate::kids::watched(&mut inner.state.lock(), &clock);
                         }
                         Job::Housekeeping => housekeeping(&inner),
                     });
@@ -1508,14 +1524,16 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
 /// changes, if anything does.
 fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64> {
     let started = std::time::Instant::now();
+    let clock = crate::kids::Clock::of(inner);
     let (snapshot, next_change) = {
         let mut state = inner.state.lock();
         state.revision += 1;
         // A code reported forgotten ends Kids mode once its day is up.
-        crate::kids::expire(&mut state, now_ms());
+        crate::kids::expire(&mut state, clock.now_ms);
+        crate::kids::account(&mut state, &clock);
         let plugin_icon = |id: &str| crate::plugins::icon_of(&inner.plugins, &state.graph, id, &state.plugins.iter().find(|p| p.id == id)?.manifest.for_apps);
         let snapshot = engine::build_with(&state, &inner.config, utc_offset_minutes, &plugin_icon);
-        let snapshot = if state.kids.on { crate::kids::home(snapshot, &state) } else { snapshot };
+        let snapshot = if state.kids.on { crate::kids::home(snapshot, &state, &clock) } else { snapshot };
         inner.tell.kids(snapshot.kids);
         (snapshot, state.graph.next_airing_change(now_ms()))
     };
@@ -1561,6 +1579,8 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
 /// from its time stamp, so only a jump, a pause or a change of what plays is news.
 fn same_on_screen(prev: &HomeSnapshot, next: &HomeSnapshot) -> bool {
     prev.kids == next.kids
+        && prev.kids_rest == next.kids_rest
+        && same_ending(prev.kids_ending.as_ref(), next.kids_ending.as_ref())
         && same_tiles(&prev.stage.strip, &next.stage.strip)
         && same_by(&prev.stage.spotlights, &next.stage.spotlights, |a, b| {
             near(a.progress, b.progress) && StageSpotlight { progress: b.progress, ..a.clone() } == *b
@@ -1570,6 +1590,14 @@ fn same_on_screen(prev: &HomeSnapshot, next: &HomeSnapshot) -> bool {
         && same_tiles(&prev.all_apps, &next.all_apps)
         && same_playing(prev.now_playing.as_ref(), next.now_playing.as_ref())
         && prev.wallpapers == next.wallpapers
+}
+
+/// The end of Kids mode's time moves by the moment it is counted at, which is no news.
+fn same_ending(a: Option<&crate::KidsEnding>, b: Option<&crate::KidsEnding>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a.bedtime == b.bedtime && (a.at_ms - b.at_ms).abs() < 30_000,
+        (a, b) => a.is_none() && b.is_none(),
+    }
 }
 
 fn same_row(a: &Row, b: &Row) -> bool {

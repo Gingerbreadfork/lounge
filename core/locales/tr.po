@@ -1217,3 +1217,11 @@ msgstr "{first} ve {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
+
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Çocuk modunun süresi şimdilik doldu."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Çocuk modu bu süreyi kullanamaz."

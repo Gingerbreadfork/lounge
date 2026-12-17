@@ -2001,3 +2001,73 @@ msgstr "Redarea, întreruperea și sfârșitul sunt raportate chiar de aplicați
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Pentru a da această sarcină unui buton al telecomenzii, deschideți pe televizor Setări, apoi Telecomandă și sunete, Butoanele telecomenzii, apăsați butonul și alegeți Anunțați casa."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Azi mai sunt {hours} h {minutes} min"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Azi mai este {n} minut"
+msgstr[1] "Azi mai sunt {n} minute"
+msgstr[2] "Azi mai sunt {n} de minute"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Timp"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Ora de culcare. Televizorul revine la {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Timpul de azi s-a terminat."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Ora de culcare începe la {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "Încă {n} minut"
+msgstr[1] "Încă {n} minute"
+msgstr[2] "Încă {n} de minute"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Timp pe zi"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Se numără cât televizorul e pornit în Modul copii, dar nu și cât rulează economizorul de ecran. Reîncepe în fiecare zi la {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Ora de culcare"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Sfârșitul orei de culcare"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Când timpul s-a terminat, televizorul se odihnește până când e din nou timp. Setările Modului copii de pe televizor arată cât blochează asta."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Ceasul televizorului s-a schimbat, așa că ora de culcare și începutul unei zile noi așteaptă până când arată ora corectă o vreme, sau până când un adult schimbă o setare de timp din Modul copii."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Ceasul televizorului nu este setat, așa că timpul pe zi și ora de culcare din Modul copii sunt oprite până când va fi."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Televizorul a repornit și ceasul lui nu este încă confirmat, așa că timpul pe zi și ora de culcare sunt oprite până când arată ora corectă o vreme, sau până când un adult schimbă o setare de timp din Modul copii."

@@ -1983,3 +1983,71 @@ msgstr "La lecture, la pause et la fin sont ce que les applis signalent d’elle
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Pour confier cette tâche à une touche de la télécommande, ouvrez les Réglages sur la TV, puis Télécommande et sons, Touches de la télécommande, appuyez sur la touche et choisissez Prévenir la maison."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Encore {hours} h {minutes} min aujourd’hui"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Encore {n} minute aujourd’hui"
+msgstr[1] "Encore {n} minutes aujourd’hui"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Temps"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "C’est l’heure de dormir. La TV revient à {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Le temps d’aujourd’hui est écoulé."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Le coucher commence à {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "{n} minute de plus"
+msgstr[1] "{n} minutes de plus"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Temps par jour"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Compté tant que la TV est allumée en mode enfants, mais pas pendant l’économiseur d’écran. Il repart chaque jour à {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Heure du coucher"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Fin du coucher"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Quand le temps est écoulé, la TV se repose jusqu’à ce qu’il y ait de nouveau du temps. Les paramètres du mode enfants sur la TV indiquent ce que cela verrouille."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "L’horloge de la TV a changé, donc le coucher et le début d’une nouvelle journée attendent qu’elle soit restée à l’heure un moment, ou qu’un adulte modifie un réglage de temps du mode enfants."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "L’horloge de la TV n’est pas réglée, donc le temps par jour et l’heure du coucher du mode enfants sont désactivés jusqu’à ce qu’elle le soit."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "La TV a redémarré et son horloge n’est pas encore confirmée, donc le temps par jour et l’heure du coucher sont désactivés jusqu’à ce qu’elle soit restée à l’heure un moment, ou qu’un adulte modifie un réglage de temps du mode enfants."

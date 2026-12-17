@@ -226,6 +226,30 @@ export interface Kids {
   resetAtMs: number | null;
   waitUntilMs: number | null;
   installed: { package: string; title: string }[];
+  /** How long may be watched each day, in minutes, when there is a limit. */
+  dailyMinutes?: number | null;
+  /** Bedtime, each end in minutes after midnight. */
+  bedtime?: KidsBedtime | null;
+  /** The time left today, when there is a daily limit. */
+  leftMs?: number | null;
+  /** When the bedtime under way or the next one starts and ends. */
+  bedtimeStartsMs?: number | null;
+  bedtimeEndsMs?: number | null;
+  /** Whether the mode rests now, its time up for today or at bedtime, and until when. */
+  rest?: { bedtime: boolean; untilMs: number } | null;
+  /** Whether the TV shows a 24-hour clock. */
+  clock24h?: boolean;
+  /** A time limit waits on the TV's clock, which changed and has not yet kept good time long enough. */
+  clockWaiting?: boolean;
+  /** A time limit is set but the TV's clock has never read a time that could be right. */
+  clockUnset?: boolean;
+  /** The TV started again and its clock is not yet confirmed, so the limits are off until it is. */
+  clockAfterStart?: boolean;
+}
+
+export interface KidsBedtime {
+  fromMinute: number;
+  toMinute: number;
 }
 
 export const api = {
@@ -284,7 +308,8 @@ export const api = {
   testTell: () => call<void>('POST', '/api/tell/test', undefined, undefined, CONTROL_WAIT_MS),
   kids: () => call<Kids>('GET', '/api/kids'),
   /** Changes Kids mode and answers how it stands after. A paired phone needs no code for any of it. */
-  setKids: (change: { on?: boolean; apps?: string[]; code?: string; cancelReset?: boolean }) => call<Kids>('PUT', '/api/kids', change),
+  setKids: (change: { on?: boolean; apps?: string[]; code?: string; cancelReset?: boolean; dailyMinutes?: number; bedtime?: KidsBedtime | null; moreMinutes?: number }) =>
+    call<Kids>('PUT', '/api/kids', change),
   backupUrl: () => '/api/backup',
   restore: (json: string) => call<void>('POST', '/api/restore', undefined, json, UPLOAD_WAIT_MS),
 };

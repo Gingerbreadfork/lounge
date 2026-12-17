@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Panatilihing sarado ang ibang app para sa Kids mode</string>
     <string name="power_setup_kids_release_title">Palayain ang mga app na hinawakan ng Kids mode</string>
     <string name="power_setup_force_stop_title">Sapilitang itigil ang %1$s</string>
+    <string name="power_setup_kids_close_title">Isara ang mga app kapag naubos ang oras ng Kids mode</string>
+    <string name="power_setup_kids_awake_title">Alamin kung ginagamit ang TV, para sa Kids mode</string>
 </resources>

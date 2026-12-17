@@ -53,5 +53,39 @@
     <plurals name="kids_code_wrong">
         <item quantity="other">Kode salah. Sisa %1$d percobaan.</item>
     </plurals>
+    <string name="kids_time_group">Waktu</string>
+    <string name="kids_daily_title">Waktu per hari</string>
+    <string name="kids_daily_about">Dihitung saat TV menyala dalam Mode anak, tetapi tidak saat screensaver tampil. Dimulai lagi setiap hari pukul %1$s.</string>
+    <string name="kids_bedtime_title">Waktu tidur</string>
+    <string name="kids_bedtime_about">Dari jam ini sampai pagi, Mode anak beristirahat</string>
+    <string name="kids_morning_title">Waktu tidur berakhir</string>
+    <string name="kids_morning_about">Aplikasi kembali pada jam ini</string>
+    <string name="kids_limits_locked">Saat waktunya habis, aplikasi yang diizinkan juga ditahan, dan yang sedang terbuka ditutup, sampai ada waktu lagi.</string>
+    <string name="kids_limits_open">Saat waktunya habis, Lounge menunjukkan bahwa ini waktu istirahat, tetapi aplikasi yang sudah terbuka tetap berjalan.</string>
+    <plurals name="kids_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="other">%1$d jam</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="other">Sisa %1$d menit TV</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="other">Waktu tidur dalam %1$d menit</item>
+    </plurals>
+    <string name="kids_warn_message">Saatnya mencari bagian yang pas untuk berhenti.</string>
+    <string name="kids_rest_day">Waktu TV untuk hari ini sudah habis.</string>
+    <string name="kids_rest_bedtime">Waktunya tidur. TV kembali pukul %1$s.</string>
+    <string name="kids_code_rest_body">Tekan empat panah kode untuk menambah waktu atau keluar dari Mode anak.</string>
+    <string name="kids_rest_more_title">Tambah sedikit waktu?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="other">%1$d menit lagi</item>
+    </plurals>
+    <string name="kids_rest_leave">Keluar dari Mode anak</string>
+    <string name="kids_held_home">Beberapa aplikasi masih ditahan tertutup setelah istirahat. Sambungkan Penyiapan lanjutan untuk melepasnya.</string>
     <string name="kids_lock_home_button">Lounge bukan layar utama TV ini. Penekanan tombol mengambil alih tombol Home, jadi menekannya membuka Lounge, tetapi menahan Home membuka layar utama bawaan TV, yang tidak termasuk Mode anak. Penyiapan lanjutan dapat menjadikan Lounge layar utama.</string>
+    <string name="kids_clock_waiting">Jam TV berubah, jadi waktu tidur dan awal hari baru menunggu sampai jamnya tepat selama beberapa saat, atau sampai orang dewasa mengubah setelan waktu di Mode anak.</string>
+    <string name="kids_clock_unset">Jam TV belum disetel, jadi waktu per hari dan waktu tidur Mode anak nonaktif sampai jamnya disetel.</string>
+    <string name="kids_clock_after_start">TV dimulai ulang dan jamnya belum dipastikan, jadi waktu per hari dan waktu tidur nonaktif sampai jamnya tepat selama beberapa saat, atau sampai orang dewasa mengubah setelan waktu di Mode anak.</string>
 </resources>

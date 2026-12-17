@@ -135,6 +135,21 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** Tries a code entered on the TV to leave Kids mode. */
     fun leaveKids(code: String): KidsLeave = core.leaveKids(code)
 
+    /** A person did something that shows they are at the TV, which Kids mode's count waits for after a start. */
+    fun someoneWatching() = core.someoneWatching()
+
+    /** Tries a code entered on the TV without leaving Kids mode. [KidsLeave.Left] says it was right. */
+    fun checkKidsCode(code: String): KidsLeave = core.checkKidsCode(code)
+
+    /** Sets how many minutes may be watched each day in Kids mode, or with null no limit. */
+    fun setKidsDaily(minutes: Int?): Result<Unit> = runCatching { core.setKidsDaily(minutes?.toUInt()) }
+
+    /** Sets Kids mode's bedtime, or with null takes it away. */
+    fun setKidsBedtime(bedtime: KidsBedtime?): Result<Unit> = runCatching { core.setKidsBedtime(bedtime) }
+
+    /** Gives Kids mode more minutes, up to four hours. Only what a child cannot reach may call this. */
+    fun moreKidsTime(minutes: Int): Result<Unit> = runCatching { core.moreKidsTime(minutes.toUInt()) }
+
     /** Turns Kids mode off without its code. Only what a child cannot reach may call this. */
     fun endKids() = core.endKids()
 

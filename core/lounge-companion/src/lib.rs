@@ -35,6 +35,28 @@ pub struct KidsChange {
     /// Stops a reset started on the TV by "Forgot the code?".
     #[serde(default)]
     pub cancel_reset: bool,
+    /// How many minutes may be watched each day; 0 takes the limit away.
+    #[serde(default)]
+    pub daily_minutes: Option<u32>,
+    /// A new bedtime, or null to take it away.
+    #[serde(default, deserialize_with = "given")]
+    pub bedtime: Option<Option<KidsBedtime>>,
+    /// More minutes for today, or bedtime put off by as long when it is in the way.
+    #[serde(default)]
+    pub more_minutes: Option<u32>,
+}
+
+/// Bedtime as a phone sets it, each end in minutes after midnight.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KidsBedtime {
+    pub from_minute: u32,
+    pub to_minute: u32,
+}
+
+/// A field that is there, even as null, so null can say "none" and a missing field "unchanged".
+fn given<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -481,6 +503,20 @@ mod tests {
             assert!(at(ex, ey) && at(ex + 6, ey + 6) && !at(ex + 1, ey + 1) && at(ex + 3, ey + 3), "the eye at {ex},{ey}");
         }
         assert!(qr_modules(&"x".repeat(8000)).is_err());
+    }
+
+    #[test]
+    fn a_kids_change_leaves_out_what_it_does_not_name() {
+        // What an older phone page sends still reads, and changes nothing of the time.
+        let older: KidsChange = serde_json::from_str(r#"{"on":true,"apps":["a.b"],"cancelReset":true}"#).unwrap();
+        assert_eq!((older.on, older.cancel_reset, older.daily_minutes, older.more_minutes), (Some(true), true, None, None));
+        assert!(older.bedtime.is_none());
+        let off: KidsChange = serde_json::from_str(r#"{"bedtime":null,"dailyMinutes":0}"#).unwrap();
+        assert!(matches!(off.bedtime, Some(None)));
+        assert_eq!(off.daily_minutes, Some(0));
+        let set: KidsChange = serde_json::from_str(r#"{"bedtime":{"fromMinute":1170,"toMinute":420},"moreMinutes":15}"#).unwrap();
+        assert!(matches!(set.bedtime, Some(Some(KidsBedtime { from_minute: 1170, to_minute: 420 }))));
+        assert_eq!(set.more_minutes, Some(15));
     }
 
     #[test]

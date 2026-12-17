@@ -3,12 +3,20 @@
   // needs no code, which is also the way back in when the code is forgotten.
   import { api, explain, type Kids } from '../lib/api';
   import Icon from '../lib/Icon.svelte';
-  import { language, t, tc } from '../lib/lang.svelte';
+  import { language, t, tc, tn } from '../lib/lang.svelte';
   import { act, app, goBack, quiet, toast, unpair } from '../lib/state.svelte';
 
   type Arrow = 'U' | 'D' | 'L' | 'R';
   const LENGTH = 4;
   const glyphs: Record<Arrow, string> = { U: '↑', D: '↓', L: '←', R: '→' };
+  // The same choices the TV offers: minutes each day, and bedtime every half hour.
+  const DAILY = [30, 45, 60, 90, 120, 180, 240];
+  const FROM = Array.from({ length: 10 }, (_, i) => (36 + i) * 30);
+  const TO = Array.from({ length: 11 }, (_, i) => (10 + i) * 30);
+  const MORNING = 7 * 60;
+  const MORE = [15, 30];
+  // When the TV turns the day for Kids mode's time, in minutes after midnight.
+  const DAY_TURNS = 4 * 60;
 
   let kids = $state<Kids | null>(null);
   let unread = $state(false);
@@ -82,6 +90,35 @@
   function when(ms: number): string {
     return new Date(ms).toLocaleString(language(), { weekday: 'long', hour: 'numeric', minute: '2-digit' });
   }
+
+  // Times are written as the TV's clock writes them.
+  function clock(date: Date): string {
+    return date.toLocaleTimeString(language(), { hour: 'numeric', minute: '2-digit', hour12: !kids?.clock24h });
+  }
+
+  function minuteOfDay(minute: number): string {
+    return clock(new Date(2000, 0, 1, Math.floor(minute / 60), minute % 60));
+  }
+
+  function length(minutes: number): string {
+    return minutes % 60 === 0 ? tn(minutes / 60, '{n} hour', '{n} hours') : tn(minutes, '{n} minute', '{n} minutes');
+  }
+
+  function left(ms: number): string {
+    const minutes = Math.ceil(ms / 60_000);
+    // Translators: the time left today in Kids mode, such as "1 h 25 min left today"
+    if (minutes >= 60) return t('{hours} h {minutes} min left today', { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
+    return tn(minutes, '{n} minute left today', '{n} minutes left today');
+  }
+
+  function setBedtime(value: string) {
+    const from = Number(value);
+    change('', { bedtime: from ? { fromMinute: from, toMinute: kids?.bedtime?.toMinute ?? MORNING } : null });
+  }
+
+  function setMorning(value: string) {
+    if (kids?.bedtime) change('', { bedtime: { fromMinute: kids.bedtime.fromMinute, toMinute: Number(value) } });
+  }
 </script>
 
 <main class="page">
@@ -115,6 +152,64 @@
           </div>
         </div>
       {/if}
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h3>{t('Time')}</h3></div>
+      {#if kids.on && (kids.dailyMinutes || kids.bedtime)}
+        <div class="card now" role="status">
+          {#if kids.rest?.bedtime}
+            <!-- Translators: {time} is a time of day in the morning -->
+            <p>{t('Bedtime. The TV is back at {time}.', { time: clock(new Date(kids.rest.untilMs)) })}</p>
+          {:else if kids.rest}
+            <p>{t("Today's time is used up.")}</p>
+          {:else}
+            {#if kids.leftMs != null}<p>{left(kids.leftMs)}</p>{/if}
+            {#if kids.bedtimeStartsMs && kids.bedtimeStartsMs > Date.now()}
+              <!-- Translators: {time} is a time of day in the evening -->
+              <p class="caption">{t('Bedtime starts at {time}.', { time: clock(new Date(kids.bedtimeStartsMs)) })}</p>
+            {/if}
+          {/if}
+          <div class="actions">
+            {#each MORE as minutes (minutes)}
+              {@const more = tn(minutes, '{n} more minute', '{n} more minutes')}
+              <button class="btn" disabled={busy} onclick={() => change(more, { moreMinutes: minutes })}>{more}</button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+      <div class="field">
+        <label for="kids-daily">{t('Time each day')}</label>
+        <select id="kids-daily" value={kids.dailyMinutes ?? 0} disabled={busy} onchange={(e) => change('', { dailyMinutes: Number(e.currentTarget.value) })}>
+          <option value={0}>{t('Off')}</option>
+          {#each DAILY as minutes (minutes)}<option value={minutes}>{length(minutes)}</option>{/each}
+        </select>
+        <!-- Translators: {time} is a time of day early in the morning -->
+        <p class="caption">{t('Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}.', { time: minuteOfDay(DAY_TURNS) })}</p>
+      </div>
+      <div class="field">
+        <label for="kids-bedtime">{t('Bedtime')}</label>
+        <select id="kids-bedtime" value={kids.bedtime?.fromMinute ?? 0} disabled={busy} onchange={(e) => setBedtime(e.currentTarget.value)}>
+          <option value={0}>{t('Off')}</option>
+          {#each FROM as minute (minute)}<option value={minute}>{minuteOfDay(minute)}</option>{/each}
+        </select>
+      </div>
+      {#if kids.bedtime}
+        <div class="field">
+          <label for="kids-morning">{t('Bedtime ends')}</label>
+          <select id="kids-morning" value={kids.bedtime.toMinute} disabled={busy} onchange={(e) => setMorning(e.currentTarget.value)}>
+            {#each TO as minute (minute)}<option value={minute}>{minuteOfDay(minute)}</option>{/each}
+          </select>
+        </div>
+      {/if}
+      {#if kids.clockUnset}
+        <p class="caption behind" role="status">{t("The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is.")}</p>
+      {:else if kids.clockAfterStart}
+        <p class="caption behind" role="status">{t("The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.")}</p>
+      {:else if kids.clockWaiting}
+        <p class="caption behind" role="status">{t("The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.")}</p>
+      {/if}
+      <p class="caption">{t("When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks.")}</p>
     </section>
 
     <section class="section">
@@ -179,6 +274,8 @@
   .main { min-height: 76px; }
   .main.on { box-shadow: inset 0 0 0 1px var(--signal); }
   .warn { display: flex; flex-direction: column; gap: 12px; box-shadow: inset 0 0 0 1px var(--houselight); }
+  .now { display: flex; flex-direction: column; gap: 8px; }
+  .behind { color: var(--houselight); }
   .code { display: flex; flex-direction: column; align-items: center; gap: 18px; }
   .dots { display: flex; gap: 12px; }
   .dot { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 600; box-shadow: inset 0 0 0 2px var(--curtain-edge); color: var(--on-light); }

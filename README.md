@@ -253,10 +253,37 @@ on the remote or the TV's voice assistant gets a notice that the app isn't avail
 own Settings stays open, and so does anything Android refuses to hold, such as its app store.
 Without Power Setup the other apps are out of sight and not held, and where Lounge is not the
 home screen the Home button leads out to the TV's own. With Home opens Lounge on and seen to
-work, a press of Home comes back to Lounge but holding it still leads to the TV's own home. The sheet says which of
-these this TV has. Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a
-wrong one takes a step off it again. A forgotten code has three ways out. A paired phone turns Kids mode off or
-sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
+work, a press of Home comes back to Lounge but holding it still leads to the TV's own home. The
+sheet says which of these this TV has.
+
+Kids mode can also keep to a time each day and a bedtime, both off until chosen in the same
+sheet or on the phone. The time each day counts only while the TV is on in Kids mode and not
+showing its screensaver, after a person has been seen at it since Lounge started, and starts
+again at four each morning; bedtime runs from a time in the evening to one in the morning. Five minutes before the day's time runs out, or before bedtime
+starts, a pop-up says so, over other apps too where Lounge may draw over them. Then the home
+shows the teddy bear on the sofa and one line, that the TV is done for today or when it is back
+after bedtime, with nothing to press but the lock. The code there gives 15 or 30 more minutes or
+leaves Kids mode, and a paired phone shows the time left, gives more and changes both settings.
+With Power Setup connected the allowed apps are then held closed as well, one that is open is
+closed and Lounge comes to the front. Without it only Lounge's home rests, and an app that is
+already open keeps playing. The apps come back by themselves when the day turns or bedtime ends.
+
+Time watched is measured by the time that goes by; the TV's clock only says which day it belongs
+to and when bedtime is. When the clock jumps, Kids mode waits before it believes the new time: two
+minutes for a jump ahead, an hour for a jump back. Meanwhile time still counts to the day already
+counting, no new day starts, no bedtime starts, and a rest under way ends no later than it would
+have when it began. Changing the clock while the TV runs gives nothing back at the change: the
+day then turns at the next four o'clock on the clock in use, or when a rest under way ends.
+After the TV itself has started again, nothing rests until its clock is believed again, two
+minutes after it first reads right. A clock that then reads behind the last one believed is taken when a grown-up changes a
+time setting, which starts a new day, or at a later start of the TV whose clock reads ahead of
+it. A TV whose clock reads a date before this version of Lounge was written has no time limits.
+When the limits wait on the clock for longer than that short wait, the kids home, the code panel,
+the Kids mode sheet and the phone's Kids page say so.
+
+Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a
+wrong one takes a step off it again. A forgotten code has three ways out. A paired phone turns
+Kids mode off or sets a new code without the old one. "Forgotten it?" on the TV starts 24 hours with a notice
 in the top bar the whole time, after which Kids mode ends and the code is cleared; entering
 the code, or the phone, stops that. And a computer can end it over ADB:
 
@@ -348,8 +375,9 @@ the TV shows a fresh one as soon as it is used.
   before a restore replaces anything. Passwords and sign-ins stay out of the file. It also lists
   the paired phones with when each was last seen, shows the TV's diagnostics, and has the ways
   to support Lounge and the links to this repository a tap away. Kids mode turns the mode on
-  and off, chooses its apps and sets a new code, all without the old code, and stops the wait a
-  forgotten code starts. Tell your home takes the address the TV calls when something
+  and off, chooses its apps and sets a new code, all without the old code, stops the wait a
+  forgotten code starts, shows the time left today and when bedtime starts, gives more time
+  with one tap and sets the time each day and bedtime. Tell your home takes the address the TV calls when something
   happens on it, sends a test and says how the last call went. Pop-ups from your home makes
   the key that lets Home Assistant show a pop-up on the TV, sends a test one, and takes the key
   away again.

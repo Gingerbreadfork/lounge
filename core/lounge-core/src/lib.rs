@@ -10,7 +10,7 @@
 mod companion;
 mod engine;
 mod kids;
-pub use kids::{KidsLeave, KidsStatus};
+pub use kids::{KidsBedtime, KidsEnding, KidsLeave, KidsRest, KidsStatus};
 mod plugins;
 mod screensavers;
 mod search;
@@ -773,6 +773,14 @@ pub struct HomeSnapshot {
     #[serde(default)]
     #[uniffi(default = false)]
     pub kids: bool,
+    /// Kids mode rests: its time is up for today or it is bedtime, and this home is empty.
+    #[serde(default)]
+    #[uniffi(default = None)]
+    pub kids_rest: Option<KidsRest>,
+    /// Kids mode's time ends within a few minutes.
+    #[serde(default)]
+    #[uniffi(default = None)]
+    pub kids_ending: Option<KidsEnding>,
 }
 
 /// An abstract screensaver a plugin publishes, checked and ready for the renderer.
@@ -825,6 +833,8 @@ impl HomeSnapshot {
             now_playing: None,
             wallpapers: Vec::new(),
             kids: false,
+            kids_rest: None,
+            kids_ending: None,
         }
     }
 }
@@ -1011,6 +1021,8 @@ pub(crate) struct Inner {
     pub opened_plugin: Mutex<Option<String>>,
     /// What an address in the home is told of this TV, once a person has given one.
     pub tell: tell::Tell,
+    /// Whether Kids mode has been told someone is watching since the start, so it is told once.
+    pub kids_watched: AtomicBool,
 }
 
 impl Inner {
@@ -1159,6 +1171,7 @@ impl Core {
             search_links: Mutex::new(search::SearchLinks::default()),
             opened_plugin: Mutex::new(None),
             tell,
+            kids_watched: AtomicBool::new(false),
         });
         inner.queue_depth.fetch_add(1, Ordering::Relaxed);
         let _ = inner.tx.send(worker::Job::LoadGraph);
@@ -1413,6 +1426,11 @@ impl Core {
     pub fn set_device_state(&self, awake: bool, screensaver: bool) {
         self.count();
         self.inner.tell.device(awake, screensaver);
+        // Kids mode's time counts only while the TV is awake and its screensaver is not up.
+        let clock = kids::Clock::of(&self.inner);
+        if kids::device(&mut self.inner.state.lock(), awake, screensaver, &clock) {
+            self.enqueue(worker::Job::Rebuild);
+        }
     }
 
     /// The media sessions as they stand, the one that matters most first, for the home to be
@@ -1596,16 +1614,18 @@ impl Core {
 
     // ----- Kids mode -----
 
-    /// Kids mode as it stands: on or off, whether a code is set, the apps allowed.
+    /// Kids mode as it stands: on or off, whether a code is set, the apps allowed, its time.
     pub fn kids_status(&self) -> KidsStatus {
         self.count();
+        let clock = kids::Clock::of(&self.inner);
         let mut state = self.inner.state.lock();
-        if kids::expire(&mut state, now_ms()) {
+        kids::account(&mut state, &clock);
+        if kids::expire(&mut state, clock.now_ms) {
             drop(state);
             self.enqueue(worker::Job::Rebuild);
-            return kids::status(&self.inner.state.lock(), now_ms());
+            return kids::status(&self.inner.state.lock(), &clock);
         }
-        kids::status(&state, now_ms())
+        kids::status(&state, &clock)
     }
 
     /// Chooses the apps children may open, by package.
@@ -1637,7 +1657,8 @@ impl Core {
     /// Turns Kids mode on. An error says what it still needs, as a sentence for the screen.
     pub fn start_kids(&self) -> Result<(), CoreError> {
         self.count();
-        kids::start(&mut self.inner.state.lock()).map_err(|detail| CoreError::Kids { detail })?;
+        let clock = kids::Clock::of(&self.inner);
+        kids::start(&mut self.inner.state.lock(), &clock).map_err(|detail| CoreError::Kids { detail })?;
         self.enqueue(worker::Job::Rebuild);
         Ok(())
     }
@@ -1652,6 +1673,51 @@ impl Core {
         left
     }
 
+    /// A person did something that shows they are at the TV, such as a key reaching Lounge. Kids
+    /// mode's count waits for this, or for the TV waking or its screensaver ending, after a start.
+    pub fn someone_watching(&self) {
+        self.count();
+        if !self.inner.kids_watched.swap(true, Ordering::Relaxed) {
+            self.enqueue(worker::Job::KidsWatched);
+        }
+    }
+
+    /// Tries a code entered on the TV and leaves Kids mode as it is. `Left` says the code was
+    /// right, and a wrong one counts towards a wait as when leaving.
+    pub fn check_kids_code(&self, code: String) -> KidsLeave {
+        self.count();
+        kids::check(&mut self.inner.state.lock(), &code, now_ms())
+    }
+
+    /// Sets how many minutes of Kids mode may be watched each day, or with None no limit.
+    pub fn set_kids_daily(&self, minutes: Option<u32>) -> Result<(), CoreError> {
+        self.count();
+        let clock = kids::Clock::of(&self.inner);
+        kids::set_daily(&mut self.inner.state.lock(), minutes, &clock).map_err(|detail| CoreError::Kids { detail })?;
+        self.enqueue(worker::Job::Rebuild);
+        Ok(())
+    }
+
+    /// Sets Kids mode's bedtime, from a time in the evening to one in the morning, or with None
+    /// takes it away.
+    pub fn set_kids_bedtime(&self, bedtime: Option<KidsBedtime>) -> Result<(), CoreError> {
+        self.count();
+        let clock = kids::Clock::of(&self.inner);
+        kids::set_bedtime(&mut self.inner.state.lock(), bedtime, &clock).map_err(|detail| CoreError::Kids { detail })?;
+        self.enqueue(worker::Job::Rebuild);
+        Ok(())
+    }
+
+    /// Gives Kids mode more minutes, up to four hours at once: added to today's time, or bedtime
+    /// put off by as long when it is in the way. Only what a child cannot reach may call this.
+    pub fn more_kids_time(&self, minutes: u32) -> Result<(), CoreError> {
+        self.count();
+        let clock = kids::Clock::of(&self.inner);
+        kids::more_time(&mut self.inner.state.lock(), minutes, &clock).map_err(|detail| CoreError::Kids { detail })?;
+        self.enqueue(worker::Job::Rebuild);
+        Ok(())
+    }
+
     /// Turns Kids mode off without its code. Only what a child cannot reach may call this.
     pub fn end_kids(&self) {
         self.count();
@@ -1662,9 +1728,10 @@ impl Core {
     /// Starts the wait after which a forgotten code clears itself and Kids mode ends.
     pub fn forgot_kids_code(&self) -> KidsStatus {
         self.count();
+        let clock = kids::Clock::of(&self.inner);
         let mut state = self.inner.state.lock();
-        kids::forgot(&mut state, now_ms());
-        kids::status(&state, now_ms())
+        kids::forgot(&mut state, clock.now_ms);
+        kids::status(&state, &clock)
     }
 
     /// Who answers Ask AI, and whether it can now.

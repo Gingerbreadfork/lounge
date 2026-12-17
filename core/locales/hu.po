@@ -1217,3 +1217,11 @@ msgstr "{first} és {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
+
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "A Gyerekmód ideje most lejárt."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Ezt az időt a Gyerekmód nem tudja használni."

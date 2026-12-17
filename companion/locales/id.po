@@ -1965,3 +1965,69 @@ msgstr "Memutar, menjeda, dan selesai dilaporkan sendiri oleh aplikasi, yang dil
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Untuk memberi tugas ini ke tombol remote, buka Setelan di TV, lalu Remote dan suara, Tombol remote, tekan tombolnya, lalu pilih Beri tahu rumah."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Sisa {hours} jam {minutes} menit hari ini"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Sisa {n} menit hari ini"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Waktu"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Waktunya tidur. TV kembali pukul {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Waktu hari ini sudah habis."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Waktu tidur dimulai pukul {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "{n} menit lagi"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Waktu per hari"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Dihitung saat TV menyala dalam Mode anak, tetapi tidak saat screensaver tampil. Dimulai lagi setiap hari pukul {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Waktu tidur"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Waktu tidur berakhir"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Saat waktunya habis, TV beristirahat sampai ada waktu lagi. Setelan Mode anak di TV menunjukkan seberapa banyak yang dikunci."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Jam TV berubah, jadi waktu tidur dan awal hari baru menunggu sampai jamnya tepat selama beberapa saat, atau sampai orang dewasa mengubah setelan waktu di Mode anak."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Jam TV belum disetel, jadi waktu per hari dan waktu tidur Mode anak nonaktif sampai jamnya disetel."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "TV dimulai ulang dan jamnya belum dipastikan, jadi waktu per hari dan waktu tidur nonaktif sampai jamnya tepat selama beberapa saat, atau sampai orang dewasa mengubah setelan waktu di Mode anak."

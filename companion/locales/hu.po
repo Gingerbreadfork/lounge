@@ -1983,3 +1983,71 @@ msgstr "A lejátszásról, a szünetről és a befejezésről maguk az alkalmaz�
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Ha a távirányító egyik gombjának ezt a feladatot akarod adni, a tévén nyisd meg a Beállításokat, majd a Távirányító és hangok, végül a Távirányító-gombok pontot, nyomd meg a gombot, és válaszd a Jelzés az otthonnak lehetőséget."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Ma még {hours} óra {minutes} perc"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Ma még {n} perc"
+msgstr[1] "Ma még {n} perc"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Idő"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Alvásidő. A tévé ekkor tér vissza: {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "A mai idő elfogyott."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Az alvásidő kezdete: {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "Még {n} perc"
+msgstr[1] "Még {n} perc"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Napi idő"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Akkor számít, amikor a tévé Gyerekmódban be van kapcsolva, a képernyővédő alatt viszont nem. Minden nap újraindul ekkor: {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Alvásidő"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Alvásidő vége"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Ha lejár az idő, a tévé pihen, amíg újra van idő. Hogy ez mennyit zár le, azt a tévé Gyerekmód-beállításai mutatják."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "A tévé órája megváltozott, ezért az alvásidő és az új nap kezdete megvárja, hogy egy ideig pontosan járjon, vagy hogy egy felnőtt módosítson egy időbeállítást a Gyerekmódban."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "A tévé órája nincs beállítva, ezért a Gyerekmód napi ideje és alvásideje ki van kapcsolva, amíg be nem állítják."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "A tévé újraindult, és az órája még nincs megerősítve, ezért a napi idő és az alvásidő ki van kapcsolva, amíg egy ideig pontosan nem jár, vagy amíg egy felnőtt nem módosít egy időbeállítást a Gyerekmódban."

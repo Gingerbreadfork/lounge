@@ -175,6 +175,9 @@ class HomeState(private val tierA: Boolean = true) {
     /** Whether Kids mode is on, as the home last showed it. Not read by composition. */
     var kids = false
 
+    /** Whether Kids mode is resting, its time up, as the home last showed it. Not read by composition. */
+    var kidsResting = false
+
     /** When a code reported forgotten ends Kids mode, while that wait is under way. */
     var kidsEndsAt by mutableStateOf<Long?>(null)
 
@@ -185,7 +188,11 @@ class HomeState(private val tierA: Boolean = true) {
     var overlay: Overlay
         get() = shown
         set(next) {
-            val to = if (kids) next.inKidsMode() else next
+            val to = when {
+                kidsResting -> next.inKidsRest()
+                kids -> next.inKidsMode()
+                else -> next
+            }
             if (to != null) shown = to
         }
     var idle by mutableStateOf(false)
@@ -295,6 +302,13 @@ class HomeState(private val tierA: Boolean = true) {
 internal fun Overlay.inKidsMode(): Overlay? = when (this) {
     Overlay.None, Overlay.Search, Overlay.NowPlaying, is Overlay.KidsCode -> this
     is Overlay.Voice -> takeIf { !ask }
+    Overlay.QuickSettings, is Overlay.SettingsPage -> Overlay.KidsCode()
+    else -> null
+}
+
+/** This overlay as Kids mode opens it while resting: only the code panel, which every way to Settings leads to. */
+internal fun Overlay.inKidsRest(): Overlay? = when (this) {
+    Overlay.None, is Overlay.KidsCode -> this
     Overlay.QuickSettings, is Overlay.SettingsPage -> Overlay.KidsCode()
     else -> null
 }

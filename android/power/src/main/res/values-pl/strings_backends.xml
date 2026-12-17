@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Zamykaj inne aplikacje w trybie dla dzieci</string>
     <string name="power_setup_kids_release_title">Zwolnij aplikacje zatrzymane przez tryb dla dzieci</string>
     <string name="power_setup_force_stop_title">Wymuś zatrzymanie aplikacji %1$s</string>
+    <string name="power_setup_kids_close_title">Zamknij aplikacje, gdy skończy się czas trybu dla dzieci</string>
+    <string name="power_setup_kids_awake_title">Sprawdź, czy telewizor jest używany, dla trybu dla dzieci</string>
 </resources>

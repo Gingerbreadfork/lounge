@@ -724,6 +724,64 @@ fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
     wait_for("the whole home", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
 }
 
+#[test]
+fn kids_mode_rests_once_the_day_is_used_and_a_grown_up_gives_more() {
+    use lounge_core::KidsLeave;
+    let dir = tempfile::tempdir().unwrap();
+    {
+        let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+        core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+        wait_for("the apps", || core.snapshot().all_apps.len() == 2);
+        core.set_kids_apps(vec!["kids.app".into()]);
+        core.set_kids_code("UULR".into()).unwrap();
+        assert!(core.set_kids_daily(Some(5000)).is_err());
+        core.set_kids_daily(Some(30)).unwrap();
+        core.start_kids().unwrap();
+        wait_for("the kids home", || core.snapshot().kids);
+        let status = core.kids_status();
+        assert_eq!(status.daily_minutes, Some(30));
+        assert!(status.left_ms.is_some_and(|left| left > 29 * 60_000) && status.rest.is_none());
+        assert!(core.snapshot().kids_rest.is_none());
+    }
+    // Half an hour already watched today, as a power cut would have left it.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    db.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('kids.time', ?1)", [format!("1,{},0,,,,,,,0,,,,0,,,,,", 30 * 60_000)]).unwrap();
+    drop(db);
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+    wait_for("the rest", || core.snapshot().kids_rest.is_some());
+    let home = core.snapshot();
+    assert!(home.kids && home.all_apps.is_empty() && home.rows.is_empty() && home.stage.strip.is_empty());
+    assert_eq!(home.kids_rest.as_ref().map(|r| r.bedtime), Some(false));
+    assert!(core.perform("open:app:kids.app".into()).unwrap_err().to_string().contains("time is up"));
+    // The code is checked without leaving the mode, and a wrong one counts as when leaving.
+    assert_eq!(core.check_kids_code("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
+    assert_eq!(core.check_kids_code("UULR".into()), KidsLeave::Left);
+    assert!(core.kids_status().on);
+    // More time ends the rest at once, and the apps come back.
+    assert!(core.more_kids_time(0).is_err() && core.more_kids_time(24 * 60).is_err(), "out of range is refused");
+    core.more_kids_time(15).unwrap();
+    wait_for("the kids home again", || core.snapshot().kids_rest.is_none() && core.snapshot().all_apps.len() == 1);
+    assert!(core.kids_status().left_ms.is_some_and(|left| (left - 15 * 60_000).abs() < 60_000));
+    // A phone sees the time and changes it, and takes the limit away with nought.
+    let phone = core.as_phone();
+    let said: serde_json::Value = serde_json::from_str(&phone.kids()).unwrap();
+    assert_eq!(said["dailyMinutes"], 30);
+    assert!(said["leftMs"].as_i64().is_some() && said["clock24h"].is_boolean());
+    let change = |json: &str| phone.set_kids(serde_json::from_str(json).unwrap());
+    assert!(change(r#"{"bedtime":{"fromMinute":540,"toMinute":420}}"#).is_err(), "a bedtime in the morning");
+    assert!(change(r#"{"moreMinutes":100000}"#).is_err(), "more time out of range");
+    let said: serde_json::Value = serde_json::from_str(&change(r#"{"bedtime":{"fromMinute":1170,"toMinute":420},"dailyMinutes":0}"#).unwrap()).unwrap();
+    assert_eq!((said["bedtime"]["fromMinute"].as_u64(), said["dailyMinutes"].is_null(), said["leftMs"].is_null()), (Some(1170), true, true));
+    assert!(said["bedtimeStartsMs"].as_i64().is_some());
+    change(r#"{"bedtime":null}"#).unwrap();
+    assert!(core.kids_status().bedtime.is_none());
+    // Leaving the mode lets everything go, and the time is kept for the day.
+    core.end_kids();
+    wait_for("the whole home", || !core.snapshot().kids && core.snapshot().all_apps.len() == 2);
+    assert!(core.snapshot().kids_rest.is_none());
+}
+
 /// A stand-in for an address in the home: it takes each call and hands on what was said.
 fn listening() -> (String, std::sync::mpsc::Receiver<serde_json::Value>) {
     use std::io::{Read, Write};

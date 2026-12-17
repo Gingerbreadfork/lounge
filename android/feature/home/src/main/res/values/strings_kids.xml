@@ -55,15 +55,64 @@
     <string name="kids_forgot_back">Go back</string>
     <!-- %1$s is a weekday, %2$s a time of day. -->
     <string name="kids_reset_notice">The code was reported forgotten, so Kids mode ends on %1$s at %2$s. Entering the code stops that.</string>
-    <!-- Said in the corner once the right code has been entered. -->
     <!-- In the top bar while a forgotten code is running out. %1$s is a weekday, %2$s a time of day. -->
     <string name="kids_reset_short">Kids mode ends %1$s at %2$s</string>
     <string name="kids_held_notice">Some apps are still held closed from Kids mode. Connect Power Setup and they are let go.</string>
+    <!-- Said in the corner once the right code has been entered. -->
     <string name="kids_left">Kids mode is off</string>
-    <!-- Under the dots after a wrong code: how many tries are left before a wait. -->
     <string name="kids_started">Kids mode is on. The lock at the top leaves it.</string>
+    <!-- Under the dots after a wrong code: how many tries are left before a wait. -->
     <plurals name="kids_code_wrong">
         <item quantity="one">Not the code. One more try.</item>
         <item quantity="other">Not the code. %1$d more tries.</item>
     </plurals>
+    <!-- Kids mode's time each day and bedtime, in its sheet. -->
+    <string name="kids_time_group">Time</string>
+    <string name="kids_daily_title">Time each day</string>
+    <!-- %1$s is a time of day early in the morning, as the TV's clock writes it. -->
+    <string name="kids_daily_about">Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at %1$s.</string>
+    <string name="kids_bedtime_title">Bedtime</string>
+    <string name="kids_bedtime_about">From this time until the morning, Kids mode rests</string>
+    <string name="kids_morning_title">Bedtime ends</string>
+    <string name="kids_morning_about">The apps come back at this time</string>
+    <!-- Under how locked Kids mode is, once a time each day or a bedtime is set. -->
+    <string name="kids_limits_locked">When the time is up, the allowed apps are held closed as well, and one that is open is closed, until there is time again.</string>
+    <string name="kids_limits_open">When the time is up, Lounge shows that it is time to rest, but an app that is already open keeps playing.</string>
+    <!-- A length of time chosen for each day. -->
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <!-- A pop-up over whatever is on the screen, a few minutes before Kids mode's time ends. -->
+    <plurals name="kids_warn_time">
+        <item quantity="one">%1$d minute of TV left</item>
+        <item quantity="other">%1$d minutes of TV left</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Bedtime in %1$d minute</item>
+        <item quantity="other">Bedtime in %1$d minutes</item>
+    </plurals>
+    <string name="kids_warn_message">Time to find a good place to stop.</string>
+    <!-- The one line of the screen Kids mode shows once its time is up. -->
+    <string name="kids_rest_day">That\'s all the TV for today.</string>
+    <!-- %1$s is a time of day in the morning. -->
+    <string name="kids_rest_bedtime">It\'s bedtime. The TV is back at %1$s.</string>
+    <!-- The code panel while Kids mode rests, and what the right code offers. -->
+    <string name="kids_code_rest_body">Press the four arrows of the code for more time or to leave Kids mode.</string>
+    <string name="kids_rest_more_title">A little more time?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d more minute</item>
+        <item quantity="other">%1$d more minutes</item>
+    </plurals>
+    <string name="kids_rest_leave">Leave Kids mode</string>
+    <!-- On the kids home while allowed apps are still held closed after a rest. Power Setup is the name of a part of Lounge. -->
+    <string name="kids_held_home">Some apps are still held closed after the rest. Connect Power Setup and they are let go.</string>
+    <!-- Under the time rows, on the kids home and in the code panel, while Kids mode's time waits on the TV's clock. -->
+    <string name="kids_clock_waiting">The TV\'s clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.</string>
+    <string name="kids_clock_unset">The TV\'s clock isn\'t set, so Kids mode\'s time each day and bedtime are off until it is.</string>
+    <string name="kids_clock_after_start">The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.</string>
 </resources>

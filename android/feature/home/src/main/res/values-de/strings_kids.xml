@@ -54,5 +54,44 @@
         <item quantity="one">Nicht der Code. Noch ein Versuch.</item>
         <item quantity="other">Nicht der Code. Noch %1$d Versuche.</item>
     </plurals>
+    <string name="kids_time_group">Zeit</string>
+    <string name="kids_daily_title">Zeit pro Tag</string>
+    <string name="kids_daily_about">Gezählt, solange der Fernseher im Kindermodus an ist, aber nicht während des Bildschirmschoners. Sie beginnt jeden Tag um %1$s neu.</string>
+    <string name="kids_bedtime_title">Schlafenszeit</string>
+    <string name="kids_bedtime_about">Ab dieser Uhrzeit bis zum Morgen ruht der Kindermodus</string>
+    <string name="kids_morning_title">Schlafenszeit endet</string>
+    <string name="kids_morning_about">Um diese Uhrzeit kommen die Apps zurück</string>
+    <string name="kids_limits_locked">Ist die Zeit um, werden auch die erlaubten Apps geschlossen gehalten, und eine geöffnete wird geschlossen, bis wieder Zeit ist.</string>
+    <string name="kids_limits_open">Ist die Zeit um, zeigt Lounge, dass Pause ist, aber eine schon geöffnete App läuft weiter.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Noch %1$d Minute Fernsehen</item>
+        <item quantity="other">Noch %1$d Minuten Fernsehen</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Schlafenszeit in %1$d Minute</item>
+        <item quantity="other">Schlafenszeit in %1$d Minuten</item>
+    </plurals>
+    <string name="kids_warn_message">Zeit, eine gute Stelle zum Aufhören zu finden.</string>
+    <string name="kids_rest_day">Für heute ist Schluss mit Fernsehen.</string>
+    <string name="kids_rest_bedtime">Schlafenszeit. Der Fernseher ist um %1$s wieder da.</string>
+    <string name="kids_code_rest_body">Drücke die vier Pfeile des Codes für mehr Zeit oder um den Kindermodus zu verlassen.</string>
+    <string name="kids_rest_more_title">Noch ein bisschen Zeit?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d Minute mehr</item>
+        <item quantity="other">%1$d Minuten mehr</item>
+    </plurals>
+    <string name="kids_rest_leave">Kindermodus verlassen</string>
+    <string name="kids_held_home">Einige Apps sind nach der Pause noch geschlossen gehalten. Verbinde die Erweiterte Einrichtung, dann werden sie freigegeben.</string>
     <string name="kids_lock_home_button">Lounge ist nicht der Startbildschirm dieses Fernsehers. „Tastendrücke“ übernimmt die Home-Taste, ein Druck darauf öffnet also Lounge, aber gedrückt gehalten öffnet Home den eigenen Startbildschirm des Fernsehers, der nicht zum Kindermodus gehört. Die Erweiterte Einrichtung kann Lounge zum Startbildschirm machen.</string>
+    <string name="kids_clock_waiting">Die Uhr des Fernsehers hat sich geändert, daher warten die Schlafenszeit und der Beginn eines neuen Tages, bis sie eine Weile richtig gegangen ist oder ein Erwachsener eine Zeiteinstellung im Kindermodus ändert.</string>
+    <string name="kids_clock_unset">Die Uhr des Fernsehers ist nicht gestellt, daher sind die Zeit pro Tag und die Schlafenszeit im Kindermodus aus, bis sie es ist.</string>
+    <string name="kids_clock_after_start">Der Fernseher wurde neu gestartet und seine Uhr ist noch nicht bestätigt, daher sind die Zeit pro Tag und die Schlafenszeit aus, bis sie eine Weile richtig gegangen ist oder ein Erwachsener eine Zeiteinstellung im Kindermodus ändert.</string>
 </resources>

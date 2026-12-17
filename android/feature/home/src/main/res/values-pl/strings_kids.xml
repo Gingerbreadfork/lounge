@@ -56,5 +56,54 @@
         <item quantity="many">To nie ten kod. Jeszcze %1$d prób.</item>
         <item quantity="other">To nie ten kod. Jeszcze %1$d prób.</item>
     </plurals>
+    <string name="kids_time_group">Czas</string>
+    <string name="kids_daily_title">Czas dziennie</string>
+    <string name="kids_daily_about">Liczony, gdy telewizor jest włączony w trybie dla dzieci, ale nie w czasie wygaszacza ekranu. Każdego dnia zaczyna się od nowa o %1$s.</string>
+    <string name="kids_bedtime_title">Pora snu</string>
+    <string name="kids_bedtime_about">Od tej godziny do rana tryb dla dzieci odpoczywa</string>
+    <string name="kids_morning_title">Koniec pory snu</string>
+    <string name="kids_morning_about">O tej godzinie aplikacje wracają</string>
+    <string name="kids_limits_locked">Gdy czas się skończy, również dozwolone aplikacje pozostają zamknięte, a ta, która jest otwarta, zostaje zamknięta, dopóki znów nie będzie czasu.</string>
+    <string name="kids_limits_open">Gdy czas się skończy, Lounge pokazuje, że pora odpocząć, ale aplikacja, która jest już otwarta, gra dalej.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d godzina</item>
+        <item quantity="few">%1$d godziny</item>
+        <item quantity="many">%1$d godzin</item>
+        <item quantity="other">%1$d godzin</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Została %1$d minuta telewizji</item>
+        <item quantity="few">Zostały %1$d minuty telewizji</item>
+        <item quantity="many">Zostało %1$d minut telewizji</item>
+        <item quantity="other">Zostało %1$d minut telewizji</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Pora snu za %1$d minutę</item>
+        <item quantity="few">Pora snu za %1$d minuty</item>
+        <item quantity="many">Pora snu za %1$d minut</item>
+        <item quantity="other">Pora snu za %1$d minut</item>
+    </plurals>
+    <string name="kids_warn_message">Czas znaleźć dobre miejsce, żeby skończyć.</string>
+    <string name="kids_rest_day">Na dziś koniec telewizji.</string>
+    <string name="kids_rest_bedtime">Pora spać. Telewizor wróci o %1$s.</string>
+    <string name="kids_code_rest_body">Naciśnij cztery strzałki kodu, aby dostać więcej czasu albo wyjść z trybu dla dzieci.</string>
+    <string name="kids_rest_more_title">Jeszcze trochę czasu?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d minuta więcej</item>
+        <item quantity="few">%1$d minuty więcej</item>
+        <item quantity="many">%1$d minut więcej</item>
+        <item quantity="other">%1$d minut więcej</item>
+    </plurals>
+    <string name="kids_rest_leave">Wyjdź z trybu dla dzieci</string>
+    <string name="kids_held_home">Niektóre aplikacje są po przerwie nadal zatrzymane. Połącz Konfigurację zaawansowaną, a zostaną zwolnione.</string>
     <string name="kids_lock_home_button">Lounge nie jest ekranem głównym tego telewizora. Naciśnięcia przycisków przejmują przycisk Home, więc jego naciśnięcie otwiera Lounge, ale przytrzymanie Home otwiera własny ekran główny telewizora, który nie należy do trybu dla dzieci. Konfiguracja zaawansowana może ustawić Lounge jako ekran główny.</string>
+    <string name="kids_clock_waiting">Zegar telewizora się zmienił, więc pora snu i początek nowego dnia poczekają, aż przez jakiś czas będzie chodził dobrze, albo aż dorosły zmieni ustawienie czasu w trybie dla dzieci.</string>
+    <string name="kids_clock_unset">Zegar telewizora nie jest ustawiony, więc czas dziennie i pora snu w trybie dla dzieci są wyłączone, dopóki nie będzie.</string>
+    <string name="kids_clock_after_start">Telewizor uruchomił się ponownie, a jego zegar nie jest jeszcze potwierdzony, więc czas dziennie i pora snu są wyłączone, aż przez jakiś czas będzie chodził dobrze, albo aż dorosły zmieni ustawienie czasu w trybie dla dzieci.</string>
 </resources>

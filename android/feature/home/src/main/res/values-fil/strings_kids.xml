@@ -54,5 +54,44 @@
         <item quantity="one">Hindi iyon ang code. %1$d subok pa.</item>
         <item quantity="other">Hindi iyon ang code. %1$d subok pa.</item>
     </plurals>
+    <string name="kids_time_group">Oras</string>
+    <string name="kids_daily_title">Oras bawat araw</string>
+    <string name="kids_daily_about">Binibilang habang naka-on ang TV sa Kids mode, pero hindi habang nakalabas ang screensaver. Nagsisimula ulit ito araw-araw nang %1$s.</string>
+    <string name="kids_bedtime_title">Oras ng tulog</string>
+    <string name="kids_bedtime_about">Mula sa oras na ito hanggang umaga, nagpapahinga ang Kids mode</string>
+    <string name="kids_morning_title">Pagtatapos ng oras ng tulog</string>
+    <string name="kids_morning_about">Bumabalik ang mga app sa oras na ito</string>
+    <string name="kids_limits_locked">Kapag ubos na ang oras, pananatilihin ding sarado ang mga pinayagang app, at isasara ang nakabukas, hanggang may oras ulit.</string>
+    <string name="kids_limits_open">Kapag ubos na ang oras, ipapakita ng Lounge na oras na ng pahinga, pero tuloy pa rin ang app na bukas na.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minuto</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d oras</item>
+        <item quantity="other">%1$d oras</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">%1$d minuto na lang ng TV</item>
+        <item quantity="other">%1$d minuto na lang ng TV</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Oras ng tulog sa loob ng %1$d minuto</item>
+        <item quantity="other">Oras ng tulog sa loob ng %1$d minuto</item>
+    </plurals>
+    <string name="kids_warn_message">Oras na para humanap ng magandang hintuan.</string>
+    <string name="kids_rest_day">Tapos na ang TV para sa araw na ito.</string>
+    <string name="kids_rest_bedtime">Oras na ng tulog. Babalik ang TV nang %1$s.</string>
+    <string name="kids_code_rest_body">Pindutin ang apat na arrow ng code para sa dagdag na oras o para lumabas sa Kids mode.</string>
+    <string name="kids_rest_more_title">Kaunting oras pa?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d minuto pa</item>
+        <item quantity="other">%1$d minuto pa</item>
+    </plurals>
+    <string name="kids_rest_leave">Lumabas sa Kids mode</string>
+    <string name="kids_held_home">May ilang app pang sarado pagkatapos ng pahinga. Ikonekta ang Advanced na setup para mapalaya ang mga ito.</string>
     <string name="kids_lock_home_button">Hindi ang Lounge ang home screen ng TV na ito. Kinukuha ng Mga pindot ng button ang Home button, kaya binubuksan ng isang pindot nito ang Lounge, pero kapag pinindot nang matagal ang Home, bubukas ang sariling home screen ng TV, na hindi bahagi ng Kids mode. Kayang gawing home screen ng Advanced na setup ang Lounge.</string>
+    <string name="kids_clock_waiting">Nagbago ang orasan ng TV, kaya maghihintay ang oras ng tulog at ang simula ng bagong araw hanggang tama na ang oras nito nang ilang sandali, o hanggang baguhin ng isang matanda ang isang setting ng oras sa Kids mode.</string>
+    <string name="kids_clock_unset">Hindi nakatakda ang orasan ng TV, kaya naka-off ang oras bawat araw at oras ng tulog ng Kids mode hanggang maitakda ito.</string>
+    <string name="kids_clock_after_start">Nag-restart ang TV at hindi pa kumpirmado ang orasan nito, kaya naka-off ang oras bawat araw at oras ng tulog hanggang tama na ang oras nito nang ilang sandali, o hanggang baguhin ng isang matanda ang isang setting ng oras sa Kids mode.</string>
 </resources>

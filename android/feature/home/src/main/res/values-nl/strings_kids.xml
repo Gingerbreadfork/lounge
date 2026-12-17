@@ -54,5 +54,44 @@
         <item quantity="one">Niet de code. Nog één poging.</item>
         <item quantity="other">Niet de code. Nog %1$d pogingen.</item>
     </plurals>
+    <string name="kids_time_group">Tijd</string>
+    <string name="kids_daily_title">Tijd per dag</string>
+    <string name="kids_daily_about">Telt zolang de tv aan staat in de kindermodus, maar niet tijdens de screensaver. Begint elke dag om %1$s opnieuw.</string>
+    <string name="kids_bedtime_title">Bedtijd</string>
+    <string name="kids_bedtime_about">Vanaf deze tijd tot de ochtend rust de kindermodus</string>
+    <string name="kids_morning_title">Einde bedtijd</string>
+    <string name="kids_morning_about">Om deze tijd komen de apps terug</string>
+    <string name="kids_limits_locked">Is de tijd om, dan blijven ook de toegestane apps dicht, en wordt een app die open is gesloten, tot er weer tijd is.</string>
+    <string name="kids_limits_open">Is de tijd om, dan laat Lounge zien dat het rusttijd is, maar een app die al open is speelt door.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d uur</item>
+        <item quantity="other">%1$d uur</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Nog %1$d minuut tv</item>
+        <item quantity="other">Nog %1$d minuten tv</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Bedtijd over %1$d minuut</item>
+        <item quantity="other">Bedtijd over %1$d minuten</item>
+    </plurals>
+    <string name="kids_warn_message">Tijd om een mooi punt te vinden om te stoppen.</string>
+    <string name="kids_rest_day">Dat was de tv voor vandaag.</string>
+    <string name="kids_rest_bedtime">Het is bedtijd. De tv is er om %1$s weer.</string>
+    <string name="kids_code_rest_body">Druk op de vier pijlen van de code voor meer tijd of om de kindermodus te verlaten.</string>
+    <string name="kids_rest_more_title">Nog even wat tijd?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d minuut extra</item>
+        <item quantity="other">%1$d minuten extra</item>
+    </plurals>
+    <string name="kids_rest_leave">Kindermodus verlaten</string>
+    <string name="kids_held_home">Sommige apps worden na de rusttijd nog vastgehouden. Verbind Geavanceerde configuratie en ze komen weer vrij.</string>
     <string name="kids_lock_home_button">Lounge is niet het startscherm van deze tv. Knopdrukken neemt de Home-knop over, dus een druk erop opent Lounge, maar Home ingedrukt houden opent het eigen startscherm van de tv, dat niet bij de kindermodus hoort. Geavanceerde configuratie kan Lounge het startscherm maken.</string>
+    <string name="kids_clock_waiting">De klok van de tv is veranderd, dus bedtijd en het begin van een nieuwe dag wachten tot hij een tijdje goed loopt, of tot een volwassene een tijdinstelling van de kindermodus wijzigt.</string>
+    <string name="kids_clock_unset">De klok van de tv is niet ingesteld, dus de tijd per dag en bedtijd van de kindermodus staan uit tot hij dat wel is.</string>
+    <string name="kids_clock_after_start">De tv is opnieuw gestart en zijn klok is nog niet bevestigd, dus de tijd per dag en bedtijd staan uit tot hij een tijdje goed loopt, of tot een volwassene een tijdinstelling van de kindermodus wijzigt.</string>
 </resources>

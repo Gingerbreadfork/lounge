@@ -447,6 +447,8 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
             .take(SNAPSHOT_WALLPAPERS)
             .collect(),
         kids: false,
+        kids_rest: None,
+        kids_ending: None,
     }
 }
 
@@ -1418,6 +1420,9 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
         // In Kids mode a press opens what the mode allows and works what is playing, no more.
         let state = inner.state.lock();
         if state.kids.on {
+            if verb == "open" && crate::kids::rest(&state).is_some() {
+                return Err(CoreError::Kids { detail: t!("Kids mode's time is up for now.") });
+            }
             let allowed = match verb {
                 "open" => crate::kids::allows(&state, &crate::kids::allowed(&state), target),
                 "media" => true,

@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Garder les autres applis fermées pour le mode enfants</string>
     <string name="power_setup_kids_release_title">Libérer les applis retenues par le mode enfants</string>
     <string name="power_setup_force_stop_title">Forcer l’arrêt de %1$s</string>
+    <string name="power_setup_kids_close_title">Fermer les applis quand le temps du mode enfants est écoulé</string>
+    <string name="power_setup_kids_awake_title">Demander si la TV est utilisée, pour le mode enfants</string>
 </resources>

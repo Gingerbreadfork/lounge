@@ -54,5 +54,44 @@
         <item quantity="one">Nem ez a kód. Még egy próbálkozás van.</item>
         <item quantity="other">Nem ez a kód. Még %1$d próbálkozás van.</item>
     </plurals>
+    <string name="kids_time_group">Idő</string>
+    <string name="kids_daily_title">Napi idő</string>
+    <string name="kids_daily_about">Akkor számít, amikor a tévé Gyerekmódban be van kapcsolva, a képernyővédő alatt viszont nem. Minden nap újraindul ekkor: %1$s.</string>
+    <string name="kids_bedtime_title">Alvásidő</string>
+    <string name="kids_bedtime_about">Ettől az időponttól reggelig a Gyerekmód pihen</string>
+    <string name="kids_morning_title">Alvásidő vége</string>
+    <string name="kids_morning_about">Ekkor térnek vissza az alkalmazások</string>
+    <string name="kids_limits_locked">Ha lejár az idő, az engedélyezett alkalmazások is zárva maradnak, a megnyitott pedig bezárul, amíg újra van idő.</string>
+    <string name="kids_limits_open">Ha lejár az idő, a Lounge jelzi, hogy pihenőidő van, de egy már megnyitott alkalmazás tovább fut.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d perc</item>
+        <item quantity="other">%1$d perc</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d óra</item>
+        <item quantity="other">%1$d óra</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Még %1$d perc tévé</item>
+        <item quantity="other">Még %1$d perc tévé</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Alvásidő %1$d perc múlva</item>
+        <item quantity="other">Alvásidő %1$d perc múlva</item>
+    </plurals>
+    <string name="kids_warn_message">Itt az ideje egy jó megállási pontot találni.</string>
+    <string name="kids_rest_day">Mára ennyi volt a tévé.</string>
+    <string name="kids_rest_bedtime">Alvásidő van. A tévé ekkor tér vissza: %1$s.</string>
+    <string name="kids_code_rest_body">Nyomd meg a kód négy nyilát, ha több időt adnál, vagy kilépnél a Gyerekmódból.</string>
+    <string name="kids_rest_more_title">Még egy kis idő?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">Még %1$d perc</item>
+        <item quantity="other">Még %1$d perc</item>
+    </plurals>
+    <string name="kids_rest_leave">Kilépés a Gyerekmódból</string>
+    <string name="kids_held_home">Néhány alkalmazás a pihenő után még zárva van. Csatlakoztasd a Haladó beállítást, és feloldódnak.</string>
     <string name="kids_lock_home_button">A Lounge nem a tévé kezdőképernyője. A Gombnyomások hozzáférés átveszi a Kezdőlap gombot, így megnyomva a Lounge nyílik meg, de nyomva tartva a tévé saját kezdőképernyője, amely nem része a Gyerekmódnak. A Haladó beállítás kezdőképernyővé teheti a Lounge-ot.</string>
+    <string name="kids_clock_waiting">A tévé órája megváltozott, ezért az alvásidő és az új nap kezdete megvárja, hogy egy ideig pontosan járjon, vagy hogy egy felnőtt módosítson egy időbeállítást a Gyerekmódban.</string>
+    <string name="kids_clock_unset">A tévé órája nincs beállítva, ezért a Gyerekmód napi ideje és alvásideje ki van kapcsolva, amíg be nem állítják.</string>
+    <string name="kids_clock_after_start">A tévé újraindult, és az órája még nincs megerősítve, ezért a napi idő és az alvásidő ki van kapcsolva, amíg egy ideig pontosan nem jár, vagy amíg egy felnőtt nem módosít egy időbeállítást a Gyerekmódban.</string>
 </resources>

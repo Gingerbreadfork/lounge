@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Tenere chiuse le altre app per la modalità bambini</string>
     <string name="power_setup_kids_release_title">Liberare le app trattenute dalla modalità bambini</string>
     <string name="power_setup_force_stop_title">Forza interruzione di %1$s</string>
+    <string name="power_setup_kids_close_title">Chiudere le app allo scadere del tempo della modalità bambini</string>
+    <string name="power_setup_kids_awake_title">Chiedere se la TV è in uso, per la modalità bambini</string>
 </resources>

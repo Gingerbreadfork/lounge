@@ -2001,3 +2001,73 @@ msgstr "Odtwarzanie, wstrzymanie i koniec zgłaszają same aplikacje, a Lounge w
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Aby przypisać to zadanie przyciskowi pilota, otwórz Ustawienia na telewizorze, potem Pilot i dźwięki, Przyciski pilota, naciśnij przycisk i wybierz Powiadom dom."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Na dziś zostało {hours} godz. {minutes} min"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Na dziś została {n} minuta"
+msgstr[1] "Na dziś zostały {n} minuty"
+msgstr[2] "Na dziś zostało {n} minut"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Czas"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Pora snu. Telewizor wróci o {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Czas na dziś się skończył."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Pora snu zaczyna się o {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "{n} minuta więcej"
+msgstr[1] "{n} minuty więcej"
+msgstr[2] "{n} minut więcej"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Czas dziennie"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "Liczony, gdy telewizor jest włączony w trybie dla dzieci, ale nie w czasie wygaszacza ekranu. Każdego dnia zaczyna się od nowa o {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Pora snu"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Koniec pory snu"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Gdy czas się skończy, telewizor odpoczywa, dopóki znów nie będzie czasu. Ustawienia trybu dla dzieci w telewizorze mówią, ile to blokuje."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Zegar telewizora się zmienił, więc pora snu i początek nowego dnia poczekają, aż przez jakiś czas będzie chodził dobrze, albo aż dorosły zmieni ustawienie czasu w trybie dla dzieci."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "Zegar telewizora nie jest ustawiony, więc czas dziennie i pora snu w trybie dla dzieci są wyłączone, dopóki nie będzie."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "Telewizor uruchomił się ponownie, a jego zegar nie jest jeszcze potwierdzony, więc czas dziennie i pora snu są wyłączone, aż przez jakiś czas będzie chodził dobrze, albo aż dorosły zmieni ustawienie czasu w trybie dla dzieci."

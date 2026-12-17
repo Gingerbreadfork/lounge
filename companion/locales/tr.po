@@ -1983,3 +1983,71 @@ msgstr "Oynatma, duraklatma ve bitme, uygulamaların kendileri hakkında bildird
 #: src/pages/Tell.svelte
 msgid "To give a button on the remote this job, open Settings on the TV, then Remote and sounds, Remote buttons, press the button and choose Tell your home."
 msgstr "Kumandadaki bir tuşa bu görevi vermek için TV'de Ayarlar'ı açın, ardından “Kumanda ve sesler”, “Kumanda tuşları” bölümüne gidin, tuşa basın ve “Evinize bildir” seçeneğini belirleyin."
+
+#. the time left today in Kids mode, such as "1 h 25 min left today"
+#: src/pages/Kids.svelte
+msgid "{hours} h {minutes} min left today"
+msgstr "Bugün {hours} sa {minutes} dk kaldı"
+
+#: src/pages/Kids.svelte
+msgid "{n} minute left today"
+msgid_plural "{n} minutes left today"
+msgstr[0] "Bugün {n} dakika kaldı"
+msgstr[1] "Bugün {n} dakika kaldı"
+
+#: src/pages/Kids.svelte
+msgid "Time"
+msgstr "Süre"
+
+#. {time} is a time of day in the morning
+#: src/pages/Kids.svelte
+msgid "Bedtime. The TV is back at {time}."
+msgstr "Uyku vakti. TV'nin geri geleceği saat: {time}."
+
+#: src/pages/Kids.svelte
+msgid "Today's time is used up."
+msgstr "Bugünkü süre doldu."
+
+#. {time} is a time of day in the evening
+#: src/pages/Kids.svelte
+msgid "Bedtime starts at {time}."
+msgstr "Uyku vaktinin başlayacağı saat: {time}."
+
+#: src/pages/Kids.svelte
+msgid "{n} more minute"
+msgid_plural "{n} more minutes"
+msgstr[0] "{n} dakika daha"
+msgstr[1] "{n} dakika daha"
+
+#: src/pages/Kids.svelte
+msgid "Time each day"
+msgstr "Günlük süre"
+
+#. {time} is a time of day early in the morning
+#: src/pages/Kids.svelte
+msgid "Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at {time}."
+msgstr "TV Çocuk modunda açıkken sayılır, ekran koruyucu sırasında sayılmaz. Her gün şu saatte yeniden başlar: {time}."
+
+#: src/pages/Kids.svelte
+msgid "Bedtime"
+msgstr "Uyku vakti"
+
+#: src/pages/Kids.svelte
+msgid "Bedtime ends"
+msgstr "Uyku vaktinin bitişi"
+
+#: src/pages/Kids.svelte
+msgid "When the time is up the TV rests until there is time again. The TV's Kids mode settings say how much that locks."
+msgstr "Süre dolduğunda TV, yeniden süre olana kadar dinlenir. Bunun neleri kilitlediğini TV'deki Çocuk modu ayarları söyler."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "TV'nin saati değişti; bu yüzden uyku vakti ve yeni günün başlangıcı, saat bir süre doğru çalışana ya da bir yetişkin Çocuk modunda bir zaman ayarını değiştirene kadar bekler."
+
+#: src/pages/Kids.svelte
+msgid "The TV's clock isn't set, so Kids mode's time each day and bedtime are off until it is."
+msgstr "TV'nin saati ayarlı değil; bu yüzden Çocuk modunun günlük süresi ve uyku vakti, saat ayarlanana kadar kapalıdır."
+
+#: src/pages/Kids.svelte
+msgid "The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode."
+msgstr "TV yeniden başladı ve saati henüz doğrulanmadı; bu yüzden günlük süre ve uyku vakti, saat bir süre doğru çalışana ya da bir yetişkin Çocuk modunda bir zaman ayarını değiştirene kadar kapalıdır."

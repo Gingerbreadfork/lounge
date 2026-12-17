@@ -310,6 +310,20 @@ class PowerSetup(private val context: Context) {
         PowerAction(FORCE_STOP, context.getString(R.string.power_setup_force_stop_title, label), "", forceStopCommand(it, userId))
     }
 
+    /**
+     * Closes [packages] as Kids mode's time runs out and brings Lounge to the front, since holding
+     * an app closed may not stop the one on the screen.
+     */
+    suspend fun closeForKids(packages: List<String>): ShellResult =
+        run(PowerAction(KIDS_CLOSE, context.getString(R.string.power_setup_kids_close_title), "", kidsCloseCommand(packages.filter { it != context.packageName }, home, userId)))
+
+    /**
+     * What the system says the TV is doing, for Kids mode: Awake, Dreaming for the screensaver,
+     * Dozing or Asleep. Null when it cannot be asked.
+     */
+    suspend fun wakefulness(): String? =
+        runCatching { run(PowerAction(KIDS_AWAKE, context.getString(R.string.power_setup_kids_awake_title), "", WAKEFULNESS_COMMAND)) }.getOrNull()?.takeIf { it.ok }?.let { wakefulnessIn(it.output) }
+
     val homeRole: PowerAction get() = action(HOME, R.string.power_setup_home_title, R.string.power_setup_home_detail, homeCommand(home, userId))
     val tvListings: PowerAction get() = action(TV_LISTINGS, R.string.power_setup_tv_listings_title, R.string.power_setup_tv_listings_detail, grantCommand(context.packageName, "android.permission.READ_TV_LISTINGS", userId))
     val notificationAccess: PowerAction get() = action(NOTIFICATIONS, R.string.power_setup_notifications_title, R.string.power_setup_notifications_detail, "cmd notification allow_listener ${context.packageName}/tv.lounge.collector.media.NowPlayingListener")
@@ -480,6 +494,12 @@ class PowerSetup(private val context: Context) {
         const val KIDS_HOLD = "kids_hold"
         const val KIDS_RELEASE = "kids_release"
         const val FORCE_STOP = "force_stop"
+        const val KIDS_CLOSE = "kids_close"
+        const val KIDS_AWAKE = "kids_awake"
+        const val WAKEFULNESS_COMMAND = "dumpsys power | grep -m1 'mWakefulness='"
+
+        /** The wakefulness in a `dumpsys power` line, such as Awake or Dreaming. */
+        fun wakefulnessIn(output: String): String? = Regex("mWakefulness=(\\w+)").find(output)?.groupValues?.get(1)
         private const val HELD_AT_ONCE = 12
         private const val HOME = "home"
         private const val TV_LISTINGS = "tv_listings"
@@ -573,14 +593,19 @@ class PowerSetup(private val context: Context) {
         /** Whether [last] ran without an error and the TV showed no change right after, while it still shows none. */
         fun didntTake(applied: Boolean?, last: PowerResult): Boolean = applied == false && last.ok && last.took == false
 
-        /** Suspends or restores each package in turn. One that Android refuses does not stop the rest. */
         // The hang-up that ends the connection is ignored before the restart is started, in a session of its own.
         const val RESTART_COMMAND = "trap '' HUP PIPE TERM; setsid sh -c 'sleep 1; svc power reboot' </dev/null >/dev/null 2>&1 &"
 
+        /** Suspends or restores each package in turn. One that Android refuses does not stop the rest. */
         fun holdCommand(packages: List<String>, held: Boolean, userId: Int): String =
             packages.joinToString("; ") { "pm ${if (held) "suspend" else "unsuspend"} --user $userId ${shellQuote(it)} >/dev/null 2>&1" } + "; true"
 
         fun forceStopCommand(packageName: String, userId: Int) = "am force-stop --user $userId ${shellQuote(packageName)}"
+
+        /** Stops each package in turn, then starts [home] in front of whatever is left. */
+        fun kidsCloseCommand(packages: List<String>, home: String, userId: Int): String =
+            (packages.map { "am force-stop --user $userId ${shellQuote(it)} >/dev/null 2>&1" } + "am start --user $userId -a android.intent.action.MAIN -c android.intent.category.HOME -n ${shellQuote(home)} >/dev/null 2>&1; true").joinToString("; ")
+
         fun homeCommand(component: String, userId: Int) = "cmd package set-home-activity --user $userId $component"
         fun grantCommand(packageName: String, permission: String, userId: Int) = "pm grant --user $userId $packageName $permission"
         fun disableCommand(packageName: String, userId: Int) = "pm disable-user --user $userId ${shellQuote(packageName)}"

@@ -54,5 +54,44 @@
         <item quantity="one">Kod bu değil. Bir deneme hakkı kaldı.</item>
         <item quantity="other">Kod bu değil. %1$d deneme hakkı kaldı.</item>
     </plurals>
+    <string name="kids_time_group">Süre</string>
+    <string name="kids_daily_title">Günlük süre</string>
+    <string name="kids_daily_about">TV Çocuk modunda açıkken sayılır, ekran koruyucu sırasında sayılmaz. Her gün şu saatte yeniden başlar: %1$s.</string>
+    <string name="kids_bedtime_title">Uyku vakti</string>
+    <string name="kids_bedtime_about">Bu saatten sabaha kadar Çocuk modu dinlenir</string>
+    <string name="kids_morning_title">Uyku vaktinin bitişi</string>
+    <string name="kids_morning_about">Uygulamalar bu saatte geri gelir</string>
+    <string name="kids_limits_locked">Süre dolduğunda izin verilen uygulamalar da kapalı tutulur ve açık olan kapatılır; bu, yeniden süre olana kadar sürer.</string>
+    <string name="kids_limits_open">Süre dolduğunda Lounge dinlenme zamanı olduğunu gösterir, ama zaten açık olan bir uygulama oynamaya devam eder.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d dakika</item>
+        <item quantity="other">%1$d dakika</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d saat</item>
+        <item quantity="other">%1$d saat</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">%1$d dakika TV kaldı</item>
+        <item quantity="other">%1$d dakika TV kaldı</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">Uyku vaktine %1$d dakika var</item>
+        <item quantity="other">Uyku vaktine %1$d dakika var</item>
+    </plurals>
+    <string name="kids_warn_message">Durmak için güzel bir yer bulma zamanı.</string>
+    <string name="kids_rest_day">Bugünlük TV bu kadar.</string>
+    <string name="kids_rest_bedtime">Uyku vakti. TV\'nin geri geleceği saat: %1$s.</string>
+    <string name="kids_code_rest_body">Daha fazla süre için veya Çocuk modundan çıkmak için kodun dört okuna basın.</string>
+    <string name="kids_rest_more_title">Biraz daha süre?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d dakika daha</item>
+        <item quantity="other">%1$d dakika daha</item>
+    </plurals>
+    <string name="kids_rest_leave">Çocuk modundan çık</string>
+    <string name="kids_held_home">Bazı uygulamalar dinlenmeden sonra hâlâ kapalı tutuluyor. Gelişmiş kurulumu bağlayınca serbest bırakılırlar.</string>
     <string name="kids_lock_home_button">Lounge bu TV\'nin ana ekranı değil. “Tuş basışları” Ana ekran tuşunu devralır, bu yüzden tuşa basmak Lounge\'u açar, ama basılı tutmak TV\'nin kendi ana ekranını açar ve o ekran Çocuk modunun parçası değildir. Gelişmiş kurulum Lounge\'u ana ekran yapabilir.</string>
+    <string name="kids_clock_waiting">TV\'nin saati değişti; bu yüzden uyku vakti ve yeni günün başlangıcı, saat bir süre doğru çalışana ya da bir yetişkin Çocuk modunda bir zaman ayarını değiştirene kadar bekler.</string>
+    <string name="kids_clock_unset">TV\'nin saati ayarlı değil; bu yüzden Çocuk modunun günlük süresi ve uyku vakti, saat ayarlanana kadar kapalıdır.</string>
+    <string name="kids_clock_after_start">TV yeniden başladı ve saati henüz doğrulanmadı; bu yüzden günlük süre ve uyku vakti, saat bir süre doğru çalışana ya da bir yetişkin Çocuk modunda bir zaman ayarını değiştirene kadar kapalıdır.</string>
 </resources>

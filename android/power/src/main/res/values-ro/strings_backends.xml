@@ -11,4 +11,6 @@
     <string name="power_setup_kids_hold_title">Țineți închise celelalte aplicații în Modul copii</string>
     <string name="power_setup_kids_release_title">Eliberați aplicațiile ținute închise de Modul copii</string>
     <string name="power_setup_force_stop_title">Opriți forțat %1$s</string>
+    <string name="power_setup_kids_close_title">Închideți aplicațiile când se termină timpul din Modul copii</string>
+    <string name="power_setup_kids_awake_title">Verificați dacă televizorul este folosit, pentru Modul copii</string>
 </resources>

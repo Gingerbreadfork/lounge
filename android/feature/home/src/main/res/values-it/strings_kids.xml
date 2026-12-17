@@ -55,5 +55,49 @@
         <item quantity="many">Non è il codice. Ancora %1$d tentativi.</item>
         <item quantity="other">Non è il codice. Ancora %1$d tentativi.</item>
     </plurals>
+    <string name="kids_time_group">Tempo</string>
+    <string name="kids_daily_title">Tempo al giorno</string>
+    <string name="kids_daily_about">Conteggiato mentre la TV è accesa in modalità bambini, ma non durante il salvaschermo. Ricomincia ogni giorno alle %1$s.</string>
+    <string name="kids_bedtime_title">Ora di dormire</string>
+    <string name="kids_bedtime_about">Da quest\'ora fino al mattino, la modalità bambini riposa</string>
+    <string name="kids_morning_title">Fine del riposo</string>
+    <string name="kids_morning_about">Le app tornano a quest\'ora</string>
+    <string name="kids_limits_locked">Quando il tempo è scaduto, anche le app consentite restano chiuse, e quella aperta viene chiusa, finché non c\'è di nuovo tempo.</string>
+    <string name="kids_limits_open">Quando il tempo è scaduto, Lounge mostra che è ora di riposare, ma un\'app già aperta continua la riproduzione.</string>
+    <plurals name="kids_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <plurals name="kids_hours">
+        <item quantity="one">%1$d ora</item>
+        <item quantity="many">%1$d ore</item>
+        <item quantity="other">%1$d ore</item>
+    </plurals>
+    <plurals name="kids_warn_time">
+        <item quantity="one">Resta %1$d minuto di TV</item>
+        <item quantity="many">Restano %1$d minuti di TV</item>
+        <item quantity="other">Restano %1$d minuti di TV</item>
+    </plurals>
+    <plurals name="kids_warn_bedtime">
+        <item quantity="one">A letto tra %1$d minuto</item>
+        <item quantity="many">A letto tra %1$d minuti</item>
+        <item quantity="other">A letto tra %1$d minuti</item>
+    </plurals>
+    <string name="kids_warn_message">È il momento di trovare un buon punto per fermarsi.</string>
+    <string name="kids_rest_day">Per oggi la TV è finita.</string>
+    <string name="kids_rest_bedtime">È ora di dormire. La TV torna alle %1$s.</string>
+    <string name="kids_code_rest_body">Premi le quattro frecce del codice per avere più tempo o uscire dalla modalità bambini.</string>
+    <string name="kids_rest_more_title">Ancora un po\' di tempo?</string>
+    <plurals name="kids_more_minutes">
+        <item quantity="one">%1$d minuto in più</item>
+        <item quantity="many">%1$d minuti in più</item>
+        <item quantity="other">%1$d minuti in più</item>
+    </plurals>
+    <string name="kids_rest_leave">Esci dalla modalità bambini</string>
+    <string name="kids_held_home">Alcune app sono ancora trattenute dopo il riposo. Collega Configurazione avanzata e verranno liberate.</string>
     <string name="kids_lock_home_button">Lounge non è la schermata Home di questa TV. Pressione dei tasti prende il tasto Home, quindi premerlo apre Lounge, ma tenerlo premuto apre la schermata Home della TV, che non fa parte della modalità bambini. Configurazione avanzata può rendere Lounge la schermata Home.</string>
+    <string name="kids_clock_waiting">L\'orologio della TV è cambiato, quindi l\'ora di dormire e l\'inizio di un nuovo giorno aspettano che segni l\'ora giusta per un po\', o che un adulto cambi un\'impostazione di tempo della modalità bambini.</string>
+    <string name="kids_clock_unset">L\'orologio della TV non è impostato, quindi il tempo al giorno e l\'ora di dormire della modalità bambini sono disattivati finché non lo sarà.</string>
+    <string name="kids_clock_after_start">La TV è stata riavviata e il suo orologio non è ancora confermato, quindi il tempo al giorno e l\'ora di dormire sono disattivati finché non segna l\'ora giusta per un po\', o finché un adulto non cambia un\'impostazione di tempo della modalità bambini.</string>
 </resources>

@@ -3,11 +3,16 @@ package tv.lounge.feature.home
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.res.Resources
 import android.provider.Settings
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -51,6 +57,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
@@ -63,10 +71,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import tv.lounge.core.CoreClient
 import tv.lounge.core.HomeSnapshot
+import tv.lounge.core.KidsBedtime
 import tv.lounge.core.KidsLeave
+import tv.lounge.core.KidsRest
 import tv.lounge.core.KidsStatus
 import tv.lounge.core.Tile
 import tv.lounge.core.reason
@@ -77,11 +89,16 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.Presence
 import tv.lounge.design.R as DesignR
+import tv.lounge.design.Words
+import tv.lounge.design.is24HourClock
 import tv.lounge.design.sounds
+import tv.lounge.platform.HomeAlert
 import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerSetup
+import tv.lounge.power.PowerSetupOwner
 import tv.lounge.power.PowerStatus
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.TextStyle
 
@@ -120,75 +137,192 @@ internal fun toHold(all: List<String>, allowed: Set<String>, never: Set<String>)
 /** The packages of the apps a kids home lists, which are the allowed ones still installed. */
 internal fun allowedPackages(apps: List<Tile>): List<String> = apps.map { it.id.removePrefix("app:") }
 
+/** What Kids mode holds: all but [apps], which is none of them while it [rests]. */
+internal data class KidsHold(val apps: List<String>, val rests: Boolean)
+
+/** What a home says Kids mode holds, read from the one snapshot so the two parts always agree. Null while the mode is off. */
+internal fun kidsHold(snapshot: HomeSnapshot): KidsHold? = when {
+    !snapshot.kids -> null
+    snapshot.kidsRest != null -> KidsHold(emptyList(), rests = true)
+    else -> KidsHold(allowedPackages(snapshot.allApps), rests = false)
+}
+
+/** What Kids mode's lock does on the TV, so the lock can be tried without one. */
+internal interface KidsHands {
+    /** Whether Power Setup is connected, as it changes. */
+    val ready: Flow<Boolean>
+    /** Whether a connection made before may come back by itself, once it is asked for. */
+    val mayConnect: Boolean
+    suspend fun connect()
+    fun launchable(): List<String>
+    fun neverHeld(): Set<String>
+    fun suspended(packageName: String): Boolean
+    /** Holds [packages] closed, or lets them go. False when that could not be asked. */
+    suspend fun hold(packages: List<String>, held: Boolean): Boolean
+    /** Closes [packages] and brings Lounge to the front. True when that worked. */
+    suspend fun close(packages: List<String>): Boolean
+    /** Whether the system says the TV is awake, rather than on its screensaver or asleep. Null when it cannot be asked. */
+    suspend fun awake(): Boolean?
+    /** Whether apps are held on Kids mode's account, and which, as kept on record. */
+    suspend fun record(): Pair<Boolean?, Set<String>>
+    suspend fun setHeld(held: Boolean)
+    suspend fun addHeld(packages: List<String>)
+}
+
+private class AndroidKidsHands(private val context: Context, private val power: PowerSetup, private val prefs: Prefs) : KidsHands {
+    override val ready: Flow<Boolean> = power.status.map { it is PowerStatus.Ready }
+    override val mayConnect: Boolean get() = power.hasKey || power.shizukuInstalled
+    override suspend fun connect() { runCatching { power.refresh() } }
+    override fun launchable(): List<String> = launchable(context)
+    override fun neverHeld(): Set<String> = neverHeld(context)
+    override fun suspended(packageName: String): Boolean = isSuspended(context, packageName)
+    override suspend fun hold(packages: List<String>, held: Boolean): Boolean = runCatching { power.hold(packages, held) }.isSuccess
+    override suspend fun close(packages: List<String>): Boolean = runCatching { power.closeForKids(packages).ok }.getOrDefault(false)
+    override suspend fun awake(): Boolean? = kidsAwake(power)
+    override suspend fun record(): Pair<Boolean?, Set<String>> = prefs.all.first().let { it.kidsHeld to it.kidsHeldApps }
+    override suspend fun setHeld(held: Boolean) = prefs.setKidsHeld(held)
+    override suspend fun addHeld(packages: List<String>) = prefs.addKidsHeld(packages)
+}
+
 /**
- * Holds every app Kids mode does not allow closed while the mode is on, and lets them go when it
- * ends. It runs for as long as the app does, so it follows a change made from a phone while
- * another app is on the screen.
+ * Holds every app Kids mode does not allow closed while the mode is on, every app while it rests,
+ * and lets them go when it ends. It runs for as long as the app does, so it follows a change made
+ * from a phone or the end of a rest while another app is on the screen.
  */
-class KidsLock(private val context: Context, private val power: PowerSetup, private val prefs: Prefs) {
-    suspend fun follow(snapshots: Flow<HomeSnapshot>) {
-        val allowed = snapshots.map { if (it.kids) allowedPackages(it.allApps) else null }.distinctUntilChanged()
-        val ready = power.status.map { it is PowerStatus.Ready }.distinctUntilChanged()
-        combine(allowed, ready) { apps, connected -> apps to connected }.collectLatest { (apps, connected) ->
-            withContext(Dispatchers.IO) { if (apps != null) hold(apps, connected) else release(connected) }
+class KidsLock internal constructor(private val hands: KidsHands, private val checkMs: Long = HELD_CHECK_MS, private val againMs: Long = RELEASE_AGAIN_MS) {
+    constructor(context: Context, power: PowerSetup, prefs: Prefs) : this(AndroidKidsHands(context, power, prefs))
+
+    /** Whether the apps were closed for the rest under way, so they are closed once for each. */
+    @Volatile private var closedForRest = false
+
+    /**
+     * Follows the home in [snapshots]. As a rest starts the apps are closed and Lounge brought
+     * forward only while the TV is awake, since that would end a screensaver: the system is asked,
+     * and where it cannot be, [watched] says whether someone is at the TV. A TV asleep or on its
+     * screensaver is closed for when [watched] next says someone is. [allowedApps] reads the apps
+     * the mode allows.
+     */
+    suspend fun follow(snapshots: Flow<HomeSnapshot>, watched: Flow<Boolean>, allowedApps: suspend () -> List<String>) {
+        val held = snapshots.map(::kidsHold).distinctUntilChanged()
+        combine(held, hands.ready.distinctUntilChanged(), watched.distinctUntilChanged()) { h, ready, w -> Triple(h, ready, w) }.collectLatest { (h, connected, someone) ->
+            if (h?.rests != true) closedForRest = false
+            withContext(Dispatchers.IO) {
+                when {
+                    h == null -> release(connected)
+                    // The allowed apps are the only ones a child can have open, so they are what is closed.
+                    h.rests && !closedForRest -> hold(h.apps, connected) {
+                        if (hands.awake() ?: someone) {
+                            val never = hands.neverHeld()
+                            hands.close(allowedApps().filter { it !in never }).also { if (it) closedForRest = true }
+                        } else {
+                            true
+                        }
+                    }
+                    else -> hold(h.apps, connected)
+                }
+            }
         }
     }
 
-    private fun suspended(packageName: String): Boolean = isSuspended(context, packageName)
-
-    private suspend fun hold(allowed: List<String>, connected: Boolean) {
+    /** Holds all but [allowed], and after each round runs [then] until it says it is done. */
+    private suspend fun hold(allowed: List<String>, connected: Boolean, then: (suspend () -> Boolean)? = null) {
         if (!connected) {
             // A connection made before comes back by itself after a restart, once it is asked for.
-            while (power.hasKey || power.shizukuInstalled) {
-                runCatching { power.refresh() }
-                delay(HELD_CHECK_MS)
+            while (hands.mayConnect) {
+                hands.connect()
+                delay(checkMs)
             }
             return
         }
-        prefs.setKidsHeld(true)
-        val never = neverHeld(context)
+        hands.setHeld(true)
+        val never = hands.neverHeld()
         // What Android will not hold is asked for once and then left alone.
         val refused = HashSet<String>()
+        var after = then
         // Looked at again now and then, so a newly installed app is held and a failed try is made again.
         while (true) {
-            val free = allowed.filter(::suspended)
-            if (free.isNotEmpty()) runCatching { power.hold(free, false) }
-            val open = toHold(launchable(context), allowed.toSet(), never).filter { it !in refused && !suspended(it) }
-            if (open.isNotEmpty() && runCatching { power.hold(open, true) }.isSuccess) {
-                val (taken, not) = open.partition(::suspended)
+            val free = allowed.filter(hands::suspended)
+            if (free.isNotEmpty()) hands.hold(free, false)
+            val open = toHold(hands.launchable(), allowed.toSet(), never).filter { it !in refused && !hands.suspended(it) }
+            if (open.isNotEmpty() && hands.hold(open, true)) {
+                val (taken, not) = open.partition(hands::suspended)
                 refused += not
                 // Kept on record, so an app someone else holds closed is not let go with these.
-                if (taken.isNotEmpty()) prefs.addKidsHeld(taken)
+                if (taken.isNotEmpty()) hands.addHeld(taken)
             }
-            delay(HELD_CHECK_MS)
+            if (after?.invoke() == true) after = null
+            delay(checkMs)
         }
     }
 
     private suspend fun release(connected: Boolean) {
-        val kept = prefs.all.first()
-        val held = kept.kidsHeld
+        val (held, apps) = hands.record()
         if (held == false || (held == null && !connected)) return
         // With no list on record, as after Lounge's storage was cleared, any held app may be one of its own.
-        val ours = kept.kidsHeldApps.ifEmpty { launchable(context).toSet() }
+        val ours = apps.ifEmpty { hands.launchable().toSet() }
         var tries = 0
         while (true) {
-            val still = ours.filter(::suspended)
+            val still = ours.filter(hands::suspended)
             if (still.isEmpty()) break
             // One that stays held after a few tries is held by something else, and is left to it.
-            if (runCatching { power.hold(still, false) }.isSuccess && ++tries >= RELEASE_TRIES) break
-            delay(if (tries == 0) HELD_CHECK_MS else RELEASE_AGAIN_MS)
+            if (hands.hold(still, false) && ++tries >= RELEASE_TRIES) break
+            delay(if (tries == 0) checkMs else againMs)
         }
-        prefs.setKidsHeld(false)
+        hands.setHeld(false)
     }
 }
 
 /**
+ * Tells the child a few minutes before Kids mode's time ends, in a pop-up over whatever is on the
+ * screen. Over another app it shows only where the TV lets Lounge draw over other apps.
+ */
+suspend fun warnKids(context: Context, alerts: AlertPopups, snapshots: Flow<HomeSnapshot>) {
+    snapshots
+        .map { it.kidsEnding.takeIf { _ -> it.kids } }
+        .distinctUntilChanged { a, b -> (a == null) == (b == null) && a?.bedtime == b?.bedtime }
+        .collect { ending ->
+            if (ending == null) return@collect
+            val minutes = ((ending.atMs - System.currentTimeMillis() + 59_999) / 60_000).toInt()
+            if (minutes < 1) return@collect
+            val words = context.resources
+            val title = words.getQuantityString(if (ending.bedtime) R.plurals.kids_warn_bedtime else R.plurals.kids_warn_time, minutes, minutes)
+            withContext(Dispatchers.IO) { runCatching { alerts.show(HomeAlert(title, words.getString(R.string.kids_warn_message), null, WARNING_SECONDS)) } }
+        }
+}
+
+/** Whether the system says the TV is awake, asked through Power Setup. Null when it cannot be asked. */
+suspend fun kidsAwake(power: PowerSetup): Boolean? = power.wakefulness()?.let { it == "Awake" }
+
+/** What the code panel offers once the right code is in while Kids mode rests: more time, or leaving. */
+internal class KidsRestChoices(val check: suspend (String) -> KidsLeave, val more: suspend (Int) -> Result<Unit>, val leave: suspend () -> Unit)
+
+/**
  * Kids mode over the home: it closes what a grown-up had open as the mode starts, keeps the top
- * bar told of a reset under way, and shows the panel that takes the code.
+ * bar told of a reset under way, shows the rest screen once the time is up, and shows the panel
+ * that takes the code.
  */
 @Composable
 internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClient, say: (String) -> Unit, onClose: () -> Unit) {
     val kids = snapshot.kids
+    val rest = snapshot.kidsRest.takeIf { kids }
+    state.kidsResting = rest != null
+    // Resting, nothing stays open over the home but the code panel. When the time comes back,
+    // focus leaves the rest screen for the top bar, since what it was on is gone.
+    var rested by remember { mutableStateOf(false) }
+    LaunchedEffect(rest != null) {
+        if (rest != null) {
+            rested = true
+            if (state.overlay != Overlay.None && state.overlay !is Overlay.KidsCode) {
+                state.sheetTrail.clear()
+                state.sheetLeft = null
+                state.opener = null
+                onClose()
+            }
+        } else if (rested) {
+            rested = false
+            if (kids && state.overlay == Overlay.None) state.topBarFocus.requestWhenReady()
+        }
+    }
     LaunchedEffect(kids) {
         if (kids && state.overlay.inKidsMode() != state.overlay) {
             state.sheetTrail.clear()
@@ -202,12 +336,28 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
     // Asked for now and then while the mode is on, which is also what ends it once a reset is due,
     // and again as the code panel closes, where a reset starts.
     val asked = state.overlay is Overlay.KidsCode
+    var clockLine by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(kids, asked) {
         while (kids) {
-            state.kidsEndsAt = withContext(Dispatchers.IO) { core.kidsStatus().resetAtMs }
+            val status = withContext(Dispatchers.IO) { core.kidsStatus() }
+            state.kidsEndsAt = status.resetAtMs
+            clockLine = kidsClockLine(status)
             delay(RESET_CHECK_MS)
         }
         state.kidsEndsAt = null
+        clockLine = null
+    }
+    Presence(rest) { resting, visibleState ->
+        KidsRestScreen(resting, visibleState, codeOpen = state.overlay is Overlay.KidsCode, resetAt = state.kidsEndsAt) { state.overlay = Overlay.KidsCode() }
+    }
+    val held = kids && rest == null && rememberAllowedHeld(snapshot)
+    KidsNotices(listOfNotNull(clockLine?.let { stringResource(it) }, stringResource(R.string.kids_held_home).takeIf { held }))
+    val choices = remember(core) {
+        KidsRestChoices(
+            check = { code -> withContext(Dispatchers.IO) { core.checkKidsCode(code) } },
+            more = { minutes -> withContext(Dispatchers.IO) { core.moreKidsTime(minutes) } },
+            leave = { withContext(Dispatchers.IO) { core.endKids() } },
+        )
     }
     Presence(state.overlay as? Overlay.KidsCode) { panel, visibleState ->
         val status by produceState<KidsStatus?>(null) { value = withContext(Dispatchers.IO) { core.kidsStatus() } }
@@ -215,6 +365,7 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
             setting = panel.setting,
             visibleState = visibleState,
             status = status,
+            restChoices = choices.takeIf { rest != null && !panel.setting },
             onLeave = { code -> withContext(Dispatchers.IO) { core.leaveKids(code) } },
             onSet = { code -> withContext(Dispatchers.IO) { core.setKidsCode(code) } },
             onForgot = { withContext(Dispatchers.IO) { core.forgotKidsCode() }.resetAtMs },
@@ -232,7 +383,108 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
     }
 }
 
+/**
+ * The screen while Kids mode rests: the teddy bear on the sofa, one line saying why, and the way
+ * in for grown-ups. Focus stays on that button whatever else on the home asks for it.
+ */
+@Composable
+internal fun KidsRestScreen(rest: KidsRest, visibleState: MutableTransitionState<Boolean>, codeOpen: Boolean, resetAt: Long? = null, onGrownUps: () -> Unit) {
+    val colors = LoungeTheme.colors
+    val motion = LoungeTheme.motion
+    val button = remember { FocusRequester() }
+    var holdsFocus by remember { mutableStateOf(false) }
+    val leaving = !visibleState.targetState
+    LaunchedEffect(holdsFocus, codeOpen, leaving) {
+        if (!holdsFocus && !codeOpen && !leaving) button.requestWhenReady()
+    }
+    val line = if (rest.bedtime) stringResource(R.string.kids_rest_bedtime, Words.clock(LocalResources.current, rest.untilMs, is24HourClock())) else stringResource(R.string.kids_rest_day)
+    AnimatedVisibility(visibleState, enter = fadeIn(motion.timed(REST_FADE_MS)), exit = fadeOut(motion.timed(REST_FADE_MS))) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(colors.velvet)
+                .onFocusChanged { holdsFocus = it.hasFocus }
+                // There is one thing to press, so the arrows lead nowhere.
+                .onPreviewKeyEvent { e -> e.key == Key.DirectionUp || e.key == Key.DirectionDown || e.key == Key.DirectionLeft || e.key == Key.DirectionRight }
+                .focusGroup(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(max = 1100.dp).padding(horizontal = 64.dp)) {
+                SofaMark(168.dp, large = true, holiday = null, kids = true)
+                Spacer(Modifier.height(48.dp))
+                Text(line, style = LoungeTheme.typography.displayL, color = colors.limelight, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite })
+                Spacer(Modifier.height(56.dp))
+                LoungeButton(stringResource(R.string.kids_grownups), onClick = onGrownUps, kind = ButtonKind.Secondary, icon = LoungeIcons.Lock, focusRequester = button)
+                // The rest covers the top bar, so a forgotten code running out is said here instead.
+                resetAt?.let {
+                    Spacer(Modifier.height(32.dp))
+                    Text(resetNotice(it), style = LoungeTheme.typography.meta, color = colors.houselight, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Whether allowed apps are still held closed from a rest while Power Setup is not there to let
+ * them go. Coming forward asks Power Setup to connect again.
+ */
+@Composable
+private fun rememberAllowedHeld(snapshot: HomeSnapshot): Boolean {
+    val context = LocalContext.current
+    val power = (context.applicationContext as? PowerSetupOwner)?.power ?: return false
+    val ready = power.status.collectAsStateWithLifecycle().value is PowerStatus.Ready
+    val scope = rememberCoroutineScope()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { runCatching { power.refresh() } } }
+    val apps = allowedPackages(snapshot.allApps)
+    val held by produceState(false, apps, ready) {
+        while (!ready) {
+            value = withContext(Dispatchers.IO) { apps.any { isSuspended(context, it) } }
+            delay(HELD_LOOK_MS)
+        }
+        value = false
+    }
+    return held
+}
+
+/** What the screen says of Kids mode's time waiting on the TV's clock, if it does. */
+internal fun kidsClockLine(status: KidsStatus?): Int? = when {
+    status == null -> null
+    status.clockUnset -> R.string.kids_clock_unset
+    status.clockAfterStart -> R.string.kids_clock_after_start
+    status.clockWaiting -> R.string.kids_clock_waiting
+    else -> null
+}
+
+/** Lines for grown-ups at the foot of the kids home, over the rest screen too. They take no focus. */
+@Composable
+private fun KidsNotices(lines: List<String>) {
+    if (lines.isEmpty()) return
+    val colors = LoungeTheme.colors
+    Box(Modifier.fillMaxSize().padding(bottom = 48.dp), contentAlignment = Alignment.BottomCenter) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            for (line in lines) {
+                Text(
+                    line,
+                    style = LoungeTheme.typography.meta,
+                    color = colors.houselight,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .widthIn(max = 900.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.curtain)
+                        .padding(horizontal = 24.dp, vertical = 14.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+    }
+}
+
 private const val HELD_CHECK_MS = 30_000L
+private const val HELD_LOOK_MS = 10_000L
+private const val REST_FADE_MS = 600
+private const val WARNING_SECONDS = 20
 private const val RELEASE_TRIES = 3
 private const val RELEASE_AGAIN_MS = 2_000L
 private const val RESET_CHECK_MS = 30_000L
@@ -261,13 +513,15 @@ private fun resetWords(@androidx.annotation.StringRes words: Int, atMs: Long): S
 /**
  * The panel that takes four arrow presses. To leave Kids mode they are the code, shown only as
  * dots. With [setting] they are a new code, shown as arrows and asked for twice. [status] is how
- * the mode stood as the panel opened, once known.
+ * the mode stood as the panel opened, once known. With [restChoices], while the mode rests, the
+ * right code offers more time or leaving.
  */
 @Composable
 internal fun KidsCodePanel(
     setting: Boolean,
     visibleState: MutableTransitionState<Boolean>,
     status: KidsStatus?,
+    restChoices: KidsRestChoices? = null,
     onLeave: suspend (String) -> KidsLeave,
     onSet: suspend (String) -> Result<Unit>,
     onForgot: suspend () -> Long?,
@@ -290,6 +544,8 @@ internal fun KidsCodePanel(
     var checking by remember { mutableStateOf(false) }
     var keys by remember { mutableStateOf(0) }
     var shown by remember { mutableStateOf(-1) }
+    var choosing by remember { mutableStateOf<KidsRestChoices?>(null) }
+    var giving by remember { mutableStateOf(false) }
     LaunchedEffect(status) {
         if (status == null) return@LaunchedEffect
         waitUntil = status.waitUntilMs
@@ -342,12 +598,16 @@ internal fun KidsCodePanel(
             return
         }
         checking = true
+        val rest = restChoices
         scope.launch {
-            val left = onLeave(code)
+            val left = rest?.check?.invoke(code) ?: onLeave(code)
             checking = false
             entered = ""
             when (left) {
-                KidsLeave.Left -> {
+                KidsLeave.Left -> if (rest != null) {
+                    note = null
+                    choosing = rest
+                } else {
                     say(resources.getString(R.string.kids_left))
                     onDone()
                 }
@@ -386,6 +646,7 @@ internal fun KidsCodePanel(
 
     val title = stringResource(
         when {
+            choosing != null -> R.string.kids_rest_more_title
             forgetting -> R.string.kids_forgot_title
             !setting -> R.string.kids_code_leave_title
             first == null -> R.string.kids_code_choose_title
@@ -399,6 +660,45 @@ internal fun KidsCodePanel(
         Spacer(Modifier.height(24.dp))
         Text(title, style = LoungeTheme.typography.headline, color = colors.limelight, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(10.dp))
+        choosing?.let { rest ->
+            // One choice is taken, so a second press before the panel closes does nothing.
+            fun once(choice: suspend () -> Unit) {
+                if (giving) return
+                giving = true
+                scope.launch { choice() }
+            }
+            Spacer(Modifier.height(22.dp))
+            // Focus starts on the shorter time, so a press too many gives the least.
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                KIDS_MORE_MINUTES.forEachIndexed { i, minutes ->
+                    val more = pluralStringResource(R.plurals.kids_more_minutes, minutes, minutes)
+                    LoungeButton(
+                        more,
+                        onClick = {
+                            once {
+                                rest.more(minutes).fold({ say(more) }, { say(it.reason) })
+                                onDone()
+                            }
+                        },
+                        focusRequester = back.takeIf { i == 0 },
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            LoungeButton(
+                stringResource(R.string.kids_rest_leave),
+                onClick = {
+                    once {
+                        rest.leave()
+                        say(resources.getString(R.string.kids_left))
+                        onDone()
+                    }
+                },
+                kind = ButtonKind.Secondary,
+            )
+            LaunchedEffect(Unit) { back.requestWhenReady() }
+            return@PanelCard
+        }
         if (forgetting) {
             Text(stringResource(R.string.kids_forgot_body), style = LoungeTheme.typography.body, color = colors.dust, textAlign = TextAlign.Center)
             Spacer(Modifier.height(32.dp))
@@ -422,6 +722,7 @@ internal fun KidsCodePanel(
         Text(
             stringResource(
                 when {
+                    !setting && restChoices != null -> R.string.kids_code_rest_body
                     !setting -> R.string.kids_code_leave_body
                     first == null -> R.string.kids_code_choose_body
                     else -> R.string.kids_code_again_body
@@ -495,6 +796,10 @@ internal fun KidsCodePanel(
             Spacer(Modifier.height(8.dp))
             Text(resetNotice(it), style = LoungeTheme.typography.caption, color = colors.dust, textAlign = TextAlign.Center)
         }
+        kidsClockLine(status)?.takeIf { !setting }?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(it), style = LoungeTheme.typography.caption, color = colors.houselight, textAlign = TextAlign.Center)
+        }
         if (!setting && missed && resetAt == null) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.kids_code_forgot_hint), style = LoungeTheme.typography.caption, color = colors.dust)
@@ -508,6 +813,42 @@ private fun arrowGlyph(arrow: Char): String = when (arrow) {
     'L' -> "←"
     else -> "→"
 }
+
+/** How many more minutes a grown-up can give while Kids mode rests. */
+internal val KIDS_MORE_MINUTES = listOf(15, 30)
+
+/** The time each day a parent can choose, in minutes. */
+internal val KIDS_DAILY_MINUTES = listOf(30, 45, 60, 90, 120, 180, 240)
+
+/** When bedtime can start, every half hour from six in the evening, in minutes after midnight. */
+internal val KIDS_BEDTIME_FROM = (36..45).map { it * 30 }
+
+/** When bedtime can end, every half hour from five in the morning to ten. */
+internal val KIDS_BEDTIME_TO = (10..20).map { it * 30 }
+
+/** Where bedtime ends until a parent chooses otherwise. */
+internal const val KIDS_MORNING = 7 * 60
+
+/**
+ * The choice [by] steps along from [now] in [steps], which wrap round. With [off] there is a
+ * choice of none before the first. From a value not among the steps it goes to the next one
+ * above or below.
+ */
+internal fun kidsStep(steps: List<Int>, now: Int?, by: Int, off: Boolean): Int? {
+    val all: List<Int?> = (if (off) listOf(null) else emptyList()) + steps
+    val at = all.indexOf(now)
+    if (at >= 0 || now == null) return all[(at.coerceAtLeast(0) + by).mod(all.size)]
+    return if (by > 0) steps.firstOrNull { it > now } ?: all.first() else steps.lastOrNull { it < now } ?: all.last()
+}
+
+/** A length of time as a parent chooses it: whole hours in hours, anything else in minutes. */
+internal fun kidsLength(resources: Resources, minutes: Int): String =
+    if (minutes % 60 == 0) resources.getQuantityString(R.plurals.kids_hours, minutes / 60, minutes / 60)
+    else resources.getQuantityString(R.plurals.kids_minutes, minutes, minutes)
+
+/** A time of day given in minutes after midnight, as the TV's clock writes it. */
+internal fun kidsTimeOfDay(resources: Resources, minute: Int, is24Hour: Boolean): String =
+    Words.clock(resources, LocalTime.of(minute / 60 % 24, minute % 60), is24Hour)
 
 /** A wait as minutes and seconds, "4:05". */
 internal fun clock(ms: Long): String {
@@ -607,6 +948,7 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             focusRequester = firstFocus.takeIf { cameFrom is Overlay.KidsCode && ready },
         )
     }
+    KidsTimeRows(s, core, say)
     SheetGroup(stringResource(R.string.kids_lock_group))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Apps the mode held and could not let go stay closed until Power Setup is back.
@@ -617,6 +959,9 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             color = if (stuck) colors.houselight else colors.dust,
             modifier = Modifier.padding(horizontal = 20.dp),
         )
+        if (s.dailyMinutes != null || s.bedtime != null) {
+            Text(stringResource(limitStatement(locked)), style = LoungeTheme.typography.meta, color = colors.dust, modifier = Modifier.padding(horizontal = 20.dp))
+        }
         if (!locked || !isHome) {
             SheetRow(
                 icon = LoungeIcons.Power,
@@ -631,6 +976,88 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
 }
 
 private const val NAMED_APPS = 3
+
+/**
+ * The time each day and bedtime, as rows whose value Left, Right and OK step through. A step shows
+ * at once and is kept by the core in the order the steps were made.
+ */
+@Composable
+private fun KidsTimeRows(s: KidsStatus, core: CoreClient, say: (String) -> Unit) {
+    val colors = LoungeTheme.colors
+    val sounds = LoungeTheme.sounds
+    val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
+    val is24Hour = is24HourClock()
+    val off = stringResource(DesignR.string.common_off)
+    val writes = remember { Mutex() }
+    var daily by remember(s.dailyMinutes) { mutableStateOf(s.dailyMinutes?.toInt()) }
+    var bedtime by remember(s.bedtime) { mutableStateOf(s.bedtime) }
+    fun keep(write: () -> Result<Unit>) {
+        sounds?.tick()
+        scope.launch { writes.withLock { withContext(Dispatchers.IO) { write() } }.onFailure { say(it.reason) } }
+    }
+    fun stepDaily(by: Int) {
+        val next = kidsStep(KIDS_DAILY_MINUTES, daily, by, off = true)
+        daily = next
+        keep { core.setKidsDaily(next) }
+    }
+    fun stepFrom(by: Int) {
+        val next = kidsStep(KIDS_BEDTIME_FROM, bedtime?.fromMinute?.toInt(), by, off = true)?.let { KidsBedtime(it.toUInt(), bedtime?.toMinute ?: KIDS_MORNING.toUInt()) }
+        bedtime = next
+        keep { core.setKidsBedtime(next) }
+    }
+    fun stepTo(by: Int) {
+        val b = bedtime ?: return
+        val next = KidsBedtime(b.fromMinute, (kidsStep(KIDS_BEDTIME_TO, b.toMinute.toInt(), by, off = false) ?: return).toUInt())
+        bedtime = next
+        keep { core.setKidsBedtime(next) }
+    }
+    SheetGroup(stringResource(R.string.kids_time_group))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SheetRow(
+            icon = LoungeIcons.Tv,
+            title = stringResource(R.string.kids_daily_title),
+            subtitle = stringResource(R.string.kids_daily_about, kidsTimeOfDay(resources, KIDS_DAY_TURNS, is24Hour)),
+            subtitleLines = WHOLE,
+            value = daily?.let { kidsLength(resources, it) } ?: off,
+            accent = if (daily != null) colors.houselight else colors.dust,
+            onClick = { stepDaily(1) },
+            onCycle = { by -> stepDaily(by) },
+        )
+        val b = bedtime
+        SheetRow(
+            icon = LoungeIcons.Sleep,
+            title = stringResource(R.string.kids_bedtime_title),
+            subtitle = stringResource(R.string.kids_bedtime_about),
+            subtitleLines = WHOLE,
+            value = b?.let { kidsTimeOfDay(resources, it.fromMinute.toInt(), is24Hour) } ?: off,
+            accent = if (b != null) colors.houselight else colors.dust,
+            onClick = { stepFrom(1) },
+            onCycle = { by -> stepFrom(by) },
+        )
+        if (b != null) {
+            SheetRow(
+                icon = LoungeIcons.Sleep,
+                title = stringResource(R.string.kids_morning_title),
+                subtitle = stringResource(R.string.kids_morning_about),
+                subtitleLines = WHOLE,
+                value = kidsTimeOfDay(resources, b.toMinute.toInt(), is24Hour),
+                accent = colors.houselight,
+                onClick = { stepTo(1) },
+                onCycle = { by -> stepTo(by) },
+            )
+        }
+        kidsClockLine(s)?.let {
+            Text(stringResource(it), style = LoungeTheme.typography.meta, color = colors.houselight, modifier = Modifier.padding(horizontal = 20.dp))
+        }
+    }
+}
+
+/** When the core turns the day for Kids mode's time, in minutes after midnight. */
+private const val KIDS_DAY_TURNS = 4 * 60
+
+/** What happens when Kids mode's time is up, as the sentence that says so at this lock. */
+internal fun limitStatement(locked: Boolean): Int = if (locked) R.string.kids_limits_locked else R.string.kids_limits_open
 
 /**
  * How far Kids mode locks this TV, as the sentence that says so. The way out by the Home button
