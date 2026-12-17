@@ -12,7 +12,8 @@ serde_json.workspace = true
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
 getrandom = "0.3"
 hex = "0.4"
-parking_lot = "0.13"
+# The same version as the core, which is held at 0.12.
+parking_lot = "0.12"
 sha2 = "0.11"
 tracing = "0.1"
 ureq = { version = "~3.4", default-features = false }

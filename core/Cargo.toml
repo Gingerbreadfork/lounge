@@ -35,7 +35,8 @@ libz-sys = "1"
 rayon = "1"
 libc = "0.2"
 blake3 = "1"
-parking_lot = "0.13"
+# Held at 0.12: 0.13 calls futex_time64 on 32-bit targets, and Android 9 and 10 kill the app for it.
+parking_lot = "0.12"
 crossbeam-channel = "0.5"
 wasmi = { version = "2.0", default-features = false, features = ["stable", "std", "validate", "auto-dispatch"] }
 ureq = { version = "~3.4", default-features = false, features = ["rustls", "gzip"] }
