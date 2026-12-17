@@ -119,5 +119,6 @@ internal fun RestartLoungeRow() {
 internal fun restartLounge(activity: Activity) {
     val open = reopenIntent(activity) ?: Intent.makeRestartActivityTask(activity.componentName)
     activity.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    tv.lounge.platform.StartGuard.settled(activity)
     Runtime.getRuntime().exit(0)
 }

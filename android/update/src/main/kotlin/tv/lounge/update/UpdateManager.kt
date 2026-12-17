@@ -195,16 +195,8 @@ class UpdateManager(
     fun noteForeground(foreground: Boolean) {
         inForeground = foreground
         if (!foreground) return
-        // Back from Android's list with Lounge allowed: carry on with the install that asked,
-        // and leave it to that install alone to open Android's dialog.
-        if (awaitingPermission) {
-            awaitingPermission = false
-            if (canRequestInstalls() && _state.value is UpdateState.Ready) {
-                returnAfterInstall()
-                workScope?.launch(Dispatchers.IO) { install(interactive = true) }
-                return
-            }
-        }
+        // The install that asked is left alone to open Android's dialog.
+        if (backFromPermission()) return
         // A TV that has just woken takes the pass it missed without waiting for the loop's next
         // turn, once its network has had a moment to come up.
         if (settled && returnPass.compareAndSet(false, true)) {
@@ -219,8 +211,25 @@ class UpdateManager(
         }
     }
 
-    /** Starts the background work. Restoring the last run's state reads and hashes files, so it happens here, off the caller's thread. */
-    fun start(scope: CoroutineScope) {
+    /**
+     * Carries on with the install that sent the person to Android's list of apps allowed to
+     * install, if they are back with Lounge allowed. Returns whether an install was started.
+     */
+    fun backFromPermission(): Boolean {
+        if (!awaitingPermission) return false
+        awaitingPermission = false
+        if (!canRequestInstalls() || _state.value !is UpdateState.Ready) return false
+        returnAfterInstall()
+        workScope?.launch(Dispatchers.IO) { install(interactive = true) }
+        return true
+    }
+
+    /**
+     * Starts the background work. Restoring the last run's state reads and hashes files, so it
+     * happens here, off the caller's thread. With [lookNow] the first pass looks for a release
+     * however lately the last look was.
+     */
+    fun start(scope: CoroutineScope, lookNow: Boolean = false) {
         current = this
         workScope = scope
         if (loop != null) return
@@ -236,7 +245,7 @@ class UpdateManager(
             work.withLock {
                 runCatching { context.packageManager.packageInstaller.let { pi -> pi.mySessions.forEach { pi.abandonSession(it.sessionId) } } }
                 _autoCheck.value = prefs.getBoolean(KEY_AUTO, true)
-                lastAttemptMs = lastCheckedMs
+                lastAttemptMs = if (lookNow) 0L else lastCheckedMs
                 if (_state.value is UpdateState.Idle) _state.value = restoredState()
                 prefs.getString(KEY_PROFILE_SUSPECT, null)?.let { tag ->
                     val settled = suspicion(tag, prefs.getBoolean(KEY_PROFILE_NAMED, false), currentVersion)

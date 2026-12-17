@@ -26,6 +26,7 @@ import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.PanelSize
 import tv.lounge.platform.Prefs
+import tv.lounge.platform.StartGuard
 
 @HiltAndroidApp
 class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge.power.PowerSetupOwner {
@@ -44,10 +45,25 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     /** The theme as last saved, once the preferences have been read. */
     @Volatile private var theme: Prefs.Theme? = null
     private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    /** This build as Android installed it, or null if it would not say. */
+    private val installed by lazy { runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull() }
     val updates: tv.lounge.update.UpdateManager by lazy {
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0.0.0"
-        tv.lounge.update.UpdateManager(this, power, version)
+        tv.lounge.update.UpdateManager(this, power, installed?.versionName ?: "0.0.0")
     }
+    private val startGuard by lazy {
+        StartGuard(
+            file = StartGuard.file(this),
+            build = installed?.lastUpdateTime ?: 0L,
+            boot = android.provider.Settings.Global.getLong(contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0L),
+            // Android says how a process ended from version 11.
+            crashedSince = if (android.os.Build.VERSION.SDK_INT < 30) null else { since -> tv.lounge.platform.LastExit.crashedSince(this, since) },
+        )
+    }
+    /** The core once it has opened, at the start or on a later try. */
+    private val opening = kotlinx.coroutines.CompletableDeferred<CoreClient>()
+    /** Whether the core was left closed at this start, because the starts before it all ended early. */
+    @Volatile var heldBack = false
+        private set
     @Volatile private var core: CoreClient? = null
     /** Why the core did not open, while it has not. */
     @Volatile var coreError: Throwable? = null
@@ -63,25 +79,31 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
 
     override fun onCreate() {
         startedAt = android.os.SystemClock.uptimeMillis()
+        // Counted first, so a start that ends anywhere after this line is one the guard knows of.
+        val mayOpen = startGuard.begin()
         super.onCreate()
         platform = AndroidPlatform(this)
         platform.showAlert = { alert -> alerts.show(alert) }
         // Open the core and warm the fonts on their own threads now, so the first composition finds
-        // both ready.
-        Thread({
-            try {
-                val opened = CoreClient(Core.open(coreConfig(), platform))
-                // Plugins ask for these at their first refresh, which can be before the home is drawn.
-                opened.setClock24h(android.text.format.DateFormat.is24HourFormat(this))
-                nextUtcOffset().let { (atMs, minutes) -> opened.setNextUtcOffset(atMs, minutes) }
-                core = opened
-            } catch (t: Throwable) {
-                android.util.Log.e("Lounge", "core failed to open", t)
-                coreError = t
-            } finally {
-                coreReady.countDown()
-            }
-        }, "lounge-open").start()
+        // both ready. A build whose last starts all ended early is left closed, and the recovery
+        // screen and the updater run without it.
+        if (mayOpen) {
+            Thread({
+                try {
+                    core = opened().also { opening.complete(it) }
+                } catch (t: Throwable) {
+                    android.util.Log.e("Lounge", "core failed to open", t)
+                    coreError = t
+                } finally {
+                    coreReady.countDown()
+                }
+            }, "lounge-open").start()
+            settleSoon()
+        } else {
+            android.util.Log.w("Lounge", "startup: the last starts ended early, so the core is left closed")
+            heldBack = true
+            coreReady.countDown()
+        }
         // Neither thread is needed to start, so a failure in one is logged rather than ending the process.
         Thread({
             // A sleep timer set before the process ended carries on.
@@ -123,19 +145,19 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         }
         // The core keeps what the Stage shows out of Continue watching, so it is told when the home has no Stage.
         appScope.launch {
-            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val opened = opening.await()
             prefs.all.map { it.showStage }.distinctUntilChanged().collect { shown ->
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { opened.command(tv.lounge.core.LayoutCommand.SetStageShown(shown)) } }
             }
         }
         // Kids mode holds other apps closed whichever app is on the screen.
         appScope.launch {
-            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val opened = opening.await()
             tv.lounge.feature.home.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots)
         }
         // The core is told when the TV wakes, sleeps or shows its screensaver, for the home to be told in turn.
         appScope.launch {
-            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val opened = opening.await()
             val power = getSystemService(android.os.PowerManager::class.java)
             var screensaver = false
             opened.setDeviceState(power.isInteractive, screensaver)
@@ -158,7 +180,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         }
         // What is playing is followed whichever app is in front, since a film plays in its own app.
         appScope.launch {
-            val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { awaitCoreOrNull() } ?: return@launch
+            val opened = opening.await()
             val media = tv.lounge.collector.media.MediaSessionsCollector(this@LoungeApplication)
             var watching: kotlinx.coroutines.Job? = null
             var allowed = false
@@ -180,7 +202,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 theme = it.theme
             }
         }
-        updates.start(appScope)
+        // A held start looks for a release on the updater's first pass: a newer build is the likeliest way out.
+        updates.start(appScope, lookNow = heldBack)
         android.util.Log.i("Lounge", "startup: application onCreate took ${android.os.SystemClock.uptimeMillis() - startedAt} ms")
     }
 
@@ -209,13 +232,31 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         return try {
             // With no file to move, opening again is still worth trying.
             if (fresh) runCatching { setStorageAside(filesDir.absolutePath) }.onFailure { android.util.Log.w("Lounge", "set the database aside", it) }
-            core = CoreClient(Core.open(coreConfig(), platform))
+            core = opened().also { opening.complete(it) }
             coreError = null
+            if (heldBack) {
+                heldBack = false
+                settleSoon()
+            }
             null
         } catch (t: Throwable) {
             android.util.Log.e("Lounge", "core failed to open again", t)
             coreError = t
             t
+        }
+    }
+
+    /** The core, opened and told what plugins ask for at their first refresh, which can be before the home is drawn. */
+    private fun opened(): CoreClient = CoreClient(Core.open(coreConfig(), platform)).also {
+        it.setClock24h(android.text.format.DateFormat.is24HourFormat(this))
+        nextUtcOffset().let { (atMs, minutes) -> it.setNextUtcOffset(atMs, minutes) }
+    }
+
+    /** Counts this start as a good one once it has lasted long enough. */
+    private fun settleSoon() {
+        appScope.launch {
+            kotlinx.coroutines.delay(StartGuard.SETTLED_AFTER_MS)
+            startGuard.settled()
         }
     }
 

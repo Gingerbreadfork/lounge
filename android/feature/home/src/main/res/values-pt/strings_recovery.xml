@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">O armazenamento da TV está cheio, então o Lounge não consegue abrir o layout e as configurações que salvou. Libere espaço em Configurações e tente novamente.</string>
     <string name="recovery_storage">Não foi possível abrir o layout e as configurações que ele salvou. Primeiro, tente novamente. Se continuar acontecendo, comece do zero: eles são guardados à parte, o Lounge recomeça, e seus apps, canais e entradas voltam sozinhos.</string>
     <string name="recovery_other">O núcleo do Lounge não carregou. Primeiro, tente novamente. Se continuar acontecendo, comece do zero ou reinstale o Lounge.</string>
+    <string name="recovery_crashed">O Lounge fechou sozinho várias vezes seguidas ao iniciar, por isso está esperando aqui sem tentar de novo. Uma versão mais recente pode resolver, e você pode procurar uma agora. Você também pode tentar novamente.</string>
+    <string name="recovery_look_for_update">Procurar atualização</string>
+    <string name="recovery_no_update">Ainda não há uma versão mais recente.</string>
     <string name="recovery_opening">Abrindo…</string>
     <string name="recovery_start_fresh">Começar do zero</string>
     <string name="recovery_start_fresh_confirm">Sim, começar do zero</string>

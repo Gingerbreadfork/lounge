@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.lounge.design.ButtonKind
@@ -33,9 +35,12 @@ import tv.lounge.design.Dimens
 import tv.lounge.design.LoungeButton
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
+import tv.lounge.update.InstallPath
+import tv.lounge.update.UpdateManager
+import tv.lounge.update.UpdateState
 
-/** Why the home could not start. */
-enum class RecoveryReason { Storage, StorageFull, Other }
+/** Why the home could not start. [Crashed] is a build held back after closing by itself at each of its last starts. */
+enum class RecoveryReason { Storage, StorageFull, Crashed, Other }
 
 /** Another home screen on the TV, such as the stock launcher Lounge replaced. */
 data class OtherHome(val packageName: String, val label: String, val enabled: Boolean)
@@ -49,12 +54,14 @@ private sealed interface Stuck {
 /**
  * Shown in place of the home when the core will not open, so the TV is never left without a way
  * on. [onTryAgain] returns when the attempt is over; if it worked, the caller shows the home.
- * [onOpenSettings] and [onOtherHome] return false when nothing could be opened.
+ * [onOpenSettings] and [onOtherHome] return false when nothing could be opened. Where a newer
+ * build could be the way out, a button walks [updates] from a look to the install.
  */
 @Composable
 fun RecoveryScreen(
     reason: RecoveryReason,
     otherHomes: List<OtherHome>,
+    updates: UpdateManager,
     onTryAgain: suspend (fresh: Boolean) -> Unit,
     onOpenSettings: () -> Boolean,
     onOtherHome: (OtherHome) -> Boolean,
@@ -68,6 +75,13 @@ fun RecoveryScreen(
     var stuck by remember { mutableStateOf<Stuck?>(null) }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { first.requestWhenReady() }
+    val activity = LocalContext.current as? android.app.Activity
+    val update by updates.state.collectAsStateWithLifecycle()
+    // A look made before this screen came up says nothing of what there is now.
+    val shownAtMs = remember { System.currentTimeMillis() }
+    // What the updater says before it hands over to one of Android's screens.
+    var updateHint by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(updates) { updates.hints.collect { updateHint = it } }
     // Buttons stay enabled while an attempt runs, so focus never falls off the one just pressed.
     fun attempt(fresh: Boolean) {
         if (busy) return
@@ -98,6 +112,7 @@ fun RecoveryScreen(
                     when (reason) {
                         RecoveryReason.StorageFull -> R.string.recovery_storage_full
                         RecoveryReason.Storage -> R.string.recovery_storage
+                        RecoveryReason.Crashed -> R.string.recovery_crashed
                         RecoveryReason.Other -> R.string.recovery_other
                     },
                 ),
@@ -106,7 +121,8 @@ fun RecoveryScreen(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LoungeButton(label = stringResource(if (busy) R.string.recovery_opening else DesignR.string.common_try_again), onClick = { attempt(fresh = false) }, focusRequester = first)
-                if (reason != RecoveryReason.StorageFull) {
+                // A build that closes by itself is not mended by setting its saved layout aside.
+                if (reason != RecoveryReason.StorageFull && reason != RecoveryReason.Crashed) {
                     // One button that changes, rather than two, so the confirmation keeps focus.
                     LoungeButton(
                         label = stringResource(if (confirmFresh) R.string.recovery_start_fresh_confirm else R.string.recovery_start_fresh),
@@ -118,6 +134,19 @@ fun RecoveryScreen(
                 LoungeButton(
                     label = stringResource(R.string.recovery_settings),
                     onClick = { stuck = if (onOpenSettings()) null else Stuck.Settings },
+                    kind = ButtonKind.Secondary,
+                )
+            }
+            if (reason == RecoveryReason.Crashed || reason == RecoveryReason.Other) {
+                LoungeButton(
+                    label = updateLabel(update),
+                    onClick = {
+                        updateHint = null
+                        when (update) {
+                            is UpdateState.Idle, is UpdateState.UpToDate -> scope.launch { updates.check() }
+                            else -> activity?.let { updates.interact(it, scope) }
+                        }
+                    },
                     kind = ButtonKind.Secondary,
                 )
             }
@@ -139,7 +168,26 @@ fun RecoveryScreen(
                     is Stuck.Home -> Text(stringResource(R.string.recovery_home_stuck, s.label), style = type.meta, color = colors.dust)
                     null -> Unit
                 }
+                when (val u = update) {
+                    is UpdateState.UpToDate -> if (reason == RecoveryReason.Crashed && u.checkedAtMs >= shownAtMs) Text(stringResource(R.string.recovery_no_update), style = type.meta, color = colors.dust)
+                    is UpdateState.Failed -> Text(u.message, style = type.meta, color = colors.dust)
+                    else -> Unit
+                }
+                updateHint?.let { Text(it, style = type.meta, color = colors.dust) }
             }
         }
     }
+}
+
+/** What the update button does next, for where the updater stands. */
+@Composable
+private fun updateLabel(state: UpdateState): String = when (state) {
+    UpdateState.Checking -> stringResource(R.string.updates_word_checking)
+    is UpdateState.Available -> stringResource(R.string.updates_get, state.release.version)
+    is UpdateState.Downloading -> stringResource(R.string.updates_downloading, state.release.version)
+    is UpdateState.Ready -> if (state.path == InstallPath.NeedsPermission) stringResource(R.string.updates_allow_install) else stringResource(R.string.updates_install, state.release.version)
+    is UpdateState.NeedsConfirmation -> stringResource(R.string.updates_install, state.release.version)
+    is UpdateState.Installing -> stringResource(R.string.updates_installing, state.release.version)
+    is UpdateState.Failed -> state.release?.let { stringResource(R.string.updates_get, it.version) } ?: stringResource(R.string.recovery_look_for_update)
+    is UpdateState.Idle, is UpdateState.UpToDate -> stringResource(R.string.recovery_look_for_update)
 }

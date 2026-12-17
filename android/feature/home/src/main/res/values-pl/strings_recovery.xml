@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Pamięć telewizora jest pełna, więc Lounge nie może otworzyć zapisanego układu i ustawień. Zwolnij trochę miejsca w Ustawieniach i spróbuj ponownie.</string>
     <string name="recovery_storage">Nie udało się otworzyć zapisanego układu i ustawień. Najpierw spróbuj ponownie. Jeśli to się powtarza, zacznij od nowa: zostaną odłożone na bok, Lounge zacznie od początku, a aplikacje, kanały i wejścia wrócą same.</string>
     <string name="recovery_other">Rdzeń Lounge się nie wczytał. Najpierw spróbuj ponownie. Jeśli to się powtarza, zacznij od nowa albo zainstaluj Lounge ponownie.</string>
+    <string name="recovery_crashed">Lounge kilka razy z rzędu samo zamknęło się przy uruchamianiu, więc czeka tutaj i nie próbuje ponownie. Nowsza wersja może to naprawić i możesz jej teraz poszukać. Możesz też spróbować ponownie.</string>
+    <string name="recovery_look_for_update">Poszukaj aktualizacji</string>
+    <string name="recovery_no_update">Nie ma jeszcze nowszej wersji.</string>
     <string name="recovery_opening">Otwieranie…</string>
     <string name="recovery_start_fresh">Zacznij od nowa</string>
     <string name="recovery_start_fresh_confirm">Tak, zacznij od nowa</string>

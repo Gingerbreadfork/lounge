@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">O armazenamento da TV está cheio, por isso o Lounge não consegue abrir a disposição e as definições guardadas. Liberte espaço em Definições e tente novamente.</string>
     <string name="recovery_storage">Não foi possível abrir a disposição e as definições guardadas. Primeiro, tente novamente. Se continuar a acontecer, comece do zero: ficam postas de parte, o Lounge recomeça, e as suas apps, canais e entradas voltam por si.</string>
     <string name="recovery_other">O núcleo do Lounge não carregou. Primeiro, tente novamente. Se continuar a acontecer, comece do zero ou reinstale o Lounge.</string>
+    <string name="recovery_crashed">O Lounge fechou-se sozinho várias vezes seguidas ao iniciar, por isso está à espera aqui sem tentar de novo. Uma versão mais recente pode resolver o problema, e pode procurar uma agora. Também pode tentar novamente.</string>
+    <string name="recovery_look_for_update">Procurar atualização</string>
+    <string name="recovery_no_update">Ainda não há uma versão mais recente.</string>
     <string name="recovery_opening">A abrir…</string>
     <string name="recovery_start_fresh">Começar do zero</string>
     <string name="recovery_start_fresh_confirm">Sim, começar do zero</string>

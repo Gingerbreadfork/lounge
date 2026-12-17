@@ -388,6 +388,10 @@ class MainActivity : ComponentActivity() {
     private fun showRecovery(app: LoungeApplication, startPrefs: Prefs.UiPrefs) {
         val problem = mutableStateOf(app.coreError)
         val otherHomes = otherHomes()
+        // An install started from this screen may need Android's own dialog.
+        lifecycleScope.launch {
+            updates.confirmRequests.collect { intent -> runCatching { startActivity(intent) } }
+        }
         setContent {
             tv.lounge.design.InLanguage(startPrefs.language) {
                 LoungeTheme(
@@ -399,10 +403,12 @@ class MainActivity : ComponentActivity() {
                     RecoveryScreen(
                         reason = when {
                             filesDir.usableSpace < LOW_STORAGE_BYTES || error is CoreException.DiskFull -> RecoveryReason.StorageFull
+                            error == null && app.heldBack -> RecoveryReason.Crashed
                             error is CoreException.Storage -> RecoveryReason.Storage
                             else -> RecoveryReason.Other
                         },
                         otherHomes = otherHomes,
+                        updates = updates,
                         onTryAgain = { fresh ->
                             val failed = withContext(Dispatchers.IO) { app.reopenCore(fresh) }
                             if (failed == null) recreate() else problem.value = failed
@@ -504,8 +510,9 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // Neither the recovery screen nor the wait for the core counts as the home being in front,
-        // so a quiet update can still install.
-        if (::core.isInitialized) resumeHome()
+        // so a quiet update can still install. An install the recovery screen sent off to
+        // Android's list of apps allowed to install carries on from here.
+        if (::core.isInitialized) resumeHome() else updates.backFromPermission()
     }
 
     private fun resumeHome() {

@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">TV\'nin depolama alanı dolu, bu yüzden Lounge kayıtlı düzenini ve ayarlarını açamıyor. Ayarlar\'dan biraz yer açın, sonra tekrar deneyin.</string>
     <string name="recovery_storage">Kayıtlı düzen ve ayarlar açılamadı. Önce tekrar deneyin. Sorun sürerse sıfırdan başlayın: bunlar bir kenara alınır, Lounge baştan başlar ve uygulamalarınız, kanallarınız ve girişleriniz kendiliğinden geri gelir.</string>
     <string name="recovery_other">Lounge\'un çekirdeği yüklenmedi. Önce tekrar deneyin. Sorun sürerse sıfırdan başlayın veya Lounge\'u yeniden yükleyin.</string>
+    <string name="recovery_crashed">Lounge başlarken art arda birkaç kez kendiliğinden kapandı, bu yüzden yeniden denemeden burada bekliyor. Daha yeni bir sürüm sorunu giderebilir; şimdi arayabilirsiniz. Tekrar da deneyebilirsiniz.</string>
+    <string name="recovery_look_for_update">Güncelleme ara</string>
+    <string name="recovery_no_update">Henüz daha yeni bir sürüm yok.</string>
     <string name="recovery_opening">Açılıyor…</string>
     <string name="recovery_start_fresh">Sıfırdan başla</string>
     <string name="recovery_start_fresh_confirm">Evet, sıfırdan başla</string>

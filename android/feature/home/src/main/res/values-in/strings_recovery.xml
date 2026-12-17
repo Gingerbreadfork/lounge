@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Penyimpanan TV penuh, jadi Lounge tidak dapat membuka tata letak dan setelan yang tersimpan. Kosongkan sebagian ruang di Setelan, lalu coba lagi.</string>
     <string name="recovery_storage">Tata letak dan setelan yang tersimpan tidak dapat dibuka. Coba lagi dulu. Jika terus terjadi, mulai dari awal: semuanya disisihkan, Lounge dimulai lagi, dan aplikasi, saluran, serta input Anda kembali dengan sendirinya.</string>
     <string name="recovery_other">Inti Lounge tidak termuat. Coba lagi dulu. Jika terus terjadi, mulai dari awal, atau instal ulang Lounge.</string>
+    <string name="recovery_crashed">Lounge menutup sendiri beberapa kali berturut-turut saat dimulai, jadi kini menunggu di sini dan tidak mencoba lagi. Versi yang lebih baru mungkin memperbaikinya, dan Anda dapat mencarinya sekarang. Anda juga dapat mencoba lagi.</string>
+    <string name="recovery_look_for_update">Cari update</string>
+    <string name="recovery_no_update">Belum ada versi yang lebih baru.</string>
     <string name="recovery_opening">Membuka…</string>
     <string name="recovery_start_fresh">Mulai dari awal</string>
     <string name="recovery_start_fresh_confirm">Ya, mulai dari awal</string>

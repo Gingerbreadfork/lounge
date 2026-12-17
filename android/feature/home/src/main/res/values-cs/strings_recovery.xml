@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Úložiště televize je plné, takže Lounge nemůže otevřít uložené rozvržení a nastavení. Uvolněte místo v Nastavení a zkuste to znovu.</string>
     <string name="recovery_storage">Uložené rozvržení a nastavení nešlo otevřít. Nejdřív to zkuste znovu. Pokud se to opakuje, začněte od začátku: uložená data se odloží stranou, Lounge začne nanovo a vaše aplikace, kanály a vstupy se vrátí samy.</string>
     <string name="recovery_other">Jádro aplikace Lounge se nenačetlo. Nejdřív to zkuste znovu. Pokud se to opakuje, začněte od začátku, nebo Lounge přeinstalujte.</string>
+    <string name="recovery_crashed">Lounge se při spuštění několikrát po sobě samo zavřelo, proto čeká tady a nezkouší to znovu. Novější verze to může napravit a můžete ji teď vyhledat. Můžete to také zkusit znovu.</string>
+    <string name="recovery_look_for_update">Vyhledat aktualizaci</string>
+    <string name="recovery_no_update">Novější verze zatím není.</string>
     <string name="recovery_opening">Otevírání…</string>
     <string name="recovery_start_fresh">Začít od začátku</string>
     <string name="recovery_start_fresh_confirm">Ano, začít od začátku</string>

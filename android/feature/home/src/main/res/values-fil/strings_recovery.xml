@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Puno ang storage ng TV, kaya hindi mabuksan ng Lounge ang naka-save nitong layout at mga setting. Magbakante ng espasyo sa Mga Setting, pagkatapos ay subukan ulit.</string>
     <string name="recovery_storage">Hindi mabuksan ang naka-save nitong layout at mga setting. Subukan ulit muna. Kung patuloy itong nangyayari, magsimula ulit nang bago: itatabi ang mga ito, magsisimula ulit ang Lounge, at kusang babalik ang iyong mga app, channel at input.</string>
     <string name="recovery_other">Hindi nag-load ang core ng Lounge. Subukan ulit muna. Kung patuloy itong nangyayari, magsimula ulit nang bago, o i-install ulit ang Lounge.</string>
+    <string name="recovery_crashed">Ilang beses na sunod-sunod na kusang nagsara ang Lounge habang nagsisimula, kaya naghihintay ito rito at hindi na sumusubok ulit. Maaaring maayos ito ng mas bagong bersyon, at puwede kang maghanap nito ngayon. Puwede mo ring subukan ulit.</string>
+    <string name="recovery_look_for_update">Maghanap ng update</string>
+    <string name="recovery_no_update">Wala pang mas bagong bersyon.</string>
     <string name="recovery_opening">Binubuksan…</string>
     <string name="recovery_start_fresh">Magsimula ulit nang bago</string>
     <string name="recovery_start_fresh_confirm">Oo, magsimula ulit nang bago</string>

@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">De opslag van de tv is vol, dus Lounge kan zijn opgeslagen indeling en instellingen niet openen. Maak ruimte vrij in Instellingen en probeer het dan opnieuw.</string>
     <string name="recovery_storage">De opgeslagen indeling en instellingen konden niet worden geopend. Probeer het eerst opnieuw. Blijft het gebeuren, begin dan opnieuw: ze worden apart gezet, Lounge begint met een schone lei, en je apps, zenders en ingangen komen vanzelf terug.</string>
     <string name="recovery_other">De kern van Lounge is niet geladen. Probeer het eerst opnieuw. Blijft het gebeuren, begin dan opnieuw of installeer Lounge opnieuw.</string>
+    <string name="recovery_crashed">Lounge sloot bij het starten meerdere keren achter elkaar vanzelf af en wacht daarom hier, zonder het opnieuw te proberen. Een nieuwere versie kan het verhelpen, en je kunt er nu naar zoeken. Je kunt het ook opnieuw proberen.</string>
+    <string name="recovery_look_for_update">Naar update zoeken</string>
+    <string name="recovery_no_update">Er is nog geen nieuwere versie.</string>
     <string name="recovery_opening">Openen…</string>
     <string name="recovery_start_fresh">Opnieuw beginnen</string>
     <string name="recovery_start_fresh_confirm">Ja, opnieuw beginnen</string>

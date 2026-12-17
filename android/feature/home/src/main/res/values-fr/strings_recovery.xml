@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Le stockage de la TV est plein : Lounge ne peut pas ouvrir sa disposition et ses paramètres enregistrés. Libérez de l’espace dans Paramètres, puis réessayez.</string>
     <string name="recovery_storage">Sa disposition et ses paramètres enregistrés n’ont pas pu être ouverts. Réessayez d’abord. Si cela se reproduit, repartez de zéro : ils sont mis de côté, Lounge recommence, et vos applis, chaînes et entrées reviennent d’elles-mêmes.</string>
     <string name="recovery_other">Le cœur de Lounge ne s’est pas chargé. Réessayez d’abord. Si cela se reproduit, repartez de zéro ou réinstallez Lounge.</string>
+    <string name="recovery_crashed">Lounge s’est fermé tout seul plusieurs fois de suite au démarrage, il attend donc ici sans réessayer. Une version plus récente peut régler le problème, et vous pouvez en chercher une maintenant. Vous pouvez aussi réessayer.</string>
+    <string name="recovery_look_for_update">Rechercher une mise à jour</string>
+    <string name="recovery_no_update">Il n’y a pas encore de version plus récente.</string>
     <string name="recovery_opening">Ouverture…</string>
     <string name="recovery_start_fresh">Repartir de zéro</string>
     <string name="recovery_start_fresh_confirm">Oui, repartir de zéro</string>

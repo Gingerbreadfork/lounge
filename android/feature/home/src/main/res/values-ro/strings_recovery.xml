@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">Spațiul de stocare al televizorului este plin, așa că Lounge nu poate deschide aranjarea și setările salvate. Eliberați spațiu din Setări, apoi încercați din nou.</string>
     <string name="recovery_storage">Aranjarea și setările salvate nu au putut fi deschise. Încercați mai întâi din nou. Dacă se repetă, porniți de la zero: ele sunt puse deoparte, Lounge o ia de la capăt, iar aplicațiile, canalele și intrările revin singure.</string>
     <string name="recovery_other">Nucleul aplicației Lounge nu s-a încărcat. Încercați mai întâi din nou. Dacă se repetă, porniți de la zero sau reinstalați Lounge.</string>
+    <string name="recovery_crashed">Lounge s-a închis singur de mai multe ori la rând la pornire, așa că așteaptă aici și nu mai încearcă. O versiune mai nouă poate rezolva problema și puteți căuta una acum. Puteți și să încercați din nou.</string>
+    <string name="recovery_look_for_update">Căutați o actualizare</string>
+    <string name="recovery_no_update">Încă nu există o versiune mai nouă.</string>
     <string name="recovery_opening">Se deschide…</string>
     <string name="recovery_start_fresh">Porniți de la zero</string>
     <string name="recovery_start_fresh_confirm">Da, porniți de la zero</string>

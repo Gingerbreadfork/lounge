@@ -7,6 +7,11 @@
     <!-- "Start fresh" is a button on this screen. -->
     <string name="recovery_storage">Its saved layout and settings could not be opened. Try again first. If it keeps happening, start fresh: they are set aside, Lounge begins again, and your apps, channels and inputs come back on their own.</string>
     <string name="recovery_other">Lounge\'s core did not load. Try again first. If it keeps happening, start fresh, or reinstall Lounge.</string>
+    <!-- Lounge stopped starting itself after it closed by itself several times. -->
+    <string name="recovery_crashed">Lounge closed by itself several times in a row as it started, so it is waiting here and not trying again. A newer version may put it right, and you can look for one now. You can also try again.</string>
+    <!-- A button that looks for a newer version of Lounge, and what is said when there is none. -->
+    <string name="recovery_look_for_update">Look for an update</string>
+    <string name="recovery_no_update">There is no newer version yet.</string>
     <!-- The Try again button while an attempt runs. -->
     <string name="recovery_opening">Opening…</string>
     <!-- A button that sets the saved layout and settings aside, and its second press. -->

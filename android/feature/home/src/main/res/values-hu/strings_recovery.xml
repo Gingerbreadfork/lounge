@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">A tévé tárhelye megtelt, ezért a Lounge nem tudja megnyitni a mentett elrendezését és beállításait. Szabadíts fel helyet a Beállításokban, majd próbáld újra.</string>
     <string name="recovery_storage">A mentett elrendezést és beállításokat nem sikerült megnyitni. Először próbáld újra. Ha ez továbbra is előfordul, válaszd az Újrakezdést: ezek félrekerülnek, a Lounge újrakezdi, és az alkalmazásaid, csatornáid és bemeneteid maguktól visszatérnek.</string>
     <string name="recovery_other">A Lounge magja nem töltődött be. Először próbáld újra. Ha ez továbbra is előfordul, válaszd az Újrakezdést, vagy telepítsd újra a Lounge-ot.</string>
+    <string name="recovery_crashed">A Lounge indításkor többször egymás után magától bezárult, ezért itt várakozik, és nem próbálkozik újra. Egy újabb verzió megoldhatja a hibát, és most kereshetsz ilyet. Újra is próbálhatod.</string>
+    <string name="recovery_look_for_update">Frissítés keresése</string>
+    <string name="recovery_no_update">Még nincs újabb verzió.</string>
     <string name="recovery_opening">Megnyitás…</string>
     <string name="recovery_start_fresh">Újrakezdés</string>
     <string name="recovery_start_fresh_confirm">Igen, újrakezdés</string>

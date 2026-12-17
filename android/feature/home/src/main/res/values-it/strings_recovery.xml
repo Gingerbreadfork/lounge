@@ -4,6 +4,9 @@
     <string name="recovery_storage_full">La memoria della TV è piena, quindi Lounge non può aprire la disposizione e le impostazioni salvate. Libera spazio in Impostazioni, poi riprova.</string>
     <string name="recovery_storage">Non è stato possibile aprire la disposizione e le impostazioni salvate. Prima riprova. Se continua a succedere, ricomincia da zero: vengono messe da parte, Lounge riparte dall\'inizio, e le tue app, i canali e gli ingressi tornano da soli.</string>
     <string name="recovery_other">Il nucleo di Lounge non si è caricato. Prima riprova. Se continua a succedere, ricomincia da zero o reinstalla Lounge.</string>
+    <string name="recovery_crashed">Lounge si è chiuso da solo più volte di seguito all\'avvio, quindi aspetta qui senza riprovare. Una versione più recente può risolvere il problema, e puoi cercarla adesso. Puoi anche riprovare.</string>
+    <string name="recovery_look_for_update">Cerca un aggiornamento</string>
+    <string name="recovery_no_update">Non c\'è ancora una versione più recente.</string>
     <string name="recovery_opening">Apertura…</string>
     <string name="recovery_start_fresh">Ricomincia da zero</string>
     <string name="recovery_start_fresh_confirm">Sì, ricomincia da zero</string>
