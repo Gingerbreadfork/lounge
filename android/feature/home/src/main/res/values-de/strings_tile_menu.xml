@@ -35,4 +35,7 @@
     <string name="app_name_label">Name</string>
     <string name="app_name_own">Eigenen Namen verwenden</string>
     <string name="app_name_footnote">Nur Lounge verwendet diesen Namen. Die Bildschirme des Fernsehers und andere Apps nennen sie weiter so wie ihr Hersteller.</string>
+    <string name="tile_menu_force_stop">Beenden erzwingen</string>
+    <string name="tile_menu_force_stop_detail">Schließt sie vollständig</string>
+    <string name="tile_menu_force_stopped">„%1$s“ beendet</string>
 </resources>

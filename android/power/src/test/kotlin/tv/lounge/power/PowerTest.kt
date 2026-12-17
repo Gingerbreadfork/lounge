@@ -202,6 +202,17 @@ class PowerTest {
     }
 
     @Test
+    fun forceStopNamesTheUserQuotesThePackageAndNeverStopsLounge() {
+        assertEquals("am force-stop --user 10 'a'\\''b'", PowerSetup.forceStopCommand("a'b", 10))
+        val app = RuntimeEnvironment.getApplication()
+        val power = PowerSetup(app)
+        assertNull(power.forceStop(app.packageName, "Lounge"))
+        val action = power.forceStop("tv.a", "Alpha")!!
+        assertEquals("Force stop Alpha", action.title)
+        assertTrue(action.command.startsWith("am force-stop --user ") && action.command.endsWith(" 'tv.a'"))
+    }
+
+    @Test
     fun homeCommandsNameTheUserAndQuoteThePackage() {
         assertEquals("pm disable-user --user 0 'com.google.android.apps.tv.launcherx'", PowerSetup.disableCommand("com.google.android.apps.tv.launcherx", 0))
         assertEquals("pm enable --user 10 'a'\\''b'", PowerSetup.enableCommand("a'b", 10))

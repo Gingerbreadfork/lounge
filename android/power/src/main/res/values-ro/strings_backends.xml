@@ -10,4 +10,5 @@
     <string name="backends_shizuku_not_running">Shizuku nu a putut rula comanda. Deschideți Shizuku și verificați dacă rulează.</string>
     <string name="power_setup_kids_hold_title">Țineți închise celelalte aplicații în Modul copii</string>
     <string name="power_setup_kids_release_title">Eliberați aplicațiile ținute închise de Modul copii</string>
+    <string name="power_setup_force_stop_title">Opriți forțat %1$s</string>
 </resources>

@@ -35,4 +35,7 @@
     <string name="app_name_label">Naam</string>
     <string name="app_name_own">Eigen naam gebruiken</string>
     <string name="app_name_footnote">Alleen Lounge gebruikt deze naam. De schermen van de tv en andere apps blijven de app noemen zoals de maker deed.</string>
+    <string name="tile_menu_force_stop">Gedwongen stoppen</string>
+    <string name="tile_menu_force_stop_detail">Sluit de app helemaal af</string>
+    <string name="tile_menu_force_stopped">%1$s gestopt</string>
 </resources>

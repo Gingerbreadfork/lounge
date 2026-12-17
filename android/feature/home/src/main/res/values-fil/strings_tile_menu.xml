@@ -35,4 +35,7 @@
     <string name="app_name_label">Pangalan</string>
     <string name="app_name_own">Gamitin ang sarili nitong pangalan</string>
     <string name="app_name_footnote">Lounge lang ang gumagamit ng pangalang ito. Sa sariling mga screen ng TV at sa ibang app, ang pangalang ibinigay ng gumawa nito pa rin ang gamit.</string>
+    <string name="tile_menu_force_stop">Sapilitang itigil</string>
+    <string name="tile_menu_force_stop_detail">Isinasara ito nang buo</string>
+    <string name="tile_menu_force_stopped">Itinigil ang %1$s</string>
 </resources>

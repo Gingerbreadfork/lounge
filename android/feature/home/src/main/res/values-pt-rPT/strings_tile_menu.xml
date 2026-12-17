@@ -35,4 +35,7 @@
     <string name="app_name_label">Nome</string>
     <string name="app_name_own">Usar o nome dela</string>
     <string name="app_name_footnote">Só o Lounge usa este nome. Os ecrãs da TV e as outras apps continuam a chamar-lhe o que o criador lhe chamou.</string>
+    <string name="tile_menu_force_stop">Forçar paragem</string>
+    <string name="tile_menu_force_stop_detail">Fecha a app por completo</string>
+    <string name="tile_menu_force_stopped">Paragem forçada de %1$s concluída</string>
 </resources>

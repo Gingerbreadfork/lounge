@@ -10,4 +10,5 @@
     <string name="backends_shizuku_not_running">Shizuku kon dat niet uitvoeren. Open Shizuku en controleer of het actief is.</string>
     <string name="power_setup_kids_hold_title">Andere apps gesloten houden voor de kindermodus</string>
     <string name="power_setup_kids_release_title">De apps die de kindermodus vasthield weer vrijgeven</string>
+    <string name="power_setup_force_stop_title">%1$s gedwongen stoppen</string>
 </resources>

@@ -35,4 +35,7 @@
     <string name="app_name_label">Nazwa</string>
     <string name="app_name_own">Użyj jej własnej nazwy</string>
     <string name="app_name_footnote">Tej nazwy używa tylko Lounge. Ekrany telewizora i inne aplikacje nadal nazywają ją tak, jak jej twórca.</string>
+    <string name="tile_menu_force_stop">Wymuś zatrzymanie</string>
+    <string name="tile_menu_force_stop_detail">Zamyka ją całkowicie</string>
+    <string name="tile_menu_force_stopped">Zatrzymano %1$s</string>
 </resources>

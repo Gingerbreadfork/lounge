@@ -35,4 +35,7 @@
     <string name="app_name_label">Název</string>
     <string name="app_name_own">Použít vlastní název aplikace</string>
     <string name="app_name_footnote">Tento název používá jen Lounge. Obrazovky televize a jiné aplikace ji dál nazývají tak, jak ji pojmenoval výrobce.</string>
+    <string name="tile_menu_force_stop">Vynutit zastavení</string>
+    <string name="tile_menu_force_stop_detail">Úplně ji zavře</string>
+    <string name="tile_menu_force_stopped">Aplikace %1$s zastavena</string>
 </resources>

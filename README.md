@@ -81,7 +81,10 @@ entries Lounge is allowed to read, so turn on TV listings in Settings.
 
 **The hold-OK menu.** Hold OK on any tile to pin it to the Stage, hide it, or hide its whole
 row. A light or anything else you switch offers Adjust first, which opens its panel. An app can also be pinned to the front of Your apps and moved, renamed to whatever you call it, and gets app info, the store
-page and uninstall. On something in Continue watching you can mark it as watched, which takes it away until you
+page and uninstall. With Power Setup connected it also offers Force stop, to close an app that
+has gone wrong without going through the TV's settings. While Lounge is the home screen, up to
+four of the shortcuts an app offers to the home screen are listed after the rest and open
+straight into that part of the app. On something in Continue watching you can mark it as watched, which takes it away until you
 watch more of it, or hide everything from its app,
 which keeps that app out of the row and off the Stage until you show it again in Settings, Rows.
 Where the title comes from Plex, Jellyfin, Emby, Kodi, Trakt or Audiobookshelf, the mark is

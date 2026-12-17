@@ -300,6 +300,11 @@ class PowerSetup(private val context: Context) {
         return last
     }
 
+    /** Stops [packageName] at once, as Android's own Force stop does. Null for Lounge, which never stops itself. */
+    fun forceStop(packageName: String, label: String): PowerAction? = packageName.takeIf { it != context.packageName }?.let {
+        PowerAction(FORCE_STOP, context.getString(R.string.power_setup_force_stop_title, label), "", forceStopCommand(it, userId))
+    }
+
     val homeRole: PowerAction get() = action(HOME, R.string.power_setup_home_title, R.string.power_setup_home_detail, homeCommand(home, userId))
     val tvListings: PowerAction get() = action(TV_LISTINGS, R.string.power_setup_tv_listings_title, R.string.power_setup_tv_listings_detail, grantCommand(context.packageName, "android.permission.READ_TV_LISTINGS", userId))
     val notificationAccess: PowerAction get() = action(NOTIFICATIONS, R.string.power_setup_notifications_title, R.string.power_setup_notifications_detail, "cmd notification allow_listener ${context.packageName}/tv.lounge.collector.media.NowPlayingListener")
@@ -461,6 +466,7 @@ class PowerSetup(private val context: Context) {
     companion object {
         const val KIDS_HOLD = "kids_hold"
         const val KIDS_RELEASE = "kids_release"
+        const val FORCE_STOP = "force_stop"
         private const val HELD_AT_ONCE = 12
         private const val HOME = "home"
         private const val TV_LISTINGS = "tv_listings"
@@ -561,6 +567,7 @@ class PowerSetup(private val context: Context) {
         fun holdCommand(packages: List<String>, held: Boolean, userId: Int): String =
             packages.joinToString("; ") { "pm ${if (held) "suspend" else "unsuspend"} --user $userId ${shellQuote(it)} >/dev/null 2>&1" } + "; true"
 
+        fun forceStopCommand(packageName: String, userId: Int) = "am force-stop --user $userId ${shellQuote(packageName)}"
         fun homeCommand(component: String, userId: Int) = "cmd package set-home-activity --user $userId $component"
         fun grantCommand(packageName: String, permission: String, userId: Int) = "pm grant --user $userId $packageName $permission"
         fun disableCommand(packageName: String, userId: Int) = "pm disable-user --user $userId ${shellQuote(packageName)}"

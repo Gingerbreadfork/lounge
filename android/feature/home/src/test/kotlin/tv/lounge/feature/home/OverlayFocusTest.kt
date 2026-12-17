@@ -18,11 +18,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -30,10 +32,12 @@ import androidx.compose.ui.unit.dp
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
 import tv.lounge.core.GuideProgramme
@@ -92,6 +96,89 @@ class OverlayFocusTest {
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
         press(Key.Back)
         rule.onNodeWithTag("tile").assertIsFocused()
+    }
+
+    private val openRows = listOf(
+        PinWords.PIN_STAGE,
+        tv.lounge.design.R.string.common_hide,
+        R.string.tile_menu_groups,
+        R.string.tile_menu_rename,
+        PinWords.HIDE_ROW,
+        R.string.tile_menu_move_left,
+        R.string.tile_menu_app_info,
+        R.string.tile_menu_play_store,
+        R.string.tile_menu_uninstall,
+    )
+
+    /**
+     * Opens a menu of [rows] rows beside a tile whose top is at [tileTop], moves to its second row,
+     * then has three rows join. Where [scrolls], the joined rows lie below its foot. Returns the
+     * top of the first row as the menu opened.
+     */
+    private fun growMenu(tileTop: Float, rows: Int, scrolls: Boolean): Float {
+        var items by mutableStateOf(openRows.take(rows).map { MenuItem(it, LoungeIcons.Pin) {} })
+        rule.setContent {
+            LoungeTheme {
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.offset(96.dp, tileTop.dp).size(384.dp, 216.dp).focusable())
+                    TileMenuPopover(
+                        tile = testTile("app:tv.a", "Alpha"),
+                        anchor = Rect(96f, tileTop, 480f, tileTop + 216f),
+                        items = items,
+                        visibleState = MutableTransitionState(true),
+                        onDismiss = {},
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        val firstTop = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot.top
+        press(Key.DirectionDown)
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
+        val before = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+        items = items + listOf(
+            MenuItem(R.string.tile_menu_force_stop, LoungeIcons.Power) {},
+            MenuItem(androidx.core.content.res.ResourcesCompat.ID_NULL, LoungeIcons.Play, words = "Resume") {},
+            MenuItem(androidx.core.content.res.ResourcesCompat.ID_NULL, LoungeIcons.Play, words = "Search") {},
+        )
+        rule.waitForIdle()
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
+        assertEquals(before, rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot)
+        // Down passes every row there was, then reaches the rows that joined, in the order they came,
+        // each brought inside the screen's margins.
+        repeat(rows - 2) { press(Key.DirectionDown) }
+        val joined = listOf("Force stop", "Resume", "Search")
+        for ((i, row) in joined.withIndex()) {
+            press(Key.DirectionDown)
+            rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(row)))
+            val at = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+            assertTrue("$row at $at", at.top >= 54f && at.bottom <= 1080f - 54f)
+            val more = rule.onAllNodesWithTag(MORE_BELOW_TAG).fetchSemanticsNodes()
+            if (scrolls && i < joined.lastIndex) {
+                // The row in focus ends on the menu's edge with the next wholly out of sight, and
+                // the chevron under it still says there is more.
+                rule.onNode(hasText(joined[i + 1])).assertIsNotDisplayed()
+                assertEquals(1, more.size)
+                assertTrue("the chevron sits under the rows", more[0].boundsInRoot.top >= at.bottom)
+            } else {
+                assertTrue("no chevron once nothing lies below", more.isEmpty())
+            }
+        }
+        return firstTop
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    fun rowsThatJoinTheMenuLeaveTheRowInFocusWhereItWas() {
+        val firstTop = growMenu(tileTop = 300f, rows = 2, scrolls = false)
+        assertTrue("the menu opened beside its tile", firstTop >= 300f)
+    }
+
+    @Test
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    fun rowsThatJoinAMenuAlreadyHeldAboveTheBottomScrollIntoReach() {
+        val firstTop = growMenu(tileTop = 820f, rows = openRows.size, scrolls = true)
+        assertTrue("the menu opened lifted to stay on the screen", firstTop < 820f)
     }
 
     @Test

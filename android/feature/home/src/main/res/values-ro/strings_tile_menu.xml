@@ -35,4 +35,7 @@
     <string name="app_name_label">Nume</string>
     <string name="app_name_own">Folosiți numele propriu</string>
     <string name="app_name_footnote">Doar Lounge folosește acest nume. Ecranele televizorului și alte aplicații o numesc în continuare cum a numit-o producătorul.</string>
+    <string name="tile_menu_force_stop">Opriți forțat</string>
+    <string name="tile_menu_force_stop_detail">O închide complet</string>
+    <string name="tile_menu_force_stopped">Aplicația %1$s a fost oprită</string>
 </resources>

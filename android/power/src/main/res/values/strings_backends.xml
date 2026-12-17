@@ -13,4 +13,6 @@
     <!-- In Power Setup's log: what Kids mode did to the apps it does not allow. -->
     <string name="power_setup_kids_hold_title">Hold other apps closed for Kids mode</string>
     <string name="power_setup_kids_release_title">Let the apps Kids mode held open again</string>
+    <!-- In Power Setup's log: an app stopped from its tile's menu. %1$s is the app's name. -->
+    <string name="power_setup_force_stop_title">Force stop %1$s</string>
 </resources>

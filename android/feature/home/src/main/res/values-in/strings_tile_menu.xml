@@ -35,4 +35,7 @@
     <string name="app_name_label">Nama</string>
     <string name="app_name_own">Gunakan nama aslinya</string>
     <string name="app_name_footnote">Hanya Lounge yang memakai nama ini. Layar TV sendiri dan aplikasi lain tetap memakai nama dari pembuatnya.</string>
+    <string name="tile_menu_force_stop">Paksa berhenti</string>
+    <string name="tile_menu_force_stop_detail">Menutupnya sepenuhnya</string>
+    <string name="tile_menu_force_stopped">%1$s dihentikan</string>
 </resources>

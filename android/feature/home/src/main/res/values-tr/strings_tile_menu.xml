@@ -36,4 +36,7 @@
     <string name="app_name_label">Ad</string>
     <string name="app_name_own">Kendi adını kullan</string>
     <string name="app_name_footnote">Bu adı yalnızca Lounge kullanır. TV\'nin kendi ekranları ve diğer uygulamalar, geliştiricisinin verdiği adı kullanmaya devam eder.</string>
+    <string name="tile_menu_force_stop">Zorla durdur</string>
+    <string name="tile_menu_force_stop_detail">Tamamen kapatır</string>
+    <string name="tile_menu_force_stopped">%1$s durduruldu</string>
 </resources>

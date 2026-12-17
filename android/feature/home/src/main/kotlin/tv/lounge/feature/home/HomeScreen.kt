@@ -201,6 +201,7 @@ fun HomeScreen(
     LaunchedEffect(light) { snapshotFlow { state.idle }.collect { light.idle = it } }
     RoomLights(light)
     AskWatch(core, state)
+    KeepNeverStopped()
     val overlay = state.overlay
     val menu = overlay as? Overlay.TileMenu
     val voice = overlay as? Overlay.Voice
@@ -1174,6 +1175,7 @@ fun HomeScreen(
                     }
                 }
             }
+            val extras = rememberAppMenuExtras(ov.tile, power, snapshot.kids)
             TileMenuPopover(
                 tile = ov.tile,
                 anchor = ov.anchor,
@@ -1228,6 +1230,10 @@ fun HomeScreen(
                     onPlay = { openPlayListing(context, pkg) },
                     onDismissNotice = { core.command(LayoutCommand.DismissNotice(ov.tile.id)) },
                     onGuide = { openOverlay(Overlay.Guide, from = ov.returnFocus) },
+                    canForceStop = extras.forceStop != null,
+                    onForceStop = { extras.forceStop?.let { action -> scope.launch { say(forceStop(power, action, context.resources, ov.tile.title)) } } },
+                    shortcuts = extras.shortcuts,
+                    onShortcut = { shortcut -> if (!startShortcut(context, shortcut)) say(R.string.home_screen_error_other, shortcut.label) },
                     onAdjust = {
                         ov.tile.more?.let { more ->
                             uiSounds?.open()

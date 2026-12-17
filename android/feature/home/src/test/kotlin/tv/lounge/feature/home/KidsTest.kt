@@ -40,6 +40,7 @@ class KidsTest {
         assertNull(Overlay.PowerSetup.inKidsMode())
         assertNull(Overlay.WhatsNew().inKidsMode())
         assertNull("Ask AI is no part of Kids mode", Overlay.Voice(returnFocus = focus, ask = true).inKidsMode())
+        assertNull("a tile's menu, and Force stop in it, is out of a child's reach", Overlay.TileMenu(testTile("app:tv.a"), "apps", androidx.compose.ui.geometry.Rect.Zero, focus).inKidsMode())
         val spoken = Overlay.Voice(returnFocus = focus)
         assertEquals(spoken, spoken.inKidsMode())
     }

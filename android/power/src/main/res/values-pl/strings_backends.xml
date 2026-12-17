@@ -10,4 +10,5 @@
     <string name="backends_shizuku_not_running">Shizuku nie mógł tego uruchomić. Otwórz Shizuku i sprawdź, czy działa.</string>
     <string name="power_setup_kids_hold_title">Zamykaj inne aplikacje w trybie dla dzieci</string>
     <string name="power_setup_kids_release_title">Zwolnij aplikacje zatrzymane przez tryb dla dzieci</string>
+    <string name="power_setup_force_stop_title">Wymuś zatrzymanie aplikacji %1$s</string>
 </resources>

@@ -36,4 +36,7 @@
     <string name="app_name_label">Név</string>
     <string name="app_name_own">A saját neve</string>
     <string name="app_name_footnote">Ezt a nevet csak a Lounge használja. A tévé saját képernyői és a többi alkalmazás továbbra is a készítője által adott néven hívja.</string>
+    <string name="tile_menu_force_stop">Kényszerített leállítás</string>
+    <string name="tile_menu_force_stop_detail">Teljesen bezárja</string>
+    <string name="tile_menu_force_stopped">%1$s leállítva</string>
 </resources>

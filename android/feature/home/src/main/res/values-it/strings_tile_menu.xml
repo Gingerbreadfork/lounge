@@ -35,4 +35,7 @@
     <string name="app_name_label">Nome</string>
     <string name="app_name_own">Usa il suo nome</string>
     <string name="app_name_footnote">Solo Lounge usa questo nome. Le schermate della TV e le altre app continuano a chiamarla come il suo produttore.</string>
+    <string name="tile_menu_force_stop">Forza interruzione</string>
+    <string name="tile_menu_force_stop_detail">La chiude del tutto</string>
+    <string name="tile_menu_force_stopped">Interruzione forzata di %1$s eseguita</string>
 </resources>

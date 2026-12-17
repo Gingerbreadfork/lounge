@@ -9,6 +9,11 @@
     <string name="tile_menu_app_info">App info</string>
     <string name="tile_menu_play_store">Open in Play Store</string>
     <string name="tile_menu_uninstall">Uninstall</string>
+    <!-- On an app while Power Setup is connected; Android's own button of that name does the same. -->
+    <string name="tile_menu_force_stop">Force stop</string>
+    <string name="tile_menu_force_stop_detail">Closes it completely</string>
+    <!-- Said once it has worked. %1$s is the app's name. -->
+    <string name="tile_menu_force_stopped">%1$s stopped</string>
     <!-- Move a pinned app one place along Your apps. -->
     <string name="tile_menu_move_left">Move left</string>
     <string name="tile_menu_move_right">Move right</string>

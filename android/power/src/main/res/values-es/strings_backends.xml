@@ -10,4 +10,5 @@
     <string name="backends_shizuku_not_running">Shizuku no pudo ejecutarlo. Abre Shizuku y comprueba que esté en marcha.</string>
     <string name="power_setup_kids_hold_title">Mantener cerradas las demás apps para el modo infantil</string>
     <string name="power_setup_kids_release_title">Volver a liberar las apps retenidas por el modo infantil</string>
+    <string name="power_setup_force_stop_title">Forzar la detención de %1$s</string>
 </resources>

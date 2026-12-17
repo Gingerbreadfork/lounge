@@ -14,6 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import tv.lounge.core.CoreException
 import tv.lounge.core.GuideProgramme
+import tv.lounge.core.Tile
 
 /** The focus decisions the home makes, and the words it says, as plain rules. */
 @RunWith(RobolectricTestRunner::class)
@@ -284,5 +285,139 @@ class FocusRulesTest {
         assertFalse(hasMenu(testTile("control:allapps")))
         assertFalse(hasMenu(testTile("device:tv")))
         assertFalse(hasMenu(testTile("search:plex:1")))
+    }
+
+    private fun menu(tile: Tile, canForceStop: Boolean = false, shortcuts: List<AppShortcut> = emptyList()): List<String> = menuItemsFor(
+        tile = tile,
+        rowId = "apps",
+        rowTitle = "Your apps",
+        isPinned = false,
+        canMoveLeft = false,
+        canMoveRight = false,
+        isStagePinned = false,
+        onHide = {},
+        onShow = {},
+        onHideAllFrom = {},
+        onHideRow = {},
+        onPin = {},
+        onUnpin = {},
+        onMoveLeft = {},
+        onMoveRight = {},
+        onPinStage = {},
+        onUnpinStage = {},
+        onAppInfo = {},
+        onUninstall = {},
+        onPlay = {},
+        onDismissNotice = {},
+        onGuide = {},
+        canForceStop = canForceStop,
+        shortcuts = shortcuts,
+    ).map { it.words ?: resources.getString(it.label) }
+
+    private fun shortcut(id: String, declared: Boolean = true, rank: Int = 0, enabled: Boolean = true, label: String = id) =
+        AppShortcut("tv.a", id, label, declared, rank, enabled)
+
+    @Test
+    fun forceStopAndAnAppsShortcutsComeAfterEveryRowItAlreadyHad() {
+        val app = testTile("app:tv.a", "Alpha")
+        val before = menu(app)
+        assertEquals("Uninstall", before.last())
+        val shortcuts = listOf(shortcut("Resume"), shortcut("Search", rank = 1))
+        assertEquals(before + listOf("Force stop", "Resume", "Search"), menu(app, canForceStop = true, shortcuts = shortcuts))
+        assertEquals(before + listOf("Resume", "Search"), menu(app, shortcuts = shortcuts))
+        // A hidden app, met in All apps or Search, has them after its own rows too.
+        val hidden = testTile("app:tv.a", "Alpha", hidden = true)
+        assertEquals(menu(hidden) + "Force stop", menu(hidden, canForceStop = true))
+        // Only an app has them.
+        val channel = testTile("chan:1", "One")
+        assertEquals(menu(channel), menu(channel, canForceStop = true, shortcuts = shortcuts))
+    }
+
+    @Test
+    fun forceStopIsOfferedOnlyThroughPowerSetupAndNeverForWhatTheTvNeeds() {
+        val never = setOf("tv.lounge.launcher", "com.android.tv.settings")
+        assertTrue(canForceStop("tv.a", powerReady = true, kids = false) { never })
+        assertFalse(canForceStop("tv.a", powerReady = false, kids = false) { never })
+        assertFalse(canForceStop("tv.a", powerReady = true, kids = true) { never })
+        assertFalse(canForceStop("com.android.tv.settings", powerReady = true, kids = false) { never })
+        assertFalse(canForceStop("tv.lounge.launcher", powerReady = true, kids = false) { never })
+        // Without Power Setup the package list is not read at all.
+        var asked = 0
+        canForceStop("tv.a", powerReady = false, kids = false) { asked++; never }
+        assertEquals(0, asked)
+    }
+
+    @Test
+    fun aShortcutsRowOpensThatShortcut() {
+        val picked = mutableListOf<AppShortcut>()
+        val shortcuts = listOf(shortcut("Resume"), shortcut("Search", rank = 1))
+        val items = menuItemsFor(
+            tile = testTile("app:tv.a", "Alpha"),
+            rowId = "apps",
+            rowTitle = "Your apps",
+            isPinned = false,
+            canMoveLeft = false,
+            canMoveRight = false,
+            isStagePinned = false,
+            onHide = {},
+            onShow = {},
+            onHideAllFrom = {},
+            onHideRow = {},
+            onPin = {},
+            onUnpin = {},
+            onMoveLeft = {},
+            onMoveRight = {},
+            onPinStage = {},
+            onUnpinStage = {},
+            onAppInfo = {},
+            onUninstall = {},
+            onPlay = {},
+            onDismissNotice = {},
+            onGuide = {},
+            shortcuts = shortcuts,
+            onShortcut = { picked += it },
+        )
+        items.first { it.words == "Search" }.onSelect()
+        items.first { it.words == "Resume" }.onSelect()
+        assertEquals(listOf(shortcuts[1], shortcuts[0]), picked)
+    }
+
+    @Test
+    fun forceStopWithoutPowerSetupSaysItIsNotConnected() = kotlinx.coroutines.runBlocking {
+        val power = tv.lounge.power.PowerSetup(RuntimeEnvironment.getApplication())
+        val said = forceStop(power, power.forceStop("tv.a", "Alpha")!!, resources, "Alpha")
+        assertEquals(resources.getString(tv.lounge.power.R.string.power_setup_not_connected), said)
+    }
+
+    @Test
+    fun withoutTheHomeScreensAccessNoShortcutIsAskedFor() {
+        val app = RuntimeEnvironment.getApplication()
+        val apps = app.getSystemService(android.content.pm.LauncherApps::class.java)
+        val shadow = org.robolectric.Shadows.shadowOf(apps)
+        shadow.addDynamicShortcut(
+            android.content.pm.ShortcutInfo.Builder(app, "resume")
+                .setShortLabel("Resume")
+                .setIntent(android.content.Intent(android.content.Intent.ACTION_VIEW))
+                .build(),
+        )
+        shadow.setHasShortcutHostPermission(false)
+        // Asking for them at all would fail here: this shadow cannot answer the query the menu makes.
+        assertTrue(readShortcuts(app, app.packageName, 28).isEmpty())
+    }
+
+    @Test
+    fun anAppsShortcutsAreItsEnabledFewInItsOwnOrder() {
+        val all = listOf(
+            shortcut("later", declared = false, rank = 1),
+            shortcut("second", rank = 1),
+            shortcut("off", rank = 0, enabled = false),
+            shortcut("first", rank = 0),
+            shortcut("unnamed", rank = 2, label = " "),
+            shortcut("third", rank = 3),
+            shortcut("sooner", declared = false, rank = 0),
+        )
+        assertEquals(listOf("first", "second", "third", "sooner"), shortcutsShown(all).map { it.id })
+        assertEquals(MENU_SHORTCUTS, shortcutsShown(all).size)
+        assertTrue(shortcutsShown(listOf(shortcut("off", enabled = false))).isEmpty())
     }
 }

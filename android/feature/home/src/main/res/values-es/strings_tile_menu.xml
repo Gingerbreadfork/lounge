@@ -35,4 +35,7 @@
     <string name="app_name_label">Nombre</string>
     <string name="app_name_own">Usar su propio nombre</string>
     <string name="app_name_footnote">Solo Lounge usa este nombre. Las pantallas de la TV y las demás apps la siguen llamando como su creador.</string>
+    <string name="tile_menu_force_stop">Forzar detención</string>
+    <string name="tile_menu_force_stop_detail">La cierra por completo</string>
+    <string name="tile_menu_force_stopped">Se detuvo %1$s</string>
 </resources>
