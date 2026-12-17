@@ -43,6 +43,20 @@ msgstr "Zostaw puste, aby zalogować się przez Quick Connect: ta strona pokaże
 msgid "Password"
 msgstr "Hasło"
 
+#: src/lib.rs
+msgid "Open with"
+msgstr "Otwieraj w"
+
+#. at most 32 characters. The other options are apps' names.
+#: src/lib.rs
+msgid "The app on this TV"
+msgstr "Aplikacja na tym telewizorze"
+
+#. Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+#: src/lib.rs
+msgid "The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."
+msgstr "Aplikacja, w której otwierają się tytuły. Musi być zalogowana na tym serwerze. Wholphin wymaga włączonej opcji „Loguj automatycznie” i profilu bez kodu PIN."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."

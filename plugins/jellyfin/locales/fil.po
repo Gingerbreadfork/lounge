@@ -43,6 +43,20 @@ msgstr "Iwanang blangko para mag-sign in gamit ang Quick Connect: may code sa pa
 msgid "Password"
 msgstr "Password"
 
+#: src/lib.rs
+msgid "Open with"
+msgstr "Buksan gamit ang"
+
+#. at most 32 characters. The other options are apps' names.
+#: src/lib.rs
+msgid "The app on this TV"
+msgstr "Ang app sa TV na ito"
+
+#. Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+#: src/lib.rs
+msgid "The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN."
+msgstr "Ang app kung saan bumubukas ang mga pamagat. Dapat itong naka-sign in sa server na ito. Kailangan ng Wholphin na naka-on ang \"Sign in automatically\" at isang profile na walang PIN."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Jellyfin isn't signed in yet. Press Refresh now to sign in."

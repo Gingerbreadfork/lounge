@@ -1,15 +1,66 @@
 //! Jellyfin plugin: signs in with Quick Connect or the user's credentials, publishes resume points and the next
 //! episode of each show into Continue watching, the newest library additions and the user's
 //! favourites into rows of their own, and searches the library. Items open on their page in the
-//! Jellyfin Android TV app.
+//! Jellyfin Android TV app, or in another Jellyfin app the TV has or the settings name.
 
-use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingSpec, Told};
+use lounge_plugin_sdk::{self as sdk, host, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowStyle, RowSpec, SettingKind, SettingOption, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 pub struct Jellyfin;
 
 const APP_PACKAGE: &str = "org.jellyfin.androidtv";
+
+/// The app a title opens in.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum App {
+    #[default]
+    Jellyfin,
+    Wholphin,
+    Moonfin,
+    Fladder,
+    Streamyfin,
+}
+
+impl App {
+    /// Every app, in the order one is taken when the settings leave the choice to Lounge.
+    const ALL: [App; 5] = [App::Jellyfin, App::Wholphin, App::Moonfin, App::Fladder, App::Streamyfin];
+
+    /// The app the settings name, or the first one that is on the TV when they leave it to Lounge.
+    fn chosen() -> App {
+        App::of(host::setting("open_with").as_deref(), host::installed_apps().as_deref())
+    }
+
+    /// The named app while it is on the TV or the TV does not say what it has, else the first
+    /// of them that is there. With none there it is the named one, or Jellyfin's own.
+    fn of(setting: Option<&str>, installed: Option<&[String]>) -> App {
+        let named = setting.map(str::trim).and_then(|key| App::ALL.into_iter().find(|app| app.name().eq_ignore_ascii_case(key)));
+        let Some(installed) = installed else { return named.unwrap_or_default() };
+        let here = |app: &App| installed.iter().any(|a| a == app.package());
+        named.filter(here).or_else(|| App::ALL.into_iter().find(here)).or(named).unwrap_or_default()
+    }
+
+    /// The app's name, which is also what the setting keeps in lower case.
+    fn name(self) -> &'static str {
+        match self {
+            App::Jellyfin => "Jellyfin",
+            App::Wholphin => "Wholphin",
+            App::Moonfin => "Moonfin",
+            App::Fladder => "Fladder",
+            App::Streamyfin => "Streamyfin",
+        }
+    }
+
+    fn package(self) -> &'static str {
+        match self {
+            App::Jellyfin => APP_PACKAGE,
+            App::Wholphin => "com.github.damontecres.wholphin",
+            App::Moonfin => "org.moonfin.androidtv",
+            App::Fladder => "nl.jknaapen.fladder",
+            App::Streamyfin => "com.fredrikburmester.streamyfin",
+        }
+    }
+}
 const QUICK_KEY: &str = "quick";
 /// The most library rows the plugin makes. Each costs a fetch at every refresh, and more would
 /// crowd the home.
@@ -79,10 +130,23 @@ impl sdk::Plugin for Jellyfin {
                     ..Default::default()
                 },
                 SettingSpec { key: "password".into(), label: t!("Password"), kind: SettingKind::Password, required: false, help: None, default: None, ..Default::default() },
+                SettingSpec {
+                    key: "open_with".into(),
+                    label: t!("Open with"),
+                    kind: SettingKind::Choice,
+                    // Translators: at most 32 characters. The other options are apps' names.
+                    options: std::iter::once(SettingOption::new("auto", t!("The app on this TV")))
+                        .chain(App::ALL.into_iter().map(|app| SettingOption::new(app.name().to_ascii_lowercase(), app.name())))
+                        .collect(),
+                    default: Some("auto".into()),
+                    // Translators: Wholphin is an app, and "Sign in automatically" is a setting in it; use the name the app itself shows in your language.
+                    help: Some(t!("The app titles open in. It must be signed in to this server. Wholphin needs \"Sign in automatically\" on and a profile without a PIN.")),
+                    ..Default::default()
+                },
             ],
             homepage: Some("https://jellyfin.org".into()),
             self_signed_servers: false,
-            for_apps: vec![APP_PACKAGE.into()],
+            for_apps: App::ALL.into_iter().map(|app| app.package().into()).collect(),
             sent_to: Default::default(),
             locales: Default::default(),
             answers_alone: false,
@@ -224,6 +288,8 @@ struct Session {
     device_id: String,
     /// The ids of the libraries the user leaves out of what is newest.
     latest_excludes: Vec<String>,
+    /// The app this session's titles open in.
+    app: App,
 }
 
 #[derive(Deserialize)]
@@ -508,7 +574,7 @@ impl Session {
         if host::kv_get_string("session_for").as_deref() == Some(owner.as_str())
             && let (Some(token), Some(user_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"))
         {
-            let mut s = Session { server: server.clone(), token, user_id, device_id: device_id.clone(), latest_excludes: Vec::new() };
+            let mut s = Session { server: server.clone(), token, user_id, device_id: device_id.clone(), latest_excludes: Vec::new(), app: App::chosen() };
             let probe = sdk::fetch_from("Jellyfin", &server, &s.request(&format!("/Users/{}", s.user_id)))?;
             match probe.status {
                 _ if probe.ok() => {
@@ -572,7 +638,7 @@ impl Session {
         let (Some(token), Some(user_id), Some(device_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"), host::kv_get_string("device_id")) else {
             return Err(NONE.into());
         };
-        Ok(Session { server, token, user_id, device_id, latest_excludes: Vec::new() })
+        Ok(Session { server, token, user_id, device_id, latest_excludes: Vec::new(), app: App::chosen() })
     }
 
     /// Marks an item played for the signed-in user, at the older address or, when the server
@@ -595,7 +661,7 @@ impl Session {
         host::kv_set("token", auth.access_token.as_bytes());
         host::kv_set("user_id", auth.user.id.as_bytes());
         host::kv_set("session_for", owner.as_bytes());
-        Session { server, token: auth.access_token, user_id: auth.user.id, device_id, latest_excludes: auth.user.configuration.latest_excludes }
+        Session { server, token: auth.access_token, user_id: auth.user.id, device_id, latest_excludes: auth.user.configuration.latest_excludes, app: App::chosen() }
     }
 
     fn request(&self, path: &str) -> HttpRequest {
@@ -725,7 +791,7 @@ impl Session {
             last_used_ms: it.user_data.as_ref().and_then(|u| u.last_played.as_deref()).and_then(parse_iso8601),
             poster,
             thumbnail,
-            action: open(it),
+            action: open(it, self.app),
             ..Default::default()
         })
     }
@@ -756,7 +822,7 @@ impl Session {
             poster: self.poster(it),
             thumbnail: (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
             row: Some("recent".into()),
-            action: open(it),
+            action: open(it, self.app),
             ..Default::default()
         })
     }
@@ -785,18 +851,39 @@ impl ShowYears {
     }
 }
 
-/// Opens the item's page in the Jellyfin app, whose start screen takes an item id the way the
-/// app's own Watch Next entries pass it.
-fn open(item: &MediaItem) -> Action {
-    Action {
-        view: Some(format!(
-            "intent:#Intent;component={APP_PACKAGE}/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId={};end",
-            url_encode(&item.id)
-        )),
-        fallback_launch: Some(APP_PACKAGE.into()),
-        title: Some(item.name.clone()),
-        ..Default::default()
+/// Opens the item's page in `app`. Jellyfin's start screen takes an item id the way the app's own
+/// Watch Next entries pass it; the others take a view of an address of their own.
+fn open(item: &MediaItem, app: App) -> Action {
+    let id = url_encode(&item.id);
+    let view = match app {
+        App::Jellyfin => format!("intent:#Intent;component={APP_PACKAGE}/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId={id};end"),
+        // Wholphin reads the id as a UUID, which goes with its dashes.
+        App::Wholphin => own("wholphin", &format!("view?itemId={}", url_encode(&dashed(&item.id))), app),
+        App::Moonfin => own("moonfin", &format!("item?id={id}"), app),
+        App::Fladder => own("fladder", &format!("details?id={id}"), app),
+        App::Streamyfin => {
+            // A season lands on its show with that season picked, which takes both.
+            let season = match (item.kind.as_str(), &item.series_id, item.episode) {
+                ("Season", Some(series), Some(number)) => format!("&seriesId={}&seasonIndex={number}", url_encode(series)),
+                _ => String::new(),
+            };
+            own("streamyfin", &format!("topshelf/item?id={id}&type={}{season}", url_encode(&item.kind)), app)
+        }
+    };
+    Action { view: Some(view), fallback_launch: Some(app.package().into()), title: Some(item.name.clone()), ..Default::default() }
+}
+
+/// A view of `scheme://rest` that only `app` is asked to open.
+fn own(scheme: &str, rest: &str, app: App) -> String {
+    format!("intent://{rest}#Intent;scheme={scheme};package={};end", app.package())
+}
+
+/// A Jellyfin id of 32 hex digits as the UUID it is, in five groups; any other id as it came.
+fn dashed(id: &str) -> String {
+    if id.len() != 32 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return id.to_string();
     }
+    format!("{}-{}-{}-{}-{}", &id[..8], &id[8..12], &id[12..16], &id[16..20], &id[20..])
 }
 
 /// The next episodes not yet started. Older servers ignore `EnableResumable=false`, and a started
@@ -876,7 +963,7 @@ mod tests {
 
     #[test]
     fn media_items_map_to_resume_tiles() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"e1","Name":"Honeydew","Type":"Episode","SeriesName":"The Bear","SeriesId":"s1","ParentIndexNumber":2,"IndexNumber":4,
                  "SeriesPrimaryImageTag":"p","ImageTags":{"Primary":"t"},"RunTimeTicks":18000000000,"UserData":{"PlaybackPositionTicks":9000000000,"LastPlayedDate":"2026-10-18T12:00:00Z"}}"#,
@@ -899,15 +986,91 @@ mod tests {
     }
 
     #[test]
+    fn a_title_opens_in_wholphin_by_its_own_address_with_the_id_as_a_uuid() {
+        let it = MediaItem { id: "0123456789abcdef0123456789ABCDEF".into(), name: "Arrival".into(), ..Default::default() };
+        let action = open(&it, App::Wholphin);
+        assert_eq!(
+            action.view.as_deref(),
+            Some("intent://view?itemId=01234567-89ab-cdef-0123-456789ABCDEF#Intent;scheme=wholphin;package=com.github.damontecres.wholphin;end")
+        );
+        assert_eq!(action.fallback_launch.as_deref(), Some("com.github.damontecres.wholphin"));
+        // An id that is no bare UUID goes as it came, and cannot add to the intent either.
+        assert_eq!(dashed("01234567-89ab-cdef-0123-456789abcdef"), "01234567-89ab-cdef-0123-456789abcdef");
+        let odd = MediaItem { id: "e1;package=x;end".into(), ..Default::default() };
+        assert!(open(&odd, App::Wholphin).view.unwrap().starts_with("intent://view?itemId=e1%3Bpackage%3Dx%3Bend#Intent;"));
+    }
+
+    #[test]
+    fn each_other_app_gets_the_address_it_reads() {
+        let film = MediaItem { id: "f1".into(), name: "Arrival".into(), kind: "Movie".into(), ..Default::default() };
+        let view = |it: &MediaItem, app| open(it, app).view.unwrap();
+        assert_eq!(view(&film, App::Moonfin), "intent://item?id=f1#Intent;scheme=moonfin;package=org.moonfin.androidtv;end");
+        assert_eq!(view(&film, App::Fladder), "intent://details?id=f1#Intent;scheme=fladder;package=nl.jknaapen.fladder;end");
+        assert_eq!(view(&film, App::Streamyfin), "intent://topshelf/item?id=f1&type=Movie#Intent;scheme=streamyfin;package=com.fredrikburmester.streamyfin;end");
+        // Streamyfin opens a season on its show's page, so the link carries the show and the season's number.
+        let season = MediaItem { id: "s2".into(), kind: "Season".into(), series_id: Some("show".into()), episode: Some(2), ..Default::default() };
+        assert_eq!(
+            view(&season, App::Streamyfin),
+            "intent://topshelf/item?id=s2&type=Season&seriesId=show&seasonIndex=2#Intent;scheme=streamyfin;package=com.fredrikburmester.streamyfin;end"
+        );
+        // Nor can a kind or a show's id that came from the server.
+        let hostile = MediaItem { id: "s".into(), kind: "Season&x=1#Intent;end".into(), series_id: Some("a&b;end#".into()), episode: Some(1), ..Default::default() };
+        let view_of_hostile = view(&hostile, App::Streamyfin);
+        assert_eq!(view_of_hostile.matches('#').count(), 1, "{view_of_hostile}");
+        assert!(view_of_hostile.ends_with("#Intent;scheme=streamyfin;package=com.fredrikburmester.streamyfin;end"), "{view_of_hostile}");
+        for app in App::ALL {
+            let action = open(&film, app);
+            assert_eq!(action.fallback_launch.as_deref(), Some(app.package()));
+            // No id can close the address early and add to the intent.
+            let odd = MediaItem { id: "x#Intent;package=evil;end".into(), kind: "Movie".into(), ..Default::default() };
+            assert_eq!(open(&odd, app).view.unwrap().matches("package=").count(), usize::from(app != App::Jellyfin), "{app:?}");
+        }
+    }
+
+    #[test]
+    fn the_app_is_the_one_chosen_or_the_first_one_on_the_tv() {
+        let has = |apps: &[App]| apps.iter().map(|app| app.package().to_string()).collect::<Vec<_>>();
+        // A choice stands while its app is on the TV, with the others there or not.
+        assert_eq!(App::of(Some("wholphin"), Some(&has(&[App::Jellyfin, App::Wholphin]))), App::Wholphin);
+        assert_eq!(App::of(Some(" Streamyfin "), Some(&has(&[App::Streamyfin]))), App::Streamyfin);
+        // Once its app has gone, another that is there is taken; with none there the choice stands.
+        assert_eq!(App::of(Some("wholphin"), Some(&has(&[App::Jellyfin]))), App::Jellyfin);
+        assert_eq!(App::of(Some("jellyfin"), Some(&has(&[App::Fladder]))), App::Fladder);
+        assert_eq!(App::of(Some("moonfin"), Some(&[])), App::Moonfin);
+        // A Lounge that does not say what is on the TV takes the choice as it is.
+        assert_eq!(App::of(Some("wholphin"), None), App::Wholphin);
+        // A value no app goes by, or none at all, leaves it to Lounge.
+        assert_eq!(App::of(Some("findroid"), Some(&has(&[App::Wholphin]))), App::Wholphin);
+        assert_eq!(App::of(Some(""), Some(&has(&[App::Moonfin]))), App::Moonfin);
+        // Left to Lounge: the first of them that is there, Jellyfin's own app before the rest.
+        assert_eq!(App::of(Some("auto"), Some(&has(&[App::Wholphin]))), App::Wholphin);
+        assert_eq!(App::of(None, Some(&has(&[App::Fladder, App::Moonfin]))), App::Moonfin);
+        assert_eq!(App::of(Some("auto"), Some(&has(&[App::Streamyfin, App::Jellyfin]))), App::Jellyfin);
+        // None of them there, or a Lounge that does not say what is on the TV.
+        assert_eq!(App::of(Some("auto"), Some(&[])), App::Jellyfin);
+        assert_eq!(App::of(Some("auto"), None), App::Jellyfin);
+    }
+
+    #[test]
+    fn the_setting_offers_every_app_and_the_manifest_is_for_each() {
+        let manifest = <Jellyfin as sdk::Plugin>::manifest();
+        let choice = manifest.settings.iter().find(|s| s.key == "open_with").unwrap();
+        let values: Vec<&str> = choice.options.iter().map(|o| o.value.as_str()).collect();
+        assert_eq!(values, ["auto", "jellyfin", "wholphin", "moonfin", "fladder", "streamyfin"]);
+        assert_eq!(manifest.for_apps.len(), App::ALL.len());
+        assert_eq!(manifest.for_apps[0], APP_PACKAGE);
+    }
+
+    #[test]
     fn an_item_id_cannot_add_to_the_intent() {
         let it = MediaItem { id: "e1;component=x/.Y;end".into(), ..Default::default() };
-        let view = open(&it).view.unwrap();
+        let view = open(&it, App::Jellyfin).view.unwrap();
         assert!(view.ends_with(";S.ItemId=e1%3Bcomponent%3Dx%2F.Y%3Bend;end"), "{view}");
     }
 
     #[test]
     fn next_episodes_take_the_time_their_series_was_last_finished() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let played: Vec<MediaItem> = serde_json::from_str(
             r#"[{"Id":"a2","SeriesId":"sa","UserData":{"Played":true,"LastPlayedDate":"2026-10-20T00:00:00Z"}},
                 {"Id":"b1","SeriesId":"sb","UserData":{"Played":true,"LastPlayedDate":"2026-10-18T00:00:00Z"}},
@@ -947,7 +1110,7 @@ mod tests {
 
     #[test]
     fn what_the_server_knows_of_a_film_goes_with_it_undrawn() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"Genres":["Comedy","Drama"],"RunTimeTicks":58800000000,"Overview":" Two friends open a bakery. It goes badly. "}"#,
         )
@@ -965,7 +1128,7 @@ mod tests {
 
     #[test]
     fn favourites_go_in_their_own_row_without_the_new_badge() {
-        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://jf:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let it: MediaItem = serde_json::from_str(
             r#"{"Id":"m1","Name":"Static Bloom","Type":"Movie","ProductionYear":2021,"DateCreated":"2024-03-01T00:00:00Z","ImageTags":{"Primary":"x"}}"#,
         )
@@ -1008,7 +1171,7 @@ mod tests {
 
     #[test]
     fn the_token_goes_in_the_authorization_header() {
-        let s = Session { server: "http://jf:8096".into(), token: "secret".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://jf:8096".into(), token: "secret".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let req = s.request("/Users/u");
         assert_eq!(req.headers.get("Authorization").map(String::as_str), Some(format!("{}, Token=\"secret\"", auth_header("tv-1")).as_str()));
         assert!(!req.headers.contains_key("X-Emby-Authorization"));
@@ -1016,7 +1179,7 @@ mod tests {
 
     #[test]
     fn errors_name_the_server_and_what_to_check() {
-        let s = Session { server: "http://192.168.0.20:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: "http://192.168.0.20:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         // Off the TV there is no host, so every fetch fails as an unreachable server would.
         assert_eq!(
             s.get_json::<serde_json::Value>("/Users/u").err().as_deref(),
@@ -1433,7 +1596,7 @@ mod tests {
 
     #[test]
     fn an_item_has_no_picture_where_the_server_has_none() {
-        let s = Session { server: JF.into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+        let s = Session { server: JF.into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
         let bare_film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Bare","Type":"Movie","ImageTags":{}}"#).unwrap();
         let bare_episode: MediaItem = serde_json::from_str(r#"{"Id":"e1","Name":"Bare","Type":"Episode","SeriesId":"s1"}"#).unwrap();
         for item in [s.latest_item(&bare_film), s.favourite_item(&bare_film, 1), s.resume_item(&bare_film), s.latest_item(&bare_episode), s.resume_item(&bare_episode)] {

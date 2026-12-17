@@ -409,7 +409,7 @@ plugin is off, the home offers to set it up until you do or dismiss the offer.
 
 | Plugin | What it adds |
 |---|---|
-| Jellyfin | Resume points and next episodes in Continue watching, favourites as a row, what is newly added as a row for each library, and search. Opens in the Jellyfin app. Marking something as watched marks it played on the server. Sign in with Quick Connect or a username and password. |
+| Jellyfin | Resume points and next episodes in Continue watching, favourites as a row, what is newly added as a row for each library, and search. Opens in the Jellyfin app, or in Wholphin, Moonfin, Fladder or Streamyfin: the plugin takes the one that is on the TV, and Open with in its settings picks one by name. Marking something as watched marks it played on the server. Sign in with Quick Connect or a username and password. |
 | Emby | The same from an Emby server. Tiles open the Emby app. |
 | Plex | On Deck in Continue watching, what is recently added as a row for each library, and search. Marking something as watched marks it on the server. Sign in with a code at plex.tv/link or paste a token. |
 | Kodi | Resume points in Continue watching, up next and new additions as rows, and Live TV, from a Kodi library, played on whichever Kodi you choose. Marking something as watched sets it watched in Kodi. |
