@@ -199,6 +199,7 @@
     <string name="sheets_companion_row_subtitle">Une page sur votre téléphone pour piloter la TV et organiser l’écran d’accueil</string>
     <string name="sheets_stage_title">La Scène</string>
     <string name="sheets_stage_subtitle">La grande image du haut, avec ce qu’il y a à regarder ensuite. Désactivée, l’écran d’accueil s’ouvre sur vos rangées.</string>
+    <string name="sheets_tv_controls_subtitle">Le bouton de la barre du haut et les vignettes qui les ouvrent. Désactivées, elles restent dans Lounge sur téléphone.</string>
     <string name="sheets_start_title">Au démarrage de la TV</string>
     <string name="sheets_start_subtitle">Ce qui s’ouvre quand la TV se réveille sur Lounge : l’écran d’accueil, une appli ou une entrée</string>
     <string name="sheets_start_home">Écran d’accueil</string>

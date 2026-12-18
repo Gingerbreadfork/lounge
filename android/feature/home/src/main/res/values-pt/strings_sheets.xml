@@ -199,6 +199,7 @@
     <string name="sheets_companion_row_subtitle">Uma página no celular para controlar a TV e organizar a tela inicial</string>
     <string name="sheets_stage_title">O Palco</string>
     <string name="sheets_stage_subtitle">A imagem grande no topo, com o que assistir a seguir. Desativado, a tela inicial abre nas suas fileiras.</string>
+    <string name="sheets_tv_controls_subtitle">O botão na barra superior e os cartões que os abrem. Desativados, eles continuam no Lounge no celular.</string>
     <string name="sheets_start_title">Quando a TV liga</string>
     <string name="sheets_start_subtitle">O que abre quando a TV liga no Lounge: a tela inicial, um app ou uma entrada</string>
     <string name="sheets_start_home">Tela inicial</string>

@@ -587,6 +587,27 @@ fn continue_watching_takes_back_what_the_stage_showed_when_the_stage_is_turned_o
 }
 
 #[test]
+fn tv_controls_turned_off_leave_the_stage_and_stay_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let with_controls = || CoreConfig { has_tv_controls: true, ..config(dir.path()) };
+    let on_stage = |core: &Core| core.snapshot().stage.strip.iter().any(|t| t.id == "device:tv");
+    let core = Core::open(with_controls(), Arc::new(Quiet)).unwrap();
+    wait_for("the TV controls card on the Stage", || on_stage(&core));
+
+    core.command(LayoutCommand::SetTvControlsShown { on: false });
+    wait_for("the card gone", || !on_stage(&core));
+    drop(core);
+
+    // It is kept, so a home built after a restart leaves the card out from the start.
+    let core = Core::open(with_controls(), Arc::new(Quiet)).unwrap();
+    core.ingest_programs(vec![watching("wn:a", "tv.a")]);
+    wait_for("a title on the Stage", || core.snapshot().stage.strip.iter().any(|t| t.id == "wn:a"));
+    assert!(!on_stage(&core));
+    core.command(LayoutCommand::SetTvControlsShown { on: true });
+    wait_for("the card back", || on_stage(&core));
+}
+
+#[test]
 fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
     use lounge_core::{KidsLeave, LayoutCommand};
     let dir = tempfile::tempdir().unwrap();

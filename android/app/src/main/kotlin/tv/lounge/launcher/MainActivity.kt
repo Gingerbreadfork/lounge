@@ -235,7 +235,7 @@ class MainActivity : ComponentActivity() {
         platform.listTvControls = { kotlinx.coroutines.runBlocking { phoneTv.list() } }
         platform.pressTvControl = { id -> kotlinx.coroutines.runBlocking { phoneTv.run(id) } }
         // Its settings and notifications too, in the TV's own words.
-        val phoneSettings = tv.lounge.feature.home.PhoneSettings(applicationContext, prefs, core)
+        val phoneSettings = tv.lounge.feature.home.PhoneSettings(applicationContext, prefs, core) { power.hasTvControls }
         val phoneNotices = tv.lounge.feature.home.PhoneNotifications(applicationContext, prefs, NotificationFeed)
         platform.phoneViews = { what ->
             kotlinx.coroutines.runBlocking {

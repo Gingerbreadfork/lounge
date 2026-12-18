@@ -194,6 +194,7 @@
     <string name="sheets_companion_row_subtitle">Egy oldal a telefonodon a tévé kezeléséhez és a kezdőképernyő elrendezéséhez</string>
     <string name="sheets_stage_title">Színpad</string>
     <string name="sheets_stage_subtitle">A nagy kép felül, azzal, amit érdemes megnézni. Kikapcsolva a kezdőképernyő a soraiddal nyílik meg.</string>
+    <string name="sheets_tv_controls_subtitle">A felső sáv gombja és a kártyák, amelyek megnyitják. Kikapcsolva a „Lounge a telefonon” oldalon továbbra is elérhető.</string>
     <string name="sheets_start_title">Amikor a tévé elindul</string>
     <string name="sheets_start_subtitle">Mi nyíljon meg, amikor a tévé a Lounge-on ébred: a kezdőképernyő, egy alkalmazás vagy egy bemenet</string>
     <string name="sheets_start_home">Kezdőképernyő</string>

@@ -214,7 +214,7 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
                 (title, n, if n == 0 { t!("Nothing yet") } else { tn!(n, "{n} programme", "{n} programmes") })
             } else {
                 let title = match id.as_str() {
-                    "tvcontrols" if !config.has_tv_controls => t!("Inputs"),
+                    "tvcontrols" if !tv_controls_shown(state, config) => t!("Inputs"),
                     other => CORE_ROWS.iter().find(|(i, _)| *i == other).map(|(_, title)| tr(title)).unwrap_or_else(|| other.to_string()),
                 };
                 let (n, detail) = match id.as_str() {
@@ -512,12 +512,13 @@ fn build_row(state: &State, index: &BuildIndex, row_id: &str, now: i64, config: 
                 return None;
             }
             let mut tiles: Vec<Tile> = devices.iter().map(|it| tile_for(graph, it, TileKind::Compact)).collect();
-            if config.has_tv_controls {
+            let controls = tv_controls_shown(state, config);
+            if controls {
                 tiles.insert(0, tv_controls_tile(config));
             }
             return Some(Row {
                 id: row_id.to_string(),
-                title: if config.has_tv_controls { t!("TV controls") } else { t!("Inputs") },
+                title: if controls { t!("TV controls") } else { t!("Inputs") },
                 kind: TileKind::Compact,
                 size: RowSize::M,
                 badge: None,
@@ -864,6 +865,11 @@ fn all_apps_tile(count: usize) -> Tile {
     }
 }
 
+/// Whether the home offers its own ways into TV controls: the TV has them and they are not turned off.
+fn tv_controls_shown(state: &State, config: &CoreConfig) -> bool {
+    config.has_tv_controls && !state.graph.layout.tv_controls_off
+}
+
 fn tv_controls_tile(config: &CoreConfig) -> Tile {
     Tile {
         id: "device:tv".to_string(),
@@ -1153,7 +1159,7 @@ fn build_stage(state: &State, index: &BuildIndex, now: i64, hour_local: u32, con
         });
         strip.push(tile);
     }
-    if config.has_tv_controls {
+    if tv_controls_shown(state, config) {
         spotlights.push(StageSpotlight {
             id: "device:tv".to_string(),
             kind: crate::SpotlightKind::Device,
@@ -1762,6 +1768,28 @@ mod tests {
         assert_eq!(ids, ["wn:a", "wn:b"]);
         let info = row_infos(&s, &config()).into_iter().find(|r| r.id == "continue").unwrap();
         assert_eq!((info.count, info.detail.as_str()), (2, "2 titles"));
+    }
+
+    #[test]
+    fn tv_controls_turned_off_leave_the_inputs_and_the_stage() {
+        let mut g = Graph::default();
+        let hdmi = Item::content("input:hdmi1", ItemKind::Input, "inputs", "HDMI 1", DeepLink::SwitchInput("hdmi1".into()));
+        g.replace_source("inputs", vec![hdmi]);
+        let with_controls = CoreConfig { has_tv_controls: true, ..config() };
+        let tiles = |s: &State| -> (String, Vec<String>, bool) {
+            let snap = build(s, &with_controls, 0);
+            let row = snap.rows.iter().find(|r| r.id == "tvcontrols").expect("a row for the inputs");
+            let on_stage = snap.stage.strip.iter().any(|t| t.id == "device:tv") || snap.stage.spotlights.iter().any(|sp| sp.id == "device:tv");
+            (row.title.clone(), row.tiles.iter().map(|t| t.id.clone()).collect(), on_stage)
+        };
+        let mut s = state(g, Vec::new());
+        assert_eq!(tiles(&s), ("TV controls".to_string(), vec!["device:tv".to_string(), "input:hdmi1".to_string()], true));
+        s.graph.layout.tv_controls_off = true;
+        assert_eq!(tiles(&s), ("Inputs".to_string(), vec!["input:hdmi1".to_string()], false));
+        let info = row_infos(&s, &with_controls).into_iter().find(|r| r.id == "tvcontrols").unwrap();
+        assert_eq!(info.title, "Inputs");
+        s.graph.reset_layout();
+        assert!(s.graph.layout.tv_controls_off, "a reset keeps what the TV's setting says");
     }
 
     #[test]

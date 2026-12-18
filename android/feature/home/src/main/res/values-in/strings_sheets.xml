@@ -179,6 +179,7 @@
     <string name="sheets_companion_row_subtitle">Halaman di ponsel untuk mengendalikan TV dan menata layar utama</string>
     <string name="sheets_stage_title">Sorotan</string>
     <string name="sheets_stage_subtitle">Gambar besar di atas, dengan tontonan berikutnya. Jika nonaktif, layar utama terbuka di baris Anda.</string>
+    <string name="sheets_tv_controls_subtitle">Tombol di bilah atas dan kartu yang membukanya. Jika nonaktif, tetap tersedia di “Lounge di ponsel”.</string>
     <string name="sheets_start_title">Saat TV menyala</string>
     <string name="sheets_start_subtitle">Yang terbuka saat TV menyala di Lounge: layar utama, aplikasi, atau input</string>
     <string name="sheets_start_home">Layar utama</string>

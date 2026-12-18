@@ -189,6 +189,7 @@
     <string name="sheets_companion_row_subtitle">Isang page sa iyong telepono para kontrolin ang TV at ayusin ang home screen</string>
     <string name="sheets_stage_title">Ang Entablado</string>
     <string name="sheets_stage_subtitle">Ang malaking larawan sa itaas, kasama ang susunod na panonoorin. Kapag naka-off, sa iyong mga hilera bubukas ang home screen.</string>
+    <string name="sheets_tv_controls_subtitle">Ang button sa itaas na bar at ang mga tile na nagbubukas ng mga ito. Kapag naka-off, nasa Lounge sa telepono pa rin ang mga ito.</string>
     <string name="sheets_start_title">Pagbukas ng TV</string>
     <string name="sheets_start_subtitle">Ang bubukas kapag nagising ang TV sa Lounge: ang home screen, isang app o isang input</string>
     <string name="sheets_start_home">Home screen</string>

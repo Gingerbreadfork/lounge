@@ -194,6 +194,7 @@
     <string name="sheets_companion_row_subtitle">TV\'yi kullanmak ve ana ekranı düzenlemek için telefonunuzda bir sayfa</string>
     <string name="sheets_stage_title">Vitrin</string>
     <string name="sheets_stage_subtitle">Üstte, sırada izlenecekleri gösteren büyük görsel. Kapalıyken ana ekran sıralarınızla açılır.</string>
+    <string name="sheets_tv_controls_subtitle">Üst çubuktaki düğme ve onları açan kutucuklar. Kapalıyken Telefonda Lounge\'da yine bulunur.</string>
     <string name="sheets_start_title">TV açıldığında</string>
     <string name="sheets_start_subtitle">TV Lounge\'da uyandığında ne açılacağı: ana ekran, bir uygulama veya bir giriş</string>
     <string name="sheets_start_home">Ana ekran</string>

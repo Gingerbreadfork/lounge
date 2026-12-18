@@ -209,6 +209,7 @@
     <string name="sheets_companion_row_subtitle">Stránka v telefonu pro ovládání televize a uspořádání domovské obrazovky</string>
     <string name="sheets_stage_title">Pódium</string>
     <string name="sheets_stage_subtitle">Velký obrázek nahoře s tím, co sledovat dál. Když je vypnuté, domovská obrazovka se otevře na vašich řadách.</string>
+    <string name="sheets_tv_controls_subtitle">Tlačítko v horní liště a dlaždice, které ho otevírají. Když je vypnuté, zůstane dostupné v Lounge v telefonu.</string>
     <string name="sheets_start_title">Po zapnutí televize</string>
     <string name="sheets_start_subtitle">Co Lounge otevře, když se televize probudí: domovskou obrazovku, aplikaci nebo vstup</string>
     <string name="sheets_start_home">Lounge</string>

@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,14 +74,25 @@ class PhoneViewsTest {
         }
     }
 
-    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }) = PhoneSettings(
+    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true) = PhoneSettings(
         context,
         prefs,
         appsOnly,
         setAppsOnly,
         scenes = { listOf(ShaderStyle(id = "lounge:silk", name = "Silk", description = null, source = "", values = emptyList(), origin = "lounge")) },
         clock = clock,
+        hasTvControls = { hasTvControls },
     )
+
+    @Test
+    fun theTvControlsSwitchIsOfferedOnlyOnATvThatHasThem() = runBlocking {
+        fun keys(phone: PhoneSettings) = runBlocking { phone.groups().flatMap { it.second }.map { it.key } }
+        assertTrue(Prefs.KEY_SHOW_TV_CONTROLS in keys(settings(hasTvControls = true)))
+        val without = settings(hasTvControls = false)
+        assertFalse(Prefs.KEY_SHOW_TV_CONTROLS in keys(without))
+        assertThrows(PlatformException.Failed::class.java) { runBlocking { without.set(Prefs.KEY_SHOW_TV_CONTROLS, "false") } }
+        Unit
+    }
 
     @Test
     fun everyChoiceThePhoneIsOfferedIsOneTheTvTakes() = runBlocking {

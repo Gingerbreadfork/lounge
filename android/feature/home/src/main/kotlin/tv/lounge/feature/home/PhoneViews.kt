@@ -31,9 +31,11 @@ class PhoneSettings(
     private val setAppsOnly: (Boolean) -> Unit,
     private val scenes: () -> List<ShaderStyle>,
     private val clock: () -> Long = android.os.SystemClock::elapsedRealtime,
+    /** Whether the TV has TV controls, and so the switch that hides them. */
+    private val hasTvControls: () -> Boolean = { false },
 ) {
-    constructor(context: Context, prefs: Prefs, core: CoreClient) :
-        this(context, prefs, { core.appsOnly() }, { core.command(LayoutCommand.SetAppsOnly(it)) }, { ShaderStyles.all(context, core) })
+    constructor(context: Context, prefs: Prefs, core: CoreClient, hasTvControls: () -> Boolean) :
+        this(context, prefs, { core.appsOnly() }, { core.command(LayoutCommand.SetAppsOnly(it)) }, { ShaderStyles.all(context, core) }, hasTvControls = hasTvControls)
 
     // The core takes a change in its own time, so what was just asked for stands in until it has.
     @Volatile private var asked: Pair<Boolean, Long>? = null
@@ -60,8 +62,9 @@ class PhoneSettings(
         val holds = listOf("Short" to text(R.string.sheets_hold_time_short), "Normal" to text(R.string.sheets_hold_time_normal), "Long" to text(R.string.sheets_hold_time_long))
         fun following(@StringRes follows: Int) = listOf(Prefs.AUTOMATIC to text(follows)) + onOff
         return listOf(
-            text(R.string.sheets_group_home) to listOf(
+            text(R.string.sheets_group_home) to listOfNotNull(
                 switch(Prefs.KEY_SHOW_STAGE, R.string.sheets_stage_title, R.string.sheets_stage_subtitle),
+                if (hasTvControls()) switch(Prefs.KEY_SHOW_TV_CONTROLS, DesignR.string.common_tv_controls, R.string.sheets_tv_controls_subtitle) else null,
                 PhoneSetting(APPS_ONLY, text(R.string.sheets_apps_only_title), text(R.string.sheets_apps_only_subtitle), appsOnlyNow().toString(), onOff, switch = true),
                 switch(Prefs.KEY_SHOW_MOBILE_APPS, R.string.sheets_phone_apps_title, R.string.sheets_phone_apps_subtitle),
                 switch(Prefs.KEY_NOTIFICATIONS, DesignR.string.common_notifications, R.string.sheets_notifications_subtitle),

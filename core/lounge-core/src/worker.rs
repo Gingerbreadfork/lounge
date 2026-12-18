@@ -1498,6 +1498,13 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
             }
             state.graph.layout.stage_off = !on;
         }
+        LayoutCommand::SetTvControlsShown { on } => {
+            // Said at every start too, like the Stage.
+            if state.graph.layout.tv_controls_off != on {
+                return Ok(());
+            }
+            state.graph.layout.tv_controls_off = !on;
+        }
         LayoutCommand::CreateGroup { name, package } => state.graph.create_group(&name, package.as_deref()),
         LayoutCommand::RenameGroup { group_id, name } => state.graph.rename_group(&group_id, &name),
         LayoutCommand::RenameApp { package, name } => state.graph.rename_app(&package, name.as_deref()),

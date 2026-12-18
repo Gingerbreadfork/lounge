@@ -723,6 +723,8 @@ impl CompanionActions for CoreActions {
             let hidden_before = plugins::hidden_rows_of_all(&state);
             let from_backup = std::mem::take(&mut layout.dismissed_notices);
             layout.dismissed_notices = engine::merged_dismissals(&state, from_backup.into_iter().filter(|id| !engine::is_lost_notice(id)));
+            // The TV's own setting says this, and tells the core again if the restore changes it.
+            layout.tv_controls_off = state.graph.layout.tv_controls_off;
             state.store.save_layout(&layout).map_err(|e| {
                 tracing::warn!("companion: restored layout not saved ({e})");
                 tr(NOT_SAVED)

@@ -189,6 +189,7 @@
     <string name="sheets_companion_row_subtitle">Een pagina op je telefoon om de tv te bedienen en het startscherm in te delen</string>
     <string name="sheets_stage_title">Het Podium</string>
     <string name="sheets_stage_subtitle">Het grote beeld bovenaan, met wat je hierna kunt kijken. Uit: het startscherm opent op je rijen.</string>
+    <string name="sheets_tv_controls_subtitle">De knop in de bovenbalk en de tegels die de bediening openen. Uit: in Lounge op je telefoon blijft die bereikbaar.</string>
     <string name="sheets_start_title">Als de tv start</string>
     <string name="sheets_start_subtitle">Wat opent als de tv wakker wordt op Lounge: het startscherm, een app of een ingang</string>
     <string name="sheets_start_home">Startscherm</string>

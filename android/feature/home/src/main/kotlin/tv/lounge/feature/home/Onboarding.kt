@@ -177,7 +177,7 @@ fun OnboardingScreen(
                                     3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3])
                                     else -> StepDone(
                                         showGuide = (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
-                                        showTvControls = power.hasTvControls,
+                                        showTvControls = power.hasTvControls && uiPrefs.showTvControls,
                                     )
                                 }
                             }

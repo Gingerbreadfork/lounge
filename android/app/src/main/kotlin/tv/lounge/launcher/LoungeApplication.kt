@@ -174,6 +174,13 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { opened.command(tv.lounge.core.LayoutCommand.SetStageShown(shown)) } }
             }
         }
+        // The core draws the TV controls tile and the Stage's card, so it is told when they are turned off.
+        appScope.launch {
+            val opened = opening.await()
+            prefs.all.map { it.showTvControls }.distinctUntilChanged().collect { shown ->
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { opened.command(tv.lounge.core.LayoutCommand.SetTvControlsShown(shown)) } }
+            }
+        }
         // Kids mode holds other apps closed whichever app is on the screen.
         appScope.launch {
             val opened = opening.await()

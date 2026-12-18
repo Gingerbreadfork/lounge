@@ -880,6 +880,8 @@ pub enum LayoutCommand {
     DismissNotice { id: String },
     EnableChannel { channel_id: i64 },
     DisableChannel { channel_id: i64 },
+    /// Whether the home shows its ways into TV controls on a TV that has them.
+    SetTvControlsShown { on: bool },
 }
 
 #[derive(Clone, Debug, uniffi::Record)]

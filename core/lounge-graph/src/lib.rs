@@ -343,6 +343,10 @@ pub struct Layout {
     /// have shown.
     #[serde(default)]
     pub stage_off: bool,
+    /// Whether the home leaves out its ways into TV controls: the tile before the inputs and
+    /// the Stage's card. The TV's own setting, which it says at every start.
+    #[serde(default)]
+    pub tv_controls_off: bool,
     /// The packages of the apps children may open in Kids mode.
     #[serde(default)]
     pub kids_apps: Vec<String>,
@@ -429,6 +433,7 @@ impl Default for Layout {
             watched: HashMap::new(),
             apps_only: false,
             stage_off: false,
+            tv_controls_off: false,
             kids_apps: Vec::new(),
             app_names: HashMap::new(),
         }
@@ -754,7 +759,8 @@ impl Graph {
     }
 
     pub fn reset_layout(&mut self) {
-        self.layout = Layout::default();
+        let tv_controls_off = self.layout.tv_controls_off;
+        self.layout = Layout { tv_controls_off, ..Layout::default() };
         self.name_apps();
     }
 

@@ -199,6 +199,7 @@
     <string name="sheets_companion_row_subtitle">O pagină pe telefon pentru a controla televizorul și a aranja ecranul de pornire</string>
     <string name="sheets_stage_title">Vitrina</string>
     <string name="sheets_stage_subtitle">Imaginea mare de sus, cu ce urmează de vizionat. Dezactivată, ecranul de pornire se deschide pe rânduri.</string>
+    <string name="sheets_tv_controls_subtitle">Butonul din bara de sus și cardurile care le deschid. Dezactivate, rămân în Lounge pe telefon.</string>
     <string name="sheets_start_title">La pornirea TV-ului</string>
     <string name="sheets_start_subtitle">Ce se deschide când televizorul pornește pe Lounge: ecranul de pornire, o aplicație sau o intrare</string>
     <string name="sheets_start_home">Ecran de pornire</string>

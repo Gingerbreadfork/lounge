@@ -189,6 +189,7 @@
     <string name="sheets_companion_row_subtitle">Eine Seite auf dem Handy, um den Fernseher zu bedienen und den Startbildschirm einzurichten</string>
     <string name="sheets_stage_title">Die Bühne</string>
     <string name="sheets_stage_subtitle">Das große Bild oben mit dem, was du als Nächstes schauen kannst. Aus: Der Startbildschirm beginnt mit deinen Reihen.</string>
+    <string name="sheets_tv_controls_subtitle">Die Schaltfläche in der oberen Leiste und die Kacheln, die sie öffnen. Aus: In Lounge fürs Handy bleibt sie erreichbar.</string>
     <string name="sheets_start_title">Wenn der Fernseher startet</string>
     <string name="sheets_start_subtitle">Was sich öffnet, wenn der Fernseher mit Lounge aufwacht: der Startbildschirm, eine App oder ein Eingang</string>
     <string name="sheets_start_home">Startbildschirm</string>

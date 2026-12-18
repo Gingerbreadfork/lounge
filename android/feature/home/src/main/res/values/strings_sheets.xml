@@ -254,6 +254,8 @@
     <!-- A switch in Settings for the Stage, the large area at the top of the home screen. -->
     <string name="sheets_stage_title">The Stage</string>
     <string name="sheets_stage_subtitle">The large picture at the top, with what to watch next. Off, the home screen opens on your rows.</string>
+    <!-- A switch under Home for the TV controls button in the top bar and the tiles that open the TV controls sheet. -->
+    <string name="sheets_tv_controls_subtitle">The button in the top bar and the tiles that open them. Off, the phone companion still has them.</string>
     <!-- A row in Settings that chooses what opens by itself when the TV is switched on or wakes. -->
     <string name="sheets_start_title">When the TV starts</string>
     <string name="sheets_start_subtitle">What opens when the TV wakes on Lounge: the home screen, an app or an input</string>

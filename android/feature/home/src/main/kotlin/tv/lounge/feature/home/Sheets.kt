@@ -489,6 +489,8 @@ fun QuickSettingsSheet(
     ui: Prefs.UiPrefs = Prefs.UiPrefs(),
     /** Opens the list of what the TV may start with. */
     onStartWith: () -> Unit = {},
+    /** Whether the TV has TV controls, and so the switch that hides them. */
+    hasTvControls: Boolean = false,
     /** Whether the home keeps to apps alone. */
     appsOnly: Boolean? = false,
     onSetAppsOnly: (Boolean) -> Unit = {},
@@ -699,6 +701,18 @@ fun QuickSettingsSheet(
                     onClick = { save { setShowStage(!ui.showStage) } },
                     onCycle = { save { setShowStage(!ui.showStage) } },
                 )
+                if (hasTvControls) {
+                    SheetRow(
+                        icon = LoungeIcons.Tv,
+                        title = stringResource(DesignR.string.common_tv_controls),
+                        subtitle = stringResource(R.string.sheets_tv_controls_subtitle),
+                        subtitleLines = WHOLE,
+                        value = if (ui.showTvControls) on else off,
+                        accent = if (ui.showTvControls) colors.signal else colors.dust,
+                        onClick = { save { setShowTvControls(!ui.showTvControls) } },
+                        onCycle = { save { setShowTvControls(!ui.showTvControls) } },
+                    )
+                }
                 SheetRow(
                     icon = LoungeIcons.Apps,
                     title = stringResource(R.string.sheets_apps_only_title),

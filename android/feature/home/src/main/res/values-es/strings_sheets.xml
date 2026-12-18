@@ -199,6 +199,7 @@
     <string name="sheets_companion_row_subtitle">Una página en tu teléfono para manejar la TV y organizar la pantalla de inicio</string>
     <string name="sheets_stage_title">El Escenario</string>
     <string name="sheets_stage_subtitle">La imagen grande de arriba, con lo próximo que ver. Desactivado, la pantalla de inicio empieza por tus filas.</string>
+    <string name="sheets_tv_controls_subtitle">El botón de la barra superior y las tarjetas que los abren. Desactivados, siguen en Lounge en el teléfono.</string>
     <string name="sheets_start_title">Al encender la TV</string>
     <string name="sheets_start_subtitle">Lo que se abre cuando la TV se enciende en Lounge: la pantalla de inicio, una app o una entrada</string>
     <string name="sheets_start_home">Pantalla de inicio</string>

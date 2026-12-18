@@ -199,6 +199,7 @@
     <string name="sheets_companion_row_subtitle">Una pagina sul telefono per comandare la TV e sistemare la schermata Home</string>
     <string name="sheets_stage_title">Il Palco</string>
     <string name="sheets_stage_subtitle">La grande immagine in alto, con cosa guardare dopo. Se è disattivato, la schermata Home si apre sulle tue righe.</string>
+    <string name="sheets_tv_controls_subtitle">Il pulsante nella barra in alto e i riquadri che li aprono. Se sono disattivati, restano in Lounge sul telefono.</string>
     <string name="sheets_start_title">All\'accensione della TV</string>
     <string name="sheets_start_subtitle">Cosa si apre quando la TV si accende su Lounge: la schermata Home, un\'app o un ingresso</string>
     <string name="sheets_start_home">Schermata Home</string>

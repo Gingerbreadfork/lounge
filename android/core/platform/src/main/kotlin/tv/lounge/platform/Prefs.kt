@@ -106,6 +106,8 @@ class Prefs(private val context: Context) {
         val holdHints: Boolean = true,
         /** Whether the Stage sits at the top of the home. Without it the home opens on the rows. */
         val showStage: Boolean = true,
+        /** Whether the home shows its ways into TV controls, on a TV that has them. */
+        val showTvControls: Boolean = true,
         /** Whether the top bar shows the time. */
         val showClock: Boolean = true,
         /** Whether the mark dresses for a holiday on its day. */
@@ -168,6 +170,7 @@ class Prefs(private val context: Context) {
             holdHintsLeft = p[HOLD_HINTS_LEFT] ?: HOLD_HINTS,
             holdHints = p[HOLD_HINTS_ON] ?: true,
             showStage = p[SHOW_STAGE] ?: true,
+            showTvControls = p[SHOW_TV_CONTROLS] ?: true,
             showClock = p[SHOW_CLOCK] ?: true,
             holidayMarks = p[HOLIDAY_MARKS] ?: true,
             holdTime = named(p[HOLD_TIME], HoldTime.Normal),
@@ -292,6 +295,7 @@ class Prefs(private val context: Context) {
     }
 
     suspend fun setShowStage(on: Boolean) { context.dataStore.edit { it[SHOW_STAGE] = on } }
+    suspend fun setShowTvControls(on: Boolean) { context.dataStore.edit { it[SHOW_TV_CONTROLS] = on } }
     suspend fun setShowClock(on: Boolean) { context.dataStore.edit { it[SHOW_CLOCK] = on } }
     suspend fun setHolidayMarks(on: Boolean) { context.dataStore.edit { it[HOLIDAY_MARKS] = on } }
     suspend fun setHoldTime(time: HoldTime) { context.dataStore.edit { it[HOLD_TIME] = time.name } }
@@ -548,6 +552,7 @@ class Prefs(private val context: Context) {
             SHOW_MOBILE_APPS.name to (p[SHOW_MOBILE_APPS] ?: false).toString(),
             HOLD_HINTS_ON.name to (p[HOLD_HINTS_ON] ?: true).toString(),
             SHOW_STAGE.name to (p[SHOW_STAGE] ?: true).toString(),
+            SHOW_TV_CONTROLS.name to (p[SHOW_TV_CONTROLS] ?: true).toString(),
             SHOW_CLOCK.name to (p[SHOW_CLOCK] ?: true).toString(),
             HOLIDAY_MARKS.name to (p[HOLIDAY_MARKS] ?: true).toString(),
             HOLD_TIME.name to named(p[HOLD_TIME], HoldTime.Normal).name,
@@ -572,6 +577,7 @@ class Prefs(private val context: Context) {
             values[SHOW_MOBILE_APPS.name]?.toBooleanStrictOrNull()?.let { p[SHOW_MOBILE_APPS] = it }
             values[HOLD_HINTS_ON.name]?.toBooleanStrictOrNull()?.let { p[HOLD_HINTS_ON] = it }
             values[SHOW_STAGE.name]?.toBooleanStrictOrNull()?.let { p[SHOW_STAGE] = it }
+            values[SHOW_TV_CONTROLS.name]?.toBooleanStrictOrNull()?.let { p[SHOW_TV_CONTROLS] = it }
             values[SHOW_CLOCK.name]?.toBooleanStrictOrNull()?.let { p[SHOW_CLOCK] = it }
             values[HOLIDAY_MARKS.name]?.toBooleanStrictOrNull()?.let { p[HOLIDAY_MARKS] = it }
             values[LARGE_TILES.name]?.toBooleanStrictOrNull()?.let { p[LARGE_TILES] = it }
@@ -606,6 +612,7 @@ class Prefs(private val context: Context) {
         const val KEY_NOTIFICATIONS = "notifications"
         const val KEY_HOLD_HINTS = "hold_hints"
         const val KEY_SHOW_STAGE = "show_stage"
+        const val KEY_SHOW_TV_CONTROLS = "show_tv_controls"
         const val KEY_SHOW_CLOCK = "show_clock"
         const val KEY_HOLIDAY_MARKS = "holiday_marks"
         const val KEY_HOLD_TIME = "hold_time"
@@ -646,6 +653,7 @@ class Prefs(private val context: Context) {
         private val HOLD_HINTS_LEFT = intPreferencesKey("hold_hints_left")
         private val HOLD_HINTS_ON = booleanPreferencesKey(KEY_HOLD_HINTS)
         private val SHOW_STAGE = booleanPreferencesKey(KEY_SHOW_STAGE)
+        private val SHOW_TV_CONTROLS = booleanPreferencesKey(KEY_SHOW_TV_CONTROLS)
         private val SHOW_CLOCK = booleanPreferencesKey(KEY_SHOW_CLOCK)
         private val HOLIDAY_MARKS = booleanPreferencesKey(KEY_HOLIDAY_MARKS)
         private val HOLD_TIME = stringPreferencesKey(KEY_HOLD_TIME)

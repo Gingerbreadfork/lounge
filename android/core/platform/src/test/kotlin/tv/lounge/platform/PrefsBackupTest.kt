@@ -23,7 +23,7 @@ class PrefsBackupTest {
             mapOf(
                 "theme" to "Dusk", "sounds" to "true", "lite_mode" to "auto", "reduced_motion" to "auto",
                 "show_mobile_apps" to "false", "hold_hints" to "true", "show_stage" to "true", "show_clock" to "true",
-                "holiday_marks" to "true",
+                "show_tv_controls" to "true", "holiday_marks" to "true",
                 "hold_time" to "Normal", "text_size" to "Normal", "large_tiles" to "false", "backdrop" to "still", "ambient_style" to "pictures", "all_apps_sort" to "az",
                 "notifications" to "true", "notifications_hidden" to "",
             ),
@@ -44,7 +44,7 @@ class PrefsBackupTest {
         prefs.setCompanionEnabled(true)
         val backup = mapOf(
             "theme" to "Opera", "sounds" to "false", "lite_mode" to "true", "reduced_motion" to "false",
-            "show_mobile_apps" to "true", "hold_hints" to "false", "show_stage" to "false", "show_clock" to "false", "holiday_marks" to "false",
+            "show_mobile_apps" to "true", "hold_hints" to "false", "show_stage" to "false", "show_clock" to "false", "show_tv_controls" to "false", "holiday_marks" to "false",
             "hold_time" to "Long", "text_size" to "Largest", "large_tiles" to "true", "backdrop" to "silk", "ambient_style" to "plugin:tv.example.scenes:smoke", "all_apps_sort" to "opened",
             "notifications" to "false", "notifications_hidden" to "android,tv.example.shop",
         )
@@ -56,7 +56,7 @@ class PrefsBackupTest {
         assertEquals(true, restored.liteMode)
         assertEquals(false, restored.reducedMotion)
         assertEquals(true, restored.showMobileApps)
-        assertEquals(listOf(false, false, true), listOf(restored.showStage, restored.showClock, restored.largeTiles))
+        assertEquals(listOf(false, false, false, true), listOf(restored.showStage, restored.showClock, restored.showTvControls, restored.largeTiles))
         assertEquals(Prefs.HoldTime.Long to Prefs.TextSize.Largest, restored.holdTime to restored.textSize)
         assertEquals("silk", restored.backdrop)
         assertEquals(Prefs.SORT_OPENED, restored.allAppsSort)

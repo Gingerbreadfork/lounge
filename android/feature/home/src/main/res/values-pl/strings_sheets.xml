@@ -209,6 +209,7 @@
     <string name="sheets_companion_row_subtitle">Strona na telefonie do obsługi telewizora i układania ekranu głównego</string>
     <string name="sheets_stage_title">Scena</string>
     <string name="sheets_stage_subtitle">Duży obraz na górze z tym, co obejrzeć dalej. Po wyłączeniu ekran główny otwiera się na rzędach.</string>
+    <string name="sheets_tv_controls_subtitle">Przycisk na górnym pasku i kafelki, które je otwierają. Po wyłączeniu pozostaje dostępne w Lounge na telefonie.</string>
     <string name="sheets_start_title">Po włączeniu</string>
     <string name="sheets_start_subtitle">Co ma się otworzyć: ekran główny, aplikacja lub wejście</string>
     <string name="sheets_start_home">Ekran główny</string>

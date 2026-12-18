@@ -329,9 +329,12 @@ fun HomeScreen(
     val sound = rememberSoundOutput()
     fun soundThrough(): String? = sound.value?.takeIf { it.wireless }?.label(context.resources)
 
-    /** Whether [button] is a top-bar chip that has left with what it showed. */
+    val tvControlsShown = rememberUpdatedState(power.hasTvControls && uiPrefs.showTvControls)
+
+    /** Whether [button] is a top-bar chip that has left with what it showed, or a button turned off. */
     fun chipGone(button: FocusRequester?): Boolean =
-        (button === state.topBar.nowPlaying && snapshot.nowPlaying == null) ||
+        (button === state.topBar.tvControls && !tvControlsShown.value) ||
+            (button === state.topBar.nowPlaying && snapshot.nowPlaying == null) ||
             (button === state.topBar.notifications && notices.value.list.isEmpty()) ||
             (button === state.topBar.offline && !offline()) ||
             (button === state.topBar.sound && soundThrough() == null)
@@ -695,6 +698,10 @@ fun HomeScreen(
             if (state.overlay == Overlay.None && state.region == FocusRegion.TopBar && chipGone(state.topBar.last)) focusHome()
         }
     }
+    // TV controls turned off from the phone take the button from under the focus.
+    WhenTurnedOff(tvControlsShown.value) {
+        if (state.overlay == Overlay.None && state.region == FocusRegion.TopBar && chipGone(state.topBar.last)) focusHome()
+    }
     // What is listed when the panel opens, and whatever arrives while it is open, has been seen.
     val panelOpen = overlay == Overlay.Notifications || overlay is Overlay.NotificationDetail
     LaunchedEffect(panelOpen) {
@@ -783,7 +790,7 @@ fun HomeScreen(
 
         Column(Modifier.fillMaxSize()) {
             TopBar(
-                showTvControls = power.hasTvControls,
+                showTvControls = tvControlsShown.value,
                 showGuide = !snapshot.kids && (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
                 nowPlaying = nowPlaying,
                 notifications = notices,
@@ -1673,6 +1680,7 @@ private fun SheetContent(
                     onSection = { open(Overlay.SettingsPage(it)) },
                     ui = uiPrefs,
                     onStartWith = { open(Overlay.StartWith) },
+                    hasTvControls = power.hasTvControls,
                     theme = theme,
                     sounds = sounds,
                     lite = lite,
@@ -2208,4 +2216,10 @@ private fun StageSlot(
         onBandFocused = onBandFocused,
         onStart = onStart,
     )
+}
+
+/** Runs [then] each time [shown] turns false. Kept out of [HomeScreen], which is near the dex register limit. */
+@Composable
+private fun WhenTurnedOff(shown: Boolean, then: suspend () -> Unit) {
+    LaunchedEffect(shown) { if (!shown) then() }
 }
