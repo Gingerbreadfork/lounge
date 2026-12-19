@@ -171,7 +171,7 @@
     <string name="sheets_section_look">Tampilan</string>
     <string name="sheets_section_look_about">Tema, latar belakang, ukuran, jam, dan screensaver</string>
     <string name="sheets_section_remote">Remote dan suara</string>
-    <string name="sheets_section_remote_about">Menahan OK, suara Lounge, penyambungan, dan baterai</string>
+    <string name="sheets_section_remote_about">Menahan OK, tombol remote, penyambungan, dan suara Lounge</string>
     <string name="sheets_section_access_about">Yang boleh dilihat dan dilakukan Lounge di TV ini</string>
     <string name="sheets_section_this_tv_about">Bahasa, jaringan, suara, dan setelan TV</string>
     <string name="sheets_section_lounge">Tentang dan update</string>

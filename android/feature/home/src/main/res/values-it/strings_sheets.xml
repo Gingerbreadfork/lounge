@@ -191,7 +191,7 @@
     <string name="sheets_section_look">Aspetto</string>
     <string name="sheets_section_look_about">Tema, sfondo, dimensioni, l\'orologio e il salvaschermo</string>
     <string name="sheets_section_remote">Telecomando e suoni</string>
-    <string name="sheets_section_remote_about">Tenere premuto OK, i suoni di Lounge, associazione e batterie</string>
+    <string name="sheets_section_remote_about">Tenere premuto OK, i tasti del telecomando, associazione e i suoni di Lounge</string>
     <string name="sheets_section_access_about">Cosa può vedere e fare Lounge su questa TV</string>
     <string name="sheets_section_this_tv_about">Lingua, rete, audio e le impostazioni della TV</string>
     <string name="sheets_section_lounge">Informazioni e aggiornamenti</string>

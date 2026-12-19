@@ -181,7 +181,7 @@
     <string name="sheets_section_look">Aussehen</string>
     <string name="sheets_section_look_about">Design, Hintergrund, Größen, die Uhr und der Bildschirmschoner</string>
     <string name="sheets_section_remote">Fernbedienung und Töne</string>
-    <string name="sheets_section_remote_about">OK gedrückt halten, die Töne von Lounge, Koppeln und Akkustände</string>
+    <string name="sheets_section_remote_about">OK gedrückt halten, Fernbedienungstasten, Koppeln und die Töne von Lounge</string>
     <string name="sheets_section_access_about">Was Lounge auf diesem Fernseher sehen und tun darf</string>
     <string name="sheets_section_this_tv_about">Sprache, Netzwerk, Ton und die Einstellungen des Fernsehers</string>
     <string name="sheets_section_lounge">Info und Updates</string>

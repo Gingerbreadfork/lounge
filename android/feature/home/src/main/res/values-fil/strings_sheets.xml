@@ -181,7 +181,7 @@
     <string name="sheets_section_look">Itsura</string>
     <string name="sheets_section_look_about">Tema, background, mga laki, ang orasan at ang screensaver</string>
     <string name="sheets_section_remote">Remote at mga tunog</string>
-    <string name="sheets_section_remote_about">Pagpindot nang matagal ng OK, sariling tunog ng Lounge, pagpapares at mga baterya</string>
+    <string name="sheets_section_remote_about">Pagpindot nang matagal ng OK, mga button ng remote, pagpapares at sariling tunog ng Lounge</string>
     <string name="sheets_section_access_about">Ang puwedeng makita at gawin ng Lounge sa TV na ito</string>
     <string name="sheets_section_this_tv_about">Wika, network, tunog at ang sariling mga setting ng TV</string>
     <string name="sheets_section_lounge">Tungkol dito at mga update</string>

@@ -186,7 +186,7 @@
     <string name="sheets_section_look">Megjelenés</string>
     <string name="sheets_section_look_about">Téma, háttér, méretek, óra és képernyővédő</string>
     <string name="sheets_section_remote">Távirányító és hangok</string>
-    <string name="sheets_section_remote_about">Az OK lenyomva tartása, a Lounge hangjai, párosítás és elemek</string>
+    <string name="sheets_section_remote_about">Az OK lenyomva tartása, távirányító-gombok, párosítás és a Lounge hangjai</string>
     <string name="sheets_section_access_about">Mit láthat és tehet a Lounge ezen a tévén</string>
     <string name="sheets_section_this_tv_about">Nyelv, hálózat, hang és a tévé saját beállításai</string>
     <string name="sheets_section_lounge">Névjegy és frissítések</string>

@@ -201,7 +201,7 @@
     <string name="sheets_section_look">Vzhled</string>
     <string name="sheets_section_look_about">Motiv, pozadí, velikosti, hodiny a spořič obrazovky</string>
     <string name="sheets_section_remote">Ovladač a zvuky</string>
-    <string name="sheets_section_remote_about">Podržení OK, vlastní zvuky aplikace Lounge, párování a baterie</string>
+    <string name="sheets_section_remote_about">Podržení OK, tlačítka ovladače, párování a vlastní zvuky aplikace Lounge</string>
     <string name="sheets_section_access_about">Co smí Lounge na této televizi vidět a dělat</string>
     <string name="sheets_section_this_tv_about">Jazyk, síť, zvuk a vlastní nastavení televize</string>
     <string name="sheets_section_lounge">O aplikaci a aktualizace</string>

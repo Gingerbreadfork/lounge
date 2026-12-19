@@ -681,6 +681,14 @@ fun QuickSettingsSheet(
                     onClick = onGroups,
                     focusRequester = focusFor(Overlay.AppGroups()),
                 )
+                SheetRow(
+                    icon = LoungeIcons.Guide,
+                    title = stringResource(R.string.sheets_channels_title),
+                    subtitle = stringResource(R.string.sheets_channels_subtitle),
+                    value = if (enabledChannels == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, enabledChannels, enabledChannels),
+                    onClick = onChannels,
+                    focusRequester = focusFor(Overlay.Channels),
+                )
                 val steps = listOf(0, 5, 10, 15)
                 val at = steps.indexOf(recentApps).let { if (it < 0) 1 else it }
                 SheetRow(
@@ -731,14 +739,6 @@ fun QuickSettingsSheet(
                     accent = if (showMobileApps) colors.signal else colors.dust,
                     onClick = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
                     onCycle = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Guide,
-                    title = stringResource(R.string.sheets_channels_title),
-                    subtitle = stringResource(R.string.sheets_channels_subtitle),
-                    value = if (enabledChannels == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, enabledChannels, enabledChannels),
-                    onClick = onChannels,
-                    focusRequester = focusFor(Overlay.Channels),
                 )
                 SheetRow(
                     icon = LoungeIcons.Power,
@@ -881,16 +881,6 @@ fun QuickSettingsSheet(
                     onCycle = { save { setHoldHints(!ui.holdHints) } },
                 )
                 RemoteButtonsRow(ui.remoteButtons.size, focusFor(Overlay.RemoteButtons))
-                SheetRow(
-                    icon = LoungeIcons.Volume,
-                    title = stringResource(R.string.sheets_sounds_title),
-                    subtitle = stringResource(R.string.sheets_sounds_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (sounds) on else off,
-                    accent = if (sounds) colors.signal else colors.dust,
-                    onClick = { sounds0?.tick(); onSetSounds(!sounds) },
-                    onCycle = { sounds0?.tick(); onSetSounds(!sounds) },
-                )
                 accessories?.let { screen ->
                     SheetRow(
                         icon = LoungeIcons.Bluetooth,
@@ -920,6 +910,16 @@ fun QuickSettingsSheet(
                         },
                     )
                 }
+                SheetRow(
+                    icon = LoungeIcons.Volume,
+                    title = stringResource(R.string.sheets_sounds_title),
+                    subtitle = stringResource(R.string.sheets_sounds_subtitle),
+                    subtitleLines = WHOLE,
+                    value = if (sounds) on else off,
+                    accent = if (sounds) colors.signal else colors.dust,
+                    onClick = { sounds0?.tick(); onSetSounds(!sounds) },
+                    onCycle = { sounds0?.tick(); onSetSounds(!sounds) },
+                )
             }
             SettingsSection.Access -> {
                 Access.entries.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }

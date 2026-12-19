@@ -191,7 +191,7 @@
     <string name="sheets_section_look">Aspect</string>
     <string name="sheets_section_look_about">Temă, fundal, dimensiuni, ceasul și economizorul de ecran</string>
     <string name="sheets_section_remote">Telecomandă și sunete</string>
-    <string name="sheets_section_remote_about">Apăsarea lungă pe OK, sunetele aplicației Lounge, asocierea și bateriile</string>
+    <string name="sheets_section_remote_about">Apăsarea lungă pe OK, butoanele telecomenzii, asocierea și sunetele aplicației Lounge</string>
     <string name="sheets_section_access_about">Ce poate vedea și face Lounge pe acest televizor</string>
     <string name="sheets_section_this_tv_about">Limbă, rețea, sunet și setările televizorului</string>
     <string name="sheets_section_lounge">Despre și actualizări</string>

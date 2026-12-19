@@ -201,7 +201,7 @@
     <string name="sheets_section_look">Wygląd</string>
     <string name="sheets_section_look_about">Motyw, tło, rozmiary, zegar i wygaszacz ekranu</string>
     <string name="sheets_section_remote">Pilot i dźwięki</string>
-    <string name="sheets_section_remote_about">Przytrzymanie OK, dźwięki Lounge, parowanie i baterie</string>
+    <string name="sheets_section_remote_about">Przytrzymanie OK, przyciski pilota, parowanie i dźwięki Lounge</string>
     <string name="sheets_section_access_about">Co Lounge może widzieć i robić na tym telewizorze</string>
     <string name="sheets_section_this_tv_about">Język, sieć, dźwięk i ustawienia telewizora</string>
     <string name="sheets_section_lounge">Informacje i aktualizacje</string>

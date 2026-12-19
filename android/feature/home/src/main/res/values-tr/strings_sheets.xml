@@ -186,7 +186,7 @@
     <string name="sheets_section_look">Görünüm</string>
     <string name="sheets_section_look_about">Tema, arka plan, boyutlar, saat ve ekran koruyucu</string>
     <string name="sheets_section_remote">Kumanda ve sesler</string>
-    <string name="sheets_section_remote_about">OK tuşunu basılı tutma, Lounge\'un kendi sesleri, eşleme ve piller</string>
+    <string name="sheets_section_remote_about">OK tuşunu basılı tutma, kumanda tuşları, eşleme ve Lounge\'un kendi sesleri</string>
     <string name="sheets_section_access_about">Lounge\'un bu TV\'de neleri görüp yapabileceği</string>
     <string name="sheets_section_this_tv_about">Dil, ağ, ses ve TV\'nin kendi ayarları</string>
     <string name="sheets_section_lounge">Hakkında ve güncellemeler</string>

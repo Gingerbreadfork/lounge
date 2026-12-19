@@ -181,7 +181,7 @@
     <string name="sheets_section_look">Uiterlijk</string>
     <string name="sheets_section_look_about">Thema, achtergrond, groottes, de klok en de screensaver</string>
     <string name="sheets_section_remote">Afstandsbediening en geluiden</string>
-    <string name="sheets_section_remote_about">OK ingedrukt houden, de geluiden van Lounge, koppelen en batterijen</string>
+    <string name="sheets_section_remote_about">OK ingedrukt houden, knoppen op de afstandsbediening, koppelen en de geluiden van Lounge</string>
     <string name="sheets_section_access_about">Wat Lounge op deze tv mag zien en doen</string>
     <string name="sheets_section_this_tv_about">Taal, netwerk, geluid en de eigen instellingen van de tv</string>
     <string name="sheets_section_lounge">Over en updates</string>

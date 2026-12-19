@@ -244,7 +244,7 @@
     <string name="sheets_section_look_about">Theme, background, sizes, the clock and the screensaver</string>
     <!-- A page of Settings: the remote control and the sounds Lounge makes. -->
     <string name="sheets_section_remote">Remote and sounds</string>
-    <string name="sheets_section_remote_about">Holding OK, Lounge\'s own sounds, pairing and batteries</string>
+    <string name="sheets_section_remote_about">Holding OK, remote buttons, pairing and Lounge\'s own sounds</string>
     <string name="sheets_section_access_about">What Lounge may see and do on this TV</string>
     <string name="sheets_section_this_tv_about">Language, network, sound and the TV\'s own settings</string>
     <!-- A page of Settings: Lounge itself, its new versions and who makes it. -->

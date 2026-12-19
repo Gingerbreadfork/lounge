@@ -96,10 +96,16 @@ class SettingsPagesTest {
 
     private fun shows(vararg titles: String) = titles.forEach { rule.onNode(hasText(it)).assertExists() }
 
+    /** The rows with these titles are all there, one under the other in this order. */
+    private fun showsInOrder(vararg titles: String) {
+        val tops = titles.map { rule.onNode(hasText(it)).fetchSemanticsNode().positionInRoot.y }
+        assertEquals(titles.toList(), titles.zip(tops).sortedBy { it.second }.map { it.first })
+    }
+
     @Test
     fun settingsOpensOnAShortListOfPages() {
         show(null)
-        shows("Home screen", "Look", "Remote and sounds", "Plugins", "Notifications", "Phone companion", "Access", "This TV", "About and updates")
+        showsInOrder("Home screen", "Kids mode", "Look", "Remote and sounds", "Plugins", "Notifications", "Phone companion", "Ask AI", "Access", "This TV", "About and updates", "What's new")
         // Each page says what is in it, and none of a page's rows is on the list.
         shows("Theme, background, sizes, the clock and the screensaver")
         rule.onNode(hasText("Theme")).assertDoesNotExist()
@@ -111,26 +117,26 @@ class SettingsPagesTest {
     @Test
     fun eachPageHoldsItsOwnRows() {
         show(SettingsSection.Home)
-        shows("Rows", "App groups", "Your apps", "The Stage", "Apps only", "Phone apps in All apps", "Channels from apps", "When the TV starts")
+        showsInOrder("Rows", "App groups", "Channels from apps", "Your apps", "The Stage", "Apps only", "Phone apps in All apps", "When the TV starts")
         rule.onNode(hasText("Theme")).assertDoesNotExist()
     }
 
     @Test
     fun theLookPageHoldsTheSizesTheClockAndTheScreensaver() {
         show(SettingsSection.Look)
-        shows("Theme", "Background", "Text size", "Tile size", "Clock", "Screensaver", "Lite mode", "Reduce motion")
+        showsInOrder("Theme", "Background", "Text size", "Tile size", "Clock", "Holiday logos", "Screensaver", "Lite mode", "Reduce motion")
     }
 
     @Test
     fun theRemotePageHoldsTheHoldTimeItsHintAndTheSounds() {
         show(SettingsSection.Remote)
-        shows("Hold time for OK", "Hold OK hint", "Sounds")
+        showsInOrder("Hold time for OK", "Hold OK hint", "Remote buttons", "Sounds")
     }
 
     @Test
     fun theAboutPageHoldsLoungeItself() {
         show(SettingsSection.Lounge)
-        shows("Updates", "About Lounge", "Support Lounge", "Run the setup steps again", "Diagnostics", "Restart Lounge", "Remove Lounge")
+        showsInOrder("Updates", "About Lounge", "Support Lounge", "Run the setup steps again", "Diagnostics", "Restart Lounge", "Remove Lounge")
     }
 
     @Test
