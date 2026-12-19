@@ -4,8 +4,12 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
+import coil3.request.ImageResult
 import coil3.request.allowHardware
-import coil3.request.crossfade
+import coil3.request.transitionFactory
+import coil3.transition.CrossfadeTransition
+import coil3.transition.Transition
+import coil3.transition.TransitionTarget
 import dagger.hilt.android.HiltAndroidApp
 import tv.lounge.core.Core
 import tv.lounge.core.CoreClient
@@ -15,6 +19,7 @@ import tv.lounge.core.setStorageAside
 import tv.lounge.design.GlowMasks
 import tv.lounge.design.LoungeFonts
 import tv.lounge.design.LoungeThemeVariant
+import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
 import kotlinx.coroutines.flow.conflate
@@ -29,6 +34,7 @@ import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.PanelSize
 import tv.lounge.platform.Prefs
 import tv.lounge.platform.StartGuard
+import tv.lounge.feature.home.visualsFor
 
 @HiltAndroidApp
 @OptIn(kotlinx.coroutines.FlowPreview::class)
@@ -47,6 +53,9 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     }
     /** The theme as last saved, once the preferences have been read. */
     @Volatile private var theme: Prefs.Theme? = null
+    private val tier: DeviceTier by lazy { DeviceTierDetector.detect(this) }
+    /** The visuals as the preferences last chose them, null until they are read. What the pictures do follows them. */
+    @Volatile private var visuals: LoungeVisuals? = null
     private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
     /** This build as Android installed it, or null if it would not say. */
     private val installed by lazy { runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull() }
@@ -136,6 +145,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 .onFailure { android.util.Log.w("Lounge", "startup: preferences unreadable", it) }
                 .getOrNull()
                 ?.also { tv.lounge.design.Language.choose(it.language) }
+            visuals = visualsFor(tier, startPrefs?.liteMode)
         }, "lounge-prefs").start()
         Thread({
             runCatching {
@@ -272,6 +282,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 tv.lounge.design.Language.choose(it.language)
                 theme = it.theme
+                visuals = visualsFor(tier, it.liteMode)
             }
         }
         // A held start looks for a release on the updater's first pass: a newer build is the likeliest way out.
@@ -355,7 +366,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         return CoreConfig(
             dataDir = filesDir.absolutePath,
             cacheDir = cacheDir.absolutePath,
-            tier = DeviceTierDetector.detect(this),
+            tier = tier,
             utcOffsetMinutes = utcOffsetMinutes(),
             hasTvControls = power.hasTvControls,
             deviceName = android.os.Build.MODEL,
@@ -381,7 +392,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     override fun newImageLoader(context: coil3.PlatformContext): ImageLoader {
         // Files on disk are already pre-scaled; the cache only needs what is on screen plus the row
         // being prefetched. Hardware bitmaps live in graphics memory, not the Java heap.
-        val budgetBytes = when (DeviceTierDetector.detect(this)) {
+        val budgetBytes = when (tier) {
             DeviceTier.A -> 40L
             DeviceTier.B -> 28L
             DeviceTier.C -> 14L
@@ -391,7 +402,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             .memoryCache { MemoryCache.Builder().maxSizeBytes(budgetBytes).build() }
             .diskCache(null)
             .allowHardware(true)
-            .crossfade(180)
+            .transitionFactory(PictureFade { (visuals ?: visualsFor(tier, null)).pictureFadeIn })
             .build()
+    }
+
+    /** Fades a picture in as it arrives, unless [fadeIn] says it shows at once. Asked at each picture, so a change applies to the next. */
+    private class PictureFade(private val fadeIn: () -> Boolean) : Transition.Factory {
+        private val fade = CrossfadeTransition.Factory(180)
+
+        override fun create(target: TransitionTarget, result: ImageResult): Transition =
+            if (fadeIn()) fade.create(target, result) else Transition.Factory.NONE.create(target, result)
     }
 }

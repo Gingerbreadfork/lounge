@@ -609,7 +609,8 @@ internal fun spotlightDescription(resources: Resources, sp: StageSpotlight, pinn
 
 /**
  * The Stage change (DESIGN.md §6.3): the outgoing artwork slides 12 px and fades while the incoming
- * one rises from 92 % and fades in. Alpha is applied per draw, with no offscreen layer.
+ * one rises from 92 % and fades in, or cuts where the visuals say so. Alpha is applied per draw,
+ * with no offscreen layer.
  */
 @Composable
 private fun StageArtworkCrossfade(spotlight: StageSpotlight?, index: Int, modifier: Modifier) {
@@ -627,6 +628,7 @@ private fun StageArtworkCrossfade(spotlight: StageSpotlight?, index: Int, modifi
         fromScale = 0.92f,
         outFraction = 1f,
         modulateAlpha = true,
+        cut = !LoungeTheme.visuals.stageCrossfade,
         keyOf = { it?.id },
     ) { sp ->
         if (sp != null) StageArtwork(sp, Modifier.fillMaxSize())

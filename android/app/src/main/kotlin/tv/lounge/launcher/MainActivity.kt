@@ -57,8 +57,8 @@ import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.colors
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.design.toArgbInt
-import tv.lounge.core.DeviceTier
 import tv.lounge.feature.home.HomeScreen
+import tv.lounge.feature.home.visualsFor
 import tv.lounge.feature.home.OtherHome
 import tv.lounge.feature.home.RecoveryReason
 import tv.lounge.feature.home.RecoveryScreen
@@ -572,13 +572,4 @@ class MainActivity : ComponentActivity() {
             android.util.Log.w("Lounge", "collecting $what failed", t)
         }
     }
-}
-
-/** The visuals for this TV's tier, with Lite mode as the person set it or left to the TV. */
-internal fun visualsFor(tier: DeviceTier, liteMode: Boolean?): LoungeVisuals = when {
-    liteMode == true -> LoungeVisuals.Lite
-    liteMode == false -> if (tier == DeviceTier.A) LoungeVisuals.TierA else LoungeVisuals.TierB
-    tier == DeviceTier.A -> LoungeVisuals.TierA
-    tier == DeviceTier.B -> LoungeVisuals.TierB
-    else -> LoungeVisuals.Lite
 }

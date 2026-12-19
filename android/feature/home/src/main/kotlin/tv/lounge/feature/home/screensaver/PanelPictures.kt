@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.lounge.platform.PanelSize
 
-private const val FADE_MS = 2_400L
 /** The push-in over a slide: 6 %, as the Compose screensaver does it. */
 private const val PUSH_IN = 0.06f
 
@@ -51,10 +50,11 @@ fun PanelPictures(
     panel: PanelSize,
     window: PanelSize,
     stepMs: Long,
-    reducedMotion: Boolean,
+    pushIn: Boolean,
+    fadeMs: Int,
     modifier: Modifier = Modifier,
 ) {
-    val renderer = remember(panel) { PictureRenderer(panel, window, stepMs, reducedMotion) }
+    val renderer = remember(panel) { PictureRenderer(panel, window, stepMs, pushIn, fadeMs.toLong()) }
     AndroidView(
         factory = { context: Context ->
             SurfaceView(context).apply {
@@ -79,7 +79,13 @@ private class Hung(val slide: AmbientSlide, val bitmap: Bitmap, val shownAt: Lon
  * Draws on one thread of its own: decodes arrive on it, the surface comes and goes on it, and
  * every frame is drawn on it, so nothing is shared.
  */
-private class PictureRenderer(private val panel: PanelSize, window: PanelSize, private val stepMs: Long, private val reducedMotion: Boolean) : SurfaceHolder.Callback {
+private class PictureRenderer(
+    private val panel: PanelSize,
+    window: PanelSize,
+    private val stepMs: Long,
+    private val pushIn: Boolean,
+    private val fadeMs: Long,
+) : SurfaceHolder.Callback {
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "lounge-pictures") }
     private val dispatcher = thread.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -106,6 +112,7 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
                 previous?.bitmap?.recycle()
                 previous = current?.also { fadeStart = now() }
                 current = null
+                if (!pushIn) keepDrawing()
                 return@launch
             }
             if (current?.slide?.art == slide.art) return@launch
@@ -121,6 +128,8 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
             current = Hung(slide, bitmap, now(), ox, oy)
             fadeStart = now()
             draw()
+            // A still picture leaves no loop running, so the fade needs one.
+            if (!pushIn) keepDrawing()
         }
     }
 
@@ -152,12 +161,19 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
 
     override fun surfaceCreated(h: SurfaceHolder) {
         holder = h
-        scope.launch {
-            loop?.cancel()
-            loop = launch {
-                while (true) {
-                    draw()
-                    delay(if (fading()) 16L else stepMs)
+        scope.launch { keepDrawing() }
+    }
+
+    /** Draws a frame each step of the push-in and every frame of a fade, and stops where neither moves. */
+    private fun keepDrawing() {
+        loop?.cancel()
+        loop = scope.launch {
+            while (true) {
+                draw()
+                when {
+                    fading() -> delay(16L)
+                    pushIn -> delay(stepMs)
+                    else -> break
                 }
             }
         }
@@ -179,7 +195,7 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
 
     private fun now() = System.currentTimeMillis()
 
-    private fun fading() = previous != null && !reducedMotion && now() - fadeStart < FADE_MS
+    private fun fading() = previous != null && now() - fadeStart < fadeMs
 
     private fun draw() {
         drawing.lock()
@@ -199,7 +215,7 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
         } ?: return
         try {
             canvas.drawColor(Color.BLACK)
-            val t = if (reducedMotion) 1f else ((now() - fadeStart).toFloat() / FADE_MS).coerceIn(0f, 1f)
+            val t = if (fadeMs == 0L) 1f else ((now() - fadeStart).toFloat() / fadeMs).coerceIn(0f, 1f)
             val old = previous
             if (old != null && t < 1f) {
                 drawHung(canvas, old, 1f)
@@ -221,7 +237,7 @@ private class PictureRenderer(private val panel: PanelSize, window: PanelSize, p
         val pw = panel.width.toFloat()
         val ph = panel.height.toFloat()
         // The push-in moves in steps too small to see, and holds between them.
-        val elapsed = if (reducedMotion) 0L else (now() - hung.shownAt) / stepMs * stepMs
+        val elapsed = if (!pushIn) 0L else (now() - hung.shownAt) / stepMs * stepMs
         val scale = 1f + PUSH_IN * (elapsed.toFloat() / SLIDE_MS).coerceIn(0f, 1f)
         val dx = drift.x * k
         val dy = drift.y * k

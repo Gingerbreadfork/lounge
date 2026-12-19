@@ -52,11 +52,30 @@ data class LoungeVisuals(
     val tierA: Boolean = false,
     /** Whether the Now Playing bars move. Each step costs the TV a frame, which a slow one feels. */
     val movingBars: Boolean = true,
+    /** Whether every row of the home is built ahead in idle time, or only the rows beside those on screen. */
+    val everyRowAhead: Boolean = true,
+    /** Whether a picture fades in as it arrives, or shows at once. */
+    val pictureFadeIn: Boolean = true,
+    /** Whether the Stage's picture crossfades to the next selection, or cuts. */
+    val stageCrossfade: Boolean = true,
+    /** Whether the screensaver's pictures push in and crossfade slowly, or hold still and give way in a short fade. */
+    val screensaverMotion: Boolean = true,
 ) {
     companion object {
         val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, tierA = true)
         val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true)
-        val Lite = LoungeVisuals(spill = false, glowAlpha = 0.24f, parallax = false, shaderWallpaper = false, previews = false, movingBars = false)
+        val Lite = LoungeVisuals(
+            spill = false,
+            glowAlpha = 0.24f,
+            parallax = false,
+            shaderWallpaper = false,
+            previews = false,
+            movingBars = false,
+            everyRowAhead = false,
+            pictureFadeIn = false,
+            stageCrossfade = false,
+            screensaverMotion = false,
+        )
     }
 }
 

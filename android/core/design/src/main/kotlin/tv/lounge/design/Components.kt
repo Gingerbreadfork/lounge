@@ -285,6 +285,8 @@ fun <T> Swap(
     keepSlots: Boolean = false,
     /** Draw each slot's alpha straight into its content, without an offscreen layer. */
     modulateAlpha: Boolean = false,
+    /** Show the new content at once, as under reduced motion. */
+    cut: Boolean = false,
     keyOf: (T) -> Any? = { it },
     content: @Composable (T) -> Unit,
 ) {
@@ -344,7 +346,7 @@ fun <T> Swap(
         // The looks changed under a clock that may not move (reduced motion lands on the same end).
         book.stamp.intValue++
         if (end > 0f) {
-            if (motion.reducedMotion) {
+            if (motion.reducedMotion || cut) {
                 book.clock.floatValue = end
             } else {
                 book.clock.floatValue = 0f

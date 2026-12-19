@@ -237,7 +237,7 @@ fun HomeScreen(
     // Rows off screen are built in idle time and every row is kept once built, so neither the
     // proscenium nor a move between rows composes a row in the middle of a frame.
     val rowIdsNow = rememberUpdatedState(remember(snapshot.rows) { snapshot.rows.map { it.id } })
-    val rowsAhead = remember { EveryRowPrefetch { rowIdsNow.value } }
+    val rowsAhead = rememberRowsAhead { rowIdsNow.value }
     val listState = rememberLazyListState(prefetchStrategy = rowsAhead)
     // Rows asked for while the window was hidden are never built, so once a frame has been drawn
     // in front they are asked for again.

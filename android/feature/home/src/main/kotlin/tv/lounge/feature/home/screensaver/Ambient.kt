@@ -106,6 +106,10 @@ internal const val MIX_SCENE_MS = 4 * 60_000L
 /** Minutes the clock spends on one side of the screen before it crosses to the other. */
 internal const val SIDE_MINUTES = 10
 private const val LAST_PICTURE = "pictures:last"
+/** How long one picture takes to give way to the next. */
+internal const val SAVER_FADE_MS = 2_400
+/** The same where the screensaver holds still, so the TV draws few frames of it. */
+internal const val SAVER_SHORT_FADE_MS = 400
 
 /**
  * One picture for the screensaver and the two lines under the clock that say what it is. A
@@ -275,6 +279,12 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     }
 
     val stepMs = if (visuals.tierA) 250L else 500L
+    val pushIn = visuals.screensaverMotion && !motion.reducedMotion
+    val fadeMs = when {
+        motion.reducedMotion -> 0
+        visuals.screensaverMotion -> SAVER_FADE_MS
+        else -> SAVER_SHORT_FADE_MS
+    }
     // A panel with more pixels than the TV draws its apps at gets the pictures on a surface of
     // its own size; the captions stay in Compose over it. With no picture to show, the glow below
     // is drawn instead.
@@ -291,7 +301,8 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
                 panel = panel,
                 window = window,
                 stepMs = stepMs,
-                reducedMotion = motion.reducedMotion,
+                pushIn = pushIn,
+                fadeMs = fadeMs,
                 modifier = Modifier.fillMaxSize(),
             )
             AmbientCaption(room, slide?.title, slide?.category)
@@ -300,13 +311,13 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxSize().offset { drift }) {
-            Crossfade(targetState = slide, animationSpec = tween(if (motion.reducedMotion) 0 else 2_400, easing = FastOutSlowInEasing), label = "ambient") { s ->
+            Crossfade(targetState = slide, animationSpec = tween(fadeMs, easing = FastOutSlowInEasing), label = "ambient") { s ->
                 if (s != null) {
                     // 6 % over the slide, in steps too small to see; nothing re-renders between steps.
                     val scale = remember(s.art) { mutableFloatStateOf(1f) }
                     val origin = remember(s.art) { if (count % 2 == 0) TransformOrigin(0.35f, 0.4f) else TransformOrigin(0.65f, 0.55f) }
                     LaunchedEffect(s.art) {
-                        if (motion.reducedMotion) return@LaunchedEffect
+                        if (!pushIn) return@LaunchedEffect
                         val started = System.currentTimeMillis()
                         while (true) {
                             delay(stepMs)

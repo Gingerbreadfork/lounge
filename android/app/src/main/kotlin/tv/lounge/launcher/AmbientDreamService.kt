@@ -27,6 +27,7 @@ import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.feature.home.screensaver.Screensaver
+import tv.lounge.feature.home.visualsFor
 import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.Prefs
 

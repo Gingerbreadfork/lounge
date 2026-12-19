@@ -61,16 +61,23 @@ fun pivotSpec(pivotPx: Float): BringIntoViewSpec {
 }
 
 /**
- * Builds every row that is off screen in idle time, nearest the viewport first and one at a time,
+ * Builds rows that are off screen in idle time, nearest the viewport first and one at a time,
  * since requests made together are not run in the order they were made. Together with
- * [keptOnceMeasured] the whole home is built soon after it opens, so a move between rows builds
- * nothing. A change in [rows] starts over, which costs nothing for a row already built.
+ * [keptOnceMeasured] a built row stays built, so a move between rows builds nothing. Where
+ * [everyRow] is true the whole home is built soon after it opens and a change in [rows] starts
+ * over, which costs nothing for a row already built. Otherwise only the rows beside those on
+ * screen are built, following the screen as it moves.
  */
 @OptIn(ExperimentalFoundationApi::class)
-class EveryRowPrefetch(private val rows: () -> List<String>) : LazyListPrefetchStrategy {
+class RowsAhead(private val rows: () -> List<String>, private val everyRow: () -> Boolean) : LazyListPrefetchStrategy {
     private var asked: List<String> = emptyList()
+    private var askedEveryRow = true
+    private var askedFirst = -1
+    private var askedLast = -1
     /** The rows still to ask for, nearest first. */
     private val waiting = ArrayDeque<Int>()
+    /** Rows built since [rows] last changed, so following the screen asks for none twice. */
+    private val built = HashSet<Int>()
     private var building: LazyLayoutPrefetchState.PrefetchHandle? = null
     private var buildingIndex = -1
     private var buildingSince = 0L
@@ -93,17 +100,24 @@ class EveryRowPrefetch(private val rows: () -> List<String>) : LazyListPrefetchS
         if (visible.isEmpty()) return
         // Read unobserved: the list is measured again whenever its rows change anyway.
         val ids = Snapshot.withoutReadObservation { rows() }
-        if (ids != asked) {
+        val all = Snapshot.withoutReadObservation { everyRow() }
+        val first = visible.first().index
+        val last = visible.last().index
+        val changed = ids != asked || all != askedEveryRow
+        if (changed || (!all && (first != askedFirst || last != askedLast))) {
+            if (changed) built.clear()
             asked = ids
-            building?.cancel()
-            building = null
-            waiting.clear()
-            var below = visible.last().index + 1
-            var above = visible.first().index - 1
-            while (below < layoutInfo.totalItemsCount || above >= 0) {
-                if (below < layoutInfo.totalItemsCount) waiting += below++
-                if (above >= 0) waiting += above--
+            askedEveryRow = all
+            askedFirst = first
+            askedLast = last
+            val wanted = if (all) rowsToBuild(first, last, layoutInfo.totalItemsCount) else rowsToBuild(first, last, layoutInfo.totalItemsCount, NEAR_BELOW, NEAR_ABOVE)
+            if (changed || buildingIndex !in wanted) {
+                building?.cancel()
+                building = null
+                buildingIndex = -1
             }
+            waiting.clear()
+            wanted.filterTo(waiting) { it !in built && it != buildingIndex }
         }
         keepBuilding()
     }
@@ -120,6 +134,7 @@ class EveryRowPrefetch(private val rows: () -> List<String>) : LazyListPrefetchS
         buildingSince = now
         building = schedulePrefetch(index) {
             if (this.index == buildingIndex) {
+                built += buildingIndex
                 building = null
                 keepBuilding()
             }
@@ -128,10 +143,37 @@ class EveryRowPrefetch(private val rows: () -> List<String>) : LazyListPrefetchS
 
     override fun NestedPrefetchScope.onNestedPrefetch(firstVisibleItemIndex: Int) = Unit
 
-    private companion object {
+    internal companion object {
         /** How long a request may lie before it is asked for again. */
         const val STALLED_MS = 2_000L
+        /** Where not every row is built: how many rows below and above those on screen are. */
+        const val NEAR_BELOW = 2
+        const val NEAR_ABOVE = 1
     }
+}
+
+/**
+ * The rows to build ahead around those on screen, [firstVisible] to [lastVisible] of [total], at
+ * most [below] under and [above] over them, alternating from the nearest out.
+ */
+internal fun rowsToBuild(firstVisible: Int, lastVisible: Int, total: Int, below: Int = Int.MAX_VALUE, above: Int = Int.MAX_VALUE): List<Int> {
+    val out = ArrayList<Int>()
+    val lowest = if (below >= total) total else minOf(total, lastVisible + 1 + below)
+    val highest = if (above >= total) 0 else maxOf(0, firstVisible - above)
+    var down = lastVisible + 1
+    var up = firstVisible - 1
+    while (down < lowest || up >= highest) {
+        if (down < lowest) out += down++
+        if (up >= highest) out += up--
+    }
+    return out
+}
+
+/** The home's row builder, building every row or only the near ones as the visuals say. */
+@Composable
+fun rememberRowsAhead(rows: () -> List<String>): RowsAhead {
+    val everyRow = rememberUpdatedState(LoungeTheme.visuals.everyRowAhead)
+    return remember { RowsAhead(rows) { everyRow.value } }
 }
 
 private val selectKeys = setOf(Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.ButtonA)
