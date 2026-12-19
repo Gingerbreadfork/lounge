@@ -1,0 +1,252 @@
+//! What the Jellyfin and Emby plugins share. Both servers still speak the API of the one they
+//! grew from, so the requests, the answers and the sign-in differ only in a few names.
+
+use lounge_plugin_sdk::{self as sdk, host, HttpRequest, HttpResponse};
+
+mod items;
+mod libraries;
+mod search;
+
+pub use items::*;
+pub use libraries::*;
+pub use search::*;
+
+/// The client header. It names this TV by an id of its own, since the server signs out an older
+/// session of the same user and id.
+pub fn auth_header(device_id: &str) -> String {
+    format!("MediaBrowser Client=\"Lounge\", Device=\"Android TV\", DeviceId=\"{device_id}\", Version=\"{}\"", env!("CARGO_PKG_VERSION"))
+}
+
+/// This TV's device id, made the first time from the TV's chance and kept as it is, since the
+/// sign-in was made with it. A Lounge with no chance to give gets one from the clock.
+pub fn device_id() -> String {
+    host::kv_get_string("device_id").unwrap_or_else(|| {
+        let id = match host::random() {
+            Some(bytes) => format!("lounge-{}", bytes[..16].iter().map(|b| format!("{b:02x}")).collect::<String>()),
+            None => format!("lounge-{:x}", host::now_ms()),
+        };
+        host::kv_set("device_id", id.as_bytes());
+        id
+    })
+}
+
+/// Keeps a sign-in for the server and user it was made for.
+pub fn remember(auth: &AuthResponse, owner: &str) {
+    host::kv_set("token", auth.access_token.as_bytes());
+    host::kv_set("user_id", auth.user.id.as_bytes());
+    host::kv_set("session_for", owner.as_bytes());
+}
+
+/// A plugin's session with its server. The plugin says how its server differs and where the
+/// session keeps its parts; the requests, and the reading of their answers, are made here.
+pub trait Api {
+    /// The server's name, as messages give it.
+    const SERVICE: &'static str;
+    /// What comes between the server's address and the path of a request.
+    const ROOT: &'static str;
+    /// The header that carries the client header and the token.
+    const AUTHORIZATION: &'static str;
+
+    fn server(&self) -> &str;
+    fn user(&self) -> &str;
+    fn device(&self) -> &str;
+    fn token(&self) -> &str;
+
+    /// Signs in with a username and the password in the plugin's settings. `refused` is the
+    /// message for a server that turns them down.
+    fn sign_in(server: &str, username: &str, device_id: &str, refused: impl FnOnce() -> String) -> Result<AuthResponse, String> {
+        let password = host::secret("password").unwrap_or_default();
+        let body = serde_json::json!({ "Username": username, "Pw": password }).to_string();
+        let req = HttpRequest {
+            method: "POST".into(),
+            url: format!("{server}{}/Users/AuthenticateByName", Self::ROOT),
+            headers: [("Content-Type".to_string(), "application/json".to_string()), (Self::AUTHORIZATION.to_string(), auth_header(device_id))].into_iter().collect(),
+            body: Some(body),
+            timeout_ms: 0,
+            ..Default::default()
+        };
+        let response = sdk::fetch_from(Self::SERVICE, server, &req)?;
+        match response.status {
+            401 => return Err(refused()),
+            404 => return Err(sdk::wrong_server(Self::SERVICE, server)),
+            _ if !response.ok() => return Err(sdk::answered_error(Self::SERVICE, server, response.status)),
+            _ => {}
+        }
+        serde_json::from_str(&response.body).map_err(|e| {
+            sdk::warn!("unexpected sign-in response: {e}");
+            sdk::wrong_server(Self::SERVICE, server)
+        })
+    }
+
+    /// The user's settings while the server still takes the kept token. When it no longer does,
+    /// the token is forgotten and there is nothing.
+    fn still_signed_in(&self) -> Result<Option<UserConfiguration>, String> {
+        let probe = sdk::fetch_from(Self::SERVICE, self.server(), &self.request(&format!("/Users/{}", self.user())))?;
+        match probe.status {
+            _ if probe.ok() => Ok(Some(serde_json::from_str::<User>(&probe.body).unwrap_or_default().configuration)),
+            // The server no longer takes the token, or no longer has the user. Anything else
+            // is the server having a bad moment, which is no reason to sign in again.
+            401 | 403 | 404 => {
+                host::kv_delete("token");
+                host::kv_delete("user_id");
+                Ok(None)
+            }
+            status => Err(sdk::answered_error(Self::SERVICE, self.server(), status)),
+        }
+    }
+
+    fn request(&self, path: &str) -> HttpRequest {
+        HttpRequest::get(format!("{}{}{}", self.server(), Self::ROOT, path))
+            .header(Self::AUTHORIZATION, &format!("{}, Token=\"{}\"", auth_header(self.device()), self.token()))
+            .header("Accept", "application/json")
+    }
+
+    fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
+        let r = sdk::fetch_from(Self::SERVICE, self.server(), &self.request(path))?;
+        self.read_json(path, r)
+    }
+
+    /// The server's answer to `path`, read as JSON.
+    fn read_json<T: serde::de::DeserializeOwned>(&self, path: &str, r: HttpResponse) -> Result<T, String> {
+        if !r.ok() {
+            sdk::warn!("HTTP {} for {path}", r.status);
+            return Err(sdk::answered_error(Self::SERVICE, self.server(), r.status));
+        }
+        serde_json::from_str(&r.body).map_err(|e| {
+            sdk::warn!("unexpected response for {path}: {e}");
+            sdk::unreadable(Self::SERVICE, self.server())
+        })
+    }
+
+    /// The address of an item's picture. Pictures are asked for as JPEG: a poster kept as PNG is
+    /// many times the bytes and far slower to decode.
+    fn image(&self, item_id: &str, kind: &str, size: &str) -> String {
+        format!("{}{}/Items/{item_id}/Images/{kind}?{size}&quality=90&format=jpg", self.server(), Self::ROOT)
+    }
+
+    /// What the user has started and not finished.
+    fn resume(&self) -> Result<Vec<MediaItem>, String> {
+        let resume: ItemsResponse = self.get_json(&format!(
+            "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb",
+            self.user()
+        ))?;
+        Ok(resume.items)
+    }
+
+    /// The next episode of each show the user watches, leaving out any already started.
+    fn next_up(&self) -> Result<Vec<MediaItem>, String> {
+        let next_up: ItemsResponse = self.get_json(&format!("/Shows/NextUp?UserId={}&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb", self.user()))?;
+        Ok(not_started(next_up.items))
+    }
+
+    /// When the user last finished an episode of each show, from their latest plays.
+    fn finished(&self) -> Result<Finished, String> {
+        let played: ItemsResponse = self.get_json(&format!(
+            "/Users/{}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false",
+            self.user()
+        ))?;
+        Ok(Finished::from_plays(&played.items))
+    }
+
+    /// The user's favourite films and shows, in alphabetical order.
+    fn favourites(&self) -> Result<Vec<MediaItem>, String> {
+        let favourites: ItemsResponse = self.get_json(&format!(
+            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
+            self.user()
+        ))?;
+        Ok(favourites.items)
+    }
+
+    /// The user's libraries that may hold films and shows and that `fits` takes, in the server's
+    /// order, listed with `query` after the path. When the server will not list them, the list
+    /// last read for this server and user stands in, and without one there are none.
+    fn listed_libraries(&self, query: &str, fits: impl Fn(&Library) -> bool) -> Vec<Library> {
+        let owner = format!("{}\n{}", self.server(), self.user());
+        match self.get_json::<LibrariesResponse>(&format!("/Users/{}/Views{query}", self.user())) {
+            Ok(views) => {
+                let listed: Vec<Library> = views
+                    .items
+                    .into_iter()
+                    .filter(|view| view.holds_films_or_shows() && fits(view))
+                    .take(KEPT_LIBRARIES)
+                    .map(|view| Library { name: view.name.trim().chars().take(KEPT_NAME_CHARS).collect(), ..view })
+                    .collect();
+                let kept = KeptLibraries { owner, libraries: listed };
+                let bytes = serde_json::to_vec(&kept).unwrap_or_default();
+                if host::kv_get(LIBRARIES_KEY).as_deref() != Some(bytes.as_slice()) {
+                    host::kv_set(LIBRARIES_KEY, &bytes);
+                }
+                kept.libraries
+            }
+            Err(_) => match host::kv_get(LIBRARIES_KEY).and_then(|v| serde_json::from_slice::<KeptLibraries>(&v).ok()).filter(|kept| kept.owner == owner) {
+                Some(kept) => {
+                    sdk::info!("the libraries could not be listed; the {} listed before stand in", kept.libraries.len());
+                    kept.libraries
+                }
+                None => Vec::new(),
+            },
+        }
+    }
+
+    /// The names of the server's genres, read again once a day. A read that fails leaves the
+    /// names kept before, or none.
+    fn genres(&self) -> Vec<String> {
+        let owner = format!("{}\n{}", self.server(), self.user());
+        let kept: Option<KeptGenres> = host::kv_get(GENRES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|kept: &KeptGenres| kept.owner == owner);
+        let now = host::now_ms();
+        if let Some(kept) = kept.as_ref().filter(|kept| (0..GENRES_KEPT_MS).contains(&(now - kept.at_ms))) {
+            return kept.names.clone();
+        }
+        let path = format!("/Genres?userId={}&IncludeItemTypes=Movie,Series&EnableImages=false&EnableTotalRecordCount=false", self.user());
+        let request = HttpRequest { timeout_ms: GENRES_WAIT_MS, ..self.request(&path) };
+        match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<GenresResponse>(&path, answer)) {
+            Ok(listed) => {
+                let names: Vec<String> = listed.items.into_iter().map(|genre| genre.name).filter(|name| !name.trim().is_empty()).take(KEPT_GENRES).collect();
+                let keep = KeptGenres { owner, at_ms: now, names };
+                host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
+                keep.names
+            }
+            Err(_) => kept.map(|kept| kept.names).unwrap_or_default(),
+        }
+    }
+
+    /// What a search finds with the kept sign-in, which it never renews or forgets: what is so
+    /// named, then what the library files under a genre or a year the search names. A refused
+    /// sign-in finds nothing, and the next refresh signs in again.
+    fn find(&self, query: &str, limit: u32) -> Result<Vec<MediaItem>, String> {
+        let limit = limit.clamp(1, 50) as usize;
+        let started = host::now_ms();
+        let path = format!(
+            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
+            self.user(),
+            sdk::url_encode_plus(query),
+        );
+        let answer = sdk::fetch_from(Self::SERVICE, self.server(), &self.request(&path))?;
+        if answer.status == 401 {
+            sdk::warn!("the kept sign-in was refused at search; the next refresh signs in again");
+            return Ok(Vec::new());
+        }
+        let mut found: ItemsResponse = self.read_json(&path, answer)?;
+        // What a genre or a year brings comes after what is so named, best rated first. A slow
+        // server is asked no more.
+        let room = found.items.len() < limit && host::now_ms() - started < NAMES_SLOW_MS;
+        if let Some(kind) = room.then(|| kind_filter(query, || self.genres())).flatten() {
+            let path = format!(
+                "/Users/{}/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
+                self.user(),
+            );
+            let request = HttpRequest { timeout_ms: KIND_WAIT_MS, ..self.request(&path) };
+            match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<ItemsResponse>(&path, answer)) {
+                Ok(of_kind) => {
+                    for it in of_kind.items {
+                        if found.items.len() < limit && !found.items.iter().any(|named| named.id == it.id) {
+                            found.items.push(it);
+                        }
+                    }
+                }
+                Err(e) => sdk::warn!("the search by genre and year failed: {e}"),
+            }
+        }
+        Ok(found.items)
+    }
+}

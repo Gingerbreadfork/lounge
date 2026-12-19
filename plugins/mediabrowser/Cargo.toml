@@ -1,0 +1,12 @@
+[package]
+name = "lounge-mediabrowser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "What the Jellyfin and Emby plugins share: the API both servers keep from their common ancestor"
+publish = false
+
+[dependencies]
+lounge-plugin-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,4 +1,5 @@
 use super::*;
+use lounge_mediabrowser::{auth_header, not_started, ItemsResponse, LIBRARIES_KEY, NEXT_LIBRARY_KEY};
 
 #[test]
 fn a_missing_address_says_where_to_add_it() {
@@ -355,10 +356,40 @@ fn search_results_carry_the_token_for_their_pictures() {
     let found = <Emby as sdk::Plugin>::search("bloom", 5).unwrap();
     assert!(!found[0].poster.as_deref().unwrap().contains("kept"));
     assert_eq!(found[0].sent_with_pictures().get("X-Emby-Token").map(String::as_str), Some("kept"));
-    // The search is one fetch, made with the kept sign-in.
+    // The search is made with the kept sign-in, and its word is looked for among the genres.
     let sent = tv.requests();
-    assert_eq!(sent.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [search_url("bloom").as_str()]);
+    assert_eq!(sent.iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_url("bloom"), genres_url()]);
     assert_eq!(sent[0].headers.get("X-Emby-Authorization").map(String::as_str), Some(format!("{}, Token=\"kept\"", auth_header("tv-1")).as_str()));
+}
+
+fn kind_url(kind: &str) -> String {
+    format!("http://emby:8096/emby/Users/u/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo")
+}
+
+fn genres_url() -> String {
+    "http://emby:8096/emby/Genres?userId=u&IncludeItemTypes=Movie,Series&EnableImages=false&EnableTotalRecordCount=false".into()
+}
+
+#[test]
+fn a_genre_or_a_year_searched_for_brings_what_the_library_files_under_it() {
+    let tv = signed_in_before();
+    tv.keep("device_id", "tv-1");
+    tv.answer(&genres_url(), r#"{"Items":[{"Name":"Comedy"},{"Name":"Horror"},{"Name":"Action & Adventure"}]}"#);
+    tv.answer(&search_url("90s+comedies"), r#"{"Items":[]}"#);
+    tv.answer(&kind_url("Genres=Comedy&Years=1990,1991,1992,1993,1994,1995,1996,1997,1998,1999"), r#"{"Items":[{"Id":"m1","Name":"Cinder Saints","Type":"Movie"}]}"#);
+    let found = <Emby as sdk::Plugin>::search("90s comedies", 5).unwrap();
+    assert_eq!(found.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["latest:m1"]);
+    let sent = tv.requests();
+    assert_eq!(sent.iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_url("90s+comedies"), genres_url(), kind_url("Genres=Comedy&Years=1990,1991,1992,1993,1994,1995,1996,1997,1998,1999")]);
+    for r in &sent {
+        assert_eq!(r.headers.get("X-Emby-Authorization").map(String::as_str), Some(format!("{}, Token=\"kept\"", auth_header("tv-1")).as_str()));
+    }
+    // The genres are kept, and a year alone needs none of them.
+    tv.answer(&search_url("horror"), r#"{"Items":[]}"#).answer(&kind_url("Genres=Horror"), r#"{"Items":[]}"#);
+    tv.answer(&search_url("2020"), r#"{"Items":[]}"#).answer(&kind_url("Years=2020"), r#"{"Items":[]}"#);
+    <Emby as sdk::Plugin>::search("horror", 5).unwrap();
+    <Emby as sdk::Plugin>::search("2020", 5).unwrap();
+    assert_eq!(tv.requests()[3..].iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_url("horror"), kind_url("Genres=Horror"), search_url("2020"), kind_url("Years=2020")]);
 }
 
 #[test]

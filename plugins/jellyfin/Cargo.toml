@@ -10,5 +10,6 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 lounge-plugin-sdk.workspace = true
+lounge-mediabrowser.workspace = true
 serde.workspace = true
 serde_json.workspace = true

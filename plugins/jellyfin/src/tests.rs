@@ -1,4 +1,5 @@
 use super::*;
+use lounge_mediabrowser::{kind_filter, not_started, GENRES_KEPT_MS, LIBRARIES_KEY, NEXT_LIBRARY_KEY};
 use sdk::Plugin;
 
 #[test]

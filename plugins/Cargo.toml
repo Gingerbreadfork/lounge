@@ -2,7 +2,7 @@
 # `lgp-tool` is a native binary that bundles, signs and test-runs them.
 [workspace]
 resolver = "3"
-members = ["sdk", "iptv", "jellyfin", "emby", "plex", "youtube", "archive", "immich", "hdhomerun", "tvheadend", "channels", "nextpvr", "art", "trakt", "kodi", "twitch", "stremio", "nuvio", "arr", "spotify", "podcasts", "moonlight", "simkl", "weather", "audiobookshelf", "seerr", "radio", "homeassistant", "ai", "crypto", "calendar", "feeds", "sample", "examples", "lgp-tool"]
+members = ["sdk", "iptv", "jellyfin", "emby", "mediabrowser", "plex", "youtube", "archive", "immich", "hdhomerun", "tvheadend", "channels", "nextpvr", "art", "trakt", "kodi", "twitch", "stremio", "nuvio", "arr", "spotify", "podcasts", "moonlight", "simkl", "weather", "audiobookshelf", "seerr", "radio", "homeassistant", "ai", "crypto", "calendar", "feeds", "sample", "examples", "lgp-tool"]
 
 [workspace.package]
 version = "1.0.5"
@@ -15,6 +15,7 @@ serde_json = "1"
 lounge-plugin-api = { path = "../core/lounge-plugin-api" }
 lounge-words = { path = "../core/lounge-words" }
 lounge-plugin-sdk = { path = "sdk" }
+lounge-mediabrowser = { path = "mediabrowser" }
 quick-xml = "0.42"
 md-5 = "0.11"
 
