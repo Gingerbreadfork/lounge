@@ -13,6 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import tv.lounge.core.DeviceTier
 import tv.lounge.core.PlatformException
 import tv.lounge.platform.AppNotification
 import tv.lounge.platform.NotificationSource
@@ -77,7 +78,7 @@ class PhoneViewsTest {
         }
     }
 
-    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true, movingLight: Boolean = true) = PhoneSettings(
+    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true, movingLight: Boolean = true, tier: DeviceTier = DeviceTier.A) = PhoneSettings(
         context,
         prefs,
         appsOnly,
@@ -86,20 +87,28 @@ class PhoneViewsTest {
         clock = clock,
         hasTvControls = { hasTvControls },
         movingLight = { movingLight },
+        tier = { tier },
     )
 
     @Test
     fun whatLiteModeLeavesOutIsListedBesideItAsSwitches() = runBlocking {
-        val look = settings().groups()[1].second
-        val keys = look.map { it.key }
-        val at = keys.indexOf(Prefs.KEY_LITE_MODE)
-        assertEquals(Prefs.LiteKeep.entries.map { it.key }, keys.subList(at + 1, at + 1 + Prefs.LiteKeep.entries.size))
-        assertTrue(look.filter { it.key.startsWith("lite_keeps_") }.all { it.switch && it.value == "false" })
-        assertEquals("Fades", look.first { it.key == Prefs.LiteKeep.Fades.key }.title)
+        // A group of their own under the TV sheet's label, straight after Look.
+        val groups = settings().groups()
+        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds"), groups.map { it.title })
+        val left = groups[2]
+        assertEquals(Prefs.LiteKeep.entries.map { it.key }, left.settings.map { it.key })
+        assertTrue(left.settings.all { it.switch && it.value == "false" })
+        assertEquals("Fades", left.settings.first { it.key == Prefs.LiteKeep.Fades.key }.title)
+        assertFalse(groups[1].settings.any { it.key.startsWith("lite_keeps_") })
+
+        // While Lite mode is off the group says its switches wait for it, and the phone is told so.
+        assertEquals("Lite mode is off, so all of these show. They apply while it is on.", left.note)
+        assertEquals(null, settings(tier = DeviceTier.C).groups()[2].note)
+        assertEquals(left.note, JSONObject(settings().json()).getJSONArray("groups").getJSONObject(2).getString("note"))
 
         // A TV that cannot draw the moving light does not offer to keep it.
         val without = settings(movingLight = false)
-        assertFalse(Prefs.LiteKeep.MovingLight.key in without.groups().flatMap { it.second }.map { it.key })
+        assertFalse(Prefs.LiteKeep.MovingLight.key in without.groups().flatMap { it.settings }.map { it.key })
         assertThrows(PlatformException.Failed::class.java) { runBlocking { without.set(Prefs.LiteKeep.MovingLight.key, "true") } }
 
         val before = prefs.exported()
@@ -113,7 +122,7 @@ class PhoneViewsTest {
 
     @Test
     fun theTvControlsSwitchIsOfferedOnlyOnATvThatHasThem() = runBlocking {
-        fun keys(phone: PhoneSettings) = runBlocking { phone.groups().flatMap { it.second }.map { it.key } }
+        fun keys(phone: PhoneSettings) = runBlocking { phone.groups().flatMap { it.settings }.map { it.key } }
         assertTrue(Prefs.KEY_SHOW_TV_CONTROLS in keys(settings(hasTvControls = true)))
         val without = settings(hasTvControls = false)
         assertFalse(Prefs.KEY_SHOW_TV_CONTROLS in keys(without))
@@ -126,10 +135,10 @@ class PhoneViewsTest {
         val phone = settings()
         val before = prefs.exported()
         try {
-            for (setting in phone.groups().flatMap { it.second }.filter { it.key != "apps_only" }) {
+            for (setting in phone.groups().flatMap { it.settings }.filter { it.key != "apps_only" }) {
                 for ((value, _) in setting.choices) {
                     phone.set(setting.key, value)
-                    assertEquals("${setting.key} set to $value", value, phone.groups().flatMap { it.second }.first { it.key == setting.key }.value)
+                    assertEquals("${setting.key} set to $value", value, phone.groups().flatMap { it.settings }.first { it.key == setting.key }.value)
                 }
                 // A switch is on or off and nothing else, and every setting says what it is set to now.
                 if (setting.switch) assertEquals(listOf("true", "false"), setting.choices.map { it.first })
@@ -154,7 +163,7 @@ class PhoneViewsTest {
         var now = 0L
         val asked = mutableListOf<Boolean>()
         val phone = settings(appsOnly = { kept }, setAppsOnly = { asked += it }, clock = { now })
-        fun shown() = runBlocking { phone.groups().flatMap { it.second }.first { it.key == "apps_only" }.value }
+        fun shown() = runBlocking { phone.groups().flatMap { it.settings }.first { it.key == "apps_only" }.value }
         phone.set("apps_only", "true")
         assertEquals(listOf(true), asked)
         // The core has not applied it yet, and the phone is not told the old value.

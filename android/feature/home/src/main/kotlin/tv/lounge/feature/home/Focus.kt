@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListPrefetchScope
 import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
-import androidx.compose.foundation.lazy.layout.LazyLayoutPrefetchState
 import androidx.compose.foundation.lazy.layout.NestedPrefetchScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,76 +68,38 @@ fun pivotSpec(pivotPx: Float): BringIntoViewSpec {
  * screen are built, following the screen as it moves.
  */
 @OptIn(ExperimentalFoundationApi::class)
-class RowsAhead(private val rows: () -> List<String>, private val everyRow: () -> Boolean) : LazyListPrefetchStrategy {
-    private var asked: List<String> = emptyList()
-    private var askedEveryRow = true
-    private var askedFirst = -1
-    private var askedLast = -1
-    /** The rows still to ask for, nearest first. */
-    private val waiting = ArrayDeque<Int>()
-    /** Rows built since [rows] last changed, so following the screen asks for none twice. */
-    private val built = HashSet<Int>()
-    private var building: LazyLayoutPrefetchState.PrefetchHandle? = null
-    private var buildingIndex = -1
-    private var buildingSince = 0L
+class RowsAhead(rows: () -> List<String>, everyRow: () -> Boolean) : LazyListPrefetchStrategy {
+    private val plan = RowsAheadPlan(rows, everyRow)
     private var list: LazyListPrefetchScope? = null
+    private var builder: RowBuilder? = null
 
     /** Asks again for a row the scheduler let lie while the window was hidden. For when it is back in front. */
     fun resume() {
-        buildingSince = 0L
-        list?.keepBuilding()
+        plan.resume(builder ?: return)
     }
 
     override fun LazyListPrefetchScope.onScroll(delta: Float, layoutInfo: LazyListLayoutInfo) {
-        list = this
-        keepBuilding()
+        plan.keepBuilding(builderFor(this))
     }
 
     override fun LazyListPrefetchScope.onVisibleItemsUpdated(layoutInfo: LazyListLayoutInfo) {
-        list = this
         val visible = layoutInfo.visibleItemsInfo
-        if (visible.isEmpty()) return
-        // Read unobserved: the list is measured again whenever its rows change anyway.
-        val ids = Snapshot.withoutReadObservation { rows() }
-        val all = Snapshot.withoutReadObservation { everyRow() }
-        val first = visible.first().index
-        val last = visible.last().index
-        val changed = ids != asked || all != askedEveryRow
-        if (changed || (!all && (first != askedFirst || last != askedLast))) {
-            if (changed) built.clear()
-            asked = ids
-            askedEveryRow = all
-            askedFirst = first
-            askedLast = last
-            val wanted = if (all) rowsToBuild(first, last, layoutInfo.totalItemsCount) else rowsToBuild(first, last, layoutInfo.totalItemsCount, NEAR_BELOW, NEAR_ABOVE)
-            if (changed || buildingIndex !in wanted) {
-                building?.cancel()
-                building = null
-                buildingIndex = -1
-            }
-            waiting.clear()
-            wanted.filterTo(waiting) { it !in built && it != buildingIndex }
+        if (visible.isEmpty()) {
+            builderFor(this)
+            return
         }
-        keepBuilding()
+        plan.shown(visible.first().index, visible.last().index, layoutInfo.totalItemsCount, builderFor(this))
     }
 
-    /**
-     * Asks for the next row once the one before it is built. A request the scheduler has let lie
-     * is asked for again, which also starts the scheduler.
-     */
-    private fun LazyListPrefetchScope.keepBuilding() {
-        val now = SystemClock.uptimeMillis()
-        if (building != null && now - buildingSince < STALLED_MS) return
-        val index = if (building != null) buildingIndex else waiting.removeFirstOrNull() ?: return
-        buildingIndex = index
-        buildingSince = now
-        building = schedulePrefetch(index) {
-            if (this.index == buildingIndex) {
-                built += buildingIndex
-                building = null
-                keepBuilding()
-            }
-        }
+    private fun builderFor(scope: LazyListPrefetchScope): RowBuilder {
+        val known = builder
+        if (known != null && list === scope) return known
+        list = scope
+        return RowBuilder { index, done ->
+            val handle = scope.schedulePrefetch(index) { done(this.index) }
+            val cancel: () -> Unit = { handle.cancel() }
+            cancel
+        }.also { builder = it }
     }
 
     override fun NestedPrefetchScope.onNestedPrefetch(firstVisibleItemIndex: Int) = Unit
@@ -149,6 +110,74 @@ class RowsAhead(private val rows: () -> List<String>, private val everyRow: () -
         /** Where not every row is built: how many rows below and above those on screen are. */
         const val NEAR_BELOW = 2
         const val NEAR_ABOVE = 1
+    }
+}
+
+/** Builds the row at an index, calls back with the index once it is built, and returns how to cancel it. */
+internal fun interface RowBuilder {
+    fun build(index: Int, done: (Int) -> Unit): () -> Unit
+}
+
+/** What [RowsAhead] asks for and when, apart from the list it asks. */
+internal class RowsAheadPlan(private val rows: () -> List<String>, private val everyRow: () -> Boolean, private val now: () -> Long = SystemClock::uptimeMillis) {
+    private var asked: List<String> = emptyList()
+    private var askedEveryRow = true
+    private var askedFirst = -1
+    private var askedLast = -1
+    /** The rows still to ask for, nearest first. */
+    private val waiting = ArrayDeque<Int>()
+    /** Rows built since [rows] last changed, so following the screen asks for none twice. */
+    private val built = HashSet<Int>()
+    private var building: (() -> Unit)? = null
+    private var buildingIndex = -1
+    private var buildingSince = 0L
+
+    fun resume(builder: RowBuilder) {
+        buildingSince = 0L
+        keepBuilding(builder)
+    }
+
+    /** The rows [first] to [last] of [total] are on screen. */
+    fun shown(first: Int, last: Int, total: Int, builder: RowBuilder) {
+        // Read unobserved: the list is measured again whenever its rows change anyway.
+        val ids = Snapshot.withoutReadObservation { rows() }
+        val all = Snapshot.withoutReadObservation { everyRow() }
+        val changed = ids != asked || all != askedEveryRow
+        if (changed || (!all && (first != askedFirst || last != askedLast))) {
+            if (changed) built.clear()
+            asked = ids
+            askedEveryRow = all
+            askedFirst = first
+            askedLast = last
+            val wanted = if (all) rowsToBuild(first, last, total) else rowsToBuild(first, last, total, RowsAhead.NEAR_BELOW, RowsAhead.NEAR_ABOVE)
+            if (changed || buildingIndex !in wanted) {
+                building?.invoke()
+                building = null
+                buildingIndex = -1
+            }
+            waiting.clear()
+            wanted.filterTo(waiting) { it !in built && it != buildingIndex }
+        }
+        keepBuilding(builder)
+    }
+
+    /**
+     * Asks for the next row once the one before it is built. A request the scheduler has let lie
+     * is asked for again, which also starts the scheduler.
+     */
+    fun keepBuilding(builder: RowBuilder) {
+        val at = now()
+        if (building != null && at - buildingSince < RowsAhead.STALLED_MS) return
+        val index = if (building != null) buildingIndex else waiting.removeFirstOrNull() ?: return
+        buildingIndex = index
+        buildingSince = at
+        building = builder.build(index) { done ->
+            if (done == buildingIndex) {
+                built += buildingIndex
+                building = null
+                keepBuilding(builder)
+            }
+        }
     }
 }
 

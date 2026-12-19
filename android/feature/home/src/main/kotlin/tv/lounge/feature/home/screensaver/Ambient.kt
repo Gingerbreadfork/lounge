@@ -69,6 +69,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.lounge.core.CoreClient
 import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.TileKind
@@ -110,6 +111,8 @@ private const val LAST_PICTURE = "pictures:last"
 internal const val SAVER_FADE_MS = 2_400
 /** The same where the screensaver holds still, so the TV draws few frames of it. */
 internal const val SAVER_SHORT_FADE_MS = 400
+/** How long the next picture may take to decode before it is shown anyway. */
+private const val DECODE_AHEAD_MS = 5_000L
 
 /**
  * One picture for the screensaver and the two lines under the clock that say what it is. A
@@ -262,9 +265,17 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     val brightness = 0.6f * room.lights.value
     val filter = remember(brightness) { lightsFilter(brightness, 0.95f) }
     val latest = androidx.compose.runtime.rememberUpdatedState(slides)
+    val panel = remember { PanelSize.of(context) }
+    val window = remember { PanelSize.window(context) }
+    val panelLarger = panel.height > window.height && panel.width > 0
+    // The picture about to show, held so the cache keeps it until the crossfade has drawn it.
+    val ready = remember { arrayOfNulls<Any>(1) }
 
-    fun show(next: AmbientSlide?) {
+    suspend fun show(next: AmbientSlide?) {
         if (next == null || next.art == slide?.art) return
+        // Decoded before the crossfade starts, so the old picture never gives way to black. The
+        // panel's own surface decodes its pictures itself.
+        if (!panelLarger) ready[0] = decodeAhead(context, next.art)
         slide = next
         count++
         if (!preview) memory.edit().putString(LAST_PICTURE, next.art).apply()
@@ -288,9 +299,7 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     // A panel with more pixels than the TV draws its apps at gets the pictures on a surface of
     // its own size; the captions stay in Compose over it. With no picture to show, the glow below
     // is drawn instead.
-    val panel = remember { PanelSize.of(context) }
-    val window = remember { PanelSize.window(context) }
-    val onPanel = panel.height > window.height && panel.width > 0 && (slide != null || slides.isNotEmpty())
+    val onPanel = panelLarger && (slide != null || slides.isNotEmpty())
     if (onPanel) {
         Box(Modifier.fillMaxSize()) {
             PanelPictures(
@@ -364,6 +373,11 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
         }
         AmbientCaption(room, slide?.title, slide?.category)
     }
+}
+
+/** Decodes the picture at [path] into the image cache and returns it, or null if it fails or takes too long. */
+private suspend fun decodeAhead(context: android.content.Context, path: String): Any? = withTimeoutOrNull(DECODE_AHEAD_MS) {
+    coil3.SingletonImageLoader.get(context).execute(coil3.request.ImageRequest.Builder(context).data(path).size(coil3.size.Size.ORIGINAL).build()).image
 }
 
 /**

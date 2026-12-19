@@ -50,6 +50,7 @@
     {#each settings.groups as group (group.title)}
       <section class="section">
         <div class="section-head"><h3>{group.title}</h3></div>
+        {#if group.note}<p class="caption">{group.note}</p>{/if}
         {#each group.settings as s (s.key)}
           {#if s.switch}
             {@const on = s.value === 'true'}

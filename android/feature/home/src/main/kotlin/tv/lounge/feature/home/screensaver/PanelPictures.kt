@@ -66,6 +66,7 @@ fun PanelPictures(
         },
         modifier = modifier,
     )
+    LaunchedEffect(renderer, stepMs, pushIn, fadeMs) { renderer.setMotion(stepMs, pushIn, fadeMs.toLong()) }
     LaunchedEffect(renderer, slide?.art) { renderer.show(slide, slideIndex) }
     LaunchedEffect(renderer, brightness) { renderer.setBrightness(brightness) }
     LaunchedEffect(renderer, drift) { renderer.setDrift(drift) }
@@ -82,9 +83,9 @@ private class Hung(val slide: AmbientSlide, val bitmap: Bitmap, val shownAt: Lon
 private class PictureRenderer(
     private val panel: PanelSize,
     window: PanelSize,
-    private val stepMs: Long,
-    private val pushIn: Boolean,
-    private val fadeMs: Long,
+    private var stepMs: Long,
+    private var pushIn: Boolean,
+    private var fadeMs: Long,
 ) : SurfaceHolder.Callback {
     private val thread = Executors.newSingleThreadExecutor { r -> Thread(r, "lounge-pictures") }
     private val dispatcher = thread.asCoroutineDispatcher()
@@ -101,6 +102,8 @@ private class PictureRenderer(
     private var brightness = 0.6f
     private var drift = IntOffset.Zero
     private var wanted: AmbientSlide? = null
+    /** The step, push-in and fade asked for since the last picture, taken up with the next one. */
+    private var nextMotion: Triple<Long, Boolean, Long>? = null
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
     private val matrix = Matrix()
@@ -124,13 +127,30 @@ private class PictureRenderer(
             }
             previous?.bitmap?.recycle()
             previous = current
+            takeMotion()
             val (ox, oy) = if (slide.framed) 0.5f to 0.5f else if (index % 2 == 0) 0.35f to 0.4f else 0.65f to 0.55f
             current = Hung(slide, bitmap, now(), ox, oy)
             fadeStart = now()
             draw()
             // A still picture leaves no loop running, so the fade needs one.
-            if (!pushIn) keepDrawing()
+            if (!pushIn || loop?.isActive != true) keepDrawing()
         }
+    }
+
+    /** Follows a change of motion from the next picture on, or at once while none is shown. */
+    fun setMotion(step: Long, push: Boolean, fade: Long) {
+        scope.launch {
+            nextMotion = Triple(step, push, fade)
+            if (current == null) takeMotion()
+        }
+    }
+
+    private fun takeMotion() {
+        val (step, push, fade) = nextMotion ?: return
+        nextMotion = null
+        stepMs = step
+        pushIn = push
+        fadeMs = fade
     }
 
     fun setBrightness(value: Float) {

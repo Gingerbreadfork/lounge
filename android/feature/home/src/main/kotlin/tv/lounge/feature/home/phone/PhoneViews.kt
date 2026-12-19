@@ -6,10 +6,12 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.lounge.core.CoreClient
+import tv.lounge.core.DeviceTier
 import tv.lounge.core.LayoutCommand
 import tv.lounge.core.PlatformException
 import tv.lounge.design.R as DesignR
 import tv.lounge.platform.AppNotification
+import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
 import tv.lounge.feature.home.R
@@ -17,6 +19,7 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.hasNotificationAccess
 import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.movingLightPossible
+import tv.lounge.feature.home.visualsFor
 import tv.lounge.feature.home.settings.words
 import tv.lounge.feature.home.notifications.shownNotifications
 import tv.lounge.feature.home.screensaver.ShaderStyle
@@ -30,6 +33,9 @@ import tv.lounge.feature.home.tv.label
  * can be set to. [switch] is one that is simply on or off.
  */
 internal data class PhoneSetting(val key: String, val title: String, val about: String?, val value: String, val choices: List<Pair<String, String>>, val switch: Boolean = false)
+
+/** A group of settings as the phone shows it, with a [note] under its title where one is needed. */
+internal data class PhoneGroup(val title: String, val settings: List<PhoneSetting>, val note: String? = null)
 
 /**
  * The TV's settings for a paired phone, in the groups Settings on the TV has them, and setting
@@ -47,6 +53,7 @@ class PhoneSettings(
     private val hasTvControls: () -> Boolean = { false },
     /** Whether the TV can draw the moving light, and so the switch that keeps it in Lite mode. */
     private val movingLight: () -> Boolean = ::movingLightPossible,
+    private val tier: () -> DeviceTier = { DeviceTierDetector.detect(context) },
 ) {
     constructor(context: Context, prefs: Prefs, core: CoreClient, hasTvControls: () -> Boolean) :
         this(context, prefs, { core.appsOnly() }, { core.command(LayoutCommand.SetAppsOnly(it)) }, { ShaderStyles.all(context, core) }, hasTvControls = hasTvControls)
@@ -65,8 +72,9 @@ class PhoneSettings(
     private val onOff get() = listOf("true" to text(DesignR.string.common_on), "false" to text(DesignR.string.common_off))
 
     /** The groups and their settings as they stand now. Reads the store and the core, so call it off the main thread. */
-    internal suspend fun groups(): List<Pair<String, List<PhoneSetting>>> {
+    internal suspend fun groups(): List<PhoneGroup> {
         val now = prefs.exported()
+        val liteOn = visualsFor(tier(), prefs.all.first().liteMode).lite
         fun switch(key: String, @StringRes title: Int, @StringRes about: Int?) = PhoneSetting(key, text(title), about?.let(::text), now[key] ?: "false", onOff, switch = true)
         fun choice(key: String, @StringRes title: Int, @StringRes about: Int?, choices: List<Pair<String, String>>) =
             PhoneSetting(key, text(title), about?.let(::text), now[key].orEmpty(), choices)
@@ -76,14 +84,14 @@ class PhoneSettings(
         val holds = listOf("Short" to text(R.string.sheets_hold_time_short), "Normal" to text(R.string.sheets_hold_time_normal), "Long" to text(R.string.sheets_hold_time_long))
         fun following(@StringRes follows: Int) = listOf(Prefs.AUTOMATIC to text(follows)) + onOff
         return listOf(
-            text(R.string.sheets_group_home) to listOfNotNull(
+            PhoneGroup(text(R.string.sheets_group_home), listOfNotNull(
                 switch(Prefs.KEY_SHOW_STAGE, R.string.sheets_stage_title, R.string.sheets_stage_subtitle),
                 if (hasTvControls()) switch(Prefs.KEY_SHOW_TV_CONTROLS, DesignR.string.common_tv_controls, R.string.sheets_tv_controls_subtitle) else null,
                 PhoneSetting(APPS_ONLY, text(R.string.sheets_apps_only_title), text(R.string.sheets_apps_only_subtitle), appsOnlyNow().toString(), onOff, switch = true),
                 switch(Prefs.KEY_SHOW_MOBILE_APPS, R.string.sheets_phone_apps_title, R.string.sheets_phone_apps_subtitle),
                 switch(Prefs.KEY_NOTIFICATIONS, DesignR.string.common_notifications, R.string.sheets_notifications_subtitle),
-            ),
-            text(R.string.sheets_section_look) to listOf(
+            )),
+            PhoneGroup(text(R.string.sheets_section_look), listOf(
                 choice(Prefs.KEY_THEME, R.string.sheets_theme_title, R.string.sheets_theme_subtitle, themes),
                 choice(Prefs.KEY_BACKDROP, R.string.sheets_background_title, null, backgrounds),
                 choice(Prefs.KEY_TEXT_SIZE, R.string.sheets_text_size_title, R.string.sheets_text_size_subtitle, sizes),
@@ -91,16 +99,21 @@ class PhoneSettings(
                 switch(Prefs.KEY_SHOW_CLOCK, R.string.sheets_clock_title, R.string.sheets_clock_subtitle),
                 switch(Prefs.KEY_HOLIDAY_MARKS, R.string.sheets_holiday_title, R.string.sheets_holiday_subtitle),
                 choice(Prefs.KEY_LITE_MODE, R.string.sheets_lite_title, R.string.sheets_lite_on, following(R.string.sheets_automatic)),
-            ) + Prefs.LiteKeep.entries.filter { it != Prefs.LiteKeep.MovingLight || movingLight() }.map { keep ->
-                keep.words().let { (title, about) -> switch(keep.key, title, about) }
-            } + listOf(
                 choice(Prefs.KEY_REDUCED_MOTION, R.string.sheets_reduce_motion_title, R.string.sheets_reduce_motion_subtitle, following(R.string.sheets_follow_system)),
+            )),
+            // What Lite mode leaves out, under the TV sheet's own label, and while it is off a line saying they wait for it.
+            PhoneGroup(
+                text(R.string.sheets_lite_group),
+                Prefs.LiteKeep.entries.filter { it != Prefs.LiteKeep.MovingLight || movingLight() }.map { keep ->
+                    keep.words().let { (title, about) -> switch(keep.key, title, about) }
+                },
+                note = if (liteOn) null else text(R.string.sheets_lite_while_off),
             ),
-            text(R.string.sheets_section_remote) to listOf(
+            PhoneGroup(text(R.string.sheets_section_remote), listOf(
                 choice(Prefs.KEY_HOLD_TIME, R.string.sheets_hold_time_title, R.string.sheets_hold_time_subtitle, holds),
                 switch(Prefs.KEY_HOLD_HINTS, R.string.sheets_hold_hint_title, R.string.sheets_hold_hint_subtitle),
                 switch(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle),
-            ),
+            )),
         )
     }
 
@@ -108,8 +121,8 @@ class PhoneSettings(
     suspend fun json(): String = JSONObject().put(
         "groups",
         JSONArray(
-            groups().map { (title, settings) ->
-                JSONObject().put("title", title).put(
+            groups().map { (title, settings, note) ->
+                JSONObject().put("title", title).put("note", note ?: JSONObject.NULL).put(
                     "settings",
                     JSONArray(
                         settings.map { s ->
@@ -124,7 +137,7 @@ class PhoneSettings(
 
     /** Sets [key] to [value] when both are among what [groups] offers. Anything else is refused in a sentence. */
     suspend fun set(key: String, value: String) {
-        val setting = groups().flatMap { it.second }.firstOrNull { it.key == key }
+        val setting = groups().flatMap { it.settings }.firstOrNull { it.key == key }
         if (setting == null || setting.choices.none { it.first == value }) throw PlatformException.Failed(text(R.string.phone_views_no_setting))
         when (key) {
             APPS_ONLY -> {

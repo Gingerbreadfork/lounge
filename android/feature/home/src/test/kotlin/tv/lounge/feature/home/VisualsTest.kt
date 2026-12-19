@@ -78,7 +78,7 @@ class VisualsTest {
         assertEquals(LoungeVisuals.TierB, visualsFor(DeviceTier.B, null, everything))
     }
 
-    @Test fun withEverythingKeptLiteModeKeepsOnlyItsCacheAndItsName() {
+    @Test fun withEverythingKeptLiteModeKeepsTierBTimingTheSmallCacheAndItsName() {
         for (tier in DeviceTier.entries) {
             for (liteMode in listOf(true, null)) {
                 if (liteMode == null && tier != DeviceTier.C) continue

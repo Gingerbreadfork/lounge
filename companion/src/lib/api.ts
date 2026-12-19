@@ -35,7 +35,8 @@ export type Panel = { title: string; subtitle?: string | null; footnote?: string
 export type TvControl = { id: string; title: string; value?: string | null; group?: string | null; glyph: string };
 /** One of the TV's settings in the TV's own words. A `switch` is set to "true" or "false". */
 export type TvSetting = { key: string; title: string; about?: string | null; value: string; switch?: boolean; choices: { value: string; label: string }[] };
-export type TvSettings = { groups: { title: string; settings: TvSetting[] }[] };
+/** A group's `note` says something of all its settings, such as when they apply. */
+export type TvSettings = { groups: { title: string; note?: string | null; settings: TvSetting[] }[] };
 export type TvNotification = { key: string; app: string; title: string; text: string; postedAt: number; dismissible: boolean };
 /** `on` is false while the TV is not reading notifications at all. */
 export type TvNotifications = { on: boolean; list: TvNotification[] };

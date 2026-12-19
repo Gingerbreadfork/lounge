@@ -392,26 +392,26 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
 
     /** The image loader once Coil has asked for it. */
     private var imageLoader: ImageLoader? = null
+    /** Guards the loader and its cache size alone, so building the loader never waits on the core. */
+    private val pictureLock = Any()
 
     /** Takes up [chosen] visuals and resizes the picture cache to them. */
-    @Synchronized
-    private fun looks(chosen: LoungeVisuals) {
+    private fun looks(chosen: LoungeVisuals) = synchronized(pictureLock) {
         visuals = chosen
         // A smaller cache lets go of pictures not on screen; those on screen keep their own hold.
-        val cache = imageLoader?.memoryCache ?: return
+        val cache = imageLoader?.memoryCache ?: return@synchronized
         val bytes = cacheBytes(chosen)
         if (cache.maxSize != bytes) cache.maxSize = bytes
     }
 
     private fun cacheBytes(v: LoungeVisuals): Long = v.pictureCacheMb * 1024L * 1024L
 
-    @Synchronized
-    override fun newImageLoader(context: coil3.PlatformContext): ImageLoader {
+    override fun newImageLoader(context: coil3.PlatformContext): ImageLoader = synchronized(pictureLock) {
         // Files on disk are already pre-scaled; the cache only needs what is on screen plus the row
         // being prefetched. Hardware bitmaps live in graphics memory, not the Java heap.
         val budgetBytes = cacheBytes(visuals ?: visualsFor(tier, null))
         // Every image is a local file the core already wrote, so there is nothing to disk-cache.
-        return ImageLoader.Builder(context)
+        ImageLoader.Builder(context)
             .memoryCache { MemoryCache.Builder().maxSizeBytes(budgetBytes).build() }
             .diskCache(null)
             .allowHardware(true)
