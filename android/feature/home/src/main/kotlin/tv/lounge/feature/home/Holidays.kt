@@ -45,7 +45,7 @@ internal enum class Holiday(@DrawableRes val mark: Int, @DrawableRes val large: 
 
 /**
  * The holiday that falls on [date], if any: New Year's Eve and Day, Lunar New Year's Day,
- * Valentine's Day, Easter Sunday, Halloween, Diwali, and Christmas Eve and Day. [lunarNewYear]
+ * Valentine's Day, Easter Sunday, Halloween, Diwali, and the week that ends on Christmas Day. [lunarNewYear]
  * gives the day the lunar year begins in a year, and null where that cannot be worked out.
  */
 internal fun holidayOn(date: LocalDate, lunarNewYear: (Int) -> LocalDate? = ::lunarNewYear): Holiday? = when {
@@ -56,7 +56,7 @@ internal fun holidayOn(date: LocalDate, lunarNewYear: (Int) -> LocalDate? = ::lu
     (date.month == Month.MARCH || date.month == Month.APRIL) && easterSunday(date.year) == date -> Holiday.Easter
     date.month == Month.OCTOBER && date.dayOfMonth == 31 -> Holiday.Halloween
     (date.month == Month.OCTOBER || date.month == Month.NOVEMBER) && diwali(date.year) == date -> Holiday.Diwali
-    date.month == Month.DECEMBER && (date.dayOfMonth == 24 || date.dayOfMonth == 25) -> Holiday.Christmas
+    date.month == Month.DECEMBER && date.dayOfMonth in 19..25 -> Holiday.Christmas
     else -> null
 }
 

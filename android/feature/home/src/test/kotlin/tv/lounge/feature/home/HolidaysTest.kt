@@ -52,15 +52,13 @@ class HolidaysTest {
             "2027-03-28" to Holiday.Easter,
             "2027-10-29" to Holiday.Diwali,
             "2027-10-31" to Holiday.Halloween,
-            "2027-12-24" to Holiday.Christmas,
-            "2027-12-25" to Holiday.Christmas,
-        )
+        ) + (19..25).associate { "2027-12-$it" to Holiday.Christmas }
         for ((day, holiday) in days) assertEquals(day, holiday, holidayOn(LocalDate.parse(day)))
-        for (day in listOf("2026-12-03", "2026-12-30", "2027-01-02", "2027-02-05", "2027-02-07", "2027-02-13", "2027-03-27", "2027-03-29", "2027-10-28", "2027-10-30", "2027-11-01", "2027-12-23", "2027-12-26")) {
+        for (day in listOf("2026-12-03", "2026-12-30", "2027-01-02", "2027-02-05", "2027-02-07", "2027-02-13", "2027-03-27", "2027-03-29", "2027-10-28", "2027-10-30", "2027-11-01", "2027-12-18", "2027-12-26")) {
             assertNull(day, holidayOn(LocalDate.parse(day)))
         }
-        // Over a whole year nine days are dressed for, New Year's two at either end of it.
-        assertEquals(9, (0 until 365).count { holidayOn(LocalDate.of(2027, 1, 1).plusDays(it.toLong())) != null })
+        // Over a whole year fourteen days are dressed for, New Year's two at either end of it.
+        assertEquals(14, (0 until 365).count { holidayOn(LocalDate.of(2027, 1, 1).plusDays(it.toLong())) != null })
     }
 
     @Test
