@@ -138,6 +138,9 @@ internal class AskThings {
     /** Whether [tile] has been asked about, with or without anything to learn. */
     fun asked(tile: Tile): Boolean = tile.id in factsOf
 
+    /** What has been learnt of [tile] beyond what it draws. */
+    fun known(tile: Tile): ItemFacts? = factsOf[tile.id]
+
     /** Keeps what is known of [tile] beyond what it draws. Facts that say nothing are no facts. */
     fun learn(tile: Tile, facts: ItemFacts?) {
         factsOf[tile.id] = facts?.takeIf { it.year != null || it.genres.isNotEmpty() || it.minutes != null || !it.summary.isNullOrBlank() }
@@ -178,6 +181,9 @@ internal class AskSession(
     /** What a sentence about each channel the guide last told of would name, by the channel's tile. */
     private var channelsTold: Map<String, List<String>> = emptyMap()
 
+    /** Whether this question has been told how to look for a kind of thing, which is said once. */
+    private var kindHinted = false
+
     /** One question at a time, so what one adds to the conversation is never undone by another. */
     private val asking = Mutex()
 
@@ -189,6 +195,7 @@ internal class AskSession(
         val before = messages.size
         var answered = false
         channelsTold = emptyMap()
+        kindHinted = false
         try {
             if (messages.isEmpty() && !alone) {
                 if (may.tv) tvControls = tv?.let { quietly { it.controls() } }.orEmpty()
@@ -229,11 +236,13 @@ internal class AskSession(
         // The one thing the model has just asked about. It answers next in plain words, with
         // neither show nor open on offer, and the thing's tile is added to what it says.
         var lookedUp: AskThing? = null
-        repeat(MAX_TURNS) {
+        repeat(MAX_TURNS) { turn ->
             onStep(AskStep.Thinking)
             val about = lookedUp
             lookedUp = null
-            val offered = if (about == null) tools else JSONArray((0 until tools.length()).map { tools.getJSONObject(it) }.filter { it.optString("name") !in ENDINGS })
+            // On its last turn the model has nothing left to look up with, so it answers from what it has.
+            val withheld = (if (about != null) ENDINGS else emptySet()) + (if (turn == MAX_TURNS - 1) LOOKUPS else emptySet())
+            val offered = if (withheld.isEmpty()) tools else JSONArray((0 until tools.length()).map { tools.getJSONObject(it) }.filter { it.optString("name") !in withheld })
             val request = JSONObject().put("messages", JSONArray(messages)).put("tools", offered).put("language", language).toString()
             val reply = JSONObject(chat(request).getOrElse { return AskAnswer.Failed(it.message?.takeIf(String::isNotBlank)) })
             reply.optString("model").takeIf { it.isNotBlank() }?.let { model = it }
@@ -299,12 +308,41 @@ internal class AskSession(
         if (q.length < 2) return "Give a word or two to look for."
         val home = snapshot()
         val atHome = homePlugins(home)
-        val rows = mergedResults(search(home, q, titles), searchPlugins(q), q)
+        val named = mergedResults(search(home, q, titles), searchPlugins(q), q)
+        val rows = named + ofKind(home, q, named)
         val tiles = rows.flatMap { row -> row.tiles.filter { may.tells(it, atHome) }.take(FOUND_PER_ROW).map { row to it } }.take(FOUND)
         learn(tiles.map { it.second })
         val found = tiles.map { (row, tile) -> things.named(tile, row.title, row.kind) }
-        if (found.isEmpty()) return "Nothing on this TV matches \"$q\". Try one or two other words, or tell the person it was not found."
+        if (found.isEmpty()) {
+            val hint = if (kindHinted) "" else " $NOTHING_FOUND"
+            kindHinted = true
+            return "Nothing on this TV has \"$q\" in its name, as its genre or as its year.$hint"
+        }
         return found.joinToString("\n") { it.line() + ", from " + it.from }
+    }
+
+    /**
+     * The home's rows cut down to what is of the kind [query] names: the tiles of a genre asked
+     * for, or from a year asked for, or both where both were asked. What [found] already holds
+     * is left out.
+     */
+    private suspend fun ofKind(home: HomeSnapshot, query: String, found: List<CoreRow>): List<CoreRow> {
+        val asked = genreWords(query)
+        val years = searchWords(query).flatMapTo(HashSet()) { yearsNamed(it) }
+        val rows = (home.rows + home.hiddenRows).filter { !it.id.startsWith("notice:") }
+        learn(rows.flatMap { it.tiles })
+        fun ofGenre(tile: Tile) = things.known(tile)?.genres.orEmpty().any { genreFits(it, asked) }
+        // With a year, a genre counts only when the other words name one that something here has.
+        val genreToo = years.isNotEmpty() && rows.any { row -> row.tiles.any(::ofGenre) }
+        // A service's result is the tile the home has for the same thing.
+        val seen = found.flatMap { it.tiles }.flatMapTo(HashSet()) { listOf(it.id, "plugin:" + it.id.removePrefix("search:")) }
+        return rows.mapNotNull { row ->
+            val hits = row.tiles.filter { tile ->
+                val fits = if (years.isEmpty()) ofGenre(tile) else things.known(tile)?.year in years && (!genreToo || ofGenre(tile))
+                fits && tile.action.isNotEmpty() && !tile.leadsAway() && seen.add(tile.id)
+            }
+            if (hits.isEmpty()) null else row.copy(tiles = hits)
+        }
     }
 
     /**
@@ -443,7 +481,7 @@ internal class AskSession(
 
     private companion object {
         /** How many times the model may be asked before a question is given up. */
-        const val MAX_TURNS = 5
+        const val MAX_TURNS = 6
         const val FOUND = 12
         const val FOUND_PER_ROW = 6
         const val SHOWN = 4
@@ -452,8 +490,11 @@ internal class AskSession(
         const val LONGEST_SLEEP = 240
         const val ABOUT = 4
         val ENDINGS = setOf("show", "open")
+        val LOOKUPS = setOf("find", "about", "guide")
         const val SAY_WHAT_IS_ON =
             "Not shown yet. The sentence has to say what the person asked: which programme, and when it starts or ends. Call show again with such a sentence, or call open if they only asked to put the channel on."
+        const val NOTHING_FOUND =
+            "If the person asked for a kind of thing, call find again for four or five well-known titles of that kind by name, each in a call of its own, all at once. Otherwise try other words, or say it was not found."
         const val ABOUT_ONE = "Now answer what the person asked from this, in one plain sentence in their language. Its tile is shown under your sentence for you."
         const val ABOUT_SOME = "Now answer what the person asked from this. When you call show, its sentence has to say what they asked for."
         const val GUIDE_CHANNELS = 40
@@ -468,6 +509,40 @@ internal class AskSession(
         const val ASKED = "The person is being asked whether to go ahead."
         const val NOT_ALLOWED = "Ask AI has not been allowed to do that. Tell the person they can allow it on the TV in Settings, under Ask AI."
     }
+}
+
+private val genreJoin = Regex("[&/,+]|\\band\\b", RegexOption.IGNORE_CASE)
+
+/** A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western". */
+private fun singular(word: String): String = when {
+    word.length > 4 && word.endsWith("ies") -> word.dropLast(3) + "y"
+    word.length > 4 && word.endsWith("s") && !word.endsWith("ss") -> word.dropLast(1)
+    else -> word
+}
+
+/** The words of [text] as genres are compared by: in the singular, with sci-fi as science fiction. */
+internal fun genreWords(text: String): Set<String> {
+    val words = searchWords(text).mapTo(HashSet(), ::singular)
+    if (words.remove("scifi") or words.removeAll(setOf("sci", "fi"))) words += listOf("science", "fiction")
+    return words
+}
+
+/**
+ * Whether [genre] is among the words [asked], as [genreWords] gives them. A genre that joins
+ * two, as "Action & Adventure" does, is each of them.
+ */
+internal fun genreFits(genre: String, asked: Set<String>): Boolean =
+    genre.split(genreJoin).any { part -> genreWords(part).let { it.isNotEmpty() && asked.containsAll(it) } }
+
+private val decade = Regex("((?:19|20)?\\d)0s")
+
+/** The years a word names: itself when it is a year, or the ten of a decade such as "1990s" or "90s". */
+internal fun yearsNamed(word: String): List<Int> {
+    word.toIntOrNull()?.takeIf { word.length == 4 && it in 1900..2099 }?.let { return listOf(it) }
+    val tens = decade.matchEntire(word)?.groupValues?.get(1)?.toInt() ?: return emptyList()
+    // A decade said without its century is the last one of that name.
+    val first = if (tens >= 190) tens * 10 else if (tens >= 3) 1900 + tens * 10 else 2000 + tens * 10
+    return (first until first + 10).toList()
 }
 
 /** The id the core knows a tile's facts under: what it opens, which a tile on the Stage shares with its row. */
@@ -599,7 +674,8 @@ internal fun askInstructions(
     appendLine("- A question about a thing, or a description of one, is never a request to open it: answer with a sentence or with show.")
     appendLine("- When the person asked what, when, who or how long, the sentence must itself say it: the time, the name, what it is about. Tiles may go with such an answer but never stand in for it.")
     appendLine("- Use only ids from the list below or from find. Never make up a title, an app or an id. When find brings nothing, say so in a sentence.")
-    appendLine("- Use find for anything not in the list below. It matches names, so give it a title, an app, a channel or a person's name, in one to three words. You may use what you know to work out which title the person means, then look for that title.")
+    appendLine("- Use find for anything not in the list below. It matches names, genres and years, so give it a title, an app, a channel, a person's name, one genre, or a year or decade such as 2020 or 1990s, in one to three words. You may use what you know to work out which title the person means, then look for that title.")
+    appendLine("- Asked for a kind of thing, such as horror films, the best comedies or films from 2020, the list below is only part of what this TV has. Call find with the genre alone, such as horror or science fiction, or with the year alone, and when that brings little, call find for well-known titles of that kind by name. Show what was found, the best first.")
     appendLine("- Something that switches, such as a lamp, flips when it is opened. Read whether it is on or off first, and when it is already as the person wants, say so instead of opening it.")
     appendLine("- After a title in the list may come its year, its genres and how long it runs. Choose by them when the person asks for a kind of thing or a length, and do not guess at what is not there.")
     appendLine("- Asked what something is about, or to tell about it, always call about with its id first, and then say what it is about. How much of it is left is not what it is about. Call about too when choosing between a few things by their story.")
@@ -630,7 +706,7 @@ internal fun askTools(may: AskMay, hasTv: Boolean, tvControls: List<AskTvControl
     fun text(description: String) = JSONObject().put("type", "string").put("description", description)
     fun texts(description: String) = JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")).put("description", description)
     val tools = JSONArray()
-    tools.put(tool("find", "Looks through this TV for apps, titles to watch or hear, channels and things at home, by name. Returns what it found, each with an id.", JSONObject().put("query", text("One to three words: a title, an app, a channel or a name.")), "query"))
+    tools.put(tool("find", "Looks through this TV for apps, titles to watch or hear, channels and things at home, by name, genre or year. Returns what it found, each with an id.", JSONObject().put("query", text("One to three words: a title, an app, a channel or a name. For a kind of thing, the genre alone or the year alone: horror, 2020, 1990s.")), "query"))
     tools.put(
         tool(
             "show",

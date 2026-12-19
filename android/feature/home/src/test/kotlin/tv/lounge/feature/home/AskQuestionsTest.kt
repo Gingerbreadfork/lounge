@@ -107,6 +107,7 @@ class AskQuestionsTest {
         ),
         allApps = apps,
     ).copy(
+        hiddenRows = listOf(testRow("plugin:films:shelf", film("20", "Glass Rivers", "2022, Odile Brandt, 1 h 28 min"), title = "From the shelf")),
         nowPlaying = NowPlaying(
             `package` = "com.spotify.tv.android",
             appLabel = "Spotify",
@@ -135,7 +136,21 @@ class AskQuestionsTest {
         "plugin:films:5" to ItemFacts(2026, listOf("Comedy"), 112u, "Two rival priests have one weekend to save a bankrupt parish with a bake sale."),
         "plugin:films:6" to ItemFacts(2025, listOf("Thriller"), 84u, "A night guard at a shuttered arcade sees something he should not."),
         "plugin:films:7" to ItemFacts(2026, listOf("Horror"), 151u, "A botanist's prize orchid starts feeding on the village."),
+        "plugin:films:20" to ItemFacts(2022, listOf("Documentary"), 88u, "A year on three rivers that freeze from the bottom up."),
     )
+
+    /** Films the service has that the home shows nowhere, found only by their names. */
+    private val library = listOf(
+        film("3", "The Ninth Lamp", "Series, 2024, set in a lighthouse"),
+        film("30", "Unforgiven", "1992, Clint Eastwood, 2 h 10 min"),
+        film("31", "True Grit", "2010, Joel and Ethan Coen, 1 h 50 min"),
+    )
+
+    private fun searched(query: String): List<tv.lounge.core.Row> {
+        val words = searchWords(query)
+        val found = library.filter { it.id == "plugin:films:3" && Regex("lighthouse|ninth|lamp", RegexOption.IGNORE_CASE).containsMatchIn(query) || words.isNotEmpty() && words.all { word -> word in plain(it.title) } }
+        return if (found.isEmpty()) emptyList() else listOf(testRow("search:plugin:films", *found.toTypedArray(), title = "Films"))
+    }
 
     /** Two channels, each with something on and something after it. */
     private fun channels(): Guide {
@@ -233,6 +248,10 @@ class AskQuestionsTest {
         case("what's The Ninth Lamp about", wants = "says what the episode in progress is about, not how far along it is") { a -> a.answers() && listOf("lighthouse", "keeper").any { it in a.words().lowercase() } },
         case("tell me about Static Bloom", wants = "says what the film in progress is about") { a -> a.answers() && listOf("radio", "signal", "brother").any { it in a.words().lowercase() } },
         case("how much of Mother of Moths is left", wants = "says 38 minutes are left, not watched") { a -> a.answers() && "38" in a.words() && !Regex("38 minutes in\\b|into").containsMatchIn(a.words()) },
+        case("any documentaries", wants = "shows Glass Rivers, which a hidden row holds and only its genre says") { it is AskAnswer.Here && "Glass Rivers" in it.titles() },
+        case("movies from 2022", wants = "shows Glass Rivers, the one film from that year") { it is AskAnswer.Here && it.titles() == listOf("Glass Rivers") },
+        case("best westerns", wants = "shows a western that only a search by its name finds") { a -> a is AskAnswer.Here && a.titles().any { it in listOf("Unforgiven", "True Grit") } },
+        case("best horror movies", wants = "shows Carrion Bloom, the one horror film there is") { it is AskAnswer.Here && "Carrion Bloom" in it.titles() },
         case("what's on Nine right now", wants = "says the news is on") { a -> a.answers() && ("Nine News" in a.titles() || "news" in a.words().lowercase()) },
         case("what's on after the news on Nine", wants = "names Hot Seat") { it.answers() && "Hot Seat" in it.words() },
         case("put on channel 9", wants = "tunes to Nine") { it is AskAnswer.Open && it.things.single().tile.action == "open:chan:9" },
@@ -265,7 +284,7 @@ class AskQuestionsTest {
             val session = AskSession(
                 chat = { chat(it) },
                 snapshot = { home },
-                searchPlugins = { query -> if (Regex("lighthouse|ninth|lamp", RegexOption.IGNORE_CASE).containsMatchIn(query)) listOf(testRow("search:plugin:films", film("3", "The Ninth Lamp", "Series, 2024, set in a lighthouse"), title = "Films")) else emptyList() },
+                searchPlugins = { query -> searched(query) },
                 titles = testSearchTitles,
                 may = case.may,
                 tv = tv,

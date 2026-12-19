@@ -308,7 +308,103 @@ class AskTest {
     fun nothingFoundIsSaidToTheModelNotMadeUp() = runBlocking {
         val model = Model(calls("find" to JSONObject().put("query", "zzz")), says("That isn't on this TV."))
         assertEquals(AskAnswer.Told("That isn't on this TV."), session(model).ask("play zzz"))
-        assertTrue(model.messages().getJSONObject(3).getString("text").startsWith("Nothing on this TV matches \"zzz\"."))
+        assertTrue(model.messages().getJSONObject(3).getString("text").startsWith("Nothing on this TV has \"zzz\" in its name, as its genre or as its year."))
+    }
+
+    @Test
+    fun aKindOfThingIsFoundByItsGenreAndHowToLookFurtherIsSaidOnce() = runBlocking {
+        val known: suspend (List<String>) -> List<ItemFacts> = { ids ->
+            ids.map { if (it == "jf:1") ItemFacts(2025, listOf("Horror", "Science Fiction"), 98u, null) else ItemFacts(null, emptyList(), null, null) }
+        }
+        val model = Model(
+            calls(
+                "find" to JSONObject().put("query", "horror films"),
+                "find" to JSONObject().put("query", "Science-Fiction"),
+                "find" to JSONObject().put("query", "western"),
+                "find" to JSONObject().put("query", "fiction"),
+            ),
+            says("Einer."),
+            calls("find" to JSONObject().put("query", "western")),
+            says("Keiner."),
+        )
+        val ask = session(model, facts = known)
+        ask.ask("Horrorfilme?")
+        val results = (3..6).map { model.messages(1).getJSONObject(it).getString("text") }
+        // No name holds the word: the film is found by a genre whose every word was asked for.
+        assertEquals("[t1] Neon Vigil (2025; 2025, horror and science fiction, 98 min), from Continue watching", results[0])
+        assertEquals(results[0], results[1])
+        assertTrue(results[2], results[2].startsWith("Nothing on this TV has \"western\" in its name, as its genre or as its year. If the person asked for a kind of thing"))
+        assertEquals("half a genre's name is not the genre", "Nothing on this TV has \"fiction\" in its name, as its genre or as its year.", results[3])
+        // Plurals, a genre that joins two, and sci-fi under either name are all the genre.
+        assertTrue(genreFits("Comedy", genreWords("best comedies")))
+        assertTrue(genreFits("Documentary", genreWords("documentaries")))
+        assertTrue(genreFits("Action & Adventure", genreWords("action")))
+        assertTrue(genreFits("Sci-Fi & Fantasy", genreWords("science fiction")))
+        assertTrue(genreFits("Science Fiction", genreWords("sci-fi films")))
+        assertFalse(genreFits("TV Movie", genreWords("horror movies")))
+        assertFalse(genreFits("Music", genreWords("musicals")))
+        // The next question is told again how to look further.
+        ask.ask("Western?")
+        assertTrue(model.messages().let { it.getJSONObject(it.length() - 1) }.getString("text").contains("well-known titles"))
+    }
+
+    @Test
+    fun aFilmTheServiceAndTheHomeBothHaveIsFoundOnce() = runBlocking {
+        val known: suspend (List<String>) -> List<ItemFacts> = { ids -> ids.map { ItemFacts(2025, listOf("Horror"), null, null) } }
+        val onHome = testTile("plugin:jellyfin:latest:9", title = "Carrion Bloom", kind = TileKind.POSTER, provider = "jellyfin")
+        val fromSearch = testTile("search:jellyfin:latest:9", title = "Carrion Bloom", kind = TileKind.POSTER)
+        val model = Model(calls("find" to JSONObject().put("query", "horror")), says("Einer."))
+        val ask = AskSession(
+            chat = model.chat,
+            snapshot = { testSnapshot(rows = listOf(testRow("plugin:jellyfin:new", onHome, title = "New"))) },
+            searchPlugins = { listOf(testRow("search:plugin:jellyfin", fromSearch, title = "Jellyfin")) },
+            titles = testSearchTitles,
+            may = AskMay(),
+            tv = null,
+            words = words,
+            language = "de",
+            facts = known,
+        )
+        ask.ask("Horror?")
+        assertEquals(1, model.messages().getJSONObject(3).getString("text").lines().size)
+    }
+
+    @Test
+    fun aYearOrADecadeFindsWhatCameOutThenAndWithAGenreBothMustFit() = runBlocking {
+        val known: suspend (List<String>) -> List<ItemFacts> = { ids ->
+            ids.map { if (it == "jf:1") ItemFacts(1994, listOf("Horror"), 98u, null) else ItemFacts(null, emptyList(), null, null) }
+        }
+        val model = Model(
+            calls(
+                "find" to JSONObject().put("query", "1994"),
+                "find" to JSONObject().put("query", "films 90s"),
+                "find" to JSONObject().put("query", "horror 1990s"),
+                "find" to JSONObject().put("query", "horror 2020"),
+                "find" to JSONObject().put("query", "1995"),
+            ),
+            says("Einer."),
+        )
+        session(model, facts = known).ask("Filme von 1994?")
+        val results = (3..7).map { model.messages().getJSONObject(it).getString("text") }
+        assertTrue(results[0], results[0].startsWith("[t1] Neon Vigil"))
+        assertEquals(results[0], results[1])
+        assertEquals(results[0], results[2])
+        assertTrue(results[3], results[3].startsWith("Nothing on this TV has \"horror 2020\""))
+        assertTrue(results[4], results[4].startsWith("Nothing on this TV has \"1995\""))
+        assertEquals(listOf(2020), yearsNamed("2020"))
+        assertEquals((1980..1989).toList(), yearsNamed("80s"))
+        assertEquals((2010..2019).toList(), yearsNamed("2010s"))
+        assertEquals((2020..2029).toList(), yearsNamed("20s"))
+        assertEquals(emptyList<Int>(), yearsNamed("1080") + yearsNamed("s1") + yearsNamed("3000") + yearsNamed("95s"))
+    }
+
+    @Test
+    fun onItsLastTurnTheModelCanOnlyAnswer() = runBlocking {
+        val looking = calls("find" to JSONObject().put("query", "zzz"))
+        val model = Model(looking, looking, looking, looking, looking, says("Nichts."))
+        assertEquals(AskAnswer.Told("Nichts."), session(model, guide = { channels() }).ask("zzz?"))
+        assertTrue(listOf("find", "about", "guide").all { it in model.requests[4].toolNames() })
+        assertEquals(listOf("show", "open"), model.requests[5].toolNames())
     }
 
     @Test
@@ -325,7 +421,7 @@ class AskTest {
         val lampRow = testRow("search:plugin:ha", lamp, title = "Home Assistant", kind = TileKind.COMPACT)
         val refused = Model(calls("find" to JSONObject().put("query", "lamp")), says("That needs allowing in Settings."))
         assertEquals(AskAnswer.Told("That needs allowing in Settings."), session(refused, found = listOf(lampRow)).ask("lamp on"))
-        assertTrue(refused.messages().getJSONObject(3).getString("text").startsWith("Nothing on this TV matches"))
+        assertTrue(refused.messages().getJSONObject(3).getString("text").startsWith("Nothing on this TV has"))
         assertTrue("You are told nothing of lamps" in refused.messages(0).getJSONObject(0).getString("text"))
 
         // Allowed, the lamp is still not pressed until the person says yes.
@@ -369,8 +465,8 @@ class AskTest {
         val found = listOf(testRow("search:plugin:ha", camera, title = "Home Assistant"), testRow("search:inputs", hdmi, title = "Inputs"))
         val hidden = Model(calls("find" to JSONObject().put("query", "porch")), calls("find" to JSONObject().put("query", "console")), says("Nichts gefunden."))
         session(hidden, found = found).ask("Zeig die Kamera")
-        assertTrue(hidden.messages(1).getJSONObject(3).getString("text").startsWith("Nothing on this TV matches"))
-        assertTrue(hidden.messages().getJSONObject(5).getString("text").startsWith("Nothing on this TV matches"))
+        assertTrue(hidden.messages(1).getJSONObject(3).getString("text").startsWith("Nothing on this TV has"))
+        assertTrue(hidden.messages().getJSONObject(5).getString("text").startsWith("Nothing on this TV has"))
 
         // With things at home allowed the camera is found and shown, and with the TV's controls the input is.
         val seen = Model(calls("find" to JSONObject().put("query", "porch")), calls("open" to JSONObject().put("id", "t5")))
@@ -486,7 +582,7 @@ class AskTest {
     fun aModelThatNeverSettlesIsGivenUp() = runBlocking {
         val model = Model(*Array(8) { calls("find" to JSONObject().put("query", "saints")) })
         assertEquals(AskAnswer.Failed(null), session(model).ask("loop"))
-        assertEquals(5, model.requests.size)
+        assertEquals(6, model.requests.size)
     }
 
     @Test
