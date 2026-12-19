@@ -67,6 +67,15 @@ const QUICK_KEY: &str = "quick";
 const MAX_ROWS: usize = 8;
 /// Where the libraries last listed are kept, for a refresh that cannot list them.
 const LIBRARIES_KEY: &str = "libraries";
+/// Where the server's genre names are kept, with when they were read and for whom.
+const GENRES_KEY: &str = "genres";
+const GENRES_KEPT_MS: i64 = 24 * 60 * 60 * 1000;
+const KEPT_GENRES: usize = 200;
+/// How long the list of genres and a search by kind may each take, and how long a search by
+/// name may have taken for them still to be asked. Together they stay inside a search's time.
+const GENRES_WAIT_MS: u32 = 3_000;
+const KIND_WAIT_MS: u32 = 4_000;
+const NAMES_SLOW_MS: i64 = 4_000;
 /// The most libraries kept, and the most characters of each one's name.
 const KEPT_LIBRARIES: usize = 64;
 const KEPT_NAME_CHARS: usize = 64;
@@ -247,23 +256,123 @@ impl sdk::Plugin for Jellyfin {
     /// good one it finds nothing, and the next refresh signs in again.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let Ok(session) = Session::kept() else { return Ok(Vec::new()) };
+        let limit = limit.clamp(1, 50) as usize;
+        let started = host::now_ms();
         let path = format!(
-            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={}&Fields=Overview,Genres,SeriesInfo",
+            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
             session.user_id,
             url_encode(query),
-            limit.clamp(1, 50)
         );
         let answer = sdk::fetch_from("Jellyfin", &session.server, &session.request(&path))?;
         if answer.status == 401 {
             sdk::warn!("the kept sign-in was refused at search; the next refresh signs in again");
             return Ok(Vec::new());
         }
-        let found: ItemsResponse = session.read_json(&path, answer)?;
+        let mut found: ItemsResponse = session.read_json(&path, answer)?;
+        // A genre or a year in the search also brings what the library files under it, best
+        // rated first, after what is so named. A slow server is asked no more.
+        let room = found.items.len() < limit && host::now_ms() - started < NAMES_SLOW_MS;
+        if let Some(kind) = room.then(|| kind_filter(query, || session.genres())).flatten() {
+            let path = format!(
+                "/Users/{}/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
+                session.user_id,
+            );
+            let request = HttpRequest { timeout_ms: KIND_WAIT_MS, ..session.request(&path) };
+            match sdk::fetch_from("Jellyfin", &session.server, &request).and_then(|answer| session.read_json::<ItemsResponse>(&path, answer)) {
+                Ok(of_kind) => {
+                    for it in of_kind.items {
+                        if found.items.len() < limit && !found.items.iter().any(|named| named.id == it.id) {
+                            found.items.push(it);
+                        }
+                    }
+                }
+                Err(e) => sdk::warn!("the search by genre and year failed: {e}"),
+            }
+        }
         Ok(found.items.iter().map(|it| session.latest_item(it)).collect())
     }
 }
 
 sdk::export_plugin!(Jellyfin);
+
+/// The filter for what a search names as a kind of thing: its years and decades, and the
+/// server's genres that its other words name. `genres` lists the server's genres and is asked
+/// only when there are such words.
+fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<String> {
+    let mut years: Vec<u32> = Vec::new();
+    let mut other: Vec<&str> = Vec::new();
+    for word in query.split_whitespace() {
+        match years_named(word) {
+            Some(named) => years.extend(named),
+            None => other.push(word),
+        }
+    }
+    let mut parts = Vec::new();
+    if !other.is_empty() {
+        let asked = genre_words(&other.join(" "));
+        let named: Vec<String> = genres().iter().filter(|genre| genre_fits(genre, &asked)).map(|genre| url_encode(genre)).collect();
+        if !named.is_empty() {
+            parts.push(format!("Genres={}", named.join("%7C")));
+        }
+    }
+    if !years.is_empty() {
+        parts.push(format!("Years={}", years.iter().map(u32::to_string).collect::<Vec<_>>().join(",")));
+    }
+    (!parts.is_empty()).then(|| parts.join("&"))
+}
+
+/// The years a word names: itself when it is a year, or the ten of a decade such as "1990s" or
+/// "90s". A decade said without its century is the last one of that name.
+fn years_named(word: &str) -> Option<std::ops::Range<u32>> {
+    let word = word.replace(APOSTROPHES, "");
+    let all_digits = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit());
+    if word.len() == 4 && all_digits(&word) {
+        return word.parse().ok().filter(|year| (1900..2100).contains(year)).map(|year| year..year + 1);
+    }
+    let tens = word.strip_suffix(['s', 'S']).and_then(|decade| decade.strip_suffix('0')).filter(|tens| all_digits(tens))?;
+    let first = match (tens.len(), tens.parse::<u32>().ok()?) {
+        (3, tens) if (190..210).contains(&tens) => tens * 10,
+        (1, tens) if tens >= 3 => 1900 + tens * 10,
+        (1, tens) => 2000 + tens * 10,
+        _ => return None,
+    };
+    Some(first..first + 10)
+}
+
+const APOSTROPHES: [char; 2] = ['\'', '\u{2019}'];
+
+/// The words genres are compared by: lower case, in the singular, with sci-fi as science fiction.
+fn genre_words(text: &str) -> Vec<String> {
+    let plain = text.to_lowercase().replace(APOSTROPHES, "");
+    let mut words: Vec<String> = plain.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty()).map(singular).collect();
+    let before = words.len();
+    words.retain(|word| word != "scifi" && word != "sci" && word != "fi");
+    if words.len() != before {
+        words.extend(["science".to_string(), "fiction".to_string()]);
+    }
+    words
+}
+
+/// A word without its plural ending, so "comedies" is "comedy" and "westerns" is "western".
+fn singular(word: &str) -> String {
+    let letters = word.chars().count();
+    match word.strip_suffix("ies") {
+        Some(stem) if letters > 4 => format!("{stem}y"),
+        _ if letters > 4 && word.ends_with('s') && !word.ends_with("ss") => word[..word.len() - 1].to_string(),
+        _ => word.to_string(),
+    }
+}
+
+/// Whether `genre` is among the words asked for. A genre that joins two, as "Action &
+/// Adventure" does, is each of them.
+fn genre_fits(genre: &str, asked: &[String]) -> bool {
+    let joined = genre.replace(['&', '/', ',', '+'], " and ");
+    let words: Vec<&str> = joined.split_whitespace().collect();
+    words.split(|word| word.eq_ignore_ascii_case("and")).any(|part| {
+        let part = genre_words(&part.join(" "));
+        !part.is_empty() && part.iter().all(|word| asked.contains(word))
+    })
+}
 
 /// The newest of every library at once is asked for as films and episodes, which keeps music and
 /// photos out. A show's new episodes come back as the show, and a lone one as itself.
@@ -325,6 +434,26 @@ struct UserConfiguration {
 struct ItemsResponse {
     #[serde(rename = "Items", default)]
     items: Vec<MediaItem>,
+}
+
+#[derive(Deserialize, Default)]
+struct GenresResponse {
+    #[serde(rename = "Items", default)]
+    items: Vec<Genre>,
+}
+
+#[derive(Deserialize, Default)]
+struct Genre {
+    #[serde(rename = "Name", default)]
+    name: String,
+}
+
+/// The server's genre names as they are kept between searches.
+#[derive(Serialize, Deserialize, Default)]
+struct KeptGenres {
+    owner: String,
+    at_ms: i64,
+    names: Vec<String>,
 }
 
 #[derive(Deserialize, Default, Clone)]
@@ -668,6 +797,28 @@ impl Session {
         HttpRequest::get(format!("{}{}", self.server, path))
             .header("Authorization", &format!("{}, Token=\"{}\"", auth_header(&self.device_id), self.token))
             .header("Accept", "application/json")
+    }
+
+    /// The names of the server's genres, read again once a day. A read that fails leaves the
+    /// names kept before, or none.
+    fn genres(&self) -> Vec<String> {
+        let owner = format!("{}\n{}", self.server, self.user_id);
+        let kept: Option<KeptGenres> = host::kv_get(GENRES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|kept: &KeptGenres| kept.owner == owner);
+        let now = host::now_ms();
+        if let Some(kept) = kept.as_ref().filter(|kept| (0..GENRES_KEPT_MS).contains(&(now - kept.at_ms))) {
+            return kept.names.clone();
+        }
+        let path = format!("/Genres?userId={}&IncludeItemTypes=Movie,Series&EnableImages=false&EnableTotalRecordCount=false", self.user_id);
+        let request = HttpRequest { timeout_ms: GENRES_WAIT_MS, ..self.request(&path) };
+        match sdk::fetch_from("Jellyfin", &self.server, &request).and_then(|answer| self.read_json::<GenresResponse>(&path, answer)) {
+            Ok(listed) => {
+                let names: Vec<String> = listed.items.into_iter().map(|genre| genre.name).filter(|name| !name.trim().is_empty()).take(KEPT_GENRES).collect();
+                let keep = KeptGenres { owner, at_ms: now, names };
+                host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
+                keep.names
+            }
+            Err(_) => kept.map(|kept| kept.names).unwrap_or_default(),
+        }
     }
 
     fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
@@ -1558,14 +1709,90 @@ mod tests {
     }
 
     #[test]
-    fn a_search_is_one_fetch_with_the_kept_sign_in() {
+    fn a_search_by_name_uses_the_kept_sign_in() {
         let tv = signed_in();
         tv.answer(&search_url("bloom"), r#"{"Items":[{"Id":"m1","Name":"Static Bloom","Type":"Movie"}]}"#);
         let found = Jellyfin::search("bloom", 5).unwrap();
         assert_eq!(found.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["latest:m1"]);
         let sent = tv.requests();
-        assert_eq!(sent.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [search_url("bloom").as_str()]);
+        assert_eq!(sent.iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_url("bloom"), genres_url()]);
         assert_eq!(sent[0].headers.get("Authorization").map(String::as_str), Some(format!("{}, Token=\"tok\"", auth_header("tv-1")).as_str()));
+    }
+
+    fn kind_url(kind: &str) -> String {
+        format!("{JF}/Users/u1/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    }
+
+    fn genres_url() -> String {
+        format!("{JF}/Genres?userId=u1&IncludeItemTypes=Movie,Series&EnableImages=false&EnableTotalRecordCount=false")
+    }
+
+    const GENRES: &str = r#"{"Items":[{"Name":"Comedy"},{"Name":"Horror"},{"Name":"Action & Adventure"},{"Name":"Science Fiction"}]}"#;
+
+    #[test]
+    fn a_genre_or_a_year_searched_for_brings_what_the_library_files_under_it() {
+        let tv = signed_in();
+        tv.at(1_000_000).answer(&genres_url(), GENRES);
+        tv.answer(&search_url("horror+films"), r#"{"Items":[{"Id":"m1","Name":"Horror Films of the 80s","Type":"Movie"}]}"#);
+        tv.answer(&kind_url("Genres=Horror"), r#"{"Items":[{"Id":"m2","Name":"Carrion Bloom","Type":"Movie"},{"Id":"m1","Name":"Horror Films of the 80s","Type":"Movie"},{"Id":"m3","Name":"Neon Vigil","Type":"Movie"}]}"#);
+        // What is so named leads, and nothing is listed twice.
+        assert_eq!(Jellyfin::search("horror films", 5).unwrap().iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["latest:m1", "latest:m2", "latest:m3"]);
+        assert_eq!(tv.requests().iter().map(|r| r.url.clone()).collect::<Vec<_>>(), [search_url("horror+films"), genres_url(), kind_url("Genres=Horror")]);
+
+        // The genres are kept for a day, and a search that names none of them asks by name alone.
+        tv.answer(&search_url("bloom"), r#"{"Items":[{"Id":"m2","Name":"Carrion Bloom","Type":"Movie"}]}"#);
+        assert_eq!(Jellyfin::search("bloom", 5).unwrap().len(), 1);
+        assert_eq!(tv.requests().len(), 4);
+
+        // A year needs no list of genres, and with words that name no genre it is asked for alone.
+        tv.answer(&search_url("films+from+2020"), r#"{"Items":[]}"#);
+        tv.answer(&kind_url("Years=2020"), r#"{"Items":[{"Id":"m4","Name":"Static Bloom","Type":"Movie"}]}"#);
+        assert_eq!(Jellyfin::search("films from 2020", 5).unwrap().len(), 1);
+        tv.answer(&search_url("comedies+90%27s"), r#"{"Items":[]}"#);
+        tv.answer(&kind_url("Genres=Comedy&Years=1990,1991,1992,1993,1994,1995,1996,1997,1998,1999"), r#"{"Items":[{"Id":"m5","Name":"Cinder Saints","Type":"Movie"}]}"#);
+        assert_eq!(Jellyfin::search("comedies 90's", 5).unwrap().len(), 1);
+
+        // Names that fill the answer leave nothing to ask by kind.
+        tv.answer(&search_url("horror").replace("Limit=5", "Limit=2"), r#"{"Items":[{"Id":"a","Name":"Horror A","Type":"Movie"},{"Id":"b","Name":"Horror B","Type":"Movie"}]}"#);
+        let asked = tv.requests().len();
+        assert_eq!(Jellyfin::search("horror", 2).unwrap().len(), 2);
+        assert_eq!(tv.requests().len(), asked + 1);
+
+        // A search by kind that fails leaves what the names found.
+        tv.answer(&search_url("2021"), r#"{"Items":[{"Id":"m6","Name":"2021 Vision","Type":"Movie"}]}"#);
+        tv.answer_with("GET", &kind_url("Years=2021"), answer(503, ""));
+        assert_eq!(Jellyfin::search("2021", 5).unwrap().len(), 1);
+
+        // A day on the genres are read again, and a read that fails leaves the ones kept.
+        tv.at(1_000_000 + GENRES_KEPT_MS).answer_with("GET", &genres_url(), answer(503, ""));
+        tv.answer(&search_url("comedy"), r#"{"Items":[]}"#);
+        tv.answer(&kind_url("Genres=Comedy"), r#"{"Items":[{"Id":"m5","Name":"Cinder Saints","Type":"Movie"}]}"#);
+        assert_eq!(Jellyfin::search("comedy", 5).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_search_names_its_years_decades_and_genres() {
+        let genres = || ["Comedy", "Horror", "Action & Adventure", "Sci-Fi & Fantasy", "Science Fiction", "TV Movie", "Music"].map(String::from).to_vec();
+        let kind = |query: &str| kind_filter(query, genres);
+        assert_eq!(kind("horror").as_deref(), Some("Genres=Horror"));
+        assert_eq!(kind("best comedies").as_deref(), Some("Genres=Comedy"));
+        assert_eq!(kind("action").as_deref(), Some("Genres=Action+%26+Adventure"));
+        assert_eq!(kind("sci-fi").as_deref(), Some("Genres=Sci-Fi+%26+Fantasy%7CScience+Fiction"));
+        assert_eq!(kind("science fiction").as_deref(), Some("Genres=Sci-Fi+%26+Fantasy%7CScience+Fiction"));
+        assert_eq!(kind("horror movies").as_deref(), Some("Genres=Horror"));
+        assert_eq!(kind("2020").as_deref(), Some("Years=2020"));
+        assert_eq!(kind("horror 2020").as_deref(), Some("Genres=Horror&Years=2020"));
+        assert_eq!(kind("movies from 2020").as_deref(), Some("Years=2020"));
+        assert_eq!(kind("90s").as_deref(), Some("Years=1990,1991,1992,1993,1994,1995,1996,1997,1998,1999"));
+        assert_eq!(kind("'90s"), kind("90s"));
+        assert_eq!(kind("2010s horror").as_deref(), Some("Genres=Horror&Years=2010,2011,2012,2013,2014,2015,2016,2017,2018,2019"));
+        assert_eq!(kind("20s").as_deref(), Some("Years=2020,2021,2022,2023,2024,2025,2026,2027,2028,2029"));
+        // A title, half a genre's name, a number that is no year and a word that only looks like a decade name no kind.
+        for query in ["static bloom", "fiction", "movies 1080", "musicals", "95s", "  "] {
+            assert_eq!(kind(query), None, "{query}");
+        }
+        // Without other words the list of genres is not asked for.
+        assert_eq!(kind_filter("1994", || panic!("not needed")).as_deref(), Some("Years=1994"));
     }
 
     #[test]
