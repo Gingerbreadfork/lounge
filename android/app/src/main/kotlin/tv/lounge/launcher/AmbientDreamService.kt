@@ -65,7 +65,7 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
                     LoungeTheme(
                         variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
                         reducedMotion = uiPrefs.reducedMotion ?: systemReducedMotion(),
-                        visuals = visualsFor(tier, uiPrefs.liteMode),
+                        visuals = visualsFor(tier, uiPrefs.liteMode, uiPrefs.liteKeeps),
                     ) {
                         // A dream started while the core is still opening waits for it off the main thread.
                         val opened by produceState<CoreClient?>(if (app.coreSettled) app.awaitCoreOrNull() else null) {

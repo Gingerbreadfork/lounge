@@ -59,10 +59,27 @@
     <string name="sheets_sounds_title">Sounds</string>
     <string name="sheets_lite_title">Lite mode</string>
     <!-- Under Lite mode while its value is Automatic: what Lounge chose for this TV. -->
-    <string name="sheets_lite_auto_on">On for this TV now: no moving light or live backgrounds</string>
-    <string name="sheets_lite_auto_off">Off for this TV now; on, it stops the moving light and live backgrounds</string>
-    <string name="sheets_lite_on">No moving light or live backgrounds, so the TV stays quick</string>
-    <string name="sheets_lite_off">The moving light and live backgrounds stay on</string>
+    <string name="sheets_lite_auto_on">On for this TV now, so it stays quick</string>
+    <string name="sheets_lite_auto_off">Off for this TV now, which has room for every effect</string>
+    <string name="sheets_lite_on">Fewer effects, so the TV stays quick</string>
+    <string name="sheets_lite_off">Every effect stays on</string>
+    <string name="sheets_lite_sheet_subtitle">Fewer effects for a quicker TV. Keep the ones you miss.</string>
+    <string name="sheets_lite_group">Left out in Lite mode</string>
+    <string name="sheets_lite_while_off">Lite mode is off, so all of these show. They apply while it is on.</string>
+    <string name="sheets_lite_moving_light_title">Moving light and live backgrounds</string>
+    <string name="sheets_lite_moving_light_about">The slow light behind the home screen, and the scenes under Background. The most work for the TV.</string>
+    <string name="sheets_lite_moving_light_not_here">Needs Android 13 or later, which this TV does not have</string>
+    <string name="sheets_lite_tile_light_title">Light behind the focused tile</string>
+    <string name="sheets_lite_tile_light_about">A soft light in the tile\'s colour that follows you. Little work for the TV.</string>
+    <string name="sheets_lite_tile_light_in_moving">Part of the moving light while that is on</string>
+    <string name="sheets_lite_fades_title">Fades</string>
+    <string name="sheets_lite_fades_about">Pictures fading in, and the Stage fading from one picture to the next. Each fade costs the TV more frames.</string>
+    <string name="sheets_lite_screensaver_title">Screensaver movement</string>
+    <string name="sheets_lite_screensaver_about">Pictures moving slowly closer and fading into the next. The TV keeps drawing while it shows.</string>
+    <string name="sheets_lite_bars_title">Now playing bars</string>
+    <string name="sheets_lite_bars_about">The bars that move beside what is playing. Each step costs the TV a frame.</string>
+    <string name="sheets_lite_rows_title">Rows ready ahead</string>
+    <string name="sheets_lite_rows_about">Every row is made ready soon after the home screen opens, so moving down never waits. Left out, only the rows near you are, which is lighter at the start.</string>
     <string name="sheets_automatic">Automatic</string>
     <string name="sheets_reduce_motion_title">Reduce motion</string>
     <!-- Reduce motion does what the TV's own accessibility setting says. -->

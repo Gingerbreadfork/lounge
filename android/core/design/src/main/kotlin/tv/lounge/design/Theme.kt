@@ -40,7 +40,7 @@ fun LoungeThemeVariant.colors(): LoungeColors = when (this) {
     LoungeThemeVariant.HighContrast -> LoungeColors.HighContrast
 }
 
-/** Per-tier visual budget (DESIGN.md §12). Lite holds what Lite mode leaves out. */
+/** Per-tier visual budget (DESIGN.md §12). Lite holds what Lite mode leaves out unless the person keeps it. */
 @Immutable
 data class LoungeVisuals(
     /** Whether the light behind the focused tile is drawn where the moving light is not. */
@@ -63,6 +63,8 @@ data class LoungeVisuals(
     val screensaverMotion: Boolean = true,
     /** How many megabytes of decoded pictures are kept in memory for when they are shown again. */
     val pictureCacheMb: Int = 40,
+    /** Whether Lite mode is on, by hand or because the TV is small, whatever the person has kept. */
+    val lite: Boolean = false,
 ) {
     companion object {
         val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, shaderWallpaper = true, tierA = true, pictureCacheMb = 40)
@@ -77,6 +79,7 @@ data class LoungeVisuals(
             stageCrossfade = false,
             screensaverMotion = false,
             pictureCacheMb = 14,
+            lite = true,
         )
     }
 }

@@ -77,7 +77,7 @@ class PhoneViewsTest {
         }
     }
 
-    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true) = PhoneSettings(
+    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true, movingLight: Boolean = true) = PhoneSettings(
         context,
         prefs,
         appsOnly,
@@ -85,7 +85,31 @@ class PhoneViewsTest {
         scenes = { listOf(ShaderStyle(id = "lounge:silk", name = "Silk", description = null, source = "", values = emptyList(), origin = "lounge")) },
         clock = clock,
         hasTvControls = { hasTvControls },
+        movingLight = { movingLight },
     )
+
+    @Test
+    fun whatLiteModeLeavesOutIsListedBesideItAsSwitches() = runBlocking {
+        val look = settings().groups()[1].second
+        val keys = look.map { it.key }
+        val at = keys.indexOf(Prefs.KEY_LITE_MODE)
+        assertEquals(Prefs.LiteKeep.entries.map { it.key }, keys.subList(at + 1, at + 1 + Prefs.LiteKeep.entries.size))
+        assertTrue(look.filter { it.key.startsWith("lite_keeps_") }.all { it.switch && it.value == "false" })
+        assertEquals("Fades", look.first { it.key == Prefs.LiteKeep.Fades.key }.title)
+
+        // A TV that cannot draw the moving light does not offer to keep it.
+        val without = settings(movingLight = false)
+        assertFalse(Prefs.LiteKeep.MovingLight.key in without.groups().flatMap { it.second }.map { it.key })
+        assertThrows(PlatformException.Failed::class.java) { runBlocking { without.set(Prefs.LiteKeep.MovingLight.key, "true") } }
+
+        val before = prefs.exported()
+        try {
+            settings().set(Prefs.LiteKeep.Fades.key, "true")
+            assertEquals(setOf(Prefs.LiteKeep.Fades), prefs.all.first().liteKeeps)
+        } finally {
+            prefs.restore(before)
+        }
+    }
 
     @Test
     fun theTvControlsSwitchIsOfferedOnlyOnATvThatHasThem() = runBlocking {

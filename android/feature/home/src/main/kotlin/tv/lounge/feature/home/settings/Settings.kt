@@ -77,7 +77,7 @@ private fun Prefs.Theme.step(by: Int): Prefs.Theme {
     return all[(all.indexOf(this) + by + all.size) % all.size]
 }
 
-private fun Boolean?.stepTri(by: Int): Boolean? = when (this) {
+internal fun Boolean?.stepTri(by: Int): Boolean? = when (this) {
     null -> if (by > 0) true else false
     true -> if (by > 0) false else null
     false -> if (by > 0) null else true
@@ -104,7 +104,8 @@ fun QuickSettingsSheet(
     diagnostics: () -> Diagnostics,
     onSetTheme: (Prefs.Theme) -> Unit,
     onSetSounds: (Boolean) -> Unit,
-    onSetLite: (Boolean?) -> Unit,
+    /** Opens the Lite mode sheet. */
+    onLite: () -> Unit,
     onSetReducedMotion: (Boolean?) -> Unit,
     onSetShowMobileApps: (Boolean) -> Unit,
     /** Asks Android for an access through its own dialog. */
@@ -164,7 +165,7 @@ fun QuickSettingsSheet(
     val scope = rememberCoroutineScope()
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
-        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
+        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient, Overlay.Lite,
         Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
     )
     // Any release's notes lead back to the one row for What's new.
@@ -239,7 +240,7 @@ fun QuickSettingsSheet(
                 screensaver = screensaver,
                 onAmbient = onAmbient,
                 lite = lite,
-                onSetLite = onSetLite,
+                onLite = onLite,
                 reducedMotion = reducedMotion,
                 onSetReducedMotion = onSetReducedMotion,
             )
@@ -478,13 +479,12 @@ private fun LookPage(
     screensaver: () -> TvScreensaver,
     onAmbient: () -> Unit,
     lite: Boolean?,
-    onSetLite: (Boolean?) -> Unit,
+    onLite: () -> Unit,
     reducedMotion: Boolean?,
     onSetReducedMotion: (Boolean?) -> Unit,
 ) {
     val colors = LoungeTheme.colors
     val sounds0 = LoungeTheme.sounds
-    val liteNow = !LoungeTheme.visuals.shaderWallpaper
     val resources = LocalResources.current
     val on = stringResource(DesignR.string.common_on)
     val off = stringResource(DesignR.string.common_off)
@@ -569,17 +569,11 @@ private fun LookPage(
     SheetRow(
         icon = SettingsGlyphs.Gauge,
         title = stringResource(R.string.sheets_lite_title),
-        subtitle = stringResource(
-            when (lite) {
-                null -> if (liteNow) R.string.sheets_lite_auto_on else R.string.sheets_lite_auto_off
-                true -> R.string.sheets_lite_on
-                false -> R.string.sheets_lite_off
-            },
-        ),
+        subtitle = stringResource(liteLine(lite, LoungeTheme.visuals.lite)),
         subtitleLines = WHOLE,
         value = when (lite) { null -> stringResource(R.string.sheets_automatic); true -> on; false -> off },
-        onClick = { sounds0?.tick(); onSetLite(lite.stepTri(1)) },
-        onCycle = { by -> sounds0?.tick(); onSetLite(lite.stepTri(by)) },
+        onClick = onLite,
+        focusRequester = focusFor(Overlay.Lite),
     )
     SheetRow(
         icon = LoungeIcons.Move,

@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val uiPrefs by prefs.all.collectAsState(initial = startPrefs)
             val reduced = uiPrefs.reducedMotion ?: systemReducedMotion()
-            val visuals = visualsFor(tier, uiPrefs.liteMode)
+            val visuals = visualsFor(tier, uiPrefs.liteMode, uiPrefs.liteKeeps)
             tv.lounge.design.InLanguage(uiPrefs.language) {
                 LoungeTheme(
                     variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),

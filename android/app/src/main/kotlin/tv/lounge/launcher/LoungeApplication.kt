@@ -145,7 +145,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 .onFailure { android.util.Log.w("Lounge", "startup: preferences unreadable", it) }
                 .getOrNull()
                 ?.also { tv.lounge.design.Language.choose(it.language) }
-            looks(visualsFor(tier, startPrefs?.liteMode))
+            val start = startPrefs
+            looks(visualsFor(tier, start?.liteMode, start?.liteKeeps.orEmpty()))
         }, "lounge-prefs").start()
         Thread({
             runCatching {
@@ -282,7 +283,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 tv.lounge.design.Language.choose(it.language)
                 theme = it.theme
-                looks(visualsFor(tier, it.liteMode))
+                looks(visualsFor(tier, it.liteMode, it.liteKeeps))
             }
         }
         // A held start looks for a release on the updater's first pass: a newer build is the likeliest way out.

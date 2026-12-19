@@ -78,6 +78,8 @@ sealed interface Overlay {
     data object PowerSetup : Overlay
     data object TvControls : Overlay
     data object Ambient : Overlay
+    /** Lite mode and the things it leaves out, each of which may be kept. */
+    data object Lite : Overlay
     /** The screensaver drawn in-app, until any key. */
     data object AmbientPreview : Overlay
     data object Onboarding : Overlay

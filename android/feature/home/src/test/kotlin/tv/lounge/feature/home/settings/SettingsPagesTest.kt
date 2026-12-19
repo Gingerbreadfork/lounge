@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import tv.lounge.core.RowSize
 import tv.lounge.design.LoungeTheme
+import tv.lounge.design.LoungeVisuals
 import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerStatus
 import tv.lounge.feature.home.Overlay
@@ -45,6 +46,7 @@ class SettingsPagesTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val prefs = Prefs(context)
     private val opened = mutableListOf<SettingsSection>()
+    private var liteOpened = 0
 
     private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs()) {
         val first = FocusRequester()
@@ -67,7 +69,7 @@ class SettingsPagesTest {
                         diagnostics = { error("not asked for") },
                         onSetTheme = {},
                         onSetSounds = {},
-                        onSetLite = {},
+                        onLite = { liteOpened++ },
                         onSetReducedMotion = {},
                         onSetShowMobileApps = {},
                         onRequestPermission = {},
@@ -182,6 +184,50 @@ class SettingsPagesTest {
     fun backFromASheetLandsOnTheRowThatOpenedIt() {
         show(SettingsSection.Look, cameFrom = Overlay.Ambient)
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Screensaver")).or(hasText("Screensaver")))
+    }
+
+    @Test
+    fun liteModeOpensASheetOfItsOwn() {
+        show(SettingsSection.Look)
+        press("Lite mode")
+        assertEquals(1, liteOpened)
+    }
+
+    @Test
+    fun backFromTheLiteSheetLandsOnItsRow() {
+        show(SettingsSection.Look, cameFrom = Overlay.Lite)
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lite mode")).or(hasText("Lite mode")))
+    }
+
+    private fun showLite(lite: Boolean?, kept: Set<Prefs.LiteKeep>, visuals: LoungeVisuals, movingLight: Boolean = true, keeps: MutableList<Pair<Prefs.LiteKeep, Boolean>> = mutableListOf()) {
+        val first = FocusRequester()
+        rule.setContent {
+            LoungeTheme(visuals = visuals) {
+                Column { LiteSheet(lite = lite, kept = kept, onSetLite = {}, onKeep = { k, on -> keeps += k to on }, firstFocus = first, movingLight = movingLight) }
+            }
+        }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun theLiteSheetHasLiteModeThenASwitchForEachThingItLeavesOut() {
+        val keeps = mutableListOf<Pair<Prefs.LiteKeep, Boolean>>()
+        showLite(lite = null, kept = setOf(Prefs.LiteKeep.Fades), visuals = LoungeVisuals.Lite, keeps = keeps)
+        showsInOrder("Automatic", "Left out in Lite mode", "Moving light and live backgrounds", "Light behind the focused tile", "Fades", "Screensaver movement", "Now playing bars", "Rows ready ahead")
+        shows("On for this TV now, so it stays quick")
+        rule.onNode(hasText("Lite mode is off, so all of these show. They apply while it is on.")).assertDoesNotExist()
+        press("Fades")
+        press("Now playing bars")
+        assertEquals(listOf(Prefs.LiteKeep.Fades to false, Prefs.LiteKeep.NowPlayingBars to true), keeps)
+    }
+
+    @Test
+    fun theLiteSheetSaysWhenItsSwitchesChangeNothingAndWhatThisTvCannotDo() {
+        val keeps = mutableListOf<Pair<Prefs.LiteKeep, Boolean>>()
+        showLite(lite = false, kept = emptySet(), visuals = LoungeVisuals.TierB, movingLight = false, keeps = keeps)
+        shows("Lite mode is off, so all of these show. They apply while it is on.", "Needs Android 13 or later, which this TV does not have")
+        press("Moving light and live backgrounds")
+        assertEquals(emptyList<Pair<Prefs.LiteKeep, Boolean>>(), keeps)
     }
 
     @Test

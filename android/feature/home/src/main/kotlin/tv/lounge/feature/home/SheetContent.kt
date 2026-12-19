@@ -66,6 +66,7 @@ import tv.lounge.feature.home.settings.Access
 import tv.lounge.feature.home.settings.HOME_NOT_TAKEN
 import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.settings.LanguageSheet
+import tv.lounge.feature.home.settings.LiteSheet
 import tv.lounge.feature.home.settings.LocalHoldWatch
 import tv.lounge.feature.home.settings.LocalOpenRemoteButtons
 import tv.lounge.feature.home.settings.LocalOpenRemove
@@ -172,7 +173,7 @@ internal fun SheetContent(
                     diagnostics = { core.diagnostics() },
                     onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
                     onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },
-                    onSetLite = { on -> scope.launch { prefs.setLiteMode(on) } },
+                    onLite = { open(Overlay.Lite) },
                     onSetReducedMotion = { on -> scope.launch { prefs.setReducedMotion(on) } },
                     onSetShowMobileApps = { on -> scope.launch { prefs.setShowMobileApps(on) } },
                     // Settings stays open: Android's dialog comes up over it, and the rows read again on return.
@@ -374,6 +375,13 @@ internal fun SheetContent(
             onPreview = { open(Overlay.AmbientPreview) },
             firstFocus = first,
             fromPreview = cameFrom == Overlay.AmbientPreview,
+        )
+        Overlay.Lite -> LiteSheet(
+            lite = uiPrefs.liteMode,
+            kept = uiPrefs.liteKeeps,
+            onSetLite = { on -> scope.launch { prefs.setLiteMode(on) } },
+            onKeep = { keep, kept -> scope.launch { prefs.setLiteKeep(keep, kept) } },
+            firstFocus = first,
         )
         Overlay.Remove -> RemoveSheet(
             power = power,

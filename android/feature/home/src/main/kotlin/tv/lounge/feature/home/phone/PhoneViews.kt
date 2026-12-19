@@ -16,6 +16,8 @@ import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.hasNotificationAccess
 import tv.lounge.feature.home.kids.clock
+import tv.lounge.feature.home.movingLightPossible
+import tv.lounge.feature.home.settings.words
 import tv.lounge.feature.home.notifications.shownNotifications
 import tv.lounge.feature.home.screensaver.ShaderStyle
 import tv.lounge.feature.home.screensaver.ShaderStyles
@@ -43,6 +45,8 @@ class PhoneSettings(
     private val clock: () -> Long = android.os.SystemClock::elapsedRealtime,
     /** Whether the TV has TV controls, and so the switch that hides them. */
     private val hasTvControls: () -> Boolean = { false },
+    /** Whether the TV can draw the moving light, and so the switch that keeps it in Lite mode. */
+    private val movingLight: () -> Boolean = ::movingLightPossible,
 ) {
     constructor(context: Context, prefs: Prefs, core: CoreClient, hasTvControls: () -> Boolean) :
         this(context, prefs, { core.appsOnly() }, { core.command(LayoutCommand.SetAppsOnly(it)) }, { ShaderStyles.all(context, core) }, hasTvControls = hasTvControls)
@@ -87,6 +91,9 @@ class PhoneSettings(
                 switch(Prefs.KEY_SHOW_CLOCK, R.string.sheets_clock_title, R.string.sheets_clock_subtitle),
                 switch(Prefs.KEY_HOLIDAY_MARKS, R.string.sheets_holiday_title, R.string.sheets_holiday_subtitle),
                 choice(Prefs.KEY_LITE_MODE, R.string.sheets_lite_title, R.string.sheets_lite_on, following(R.string.sheets_automatic)),
+            ) + Prefs.LiteKeep.entries.filter { it != Prefs.LiteKeep.MovingLight || movingLight() }.map { keep ->
+                keep.words().let { (title, about) -> switch(keep.key, title, about) }
+            } + listOf(
                 choice(Prefs.KEY_REDUCED_MOTION, R.string.sheets_reduce_motion_title, R.string.sheets_reduce_motion_subtitle, following(R.string.sheets_follow_system)),
             ),
             text(R.string.sheets_section_remote) to listOf(

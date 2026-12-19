@@ -22,6 +22,8 @@ class PrefsBackupTest {
         assertEquals(
             mapOf(
                 "theme" to "Dusk", "sounds" to "true", "lite_mode" to "auto", "reduced_motion" to "auto",
+                "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "false", "lite_keeps_fades" to "false",
+                "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "false", "lite_keeps_every_row" to "false",
                 "show_mobile_apps" to "false", "hold_hints" to "true", "show_stage" to "true", "show_clock" to "true",
                 "show_tv_controls" to "true", "holiday_marks" to "true",
                 "hold_time" to "Normal", "text_size" to "Normal", "large_tiles" to "false", "backdrop" to "still", "ambient_style" to "pictures", "all_apps_sort" to "az",
@@ -44,6 +46,8 @@ class PrefsBackupTest {
         prefs.setCompanionEnabled(true)
         val backup = mapOf(
             "theme" to "Opera", "sounds" to "false", "lite_mode" to "true", "reduced_motion" to "false",
+            "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "true", "lite_keeps_fades" to "false",
+            "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "true", "lite_keeps_every_row" to "false",
             "show_mobile_apps" to "true", "hold_hints" to "false", "show_stage" to "false", "show_clock" to "false", "show_tv_controls" to "false", "holiday_marks" to "false",
             "hold_time" to "Long", "text_size" to "Largest", "large_tiles" to "true", "backdrop" to "silk", "ambient_style" to "plugin:tv.example.scenes:smoke", "all_apps_sort" to "opened",
             "notifications" to "false", "notifications_hidden" to "android,tv.example.shop",
@@ -54,6 +58,7 @@ class PrefsBackupTest {
         assertEquals(Prefs.Theme.Opera, restored.theme)
         assertEquals(false, restored.sounds)
         assertEquals(true, restored.liteMode)
+        assertEquals(setOf(Prefs.LiteKeep.TileLight, Prefs.LiteKeep.NowPlayingBars), restored.liteKeeps)
         assertEquals(false, restored.reducedMotion)
         assertEquals(true, restored.showMobileApps)
         assertEquals(listOf(false, false, false, true), listOf(restored.showStage, restored.showClock, restored.showTvControls, restored.largeTiles))
@@ -66,7 +71,7 @@ class PrefsBackupTest {
         assertEquals(backup, platform.preferences())
 
         // A value that is not one of a setting's own is passed over, and so is a setting left out.
-        platform.restorePreferences(mapOf("theme" to "Neon", "sounds" to "loud", "lite_mode" to "sometimes", "backdrop" to " ", "all_apps_sort" to "size", "notifications_hidden" to "tv.a, not a package", "hold_time" to "Forever", "text_size" to "Huge", "show_stage" to "maybe"))
+        platform.restorePreferences(mapOf("theme" to "Neon", "sounds" to "loud", "lite_mode" to "sometimes", "backdrop" to " ", "all_apps_sort" to "size", "notifications_hidden" to "tv.a, not a package", "hold_time" to "Forever", "text_size" to "Huge", "show_stage" to "maybe", "lite_keeps_fades" to "yes"))
         assertEquals(backup, platform.preferences())
 
         // Following the TV again is a value like any other.

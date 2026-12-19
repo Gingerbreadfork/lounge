@@ -81,11 +81,26 @@ class Prefs(private val context: Context) {
     /** How large the home's words are drawn, as a multiple of their designed size. */
     enum class TextSize(val scale: Float) { Normal(1f), Large(1.15f), Largest(1.3f) }
 
+    /** Each thing Lite mode leaves out that a person may keep, by the name a backup and a paired phone know it by. */
+    enum class LiteKeep(val key: String) {
+        MovingLight("lite_keeps_moving_light"),
+        TileLight("lite_keeps_tile_light"),
+        Fades("lite_keeps_fades"),
+        ScreensaverMotion("lite_keeps_screensaver_motion"),
+        NowPlayingBars("lite_keeps_now_playing_bars"),
+        EveryRow("lite_keeps_every_row"),
+        ;
+
+        internal val pref = booleanPreferencesKey(key)
+    }
+
     /** Every UI preference at once, so the screen recomposes once per change rather than once per key. */
     data class UiPrefs(
         val theme: Theme = Theme.Dusk,
         val sounds: Boolean = true,
         val liteMode: Boolean? = null,
+        /** What Lite mode leaves out that the person has kept. */
+        val liteKeeps: Set<LiteKeep> = emptySet(),
         val reducedMotion: Boolean? = null,
         val showMobileApps: Boolean = false,
         val onboardingDone: Boolean = false,
@@ -158,6 +173,7 @@ class Prefs(private val context: Context) {
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
             sounds = p[SOUNDS] ?: true,
             liteMode = p[LITE_MODE],
+            liteKeeps = LiteKeep.entries.filterTo(HashSet()) { p[it.pref] == true },
             reducedMotion = p[REDUCED_MOTION],
             showMobileApps = p[SHOW_MOBILE_APPS] ?: false,
             onboardingDone = p[ONBOARDING_DONE] ?: false,
@@ -534,6 +550,8 @@ class Prefs(private val context: Context) {
     suspend fun setLanguage(tag: String?) { context.dataStore.edit { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
     suspend fun setSounds(on: Boolean) { context.dataStore.edit { it[SOUNDS] = on } }
     suspend fun setLiteMode(on: Boolean?) { context.dataStore.edit { if (on == null) it.remove(LITE_MODE) else it[LITE_MODE] = on } }
+    /** Keeps [keep] in Lite mode, or leaves it out again. */
+    suspend fun setLiteKeep(keep: LiteKeep, kept: Boolean) { context.dataStore.edit { it[keep.pref] = kept } }
     suspend fun setOnboardingDone(done: Boolean) { context.dataStore.edit { it[ONBOARDING_DONE] = done } }
     suspend fun setOnboardingStep(step: Int) { context.dataStore.edit { it[ONBOARDING_STEP] = step } }
     suspend fun setReducedMotion(on: Boolean?) { context.dataStore.edit { if (on == null) it.remove(REDUCED_MOTION) else it[REDUCED_MOTION] = on } }
@@ -549,6 +567,7 @@ class Prefs(private val context: Context) {
             SOUNDS.name to (p[SOUNDS] ?: true).toString(),
             LITE_MODE.name to (p[LITE_MODE]?.toString() ?: AUTOMATIC),
             REDUCED_MOTION.name to (p[REDUCED_MOTION]?.toString() ?: AUTOMATIC),
+        ) + LiteKeep.entries.associate { it.key to (p[it.pref] ?: false).toString() } + mapOf(
             SHOW_MOBILE_APPS.name to (p[SHOW_MOBILE_APPS] ?: false).toString(),
             HOLD_HINTS_ON.name to (p[HOLD_HINTS_ON] ?: true).toString(),
             SHOW_STAGE.name to (p[SHOW_STAGE] ?: true).toString(),
@@ -580,6 +599,7 @@ class Prefs(private val context: Context) {
             values[SHOW_TV_CONTROLS.name]?.toBooleanStrictOrNull()?.let { p[SHOW_TV_CONTROLS] = it }
             values[SHOW_CLOCK.name]?.toBooleanStrictOrNull()?.let { p[SHOW_CLOCK] = it }
             values[HOLIDAY_MARKS.name]?.toBooleanStrictOrNull()?.let { p[HOLIDAY_MARKS] = it }
+            for (keep in LiteKeep.entries) values[keep.key]?.toBooleanStrictOrNull()?.let { p[keep.pref] = it }
             values[LARGE_TILES.name]?.toBooleanStrictOrNull()?.let { p[LARGE_TILES] = it }
             values[HOLD_TIME.name]?.takeIf { name -> HoldTime.entries.any { it.name == name } }?.let { p[HOLD_TIME] = it }
             values[TEXT_SIZE.name]?.takeIf { name -> TextSize.entries.any { it.name == name } }?.let { p[TEXT_SIZE] = it }
