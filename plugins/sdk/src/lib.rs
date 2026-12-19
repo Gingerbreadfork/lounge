@@ -766,6 +766,34 @@ pub fn new_this_week(added_ms: Option<i64>, now_ms: i64) -> bool {
 /// The error for a refresh that failed only because its guide did.
 pub const GUIDE_KEPT: &str = mark!("The guide didn't come through, so the TV is showing the last one it had. It tries again in a few minutes.");
 
+/// `text` as it may stand anywhere in an address: letters, digits and `-._~` as they are, and
+/// every other byte as `%XX`, a space as `%20`.
+pub fn url_encode(text: &str) -> String {
+    percent_encode(text, false)
+}
+
+/// [`url_encode`] with a space written as `+`, the way a form sends it in a query string.
+pub fn url_encode_plus(text: &str) -> String {
+    percent_encode(text, true)
+}
+
+fn percent_encode(text: &str, plus: bool) -> String {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    let mut out = String::with_capacity(text.len());
+    for b in text.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            b' ' if plus => out.push('+'),
+            _ => {
+                out.push('%');
+                out.push(HEX[usize::from(b >> 4)] as char);
+                out.push(HEX[usize::from(b & 15)] as char);
+            }
+        }
+    }
+    out
+}
+
 /// `url` without its query string, fragment, user name or password, for messages people read.
 pub fn redact_url(url: &str) -> String {
     let (scheme, rest) = match url.find("://") {

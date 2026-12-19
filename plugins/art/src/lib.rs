@@ -323,7 +323,7 @@ fn get_json<T: serde::de::DeserializeOwned>(museum: &str, url: &str) -> Result<T
 
 /// The next page of the Met's paintings as ids, each looked up, and the offset to use next time.
 fn met_slice(query: &str, offset: usize, gallery: &Gallery, turned_down: &mut TurnedDown) -> Result<(Vec<Painting>, usize), String> {
-    let q = if query.is_empty() { "painting".to_string() } else { url_encode(query) };
+    let q = if query.is_empty() { "painting".to_string() } else { sdk::url_encode_plus(query) };
     let highlights = if query.is_empty() { "&isHighlight=true" } else { "" };
     let url = format!("https://collectionapi.metmuseum.org/public/collection/v1.1/search?q={q}&hasImages=true{highlights}&limit={MET_PAGE}&offset={offset}");
     let search: MetSearch = get_json(MET, &url)?;
@@ -479,7 +479,7 @@ impl CmaImage {
 }
 
 fn cma_slice(query: &str, skip: usize) -> Result<(Vec<Painting>, usize), String> {
-    let q = if query.is_empty() { String::new() } else { format!("&q={}", url_encode(query)) };
+    let q = if query.is_empty() { String::new() } else { format!("&q={}", sdk::url_encode_plus(query)) };
     let url = format!("https://openaccess-api.clevelandart.org/api/artworks/?type=Painting&has_image=1&cc0=1&limit={CMA_PAGE}&skip={skip}&fields=id,title,creators,creation_date,images{q}");
     let page: CmaPage = get_json(CMA, &url)?;
     let next = if page.info.total == 0 || skip + CMA_PAGE >= page.info.total { 0 } else { skip + CMA_PAGE };
@@ -505,18 +505,6 @@ pub fn line(artist: &str, date: &str, museum: &str) -> String {
 
 fn clip(s: &str, max: usize) -> String {
     if s.chars().count() <= max { s.to_string() } else { format!("{}…", s.chars().take(max - 1).collect::<String>().trim_end()) }
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

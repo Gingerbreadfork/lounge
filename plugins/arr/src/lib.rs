@@ -804,18 +804,7 @@ fn arrived_movies(records: Vec<MovieHistory>, open: &dyn Fn(&str) -> Action) -> 
 
 /// The TV's own search for a title, as an intent Lounge lets through.
 pub fn tv_search_action(title: &str) -> Action {
-    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", uri_encode(title))), ..Default::default() }
-}
-
-fn uri_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
+    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", sdk::url_encode(title))), ..Default::default() }
 }
 
 #[cfg(test)]

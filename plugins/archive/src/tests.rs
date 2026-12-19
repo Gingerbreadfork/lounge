@@ -535,6 +535,6 @@ fn queries_are_quoted_and_encoded() {
     assert_eq!(title_query("Night of the Liv").as_deref(), Some("title:(night AND of AND the AND liv*)"));
     assert_eq!(title_query("Alien: (1979) OR x").as_deref(), Some("title:(alien AND 1979 AND or AND x)"));
     assert_eq!(title_query(" ( ) "), None);
-    assert_eq!(encode_query("a b:c"), "a+b%3Ac");
+    assert_eq!(sdk::url_encode_plus("a b:c"), "a+b%3Ac");
     assert_eq!(encode_path("his girl friday.mp4"), "his%20girl%20friday.mp4");
 }

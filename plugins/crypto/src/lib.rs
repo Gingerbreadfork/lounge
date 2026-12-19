@@ -295,18 +295,7 @@ fn look_up(asked: &[String], currency: &str, now_ms: i64) -> Result<(Found, Vec<
 
 /// Values for one filter of a request, with commas between them.
 fn joined<S: AsRef<str>>(values: &[S]) -> String {
-    values.iter().map(|value| encode_query(&value.as_ref().to_lowercase())).collect::<Vec<_>>().join(",")
-}
-
-fn encode_query(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
+    values.iter().map(|value| sdk::url_encode(&value.as_ref().to_lowercase())).collect::<Vec<_>>().join(",")
 }
 
 /// The row: a tile for each coin that has a price, in the order given. Each carries no action,

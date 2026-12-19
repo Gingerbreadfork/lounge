@@ -311,9 +311,9 @@ pub fn challenge(verifier: &str) -> String {
 pub fn authorize_url(client_id: &str, verifier: &str) -> String {
     format!(
         "{ACCOUNTS}/authorize?response_type=code&client_id={}&scope={}&redirect_uri={}&code_challenge_method=S256&code_challenge={}&show_dialog=true",
-        url_encode(client_id),
-        url_encode(SCOPES),
-        url_encode(REDIRECT_URI),
+        sdk::url_encode(client_id),
+        sdk::url_encode(SCOPES),
+        sdk::url_encode(REDIRECT_URI),
         challenge(verifier)
     )
 }
@@ -401,7 +401,7 @@ enum Refusal {
 }
 
 fn token_post(fields: &[(&str, &str)]) -> Result<(u16, String), String> {
-    let body = fields.iter().map(|(k, v)| format!("{}={}", url_encode(k), url_encode(v))).collect::<Vec<_>>().join("&");
+    let body = fields.iter().map(|(k, v)| format!("{}={}", sdk::url_encode(k), sdk::url_encode(v))).collect::<Vec<_>>().join("&");
     let req = HttpRequest {
         method: "POST".into(),
         url: format!("{ACCOUNTS}/api/token"),
@@ -580,17 +580,6 @@ fn refused_why(body: &str) -> &'static str {
     } else {
         mark!("Spotify refused the request. Check the app in the developer dashboard.")
     }
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 /// base64url without padding, as PKCE wants its challenge.
@@ -798,7 +787,7 @@ struct Oembed {
 
 /// The public card for a Spotify link, which needs no account: a title and a cover.
 fn oembed(uri: &str) -> Result<Option<Oembed>, String> {
-    let r = sdk::fetch_online("Spotify", &HttpRequest::get(format!("{OEMBED}?url={}", url_encode(uri))).header("Accept", "application/json"))?;
+    let r = sdk::fetch_online("Spotify", &HttpRequest::get(format!("{OEMBED}?url={}", sdk::url_encode(uri))).header("Accept", "application/json"))?;
     match r.status {
         200..=299 => serde_json::from_str::<Oembed>(&r.body).map(Some).map_err(|e| e.to_string()),
         400 | 404 => Ok(None),
@@ -912,7 +901,7 @@ impl Contexts {
             }
             let found = if let Some(id) = l.uri.strip_prefix("spotify:playlist:") {
                 lookups += 1;
-                match client.get_optional::<Playlist>(&format!("/playlists/{}?fields=name,uri,images,owner(display_name),items(total),tracks(total)", url_encode(id))) {
+                match client.get_optional::<Playlist>(&format!("/playlists/{}?fields=name,uri,images,owner(display_name),items(total),tracks(total)", sdk::url_encode(id))) {
                     Ok(Some(p)) => Some(KnownContext { name: p.name.clone(), subtitle: Some(p.subtitle()), image: largest(&p.images), fetched_ms: now_ms, refused: false }),
                     Ok(None) => None,
                     Err(e) => {
@@ -922,7 +911,7 @@ impl Contexts {
                 }
             } else if let Some(id) = l.uri.strip_prefix("spotify:artist:") {
                 lookups += 1;
-                match client.get_optional::<Artist>(&format!("/artists/{}", url_encode(id))) {
+                match client.get_optional::<Artist>(&format!("/artists/{}", sdk::url_encode(id))) {
                     Ok(Some(a)) => Some(KnownContext { name: a.name, subtitle: Some(t!("Artist")), image: largest(&a.images), fetched_ms: now_ms, refused: false }),
                     Ok(None) => None,
                     Err(e) => {

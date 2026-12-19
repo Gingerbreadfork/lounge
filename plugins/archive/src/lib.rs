@@ -270,7 +270,7 @@ const EXCLUDED: &str = "sex OR adult OR erotic OR erotica OR nudist OR nudism OR
 fn search_url(query: &str, rows: usize, page: usize) -> String {
     format!(
         "https://archive.org/advancedsearch.php?q={}&fl[]=identifier&fl[]=title&fl[]=year&fl[]=runtime&fl[]=description&fl[]=creator&fl[]=subject&sort[]=downloads+desc&rows={rows}&page={page}&output=json",
-        encode_query(query)
+        sdk::url_encode_plus(query)
     )
 }
 
@@ -803,18 +803,6 @@ fn title_query(typed: &str) -> Option<String> {
 fn quote(s: &str) -> String {
     let cleaned: String = s.chars().filter(|c| !matches!(c, '"' | '(' | ')' | ':' | '[' | ']')).collect();
     if cleaned.contains(' ') { format!("\"{}\"", cleaned.trim()) } else { cleaned }
-}
-
-fn encode_query(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 fn encode_path(s: &str) -> String {

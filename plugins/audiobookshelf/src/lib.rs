@@ -103,7 +103,7 @@ impl sdk::Plugin for Audiobookshelf {
         let mut failed = None;
         for library in &libraries.libraries {
             // A library that fails loses only its own shelves, unless every one fails.
-            let shelves: Vec<Shelf> = match s.get_json(&format!("/api/libraries/{}/personalized?limit={LIMIT}", enc(&library.id))) {
+            let shelves: Vec<Shelf> = match s.get_json(&format!("/api/libraries/{}/personalized?limit={LIMIT}", sdk::url_encode(&library.id))) {
                 Ok(shelves) => shelves,
                 Err(e) => {
                     sdk::warn!("no shelves from library {}: {e}", library.id);
@@ -141,7 +141,7 @@ impl sdk::Plugin for Audiobookshelf {
         let mut items = Vec::new();
         let mut failed = None;
         for library in &libraries.libraries {
-            match s.get_json::<Found>(&format!("/api/libraries/{}/search?q={}&limit={}", enc(&library.id), enc(query), limit.clamp(1, 25))) {
+            match s.get_json::<Found>(&format!("/api/libraries/{}/search?q={}&limit={}", sdk::url_encode(&library.id), sdk::url_encode(query), limit.clamp(1, 25))) {
                 Ok(found) => {
                     items.extend(found.book.iter().filter_map(|hit| s.recent_item(&hit.library_item, now)));
                     items.extend(found.episodes.iter().filter_map(|hit| s.episode_item(&hit.library_item, now)));
@@ -413,7 +413,7 @@ impl Session {
     fn close_last_stream(&mut self) {
         let Some(id) = host::kv_get_string(STREAM_KEY) else { return };
         host::kv_delete(STREAM_KEY);
-        if let Err(e) = self.call("POST", &format!("/api/session/{}/close", enc(&id)), None) {
+        if let Err(e) = self.call("POST", &format!("/api/session/{}/close", sdk::url_encode(&id)), None) {
             sdk::warn!("the last stream wasn't closed: {e}");
         }
     }
@@ -423,7 +423,7 @@ impl Session {
     /// is fetched again.
     fn cover(&self, it: &LibraryItem) -> Option<String> {
         it.media.cover_path.as_ref()?;
-        Some(format!("{}/api/items/{}/cover?width=800&format=jpeg&ts={}", self.server, enc(&it.id), it.updated_at.unwrap_or(0)))
+        Some(format!("{}/api/items/{}/cover?width=800&format=jpeg&ts={}", self.server, sdk::url_encode(&it.id), it.updated_at.unwrap_or(0)))
     }
 
     /// A book or episode in progress, for Continue watching. One that is finished, hidden from
@@ -545,8 +545,8 @@ fn play_action(play: &str, title: &str) -> Action {
 fn play_path(action: &str) -> Option<String> {
     let ok = |id: &&str| !id.is_empty();
     match action.split(':').collect::<Vec<_>>().as_slice() {
-        ["book", id] if ok(id) => Some(format!("/api/items/{}/play", enc(id))),
-        ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/items/{}/play/{}", enc(id), enc(episode))),
+        ["book", id] if ok(id) => Some(format!("/api/items/{}/play", sdk::url_encode(id))),
+        ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/items/{}/play/{}", sdk::url_encode(id), sdk::url_encode(episode))),
         _ => None,
     }
 }
@@ -557,8 +557,8 @@ fn progress_path(item: &str) -> Option<String> {
     let play = item.strip_prefix("resume:").or_else(|| item.strip_prefix("next:"))?;
     let ok = |id: &&str| !id.is_empty();
     match play.split(':').collect::<Vec<_>>().as_slice() {
-        ["book", id] if ok(id) => Some(format!("/api/me/progress/{}", enc(id))),
-        ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/me/progress/{}/{}", enc(id), enc(episode))),
+        ["book", id] if ok(id) => Some(format!("/api/me/progress/{}", sdk::url_encode(id))),
+        ["episode", id, episode] if ok(id) && ok(episode) => Some(format!("/api/me/progress/{}/{}", sdk::url_encode(id), sdk::url_encode(episode))),
         _ => None,
     }
 }
@@ -587,17 +587,6 @@ fn length_text(ms: i64) -> String {
         // Translators: a length of time. {hours} is a count of hours, such as "2 hours", and {minutes} a count of minutes, such as "25 minutes".
         (h, m) => t!("{hours} {minutes}", hours = hours(h), minutes = minutes_of(m)),
     }
-}
-
-fn enc(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[derive(Deserialize, Default)]

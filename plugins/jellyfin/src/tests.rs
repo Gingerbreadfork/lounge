@@ -35,7 +35,7 @@ fn media_items_map_to_resume_tiles() {
         Some("intent:#Intent;component=org.jellyfin.androidtv/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId=e1;end")
     );
     assert_eq!(item.action.fallback_launch.as_deref(), Some(APP_PACKAGE));
-    assert_eq!(url_encode("the bear & co"), "the+bear+%26+co");
+    assert_eq!(sdk::url_encode_plus("the bear & co"), "the+bear+%26+co");
 }
 
 #[test]

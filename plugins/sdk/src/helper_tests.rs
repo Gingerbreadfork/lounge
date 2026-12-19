@@ -24,6 +24,19 @@ fn server_addresses_are_tidied() {
 }
 
 #[test]
+fn text_is_encoded_for_an_address() {
+    assert_eq!(url_encode("AZaz09-_.~"), "AZaz09-_.~");
+    assert_eq!(url_encode("the bear & co"), "the%20bear%20%26%20co");
+    assert_eq!(url_encode("a/b?c=d#e+f%:@"), "a%2Fb%3Fc%3Dd%23e%2Bf%25%3A%40");
+    assert_eq!(url_encode("Amélie 日本"), "Am%C3%A9lie%20%E6%97%A5%E6%9C%AC");
+    assert_eq!(url_encode("\n\u{7f}"), "%0A%7F");
+    assert_eq!(url_encode(""), "");
+    assert_eq!(url_encode_plus("the bear & co"), "the+bear+%26+co");
+    assert_eq!(url_encode_plus("1+1 é"), "1%2B1+%C3%A9");
+    assert_eq!(url_encode_plus("a/b~c"), url_encode("a/b~c"));
+}
+
+#[test]
 fn urls_lose_queries_and_passwords() {
     assert_eq!(redact_url("http://npvr:8866/service?method=session.login&sid=S&md5=abc"), "http://npvr:8866/service?…");
     assert_eq!(redact_url("https://me:secret@iptv.example.com:8080/get.php?username=me&password=secret"), "https://iptv.example.com:8080/get.php?…");

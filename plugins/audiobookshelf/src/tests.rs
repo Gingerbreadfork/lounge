@@ -394,5 +394,5 @@ fn lengths_read_as_words() {
     assert_eq!(length_text(39_000), "1 minute");
     assert_eq!(length_text(3_600_000), "1 hour");
     assert_eq!(length_text(6_102_000), "1 hour 42 minutes");
-    assert_eq!(enc("the bear & co"), "the%20bear%20%26%20co");
+    assert_eq!(sdk::url_encode("the bear & co"), "the%20bear%20%26%20co");
 }

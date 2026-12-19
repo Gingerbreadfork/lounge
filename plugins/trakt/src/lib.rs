@@ -620,9 +620,10 @@ pub struct Listed {
     pub show: Option<Media>,
 }
 
-/// The TV's own search for a title: the intent its global search provider answers.
+/// The TV's own search for a title: the intent its global search provider answers. A space
+/// goes as `%20`, since `Intent.parseUri` does not read `+` as one.
 pub fn tv_search_action(title: &str) -> Action {
-    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", uri_encode(title))), ..Default::default() }
+    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", sdk::url_encode(title))), ..Default::default() }
 }
 
 pub fn resume_item(p: &Playback, open: &dyn Fn(&str) -> Action) -> Option<Item> {
@@ -722,18 +723,6 @@ pub fn watchlist_item(l: &Listed, now_ms: i64, weight: i32, open: &dyn Fn(&str) 
         action: open(&m.title),
         ..Default::default()
     })
-}
-
-/// Percent-encoding as `Intent.parseUri` undoes it: no plus signs for spaces.
-fn uri_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

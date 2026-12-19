@@ -56,7 +56,7 @@ impl Started {
 
     /// The page on Home Assistant where the person signs in.
     pub(crate) fn link(&self) -> String {
-        format!("{}/auth/authorize?client_id={}&redirect_uri={}&state={}", self.base, encoded(&self.client), encoded(&self.landing), self.state)
+        format!("{}/auth/authorize?client_id={}&redirect_uri={}&state={}", self.base, sdk::url_encode(&self.client), sdk::url_encode(&self.landing), self.state)
     }
 
     /// The code in what the landing page was opened with, when it answers this sign-in.
@@ -86,7 +86,7 @@ enum Grant {
 
 /// Asks for a token with the fields of `form`, which no sign-in goes with.
 fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
-    let body = form.iter().map(|(key, value)| format!("{key}={}", encoded(value))).collect::<Vec<_>>().join("&");
+    let body = form.iter().map(|(key, value)| format!("{key}={}", sdk::url_encode(value))).collect::<Vec<_>>().join("&");
     let mut request = HttpRequest { method: "POST".into(), url: format!("{base}/auth/token"), headers: Default::default(), body: Some(body), timeout_ms: GRANT_TIMEOUT_MS, ..Default::default() };
     request.headers.insert("Content-Type".into(), "application/x-www-form-urlencoded".into());
     let response = match host::fetch(&request) {
@@ -178,11 +178,6 @@ impl Session {
         host::kv_set(SIGN_IN_KEY, serde_json::to_string(&started).unwrap_or_default().as_bytes());
         Err(sdk::ask(Ask { say: sdk::tr(SIGN_IN), link: Some(started.link()), code: None, after: Some(sdk::tr(SIGN_IN_AFTER)), watch: true, code_key: None }))
     }
-}
-
-/// `text` as it goes in a form or a query: letters, digits and `-._~` as they are.
-pub(crate) fn encoded(text: &str) -> String {
-    text.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
 }
 
 /// A query's value back as text.

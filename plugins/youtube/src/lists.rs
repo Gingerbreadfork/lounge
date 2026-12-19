@@ -217,7 +217,7 @@ impl Client {
         let mut out = Vec::new();
         let mut page_token: Option<String> = None;
         for _ in 0..MAX_SUB_PAGES {
-            let token = page_token.as_deref().map(|t| format!("&pageToken={}", url_encode(t))).unwrap_or_default();
+            let token = page_token.as_deref().map(|t| format!("&pageToken={}", sdk::url_encode(t))).unwrap_or_default();
             let page: Page<Subscription> = self.get_json(&format!("subscriptions?part=snippet&mine=true&maxResults=50&order=alphabetical{token}"), budget)?;
             out.extend(page.items.into_iter().filter_map(|s| Some(Subscribed { channel_id: s.snippet.resource.channel_id.filter(|c| !c.is_empty())?, title: s.snippet.title })));
             page_token = page.next.filter(|t| !t.is_empty());
@@ -238,8 +238,8 @@ impl Client {
         if let Some(kept) = kept.filter(|k| k.id == list && (0..SUBS_LIST_FOR_MS).contains(&(now_ms - k.fetched_ms))) {
             return Some(kept.title);
         }
-        let fields = url_encode("items(snippet/title)");
-        let page: Page<Playlist> = self.get_json(&format!("playlists?part=snippet&fields={fields}&id={}", url_encode(list)), budget).ok()?;
+        let fields = sdk::url_encode("items(snippet/title)");
+        let page: Page<Playlist> = self.get_json(&format!("playlists?part=snippet&fields={fields}&id={}", sdk::url_encode(list)), budget).ok()?;
         let title = page.items.into_iter().next().map(|p| p.snippet.title).filter(|t| !t.is_empty())?;
         let kept = KeptTitle { id: list.to_string(), title, fetched_ms: now_ms };
         host::kv_set(QUEUE_KEY, &serde_json::to_vec(&kept).unwrap_or_default());
@@ -253,7 +253,7 @@ impl Client {
 
     /// A playlist's first fifty entries in its own order, less those deleted or made private.
     pub(crate) fn playlist_items(&self, list: &str, budget: &mut Budget) -> Result<Vec<Queued>, String> {
-        let page: Page<PlaylistItem> = self.get_json(&format!("playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={}", url_encode(list)), budget)?;
+        let page: Page<PlaylistItem> = self.get_json(&format!("playlistItems?part=snippet,contentDetails&maxResults=50&playlistId={}", sdk::url_encode(list)), budget)?;
         Ok(page.items.into_iter().filter_map(Queued::listed).collect())
     }
 
@@ -302,7 +302,7 @@ pub(crate) fn playlist_tiles(listed: &[Playlist]) -> Vec<Item> {
             thumbnail: p.snippet.thumbnails.best(),
             row: Some("playlists".into()),
             weight: count - i as i32,
-            action: Action { view: Some(format!("https://www.youtube.com/playlist?list={}", url_encode(&p.id))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() },
+            action: Action { view: Some(format!("https://www.youtube.com/playlist?list={}", sdk::url_encode(&p.id))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() },
             ..Default::default()
         })
         .collect()

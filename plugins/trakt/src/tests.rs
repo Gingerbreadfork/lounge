@@ -57,7 +57,7 @@ fn the_next_episode_and_the_watchlist_fill_their_rows() {
     let b = watchlist_item(&l[1], now, 1, &open).unwrap();
     assert_eq!(b.id, "list:show:4");
     assert!(!b.is_new);
-    assert_eq!(uri_encode("The Bear & co"), "The%20Bear%20%26%20co");
+    assert_eq!(sdk::url_encode("The Bear & co"), "The%20Bear%20%26%20co");
 }
 
 #[test]

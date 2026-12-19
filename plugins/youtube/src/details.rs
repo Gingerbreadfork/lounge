@@ -64,7 +64,7 @@ pub(crate) fn details<'a>(client: &Client, kept: &BTreeMap<String, Detail>, ids:
     let mut known = kept.clone();
     known.retain(|id, _| ids.contains(&id.as_str()));
     let ask: Vec<&str> = ids.iter().copied().filter(|id| !known.get(*id).is_some_and(Detail::settled)).collect();
-    let fields = url_encode("items(id,snippet/liveBroadcastContent,contentDetails/duration)");
+    let fields = sdk::url_encode("items(id,snippet/liveBroadcastContent,contentDetails/duration)");
     let mut asked = false;
     for chunk in ask.chunks(DETAILS_PER_CALL) {
         if budget.left() == 0 {

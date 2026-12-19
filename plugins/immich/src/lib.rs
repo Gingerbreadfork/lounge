@@ -255,7 +255,7 @@ impl<'a> Months<'a> {
         }
         let (base, album_id, name) = (self.base, self.album_id, self.name);
         let at = if bucket.contains('T') { bucket.to_string() } else { format!("{bucket}T00:00:00.000Z") };
-        let request = HttpRequest::get(format!("{base}/api/timeline/bucket?albumId={album_id}&timeBucket={}&order=desc&size=MONTH&{name}", url_encode(&at))).header("Accept", "application/json");
+        let request = HttpRequest::get(format!("{base}/api/timeline/bucket?albumId={album_id}&timeBucket={}&order=desc&size=MONTH&{name}", sdk::url_encode(&at))).header("Accept", "application/json");
         let (status, body) = match send(base, &request) {
             // Out of fetches, out of time or no answer: the next refresh may well do better.
             Err(e) if !self.read.is_empty() && e != too_big() => {
@@ -756,7 +756,7 @@ pub fn parse_link(link: &str) -> Result<(String, String), String> {
 
 fn query(name: &str, password: Option<&str>) -> String {
     match password {
-        Some(p) => format!("{name}&password={}", url_encode(p)),
+        Some(p) => format!("{name}&password={}", sdk::url_encode(p)),
         None => name.to_string(),
     }
 }
@@ -782,17 +782,6 @@ fn civil_from_days(z: i64) -> (i64, u32) {
     let mp = (5 * doy + 2) / 153;
     let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
     (if m <= 2 { y + 1 } else { y }, m)
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

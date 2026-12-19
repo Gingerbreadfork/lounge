@@ -367,7 +367,7 @@ fn place_key(language: &str) -> String {
 }
 
 fn search(asked: &str, language: &str) -> Result<Vec<Found>, Failure> {
-    let found: Geocoding = get_json(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", encode_query(asked)))?;
+    let found: Geocoding = get_json(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", sdk::url_encode(asked)))?;
     Ok(found.results)
 }
 
@@ -416,17 +416,6 @@ fn forecast_url(place: &Place, fahrenheit: bool) -> String {
         "{FORECAST}?latitude={:.2}&longitude={:.2}&current=temperature_2m,is_day,weather_code&daily=weather_code,temperature_2m_max,daylight_duration&timezone=auto&forecast_days={DAYS}{unit}",
         place.latitude, place.longitude
     )
-}
-
-fn encode_query(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 /// A WMO weather code in a tile's words, with the name of the symbol drawn for it. A sky that

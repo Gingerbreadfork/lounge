@@ -111,7 +111,7 @@ impl sdk::Plugin for Radio {
     }
 
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
-        let found: Vec<Station> = stations(&format!("/json/stations/search?name={}&limit={}&order=clickcount&reverse=true&hidebroken=true", enc(query), limit.clamp(1, 50) * 2))?;
+        let found: Vec<Station> = stations(&format!("/json/stations/search?name={}&limit={}&order=clickcount&reverse=true&hidebroken=true", sdk::url_encode(query), limit.clamp(1, 50) * 2))?;
         Ok(distinct(found).iter().take(limit as usize).map(|st| station_item(st, "found", None, 0, true)).collect())
     }
 
@@ -216,11 +216,11 @@ fn look_up(wanted: &Wanted) -> Result<Option<Found>, String> {
     Ok(match wanted {
         Wanted::Name(name) => {
             let options = "limit=10&order=clickcount&reverse=true&hidebroken=true";
-            let exact = stations(&format!("/json/stations/search?name={}&nameExact=true&{options}", enc(name)))?;
-            let found = if exact.is_empty() { stations(&format!("/json/stations/search?name={}&{options}", enc(name)))? } else { exact };
+            let exact = stations(&format!("/json/stations/search?name={}&nameExact=true&{options}", sdk::url_encode(name)))?;
+            let found = if exact.is_empty() { stations(&format!("/json/stations/search?name={}&{options}", sdk::url_encode(name)))? } else { exact };
             best_match(name, found).map(|st| Found::Id(st.stationuuid))
         }
-        Wanted::Address(url) => Some(match stations(&format!("/json/stations/byurl?url={}", enc(url)))?.into_iter().next() {
+        Wanted::Address(url) => Some(match stations(&format!("/json/stations/byurl?url={}", sdk::url_encode(url)))?.into_iter().next() {
             Some(st) => Found::Id(st.stationuuid),
             None => Found::Stream(url.clone()),
         }),
@@ -285,7 +285,7 @@ fn match_country(typed: &str, all: &[Country]) -> Option<String> {
 /// The most popular stations, anywhere or in the country with this code, each station once.
 fn popular(code: Option<&str>) -> Result<Vec<Station>, String> {
     let path = match code {
-        Some(code) => format!("/json/stations/bycountrycodeexact/{}?limit={}&order=clickcount&reverse=true&hidebroken=true", enc(code), POPULAR * 2),
+        Some(code) => format!("/json/stations/bycountrycodeexact/{}?limit={}&order=clickcount&reverse=true&hidebroken=true", sdk::url_encode(code), POPULAR * 2),
         None => format!("/json/stations/topclick/{}?hidebroken=true", POPULAR * 2),
     };
     Ok(distinct(stations(&path)?).into_iter().take(POPULAR).collect())
@@ -458,17 +458,6 @@ fn is_uuid(s: &str) -> bool {
 
 fn uuid_bytes(b: &[u8]) -> bool {
     b.len() == 36 && b.iter().enumerate().all(|(i, b)| if matches!(i, 8 | 13 | 18 | 23) { *b == b'-' } else { b.is_ascii_hexdigit() })
-}
-
-fn enc(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 fn fnv(s: &str) -> u64 {
@@ -737,7 +726,7 @@ mod tests {
         let m = <Radio as sdk::Plugin>::manifest();
         assert!(m.validate().is_ok(), "{:?}", m.validate());
         assert!(m.settings.iter().all(|s| !s.required), "it shows popular stations as soon as it is on");
-        assert_eq!(enc("abc classic & co"), "abc%20classic%20%26%20co");
+        assert_eq!(sdk::url_encode("abc classic & co"), "abc%20classic%20%26%20co");
         // Off the TV there is no host, so a refresh fails the way an unreachable directory would.
         assert_eq!(<Radio as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Radio Browser didn't answer. Check the TV's internet connection, then try again."));
     }

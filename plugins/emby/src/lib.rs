@@ -81,7 +81,7 @@ impl sdk::Plugin for Emby {
         let session = Session::kept()?;
         let mut failed = Vec::new();
         for id in &marked {
-            let path = format!("/Users/{}/PlayedItems/{}", session.user_id, url_encode(id));
+            let path = format!("/Users/{}/PlayedItems/{}", session.user_id, sdk::url_encode_plus(id));
             let request = HttpRequest { method: "POST".into(), ..session.request(&path) };
             match host::fetch(&request) {
                 Ok(answer) if answer.ok() => {}
@@ -140,7 +140,7 @@ impl sdk::Plugin for Emby {
                 sdk::info!("{} libraries of films and shows; rows are made for the first {MAX_ROWS}", libraries.len());
             }
             let libraries = &libraries[..libraries.len().min(MAX_ROWS)];
-            for (library, newest) in read_libraries(libraries, |library| session.get_json(&format!("{latest_path}&ParentId={}", url_encode(&library.id)))) {
+            for (library, newest) in read_libraries(libraries, |library| session.get_json(&format!("{latest_path}&ParentId={}", sdk::url_encode_plus(&library.id)))) {
                 let row = format!("library:{}", library.id);
                 items.push(Item::new_row(&row, library_title(&library.name)).styled(RowStyle::Poster));
                 for it in newest {
@@ -167,7 +167,7 @@ impl sdk::Plugin for Emby {
         let path = format!(
             "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={}&Fields=Overview,Genres,SeriesInfo",
             session.user_id,
-            url_encode(query),
+            sdk::url_encode_plus(query),
             limit.clamp(1, 50)
         );
         let answer = sdk::fetch_from("Emby", &session.server, &session.request(&path))?;
@@ -619,18 +619,6 @@ fn first_sentence(s: &str) -> String {
 /// Whether two ids name one item. The server may write an id with or without dashes.
 fn same_id(a: &str, b: &str) -> bool {
     a.replace('-', "").eq_ignore_ascii_case(&b.replace('-', ""))
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 /// The next episodes not yet started. Older servers ignore `EnableResumable=false`, and a started

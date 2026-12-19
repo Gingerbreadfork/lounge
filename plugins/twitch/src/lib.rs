@@ -236,7 +236,7 @@ impl Client {
 }
 
 fn post_form(url: &str, form: &[(&str, &str)]) -> Result<(u16, String), String> {
-    let body: Vec<String> = form.iter().map(|(k, v)| format!("{k}={}", url_encode(v))).collect();
+    let body: Vec<String> = form.iter().map(|(k, v)| format!("{k}={}", sdk::url_encode(v))).collect();
     let req = HttpRequest {
         method: "POST".into(),
         url: url.to_string(),
@@ -479,17 +479,6 @@ fn clip(s: &str, max: usize) -> String {
     if s.chars().count() <= max { s.to_string() } else { format!("{}…", s.chars().take(max - 1).collect::<String>().trim_end()) }
 }
 
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -539,7 +528,7 @@ mod tests {
         assert_eq!(instruction(&d), "Sign in: on your phone open www.twitch.tv/activate and enter ABCDEFGH, then press Refresh now here.");
         // Off the TV no setting is filled in, so the first one asked for is named.
         assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
-        assert_eq!(url_encode("urn:ietf:params:oauth:grant-type:device_code"), "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code");
+        assert_eq!(sdk::url_encode("urn:ietf:params:oauth:grant-type:device_code"), "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code");
     }
 
     #[test]

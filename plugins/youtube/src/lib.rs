@@ -431,7 +431,7 @@ fn watch(video_id: &str) -> Action {
 
 /// A video opened as part of a playlist, so the app goes on to the next one.
 fn watch_in(video_id: &str, playlist: &str) -> Action {
-    Action { view: Some(format!("https://www.youtube.com/watch?v={video_id}&list={}", url_encode(playlist))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() }
+    Action { view: Some(format!("https://www.youtube.com/watch?v={video_id}&list={}", sdk::url_encode(playlist))), fallback_launch: Some(APP_PACKAGE.into()), ..Default::default() }
 }
 
 /// Videos newest first, each once.

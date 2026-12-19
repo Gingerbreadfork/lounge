@@ -196,7 +196,7 @@ fn a_search_finds_films_and_shows_that_open_a_sheet() {
 
 #[test]
 fn a_search_asks_in_the_language_in_use_and_escapes_the_query() {
-    assert_eq!(query_encode("Amélie (2001)! & co"), "Am%C3%A9lie%20%282001%29%21%20%26%20co");
+    assert_eq!(sdk::url_encode("Amélie (2001)! & co"), "Am%C3%A9lie%20%282001%29%21%20%26%20co");
     let tv = tv();
     tv.answer("http://seerr:5055/api/v1/search?query=b%C3%A4r&page=1&language=de", r#"{"page":1,"totalPages":0,"totalResults":0,"results":[]}"#);
     let shipped = [<Seerr as sdk::Plugin>::locales()];

@@ -161,7 +161,8 @@ impl sdk::Plugin for Seerr {
         }
         let s = Session::connect()?;
         let sent = host::now_ms();
-        let page: SearchPage = s.get_json(&format!("/api/v1/search?query={}&page=1{}", query_encode(query), language_query('&')))?;
+        // Escaped as Seerr's own pages send a search.
+        let page: SearchPage = s.get_json(&format!("/api/v1/search?query={}&page=1{}", sdk::url_encode(query), language_query('&')))?;
         Ok(found_in(page, sent, limit))
     }
 
@@ -255,17 +256,6 @@ fn parse_key(key: &str) -> Option<(&str, i64)> {
     let (kind, id) = key.split_once(':')?;
     let id = id.parse().ok().filter(|id| *id > 0)?;
     matches!(kind, "movie" | "tv").then_some((kind, id))
-}
-
-/// `text` for a query string, with every byte but letters, digits and `-._~` escaped, as
-/// Seerr's own pages send a search.
-fn query_encode(text: &str) -> String {
-    text.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => (b as char).to_string(),
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
 }
 
 /// What sending a request came to.

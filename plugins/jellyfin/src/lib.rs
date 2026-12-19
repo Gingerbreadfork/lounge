@@ -226,7 +226,7 @@ impl sdk::Plugin for Jellyfin {
         if libraries.len() > 1 {
             // A library is asked as Jellyfin's own home asks it, without naming kinds: some
             // servers answer nothing when a library of shows is asked for series.
-            for (library, newest) in read_libraries(&libraries, |library| latest(&format!("ParentId={}&", url_encode(&library.id)))) {
+            for (library, newest) in read_libraries(&libraries, |library| latest(&format!("ParentId={}&", sdk::url_encode_plus(&library.id)))) {
                 items.push(Item::new_row(library.id.clone(), library_title(&library.name)).styled(RowStyle::Poster));
                 // A mixed library may answer with photos or music too, which have no place in the row.
                 for it in newest.into_iter().filter(|it| matches!(it.kind.as_str(), "Movie" | "Series" | "Season" | "Episode")) {
@@ -261,7 +261,7 @@ impl sdk::Plugin for Jellyfin {
         let path = format!(
             "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
             session.user_id,
-            url_encode(query),
+            sdk::url_encode_plus(query),
         );
         let answer = sdk::fetch_from("Jellyfin", &session.server, &session.request(&path))?;
         if answer.status == 401 {
@@ -310,7 +310,7 @@ fn kind_filter(query: &str, genres: impl FnOnce() -> Vec<String>) -> Option<Stri
     let mut parts = Vec::new();
     if !other.is_empty() {
         let asked = genre_words(&other.join(" "));
-        let named: Vec<String> = genres().iter().filter(|genre| genre_fits(genre, &asked)).map(|genre| url_encode(genre)).collect();
+        let named: Vec<String> = genres().iter().filter(|genre| genre_fits(genre, &asked)).map(|genre| sdk::url_encode_plus(genre)).collect();
         if !named.is_empty() {
             parts.push(format!("Genres={}", named.join("%7C")));
         }
@@ -621,7 +621,7 @@ fn quick_connect(server: &str, device_id: &str) -> Result<AuthResponse, String> 
     };
     let pending: Option<Quick> = host::kv_get(QUICK_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|q: &Quick| q.server == server);
     if let Some(quick) = pending {
-        let ask = quick_request("GET", format!("{server}/QuickConnect/Connect?secret={}", url_encode(&quick.secret)), device_id, None);
+        let ask = quick_request("GET", format!("{server}/QuickConnect/Connect?secret={}", sdk::url_encode_plus(&quick.secret)), device_id, None);
         // A server that does not answer, or answers badly for a moment, leaves the code good,
         // so it stays on the screen.
         let Ok(r) = sdk::fetch_from("Jellyfin", server, &ask) else { return Err(instruction(&quick.code)) };
@@ -773,7 +773,7 @@ impl Session {
     /// Marks an item played for the signed-in user, at the older address or, when the server
     /// does not know it, at the newer one.
     fn mark_played(&self, item_id: &str) -> Result<(), String> {
-        let id = url_encode(item_id);
+        let id = sdk::url_encode_plus(item_id);
         let post = |path: String| {
             let request = HttpRequest { method: "POST".into(), ..self.request(&path) };
             sdk::fetch_from("Jellyfin", &self.server, &request).map_err(|_| format!("Jellyfin did not answer when asked to mark {item_id} as played"))
@@ -906,7 +906,7 @@ impl Session {
         if ids.is_empty() {
             return ShowYears::default();
         }
-        let path = format!("/Users/{}/Items?Ids={}&EnableImages=false&EnableUserData=false", self.user_id, ids.iter().map(|id| url_encode(id)).collect::<Vec<_>>().join(","));
+        let path = format!("/Users/{}/Items?Ids={}&EnableImages=false&EnableUserData=false", self.user_id, ids.iter().map(|id| sdk::url_encode_plus(id)).collect::<Vec<_>>().join(","));
         match self.get_json::<ItemsResponse>(&path) {
             Ok(shows) => ShowYears(shows.items.into_iter().filter_map(|s| Some((s.id, i32::try_from(s.year?).ok()?))).collect()),
             Err(_) => ShowYears::default(),
@@ -1005,20 +1005,20 @@ impl ShowYears {
 /// Opens the item's page in `app`. Jellyfin's start screen takes an item id the way the app's own
 /// Watch Next entries pass it; the others take a view of an address of their own.
 fn open(item: &MediaItem, app: App) -> Action {
-    let id = url_encode(&item.id);
+    let id = sdk::url_encode_plus(&item.id);
     let view = match app {
         App::Jellyfin => format!("intent:#Intent;component={APP_PACKAGE}/org.jellyfin.androidtv.ui.startup.StartupActivity;S.ItemId={id};end"),
         // Wholphin reads the id as a UUID, which goes with its dashes.
-        App::Wholphin => own("wholphin", &format!("view?itemId={}", url_encode(&dashed(&item.id))), app),
+        App::Wholphin => own("wholphin", &format!("view?itemId={}", sdk::url_encode_plus(&dashed(&item.id))), app),
         App::Moonfin => own("moonfin", &format!("item?id={id}"), app),
         App::Fladder => own("fladder", &format!("details?id={id}"), app),
         App::Streamyfin => {
             // A season lands on its show with that season picked, which takes both.
             let season = match (item.kind.as_str(), &item.series_id, item.episode) {
-                ("Season", Some(series), Some(number)) => format!("&seriesId={}&seasonIndex={number}", url_encode(series)),
+                ("Season", Some(series), Some(number)) => format!("&seriesId={}&seasonIndex={number}", sdk::url_encode_plus(series)),
                 _ => String::new(),
             };
-            own("streamyfin", &format!("topshelf/item?id={id}&type={}{season}", url_encode(&item.kind)), app)
+            own("streamyfin", &format!("topshelf/item?id={id}&type={}{season}", sdk::url_encode_plus(&item.kind)), app)
         }
     };
     Action { view: Some(view), fallback_launch: Some(app.package().into()), title: Some(item.name.clone()), ..Default::default() }
@@ -1080,18 +1080,6 @@ fn first_sentence(s: &str) -> String {
 /// Whether two ids name one item. The server may write an id with or without dashes.
 fn same_id(a: &str, b: &str) -> bool {
     a.replace('-', "").eq_ignore_ascii_case(&b.replace('-', ""))
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

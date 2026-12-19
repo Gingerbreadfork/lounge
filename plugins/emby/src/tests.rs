@@ -523,5 +523,5 @@ fn media_items_map_to_resume_tiles() {
     assert!(item.poster.unwrap().contains("/Items/s1/Images/Primary"));
     assert_eq!(item.action.launch.as_deref(), Some(APP_PACKAGE));
     assert_eq!(item.action.view, None);
-    assert_eq!(url_encode("the bear & co"), "the+bear+%26+co");
+    assert_eq!(sdk::url_encode_plus("the bear & co"), "the+bear+%26+co");
 }

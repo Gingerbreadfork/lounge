@@ -268,13 +268,13 @@ fn the_request_names_the_place_to_the_kilometre_and_the_unit() {
     assert!(url.starts_with("https://api.open-meteo.com/v1/forecast?latitude=-37.81&longitude=144.96&current="), "{url}");
     assert!(url.ends_with("&timezone=auto&forecast_days=7"), "{url}");
     assert!(forecast_url(&place, true).ends_with("&forecast_days=7&temperature_unit=fahrenheit"));
-    assert_eq!(encode_query("São Paulo, SP"), "S%C3%A3o%20Paulo%2C%20SP");
+    assert_eq!(sdk::url_encode("São Paulo, SP"), "S%C3%A3o%20Paulo%2C%20SP");
 }
 
 /// Has Open-Meteo find nothing for `name` in any language it is asked in.
 fn nowhere(tv: &sdk::testing::Host, name: &str) {
     for language in std::iter::once(&"en").chain(&LATIN) {
-        tv.answer(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", encode_query(name)), r#"{"generationtime_ms":0.1}"#);
+        tv.answer(&format!("{GEOCODING}?name={}&count=1&language={language}&format=json", sdk::url_encode(name)), r#"{"generationtime_ms":0.1}"#);
     }
 }
 

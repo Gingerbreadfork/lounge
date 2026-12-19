@@ -245,7 +245,7 @@ fn a_sign_in_is_renewed_a_minute_before_it_runs_out() {
     let session = Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "a".into(), expires_ms: 0, refresh: "r".into() };
     assert_eq!(session.name(), Session { access: "b".into(), expires_ms: 9, ..session.clone() }.name());
     assert_ne!(session.name(), Session { refresh: "other".into(), ..session.clone() }.name());
-    assert_eq!((encoded("a b&c=d/é"), decoded("a+b%26c%3Dd%2F%C3%A9"), decoded("100%")), ("a%20b%26c%3Dd%2F%C3%A9".to_string(), "a b&c=d/é".to_string(), "100%".to_string()));
+    assert_eq!((sdk::url_encode("a b&c=d/é"), decoded("a+b%26c%3Dd%2F%C3%A9"), decoded("100%")), ("a%20b%26c%3Dd%2F%C3%A9".to_string(), "a b&c=d/é".to_string(), "100%".to_string()));
 }
 
 #[test]

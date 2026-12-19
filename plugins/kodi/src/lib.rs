@@ -592,7 +592,7 @@ impl Server {
         if v.is_empty() {
             return None;
         }
-        Some(format!("{}/image/{}", self.base, url_encode(v)))
+        Some(format!("{}/image/{}", self.base, sdk::url_encode(v)))
     }
 
     /// `item` with the sign-in to send with its pictures, which are all on this Kodi. It stays
@@ -830,17 +830,6 @@ pub fn parse_local(s: &str, utc_offset_minutes: i32) -> Option<i64> {
         return None;
     }
     Some(sdk::epoch_ms(i64::from(year), month, day, hour, minute, second, utc_offset_minutes))
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 fn base64(bytes: &[u8]) -> String {

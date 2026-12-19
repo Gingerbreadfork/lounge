@@ -93,7 +93,7 @@ impl sdk::Plugin for Plex {
         let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine: String::new(), name: "Plex".into() };
         let mut failed = Vec::new();
         for key in &marked {
-            let asked = server.request(&format!("/:/scrobble?key={}&identifier=com.plexapp.plugins.library", url_encode(key)));
+            let asked = server.request(&format!("/:/scrobble?key={}&identifier=com.plexapp.plugins.library", sdk::url_encode(key)));
             match sdk::fetch_from("Plex", &server.base, &asked) {
                 Ok(answer) if answer.ok() => {}
                 Ok(answer) => failed.push(format!("HTTP {} for {key}", answer.status)),
@@ -175,7 +175,7 @@ impl sdk::Plugin for Plex {
         let here = host::kv_get_string(TILES_FROM_KEY).as_deref() == Some(access.base.as_str());
         let machine = if here { host::kv_get_string(MACHINE_KEY).unwrap_or_default() } else { String::new() };
         let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine, name: "Plex".into() };
-        let hubs: Container = server.get_json(&format!("/hubs/search?query={}&limit={}&includeCollections=0", url_encode(query), limit.clamp(1, 30)))?;
+        let hubs: Container = server.get_json(&format!("/hubs/search?query={}&limit={}&includeCollections=0", sdk::url_encode(query), limit.clamp(1, 30)))?;
         let mut out: Vec<Item> = Vec::new();
         for hub in hubs.media_container.hub {
             if !matches!(hub.kind.as_str(), "movie" | "show" | "episode") {
@@ -222,7 +222,7 @@ const RECENT_EPISODES: usize = 120;
 /// The request for what a library has newly added.
 fn recently_added(section: &Section) -> String {
     let size = if section.kind == "show" { RECENT_EPISODES } else { RECENT };
-    format!("/library/sections/{}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={size}", url_encode(&section.key))
+    format!("/library/sections/{}/recentlyAdded?X-Plex-Container-Start=0&X-Plex-Container-Size={size}", sdk::url_encode(&section.key))
 }
 
 /// Gathers a show's new episodes into one item where there are several, so the show takes one
@@ -792,7 +792,7 @@ impl Server {
 
     /// A picture through the server's resizer, so a 4000 px poster arrives at TV size.
     fn image(&self, path: &str, width: u32, height: u32) -> String {
-        format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}&X-Plex-Token={}", self.base, url_encode(path), self.token)
+        format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}&X-Plex-Token={}", self.base, sdk::url_encode(path), self.token)
     }
 
     /// Opens the item's page in the Plex app, or just the app when the server's identity is not known.
@@ -806,10 +806,10 @@ impl Server {
             "season" => Some(m.parent_rating_key.as_deref().filter(|k| !k.is_empty()).unwrap_or(&m.rating_key)),
             _ => None,
         };
-        let key = url_encode(&format!("/library/metadata/{}", show.unwrap_or(&m.rating_key)));
+        let key = sdk::url_encode(&format!("/library/metadata/{}", show.unwrap_or(&m.rating_key)));
         let tv = if show.is_some() { "tv/" } else { "" };
         Action {
-            view: Some(format!("plex://libraries/{}/unmatched/{tv}{key}", url_encode(&self.machine))),
+            view: Some(format!("plex://libraries/{}/unmatched/{tv}{key}", sdk::url_encode(&self.machine))),
             fallback_launch: Some(APP_PACKAGE.into()),
             title: Some(m.title.clone()),
             ..Default::default()
@@ -889,17 +889,6 @@ fn first_sentence(s: &str) -> String {
     let end = s.find(". ").map(|i| i + 1).unwrap_or(s.len()).min(160);
     let cut = s.char_indices().take_while(|(i, _)| *i < end).map(|(i, c)| i + c.len_utf8()).last().unwrap_or(0);
     s[..cut].trim().to_string()
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

@@ -70,7 +70,7 @@ impl sdk::Plugin for HdHomeRun {
         let mut logos: HashMap<String, String> = HashMap::new();
         if let Some(auth) = &device.device_auth {
             // The service sends four hours unless asked for more, and at most a day.
-            let url = format!("https://api.hdhomerun.com/api/guide?DeviceAuth={}&Duration={}", url_encode(auth), ctx.window_hours.clamp(1, 24));
+            let url = format!("https://api.hdhomerun.com/api/guide?DeviceAuth={}&Duration={}", sdk::url_encode(auth), ctx.window_hours.clamp(1, 24));
             // Read a channel at a time, since a large lineup's guide runs to megabytes.
             let read = host::get_text(&url).and_then(|body| {
                 sdk::for_each_in_array(&body, |g: GuideChannel| {
@@ -265,17 +265,6 @@ fn first_sentence(s: &str) -> String {
     let space = s.char_indices().take_while(|(i, _)| *i < LIMIT).filter(|(_, c)| c.is_whitespace()).map(|(i, _)| i).last();
     let cut = space.unwrap_or_else(|| s.char_indices().map(|(i, _)| i).take_while(|i| *i < LIMIT).last().unwrap_or(0));
     format!("{}…", s[..cut].trim_end())
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

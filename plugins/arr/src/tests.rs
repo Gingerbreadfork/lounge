@@ -253,7 +253,7 @@ fn pictures_come_from_public_addresses_only() {
     assert_eq!(picture(&images, "poster"), None);
     assert_eq!(picture(&images, "fanart").as_deref(), Some("https://a/f.jpg"));
     assert_eq!(picture(&images, "banner"), None);
-    assert_eq!(uri_encode("The Bear & co"), "The%20Bear%20%26%20co");
+    assert_eq!(sdk::url_encode("The Bear & co"), "The%20Bear%20%26%20co");
 }
 
 #[test]

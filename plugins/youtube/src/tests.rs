@@ -149,7 +149,7 @@ fn googles_sign_in_answers_are_read() {
     let e = oauth_error(r#"{"error":"authorization_pending","error_description":"Precondition Required"}"#);
     assert_eq!(e.error, "authorization_pending");
     assert_eq!(oauth_error("nope").error, "");
-    assert_eq!(url_encode("urn:ietf:params:oauth:grant-type:device_code"), "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code");
+    assert_eq!(sdk::url_encode("urn:ietf:params:oauth:grant-type:device_code"), "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code");
 }
 
 #[test]
@@ -604,7 +604,7 @@ fn the_playlist_named_as_a_row_is_shown_once() {
     for id in ["PL1", "PL2", "PL3"] {
         tv.answer(&items_url(id), &entries(id, 2));
     }
-    tv.answer(&format!("{API}/playlists?part=snippet&fields={}&id=PL2", url_encode("items(snippet/title)")), r#"{"items":[{"snippet":{"title":"Name PL2"}}]}"#);
+    tv.answer(&format!("{API}/playlists?part=snippet&fields={}&id=PL2", sdk::url_encode("items(snippet/title)")), r#"{"items":[{"snippet":{"title":"Name PL2"}}]}"#);
     let items = refresh_at(0);
     // The setting's row and the two others, with no tiles left over.
     assert_eq!(rows(&items).into_iter().map(|(id, _)| id).collect::<Vec<_>>(), ["queue", "list:PL1", "list:PL3"]);

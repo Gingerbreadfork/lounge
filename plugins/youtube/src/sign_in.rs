@@ -109,7 +109,7 @@ fn post_form(url: &str, fields: &[(&str, &str)], budget: &mut Budget) -> Result<
     if !budget.spend() {
         return Err(host::BUDGET_SPENT.into());
     }
-    let body = fields.iter().map(|(k, v)| format!("{}={}", url_encode(k), url_encode(v))).collect::<Vec<_>>().join("&");
+    let body = fields.iter().map(|(k, v)| format!("{}={}", sdk::url_encode(k), sdk::url_encode(v))).collect::<Vec<_>>().join("&");
     let req = HttpRequest {
         method: "POST".into(),
         url: url.into(),
@@ -242,15 +242,4 @@ pub(crate) fn expire_token() {
         t.expires_ms = 0;
         host::kv_set(TOKEN_KEY, serde_json::to_string(&t).unwrap_or_default().as_bytes());
     }
-}
-
-pub(crate) fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }

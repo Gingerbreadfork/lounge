@@ -195,7 +195,7 @@ fn search_results_and_sign_in_words() {
     assert!(!token(7 * DAY_MS).due(5 * DAY_MS));
     assert!(matches!(renew("cid", &Token { refresh: String::new(), ..token(0) }, 0), Err(Renew::Refused)));
     assert_eq!(app_query("a b"), format!("client_id=a%20b&app-name=lounge&app-version={}", env!("CARGO_PKG_VERSION")));
-    assert_eq!(uri_encode("The Bear & co"), "The%20Bear%20%26%20co");
+    assert_eq!(sdk::url_encode("The Bear & co"), "The%20Bear%20%26%20co");
     assert_eq!(episode_title(Some("Honeydew")).as_deref(), Some("Honeydew"));
     for dull in [Some("TBA"), Some("tbd"), Some("Episode 96"), Some("  "), None] {
         assert_eq!(episode_title(dull), None, "{dull:?}");

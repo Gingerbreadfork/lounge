@@ -87,7 +87,7 @@ impl sdk::Plugin for Tvheadend {
         let window_end = ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000;
         let mut schedule = sdk::ScheduleBudget::new(sdk::MAX_ITEMS - items.len());
         // The tag narrows the guide on the server, so its pages reach further ahead.
-        let tag = tag_uuid.as_deref().map(|t| format!("&channelTag={}", url_encode(t))).unwrap_or_default();
+        let tag = tag_uuid.as_deref().map(|t| format!("&channelTag={}", sdk::url_encode(t))).unwrap_or_default();
         'pages: for page in 0..MAX_PAGES {
             let grid: Grid<Event> = match s.get_json(&format!("/api/epg/events/grid?start={}&limit={PAGE}&sort=start&dir=ASC{tag}", page * PAGE)) {
                 Ok(grid) => {
@@ -126,8 +126,8 @@ impl sdk::Plugin for Tvheadend {
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
         let s = Server::from_settings()?;
         // The server finds a tag by its name too, in any case, so search needs no lookup.
-        let tag = s.tag.as_deref().map(|t| format!("&channelTag={}", url_encode(t))).unwrap_or_default();
-        let grid: Grid<Event> = s.get_json(&format!("/api/epg/events/grid?title={}&limit=200&sort=start&dir=ASC{tag}", url_encode(&literal(query))))?;
+        let tag = s.tag.as_deref().map(|t| format!("&channelTag={}", sdk::url_encode(t))).unwrap_or_default();
+        let grid: Grid<Event> = s.get_json(&format!("/api/epg/events/grid?title={}&limit=200&sort=start&dir=ASC{tag}", sdk::url_encode(&literal(query))))?;
         let now = host::now_ms();
         Ok(first_airings(grid.entries, limit.clamp(1, 40) as usize).iter().map(|e| s.search_item(e, now)).collect())
     }
@@ -496,7 +496,7 @@ impl Server {
             channel_name: Some(c.name.clone()),
             channel_number: c.number.clone(),
             logo: self.picture(&c.icon_public_url),
-            action: Action::play(self.public_url(&format!("stream/channel/{}?profile={}", c.uuid, url_encode(&self.profile))), c.name.clone()),
+            action: Action::play(self.public_url(&format!("stream/channel/{}?profile={}", c.uuid, sdk::url_encode(&self.profile))), c.name.clone()),
             ..Default::default()
         }
     }
@@ -517,7 +517,7 @@ impl Server {
             start_ms: Some(e.start * 1000),
             end_ms: Some(e.stop * 1000),
             thumbnail: self.picture(&e.image),
-            action: if is_search { Action::play(self.public_url(&format!("stream/channel/{}?profile={}", e.channel_uuid, url_encode(&self.profile))), e.title.clone()) } else { Action::default() },
+            action: if is_search { Action::play(self.public_url(&format!("stream/channel/{}?profile={}", e.channel_uuid, sdk::url_encode(&self.profile))), e.title.clone()) } else { Action::default() },
             ..Default::default()
         }
     }
@@ -624,17 +624,6 @@ pub fn base64(bytes: &[u8]) -> String {
             } else {
                 out.push('=');
             }
-        }
-    }
-    out
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
         }
     }
     out

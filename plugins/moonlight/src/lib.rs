@@ -781,23 +781,12 @@ fn open(app: &str, pc: &Pc, game: Option<&str>, title: String) -> Action {
 /// An intent for Moonlight's shortcut activity: the PC by the id Moonlight paired with and the
 /// game by its exact name; without a game it opens the PC's list, or resumes what is running.
 pub fn intent(app: &str, unique_id: &str, game: Option<&str>) -> String {
-    let mut uri = format!("intent:#Intent;component={app}/{TRAMPOLINE};S.UUID={};", url_encode(unique_id));
+    let mut uri = format!("intent:#Intent;component={app}/{TRAMPOLINE};S.UUID={};", sdk::url_encode(unique_id));
     if let Some(game) = game {
-        uri.push_str(&format!("S.AppName={};", url_encode(game)));
+        uri.push_str(&format!("S.AppName={};", sdk::url_encode(game)));
     }
     uri.push_str("end");
     uri
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]

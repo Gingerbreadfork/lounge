@@ -213,7 +213,7 @@ impl sdk::Plugin for Podcasts {
         }
         let country = search_country().or_else(|| host::kv_get_string(STOREFRONT_KEY));
         let country = country.map(|c| format!("&country={c}")).unwrap_or_default();
-        let found: Directory = fetch_json(&format!("{ITUNES}/search?media=podcast&entity=podcast&limit={}&term={}{country}", limit.clamp(1, 25), url_encode(query)))?;
+        let found: Directory = fetch_json(&format!("{ITUNES}/search?media=podcast&entity=podcast&limit={}&term={}{country}", limit.clamp(1, 25), sdk::url_encode(query)))?;
         let found: Vec<Found> = found
             .results
             .into_iter()

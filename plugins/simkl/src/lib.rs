@@ -279,7 +279,7 @@ impl sdk::Plugin for Simkl {
         let open = |title: &str| tv_search_action(title);
         if host::setting("catalogue").map(|v| v == "true").unwrap_or(false) {
             let Some(mut client) = Client::signed_in() else { return Ok(Vec::new()) };
-            let found: Vec<Found> = match client.get_json("/search/all", &format!("&q={}&limit={limit}", uri_encode(query))) {
+            let found: Vec<Found> = match client.get_json("/search/all", &format!("&q={}&limit={limit}", sdk::url_encode(query))) {
                 Ok(f) => f,
                 Err(e) if e == sdk::tr(SIGN_IN_AGAIN) || e == sdk::tr(RENEW_LATER) => return Ok(Vec::new()),
                 Err(e) => return Err(e),
@@ -519,7 +519,7 @@ impl Client {
 }
 
 fn app_query(client_id: &str) -> String {
-    format!("client_id={}&app-name={APP_NAME}&app-version={}", uri_encode(client_id), env!("CARGO_PKG_VERSION"))
+    format!("client_id={}&app-name={APP_NAME}&app-version={}", sdk::url_encode(client_id), env!("CARGO_PKG_VERSION"))
 }
 
 fn user_agent() -> String {
@@ -554,7 +554,7 @@ fn read_json<T: serde::de::DeserializeOwned>(r: sdk::HttpResponse, path: &str) -
 
 /// A form post to the sign-in endpoints, which take no sign-in themselves.
 fn post_form(path: &str, client_id: &str, fields: &[(&str, &str)]) -> Result<(u16, String), String> {
-    let body = fields.iter().map(|(k, v)| format!("{k}={}", uri_encode(v))).collect::<Vec<_>>().join("&");
+    let body = fields.iter().map(|(k, v)| format!("{k}={}", sdk::url_encode(v))).collect::<Vec<_>>().join("&");
     let req = HttpRequest { method: "POST".into(), url: format!("{API}{path}?{}", app_query(client_id)), headers: Default::default(), body: Some(body), timeout_ms: FETCH_TIMEOUT_MS, ..Default::default() }
         .header("Content-Type", "application/x-www-form-urlencoded")
         .header("User-Agent", &user_agent());
@@ -1344,9 +1344,10 @@ pub fn parse_calendar(json: &str, followed: &HashSet<u64>, now_ms: i64) -> Resul
 // Tiles
 // ---------------------------------------------------------------------------
 
-/// The TV's own search for a title: the intent its global search provider answers.
+/// The TV's own search for a title: the intent its global search provider answers. A space
+/// goes as `%20`, since `Intent.parseUri` does not read `+` as one.
 pub fn tv_search_action(title: &str) -> Action {
-    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", uri_encode(title))), ..Default::default() }
+    Action { view: Some(format!("intent:#Intent;action=android.search.action.GLOBAL_SEARCH;S.query={};end", sdk::url_encode(title))), ..Default::default() }
 }
 
 /// The season and episode a tile shows: both for a show, the episode alone for an anime, whose
@@ -1549,18 +1550,6 @@ pub fn day_word(at_ms: i64, now_ms: i64, utc_offset_minutes: i32) -> String {
         2..=6 => sdk::tr(NAMES[weekday]),
         _ => sdk::tr(NEXT[weekday]),
     }
-}
-
-/// Percent-encoding as `Intent.parseUri` and a query string undo it: no plus signs for spaces.
-fn uri_encode(s: &str) -> String {
-    let mut out = String::new();
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
 }
 
 #[cfg(test)]
