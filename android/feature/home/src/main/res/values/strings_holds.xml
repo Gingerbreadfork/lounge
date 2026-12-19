@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Under "Button presses" on Settings, Access. Remote buttons is the sheet where buttons are given new jobs. -->
-    <string name="holds_buttons_about">Lets a remote button do a new job. OK opens Remote buttons.</string>
+    <string name="holds_buttons_about">Lets you give remote buttons new jobs. Press OK to open Remote buttons.</string>
     <!-- The value of the Default home screen row once Lounge has stopped being the home screen it was. -->
     <string name="holds_value_changed">Changed</string>
     <!-- The value of the Button presses row once Android has stopped it. -->
     <string name="holds_value_stopped">Stopped</string>
     <!-- What happened, said under a row on Settings, Access. Each is followed by a sentence saying what OK does about it. -->
-    <string name="holds_home_lost">Lounge was the home screen until something changed that, such as an update.</string>
+    <string name="holds_home_lost">Lounge was your home screen until something, such as an update, changed it.</string>
     <!-- %1$s is the name of another home screen, or two joined by "and". -->
-    <string name="holds_home_back_on">%1$s is switched on again, as an update can do, and can take over the Home button.</string>
-    <string name="holds_buttons_stalled">Android lists Button presses as on but has not started it, as can happen after an update.</string>
-    <string name="holds_buttons_off">Android turned Button presses off, so remote buttons do their own jobs again.</string>
-    <string name="holds_power_lost">Power Setup was connected and is not now, and Kids mode needs it to hold other apps closed.</string>
+    <string name="holds_home_back_on">%1$s has been turned back on, as updates sometimes do, and may take over the Home button.</string>
+    <string name="holds_buttons_stalled">Android shows the Button presses service as on, but it hasn\'t started. This can happen after an update.</string>
+    <string name="holds_buttons_off">Android turned off the Button presses service, so your remote buttons are back to their usual jobs.</string>
+    <string name="holds_power_lost">Power Setup has disconnected. Kids mode needs it to keep other apps closed.</string>
     <!-- What OK does about it, said after one of the sentences above. Accessibility is a page in the TV's own settings; "Lounge remote buttons" is the name Lounge is listed under there. -->
-    <string name="holds_ok_power_setup_mends">OK puts it right with Power Setup.</string>
+    <string name="holds_ok_power_setup_mends">Press OK to fix this with Power Setup.</string>
     <string name="holds_ok_mends">OK turns it back on.</string>
-    <string name="holds_ok_shows_how">OK shows how to put it right on this TV.</string>
-    <string name="holds_ok_accessibility_again">OK opens Accessibility, where turning Lounge remote buttons off and on again starts it.</string>
-    <string name="holds_ok_accessibility">OK opens Accessibility to turn it back on.</string>
+    <string name="holds_ok_shows_how">Press OK to see how to fix this on this TV.</string>
+    <string name="holds_ok_accessibility_again">Press OK to open Accessibility, then turn Lounge remote buttons off and on again to restart it.</string>
+    <string name="holds_ok_accessibility">Press OK to open Accessibility and turn it back on.</string>
     <string name="holds_ok_power_setup">OK opens Power Setup.</string>
     <!-- Two whole sentences one after the other: what happened, then what OK does. -->
     <string name="holds_two_sentences" translatable="false">%1$s %2$s</string>
     <!-- Said just before the TV's own screen for choosing the home screen opens. -->
-    <string name="holds_home_choose">Choose Lounge as the home screen there, then press Back.</string>
+    <string name="holds_home_choose">Choose Lounge as the home screen, then press Back.</string>
     <!-- Said after OK put it right. -->
-    <string name="holds_home_mended">Lounge is the home screen again</string>
-    <string name="holds_buttons_mended">Button presses is working again</string>
-    <string name="holds_buttons_not_mended">Button presses didn\'t start. Look under Accessibility in the TV\'s settings.</string>
+    <string name="holds_home_mended">Lounge is your home screen again</string>
+    <string name="holds_buttons_mended">The Button presses service is working again</string>
+    <string name="holds_buttons_not_mended">The Button presses service didn\'t start. Check Accessibility in the TV\'s settings.</string>
     <!-- Said after OK switched the other home screen off again. -->
-    <string name="holds_home_back_off">The other home screen is off again</string>
+    <string name="holds_home_back_off">The other home screen is turned off again</string>
     <!-- Said when OK on Default home screen ran through Power Setup and Lounge is still not the home. -->
-    <string name="holds_home_not_mended">Power Setup couldn\'t make Lounge the home screen again. Power Setup\'s own page shows what it tried.</string>
+    <string name="holds_home_not_mended">Power Setup couldn\'t make Lounge your home screen again. The Power Setup page shows what it tried.</string>
     <!-- Said when OK ran through Power Setup and the other home screen is still on. -->
-    <string name="holds_home_back_not_off">Power Setup couldn\'t switch the other home screen off again.</string>
+    <string name="holds_home_back_not_off">Power Setup couldn\'t turn the other home screen off again.</string>
 </resources>

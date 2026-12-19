@@ -13,5 +13,5 @@
     <string name="stage_empty_start">Start</string>
     <!-- Lounge is still reading what is on the TV. -->
     <string name="stage_indexing_title">Setting up your home screen</string>
-    <string name="stage_indexing_body">Looking at what is on this TV.</string>
+    <string name="stage_indexing_body">Finding what\'s on this TV.</string>
 </resources>
