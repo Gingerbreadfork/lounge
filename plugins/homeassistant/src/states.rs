@@ -1,0 +1,567 @@
+//! What Home Assistant says.
+
+use super::*;
+
+/// One state as it arrives. The attributes are read only for a kind the plugin shows.
+#[derive(Deserialize)]
+pub(crate) struct Raw<'a> {
+    #[serde(borrow)]
+    pub(crate) entity_id: Cow<'a, str>,
+    #[serde(borrow)]
+    state: Cow<'a, str>,
+    #[serde(borrow, default)]
+    pub(crate) attributes: Option<&'a RawValue>,
+    #[serde(borrow, default)]
+    last_changed: Option<Cow<'a, str>>,
+    #[serde(borrow, default)]
+    last_updated: Option<Cow<'a, str>>,
+}
+
+#[derive(Deserialize, Default)]
+pub(crate) struct Config {
+    #[serde(default)]
+    pub(crate) unit_system: Units,
+    /// "RUNNING" once everything has loaded.
+    #[serde(default)]
+    pub(crate) state: String,
+    #[serde(default)]
+    pub(crate) location_name: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+pub(crate) struct Units {
+    #[serde(default)]
+    pub(crate) temperature: String,
+}
+
+/// The kinds of thing the plugin reads, in the order a room lists them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub(crate) enum Domain {
+    Scene,
+    Script,
+    Light,
+    Cover,
+    Climate,
+    Humidifier,
+    WaterHeater,
+    Fan,
+    Media,
+    Switch,
+    Toggle,
+    Lock,
+    Vacuum,
+    Alarm,
+    Camera,
+    Person,
+    Weather,
+    BinarySensor,
+    Sensor,
+}
+
+impl Domain {
+    pub(crate) fn of(entity: &str) -> Option<Domain> {
+        Some(match entity.split_once('.')?.0 {
+            "scene" => Domain::Scene,
+            "script" => Domain::Script,
+            "light" => Domain::Light,
+            "cover" => Domain::Cover,
+            "climate" => Domain::Climate,
+            "fan" => Domain::Fan,
+            "media_player" => Domain::Media,
+            "switch" => Domain::Switch,
+            "input_boolean" => Domain::Toggle,
+            "lock" => Domain::Lock,
+            "vacuum" => Domain::Vacuum,
+            "humidifier" => Domain::Humidifier,
+            "water_heater" => Domain::WaterHeater,
+            "alarm_control_panel" => Domain::Alarm,
+            "camera" => Domain::Camera,
+            "person" => Domain::Person,
+            "weather" => Domain::Weather,
+            "binary_sensor" => Domain::BinarySensor,
+            "sensor" => Domain::Sensor,
+            _ => return None,
+        })
+    }
+
+    /// Whether a room lists it among what can be done there.
+    pub(crate) fn placed(self) -> bool {
+        self <= Domain::Camera
+    }
+
+    /// Whether it gets a tile in its room's row. Scenes come before those, and alarms and
+    /// cameras have rows of their own.
+    pub(crate) fn tiled(self) -> bool {
+        (Domain::Light..=Domain::Vacuum).contains(&self)
+    }
+
+    /// What one is called when its own name says no more than its room's.
+    pub(crate) fn noun(self) -> String {
+        match self {
+            Domain::Scene => t!("Scene"),
+            Domain::Script => t!("Script"),
+            Domain::Light => tc!("device", "Light"),
+            Domain::Cover => tc!("device", "Blind"),
+            Domain::Climate => tc!("device", "Thermostat"),
+            Domain::Fan => tc!("device", "Fan"),
+            Domain::Media => tc!("device", "Speaker"),
+            Domain::Switch | Domain::Toggle => tc!("device", "Switch"),
+            Domain::Lock => tc!("device", "Lock"),
+            Domain::Vacuum => tc!("device", "Vacuum"),
+            Domain::Humidifier => tc!("device", "Humidifier"),
+            Domain::WaterHeater => tc!("device", "Water heater"),
+            Domain::Alarm => tc!("device", "Alarm"),
+            Domain::Camera => tc!("device", "Camera"),
+            Domain::Person => t!("Person"),
+            Domain::Weather => t!("Weather"),
+            Domain::BinarySensor | Domain::Sensor => tc!("device", "Sensor"),
+        }
+    }
+
+    /// The heading its rows sit under in a room's sheet, said with `sdk::tr` where it is shown.
+    pub(crate) fn heading(self) -> &'static str {
+        match self {
+            Domain::Scene | Domain::Script => mark!("Scenes"),
+            Domain::Light => mark!("Lights"),
+            Domain::Cover => mark!("Blinds and doors"),
+            Domain::Climate | Domain::Humidifier | Domain::WaterHeater => mark!("Climate"),
+            Domain::Fan => mark!("Fans"),
+            Domain::Media => mark!("Speakers and TVs"),
+            Domain::Switch | Domain::Toggle => mark!("Switches"),
+            Domain::Lock => mark!("Locks"),
+            Domain::Vacuum => mark!("Vacuums"),
+            Domain::Alarm => mark!("Alarm"),
+            Domain::Camera => mark!("Cameras"),
+            _ => mark!("Sensors"),
+        }
+    }
+}
+
+/// Reads an attribute if it has the shape expected, and leaves it out otherwise.
+fn lenient<'de, D: serde::Deserializer<'de>, T: serde::de::DeserializeOwned>(deserializer: D) -> Result<Option<T>, D::Error> {
+    let raw: &RawValue = Deserialize::deserialize(deserializer)?;
+    Ok(serde_json::from_str(raw.get()).ok())
+}
+
+/// Declares the attributes kept from a state. One of an unexpected shape is left out so the
+/// rest still read, and none is written while it is absent.
+macro_rules! attributes {
+    ($($name:ident: $kind:ty,)*) => {
+        #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+        pub(crate) struct Attributes {
+            $(#[serde(default, deserialize_with = "lenient", skip_serializing_if = "Option::is_none")]
+            pub(crate) $name: Option<$kind>,)*
+        }
+
+        /// The names of those attributes, as the states template is given them.
+        pub(crate) const ATTRIBUTES: &[&str] = &[$(stringify!($name)),*];
+    };
+}
+
+attributes! {
+    friendly_name: String,
+    device_class: String,
+    unit_of_measurement: String,
+    supported_features: u32,
+    restored: bool,
+    entity_id: Vec<String>,
+    is_hue_group: bool,
+    brightness: f64,
+    rgb_color: [u8; 3],
+    color_temp_kelvin: f64,
+    min_color_temp_kelvin: f64,
+    max_color_temp_kelvin: f64,
+    supported_color_modes: Vec<String>,
+    percentage: f64,
+    percentage_step: f64,
+    oscillating: bool,
+    preset_mode: String,
+    preset_modes: Vec<String>,
+    current_position: f64,
+    current_tilt_position: f64,
+    code_format: String,
+    code_arm_required: bool,
+    current_temperature: f64,
+    temperature: f64,
+    target_temp_low: f64,
+    target_temp_high: f64,
+    target_temp_step: f64,
+    min_temp: f64,
+    max_temp: f64,
+    hvac_action: String,
+    hvac_modes: Vec<String>,
+    fan_mode: String,
+    fan_modes: Vec<String>,
+    operation_mode: String,
+    operation_list: Vec<String>,
+    away_mode: String,
+    humidity: f64,
+    current_humidity: f64,
+    min_humidity: f64,
+    max_humidity: f64,
+    mode: String,
+    available_modes: Vec<String>,
+    media_title: String,
+    volume_level: f64,
+    is_volume_muted: bool,
+    source: String,
+    source_list: Vec<String>,
+    fan_speed: String,
+    fan_speed_list: Vec<String>,
+    access_token: String,
+    temperature_unit: String,
+}
+
+/// One thing in the home, with what the plugin reads of it. This is also what is kept between
+/// calls, so sheets and search need no request.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Entity {
+    pub(crate) id: String,
+    pub(crate) state: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) changed_ms: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) updated_ms: Option<i64>,
+    #[serde(default)]
+    pub(crate) a: Attributes,
+}
+
+pub(crate) const SMOKE: [&str; 3] = ["smoke", "gas", "carbon_monoxide"];
+pub(crate) const OPENINGS: [&str; 4] = ["door", "window", "garage_door", "opening"];
+pub(crate) const READ_OF_SENSORS: [&str; 3] = ["battery", "temperature", "humidity"];
+
+impl Entity {
+    /// The state as the plugin keeps it, or nothing for a kind it does not show. A sensor is
+    /// kept only for the classes the plugin reads.
+    pub(crate) fn read(raw: Raw) -> Option<Entity> {
+        /// A sensor's class alone, read first since most sensors are of no class the plugin shows.
+        #[derive(Deserialize)]
+        struct Class<'a> {
+            #[serde(borrow, default)]
+            device_class: Option<Cow<'a, str>>,
+        }
+        let domain = Domain::of(&raw.entity_id)?;
+        if matches!(domain, Domain::Sensor | Domain::BinarySensor) {
+            let class = raw.attributes.and_then(|a| serde_json::from_str::<Class>(a.get()).ok()).and_then(|c| c.device_class).unwrap_or_default();
+            let read = if domain == Domain::Sensor { READ_OF_SENSORS.contains(&&*class) } else { SMOKE.contains(&&*class) || OPENINGS.contains(&&*class) || class == "moisture" };
+            if !read {
+                return None;
+            }
+        }
+        let a: Attributes = raw.attributes.and_then(|a| serde_json::from_str(a.get()).ok()).unwrap_or_default();
+        // The registry remembers things that are gone, and Home Assistant lists them as restored.
+        if a.restored == Some(true) {
+            return None;
+        }
+        let time = |text: Option<Cow<str>>| text.and_then(|t| sdk::parse_iso8601(&t));
+        Some(Entity { id: raw.entity_id.into_owned(), state: raw.state.into_owned(), changed_ms: time(raw.last_changed), updated_ms: time(raw.last_updated), a })
+    }
+
+    /// Only things of a kind the plugin shows are ever kept, so this always finds one.
+    pub(crate) fn domain(&self) -> Domain {
+        Domain::of(&self.id).unwrap_or(Domain::Sensor)
+    }
+
+    /// The name people gave it, tidied, or one made from its id.
+    pub(crate) fn name(&self) -> String {
+        let given = self.a.friendly_name.as_deref().map(tidy_name).filter(|n| !n.is_empty());
+        given.unwrap_or_else(|| name_from_id(&self.id))
+    }
+
+    pub(crate) fn class(&self) -> &str {
+        self.a.device_class.as_deref().unwrap_or("")
+    }
+
+    pub(crate) fn unavailable(&self) -> bool {
+        self.state == "unavailable"
+    }
+
+    pub(crate) fn known(&self) -> bool {
+        !matches!(self.state.as_str(), "unavailable" | "unknown" | "")
+    }
+
+    /// Whether the thing is doing what its kind does: lit, open, unlocked, playing, armed.
+    pub(crate) fn is_on(&self) -> bool {
+        let state = self.state.as_str();
+        match self.domain() {
+            Domain::Cover => self.known() && state != "closed",
+            Domain::Lock => self.known() && state != "locked",
+            Domain::Climate => matches!(self.a.hvac_action.as_deref(), Some("heating" | "preheating" | "cooling")),
+            Domain::Media => matches!(state, "playing" | "buffering"),
+            Domain::Vacuum => matches!(state, "cleaning" | "returning"),
+            Domain::Alarm => self.known() && state != "disarmed",
+            Domain::WaterHeater => self.known() && state != "off",
+            Domain::Person => state == "home",
+            Domain::Scene | Domain::Camera | Domain::Weather | Domain::Sensor => false,
+            _ => state == "on",
+        }
+    }
+
+    /// Whether Home Assistant says it supports the feature with this bit, when it says at all.
+    pub(crate) fn supports(&self, bit: u32) -> bool {
+        self.a.supported_features.is_none_or(|features| features & bit != 0)
+    }
+
+    /// A light that stands for several others.
+    pub(crate) fn is_group(&self) -> bool {
+        self.domain() == Domain::Light && (self.a.entity_id.as_ref().is_some_and(|members| !members.is_empty()) || self.a.is_hue_group == Some(true))
+    }
+
+    fn modes(&self) -> &[String] {
+        self.a.supported_color_modes.as_deref().unwrap_or(&[])
+    }
+
+    pub(crate) fn dimmable(&self) -> bool {
+        if self.a.supported_color_modes.is_none() {
+            return self.a.brightness.is_some();
+        }
+        self.modes().iter().any(|mode| mode != "onoff")
+    }
+
+    pub(crate) fn takes_warmth(&self) -> bool {
+        self.modes().iter().any(|mode| mode == "color_temp")
+    }
+
+    pub(crate) fn takes_colour(&self) -> bool {
+        self.modes().iter().any(|mode| matches!(mode.as_str(), "hs" | "xy" | "rgb" | "rgbw" | "rgbww"))
+    }
+
+    /// A cover that lets people or cars through, which never moves on one press.
+    pub(crate) fn garage_like(&self) -> bool {
+        match self.class() {
+            "garage" | "gate" | "door" => true,
+            "" => {
+                let named = format!("{} {}", self.id, self.name()).to_lowercase();
+                named.contains("garage") || named.contains("gate")
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether a lock or an alarm asks for a code, which a remote cannot give.
+    pub(crate) fn needs_code(&self) -> bool {
+        self.a.code_format.as_deref().is_some_and(|format| !format.is_empty() && format != "no_code")
+    }
+
+    /// The state as a number, as a sensor gives a level or a temperature.
+    pub(crate) fn number(&self) -> Option<f64> {
+        self.state.trim().parse::<f64>().ok().filter(|n| n.is_finite())
+    }
+}
+
+pub(crate) fn read_states(body: &str) -> Result<Vec<Entity>, String> {
+    let mut entities = Vec::new();
+    read_into(body, &mut entities, &mut Vec::new())?;
+    Ok(entities)
+}
+
+/// Adds the states in `body` that the plugin keeps to `entities` and the conversation agents
+/// among them to `agents`, and says how many states it held.
+pub(crate) fn read_into(body: &str, entities: &mut Vec<Entity>, agents: &mut Vec<Agent>) -> Result<usize, String> {
+    let mut held = 0;
+    sdk::for_each_in_array::<Raw>(body, |raw| {
+        held += 1;
+        match Agent::read(&raw) {
+            Some(agent) => agents.push(agent),
+            None => entities.extend(Entity::read(raw)),
+        }
+    })?;
+    Ok(held)
+}
+
+/// What the plugin last read, kept so sheets and search need no request. A large home's states
+/// are more than one stored value holds, so they are kept as several lists.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Snap {
+    pub(crate) at_ms: i64,
+    pub(crate) entities: Vec<Entity>,
+    /// How many lists the states were read from, so a shorter save leaves none behind.
+    pub(crate) parts: usize,
+}
+
+/// What is stored under the snapshot's own key: when it was read, and how many lists hold it.
+#[derive(Serialize, Deserialize)]
+struct Kept {
+    at_ms: i64,
+    parts: usize,
+    /// A sum of each list as stored, so a list that has not changed is not written again.
+    #[serde(default)]
+    sums: Vec<String>,
+}
+
+/// Whether list `part` is already stored as it is now.
+pub(crate) fn unchanged(stored: &[String], sums: &[String], part: usize) -> bool {
+    stored.get(part).is_some_and(|sum| Some(sum) == sums.get(part))
+}
+
+pub(crate) fn part_key(part: usize) -> String {
+    format!("{SNAP_KEY}:{part}")
+}
+
+/// Takes into `entities` the states of `found` that are no older than the ones already there.
+fn take_in(entities: &mut Vec<Entity>, found: Vec<Entity>) {
+    for new in found {
+        match entities.iter_mut().find(|e| e.id == new.id) {
+            Some(old) if old.updated_ms > new.updated_ms => {}
+            Some(old) => *old = new,
+            None => entities.push(new),
+        }
+    }
+}
+
+/// What presses and single readings have found since the last refresh. It is kept apart from
+/// the rest, so a press never has to store the whole home again.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Recent {
+    pub(crate) at_ms: i64,
+    /// Whether something was changed that these states do not show yet.
+    #[serde(default)]
+    pub(crate) unsure: bool,
+    #[serde(default)]
+    pub(crate) entities: Vec<Entity>,
+}
+
+impl Recent {
+    pub(crate) fn load() -> Recent {
+        host::kv_get(RECENT_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default()
+    }
+
+    /// These with `found` taken in, as of now. What was found a while ago has been refreshed since.
+    pub(crate) fn with(self, found: Vec<Entity>, unsure: bool, now_ms: i64) -> Recent {
+        let mut recent = if (0..RECENT_LASTS_MS).contains(&(now_ms - self.at_ms)) { self } else { Recent::default() };
+        take_in(&mut recent.entities, found);
+        Recent { at_ms: now_ms, unsure: recent.unsure || unsure, entities: recent.entities }
+    }
+
+    /// As stored. Too many states to hold are left for the next reading to find.
+    pub(crate) fn kept(&self) -> Vec<u8> {
+        let whole = serde_json::to_vec(self).unwrap_or_default();
+        if whole.len() <= KV_ROOM { whole } else { serde_json::to_vec(&Recent { at_ms: self.at_ms, unsure: true, entities: Vec::new() }).unwrap_or_default() }
+    }
+
+    pub(crate) fn note(found: Vec<Entity>, unsure: bool, now_ms: i64) {
+        host::kv_set(RECENT_KEY, &Recent::load().with(found, unsure, now_ms).kept());
+    }
+
+    /// Clears what a refresh has taken in, unless a press has added to it since it was read at `seen_ms`.
+    pub(crate) fn forget(seen_ms: i64) {
+        if seen_ms != 0 && Recent::load().at_ms == seen_ms {
+            host::kv_delete(RECENT_KEY);
+        }
+    }
+}
+
+impl Snap {
+    /// The home as last read, with what has been found since.
+    pub(crate) fn load() -> Snap {
+        Snap::stored().with(Recent::load())
+    }
+
+    pub(crate) fn stored() -> Snap {
+        let Some(kept) = host::kv_get(SNAP_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok()) else { return Snap::default() };
+        Snap::read(kept.at_ms, (0..kept.parts.min(SNAP_PARTS)).map(|part| host::kv_get(&part_key(part)).unwrap_or_default()))
+    }
+
+    /// These states with what presses have found since they were read. A press whose outcome
+    /// is not known yet makes them count as old, so a sheet reads them again.
+    pub(crate) fn with(mut self, recent: Recent) -> Snap {
+        if recent.at_ms < self.at_ms {
+            return self;
+        }
+        take_in(&mut self.entities, recent.entities);
+        if recent.unsure {
+            self.at_ms = 0;
+        }
+        self
+    }
+
+    /// The states from the lists they were stored as. With a list missing, none of it is used.
+    pub(crate) fn read(at_ms: i64, lists: impl Iterator<Item = Vec<u8>>) -> Snap {
+        let mut snap = Snap { at_ms, ..Default::default() };
+        for list in lists {
+            let Ok(more) = serde_json::from_slice::<Vec<Entity>>(&list) else { return Snap::default() };
+            snap.entities.extend(more);
+            snap.parts += 1;
+        }
+        snap
+    }
+
+    /// The states just read. Where the kept state of a thing is the later one, as after a
+    /// press that came between the read and now, the kept one stays.
+    pub(crate) fn renewed(self, fresh: Vec<Entity>, now_ms: i64) -> Snap {
+        let mut kept: HashMap<String, Entity> = self.entities.into_iter().map(|e| (e.id.clone(), e)).collect();
+        let mut entities: Vec<Entity> = fresh
+            .into_iter()
+            .map(|new| match kept.remove(&new.id) {
+                Some(old) if old.updated_ms > new.updated_ms => old,
+                _ => new,
+            })
+            .collect();
+        // The kinds a home shows first come first, so a home too large to keep whole loses its sensors.
+        entities.sort_by(|a, b| (a.domain(), &a.id).cmp(&(b.domain(), &b.id)));
+        Snap { at_ms: now_ms, entities, parts: self.parts }
+    }
+
+    /// Takes in states that are no older than the ones kept.
+    pub(crate) fn patch(&mut self, changed: Vec<Entity>) {
+        take_in(&mut self.entities, changed);
+    }
+
+    /// The states as the lists they are stored as, each small enough for one stored value.
+    /// Past [SNAP_PARTS] lists the rest are left out.
+    pub(crate) fn lists(&self) -> Vec<Vec<u8>> {
+        let mut lists = Vec::new();
+        let mut list = vec![b'['];
+        for (n, entity) in self.entities.iter().enumerate() {
+            let Ok(one) = serde_json::to_vec(entity) else { continue };
+            if list.len() > 1 && list.len() + one.len() + 2 > KV_ROOM {
+                list.push(b']');
+                lists.push(std::mem::replace(&mut list, vec![b'[']));
+                if lists.len() == SNAP_PARTS {
+                    sdk::warn!("the home is too large to keep whole, so sheets and search know its first {n} things");
+                    return lists;
+                }
+            }
+            if list.len() > 1 {
+                list.push(b',');
+            }
+            list.extend(one);
+        }
+        list.push(b']');
+        lists.push(list);
+        lists
+    }
+
+    /// Stores the lists that differ from what is stored, then when they were read. A home
+    /// where nothing changed costs one small write.
+    pub(crate) fn save(&self) {
+        let lists = self.lists();
+        let stored = host::kv_get(SNAP_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok()).map(|kept| kept.sums).unwrap_or_default();
+        let sums: Vec<String> = lists.iter().map(|list| fnv_of(list)).collect();
+        for (part, list) in lists.iter().enumerate() {
+            if !unchanged(&stored, &sums, part) {
+                host::kv_set(&part_key(part), list);
+            }
+        }
+        for part in lists.len()..self.parts {
+            host::kv_delete(&part_key(part));
+        }
+        if let Ok(kept) = serde_json::to_vec(&Kept { at_ms: self.at_ms, parts: lists.len(), sums }) {
+            host::kv_set(SNAP_KEY, &kept);
+        }
+    }
+}
+
+/// `value` as JSON that fits the room one stored entry has, cut down with `shrink` until it
+/// does. A store that is refused would end the whole call.
+pub(crate) fn fitted<T: Serialize>(mut value: T, mut shrink: impl FnMut(&mut T) -> bool) -> Option<Vec<u8>> {
+    loop {
+        let bytes = serde_json::to_vec(&value).ok()?;
+        if bytes.len() <= KV_ROOM {
+            return Some(bytes);
+        }
+        if !shrink(&mut value) {
+            return None;
+        }
+    }
+}

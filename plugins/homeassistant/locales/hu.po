@@ -6,6 +6,27 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: src/home.rs
+msgid "Lights off"
+msgstr "Lámpák kikapcsolva"
+
+#: src/home.rs src/tiles.rs
+msgid "{n} light on"
+msgid_plural "{n} lights on"
+msgstr[0] "{n} lámpa ég"
+msgstr[1] "{n} lámpa ég"
+
+#. {lights} says how many lights are on, as in "2 lights on", and {temperature} how warm the room is, as in 21°.
+#: src/home.rs
+msgid "{lights}, {temperature}"
+msgstr "{lights}, {temperature}"
+
+#: src/home.rs src/tiles.rs
+msgid "{n} device"
+msgid_plural "{n} devices"
+msgstr[0] "{n} eszköz"
+msgstr[1] "{n} eszköz"
+
 #: src/lib.rs
 msgid "Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."
 msgstr "A Home Assistant nem fogadta el a hozzáférési tokent. Ellenőrizd a bővítmény beállításaiban, vagy hozz létre újat."
@@ -94,11 +115,11 @@ msgstr "Ez a szoba"
 msgid "Rooms"
 msgstr "Szobák"
 
-#: src/lib.rs
+#: src/lib.rs src/states.rs
 msgid "Scenes"
 msgstr "Jelenetek"
 
-#: src/lib.rs
+#: src/lib.rs src/states.rs
 msgid "Cameras"
 msgstr "Kamerák"
 
@@ -196,1791 +217,1770 @@ msgstr "{room} saját sort kap a kezdőképernyőn"
 msgid "{room} has no row of its own"
 msgstr "{room} nem kap saját sort"
 
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} locked"
+msgstr "{name} bezárva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} off"
+msgstr "{name} kikapcsolva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} on"
+msgstr "{name} bekapcsolva"
+
+#. said once a scene has been set. {name} is the scene's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} set"
+msgstr "{name} aktiválva"
+
+#. said once a script has been started. {name} is the script's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} started"
+msgstr "{name} elindítva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} feloldva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} stopped"
+msgstr "{name} leállítva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} opening"
+msgstr "{name} nyílik"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} closing"
+msgstr "{name} záródik"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} paused"
+msgstr "{name} szüneteltetve"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} playing"
+msgstr "{name} lejátszik"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} cleaning"
+msgstr "{name} takarít"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} going home"
+msgstr "{name} visszatér a dokkolóba"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} élesítve"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarmed"
+msgstr "{name} hatástalanítva"
+
+#. said once a room's lights have been turned on. {room} is the room's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{room} lights on"
+msgstr "{room}: lámpák bekapcsolva"
+
+#. said once a room's lights have been turned off. {room} is the room's name.
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{room} lights off"
+msgstr "{room}: lámpák lekapcsolva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "All lights off"
+msgstr "Minden lámpa lekapcsolva"
+
+#. said once the lights that were on have been turned off.
+#: src/presses.rs
+msgid "{n} light off"
+msgid_plural "{n} lights off"
+msgstr[0] "{n} lámpa lekapcsolva"
+msgstr[1] "{n} lámpa lekapcsolva"
+
+#. {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".
+#: src/search.rs src/sheets.rs
+msgid "{room}, {state}"
+msgstr "{room}, {state}"
+
 #. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
+#: src/server.rs
 msgctxt "in a sentence"
 msgid "Home Assistant address"
 msgstr "Home Assistant-cím"
 
 #. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
+#: src/server.rs
 msgid "access token"
 msgstr "hozzáférési token"
 
-#: src/lib.rs
+#: src/server.rs
 msgid "Home Assistant is still working on the lights. Look at its tile in a moment."
 msgstr "A Home Assistant még dolgozik a lámpákon. Nézd meg a kártyát egy kicsit később."
 
-#: src/lib.rs
+#: src/server.rs
 msgid "Home Assistant turned that down for the lights. Check the device in Home Assistant."
 msgstr "A Home Assistant ezt elutasította a lámpáknál. Ellenőrizd az eszközt a Home Assistantban."
 
-#: src/lib.rs
+#: src/server.rs
 msgid "Home Assistant couldn't get the lights to do that. Check the device there, then try again."
 msgstr "A Home Assistant nem tudta ezt végrehajtatni a lámpákkal. Ellenőrizd ott az eszközt, majd próbáld újra."
 
-#: src/lib.rs
-msgid "Scene"
-msgstr "Jelenet"
-
-#: src/lib.rs
-msgid "Script"
-msgstr "Szkript"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Light"
-msgstr "Lámpa"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Blind"
-msgstr "Redőny"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Thermostat"
-msgstr "Termosztát"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Fan"
-msgstr "Ventilátor"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Speaker"
-msgstr "Hangszóró"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Switch"
-msgstr "Kapcsoló"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Lock"
-msgstr "Zár"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Vacuum"
-msgstr "Porszívó"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Humidifier"
-msgstr "Párásító"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Water heater"
-msgstr "Vízmelegítő"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Alarm"
-msgstr "Riasztó"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Camera"
-msgstr "Kamera"
-
-#: src/lib.rs
-msgid "Person"
-msgstr "Személy"
-
-#: src/lib.rs
-msgid "Weather"
-msgstr "Időjárás"
-
-#: src/lib.rs
-msgctxt "device"
-msgid "Sensor"
-msgstr "Érzékelő"
-
-#: src/lib.rs
-msgid "Lights"
-msgstr "Lámpák"
-
-#: src/lib.rs
-msgid "Blinds and doors"
-msgstr "Redőnyök és ajtók"
-
-#: src/lib.rs
-msgid "Climate"
-msgstr "Klíma"
-
-#: src/lib.rs
-msgid "Fans"
-msgstr "Ventilátorok"
-
-#: src/lib.rs
-msgid "Speakers and TVs"
-msgstr "Hangszórók és tévék"
-
-#: src/lib.rs
-msgid "Switches"
-msgstr "Kapcsolók"
-
-#: src/lib.rs
-msgid "Locks"
-msgstr "Zárak"
-
-#: src/lib.rs
-msgid "Vacuums"
-msgstr "Porszívók"
-
-#: src/lib.rs
-msgid "Alarm"
-msgstr "Riasztó"
-
-#: src/lib.rs
-msgid "Sensors"
-msgstr "Érzékelők"
-
-#: src/lib.rs
-msgid "Lights off"
-msgstr "Lámpák kikapcsolva"
-
-#: src/lib.rs
-msgid "{n} light on"
-msgid_plural "{n} lights on"
-msgstr[0] "{n} lámpa ég"
-msgstr[1] "{n} lámpa ég"
-
-#. {lights} says how many lights are on, as in "2 lights on", and {temperature} how warm the room is, as in 21°.
-#: src/lib.rs
-msgid "{lights}, {temperature}"
-msgstr "{lights}, {temperature}"
-
-#: src/lib.rs
-msgid "{n} device"
-msgid_plural "{n} devices"
-msgstr[0] "{n} eszköz"
-msgstr[1] "{n} eszköz"
-
-#: src/lib.rs
-msgid "TV"
-msgstr "Tévé"
-
-#. {share} is a whole number, as in 60%.
-#: src/lib.rs
-msgid "{share}%"
-msgstr "{share}%"
-
-#. how long a door has been open or a lock unlocked.
-#: src/lib.rs
-msgid "For {n} minute"
-msgid_plural "For {n} minutes"
-msgstr[0] "{n} perce"
-msgstr[1] "{n} perce"
-
-#. how long a door has been open or a lock unlocked.
-#: src/lib.rs
-msgid "For {n} hour"
-msgid_plural "For {n} hours"
-msgstr[0] "{n} órája"
-msgstr[1] "{n} órája"
-
-#. how long a door has been open or a lock unlocked.
-#: src/lib.rs
-msgid "For {n} day"
-msgid_plural "For {n} days"
-msgstr[0] "{n} napja"
-msgstr[1] "{n} napja"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "on"
-msgstr "be"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "On"
-msgstr "Be"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "off"
-msgstr "ki"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Off"
-msgstr "Ki"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "unknown"
-msgstr "ismeretlen"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Ismeretlen"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "open"
-msgstr "nyitva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Open"
-msgstr "Nyitva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "closed"
-msgstr "zárva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Closed"
-msgstr "Zárva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "opening"
-msgstr "nyitás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Opening"
-msgstr "Nyitás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "closing"
-msgstr "zárás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Closing"
-msgstr "Zárás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "locked"
-msgstr "zárva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Locked"
-msgstr "Zárva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "unlocked"
-msgstr "nyitva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Unlocked"
-msgstr "Nyitva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "locking"
-msgstr "zárás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Locking"
-msgstr "Zárás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "unlocking"
-msgstr "nyitás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Unlocking"
-msgstr "Nyitás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "jammed"
-msgstr "elakadt"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Jammed"
-msgstr "Elakadt"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "playing"
-msgstr "lejátszás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Playing"
-msgstr "Lejátszás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "paused"
-msgstr "szünetel"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Paused"
-msgstr "Szünetel"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "idle"
-msgstr "tétlen"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Idle"
-msgstr "Tétlen"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "standby"
-msgstr "készenlét"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Standby"
-msgstr "Készenlét"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "buffering"
-msgstr "pufferelés"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Buffering"
-msgstr "Pufferelés"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "cleaning"
-msgstr "takarítás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Cleaning"
-msgstr "Takarítás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "docked"
-msgstr "dokkolva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Docked"
-msgstr "Dokkolva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "disarmed"
-msgstr "hatástalanítva"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Disarmed"
-msgstr "Hatástalanítva"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "arming"
-msgstr "élesítés"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Arming"
-msgstr "Élesítés"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "disarming"
-msgstr "hatástalanítás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Disarming"
-msgstr "Hatástalanítás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "triggered"
-msgstr "riasztás"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Triggered"
-msgstr "Riasztás"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "recording"
-msgstr "felvétel"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Recording"
-msgstr "Felvétel"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "streaming"
-msgstr "streamelés"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Streaming"
-msgstr "Streamelés"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "heat"
-msgstr "fűtés"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Heat"
-msgstr "Fűtés"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "cool"
-msgstr "hűtés"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Cool"
-msgstr "Hűtés"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "heat and cool"
-msgstr "fűtés/hűtés"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Heat and cool"
-msgstr "Fűtés/hűtés"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "auto"
-msgstr "automatikus"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Auto"
-msgstr "Automatikus"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "dry"
-msgstr "szárítás"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Dry"
-msgstr "Szárítás"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "fan only"
-msgstr "csak ventilátor"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Fan only"
-msgstr "Csak ventilátor"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "none"
-msgstr "nincs"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "None"
-msgstr "Nincs"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "eco"
-msgstr "eco"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Eco"
-msgstr "Eco"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "away"
-msgstr "távol"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Away"
-msgstr "Távol"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "boost"
-msgstr "turbó"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Boost"
-msgstr "Turbó"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "comfort"
-msgstr "komfort"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Comfort"
-msgstr "Komfort"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "home"
-msgstr "otthon"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Home"
-msgstr "Otthon"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "sleep"
-msgstr "alvás"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Sleep"
-msgstr "Alvás"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "activity"
-msgstr "aktivitás"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Activity"
-msgstr "Aktivitás"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "low"
-msgstr "alacsony"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Low"
-msgstr "Alacsony"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "medium"
-msgstr "közepes"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Medium"
-msgstr "Közepes"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "high"
-msgstr "magas"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "High"
-msgstr "Magas"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "top"
-msgstr "felül"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Top"
-msgstr "Felül"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "middle"
-msgstr "középen"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Middle"
-msgstr "Középen"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "focus"
-msgstr "fókusz"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Focus"
-msgstr "Fókusz"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "diffuse"
-msgstr "szórt"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Diffuse"
-msgstr "Szórt"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "electric"
-msgstr "elektromos"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Electric"
-msgstr "Elektromos"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "performance"
-msgstr "teljesítmény"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Performance"
-msgstr "Teljesítmény"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "high demand"
-msgstr "nagy igény"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "High demand"
-msgstr "Nagy igény"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "heat pump"
-msgstr "hőszivattyú"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Heat pump"
-msgstr "Hőszivattyú"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "gas"
-msgstr "gáz"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Gas"
-msgstr "Gáz"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "normal"
-msgstr "normál"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Normal"
-msgstr "Normál"
-
-#: src/lib.rs
-msgctxt "mode, after a comma"
-msgid "baby"
-msgstr "baba"
-
-#: src/lib.rs
-msgctxt "mode"
-msgid "Baby"
-msgstr "Baba"
-
-#. two names in a list, as in "Kitchen, Hall, Office".
-#: src/lib.rs
-msgid "{first}, {next}"
-msgstr "{first}, {next}"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "not responding"
-msgstr "nem válaszol"
-
-#: src/lib.rs
-msgid "Not responding"
-msgstr "Nem válaszol"
-
-#. {mode} is a fan's mode, such as "auto".
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "on, {mode}"
-msgstr "be, {mode}"
-
-#. {mode} is a fan's mode, such as "auto".
-#: src/lib.rs
-msgid "On, {mode}"
-msgstr "Be, {mode}"
-
-#. how far a blind is open, as in "40% open".
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{position} open"
-msgstr "{position} nyitva"
-
-#. how far a blind is open, as in "40% open".
-#: src/lib.rs
-msgid "{position} open"
-msgstr "{position} nyitva"
-
-#. {title} is what a speaker or a TV is playing.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "playing, {title}"
-msgstr "lejátszás, {title}"
-
-#. {title} is what a speaker or a TV is playing.
-#: src/lib.rs
-msgid "Playing, {title}"
-msgstr "Lejátszás, {title}"
-
-#. {title} is what a speaker or a TV was playing when it was paused.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "paused, {title}"
-msgstr "szünetel, {title}"
-
-#. {title} is what a speaker or a TV was playing when it was paused.
-#: src/lib.rs
-msgid "Paused, {title}"
-msgstr "Szünetel, {title}"
-
-#. a robot vacuum on its way back to its dock.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "going home"
-msgstr "visszatér a dokkolóba"
-
-#. a robot vacuum on its way back to its dock.
-#: src/lib.rs
-msgid "Going home"
-msgstr "Visszatér a dokkolóba"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "needs attention"
-msgstr "beavatkozást igényel"
-
-#: src/lib.rs
-msgid "Needs attention"
-msgstr "Beavatkozást igényel"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "scene"
-msgstr "jelenet"
-
-#. a script that is running now.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "running"
-msgstr "fut"
-
-#. a script that is running now.
-#: src/lib.rs
-msgid "Running"
-msgstr "Fut"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "script"
-msgstr "szkript"
-
-#. an alarm armed in its mode for when people are at home.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "armed, home"
-msgstr "élesítve, otthon"
-
-#. an alarm armed in its mode for when people are at home.
-#: src/lib.rs
-msgid "Armed, home"
-msgstr "Élesítve, otthon"
-
-#. an alarm armed in its mode for when everyone is out.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "armed, away"
-msgstr "élesítve, távol"
-
-#. an alarm armed in its mode for when everyone is out.
-#: src/lib.rs
-msgid "Armed, away"
-msgstr "Élesítve, távol"
-
-#. an alarm armed in its mode for the night.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "armed, night"
-msgstr "élesítve, éjszaka"
-
-#. an alarm armed in its mode for the night.
-#: src/lib.rs
-msgid "Armed, night"
-msgstr "Élesítve, éjszaka"
-
-#. an alarm armed in its mode for when the home is left for days.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "armed, vacation"
-msgstr "élesítve, szabadság"
-
-#. an alarm armed in its mode for when the home is left for days.
-#: src/lib.rs
-msgid "Armed, vacation"
-msgstr "Élesítve, szabadság"
-
-#: src/lib.rs
-msgctxt "state, after a comma"
-msgid "armed"
-msgstr "élesítve"
-
-#: src/lib.rs
-msgctxt "state"
-msgid "Armed"
-msgstr "Élesítve"
-
-#. an alarm counting down before it sounds, so the person coming in can disarm it.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "entry delay"
-msgstr "belépési késleltetés"
-
-#. an alarm counting down before it sounds, so the person coming in can disarm it.
-#: src/lib.rs
-msgid "Entry delay"
-msgstr "Belépési késleltetés"
-
-#: src/lib.rs
-msgctxt "presence, after a comma"
-msgid "home"
-msgstr "otthon"
-
-#: src/lib.rs
-msgctxt "presence"
-msgid "Home"
-msgstr "Otthon"
-
-#: src/lib.rs
-msgctxt "presence, after a comma"
-msgid "away"
-msgstr "távol"
-
-#: src/lib.rs
-msgctxt "presence"
-msgid "Away"
-msgstr "Távol"
-
-#. {level} is a lamp's brightness or a fan's speed, such as 60%.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "on, {level}"
-msgstr "be, {level}"
-
-#. {level} is a lamp's brightness or a fan's speed, such as 60%.
-#: src/lib.rs
-msgid "On, {level}"
-msgstr "Be, {level}"
-
-#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{now}, set to {target}"
-msgstr "{now}, beállítva: {target}"
-
-#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
-#: src/lib.rs
-msgid "{now}, set to {target}"
-msgstr "{now}, beállítva: {target}"
-
-#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "set to {target}"
-msgstr "beállítva: {target}"
-
-#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
-#: src/lib.rs
-msgid "Set to {target}"
-msgstr "Beállítva: {target}"
-
-#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "off, {now}"
-msgstr "ki, {now}"
-
-#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
-#: src/lib.rs
-msgid "Off, {now}"
-msgstr "Ki, {now}"
-
-#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{now}, {low} to {high}"
-msgstr "{now}, {low}–{high}"
-
-#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
-#: src/lib.rs
-msgid "{now}, {low} to {high}"
-msgstr "{now}, {low}–{high}"
-
-#. {now} is how warm the room is and {target} how warm the thermostat is making it.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{now}, heating to {target}"
-msgstr "{now}, fűtés {target}-ig"
-
-#. {now} is how warm the room is and {target} how warm the thermostat is making it.
-#: src/lib.rs
-msgid "{now}, heating to {target}"
-msgstr "{now}, fűtés {target}-ig"
-
-#. {now} is how warm the room is and {target} how cool the thermostat is making it.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{now}, cooling to {target}"
-msgstr "{now}, hűtés {target}-ig"
-
-#. {now} is how warm the room is and {target} how cool the thermostat is making it.
-#: src/lib.rs
-msgid "{now}, cooling to {target}"
-msgstr "{now}, hűtés {target}-ig"
-
-#. the two temperatures a thermostat keeps the room between.
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "{low} to {high}"
-msgstr "{low}–{high}"
-
-#. the two temperatures a thermostat keeps the room between.
-#: src/lib.rs
-msgid "{low} to {high}"
-msgstr "{low}–{high}"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "heating to {target}"
-msgstr "fűtés {target}-ig"
-
-#: src/lib.rs
-msgid "Heating to {target}"
-msgstr "Fűtés {target}-ig"
-
-#: src/lib.rs
-msgctxt "after a comma"
-msgid "cooling to {target}"
-msgstr "hűtés {target}-ig"
-
-#: src/lib.rs
-msgid "Cooling to {target}"
-msgstr "Hűtés {target}-ig"
-
-#: src/lib.rs
-msgid "Clear"
-msgstr "Derült"
-
-#: src/lib.rs
-msgid "Cloudy"
-msgstr "Felhős"
-
-#: src/lib.rs
-msgid "Fog"
-msgstr "Köd"
-
-#: src/lib.rs
-msgid "Hail"
-msgstr "Jégeső"
-
-#: src/lib.rs
-msgid "Thunderstorm"
-msgstr "Zivatar"
-
-#: src/lib.rs
-msgid "Thunder and rain"
-msgstr "Zivatar esővel"
-
-#: src/lib.rs
-msgid "Partly cloudy"
-msgstr "Részben felhős"
-
-#: src/lib.rs
-msgid "Heavy rain"
-msgstr "Erős eső"
-
-#: src/lib.rs
-msgid "Rain"
-msgstr "Eső"
-
-#: src/lib.rs
-msgid "Snow"
-msgstr "Havazás"
-
-#: src/lib.rs
-msgid "Sleet"
-msgstr "Havas eső"
-
-#: src/lib.rs
-msgid "Sunny"
-msgstr "Napos"
-
-#: src/lib.rs
-msgid "Windy"
-msgstr "Szeles"
-
-#. the title of the row that shows the whole home when it has no rooms.
-#: src/lib.rs
-msgctxt "the whole home"
-msgid "Home"
-msgstr "Otthon"
-
-#: src/lib.rs
-msgid "Other rooms"
-msgstr "Többi szoba"
-
-#: src/lib.rs
-msgid "Whole room"
-msgstr "Az egész szoba"
-
-#: src/lib.rs
-msgid "Choose this room"
-msgstr "Szoba kiválasztása"
-
-#: src/lib.rs
-msgid "See its lights here"
-msgstr "A lámpái itt jelennek meg"
-
-#: src/lib.rs
-msgid "No rooms shown"
-msgstr "Nincs megjelenített szoba"
-
-#: src/lib.rs
-msgid "Needs an admin token"
-msgstr "Rendszergazdai token kell"
-
-#: src/lib.rs
-msgid "No rooms yet"
-msgstr "Még nincsenek szobák"
-
-#: src/lib.rs
-msgid "Areas show as rooms"
-msgstr "A területek szobaként jelennek meg"
-
-#: src/lib.rs
-msgid "Not in a room"
-msgstr "Nincs szobában"
-
-#: src/lib.rs
-msgid "Gas detected"
-msgstr "Gáz észlelve"
-
-#. CO is carbon monoxide.
-#: src/lib.rs
-msgid "CO detected"
-msgstr "CO észlelve"
-
-#: src/lib.rs
-msgid "Smoke detected"
-msgstr "Füst észlelve"
-
-#: src/lib.rs
-msgid "Water leak"
-msgstr "Vízszivárgás"
-
-#. every lock in the home is locked.
-#: src/lib.rs
-msgid "All locked"
-msgstr "Minden bezárva"
-
-#. every lock in the home is locked.
-#: src/lib.rs
-msgid "{n} lock"
-msgid_plural "{n} locks"
-msgstr[0] "{n} zár"
-msgstr[1] "{n} zár"
-
-#: src/lib.rs
-msgid "{n} lock unlocked"
-msgid_plural "{n} locks unlocked"
-msgstr[0] "{n} zár nyitva"
-msgstr[1] "{n} zár nyitva"
-
-#. every door and window in the home is closed.
-#: src/lib.rs
-msgid "All closed"
-msgstr "Minden csukva"
-
-#. every door and window in the home is closed.
-#: src/lib.rs
-msgid "{n} door or window"
-msgid_plural "{n} doors and windows"
-msgstr[0] "{n} ajtó vagy ablak"
-msgstr[1] "{n} ajtó és ablak"
-
-#. {name} is a door, a window or a lock that stands open.
-#: src/lib.rs
-msgid "{name} open"
-msgstr "{name} nyitva"
-
-#. how many doors and windows stand open.
-#: src/lib.rs
-msgid "{n} left open"
-msgid_plural "{n} left open"
-msgstr[0] "{n} nyitva maradt"
-msgstr[1] "{n} nyitva maradt"
-
-#. {name} is what a battery is in and {level} how full it is, such as 9%.
-#: src/lib.rs
-msgid "{name}, {level}"
-msgstr "{name}, {level}"
-
-#: src/lib.rs
-msgid "Battery low"
-msgstr "Gyenge elem"
-
-#: src/lib.rs
-msgid "{n} battery low"
-msgid_plural "{n} batteries low"
-msgstr[0] "{n} gyenge elem"
-msgstr[1] "{n} gyenge elem"
-
-#. {name} is a person who is out.
-#: src/lib.rs
-msgid "{name} away"
-msgstr "{name} nincs otthon"
-
-#. {first} and {second} are two people who are out.
-#: src/lib.rs
-msgid "{first} and {second} away"
-msgstr "{first} és {second} nincs otthon"
-
-#. how many people are out.
-#: src/lib.rs
-msgid "{n} away"
-msgid_plural "{n} away"
-msgstr[0] "{n} fő nincs otthon"
-msgstr[1] "{n} fő nincs otthon"
-
-#: src/lib.rs
-msgid "Nobody home"
-msgstr "Senki sincs otthon"
-
-#. {name} is a person who is at home.
-#: src/lib.rs
-msgid "{name} home"
-msgstr "{name} otthon van"
-
-#. {first} and {second} are two people who are at home.
-#: src/lib.rs
-msgid "{first} and {second} home"
-msgstr "{first} és {second} otthon van"
-
-#: src/lib.rs
-msgid "{n} person home"
-msgid_plural "{n} people home"
-msgstr[0] "{n} fő otthon van"
-msgstr[1] "{n} fő otthon van"
-
-#. {reading} is a temperature with its scale, such as 12°C.
-#: src/lib.rs
-msgid "{reading} outside"
-msgstr "Kint {reading}"
-
-#. no light in the home is on.
-#: src/lib.rs
-msgctxt "state"
-msgid "All lights off"
-msgstr "Minden lámpa lekapcsolva"
-
-#: src/lib.rs
-msgid "{name} unlocked"
-msgstr "{name} nyitva"
-
-#: src/lib.rs
-msgid "{name} unlocking"
-msgstr "{name} nyílik"
-
-#: src/lib.rs
-msgid "{name} locking"
-msgstr "{name} záródik"
-
-#: src/lib.rs
-msgid "{name} jammed"
-msgstr "{name} elakadt"
-
-#: src/lib.rs
-msgid "{name} opening"
-msgstr "{name} nyílik"
-
-#. {name} is a lock and {state} how it stands, in a word this plugin has no wording for.
-#: src/lib.rs
-msgid "{name} {state}"
-msgstr "{name}: {state}"
-
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Candlelight"
 msgstr "Gyertyafény"
 
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Warm"
 msgstr "Meleg"
 
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Neutral"
 msgstr "Semleges"
 
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Cool"
 msgstr "Hideg"
 
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Daylight"
 msgstr "Nappali fény"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Red"
 msgstr "Piros"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Orange"
 msgstr "Narancs"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yellow"
 msgstr "Sárga"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Green"
 msgstr "Zöld"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Turquoise"
 msgstr "Türkiz"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Sky blue"
 msgstr "Égszínkék"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Blue"
 msgstr "Kék"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Purple"
 msgstr "Lila"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Pink"
 msgstr "Rózsaszín"
 
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "On"
+msgstr "Be"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Off"
+msgstr "Ki"
+
 #. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "a setting's switch"
 msgid "On"
 msgstr "Be"
 
 #. the value beside a setting that is switched on or off, such as "Away mode" or "This TV is in this room".
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "a setting's switch"
 msgid "Off"
 msgstr "Ki"
 
-#: src/lib.rs
+#. a script that is running now.
+#: src/sheets.rs src/wording.rs
+msgid "Running"
+msgstr "Fut"
+
+#: src/sheets.rs
 msgid "Needs its code, so use it in Home Assistant"
 msgstr "Kód kell hozzá, ezért a Home Assistantban használd"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yes, unlock {name}"
 msgstr "Igen, {name} feloldása"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "This TV"
 msgstr "Ez a tévé"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "None of these"
 msgstr "Egyik sem"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Home Assistant has no areas yet. Add some there and they show here as rooms."
 msgstr "A Home Assistantban még nincsenek területek. Hozz létre néhányat ott, és itt szobaként jelennek meg."
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "The first row of the home screen shows this room's lights and scenes."
 msgstr "A kezdőképernyő első sora ennek a szobának a lámpáit és jeleneteit mutatja."
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "This TV's room"
 msgstr "A tévé szobája"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Choose the room this TV is in"
 msgstr "Válaszd ki, melyik szobában van a tévé"
 
 #. how many of a room's lights are on, beside "All lights".
-#: src/lib.rs
+#: src/sheets.rs
 msgid "{n} on"
 msgid_plural "{n} on"
 msgstr[0] "{n} ég"
 msgstr[1] "{n} ég"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "All lights"
 msgstr "Összes lámpa"
 
 #. the heading over a room's lesser switches.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "More"
 msgstr "Továbbiak"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "This TV is in this room"
 msgstr "A tévé ebben a szobában van"
 
 #. a switch in a room's sheet that gives the room a row of its own on the home screen.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Its own row on the home screen"
 msgstr "Saját sor a kezdőképernyőn"
 
-#: src/lib.rs
+#: src/sheets.rs src/tiles.rs
+msgid "Not in a room"
+msgstr "Nincs szobában"
+
+#: src/sheets.rs
 msgid "Give these an area in Home Assistant and they move to its room."
 msgstr "Rendelj hozzájuk területet a Home Assistantban, és átkerülnek annak a szobájába."
 
 #. a button that turns off every light that is on.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "All lights off"
 msgstr "Összes lámpa lekapcsolása"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yes, turn off {n} light"
 msgid_plural "Yes, turn off {n} lights"
 msgstr[0] "Igen, {n} lámpa lekapcsolása"
 msgstr[1] "Igen, {n} lámpa lekapcsolása"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "All lights are off"
 msgstr "Minden lámpa le van kapcsolva"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "{n} light"
 msgid_plural "{n} lights"
 msgstr[0] "{n} lámpa"
 msgstr[1] "{n} lámpa"
 
 #. ends "3 lights in 2 rooms".
-#: src/lib.rs
+#: src/sheets.rs
 msgid "in {n} room"
 msgid_plural "in {n} rooms"
 msgstr[0] "{n} szobában"
 msgstr[1] "{n} szobában"
 
 #. {spread} is the rest of the line, such as "in 2 rooms".
-#: src/lib.rs
+#: src/sheets.rs
 msgid "{n} light {spread}"
 msgid_plural "{n} lights {spread}"
 msgstr[0] "{n} lámpa {spread}"
 msgstr[1] "{n} lámpa {spread}"
 
 #. the title of the list of lights that are on.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Lights on"
 msgstr "Égő lámpák"
 
-#: src/lib.rs
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Open"
+msgstr "Nyitva"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Closed"
+msgstr "Zárva"
+
+#: src/sheets.rs
 msgid "Doors and windows"
 msgstr "Ajtók és ablakok"
 
-#: src/lib.rs
+#: src/sheets.rs src/states.rs
+msgid "Locks"
+msgstr "Zárak"
+
+#: src/sheets.rs
 msgid "Who is home"
 msgstr "Ki van otthon"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Batteries"
 msgstr "Elemek"
 
 #. what a speaker or a TV plays from, such as an input or an app.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Source"
 msgstr "Forrás"
 
 #. the row that turns a device on or off.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "on or off"
 msgid "Power"
 msgstr "Be/Ki"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Mode"
 msgstr "Mód"
 
-#: src/lib.rs
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Nem válaszol"
+
+#: src/sheets.rs
 msgid "Check its power and connection"
 msgstr "Ellenőrizd az áramellátását és a kapcsolatát"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Brightness"
 msgstr "Fényerő"
 
 #. how warm a lamp's white light is.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Warmth"
 msgstr "Színhőmérséklet"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Colour"
 msgstr "Szín"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "In this group"
 msgstr "Ebben a csoportban"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Speed"
 msgstr "Sebesség"
 
 #. whether a fan turns from side to side.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Oscillate"
 msgstr "Oszcilláció"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Stop"
 msgstr "Leállítás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Open"
 msgstr "Nyitás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yes, open {name}"
 msgstr "Igen, {name} kinyitása"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Close"
 msgstr "Zárás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yes, close {name}"
 msgstr "Igen, {name} bezárása"
 
 #. shown before a garage door or a gate is moved.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Check that nothing is in its way first."
 msgstr "Előbb ellenőrizd, hogy semmi sincs az útjában."
 
 #. how far a blind is open.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Position"
 msgstr "Pozíció"
 
 #. the angle of a blind's slats.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Tilt"
 msgstr "Dőlésszög"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Needs its code, so unlock it in Home Assistant"
 msgstr "Kód kell hozzá, ezért a Home Assistantban oldd fel"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Needs its code, so lock it in Home Assistant"
 msgstr "Kód kell hozzá, ezért a Home Assistantban zárd be"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Lock"
 msgstr "Bezárás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Unlock"
 msgstr "Feloldás"
 
 #. how warm and how humid it is now, as in "21°, 45%".
-#: src/lib.rs
+#: src/sheets.rs
 msgid "{temperature}, {humidity}"
 msgstr "{temperature}, {humidity}"
 
 #. the row that shows the reading as it is now.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Now"
 msgstr "Most"
 
 #. the temperature below which the heating comes on.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Heat to"
 msgstr "Fűtési hőfok"
 
 #. the temperature above which the cooling comes on.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Cool to"
 msgstr "Hűtési hőfok"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Temperature"
 msgstr "Hőmérséklet"
 
 #. a thermostat's ready-made setting, such as Eco or Away.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Preset"
 msgstr "Előbeállítás"
 
 #. how hard a thermostat's own fan blows.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "setting"
 msgid "Fan"
 msgstr "Ventilátor"
 
 #. a water heater's setting for when nobody is home.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Away mode"
 msgstr "Távollét mód"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Humidity"
 msgstr "Páratartalom"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Turn on"
 msgstr "Bekapcsolás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Pause"
 msgstr "Szünet"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Play"
 msgstr "Lejátszás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Volume"
 msgstr "Hangerő"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Muted"
 msgstr "Némítva"
 
 #. a button that skips to the next track.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "track"
 msgid "Next"
 msgstr "Következő"
 
 #. a button that goes back to the track before.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "track"
 msgid "Previous"
 msgstr "Előző"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Turn off"
 msgstr "Kikapcsolás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "button"
 msgid "Start"
 msgstr "Indítás"
 
 #. a button that sends a robot vacuum back to its dock.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Send home"
 msgstr "Vissza a dokkolóba"
 
 #. a button that makes a robot vacuum sound, so it can be found.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Find it"
 msgstr "Megkeresés"
 
 #. how hard a robot vacuum sucks.
-#: src/lib.rs
+#: src/sheets.rs
 msgctxt "suction"
 msgid "Power"
 msgstr "Szívóerő"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Needs its code, so arm it in Home Assistant"
 msgstr "Kód kell hozzá, ezért a Home Assistantban élesítsd"
 
 #. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Arm home"
 msgstr "Élesítés, otthon"
 
 #. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Arm away"
 msgstr "Élesítés, távol"
 
 #. buttons that arm an alarm in its mode for people at home, for everyone out, and for the night.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Arm night"
 msgstr "Élesítés, éjszaka"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Needs its code, so disarm it in Home Assistant"
 msgstr "Kód kell hozzá, ezért a Home Assistantban hatástalanítsd"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Disarm"
 msgstr "Hatástalanítás"
 
-#: src/lib.rs
+#: src/sheets.rs
 msgid "Yes, disarm {name}"
 msgstr "Igen, {name} hatástalanítása"
 
 #. the row that says how a device stands.
-#: src/lib.rs
+#: src/sheets.rs
 msgid "State"
 msgstr "Állapot"
 
-#. {room} is the room a device is in and {state} how it stands, worded to follow the comma, as in "Kitchen, on, 60%".
-#: src/lib.rs
-msgid "{room}, {state}"
-msgstr "{room}, {state}"
+#: src/states.rs src/wording.rs
+msgid "Scene"
+msgstr "Jelenet"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} bezárva"
+#: src/states.rs src/wording.rs
+msgid "Script"
+msgstr "Szkript"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} off"
-msgstr "{name} kikapcsolva"
+#: src/states.rs
+msgctxt "device"
+msgid "Light"
+msgstr "Lámpa"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} on"
-msgstr "{name} bekapcsolva"
+#: src/states.rs
+msgctxt "device"
+msgid "Blind"
+msgstr "Redőny"
 
-#. said once a scene has been set. {name} is the scene's name.
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} set"
-msgstr "{name} aktiválva"
+#: src/states.rs
+msgctxt "device"
+msgid "Thermostat"
+msgstr "Termosztát"
 
-#. said once a script has been started. {name} is the script's name.
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} started"
-msgstr "{name} elindítva"
+#: src/states.rs
+msgctxt "device"
+msgid "Fan"
+msgstr "Ventilátor"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} feloldva"
+#: src/states.rs
+msgctxt "device"
+msgid "Speaker"
+msgstr "Hangszóró"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} stopped"
-msgstr "{name} leállítva"
+#: src/states.rs
+msgctxt "device"
+msgid "Switch"
+msgstr "Kapcsoló"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} opening"
-msgstr "{name} nyílik"
+#: src/states.rs
+msgctxt "device"
+msgid "Lock"
+msgstr "Zár"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} closing"
-msgstr "{name} záródik"
+#: src/states.rs
+msgctxt "device"
+msgid "Vacuum"
+msgstr "Porszívó"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} paused"
-msgstr "{name} szüneteltetve"
+#: src/states.rs
+msgctxt "device"
+msgid "Humidifier"
+msgstr "Párásító"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} playing"
-msgstr "{name} lejátszik"
+#: src/states.rs
+msgctxt "device"
+msgid "Water heater"
+msgstr "Vízmelegítő"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} cleaning"
-msgstr "{name} takarít"
+#: src/states.rs
+msgctxt "device"
+msgid "Alarm"
+msgstr "Riasztó"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} going home"
-msgstr "{name} visszatér a dokkolóba"
+#: src/states.rs
+msgctxt "device"
+msgid "Camera"
+msgstr "Kamera"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} élesítve"
+#: src/states.rs
+msgid "Person"
+msgstr "Személy"
 
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{name} disarmed"
-msgstr "{name} hatástalanítva"
+#: src/states.rs
+msgid "Weather"
+msgstr "Időjárás"
 
-#. said once a room's lights have been turned on. {room} is the room's name.
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{room} lights on"
-msgstr "{room}: lámpák bekapcsolva"
+#: src/states.rs
+msgctxt "device"
+msgid "Sensor"
+msgstr "Érzékelő"
 
-#. said once a room's lights have been turned off. {room} is the room's name.
-#: src/lib.rs
-msgctxt "after a press"
-msgid "{room} lights off"
-msgstr "{room}: lámpák lekapcsolva"
+#: src/states.rs src/wording.rs
+msgid "Lights"
+msgstr "Lámpák"
 
-#: src/lib.rs
-msgctxt "after a press"
+#: src/states.rs
+msgid "Blinds and doors"
+msgstr "Redőnyök és ajtók"
+
+#: src/states.rs
+msgid "Climate"
+msgstr "Klíma"
+
+#: src/states.rs
+msgid "Fans"
+msgstr "Ventilátorok"
+
+#: src/states.rs
+msgid "Speakers and TVs"
+msgstr "Hangszórók és tévék"
+
+#: src/states.rs
+msgid "Switches"
+msgstr "Kapcsolók"
+
+#: src/states.rs
+msgid "Vacuums"
+msgstr "Porszívók"
+
+#: src/states.rs
+msgid "Alarm"
+msgstr "Riasztó"
+
+#: src/states.rs
+msgid "Sensors"
+msgstr "Érzékelők"
+
+#. the title of the row that shows the whole home when it has no rooms.
+#: src/tiles.rs
+msgctxt "the whole home"
+msgid "Home"
+msgstr "Otthon"
+
+#: src/tiles.rs
+msgid "Other rooms"
+msgstr "Többi szoba"
+
+#: src/tiles.rs
+msgid "Whole room"
+msgstr "Az egész szoba"
+
+#: src/tiles.rs
+msgid "Choose this room"
+msgstr "Szoba kiválasztása"
+
+#: src/tiles.rs
+msgid "See its lights here"
+msgstr "A lámpái itt jelennek meg"
+
+#: src/tiles.rs
+msgid "No rooms shown"
+msgstr "Nincs megjelenített szoba"
+
+#: src/tiles.rs
+msgid "Needs an admin token"
+msgstr "Rendszergazdai token kell"
+
+#: src/tiles.rs
+msgid "No rooms yet"
+msgstr "Még nincsenek szobák"
+
+#: src/tiles.rs
+msgid "Areas show as rooms"
+msgstr "A területek szobaként jelennek meg"
+
+#: src/tiles.rs
+msgid "Gas detected"
+msgstr "Gáz észlelve"
+
+#. CO is carbon monoxide.
+#: src/tiles.rs
+msgid "CO detected"
+msgstr "CO észlelve"
+
+#: src/tiles.rs
+msgid "Smoke detected"
+msgstr "Füst észlelve"
+
+#: src/tiles.rs
+msgid "Water leak"
+msgstr "Vízszivárgás"
+
+#. every lock in the home is locked.
+#: src/tiles.rs
+msgid "All locked"
+msgstr "Minden bezárva"
+
+#. every lock in the home is locked.
+#: src/tiles.rs
+msgid "{n} lock"
+msgid_plural "{n} locks"
+msgstr[0] "{n} zár"
+msgstr[1] "{n} zár"
+
+#: src/tiles.rs
+msgid "{n} lock unlocked"
+msgid_plural "{n} locks unlocked"
+msgstr[0] "{n} zár nyitva"
+msgstr[1] "{n} zár nyitva"
+
+#. every door and window in the home is closed.
+#: src/tiles.rs
+msgid "All closed"
+msgstr "Minden csukva"
+
+#. every door and window in the home is closed.
+#: src/tiles.rs
+msgid "{n} door or window"
+msgid_plural "{n} doors and windows"
+msgstr[0] "{n} ajtó vagy ablak"
+msgstr[1] "{n} ajtó és ablak"
+
+#. {name} is a door, a window or a lock that stands open.
+#: src/tiles.rs
+msgid "{name} open"
+msgstr "{name} nyitva"
+
+#. how many doors and windows stand open.
+#: src/tiles.rs
+msgid "{n} left open"
+msgid_plural "{n} left open"
+msgstr[0] "{n} nyitva maradt"
+msgstr[1] "{n} nyitva maradt"
+
+#. {name} is what a battery is in and {level} how full it is, such as 9%.
+#: src/tiles.rs
+msgid "{name}, {level}"
+msgstr "{name}, {level}"
+
+#: src/tiles.rs
+msgid "Battery low"
+msgstr "Gyenge elem"
+
+#: src/tiles.rs
+msgid "{n} battery low"
+msgid_plural "{n} batteries low"
+msgstr[0] "{n} gyenge elem"
+msgstr[1] "{n} gyenge elem"
+
+#. {name} is a person who is out.
+#: src/tiles.rs
+msgid "{name} away"
+msgstr "{name} nincs otthon"
+
+#. {first} and {second} are two people who are out.
+#: src/tiles.rs
+msgid "{first} and {second} away"
+msgstr "{first} és {second} nincs otthon"
+
+#. how many people are out.
+#: src/tiles.rs
+msgid "{n} away"
+msgid_plural "{n} away"
+msgstr[0] "{n} fő nincs otthon"
+msgstr[1] "{n} fő nincs otthon"
+
+#: src/tiles.rs
+msgid "Nobody home"
+msgstr "Senki sincs otthon"
+
+#. {name} is a person who is at home.
+#: src/tiles.rs
+msgid "{name} home"
+msgstr "{name} otthon van"
+
+#. {first} and {second} are two people who are at home.
+#: src/tiles.rs
+msgid "{first} and {second} home"
+msgstr "{first} és {second} otthon van"
+
+#: src/tiles.rs
+msgid "{n} person home"
+msgid_plural "{n} people home"
+msgstr[0] "{n} fő otthon van"
+msgstr[1] "{n} fő otthon van"
+
+#. {reading} is a temperature with its scale, such as 12°C.
+#: src/tiles.rs
+msgid "{reading} outside"
+msgstr "Kint {reading}"
+
+#. no light in the home is on.
+#: src/tiles.rs
+msgctxt "state"
 msgid "All lights off"
 msgstr "Minden lámpa lekapcsolva"
 
-#. said once the lights that were on have been turned off.
-#: src/lib.rs
-msgid "{n} light off"
-msgid_plural "{n} lights off"
-msgstr[0] "{n} lámpa lekapcsolva"
-msgstr[1] "{n} lámpa lekapcsolva"
+#: src/tiles.rs
+msgid "{name} unlocked"
+msgstr "{name} nyitva"
+
+#: src/tiles.rs
+msgid "{name} unlocking"
+msgstr "{name} nyílik"
+
+#: src/tiles.rs
+msgid "{name} locking"
+msgstr "{name} záródik"
+
+#: src/tiles.rs
+msgid "{name} jammed"
+msgstr "{name} elakadt"
+
+#: src/tiles.rs
+msgid "{name} opening"
+msgstr "{name} nyílik"
+
+#. {name} is a lock and {state} how it stands, in a word this plugin has no wording for.
+#: src/tiles.rs
+msgid "{name} {state}"
+msgstr "{name}: {state}"
+
+#: src/wording.rs
+msgid "TV"
+msgstr "Tévé"
+
+#. {share} is a whole number, as in 60%.
+#: src/wording.rs
+msgid "{share}%"
+msgstr "{share}%"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} minute"
+msgid_plural "For {n} minutes"
+msgstr[0] "{n} perce"
+msgstr[1] "{n} perce"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} hour"
+msgid_plural "For {n} hours"
+msgstr[0] "{n} órája"
+msgstr[1] "{n} órája"
+
+#. how long a door has been open or a lock unlocked.
+#: src/wording.rs
+msgid "For {n} day"
+msgid_plural "For {n} days"
+msgstr[0] "{n} napja"
+msgstr[1] "{n} napja"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "on"
+msgstr "be"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "off"
+msgstr "ki"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unknown"
+msgstr "ismeretlen"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Ismeretlen"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "open"
+msgstr "nyitva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "closed"
+msgstr "zárva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "opening"
+msgstr "nyitás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Opening"
+msgstr "Nyitás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "closing"
+msgstr "zárás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Closing"
+msgstr "Zárás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "locked"
+msgstr "zárva"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Locked"
+msgstr "Zárva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unlocked"
+msgstr "nyitva"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Unlocked"
+msgstr "Nyitva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "locking"
+msgstr "zárás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Locking"
+msgstr "Zárás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "unlocking"
+msgstr "nyitás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Unlocking"
+msgstr "Nyitás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "jammed"
+msgstr "elakadt"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Jammed"
+msgstr "Elakadt"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "playing"
+msgstr "lejátszás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Playing"
+msgstr "Lejátszás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "paused"
+msgstr "szünetel"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Paused"
+msgstr "Szünetel"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "idle"
+msgstr "tétlen"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Idle"
+msgstr "Tétlen"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "standby"
+msgstr "készenlét"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Standby"
+msgstr "Készenlét"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "buffering"
+msgstr "pufferelés"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Buffering"
+msgstr "Pufferelés"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "cleaning"
+msgstr "takarítás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Cleaning"
+msgstr "Takarítás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "docked"
+msgstr "dokkolva"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Docked"
+msgstr "Dokkolva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "disarmed"
+msgstr "hatástalanítva"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Disarmed"
+msgstr "Hatástalanítva"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "arming"
+msgstr "élesítés"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Arming"
+msgstr "Élesítés"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "disarming"
+msgstr "hatástalanítás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Disarming"
+msgstr "Hatástalanítás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "triggered"
+msgstr "riasztás"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Triggered"
+msgstr "Riasztás"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "recording"
+msgstr "felvétel"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Recording"
+msgstr "Felvétel"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "streaming"
+msgstr "streamelés"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Streaming"
+msgstr "Streamelés"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat"
+msgstr "fűtés"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat"
+msgstr "Fűtés"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "cool"
+msgstr "hűtés"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Cool"
+msgstr "Hűtés"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat and cool"
+msgstr "fűtés/hűtés"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat and cool"
+msgstr "Fűtés/hűtés"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "auto"
+msgstr "automatikus"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Auto"
+msgstr "Automatikus"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "dry"
+msgstr "szárítás"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Dry"
+msgstr "Szárítás"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "fan only"
+msgstr "csak ventilátor"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Fan only"
+msgstr "Csak ventilátor"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "none"
+msgstr "nincs"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "None"
+msgstr "Nincs"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "eco"
+msgstr "eco"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Eco"
+msgstr "Eco"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "away"
+msgstr "távol"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Away"
+msgstr "Távol"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "boost"
+msgstr "turbó"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Boost"
+msgstr "Turbó"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "comfort"
+msgstr "komfort"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Comfort"
+msgstr "Komfort"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "home"
+msgstr "otthon"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Home"
+msgstr "Otthon"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "sleep"
+msgstr "alvás"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Sleep"
+msgstr "Alvás"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "activity"
+msgstr "aktivitás"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Activity"
+msgstr "Aktivitás"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "low"
+msgstr "alacsony"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Low"
+msgstr "Alacsony"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "medium"
+msgstr "közepes"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Medium"
+msgstr "Közepes"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "high"
+msgstr "magas"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "High"
+msgstr "Magas"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "top"
+msgstr "felül"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Top"
+msgstr "Felül"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "middle"
+msgstr "középen"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Middle"
+msgstr "Középen"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "focus"
+msgstr "fókusz"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Focus"
+msgstr "Fókusz"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "diffuse"
+msgstr "szórt"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Diffuse"
+msgstr "Szórt"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "electric"
+msgstr "elektromos"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Electric"
+msgstr "Elektromos"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "performance"
+msgstr "teljesítmény"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Performance"
+msgstr "Teljesítmény"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "high demand"
+msgstr "nagy igény"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "High demand"
+msgstr "Nagy igény"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "heat pump"
+msgstr "hőszivattyú"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Heat pump"
+msgstr "Hőszivattyú"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "gas"
+msgstr "gáz"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Gas"
+msgstr "Gáz"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "normal"
+msgstr "normál"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Normal"
+msgstr "Normál"
+
+#: src/wording.rs
+msgctxt "mode, after a comma"
+msgid "baby"
+msgstr "baba"
+
+#: src/wording.rs
+msgctxt "mode"
+msgid "Baby"
+msgstr "Baba"
+
+#. two names in a list, as in "Kitchen, Hall, Office".
+#: src/wording.rs
+msgid "{first}, {next}"
+msgstr "{first}, {next}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "not responding"
+msgstr "nem válaszol"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "on, {mode}"
+msgstr "be, {mode}"
+
+#. {mode} is a fan's mode, such as "auto".
+#: src/wording.rs
+msgid "On, {mode}"
+msgstr "Be, {mode}"
+
+#. how far a blind is open, as in "40% open".
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{position} open"
+msgstr "{position} nyitva"
+
+#. how far a blind is open, as in "40% open".
+#: src/wording.rs
+msgid "{position} open"
+msgstr "{position} nyitva"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "playing, {title}"
+msgstr "lejátszás, {title}"
+
+#. {title} is what a speaker or a TV is playing.
+#: src/wording.rs
+msgid "Playing, {title}"
+msgstr "Lejátszás, {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "paused, {title}"
+msgstr "szünetel, {title}"
+
+#. {title} is what a speaker or a TV was playing when it was paused.
+#: src/wording.rs
+msgid "Paused, {title}"
+msgstr "Szünetel, {title}"
+
+#. a robot vacuum on its way back to its dock.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "going home"
+msgstr "visszatér a dokkolóba"
+
+#. a robot vacuum on its way back to its dock.
+#: src/wording.rs
+msgid "Going home"
+msgstr "Visszatér a dokkolóba"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "needs attention"
+msgstr "beavatkozást igényel"
+
+#: src/wording.rs
+msgid "Needs attention"
+msgstr "Beavatkozást igényel"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "scene"
+msgstr "jelenet"
+
+#. a script that is running now.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "running"
+msgstr "fut"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "script"
+msgstr "szkript"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, home"
+msgstr "élesítve, otthon"
+
+#. an alarm armed in its mode for when people are at home.
+#: src/wording.rs
+msgid "Armed, home"
+msgstr "Élesítve, otthon"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, away"
+msgstr "élesítve, távol"
+
+#. an alarm armed in its mode for when everyone is out.
+#: src/wording.rs
+msgid "Armed, away"
+msgstr "Élesítve, távol"
+
+#. an alarm armed in its mode for the night.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, night"
+msgstr "élesítve, éjszaka"
+
+#. an alarm armed in its mode for the night.
+#: src/wording.rs
+msgid "Armed, night"
+msgstr "Élesítve, éjszaka"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "armed, vacation"
+msgstr "élesítve, szabadság"
+
+#. an alarm armed in its mode for when the home is left for days.
+#: src/wording.rs
+msgid "Armed, vacation"
+msgstr "Élesítve, szabadság"
+
+#: src/wording.rs
+msgctxt "state, after a comma"
+msgid "armed"
+msgstr "élesítve"
+
+#: src/wording.rs
+msgctxt "state"
+msgid "Armed"
+msgstr "Élesítve"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "entry delay"
+msgstr "belépési késleltetés"
+
+#. an alarm counting down before it sounds, so the person coming in can disarm it.
+#: src/wording.rs
+msgid "Entry delay"
+msgstr "Belépési késleltetés"
+
+#: src/wording.rs
+msgctxt "presence, after a comma"
+msgid "home"
+msgstr "otthon"
+
+#: src/wording.rs
+msgctxt "presence"
+msgid "Home"
+msgstr "Otthon"
+
+#: src/wording.rs
+msgctxt "presence, after a comma"
+msgid "away"
+msgstr "távol"
+
+#: src/wording.rs
+msgctxt "presence"
+msgid "Away"
+msgstr "Távol"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "on, {level}"
+msgstr "be, {level}"
+
+#. {level} is a lamp's brightness or a fan's speed, such as 60%.
+#: src/wording.rs
+msgid "On, {level}"
+msgstr "Be, {level}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, set to {target}"
+msgstr "{now}, beállítva: {target}"
+
+#. {now} is a reading and {target} what the device is set to: temperatures such as 21°, or humidities such as 50%.
+#: src/wording.rs
+msgid "{now}, set to {target}"
+msgstr "{now}, beállítva: {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "set to {target}"
+msgstr "beállítva: {target}"
+
+#. {target} is what a device is set to: a temperature such as 21°, or a humidity such as 50%.
+#: src/wording.rs
+msgid "Set to {target}"
+msgstr "Beállítva: {target}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "off, {now}"
+msgstr "ki, {now}"
+
+#. a thermostat that is off, and {now} is how warm the room is, such as 19°.
+#: src/wording.rs
+msgid "Off, {now}"
+msgstr "Ki, {now}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low}–{high}"
+
+#. {now} is how warm the room is, and the thermostat keeps it between {low} and {high}.
+#: src/wording.rs
+msgid "{now}, {low} to {high}"
+msgstr "{now}, {low}–{high}"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, heating to {target}"
+msgstr "{now}, fűtés {target}-ig"
+
+#. {now} is how warm the room is and {target} how warm the thermostat is making it.
+#: src/wording.rs
+msgid "{now}, heating to {target}"
+msgstr "{now}, fűtés {target}-ig"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{now}, cooling to {target}"
+msgstr "{now}, hűtés {target}-ig"
+
+#. {now} is how warm the room is and {target} how cool the thermostat is making it.
+#: src/wording.rs
+msgid "{now}, cooling to {target}"
+msgstr "{now}, hűtés {target}-ig"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "{low} to {high}"
+msgstr "{low}–{high}"
+
+#. the two temperatures a thermostat keeps the room between.
+#: src/wording.rs
+msgid "{low} to {high}"
+msgstr "{low}–{high}"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "heating to {target}"
+msgstr "fűtés {target}-ig"
+
+#: src/wording.rs
+msgid "Heating to {target}"
+msgstr "Fűtés {target}-ig"
+
+#: src/wording.rs
+msgctxt "after a comma"
+msgid "cooling to {target}"
+msgstr "hűtés {target}-ig"
+
+#: src/wording.rs
+msgid "Cooling to {target}"
+msgstr "Hűtés {target}-ig"
+
+#: src/wording.rs
+msgid "Clear"
+msgstr "Derült"
+
+#: src/wording.rs
+msgid "Cloudy"
+msgstr "Felhős"
+
+#: src/wording.rs
+msgid "Fog"
+msgstr "Köd"
+
+#: src/wording.rs
+msgid "Hail"
+msgstr "Jégeső"
+
+#: src/wording.rs
+msgid "Thunderstorm"
+msgstr "Zivatar"
+
+#: src/wording.rs
+msgid "Thunder and rain"
+msgstr "Zivatar esővel"
+
+#: src/wording.rs
+msgid "Partly cloudy"
+msgstr "Részben felhős"
+
+#: src/wording.rs
+msgid "Heavy rain"
+msgstr "Erős eső"
+
+#: src/wording.rs
+msgid "Rain"
+msgstr "Eső"
+
+#: src/wording.rs
+msgid "Snow"
+msgstr "Havazás"
+
+#: src/wording.rs
+msgid "Sleet"
+msgstr "Havas eső"
+
+#: src/wording.rs
+msgid "Sunny"
+msgstr "Napos"
+
+#: src/wording.rs
+msgid "Windy"
+msgstr "Szeles"

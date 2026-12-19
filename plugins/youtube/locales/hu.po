@@ -6,6 +6,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#. {piece} is what was typed into the Channels setting.
+#: src/feeds.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}” nem csatorna vagy lejátszási lista azonosítója vagy linkje. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/feeds.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "A YouTube-on nincs ilyen csatorna: {name}. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+
+#: src/feeds.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "A YouTube oldala nem árulja el, melyik csatorna ez: {name}. Használd inkább a csatorna UC-vel kezdődő azonosítóját."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
@@ -166,71 +180,57 @@ msgstr "A YouTube nem adott hírcsatornát ehhez a csatornához: {id}. Ha az azo
 msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
 msgstr "A YouTube nem adott hírcsatornát ehhez a lejátszási listához: {id}. Ha az azonosító helyes, egy későbbi frissítéssel megérkezik."
 
-#: src/lib.rs
-msgid "Could not renew the Google sign-in. It tries again on the next refresh."
-msgstr "Nem sikerült megújítani a Google-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
-
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgctxt "in a sentence"
-msgid "Google Client secret"
-msgstr "Google Client secret"
-
-#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
-#: src/lib.rs
-msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
-msgstr "A Google nem ismeri ezt a Client ID-t. Ellenőrizd, és azt is, hogy az OAuth-kliens „TVs and Limited Input devices” típusú-e."
-
-#. "Refresh now" is the button on the plugin's page on the TV.
-#: src/lib.rs
-msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
-msgstr "A bejelentkezést elutasították a telefonon. Új kódért nyomd meg a „Frissítés most” gombot."
-
-#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
-msgstr "Ez a Google Cloud-projekt csak a saját szervezete fiókjaival enged bejelentkezni. Állítsd a célközönségét „External” értékre, vagy használj ilyen fiókot, majd nyomd meg az „Új kód kérése” gombot."
-
-#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
-msgstr "Ennek a Google-fióknak a szervezete nem engedélyezi ezt a bejelentkezést. Nyomd meg az „Új kód kérése” gombot, és jelentkezz be egy másik Google-fiókkal."
-
-#: src/lib.rs
+#: src/lists.rs
 msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
 msgstr "A YouTube-on nincs ilyen lejátszási lista, vagy privát, és egy másik fiókhoz tartozik. Ellenőrizd a lejátszási listát a bővítmény beállításaiban."
 
-#: src/lib.rs
+#: src/lists.rs
 msgid "{n} video"
 msgid_plural "{n} videos"
 msgstr[0] "{n} videó"
 msgstr[1] "{n} videó"
 
 #. "Watch later" is YouTube's own playlist of that name.
-#: src/lib.rs
+#: src/queue.rs
 msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
 msgstr "A „Később megnézendő” listát a YouTube nem adja ki. Adj meg egy saját lejátszási listát a bővítmény beállításaiban."
 
 #. {piece} is what was typed into the "Playlist as a row" setting.
-#: src/lib.rs
+#: src/queue.rs
 msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
 msgstr "„{piece}” nem lejátszási lista azonosítója vagy linkje. Ellenőrizd a lejátszási listát a bővítmény beállításaiban."
 
 #. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
-#: src/lib.rs
+#: src/queue.rs
 msgid "{playlist} on YouTube"
 msgstr "{playlist} – YouTube"
 
-#. {piece} is what was typed into the Channels setting.
-#: src/lib.rs
-msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
-msgstr "„{piece}” nem csatorna vagy lejátszási lista azonosítója vagy linkje. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+#: src/sign_in.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Nem sikerült megújítani a Google-bejelentkezést. A bővítmény a következő frissítéskor újra próbálkozik."
 
-#. {name} is a channel's handle or the end of its link, such as @mkbhd.
-#: src/lib.rs
-msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
-msgstr "A YouTube-on nincs ilyen csatorna: {name}. Ellenőrizd a csatornákat a bővítmény beállításaiban."
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/sign_in.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
 
-#: src/lib.rs
-msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
-msgstr "A YouTube oldala nem árulja el, melyik csatorna ez: {name}. Használd inkább a csatorna UC-vel kezdődő azonosítóját."
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/sign_in.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "A Google nem ismeri ezt a Client ID-t. Ellenőrizd, és azt is, hogy az OAuth-kliens „TVs and Limited Input devices” típusú-e."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/sign_in.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "A bejelentkezést elutasították a telefonon. Új kódért nyomd meg a „Frissítés most” gombot."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Ez a Google Cloud-projekt csak a saját szervezete fiókjaival enged bejelentkezni. Állítsd a célközönségét „External” értékre, vagy használj ilyen fiókot, majd nyomd meg az „Új kód kérése” gombot."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Ennek a Google-fióknak a szervezete nem engedélyezi ezt a bejelentkezést. Nyomd meg az „Új kód kérése” gombot, és jelentkezz be egy másik Google-fiókkal."

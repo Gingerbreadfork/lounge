@@ -1,0 +1,452 @@
+use super::*;
+use std::io::Write;
+
+const HOUR: i64 = 3_600_000;
+
+fn channel(id: &str, name: &str) -> Channel {
+    Channel { id: id.into(), tvg_id: Some(id.into()), name: name.into(), tvg_name: None, number: None, logo: None, group: None, url: format!("http://s/{id}"), headers: BTreeMap::new(), radio: false }
+}
+
+fn at(stamp: &str) -> i64 {
+    parse_xmltv_time(stamp).unwrap()
+}
+
+fn read(xml: &str, channels: &[Channel], window: (i64, i64), budget: usize) -> Vec<Item> {
+    let mut guide = Guide::new(channels, window, budget);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    guide.into_items()
+}
+
+#[test]
+fn a_failed_playlist_names_only_its_server() {
+    let url = "http://me:secret@iptv.example.com:8080/get.php?username=me&password=secret";
+    assert_eq!(playlist_error(url, Some(403)), "The playlist server at iptv.example.com:8080 answered with error 403. Check the playlist address, then try again.");
+    assert_eq!(playlist_error("https://lists.example.org/me.m3u", None), "The playlist server didn't answer at lists.example.org. Check the playlist address, then try again.");
+    assert_eq!(playlist(url).err().as_deref(), Some("The playlist server didn't answer at iptv.example.com:8080. Check the playlist address, then try again."));
+}
+
+#[test]
+fn a_programme_without_a_stop_ends_where_the_next_one_starts() {
+    let xml = r#"<tv>
+<programme start="20260101180000 +0000" channel="abc"><title>News</title></programme>
+<programme start="20260101190000 +0000" channel="abc"><title>Quiz</title></programme>
+<programme start="20260101193000 +0000" channel="abc"><title>Late</title></programme>
+<programme start="20260101120000 +0000" channel="abc"><title>Over</title></programme>
+<programme start="20260101150000 +0000" channel="abc"><title>Afternoon</title></programme>
+</tv>"#;
+    let items = read(xml, &[channel("abc", "ABC")], (at("20260101170000 +0000"), at("20260102050000 +0000")), 100);
+    let got: Vec<(&str, i64, i64)> = items.iter().map(|i| (i.title.as_str(), i.start_ms.unwrap(), i.end_ms.unwrap())).collect();
+    assert_eq!(
+        got,
+        vec![
+            ("Afternoon", at("20260101150000 +0000"), at("20260101180000 +0000")),
+            ("News", at("20260101180000 +0000"), at("20260101190000 +0000")),
+            ("Quiz", at("20260101190000 +0000"), at("20260101193000 +0000")),
+        ]
+    );
+}
+
+#[test]
+fn parses_extended_m3u() {
+    let m3u = r#"#EXTM3U
+#EXTINF:-1 tvg-id="abc.au" tvg-name="ABC" tvg-logo="https://x/abc.png" group-title="News",ABC TV
+https://example.com/abc.m3u8
+#EXTINF:-1 group-title="Sport",Sport One
+https://example.com/sport.m3u8
+#EXTINF:-1 tvg-chno="7",Seven
+https://example.com/seven.m3u8
+"#;
+    let (chans, total) = parse_m3u(m3u, None, 100);
+    assert_eq!((chans.len(), total), (3, 3));
+    assert_eq!(chans[0].id, "abc.au");
+    assert_eq!(chans[0].logo.as_deref(), Some("https://x/abc.png"));
+    assert_eq!(chans[0].number.as_deref(), Some("1"));
+    assert_eq!(chans[1].id, "sport-one");
+    assert_eq!(chans[1].tvg_id, None);
+    assert_eq!(chans[2].number.as_deref(), Some("7"));
+    assert_eq!(parse_m3u(m3u, Some("sport"), 100).0.len(), 1);
+    let (first, total) = parse_m3u(m3u, None, 2);
+    assert_eq!((first.len(), total), (2, 3));
+}
+
+#[test]
+fn a_playlist_s_headers_and_radio_channels_reach_the_player() {
+    let m3u = "#EXTM3U\n\
+        #EXTINF:-1 tvg-id=\"one\",One\n\
+        #EXTVLCOPT:http-user-agent=Mozilla/5.0 (TV)\n\
+        #EXTVLCOPT:http-referrer=https://one.example/watch\n\
+        #EXTVLCOPT:network-caching=1000\n\
+        http://s/one.m3u8\n\
+        #EXTINF:-1 tvg-id=\"two\",Two\n\
+        http://s/two.m3u8|User-Agent=Player%2F2.0&Referer=https://two.example/\n\
+        #EXTINF:-1 tvg-id=\"three\" radio=\"true\",Three\n\
+        http://s/three.mp3\n\
+        #EXTINF:-1 tvg-id=\"four\",Four\n\
+        http://s/four?list=a|b\n";
+    let (channels, _) = parse_m3u(m3u, None, 10);
+    let headers = |c: &Channel| c.headers.iter().map(|(k, v)| format!("{k}: {v}")).collect::<Vec<_>>();
+    assert_eq!(headers(&channels[0]), ["Referer: https://one.example/watch", "User-Agent: Mozilla/5.0 (TV)"]);
+    // The address is left clean for the player, and its headers go beside it.
+    assert_eq!(channels[1].url, "http://s/two.m3u8");
+    assert_eq!(headers(&channels[1]), ["Referer: https://two.example/", "User-Agent: Player/2.0"]);
+    // One channel's headers are not carried to the next.
+    assert!(channels[2].headers.is_empty() && channels[2].radio);
+    // A bar that does not open a list of headers is part of the address.
+    assert_eq!((channels[3].url.as_str(), channels[3].headers.len()), ("http://s/four?list=a|b", 0));
+    // A header named on an option line and again after the address, in another case, is sent once.
+    let (both, _) = parse_m3u("#EXTM3U\n#EXTINF:-1 tvg-id=\"five\",Five\n#EXTVLCOPT:http-user-agent=FromOption\nhttp://s/five.m3u8|user-agent=FromTail\n", None, 10);
+    assert_eq!(headers(&both[0]), ["user-agent: FromTail"]);
+
+    let action = channels[1].to_item().action;
+    assert_eq!(action.play.as_deref(), Some("http://s/two.m3u8"));
+    assert_eq!(action.headers.get("User-Agent").map(String::as_str), Some("Player/2.0"));
+    assert_eq!(channels[2].to_item().action.media, sdk::Media::Audio);
+    assert_eq!(channels[0].to_item().action.media, sdk::Media::Video);
+}
+
+#[test]
+fn titles_run_from_the_first_comma_after_the_attributes() {
+    let m3u = r#"#EXTINF:-1 tvg-id="sky1" group-title="Sport, UK",Sky Sports 1, HD
+http://s/1
+#EXTINF:-1,Plain, with a comma
+http://s/2
+#EXTINF:-1 tvg-name="Fallback name" group-title="x",
+http://s/3
+"#;
+    let (chans, _) = parse_m3u(m3u, None, 10);
+    assert_eq!(chans[0].name, "Sky Sports 1, HD");
+    assert_eq!(chans[0].group.as_deref(), Some("Sport, UK"));
+    assert_eq!(chans[1].name, "Plain, with a comma");
+    assert_eq!(chans[2].name, "Fallback name");
+    assert_eq!(parse_m3u(m3u, Some("sport, uk"), 10).0.len(), 1);
+}
+
+#[test]
+fn a_playlist_can_name_its_own_guide() {
+    assert_eq!(guide_in_header("#EXTM3U url-tvg=\"https://epg.example/a.xml.gz,https://epg.example/b.xml\"\n#EXTINF:-1,One\nhttp://s/1").as_deref(), Some("https://epg.example/a.xml.gz"));
+    assert_eq!(guide_in_header("\u{feff}#EXTM3U x-tvg-url=\"http://g.example/epg.xml\"").as_deref(), Some("http://g.example/epg.xml"));
+    assert_eq!(guide_in_header("#EXTM3U\n#EXTINF:-1 url-tvg=\"http://no\",One\n"), None);
+    assert_eq!(xtream_guide("http://tv.example:8080/get.php?username=u1&password=p1&type=m3u_plus&output=ts").as_deref(), Some("http://tv.example:8080/xmltv.php?username=u1&password=p1"));
+    assert_eq!(xtream_guide("http://tv.example/list.m3u"), None);
+}
+
+#[test]
+fn a_long_field_is_cut_between_characters() {
+    let text = "é".repeat(10);
+    let out = decode(text.as_bytes(), 5);
+    assert_eq!(out, "éé");
+    assert!(!decode(&[0x80; 12], 5).is_empty());
+    assert_eq!(decode("<![CDATA[ééééé]]>ééé".as_bytes(), 5), "éé");
+    assert_eq!(decode("a<![CDATA[b<c]]>d".as_bytes(), 16), "ab<cd");
+}
+
+#[test]
+fn odd_playlists_still_parse() {
+    let m3u = "\u{feff}#EXTINF:-1\ttvg-id='one.uk' group-title='News, UK',One\nhttp://s/1\n\
+        #EXTINF:-1 tvg-id=\"two\",Two\nhttp://s/2\n";
+    let (channels, _) = parse_m3u(m3u, Some("News, UK"), 10);
+    assert_eq!(channels.len(), 1);
+    assert_eq!(channels[0].tvg_id.as_deref(), Some("one.uk"));
+    assert_eq!(channels[0].name, "One");
+}
+
+#[test]
+fn films_and_series_are_not_channels() {
+    let m3u = "#EXTM3U\n\
+        #EXTINF:-1 tvg-id=\"one\" group-title=\"News\",One\nhttp://x.tv:8080/live/u/p/1.ts\n\
+        #EXTINF:-1 group-title=\"VOD | Drama\",A Film (2019)\nhttp://x.tv:8080/movie/u/p/77.mkv\n\
+        #EXTINF:-1 group-title=\"Series\",A Show S01 E01\nhttp://x.tv:8080/series/u/p/78.mp4\n\
+        #EXTINF:-1 group-title=\"News\",Two\nhttp://x.tv:8080/u/p/2\n";
+    let (channels, total) = parse_m3u(m3u, None, 100);
+    assert_eq!(channels.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["One", "Two"]);
+    assert_eq!(total, 2);
+    assert_eq!(channels[1].number.as_deref(), Some("2"));
+}
+
+#[test]
+fn channel_ids_are_unique_and_stable() {
+    let m3u = r#"#EXTM3U
+#EXTINF:-1 tvg-id="bbc1.uk" group-title="UK",BBC One
+http://s/bbc1
+#EXTINF:-1 tvg-id="bbc1.uk" group-title="HD",BBC One HD
+http://s/bbc1hd
+#EXTINF:-1 tvg-id="bbc1.uk~2" group-title="HD",Imposter
+http://s/odd
+#EXTINF:-1,!!!
+http://s/a
+#EXTINF:-1,???
+http://s/b
+#EXTINF:-1,★
+http://s/a
+#EXTINF:-1,News
+http://s/n1
+#EXTINF:-1,News
+http://s/n2
+"#;
+    let (chans, _) = parse_m3u(m3u, None, 100);
+    let ids: Vec<&str> = chans.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(&ids[..3], ["bbc1.uk", "bbc1.uk~2", "bbc1.uk~2~2"]);
+    assert!(ids[3].starts_with("url-") && ids[4].starts_with("url-") && ids[3] != ids[4]);
+    assert_eq!(ids[5], format!("{}~2", ids[3]));
+    assert_eq!(&ids[6..], ["news", "news~2"]);
+    assert_eq!(ids.iter().collect::<HashSet<_>>().len(), ids.len());
+    assert_eq!(chans[1].tvg_id.as_deref(), Some("bbc1.uk"));
+    let again: Vec<String> = parse_m3u(m3u, None, 100).0.into_iter().map(|c| c.id).collect();
+    assert_eq!(ids, again);
+    let hd: Vec<String> = parse_m3u(m3u, Some("HD"), 100).0.into_iter().map(|c| c.id).collect();
+    assert_eq!(hd, ["bbc1.uk~2", "bbc1.uk~2~2"]);
+    let items: Vec<Item> = chans.iter().map(Channel::to_item).collect();
+    assert_eq!(items.iter().map(|i| &i.id).collect::<HashSet<_>>().len(), items.len());
+}
+
+#[test]
+fn thousands_of_channels_sharing_an_id_are_numbered_quickly() {
+    let mut m3u = String::from("#EXTM3U\n");
+    for i in 0..8000 {
+        m3u.push_str(&format!("#EXTINF:-1 tvg-id=\"none\",Channel {i}\nhttp://s/{i}\n"));
+    }
+    let started = std::time::Instant::now();
+    let (chans, total) = parse_m3u(&m3u, None, usize::MAX);
+    let took = started.elapsed();
+    assert_eq!(total, 8000);
+    assert_eq!(chans[0].id, "none");
+    for (i, c) in chans.iter().enumerate().skip(1) {
+        assert_eq!(c.id, format!("none~{}", i + 1));
+    }
+    assert!(took < std::time::Duration::from_secs(2), "{took:?}");
+}
+
+#[test]
+fn xmltv_times_take_every_offset_style() {
+    let utc = 1_792_368_900_000;
+    assert_eq!(parse_xmltv_time("20261019001500 +0000"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019101500 +1000"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019011500 +01:00"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019011500+01:00"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261018191500 -05:00"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019011500 +01"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019001500"), Some(utc));
+    assert_eq!(parse_xmltv_time("202610190015"), Some(utc));
+    assert_eq!(parse_xmltv_time("20261019001500 UTC"), Some(utc));
+    for bad in ["20261019001500 +1é00", "20261019001500 +", "2026101900", "20261319001500", "２０２６1019001500", ""] {
+        assert_eq!(parse_xmltv_time(bad), None, "{bad:?}");
+    }
+}
+
+#[test]
+fn programmes_keep_entities_cdata_and_prefer_desc() {
+    let abc = channel("abc.au", "ABC TV");
+    let xml = r#"<?xml version="1.0"?><tv>
+<channel id="abc.au"><display-name>ABC</display-name></channel>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="abc.au">
+  <title lang="en">Law &amp; Order</title><title lang="fr">New York, police judiciaire</title>
+  <sub-title>The &#8220;Pilot&#8221;</sub-title>
+  <desc>Detectives &amp; <![CDATA[lawyers <in> court]]> take   on
+     a case.</desc>
+</programme>
+<programme start="20261019003000 +01:00" stop="20261019010000 +0000" channel="abc.au"><title>Q&amp;A</title><sub-title>Only a sub-title</sub-title></programme>
+<programme start="20261019010000 +0000" stop="20261019013000 +0000" channel="abc.au"><title><![CDATA[Tom & Jerry]]></title></programme>
+<programme start="20261019013000 +0000" stop="20261019020000 +0000" channel="abc.au"><title>AT&T Presents</title></programme>
+</tv>"#;
+    let items = read(xml, std::slice::from_ref(&abc), (at("20261018230000"), at("20261019060000")), 100);
+    let titles: Vec<&str> = items.iter().map(|i| i.title.as_str()).collect();
+    assert_eq!(titles, ["Q&A", "Law & Order", "Tom & Jerry", "AT&T Presents"]);
+    assert_eq!(items[0].subtitle.as_deref(), Some("Only a sub-title"));
+    assert_eq!(items[0].start_ms, Some(at("20261018233000")));
+    assert_eq!(items[1].subtitle.as_deref(), Some("Detectives & lawyers <in> court take on a case."));
+    assert_eq!(items[1].id, format!("prog:abc.au:{}", at("20261019000000")));
+    assert_eq!(items[1].channel_id.as_deref(), Some("abc.au"));
+    assert!(items[1].action.is_empty());
+}
+
+#[test]
+fn only_programmes_in_the_window_are_kept() {
+    let abc = channel("abc.au", "ABC TV");
+    let xml = r#"<tv>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="abc.au"><title>Over</title></programme>
+<programme start="20261019003000 +0000" stop="20261019010000 +0000" channel="abc.au"><title>On now</title></programme>
+<programme start="20261019010000 +0000" stop="20261019013000 +0000" channel="abc.au"><title>Next</title></programme>
+<programme start="20261019070000 +0000" stop="20261019073000 +0000" channel="abc.au"><title>Tomorrow</title></programme>
+<programme start="20261019013000 +0000" stop="20261019020000 +0000" channel="other"><title>Elsewhere</title></programme>
+<programme start="20261019013000 +0000" channel="abc.au"><title>No stop</title></programme>
+</tv>"#;
+    let items = read(xml, std::slice::from_ref(&abc), (at("20261019004500"), at("20261019064500")), 100);
+    assert_eq!(items.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["On now", "Next"]);
+}
+
+#[test]
+fn guide_ids_that_differ_are_matched_by_display_name() {
+    let abc = channel("abc.au", "ABC TV");
+    let xml = r#"<tv><channel id="guide-7"><display-name>ABC TV (1080p)</display-name></channel>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="guide-7"><title>Matched</title></programme></tv>"#;
+    let channels = [abc];
+    let mut guide = Guide::new(&channels, (at("20261018230000"), at("20261019060000")), 100);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    assert_eq!(guide.aliases.len(), 1);
+    let items = guide.into_items();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].channel_id.as_deref(), Some("abc.au"));
+}
+
+#[test]
+fn the_guide_finds_a_channel_by_tvg_name_or_its_id_in_another_case() {
+    let m3u = "#EXTINF:-1 tvg-name=\"BBC One\",UK: BBC One HD\nhttp://s/1\n#EXTINF:-1 tvg-id=\"ITV1.uk\",ITV\nhttp://s/2\n";
+    let (chans, _) = parse_m3u(m3u, None, 10);
+    let xml = r#"<tv><channel id="bbc1"><display-name>BBC One</display-name></channel><channel id="itv1.uk"><display-name>ITV1</display-name></channel>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="bbc1"><title>News</title></programme>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="itv1.uk"><title>Quiz</title></programme></tv>"#;
+    let mut guide = Guide::new(&chans, (at("20261018230000"), at("20261019060000")), 100);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    let titles: Vec<String> = guide.into_items().into_iter().map(|i| i.title).collect();
+    assert_eq!(titles, ["News", "Quiz"]);
+}
+
+#[test]
+fn a_guide_without_channel_elements_finds_an_id_in_another_case() {
+    let channels = [channel("ITV1.uk", "ITV"), channel("bbc1.uk", "BBC One")];
+    let xml = r#"<tv><programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="itv1.uk"><title>Quiz</title></programme>
+<programme start="20261019003000 +0000" stop="20261019010000 +0000" channel="itv1.uk"><title>Quiz again</title></programme>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="BBC1.UK"><title>News</title></programme>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="Other.uk"><title>Elsewhere</title></programme>
+<programme start="20261019003000 +0000" stop="20261019010000 +0000" channel="Other.uk"><title>Elsewhere again</title></programme></tv>"#;
+    let mut guide = Guide::new(&channels, (at("20261018230000"), at("20261019060000")), 100);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    assert_eq!((guide.seen, guide.matched), (5, 3));
+    let mut found: Vec<(String, String)> = guide.into_items().into_iter().map(|i| (i.channel_id.unwrap(), i.title)).collect();
+    found.sort();
+    let want = [("ITV1.uk", "Quiz"), ("ITV1.uk", "Quiz again"), ("bbc1.uk", "News")];
+    assert_eq!(found, want.map(|(c, t)| (c.to_string(), t.to_string())));
+}
+
+#[test]
+fn channels_sharing_a_tvg_id_both_get_the_guide() {
+    let m3u = "#EXTINF:-1 tvg-id=\"abc.au\",ABC\nhttp://s/sd\n#EXTINF:-1 tvg-id=\"abc.au\",ABC HD\nhttp://s/hd\n";
+    let (chans, _) = parse_m3u(m3u, None, 10);
+    let xml = r#"<tv><programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="abc.au"><title>News</title></programme>
+<programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="abc.au"><title>News again</title></programme></tv>"#;
+    let items = read(xml, &chans, (at("20261018230000"), at("20261019060000")), 100);
+    let ids: Vec<&str> = items.iter().map(|i| i.id.as_str()).collect();
+    let start = at("20261019000000");
+    assert_eq!(ids, [format!("prog:abc.au:{start}"), format!("prog:abc.au~2:{start}")]);
+    assert_eq!(items[0].title, "News");
+}
+
+/// A guide written channel by channel, as most are, with far more than fits.
+fn big_guide(channels: usize, per_channel: usize) -> String {
+    let mut xml = String::from("<tv>\n");
+    let base = at("20261019000000");
+    for c in 0..channels {
+        for p in 0..per_channel {
+            let start = base + p as i64 * HOUR / 2;
+            let stamp = |ms: i64| {
+                let mins = (ms - base) / 60_000;
+                format!("20261019{:02}{:02}00 +0000", mins / 60, mins % 60)
+            };
+            xml.push_str(&format!("<programme start=\"{}\" stop=\"{}\" channel=\"c{c}\"><title>P{p}</title><desc>About programme {p}.</desc></programme>\n", stamp(start), stamp(start + HOUR / 2)));
+        }
+    }
+    xml.push_str("</tv>\n");
+    xml
+}
+
+#[test]
+fn the_budget_is_spread_over_every_channel_by_start_time() {
+    let channels: Vec<Channel> = (0..50).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let xml = big_guide(50, 40);
+    let items = read(&xml, &channels, (at("20261019000000"), at("20261019235900")), 120);
+    assert_eq!(items.len(), 120);
+    let expected = [at("20261019000000"), at("20261019003000"), at("20261019010000")];
+    for c in &channels {
+        let starts: Vec<i64> = items.iter().filter(|i| i.channel_id.as_deref() == Some(&c.id)).map(|i| i.start_ms.unwrap()).collect();
+        assert!(starts == expected[..2] || starts == expected, "{}: {starts:?}", c.id);
+    }
+    let mut uneven = Guide::new(&channels, (at("20261019000000"), at("20261019235900")), 1000);
+    read_guide(xml.as_bytes(), &mut uneven, MAX_GUIDE_BYTES).unwrap();
+    assert!(uneven.stored <= 2 * 1000 + 50 + 256);
+    assert_eq!(uneven.into_items().len(), 1000);
+}
+
+#[test]
+fn gzipped_guides_are_read_as_they_unpack() {
+    let channels: Vec<Channel> = (0..5).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let xml = big_guide(5, 40);
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    gz.write_all(xml.as_bytes()).unwrap();
+    let gz = gz.finish().unwrap();
+    let window = (at("20261019000000"), at("20261019235900"));
+    let mut guide = Guide::new(&channels, window, 1000);
+    read_guide(&gz, &mut guide, MAX_GUIDE_BYTES).unwrap();
+    assert_eq!(guide.into_items().len(), 200);
+
+    let mut capped = Guide::new(&channels, window, 1000);
+    let err = read_guide(&gz, &mut capped, xml.len() / 2).unwrap_err();
+    assert!(err.contains("unpacks to more than"), "{err}");
+    let kept = capped.into_items().len();
+    assert!(kept > 50 && kept < 200, "{kept}");
+
+    let mut broken = Guide::new(&channels, window, 1000);
+    assert!(read_guide(&gz[..gz.len() / 2], &mut broken, MAX_GUIDE_BYTES).is_err());
+    assert!(!broken.into_items().is_empty());
+}
+
+#[test]
+fn reading_stops_at_the_deadline_with_what_came_before() {
+    let channels: Vec<Channel> = (0..50).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let mut guide = Guide::new(&channels, (at("20261019000000"), at("20261019235900")), 500);
+    guide.deadline_ms = -1;
+    let err = read_guide(big_guide(50, 40).as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap_err();
+    assert!(err.contains("seconds"), "{err}");
+    assert_eq!(guide.seen, 1023);
+    assert!(!guide.into_items().is_empty());
+}
+
+#[test]
+fn a_malformed_guide_keeps_what_came_before_the_fault() {
+    let abc = channel("abc.au", "ABC TV");
+    let xml = r#"<tv><programme start="20261019000000 +0000" stop="20261019003000 +0000" channel="abc.au"><title>Fine</title></programme>
+<programme start="20261019003000 +0000" stop="20261019010000 +0000" channel="abc.au"><title>Cut off</title></programme><!-- never closed"#;
+    let channels = [abc];
+    let mut guide = Guide::new(&channels, (at("20261018230000"), at("20261019060000")), 100);
+    assert!(read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).is_err());
+    assert_eq!(guide.into_items().iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Fine", "Cut off"]);
+}
+
+#[test]
+fn an_extgrp_line_names_the_group_until_the_next_one() {
+    let m3u = "#EXTM3U\n\
+        #EXTGRP:News\n\
+        #EXTINF:-1,One\nhttp://s/1\n\
+        #EXTINF:-1 group-title=\"Kids\",Two\nhttp://s/2\n\
+        #EXTINF:-1,Three\nhttp://s/3\n\
+        #EXTINF:-1,Four\n#EXTGRP:Sport\nhttp://s/4\n\
+        #EXTINF:-1,Five\nhttp://s/5\n";
+    let (channels, _) = parse_m3u(m3u, None, 10);
+    let groups: Vec<_> = channels.iter().map(|c| (c.name.as_str(), c.group.as_deref())).collect();
+    assert_eq!(groups, [("One", Some("News")), ("Two", Some("Kids")), ("Three", Some("News")), ("Four", Some("Sport")), ("Five", Some("Sport"))]);
+    let (news, total) = parse_m3u(m3u, Some("news"), 10);
+    assert_eq!((news.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), total), (vec!["One", "Three"], 2));
+}
+
+#[test]
+fn the_group_matches_in_any_case_of_any_letter() {
+    let m3u = "#EXTM3U\n#EXTINF:-1 group-title=\"Événements\",One\nhttp://s/1\n#EXTINF:-1 group-title=\"Autres\",Two\nhttp://s/2\n";
+    let (channels, total) = parse_m3u(m3u, Some("ÉVÉNEMENTS"), 10);
+    assert_eq!((channels.len(), total), (1, 1));
+    assert_eq!(channels[0].name, "One");
+}
+
+#[test]
+fn the_playlist_and_guide_may_take_longer_than_one_usual_fetch() {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.set("playlist_url", "http://lists.example/me.m3u")
+        .set("epg_url", "http://lists.example/guide.xml")
+        .answer("http://lists.example/me.m3u", "#EXTM3U\n#EXTINF:-1 tvg-id=\"one\",One\nhttp://s/1\n")
+        .answer("http://lists.example/guide.xml", "<tv></tv>");
+    <Iptv as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap();
+    let requests = tv.requests();
+    assert_eq!(requests.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), ["http://lists.example/me.m3u", "http://lists.example/guide.xml"]);
+    let (playlist, guide) = (requests[0].timeout_ms, requests[1].timeout_ms);
+    // Each may take longer than a usual fetch, and the playlist leaves the guide its share.
+    assert!(playlist > 20_000 && playlist <= 30_000, "{playlist}");
+    assert!(guide > 20_000 && guide <= 60_000, "{guide}");
+}

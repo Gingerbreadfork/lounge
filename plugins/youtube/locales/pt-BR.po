@@ -6,6 +6,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#. {piece} is what was typed into the Channels setting.
+#: src/feeds.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "\"{piece}\" não é um ID nem um link de canal ou playlist. Verifique os canais nas configurações do plugin."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/feeds.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "O YouTube não tem nenhum canal {name}. Verifique os canais nas configurações do plugin."
+
+#: src/feeds.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "A página do YouTube para {name} não diz qual é o canal. Use o ID do canal, que começa com UC."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
@@ -166,71 +180,57 @@ msgstr "O YouTube não forneceu um feed para o canal {id}. Se o ID estiver certo
 msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
 msgstr "O YouTube não forneceu um feed para a playlist {id}. Se o ID estiver certo, ele vem em uma próxima atualização."
 
-#: src/lib.rs
-msgid "Could not renew the Google sign-in. It tries again on the next refresh."
-msgstr "Não foi possível renovar o login do Google. Vai tentar de novo na próxima atualização."
-
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgctxt "in a sentence"
-msgid "Google Client secret"
-msgstr "chave secreta do cliente do Google"
-
-#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
-#: src/lib.rs
-msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
-msgstr "O Google não reconhece este ID do cliente. Verifique o ID e se o cliente OAuth é do tipo TVs e dispositivos de entrada limitada."
-
-#. "Refresh now" is the button on the plugin's page on the TV.
-#: src/lib.rs
-msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
-msgstr "O login foi recusado no celular. Pressione Atualizar agora para receber um novo código."
-
-#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
-msgstr "Este projeto do Google Cloud só permite login de contas da própria organização. Mude o público dele para External ou use uma dessas contas e depois pressione Pedir novo código."
-
-#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
-msgstr "A organização desta conta do Google não permite este login. Pressione Pedir novo código e entre com outra conta do Google."
-
-#: src/lib.rs
+#: src/lists.rs
 msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
 msgstr "O YouTube não tem essa playlist, ou ela é privada e de outra conta. Verifique a playlist nas configurações do plugin."
 
-#: src/lib.rs
+#: src/lists.rs
 msgid "{n} video"
 msgid_plural "{n} videos"
 msgstr[0] "{n} vídeo"
 msgstr[1] "{n} vídeos"
 
 #. "Watch later" is YouTube's own playlist of that name.
-#: src/lib.rs
+#: src/queue.rs
 msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
 msgstr "O YouTube não libera a playlist Assistir mais tarde. Informe uma playlist sua nas configurações do plugin."
 
 #. {piece} is what was typed into the "Playlist as a row" setting.
-#: src/lib.rs
+#: src/queue.rs
 msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
 msgstr "\"{piece}\" não é um ID nem um link de playlist. Verifique a playlist nas configurações do plugin."
 
 #. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
-#: src/lib.rs
+#: src/queue.rs
 msgid "{playlist} on YouTube"
 msgstr "{playlist} no YouTube"
 
-#. {piece} is what was typed into the Channels setting.
-#: src/lib.rs
-msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
-msgstr "\"{piece}\" não é um ID nem um link de canal ou playlist. Verifique os canais nas configurações do plugin."
+#: src/sign_in.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Não foi possível renovar o login do Google. Vai tentar de novo na próxima atualização."
 
-#. {name} is a channel's handle or the end of its link, such as @mkbhd.
-#: src/lib.rs
-msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
-msgstr "O YouTube não tem nenhum canal {name}. Verifique os canais nas configurações do plugin."
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/sign_in.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "chave secreta do cliente do Google"
 
-#: src/lib.rs
-msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
-msgstr "A página do YouTube para {name} não diz qual é o canal. Use o ID do canal, que começa com UC."
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/sign_in.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "O Google não reconhece este ID do cliente. Verifique o ID e se o cliente OAuth é do tipo TVs e dispositivos de entrada limitada."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/sign_in.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "O login foi recusado no celular. Pressione Atualizar agora para receber um novo código."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Este projeto do Google Cloud só permite login de contas da própria organização. Mude o público dele para External ou use uma dessas contas e depois pressione Pedir novo código."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "A organização desta conta do Google não permite este login. Pressione Pedir novo código e entre com outra conta do Google."

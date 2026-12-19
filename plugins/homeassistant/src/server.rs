@@ -1,0 +1,530 @@
+//! The server.
+
+use super::*;
+
+/// How the plugin proves to Home Assistant who it is.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Auth {
+    /// A long-lived access token made in a person's profile.
+    Token(String),
+    /// The half-hour token of a sign-in made on a phone, and a name for the sign-in that stays
+    /// the same each time that token is renewed.
+    Session(String, String),
+}
+
+impl Auth {
+    /// The `Authorization` header that goes with every request.
+    pub(crate) fn header(&self) -> String {
+        match self {
+            Auth::Token(token) | Auth::Session(token, _) => format!("Bearer {token}"),
+        }
+    }
+}
+
+/// A sign-in made on a phone, kept between refreshes. Its access token lasts half an hour and
+/// is renewed with the other for as long as Home Assistant allows.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Session {
+    /// The server it was made on, so a new address starts a new sign-in.
+    pub(crate) base: String,
+    /// The name this TV gave itself, which every renewal has to repeat.
+    pub(crate) client: String,
+    pub(crate) access: String,
+    pub(crate) expires_ms: i64,
+    pub(crate) refresh: String,
+}
+
+/// A sign-in that has been started on this TV and not yet finished on a phone.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub(crate) struct Started {
+    base: String,
+    pub(crate) client: String,
+    landing: String,
+    /// Sent with the link and checked when it comes back, so only this sign-in can finish it.
+    pub(crate) state: String,
+}
+
+impl Started {
+    /// The sign-in to offer for `base`, landing at `landing`: the one already offered while
+    /// neither has changed, so the link on screen stays good while someone is using it.
+    pub(crate) fn offer(kept: Option<Started>, base: &str, landing: &str, now_ms: i64) -> Started {
+        match kept {
+            Some(kept) if kept.base == base && kept.landing == landing => kept,
+            _ => Started { base: base.into(), client: format!("{}/", origin(landing)), landing: landing.into(), state: fnv(&format!("{now_ms}\n{base}\n{landing}")) },
+        }
+    }
+
+    /// The page on Home Assistant where the person signs in.
+    pub(crate) fn link(&self) -> String {
+        format!("{}/auth/authorize?client_id={}&redirect_uri={}&state={}", self.base, encoded(&self.client), encoded(&self.landing), self.state)
+    }
+
+    /// The code in what the landing page was opened with, when it answers this sign-in.
+    pub(crate) fn code(&self, query: &str) -> Option<String> {
+        let field = |name: &str| query.split('&').filter_map(|pair| pair.split_once('=')).find(|(key, _)| *key == name).map(|(_, value)| decoded(value));
+        (field("state").as_deref() == Some(self.state.as_str())).then(|| field("code")).flatten().filter(|code| !code.is_empty())
+    }
+}
+
+/// What Home Assistant answers when it hands out or renews a token.
+#[derive(Deserialize)]
+struct Granted {
+    access_token: String,
+    #[serde(default)]
+    expires_in: i64,
+    #[serde(default)]
+    refresh_token: Option<String>,
+}
+
+/// What became of asking Home Assistant for a token.
+enum Grant {
+    Given(Granted),
+    /// It will not give one for this code or this sign-in again.
+    Ended,
+    Failed(String),
+}
+
+/// Asks for a token with the fields of `form`, which no sign-in goes with.
+fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
+    let body = form.iter().map(|(key, value)| format!("{key}={}", encoded(value))).collect::<Vec<_>>().join("&");
+    let mut request = HttpRequest { method: "POST".into(), url: format!("{base}/auth/token"), headers: Default::default(), body: Some(body), timeout_ms: GRANT_TIMEOUT_MS, ..Default::default() };
+    request.headers.insert("Content-Type".into(), "application/x-www-form-urlencoded".into());
+    let response = match host::fetch(&request) {
+        Ok(response) => response,
+        Err(e) => {
+            sdk::warn!("{e}");
+            return Grant::Failed(sdk::didnt_answer(SERVICE, base));
+        }
+    };
+    match response.status {
+        200 => match serde_json::from_str::<Granted>(&response.body) {
+            Ok(granted) if !granted.access_token.is_empty() => Grant::Given(granted),
+            _ => Grant::Failed(sdk::unreadable(SERVICE, base)),
+        },
+        400 | 401 => {
+            sdk::warn!("HTTP {} for /auth/token: {}", response.status, said(&response.body));
+            Grant::Ended
+        }
+        403 => Grant::Failed(sdk::tr(BLOCKED)),
+        404 => Grant::Failed(sdk::wrong_server(SERVICE, base)),
+        status => Grant::Failed(sdk::answered_error(SERVICE, base, status)),
+    }
+}
+
+impl Session {
+    fn load(base: &str) -> Option<Session> {
+        host::kv_get_string(SESSION_KEY).and_then(|kept| serde_json::from_str::<Session>(&kept).ok()).filter(|session| session.base == base && !session.refresh.is_empty())
+    }
+
+    fn save(&self) {
+        host::kv_set(SESSION_KEY, serde_json::to_string(self).unwrap_or_default().as_bytes());
+    }
+
+    /// Names this sign-in without holding its tokens, the same after every renewal.
+    pub(crate) fn name(&self) -> String {
+        fnv(&format!("{}\n{}", self.client, self.refresh))
+    }
+
+    /// Marks the access token as spent, so the next request renews it first.
+    fn spend() {
+        if let Some(mut session) = host::kv_get_string(SESSION_KEY).and_then(|kept| serde_json::from_str::<Session>(&kept).ok()) {
+            session.expires_ms = 0;
+            session.save();
+        }
+    }
+
+    /// When a token granted at `now_ms` for `seconds` should be renewed: a minute early.
+    pub(crate) fn expiry(now_ms: i64, seconds: i64) -> i64 {
+        now_ms + (seconds.clamp(120, 86_400) - 60) * 1000
+    }
+
+    /// The sign-in for `base` with a token that is good now: the one kept, renewed when it has
+    /// run out, or the one a phone has just finished. With none, the error asks for one.
+    fn current(base: &str, now_ms: i64) -> Result<Session, String> {
+        if let Some(mut session) = Session::load(base) {
+            if now_ms < session.expires_ms {
+                return Ok(session);
+            }
+            match grant(base, &[("grant_type", "refresh_token"), ("refresh_token", &session.refresh), ("client_id", &session.client)]) {
+                Grant::Given(granted) => {
+                    session.access = granted.access_token;
+                    session.expires_ms = Session::expiry(now_ms, granted.expires_in);
+                    session.save();
+                    return Ok(session);
+                }
+                Grant::Failed(why) => return Err(why),
+                // Signed out in Home Assistant, or left unused for too long.
+                Grant::Ended => host::kv_delete(SESSION_KEY),
+            }
+        }
+        let kept = host::kv_get_string(SIGN_IN_KEY).and_then(|kept| serde_json::from_str::<Started>(&kept).ok());
+        if let (Some(started), Some(query)) = (kept.as_ref().filter(|started| started.base == base), host::take_callback()) {
+            match started.code(&query).map(|code| grant(base, &[("grant_type", "authorization_code"), ("code", &code), ("client_id", &started.client)])) {
+                Some(Grant::Given(Granted { access_token, expires_in, refresh_token: Some(refresh) })) => {
+                    let session = Session { base: base.into(), client: started.client.clone(), access: access_token, expires_ms: Session::expiry(now_ms, expires_in), refresh };
+                    session.save();
+                    host::kv_delete(SIGN_IN_KEY);
+                    return Ok(session);
+                }
+                Some(Grant::Failed(why)) => return Err(why),
+                // A sign-in that was not this one, or a code that has run out: it is offered again.
+                _ => sdk::warn!("the sign-in that came back was not finished"),
+            }
+        }
+        let Some(landing) = host::callback() else {
+            return Err(sdk::ask(Ask { say: sdk::tr(NO_COMPANION), ..Default::default() }));
+        };
+        let started = Started::offer(kept, base, &landing, now_ms);
+        host::kv_set(SIGN_IN_KEY, serde_json::to_string(&started).unwrap_or_default().as_bytes());
+        Err(sdk::ask(Ask { say: sdk::tr(SIGN_IN), link: Some(started.link()), code: None, after: Some(sdk::tr(SIGN_IN_AFTER)), watch: true, code_key: None }))
+    }
+}
+
+/// `text` as it goes in a form or a query: letters, digits and `-._~` as they are.
+pub(crate) fn encoded(text: &str) -> String {
+    text.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+
+/// A query's value back as text.
+pub(crate) fn decoded(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        let hex = (bytes[at] == b'%').then(|| value.get(at + 1..at + 3).and_then(|pair| u8::from_str_radix(pair, 16).ok())).flatten();
+        match hex {
+            Some(byte) => {
+                out.push(byte);
+                at += 3;
+            }
+            None => {
+                out.push(if bytes[at] == b'+' { b' ' } else { bytes[at] });
+                at += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Server {
+    /// The scheme, host and port, with no path.
+    pub(crate) base: String,
+    pub(crate) auth: Auth,
+}
+
+/// Why a request got no answer to read.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Failure {
+    /// Nothing answered.
+    Away,
+    /// It did not answer in time.
+    Slow,
+    /// The sign-in was refused, which Home Assistant counts against this TV's address.
+    Refused,
+    /// This TV's address is banned.
+    Blocked,
+    /// One of the host's own limits, in its words.
+    Limit(String),
+}
+
+impl Server {
+    /// The server with the access token from the settings, or with a sign-in made on a phone
+    /// when there is none.
+    pub(crate) fn connect() -> Result<Server, String> {
+        // Translators: names the setting inside "Add the {label} in the plugin's settings."
+        let address = host::server_setting("server", &tc!("in a sentence", "Home Assistant address"))?;
+        let token = host::secret("token").filter(|token| !tidy_token(token).is_empty());
+        if token.is_some() {
+            return Server::open(&address, token.as_deref(), host::kv_get_string(REFUSED_KEY).as_deref());
+        }
+        let base = origin(&address);
+        let session = Session::current(&base, host::now_ms())?;
+        let sign_in = session.name();
+        Ok(Server { base, auth: Auth::Session(session.access, sign_in) })
+    }
+
+    /// The server at `address` with the token as pasted. A sign-in Home Assistant has already
+    /// refused is not sent again, since every refusal counts towards a ban of this TV.
+    pub(crate) fn open(address: &str, token: Option<&str>, refused: Option<&str>) -> Result<Server, String> {
+        // Translators: names the setting inside "Add the {label} in the plugin's settings."
+        let token = token.map(tidy_token).filter(|t| !t.is_empty()).ok_or_else(|| sdk::not_set(&t!("access token")))?;
+        let server = Server { base: origin(address), auth: Auth::Token(token) };
+        if server.barred(refused) {
+            return Err(sdk::tr(REFUSED));
+        }
+        Ok(server)
+    }
+
+    /// Stands for this server and sign-in without holding either. A sign-in made on a phone
+    /// keeps its mark when its token is renewed, so what it was refused is not asked again.
+    pub(crate) fn mark(&self) -> String {
+        match &self.auth {
+            Auth::Token(_) => fnv(&format!("{}\n{}", self.base, self.auth.header())),
+            Auth::Session(_, sign_in) => fnv(&format!("{}\nsigned in\n{sign_in}", self.base)),
+        }
+    }
+
+    /// Whether `kept` is the mark of this server and sign-in, left by something it was refused.
+    pub(crate) fn barred(&self, kept: Option<&str>) -> bool {
+        kept == Some(self.mark().as_str())
+    }
+
+    pub(crate) fn request(&self, method: &str, path: &str, body: Option<String>, timeout_ms: u32) -> HttpRequest {
+        let mut request = HttpRequest { method: method.into(), url: format!("{}{path}", self.base), headers: Default::default(), body, timeout_ms, ..Default::default() };
+        request.headers.insert("Authorization".into(), self.auth.header());
+        if request.body.is_some() {
+            request.headers.insert("Content-Type".into(), "application/json".into());
+        }
+        request
+    }
+
+    /// The answer to `request`, whatever its status, unless nothing came or the sign-in failed.
+    pub(crate) fn send(&self, request: &HttpRequest) -> Result<HttpResponse, Failure> {
+        let response = host::fetch(request).map_err(|e| {
+            if e == host::BUDGET_SPENT {
+                return Failure::Limit(e);
+            }
+            if e == host::TOO_LARGE {
+                return Failure::Limit(sdk::tr(TOO_LARGE));
+            }
+            sdk::warn!("{e}");
+            if e.contains("took too long") { Failure::Slow } else { Failure::Away }
+        })?;
+        match response.status {
+            401 => Err(Failure::Refused),
+            403 => Err(Failure::Blocked),
+            _ => Ok(response),
+        }
+    }
+
+    /// A failure as the sentence a read shows for it. A refused read is remembered.
+    pub(crate) fn explain(&self, failure: Failure) -> String {
+        match failure {
+            Failure::Away | Failure::Slow => sdk::didnt_answer(SERVICE, &self.base),
+            // A sign-in is renewed before the next request, and asked for again if that fails.
+            Failure::Refused if matches!(self.auth, Auth::Session(..)) => {
+                Session::spend();
+                sdk::tr(SIGNED_OUT)
+            }
+            Failure::Refused => {
+                host::kv_set(REFUSED_KEY, self.mark().as_bytes());
+                sdk::tr(REFUSED)
+            }
+            Failure::Blocked => sdk::tr(BLOCKED),
+            Failure::Limit(why) => why,
+        }
+    }
+
+    /// A status that should have been 200, as a sentence.
+    pub(crate) fn wrong_status(&self, status: u16, path: &str) -> String {
+        sdk::warn!("HTTP {status} for {path}");
+        if status == 404 { sdk::wrong_server(SERVICE, &self.base) } else { sdk::answered_error(SERVICE, &self.base, status) }
+    }
+
+    /// Whether `kept` says this server's list of states failed a short while before `now_ms`.
+    pub(crate) fn list_fails(&self, kept: Option<&str>, now_ms: i64) -> bool {
+        let Some((at, mark)) = kept.and_then(|kept| kept.split_once(' ')) else { return false };
+        mark == self.mark() && at.parse::<i64>().is_ok_and(|at| (0..LIST_FAILS_LAST_MS).contains(&(now_ms - at)))
+    }
+
+    /// Every state of a kind this plugin shows, and the conversation agents, read one at a time
+    /// so the list is never held whole.
+    pub(crate) fn states(&self, timeout_ms: u32) -> Result<(Vec<Entity>, Vec<Agent>), String> {
+        let path = "/api/states";
+        let now_ms = host::now_ms();
+        if self.list_fails(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) {
+            return self.states_around(timeout_ms, now_ms, false);
+        }
+        let response = self.send(&self.request("GET", path, None, timeout_ms)).map_err(|f| self.explain(f))?;
+        // The whole list fails when one state has an attribute Home Assistant cannot write as JSON.
+        if in_trouble(&response) {
+            sdk::warn!("HTTP 500 for {path}, which Home Assistant answers when it cannot write one of the states as JSON");
+            return self.states_around(timeout_ms, now_ms, true);
+        }
+        if response.status != 200 {
+            return Err(self.wrong_status(response.status, path));
+        }
+        let (mut entities, mut agents) = (Vec::new(), Vec::new());
+        read_into(&response.body, &mut entities, &mut agents).map_err(|e| {
+            sdk::warn!("unexpected answer for {path}: {e}");
+            if response.body.trim_start().starts_with('<') { sdk::wrong_server(SERVICE, &self.base) } else { sdk::unreadable(SERVICE, &self.base) }
+        })?;
+        Ok((entities, agents))
+    }
+
+    /// The states as a template gives them, without the attributes Home Assistant cannot send.
+    /// Only an administrator may ask, and a sign-in that may not is not made to ask twice.
+    /// `listed` says the list was asked for a moment ago, so a refusal here is of the template alone.
+    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: bool) -> Result<(Vec<Entity>, Vec<Agent>), String> {
+        if self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
+            return Err(cannot_list(&self.base));
+        }
+        let (mut found, mut agents) = (Vec::new(), Vec::new());
+        let mut full = true;
+        for page in 0..PAGES {
+            let response = match self.send(&self.states_request(page * PAGE, timeout_ms)) {
+                Ok(response) => response,
+                Err(Failure::Refused) if listed && page == 0 => {
+                    sdk::warn!("the sign-in is not an administrator's, so Home Assistant will not render the states");
+                    host::kv_set(NO_ADMIN_KEY, self.mark().as_bytes());
+                    return Err(cannot_list(&self.base));
+                }
+                // The list is asked for next time, which tells a sign-in that has ended from one
+                // that may no longer render templates.
+                Err(Failure::Refused) => {
+                    host::kv_delete(LIST_FAILS_KEY);
+                    return Err(match self.auth {
+                        Auth::Session(..) => self.explain(Failure::Refused),
+                        Auth::Token(_) => sdk::tr(REFUSED),
+                    });
+                }
+                Err(other) => return Err(self.explain(other)),
+            };
+            if response.status != 200 {
+                sdk::warn!("HTTP {} for the states template: {}", response.status, said(&response.body));
+                host::kv_delete(LIST_FAILS_KEY);
+                return Err(sdk::answered_error(SERVICE, &self.base, 500));
+            }
+            let held = read_into(&response.body, &mut found, &mut agents).map_err(|e| {
+                sdk::warn!("unexpected answer for the states template: {e}");
+                host::kv_delete(LIST_FAILS_KEY);
+                sdk::unreadable(SERVICE, &self.base)
+            })?;
+            if held < PAGE {
+                full = false;
+                break;
+            }
+        }
+        if full {
+            sdk::warn!("the home has more than {} things to read by template, so the rest are left out", PAGES * PAGE);
+        }
+        // A thing added or removed between two pages can put another on both.
+        let mut seen = HashSet::new();
+        found.retain(|entity| seen.insert(entity.id.clone()));
+        agents.retain(|agent| seen.insert(agent.id.clone()));
+        if listed {
+            host::kv_set(LIST_FAILS_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
+        }
+        Ok((found, agents))
+    }
+
+    /// Asks the states template for the page that starts after `skip` states.
+    pub(crate) fn states_request(&self, skip: usize, timeout_ms: u32) -> HttpRequest {
+        let binary: Vec<&str> = SMOKE.iter().chain(&OPENINGS).copied().chain(["moisture"]).collect();
+        let variables = json!({"dom": WHOLE_KINDS, "sensors": READ_OF_SENSORS, "binary": binary, "keys": ATTRIBUTES, "skip": skip, "take": PAGE});
+        self.request("POST", "/api/template", Some(json!({"template": STATES_TEMPLATE, "variables": variables}).to_string()), timeout_ms)
+    }
+
+    /// One thing's state now, or nothing when Home Assistant no longer has it.
+    pub(crate) fn state(&self, entity: &str) -> Result<Option<Entity>, String> {
+        let path = format!("/api/states/{entity}");
+        let response = self.send(&self.request("GET", &path, None, READ_TIMEOUT_MS)).map_err(|f| self.explain(f))?;
+        match response.status {
+            200 => {}
+            404 if response.body.contains("Entity not found") => return Ok(None),
+            status => return Err(self.wrong_status(status, &path)),
+        }
+        let raw: Raw = serde_json::from_str(&response.body).map_err(|e| {
+            sdk::warn!("unexpected answer for {path}: {e}");
+            sdk::unreadable(SERVICE, &self.base)
+        })?;
+        Ok(Entity::read(raw))
+    }
+
+    pub(crate) fn config(&self) -> Option<Config> {
+        let response = self.send(&self.request("GET", "/api/config", None, READ_TIMEOUT_MS)).ok().filter(HttpResponse::ok)?;
+        serde_json::from_str(&response.body).ok()
+    }
+
+    /// Whether Home Assistant says it has finished starting. A server that will not say counts as running.
+    pub(crate) fn running(&self) -> bool {
+        self.config().is_none_or(|config| config.state == "RUNNING")
+    }
+
+    /// Renders `template` on the server, which only an administrator's token may ask for.
+    pub(crate) fn render(&self, template: &str, label: &str) -> Result<HttpResponse, Failure> {
+        let body = json!({"template": template, "variables": {"dom": KINDS, "label": label}}).to_string();
+        self.send(&self.request("POST", "/api/template", Some(body), 0))
+    }
+
+    /// Makes the call and returns the states Home Assistant says it changed. `name` is the thing
+    /// it is made on, or nothing when it is made on many lights at once. `just_read` says this
+    /// sign-in read something a moment ago, so a refusal here is of the call alone.
+    pub(crate) fn call(&self, call: &Call, name: Option<&str>, just_read: bool) -> Result<Vec<Entity>, String> {
+        let path = format!("/api/services/{}", call.service);
+        let response = self.send(&self.request("POST", &path, Some(call.data.to_string()), PRESS_TIMEOUT_MS)).map_err(|failure| match failure {
+            Failure::Slow => match name {
+                Some(name) => still_working(name),
+                None => t!("Home Assistant is still working on the lights. Look at its tile in a moment."),
+            },
+            // A token that still reads may not make calls, which is remembered so it is not
+            // refused again. One that reads nothing has been taken away. It is only asked which
+            // when no read has just worked, since every refusal counts against this TV.
+            Failure::Refused => match (!just_read).then(|| self.send(&self.request("GET", "/api/config", None, READ_TIMEOUT_MS))) {
+                Some(Err(Failure::Refused)) => self.explain(Failure::Refused),
+                _ => {
+                    host::kv_set(NO_CALLS_KEY, self.mark().as_bytes());
+                    sdk::tr(NOT_ALLOWED)
+                }
+            },
+            other => self.explain(other),
+        })?;
+        match response.status {
+            200 => Ok(read_states(&response.body).unwrap_or_default()),
+            400..500 => {
+                sdk::warn!("HTTP {} for {path}: {}", response.status, said(&response.body));
+                Err(match name {
+                    Some(name) => turned_down(name),
+                    None => t!("Home Assistant turned that down for the lights. Check the device in Home Assistant."),
+                })
+            }
+            status => {
+                sdk::warn!("HTTP {status} for {path}: {}", said(&response.body));
+                Err(match name {
+                    Some(name) => could_not(name),
+                    None => t!("Home Assistant couldn't get the lights to do that. Check the device there, then try again."),
+                })
+            }
+        }
+    }
+}
+
+/// Whether Home Assistant itself answered that it could not finish the request.
+pub(crate) fn in_trouble(response: &HttpResponse) -> bool {
+    response.status == 500 && response.body.contains(IN_TROUBLE)
+}
+
+/// An address cut to its scheme, host and port, so a pasted page address still works.
+pub(crate) fn origin(address: &str) -> String {
+    let (scheme, rest) = address.split_once("://").unwrap_or(("http", address));
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or(rest);
+    format!("{scheme}://{authority}")
+}
+
+/// A token as pasted, without the word that goes before it in a header or any line breaks.
+pub(crate) fn tidy_token(token: &str) -> String {
+    let token = token.trim();
+    let bare = if token.get(..7).is_some_and(|word| word.eq_ignore_ascii_case("bearer ")) { &token[7..] } else { token };
+    bare.split_whitespace().collect()
+}
+
+/// FNV-1a over `text`, as sixteen hex digits.
+pub(crate) fn fnv(text: &str) -> String {
+    fnv_of(text.as_bytes())
+}
+
+pub(crate) fn fnv_of(bytes: &[u8]) -> String {
+    let hash = bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(*b)).wrapping_mul(0x0000_0100_0000_01b3));
+    format!("{hash:016x}")
+}
+
+/// What Home Assistant said went wrong, for the log.
+pub(crate) fn said(body: &str) -> String {
+    #[derive(Deserialize)]
+    struct Message {
+        message: String,
+    }
+    let text = serde_json::from_str::<Message>(body).map(|m| m.message).unwrap_or_else(|_| body.trim().to_string());
+    text.chars().take(200).collect()
+}

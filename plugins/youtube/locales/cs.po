@@ -6,6 +6,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n>=2 && n<=4 ? 1 : 2);\n"
 
+#. {piece} is what was typed into the Channels setting.
+#: src/feeds.rs
+msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
+msgstr "„{piece}“ není ID ani odkaz kanálu nebo playlistu. Zkontrolujte kanály v nastavení pluginu."
+
+#. {name} is a channel's handle or the end of its link, such as @mkbhd.
+#: src/feeds.rs
+msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
+msgstr "YouTube nemá kanál {name}. Zkontrolujte kanály v nastavení pluginu."
+
+#: src/feeds.rs
+msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
+msgstr "Stránka YouTube pro {name} neuvádí, o jaký kanál jde. Použijte místo toho ID kanálu, které začíná na UC."
+
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "Google no longer accepts this sign-in. Press Refresh now to sign in again."
@@ -168,41 +182,11 @@ msgstr "YouTube neposlal feed kanálu {id}. Pokud je ID správné, přijde při 
 msgid "YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh."
 msgstr "YouTube neposlal feed playlistu {id}. Pokud je ID správné, přijde při některém z dalších obnovení."
 
-#: src/lib.rs
-msgid "Could not renew the Google sign-in. It tries again on the next refresh."
-msgstr "Přihlášení přes Google se nepodařilo obnovit. Plugin to zkusí znovu při příštím obnovení."
-
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgctxt "in a sentence"
-msgid "Google Client secret"
-msgstr "Google Client secret"
-
-#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
-#: src/lib.rs
-msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
-msgstr "Google toto Client ID nezná. Zkontrolujte ho a také, že je klient OAuth typu TVs and Limited Input devices."
-
-#. "Refresh now" is the button on the plugin's page on the TV.
-#: src/lib.rs
-msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
-msgstr "Přihlášení bylo v telefonu odmítnuto. Pro nový kód stiskněte Obnovit nyní."
-
-#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
-msgstr "Tento projekt Google Cloud povoluje přihlášení jen účtům vlastní organizace. Nastavte jeho okruh uživatelů na External, nebo použijte takový účet, a pak stiskněte Získat nový kód."
-
-#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
-#: src/lib.rs
-msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
-msgstr "Organizace tohoto účtu Google toto přihlášení nepovoluje. Stiskněte Získat nový kód a přihlaste se jiným účtem Google."
-
-#: src/lib.rs
+#: src/lists.rs
 msgid "YouTube has no such playlist, or it is private and belongs to another account. Check the playlist in the plugin's settings."
 msgstr "YouTube takový playlist nemá, nebo je soukromý a patří jinému účtu. Zkontrolujte playlist v nastavení pluginu."
 
-#: src/lib.rs
+#: src/lists.rs
 msgid "{n} video"
 msgid_plural "{n} videos"
 msgstr[0] "{n} video"
@@ -210,30 +194,46 @@ msgstr[1] "{n} videa"
 msgstr[2] "{n} videí"
 
 #. "Watch later" is YouTube's own playlist of that name.
-#: src/lib.rs
+#: src/queue.rs
 msgid "YouTube does not hand out Watch later. Name a playlist of your own in the plugin's settings."
 msgstr "Playlist Přehrát později YouTube nevydává. V nastavení pluginu zadejte vlastní playlist."
 
 #. {piece} is what was typed into the "Playlist as a row" setting.
-#: src/lib.rs
+#: src/queue.rs
 msgid "\"{piece}\" is not a playlist's id or link. Check the playlist in the plugin's settings."
 msgstr "„{piece}“ není ID ani odkaz playlistu. Zkontrolujte playlist v nastavení pluginu."
 
 #. the title of a row of one playlist's videos. {playlist} is the playlist's name, as its owner wrote it.
-#: src/lib.rs
+#: src/queue.rs
 msgid "{playlist} on YouTube"
 msgstr "{playlist} – YouTube"
 
-#. {piece} is what was typed into the Channels setting.
-#: src/lib.rs
-msgid "\"{piece}\" is not a channel or playlist id or link. Check the channels in the plugin's settings."
-msgstr "„{piece}“ není ID ani odkaz kanálu nebo playlistu. Zkontrolujte kanály v nastavení pluginu."
+#: src/sign_in.rs
+msgid "Could not renew the Google sign-in. It tries again on the next refresh."
+msgstr "Přihlášení přes Google se nepodařilo obnovit. Plugin to zkusí znovu při příštím obnovení."
 
-#. {name} is a channel's handle or the end of its link, such as @mkbhd.
-#: src/lib.rs
-msgid "YouTube has no channel {name}. Check the channels in the plugin's settings."
-msgstr "YouTube nemá kanál {name}. Zkontrolujte kanály v nastavení pluginu."
+#. names the setting inside "Add the {label} in the plugin's settings."
+#: src/sign_in.rs
+msgctxt "in a sentence"
+msgid "Google Client secret"
+msgstr "Google Client secret"
 
-#: src/lib.rs
-msgid "YouTube's page for {name} doesn't say which channel it is. Use the channel's id, which starts with UC, instead."
-msgstr "Stránka YouTube pro {name} neuvádí, o jaký kanál jde. Použijte místo toho ID kanálu, které začíná na UC."
+#. "TVs and Limited Input devices" is the name of the type in the Google Cloud console.
+#: src/sign_in.rs
+msgid "Google does not know this Client ID. Check it, and that the OAuth client is of the type TVs and Limited Input devices."
+msgstr "Google toto Client ID nezná. Zkontrolujte ho a také, že je klient OAuth typu TVs and Limited Input devices."
+
+#. "Refresh now" is the button on the plugin's page on the TV.
+#: src/sign_in.rs
+msgid "The sign-in was declined on the phone. Press Refresh now for a new code."
+msgstr "Přihlášení bylo v telefonu odmítnuto. Pro nový kód stiskněte Obnovit nyní."
+
+#. "External" is a name in the Google Cloud console. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google Cloud project lets only accounts of its own organisation sign in. Set its audience to External or use such an account, then press Get a new code."
+msgstr "Tento projekt Google Cloud povoluje přihlášení jen účtům vlastní organizace. Nastavte jeho okruh uživatelů na External, nebo použijte takový účet, a pak stiskněte Získat nový kód."
+
+#. "Get a new code" is the button on the plugin's page that starts the sign-in over.
+#: src/sign_in.rs
+msgid "This Google account's organisation does not allow this sign-in. Press Get a new code and sign in with another Google account."
+msgstr "Organizace tohoto účtu Google toto přihlášení nepovoluje. Stiskněte Získat nový kód a přihlaste se jiným účtem Google."
