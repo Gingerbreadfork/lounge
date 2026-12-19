@@ -103,13 +103,14 @@ No template strings with `${}` inside `t`.
 
 ### In the TV app
 
-Text lives in string resources, in the module that shows it. Each source file has its own
-resource file, named after it (`Sheets.kt` → `res/values/strings_sheets.xml`), and its names
-start with the same word (`sheets_rows_title`). Words many screens share, such as Cancel, live
+Text lives in string resources, in the module that shows it. Each part of the app has its own
+resource file, named after the source file it began in (`Kids.kt` → `res/values/strings_kids.xml`),
+and its names start with the same word (`kids_title`). Settings and the sheets keep theirs in
+`strings_sheets.xml`. Words many screens share, such as Cancel, live
 in `core/design` (`tv.lounge.design.R.string.common_cancel`).
 
 ```kotlin
-stringResource(R.string.sheets_rows_title)
+stringResource(R.string.kids_title)
 stringResource(R.string.plugins_set_up, plugin.name)             // %1$s
 pluralStringResource(R.plurals.apps_count, count, count)          // %1$d
 context.getString(R.string.update_failed)                          // outside a composable
