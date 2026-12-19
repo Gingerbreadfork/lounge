@@ -298,8 +298,11 @@ nothing else.
 </p>
 
 The type is Bricolage Grotesque and Figtree, both bundled. Reduce motion follows the TV's own
-setting or yours. Lite mode stops the moving light, the colour spill, the live backgrounds and the
-moving bars beside what is playing, and comes on by itself on a slower TV unless you turn it off.
+setting or yours. Lite mode leaves out what costs a slower TV the most: the moving light and live
+backgrounds, the light behind the focused tile, fades, the screensaver's movement and the moving
+bars beside what is playing. It comes on by itself on a TV with little memory, its sheet under
+Settings, Look has a switch to keep each of them, and a TV that keeps falling behind is offered it
+once.
 The whole design system is in [DESIGN.md](DESIGN.md).
 
 Lounge follows the TV's language, or the one you choose in Settings: English, Czech, Dutch,
