@@ -92,6 +92,18 @@ import tv.lounge.power.PowerAction
 import tv.lounge.power.PowerSetup
 import tv.lounge.power.PowerStatus
 import tv.lounge.power.PrivilegedException
+import tv.lounge.feature.home.phone.companionStartProblem
+import tv.lounge.feature.home.phone.livePairing
+import tv.lounge.feature.home.phone.pairingProblem
+import tv.lounge.feature.home.settings.Access
+import tv.lounge.feature.home.settings.AccessRow
+import tv.lounge.feature.home.settings.SettingsGlyphs
+import tv.lounge.feature.home.settings.rememberAccessAsker
+import tv.lounge.feature.home.sheets.SheetRow
+import tv.lounge.feature.home.sheets.WHOLE
+import tv.lounge.feature.home.tv.DEBUGGING_STAYS_ON
+import tv.lounge.feature.home.tv.DebuggingHowTo
+import tv.lounge.feature.home.tv.label
 
 private const val STEPS = 5
 

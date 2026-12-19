@@ -15,6 +15,15 @@ import org.robolectric.RuntimeEnvironment
 import tv.lounge.core.CoreException
 import tv.lounge.core.GuideProgramme
 import tv.lounge.core.Tile
+import tv.lounge.feature.home.phone.livePairing
+import tv.lounge.feature.home.search.matchScore
+import tv.lounge.feature.home.search.search
+import tv.lounge.feature.home.search.searchWords
+import tv.lounge.feature.home.stage.spotlightDescription
+import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.tv.phoneTvControls
+import tv.lounge.feature.home.tv.programmeTimes
+import tv.lounge.feature.home.tv.sleepMinutesLeft
 
 /** The focus decisions the home makes, and the words it says, as plain rules. */
 @RunWith(RobolectricTestRunner::class)

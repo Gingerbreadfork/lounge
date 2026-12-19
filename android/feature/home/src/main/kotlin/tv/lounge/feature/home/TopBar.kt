@@ -91,6 +91,12 @@ import tv.lounge.design.lightState
 import tv.lounge.design.sounds
 import kotlin.math.sin
 import java.time.LocalTime
+import tv.lounge.feature.home.kids.resetShort
+import tv.lounge.feature.home.notifications.NotificationWords
+import tv.lounge.feature.home.notifications.NotificationsShown
+import tv.lounge.feature.home.plugins.takesFocus
+import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.tv.rememberConnection
 
 /**
  * Top bar (DESIGN.md §5.1): the mark on the left; Search, Speak, TV controls, Settings and the clock on

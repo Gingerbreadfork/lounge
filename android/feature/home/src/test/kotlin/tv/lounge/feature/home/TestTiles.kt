@@ -6,6 +6,7 @@ import tv.lounge.core.RowSize
 import tv.lounge.core.Stage
 import tv.lounge.core.Tile
 import tv.lounge.core.TileKind
+import tv.lounge.feature.home.search.SearchTitles
 
 /** A plain tile for tests: no pictures, so nothing is loaded. */
 internal fun testTile(

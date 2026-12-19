@@ -18,6 +18,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import tv.lounge.core.Tile
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.search.search
+import tv.lounge.feature.home.settings.SettingsSection
 
 /** Which overlay, if any, is open. Overlays answer one question each (DESIGN.md §2). */
 sealed interface Overlay {

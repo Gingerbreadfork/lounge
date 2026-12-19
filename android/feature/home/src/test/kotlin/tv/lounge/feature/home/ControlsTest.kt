@@ -12,6 +12,8 @@ import org.robolectric.RuntimeEnvironment
 import tv.lounge.core.Tile
 import tv.lounge.core.TileKind
 import tv.lounge.design.LoungeGlyphs
+import tv.lounge.feature.home.search.mergedResults
+import tv.lounge.feature.home.search.search
 
 /** A control tile: how it is drawn, what holding OK offers and how a press waits for its answer. */
 @RunWith(RobolectricTestRunner::class)

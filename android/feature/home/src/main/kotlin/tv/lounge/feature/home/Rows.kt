@@ -67,6 +67,8 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.glowRoom
 import tv.lounge.design.lightState
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.screensaver.words
 
 /**
  * Keeps a list that is showing its start showing it when items arrive ahead of its first one.

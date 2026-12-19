@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import tv.lounge.feature.home.canStartWith
-import tv.lounge.feature.home.firstRunSinceBoot
+import tv.lounge.feature.home.tv.canStartWith
+import tv.lounge.feature.home.tv.firstRunSinceBoot
 import tv.lounge.platform.ButtonPresses
 import tv.lounge.platform.HomeButton
 import tv.lounge.platform.HomeJob

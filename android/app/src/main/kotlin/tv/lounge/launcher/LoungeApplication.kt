@@ -39,8 +39,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     private val coreReady = java.util.concurrent.CountDownLatch(1)
     override val power: tv.lounge.power.PowerSetup by lazy { tv.lounge.power.PowerSetup(this) }
     /** Pop-ups from the home, in the theme chosen now. */
-    val alerts: tv.lounge.feature.home.AlertPopups by lazy {
-        tv.lounge.feature.home.AlertPopups(this) {
+    val alerts: tv.lounge.feature.home.notifications.AlertPopups by lazy {
+        tv.lounge.feature.home.notifications.AlertPopups(this) {
             val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
             runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
         }
@@ -81,7 +81,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     }
     val prefs: Prefs by lazy { Prefs(this) }
     /** Whether what Lounge was set up to hold on this TV still holds. */
-    val holds: tv.lounge.feature.home.HoldWatch by lazy { tv.lounge.feature.home.HoldWatch(this, prefs, power, working = { working.value }) { core } }
+    val holds: tv.lounge.feature.home.settings.HoldWatch by lazy { tv.lounge.feature.home.settings.HoldWatch(this, prefs, power, working = { working.value }) { core } }
     /** The preferences as they were at process start, once read; the first frame is drawn in that theme. */
     @Volatile var startPrefs: Prefs.UiPrefs? = null
         private set
@@ -184,12 +184,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // Kids mode holds other apps closed whichever app is on the screen.
         appScope.launch {
             val opened = opening.await()
-            tv.lounge.feature.home.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots, watching) { opened.kidsStatus().apps }
+            tv.lounge.feature.home.kids.KidsLock(this@LoungeApplication, power, prefs).follow(opened.snapshots, watching) { opened.kidsStatus().apps }
         }
         // A few minutes before Kids mode's time ends the child is told, whichever app is on the screen.
         appScope.launch {
             val opened = opening.await()
-            tv.lounge.feature.home.warnKids(this@LoungeApplication, alerts, opened.snapshots)
+            tv.lounge.feature.home.kids.warnKids(this@LoungeApplication, alerts, opened.snapshots)
         }
         // What Lounge holds is checked once the start has settled, never on the way to the first
         // frame, and again whenever Button presses starts or stops or Power Setup changes something.
@@ -242,7 +242,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val kids = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { opened.kidsStatus() }
             if (!kids.on || kids.dailyMinutes == null) return@launch
             kotlinx.coroutines.withTimeoutOrNull(2 * 60_000L) { power.status.first { it is tv.lounge.power.PowerStatus.Ready } } ?: return@launch
-            if (!screensaverShown && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kidsAwake(power) } == true) someoneAtTheTv()
+            if (!screensaverShown && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kids.kidsAwake(power) } == true) someoneAtTheTv()
         }
         // What is playing is followed whichever app is in front, since a film plays in its own app.
         appScope.launch {

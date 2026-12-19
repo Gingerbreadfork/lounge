@@ -38,6 +38,7 @@ import tv.lounge.design.R as DesignR
 import tv.lounge.update.InstallPath
 import tv.lounge.update.UpdateManager
 import tv.lounge.update.UpdateState
+import tv.lounge.feature.home.tv.label
 
 /** Why the home could not start. [Crashed] is a build held back after closing by itself at each of its last starts. */
 enum class RecoveryReason { Storage, StorageFull, Crashed, Other }

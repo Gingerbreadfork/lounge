@@ -94,6 +94,8 @@ import tv.lounge.design.argb
 import tv.lounge.design.focusRim
 import tv.lounge.design.lightGlow
 import tv.lounge.design.lightState
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.screensaver.words
 
 /** Whether rows draw their tiles a size up, as Settings has it. */
 val LocalLargeTiles = staticCompositionLocalOf { false }

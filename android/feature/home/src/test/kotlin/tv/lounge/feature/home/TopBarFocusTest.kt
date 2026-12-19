@@ -40,6 +40,8 @@ import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowNetworkCapabilities
 import tv.lounge.design.LoungeTheme
 import tv.lounge.platform.AppNotification
+import tv.lounge.feature.home.notifications.NotificationsShown
+import tv.lounge.feature.home.tv.label
 
 /** The top bar keeps focus at its ends (DESIGN.md §5.3) and hands Down to what is below it. */
 @OptIn(ExperimentalTestApi::class)

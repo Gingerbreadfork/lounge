@@ -39,6 +39,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.tv.label
 
 /**
  * Pivot scrolling: the focused item moves to a fixed position (the focus line) and the list

@@ -99,6 +99,35 @@ import tv.lounge.platform.Prefs
 import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.UiCommand
 import kotlin.math.roundToInt
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.ask.AskWatch
+import tv.lounge.feature.home.ask.readAsk
+import tv.lounge.feature.home.kids.KidsLayer
+import tv.lounge.feature.home.notifications.NotificationWords
+import tv.lounge.feature.home.notifications.NotificationsShown
+import tv.lounge.feature.home.notifications.shownNotifications
+import tv.lounge.feature.home.screensaver.LiveBackdrop
+import tv.lounge.feature.home.screensaver.ShaderStyle
+import tv.lounge.feature.home.screensaver.ShaderStyles
+import tv.lounge.feature.home.screensaver.nameIn
+import tv.lounge.feature.home.screensaver.words
+import tv.lounge.feature.home.search.listensHere
+import tv.lounge.feature.home.search.rememberVoiceSearch
+import tv.lounge.feature.home.settings.Access
+import tv.lounge.feature.home.settings.SettingsSection
+import tv.lounge.feature.home.stage.StageCollapsedHeight
+import tv.lounge.feature.home.stage.StageExpandedHeight
+import tv.lounge.feature.home.stage.StageView
+import tv.lounge.feature.home.tv.accessoryBatteries
+import tv.lounge.feature.home.tv.canStartWith
+import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.tv.networkSettingsIntent
+import tv.lounge.feature.home.tv.pairedAccessoriesIntent
+import tv.lounge.feature.home.tv.rememberOffline
+import tv.lounge.feature.home.tv.rememberSoundOutput
+import tv.lounge.feature.home.tv.soundSettingsIntent
+import tv.lounge.feature.home.tv.starts
+import tv.lounge.feature.home.tv.tvSettingsIntent
 
 private const val IDLE_AFTER_MS = 20_000L
 

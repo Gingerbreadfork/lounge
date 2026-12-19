@@ -153,7 +153,7 @@ class MainActivity : ComponentActivity() {
                         LocalUiSounds provides soundsState.value,
                         tv.lounge.feature.home.LocalLargeTiles provides uiPrefs.largeTiles,
                         tv.lounge.feature.home.LocalHolidayMarks provides uiPrefs.holidayMarks,
-                        tv.lounge.feature.home.LocalHoldWatch provides app.holds,
+                        tv.lounge.feature.home.settings.LocalHoldWatch provides app.holds,
                     ) {
                         HomeScreen(core = core, platform = platform, prefs = prefs, uiPrefs = uiPrefs, power = power, updates = updates, notifications = NotificationFeed)
                     }
@@ -231,12 +231,12 @@ class MainActivity : ComponentActivity() {
         (application as LoungeApplication).alerts.homeWindow = homeWindow
         platform.keysForOtherApps = { power.status.value is tv.lounge.power.PowerStatus.Ready }
         // The phone's TV controls are the TV controls sheet's own rows.
-        val phoneTv = tv.lounge.feature.home.PhoneTvControls(power, applicationContext)
+        val phoneTv = tv.lounge.feature.home.tv.PhoneTvControls(power, applicationContext)
         platform.listTvControls = { kotlinx.coroutines.runBlocking { phoneTv.list() } }
         platform.pressTvControl = { id -> kotlinx.coroutines.runBlocking { phoneTv.run(id) } }
         // Its settings and notifications too, in the TV's own words.
-        val phoneSettings = tv.lounge.feature.home.PhoneSettings(applicationContext, prefs, core) { power.hasTvControls }
-        val phoneNotices = tv.lounge.feature.home.PhoneNotifications(applicationContext, prefs, NotificationFeed)
+        val phoneSettings = tv.lounge.feature.home.phone.PhoneSettings(applicationContext, prefs, core) { power.hasTvControls }
+        val phoneNotices = tv.lounge.feature.home.phone.PhoneNotifications(applicationContext, prefs, NotificationFeed)
         platform.phoneViews = { what ->
             kotlinx.coroutines.runBlocking {
                 when (what) {

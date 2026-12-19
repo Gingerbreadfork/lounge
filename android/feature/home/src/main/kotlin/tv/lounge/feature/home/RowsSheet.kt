@@ -44,6 +44,11 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.design.sounds
+import tv.lounge.feature.home.sheets.LocalSheetBack
+import tv.lounge.feature.home.sheets.SheetFootnote
+import tv.lounge.feature.home.sheets.SheetGroup
+import tv.lounge.feature.home.sheets.SheetHeading
+import tv.lounge.feature.home.sheets.SheetRow
 
 /**
  * The row editor: every row the home could show, top to bottom, with what each holds, and under

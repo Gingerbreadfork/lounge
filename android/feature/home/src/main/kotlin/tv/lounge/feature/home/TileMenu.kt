@@ -76,6 +76,11 @@ import tv.lounge.power.PowerAction
 import tv.lounge.power.PowerSetup
 import tv.lounge.power.PowerStatus
 import tv.lounge.power.PrivilegedException
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.kids.neverHeld
+import tv.lounge.feature.home.screensaver.words
+import tv.lounge.feature.home.sheets.SheetRow
+import tv.lounge.feature.home.tv.label
 
 /**
  * One menu entry; [detail] is a second line that says what the action does, for the ones that need it.

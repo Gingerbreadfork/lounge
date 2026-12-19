@@ -16,6 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import tv.lounge.design.LoungeTheme
 import java.time.LocalDate
+import tv.lounge.feature.home.search.plain
 
 /** The days the sofa dresses for, the two that move from year to year, and the room the dressed sofa takes. */
 @RunWith(RobolectricTestRunner::class)

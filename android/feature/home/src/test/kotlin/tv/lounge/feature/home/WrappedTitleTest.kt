@@ -17,6 +17,7 @@ import tv.lounge.core.Tile
 import tv.lounge.core.TileKind
 import tv.lounge.design.Lights
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.about.shown
 
 /** A landscape tile gives a title to be read whole two lines, and any other title one (DESIGN.md §7.1). */
 @RunWith(RobolectricTestRunner::class)

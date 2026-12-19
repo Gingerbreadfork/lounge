@@ -27,6 +27,7 @@ import java.time.ZonedDateTime
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import tv.lounge.feature.home.search.plain
 
 /**
  * A day the sofa dresses for (DESIGN.md §5.x), with the mark it wears in the top bar and the

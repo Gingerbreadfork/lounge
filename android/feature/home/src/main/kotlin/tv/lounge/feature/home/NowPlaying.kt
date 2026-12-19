@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.paneTitle
 import tv.lounge.design.argb
 import tv.lounge.design.focusRim
 import tv.lounge.design.lightGlow
+import tv.lounge.feature.home.tv.label
 
 /**
  * The Now Playing card (DESIGN.md §5.4): bottom-right, 640 × 200, artwork left, title and

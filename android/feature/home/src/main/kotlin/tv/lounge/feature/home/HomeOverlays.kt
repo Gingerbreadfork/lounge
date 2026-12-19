@@ -33,6 +33,28 @@ import tv.lounge.design.sounds
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
+import tv.lounge.feature.home.about.AboutFact
+import tv.lounge.feature.home.about.AboutScreen
+import tv.lounge.feature.home.about.DonateScreen
+import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.apps.AllAppsScreen
+import tv.lounge.feature.home.apps.groupOfRow
+import tv.lounge.feature.home.apps.openPlayListing
+import tv.lounge.feature.home.apps.requestUninstall
+import tv.lounge.feature.home.ask.AskHost
+import tv.lounge.feature.home.notifications.NotificationsShown
+import tv.lounge.feature.home.plugins.LivePictureScreen
+import tv.lounge.feature.home.screensaver.AmbientPreviewKeys
+import tv.lounge.feature.home.screensaver.Screensaver
+import tv.lounge.feature.home.screensaver.ShaderStyles
+import tv.lounge.feature.home.screensaver.words
+import tv.lounge.feature.home.search.SearchScreen
+import tv.lounge.feature.home.search.VoicePanel
+import tv.lounge.feature.home.search.listensHere
+import tv.lounge.feature.home.settings.SettingsSection
+import tv.lounge.feature.home.sheets.RightSheet
+import tv.lounge.feature.home.tv.GuideSheet
+import tv.lounge.feature.home.tv.SoundOutput
 
 /**
  * Everything that opens over the home: the screensaver's preview, the sheets, the full pages,
