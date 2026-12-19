@@ -523,25 +523,454 @@ fun QuickSettingsSheet(
     language: String? = null,
     onLanguage: () -> Unit = {},
 ) {
+    val sounds0 = LoungeTheme.sounds
+    val scope = rememberCoroutineScope()
+    // Back from one of its pages puts focus on the row that opened it.
+    val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
+        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
+        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
+    )
+    // Any release's notes lead back to the one row for What's new.
+    val returnTo = (if (cameFrom is Overlay.WhatsNew) Overlay.WhatsNew() else cameFrom)?.takeIf { it in pages }
+    fun focusFor(page: Overlay?) = firstFocus.takeIf { page == returnTo }
+    fun save(change: suspend Prefs.() -> Unit) {
+        sounds0?.tick()
+        scope.launch { prefs.change() }
+    }
+
+    if (section == null) {
+        SettingsList(
+            focusFor = ::focusFor,
+            onSection = onSection,
+            enabledPlugins = enabledPlugins,
+            onPlugins = onPlugins,
+            notificationsOn = notificationsOn,
+            onNotifications = onNotifications,
+            companionOn = companionOn,
+            onCompanion = onCompanion,
+            updateStatus = updateStatus,
+            onRequestPermission = onRequestPermission,
+            say = say,
+            onPowerSetup = onPowerSetup,
+        )
+        return
+    }
+
+    SheetHeading(
+        stringResource(
+            when (section) {
+                SettingsSection.Home -> R.string.sheets_group_home
+                SettingsSection.Look -> R.string.sheets_section_look
+                SettingsSection.Remote -> R.string.sheets_section_remote
+                SettingsSection.Access -> R.string.sheets_group_access
+                SettingsSection.ThisTv -> R.string.sheets_group_this_tv
+                SettingsSection.Lounge -> R.string.sheets_section_lounge
+            },
+        ),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when (section) {
+            SettingsSection.Home -> HomeScreenPage(
+                focusFor = ::focusFor,
+                save = ::save,
+                ui = ui,
+                rowsSummary = rowsSummary,
+                onRows = onRows,
+                groupsSummary = groupsSummary,
+                onGroups = onGroups,
+                enabledChannels = enabledChannels,
+                onChannels = onChannels,
+                recentApps = recentApps,
+                onSetRecentApps = onSetRecentApps,
+                hasTvControls = hasTvControls,
+                appsOnly = appsOnly,
+                onSetAppsOnly = onSetAppsOnly,
+                showMobileApps = showMobileApps,
+                onSetShowMobileApps = onSetShowMobileApps,
+                onStartWith = onStartWith,
+            )
+            SettingsSection.Look -> LookPage(
+                focusFor = ::focusFor,
+                save = ::save,
+                ui = ui,
+                theme = theme,
+                onSetTheme = onSetTheme,
+                backdrop = backdrop,
+                backdrops = backdrops,
+                liveBackdrops = liveBackdrops,
+                onSetBackdrop = onSetBackdrop,
+                screensaver = screensaver,
+                onAmbient = onAmbient,
+                lite = lite,
+                onSetLite = onSetLite,
+                reducedMotion = reducedMotion,
+                onSetReducedMotion = onSetReducedMotion,
+            )
+            SettingsSection.Remote -> RemotePage(focusFor = ::focusFor, save = ::save, ui = ui, sounds = sounds, onSetSounds = onSetSounds, say = say)
+            SettingsSection.Access -> AccessPage(
+                focusFor = ::focusFor,
+                isDefaultHome = isDefaultHome,
+                powerStatus = powerStatus,
+                onRecheckHome = onRecheckHome,
+                onPowerSetup = onPowerSetup,
+                onRequestPermission = onRequestPermission,
+                say = say,
+            )
+            SettingsSection.ThisTv -> ThisTvPage(focusFor = ::focusFor, language = language, onLanguage = onLanguage, soundOutput = soundOutput)
+            SettingsSection.Lounge -> LoungePage(
+                focusFor = ::focusFor,
+                updateStatus = updateStatus,
+                onUpdates = onUpdates,
+                onAbout = onAbout,
+                onDonate = onDonate,
+                onSetupAgain = onSetupAgain,
+                diagnostics = diagnostics,
+            )
+        }
+    }
+    // Only these pages have rows that Left and Right change.
+    if (section != null && section <= SettingsSection.Remote) SheetFootnote(stringResource(R.string.sheets_footnote))
+}
+
+/** The list Settings opens on: its pages, with the places that have a sheet of their own between them. */
+@Composable
+private fun SettingsList(
+    focusFor: (Overlay?) -> FocusRequester?,
+    onSection: (SettingsSection) -> Unit,
+    enabledPlugins: Int,
+    onPlugins: () -> Unit,
+    notificationsOn: Boolean,
+    onNotifications: () -> Unit,
+    companionOn: Boolean,
+    onCompanion: () -> Unit,
+    updateStatus: UpdateWord,
+    onRequestPermission: (String) -> Unit,
+    say: (String) -> Unit,
+    onPowerSetup: () -> Unit,
+) {
+    val colors = LoungeTheme.colors
+    val on = stringResource(DesignR.string.common_on)
+    val off = stringResource(DesignR.string.common_off)
+    val access = rememberAccessAsker(onRequestPermission, say, onPowerSetup)
+    SheetHeading(stringResource(DesignR.string.common_settings))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        @Composable
+        fun page(to: SettingsSection, icon: ImageVector, title: Int, about: Int, value: String? = null, accent: Color = colors.dust, first: Boolean = false) = SheetRow(
+            icon = icon,
+            title = stringResource(title),
+            subtitle = stringResource(about),
+            subtitleLines = WHOLE,
+            value = value,
+            accent = accent,
+            onClick = { onSection(to) },
+            focusRequester = focusFor(Overlay.SettingsPage(to)) ?: if (first) focusFor(null) else null,
+        )
+        page(SettingsSection.Home, SettingsGlyphs.Home, R.string.sheets_group_home, R.string.sheets_section_home_about, first = true)
+        KidsSettingsRow(focusFor(Overlay.Kids))
+        page(SettingsSection.Look, LoungeIcons.Theme, R.string.sheets_section_look, R.string.sheets_section_look_about)
+        page(SettingsSection.Remote, LoungeIcons.Controller, R.string.sheets_section_remote, R.string.sheets_section_remote_about)
+        SheetRow(
+            icon = SettingsGlyphs.Plugin,
+            title = stringResource(R.string.sheets_plugins_title),
+            subtitle = stringResource(R.string.sheets_plugins_subtitle),
+            subtitleLines = WHOLE,
+            value = if (enabledPlugins == 0) stringResource(R.string.sheets_plugins_none_on) else pluralStringResource(R.plurals.sheets_plugins_on, enabledPlugins, enabledPlugins),
+            onClick = onPlugins,
+            focusRequester = focusFor(Overlay.Plugins),
+        )
+        val notificationsAllowed = access.isOn(Access.NowPlaying)
+        SheetRow(
+            icon = LoungeIcons.Bell,
+            title = stringResource(DesignR.string.common_notifications),
+            subtitle = stringResource(R.string.sheets_notifications_subtitle),
+            subtitleLines = WHOLE,
+            value = if (!notificationsAllowed) stringResource(R.string.sheets_not_allowed) else if (notificationsOn) on else off,
+            accent = if (notificationsAllowed && notificationsOn) colors.signal else colors.dust,
+            onClick = onNotifications,
+            focusRequester = focusFor(Overlay.NotificationSettings),
+        )
+        SheetRow(
+            icon = LoungeIcons.Phone,
+            title = stringResource(DesignR.string.common_phone_companion),
+            subtitle = stringResource(R.string.sheets_companion_row_subtitle),
+            subtitleLines = WHOLE,
+            value = if (companionOn) on else off,
+            accent = if (companionOn) colors.signal else colors.dust,
+            onClick = onCompanion,
+            focusRequester = focusFor(Overlay.Companion),
+        )
+        AskSettingsRow(focusFor(Overlay.AskAi))
+        page(SettingsSection.Access, LoungeIcons.Show, R.string.sheets_group_access, R.string.sheets_section_access_about)
+        page(SettingsSection.ThisTv, LoungeIcons.Tv, R.string.sheets_group_this_tv, R.string.sheets_section_this_tv_about)
+        page(
+            SettingsSection.Lounge,
+            SettingsGlyphs.Sofa,
+            R.string.sheets_section_lounge,
+            R.string.sheets_section_lounge_about,
+            // A new version waiting is said here, so it is seen without opening the page.
+            value = updateStatus.shown().takeIf { updateStatus.text == R.string.updates_word_available || updateStatus.text == R.string.updates_word_ready || updateStatus.text == R.string.updates_word_problem },
+            accent = if (updateStatus.text == R.string.updates_word_problem) colors.ember else colors.houselight,
+        )
+        WhatsNewSettingsRow(focusFor(Overlay.WhatsNew()))
+    }
+}
+
+/** The rows of the Home screen page. */
+@Composable
+private fun HomeScreenPage(
+    focusFor: (Overlay?) -> FocusRequester?,
+    save: (suspend Prefs.() -> Unit) -> Unit,
+    ui: Prefs.UiPrefs,
+    rowsSummary: String,
+    onRows: () -> Unit,
+    groupsSummary: String,
+    onGroups: () -> Unit,
+    enabledChannels: Int,
+    onChannels: () -> Unit,
+    recentApps: Int,
+    onSetRecentApps: (Int) -> Unit,
+    hasTvControls: Boolean,
+    appsOnly: Boolean?,
+    onSetAppsOnly: (Boolean) -> Unit,
+    showMobileApps: Boolean,
+    onSetShowMobileApps: (Boolean) -> Unit,
+    onStartWith: () -> Unit,
+) {
+    val colors = LoungeTheme.colors
+    val sounds0 = LoungeTheme.sounds
+    val on = stringResource(DesignR.string.common_on)
+    val off = stringResource(DesignR.string.common_off)
+    SheetRow(
+        icon = LoungeIcons.Rows,
+        title = stringResource(R.string.sheets_rows_title),
+        subtitle = stringResource(R.string.sheets_rows_subtitle),
+        value = rowsSummary,
+        onClick = onRows,
+        focusRequester = focusFor(Overlay.Rows) ?: focusFor(null),
+    )
+    SheetRow(
+        icon = LoungeIcons.Apps,
+        title = stringResource(R.string.groups_title),
+        subtitle = stringResource(R.string.sheets_groups_subtitle),
+        value = groupsSummary,
+        onClick = onGroups,
+        focusRequester = focusFor(Overlay.AppGroups()),
+    )
+    SheetRow(
+        icon = LoungeIcons.Guide,
+        title = stringResource(R.string.sheets_channels_title),
+        subtitle = stringResource(R.string.sheets_channels_subtitle),
+        value = if (enabledChannels == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, enabledChannels, enabledChannels),
+        onClick = onChannels,
+        focusRequester = focusFor(Overlay.Channels),
+    )
+    val steps = listOf(0, 5, 10, 15)
+    val at = steps.indexOf(recentApps).let { if (it < 0) 1 else it }
+    SheetRow(
+        icon = LoungeIcons.Apps,
+        title = stringResource(R.string.sheets_your_apps_title),
+        subtitle = stringResource(R.string.sheets_your_apps_subtitle),
+        value = if (recentApps == 0) stringResource(R.string.sheets_your_apps_pinned_only) else pluralStringResource(R.plurals.sheets_your_apps_recent, recentApps, recentApps),
+        onClick = { sounds0?.tick(); onSetRecentApps(steps[(at + 1) % steps.size]) },
+        onCycle = { by -> sounds0?.tick(); onSetRecentApps(steps[(at + by).mod(steps.size)]) },
+    )
+    SheetRow(
+        icon = LoungeIcons.Frame,
+        title = stringResource(R.string.sheets_stage_title),
+        subtitle = stringResource(R.string.sheets_stage_subtitle),
+        subtitleLines = WHOLE,
+        value = if (ui.showStage) on else off,
+        accent = if (ui.showStage) colors.signal else colors.dust,
+        onClick = { save { setShowStage(!ui.showStage) } },
+        onCycle = { save { setShowStage(!ui.showStage) } },
+    )
+    if (hasTvControls) {
+        SheetRow(
+            icon = LoungeIcons.Tv,
+            title = stringResource(DesignR.string.common_tv_controls),
+            subtitle = stringResource(R.string.sheets_tv_controls_subtitle),
+            subtitleLines = WHOLE,
+            value = if (ui.showTvControls) on else off,
+            accent = if (ui.showTvControls) colors.signal else colors.dust,
+            onClick = { save { setShowTvControls(!ui.showTvControls) } },
+            onCycle = { save { setShowTvControls(!ui.showTvControls) } },
+        )
+    }
+    SheetRow(
+        icon = LoungeIcons.Apps,
+        title = stringResource(R.string.sheets_apps_only_title),
+        subtitle = stringResource(R.string.sheets_apps_only_subtitle),
+        // Nothing is said, and a press does nothing, until the core has answered.
+        value = appsOnly?.let { if (it) on else off }.orEmpty(),
+        accent = if (appsOnly == true) colors.signal else colors.dust,
+        onClick = { appsOnly?.let { sounds0?.tick(); onSetAppsOnly(!it) } },
+        onCycle = { appsOnly?.let { sounds0?.tick(); onSetAppsOnly(!it) } },
+    )
+    SheetRow(
+        icon = SettingsGlyphs.PhoneApps,
+        title = stringResource(R.string.sheets_phone_apps_title),
+        subtitle = stringResource(R.string.sheets_phone_apps_subtitle),
+        value = if (showMobileApps) on else off,
+        accent = if (showMobileApps) colors.signal else colors.dust,
+        onClick = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
+        onCycle = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
+    )
+    SheetRow(
+        icon = LoungeIcons.Power,
+        title = stringResource(R.string.sheets_start_title),
+        subtitle = stringResource(R.string.sheets_start_subtitle),
+        subtitleLines = WHOLE,
+        value = ui.startTitle?.takeIf { ui.startAction != null } ?: stringResource(R.string.sheets_start_home),
+        onClick = onStartWith,
+        focusRequester = focusFor(Overlay.StartWith),
+    )
+}
+
+/** The rows of the Look page. */
+@Composable
+private fun LookPage(
+    focusFor: (Overlay?) -> FocusRequester?,
+    save: (suspend Prefs.() -> Unit) -> Unit,
+    ui: Prefs.UiPrefs,
+    theme: Prefs.Theme,
+    onSetTheme: (Prefs.Theme) -> Unit,
+    backdrop: String,
+    backdrops: List<ShaderStyle>,
+    liveBackdrops: Boolean,
+    onSetBackdrop: (String) -> Unit,
+    screensaver: () -> TvScreensaver,
+    onAmbient: () -> Unit,
+    lite: Boolean?,
+    onSetLite: (Boolean?) -> Unit,
+    reducedMotion: Boolean?,
+    onSetReducedMotion: (Boolean?) -> Unit,
+) {
     val colors = LoungeTheme.colors
     val sounds0 = LoungeTheme.sounds
     val liteNow = !LoungeTheme.visuals.shaderWallpaper
-    var showDiagnostics by remember { mutableStateOf(false) }
-    var diag by remember { mutableStateOf<Diagnostics?>(null) }
-    LaunchedEffect(showDiagnostics) {
-        diag = if (showDiagnostics) withContext(Dispatchers.IO) { diagnostics() } else null
-    }
-    val access = rememberAccessAsker(onRequestPermission, say, onPowerSetup)
     val resources = LocalResources.current
     val on = stringResource(DesignR.string.common_on)
     val off = stringResource(DesignR.string.common_off)
     var saver by remember { mutableStateOf(screensaver()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { saver = screensaver() }
-    // Rows that hand over to the TV's own settings, on a TV with a screen for them.
+    SheetRow(
+        icon = LoungeIcons.Theme,
+        title = stringResource(R.string.sheets_theme_title),
+        subtitle = stringResource(R.string.sheets_theme_subtitle),
+        subtitleLines = WHOLE,
+        value = stringResource(theme.title),
+        onClick = { sounds0?.tick(); onSetTheme(theme.step(1)) },
+        onCycle = { by -> sounds0?.tick(); onSetTheme(theme.step(by)) },
+        focusRequester = focusFor(null),
+    )
+    val scenes = listOf(Triple(Prefs.STILL_BACKDROP, stringResource(R.string.sheets_background_still), stringResource(R.string.sheets_background_still_about))) +
+        backdrops.map { Triple(it.id, it.nameIn(resources), it.aboutIn(resources)) }
+    val sceneAt = scenes.indexOfFirst { it.first == backdrop }.coerceAtLeast(0)
+    SheetRow(
+        icon = SettingsGlyphs.Scene,
+        title = stringResource(R.string.sheets_background_title),
+        value = scenes[sceneAt].second,
+        subtitle = if (!liveBackdrops && sceneAt > 0) stringResource(R.string.sheets_background_still_for_now) else scenes[sceneAt].third,
+        onClick = { sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + 1).mod(scenes.size)].first) },
+        onCycle = { by -> sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + by).mod(scenes.size)].first) },
+    )
+    val textSizes = Prefs.TextSize.entries
+    SheetRow(
+        icon = LoungeIcons.Text,
+        title = stringResource(R.string.sheets_text_size_title),
+        subtitle = stringResource(R.string.sheets_text_size_subtitle),
+        subtitleLines = WHOLE,
+        value = stringResource(
+            when (ui.textSize) {
+                Prefs.TextSize.Normal -> R.string.sheets_size_normal
+                Prefs.TextSize.Large -> R.string.sheets_size_large
+                Prefs.TextSize.Largest -> R.string.sheets_size_largest
+            },
+        ),
+        onClick = { save { setTextSize(textSizes[(ui.textSize.ordinal + 1).mod(textSizes.size)]) } },
+        onCycle = { by -> save { setTextSize(textSizes[(ui.textSize.ordinal + by).mod(textSizes.size)]) } },
+    )
+    SheetRow(
+        icon = LoungeIcons.Size,
+        title = stringResource(R.string.sheets_tile_size_title),
+        subtitle = stringResource(R.string.sheets_tile_size_subtitle),
+        subtitleLines = WHOLE,
+        value = stringResource(if (ui.largeTiles) R.string.sheets_size_large else R.string.sheets_size_normal),
+        onClick = { save { setLargeTiles(!ui.largeTiles) } },
+        onCycle = { save { setLargeTiles(!ui.largeTiles) } },
+    )
+    SheetRow(
+        icon = SettingsGlyphs.Clock,
+        title = stringResource(R.string.sheets_clock_title),
+        subtitle = stringResource(R.string.sheets_clock_subtitle),
+        subtitleLines = WHOLE,
+        value = if (ui.showClock) on else off,
+        accent = if (ui.showClock) colors.signal else colors.dust,
+        onClick = { save { setShowClock(!ui.showClock) } },
+        onCycle = { save { setShowClock(!ui.showClock) } },
+    )
+    SheetRow(
+        icon = SettingsGlyphs.Sofa,
+        title = stringResource(R.string.sheets_holiday_title),
+        subtitle = stringResource(if (ui.holidayMarks) R.string.sheets_holiday_subtitle else R.string.sheets_holiday_off_subtitle),
+        subtitleLines = WHOLE,
+        value = if (ui.holidayMarks) on else off,
+        accent = if (ui.holidayMarks) colors.signal else colors.dust,
+        onClick = { save { setHolidayMarks(!ui.holidayMarks) } },
+        onCycle = { save { setHolidayMarks(!ui.holidayMarks) } },
+    )
+    SheetRow(
+        icon = LoungeIcons.Frame,
+        title = stringResource(DesignR.string.common_screensaver),
+        subtitle = stringResource(R.string.sheets_screensaver_subtitle),
+        subtitleLines = WHOLE,
+        value = saver.words(),
+        accent = if (saver == TvScreensaver.Lounge) colors.signal else colors.dust,
+        onClick = onAmbient,
+        focusRequester = focusFor(Overlay.Ambient),
+    )
+    SheetRow(
+        icon = SettingsGlyphs.Gauge,
+        title = stringResource(R.string.sheets_lite_title),
+        subtitle = stringResource(
+            when (lite) {
+                null -> if (liteNow) R.string.sheets_lite_auto_on else R.string.sheets_lite_auto_off
+                true -> R.string.sheets_lite_on
+                false -> R.string.sheets_lite_off
+            },
+        ),
+        subtitleLines = WHOLE,
+        value = when (lite) { null -> stringResource(R.string.sheets_automatic); true -> on; false -> off },
+        onClick = { sounds0?.tick(); onSetLite(lite.stepTri(1)) },
+        onCycle = { by -> sounds0?.tick(); onSetLite(lite.stepTri(by)) },
+    )
+    SheetRow(
+        icon = LoungeIcons.Move,
+        title = stringResource(R.string.sheets_reduce_motion_title),
+        subtitle = stringResource(R.string.sheets_reduce_motion_subtitle),
+        subtitleLines = WHOLE,
+        value = when (reducedMotion) { null -> stringResource(R.string.sheets_follow_system); true -> on; false -> off },
+        onClick = { sounds0?.tick(); onSetReducedMotion(reducedMotion.stepTri(1)) },
+        onCycle = { by -> sounds0?.tick(); onSetReducedMotion(reducedMotion.stepTri(by)) },
+    )
+}
+
+/** The rows of the Remote and sounds page. */
+@Composable
+private fun RemotePage(
+    focusFor: (Overlay?) -> FocusRequester?,
+    save: (suspend Prefs.() -> Unit) -> Unit,
+    ui: Prefs.UiPrefs,
+    sounds: Boolean,
+    onSetSounds: (Boolean) -> Unit,
+    say: (String) -> Unit,
+) {
+    val colors = LoungeTheme.colors
+    val sounds0 = LoungeTheme.sounds
+    val resources = LocalResources.current
+    val on = stringResource(DesignR.string.common_on)
+    val off = stringResource(DesignR.string.common_off)
     val context = LocalContext.current
-    val tvSettings = remember { tvSettingsIntent(context) }
-    val networkSettings = remember { networkSettingsIntent(context) }
-    val soundSettings = remember { soundSettingsIntent(context) }
     var accessories by remember { mutableStateOf(accessoryScreen(context)) }
     // What each paired device says of its battery, read again on coming back and once Nearby devices is allowed.
     var batteriesRead by remember { mutableIntStateOf(0) }
@@ -572,450 +1001,201 @@ fun QuickSettingsSheet(
         val screen = now?.open.takeIf { granted }
         if (screen != null) runCatching { context.startActivity(screen) } else findInTvSettings(now?.settings)
     }
-    // Back from one of its pages puts focus on the row that opened it.
-    val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
-        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient,
-        Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
-    )
-    // Any release's notes lead back to the one row for What's new.
-    val returnTo = (if (cameFrom is Overlay.WhatsNew) Overlay.WhatsNew() else cameFrom)?.takeIf { it in pages }
-    fun focusFor(page: Overlay?) = firstFocus.takeIf { page == returnTo }
-    fun save(change: suspend Prefs.() -> Unit) {
-        sounds0?.tick()
-        accessoryScope.launch { prefs.change() }
-    }
-
-    if (section == null) {
-        SheetHeading(stringResource(DesignR.string.common_settings))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            @Composable
-            fun page(to: SettingsSection, icon: ImageVector, title: Int, about: Int, value: String? = null, accent: Color = colors.dust, first: Boolean = false) = SheetRow(
-                icon = icon,
-                title = stringResource(title),
-                subtitle = stringResource(about),
-                subtitleLines = WHOLE,
-                value = value,
-                accent = accent,
-                onClick = { onSection(to) },
-                focusRequester = focusFor(Overlay.SettingsPage(to)) ?: if (first) focusFor(null) else null,
-            )
-            page(SettingsSection.Home, SettingsGlyphs.Home, R.string.sheets_group_home, R.string.sheets_section_home_about, first = true)
-            KidsSettingsRow(focusFor(Overlay.Kids))
-            page(SettingsSection.Look, LoungeIcons.Theme, R.string.sheets_section_look, R.string.sheets_section_look_about)
-            page(SettingsSection.Remote, LoungeIcons.Controller, R.string.sheets_section_remote, R.string.sheets_section_remote_about)
-            SheetRow(
-                icon = SettingsGlyphs.Plugin,
-                title = stringResource(R.string.sheets_plugins_title),
-                subtitle = stringResource(R.string.sheets_plugins_subtitle),
-                subtitleLines = WHOLE,
-                value = if (enabledPlugins == 0) stringResource(R.string.sheets_plugins_none_on) else pluralStringResource(R.plurals.sheets_plugins_on, enabledPlugins, enabledPlugins),
-                onClick = onPlugins,
-                focusRequester = focusFor(Overlay.Plugins),
-            )
-            val notificationsAllowed = access.isOn(Access.NowPlaying)
-            SheetRow(
-                icon = LoungeIcons.Bell,
-                title = stringResource(DesignR.string.common_notifications),
-                subtitle = stringResource(R.string.sheets_notifications_subtitle),
-                subtitleLines = WHOLE,
-                value = if (!notificationsAllowed) stringResource(R.string.sheets_not_allowed) else if (notificationsOn) on else off,
-                accent = if (notificationsAllowed && notificationsOn) colors.signal else colors.dust,
-                onClick = onNotifications,
-                focusRequester = focusFor(Overlay.NotificationSettings),
-            )
-            SheetRow(
-                icon = LoungeIcons.Phone,
-                title = stringResource(DesignR.string.common_phone_companion),
-                subtitle = stringResource(R.string.sheets_companion_row_subtitle),
-                subtitleLines = WHOLE,
-                value = if (companionOn) on else off,
-                accent = if (companionOn) colors.signal else colors.dust,
-                onClick = onCompanion,
-                focusRequester = focusFor(Overlay.Companion),
-            )
-            AskSettingsRow(focusFor(Overlay.AskAi))
-            page(SettingsSection.Access, LoungeIcons.Show, R.string.sheets_group_access, R.string.sheets_section_access_about)
-            page(SettingsSection.ThisTv, LoungeIcons.Tv, R.string.sheets_group_this_tv, R.string.sheets_section_this_tv_about)
-            page(
-                SettingsSection.Lounge,
-                SettingsGlyphs.Sofa,
-                R.string.sheets_section_lounge,
-                R.string.sheets_section_lounge_about,
-                // A new version waiting is said here, so it is seen without opening the page.
-                value = updateStatus.shown().takeIf { updateStatus.text == R.string.updates_word_available || updateStatus.text == R.string.updates_word_ready || updateStatus.text == R.string.updates_word_problem },
-                accent = if (updateStatus.text == R.string.updates_word_problem) colors.ember else colors.houselight,
-            )
-            WhatsNewSettingsRow(focusFor(Overlay.WhatsNew()))
-        }
-        return
-    }
-
-    SheetHeading(
-        stringResource(
-            when (section) {
-                SettingsSection.Home -> R.string.sheets_group_home
-                SettingsSection.Look -> R.string.sheets_section_look
-                SettingsSection.Remote -> R.string.sheets_section_remote
-                SettingsSection.Access -> R.string.sheets_group_access
-                SettingsSection.ThisTv -> R.string.sheets_group_this_tv
-                SettingsSection.Lounge -> R.string.sheets_section_lounge
+    val holdTimes = Prefs.HoldTime.entries
+    SheetRow(
+        icon = SettingsGlyphs.Clock,
+        title = stringResource(R.string.sheets_hold_time_title),
+        subtitle = stringResource(R.string.sheets_hold_time_subtitle),
+        subtitleLines = WHOLE,
+        value = stringResource(
+            when (ui.holdTime) {
+                Prefs.HoldTime.Short -> R.string.sheets_hold_time_short
+                Prefs.HoldTime.Normal -> R.string.sheets_hold_time_normal
+                Prefs.HoldTime.Long -> R.string.sheets_hold_time_long
             },
         ),
+        onClick = { save { setHoldTime(holdTimes[(ui.holdTime.ordinal + 1).mod(holdTimes.size)]) } },
+        onCycle = { by -> save { setHoldTime(holdTimes[(ui.holdTime.ordinal + by).mod(holdTimes.size)]) } },
+        focusRequester = focusFor(null),
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when (section) {
-            SettingsSection.Home -> {
-                SheetRow(
-                    icon = LoungeIcons.Rows,
-                    title = stringResource(R.string.sheets_rows_title),
-                    subtitle = stringResource(R.string.sheets_rows_subtitle),
-                    value = rowsSummary,
-                    onClick = onRows,
-                    focusRequester = focusFor(Overlay.Rows) ?: focusFor(null),
-                )
-                SheetRow(
-                    icon = LoungeIcons.Apps,
-                    title = stringResource(R.string.groups_title),
-                    subtitle = stringResource(R.string.sheets_groups_subtitle),
-                    value = groupsSummary,
-                    onClick = onGroups,
-                    focusRequester = focusFor(Overlay.AppGroups()),
-                )
-                SheetRow(
-                    icon = LoungeIcons.Guide,
-                    title = stringResource(R.string.sheets_channels_title),
-                    subtitle = stringResource(R.string.sheets_channels_subtitle),
-                    value = if (enabledChannels == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, enabledChannels, enabledChannels),
-                    onClick = onChannels,
-                    focusRequester = focusFor(Overlay.Channels),
-                )
-                val steps = listOf(0, 5, 10, 15)
-                val at = steps.indexOf(recentApps).let { if (it < 0) 1 else it }
-                SheetRow(
-                    icon = LoungeIcons.Apps,
-                    title = stringResource(R.string.sheets_your_apps_title),
-                    subtitle = stringResource(R.string.sheets_your_apps_subtitle),
-                    value = if (recentApps == 0) stringResource(R.string.sheets_your_apps_pinned_only) else pluralStringResource(R.plurals.sheets_your_apps_recent, recentApps, recentApps),
-                    onClick = { sounds0?.tick(); onSetRecentApps(steps[(at + 1) % steps.size]) },
-                    onCycle = { by -> sounds0?.tick(); onSetRecentApps(steps[(at + by).mod(steps.size)]) },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Frame,
-                    title = stringResource(R.string.sheets_stage_title),
-                    subtitle = stringResource(R.string.sheets_stage_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (ui.showStage) on else off,
-                    accent = if (ui.showStage) colors.signal else colors.dust,
-                    onClick = { save { setShowStage(!ui.showStage) } },
-                    onCycle = { save { setShowStage(!ui.showStage) } },
-                )
-                if (hasTvControls) {
-                    SheetRow(
-                        icon = LoungeIcons.Tv,
-                        title = stringResource(DesignR.string.common_tv_controls),
-                        subtitle = stringResource(R.string.sheets_tv_controls_subtitle),
-                        subtitleLines = WHOLE,
-                        value = if (ui.showTvControls) on else off,
-                        accent = if (ui.showTvControls) colors.signal else colors.dust,
-                        onClick = { save { setShowTvControls(!ui.showTvControls) } },
-                        onCycle = { save { setShowTvControls(!ui.showTvControls) } },
-                    )
-                }
-                SheetRow(
-                    icon = LoungeIcons.Apps,
-                    title = stringResource(R.string.sheets_apps_only_title),
-                    subtitle = stringResource(R.string.sheets_apps_only_subtitle),
-                    // Nothing is said, and a press does nothing, until the core has answered.
-                    value = appsOnly?.let { if (it) on else off }.orEmpty(),
-                    accent = if (appsOnly == true) colors.signal else colors.dust,
-                    onClick = { appsOnly?.let { sounds0?.tick(); onSetAppsOnly(!it) } },
-                    onCycle = { appsOnly?.let { sounds0?.tick(); onSetAppsOnly(!it) } },
-                )
-                SheetRow(
-                    icon = SettingsGlyphs.PhoneApps,
-                    title = stringResource(R.string.sheets_phone_apps_title),
-                    subtitle = stringResource(R.string.sheets_phone_apps_subtitle),
-                    value = if (showMobileApps) on else off,
-                    accent = if (showMobileApps) colors.signal else colors.dust,
-                    onClick = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
-                    onCycle = { sounds0?.tick(); onSetShowMobileApps(!showMobileApps) },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Power,
-                    title = stringResource(R.string.sheets_start_title),
-                    subtitle = stringResource(R.string.sheets_start_subtitle),
-                    subtitleLines = WHOLE,
-                    value = ui.startTitle?.takeIf { ui.startAction != null } ?: stringResource(R.string.sheets_start_home),
-                    onClick = onStartWith,
-                    focusRequester = focusFor(Overlay.StartWith),
-                )
-            }
-            SettingsSection.Look -> {
-                SheetRow(
-                    icon = LoungeIcons.Theme,
-                    title = stringResource(R.string.sheets_theme_title),
-                    subtitle = stringResource(R.string.sheets_theme_subtitle),
-                    subtitleLines = WHOLE,
-                    value = stringResource(theme.title),
-                    onClick = { sounds0?.tick(); onSetTheme(theme.step(1)) },
-                    onCycle = { by -> sounds0?.tick(); onSetTheme(theme.step(by)) },
-                    focusRequester = focusFor(null),
-                )
-                val scenes = listOf(Triple(Prefs.STILL_BACKDROP, stringResource(R.string.sheets_background_still), stringResource(R.string.sheets_background_still_about))) +
-                    backdrops.map { Triple(it.id, it.nameIn(resources), it.aboutIn(resources)) }
-                val sceneAt = scenes.indexOfFirst { it.first == backdrop }.coerceAtLeast(0)
-                SheetRow(
-                    icon = SettingsGlyphs.Scene,
-                    title = stringResource(R.string.sheets_background_title),
-                    value = scenes[sceneAt].second,
-                    subtitle = if (!liveBackdrops && sceneAt > 0) stringResource(R.string.sheets_background_still_for_now) else scenes[sceneAt].third,
-                    onClick = { sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + 1).mod(scenes.size)].first) },
-                    onCycle = { by -> sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + by).mod(scenes.size)].first) },
-                )
-                val textSizes = Prefs.TextSize.entries
-                SheetRow(
-                    icon = LoungeIcons.Text,
-                    title = stringResource(R.string.sheets_text_size_title),
-                    subtitle = stringResource(R.string.sheets_text_size_subtitle),
-                    subtitleLines = WHOLE,
-                    value = stringResource(
-                        when (ui.textSize) {
-                            Prefs.TextSize.Normal -> R.string.sheets_size_normal
-                            Prefs.TextSize.Large -> R.string.sheets_size_large
-                            Prefs.TextSize.Largest -> R.string.sheets_size_largest
-                        },
-                    ),
-                    onClick = { save { setTextSize(textSizes[(ui.textSize.ordinal + 1).mod(textSizes.size)]) } },
-                    onCycle = { by -> save { setTextSize(textSizes[(ui.textSize.ordinal + by).mod(textSizes.size)]) } },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Size,
-                    title = stringResource(R.string.sheets_tile_size_title),
-                    subtitle = stringResource(R.string.sheets_tile_size_subtitle),
-                    subtitleLines = WHOLE,
-                    value = stringResource(if (ui.largeTiles) R.string.sheets_size_large else R.string.sheets_size_normal),
-                    onClick = { save { setLargeTiles(!ui.largeTiles) } },
-                    onCycle = { save { setLargeTiles(!ui.largeTiles) } },
-                )
-                SheetRow(
-                    icon = SettingsGlyphs.Clock,
-                    title = stringResource(R.string.sheets_clock_title),
-                    subtitle = stringResource(R.string.sheets_clock_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (ui.showClock) on else off,
-                    accent = if (ui.showClock) colors.signal else colors.dust,
-                    onClick = { save { setShowClock(!ui.showClock) } },
-                    onCycle = { save { setShowClock(!ui.showClock) } },
-                )
-                SheetRow(
-                    icon = SettingsGlyphs.Sofa,
-                    title = stringResource(R.string.sheets_holiday_title),
-                    subtitle = stringResource(if (ui.holidayMarks) R.string.sheets_holiday_subtitle else R.string.sheets_holiday_off_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (ui.holidayMarks) on else off,
-                    accent = if (ui.holidayMarks) colors.signal else colors.dust,
-                    onClick = { save { setHolidayMarks(!ui.holidayMarks) } },
-                    onCycle = { save { setHolidayMarks(!ui.holidayMarks) } },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Frame,
-                    title = stringResource(DesignR.string.common_screensaver),
-                    subtitle = stringResource(R.string.sheets_screensaver_subtitle),
-                    subtitleLines = WHOLE,
-                    value = saver.words(),
-                    accent = if (saver == TvScreensaver.Lounge) colors.signal else colors.dust,
-                    onClick = onAmbient,
-                    focusRequester = focusFor(Overlay.Ambient),
-                )
-                SheetRow(
-                    icon = SettingsGlyphs.Gauge,
-                    title = stringResource(R.string.sheets_lite_title),
-                    subtitle = stringResource(
-                        when (lite) {
-                            null -> if (liteNow) R.string.sheets_lite_auto_on else R.string.sheets_lite_auto_off
-                            true -> R.string.sheets_lite_on
-                            false -> R.string.sheets_lite_off
-                        },
-                    ),
-                    subtitleLines = WHOLE,
-                    value = when (lite) { null -> stringResource(R.string.sheets_automatic); true -> on; false -> off },
-                    onClick = { sounds0?.tick(); onSetLite(lite.stepTri(1)) },
-                    onCycle = { by -> sounds0?.tick(); onSetLite(lite.stepTri(by)) },
-                )
-                SheetRow(
-                    icon = LoungeIcons.Move,
-                    title = stringResource(R.string.sheets_reduce_motion_title),
-                    subtitle = stringResource(R.string.sheets_reduce_motion_subtitle),
-                    subtitleLines = WHOLE,
-                    value = when (reducedMotion) { null -> stringResource(R.string.sheets_follow_system); true -> on; false -> off },
-                    onClick = { sounds0?.tick(); onSetReducedMotion(reducedMotion.stepTri(1)) },
-                    onCycle = { by -> sounds0?.tick(); onSetReducedMotion(reducedMotion.stepTri(by)) },
-                )
-            }
-            SettingsSection.Remote -> {
-                val holdTimes = Prefs.HoldTime.entries
-                SheetRow(
-                    icon = SettingsGlyphs.Clock,
-                    title = stringResource(R.string.sheets_hold_time_title),
-                    subtitle = stringResource(R.string.sheets_hold_time_subtitle),
-                    subtitleLines = WHOLE,
-                    value = stringResource(
-                        when (ui.holdTime) {
-                            Prefs.HoldTime.Short -> R.string.sheets_hold_time_short
-                            Prefs.HoldTime.Normal -> R.string.sheets_hold_time_normal
-                            Prefs.HoldTime.Long -> R.string.sheets_hold_time_long
-                        },
-                    ),
-                    onClick = { save { setHoldTime(holdTimes[(ui.holdTime.ordinal + 1).mod(holdTimes.size)]) } },
-                    onCycle = { by -> save { setHoldTime(holdTimes[(ui.holdTime.ordinal + by).mod(holdTimes.size)]) } },
-                    focusRequester = focusFor(null),
-                )
-                SheetRow(
-                    icon = LoungeIcons.Info,
-                    title = stringResource(R.string.sheets_hold_hint_title),
-                    subtitle = stringResource(R.string.sheets_hold_hint_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (ui.holdHints) on else off,
-                    accent = if (ui.holdHints) colors.signal else colors.dust,
-                    onClick = { save { setHoldHints(!ui.holdHints) } },
-                    onCycle = { save { setHoldHints(!ui.holdHints) } },
-                )
-                RemoteButtonsRow(ui.remoteButtons.size, focusFor(Overlay.RemoteButtons))
-                accessories?.let { screen ->
-                    SheetRow(
-                        icon = LoungeIcons.Bluetooth,
-                        title = stringResource(R.string.sheets_accessories_title),
-                        subtitle = stringResource(if (screen.open == null && screen.locked != null) R.string.sheets_accessories_subtitle_ask else R.string.sheets_accessories_subtitle),
-                        lines = if (batteries.isEmpty()) {
-                            null
-                        } else {
-                            {
-                                batteries.forEach { battery ->
-                                    Text(
-                                        stringResource(R.string.sheets_accessories_battery, battery.name, stringResource(R.string.updates_percent, battery.percent)),
-                                        style = LoungeTheme.typography.caption,
-                                        color = if (battery.low) colors.ember else colors.dust,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        },
-                        onClick = {
-                            when {
-                                screen.open != null -> runCatching { context.startActivity(screen.open) }
-                                screen.locked != null -> askNearby.launch(NEARBY_DEVICES)
-                                else -> findInTvSettings(screen.settings)
-                            }
-                        },
-                    )
-                }
-                SheetRow(
-                    icon = LoungeIcons.Volume,
-                    title = stringResource(R.string.sheets_sounds_title),
-                    subtitle = stringResource(R.string.sheets_sounds_subtitle),
-                    subtitleLines = WHOLE,
-                    value = if (sounds) on else off,
-                    accent = if (sounds) colors.signal else colors.dust,
-                    onClick = { sounds0?.tick(); onSetSounds(!sounds) },
-                    onCycle = { sounds0?.tick(); onSetSounds(!sounds) },
-                )
-            }
-            SettingsSection.Access -> {
-                Access.entries.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }
-                HoldRows(
-                    isDefaultHome = isDefaultHome,
-                    powerStatus = powerStatus,
-                    onRecheckHome = onRecheckHome,
-                    onPowerSetup = onPowerSetup,
-                    say = say,
-                    homeFocus = focusFor(Overlay.HomeRole),
-                    buttonsFocus = focusFor(Overlay.RemoteButtons),
-                    powerFocus = focusFor(Overlay.PowerSetup),
-                )
-            }
-            SettingsSection.ThisTv -> {
-                SheetRow(
-                    icon = SettingsGlyphs.Language,
-                    title = stringResource(R.string.sheets_language_title),
-                    subtitle = stringResource(R.string.sheets_language_subtitle),
-                    subtitleLines = WHOLE,
-                    value = Language.shipped.firstOrNull { it.tag == language }?.name ?: stringResource(R.string.sheets_language_same_as_tv),
-                    onClick = onLanguage,
-                    focusRequester = focusFor(Overlay.Language) ?: focusFor(null),
-                )
-                networkSettings?.let { screen -> NetworkSettingsRow(screen) }
-                soundSettings?.let { screen ->
-                    SheetRow(
-                        icon = LoungeIcons.Soundbar,
-                        title = stringResource(R.string.sheets_sound_title),
-                        subtitle = stringResource(R.string.sheets_sound_subtitle),
-                        value = soundOutput()?.label(resources),
-                        onClick = { runCatching { context.startActivity(screen) } },
-                    )
-                }
-                tvSettings?.let { screen ->
-                    SheetRow(
-                        icon = SettingsGlyphs.Cog,
-                        title = stringResource(R.string.sheets_tv_settings_title),
-                        subtitle = stringResource(R.string.sheets_tv_settings_subtitle),
-                        onClick = { runCatching { context.startActivity(screen) } },
-                    )
-                }
-                RestartTvRow()
-            }
-            SettingsSection.Lounge -> {
-                SheetRow(
-                    icon = SettingsGlyphs.Download,
-                    title = stringResource(R.string.sheets_updates_title),
-                    subtitle = stringResource(R.string.sheets_updates_subtitle),
-                    subtitleLines = WHOLE,
-                    value = updateStatus.shown(),
-                    accent = when (updateStatus.text) {
-                        R.string.updates_word_up_to_date -> colors.signal
-                        R.string.updates_word_problem -> colors.ember
-                        R.string.updates_word_available, R.string.updates_word_ready -> colors.houselight
-                        else -> colors.dust
-                    },
-                    onClick = onUpdates,
-                    focusRequester = focusFor(Overlay.Updates) ?: focusFor(null),
-                )
-                SheetRow(icon = SettingsGlyphs.Sofa, title = stringResource(R.string.sheets_about_title), subtitle = stringResource(R.string.sheets_about_subtitle), onClick = onAbout, focusRequester = focusFor(Overlay.About))
-                SheetRow(icon = SettingsGlyphs.Heart, title = stringResource(R.string.sheets_support_title), subtitle = stringResource(R.string.sheets_support_subtitle), onClick = onDonate, focusRequester = focusFor(Overlay.Donate))
-                SheetRow(
-                    icon = LoungeIcons.Refresh,
-                    title = stringResource(R.string.sheets_setup_again),
-                    subtitle = stringResource(R.string.sheets_setup_again_subtitle),
-                    subtitleLines = WHOLE,
-                    onClick = onSetupAgain,
-                    focusRequester = focusFor(Overlay.Onboarding),
-                )
-                SheetRow(
-                    icon = LoungeIcons.Info,
-                    title = stringResource(R.string.sheets_diagnostics_title),
-                    subtitle = stringResource(R.string.sheets_diagnostics_subtitle),
-                    value = stringResource(if (showDiagnostics) DesignR.string.common_hide else DesignR.string.common_show),
-                    onClick = { showDiagnostics = !showDiagnostics },
-                )
-                if (showDiagnostics) {
-                    diag?.let { d ->
-                        Column(Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            DiagLine(stringResource(R.string.sheets_diagnostics_items), d.items.toString())
-                            DiagLine(stringResource(R.string.sheets_diagnostics_revision), d.revision.toString())
-                            DiagLine(stringResource(R.string.sheets_diagnostics_requests), d.ffiCalls.toString())
-                            DiagLine(stringResource(R.string.sheets_diagnostics_rebuild), stringResource(R.string.sheets_diagnostics_ms, (d.lastBuildMicros / 1000u).toString()))
-                            DiagLine(stringResource(R.string.sheets_diagnostics_saved), stringResource(R.string.sheets_diagnostics_kb, (d.dbBytes / 1024u).toString()))
-                            DiagLine(stringResource(R.string.sheets_diagnostics_waiting), d.queueDepth.toString())
-                        }
+    SheetRow(
+        icon = LoungeIcons.Info,
+        title = stringResource(R.string.sheets_hold_hint_title),
+        subtitle = stringResource(R.string.sheets_hold_hint_subtitle),
+        subtitleLines = WHOLE,
+        value = if (ui.holdHints) on else off,
+        accent = if (ui.holdHints) colors.signal else colors.dust,
+        onClick = { save { setHoldHints(!ui.holdHints) } },
+        onCycle = { save { setHoldHints(!ui.holdHints) } },
+    )
+    RemoteButtonsRow(ui.remoteButtons.size, focusFor(Overlay.RemoteButtons))
+    accessories?.let { screen ->
+        SheetRow(
+            icon = LoungeIcons.Bluetooth,
+            title = stringResource(R.string.sheets_accessories_title),
+            subtitle = stringResource(if (screen.open == null && screen.locked != null) R.string.sheets_accessories_subtitle_ask else R.string.sheets_accessories_subtitle),
+            lines = if (batteries.isEmpty()) {
+                null
+            } else {
+                {
+                    batteries.forEach { battery ->
+                        Text(
+                            stringResource(R.string.sheets_accessories_battery, battery.name, stringResource(R.string.updates_percent, battery.percent)),
+                            style = LoungeTheme.typography.caption,
+                            color = if (battery.low) colors.ember else colors.dust,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
-                RestartLoungeRow()
-                RemoveSettingsRow(focusFor(Overlay.Remove))
+            },
+            onClick = {
+                when {
+                    screen.open != null -> runCatching { context.startActivity(screen.open) }
+                    screen.locked != null -> askNearby.launch(NEARBY_DEVICES)
+                    else -> findInTvSettings(screen.settings)
+                }
+            },
+        )
+    }
+    SheetRow(
+        icon = LoungeIcons.Volume,
+        title = stringResource(R.string.sheets_sounds_title),
+        subtitle = stringResource(R.string.sheets_sounds_subtitle),
+        subtitleLines = WHOLE,
+        value = if (sounds) on else off,
+        accent = if (sounds) colors.signal else colors.dust,
+        onClick = { sounds0?.tick(); onSetSounds(!sounds) },
+        onCycle = { sounds0?.tick(); onSetSounds(!sounds) },
+    )
+}
+
+/** The rows of the Access page: what Android lets Lounge read, then what Lounge holds on this TV. */
+@Composable
+private fun AccessPage(
+    focusFor: (Overlay?) -> FocusRequester?,
+    isDefaultHome: Boolean,
+    powerStatus: tv.lounge.power.PowerStatus,
+    onRecheckHome: () -> Unit,
+    onPowerSetup: () -> Unit,
+    onRequestPermission: (String) -> Unit,
+    say: (String) -> Unit,
+) {
+    val access = rememberAccessAsker(onRequestPermission, say, onPowerSetup)
+    Access.entries.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }
+    HoldRows(
+        isDefaultHome = isDefaultHome,
+        powerStatus = powerStatus,
+        onRecheckHome = onRecheckHome,
+        onPowerSetup = onPowerSetup,
+        say = say,
+        homeFocus = focusFor(Overlay.HomeRole),
+        buttonsFocus = focusFor(Overlay.RemoteButtons),
+        powerFocus = focusFor(Overlay.PowerSetup),
+    )
+}
+
+/** The rows of the This TV page. Those that hand over to the TV's own settings show only on a TV with a screen for them. */
+@Composable
+private fun ThisTvPage(focusFor: (Overlay?) -> FocusRequester?, language: String?, onLanguage: () -> Unit, soundOutput: () -> SoundOutput?) {
+    val resources = LocalResources.current
+    val context = LocalContext.current
+    val tvSettings = remember { tvSettingsIntent(context) }
+    val networkSettings = remember { networkSettingsIntent(context) }
+    val soundSettings = remember { soundSettingsIntent(context) }
+    SheetRow(
+        icon = SettingsGlyphs.Language,
+        title = stringResource(R.string.sheets_language_title),
+        subtitle = stringResource(R.string.sheets_language_subtitle),
+        subtitleLines = WHOLE,
+        value = Language.shipped.firstOrNull { it.tag == language }?.name ?: stringResource(R.string.sheets_language_same_as_tv),
+        onClick = onLanguage,
+        focusRequester = focusFor(Overlay.Language) ?: focusFor(null),
+    )
+    networkSettings?.let { screen -> NetworkSettingsRow(screen) }
+    soundSettings?.let { screen ->
+        SheetRow(
+            icon = LoungeIcons.Soundbar,
+            title = stringResource(R.string.sheets_sound_title),
+            subtitle = stringResource(R.string.sheets_sound_subtitle),
+            value = soundOutput()?.label(resources),
+            onClick = { runCatching { context.startActivity(screen) } },
+        )
+    }
+    tvSettings?.let { screen ->
+        SheetRow(
+            icon = SettingsGlyphs.Cog,
+            title = stringResource(R.string.sheets_tv_settings_title),
+            subtitle = stringResource(R.string.sheets_tv_settings_subtitle),
+            onClick = { runCatching { context.startActivity(screen) } },
+        )
+    }
+    RestartTvRow()
+}
+
+/** The rows of the About and updates page. */
+@Composable
+private fun LoungePage(
+    focusFor: (Overlay?) -> FocusRequester?,
+    updateStatus: UpdateWord,
+    onUpdates: () -> Unit,
+    onAbout: () -> Unit,
+    onDonate: () -> Unit,
+    onSetupAgain: () -> Unit,
+    diagnostics: () -> Diagnostics,
+) {
+    val colors = LoungeTheme.colors
+    var showDiagnostics by remember { mutableStateOf(false) }
+    var diag by remember { mutableStateOf<Diagnostics?>(null) }
+    LaunchedEffect(showDiagnostics) {
+        diag = if (showDiagnostics) withContext(Dispatchers.IO) { diagnostics() } else null
+    }
+    SheetRow(
+        icon = SettingsGlyphs.Download,
+        title = stringResource(R.string.sheets_updates_title),
+        subtitle = stringResource(R.string.sheets_updates_subtitle),
+        subtitleLines = WHOLE,
+        value = updateStatus.shown(),
+        accent = when (updateStatus.text) {
+            R.string.updates_word_up_to_date -> colors.signal
+            R.string.updates_word_problem -> colors.ember
+            R.string.updates_word_available, R.string.updates_word_ready -> colors.houselight
+            else -> colors.dust
+        },
+        onClick = onUpdates,
+        focusRequester = focusFor(Overlay.Updates) ?: focusFor(null),
+    )
+    SheetRow(icon = SettingsGlyphs.Sofa, title = stringResource(R.string.sheets_about_title), subtitle = stringResource(R.string.sheets_about_subtitle), onClick = onAbout, focusRequester = focusFor(Overlay.About))
+    SheetRow(icon = SettingsGlyphs.Heart, title = stringResource(R.string.sheets_support_title), subtitle = stringResource(R.string.sheets_support_subtitle), onClick = onDonate, focusRequester = focusFor(Overlay.Donate))
+    SheetRow(
+        icon = LoungeIcons.Refresh,
+        title = stringResource(R.string.sheets_setup_again),
+        subtitle = stringResource(R.string.sheets_setup_again_subtitle),
+        subtitleLines = WHOLE,
+        onClick = onSetupAgain,
+        focusRequester = focusFor(Overlay.Onboarding),
+    )
+    SheetRow(
+        icon = LoungeIcons.Info,
+        title = stringResource(R.string.sheets_diagnostics_title),
+        subtitle = stringResource(R.string.sheets_diagnostics_subtitle),
+        value = stringResource(if (showDiagnostics) DesignR.string.common_hide else DesignR.string.common_show),
+        onClick = { showDiagnostics = !showDiagnostics },
+    )
+    if (showDiagnostics) {
+        diag?.let { d ->
+            Column(Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                DiagLine(stringResource(R.string.sheets_diagnostics_items), d.items.toString())
+                DiagLine(stringResource(R.string.sheets_diagnostics_revision), d.revision.toString())
+                DiagLine(stringResource(R.string.sheets_diagnostics_requests), d.ffiCalls.toString())
+                DiagLine(stringResource(R.string.sheets_diagnostics_rebuild), stringResource(R.string.sheets_diagnostics_ms, (d.lastBuildMicros / 1000u).toString()))
+                DiagLine(stringResource(R.string.sheets_diagnostics_saved), stringResource(R.string.sheets_diagnostics_kb, (d.dbBytes / 1024u).toString()))
+                DiagLine(stringResource(R.string.sheets_diagnostics_waiting), d.queueDepth.toString())
             }
         }
     }
-    // Only these pages have rows that Left and Right change.
-    if (section != null && section <= SettingsSection.Remote) SheetFootnote(stringResource(R.string.sheets_footnote))
+    RestartLoungeRow()
+    RemoveSettingsRow(focusFor(Overlay.Remove))
 }
 
 /**

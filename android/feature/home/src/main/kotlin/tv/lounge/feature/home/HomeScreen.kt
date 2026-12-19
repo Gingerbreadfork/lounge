@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -139,8 +141,8 @@ fun HomeScreen(
         combine(notifications.posted, prefs.notifications) { posted, p -> shownNotifications(posted, p) }
             .stateIn(scope, SharingStarted.Eagerly, NotificationsShown())
     }
-    val powerStatus by power.status.collectAsStateWithLifecycle()
-    val snapshot by core.snapshots.collectAsStateWithLifecycle()
+    val snapshots = core.snapshots.collectAsStateWithLifecycle()
+    val snapshot by snapshots
     val tierA = LoungeTheme.visuals.tierA
     val state = remember { HomeState(tierA) }
     state.kids = snapshot.kids
@@ -148,7 +150,6 @@ fun HomeScreen(
     val light = LocalLightState.current
     val motion = LoungeTheme.motion
     val liveBackdrops = LoungeTheme.visuals.shaderWallpaper && !motion.reducedMotion
-    var isDefaultHome by remember { mutableStateOf(isDefaultHome(context)) }
     val uiSounds = LoungeTheme.sounds
     // The sounds arrive after the first frame, so the setting is applied again when they do.
     LaunchedEffect(uiPrefs.sounds, uiSounds) { uiSounds?.enabled = uiPrefs.sounds }
@@ -209,9 +210,6 @@ fun HomeScreen(
     val searchOpen = overlay == Overlay.Search || menu?.under == Overlay.Search || voice?.under == Overlay.Search
     val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps
     val homeMenu = menu?.takeIf { it.under == Overlay.None }
-    // The rows read the open menu through these, so opening one recomposes only the tile it came from.
-    val heldMenu: () -> Overlay.TileMenu? = { state.overlay as? Overlay.TileMenu }
-    val heldHomeMenu: () -> Overlay.TileMenu? = { heldMenu()?.takeIf { it.under == Overlay.None } }
     val saverShown = overlay == Overlay.Ambient || overlay == Overlay.AmbientPreview
     val opaqueOverlay = searchOpen || allAppsOpen || overlay == Overlay.Onboarding || saverShown
     FieldSleep(light, { state.lastInputAt }, opaqueOverlay)
@@ -317,9 +315,7 @@ fun HomeScreen(
 
     // The first few times the home is used, a row says that holding OK opens a tile's options: once
     // each time Lounge starts, when focus has rested on a tile that has some. Settings turns it off.
-    val holdHint = stringResource(R.string.rows_hold_hint)
     val hintedRow = remember { mutableStateOf<String?>(null) }
-    val hintsOn = rememberUpdatedState(uiPrefs.holdHints)
     HoldHint(state, uiPrefs, snapshot.rows, prefs, hintedRow)
     StartsWith(uiPrefs, snapshot, overlayOpen = { state.overlay != Overlay.None }, perform = { action, title -> perform(action, title) })
     SideEffect { holdTimeMs = uiPrefs.holdTime.ms }
@@ -601,10 +597,6 @@ fun HomeScreen(
         state.overlay = Overlay.TileMenu(tile, rowId, resolved, returnFocus, under)
     }
 
-    /** Where [tileId] sits in the home row [rowId] right now, or -1. */
-    fun indexInRow(rowId: String, tileId: String): Int =
-        snapshot.rows.firstOrNull { it.id == rowId }?.tiles?.indexOfFirst { it.id == tileId } ?: -1
-
     val hasStrip = uiPrefs.showStage && snapshot.stage.strip.isNotEmpty()
     val nowPlaying = snapshot.nowPlaying
     LaunchedEffect(nowPlaying == null) {
@@ -714,6 +706,21 @@ fun HomeScreen(
         }
     }
 
+    // One for as long as the home is there, so the parts holding it are not composed again for
+    // its sake. What each of its actions does is set afresh, since they read what this pass saw.
+    val home = remember(toasts, context) { HomeActions(toasts, context) }
+    home.onPerform = { perform(it) }
+    home.onAct = { action, title -> perform(action, title) }
+    home.onClose = { close() }
+    home.onOpenOverlay = { next, from -> openOverlay(next, from) }
+    home.onCloseOverlay = { sound -> closeOverlay(sound) }
+    home.onOpenSheet = { openSheet(it) }
+    home.onBackFrom = { backFrom(it) }
+    home.onOpenMenu = { tile, rowId, anchor, returnFocus -> openMenu(tile, rowId, anchor, returnFocus) }
+    home.onGoToStage = { goToStage() }
+    home.onFocusHome = { focusHome() }
+    home.onClearOverlays = { clearOverlays() }
+
     // While an anchored menu is open the room dims around its tile (the rows dim their tiles).
     val roomAlpha = animateFloatAsState(if (homeMenu != null) 0.5f else 1f, motion.settle(), label = "roomAlpha")
     val focusManager = LocalFocusManager.current
@@ -788,547 +795,41 @@ fun HomeScreen(
     ) {
         HomeBackdrop(core, uiPrefs.backdrop, liveBackdrops) { say(it) }
 
-        Column(Modifier.fillMaxSize()) {
-            TopBar(
-                showTvControls = tvControlsShown.value,
-                showGuide = !snapshot.kids && (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
-                nowPlaying = nowPlaying,
-                notifications = notices,
-                offline = { offline() },
-                focus = state.topBar,
-                // Down lands on the Stage's strip, or with no Stage on the first row, where it last was.
-                downFocus = {
-                    val first = snapshot.rows.firstOrNull()
-                    when {
-                        uiPrefs.showStage -> state.stripFocus()
-                        first == null -> FocusRequester.Default
-                        else -> state.rowRequester(first.id, if (state.focusedRowId == first.id) state.focusedTileIndex.coerceIn(0, (first.tiles.size - 1).coerceAtLeast(0)) else 0)
-                    }
-                },
-                onFocused = { state.region = FocusRegion.TopBar; light.clear() },
-                onSearch = { uiSounds?.open(); openOverlay(Overlay.Search) },
-                onVoice = speak?.let { listen -> { listen(state.topBar.voice) } },
-                askAi = state.askReady,
-                onTvControls = { uiSounds?.open(); openOverlay(Overlay.TvControls) },
-                onGuide = { uiSounds?.open(); openOverlay(Overlay.Guide) },
-                onNowPlaying = { uiSounds?.open(); openOverlay(Overlay.NowPlaying) },
-                onNotifications = { uiSounds?.open(); openOverlay(Overlay.Notifications) },
-                onOffline = { uiSounds?.open(); networkSettings?.let { runCatching { context.startActivity(it) } } },
-                soundThrough = { soundThrough() },
-                // To the TV's list of what is paired, or its sound screen, or its settings, whichever it has.
-                onSound = {
-                    uiSounds?.open()
-                    (pairedAccessoriesIntent(context) ?: soundSettingsIntent(context) ?: tvSettingsIntent(context))?.let { runCatching { context.startActivity(it) } }
-                },
-                onSettings = { uiSounds?.open(); openOverlay(Overlay.QuickSettings) },
-                modifier = Modifier.graphicsLayer { alpha = roomAlpha.value },
-                showClock = uiPrefs.showClock,
-                kids = snapshot.kids,
-                kidsEndsAt = state.kidsEndsAt,
-            )
-            Spacer(Modifier.height(34.dp))
-            Box(Modifier.fillMaxSize()) {
-                // The rows keep one layout whatever the Stage does: a layer translation moves them
-                // and a clip hides what sits under the lowered Stage, so neither the proscenium
-                // nor the band closing lays them out.
-                val density = androidx.compose.ui.platform.LocalDensity.current
-                val headerPx = with(density) { rowHeaderHeight().toPx() }
-                val collapsedPx = with(density) { StageCollapsedHeight.toPx() }
-                val belowStage = remember(collapsedPx) { TopInsetShape(collapsedPx) }
-                if (uiPrefs.showStage) BandRise(state, firstRowId)
-                val stageHidden = !uiPrefs.showStage
-                CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(collapsedPx + headerPx), LocalPendingPresses provides state.pending) {
-                    LazyColumn(
-                        state = listState,
-                        // Room for the lowered Stage above the first row, and enough below the last row for it to reach the focus line.
-                        contentPadding = PaddingValues(top = StageCollapsedHeight, bottom = 760.dp + StageCollapsedHeight),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            // Taller than its place by the band, so the rows still reach the foot of the screen once they have risen into it.
-                            .tallerBy(collapsedPx.roundToInt())
-                            .graphicsLayer {
-                                // With no Stage the rows sit where they do once its lowered band has shut.
-                                translationY = if (stageHidden) -collapsedPx else state.rowsOffset(this, collapsedPx)
-                                shape = belowStage
-                                clip = true
-                            }
-                            .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Rows }
-                            .onPreviewKeyEvent { e ->
-                                // Down from the last row stays there: the lowered Stage's strip
-                                // sits below it in layout and must not be found.
-                                e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && state.focusedRowId == snapshot.rows.lastOrNull()?.id
-                            }
-                            .focusGroup(),
-                    ) {
-                    items(snapshot.rows, key = { it.id }) { row ->
-                        // A row kept off screen, or wholly under the lowered Stage, is told so, and its
-                        // tiles then wait to be drawn until it shows.
-                        val shown = remember(row.id) { derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == row.id && it.offset + it.size > 0 } } }
-                        ContentRow(
-                            row = row,
-                            isFocusedRow = { state.focusedRowId == row.id },
-                            listState = state.rowListState(row.id),
-                            requesterFor = { index -> state.rowRequester(row.id, index) },
-                            onTileFocused = { tile, index, _ ->
-                                if (state.focusedRowId != row.id) uiSounds?.tick(rowChange = true) else if (state.focusedTileIndex != index) uiSounds?.tick()
-                                state.focusedRowId = row.id
-                                state.focusedTileIndex = index
-                                state.focusedTileId = tile.id
-                            },
-                            onTileClick = { perform(it) },
-                            onTileLongPress = { tile, bounds, fr -> openMenu(tile, row.id, bounds, fr) },
-                            modifier = keptOnceMeasured(),
-                            heldTileId = { heldHomeMenu()?.tile?.id },
-                            heldRowId = { heldHomeMenu()?.rowId },
-                            shown = { shown.value },
-                            hint = { holdHint.takeIf { hintsOn.value && hintedRow.value == row.id } },
-                        )
-                    }
-                }
-                }
-                // Not a focus group: the box overlaps the rows, so as a group it would never count
-                // as above a focused row. The band and the strip are the candidates instead.
-                if (!stageHidden) Box(
-                    Modifier
-                        .graphicsLayer { alpha = roomAlpha.value }
-                        .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Stage }
-                        .onPreviewKeyEvent { e ->
-                            // Down from the strip enters the first row at its leftmost tile, like the
-                            // system launcher, instead of whichever tile happens to sit underneath.
-                            val firstRow = snapshot.rows.firstOrNull()
-                            if (e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && !state.playbillFocused && firstRow != null) {
-                                scope.launch {
-                                    // The first row has to be composed to take focus.
-                                    if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
-                                    state.focusRow(firstRow.id)
-                                }
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                ) {
-                    StageSlot(
-                        snapshot = snapshot,
-                        state = state,
-                        onPerform = { perform(it) },
-                        onMenu = { tile, bounds, fr -> openMenu(tile, "stage", bounds, fr) },
-                        onPrimary = { sp -> uiSounds?.open(); perform(sp.primary.action, sp.title) },
-                        onSecondary = { sp -> uiSounds?.open(); sp.secondary?.let { s -> perform(s.action, sp.title) } },
-                        onBandFocused = { uiSounds?.tick(); goToStage() },
-                        onStart = { uiSounds?.open(); openOverlay(Overlay.Onboarding) },
-                    )
-                }
-            }
-        }
-
-        // The screensaver as it will be: behind its sheet while a style is chosen, and alone for
-        // the full look, which any key ends.
-        Presence(if (saverShown) Unit else null) { _, visibleState ->
-            AnimatedVisibility(visibleState, enter = fadeIn(motion.curtain()), exit = fadeOut(motion.settle())) {
-                Box(Modifier.fillMaxSize()) {
-                    Screensaver(core = core, prefs = prefs, preview = true)
-                    // A scene's surface is behind the window and cannot fade, so black covers it as it leaves.
-                    if (!visibleState.targetState) Box(Modifier.fillMaxSize().background(Color.Black))
-                    if (state.overlay == Overlay.AmbientPreview) {
-                        AmbientPreviewKeys(onClose = {
-                            close()
-                            state.sheetLeft = Overlay.AmbientPreview
-                            state.overlay = Overlay.Ambient
-                        })
-                    }
-                }
-            }
-        }
-
-        // Overlays stay composed through their exit so each can animate out.
-        Presence(overlay.takeIf { it.isSheet() }) { ov, visibleState ->
-            RightSheet(
-                visibleState = visibleState,
-                key = ov,
-                // A plugin's sheets open one from another, each a step deeper.
-                depth = ov.sheetDepth() + if (ov is Overlay.PluginSheet) state.sheetTrail.size else 0,
-                // The screensaver behind its own sheet is shown as it will look, not dimmed.
-                scrim = ov != Overlay.Ambient,
-                onDismiss = {
-                    val previous = state.sheetTrail.removeLastOrNull()
-                    if (previous != null) {
-                        close()
-                        state.sheetLeft = ov
-                        state.overlay = previous
-                    } else {
-                        closeOverlay()
-                    }
-                },
-            ) { first, shown ->
-                CompositionLocalProvider(LocalPhoneText provides phoneText) {
-                    SheetContent(
-                        overlay = shown,
-                        first = first,
-                        cameFrom = state.sheetLeft,
-                        core = core,
-                        platform = platform,
-                        prefs = prefs,
-                        uiPrefs = uiPrefs,
-                        power = power,
-                        updates = updates,
-                        powerStatus = powerStatus,
-                        theme = uiPrefs.theme,
-                        sounds = uiPrefs.sounds,
-                        lite = uiPrefs.liteMode,
-                        reduced = uiPrefs.reducedMotion,
-                        showMobile = uiPrefs.showMobileApps,
-                        isDefaultHome = isDefaultHome,
-                        onHomeChanged = { isDefaultHome = isDefaultHome(context) },
-                        say = ::say,
-                        open = { next ->
-                            uiSounds?.open()
-                            if (next == Overlay.Onboarding) state.setupFromSettings = true
-                            // Back from one of the two full pages returns to the sheet that opened it.
-                            if (next == Overlay.About || next == Overlay.Donate) {
-                                state.sheetTrail += state.overlay
-                                state.sheetLeft = null
-                            }
-                            openSheet(next)
-                        },
-                        forget = { gone -> state.sheetTrail.removeAll { it == gone } },
-                        back = { from -> if (state.overlay == from) backFrom(from) },
-                        soundOutput = { sound.value },
-                        notices = notices,
-                        notifications = notifications,
-                        notificationIndex = { state.notificationIndex },
-                        onNotificationIndex = { state.notificationIndex = it },
-                        pluginSheetRow = { state.pluginSheetRows[it] },
-                        onPluginSheetRow = { sheet, row -> state.pluginSheetRows[sheet] = row },
-                    )
-                }
-            }
-        }
-
-        Presence(overlay as? Overlay.Live) { ov, visibleState ->
-            LivePictureScreen(
-                core = core,
-                plugin = ov.plugin,
-                title = ov.title,
-                url = ov.url,
-                visibleState = visibleState,
-                onClose = {
-                    val previous = state.sheetTrail.removeLastOrNull()
-                    if (previous != null) {
-                        close()
-                        state.sheetLeft = ov
-                        state.overlay = previous
-                    } else {
-                        closeOverlay()
-                    }
-                },
-            )
-        }
-
-        Presence(if (overlay == Overlay.Guide) Unit else null) { _, visibleState ->
-            GuideSheet(
-                loadGuide = { from -> core.guide(from, 3u) },
-                visibleState = visibleState,
-                onTune = { action -> uiSounds?.open(); perform(action, context.getString(R.string.home_screen_that_channel)) },
-                onDismiss = { closeOverlay() },
-            )
-        }
-
-        Presence(nowPlaying.takeIf { overlay == Overlay.NowPlaying }) { np, visibleState ->
-            NowPlayingCard(
-                np = np,
-                visibleState = visibleState,
-                onCommand = { cmd -> perform("media:${np.`package`}:$cmd", np.title) },
-                onOpenApp = { uiSounds?.open(); runCatching { platform.launchApp(np.`package`, "") }.onFailure { say(friendlyError(context.resources, it, np.appLabel)) } },
-                onDismiss = { closeOverlay() },
-            )
-        }
-
-        Presence(if (searchOpen) Unit else null) { _, visibleState ->
-            CompositionLocalProvider(LocalPhoneText provides phoneText, LocalPendingPresses provides state.pending) {
-                SearchScreen(
-                    snapshot = snapshot,
-                    visibleState = visibleState,
-                    pendingQuery = state.pendingSearch,
-                    pendingSpoken = state.pendingSpoken,
-                    onQueryTaken = { state.pendingSearch = null; state.pendingSpoken = false },
-                    onVoice = speak,
-                    // A typed question goes to Ask AI over the search it was typed in.
-                    onAsk = if (state.askReady) { asked, from -> state.overlay = Overlay.Voice(Overlay.Search, from, ask = true, heard = asked, typed = true) } else null,
-                    covered = menu != null || voice != null,
-                    heldTileId = { heldMenu()?.tile?.id },
-                    heldRowId = { heldMenu()?.rowId },
-                    onTileFocused = { _, _ -> },
-                    onTileClick = { perform(it) },
-                    onTileLongPress = { tile, rowId, bounds, fr -> openMenu(tile, rowId, bounds, fr) },
-                    onClose = { closeOverlay() },
-                    searchPlugins = { q -> core.searchPlugins(q) },
-                    again = searchAgain,
-                )
-            }
-        }
-
-        Presence(if (allAppsOpen) Unit else null) { _, visibleState ->
-            CompositionLocalProvider(LocalPhoneText provides phoneText) {
-                AllAppsScreen(
-                    apps = snapshot.allApps,
-                    sort = uiPrefs.allAppsSort,
-                    onSetSort = { s -> scope.launch { prefs.setAllAppsSort(s) } },
-                    visibleState = visibleState,
-                    covered = menu != null,
-                    heldTileId = { heldMenu()?.tile?.id },
-                    onTileClick = { perform(it) },
-                    onTileLongPress = { tile, bounds, fr -> openMenu(tile, "allapps", bounds, fr) },
-                    onClose = { closeOverlay() },
-                )
-            }
-        }
-
-        // The listening panel draws over the home, or over Search when it opened from there.
-        Presence(voice) { ov, visibleState ->
-            if (ov.ask) {
-                AskHost(
-                    ask = ov,
-                    visibleState = visibleState,
-                    core = core,
-                    uiPrefs = uiPrefs,
-                    prefs = prefs,
-                    power = power,
-                    listensHere = listensHere,
-                    alone = state.askAlone,
-                    onKey = { key -> platform.sendKey(key) },
-                    onTvScreen = tvListens?.let { listen ->
-                        {
-                            if (state.overlay == ov) {
-                                state.overlay = ov.under
-                                state.askHearsNext = true
-                                scope.launch { ov.returnFocus.requestWhenReady() }
-                                listen()
-                            }
-                        }
-                    },
-                    onDone = { tiles, words ->
-                        if (state.overlay == ov) {
-                            if (ov.under == Overlay.None) state.opener = ov.returnFocus
-                            closeOverlay(sound = tiles.isEmpty())
-                            tiles.forEach { perform(it) }
-                            words?.let { say(it) }
-                        }
-                    },
-                    onSearch = { words ->
-                        if (state.overlay == ov) {
-                            state.pendingSearch = words
-                            state.pendingSpoken = !ov.typed
-                            if (ov.under == Overlay.None) state.opener = ov.returnFocus
-                            state.overlay = Overlay.Search
-                        }
-                    },
-                    onDismiss = {
-                        if (state.overlay == ov) {
-                            close()
-                            state.overlay = ov.under
-                            scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) focusHome() }
-                        }
-                    },
-                )
-            } else VoicePanel(
-                language = uiPrefs.language,
-                visibleState = visibleState,
-                onHeard = { words ->
-                    state.pendingSearch = words
-                    state.pendingSpoken = true
-                    if (ov.under == Overlay.None) {
-                        state.opener = ov.returnFocus
-                        state.sheetTrail.clear()
-                        state.sheetLeft = null
-                    }
-                    state.overlay = Overlay.Search
-                },
-                // Focus goes back to what opened the panel first, so it is there when the TV's screen closes.
-                onTvScreen = tvListens?.let { listen ->
-                    {
-                        if (state.overlay == ov) {
-                            state.overlay = ov.under
-                            state.askHearsNext = false
-                            scope.launch { ov.returnFocus.requestWhenReady() }
-                            listen()
-                        }
-                    }
-                },
-                onDismiss = {
-                    if (state.overlay == ov) {
-                        close()
-                        state.overlay = ov.under
-                        scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) focusHome() }
-                    }
-                },
-            )
-        }
-
-        // The menu draws over Search or All apps when it opened from one of their tiles.
-        Presence(menu) { ov, visibleState ->
-            val pkg = ov.tile.id.removePrefix("app:")
-            // Search keeps the home's row ids; hiding a row from there would be a surprise.
-            val homeRow = if (ov.under == Overlay.Search) null else snapshot.rows.firstOrNull { it.id == ov.rowId }
-            // The group whose row the tile sits in, where it sits in one.
-            val group = homeRow?.let { groupOfRow(it.id) }
-            fun moveTo(index: Int) = if (group != null) LayoutCommand.MoveInGroup(group, pkg, index.toUInt()) else LayoutCommand.MoveApp(pkg, index.toUInt())
-            // The tile takes focus back before a sheet opens, so closing the sheet returns to it.
-            // Over All apps, Back from the sheet returns there.
-            fun fromMenu(sheet: Overlay) {
-                uiSounds?.open()
-                state.overlay = ov.under
-                scope.launch {
-                    ov.returnFocus.requestWhenReady(6)
-                    if (ov.under == Overlay.AllApps) {
-                        openOverlay(sheet)
-                        state.sheetTrail += ov.under
-                    } else {
-                        openOverlay(sheet, from = ov.returnFocus)
-                    }
-                }
-            }
-            val extras = rememberAppMenuExtras(ov.tile, power, snapshot.kids)
-            TileMenuPopover(
-                tile = ov.tile,
-                anchor = ov.anchor,
-                items = menuItemsFor(
-                    tile = ov.tile,
-                    rowId = ov.rowId,
-                    rowTitle = homeRow?.title,
-                    isPinned = ov.tile.pinned,
-                    // Moves stay among the pins: hopping past a recent app would pin it unasked.
-                    canMoveLeft = indexInRow(ov.rowId, ov.tile.id) > 0,
-                    // In a group every app can be moved past.
-                    canMoveRight = indexInRow(ov.rowId, ov.tile.id).let { at ->
-                        at >= 0 && homeRow?.tiles?.getOrNull(at + 1)?.let { next -> next.pinned || group != null } == true
-                    },
-                    groupName = homeRow?.title.takeIf { group != null },
-                    onGroups = { fromMenu(Overlay.AppGroups(ov.tile)) },
-                    onRename = { fromMenu(Overlay.AppName(ov.tile)) },
-                    onRemoveFromGroup = {
-                        group?.let { core.command(LayoutCommand.RemoveFromGroup(it, pkg)) }
-                        say(R.string.home_screen_removed_from_group, homeRow?.title.orEmpty())
-                    },
-                    onEditGroup = { group?.let { fromMenu(Overlay.GroupEdit(it)) } },
-                    onMarkWatched = { core.command(LayoutCommand.MarkWatched(ov.tile.id)); say(R.string.home_screen_marked_watched) },
-                    isStagePinned = ov.tile.stagePinned,
-                    stageShown = uiPrefs.showStage,
-                    onHide = { core.command(LayoutCommand.HideItem(ov.tile.id)); say(R.string.home_screen_hidden) },
-                    onShow = { core.command(LayoutCommand.UnhideItem(ov.tile.id)); say(R.string.home_screen_shown) },
-                    onHideAllFrom = {
-                        ov.tile.provider?.let { core.command(LayoutCommand.MuteProvider(it)) }
-                        say(R.string.home_screen_source_hidden, ov.tile.providerName.orEmpty())
-                    },
-                    onHideRow = {
-                        core.command(LayoutCommand.HideRow(ov.rowId))
-                        val hidden = homeRow?.title
-                        if (hidden != null) say(R.string.home_screen_row_hidden, hidden) else say(R.string.home_screen_row_hidden_unnamed)
-                    },
-                    onPin = { core.command(LayoutCommand.PinApp(pkg)); say(R.string.home_screen_pinned_app) },
-                    onUnpin = { core.command(LayoutCommand.UnpinApp(pkg)); say(R.string.home_screen_unpinned_app) },
-                    // The tile's place in its row now, wherever its menu was opened from.
-                    onMoveLeft = {
-                        val at = indexInRow(ov.rowId, ov.tile.id)
-                        if (at >= 0) core.command(moveTo((at - 1).coerceAtLeast(0)))
-                    },
-                    onMoveRight = {
-                        val at = indexInRow(ov.rowId, ov.tile.id)
-                        if (at >= 0) core.command(moveTo(at + 1))
-                    },
-                    onPinStage = { core.command(LayoutCommand.PinToStage(ov.tile.id)); say(R.string.home_screen_pinned_stage) },
-                    onUnpinStage = { core.command(LayoutCommand.UnpinFromStage(ov.tile.id)); say(R.string.home_screen_unpinned_stage) },
-                    onAppInfo = { perform("info:${ov.tile.id}", ov.tile.title) },
-                    onUninstall = { requestUninstall(context, pkg) },
-                    onPlay = { openPlayListing(context, pkg) },
-                    onDismissNotice = { core.command(LayoutCommand.DismissNotice(ov.tile.id)) },
-                    onGuide = { openOverlay(Overlay.Guide, from = ov.returnFocus) },
-                    canForceStop = extras.forceStop != null,
-                    onForceStop = { extras.forceStop?.let { action -> scope.launch { say(forceStop(power, action, context.resources, ov.tile.title)) } } },
-                    shortcuts = extras.shortcuts,
-                    onShortcut = { shortcut -> if (!startShortcut(context, shortcut)) say(R.string.home_screen_error_other, shortcut.label) },
-                    onAdjust = {
-                        ov.tile.more?.let { more ->
-                            uiSounds?.open()
-                            // The tile takes focus back before its sheet opens, so its row
-                            // remembers it as the tile to return to.
-                            state.overlay = ov.under
-                            scope.launch {
-                                ov.returnFocus.requestWhenReady(6)
-                                openOverlay(Overlay.PluginSheet(more.substringBefore(':'), more.substringAfter(':')), from = ov.returnFocus)
-                            }
-                        }
-                    },
-                ),
-                visibleState = visibleState,
-                onDismiss = {
-                    if (state.overlay == ov) {
-                        close()
-                        state.overlay = ov.under
-                        scope.launch { ov.returnFocus.requestWhenReady() }
-                    }
-                },
-            )
-        }
-
-        Presence(if (overlay == Overlay.About) Unit else null) { _, visibleState ->
-            AboutScreen(
-                qr = { address -> core.qrCode(address).getOrNull() },
-                version = updates.currentVersion,
-                facts = {
-                    listOf(
-                        AboutFact(core.plugins().size, R.plurals.about_fact_plugins),
-                        AboutFact(ShaderStyles.all(context, core).size, R.plurals.about_fact_scenes),
-                        AboutFact(Prefs.Theme.entries.size, R.plurals.about_fact_themes),
-                    )
-                },
-                visibleState = visibleState,
-                fromDonate = state.sheetLeft == Overlay.Donate,
-                onDonate = {
-                    uiSounds?.open()
-                    state.sheetTrail += Overlay.About
-                    state.sheetLeft = null
-                    state.overlay = Overlay.Donate
-                },
-                onClose = { backFrom(Overlay.About) },
-            )
-        }
-
-        Presence(if (overlay == Overlay.Donate) Unit else null) { _, visibleState ->
-            DonateScreen(
-                qr = { text -> core.qrCode(text).getOrNull() },
-                installedMs = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrNull() },
-                visibleState = visibleState,
-                onClose = { backFrom(Overlay.Donate) },
-            )
-        }
-
-        Presence(if (overlay == Overlay.Onboarding) Unit else null) { _, visibleState ->
-            OnboardingScreen(
-                core = core,
-                prefs = prefs,
-                uiPrefs = uiPrefs,
-                power = power,
-                visibleState = visibleState,
-                say = ::say,
-                onDone = {
-                    close()
-                    val again = state.setupFromSettings
-                    state.setupFromSettings = false
-                    setupFinished = true
-                    scope.launch { prefs.finishSetup() }
-                    isDefaultHome = isDefaultHome(context)
-                    if (again) {
-                        // Opened from Settings, so it ends on the row that started it.
-                        state.sheetLeft = Overlay.Onboarding
-                        state.overlay = Overlay.SettingsPage(SettingsSection.Lounge)
-                    } else {
-                        clearOverlays()
-                        goToStage()
-                    }
-                },
-            )
-        }
+        HomeBody(
+            home = home,
+            state = state,
+            snapshots = snapshots,
+            uiPrefs = uiPrefs,
+            listState = listState,
+            notices = notices,
+            roomAlpha = roomAlpha,
+            tvControlsShown = tvControlsShown,
+            offline = { offline() },
+            networkSettings = networkSettings,
+            soundThrough = { soundThrough() },
+            speak = speak,
+            hintedRow = hintedRow,
+        )
+        HomeOverlays(
+            home = home,
+            state = state,
+            snapshots = snapshots,
+            uiPrefs = uiPrefs,
+            core = core,
+            platform = platform,
+            prefs = prefs,
+            power = power,
+            updates = updates,
+            notifications = notifications,
+            notices = notices,
+            phoneText = phoneText,
+            speak = speak,
+            tvListens = tvListens,
+            listensHere = listensHere,
+            searchAgain = { searchAgain },
+            sound = sound,
+            onSetupDone = { setupFinished = true },
+        )
 
         LoungeToastHost(toasts, Modifier.align(androidx.compose.ui.Alignment.BottomStart))
     }
@@ -1351,6 +852,676 @@ fun HomeScreen(
         if (state.overlay == Overlay.None) goToStage() else closeOverlay()
     }
     KidsLayer(state, snapshot, core, { say(it) }) { closeOverlay() }
+}
+
+/**
+ * What the parts of the home screen ask of it: words to say, things to open and close, and
+ * where focus goes. The home screen keeps one and sets what each action does as it composes.
+ */
+private class HomeActions(private val toasts: ToastController, private val context: android.content.Context) {
+    var onPerform: (Tile) -> Unit = {}
+    var onAct: (action: String, title: String) -> Unit = { _, _ -> }
+    var onClose: () -> Unit = {}
+    var onOpenOverlay: (Overlay, FocusRequester?) -> Unit = { _, _ -> }
+    var onCloseOverlay: (sound: Boolean) -> Unit = {}
+    var onOpenSheet: (Overlay) -> Unit = {}
+    var onBackFrom: (Overlay) -> Unit = {}
+    var onOpenMenu: (Tile, String, Rect, FocusRequester) -> Unit = { _, _, _, _ -> }
+    var onGoToStage: () -> Unit = {}
+    var onFocusHome: suspend () -> Unit = {}
+    var onClearOverlays: () -> Unit = {}
+
+    fun say(text: String) = toasts.show(text)
+
+    fun say(@StringRes text: Int, vararg places: Any) = toasts.show(context.getString(text, *places))
+
+    /** Does what OK on [tile] does. */
+    fun perform(tile: Tile) = onPerform(tile)
+
+    /** Runs a core action, saying why under [title] when it fails. */
+    fun perform(action: String, title: String) = onAct(action, title)
+
+    /** The sound of something closing. */
+    fun close() = onClose()
+
+    fun openOverlay(next: Overlay, from: FocusRequester? = null) = onOpenOverlay(next, from)
+
+    fun closeOverlay(sound: Boolean = true) = onCloseOverlay(sound)
+
+    fun openSheet(next: Overlay) = onOpenSheet(next)
+
+    fun backFrom(page: Overlay) = onBackFrom(page)
+
+    fun openMenu(tile: Tile, rowId: String, anchor: Rect, returnFocus: FocusRequester) = onOpenMenu(tile, rowId, anchor, returnFocus)
+
+    fun goToStage() = onGoToStage()
+
+    suspend fun focusHome() = onFocusHome()
+
+    fun clearOverlays() = onClearOverlays()
+}
+
+/** The home itself: the top bar, and under it the rows with the Stage over them. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun HomeBody(
+    home: HomeActions,
+    state: HomeState,
+    /** What is on the home, read through its state so a key press sees the newest. */
+    snapshots: State<HomeSnapshot>,
+    uiPrefs: Prefs.UiPrefs,
+    listState: LazyListState,
+    notices: StateFlow<NotificationsShown>,
+    roomAlpha: State<Float>,
+    tvControlsShown: State<Boolean>,
+    offline: () -> Boolean,
+    networkSettings: Intent?,
+    soundThrough: () -> String?,
+    speak: ((FocusRequester) -> Unit)?,
+    hintedRow: State<String?>,
+) {
+    val snapshot by snapshots
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val light = LocalLightState.current
+    val uiSounds = LoungeTheme.sounds
+    val nowPlaying = snapshot.nowPlaying
+    val firstRowId = snapshot.rows.firstOrNull()?.id
+    val holdHint = stringResource(R.string.rows_hold_hint)
+    val hintsOn = rememberUpdatedState(uiPrefs.holdHints)
+    // The rows read the open menu through this, so opening one recomposes only the tile it came from.
+    val heldHomeMenu: () -> Overlay.TileMenu? = { (state.overlay as? Overlay.TileMenu)?.takeIf { it.under == Overlay.None } }
+    Column(Modifier.fillMaxSize()) {
+        TopBar(
+            showTvControls = tvControlsShown.value,
+            showGuide = !snapshot.kids && (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
+            nowPlaying = nowPlaying,
+            notifications = notices,
+            offline = { offline() },
+            focus = state.topBar,
+            // Down lands on the Stage's strip, or with no Stage on the first row, where it last was.
+            downFocus = {
+                val first = snapshot.rows.firstOrNull()
+                when {
+                    uiPrefs.showStage -> state.stripFocus()
+                    first == null -> FocusRequester.Default
+                    else -> state.rowRequester(first.id, if (state.focusedRowId == first.id) state.focusedTileIndex.coerceIn(0, (first.tiles.size - 1).coerceAtLeast(0)) else 0)
+                }
+            },
+            onFocused = { state.region = FocusRegion.TopBar; light.clear() },
+            onSearch = { uiSounds?.open(); home.openOverlay(Overlay.Search) },
+            onVoice = speak?.let { listen -> { listen(state.topBar.voice) } },
+            askAi = state.askReady,
+            onTvControls = { uiSounds?.open(); home.openOverlay(Overlay.TvControls) },
+            onGuide = { uiSounds?.open(); home.openOverlay(Overlay.Guide) },
+            onNowPlaying = { uiSounds?.open(); home.openOverlay(Overlay.NowPlaying) },
+            onNotifications = { uiSounds?.open(); home.openOverlay(Overlay.Notifications) },
+            onOffline = { uiSounds?.open(); networkSettings?.let { runCatching { context.startActivity(it) } } },
+            soundThrough = { soundThrough() },
+            // To the TV's list of what is paired, or its sound screen, or its settings, whichever it has.
+            onSound = {
+                uiSounds?.open()
+                (pairedAccessoriesIntent(context) ?: soundSettingsIntent(context) ?: tvSettingsIntent(context))?.let { runCatching { context.startActivity(it) } }
+            },
+            onSettings = { uiSounds?.open(); home.openOverlay(Overlay.QuickSettings) },
+            modifier = Modifier.graphicsLayer { alpha = roomAlpha.value },
+            showClock = uiPrefs.showClock,
+            kids = snapshot.kids,
+            kidsEndsAt = state.kidsEndsAt,
+        )
+        Spacer(Modifier.height(34.dp))
+        Box(Modifier.fillMaxSize()) {
+            // The rows keep one layout whatever the Stage does: a layer translation moves them
+            // and a clip hides what sits under the lowered Stage, so neither the proscenium
+            // nor the band closing lays them out.
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val headerPx = with(density) { rowHeaderHeight().toPx() }
+            val collapsedPx = with(density) { StageCollapsedHeight.toPx() }
+            val belowStage = remember(collapsedPx) { TopInsetShape(collapsedPx) }
+            if (uiPrefs.showStage) BandRise(state, firstRowId)
+            val stageHidden = !uiPrefs.showStage
+            CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(collapsedPx + headerPx), LocalPendingPresses provides state.pending) {
+                LazyColumn(
+                    state = listState,
+                    // Room for the lowered Stage above the first row, and enough below the last row for it to reach the focus line.
+                    contentPadding = PaddingValues(top = StageCollapsedHeight, bottom = 760.dp + StageCollapsedHeight),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // Taller than its place by the band, so the rows still reach the foot of the screen once they have risen into it.
+                        .tallerBy(collapsedPx.roundToInt())
+                        .graphicsLayer {
+                            // With no Stage the rows sit where they do once its lowered band has shut.
+                            translationY = if (stageHidden) -collapsedPx else state.rowsOffset(this, collapsedPx)
+                            shape = belowStage
+                            clip = true
+                        }
+                        .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Rows }
+                        .onPreviewKeyEvent { e ->
+                            // Down from the last row stays there: the lowered Stage's strip
+                            // sits below it in layout and must not be found.
+                            e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && state.focusedRowId == snapshot.rows.lastOrNull()?.id
+                        }
+                        .focusGroup(),
+                ) {
+                items(snapshot.rows, key = { it.id }) { row ->
+                    // A row kept off screen, or wholly under the lowered Stage, is told so, and its
+                    // tiles then wait to be drawn until it shows.
+                    val shown = remember(row.id) { derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == row.id && it.offset + it.size > 0 } } }
+                    ContentRow(
+                        row = row,
+                        isFocusedRow = { state.focusedRowId == row.id },
+                        listState = state.rowListState(row.id),
+                        requesterFor = { index -> state.rowRequester(row.id, index) },
+                        onTileFocused = { tile, index, _ ->
+                            if (state.focusedRowId != row.id) uiSounds?.tick(rowChange = true) else if (state.focusedTileIndex != index) uiSounds?.tick()
+                            state.focusedRowId = row.id
+                            state.focusedTileIndex = index
+                            state.focusedTileId = tile.id
+                        },
+                        onTileClick = { home.perform(it) },
+                        onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, row.id, bounds, fr) },
+                        modifier = keptOnceMeasured(),
+                        heldTileId = { heldHomeMenu()?.tile?.id },
+                        heldRowId = { heldHomeMenu()?.rowId },
+                        shown = { shown.value },
+                        hint = { holdHint.takeIf { hintsOn.value && hintedRow.value == row.id } },
+                    )
+                }
+            }
+            }
+            // Not a focus group: the box overlaps the rows, so as a group it would never count
+            // as above a focused row. The band and the strip are the candidates instead.
+            if (!stageHidden) Box(
+                Modifier
+                    .graphicsLayer { alpha = roomAlpha.value }
+                    .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Stage }
+                    .onPreviewKeyEvent { e ->
+                        // Down from the strip enters the first row at its leftmost tile, like the
+                        // system launcher, instead of whichever tile happens to sit underneath.
+                        val firstRow = snapshot.rows.firstOrNull()
+                        if (e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && !state.playbillFocused && firstRow != null) {
+                            scope.launch {
+                                // The first row has to be composed to take focus.
+                                if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
+                                state.focusRow(firstRow.id)
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    },
+            ) {
+                StageSlot(
+                    snapshot = snapshot,
+                    state = state,
+                    onPerform = { home.perform(it) },
+                    onMenu = { tile, bounds, fr -> home.openMenu(tile, "stage", bounds, fr) },
+                    onPrimary = { sp -> uiSounds?.open(); home.perform(sp.primary.action, sp.title) },
+                    onSecondary = { sp -> uiSounds?.open(); sp.secondary?.let { s -> home.perform(s.action, sp.title) } },
+                    onBandFocused = { uiSounds?.tick(); home.goToStage() },
+                    onStart = { uiSounds?.open(); home.openOverlay(Overlay.Onboarding) },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Everything that opens over the home: the screensaver's preview, the sheets, the full pages,
+ * Search, All apps, the listening panel, a tile's menu and the setup steps. Each stays composed
+ * through its exit so it can animate out.
+ */
+@Composable
+private fun HomeOverlays(
+    home: HomeActions,
+    state: HomeState,
+    snapshots: State<HomeSnapshot>,
+    uiPrefs: Prefs.UiPrefs,
+    core: CoreClient,
+    platform: AndroidPlatform,
+    prefs: Prefs,
+    power: tv.lounge.power.PowerSetup,
+    updates: tv.lounge.update.UpdateManager,
+    notifications: NotificationSource,
+    notices: StateFlow<NotificationsShown>,
+    phoneText: PhoneText,
+    speak: ((FocusRequester) -> Unit)?,
+    tvListens: (() -> Unit)?,
+    listensHere: Boolean,
+    /** How many times search has been told to ask the plugins again, read where it is used. */
+    searchAgain: () -> Int,
+    sound: State<SoundOutput?>,
+    onSetupDone: () -> Unit,
+) {
+    val snapshot by snapshots
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val motion = LoungeTheme.motion
+    val uiSounds = LoungeTheme.sounds
+    val powerStatus by power.status.collectAsStateWithLifecycle()
+    var isDefaultHome by remember { mutableStateOf(isDefaultHome(context)) }
+    val nowPlaying = snapshot.nowPlaying
+    val overlay = state.overlay
+    val menu = overlay as? Overlay.TileMenu
+    val voice = overlay as? Overlay.Voice
+    // A menu opened from a search result keeps Search open beneath it, and so does the listening panel.
+    val searchOpen = overlay == Overlay.Search || menu?.under == Overlay.Search || voice?.under == Overlay.Search
+    val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps
+    val saverShown = overlay == Overlay.Ambient || overlay == Overlay.AmbientPreview
+    // Search and All apps read the open menu through this, so opening one recomposes only its tile.
+    val heldMenu: () -> Overlay.TileMenu? = { state.overlay as? Overlay.TileMenu }
+
+    /** Where [tileId] sits in the home row [rowId] right now, or -1. */
+    fun indexInRow(rowId: String, tileId: String): Int =
+        snapshot.rows.firstOrNull { it.id == rowId }?.tiles?.indexOfFirst { it.id == tileId } ?: -1
+
+    // The screensaver as it will be: behind its sheet while a style is chosen, and alone for
+    // the full look, which any key ends.
+    Presence(if (saverShown) Unit else null) { _, visibleState ->
+        AnimatedVisibility(visibleState, enter = fadeIn(motion.curtain()), exit = fadeOut(motion.settle())) {
+            Box(Modifier.fillMaxSize()) {
+                Screensaver(core = core, prefs = prefs, preview = true)
+                // A scene's surface is behind the window and cannot fade, so black covers it as it leaves.
+                if (!visibleState.targetState) Box(Modifier.fillMaxSize().background(Color.Black))
+                if (state.overlay == Overlay.AmbientPreview) {
+                    AmbientPreviewKeys(onClose = {
+                        home.close()
+                        state.sheetLeft = Overlay.AmbientPreview
+                        state.overlay = Overlay.Ambient
+                    })
+                }
+            }
+        }
+    }
+
+    // Overlays stay composed through their exit so each can animate out.
+    Presence(overlay.takeIf { it.isSheet() }) { ov, visibleState ->
+        RightSheet(
+            visibleState = visibleState,
+            key = ov,
+            // A plugin's sheets open one from another, each a step deeper.
+            depth = ov.sheetDepth() + if (ov is Overlay.PluginSheet) state.sheetTrail.size else 0,
+            // The screensaver behind its own sheet is shown as it will look, not dimmed.
+            scrim = ov != Overlay.Ambient,
+            onDismiss = {
+                val previous = state.sheetTrail.removeLastOrNull()
+                if (previous != null) {
+                    home.close()
+                    state.sheetLeft = ov
+                    state.overlay = previous
+                } else {
+                    home.closeOverlay()
+                }
+            },
+        ) { first, shown ->
+            CompositionLocalProvider(LocalPhoneText provides phoneText) {
+                SheetContent(
+                    overlay = shown,
+                    first = first,
+                    cameFrom = state.sheetLeft,
+                    core = core,
+                    platform = platform,
+                    prefs = prefs,
+                    uiPrefs = uiPrefs,
+                    power = power,
+                    updates = updates,
+                    powerStatus = powerStatus,
+                    theme = uiPrefs.theme,
+                    sounds = uiPrefs.sounds,
+                    lite = uiPrefs.liteMode,
+                    reduced = uiPrefs.reducedMotion,
+                    showMobile = uiPrefs.showMobileApps,
+                    isDefaultHome = isDefaultHome,
+                    onHomeChanged = { isDefaultHome = isDefaultHome(context) },
+                    say = home::say,
+                    open = { next ->
+                        uiSounds?.open()
+                        if (next == Overlay.Onboarding) state.setupFromSettings = true
+                        // Back from one of the two full pages returns to the sheet that opened it.
+                        if (next == Overlay.About || next == Overlay.Donate) {
+                            state.sheetTrail += state.overlay
+                            state.sheetLeft = null
+                        }
+                        home.openSheet(next)
+                    },
+                    forget = { gone -> state.sheetTrail.removeAll { it == gone } },
+                    back = { from -> if (state.overlay == from) home.backFrom(from) },
+                    soundOutput = { sound.value },
+                    notices = notices,
+                    notifications = notifications,
+                    notificationIndex = { state.notificationIndex },
+                    onNotificationIndex = { state.notificationIndex = it },
+                    pluginSheetRow = { state.pluginSheetRows[it] },
+                    onPluginSheetRow = { sheet, row -> state.pluginSheetRows[sheet] = row },
+                )
+            }
+        }
+    }
+
+    Presence(overlay as? Overlay.Live) { ov, visibleState ->
+        LivePictureScreen(
+            core = core,
+            plugin = ov.plugin,
+            title = ov.title,
+            url = ov.url,
+            visibleState = visibleState,
+            onClose = {
+                val previous = state.sheetTrail.removeLastOrNull()
+                if (previous != null) {
+                    home.close()
+                    state.sheetLeft = ov
+                    state.overlay = previous
+                } else {
+                    home.closeOverlay()
+                }
+            },
+        )
+    }
+
+    Presence(if (overlay == Overlay.Guide) Unit else null) { _, visibleState ->
+        GuideSheet(
+            loadGuide = { from -> core.guide(from, 3u) },
+            visibleState = visibleState,
+            onTune = { action -> uiSounds?.open(); home.perform(action, context.getString(R.string.home_screen_that_channel)) },
+            onDismiss = { home.closeOverlay() },
+        )
+    }
+
+    Presence(nowPlaying.takeIf { overlay == Overlay.NowPlaying }) { np, visibleState ->
+        NowPlayingCard(
+            np = np,
+            visibleState = visibleState,
+            onCommand = { cmd -> home.perform("media:${np.`package`}:$cmd", np.title) },
+            onOpenApp = { uiSounds?.open(); runCatching { platform.launchApp(np.`package`, "") }.onFailure { home.say(friendlyError(context.resources, it, np.appLabel)) } },
+            onDismiss = { home.closeOverlay() },
+        )
+    }
+
+    Presence(if (searchOpen) Unit else null) { _, visibleState ->
+        CompositionLocalProvider(LocalPhoneText provides phoneText, LocalPendingPresses provides state.pending) {
+            SearchScreen(
+                snapshot = snapshot,
+                visibleState = visibleState,
+                pendingQuery = state.pendingSearch,
+                pendingSpoken = state.pendingSpoken,
+                onQueryTaken = { state.pendingSearch = null; state.pendingSpoken = false },
+                onVoice = speak,
+                // A typed question goes to Ask AI over the search it was typed in.
+                onAsk = if (state.askReady) { asked, from -> state.overlay = Overlay.Voice(Overlay.Search, from, ask = true, heard = asked, typed = true) } else null,
+                covered = menu != null || voice != null,
+                heldTileId = { heldMenu()?.tile?.id },
+                heldRowId = { heldMenu()?.rowId },
+                onTileFocused = { _, _ -> },
+                onTileClick = { home.perform(it) },
+                onTileLongPress = { tile, rowId, bounds, fr -> home.openMenu(tile, rowId, bounds, fr) },
+                onClose = { home.closeOverlay() },
+                searchPlugins = { q -> core.searchPlugins(q) },
+                again = searchAgain(),
+            )
+        }
+    }
+
+    Presence(if (allAppsOpen) Unit else null) { _, visibleState ->
+        CompositionLocalProvider(LocalPhoneText provides phoneText) {
+            AllAppsScreen(
+                apps = snapshot.allApps,
+                sort = uiPrefs.allAppsSort,
+                onSetSort = { s -> scope.launch { prefs.setAllAppsSort(s) } },
+                visibleState = visibleState,
+                covered = menu != null,
+                heldTileId = { heldMenu()?.tile?.id },
+                onTileClick = { home.perform(it) },
+                onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, "allapps", bounds, fr) },
+                onClose = { home.closeOverlay() },
+            )
+        }
+    }
+
+    // The listening panel draws over the home, or over Search when it opened from there.
+    Presence(voice) { ov, visibleState ->
+        if (ov.ask) {
+            AskHost(
+                ask = ov,
+                visibleState = visibleState,
+                core = core,
+                uiPrefs = uiPrefs,
+                prefs = prefs,
+                power = power,
+                listensHere = listensHere,
+                alone = state.askAlone,
+                onKey = { key -> platform.sendKey(key) },
+                onTvScreen = tvListens?.let { listen ->
+                    {
+                        if (state.overlay == ov) {
+                            state.overlay = ov.under
+                            state.askHearsNext = true
+                            scope.launch { ov.returnFocus.requestWhenReady() }
+                            listen()
+                        }
+                    }
+                },
+                onDone = { tiles, words ->
+                    if (state.overlay == ov) {
+                        if (ov.under == Overlay.None) state.opener = ov.returnFocus
+                        home.closeOverlay(sound = tiles.isEmpty())
+                        tiles.forEach { home.perform(it) }
+                        words?.let { home.say(it) }
+                    }
+                },
+                onSearch = { words ->
+                    if (state.overlay == ov) {
+                        state.pendingSearch = words
+                        state.pendingSpoken = !ov.typed
+                        if (ov.under == Overlay.None) state.opener = ov.returnFocus
+                        state.overlay = Overlay.Search
+                    }
+                },
+                onDismiss = {
+                    if (state.overlay == ov) {
+                        home.close()
+                        state.overlay = ov.under
+                        scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) home.focusHome() }
+                    }
+                },
+            )
+        } else VoicePanel(
+            language = uiPrefs.language,
+            visibleState = visibleState,
+            onHeard = { words ->
+                state.pendingSearch = words
+                state.pendingSpoken = true
+                if (ov.under == Overlay.None) {
+                    state.opener = ov.returnFocus
+                    state.sheetTrail.clear()
+                    state.sheetLeft = null
+                }
+                state.overlay = Overlay.Search
+            },
+            // Focus goes back to what opened the panel first, so it is there when the TV's screen closes.
+            onTvScreen = tvListens?.let { listen ->
+                {
+                    if (state.overlay == ov) {
+                        state.overlay = ov.under
+                        state.askHearsNext = false
+                        scope.launch { ov.returnFocus.requestWhenReady() }
+                        listen()
+                    }
+                }
+            },
+            onDismiss = {
+                if (state.overlay == ov) {
+                    home.close()
+                    state.overlay = ov.under
+                    scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) home.focusHome() }
+                }
+            },
+        )
+    }
+
+    // The menu draws over Search or All apps when it opened from one of their tiles.
+    Presence(menu) { ov, visibleState ->
+        val pkg = ov.tile.id.removePrefix("app:")
+        // Search keeps the home's row ids; hiding a row from there would be a surprise.
+        val homeRow = if (ov.under == Overlay.Search) null else snapshot.rows.firstOrNull { it.id == ov.rowId }
+        // The group whose row the tile sits in, where it sits in one.
+        val group = homeRow?.let { groupOfRow(it.id) }
+        fun moveTo(index: Int) = if (group != null) LayoutCommand.MoveInGroup(group, pkg, index.toUInt()) else LayoutCommand.MoveApp(pkg, index.toUInt())
+        // The tile takes focus back before a sheet opens, so closing the sheet returns to it.
+        // Over All apps, Back from the sheet returns there.
+        fun fromMenu(sheet: Overlay) {
+            uiSounds?.open()
+            state.overlay = ov.under
+            scope.launch {
+                ov.returnFocus.requestWhenReady(6)
+                if (ov.under == Overlay.AllApps) {
+                    home.openOverlay(sheet)
+                    state.sheetTrail += ov.under
+                } else {
+                    home.openOverlay(sheet, from = ov.returnFocus)
+                }
+            }
+        }
+        val extras = rememberAppMenuExtras(ov.tile, power, snapshot.kids)
+        TileMenuPopover(
+            tile = ov.tile,
+            anchor = ov.anchor,
+            items = menuItemsFor(
+                tile = ov.tile,
+                rowId = ov.rowId,
+                rowTitle = homeRow?.title,
+                isPinned = ov.tile.pinned,
+                // Moves stay among the pins: hopping past a recent app would pin it unasked.
+                canMoveLeft = indexInRow(ov.rowId, ov.tile.id) > 0,
+                // In a group every app can be moved past.
+                canMoveRight = indexInRow(ov.rowId, ov.tile.id).let { at ->
+                    at >= 0 && homeRow?.tiles?.getOrNull(at + 1)?.let { next -> next.pinned || group != null } == true
+                },
+                groupName = homeRow?.title.takeIf { group != null },
+                onGroups = { fromMenu(Overlay.AppGroups(ov.tile)) },
+                onRename = { fromMenu(Overlay.AppName(ov.tile)) },
+                onRemoveFromGroup = {
+                    group?.let { core.command(LayoutCommand.RemoveFromGroup(it, pkg)) }
+                    home.say(R.string.home_screen_removed_from_group, homeRow?.title.orEmpty())
+                },
+                onEditGroup = { group?.let { fromMenu(Overlay.GroupEdit(it)) } },
+                onMarkWatched = { core.command(LayoutCommand.MarkWatched(ov.tile.id)); home.say(R.string.home_screen_marked_watched) },
+                isStagePinned = ov.tile.stagePinned,
+                stageShown = uiPrefs.showStage,
+                onHide = { core.command(LayoutCommand.HideItem(ov.tile.id)); home.say(R.string.home_screen_hidden) },
+                onShow = { core.command(LayoutCommand.UnhideItem(ov.tile.id)); home.say(R.string.home_screen_shown) },
+                onHideAllFrom = {
+                    ov.tile.provider?.let { core.command(LayoutCommand.MuteProvider(it)) }
+                    home.say(R.string.home_screen_source_hidden, ov.tile.providerName.orEmpty())
+                },
+                onHideRow = {
+                    core.command(LayoutCommand.HideRow(ov.rowId))
+                    val hidden = homeRow?.title
+                    if (hidden != null) home.say(R.string.home_screen_row_hidden, hidden) else home.say(R.string.home_screen_row_hidden_unnamed)
+                },
+                onPin = { core.command(LayoutCommand.PinApp(pkg)); home.say(R.string.home_screen_pinned_app) },
+                onUnpin = { core.command(LayoutCommand.UnpinApp(pkg)); home.say(R.string.home_screen_unpinned_app) },
+                // The tile's place in its row now, wherever its menu was opened from.
+                onMoveLeft = {
+                    val at = indexInRow(ov.rowId, ov.tile.id)
+                    if (at >= 0) core.command(moveTo((at - 1).coerceAtLeast(0)))
+                },
+                onMoveRight = {
+                    val at = indexInRow(ov.rowId, ov.tile.id)
+                    if (at >= 0) core.command(moveTo(at + 1))
+                },
+                onPinStage = { core.command(LayoutCommand.PinToStage(ov.tile.id)); home.say(R.string.home_screen_pinned_stage) },
+                onUnpinStage = { core.command(LayoutCommand.UnpinFromStage(ov.tile.id)); home.say(R.string.home_screen_unpinned_stage) },
+                onAppInfo = { home.perform("info:${ov.tile.id}", ov.tile.title) },
+                onUninstall = { requestUninstall(context, pkg) },
+                onPlay = { openPlayListing(context, pkg) },
+                onDismissNotice = { core.command(LayoutCommand.DismissNotice(ov.tile.id)) },
+                onGuide = { home.openOverlay(Overlay.Guide, from = ov.returnFocus) },
+                canForceStop = extras.forceStop != null,
+                onForceStop = { extras.forceStop?.let { action -> scope.launch { home.say(forceStop(power, action, context.resources, ov.tile.title)) } } },
+                shortcuts = extras.shortcuts,
+                onShortcut = { shortcut -> if (!startShortcut(context, shortcut)) home.say(R.string.home_screen_error_other, shortcut.label) },
+                onAdjust = {
+                    ov.tile.more?.let { more ->
+                        uiSounds?.open()
+                        // The tile takes focus back before its sheet opens, so its row
+                        // remembers it as the tile to return to.
+                        state.overlay = ov.under
+                        scope.launch {
+                            ov.returnFocus.requestWhenReady(6)
+                            home.openOverlay(Overlay.PluginSheet(more.substringBefore(':'), more.substringAfter(':')), from = ov.returnFocus)
+                        }
+                    }
+                },
+            ),
+            visibleState = visibleState,
+            onDismiss = {
+                if (state.overlay == ov) {
+                    home.close()
+                    state.overlay = ov.under
+                    scope.launch { ov.returnFocus.requestWhenReady() }
+                }
+            },
+        )
+    }
+
+    Presence(if (overlay == Overlay.About) Unit else null) { _, visibleState ->
+        AboutScreen(
+            qr = { address -> core.qrCode(address).getOrNull() },
+            version = updates.currentVersion,
+            facts = {
+                listOf(
+                    AboutFact(core.plugins().size, R.plurals.about_fact_plugins),
+                    AboutFact(ShaderStyles.all(context, core).size, R.plurals.about_fact_scenes),
+                    AboutFact(Prefs.Theme.entries.size, R.plurals.about_fact_themes),
+                )
+            },
+            visibleState = visibleState,
+            fromDonate = state.sheetLeft == Overlay.Donate,
+            onDonate = {
+                uiSounds?.open()
+                state.sheetTrail += Overlay.About
+                state.sheetLeft = null
+                state.overlay = Overlay.Donate
+            },
+            onClose = { home.backFrom(Overlay.About) },
+        )
+    }
+
+    Presence(if (overlay == Overlay.Donate) Unit else null) { _, visibleState ->
+        DonateScreen(
+            qr = { text -> core.qrCode(text).getOrNull() },
+            installedMs = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrNull() },
+            visibleState = visibleState,
+            onClose = { home.backFrom(Overlay.Donate) },
+        )
+    }
+
+    Presence(if (overlay == Overlay.Onboarding) Unit else null) { _, visibleState ->
+        OnboardingScreen(
+            core = core,
+            prefs = prefs,
+            uiPrefs = uiPrefs,
+            power = power,
+            visibleState = visibleState,
+            say = home::say,
+            onDone = {
+                home.close()
+                val again = state.setupFromSettings
+                state.setupFromSettings = false
+                onSetupDone()
+                scope.launch { prefs.finishSetup() }
+                isDefaultHome = isDefaultHome(context)
+                if (again) {
+                    // Opened from Settings, so it ends on the row that started it.
+                    state.sheetLeft = Overlay.Onboarding
+                    state.overlay = Overlay.SettingsPage(SettingsSection.Lounge)
+                } else {
+                    home.clearOverlays()
+                    home.goToStage()
+                }
+            },
+        )
+    }
 }
 
 /** The activity's start time, set by the app module. */
