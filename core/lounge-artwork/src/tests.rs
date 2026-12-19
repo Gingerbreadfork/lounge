@@ -1,0 +1,471 @@
+use super::*;
+use image::Rgba;
+
+fn synthetic(w: u32, h: u32) -> RgbaImage {
+    let mut img = RgbaImage::new(w, h);
+    for y in 0..h {
+        for x in 0..w {
+            let px = if x < w / 2 { Rgba([230, 120, 60, 255]) } else { Rgba([20, 20, 20, 255]) };
+            img.put_pixel(x, y, px);
+        }
+    }
+    img
+}
+
+#[test]
+fn palette_finds_the_orange() {
+    let img = synthetic(200, 120);
+    let p = palette_of(&img);
+    let v = p.vibrant.expect("vibrant");
+    let (h, s, _) = lounge_graph::color::rgb_to_hsl(v);
+    assert!(s > 0.5, "saturation {s}");
+    assert!(h < 0.12, "hue {h}");
+}
+
+#[test]
+fn prepare_writes_exact_size_and_is_idempotent() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("banner.png");
+    synthetic(640, 360).save(&src).unwrap();
+    let out = dir.path().join("art");
+    let a = prepare(&src, &out, Style::AppBanner).unwrap();
+    let b = prepare(&src, &out, Style::AppBanner).unwrap();
+    assert_eq!(a, b);
+    let (tw, th) = Style::AppBanner.target();
+    let img = image::open(&a.path).unwrap();
+    assert_eq!((img.width(), img.height()), (tw, th));
+    assert_eq!(std::fs::read_dir(&out).unwrap().count(), 1);
+}
+
+#[test]
+fn backdrop_is_blurred() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("banner.png");
+    synthetic(640, 360).save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Backdrop).unwrap();
+    let img = image::open(&p.path).unwrap().to_rgba8();
+    let (w, h) = img.dimensions();
+    assert_eq!((w, h), Style::Backdrop.target());
+    // The hard edge in the middle of the source must have become a gradient.
+    let mid = img.get_pixel(w / 2, h / 2)[0];
+    let left = img.get_pixel(w / 2 - 6, h / 2)[0];
+    let right = img.get_pixel(w / 2 + 6, h / 2)[0];
+    assert!(left > mid && mid > right, "left {left} mid {mid} right {right}");
+}
+
+#[test]
+fn hero_fit_keeps_the_whole_image() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("poster.png");
+    synthetic(400, 600).save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::HeroFit).unwrap();
+    assert_eq!((p.width, p.height), (420, 630));
+    assert_eq!((p.src_width, p.src_height), (400, 600));
+}
+
+#[test]
+fn a_wallpaper_is_never_made_larger_than_it_came() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("small.png");
+    RgbaImage::from_pixel(1280, 960, Rgba([120, 90, 60, 255])).save(&src).unwrap();
+    let p = prepare(&src, dir.path(), Style::WallpaperUhd).unwrap();
+    assert_eq!((p.width, p.height), (1280, 720));
+    let p = prepare(&src, dir.path(), Style::WallpaperFitUhd).unwrap();
+    assert_eq!((p.width, p.height), (1280, 960));
+    assert_eq!(Style::wallpaper(true, true), Style::WallpaperFitUhd);
+    assert_eq!(Style::wallpaper(false, false), Style::Wallpaper);
+}
+
+#[test]
+fn a_fitted_wallpaper_keeps_its_shape() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("portrait.png");
+    synthetic(600, 800).save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::WallpaperFit).unwrap();
+    assert_eq!((p.width, p.height), (600, 800));
+    let src = dir.path().join("tall.png");
+    synthetic(1500, 2000).save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::WallpaperFit).unwrap();
+    assert_eq!((p.width, p.height), (810, 1080));
+}
+
+#[test]
+fn cover_crop_keeps_aspect_from_odd_sources() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("tall.png");
+    synthetic(100, 400).save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+    assert_eq!((p.width, p.height), Style::Landscape.target());
+}
+
+#[test]
+fn the_focal_line_finds_the_detail() {
+    // A frame that is dark except for a bright detailed stripe near the top.
+    let mut img = RgbaImage::from_pixel(1920, 1080, Rgba([10, 10, 10, 255]));
+    for y in 180..300 {
+        for x in 0..1920 {
+            let v = if (x / 7 + y / 5) % 2 == 0 { 240 } else { 30 };
+            img.put_pixel(x, y, Rgba([v, v, v, 255]));
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("frame.png");
+    img.save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Hero).unwrap();
+    assert!((0.15..0.32).contains(&p.focal_y), "focal {}", p.focal_y);
+}
+
+#[test]
+fn glow_reads_the_picture_left_to_right() {
+    // Grey on the left, a yellow coat on the right: the pools follow, and the yellow survives
+    // its grey surroundings.
+    let mut img = RgbaImage::from_pixel(1920, 1080, Rgba([120, 120, 120, 255]));
+    for y in 300..800 {
+        for x in 1400..1700 {
+            img.put_pixel(x, y, Rgba([212, 165, 32, 255]));
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("coat.png");
+    img.save(&src).unwrap();
+    let hero = prepare(&src, &dir.path().join("art"), Style::Hero).unwrap();
+    assert_eq!(hero.glow.len(), GLOW_POOLS);
+    let (r0, g0, b0) = lounge_graph::color::rgb_f(hero.glow[0]);
+    assert!((r0 - g0).abs() < 0.02 && (g0 - b0).abs() < 0.02, "the grey side took a colour");
+    let (r, g, b) = lounge_graph::color::rgb_f(hero.glow[4]);
+    assert!(r > b + 0.15 && g > b + 0.1, "the coat's pool lost its yellow: {r} {g} {b}");
+    // Only key art carries the light.
+    let land = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+    assert!(land.glow.is_empty());
+}
+
+#[test]
+fn hero_has_its_vignette() {
+    let img = RgbaImage::from_pixel(1920, 1080, Rgba([200, 200, 200, 255]));
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("flat.png");
+    img.save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Hero).unwrap();
+    let out = image::open(&p.path).unwrap().to_rgba8();
+    let centre = out.get_pixel(560, 315)[0];
+    let corner = out.get_pixel(4, 4)[0];
+    assert!(centre > 190 && corner < 150, "centre {centre} corner {corner}");
+}
+
+#[test]
+fn jpegs_decode_to_the_same_picture() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("photo.jpg");
+    let img = image::DynamicImage::ImageRgba8(synthetic(320, 180)).to_rgb8();
+    img.save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+    assert_eq!((p.src_width, p.src_height), (320, 180));
+    let out = image::open(&p.path).unwrap().to_rgba8();
+    let left = out.get_pixel(20, 100);
+    assert!(left[0] > 200 && left[2] < 100, "left {left:?}");
+}
+
+#[test]
+fn a_jpeg_decodes_at_the_smallest_fraction_that_covers_its_styles() {
+    let f = scaling_for((4000, 3000), (1120, 630));
+    assert_eq!((f.num(), f.denom()), (3, 8));
+    let f = scaling_for((2240, 1260), (1120, 630));
+    assert_eq!((f.num(), f.denom()), (1, 2));
+    let f = scaling_for((800, 600), (1120, 630));
+    assert_eq!((f.num(), f.denom()), (1, 1));
+}
+
+#[test]
+fn a_big_jpeg_comes_out_at_size_and_reports_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("poster.jpg");
+    image::DynamicImage::ImageRgba8(synthetic(2400, 1350)).to_rgb8().save(&src).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+    assert_eq!((p.src_width, p.src_height), (2400, 1350));
+    assert_eq!((p.width, p.height), Style::Landscape.target());
+    let out = image::open(&p.path).unwrap().to_rgba8();
+    let (left, right) = (out.get_pixel(40, 100), out.get_pixel(430, 100));
+    assert!(left[0] > 200 && left[2] < 100, "left {left:?}");
+    assert!(right[0] < 60, "right {right:?}");
+}
+
+#[test]
+fn the_most_demanding_style_sets_the_scale() {
+    let styles = [Style::Landscape, Style::Hero, Style::Poster, Style::Backdrop];
+    let s = scale_needed(&styles, 1920, 1080, 1920, 1080);
+    assert!((s - 1120.0 / 1920.0).abs() < 1e-6, "{s}");
+    // A portrait source has to be upsampled for the Hero, so the decode is kept whole.
+    let s = scale_needed(&styles, 1000, 1500, 1000, 1500);
+    assert!(s > 1.0, "{s}");
+    let mid = reduce(RgbaImage::new(1920, 1080), &styles, 1920, 1080).unwrap();
+    assert_eq!(mid.dimensions(), (1120, 630));
+}
+
+#[test]
+fn a_crop_that_is_already_the_size_is_copied() {
+    let src = synthetic(1120, 840);
+    let out = crop_resize(&src, 1120, 840, (0.0, 105.0, 1120.0, 630.0), 1120, 630).unwrap();
+    assert_eq!(out.dimensions(), (1120, 630));
+    assert_eq!(out.get_pixel(10, 10), src.get_pixel(10, 115));
+    assert_eq!(out.get_pixel(1110, 600), src.get_pixel(1110, 705));
+}
+
+#[test]
+fn halving_averages_each_block() {
+    let mut img = RgbaImage::new(4, 2);
+    for (x, y, p) in img.enumerate_pixels_mut() {
+        *p = Rgba([(x * 10 + y * 100) as u8, 0, 255, 255]);
+    }
+    let half = halve(&img);
+    assert_eq!(half.dimensions(), (2, 1));
+    // The block at (0,0): 0, 10, 100, 110 -> 55.
+    assert_eq!(half.get_pixel(0, 0), &Rgba([55, 0, 255, 255]));
+    assert_eq!(half.get_pixel(1, 0), &Rgba([75, 0, 255, 255]));
+    // A big region reaches the target through halving and still lands at size.
+    let big = synthetic(2000, 1200);
+    let out = crop_resize(&big, 2000, 1200, (0.0, 0.0, 2000.0, 1200.0), 160, 90).unwrap();
+    assert_eq!(out.dimensions(), (160, 90));
+    assert!(out.get_pixel(20, 45)[0] > 200 && out.get_pixel(140, 45)[0] < 60);
+}
+
+#[test]
+fn resampling_keeps_a_flat_colour_and_a_one_to_one_copy_exact() {
+    let flat = RgbaImage::from_pixel(300, 200, Rgba([77, 150, 33, 255]));
+    for (tw, th) in [(100u32, 66u32), (600, 400), (300, 200)] {
+        let out = crop_resize(&flat, 300, 200, (0.0, 0.0, 300.0, 200.0), tw, th).unwrap();
+        assert!(out.pixels().all(|p| *p == Rgba([77, 150, 33, 255])), "{tw}x{th}");
+    }
+    let detailed = synthetic(300, 200);
+    let same = crop_resize(&detailed, 300, 200, (0.3, 0.2, 300.0, 200.0), 300, 200).unwrap();
+    assert_eq!(same.as_raw(), detailed.as_raw());
+}
+
+#[test]
+fn resampling_keeps_a_gradient_in_order() {
+    let mut img = RgbaImage::new(512, 8);
+    for (x, _, p) in img.enumerate_pixels_mut() {
+        *p = Rgba([(x / 2) as u8, 0, 0, 255]);
+    }
+    for tw in [128u32, 200, 1024] {
+        let out = crop_resize(&img, 512, 8, (0.0, 0.0, 512.0, 8.0), tw, 4).unwrap();
+        let row: Vec<u8> = (0..tw).map(|x| out.get_pixel(x, 2)[0]).collect();
+        assert!(row.windows(2).all(|w| w[0] <= w[1]), "{tw}: {row:?}");
+        assert!(row[0] < 4 && row[tw as usize - 1] > 250, "{tw}: ends {} {}", row[0], row[tw as usize - 1]);
+    }
+}
+
+#[test]
+fn a_webp_comes_out_right_and_a_big_one_decodes_small() {
+    let dir = tempfile::tempdir().unwrap();
+    for (w, h) in [(320u32, 180u32), (2400, 1350)] {
+        let src = dir.path().join(format!("{w}.webp"));
+        let img = image::DynamicImage::ImageRgba8(synthetic(w, h)).to_rgb8();
+        img.write_with_encoder(image::codecs::webp::WebPEncoder::new_lossless(std::fs::File::create(&src).unwrap())).unwrap();
+        let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+        assert_eq!((p.src_width, p.src_height), (w, h));
+        assert_eq!((p.width, p.height), Style::Landscape.target());
+        assert!(p.path.ends_with(".jpg"), "{}", p.path);
+        let out = image::open(&p.path).unwrap().to_rgba8();
+        let (left, right) = (out.get_pixel(40, 100), out.get_pixel(430, 100));
+        assert!(left[0] > 200 && left[2] < 100, "{w}: left {left:?}");
+        assert!(right[0] < 60, "{w}: right {right:?}");
+    }
+}
+
+#[test]
+fn a_webp_s_exif_chunk_is_found_past_padded_chunks() {
+    let mut riff = b"RIFF\0\0\0\0WEBP".to_vec();
+    riff.extend_from_slice(b"VP8X");
+    riff.extend_from_slice(&3u32.to_le_bytes());
+    riff.extend_from_slice(&[1, 2, 3, 0]);
+    riff.extend_from_slice(b"EXIF");
+    let exif = exif_orientation(6);
+    let payload = [b"Exif\0\0".as_slice(), &exif].concat();
+    riff.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+    riff.extend_from_slice(&payload);
+    assert_eq!(webp_exif_chunk(&riff), Some(exif.as_slice()));
+    assert_eq!(Orientation::from_exif_chunk(webp_exif_chunk(&riff).unwrap()), Some(Orientation::Rotate90));
+}
+
+#[test]
+fn a_png_s_exif_chunk_is_found_and_an_absurd_length_ends_the_search() {
+    fn chunk(len: u32, kind: &[u8; 4], body: &[u8]) -> Vec<u8> {
+        [&len.to_be_bytes()[..], kind, body, &[0; 4]].concat()
+    }
+    let exif = exif_orientation(6);
+    let head = [&b"\x89PNG\r\n\x1a\n"[..], &chunk(3, b"tEXt", &[1, 2, 3])].concat();
+    let good = [&head[..], &chunk(exif.len() as u32, b"eXIf", &exif)].concat();
+    assert_eq!(png_exif_chunk(&good), Some(exif.as_slice()));
+    for len in [u32::MAX, u32::MAX - 11, 0x8000_0000] {
+        let bad = [&head[..], &chunk(len, b"tEXt", &[0; 16]), &chunk(exif.len() as u32, b"eXIf", &exif)].concat();
+        assert_eq!(png_exif_chunk(&bad), None, "{len:#x}");
+        assert_eq!(png_exif_chunk(&[&head[..], &chunk(len, b"eXIf", &[0; 16])].concat()), None, "{len:#x}");
+    }
+}
+
+#[test]
+fn a_cmyk_jpeg_is_read_through_its_inks() {
+    // Cyan ink on the left, no ink on the right, in the inverted convention the files use.
+    let (w, h) = (320u32, 180u32);
+    let mut cmyk = vec![255u8; (w * h * 4) as usize];
+    for y in 0..h {
+        for x in 0..w / 2 {
+            cmyk[((y * w + x) * 4) as usize] = 0;
+        }
+    }
+    let mut compressor = turbojpeg::Compressor::new().unwrap();
+    compressor.set_quality(95).unwrap();
+    let data = compressor
+        .compress_to_vec(turbojpeg::Image { pixels: &cmyk[..], width: w as usize, pitch: w as usize * 4, height: h as usize, format: turbojpeg::PixelFormat::CMYK })
+        .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("inks.jpg");
+    std::fs::write(&src, &data).unwrap();
+    let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+    let out = image::open(&p.path).unwrap().to_rgba8();
+    let (left, right) = (out.get_pixel(40, 100), out.get_pixel(430, 100));
+    assert!(left[0] < 40 && left[1] > 200 && left[2] > 200, "left {left:?}");
+    assert!(right[0] > 230 && right[1] > 230 && right[2] > 230, "right {right:?}");
+}
+
+#[test]
+fn pngs_of_every_depth_come_out_as_rgba() {
+    let dir = tempfile::tempdir().unwrap();
+    let rgba = synthetic(320, 180);
+    let sources: Vec<(&str, image::DynamicImage)> = vec![
+        ("rgb16.png", image::DynamicImage::ImageRgba8(rgba.clone()).to_rgb16().into()),
+        ("gray.png", image::DynamicImage::ImageLuma8(image::GrayImage::from_fn(320, 180, |x, _| image::Luma([if x < 160 { 200 } else { 20 }])))),
+        ("rgba.png", image::DynamicImage::ImageRgba8(rgba)),
+    ];
+    for (name, img) in sources {
+        let src = dir.path().join(name);
+        img.save(&src).unwrap();
+        let p = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap();
+        assert_eq!((p.src_width, p.src_height), (320, 180), "{name}");
+        let out = image::open(&p.path).unwrap().to_rgba8();
+        let (left, right) = (out.get_pixel(40, 100), out.get_pixel(430, 100));
+        assert!(left[0] > 180 && right[0] < 60, "{name}: left {left:?} right {right:?}");
+    }
+}
+
+/// A minimal big-endian EXIF block holding only an orientation.
+fn exif_orientation(value: u8) -> Vec<u8> {
+    vec![b'M', b'M', 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, value, 0, 0, 0, 0, 0, 0]
+}
+
+/// Orange on the left, dark on the right, saved with EXIF orientation 6: shown turned a
+/// quarter clockwise, so the orange should end up on top.
+fn sideways<E: image::ImageEncoder>(path: &Path, encoder: impl FnOnce(std::fs::File) -> E) {
+    let img = image::DynamicImage::ImageRgba8(synthetic(64, 32)).to_rgb8();
+    let mut encoder = encoder(std::fs::File::create(path).unwrap());
+    encoder.set_exif_metadata(exif_orientation(6)).unwrap();
+    encoder.write_image(img.as_raw(), 64, 32, image::ExtendedColorType::Rgb8).unwrap();
+}
+
+fn assert_stood_up(src: &Path, dir: &Path) {
+    let p = prepare(src, &dir.join("art"), Style::WallpaperFit).unwrap();
+    assert_eq!((p.src_width, p.src_height), (32, 64));
+    assert_eq!((p.width, p.height), (32, 64));
+    let out = image::open(&p.path).unwrap().to_rgba8();
+    assert_eq!(out.dimensions(), (32, 64));
+    let (top, bottom) = (out.get_pixel(16, 8), out.get_pixel(16, 56));
+    assert!(top[0] > 200 && top[2] < 100, "top {top:?}");
+    assert!(bottom[0] < 60, "bottom {bottom:?}");
+}
+
+#[test]
+fn a_sideways_jpeg_is_stood_up() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("portrait.jpg");
+    sideways(&src, |f| image::codecs::jpeg::JpegEncoder::new_with_quality(f, 95));
+    assert_stood_up(&src, dir.path());
+}
+
+#[test]
+fn a_sideways_webp_is_stood_up() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("portrait.webp");
+    sideways(&src, image::codecs::webp::WebPEncoder::new_lossless);
+    assert_stood_up(&src, dir.path());
+}
+
+#[test]
+fn a_sideways_png_is_stood_up() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("portrait.png");
+    sideways(&src, image::codecs::png::PngEncoder::new);
+    assert_stood_up(&src, dir.path());
+}
+
+#[test]
+fn huge_jpegs_are_refused_before_decoding() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("huge.jpg");
+    // 5000×5000 is under the side limit and over the pixel limit.
+    let img = image::RgbImage::new(5000, 5000);
+    img.save(&src).unwrap();
+    let err = prepare(&src, &dir.path().join("art"), Style::Landscape).unwrap_err();
+    assert!(err.to_string().contains("too large"), "{err}");
+}
+
+#[test]
+fn a_folder_that_cannot_be_made_is_an_io_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("banner.png");
+    synthetic(64, 36).save(&src).unwrap();
+    // A file where the output folder's parent should be.
+    let out = src.join("art");
+    let results = prepare_many(&src, &out, &[Style::AppBanner, Style::Icon]);
+    assert_eq!(results.len(), 2);
+    for r in results {
+        assert!(matches!(r, Err(ArtworkError::Io(_))), "{r:?}");
+    }
+}
+
+#[test]
+fn a_missing_source_is_an_io_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let err = prepare(&dir.path().join("gone.png"), &dir.path().join("art"), Style::AppBanner).unwrap_err();
+    assert!(matches!(err, ArtworkError::Io(_)), "{err:?}");
+}
+
+#[test]
+fn a_picture_that_will_not_decode_is_not_an_io_error() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("noise.png");
+    std::fs::write(&src, b"not a picture at all").unwrap();
+    let err = prepare(&src, &dir.path().join("art"), Style::AppBanner).unwrap_err();
+    assert!(!matches!(err, ArtworkError::Io(_)), "{err:?}");
+}
+
+#[cfg(unix)]
+#[test]
+fn an_output_that_cannot_be_written_is_an_io_error() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("logo.png");
+    RgbaImage::from_pixel(64, 64, Rgba([200, 40, 40, 128])).save(&src).unwrap();
+    let out = dir.path().join("art");
+    std::fs::create_dir(&out).unwrap();
+    std::fs::set_permissions(&out, std::fs::Permissions::from_mode(0o555)).unwrap();
+    // Permissions do not hold back root.
+    if std::fs::write(out.join("probe"), b"").is_ok() {
+        return;
+    }
+    let err = prepare(&src, &out, Style::Logo).unwrap_err();
+    std::fs::set_permissions(&out, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(matches!(err, ArtworkError::Io(_)), "{err:?}");
+}
+
+#[test]
+fn oversized_pictures_are_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("huge.png");
+    // A PNG header claiming 20000×20000 is enough to be refused before any allocation.
+    let mut bytes = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, b'I', b'H', b'D', b'R'];
+    bytes.extend_from_slice(&20000u32.to_be_bytes());
+    bytes.extend_from_slice(&20000u32.to_be_bytes());
+    bytes.extend_from_slice(&[8, 2, 0, 0, 0, 0, 0, 0, 0]);
+    std::fs::write(&src, &bytes).unwrap();
+    assert!(prepare(&src, &dir.path().join("art"), Style::Landscape).is_err());
+}
