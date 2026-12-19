@@ -145,7 +145,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 .onFailure { android.util.Log.w("Lounge", "startup: preferences unreadable", it) }
                 .getOrNull()
                 ?.also { tv.lounge.design.Language.choose(it.language) }
-            visuals = visualsFor(tier, startPrefs?.liteMode)
+            looks(visualsFor(tier, startPrefs?.liteMode))
         }, "lounge-prefs").start()
         Thread({
             runCatching {
@@ -282,7 +282,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 tv.lounge.design.Language.choose(it.language)
                 theme = it.theme
-                visuals = visualsFor(tier, it.liteMode)
+                looks(visualsFor(tier, it.liteMode))
             }
         }
         // A held start looks for a release on the updater's first pass: a newer build is the likeliest way out.
@@ -389,14 +389,26 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         private const val HOLDS_AGAIN_MS = 3_000L
     }
 
+    /** The image loader once Coil has asked for it. */
+    private var imageLoader: ImageLoader? = null
+
+    /** Takes up [chosen] visuals and resizes the picture cache to them. */
+    @Synchronized
+    private fun looks(chosen: LoungeVisuals) {
+        visuals = chosen
+        // A smaller cache lets go of pictures not on screen; those on screen keep their own hold.
+        val cache = imageLoader?.memoryCache ?: return
+        val bytes = cacheBytes(chosen)
+        if (cache.maxSize != bytes) cache.maxSize = bytes
+    }
+
+    private fun cacheBytes(v: LoungeVisuals): Long = v.pictureCacheMb * 1024L * 1024L
+
+    @Synchronized
     override fun newImageLoader(context: coil3.PlatformContext): ImageLoader {
         // Files on disk are already pre-scaled; the cache only needs what is on screen plus the row
         // being prefetched. Hardware bitmaps live in graphics memory, not the Java heap.
-        val budgetBytes = when (tier) {
-            DeviceTier.A -> 40L
-            DeviceTier.B -> 28L
-            DeviceTier.C -> 14L
-        } * 1024 * 1024
+        val budgetBytes = cacheBytes(visuals ?: visualsFor(tier, null))
         // Every image is a local file the core already wrote, so there is nothing to disk-cache.
         return ImageLoader.Builder(context)
             .memoryCache { MemoryCache.Builder().maxSizeBytes(budgetBytes).build() }
@@ -404,6 +416,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             .allowHardware(true)
             .transitionFactory(PictureFade { (visuals ?: visualsFor(tier, null)).pictureFadeIn })
             .build()
+            .also { imageLoader = it }
     }
 
     /** Fades a picture in as it arrives, unless [fadeIn] says it shows at once. Asked at each picture, so a change applies to the next. */

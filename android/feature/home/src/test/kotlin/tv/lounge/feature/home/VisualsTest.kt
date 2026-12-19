@@ -18,10 +18,20 @@ class VisualsTest {
         for (tier in DeviceTier.entries) assertEquals(LoungeVisuals.Lite, visualsFor(tier, true))
     }
 
-    @Test fun offGivesTheTiersOwnAndTheSmallestTierTheMiddleOne() {
+    @Test fun offGivesTheTiersOwnAndTheSmallestTierTheMiddleOneWithItsSmallCache() {
         assertEquals(LoungeVisuals.TierA, visualsFor(DeviceTier.A, false))
         assertEquals(LoungeVisuals.TierB, visualsFor(DeviceTier.B, false))
-        assertEquals(LoungeVisuals.TierB, visualsFor(DeviceTier.C, false))
+        assertEquals(LoungeVisuals.TierB.copy(pictureCacheMb = 14), visualsFor(DeviceTier.C, false))
+    }
+
+    @Test fun thePictureCacheIsTheSmallestWheneverLiteModeIsOn() {
+        assertEquals(40, visualsFor(DeviceTier.A, null).pictureCacheMb)
+        assertEquals(28, visualsFor(DeviceTier.B, null).pictureCacheMb)
+        assertEquals(14, visualsFor(DeviceTier.C, null).pictureCacheMb)
+        for (tier in DeviceTier.entries) assertEquals(14, visualsFor(tier, true).pictureCacheMb)
+        assertEquals(40, visualsFor(DeviceTier.A, false).pictureCacheMb)
+        assertEquals(28, visualsFor(DeviceTier.B, false).pictureCacheMb)
+        assertEquals(14, visualsFor(DeviceTier.C, false).pictureCacheMb)
     }
 
     @Test fun liteLeavesOutTheWorkASlowTvFeels() {

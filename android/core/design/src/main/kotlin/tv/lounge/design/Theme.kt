@@ -60,10 +60,12 @@ data class LoungeVisuals(
     val stageCrossfade: Boolean = true,
     /** Whether the screensaver's pictures push in and crossfade slowly, or hold still and give way in a short fade. */
     val screensaverMotion: Boolean = true,
+    /** How many megabytes of decoded pictures are kept in memory for when they are shown again. */
+    val pictureCacheMb: Int = 40,
 ) {
     companion object {
-        val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, tierA = true)
-        val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true)
+        val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, tierA = true, pictureCacheMb = 40)
+        val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, pictureCacheMb = 28)
         val Lite = LoungeVisuals(
             spill = false,
             glowAlpha = 0.24f,
@@ -75,6 +77,7 @@ data class LoungeVisuals(
             pictureFadeIn = false,
             stageCrossfade = false,
             screensaverMotion = false,
+            pictureCacheMb = 14,
         )
     }
 }
