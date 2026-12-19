@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Ez az alkalmazás nem játszik le semmit</string>
     <string name="android_platform_no_player">Egy lejátszó sem tudja megnyitni ezt a streamet. Telepítsd a VLC-t vagy egy másik lejátszót.</string>
     <string name="android_platform_no_video_player">Egy videolejátszó sem tudja megnyitni ezt a streamet. Telepítsd a VLC-t vagy egy másik lejátszót.</string>
+    <string name="android_platform_lite_on">Bekapcsolva a Könnyített mód. A Beállítások, Megjelenés helyen kikapcsolhatod</string>
 </resources>

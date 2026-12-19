@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Walang pine-play ang app na iyon</string>
     <string name="android_platform_no_player">Walang player na makakapagbukas ng stream na ito. Mag-install ng VLC o ibang player.</string>
     <string name="android_platform_no_video_player">Walang video player na makakapagbukas ng stream na ito. Mag-install ng VLC o ibang player.</string>
+    <string name="android_platform_lite_on">Naka-on ang Lite mode. Ino-off ito sa Mga Setting, Itsura</string>
 </resources>

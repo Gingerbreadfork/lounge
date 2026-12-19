@@ -68,6 +68,8 @@ const NOTICE_TV_LISTINGS: &str = "notice:tv_listings";
 const NOTICE_PLUGINS: &str = "notice:plugins";
 /// The tile that says notifications are not shown, until access is given or it is dismissed.
 const NOTICE_NOTIFICATIONS: &str = "notice:notifications";
+/// The offer of Lite mode on a TV that has been slow to draw the home.
+pub(crate) const NOTICE_LITE: &str = "notice:lite";
 /// Beside the header of a plugin's row while its last refresh failed (DESIGN.md §8).
 const OFFLINE_NOTE: &str = mark!("Offline, showing what we have");
 
@@ -417,6 +419,9 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
             ),
         );
     }
+    if state.lite_offer && !graph.layout.dismissed_notices.contains(NOTICE_LITE) {
+        rows.insert(0, lite_notice());
+    }
     if let Some(version) = &state.update {
         let id = format!("notice:update:{version}");
         if !graph.layout.dismissed_notices.contains(&id) {
@@ -721,19 +726,49 @@ pub(crate) fn lost_notice_id(state: &State) -> Option<String> {
     state.lost.as_ref().map(|(what, round)| format!("notice:lost:{what}:{round}"))
 }
 
-/// Whether `id` is a notice of what Lounge lost on this TV, which belongs to this TV alone.
-pub(crate) fn is_lost_notice(id: &str) -> bool {
-    id.starts_with("notice:lost:")
+/// Whether `id` is a notice about this TV alone: what Lounge lost on it, or the offer of Lite mode.
+pub(crate) fn is_tv_notice(id: &str) -> bool {
+    id.starts_with("notice:lost:") || id == NOTICE_LITE
 }
 
-/// The notices dismissed once `incoming` comes from a phone or a backup. Notices of what Lounge
-/// lost stay as this TV has them, but for the one on show now, which the person may dismiss
-/// there; any other such id is from another TV or another install and would hide a loss unseen.
+/// The notices dismissed once `incoming` comes from a phone or a backup. This TV's own notices
+/// stay as this TV has them, but for one on show now, which the person may dismiss there; any
+/// other such id is from another TV or another install and would hide a notice unseen.
 pub(crate) fn merged_dismissals(state: &State, incoming: impl IntoIterator<Item = String>) -> HashSet<String> {
-    let shown = lost_notice_id(state);
-    let mut merged: HashSet<String> = incoming.into_iter().filter(|id| !is_lost_notice(id) || Some(id) == shown.as_ref()).collect();
-    merged.extend(state.graph.layout.dismissed_notices.iter().filter(|id| is_lost_notice(id)).cloned());
+    let lost = lost_notice_id(state);
+    let shown = |id: &String| Some(id) == lost.as_ref() || (state.lite_offer && id == NOTICE_LITE);
+    let mut merged: HashSet<String> = incoming.into_iter().filter(|id| !is_tv_notice(id) || shown(id)).collect();
+    merged.extend(state.graph.layout.dismissed_notices.iter().filter(|id| is_tv_notice(id)).cloned());
     merged
+}
+
+/// Where the store notes that the offer of Lite mode was dismissed, apart from the layout so a reset keeps it.
+const LITE_ANSWERED: &str = "lite_offer_answered";
+
+/// Whether the offer of Lite mode was dismissed on this TV.
+pub(crate) fn lite_offer_answered(store: &lounge_store::Store) -> bool {
+    store.meta(LITE_ANSWERED).ok().flatten().is_some_and(|v| v == "1")
+}
+
+/// Notes the offer of Lite mode as dismissed for good and takes it down.
+pub(crate) fn answer_lite_offer(state: &mut State) {
+    if let Err(e) = state.store.set_meta(LITE_ANSWERED, "1") {
+        tracing::warn!("the answer to the offer of Lite mode was not saved: {e}");
+    }
+    state.lite_offer = false;
+}
+
+/// The offer of Lite mode, for a TV that has been slow to draw the home on several days.
+fn lite_notice() -> Row {
+    notice_row(
+        NOTICE_LITE,
+        "Lounge",
+        // Translators: the title of a tile with room for about 20 characters before it runs across; as short as the language allows. Lounge takes the blame, never the TV.
+        &t!("Lounge feels slow?"),
+        // Translators: under that title, with room for about 26 characters. "Lite mode" is the name of the setting, as it is in Settings, Look.
+        &t!("Press to try Lite mode"),
+        "control:lite",
+    )
 }
 
 /// The notice that Lounge has lost the home screen or Button presses, or that a home screen it

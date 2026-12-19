@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Esse app não está reproduzindo nada</string>
     <string name="android_platform_no_player">Nenhum player consegue abrir esta transmissão. Instale o VLC ou outro player.</string>
     <string name="android_platform_no_video_player">Nenhum player de vídeo consegue abrir esta transmissão. Instale o VLC ou outro player.</string>
+    <string name="android_platform_lite_on">Modo leve ativado. Desative em Configurações, Aparência</string>
 </resources>

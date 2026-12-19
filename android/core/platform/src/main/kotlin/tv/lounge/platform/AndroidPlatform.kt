@@ -188,6 +188,7 @@ class AndroidPlatform(private val context: Context) : Platform {
             command == "update" -> _commands.tryEmit(UiCommand.InstallUpdate)
             command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
             command == "access" -> _commands.tryEmit(UiCommand.OpenAccess)
+            command == LiteOffer.ACTION.removePrefix("control:") -> takeLiteOffer()
             command.startsWith("plugin:") -> _commands.tryEmit(UiCommand.OpenPlugin(command.removePrefix("plugin:")))
             command.startsWith("search:") -> _commands.tryEmit(UiCommand.Search(command.removePrefix("search:")))
             command.startsWith("ask:") -> _commands.tryEmit(UiCommand.Ask(command.removePrefix("ask:")))
@@ -205,6 +206,12 @@ class AndroidPlatform(private val context: Context) : Platform {
             }
             else -> throw PlatformException.Failed("Unknown control: $command")
         }
+    }
+
+    /** The offer of Lite mode was taken, on the TV or the phone: turns it on and says where it is turned off. */
+    private fun takeLiteOffer() {
+        runBlocking { prefs.setLiteMode(true) }
+        _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_lite_on)))
     }
 
     /** Set by the shell: its settings or its notifications as JSON for a paired phone. */

@@ -51,6 +51,7 @@ pub(crate) enum Job {
     Permissions(Permissions),
     UpdateNotice(Option<String>),
     LostNotice(Option<(String, u32)>),
+    LiteOffer(bool),
     UtcOffset(i32),
     Rebuild,
     /// Rebuild for the clock alone, as when the screen comes back on.
@@ -313,6 +314,14 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             // Asked at every check, so the home is built again only for a change.
                             if state.lost != lost {
                                 state.lost = lost;
+                                dirty = true;
+                            }
+                        }
+                        Job::LiteOffer(shown) => {
+                            let mut state = inner.state.lock();
+                            let shown = shown && !crate::engine::lite_offer_answered(&state.store);
+                            if state.lite_offer != shown {
+                                state.lite_offer = shown;
                                 dirty = true;
                             }
                         }
@@ -1514,6 +1523,9 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
         LayoutCommand::MoveInGroup { group_id, package, to_index } => state.graph.move_in_group(&group_id, &package, to_index as usize),
         LayoutCommand::ResetLayout => state.graph.reset_layout(),
         LayoutCommand::DismissNotice { id } => {
+            if id == crate::engine::NOTICE_LITE {
+                crate::engine::answer_lite_offer(&mut state);
+            }
             state.graph.layout.dismissed_notices.insert(id);
         }
         LayoutCommand::EnableChannel { channel_id } => {

@@ -182,6 +182,12 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** The notice that Lounge lost something on the TV, by its key such as `home`, or null to take it down. */
     fun setLostNotice(lost: String?, round: Int) = core.setLostNotice(lost, round.coerceAtLeast(0).toUInt())
 
+    /** Whether the home offers Lite mode in a notice at its top. */
+    fun setLiteOffer(shown: Boolean) = core.setLiteOffer(shown)
+
+    /** Whether the offer of Lite mode was dismissed on this TV, which a layout reset does not undo. */
+    fun liteOfferAnswered(): Boolean = core.liteOfferAnswered()
+
     /** Whether the notice [id] was dismissed with "Don't show this again". */
     fun noticeDismissed(id: String): Boolean = core.noticeDismissed(id)
 

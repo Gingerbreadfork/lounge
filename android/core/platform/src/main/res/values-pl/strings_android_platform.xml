@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Ta aplikacja niczego nie odtwarza</string>
     <string name="android_platform_no_player">Żaden odtwarzacz nie otworzy tego strumienia. Zainstaluj VLC lub inny odtwarzacz.</string>
     <string name="android_platform_no_video_player">Żaden odtwarzacz wideo nie otworzy tego strumienia. Zainstaluj VLC lub inny odtwarzacz.</string>
+    <string name="android_platform_lite_on">Tryb lekki jest włączony. Wyłączysz go w Ustawieniach, w sekcji Wygląd</string>
 </resources>

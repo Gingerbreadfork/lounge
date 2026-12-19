@@ -1051,6 +1051,8 @@ pub(crate) struct State {
     pub update: Option<String>,
     /// What Lounge has lost on this TV, `home`, `home_back_on` or `buttons`, with the round it was lost in.
     pub lost: Option<(String, u32)>,
+    /// Whether the home offers Lite mode because this TV has been slow to draw it.
+    pub lite_offer: bool,
     /// Set once the worker has loaded the stored items into the graph.
     pub loaded: bool,
     /// Installed plugins with their manifests, for rows and refresh scheduling.
@@ -1140,6 +1142,7 @@ impl Core {
                 permissions: Permissions::default(),
                 update: None,
                 lost: None,
+                lite_offer: false,
                 now_playing: None,
                 loaded: false,
                 plugins: plugin_entries,
@@ -1254,6 +1257,18 @@ impl Core {
     pub fn set_lost_notice(&self, lost: Option<String>, round: u32) {
         self.count();
         self.enqueue(worker::Job::LostNotice(lost.map(|what| (what, round))));
+    }
+
+    /// Whether the home offers Lite mode in a notice at its top, until it is dismissed.
+    pub fn set_lite_offer(&self, shown: bool) {
+        self.count();
+        self.enqueue(worker::Job::LiteOffer(shown));
+    }
+
+    /// Whether the offer of Lite mode was dismissed on this TV, which a layout reset does not undo.
+    pub fn lite_offer_answered(&self) -> bool {
+        self.count();
+        engine::lite_offer_answered(&self.inner.state.lock().store)
     }
 
     /// The guide grid: every tuner channel with its schedule for `hours` from `from_ms`.

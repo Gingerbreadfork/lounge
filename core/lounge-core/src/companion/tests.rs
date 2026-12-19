@@ -256,6 +256,68 @@ fn a_backup_carries_no_notice_of_what_this_tv_lost() {
 }
 
 #[test]
+fn the_lite_offer_s_dismissal_stays_on_this_tv() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    {
+        let mut state = core.inner.state.lock();
+        state.graph.layout.dismissed_notices.insert(crate::engine::NOTICE_LITE.into());
+        state.graph.layout.dismissed_notices.insert("notice:tv_listings".into());
+    }
+    // Neither the phone's layout nor a backup is told of it.
+    assert_eq!(layout_doc(&core.inner).dismissed_notices, vec!["notice:tv_listings".to_string()]);
+    let backup: serde_json::Value = serde_json::from_str(&actions.export_json()).unwrap();
+    assert_eq!(backup["layout"]["dismissed_notices"], serde_json::json!(["notice:tv_listings"]));
+
+    // A backup that names it hides nothing here, and this TV keeps its own.
+    let mut other = backup.clone();
+    other["layout"]["dismissed_notices"] = serde_json::json!([crate::engine::NOTICE_LITE]);
+    core.inner.state.lock().graph.layout.dismissed_notices.clear();
+    actions.import_json(&other.to_string()).unwrap();
+    assert!(core.inner.state.lock().graph.layout.dismissed_notices.is_empty());
+}
+
+#[test]
+fn dismissing_the_lite_offer_on_the_phone_answers_it_for_good() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    let until = |what: &str, ok: &dyn Fn(&crate::State) -> bool| {
+        let started = std::time::Instant::now();
+        while !ok(&core.inner.state.lock()) {
+            assert!(started.elapsed() < std::time::Duration::from_secs(15), "timed out waiting for {what}");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    };
+    core.set_lite_offer(true);
+    until("the offer", &|s| s.lite_offer);
+
+    let patch = LayoutPatch { dismissed_notices: Some(vec![engine::NOTICE_LITE.to_string()]), ..Default::default() };
+    actions.set_layout(patch).unwrap();
+    assert!(core.lite_offer_answered());
+
+    core.command(crate::LayoutCommand::ResetLayout);
+    core.set_lite_offer(true);
+    // Jobs run in order, so once this app is in the graph the ones before it have been taken.
+    core.ingest_apps(vec![crate::AppRecord {
+        package: "tv.after".into(),
+        activity: "tv.after.Main".into(),
+        label: "After".into(),
+        banner_path: None,
+        icon_path: None,
+        last_used_ms: None,
+        installed_ms: 1,
+        is_game: false,
+        is_leanback: true,
+    }]);
+    until("the app after the reset", &|s| s.graph.get("app:tv.after").is_some());
+    let state = core.inner.state.lock();
+    assert!(state.graph.layout.dismissed_notices.is_empty());
+    assert!(!state.lite_offer);
+}
+
+#[test]
 fn a_phone_is_not_sent_the_screensaver_s_pictures() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();

@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Tato aplikace nic nepřehrává</string>
     <string name="android_platform_no_player">Tento stream neotevře žádný přehrávač. Nainstalujte VLC nebo jiný přehrávač.</string>
     <string name="android_platform_no_video_player">Tento stream neotevře žádný přehrávač videa. Nainstalujte VLC nebo jiný přehrávač.</string>
+    <string name="android_platform_lite_on">Odlehčený režim je zapnutý. Vypnete ho v Nastavení, Vzhled</string>
 </resources>

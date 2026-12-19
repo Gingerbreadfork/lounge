@@ -64,6 +64,7 @@ import tv.lounge.feature.home.RecoveryReason
 import tv.lounge.feature.home.RecoveryScreen
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.DeviceTierDetector
+import tv.lounge.platform.LiteOfferWatch
 import tv.lounge.platform.Prefs
 import java.util.TimeZone
 import javax.inject.Inject
@@ -138,6 +139,7 @@ class MainActivity : ComponentActivity() {
         core = opened
         val app = application as LoungeApplication
         val tier = DeviceTierDetector.detect(this)
+        liteOffer = LiteOfferWatch(applicationContext, prefs, autoLite = visualsFor(tier, null).lite, LoungeApplication.startedAt) { core }
         setContent {
             val uiPrefs by prefs.all.collectAsState(initial = startPrefs)
             val reduced = uiPrefs.reducedMotion ?: systemReducedMotion()
@@ -336,6 +338,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+        // Setting Lite mode either way answers its offer, so the notice is taken down at once.
+        lifecycleScope.launch { prefs.liteMode.distinctUntilChanged().collect { liteOffer?.check() } }
         // A core that arrived after Lounge came to the front missed its resume.
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) resumeHome()
     }
@@ -497,6 +501,7 @@ class MainActivity : ComponentActivity() {
 
     private var resumedBefore = false
     private var holdsCheck: kotlinx.coroutines.Job? = null
+    private var liteOffer: LiteOfferWatch? = null
 
     companion object {
         /** When the current activity instance started; the home screen logs its first composition against it. */
@@ -511,7 +516,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        if (event.action == android.view.KeyEvent.ACTION_DOWN) (application as? LoungeApplication)?.someoneAtTheTv()
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+            (application as? LoungeApplication)?.someoneAtTheTv()
+            liteOffer?.keyPressed()
+        }
         return super.dispatchKeyEvent(event)
     }
 
@@ -523,7 +531,13 @@ class MainActivity : ComponentActivity() {
         if (::core.isInitialized) resumeHome() else updates.backFromPermission()
     }
 
+    override fun onPause() {
+        super.onPause()
+        liteOffer?.away()
+    }
+
     private fun resumeHome() {
+        liteOffer?.front(window)
         core.setScreenState(true)
         updates.noteForeground(true)
         core.setUtcOffsetMinutes(TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60_000)

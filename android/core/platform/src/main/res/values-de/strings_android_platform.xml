@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Diese App spielt gerade nichts ab</string>
     <string name="android_platform_no_player">Kein Player kann diesen Stream öffnen. Installiere VLC oder einen anderen Player.</string>
     <string name="android_platform_no_video_player">Kein Videoplayer kann diesen Stream öffnen. Installiere VLC oder einen anderen Player.</string>
+    <string name="android_platform_lite_on">Leichter Modus ist an. Unter Einstellungen, Aussehen schaltest du ihn aus</string>
 </resources>

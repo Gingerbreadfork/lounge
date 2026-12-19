@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Essa app não está a reproduzir nada</string>
     <string name="android_platform_no_player">Nenhum leitor consegue abrir esta transmissão. Instale o VLC ou outro leitor.</string>
     <string name="android_platform_no_video_player">Nenhum leitor de vídeo consegue abrir esta transmissão. Instale o VLC ou outro leitor.</string>
+    <string name="android_platform_lite_on">Modo leve ativado. Para o desativar: Definições, Aspeto</string>
 </resources>

@@ -235,7 +235,7 @@ fn layout_doc(inner: &Inner) -> LayoutDoc {
         recent_apps: l.recent_apps,
         muted_providers: l.muted_providers.iter().cloned().collect(),
         continue_sources: engine::continue_sources(&state, &inner.plugins).into_iter().map(|s| SourceRef { id: s.id, title: s.title, icon_path: s.icon_path, count: s.count, shown: s.shown }).collect(),
-        dismissed_notices: l.dismissed_notices.iter().filter(|id| !engine::is_lost_notice(id)).cloned().collect(),
+        dismissed_notices: l.dismissed_notices.iter().filter(|id| !engine::is_tv_notice(id)).cloned().collect(),
         groups: l.groups.iter().map(|g| GroupRef { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect(),
         renamed_apps: l.app_names.keys().filter_map(|p| graph.own_app_name(p).map(|own| (p.clone(), own.to_string()))).collect(),
     }
@@ -544,6 +544,10 @@ impl CompanionActions for CoreActions {
             }
             if let Some(dismissed) = patch.dismissed_notices {
                 layout.dismissed_notices = engine::merged_dismissals(&state, dismissed);
+                // Dismissing the offer of Lite mode is its answer, kept apart from the layout so a reset keeps it.
+                if layout.dismissed_notices.contains(engine::NOTICE_LITE) && !state.graph.layout.dismissed_notices.contains(engine::NOTICE_LITE) {
+                    engine::answer_lite_offer(&mut state);
+                }
             }
             for g in patch.new_groups.unwrap_or_default() {
                 if !layout.groups.iter().any(|known| known.id == g.id) {
@@ -700,9 +704,9 @@ impl CompanionActions for CoreActions {
                     .collect(),
             })
             .collect();
-        // What this TV lost is no other TV's business, and a dismissal carried back would hide a new loss.
+        // This TV's own notices are no other TV's business, and a dismissal carried back would hide a new one.
         let mut layout = state.graph.layout.clone();
-        layout.dismissed_notices.retain(|id| !engine::is_lost_notice(id));
+        layout.dismissed_notices.retain(|id| !engine::is_tv_notice(id));
         let backup = Backup { version: 1, layout, plugins, preferences: preferences.into_iter().collect() };
         serde_json::to_string_pretty(&backup).unwrap_or_else(|_| "{}".into())
     }
@@ -722,7 +726,7 @@ impl CompanionActions for CoreActions {
             let mut state = inner.state.lock();
             let hidden_before = plugins::hidden_rows_of_all(&state);
             let from_backup = std::mem::take(&mut layout.dismissed_notices);
-            layout.dismissed_notices = engine::merged_dismissals(&state, from_backup.into_iter().filter(|id| !engine::is_lost_notice(id)));
+            layout.dismissed_notices = engine::merged_dismissals(&state, from_backup.into_iter().filter(|id| !engine::is_tv_notice(id)));
             // The TV's own setting says this, and tells the core again if the restore changes it.
             layout.tv_controls_off = state.graph.layout.tv_controls_off;
             state.store.save_layout(&layout).map_err(|e| {

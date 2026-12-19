@@ -25,6 +25,7 @@ fn state(graph: Graph, plugins: Vec<crate::plugins::PluginEntry>) -> State {
         now_playing: None,
         update: None,
         lost: None,
+        lite_offer: false,
         loaded: true,
         plugins,
         habits: Default::default(),
@@ -344,7 +345,37 @@ fn a_phone_or_a_backup_never_hides_a_loss_this_tv_has_not_shown() {
     assert_eq!(merged, want);
     s.lost = None;
     assert!(!merged_dismissals(&s, incoming).contains("notice:lost:home:1"));
-    assert!(is_lost_notice("notice:lost:home:1") && !is_lost_notice("notice:plugins"));
+    assert!(is_tv_notice("notice:lost:home:1") && is_tv_notice(NOTICE_LITE) && !is_tv_notice("notice:plugins"));
+}
+
+#[test]
+fn the_offer_of_lite_mode_sits_under_the_other_notices_until_dismissed() {
+    let mut g = Graph::default();
+    g.replace_source("apps", vec![Item::app("tv.a", "Main", "Alpha")]);
+    let mut s = state(g, Vec::new());
+    let ids = |s: &State| build(s, &config(), 0).rows.iter().map(|r| r.id.clone()).collect::<Vec<_>>();
+    assert!(!ids(&s).contains(&NOTICE_LITE.to_string()));
+    s.lite_offer = true;
+    let row = build(&s, &config(), 0).rows.into_iter().next().unwrap();
+    assert_eq!(row.id, NOTICE_LITE);
+    assert_eq!((row.tiles[0].title.as_str(), row.tiles[0].action.as_str()), ("Lounge feels slow?", "control:lite"));
+    s.update = Some("9.9.9".into());
+    s.lost = Some(("home".into(), 1));
+    assert_eq!(ids(&s)[..3], ["notice:lost:home:1", "notice:update:9.9.9", NOTICE_LITE]);
+    s.graph.layout.dismissed_notices.insert(NOTICE_LITE.to_string());
+    assert!(!ids(&s).contains(&NOTICE_LITE.to_string()));
+}
+
+#[test]
+fn a_phone_or_a_backup_dismisses_the_lite_offer_only_while_it_shows() {
+    let mut s = state(Graph::default(), Vec::new());
+    let incoming = vec![NOTICE_LITE.to_string()];
+    assert!(merged_dismissals(&s, incoming.clone()).is_empty());
+    s.lite_offer = true;
+    assert!(merged_dismissals(&s, incoming).contains(NOTICE_LITE));
+    s.lite_offer = false;
+    s.graph.layout.dismissed_notices.insert(NOTICE_LITE.to_string());
+    assert!(merged_dismissals(&s, Vec::new()).contains(NOTICE_LITE));
 }
 
 #[test]

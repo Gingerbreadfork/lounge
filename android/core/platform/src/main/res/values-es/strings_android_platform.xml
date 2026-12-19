@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Esa app no está reproduciendo nada</string>
     <string name="android_platform_no_player">Ningún reproductor puede abrir esta transmisión. Instala VLC u otro reproductor.</string>
     <string name="android_platform_no_video_player">Ningún reproductor de video puede abrir esta transmisión. Instala VLC u otro reproductor.</string>
+    <string name="android_platform_lite_on">Modo ligero activado. Se desactiva en Ajustes, Aspecto</string>
 </resources>

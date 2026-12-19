@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Aplikasi itu tidak sedang memutar apa pun</string>
     <string name="android_platform_no_player">Tidak ada pemutar yang dapat membuka stream ini. Instal VLC atau pemutar lain.</string>
     <string name="android_platform_no_video_player">Tidak ada pemutar video yang dapat membuka stream ini. Instal VLC atau pemutar lain.</string>
+    <string name="android_platform_lite_on">Mode ringan aktif. Setelan, Tampilan menonaktifkannya</string>
 </resources>

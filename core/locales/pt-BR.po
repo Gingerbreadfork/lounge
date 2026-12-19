@@ -601,6 +601,16 @@ msgstr "{row} de {plugin}"
 msgid "{row} in {plugin}"
 msgstr "{row} em {plugin}"
 
+#. the title of a tile with room for about 20 characters before it runs across; as short as the language allows. Lounge takes the blame, never the TV.
+#: lounge-core/src/engine.rs
+msgid "Lounge feels slow?"
+msgstr "O Lounge está lento?"
+
+#. under that title, with room for about 26 characters. "Lite mode" is the name of the setting, as it is in Settings, Look.
+#: lounge-core/src/engine.rs
+msgid "Press to try Lite mode"
+msgstr "Experimente o Modo leve"
+
 #. the title of a tile with room for about 265 pixels: Lounge has stopped being what the Home button opens.
 #: lounge-core/src/engine.rs
 msgid "Not the home screen now"

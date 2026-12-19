@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Quell\'app non sta riproducendo niente</string>
     <string name="android_platform_no_player">Nessun lettore può aprire questo flusso. Installa VLC o un altro lettore.</string>
     <string name="android_platform_no_video_player">Nessun lettore video può aprire questo flusso. Installa VLC o un altro lettore.</string>
+    <string name="android_platform_lite_on">Modalità leggera attiva. Per disattivarla: Impostazioni, Aspetto</string>
 </resources>

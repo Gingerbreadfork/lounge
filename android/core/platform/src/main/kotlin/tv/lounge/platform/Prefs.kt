@@ -512,6 +512,53 @@ class Prefs(private val context: Context) {
         return round
     }
 
+    /** The days of frames counted on this TV for [LiteOffer] in [epoch], as [LiteOffer.epoch] names it. */
+    suspend fun liteDays(epoch: String): List<LiteOffer.Day> = tvData.first().let { LiteOffer.kept(LiteOffer.read(it[LITE_DAYS]), it[LITE_EPOCH], epoch) }
+
+    /** Adds [frames] counted, [slow] of them slow, to the day [today], starting afresh in a new [epoch]. */
+    suspend fun addLiteFrames(today: Long, frames: Int, slow: Int, epoch: String) {
+        try {
+            tvStore.edit { p ->
+                val days = LiteOffer.kept(LiteOffer.read(p[LITE_DAYS]), p[LITE_EPOCH], epoch)
+                p[LITE_DAYS] = LiteOffer.written(LiteOffer.added(days, today, frames, slow))
+                p[LITE_EPOCH] = epoch
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the frames counted were not saved", e)
+        }
+    }
+
+    /** When this TV was first seen running the system [fingerprint], noting [nowMs] for one not seen before. */
+    suspend fun liteSystemSeen(fingerprint: String, nowMs: Long): Long {
+        var seen = nowMs
+        try {
+            tvStore.edit { p ->
+                seen = LiteOffer.firstSeen(p[LITE_SYSTEM], p[LITE_SYSTEM_SEEN], fingerprint, nowMs)
+                p[LITE_SYSTEM] = fingerprint
+                p[LITE_SYSTEM_SEEN] = seen
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the system's start was not noted", e)
+        }
+        return seen
+    }
+
+    /** Whether the person has answered the offer of Lite mode on this TV. */
+    suspend fun liteOfferAnswered(): Boolean = tvData.first()[LITE_ANSWERED] ?: false
+
+    /** Notes that the offer of Lite mode is answered, and lets go of the days kept for it. */
+    suspend fun setLiteOfferAnswered() {
+        try {
+            tvStore.edit {
+                it[LITE_ANSWERED] = true
+                it.remove(LITE_DAYS)
+                it.remove(LITE_EPOCH)
+            }
+        } catch (e: IOException) {
+            android.util.Log.w("Lounge", "the answer to the offer of Lite mode was not saved", e)
+        }
+    }
+
     suspend fun setAskSwitches(on: Boolean) { context.dataStore.edit { it[ASK_SWITCHES] = on } }
     suspend fun setAskTv(on: Boolean) { context.dataStore.edit { it[ASK_TV] = on } }
     suspend fun setAskAloud(on: Boolean) { context.dataStore.edit { it[ASK_ALOUD] = on } }
@@ -549,7 +596,11 @@ class Prefs(private val context: Context) {
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
     suspend fun setLanguage(tag: String?) { context.dataStore.edit { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
     suspend fun setSounds(on: Boolean) { context.dataStore.edit { it[SOUNDS] = on } }
-    suspend fun setLiteMode(on: Boolean?) { context.dataStore.edit { if (on == null) it.remove(LITE_MODE) else it[LITE_MODE] = on } }
+    /** Sets Lite mode, null for Automatic. Setting it either way answers the offer of Lite mode, noted at once. */
+    suspend fun setLiteMode(on: Boolean?) {
+        if (on != null) setLiteOfferAnswered()
+        context.dataStore.edit { if (on == null) it.remove(LITE_MODE) else it[LITE_MODE] = on }
+    }
     /** Keeps [keep] in Lite mode, or leaves it out again. */
     suspend fun setLiteKeep(keep: LiteKeep, kept: Boolean) { context.dataStore.edit { it[keep.pref] = kept } }
     suspend fun setOnboardingDone(done: Boolean) { context.dataStore.edit { it[ONBOARDING_DONE] = done } }
@@ -696,6 +747,11 @@ class Prefs(private val context: Context) {
         private val POWER_EXPECTED = booleanPreferencesKey("power_expected")
         private val LOST_KEY = stringPreferencesKey("lost_key")
         private val LOST_ROUND = intPreferencesKey("lost_round")
+        private val LITE_DAYS = stringPreferencesKey("lite_days")
+        private val LITE_ANSWERED = booleanPreferencesKey("lite_answered")
+        private val LITE_EPOCH = stringPreferencesKey("lite_epoch")
+        private val LITE_SYSTEM = stringPreferencesKey("lite_system")
+        private val LITE_SYSTEM_SEEN = longPreferencesKey("lite_system_seen")
         private val ASK_SWITCHES = booleanPreferencesKey("ask_switches")
         private val ASK_TV = booleanPreferencesKey("ask_tv")
         private val ASK_ALOUD = booleanPreferencesKey("ask_aloud")

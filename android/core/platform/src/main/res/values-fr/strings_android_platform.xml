@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Cette appli ne lit rien</string>
     <string name="android_platform_no_player">Aucun lecteur ne peut ouvrir ce flux. Installez VLC ou un autre lecteur.</string>
     <string name="android_platform_no_video_player">Aucun lecteur vidéo ne peut ouvrir ce flux. Installez VLC ou un autre lecteur.</string>
+    <string name="android_platform_lite_on">Mode léger activé. Pour le désactiver : Paramètres, Apparence</string>
 </resources>

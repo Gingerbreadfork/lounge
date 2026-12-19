@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Bu uygulama hiçbir şey oynatmıyor</string>
     <string name="android_platform_no_player">Bu akışı açabilecek bir oynatıcı yok. VLC\'yi veya başka bir oynatıcıyı yükleyin.</string>
     <string name="android_platform_no_video_player">Bu akışı açabilecek bir video oynatıcı yok. VLC\'yi veya başka bir oynatıcıyı yükleyin.</string>
+    <string name="android_platform_lite_on">Hafif mod açık. Ayarlar > Görünüm bölümünden kapatabilirsiniz</string>
 </resources>

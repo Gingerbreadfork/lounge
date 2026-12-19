@@ -1033,3 +1033,35 @@ fn an_address_that_has_moved_or_refuses_is_said_so_and_not_followed() {
     let status: serde_json::Value = serde_json::from_str(&phone.set_tell(Some("HTTP://Example.org/hook".into())).unwrap()).unwrap();
     assert_eq!(status["address"], "http://Example.org/hook");
 }
+
+#[test]
+fn a_dismissed_lite_offer_stays_answered_through_a_layout_reset_and_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let offered = |latest: &Latest| latest.0.lock().as_ref().is_some_and(|s| s.rows.iter().any(|r| r.id == "notice:lite"));
+    let has_app = |latest: &Latest, p: &str| latest.0.lock().as_ref().is_some_and(|s| s.all_apps.iter().any(|t| t.id == format!("app:{p}")));
+    core.ingest_apps(vec![app("a.tv")]);
+    core.set_lite_offer(true);
+    wait_for("the offer", || offered(&latest));
+
+    core.command(LayoutCommand::DismissNotice { id: "notice:lite".into() });
+    core.command(LayoutCommand::ResetLayout);
+    core.set_lite_offer(true);
+    // Jobs run in order, so once this app shows the ones before it have been taken.
+    core.ingest_apps(vec![app("a.tv"), app("b.tv")]);
+    wait_for("the second app", || has_app(&latest, "b.tv"));
+    assert!(!offered(&latest));
+    assert!(core.lite_offer_answered());
+    drop(core);
+
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    assert!(core.lite_offer_answered());
+    core.set_lite_offer(true);
+    core.ingest_apps(vec![app("a.tv"), app("b.tv"), app("c.tv")]);
+    wait_for("the third app", || has_app(&latest, "c.tv"));
+    assert!(!offered(&latest));
+}

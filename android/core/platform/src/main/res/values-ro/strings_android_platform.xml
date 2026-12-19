@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Aplicația nu redă nimic</string>
     <string name="android_platform_no_player">Niciun player nu poate deschide acest stream. Instalați VLC sau alt player.</string>
     <string name="android_platform_no_video_player">Niciun player video nu poate deschide acest stream. Instalați VLC sau alt player.</string>
+    <string name="android_platform_lite_on">Modul ușor e activ. Setări, Aspect îl dezactivează</string>
 </resources>

@@ -341,17 +341,32 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
 - **Notice tile** (compact, size L): a `houselight` info glyph, a `title` line that names the
   thing to turn on ("Turn on TV listings") and a `caption` line that says why ("See what you
   were watching"). It sits where the row it stands in for would be, one per row, and its only
-  menu item is "Don't show this again". Two notices about Lounge itself are the exceptions to the
-  placement and sit in a row of their own at the top. "Lounge 0.1.2 is ready" shows only when the
-  install needs the person (a confirmation, or permission to install). Before OK hands over to
+  menu item is "Don't show this again". Three notices about Lounge itself are the exceptions to
+  the placement and sit in a row of their own at the top. "Lounge 0.1.2 is ready" shows only when
+  the install needs the person (a confirmation, or permission to install). Before OK hands over to
   Android's list of apps allowed to install, a toast says what to do there. Above it, "Not the
   home screen now", "Another home screen is back" or "Button presses has stopped" shows when
   something Lounge was set up to hold on the TV has been lost, as a firmware update can do. It
-  says nothing of what was never set up, of what was undone in Lounge, or of Button presses
-  that the person turned off in Android's settings while Lounge could see it go. OK opens
-  Settings, Access, where the row for it says what changed and OK is the one press that puts it
-  right. Dismissed, the TV as it is becomes the person's choice and nothing more is said of it
-  until everything holds again and something is lost anew.
+  says nothing of what was never set up, of what was undone in Lounge, or of Button presses that
+  the person turned off in Android's settings while Lounge could see it go. OK opens Settings,
+  Access, where the row for it says what changed and OK is the one press that puts it right.
+  Dismissed, the TV as it is becomes the person's choice and nothing more is said of it until
+  everything holds again and something is lost anew. Below "Lounge 0.1.2 is ready", "Lounge feels
+  slow?" over "Press to try Lite mode" offers Lite mode once to a TV that struggles to draw the
+  home. While Lounge is in front it reads the platform's timing of each frame drawn in the second
+  after a key press, leaving out the first ten seconds after it starts, the first three after each
+  return and the first five minutes after the TV itself starts. Code not yet compiled draws far
+  slower, so it reads none at all until Android reports Lounge compiled with its profile, which
+  Android 11 cannot report, and none until three days after Lounge was installed or updated or the
+  TV's system changed, since Android may compile it only while the TV is idle. The days counted
+  are let go at each of those changes. A frame is slow past twice the screen's refresh interval,
+  and a day of at least 200 such frames with a quarter of them slow is a slow day. Slow days on
+  three different days within two weeks bring the notice, and only while Lite mode is left on
+  Automatic and is off. OK, or a tap on the phone, turns Lite mode on and a toast says Settings,
+  Look turns it off. Dismissing it, or setting Lite mode to On or Off, answers it for good, noted
+  the moment it is given; a dismissal is kept apart from the layout, so resetting the layout does
+  not bring the notice back. The days and the answer are kept on this TV alone, out of backups,
+  and Lounge stops reading frames once the offer can no longer come.
 - **Now Playing chip** (top bar, between Search and Settings): three bars in the artwork's `light`
   that move while sound is playing (static under reduced motion, and in Lite mode unless kept, 12), then the title in
   `meta`, at most 280 px. Selecting it opens the Now Playing card (5.4): artwork 200 × 200 on the

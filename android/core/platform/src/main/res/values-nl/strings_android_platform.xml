@@ -15,4 +15,5 @@
     <string name="android_platform_not_playing">Die app speelt niets af</string>
     <string name="android_platform_no_player">Geen enkele speler kan deze stream openen. Installeer VLC of een andere speler.</string>
     <string name="android_platform_no_video_player">Geen enkele videospeler kan deze stream openen. Installeer VLC of een andere speler.</string>
+    <string name="android_platform_lite_on">Lichte modus staat aan. Uitzetten kan via Instellingen, Uiterlijk</string>
 </resources>
