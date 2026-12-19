@@ -1,4 +1,12 @@
 use super::*;
+use crate::now_ms;
+use lounge_plugin_api::{version_older, Deed, Told, Ask, ChatRequest, Item as ApiItem, ItemKind as ApiItemKind, Manifest};
+use lounge_plugins::http::{host_permitted, reach, Fetcher};
+use parking_lot::Mutex;
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 #[test]
 fn an_assistant_that_answers_alone_is_given_only_what_was_said() {

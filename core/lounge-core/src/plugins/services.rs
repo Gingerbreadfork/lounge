@@ -1,0 +1,219 @@
+//! What a plugin may call: its store, its settings, what the TV tells it, and fetching.
+
+use super::{PluginManager, push_log, redact_urls};
+use crate::Inner;
+use lounge_plugin_api::{HttpRequest, HttpResponse, Manifest};
+use lounge_plugins::host::Services;
+use lounge_plugins::http::{host_permitted, reach, Fetcher, Reach, Refusal};
+use parking_lot::Mutex;
+use std::collections::{HashMap, VecDeque};
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, OnceLock, Weak};
+
+/// A plugin's fetcher and where it was built to reach.
+type Guarded = (Reach, Arc<Fetcher>);
+
+/// One guarded fetcher per plugin, rebuilt when where it may reach changes.
+#[derive(Default)]
+pub(crate) struct Fetchers {
+    map: Mutex<HashMap<String, Guarded>>,
+}
+
+impl Fetchers {
+    pub(super) fn for_plugin(&self, id: &str, manifest: &Manifest, setting: &dyn Fn(&str) -> Option<String>) -> Arc<Fetcher> {
+        let reach = reach(manifest, setting);
+        let mut map = self.map.lock();
+        if let Some((built_for, f)) = map.get(id)
+            && *built_for == reach
+        {
+            return Arc::clone(f);
+        }
+        let f = Arc::new(Fetcher::guarded(reach.clone()));
+        map.insert(id.to_string(), (reach, Arc::clone(&f)));
+        f
+    }
+
+    pub(super) fn forget(&self, id: &str) {
+        self.map.lock().remove(id);
+    }
+}
+
+/// The host's view of storage, backed by the core's store once it exists.
+pub(crate) struct CoreServices {
+    pub(super) inner: OnceLock<Weak<Inner>>,
+    pub(super) fetchers: Arc<Fetchers>,
+    pub(super) logs: Arc<Mutex<HashMap<String, VecDeque<String>>>>,
+}
+
+impl CoreServices {
+    pub(super) fn with_store<T>(&self, f: impl FnOnce(&mut lounge_store::Store) -> T) -> Option<T> {
+        let inner = self.inner.get()?.upgrade()?;
+        let mut state = inner.state.lock();
+        Some(f(&mut state.store))
+    }
+
+    /// Where a sign-in started by `plugin` comes back to: a page on the phone companion's
+    /// server, which is there only while the companion is on and the TV is on a network. Its
+    /// address ends in a key only the plugin is told, so nothing else on the network can land there.
+    fn callback(&self, plugin: &str) -> Option<String> {
+        let inner = self.inner.get()?.upgrade()?;
+        let port = inner.companion.lock().as_ref()?.port;
+        let ip = lounge_companion::local_ip()?;
+        let key = inner.plugins.landing_key(plugin)?;
+        Some(format!("http://{ip}:{port}/signin/{plugin}/{key}"))
+    }
+}
+
+impl Services for CoreServices {
+    fn kv_get(&self, plugin: &str, key: &str) -> Option<Vec<u8>> {
+        self.with_store(|s| s.plugin_kv_get(plugin, key).ok().flatten()).flatten()
+    }
+    fn kv_set(&self, plugin: &str, key: &str, value: &[u8], max_keys: usize) -> bool {
+        !matches!(self.with_store(|s| s.plugin_kv_set(plugin, key, value, max_keys)), Some(Ok(false)))
+    }
+    fn kv_delete(&self, plugin: &str, key: &str) {
+        self.with_store(|s| s.plugin_kv_delete(plugin, key).ok());
+    }
+    fn secret(&self, plugin: &str, key: &str) -> Option<String> {
+        self.setting(plugin, key)
+    }
+    fn setting(&self, plugin: &str, key: &str) -> Option<String> {
+        if key == lounge_plugin_api::CALLBACK_SETTING {
+            return self.callback(plugin);
+        }
+        if key == lounge_plugin_api::LOCALE_SETTING {
+            return Some(lounge_words::language());
+        }
+        // Where and what the TV is, for a call that is given no context of its own.
+        if key == lounge_plugin_api::UTC_OFFSET_SETTING {
+            return Some(self.inner.get()?.upgrade()?.utc_offset_minutes.load(Ordering::Relaxed).to_string());
+        }
+        if key == lounge_plugin_api::NEXT_UTC_OFFSET_SETTING {
+            let (at_ms, minutes) = (*self.inner.get()?.upgrade()?.next_utc_offset.lock())?;
+            return Some(format!("{at_ms} {minutes}"));
+        }
+        if key == lounge_plugin_api::TIER_SETTING {
+            return Some(self.inner.get()?.upgrade()?.config.tier.letter().to_string());
+        }
+        // No plugin is called with the state locked, as the reads below also rely on.
+        // Nothing is said of the clock until the TV has told which one it shows.
+        if key == lounge_plugin_api::CLOCK_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            if !inner.clock_known.load(Ordering::Relaxed) {
+                return None;
+            }
+            let clock_24h = inner.state.lock().clock_24h;
+            return Some(if clock_24h { "24" } else { "12" }.to_string());
+        }
+        if key == lounge_plugin_api::HIDDEN_ROWS_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            let hidden = hidden_rows(&inner.state.lock(), plugin);
+            inner.plugins.reads_hidden_rows.lock().insert(plugin.to_string());
+            return serde_json::to_string(&hidden).ok();
+        }
+        if key == lounge_plugin_api::APPS_SETTING {
+            let inner = self.inner.get()?.upgrade()?;
+            // Noted before the look, so a change that lands between the two still brings a refresh.
+            inner.plugins.reads_apps.lock().insert(plugin.to_string());
+            let apps = apps_on_tv(&inner.state.lock(), plugin);
+            return serde_json::to_string(&apps).ok();
+        }
+        self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
+    }
+    fn log(&self, plugin: &str, level: i32, message: &str) {
+        let message = redact_urls(message);
+        push_log(&self.logs, plugin, level, &message);
+        match level {
+            3 => tracing::warn!("plugin {plugin}: {message}"),
+            _ => tracing::info!("plugin {plugin}: {message}"),
+        }
+    }
+    fn fetch(&self, plugin: &str, request: &HttpRequest) -> Result<HttpResponse, String> {
+        self.fetch_worded(plugin, request).map_err(|refusal| refusal.english)
+    }
+    fn fetch_worded(&self, plugin: &str, request: &HttpRequest) -> Result<HttpResponse, Refusal> {
+        let manifest = self
+            .inner
+            .get()
+            .and_then(|w| w.upgrade())
+            .and_then(|inner| inner.state.lock().plugins.iter().find(|p| p.id == plugin).map(|p| p.manifest.clone()))
+            .ok_or_else(|| Refusal::plain("plugin is not installed".to_string()))?;
+        let setting = |key: &str| self.setting(plugin, key);
+        let fetcher = self.fetchers.for_plugin(plugin, &manifest, &setting);
+        fetcher.fetch_worded(request, &|host| host_permitted(&manifest, host, &setting))
+    }
+}
+
+/// The ids of `plugin`'s rows the person keeps off the home, sorted: each one hidden in Settings
+/// or from its menu, whether or not the last refresh made it, and every one while the home keeps
+/// to apps. Kids mode is left out, since it is no choice about rows.
+pub(crate) fn hidden_rows(state: &crate::State, plugin: &str) -> Vec<String> {
+    let layout = &state.graph.layout;
+    // Plugin ids hold no colon, so the prefix names this plugin's rows and no other's.
+    let prefix = format!("plugin:{plugin}:");
+    let mut hidden: Vec<String> = layout.row_visibility.iter().filter(|(_, shown)| !**shown).filter_map(|(row, _)| row.strip_prefix(&prefix)).map(str::to_string).collect();
+    if layout.apps_only
+        && let Some(entry) = state.plugins.iter().find(|p| p.id == plugin)
+    {
+        hidden.extend(crate::engine::plugin_rows(state, entry).into_iter().map(|row| row.id));
+    }
+    hidden.sort();
+    hidden.dedup();
+    hidden
+}
+
+/// The hidden rows of every plugin that is on, to compare before and after a change to the layout.
+pub(crate) fn hidden_rows_of_all(state: &crate::State) -> HashMap<String, Vec<String>> {
+    state.plugins.iter().filter(|p| p.enabled).map(|p| (p.id.clone(), hidden_rows(state, &p.id))).collect()
+}
+
+/// How many of a manifest's `for_apps` a plugin may ask after, so a long list cannot be used to
+/// find out what else is on the TV.
+const APPS_ASKED_AFTER: usize = 16;
+
+/// Which of the apps a plugin's manifest is for are on the TV, in the manifest's order.
+pub(crate) fn apps_on_tv(state: &crate::State, plugin: &str) -> Vec<String> {
+    let Some(stored) = state.plugins.iter().find(|p| p.id == plugin) else { return Vec::new() };
+    let asked = stored.manifest.for_apps.iter().take(APPS_ASKED_AFTER);
+    asked.filter(|package| state.graph.get(&format!("app:{package}")).is_some()).cloned().collect()
+}
+
+/// The plugins that are on whose hidden rows differ from `before`.
+pub(crate) fn hidden_rows_changed(state: &crate::State, before: &HashMap<String, Vec<String>>) -> Vec<String> {
+    hidden_rows_of_all(state).into_iter().filter(|(id, now)| before.get(id).map(Vec::as_slice).unwrap_or_default() != now.as_slice()).map(|(id, _)| id).collect()
+}
+
+impl PluginManager {
+    /// The key in a plugin's sign-in page address, made the first time it is asked for. Nothing
+    /// when the system has no randomness, since a key that can be guessed is no key.
+    pub fn landing_key(&self, plugin: &str) -> Option<String> {
+        let mut landings = self.landings.lock();
+        if let Some(key) = landings.get(plugin) {
+            return Some(key.clone());
+        }
+        let key = lounge_companion::unguessable()?;
+        landings.insert(plugin.to_string(), key.clone());
+        Some(key)
+    }
+
+    /// Whether `key` is the one `plugin` was given for its sign-in page.
+    pub fn landing_is(&self, plugin: &str, key: &str) -> bool {
+        self.landings.lock().get(plugin).is_some_and(|given| given == key)
+    }
+
+    /// Forgets a plugin's sign-in page key once a sign-in has landed there, so the next has another.
+    pub fn forget_landing(&self, plugin: &str) {
+        self.landings.lock().remove(plugin);
+    }
+
+    /// The plugins that have asked which of their apps are on the TV.
+    pub(crate) fn readers_of_apps(&self) -> Vec<String> {
+        self.reads_apps.lock().iter().cloned().collect()
+    }
+
+    /// What a plugin's read of setting `key` is answered with.
+    #[cfg(test)]
+    pub(crate) fn answered(&self, plugin: &str, key: &str) -> Option<String> {
+        self.services.setting(plugin, key)
+    }
+}
