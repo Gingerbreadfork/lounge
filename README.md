@@ -369,7 +369,7 @@ the offer.
 | Sonarr and Radarr | This week's episodes and releases, what's downloading and what just arrived. Tiles search for the title in whichever app has it. |
 | Seerr | What has been requested, is waiting for approval or is on its way, and what became available in the last month, from Seerr, Jellyseerr or Overseerr. Tiles search for the title in whichever app has it. Search says where each title stands on the server, and once turned on in its settings, can request one from the TV. |
 | Spotify | Recently played, playlists, saved albums and podcasts with a Spotify developer app, or any Spotify links you paste without one. Opens in the Spotify app. |
-| IPTV | An M3U playlist as channels, with a guide from XMLTV. Radio channels play as audio, and the user agent or referrer a playlist names for a channel is passed to the player. |
+| IPTV | An M3U playlist as channels, with a guide from XMLTV. With groups chosen, an Xtream address is read through the provider's API, one group at a time, which suits a provider too large or unwilling to send its whole playlist, and the channels can be narrowed to a few names. Radio channels play as audio, and the user agent or referrer a playlist names for a channel is passed to the player. |
 | HDHomeRun | The tuner's channels and guide, played in the TV's own player. |
 | Tvheadend, Channels DVR, NextPVR | A DVR's channels and guide, with its recordings as a row. |
 | Twitch | The live channels you follow, in Live now and the guide. |
