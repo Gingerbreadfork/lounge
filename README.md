@@ -46,237 +46,118 @@ server knows and what you tell it, and keeps all of that on the TV.
 
 ## What it does
 
-**The Stage.** The top of the screen shows one thing at a time, with a strip of the next few
-under it. No app gets more than half of those places while another has something to continue.
-Move down into the rows and the Stage shrinks to a band with the title still on it.
+The short version. [Lounge in detail](docs/FEATURES.md) goes through each of these in full.
+
+### The home screen
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="49%" alt="The home screen with the Stage up: a still from Static Bloom large on the right, its magenta light on the wall and the Continue button, the title, year and director on the left, and a strip of what to watch next along the bottom">
   <img src="docs/screenshots/rows.png" width="49%" alt="The Stage lowered to a band of its picture's own light, with the rows below it: Just added, then a row of posters">
 </p>
 
-**Rows.** Continue watching draws on every app that publishes Watch Next, the TV's own listings
-and plugins. Your apps holds the apps you pin, in your order, then the five you opened last (or
-ten, fifteen or none). Games get a row of their own, marked when a controller is connected.
-Plugins add rows too: one for each Plex, Jellyfin or Emby library, each Moonlight PC, or each
-Home Assistant room you give one. Empty rows stay off the screen.
-
-Settings, Rows lists every row the home could show: OK shows or hides one, and holding OK picks
-it up to move. It also lists each app and plugin that Continue watching draws on, with how many
-titles each brings, so you can hide any of them. Apps only strips the home back to your apps,
-with everything else a search away, and Channels from apps turns on the rows that apps on the TV
-publish, one by one.
-
-To make a row of your own, hold OK on an app, choose Add to a group and name it, such as Kids or
-Sport. A group is a row like any other, and Settings, App groups renames it, changes its apps or
-deletes it.
-
-Streaming apps such as Netflix appear in Continue watching only if they publish Watch Next
-entries and TV listings is allowed in Settings.
-[TV listings troubleshooting](docs/TV_LISTINGS.md) shows how to check what an app publishes.
-
-**The hold-OK menu.** Hold OK on any tile to pin it to the Stage, hide it or hide its row. The
-remote's Menu button, or Y on a game controller, opens the same menu without holding. Something
-you switch, such as a light, offers Adjust first. An app can also be pinned to the front of Your
-apps, moved and renamed, and has app info, its store page and uninstall, plus Force stop with
-Power Setup. While Lounge is the home screen, up to four of an app's shortcuts are listed too,
-opening straight into that part of the app. In Continue watching you can mark a title as
-watched, which takes it away until you watch more, or hide everything from its app. A title from
-Plex, Jellyfin, Emby, Kodi, Trakt or Audiobookshelf is marked watched there too. Settings, Rows
-lists everything you have hidden, to show it again. On a controller, Start opens Search and
-Select opens Settings.
+- **The Stage.** One thing at a time at the top of the screen, with a strip of the next few under
+  it. Move down into the rows and it shrinks to a band with the title still on it.
+- **Continue watching.** One list from every app that publishes Watch Next, the TV's own listings
+  and plugins. [TV listings troubleshooting](docs/TV_LISTINGS.md) shows what an app publishes.
+- **Your apps.** The apps you pin, in your order, then the ones you opened last. Games get a row
+  of their own.
+- **Your rows.** Show, hide and move any row, put apps together in a row of your own such as Kids
+  or Sport, or strip the home back to apps only.
+- **The hold-OK menu.** Hold OK on a tile to pin or hide it, to mark a title as watched, or to
+  move, rename or uninstall an app and reach its shortcuts.
+- **All apps.** Every app on the TV in one grid, sorted three ways and narrowed as you type.
+- **Search.** One box for apps, what you've been watching and whatever the plugins can find, typed
+  or spoken.
 
 <p align="center">
   <img src="docs/screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to the Stage, Hide and Hide this row, and the room dimmed around it">
   <img src="docs/screenshots/notifications.png" width="49%" alt="The notifications panel beside the home screen: three notifications from two apps, each with its title, a line of its text, and who posted it and when">
 </p>
 
-**All apps.** The last tile in Your apps opens every app on the TV in one grid, sorted A to Z, by
-last opened or by install date. An alphabet down the side jumps through it, and typing on the
-remote or the phone narrows it. Apps made for phones are left out unless you turn on Phone apps
-in All apps.
+### The TV
 
-**Live TV.** Channels from the tuner and from plugins show what's on now, and a guide lays the
-schedule out by channel and time.
+- **Live TV.** Channels from the tuner and from plugins show what's on now, and a guide lays the
+  schedule out by channel and time.
+- **Inputs and TV controls.** HDMI inputs carry the names their devices announce. On a streamer,
+  turn the TV on, switch input, send sound to a soundbar, change the volume or set a sleep timer.
+- **Now playing.** Music or a podcast in the background gets a chip in the top bar, with play,
+  pause and skip.
+- **Notifications.** What your apps want to tell you, counted in the top bar to read, open or
+  dismiss. Lounge keeps and sends none of it.
+- **Remote buttons.** Give a button on the remote a new job: an app, an input, Lounge's home
+  screen or Ask AI. Press the button and choose, with no key codes to look up.
+- **The TV's own settings.** Rows that lead to its network, sound and pairing screens, with the
+  battery of each remote, controller or pair of headphones that reports one.
 
-**The TV itself.** HDMI inputs carry the names their devices announce over CEC and show whether
-anything is plugged in. On a streamer, TV controls turn the TV on, switch input, send sound to a
-soundbar, change the volume or turn everything off, now or when a sleep timer ends. Volume works
-at once; power and input need Power Setup. While the TV's traffic goes through a VPN, a shield and
-"VPN" sit beside the clock, whichever app made the connection.
+Power and inputs need [Power Setup](#installing-on-a-tv), as do a few other things.
 
-**The room.** With the Home Assistant plugin, the TV's room gets a row of its own, and up to four
-other rooms can have one too: open the room and turn on Its own row on the home screen. OK
-switches a lamp, a blind or a scene, and the tile says what it now is, lit in the lamp's own
-colour. Holding OK opens a panel to dim it, change its colour, set the heating or reach the rest
-of the room, and unlocking a door asks first. A camera opens full screen.
+### Your home
 
-**A ring at the door.** Home Assistant, or anything else that can call an address, can put a
-pop-up in the corner of the TV: a title, a line under it and a camera picture that keeps
-renewing. It takes no focus, so what you were watching carries on, and it goes by itself. The
-phone's More page makes the key and writes out what to paste into Home Assistant. For motion,
-doors and other sensors, the blueprint
-[docs/home-assistant/lounge-popup.yaml](docs/home-assistant/lounge-popup.yaml) asks which
-sensors, what to say, which camera and when to stay quiet, and makes the automation itself.
-Pop-ups show over other apps once Power Setup has run "Show pop-ups over other apps", and on
-Lounge's home screen only until then.
+- **The room.** With the Home Assistant plugin, the TV's room gets a row, and up to four other
+  rooms can too. OK switches a lamp, a blind or a scene, holding OK dims it or sets the heating,
+  and a camera opens full screen.
+- **A ring at the door.** Home Assistant, or anything else that can call an address, can put a
+  pop-up in the corner of the TV with a camera picture, without taking focus from what you're
+  watching. A [blueprint](docs/home-assistant/lounge-popup.yaml) makes the automation.
+- **Telling your home.** The TV calls a webhook when something starts playing, pauses or ends,
+  and when the TV wakes or sleeps, so the lights can dim for a film.
+  [Tell your home](docs/TELL_YOUR_HOME.md) lists what is told.
 
-**Telling your home.** Off until you give it an address. Under Tell your home on the phone's More
-page, give it a webhook in Home Assistant, Node-RED or anything like them. The TV then calls it
-when something starts playing, pauses or ends, when the TV wakes, sleeps or starts its
-screensaver, when Lounge's home comes to the front, when something is opened through Lounge, and
-when Kids mode starts or ends, each time saying what happened and how the TV stands. So the
-lights can dim for a film and come back at a pause. A remote button can be given the job too,
-under Remote buttons. [Tell your home](docs/TELL_YOUR_HOME.md) lists what is told, with a
-blueprint and examples for Home Assistant.
+### Ask AI
 
-**Now playing.** Music or a podcast playing in the background gets a chip in the top bar and a
-card with play, pause and skip.
+Off unless you turn it on. You choose the model that answers: one on your own network, such as
+Ollama, or an online service you hold a key for. Then ask by voice or by typing.
 
-**Notifications.** What your apps want to tell you, such as an update, a finished download or low
-storage, is counted in the top bar: read it in full, open it, use its buttons or dismiss it, and
-hide an app that nags. Lounge reads notifications only to show them on the TV, and keeps and
-sends none. Settings turns them off, and on a TV set up before Lounge had them they stay off
-until you turn them on.
+- **It knows what is on this TV.** "What is this about" gets an answer from what the TV's apps say
+  of their titles, and "horror films" or "films from 2020" brings up to four things to open.
+- **It does what a remote does.** "Open Netflix" opens it. It says what is on now and next,
+  pauses or skips what is playing, and turns the sound up or down.
+- **It asks first.** Switching things at home, the TV's controls and reading answers aloud each
+  have a switch, all off to start, and even then it asks before it switches a lamp, sets the
+  sleep timer or runs one of the TV's controls.
+- **It says who answered.** Every answer names the model, because a model can get things wrong.
 
-**Settings.** A short list: Home screen, Kids mode, Look, Remote and sounds, Plugins,
-Notifications, Phone companion, Ask AI, Access, This TV, and About and updates, each row saying
-in a line what it does. Among them: turn the Stage off so the home opens on your rows, take the TV
-controls off the home, choose an app or input that opens when the TV starts, make the text or
-tiles larger, hide the clock, set how long OK is held before a tile's options open, and, with
-Power Setup, set how soon the screensaver starts or restart the TV. Restart Lounge is there for
-when something on screen looks wrong. On a few days of the year the sofa in the top bar dresses
-up, with a pumpkin on Halloween, a Santa hat at Christmas and fireworks at New Year, and Look can
-turn that off. What's new, the last row, has the notes for this version and every one before it,
-and reads New until the latest have been opened.
+While Ask AI is off, nothing new leaves the TV. [More on Ask AI](docs/FEATURES.md#ask-ai).
 
-**Remote buttons.** A button on the remote can open an app, an input or Lounge's home screen, or,
-once they are on, Ask AI or an automation in your home. Under Remote and sounds, Remote buttons,
-press the button and choose what it opens; there are no key codes to look up. The arrows, OK,
-Back, volume and power keep their jobs, and so does Home unless you turn on Home opens Lounge.
-Android asks you to allow it under Accessibility, or Power Setup does it in one press. On Android
-13 and later, an app installed from a file may first need Allow restricted settings on its page
-under Apps, and Lounge says so before sending you there. Lounge is told which buttons are pressed
-and nothing on the screen. Power Setup also lets Lounge change the TV's secure settings, used for
-one thing only: starting Button presses again when an update leaves it listed as on but not
-running. If you turned it off, it stays off.
+### Kids mode
 
-**Home opens Lounge.** On a TV with no choice of home and no USB debugging for Power Setup, Button
-presses can take the Home button instead: a press opens Lounge, and holding it for a second opens
-the TV's own home, so its home and settings stay within reach. When the TV starts from fully off,
-not from standby, Lounge opens once, if no key has reached it in its first minute. Some TVs keep
-Home to themselves, so turning this on asks for a press of Home straight away, and the sheet says
-it works only once one has arrived, asking again after an update of the TV's software. Turning
-Button presses off ends it, and a Lounge held back after crashing at every start leaves Home to
-the TV.
+A home of their own for children on the same TV. Choose the apps they may open and a code of four
+arrow presses on the remote, and start it.
 
-**When something stops.** A firmware update can switch the TV's own home back on, or leave a
-stopped service listed as on. Whenever Lounge starts, the TV wakes or you come back to it, Lounge
-checks that it is still the home screen, that the home screens Power Setup switched off are still
-off, that Button presses is really running, and that Power Setup is still connected while Kids
-mode needs it. Anything lost shows as a notice at the top of the home. Settings, Access says what
-changed in plain words and puts it right through Power Setup, or says what to do on this TV and
-opens the screen for it. Don't show this again accepts the TV as it now is. Nothing you never set
-up, or undid yourself, is mentioned, and no backup carries these notes to another TV.
+- **Only their apps.** The home shows those apps and what opens in them. Settings, the hold-OK
+  menu, Ask AI, live TV and plugins' search results wait behind the code.
+- **Time limits.** A time each day and a bedtime, with a warning five minutes before, and more
+  time behind the code.
+- **From the phone.** A paired phone turns the mode on and off, shows the time left, gives more
+  and gets you out of a forgotten code.
 
-**The TV's own settings.** Settings has rows for the TV's network screen, showing Wi-Fi or
-Ethernet, its sound screen, showing where the sound comes out, its pairing screen for remotes,
-controllers and headphones, and the rest of its settings. While sound goes to Bluetooth
-headphones or a speaker, the top bar names them. With Nearby devices allowed, the pairing row
-shows the battery of each device that reports one, and Lounge says when one runs low. Some TVs
-keep their pairing screen to apps allowed Nearby devices: there the row asks for it first, and
-if you say no it opens the TV's settings and says what to look for. After ten seconds without a
-network the top bar says so, and OK there opens the network screen.
+How far the TV is locked depends on Power Setup, and the mode chooses apps without seeing inside
+them, so it suits small children. [More on Kids mode](docs/FEATURES.md#kids-mode), with the
+limits, the clock and the ways out of a forgotten code.
 
-**Search.** One box for apps, what you've been watching and whatever the plugins can find. Speak,
-in the top bar and beside the box, listens through the TV's own speech service, which may send
-what you say to its maker; Lounge keeps only the words. It asks for the microphone first, and if
-you say no it uses the TV's own listening screen where there is one.
+### Screensaver
 
-**Ask AI.** Off unless you turn it on. Settings, Ask AI takes you to choose the model that
-answers: one on your own network, such as Ollama, or an online service you hold a key for. Speak
-in the top bar then reads Ask AI, and what you say goes to that model with what the home screen
-shows and what the TV's apps say of their titles: names, what their tiles say, and a title's
-year, genres, running time and what it is about. So "what is this about" gets an answer, not a
-guess. Things in your home are left out until you let Ask AI switch them. It answers with a
-sentence or with up to four things on this TV to open, and "open Netflix" simply opens it. It
-says what is on now and next, pauses, resumes or skips what is playing, and turns the sound up,
-down or off. You can type a question too, from a row under Search's results or the Ask AI button
-on the phone's Remote page. Every answer names the model, because a model can get things wrong,
-with follow-up questions under it as buttons, and when the model gives nothing the panel says why
-and offers a search instead.
-
-Switching things at home, the TV's controls and reading answers aloud each have their own switch,
-all off to start, and even then Ask AI asks before it switches a lamp, sets the sleep timer or runs
-one of the TV's controls. Answers are read aloud only when you asked by voice and nothing is
-playing. The sheet also lists the server's models, with a test question that times the answer.
-With the Home Assistant plugin set up, Answered by hands questions to Home Assistant's own
-assistant instead: it is sent only your words, so it cannot find or open things on the TV, and it
-switches things by Home Assistant's rules without asking on the TV. While Ask AI is off, nothing
-new leaves the TV, and Search keeps its own Speak either way.
-
-**Kids mode.** Settings, Kids mode gives children a home of their own on the same TV: choose the
-apps they may open and a code of four arrow presses on the remote, and start it. The home then
-shows only those apps and what opens in them, the top bar keeps to Search, Speak and a lock for
-grown-ups, and a teddy bear on the sofa shows the mode from across the room. Settings, the hold-OK
-menu, Ask AI, live TV and plugins' search results wait behind the code. With Power Setup, Android
-also holds the other apps closed, so a remote button or the voice assistant finds them
-unavailable; the TV's own Settings, and anything Android won't hold, such as its app store, stay
-open. Without Power Setup the other apps are only out of sight, and where Lounge is not the home
-screen, Home leads out to the TV's own home. With Home opens Lounge working, a press of Home comes
-back to Lounge but holding it still leads out. The sheet says which of these this TV has.
-
-A time each day and a bedtime are off until you set them, on the TV or the phone. The time each
-day counts only while the TV is on in Kids mode and not in its screensaver, once someone has been
-seen using it, and starts again at four each morning; bedtime runs from an evening time to a
-morning one. A pop-up warns five minutes before either, over other apps too where Lounge may draw
-over them. Then the home shows the teddy bear and one line, that the TV is done for today or when
-it is back, with nothing to press but the lock. The code there gives 15 or 30 more minutes or
-leaves Kids mode, and a paired phone shows the time left, gives more and changes both settings.
-With Power Setup the allowed apps are closed and held too; without it only Lounge's home rests,
-and an open app keeps playing. Everything comes back when the day turns or bedtime ends.
-
-Time watched is measured by time passing; the TV's clock only says which day it belongs to and
-when bedtime is. A clock that jumps is believed only after a wait, two minutes for a jump ahead
-and an hour for one back, so changing it gives no time back. After the TV restarts, nothing rests
-until its clock has read right for two minutes, and a TV whose clock reads a date before this
-version of Lounge was written has no time limits. While the limits wait on the clock, the kids
-home, the code panel and the Kids mode sheets on the TV and the phone say so.
-
-Three wrong codes bring a wait, a minute at first and up to an hour, and each hour without a wrong
-one takes a step off. A forgotten code has three ways out: a paired phone turns Kids mode off or
-sets a new code without the old one; "Forgotten it?" on the TV ends Kids mode and clears the code
-after 24 hours with a notice in the top bar, unless the code or the phone stops it first; and a
-computer can end it over ADB:
-
-```sh
-adb shell am broadcast -a tv.lounge.launcher.END_KIDS_MODE -n tv.lounge.launcher/.KidsReceiver
-```
-
-Kids mode chooses apps and cannot see inside one, so for what an app shows, use its own profile
-for children. The TV's own Settings is not behind the code either, so the mode suits small
-children. Turn Kids mode off before removing Lounge; an app still held then is let go with
-`adb shell pm unsuspend` and its package name.
-
-**Screensaver.** Under Style, choose Pictures, one of nineteen abstract scenes drawn on the GPU in
-your theme's colours, or Mix, which plays every scene in turn for a few minutes each. Pictures
-shows artwork from the Stage and the rows with a slow push-in, or, with a plugin such as Immich
-photos or Art mode, your photos or paintings, a painting hung whole on a dark wall. The clock moves
-a little each minute and crosses the screen every ten, the light goes lower late at night and
-after half an hour, and a line under the clock says what is playing. Plugins can add scenes
-([PLUGINS.md](PLUGINS.md#screensavers)), and any scene can also run behind the home screen, dimmed
-so the tiles stay the brightest thing in the room.
+Nineteen abstract scenes drawn in your theme's colours, a mix of them all, or pictures: artwork
+from the home screen, or your own photos or paintings with a plugin. Any scene can also run
+behind the home screen, dimmed so the tiles stay the brightest thing in the room.
 
 <p align="center">
   <img src="docs/readme/scenes.svg" width="100%" alt="The screensaver's nineteen scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns and Snow. A twentieth choice, Mix, shows every scene in shuffled order.">
 </p>
 
-**Setup.** Five screens on first run: the look, what to allow, making it the home screen, pairing
-a phone, done. All of it is in Settings afterwards.
+### Settings and upkeep
 
-**About.** Settings, About and updates, About Lounge shows the version and codes to scan that
-lead here, to reporting a problem, to what's new and to its maker on X. Support Lounge, after it,
-has codes for giving with Bitcoin, DigiByte, Bitcoin Cash or PayPal. Absolutely anything helps.
+- **Setup.** Five screens on first run: the look, what to allow, making it the home screen,
+  pairing a phone, done. All of it is in Settings afterwards.
+- **Settings.** A short list of pages, each row saying in a line what it does: turn the Stage
+  off, make the text or tiles larger, hide the clock, or choose what opens when the TV starts.
+- **Keeping its place.** A firmware update can switch the TV's own home back on or stop a
+  service. Lounge notices, says what changed in plain words and puts it right where it can.
+- **Home opens Lounge.** On a TV with no choice of home screen, the Home button can open Lounge,
+  and holding it opens the TV's own home.
+- **What's new.** The notes for this version and every one before it, on the TV.
+- **Support Lounge.** Settings, About and updates has codes to scan for giving with Bitcoin,
+  DigiByte, Bitcoin Cash or PayPal. Absolutely anything helps.
 
 ## The phone
 
