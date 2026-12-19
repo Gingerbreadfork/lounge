@@ -40,14 +40,15 @@ fun LoungeThemeVariant.colors(): LoungeColors = when (this) {
     LoungeThemeVariant.HighContrast -> LoungeColors.HighContrast
 }
 
-/** Per-tier visual budget (DESIGN.md §12). */
+/** Per-tier visual budget (DESIGN.md §12). Lite holds what Lite mode leaves out. */
 @Immutable
 data class LoungeVisuals(
+    /** Whether the light behind the focused tile is drawn where the moving light is not. */
     val spill: Boolean,
+    /** How strongly a focused tile glows. */
     val glowAlpha: Float,
-    val parallax: Boolean,
+    /** Whether the moving light behind the home, and the live backgrounds drawn with it, are on. */
     val shaderWallpaper: Boolean,
-    val previews: Boolean,
     /** A Tier A TV, with room for the faster light clock, more prefetching and a smoother push-in. */
     val tierA: Boolean = false,
     /** Whether the Now Playing bars move. Each step costs the TV a frame, which a slow one feels. */
@@ -64,14 +65,12 @@ data class LoungeVisuals(
     val pictureCacheMb: Int = 40,
 ) {
     companion object {
-        val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, tierA = true, pictureCacheMb = 40)
-        val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, parallax = true, shaderWallpaper = true, previews = true, pictureCacheMb = 28)
+        val TierA = LoungeVisuals(spill = true, glowAlpha = 0.34f, shaderWallpaper = true, tierA = true, pictureCacheMb = 40)
+        val TierB = LoungeVisuals(spill = true, glowAlpha = 0.34f, shaderWallpaper = true, pictureCacheMb = 28)
         val Lite = LoungeVisuals(
             spill = false,
-            glowAlpha = 0.24f,
-            parallax = false,
+            glowAlpha = 0.34f,
             shaderWallpaper = false,
-            previews = false,
             movingBars = false,
             everyRowAhead = false,
             pictureFadeIn = false,

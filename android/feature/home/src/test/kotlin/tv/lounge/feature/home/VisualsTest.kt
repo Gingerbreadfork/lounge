@@ -34,6 +34,11 @@ class VisualsTest {
         assertEquals(14, visualsFor(DeviceTier.C, false).pictureCacheMb)
     }
 
+    @Test fun aFocusedTileGlowsAsStronglyInLiteMode() {
+        assertEquals(LoungeVisuals.TierA.glowAlpha, LoungeVisuals.Lite.glowAlpha)
+        assertEquals(LoungeVisuals.TierB.glowAlpha, LoungeVisuals.Lite.glowAlpha)
+    }
+
     @Test fun liteLeavesOutTheWorkASlowTvFeels() {
         val lite = LoungeVisuals.Lite
         assertFalse(lite.everyRowAhead)
