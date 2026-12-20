@@ -20,9 +20,9 @@
     <string name="android_platform_link_refused">Lounge won\'t open that link</string>
     <!-- "Now playing" is what an app is playing, which Lounge reads through Android's notification access. -->
     <string name="android_platform_needs_notification_access">Now playing needs notification access</string>
-    <string name="android_platform_not_playing">That app is not playing anything</string>
+    <string name="android_platform_not_playing">That app isn\'t playing anything</string>
     <string name="android_platform_no_player">No player can open this stream. Install VLC or another player.</string>
     <string name="android_platform_no_video_player">No video player can open this stream. Install VLC or another player.</string>
     <!-- A toast on the TV after the notice that offers Lite mode is pressed. "Settings, Look" is the way to the setting. -->
-    <string name="android_platform_lite_on">Lite mode is on. Settings, Look turns it off</string>
+    <string name="android_platform_lite_on">Lite mode is on. To turn it off, go to Settings, then Look</string>
 </resources>

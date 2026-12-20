@@ -4,9 +4,9 @@
     <string name="plugins_title">Plugins</string>
     <string name="plugins_subtitle">They add rows, channels and guide data from your services.</string>
     <string name="plugins_loading">Loading…</string>
-    <string name="plugins_none">No plugins installed. They install from the phone companion: on your phone, open Plugins.</string>
-    <string name="plugins_footnote_reach">Each plugin can reach only the places it names, and sees only its own settings.</string>
-    <string name="plugins_footnote_more">More plugins install from the phone companion.</string>
+    <string name="plugins_none">No plugins installed. To add one, open Plugins in the phone companion.</string>
+    <string name="plugins_footnote_reach">Each plugin can only connect to the places it lists, and can only see its own settings.</string>
+    <string name="plugins_footnote_more">You can install more plugins from the phone companion.</string>
 
     <!-- A plugin's state, beside its name in the list. One that is running says On, and one switched off says Off. -->
     <!-- A plugin's state in the list: turned on, or turned off. -->
@@ -15,7 +15,7 @@
     <string name="plugins_status_sign_in">Sign in</string>
     <string name="plugins_status_needs_setup">Needs setup</string>
     <string name="plugins_status_problem">Problem</string>
-    <string name="plugins_status_held">Turned off by its update</string>
+    <string name="plugins_status_held">Turned off after an update</string>
 
     <!-- The page of a plugin that was removed while its page was open. -->
     <string name="plugins_gone_title">Plugin</string>
@@ -28,10 +28,10 @@
     <string name="plugins_version_by">Version %1$s, by %2$s</string>
 
     <!-- A plugin whose update wants to connect to more places. %1$s lists them, such as "a.example and b.example". -->
-    <string name="plugins_held">Turned off by its update, which also asks to reach %1$s.</string>
+    <string name="plugins_held">Turned off after an update, which also wants to connect to %1$s.</string>
     <string name="plugins_allow">Allow and turn on</string>
     <!-- Under "Allow and turn on". %1$s lists the places, such as "a.example and b.example". -->
-    <string name="plugins_allow_subtitle">It can then reach %1$s as well</string>
+    <string name="plugins_allow_subtitle">It will also be able to connect to %1$s</string>
 
     <!-- Over the plugin's own settings. -->
     <string name="plugins_settings">Settings</string>
@@ -53,9 +53,9 @@
     <string name="plugins_removed">%1$s removed</string>
 
     <!-- Where a plugin may connect. %1$s lists the places, such as "example.com and this TV". -->
-    <string name="plugins_reach">It can reach %1$s.</string>
-    <string name="plugins_reach_self_signed">It can reach %1$s, accepting a home server\'s own certificate.</string>
-    <string name="plugins_reach_nothing">It can reach nothing.</string>
+    <string name="plugins_reach">It can connect to %1$s.</string>
+    <string name="plugins_reach_self_signed">It can connect to %1$s, and accepts a home server\'s self-signed certificate.</string>
+    <string name="plugins_reach_nothing">It can\'t connect to anything.</string>
     <!-- Places in the list inside "It can reach …". %1$s is the label of one of the plugin's settings. -->
     <string name="plugins_reach_setting">what you enter in %1$s</string>
     <string name="plugins_reach_anywhere">any public site</string>
@@ -75,22 +75,22 @@
         <item quantity="other">It refreshes every %1$d minutes while the TV is on.</item>
     </plurals>
     <!-- %1$s is the first eight characters of the publisher's key. -->
-    <string name="plugins_publisher_key">Updates are taken only from its publisher, whose key starts %1$s.</string>
+    <string name="plugins_publisher_key">It only accepts updates from its publisher, whose key starts with %1$s.</string>
     <!-- On a plugin's page, for one that passes on to its service what the person does with its tiles. -->
-    <string name="plugins_told">It is told what you mark as watched or hide.</string>
+    <string name="plugins_told">It\'s told when you mark something as watched or hide it.</string>
 
     <!-- A plugin that waits for a sign-in. The heading, then where to go; "its camera" is the phone's. -->
     <string name="plugins_ask_sign_in_phone">Sign in on your phone</string>
     <string name="plugins_ask_sign_in">Sign in</string>
     <!-- %1$s is a web address to open, such as plex.tv/link. -->
-    <string name="plugins_ask_open">Scan this with its camera, or open %1$s</string>
+    <string name="plugins_ask_open">Scan this with your phone\'s camera, or open %1$s</string>
     <!-- The code to enter is shown on the next line. -->
-    <string name="plugins_ask_open_enter">Scan this with its camera, or open %1$s and enter</string>
-    <string name="plugins_ask_tap">Scan this with its camera, or tap the link in the phone companion</string>
+    <string name="plugins_ask_open_enter">Scan this with your phone\'s camera, or open %1$s and enter</string>
+    <string name="plugins_ask_tap">Scan this with your phone\'s camera, or tap the link in the phone companion</string>
     <!-- The code to enter is shown on the next line. -->
-    <string name="plugins_ask_tap_enter">Scan this with its camera, or tap the link in the phone companion and enter</string>
+    <string name="plugins_ask_tap_enter">Scan this with your phone\'s camera, or tap the link in the phone companion and enter</string>
     <!-- Under a sign-in that the TV checks on by itself, so nothing needs pressing afterwards. -->
-    <string name="plugins_ask_carries_on">The TV carries on by itself once you have signed in.</string>
+    <string name="plugins_ask_carries_on">The TV continues automatically once you\'ve signed in.</string>
 
     <!-- A running plugin's state. %2$s is how long ago it last fetched, such as "5 minutes ago". -->
     <plurals name="plugins_items_refreshed">
@@ -98,12 +98,12 @@
         <item quantity="other">%1$d items, refreshed %2$s</item>
     </plurals>
     <!-- The same for the plugin that reaches an AI model, which brings no items. %1$s is how long ago its server last answered. -->
-    <string name="plugins_assistant_answered">The AI model\'s server answered %1$s</string>
+    <string name="plugins_assistant_answered">The AI server last responded %1$s</string>
     <string name="plugins_fetching_first">Fetching for the first time…</string>
     <string name="plugins_fill_in_settings">Fill in the settings below, then turn it on.</string>
 
     <!-- A setting's long help cut to its first sentence, which is %1$s. -->
-    <string name="plugins_help_on_phone">%1$s Your phone shows the full steps.</string>
+    <string name="plugins_help_on_phone">%1$s See your phone for the full steps.</string>
     <!-- The label of a setting that may be left empty. %1$s is the label. -->
     <string name="plugins_setting_optional">%1$s (optional)</string>
     <!-- In an empty field whose secret value is kept and never shown. -->

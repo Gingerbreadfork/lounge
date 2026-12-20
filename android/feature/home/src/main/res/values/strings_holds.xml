@@ -15,11 +15,11 @@
     <string name="holds_power_lost">Power Setup has disconnected. Kids mode needs it to keep other apps closed.</string>
     <!-- What OK does about it, said after one of the sentences above. Accessibility is a page in the TV's own settings; "Lounge remote buttons" is the name Lounge is listed under there. -->
     <string name="holds_ok_power_setup_mends">Press OK to fix this with Power Setup.</string>
-    <string name="holds_ok_mends">OK turns it back on.</string>
+    <string name="holds_ok_mends">Press OK to turn it back on.</string>
     <string name="holds_ok_shows_how">Press OK to see how to fix this on this TV.</string>
     <string name="holds_ok_accessibility_again">Press OK to open Accessibility, then turn Lounge remote buttons off and on again to restart it.</string>
     <string name="holds_ok_accessibility">Press OK to open Accessibility and turn it back on.</string>
-    <string name="holds_ok_power_setup">OK opens Power Setup.</string>
+    <string name="holds_ok_power_setup">Press OK to open Power Setup.</string>
     <!-- Two whole sentences one after the other: what happened, then what OK does. -->
     <string name="holds_two_sentences" translatable="false">%1$s %2$s</string>
     <!-- Said just before the TV's own screen for choosing the home screen opens. -->

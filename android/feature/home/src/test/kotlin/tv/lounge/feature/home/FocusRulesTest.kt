@@ -89,10 +89,10 @@ class FocusRulesTest {
 
     @Test
     fun theLastSetupStepNamesTheTopBarThisTvHas() {
-        assertEquals("Up from the Stage reaches Search and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = false)))
-        assertEquals("Up from the Stage reaches Search, TV controls and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = true)))
-        assertEquals("Up from the Stage reaches Search, the TV guide and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = false)))
-        assertEquals("Up from the Stage reaches Search, the TV guide, TV controls and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = true)))
+        assertEquals("Press Up from the Stage to reach Search and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = false)))
+        assertEquals("Press Up from the Stage to reach Search, TV controls and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = true)))
+        assertEquals("Press Up from the Stage to reach Search, the TV guide and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = false)))
+        assertEquals("Press Up from the Stage to reach Search, the TV guide, TV controls and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = true)))
     }
 
     @Test
@@ -172,7 +172,7 @@ class FocusRulesTest {
         // Being hidden is a state the tile wears and says, not words to be found by.
         assertTrue(search(snapshot, "hi", testSearchTitles).isEmpty())
         assertTrue(search(snapshot, "ro", testSearchTitles).isEmpty())
-        assertEquals("Xbox, All apps, hidden from every row", tileDescription(resources, hidden, "All apps"))
+        assertEquals("Xbox, All apps, hidden from all rows", tileDescription(resources, hidden, "All apps"))
     }
 
     @Test

@@ -36,8 +36,8 @@
     <string name="notifications_dismiss_all">Dismiss all</string>
     <!-- Under Dismiss all: how many notifications cannot be dismissed. -->
     <plurals name="notifications_staying">
-        <item quantity="one">%1$d stays until its app takes it back</item>
-        <item quantity="other">%1$d stay until their apps take them back</item>
+        <item quantity="one">%1$d stays until its app removes it</item>
+        <item quantity="other">%1$d stay until their apps remove them</item>
     </plurals>
     <!-- Said when a notification was gone before it could be opened or its button pressed. -->
     <string name="notifications_taken_back">Its app has removed this notification, so there\'s nothing to open.</string>

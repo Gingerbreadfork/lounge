@@ -249,7 +249,7 @@ class OverlayFocusTest {
         }
         rule.waitForIdle()
         // While the guide is read, its heading holds focus and the d-pad stays in the sheet.
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Reading the guide")))
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Loading the guide")))
         press(Key.DirectionUp)
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("TV guide")))
         ready.countDown()

@@ -102,7 +102,7 @@ class NotificationsTest {
         assertEquals("Dismiss", NotificationWords.button("DISMISS", turkish))
         assertEquals("Öffnen", NotificationWords.button("ÖFFNEN", java.util.Locale.GERMAN))
         assertNull(NotificationWords.staying(resources, 0))
-        assertEquals("2 stay until their apps take them back", NotificationWords.staying(resources, 2))
+        assertEquals("2 stay until their apps remove them", NotificationWords.staying(resources, 2))
     }
 
     @Test
@@ -119,7 +119,7 @@ class NotificationsTest {
         press(Key.DirectionDown)
         press(Key.DirectionDown)
         assertFocusedRow("Dismiss all")
-        rule.onNodeWithText("1 stays until its app takes it back").assertExists()
+        rule.onNodeWithText("1 stays until its app removes it").assertExists()
         // Down from the last row stays inside the panel.
         press(Key.DirectionDown)
         assertFocusedRow("Dismiss all")

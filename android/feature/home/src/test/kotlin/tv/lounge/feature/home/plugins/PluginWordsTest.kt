@@ -17,7 +17,7 @@ class PluginWordsTest {
     @Test
     fun longHelpKeepsItsFirstSentenceAndPointsToThePhone() {
         assertEquals(
-            "Your server's address, such as http://192.168.0.20:8096. Your phone shows the full steps.",
+            "Your server's address, such as http://192.168.0.20:8096. See your phone for the full steps.",
             shortHelp(resources, "Your server's address, such as http://192.168.0.20:8096. Find it in the dashboard under Networking, then copy the local address shown there, port and all, and paste it here from the phone."),
         )
         // Help short enough to read whole stays whole.

@@ -110,8 +110,8 @@ class PluginSheetsTest {
         assertNull(liveNote(hasPicture = true, resting = false, misses = 0))
         // One late picture is not worth a word.
         assertNull(liveNote(hasPicture = true, resting = false, misses = 2))
-        assertEquals("The picture has stopped arriving. Still trying.", liveNote(hasPicture = true, resting = false, misses = 3)?.let(resources::getString))
-        assertEquals("The picture isn't arriving. Still trying.", liveNote(hasPicture = false, resting = false, misses = 5)?.let(resources::getString))
-        assertEquals("Resting. Press OK to carry on.", liveNote(hasPicture = true, resting = true, misses = 0)?.let(resources::getString))
+        assertEquals("The picture has stopped updating. Still trying.", liveNote(hasPicture = true, resting = false, misses = 3)?.let(resources::getString))
+        assertEquals("The picture isn't loading. Still trying.", liveNote(hasPicture = false, resting = false, misses = 5)?.let(resources::getString))
+        assertEquals("Paused. Press OK to continue.", liveNote(hasPicture = true, resting = true, misses = 0)?.let(resources::getString))
     }
 }

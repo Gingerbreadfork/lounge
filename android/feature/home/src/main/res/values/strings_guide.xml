@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Beside the guide's title: what it is doing, or how many channels it lists and the time now. -->
-    <string name="guide_reading">Reading the guide</string>
+    <string name="guide_reading">Loading the guide</string>
     <string name="guide_no_channels">No channels yet</string>
     <!-- %2$s is the time now, such as 21:42 or 9:42 pm. -->
     <plurals name="guide_channels_at">
         <item quantity="one">%1$d channel, %2$s</item>
         <item quantity="other">%1$d channels, %2$s</item>
     </plurals>
-    <string name="guide_no_channels_help">Channels show here once a TV app or a plugin lists what is on.</string>
+    <string name="guide_no_channels_help">Channels appear here once a TV app or plugin provides listings.</string>
     <!-- Fills a channel's row when nothing is known about what it shows. -->
     <string name="guide_no_programme">No programme information</string>
     <!-- What a screen reader says OK does on a programme: it tunes to the channel. -->

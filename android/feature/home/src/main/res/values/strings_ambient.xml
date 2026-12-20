@@ -30,7 +30,7 @@
     <string name="ambient_style_too_heavy">%1$s is too demanding for this TV, so Pictures is shown instead</string>
     <string name="ambient_style_not_drawn">%1$s couldn\'t be displayed on this TV, so Pictures is shown instead</string>
     <string name="ambient_preview_title">See it full screen</string>
-    <string name="ambient_preview_subtitle">Any key brings you back</string>
+    <string name="ambient_preview_subtitle">Press any button to come back</string>
     <string name="ambient_footnote_pictures">Pictures come from your home screen, and abstract scenes are generated on the TV. Nothing is downloaded.</string>
     <string name="ambient_footnote_when">The TV decides when the screensaver starts. To change this, open the TV\'s settings and go to System, then Screensaver.</string>
     <!-- A row on the Screensaver sheet: how long the TV waits before the screensaver starts. Its value is a number of minutes. -->

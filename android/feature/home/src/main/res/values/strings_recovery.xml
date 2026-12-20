@@ -10,7 +10,7 @@
     <!-- Lounge stopped starting itself after it closed by itself several times. -->
     <string name="recovery_crashed">Lounge crashed several times in a row while starting, so it has paused here instead of trying again. A newer version may fix this: you can check for one now, or try again.</string>
     <!-- A button that looks for a newer version of Lounge, and what is said when there is none. -->
-    <string name="recovery_look_for_update">Look for an update</string>
+    <string name="recovery_look_for_update">Check for an update</string>
     <string name="recovery_no_update">No newer version is available yet.</string>
     <!-- The Try again button while an attempt runs. -->
     <string name="recovery_opening">Opening…</string>
