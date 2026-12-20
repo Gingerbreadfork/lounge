@@ -213,9 +213,9 @@ class SettingsPagesTest {
     fun theLiteSheetHasLiteModeThenASwitchForEachThingItLeavesOut() {
         val keeps = mutableListOf<Pair<Prefs.LiteKeep, Boolean>>()
         showLite(lite = null, kept = setOf(Prefs.LiteKeep.Fades), visuals = LoungeVisuals.Lite, keeps = keeps)
-        showsInOrder("Automatic", "Left out in Lite mode", "Moving light and live backgrounds", "Light behind the focused tile", "Fades", "Screensaver movement", "Now playing bars", "Rows ready ahead")
-        shows("On for this TV now, so it stays quick")
-        rule.onNode(hasText("Lite mode is off, so all of these show. They apply while it is on.")).assertDoesNotExist()
+        showsInOrder("Automatic", "Turned off in Lite mode", "Moving light and live backgrounds", "Light behind the focused tile", "Fades", "Screensaver movement", "Now playing bars", "Preloaded rows")
+        shows("Currently on for this TV, to keep it fast")
+        rule.onNode(hasText("Lite mode is off, so all of these are shown. These choices apply when it's on.")).assertDoesNotExist()
         press("Fades")
         press("Now playing bars")
         assertEquals(listOf(Prefs.LiteKeep.Fades to false, Prefs.LiteKeep.NowPlayingBars to true), keeps)
@@ -225,7 +225,7 @@ class SettingsPagesTest {
     fun theLiteSheetSaysWhenItsSwitchesChangeNothingAndWhatThisTvCannotDo() {
         val keeps = mutableListOf<Pair<Prefs.LiteKeep, Boolean>>()
         showLite(lite = false, kept = emptySet(), visuals = LoungeVisuals.TierB, movingLight = false, keeps = keeps)
-        shows("Lite mode is off, so all of these show. They apply while it is on.", "Needs Android 13 or later, which this TV does not have")
+        shows("Lite mode is off, so all of these are shown. These choices apply when it's on.", "Needs Android 13 or later. This TV has an older version.")
         press("Moving light and live backgrounds")
         assertEquals(emptyList<Pair<Prefs.LiteKeep, Boolean>>(), keeps)
     }
