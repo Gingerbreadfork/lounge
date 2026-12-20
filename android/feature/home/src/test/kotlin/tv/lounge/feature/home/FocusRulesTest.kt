@@ -51,13 +51,13 @@ class FocusRulesTest {
 
         // Without Power Setup there is nothing to press, and the phone is told where to set it up.
         val none = phoneTvControls(resources, ready = false, hasCec = true, isTelevision = false, devices = cable)
-        assertEquals("Power and input need Power Setup. On the TV, open Settings, then Power Setup." to emptyList<String>(), none.note to none.controls.map { it.id })
+        assertEquals("Power and input controls need Power Setup. On the TV, go to Settings, then Power Setup." to emptyList<String>(), none.note to none.controls.map { it.id })
 
         // A box plugged into a TV: the sheet's power rows, then the inputs under their own label.
         val box = phoneTvControls(resources, ready = true, hasCec = true, isTelevision = false, devices = cable)
         assertEquals(null, box.note)
         assertEquals(listOf("cec_otp", "cec_tv_power", "sleep", "sleep_timer", "cec_select_4", "cec_select_8"), box.controls.map { it.id })
-        assertEquals(listOf("TV is off", "On or off", "Sleep, TV follows", "Off", "On", "Standby"), box.controls.map { it.value })
+        assertEquals(listOf("TV is off", "On or off", "Sleeps, and the TV turns off too", "Off", "On", "Standby"), box.controls.map { it.value })
         assertEquals(listOf(null, null, null, null, "Switch the TV to", "Switch the TV to"), box.controls.map { it.group })
         assertEquals(listOf("Streamer", "Console"), box.controls.drop(4).map { it.title })
 

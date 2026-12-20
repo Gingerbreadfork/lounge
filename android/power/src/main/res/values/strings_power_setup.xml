@@ -6,13 +6,13 @@
     <!-- "Use Shizuku instead" is the row in Power Setup that asks Shizuku. -->
     <string name="power_setup_shizuku_waiting">Shizuku is installed but hasn\'t allowed Lounge yet. Choose Use Shizuku instead, or turn on USB debugging.</string>
     <!-- Said on the TV or the phone when something needs Power Setup. "Connect" is its button. -->
-    <string name="power_setup_not_connected">Power Setup isn\'t connected. In Settings, open Power Setup and choose Connect.</string>
+    <string name="power_setup_not_connected">Power Setup isn\'t connected. Go to Settings, then Power Setup, and choose Connect.</string>
     <!-- “Always allow” is the tick box on Android's own prompt. Use the words the TV shows in this language. -->
     <string name="power_setup_allowed_once">The TV allowed Lounge just this once. Choose Connect again, and tick “Always allow” on the TV\'s prompt.</string>
     <string name="power_setup_did_not_run">Power Setup couldn\'t run that. Try again.</string>
 
     <!-- Why something Power Setup ran did not work, under its row. -->
-    <string name="power_setup_failure_not_allowed">This TV doesn\'t let USB debugging do that. Look in Developer options for a setting that allows it, then try again.</string>
+    <string name="power_setup_failure_not_allowed">This TV doesn\'t let USB debugging do that. Check Developer options for a setting that allows it, then try again.</string>
     <string name="power_setup_failure_no_command">This TV\'s version of Android has no command for that, so Lounge can\'t do it here.</string>
     <string name="power_setup_failure_protected">Android protects that app, so it can\'t be turned off.</string>
     <string name="power_setup_failure_other">The TV didn\'t do that. Try again.</string>
@@ -22,36 +22,36 @@
 
     <!-- The things Power Setup can do. Each has a title, which is the row to press, and a line under it saying what it does. -->
     <string name="power_setup_home_title">Make Lounge the home screen</string>
-    <string name="power_setup_home_detail">Pressing Home brings Lounge up; the TV\'s own home screen stays installed.</string>
+    <string name="power_setup_home_detail">Pressing Home opens Lounge. The TV\'s own home screen stays installed.</string>
     <string name="power_setup_tv_listings_title">Allow TV listings</string>
     <string name="power_setup_tv_listings_detail">Lets Lounge see what you were watching, channels and the TV guide.</string>
     <string name="power_setup_notifications_title">Allow notification access</string>
-    <string name="power_setup_notifications_detail">Lets Lounge see what is playing, control it, and show what apps want to tell you.</string>
+    <string name="power_setup_notifications_detail">Lets Lounge see and control what\'s playing, and show notifications from your apps.</string>
     <!-- Run from Settings, Remote buttons, and listed in what Power Setup has done. -->
     <string name="power_setup_buttons_title">Let Lounge see button presses</string>
-    <string name="power_setup_buttons_detail">Lets a button on the remote open something else. Lounge may also change the TV\'s secure settings, which it uses only to start this again when an update stops it.</string>
+    <string name="power_setup_buttons_detail">Lets a button on the remote open something else. Lounge also gets permission to change the TV\'s secure settings, which it only uses to restart this service if an update stops it.</string>
     <string name="power_setup_usage_title">Allow usage access</string>
     <!-- "Your apps" is the row of apps on the home screen. -->
-    <string name="power_setup_usage_detail">Lets Your apps follow what you open.</string>
+    <string name="power_setup_usage_detail">Lets Your apps show what you\'ve opened recently.</string>
     <!-- Lets Lounge draw a pop-up from the home, such as a doorbell, over whatever app is on screen. -->
     <string name="power_setup_overlay_title">Show pop-ups over other apps</string>
-    <string name="power_setup_overlay_detail">Lets a ring at the door show while you watch something else.</string>
+    <string name="power_setup_overlay_detail">Lets alerts, such as the doorbell, appear while you\'re watching something else.</string>
     <string name="power_setup_animations_title">Faster system animations</string>
-    <string name="power_setup_animations_detail">Halves the TV\'s own animations, so its menus and apps open quicker.</string>
+    <string name="power_setup_animations_detail">Halves the length of the TV\'s own animations, so menus and apps open faster.</string>
     <string name="power_setup_animations_reset_title">Normal system animations</string>
-    <string name="power_setup_animations_reset_detail">Puts the TV\'s own animations back to their usual length.</string>
+    <string name="power_setup_animations_reset_detail">Returns the TV\'s own animations to their usual length.</string>
     <string name="power_setup_optimise_title">Optimise Lounge now</string>
-    <string name="power_setup_optimise_detail">Prepares Lounge now so it opens and scrolls faster, as the TV would overnight.</string>
+    <string name="power_setup_optimise_detail">Prepares Lounge now so it opens and scrolls faster, instead of waiting for the TV to do it overnight.</string>
     <!-- %1$s is the name of another home screen app, such as Google TV Home. -->
     <string name="power_setup_home_off_title">Turn off %1$s</string>
-    <string name="power_setup_home_off_detail">Android opens it before any chosen home. It stays installed and can be turned back on here.</string>
+    <string name="power_setup_home_off_detail">Android opens it ahead of any home screen you choose. It stays installed and can be turned back on here.</string>
     <!-- %1$s is the name of another home screen app, such as Google TV Home. -->
     <string name="power_setup_home_on_title">Turn %1$s back on</string>
-    <string name="power_setup_home_on_detail">Do this before uninstalling Lounge, or the TV has no home screen to fall back on.</string>
+    <string name="power_setup_home_on_detail">Do this before uninstalling Lounge, or the TV will have no home screen to fall back on.</string>
     <string name="power_setup_ambient_title">Use Lounge as the screensaver</string>
-    <string name="power_setup_ambient_detail">Makes Lounge\'s the screensaver the TV starts when it is left idle.</string>
+    <string name="power_setup_ambient_detail">Makes Lounge\'s screensaver the one the TV starts when it\'s idle.</string>
     <string name="power_setup_ambient_restore_title">Back to the previous screensaver</string>
-    <string name="power_setup_ambient_restore_detail">Puts the system screensaver back the way it was.</string>
+    <string name="power_setup_ambient_restore_detail">Restores the TV\'s previous screensaver.</string>
 
     <!-- TV controls, for a streamer plugged into a TV. "me" is the streamer Lounge runs on. -->
     <string name="power_setup_wake_title">Wake the TV and switch to me</string>
@@ -72,5 +72,5 @@
     <string name="power_setup_select_detail">Switches the TV to %1$s.</string>
     <!-- An action Power Setup runs when the person changes how soon the screensaver starts. -->
     <string name="power_setup_saver_after_title">Change when the screensaver starts</string>
-    <string name="power_setup_saver_after_detail">Sets how long the TV waits with nothing pressed.</string>
+    <string name="power_setup_saver_after_detail">Sets how long the TV waits, with no buttons pressed, before the screensaver starts.</string>
 </resources>

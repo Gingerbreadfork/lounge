@@ -86,7 +86,7 @@ class RestartTest {
     @Test fun aFailureIsSaidUnderTheTitle() {
         failure = "Power Setup couldn't run that. Try again."
         show()
-        shows("Didn't work")
+        shows("Failed")
         shows("Power Setup couldn't run that. Try again.")
     }
 

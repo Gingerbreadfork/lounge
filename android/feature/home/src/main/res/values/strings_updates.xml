@@ -39,7 +39,7 @@
     <string name="updates_how_silent">Lounge checks GitHub for new releases twice a day. Updates install automatically while you\'re using another app, and Lounge reopens just as you left it.</string>
     <string name="updates_how_power_setup">Lounge checks GitHub for new releases twice a day. Power Setup installs them automatically while you\'re using another app.</string>
     <!-- More details and Install anyway are what Play Protect's own dialog says. -->
-    <string name="updates_how_confirm">Lounge looks at its releases on GitHub twice a day. Android asks you to confirm this update, and Play Protect may add that it has not seen this developer: choose More details, then Install anyway. After this one, updates install by themselves.</string>
+    <string name="updates_how_confirm">Lounge checks GitHub for new releases twice a day. Android will ask you to confirm this update, and Play Protect may say it doesn\'t recognise this developer: choose More details, then Install anyway. After this one, updates install automatically.</string>
     <!-- Apps, Special app access and Install unknown apps are places in the TV's own settings. -->
     <string name="updates_how_needs_permission">Lounge checks GitHub for new releases twice a day, but Android won\'t let it install apps yet. To allow it, open the TV\'s settings and go to Apps, then Special app access, then Install unknown apps. Or connect Power Setup.</string>
 </resources>
