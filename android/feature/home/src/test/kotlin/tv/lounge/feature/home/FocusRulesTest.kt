@@ -199,9 +199,9 @@ class FocusRulesTest {
         val station = "No player can open this stream. Install VLC or another player."
         assertEquals("Nothing on this TV can play A station. Install VLC or another player, then try again.", friendlyReason(resources, CoreException.Platform(station), station, "A station"))
         val launch = friendlyReason(resources, CoreException.Platform("No launch intent for com.netflix.ninja"), "No launch intent for com.netflix.ninja", "Netflix")
-        assertEquals("Nothing on this TV can open Netflix. Is its app still installed?", launch)
+        assertEquals("No app on this TV can open Netflix. Check that its app is still installed.", launch)
         val unknown = CoreException.UnknownAction("open:wn:42")
-        assertEquals("Alien: Earth isn't on this TV any more. Its app may have removed it.", friendlyReason(resources, unknown, "no such item or action: open:wn:42", "Alien: Earth"))
+        assertEquals("Alien: Earth is no longer on this TV. Its app may have removed it.", friendlyReason(resources, unknown, "no such item or action: open:wn:42", "Alien: Earth"))
         // A plugin's sentence and the host's show as written, whatever words they hold.
         for (written in listOf(
             "Kodi has no episodes of this show. Update Kodi's library, then try again.",
@@ -213,9 +213,9 @@ class FocusRulesTest {
         }
         // What is not a sentence is worded here.
         val late = CoreException.Plugin("tv.lounge.kodi did not answer in time")
-        assertEquals("The Bear's source didn't answer. Check that it is running, then try again.", friendlyReason(resources, late, late.detail, "The Bear"))
+        assertEquals("The server for The Bear isn't responding. Check that it's running, then try again.", friendlyReason(resources, late, late.detail, "The Bear"))
         val gone = CoreException.Plugin("plugin thread is gone")
-        assertEquals("Static Bloom's plugin stopped partway through. Try again in a moment.", friendlyReason(resources, gone, gone.detail, "Static Bloom"))
+        assertEquals("The plugin for Static Bloom stopped unexpectedly. Try again in a moment.", friendlyReason(resources, gone, gone.detail, "Static Bloom"))
         // Text not known here never reaches the screen.
         val odd = RuntimeException("java.lang.IllegalStateException: Binder transaction failed at 0x7f")
         val said = friendlyReason(resources, odd, odd.message!!, "The Bear")

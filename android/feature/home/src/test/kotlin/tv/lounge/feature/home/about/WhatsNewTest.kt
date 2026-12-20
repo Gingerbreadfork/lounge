@@ -153,7 +153,7 @@ class WhatsNewTest {
         // The sheet's own title, and the heading the notes carry over what they brought.
         rule.onAllNodes(hasText("What's new")).assertCountEquals(2)
         rule.onNode(hasText("Lounge 0.9.7", substring = true)).assertExists()
-        rule.onNode(hasText("These notes are written in English.")).assertDoesNotExist()
+        rule.onNode(hasText("Release notes are only available in English.")).assertDoesNotExist()
         rule.onNode(isFocused()).assert(hasText("A release about the remote. A button you never use can be given a new job."))
         press(Key.DirectionDown)
         rule.onNode(isFocused()).assert(hasText("Remote buttons"))
@@ -174,7 +174,7 @@ class WhatsNewTest {
     @Test
     fun anotherLanguageIsToldTheNotesAreInEnglishAndAnEarlierReleaseStandsAlone() {
         show(english = false, current = false)
-        rule.onNode(hasText("These notes are written in English.")).assertExists()
+        rule.onNode(hasText("Release notes are only available in English.")).assertExists()
         rule.onNode(hasText("Earlier versions")).assertDoesNotExist()
         rule.onNode(hasText("Lounge 0.9.7")).assertExists()
     }

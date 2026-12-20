@@ -94,7 +94,7 @@ class RestartTest {
         connected = false
         show()
         shows("Restart this TV")
-        shows("Needs Power Setup. OK opens it.")
+        shows("Needs Power Setup. Press OK to open it.")
         press()
         assertEquals(1, went)
         // Once it is connected the same row asks before it restarts.
