@@ -2,40 +2,40 @@
 <resources>
     <!-- Kids mode: a home of the apps a parent chose, left with a code of four arrow presses on the remote. -->
     <string name="kids_title">Kids mode</string>
-    <string name="kids_row_about">A home with only the apps you choose, left with a code</string>
-    <string name="kids_sheet_subtitle">A home with only the apps you choose. Four arrow presses on the remote leave it.</string>
+    <string name="kids_row_about">A home screen with only the apps you choose, locked with a code</string>
+    <string name="kids_sheet_subtitle">A home screen with only the apps you choose. To leave it, press a code of four arrows on the remote.</string>
     <string name="kids_apps_title">Apps</string>
-    <string name="kids_apps_none">Choose what children may open</string>
+    <string name="kids_apps_none">Choose which apps children can open</string>
     <!-- %1$s is the names of a few apps, %2$d how many more there are. -->
     <string name="kids_apps_more">%1$s and %2$d more</string>
     <string name="kids_code_title">Code</string>
-    <string name="kids_code_about">Four arrow presses that leave Kids mode</string>
-    <string name="kids_code_set">Chosen</string>
+    <string name="kids_code_about">Four arrow presses to leave Kids mode</string>
+    <string name="kids_code_set">Set</string>
     <string name="kids_code_not_set">Not set</string>
     <string name="kids_start_title">Start Kids mode</string>
     <string name="kids_start_about">This TV shows only those apps until the code is entered</string>
     <string name="kids_start_needs_apps">Choose at least one app first</string>
     <string name="kids_start_needs_code">Set a code first</string>
     <!-- Over a line that says whether other apps are truly held closed. Power Setup is the name of a part of Lounge. -->
-    <string name="kids_lock_group">How locked it is</string>
-    <string name="kids_lock_full">Locked. While Kids mode is on, other apps are held closed, whichever button or voice tries to open them. The TV\'s own Settings stays open, and so does anything Android refuses to hold, such as its app store.</string>
-    <string name="kids_lock_not_home">Lounge is not this TV\'s home screen, so the Home button leads to the TV\'s own home screen, which is not part of Kids mode. Power Setup can make Lounge the home screen.</string>
+    <string name="kids_lock_group">How locked down it is</string>
+    <string name="kids_lock_full">Locked. While Kids mode is on, other apps are kept closed, even if a button or voice command tries to open them. The TV\'s own Settings stays available, as does anything Android won\'t let Lounge block, such as its app store.</string>
+    <string name="kids_lock_not_home">Lounge isn\'t this TV\'s home screen, so the Home button opens the TV\'s own home screen, which isn\'t part of Kids mode. Power Setup can make Lounge the home screen.</string>
     <!-- In place of kids_lock_not_home while Button presses takes the Home button. -->
-    <string name="kids_lock_home_button">Lounge is not this TV\'s home screen. Button presses takes the Home button, so a press of it opens Lounge, but holding Home opens the TV\'s own home screen, which is not part of Kids mode. Power Setup can make Lounge the home screen.</string>
+    <string name="kids_lock_home_button">Lounge isn\'t this TV\'s home screen. The Button presses service makes Home open Lounge, but holding Home opens the TV\'s own home screen, which isn\'t part of Kids mode. Power Setup can make Lounge the home screen.</string>
     <string name="kids_home_title">Make Lounge the home screen</string>
     <string name="kids_home_about">So the Home button stays in Kids mode</string>
-    <string name="kids_lock_soft">Not fully locked. Lounge shows only the chosen apps, but a button on the remote or the TV\'s voice assistant can still open others. Connecting Power Setup closes that gap.</string>
+    <string name="kids_lock_soft">Not fully locked. Lounge shows only the chosen apps, but a button on the remote or the TV\'s voice assistant can still open others. Connect Power Setup to fix this.</string>
     <string name="kids_power_title">Connect Power Setup</string>
-    <string name="kids_power_about">So other apps are held closed in Kids mode</string>
-    <string name="kids_footnote_phone">A paired phone turns Kids mode on and off and sets a new code without the old one.</string>
-    <string name="kids_footnote_inside">Kids mode cannot see inside an app. For what an app itself shows, use that app\'s own profile for children.</string>
-    <string name="kids_footnote_settings">The TV\'s own Settings stays within reach, and Lounge can be reset from there. Kids mode is made for small children.</string>
+    <string name="kids_power_about">So other apps are kept closed in Kids mode</string>
+    <string name="kids_footnote_phone">A paired phone can turn Kids mode on and off, and set a new code without knowing the old one.</string>
+    <string name="kids_footnote_inside">Kids mode can\'t control what happens inside an app. To limit what an app shows, use that app\'s own profile for children.</string>
+    <string name="kids_footnote_settings">The TV\'s own Settings can still be opened, and Lounge can be reset from there. Kids mode is designed for young children.</string>
     <string name="kids_apps_sheet_title">Apps for Kids mode</string>
-    <string name="kids_apps_sheet_subtitle">Children can open these and nothing else. What there is to watch shows only when it opens in one of them.</string>
+    <string name="kids_apps_sheet_subtitle">Children can open these apps and nothing else. Only things that open in one of these apps are shown.</string>
     <string name="kids_app_allowed">Allowed</string>
     <!-- The top bar's button in Kids mode, in place of Settings. It asks for the code. -->
     <string name="kids_grownups">Grown-ups</string>
-    <string name="kids_grownups_description">Leave Kids mode, with the code</string>
+    <string name="kids_grownups_description">Enter the code to leave Kids mode</string>
     <string name="kids_code_leave_title">Grown-ups only</string>
     <string name="kids_code_leave_body">Press the four arrows of the code to leave Kids mode.</string>
     <string name="kids_code_choose_title">Choose a code</string>
@@ -45,39 +45,39 @@
     <string name="kids_code_mismatch">Those two didn\'t match. Start again.</string>
     <string name="kids_code_saved">The code for Kids mode is set</string>
     <!-- %1$s is minutes and seconds, such as 4:05. -->
-    <string name="kids_code_wait">Too many tries. The next one is in %1$s.</string>
+    <string name="kids_code_wait">Too many tries. Try again in %1$s.</string>
     <string name="kids_code_forgot_hint">Forgotten it? Press OK.</string>
     <!-- Read out as the arrows are pressed: how many of the four so far. -->
     <string name="kids_code_progress">%1$d of %2$d pressed</string>
     <string name="kids_forgot_title">Forgot the code?</string>
-    <string name="kids_forgot_body">Kids mode can end by itself in 24 hours, and the code is then cleared. A notice stays on the screen until then. A paired phone turns Kids mode off straight away.</string>
-    <string name="kids_forgot_start">Start the 24 hours</string>
+    <string name="kids_forgot_body">Kids mode can turn itself off after 24 hours and clear the code. A notice stays on screen until then. A paired phone can turn Kids mode off straight away.</string>
+    <string name="kids_forgot_start">Start the 24-hour countdown</string>
     <string name="kids_forgot_back">Go back</string>
     <!-- %1$s is a weekday, %2$s a time of day. -->
-    <string name="kids_reset_notice">The code was reported forgotten, so Kids mode ends on %1$s at %2$s. Entering the code stops that.</string>
+    <string name="kids_reset_notice">The code was marked as forgotten, so Kids mode will end on %1$s at %2$s. Enter the code to cancel this.</string>
     <!-- In the top bar while a forgotten code is running out. %1$s is a weekday, %2$s a time of day. -->
     <string name="kids_reset_short">Kids mode ends %1$s at %2$s</string>
-    <string name="kids_held_notice">Some apps are still held closed from Kids mode. Connect Power Setup and they are let go.</string>
+    <string name="kids_held_notice">Some apps are still blocked by Kids mode. Connect Power Setup to release them.</string>
     <!-- Said in the corner once the right code has been entered. -->
     <string name="kids_left">Kids mode is off</string>
-    <string name="kids_started">Kids mode is on. The lock at the top leaves it.</string>
+    <string name="kids_started">Kids mode is on. Use the lock at the top to leave it.</string>
     <!-- Under the dots after a wrong code: how many tries are left before a wait. -->
     <plurals name="kids_code_wrong">
-        <item quantity="one">Not the code. One more try.</item>
-        <item quantity="other">Not the code. %1$d more tries.</item>
+        <item quantity="one">Wrong code. One more try.</item>
+        <item quantity="other">Wrong code. %1$d more tries.</item>
     </plurals>
     <!-- Kids mode's time each day and bedtime, in its sheet. -->
     <string name="kids_time_group">Time</string>
     <string name="kids_daily_title">Time each day</string>
     <!-- %1$s is a time of day early in the morning, as the TV's clock writes it. -->
-    <string name="kids_daily_about">Counted while the TV is on in Kids mode, and not while the screensaver shows. It starts again each day at %1$s.</string>
+    <string name="kids_daily_about">Counts while the TV is on in Kids mode, but not while the screensaver is showing. It resets each day at %1$s.</string>
     <string name="kids_bedtime_title">Bedtime</string>
-    <string name="kids_bedtime_about">From this time until the morning, Kids mode rests</string>
+    <string name="kids_bedtime_about">Kids mode pauses from this time until the morning</string>
     <string name="kids_morning_title">Bedtime ends</string>
     <string name="kids_morning_about">The apps come back at this time</string>
     <!-- Under how locked Kids mode is, once a time each day or a bedtime is set. -->
-    <string name="kids_limits_locked">When the time is up, the allowed apps are held closed as well, and one that is open is closed, until there is time again.</string>
-    <string name="kids_limits_open">When the time is up, Lounge shows that it is time to rest, but an app that is already open keeps playing.</string>
+    <string name="kids_limits_locked">When time is up, the allowed apps are blocked too, and any open app is closed, until more time is available.</string>
+    <string name="kids_limits_open">When time is up, Lounge shows a reminder to stop, but an app that\'s already open keeps playing.</string>
     <!-- A length of time chosen for each day. -->
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minute</item>
@@ -102,7 +102,7 @@
     <!-- %1$s is a time of day in the morning. -->
     <string name="kids_rest_bedtime">It\'s bedtime. The TV is back at %1$s.</string>
     <!-- The code panel while Kids mode rests, and what the right code offers. -->
-    <string name="kids_code_rest_body">Press the four arrows of the code for more time or to leave Kids mode.</string>
+    <string name="kids_code_rest_body">Enter the code to add more time or leave Kids mode.</string>
     <string name="kids_rest_more_title">A little more time?</string>
     <plurals name="kids_more_minutes">
         <item quantity="one">%1$d more minute</item>
@@ -110,9 +110,9 @@
     </plurals>
     <string name="kids_rest_leave">Leave Kids mode</string>
     <!-- On the kids home while allowed apps are still held closed after a rest. Power Setup is the name of a part of Lounge. -->
-    <string name="kids_held_home">Some apps are still held closed after the rest. Connect Power Setup and they are let go.</string>
+    <string name="kids_held_home">Some apps are still blocked since time ran out. Connect Power Setup to release them.</string>
     <!-- Under the time rows, on the kids home and in the code panel, while Kids mode's time waits on the TV's clock. -->
-    <string name="kids_clock_waiting">The TV\'s clock changed, so bedtime and the start of a new day wait until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.</string>
-    <string name="kids_clock_unset">The TV\'s clock isn\'t set, so Kids mode\'s time each day and bedtime are off until it is.</string>
-    <string name="kids_clock_after_start">The TV started again and its clock is not yet confirmed, so the time each day and bedtime are off until it has kept good time for a while, or until a grown-up changes a time setting in Kids mode.</string>
+    <string name="kids_clock_waiting">The TV\'s clock changed, so bedtime and the daily reset are paused until the clock has been reliable for a while, or until a grown-up changes a time setting in Kids mode.</string>
+    <string name="kids_clock_unset">The TV\'s clock isn\'t set, so Kids mode\'s daily time limit and bedtime are off until it is.</string>
+    <string name="kids_clock_after_start">The TV has restarted and its clock isn\'t confirmed yet, so the daily time limit and bedtime are off until the clock has been reliable for a while, or until a grown-up changes a time setting in Kids mode.</string>
 </resources>

@@ -247,7 +247,7 @@ class KidsTest {
     @Test
     fun theRightCodeWhileRestingOffersMoreTimeOrLeaving() {
         show(resting = true)
-        rule.onNode(hasText("Press the four arrows of the code for more time or to leave Kids mode.")).assertExists()
+        rule.onNode(hasText("Enter the code to add more time or leave Kids mode.")).assertExists()
         press(listOf(Key.DirectionUp, Key.DirectionUp, Key.DirectionLeft, Key.DirectionRight))
         assertEquals(listOf("UULR"), tried)
         assertEquals(0, done)
@@ -279,7 +279,7 @@ class KidsTest {
     fun aWrongCodeWhileRestingGivesNothing() {
         show(resting = true, leave = { KidsLeave.Wrong(2u) })
         press(listOf(Key.DirectionDown, Key.DirectionDown, Key.DirectionDown, Key.DirectionDown))
-        rule.onNode(hasText("Not the code. 2 more tries.")).assertExists()
+        rule.onNode(hasText("Wrong code. 2 more tries.")).assertExists()
         rule.onNode(hasText("A little more time?")).assertDoesNotExist()
         assertEquals(emptyList<Int>(), given)
     }
@@ -289,7 +289,7 @@ class KidsTest {
         show(leave = { KidsLeave.Wrong(2u) })
         rule.onNode(hasText("Forgotten it? Press OK.")).assertDoesNotExist()
         press(listOf(Key.DirectionDown, Key.DirectionDown, Key.DirectionDown, Key.DirectionDown))
-        rule.onNode(hasText("Not the code. 2 more tries.")).assertExists()
+        rule.onNode(hasText("Wrong code. 2 more tries.")).assertExists()
         rule.onNode(hasText("Forgotten it? Press OK.")).assertExists()
         assertEquals(0, done)
         press(listOf(Key.DirectionCenter))
@@ -297,7 +297,7 @@ class KidsTest {
         // Focus starts on the way back, so a second OK starts nothing.
         rule.onNode(isFocused()).assert(hasText("Go back"))
         press(listOf(Key.DirectionRight))
-        rule.onNode(isFocused()).assert(hasText("Start the 24 hours"))
+        rule.onNode(isFocused()).assert(hasText("Start the 24-hour countdown"))
         press(listOf(Key.DirectionCenter))
         assertEquals(1, forgot)
         rule.onNode(hasText("Grown-ups only")).assertExists()
