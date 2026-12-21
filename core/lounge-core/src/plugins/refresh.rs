@@ -16,8 +16,10 @@ use std::time::{Duration, Instant};
 pub(super) struct Refreshes {
     /// Plugins with a refresh waiting to run; asking again meanwhile adds nothing.
     pub(super) queued: HashSet<String>,
-    /// Plugins whose refresh is running, each with whether another was asked for meanwhile.
+    /// Plugins whose refresh is running, each with whether another was requested meanwhile.
     running: HashMap<String, bool>,
+    /// Plugins whose next refresh the person asked for.
+    asked_for: HashSet<String>,
 }
 
 /// Why a refresh brought no items: it failed, or the plugin waits on the person.
@@ -141,7 +143,7 @@ pub(super) fn refresh_after_presses(inner: Weak<Inner>, pressed: crossbeam_chann
 
 /// Runs a plugin's refresh on this thread, or has the one already running followed by another.
 fn refresh_now(inner: &Arc<Inner>, id: &str) {
-    if let Some(_running) = Running::begin(&inner.plugins, id) {
+    if let Some(_running) = Running::begin(&inner.plugins, id, true) {
         run_refresh(inner, id);
     }
 }
@@ -151,19 +153,39 @@ fn refresh_now(inner: &Arc<Inner>, id: &str) {
 pub(super) struct Running<'a> {
     plugins: &'a PluginManager,
     id: &'a str,
+    pub(super) asked_for: bool,
 }
 
 impl<'a> Running<'a> {
-    /// `None` when the plugin's refresh is already running; that one is then followed by another.
-    pub(super) fn begin(plugins: &'a PluginManager, id: &'a str) -> Option<Running<'a>> {
+    /// `None` when the plugin's refresh is already running; that one is then followed by another,
+    /// which counts as asked for when this was.
+    pub(super) fn begin(plugins: &'a PluginManager, id: &'a str, asked_for: bool) -> Option<Running<'a>> {
         let mut refreshes = plugins.refreshes.lock();
         refreshes.queued.remove(id);
+        if asked_for {
+            refreshes.asked_for.insert(id.to_string());
+        }
+        Running::start(&mut refreshes, plugins, id)
+    }
+
+    /// Begins a refresh taken from a queue, or `None` when it no longer waits there, as when a
+    /// copy queued ahead of it for the person has already run.
+    pub(super) fn from_queue(plugins: &'a PluginManager, id: &'a str) -> Option<Running<'a>> {
+        let mut refreshes = plugins.refreshes.lock();
+        if !refreshes.queued.remove(id) {
+            return None;
+        }
+        Running::start(&mut refreshes, plugins, id)
+    }
+
+    fn start(refreshes: &mut Refreshes, plugins: &'a PluginManager, id: &'a str) -> Option<Running<'a>> {
         if let Some(again) = refreshes.running.get_mut(id) {
             *again = true;
             return None;
         }
         refreshes.running.insert(id.to_string(), false);
-        Some(Running { plugins, id })
+        let asked_for = refreshes.asked_for.remove(id);
+        Some(Running { plugins, id, asked_for })
     }
 }
 
@@ -174,7 +196,7 @@ impl Drop for Running<'_> {
             let mut refreshes = self.plugins.refreshes.lock();
             let again = refreshes.running.remove(self.id).unwrap_or(false);
             if again && refreshes.queued.insert(self.id.to_string()) {
-                let _ = self.plugins.refresh_tx.send(PluginJob::Refresh(self.id.to_string()));
+                self.plugins.send_refresh(&refreshes, self.id);
             }
         }
         // The schedule works out afresh when this plugin is next due.
@@ -310,18 +332,32 @@ impl PluginManager {
             pending.since_ms = now_ms();
         }
         self.ask_pages.lock().remove(id);
-        self.refresh_soon(id);
+        self.queue_refresh(id, true);
         self.wake_schedule();
     }
 
-    /// Queue a refresh. One asked for while the plugin's refresh runs follows it.
+    /// Queue a refresh. One requested while the plugin's refresh runs follows it.
     pub fn refresh_soon(&self, id: &str) {
+        self.queue_refresh(id, false);
+    }
+
+    /// Queues a refresh. One the person asked for goes ahead of the others, even when it already
+    /// waits among them.
+    fn queue_refresh(&self, id: &str, asked_for: bool) {
         let mut refreshes = self.refreshes.lock();
+        if asked_for {
+            refreshes.asked_for.insert(id.to_string());
+        }
         if let Some(again) = refreshes.running.get_mut(id) {
             *again = true;
-        } else if refreshes.queued.insert(id.to_string()) {
-            let _ = self.refresh_tx.send(PluginJob::Refresh(id.to_string()));
+        } else if refreshes.queued.insert(id.to_string()) || asked_for {
+            self.send_refresh(&refreshes, id);
         }
+    }
+
+    fn send_refresh(&self, refreshes: &Refreshes, id: &str) {
+        let tx = if refreshes.asked_for.contains(id) { &self.asked_tx } else { &self.refresh_tx };
+        let _ = tx.send(PluginJob::Refresh(id.to_string()));
     }
 
     /// The plugins with a refresh waiting or running.

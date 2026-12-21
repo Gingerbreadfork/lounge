@@ -103,6 +103,8 @@ pub(crate) struct PluginManager {
     loaded: Mutex<HashMap<String, (Arc<LoadedPlugin>, Instant)>>,
     logs: Arc<Mutex<HashMap<String, VecDeque<String>>>>,
     refresh_tx: crossbeam_channel::Sender<PluginJob>,
+    /// Refreshes the person asked for, which the refresh threads take first.
+    asked_tx: crossbeam_channel::Sender<PluginJob>,
     calls_tx: crossbeam_channel::Sender<PluginJob>,
     resolve_tx: crossbeam_channel::Sender<PluginJob>,
     told_tx: crossbeam_channel::Sender<PluginJob>,
@@ -160,6 +162,7 @@ pub(crate) struct PluginManager {
 /// Where each kind of plugin job is taken from.
 pub(crate) struct Receivers {
     refresh: crossbeam_channel::Receiver<PluginJob>,
+    asked: crossbeam_channel::Receiver<PluginJob>,
     calls: crossbeam_channel::Receiver<PluginJob>,
     resolve: crossbeam_channel::Receiver<PluginJob>,
     told: crossbeam_channel::Receiver<PluginJob>,
@@ -176,6 +179,7 @@ impl PluginManager {
         let fetchers = Arc::new(Fetchers::default());
         let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs) });
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();
+        let (asked_tx, asked) = crossbeam_channel::unbounded();
         let (calls_tx, calls) = crossbeam_channel::unbounded();
         let (resolve_tx, resolve) = crossbeam_channel::unbounded();
         let (told_tx, told) = crossbeam_channel::unbounded();
@@ -191,6 +195,7 @@ impl PluginManager {
             loaded: Mutex::new(HashMap::new()),
             logs,
             refresh_tx,
+            asked_tx,
             calls_tx,
             resolve_tx,
             told_tx,
@@ -222,7 +227,7 @@ impl PluginManager {
             ask_pages: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
-        (manager, Receivers { refresh, calls, resolve, told, sheets, chats, pressed, rows, wake }, services)
+        (manager, Receivers { refresh, asked, calls, resolve, told, sheets, chats, pressed, rows, wake }, services)
     }
 
     /// Lets go of modules no call has used for a while.

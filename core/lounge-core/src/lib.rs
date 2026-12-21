@@ -1943,6 +1943,41 @@ pub(crate) fn guarded<T>(what: &str, f: impl FnOnce() -> T) -> Option<T> {
     }
 }
 
+/// Android's background thread priority, as a nice value.
+const BACKGROUND_NICE: i32 = 10;
+
+/// Sets the calling thread's nice value on Android. A refused change leaves it as it was.
+fn set_nice(nice: i32) {
+    #[cfg(target_os = "android")]
+    unsafe {
+        libc::setpriority(libc::PRIO_PROCESS, 0, nice);
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = nice;
+}
+
+/// Wraps a thread's body so it runs at background priority, as do the threads it starts. It must
+/// not call into Kotlin: a Java thread started from there would keep the low priority for good.
+pub(crate) fn in_background<T>(body: impl FnOnce() -> T) -> impl FnOnce() -> T {
+    move || {
+        set_nice(BACKGROUND_NICE);
+        body()
+    }
+}
+
+/// Runs `f` at normal priority on a background thread, for work the person asked for.
+pub(crate) fn at_normal_priority<T>(f: impl FnOnce() -> T) -> T {
+    struct Lower;
+    impl Drop for Lower {
+        fn drop(&mut self) {
+            set_nice(BACKGROUND_NICE);
+        }
+    }
+    set_nice(0);
+    let _lower = Lower;
+    f()
+}
+
 pub(crate) fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

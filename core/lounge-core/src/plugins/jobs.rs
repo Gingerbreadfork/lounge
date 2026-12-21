@@ -68,7 +68,18 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
         answering(&format!("lounge-plugin-chat-{n}"), jobs.chats.clone());
     }
     for n in 0..REFRESH_WORKERS {
-        answering(&format!("lounge-plugin-refresh-{n}"), jobs.refresh.clone());
+        let (inner, asked, rest) = (Arc::clone(&inner), jobs.asked.clone(), jobs.refresh.clone());
+        std::thread::Builder::new()
+            .name(format!("lounge-plugin-refresh-{n}"))
+            .spawn(crate::in_background(move || loop {
+                let job = crossbeam_channel::select_biased! {
+                    recv(asked) -> job => job,
+                    recv(rest) -> job => job,
+                };
+                let Ok(job) = job else { break };
+                crate::guarded("a plugin call", || answer(&inner, job));
+            }))
+            .expect("spawn a plugin refresh thread");
     }
     let weak = Arc::downgrade(&inner);
     let pressed = jobs.pressed;
@@ -129,8 +140,12 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
             let _ = reply.send(result);
         }
         PluginJob::Refresh(id) => {
-            if let Some(_running) = Running::begin(&inner.plugins, &id) {
-                run_refresh(inner, &id);
+            if let Some(running) = Running::from_queue(&inner.plugins, &id) {
+                if running.asked_for {
+                    crate::at_normal_priority(|| run_refresh(inner, &id));
+                } else {
+                    run_refresh(inner, &id);
+                }
             }
         }
         PluginJob::Told(plugin) => {
@@ -140,7 +155,7 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                 return;
             }
             let (own, named) = (Arc::clone(inner), plugin.clone());
-            let started = std::thread::Builder::new().name("lounge-plugin-told".into()).spawn(move || tell_in_turn(&own.plugins, &named, || pass_word(&own, &named)));
+            let started = std::thread::Builder::new().name("lounge-plugin-told".into()).spawn(crate::in_background(move || tell_in_turn(&own.plugins, &named, || pass_word(&own, &named))));
             if started.is_err() {
                 inner.plugins.telling.lock().remove(&plugin);
                 inner.plugins.forget_word(&plugin);

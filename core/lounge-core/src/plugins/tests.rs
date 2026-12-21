@@ -290,7 +290,7 @@ fn a_plugin_never_has_two_refreshes_running_and_one_asked_for_meanwhile_follows(
     let queued = |id: &str| plugins.refreshes.lock().queued.contains(id);
     plugins.refresh_soon("p");
     assert!(queued("p"));
-    let running = Running::begin(&plugins, "p").expect("the first to take it runs it");
+    let running = Running::begin(&plugins, "p", false).expect("the first to take it runs it");
     assert!(!queued("p"));
     assert!(plugins.refreshing().contains("p"));
     // Nothing asked for meanwhile: the plugin is free once the refresh ends.
@@ -298,14 +298,52 @@ fn a_plugin_never_has_two_refreshes_running_and_one_asked_for_meanwhile_follows(
     assert!(plugins.refreshing().is_empty());
 
     // Asked for while it runs, another follows rather than joining it.
-    let running = Running::begin(&plugins, "p").unwrap();
+    let running = Running::begin(&plugins, "p", false).unwrap();
     plugins.refresh_soon("p");
     assert!(!queued("p"));
-    assert!(Running::begin(&plugins, "p").is_none(), "a second worker must not start it too");
+    assert!(Running::begin(&plugins, "p", false).is_none(), "a second worker must not start it too");
     // A different plugin is not held up.
-    assert!(Running::begin(&plugins, "q").is_some());
+    assert!(Running::begin(&plugins, "q", false).is_some());
     drop(running);
     assert!(queued("p"));
+}
+
+#[test]
+fn a_refresh_the_person_asked_for_is_queued_apart_and_marked() {
+    let dir = tempfile::tempdir().unwrap();
+    let (plugins, jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+    let job = |rx: &crossbeam_channel::Receiver<PluginJob>| match rx.try_recv() {
+        Ok(PluginJob::Refresh(id)) => Some(id),
+        _ => None,
+    };
+    // Already waiting among the others, it is queued again ahead of them.
+    plugins.refresh_soon("p");
+    plugins.refresh_now("p");
+    assert_eq!(job(&jobs.asked).as_deref(), Some("p"));
+    assert!(Running::from_queue(&plugins, "p").unwrap().asked_for);
+    assert_eq!(job(&jobs.refresh).as_deref(), Some("p"));
+    assert!(Running::from_queue(&plugins, "p").is_none(), "the copy left behind does not run it again");
+
+    // One asked for while another runs follows it, ahead of the others.
+    let running = Running::begin(&plugins, "p", false).unwrap();
+    plugins.refresh_now("p");
+    assert!(!running.asked_for);
+    drop(running);
+    assert!(job(&jobs.refresh).is_none());
+    assert_eq!(job(&jobs.asked).as_deref(), Some("p"));
+    assert!(Running::from_queue(&plugins, "p").unwrap().asked_for);
+
+    // So does one the press thread asked for while another ran.
+    let running = Running::begin(&plugins, "p", false).unwrap();
+    assert!(Running::begin(&plugins, "p", true).is_none());
+    drop(running);
+    assert_eq!(job(&jobs.asked).as_deref(), Some("p"));
+    assert!(Running::from_queue(&plugins, "p").unwrap().asked_for);
+
+    // A refresh the schedule brings afterwards is not marked.
+    plugins.refresh_soon("p");
+    assert_eq!(job(&jobs.refresh).as_deref(), Some("p"));
+    assert!(!Running::from_queue(&plugins, "p").unwrap().asked_for);
 }
 
 #[test]

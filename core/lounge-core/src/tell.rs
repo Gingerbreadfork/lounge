@@ -178,7 +178,7 @@ impl Tell {
         let (queue, waiting) = crossbeam_channel::bounded::<Queued>(WAITING);
         let sender = shared.clone();
         // Sent from a thread of its own, so a slow address holds nothing else up.
-        let spawned = std::thread::Builder::new().name("lounge-tell".into()).spawn(move || loop {
+        let spawned = std::thread::Builder::new().name("lounge-tell".into()).spawn(crate::in_background(move || loop {
             match waiting.recv_timeout(Duration::from_millis(250)) {
                 Ok(queued) => {
                     if queued.turn == sender.turn.load(Ordering::Relaxed) && now_ms() - queued.at_ms <= STALE_MS {
@@ -196,7 +196,7 @@ impl Tell {
                 }
                 Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
             }
-        });
+        }));
         if let Err(e) = spawned {
             tracing::warn!("tell: no thread to send from ({e})");
         }
