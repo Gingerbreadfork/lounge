@@ -578,6 +578,8 @@ impl ArtPlan {
         };
         release_freed_memory();
         let mut rows = Vec::new();
+        // A picture made or found unreadable is progress; one that failed and may work later is not.
+        let (mut progress, mut failed) = (false, false);
         for (i, r) in done.into_iter().flatten() {
             let (src, style) = &self.wants[i];
             let Some(Some((len, mtime))) = signatures.get(src.as_str()).copied() else { continue };
@@ -585,6 +587,7 @@ impl ArtPlan {
                 Ok(p) => {
                     if let Ok(json) = serde_json::to_string(&p) {
                         rows.push((art_key(src, *style), len, mtime, json));
+                        progress = true;
                     }
                     prepared[i] = Some(p);
                 }
@@ -592,20 +595,26 @@ impl ArtPlan {
                     if remember != Some(NOT_DRAWN) {
                         tracing::warn!("{} for {src}: {e}", style.slug());
                     }
-                    if let Some(json) = remember {
-                        rows.push((art_key(src, *style), len, mtime, json.to_string()));
+                    match remember {
+                        Some(json) => {
+                            rows.push((art_key(src, *style), len, mtime, json.to_string()));
+                            progress |= json != NOT_DRAWN;
+                        }
+                        None => failed = true,
                     }
                 }
             }
         }
-        let remembered = match state.lock().store.artwork_put_many(&rows) {
-            Ok(()) => !rows.is_empty(),
+        let saved = match state.lock().store.artwork_put_many(&rows) {
+            Ok(()) => true,
             Err(e) => {
                 tracing::warn!("remember artwork: {e}");
                 false
             }
         };
-        ArtDone { results: prepared, rest, stalled: !remembered }
+        // Noting that a backdrop is not needed does not make up for pictures that could not be written.
+        let stalled = !saved || (!progress && (failed || rows.is_empty()));
+        ArtDone { results: prepared, rest, stalled }
     }
 }
 
@@ -2292,6 +2301,37 @@ mod tests {
         }
         let steps: Vec<usize> = done.windows(2).map(|w| w[1] - w[0]).collect();
         assert!(steps.iter().all(|&step| step == 2 * one_pass), "{done:?}");
+    }
+
+    #[test]
+    fn pictures_that_cannot_be_written_stop_after_one_pass() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let core = open(dir.path());
+        let art = dir.path().join("cache").join("art");
+        std::fs::create_dir_all(&art).unwrap();
+        std::fs::set_permissions(&art, std::fs::Permissions::from_mode(0o555)).unwrap();
+        // Whoever may write anywhere cannot be shown a folder that refuses.
+        if std::fs::File::create(art.join("probe")).is_ok() {
+            return;
+        }
+        let one_pass = art_sources(&core.inner.state);
+        ingest_pictures(&core, dir.path(), 40);
+        // The worker has come to rest once nothing waits and nothing more has been decoded for a while.
+        let started = Instant::now();
+        let (mut seen, mut quiet) = (0, Instant::now());
+        while quiet.elapsed() < Duration::from_secs(1) {
+            assert!(started.elapsed() < Duration::from_secs(60), "the worker never came to rest");
+            let decoded = decoded_under(dir.path()).len();
+            if decoded != seen || core.inner.queue_depth.load(Ordering::Relaxed) > 0 {
+                (seen, quiet) = (decoded, Instant::now());
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        std::fs::set_permissions(&art, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // Wide programmes need no backdrop, and noting that must not keep their backlog going.
+        let films = decoded_under(dir.path()).iter().filter(|s| s.contains("film")).count();
+        assert!(films <= one_pass, "{films} of 40 programmes decoded with nothing written, a pass being {one_pass}");
     }
 
     #[test]
