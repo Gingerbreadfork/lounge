@@ -13,7 +13,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.debounce
@@ -25,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import tv.lounge.collector.inputs.InputsCollector
 import tv.lounge.collector.media.MediaSessionsCollector
 import tv.lounge.collector.media.NotificationFeed
+import tv.lounge.collector.media.settle
 import tv.lounge.collector.tvprovider.TvProviderCollector
 import tv.lounge.core.Permissions
 import tv.lounge.platform.UiCommand
@@ -313,10 +313,10 @@ class MainActivity : ComponentActivity() {
         // Each watcher registers only while its access is granted, so it starts again when that access changes.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // Players report position and buffering constantly; the home only needs real changes.
+                // Players report position and buffering constantly; the home takes the latest twice a second at most.
                 permissions.filterNotNull().map { it.notifications }.distinctUntilChanged()
                     .flatMapLatest { media.sessions() }
-                    .conflate().debounce(500).collect { guarded("now playing") { core.ingestSessions(it) } }
+                    .settle(500).collect { guarded("now playing") { core.ingestSessions(it) } }
             }
         }
         // The TV provider is watched in front or not, which only notes what changed. The listings
