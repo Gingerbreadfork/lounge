@@ -31,10 +31,10 @@ import tv.lounge.design.LightState
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.rememberIdleLevel
 
-// The room's light over a live scene, drawn at the scene's own size: the scene dimmed and held
-// under a ceiling so the tiles stay the brightest things in the room, the focused tile's spill and
-// the playbill's light as the still field draws them, and one level of blue noise a pixel against
-// banding. The compositor scales the result to the screen.
+// The room's light over a live scene, drawn with it at the scene's own size: the scene clamped as a
+// buffer would hold it, dimmed and held under a ceiling so the tiles stay the brightest things in
+// the room, the focused tile's spill and the playbill's light as the still field draws them, and
+// one level of blue noise a pixel against banding. The compositor scales the result to the screen.
 private const val LIVE_FINISH_SKSL = """
 uniform shader scene;
 uniform shader blue;
@@ -49,7 +49,7 @@ uniform float billAlpha;
 layout(color) uniform half4 billColor;
 
 half4 main(float2 frag) {
-    half3 c = scene.eval(frag).rgb * half(level);
+    half3 c = saturate(scene.eval(frag).rgb) * half(level);
     half m = max(c.r, max(c.g, c.b));
     if (m > 0.5) {
         c *= (0.5 + (m - 0.5) * 0.3) / m;
