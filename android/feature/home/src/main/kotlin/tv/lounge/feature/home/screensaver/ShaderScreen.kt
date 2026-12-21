@@ -128,9 +128,21 @@ private class SaverFinish : SceneFinish {
         setInputShader("blue", BitmapShader(BlueNoise.bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT))
     }
 
+    private var width = 0f
+    private var height = 0f
+    private var applied = -1f
+
     override fun prepare(width: Float, height: Float, scale: Float): Boolean {
-        shader.setFloatUniform("resolution", width, height)
-        shader.setFloatUniform("brightness", brightness)
+        if (width != this.width || height != this.height) {
+            shader.setFloatUniform("resolution", width, height)
+            this.width = width
+            this.height = height
+        }
+        val b = brightness
+        if (b != applied) {
+            shader.setFloatUniform("brightness", b)
+            applied = b
+        }
         return true
     }
 }

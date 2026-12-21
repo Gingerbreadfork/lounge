@@ -154,9 +154,15 @@ private class LiveFinish : SceneFinish {
         setInputShader("blue", BitmapShader(BlueNoise.bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT))
     }
 
+    private var applied: Lights? = null
+    private var appliedScale = 0f
+
     override fun prepare(width: Float, height: Float, scale: Float): Boolean {
         val l = lights ?: return false
         val k = scale
+        if (l === applied && k == appliedScale) return true
+        applied = l
+        appliedScale = k
         shader.setFloatUniform("level", l.level)
         shader.setFloatUniform("spill", l.spill.x * k, l.spill.y * k)
         shader.setFloatUniform("spillR", l.spillRadius * k)

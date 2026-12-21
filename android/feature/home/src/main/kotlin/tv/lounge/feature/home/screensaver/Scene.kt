@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.HardwareRenderer
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
@@ -291,6 +292,10 @@ internal class Program(source: String) {
     val shader = RuntimeShader(source)
     private val decls = ShaderSource.uniforms(source).associateBy { it.name }
     private val noise = ShaderSource.wantsNoise(source)
+    private val moves = "time" in decls
+    private var width = 0f
+    private var height = 0f
+    private var hour = -1f
 
     fun float(name: String, vararg values: Float) {
         val d = decls[name] ?: return
@@ -323,10 +328,14 @@ internal class Program(source: String) {
         }
     }
 
+    /** Sets every uniform Lounge provides; the colours and the noise need setting only here. */
     fun provide(width: Float, height: Float, time: Float, hour: Float, colors: LoungeColors) {
         float("resolution", width, height)
         float("time", time)
         float("hour", hour)
+        this.width = width
+        this.height = height
+        this.hour = hour
         color("velvet", colors.velvet)
         color("horizon", colors.horizon)
         color("curtain", colors.curtain)
@@ -335,6 +344,20 @@ internal class Program(source: String) {
         color("signal", colors.signal)
         color("dust", colors.dust)
         if (noise) shader.setInputShader(ShaderSource.NOISE, NoiseTexture.shader)
+    }
+
+    /** Sets what may change between frames, after [provide] has set the rest. */
+    fun frame(width: Float, height: Float, time: Float, hour: Float) {
+        if (width != this.width || height != this.height) {
+            float("resolution", width, height)
+            this.width = width
+            this.height = height
+        }
+        if (moves) shader.setFloatUniform("time", time)
+        if (hour != this.hour) {
+            float("hour", hour)
+            this.hour = hour
+        }
     }
 }
 
@@ -411,6 +434,7 @@ internal class SceneRenderer(
     private var shownImage: Image? = null
     private var lastImage: Image? = null
     private var sceneShader: Shader? = null
+    private val noScene = LinearGradient(0f, 0f, 1f, 0f, android.graphics.Color.BLACK, android.graphics.Color.BLACK, Shader.TileMode.CLAMP)
     private val sceneMatrix = Matrix()
     private var given = false
     private var shown = false
@@ -439,6 +463,8 @@ internal class SceneRenderer(
         } finally {
             drawing.unlock()
         }
+        // Nothing is drawn until a surface returns, so the scene's buffers are not kept meanwhile.
+        scope.launch { releaseSceneTarget() }
     }
 
     fun close() {
@@ -454,10 +480,10 @@ internal class SceneRenderer(
         thread.quitSafely()
     }
 
-    /** The time of this thread's next vsync, in nanoseconds. */
-    private suspend fun vsync(choreographer: Choreographer): Long = suspendCancellableCoroutine { c ->
+    /** The time of this thread's first vsync at least [delayMs] from now, in nanoseconds. */
+    private suspend fun vsync(choreographer: Choreographer, delayMs: Long = 0L): Long = suspendCancellableCoroutine { c ->
         val callback = Choreographer.FrameCallback { at -> c.resume(at) }
-        choreographer.postFrameCallback(callback)
+        choreographer.postFrameCallbackDelayed(callback, delayMs)
         c.invokeOnCancellation { choreographer.removeFrameCallback(callback) }
     }
 
@@ -557,10 +583,10 @@ internal class SceneRenderer(
                 n = 0
             }
             val rung = s.rung
-            // A frame starts on a vsync, so its buffer reaches the screen on one: the first that
-            // comes an interval after the last, with half a vsync of slack.
+            // A frame starts on the first vsync an interval after the last, with half a vsync of
+            // slack; none is asked for sooner, so the thread sleeps through the ones between.
             val frameNs = rung.frameMs * 1_000_000L - 8_000_000L
-            var at = vsync(choreographer)
+            var at = vsync(choreographer, ((last + frameNs - System.nanoTime()) / 1_000_000L).coerceAtLeast(0L))
             while (at - last < frameNs) at = vsync(choreographer)
             last = at
             val t0 = System.nanoTime()
@@ -622,7 +648,7 @@ internal class SceneRenderer(
             hour = localHour()
             hourAt = now
         }
-        p.provide(sw.toFloat(), sh.toFloat(), time, hour, colors)
+        p.frame(sw.toFloat(), sh.toFloat(), time, hour)
         scenePaint.shader = p.shader
         sceneNode.setPosition(0, 0, sw, sh)
         val sc = sceneNode.beginRecording(sw, sh)
@@ -641,8 +667,8 @@ internal class SceneRenderer(
             image.close()
             return sceneShader
         }
-        // The frame before stays open until this one is posted, so a buffer is never refilled
-        // while the GPU may still read it.
+        // The frame before stays open until this one is posted, so the GPU never reads a refilled
+        // buffer. Each frame wraps afresh: a kept Bitmap is not promised to show new content.
         lastImage?.close()
         lastImage = shownImage
         shownImage = image
@@ -655,6 +681,9 @@ internal class SceneRenderer(
     }
 
     private fun releaseSceneTarget() {
+        // The finish and its paint would otherwise hold the last buffer until the next frame.
+        finish.shader.setInputShader("scene", noScene)
+        paint.shader = null
         lastImage?.close()
         lastImage = null
         shownImage?.close()
