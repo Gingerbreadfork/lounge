@@ -387,6 +387,42 @@ fn only_a_built_in_plugin_follows_a_new_apk_to_another_key() {
     assert!(core.install_plugin(bundle(theirs, "2", 7), false).is_ok());
 }
 
+#[test]
+fn a_built_in_plugin_that_comes_again_unchanged_is_left_as_it_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let bundle = |name: &str| {
+        let manifest = format!(r#"{{"id":"{ID}","name":"{name}","version":"1","kinds":["epg"],"fetch_hosts":[]}}"#);
+        signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned()
+    };
+    let installed = || core.plugins().into_iter().find(|p| p.id == ID).unwrap();
+
+    core.install_plugin(bundle("Test DVR"), true).unwrap();
+    core.set_plugin_enabled(ID.into(), true);
+    wait_for("the first refresh", || installed().last_refresh_ms.is_some());
+
+    // The same copy again keeps its last refresh, since nothing about it was installed again.
+    let again = core.install_plugin(bundle("Test DVR"), true).unwrap();
+    assert!(again.enabled && again.last_refresh_ms.is_some());
+    // A changed copy under the same version is installed.
+    let changed = core.install_plugin(bundle("Changed DVR"), true).unwrap();
+    assert_eq!(changed.name, "Changed DVR");
+    assert!(changed.enabled && changed.last_refresh_ms.is_none());
+    // One the person gives is always installed, even unchanged.
+    wait_for("the changed copy's refresh", || installed().last_refresh_ms.is_some());
+    assert!(core.install_plugin(bundle("Changed DVR"), false).unwrap().last_refresh_ms.is_none());
+}
+
 const SLOW_ID: &str = "tv.lounge.testslow";
 
 /// A plugin with one tile that resolves at the press, and a search that spins for a long while

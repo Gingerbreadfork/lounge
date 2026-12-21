@@ -811,4 +811,4 @@ impl CompanionActions for CoreActions {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

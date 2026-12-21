@@ -17,9 +17,9 @@ pub(super) struct Refreshes {
     /// Plugins with a refresh waiting to run; asking again meanwhile adds nothing.
     pub(super) queued: HashSet<String>,
     /// Plugins whose refresh is running, each with whether another was requested meanwhile.
-    running: HashMap<String, bool>,
+    pub(super) running: HashMap<String, bool>,
     /// Plugins whose next refresh the person asked for.
-    asked_for: HashSet<String>,
+    pub(super) asked_for: HashSet<String>,
 }
 
 /// Why a refresh brought no items: it failed, or the plugin waits on the person.

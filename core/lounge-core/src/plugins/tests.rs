@@ -629,3 +629,102 @@ fn a_picture_behind_a_key_is_fetched_with_its_item_s_headers() {
     // A picture two items name is fetched once, with the headers of the first.
     assert_eq!((ready[3].poster.as_ref(), ready[3].thumbnail.is_none()), (ready[0].poster.as_ref(), true));
 }
+
+const BUILT_IN: &str = "tv.lounge.testbuiltin";
+
+/// A signed bundle of a plugin named `name` at version 1, whose refreshes bring nothing.
+fn built_in_bundle(dir: &Path, name: &str) -> String {
+    use ed25519_dalek::{Signer, SigningKey};
+    let manifest = format!(r#"{{"id":"{BUILT_IN}","name":"{name}","version":"1","kinds":["content"],"fetch_hosts":[]}}"#);
+    let ok = format!(r#"{{"ok":{manifest}}}"#);
+    let empty = r#"{"ok":[]}"#;
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (memory (export "memory") 2)
+          (global $heap (mut i32) (i32.const 32768))
+          (data (i32.const 1024) "{m}")
+          (data (i32.const 16384) "{e}")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 1024) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const 16384) (i64.const 32)) (i64.const {el}))))"#,
+        m = ok.replace('"', "\\\""),
+        e = empty.replace('"', "\\\""),
+        ml = ok.len(),
+        el = empty.len(),
+    ))
+    .unwrap();
+    let key = SigningKey::from_bytes(&[7; 32]);
+    let sig = key.sign(&lounge_plugins::bundle::Bundle::signed_bytes(manifest.as_bytes(), &wasm));
+    let path = dir.join(format!("{name}.lgp"));
+    lounge_plugins::bundle::Bundle::write(&path, manifest.as_bytes(), &wasm, &key.verifying_key().to_bytes(), &sig.to_bytes()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+fn until(what: &str, done: impl Fn() -> bool) {
+    let started = Instant::now();
+    while !done() {
+        assert!(started.elapsed() < Duration::from_secs(15), "timed out waiting for {what}");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
+fn a_built_in_plugin_an_update_brings_refreshes_in_its_turn() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    let install = |name: &str, built_in: bool| inner.plugin_install(Path::new(&built_in_bundle(dir.path(), name)), built_in).unwrap();
+    install("Test", true);
+    inner.plugin_switch(BUILT_IN, true);
+    until("the first refresh", || !inner.plugins.refreshing().contains(BUILT_IN));
+    // A refresh held running keeps what an install asks for in view: one more to follow, and
+    // whether the person asked for it.
+    let followed = |name: &str, built_in: bool| {
+        let running = refresh::Running::begin(&inner.plugins, BUILT_IN, false).unwrap();
+        let info = install(name, built_in);
+        let refreshes = inner.plugins.refreshes.lock();
+        let asked = (refreshes.running.get(BUILT_IN) == Some(&true), refreshes.asked_for.contains(BUILT_IN));
+        drop(refreshes);
+        drop(running);
+        until("the refresh that follows", || !inner.plugins.refreshing().contains(BUILT_IN));
+        assert!(info.enabled);
+        asked
+    };
+    // The same copy again, the update's changed copy, and then one the person gives.
+    assert_eq!(followed("Test", true), (true, false));
+    assert_eq!(followed("Changed", true), (true, false));
+    assert_eq!(followed("Given", false), (true, true));
+}
+
+#[test]
+fn a_built_in_plugin_that_is_off_stays_off_through_an_update() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    let install = |name: &str| inner.plugin_install(Path::new(&built_in_bundle(dir.path(), name)), true).unwrap();
+    install("Test");
+    for name in ["Test", "Changed"] {
+        let info = install(name);
+        assert!(!info.enabled && !info.refreshing, "{name}");
+        assert!(!inner.plugins.refreshing().contains(BUILT_IN), "{name}");
+    }
+}
+
+#[test]
+fn a_built_in_plugin_damaged_on_disk_is_installed_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    let bundle = built_in_bundle(dir.path(), "Test");
+    inner.plugin_install(Path::new(&bundle), true).unwrap();
+    let module = inner.plugins.plugin_dir(BUILT_IN).unwrap().join("plugin.wasm");
+    let whole = std::fs::read(&module).unwrap();
+    std::fs::write(&module, &whole[..whole.len() / 2]).unwrap();
+    inner.plugin_install(Path::new(&bundle), true).unwrap();
+    assert_eq!(std::fs::read(&module).unwrap(), whole);
+}

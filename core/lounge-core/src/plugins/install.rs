@@ -1,12 +1,13 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PluginEntry, PluginManager, SELF_SIGNED, configured, held_back, keep_published_rows, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, configured, held_back, keep_published_rows, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
 use lounge_store::PluginRow;
 use lounge_words::t;
-use std::path::Path;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 
 /// The picture a plugin is known by: its own icon, or that of an app on the TV it is for.
 pub(crate) fn icon_of(plugins: &PluginManager, graph: &lounge_graph::Graph, id: &str, for_apps: &[String]) -> Option<String> {
@@ -17,6 +18,19 @@ pub(crate) fn icon_of(plugins: &PluginManager, graph: &lounge_graph::Graph, id: 
 /// so a screen that remembers pictures by their path shows the new one.
 fn icon_file(png: &[u8]) -> String {
     format!("icon-{}.png", &blake3::hash(png).to_hex()[..16])
+}
+
+/// The manifest as the store keeps it. The icon is kept as a file, so the manifest that is
+/// stored and read at every call goes without it.
+fn stored_manifest(manifest_json: &[u8]) -> String {
+    let whole = String::from_utf8_lossy(manifest_json).into_owned();
+    match serde_json::from_str::<serde_json::Value>(&whole) {
+        Ok(serde_json::Value::Object(mut fields)) if fields.contains_key("icon") => {
+            fields.remove("icon");
+            serde_json::Value::Object(fields).to_string()
+        }
+        _ => whole,
+    }
 }
 
 /// Install-time data for the engine: which plugins are enabled and what rows they declare, in
@@ -87,8 +101,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
 impl PluginManager {
     /// Verify, pin the publisher and copy a bundle into place. Returns the stored row and where the
     /// update asks to reach beyond the version it replaces.
-    pub fn install(&self, path: &Path, built_in: bool, existing: Option<&PluginRow>) -> Result<(PluginRow, Manifest, Vec<String>), String> {
-        let bundle = Bundle::read(path).map_err(|e| e.to_string())?;
+    pub(crate) fn install(&self, bundle: Bundle, built_in: bool, existing: Option<&PluginRow>) -> Result<(PluginRow, Manifest, Vec<String>), String> {
         bundle.verify().map_err(|e| e.to_string())?;
         let too_old_for = |manifest: &Manifest| {
             Some(match manifest.needs_newer_than(lounge_plugins::LOUNGE_VERSION)? {
@@ -194,15 +207,7 @@ impl PluginManager {
         };
         let icon_path = icon_name.map(|name| dir.join(name).to_string_lossy().into_owned());
         self.icons.lock().insert(bundle.manifest.id.clone(), icon_path);
-        // The icon is kept as a file, so the manifest that is stored and read at every call goes without it.
-        let whole = String::from_utf8_lossy(&bundle.manifest_json).into_owned();
-        let manifest_json = match serde_json::from_str::<serde_json::Value>(&whole) {
-            Ok(serde_json::Value::Object(mut fields)) if fields.contains_key("icon") => {
-                fields.remove("icon");
-                serde_json::Value::Object(fields).to_string()
-            }
-            _ => whole,
-        };
+        let manifest_json = stored_manifest(&bundle.manifest_json);
         let was_on = existing.is_some_and(|p| p.enabled);
         if was_on && !widened.is_empty() {
             push_log(&self.logs, &bundle.manifest.id, 2, &format!("turned off by the update, which also asks to reach {}; turn it on to allow that", widened.join(", ")));
@@ -219,6 +224,20 @@ impl PluginManager {
             last_success_ms: None,
         };
         Ok((row, Manifest { icon: None, ..bundle.manifest }, widened))
+    }
+
+    /// Whether installing a bundle again would leave everything as it is: the same publisher,
+    /// manifest and module, with its icon and pictures in place.
+    pub(crate) fn already_installed(&self, bundle: &Bundle, existing: &PluginRow) -> bool {
+        let Some(dir) = self.plugin_dir(&bundle.manifest.id) else { return false };
+        let same = |name: &str, bytes: &[u8]| std::fs::read(dir.join(name)).is_ok_and(|kept| kept == bytes);
+        let whole = |path: PathBuf, len: usize| std::fs::metadata(path).is_ok_and(|kept| kept.len() == len as u64);
+        existing.publisher == bundle.publisher_hex()
+            && existing.manifest_json == stored_manifest(&bundle.manifest_json)
+            && same("manifest.json", &bundle.manifest_json)
+            && same("plugin.wasm", &bundle.wasm)
+            && bundle.manifest.icon_png().is_none_or(|png| whole(dir.join(icon_file(&png)), png.len()))
+            && bundle.assets.iter().all(|(name, bytes)| bundle.manifest.assets.get(name).is_some_and(|hash| whole(dir.join("assets").join(hash), bytes.len())))
     }
 
     /// The file the plugin's own icon was written to at its install, for a plugin that has one.
@@ -265,32 +284,45 @@ impl Inner {
         let rows = state.store.plugins().unwrap_or_default();
         let asks = self.plugins.asks.lock();
         let refreshing = self.plugins.refreshing();
-        rows.iter()
-            .filter_map(|row| {
-                let manifest: Manifest = serde_json::from_str(&row.manifest_json).ok()?;
-                let settings = state.store.plugin_settings(&row.id).unwrap_or_default();
-                let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
-                let mut info = info_for(row, &manifest, &settings, items);
-                info.icon_path = icon_of(&self.plugins, &state.graph, &row.id, &manifest.for_apps);
-                info.refreshing = refreshing.contains(&row.id);
-                if !row.enabled {
-                    info.update_asks_to_reach = reach_in_words(&held_back(&state.store, &row.id));
-                }
-                // A plugin that waits on the person has a step to show, not a problem.
-                if let Some(pending) = asks.get(&row.id).filter(|_| row.enabled) {
-                    info.last_error = None;
-                    info.ask = Some(shown_ask(&row.id, &pending.ask, &self.plugins.ask_dir));
-                }
-                Some(info)
-            })
-            .collect()
+        rows.iter().filter_map(|row| self.row_info(&state, row, &asks, &refreshing)).collect()
+    }
+
+    fn row_info(&self, state: &crate::State, row: &PluginRow, asks: &HashMap<String, PendingAsk>, refreshing: &HashSet<String>) -> Option<PluginInfo> {
+        let manifest: Manifest = serde_json::from_str(&row.manifest_json).ok()?;
+        let settings = state.store.plugin_settings(&row.id).unwrap_or_default();
+        let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
+        let mut info = info_for(row, &manifest, &settings, items);
+        info.icon_path = icon_of(&self.plugins, &state.graph, &row.id, &manifest.for_apps);
+        info.refreshing = refreshing.contains(&row.id);
+        if !row.enabled {
+            info.update_asks_to_reach = reach_in_words(&held_back(&state.store, &row.id));
+        }
+        // A plugin that waits on the person has a step to show, not a problem.
+        if let Some(pending) = asks.get(&row.id).filter(|_| row.enabled) {
+            info.last_error = None;
+            info.ask = Some(shown_ask(&row.id, &pending.ask, &self.plugins.ask_dir));
+        }
+        Some(info)
     }
 
     pub(crate) fn plugin_install(&self, path: &Path, built_in: bool) -> Result<PluginInfo, String> {
         let _one_at_a_time = self.plugins.installing.lock();
-        let id = lounge_plugins::bundle::Bundle::read(path).map_err(|e| e.to_string())?.manifest.id;
-        let existing = self.state.lock().store.plugins().map_err(|e| e.to_string())?.into_iter().find(|r| r.id == id);
-        let (row, manifest, added) = self.plugins.install(path, built_in, existing.as_ref())?;
+        let bundle = Bundle::read(path).map_err(|e| e.to_string())?;
+        let existing = self.state.lock().store.plugins().map_err(|e| e.to_string())?.into_iter().find(|r| r.id == bundle.manifest.id);
+        // The copy an update of Lounge carries again unchanged is left in place. One that is on
+        // still refreshes in its turn, so tiles follow what the new Lounge makes of them.
+        if let Some(prev) = existing.as_ref().filter(|prev| built_in && prev.built_in)
+            && self.plugins.already_installed(&bundle, prev)
+        {
+            tracing::info!("built-in plugin {} {} is installed already", prev.id, bundle.manifest.version);
+            if prev.enabled {
+                self.plugins.refresh_soon(&prev.id);
+            }
+            let state = self.state.lock();
+            let (asks, refreshing) = (self.plugins.asks.lock(), self.plugins.refreshing());
+            return self.row_info(&state, prev, &asks, &refreshing).ok_or_else(|| format!("plugin {}: its stored manifest does not read", prev.id));
+        }
+        let (row, manifest, added) = self.plugins.install(bundle, built_in, existing.as_ref())?;
         // The store keeps a plugin's switch through an update, so one turned off by it is turned
         // off here, which also takes away what it published.
         let turned_off = existing.as_ref().is_some_and(|e| e.enabled) && !row.enabled;
@@ -322,7 +354,12 @@ impl Inner {
             info.enabled = true;
         }
         if info.enabled {
-            self.plugins.refresh_now(&info.id);
+            // One that comes with an update of Lounge waits its turn; one the person gave goes first.
+            if built_in {
+                self.plugins.refresh_soon(&info.id);
+            } else {
+                self.plugins.refresh_now(&info.id);
+            }
             info.refreshing = true;
         }
         self.enqueue_job(worker::Job::Rebuild);

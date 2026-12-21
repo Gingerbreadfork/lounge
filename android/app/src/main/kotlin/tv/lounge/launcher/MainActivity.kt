@@ -459,6 +459,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val stamp = runCatching { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(0L)
             if (prefs.bundledPluginsStamp.first() == stamp) return@launch
+            val began = android.os.SystemClock.uptimeMillis()
             val names = runCatching { assets.list("plugins")?.toList().orEmpty() }.getOrDefault(emptyList())
             val dir = java.io.File(cacheDir, "bundled-plugins").apply { mkdirs() }
             var ok = true
@@ -471,6 +472,7 @@ class MainActivity : ComponentActivity() {
                 core.installPlugin(out.absolutePath, builtIn = true)
                     .onFailure { ok = false; android.util.Log.w("Lounge", "install $name: ${it.message}") }
             }
+            android.util.Log.i("Lounge", "bundled plugins: ${names.size} handed to the core in ${android.os.SystemClock.uptimeMillis() - began} ms")
             if (ok) prefs.setBundledPluginsStamp(stamp)
         }
     }

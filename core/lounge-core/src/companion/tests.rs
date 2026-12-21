@@ -28,7 +28,7 @@ fn a_link_to_install_from_never_reaches_the_tv_itself() {
     assert!(listener.accept().is_err(), "a request reached the TV");
 }
 
-struct Quiet;
+pub(crate) struct Quiet;
 
 impl crate::Platform for Quiet {
     fn launch_app(&self, _: String, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
@@ -494,7 +494,7 @@ fn a_failed_tile_is_explained_in_words() {
     assert_eq!(failed_to(&core.inner, "open:plugin:jf:1", plugin_said("plugin thread is gone")), "The TV couldn't do that. Try it from the TV.");
 }
 
-fn test_config(dir: &std::path::Path) -> crate::CoreConfig {
+pub(crate) fn test_config(dir: &std::path::Path) -> crate::CoreConfig {
     crate::CoreConfig {
         data_dir: dir.join("data").to_string_lossy().into_owned(),
         cache_dir: dir.join("cache").to_string_lossy().into_owned(),
