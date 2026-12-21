@@ -524,8 +524,8 @@ impl ArtPlan {
             };
             let json = state.lock().store.artwork_cached_json(&art_key(src, *style), len, mtime).ok().flatten();
             match json.as_deref() {
-                // Known not to decode; it is tried again only when the file changes.
-                Some("null") => {
+                // Known not to decode, or not drawn at its shape; tried again only when the file changes.
+                Some(j) if j == "null" || (j == NOT_DRAWN && *style == Style::BackdropIfFramed) => {
                     prepared.push(None);
                     missed.push(false);
                 }
@@ -565,8 +565,8 @@ impl ArtPlan {
                     // file is not tried again until it changes.
                     let results: Vec<Outcome> =
                         match crate::guarded("preparing a picture", || prepare_many(Path::new(src), &art_dir, &wanted)) {
-                            Some(results) => results.into_iter().map(|r| r.map_err(|e| (e.to_string(), !matches!(e, lounge_artwork::ArtworkError::Io(_))))).collect(),
-                            None => wanted.iter().map(|_| Err(("the decoder failed on this picture".to_string(), true))).collect(),
+                            Some(results) => results.into_iter().map(|r| r.map_err(|e| (e.to_string(), remembered_as(&e)))).collect(),
+                            None => wanted.iter().map(|_| Err(("the decoder failed on this picture".to_string(), Some("null")))).collect(),
                         };
                     styles.iter().zip(results).map(|((i, _), r)| (*i, r)).collect()
                 })
@@ -589,9 +589,11 @@ impl ArtPlan {
                     prepared[i] = Some(p);
                 }
                 Err((e, remember)) => {
-                    tracing::warn!("{} for {src}: {e}", style.slug());
-                    if remember {
-                        rows.push((art_key(src, *style), len, mtime, "null".to_string()));
+                    if remember != Some(NOT_DRAWN) {
+                        tracing::warn!("{} for {src}: {e}", style.slug());
+                    }
+                    if let Some(json) = remember {
+                        rows.push((art_key(src, *style), len, mtime, json.to_string()));
                     }
                 }
             }
@@ -622,9 +624,21 @@ impl ArtDone {
     }
 }
 
-/// A prepared picture, or why not and whether to remember it: a file that does not decode is
-/// not tried again until it changes, but a full disk or another I/O error may pass.
-type Outcome = Result<Prepared, (String, bool)>;
+/// A prepared picture, or why not and what to remember in its place: a file that does not decode
+/// is not tried again until it changes, but a full disk or another I/O error may pass.
+type Outcome = Result<Prepared, (String, Option<&'static str>)>;
+
+/// Remembered for a style the picture's shape does not draw. Only that style takes it as an
+/// answer; a style that always wants the picture makes it.
+const NOT_DRAWN: &str = "\"not drawn\"";
+
+fn remembered_as(e: &lounge_artwork::ArtworkError) -> Option<&'static str> {
+    match e {
+        lounge_artwork::ArtworkError::Io(_) => None,
+        lounge_artwork::ArtworkError::NotDrawn => Some(NOT_DRAWN),
+        _ => Some("null"),
+    }
+}
 
 fn art_key(src: &str, style: Style) -> String {
     format!("{src}#{}", style.slug())
@@ -1119,11 +1133,17 @@ fn program_art(plan: &mut ArtPlan, p: &ProgramRecord, enabled_channels: &HashSet
         landscape: plan.want(wide.or(p.poster_path.as_deref()), Style::Landscape),
         hero: plan.want(wide, Style::Hero),
         hero_fit: plan.want(if wide.is_none() { portrait } else { None }, Style::HeroFit),
-        backdrop: plan.want(wide.or(portrait), Style::Backdrop),
+        backdrop: plan.want(wide.or(portrait), backdrop_style(schedule)),
         logo: if schedule { None } else { plan.want(p.logo_path.as_deref(), Style::Logo) },
         wallpaper: None,
         card: if pictureless { plan.want(p.logo_path.as_deref(), Style::Landscape) } else { None },
     }
+}
+
+/// The Stage frames content by its own picture's shape, so wide art needs no backdrop. A schedule
+/// entry's picture can stand in a framed channel's spotlight whatever its shape.
+fn backdrop_style(schedule: bool) -> Style {
+    if schedule { Style::Backdrop } else { Style::BackdropIfFramed }
 }
 
 /// Schedule rows are regenerated seconds after launch and go stale within hours, so the graph
@@ -1173,7 +1193,7 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, publi
                 landscape: plan.want(wide.or(portrait), Style::Landscape),
                 hero: plan.want(wide, Style::Hero),
                 hero_fit: plan.want(if wide.is_none() { portrait } else { None }, Style::HeroFit),
-                backdrop: plan.want(wide.or(portrait), Style::Backdrop),
+                backdrop: plan.want(wide.or(portrait), backdrop_style(r.item.kind == PluginItemKind::Schedule)),
                 logo: plan.want(r.logo.as_deref(), Style::Logo),
                 wallpaper: None,
                 card: if pictureless { plan.want(r.logo.as_deref(), Style::Landscape) } else { None },
@@ -1394,7 +1414,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
                 plan.want(s.art_path.as_deref(), Style::Landscape),
                 plan.want(s.art_path.as_deref(), Style::Hero),
                 plan.want(s.art_path.as_deref(), Style::HeroFit),
-                plan.want(s.art_path.as_deref(), Style::Backdrop),
+                plan.want(s.art_path.as_deref(), Style::BackdropIfFramed),
             )
         })
         .collect();
@@ -1953,6 +1973,34 @@ mod tests {
         let mut it = Item::content("chan:1", ItemKind::Channel, "tvprovider", "Nosey", DeepLink::None);
         dress_content(&mut it, &ItemArt { landscape: Some(0), card: Some(1), ..Default::default() }, &[cut("/art/own-land.jpg", (1280, 720)), cut("/art/x-land.jpg", (1280, 720))]);
         assert_eq!(it.artwork.landscape.as_deref(), Some("/art/own-land.jpg"));
+    }
+
+    #[test]
+    fn a_wide_picture_s_backdrop_is_answered_once_and_still_made_when_always_wanted() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("wide.png");
+        image::RgbaImage::from_pixel(320, 180, image::Rgba([90, 40, 20, 255])).save(&src).unwrap();
+        let src = src.to_string_lossy().into_owned();
+        let mut state = crate::engine::tests::state(lounge_graph::Graph::default(), Vec::new());
+        state.art_dir = dir.path().join("art");
+        let state = Mutex::new(state);
+        // With no sources to decode, anything that missed is left in the rest.
+        let run = |styles: &[Style], sources: usize| {
+            let mut plan = ArtPlan::new();
+            for &style in styles {
+                plan.want(Some(&src), style);
+            }
+            plan.run(&state, sources)
+        };
+        let done = run(&[Style::Landscape, Style::BackdropIfFramed], 6);
+        assert!(done.results[0].is_some() && done.results[1].is_none() && !done.stalled);
+        let done = run(&[Style::BackdropIfFramed], 0);
+        assert!(done.rest.is_empty() && done.results[0].is_none(), "a wide picture was cut again for a backdrop it does not draw");
+
+        let done = run(&[Style::Backdrop], 0);
+        assert_eq!(done.rest.len(), 1, "the remembered answer stood for a style that always wants the picture");
+        let made = run(&[Style::Backdrop], 6).results[0].clone().expect("the backdrop");
+        assert_eq!(run(&[Style::BackdropIfFramed], 0).results[0], Some(made));
     }
 
     #[test]

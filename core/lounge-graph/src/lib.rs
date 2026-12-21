@@ -75,6 +75,11 @@ fn half() -> f32 {
     0.5
 }
 
+/// Whether art of this width to height is framed on the Stage rather than filling it.
+pub fn framed_aspect(aspect: f32) -> bool {
+    aspect > 0.0 && aspect < 1.2
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Flags {
     pub is_game: bool,
@@ -285,7 +290,7 @@ impl Item {
 
     /// Portrait or square artwork is framed in the Stage; wide artwork goes full-bleed.
     pub fn framed_art(&self) -> bool {
-        self.art_aspect > 0.0 && self.art_aspect < 1.2
+        framed_aspect(self.art_aspect)
     }
 
     /// The light the tile gives off: its own while it is on or has no state, else its pictures'.

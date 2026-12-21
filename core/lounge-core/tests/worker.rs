@@ -587,6 +587,39 @@ fn continue_watching_takes_back_what_the_stage_showed_when_the_stage_is_turned_o
 }
 
 #[test]
+fn only_art_the_stage_frames_has_a_backdrop() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let pictures = dir.path().join("pictures");
+    std::fs::create_dir_all(&pictures).unwrap();
+    let picture = |name: &str, w: u32, h: u32| {
+        let path = pictures.join(name);
+        image::RgbaImage::from_fn(w, h, |x, y| image::Rgba([(x % 256) as u8, (y % 256) as u8, name.len() as u8, 255])).save(&path).unwrap();
+        Some(path.to_string_lossy().into_owned())
+    };
+    let now = now_ms();
+    core.ingest_programs(vec![
+        ProgramRecord { thumbnail_path: picture("wide.png", 320, 180), ..watching("wn:wide", "tv.a") },
+        ProgramRecord { thumbnail_path: picture("square.png", 200, 200), ..watching("wn:square", "tv.b") },
+        // A channel of portrait art is framed, and the wide picture of what it airs stands in that frame.
+        ProgramRecord { poster_path: picture("portrait.png", 200, 300), poster_is_portrait: true, ..on_channel_five("chan:5", ProgramKind::Channel, None, None) },
+        ProgramRecord { thumbnail_path: picture("airing.png", 320, 180), ..on_channel_five("prog:5", ProgramKind::Schedule, Some(now - 60_000), Some(now + 3_600_000)) },
+    ]);
+    core.command(LayoutCommand::PinToStage { id: "chan:5".into() });
+    let spotlight = |id: &str| core.snapshot().stage.spotlights.into_iter().find(|s| s.id == id);
+    wait_for("every spotlight's picture", || ["wn:wide", "wn:square", "chan:5"].iter().all(|id| spotlight(id).is_some_and(|s| s.artwork_path.is_some())));
+
+    let wide = spotlight("wn:wide").unwrap();
+    assert!(!wide.framed && wide.backdrop_path.is_none());
+    let square = spotlight("wn:square").unwrap();
+    assert!(square.framed && square.backdrop_path.is_some());
+    let channel = spotlight("chan:5").unwrap();
+    let picture_of = |path: &str| Path::new(path).file_name().unwrap().to_string_lossy().split('-').next().unwrap().to_string();
+    assert!(channel.framed);
+    assert_eq!(picture_of(channel.backdrop_path.as_deref().expect("the airing programme's backdrop")), picture_of(channel.artwork_path.as_deref().unwrap()));
+}
+
+#[test]
 fn tv_controls_turned_off_leave_the_stage_and_stay_off() {
     let dir = tempfile::tempdir().unwrap();
     let with_controls = || CoreConfig { has_tv_controls: true, ..config(dir.path()) };

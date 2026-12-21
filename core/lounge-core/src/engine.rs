@@ -1681,4 +1681,4 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -15,6 +15,9 @@ pub enum ArtworkError {
     Image(#[from] image::ImageError),
     #[error("resize: {0}")]
     Resize(String),
+    /// The style is not drawn for a picture of this shape, so nothing was made.
+    #[error("not drawn at this shape")]
+    NotDrawn,
 }
 
 pub type Result<T> = std::result::Result<T, ArtworkError>;
@@ -47,6 +50,9 @@ pub enum Style {
     /// 160×90 thumbnail, Gaussian-blurred at index time, that the Stage scales up as a lit
     /// backdrop: a real blur with no render-time cost.
     Backdrop,
+    /// A [`Style::Backdrop`] made only when the picture's own shape has it framed on the Stage.
+    /// It shares the Backdrop's file.
+    BackdropIfFramed,
     Icon,
     /// A channel or publisher logo fitted inside 160×160 with its alpha kept: never cropped.
     Logo,
@@ -70,7 +76,7 @@ impl Style {
             Style::Hero => (1120, 630),
             Style::PosterLarge => (420, 630),
             Style::HeroFit => (1120, 630),
-            Style::Backdrop => (160, 90),
+            Style::Backdrop | Style::BackdropIfFramed => (160, 90),
             Style::Icon => (160, 160),
             Style::Logo => (160, 160),
             Style::Wallpaper => (1920, 1080),
@@ -110,7 +116,7 @@ impl Style {
             Style::Hero => "hero",
             Style::PosterLarge => "posterlarge",
             Style::HeroFit => "herofit",
-            Style::Backdrop => "backdrop",
+            Style::Backdrop | Style::BackdropIfFramed => "backdrop",
             Style::Icon => "icon",
             Style::Logo => "logo",
             Style::Wallpaper => "wall",
@@ -123,7 +129,7 @@ impl Style {
     /// Blur sigma applied after scaling, in output pixels.
     fn blur_sigma(self) -> Option<f32> {
         match self {
-            Style::Backdrop => Some(3.5),
+            Style::Backdrop | Style::BackdropIfFramed => Some(3.5),
             _ => None,
         }
     }
@@ -195,9 +201,14 @@ pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<
         Err(e) => return styles.iter().map(|_| Err(again(&e))).collect(),
     };
     let (dw, dh) = mid.dimensions();
+    let framed = lounge_graph::framed_aspect(sw as f32 / sh as f32);
     styles
         .iter()
         .map(|&style| {
+            // A plain Backdrop asked of the same picture makes the shared file anyway.
+            if style == Style::BackdropIfFramed && !framed && !styles.contains(&Style::Backdrop) {
+                return Err(ArtworkError::NotDrawn);
+            }
             let (tw, th) = target_for(style, sw, sh);
             let out_path = out_dir.join(format!("{}-{}.{}", &hash[..20], style.slug(), if opaque { "jpg" } else { "png" }));
             if !out_path.exists() {

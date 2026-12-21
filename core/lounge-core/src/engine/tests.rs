@@ -13,7 +13,7 @@ fn config() -> CoreConfig {
     }
 }
 
-fn state(graph: Graph, plugins: Vec<crate::plugins::PluginEntry>) -> State {
+pub(crate) fn state(graph: Graph, plugins: Vec<crate::plugins::PluginEntry>) -> State {
     State {
         graph,
         store: lounge_store::Store::open_in_memory().unwrap(),

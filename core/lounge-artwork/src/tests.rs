@@ -54,6 +54,31 @@ fn backdrop_is_blurred() {
 }
 
 #[test]
+fn a_backdrop_if_framed_is_made_only_for_art_the_stage_frames() {
+    let dir = tempfile::tempdir().unwrap();
+    let made = |w: u32, h: u32, styles: &[Style]| {
+        let src = dir.path().join(format!("{w}x{h}.png"));
+        synthetic(w, h).save(&src).unwrap();
+        prepare_many(&src, &dir.path().join(format!("art{w}x{h}")), styles)
+    };
+    let backdrops = |w: u32, h: u32| std::fs::read_dir(dir.path().join(format!("art{w}x{h}"))).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().contains("-backdrop.")).count();
+    for (w, h) in [(400, 400), (400, 600), (479, 400)] {
+        let r = made(w, h, &[Style::Landscape, Style::BackdropIfFramed]);
+        assert!(r[0].is_ok() && r[1].is_ok(), "{w}x{h}");
+        assert_eq!(backdrops(w, h), 1, "{w}x{h}");
+    }
+    for (w, h) in [(480, 400), (640, 360)] {
+        let r = made(w, h, &[Style::Landscape, Style::BackdropIfFramed]);
+        assert!(r[0].is_ok() && matches!(r[1], Err(ArtworkError::NotDrawn)), "{w}x{h}");
+        assert_eq!(backdrops(w, h), 0, "{w}x{h}");
+    }
+    // Asked for both ways, the one file serves both.
+    let r = made(640, 360, &[Style::BackdropIfFramed, Style::Backdrop]);
+    assert_eq!(r[0].as_ref().unwrap(), r[1].as_ref().unwrap());
+    assert_eq!(backdrops(640, 360), 1);
+}
+
+#[test]
 fn hero_fit_keeps_the_whole_image() {
     let dir = tempfile::tempdir().unwrap();
     let src = dir.path().join("poster.png");
