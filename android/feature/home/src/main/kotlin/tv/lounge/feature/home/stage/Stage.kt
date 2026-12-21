@@ -248,7 +248,8 @@ fun StageView(
 
 /**
  * Decoded Stage pictures ahead of the selection, so a change never shows a placeholder first.
- * The first spotlight's are held for as long as it is first, so Home finds them after the cache has let go.
+ * They and the first spotlight's are held while they are wanted, so Home finds them after the
+ * cache has let go, whichever of them has moved to the front meanwhile.
  */
 @Composable
 private fun PrefetchStageArt(stage: Stage, selectedIndex: Int) {
@@ -269,12 +270,13 @@ private fun PrefetchStageArt(stage: Stage, selectedIndex: Int) {
     }
     LaunchedEffect(ahead, first, returns.intValue) {
         val loader = SingletonImageLoader.get(context)
-        held.keepOnly(first)
-        // The first spotlight's are asked for every time: a hit hands back the held picture, and
-        // after the cache was cleared outright a fresh decode replaces it.
-        for (path in (ahead + first).distinct()) {
+        val wanted = (ahead + first).distinct()
+        held.keepOnly(wanted)
+        // Asked for every time: a hit hands back the held picture, and after the cache was
+        // cleared outright a fresh decode replaces it.
+        for (path in wanted) {
             val request = ImageRequest.Builder(context).data(path)
-            if (path in first) request.listener(onSuccess = { _, result -> held.took(path, result.image) })
+                .listener(onSuccess = { _, result -> held.took(path, result.image) })
             loader.enqueue(request.build())
         }
     }

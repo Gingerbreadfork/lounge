@@ -583,7 +583,7 @@ Lite mode is on by itself on Tier C, a TV with under 1.8 GB of memory, and Setti
 | Now Playing bars | Stepped at 8 Hz | Same | Still |
 | Abstract scenes | 30 fps, half the resolution, slowing to 20 fps before each step down to a sixth by frame time; fine scenes climb to full size where it holds | Same | Same; Android 13 or later |
 
-On every tier the picture cache lets go of its pictures once the home and the screensaver have both been out of sight for 30 seconds, keeping its size; pictures the home still draws stay held, and so do the first spotlight's, which the Stage keeps for Home to open on. When the home comes back, the Stage's pictures decoded ahead are asked for again.
+On every tier the picture cache lets go of its pictures once the home and the screensaver have both been out of sight for 30 seconds, keeping its size; pictures the home still draws stay held, and so do the first spotlight's and those the Stage decodes ahead, which it keeps for Home to open on. When the home comes back, the Stage's pictures decoded ahead are asked for again.
 
 ## 13. Streamer-specific (primary device)
 
