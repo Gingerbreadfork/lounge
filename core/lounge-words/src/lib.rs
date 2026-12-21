@@ -2,21 +2,23 @@
 //! used, inside [`t!`], [`tc!`] or [`tn!`], and looked up in the catalog of the language in use.
 //! Text with no translation stays English. docs/TRANSLATING.md has the rules for writing it.
 
+mod pack;
 mod plural;
 mod po;
 
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::fmt::Display;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, OnceLock, RwLock};
 
+pub use pack::Packing;
 pub use plural::forms;
 pub use po::{Entry, parse};
 
 /// The language text is written in, and the one used when nothing else fits.
 pub const SOURCE: &str = "en";
 
-/// Catalogs a crate ships: a language tag and the text of its PO file.
+/// Catalogs a crate ships: a language tag and the text of its PO file, or that text [`packed!`].
 pub type Catalogs = &'static [(&'static str, &'static str)];
 
 /// Separates a context from its text in a catalog key, as gettext does.
@@ -26,26 +28,27 @@ const CONTEXT_END: char = '\u{4}';
 #[derive(Debug, Default)]
 pub struct Words {
     tag: String,
-    entries: Vec<(Cow<'static, str>, Vec<Cow<'static, str>>)>,
+    sources: Vec<&'static str>,
+    entries: OnceLock<Vec<(Cow<'static, str>, Forms)>>,
+}
+
+/// The forms an entry has, as read from a PO text or still as packed.
+#[derive(Debug)]
+enum Forms {
+    Read(Vec<Cow<'static, str>>),
+    Packed(&'static str),
 }
 
 impl Words {
-    /// Reads `sources` as the catalogs of `tag`; where two translate the same text, the first wins.
+    /// Takes `sources` as the catalogs of `tag`; where two translate the same text, the first wins.
+    /// They are read at the first text looked up, since a plugin call that says nothing in words
+    /// should not pay for reading them.
     pub fn read(tag: &str, sources: &[&'static str]) -> Words {
-        let mut entries = Vec::new();
-        for source in sources {
-            for entry in parse(source) {
-                if entry.fuzzy || entry.id.is_empty() || entry.forms.iter().any(|form| form.is_empty()) {
-                    continue;
-                }
-                let key = match entry.context {
-                    Some(context) => Cow::Owned(key(Some(&context), &entry.id).into_owned()),
-                    None => entry.id,
-                };
-                entries.push((key, entry.forms));
-            }
-        }
-        Words { tag: tag.to_string(), entries }
+        Words { tag: tag.to_string(), sources: sources.to_vec(), entries: OnceLock::new() }
+    }
+
+    fn entries(&self) -> &[(Cow<'static, str>, Forms)] {
+        self.entries.get_or_init(|| entries(&self.sources))
     }
 
     pub fn tag(&self) -> &str {
@@ -56,9 +59,33 @@ impl Words {
         // A catalog holds a few hundred texts and a call asks for a few of them, so looking
         // along the list costs less than putting it in order first. The first match wins.
         let key = key(context, text);
-        let forms = &self.entries.iter().find(|(have, _)| have.len() == key.len() && have.as_ref() == key.as_ref())?.1;
-        forms.get(index).or(forms.last()).map(|form| form.as_ref())
+        match &self.entries().iter().find(|(have, _)| have.len() == key.len() && have.as_ref() == key.as_ref())?.1 {
+            Forms::Read(forms) => forms.get(index).or(forms.last()).map(|form| form.as_ref()),
+            Forms::Packed(forms) => pack::form(forms, index),
+        }
     }
+}
+
+/// The texts the catalogs translate, each with its forms.
+fn entries(sources: &[&'static str]) -> Vec<(Cow<'static, str>, Forms)> {
+    let mut entries = Vec::new();
+    for source in sources {
+        if let Some(packed) = source.strip_prefix(pack::MARK as char).and_then(pack::entries) {
+            entries.extend(packed.into_iter().map(|(key, forms)| (Cow::Borrowed(key), Forms::Packed(forms))));
+            continue;
+        }
+        for entry in parse(source) {
+            if entry.fuzzy || entry.id.is_empty() || entry.forms.iter().any(|form| form.is_empty()) {
+                continue;
+            }
+            let key = match entry.context {
+                Some(context) => Cow::Owned(key(Some(&context), &entry.id).into_owned()),
+                None => entry.id,
+            };
+            entries.push((key, Forms::Read(entry.forms)));
+        }
+    }
+    entries
 }
 
 fn key<'a>(context: Option<&str>, text: &'a str) -> Cow<'a, str> {
@@ -232,6 +259,25 @@ macro_rules! tn {
     ($n:expr, $one:literal, $other:literal $(, $name:ident = $value:expr)* $(,)?) => {{
         let n = ($n) as i64;
         $crate::fill(&$crate::translate_count(None, n, $one, $other), &[("n", &n as &dyn ::core::fmt::Display) $(, (stringify!($name), &$value as &dyn ::core::fmt::Display))*])
+    }};
+}
+
+/// A PO catalog's text read at compile time, as [`Catalogs`] takes it:
+/// `packed!(include_str!("locales/de.po"))`. Nothing is left to read when it is used.
+#[macro_export]
+macro_rules! packed {
+    ($po:expr) => {{
+        const PO: &str = $po;
+        // A large catalog takes long enough to read that the compiler would stop it otherwise.
+        #[allow(long_running_const_eval)]
+        const PACKING: $crate::Packing<{ PO.len() + 1 }> = $crate::Packing::new(PO);
+        const KEPT: [u8; PACKING.len(PO)] = PACKING.kept(PO);
+        #[allow(long_running_const_eval)]
+        const TEXT: &str = match ::core::str::from_utf8(&KEPT) {
+            Ok(text) => text,
+            Err(_) => PO,
+        };
+        TEXT
     }};
 }
 

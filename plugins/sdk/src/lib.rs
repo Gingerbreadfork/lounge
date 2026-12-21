@@ -22,20 +22,20 @@ pub const MAX_ITEMS: usize = 2_000;
 
 /// The SDK's own sentences in the languages Lounge ships.
 const LOCALES: words::Catalogs = &[
-    ("cs", include_str!("../locales/cs.po")),
-    ("de", include_str!("../locales/de.po")),
-    ("es", include_str!("../locales/es.po")),
-    ("fil", include_str!("../locales/fil.po")),
-    ("fr", include_str!("../locales/fr.po")),
-    ("hu", include_str!("../locales/hu.po")),
-    ("id", include_str!("../locales/id.po")),
-    ("it", include_str!("../locales/it.po")),
-    ("nl", include_str!("../locales/nl.po")),
-    ("pl", include_str!("../locales/pl.po")),
-    ("pt-BR", include_str!("../locales/pt-BR.po")),
-    ("pt-PT", include_str!("../locales/pt-PT.po")),
-    ("ro", include_str!("../locales/ro.po")),
-    ("tr", include_str!("../locales/tr.po")),
+    ("cs", words::packed!(include_str!("../locales/cs.po"))),
+    ("de", words::packed!(include_str!("../locales/de.po"))),
+    ("es", words::packed!(include_str!("../locales/es.po"))),
+    ("fil", words::packed!(include_str!("../locales/fil.po"))),
+    ("fr", words::packed!(include_str!("../locales/fr.po"))),
+    ("hu", words::packed!(include_str!("../locales/hu.po"))),
+    ("id", words::packed!(include_str!("../locales/id.po"))),
+    ("it", words::packed!(include_str!("../locales/it.po"))),
+    ("nl", words::packed!(include_str!("../locales/nl.po"))),
+    ("pl", words::packed!(include_str!("../locales/pl.po"))),
+    ("pt-BR", words::packed!(include_str!("../locales/pt-BR.po"))),
+    ("pt-PT", words::packed!(include_str!("../locales/pt-PT.po"))),
+    ("ro", words::packed!(include_str!("../locales/ro.po"))),
+    ("tr", words::packed!(include_str!("../locales/tr.po"))),
 ];
 
 pub trait Plugin {
@@ -215,7 +215,7 @@ macro_rules! locales {
     };
     ($($tag:literal),+ $(,)?) => {
         fn locales() -> $crate::words::Catalogs {
-            &[$(($tag, include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/", $tag, ".po")))),+]
+            &[$(($tag, $crate::words::packed!(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/locales/", $tag, ".po"))))),+]
         }
     };
 }

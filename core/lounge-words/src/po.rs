@@ -23,8 +23,8 @@ enum Field {
 
 /// The entries of the catalog `text`, the header included as the entry with an empty id.
 ///
-/// Each byte is looked at once, since a plugin reads its catalog on every call and the sandbox
-/// runs a loop over bytes slowly.
+/// Each byte is looked at once, since a plugin's catalog that was not packed is read in the
+/// sandbox, which runs a loop over bytes slowly.
 pub fn parse(text: &str) -> Vec<Entry<'_>> {
     let bytes = text.as_bytes();
     let mut entries = Vec::new();
