@@ -583,6 +583,8 @@ Lite mode is on by itself on Tier C, a TV with under 1.8 GB of memory, and Setti
 | Now Playing bars | Stepped at 8 Hz | Same | Still |
 | Abstract scenes | 30 fps, half the resolution, slowing to 20 fps before each step down to a sixth by frame time; fine scenes climb to full size where it holds | Same | Same; Android 13 or later |
 
+On every tier the picture cache lets go of its pictures once the home and the screensaver have both been out of sight for 30 seconds, keeping its size; pictures the home still draws stay held, and so do the first spotlight's, which the Stage keeps for Home to open on. When the home comes back, the Stage's pictures decoded ahead are asked for again.
+
 ## 13. Streamer-specific (primary device)
 
 - Remote keys: Home → Stage; Back → up one level; Assistant → system (we never intercept); YouTube/Netflix → launch, unless the person gave the button a new job in Remote buttons (5.5); star button → whatever the user set in Google's own settings (we suggest our Search). Lounge takes a key from the app in front only for a button the person changed themselves, and never the arrows, OK, Back, volume or power; Home only where the person turned on Home opens Lounge.

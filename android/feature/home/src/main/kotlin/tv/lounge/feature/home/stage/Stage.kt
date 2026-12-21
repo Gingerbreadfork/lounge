@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -82,6 +83,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import androidx.compose.ui.graphics.painter.BrushPainter
+import androidx.lifecycle.compose.LifecycleStartEffect
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -244,20 +246,68 @@ fun StageView(
     }
 }
 
-/** Decoded Stage pictures ahead of the selection, so a change never shows a placeholder first. */
+/**
+ * Decoded Stage pictures ahead of the selection, so a change never shows a placeholder first.
+ * The first spotlight's are held for as long as it is first, so Home finds them after the cache has let go.
+ */
 @Composable
 private fun PrefetchStageArt(stage: Stage, selectedIndex: Int) {
     val context = LocalContext.current
     val all = LoungeTheme.visuals.tierA
-    val key = if (all) stage.spotlights.map { it.artworkPath } else listOf(selectedIndex, stage.spotlights.map { it.artworkPath })
-    LaunchedEffect(key) {
+    val ahead = remember(stage.spotlights, selectedIndex, all) {
+        stageArtAhead(stage.spotlights.size, selectedIndex, all).flatMap { stageArtPaths(stage.spotlights[it]) }
+    }
+    val first = remember(stage.spotlights) { stage.spotlights.firstOrNull()?.let(::stageArtPaths).orEmpty() }
+    val held = remember { HeldPictures<coil3.Image>() }
+    // Counts returns to view; each asks again for the pictures ahead, which the cache may have let go.
+    val returns = remember { mutableIntStateOf(0) }
+    val seen = remember { booleanArrayOf(false) }
+    LifecycleStartEffect(Unit) {
+        // The start at composition is already covered by the first run below.
+        if (seen[0]) returns.intValue++ else seen[0] = true
+        onStopOrDispose {}
+    }
+    LaunchedEffect(ahead, first, returns.intValue) {
         val loader = SingletonImageLoader.get(context)
-        val wanted = if (all) stage.spotlights.indices else (selectedIndex - 1..selectedIndex + 1)
-        for (i in wanted) {
-            val sp = stage.spotlights.getOrNull(i) ?: continue
-            sp.artworkPath?.let { path -> loader.enqueue(ImageRequest.Builder(context).data(path).build()) }
+        held.keepOnly(first)
+        // The first spotlight's are asked for every time: a hit hands back the held picture, and
+        // after the cache was cleared outright a fresh decode replaces it.
+        for (path in (ahead + first).distinct()) {
+            val request = ImageRequest.Builder(context).data(path)
+            if (path in first) request.listener(onSuccess = { _, result -> held.took(path, result.image) })
+            loader.enqueue(request.build())
         }
     }
+}
+
+/** Which spotlights' pictures to decode ahead: all of them on a strong TV, else the selection and its neighbours. */
+internal fun stageArtAhead(count: Int, selected: Int, all: Boolean): List<Int> =
+    if (all) (0 until count).toList() else (selected - 1..selected + 1).filter { it in 0 until count }
+
+/** The pictures the frame draws for [spotlight]: a framed one's backdrop and its banner, else its artwork. */
+internal fun stageArtPaths(spotlight: StageSpotlight): List<String> {
+    val path = spotlight.artworkPath ?: return emptyList()
+    return if (spotlight.framed) listOf(spotlight.backdropPath ?: path, path).distinct() else listOf(path)
+}
+
+/** Holds decoded pictures for one set of paths and lets go of any other. Call on the main thread. */
+internal class HeldPictures<T : Any> {
+    private val held = HashMap<String, T>()
+    private var paths: List<String> = emptyList()
+
+    /** Holds only [paths] from now on. */
+    fun keepOnly(paths: List<String>) {
+        this.paths = paths
+        held.keys.retainAll(paths.toSet())
+    }
+
+    /** Holds [picture] for [path] in place of any earlier one, if that path is still wanted. */
+    fun took(path: String, picture: T) {
+        if (path in paths) held[path] = picture
+    }
+
+    /** What is held for [path]. */
+    operator fun get(path: String): T? = held[path]
 }
 
 /**

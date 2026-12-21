@@ -559,11 +559,13 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         started = true
+        (application as LoungeApplication).pictureRelease.home(true)
     }
 
     override fun onStop() {
         super.onStop()
         started = false
+        (application as LoungeApplication).pictureRelease.home(false)
         if (!::core.isInitialized) return
         core.setScreenState(false)
         updates.noteForeground(false)

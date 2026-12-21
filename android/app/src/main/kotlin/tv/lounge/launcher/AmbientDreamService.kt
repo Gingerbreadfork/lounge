@@ -53,6 +53,8 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
         isInteractive = false
         isFullscreen = true
         val app = application as LoungeApplication
+        // The next slide is decoded into the picture cache ahead of its crossfade, so the cache is kept while the screensaver is up.
+        app.pictureRelease.screensaver(true)
         val prefs = app.prefs
         val tier = DeviceTierDetector.detect(this)
         val view = ComposeView(this).apply {
@@ -95,6 +97,7 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
     override fun onDetachedFromWindow() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
+        (application as LoungeApplication).pictureRelease.screensaver(false)
         super.onDetachedFromWindow()
     }
 }

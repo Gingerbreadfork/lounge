@@ -389,12 +389,25 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         @Volatile var startedAt: Long = android.os.SystemClock.uptimeMillis()
         /** How long a burst of changes to Button presses or Power Setup is let settle before what Lounge holds is checked again. */
         private const val HOLDS_AGAIN_MS = 3_000L
+        /** How long the pictures are kept once nothing of Lounge is in sight, long enough for an app opened by mistake. */
+        private const val PICTURES_KEPT_MS = 30_000L
     }
 
     /** The image loader once Coil has asked for it. */
     private var imageLoader: ImageLoader? = null
     /** Guards the loader and its cache size alone, so building the loader never waits on the core. */
     private val pictureLock = Any()
+
+    /** Lets go of cached pictures a while after the home and the screensaver are both out of sight. The cache's size stays as [looks] set it. */
+    val pictureRelease = tv.lounge.platform.PictureRelease(PICTURES_KEPT_MS) {
+        val held = synchronized(pictureLock) {
+            val cache = imageLoader?.memoryCache ?: return@synchronized false
+            // Trimmed into the weak cache, so a picture the home still draws can be found again by its key.
+            (cache.size > 0).also { cache.trimToSize(0) }
+        }
+        // Graphics memory returns only once the bitmaps are collected, which a hidden process may not do for a long while.
+        if (held) appScope.launch { Runtime.getRuntime().gc() }
+    }
 
     /** Takes up [chosen] visuals and resizes the picture cache to them. */
     private fun looks(chosen: LoungeVisuals) = synchronized(pictureLock) {
