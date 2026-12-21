@@ -325,6 +325,9 @@ fn an_update_never_rolls_back_and_is_turned_off_when_it_asks_for_more() {
     core.install_plugin(version("2", r#""a.example""#), false).unwrap();
     core.set_plugin_enabled(ID.into(), true);
     assert!(core.install_plugin(version("1.9", r#""a.example""#), false).is_err());
+    // The older copy Lounge carries leaves the newer one in place and is not a failure.
+    let kept = core.install_plugin(version("1.9", r#""a.example""#), true).unwrap();
+    assert_eq!((kept.version.as_str(), kept.enabled), ("2", true));
     assert!(core.install_plugin(version("2.1", r#""a.example""#), false).unwrap().enabled);
     let wider = core.install_plugin(version("3", r#""a.example","b.example""#), false).unwrap();
     assert!(!wider.enabled);

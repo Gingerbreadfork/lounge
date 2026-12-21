@@ -322,6 +322,17 @@ impl Inner {
             let (asks, refreshing) = (self.plugins.asks.lock(), self.plugins.refreshing());
             return self.row_info(&state, prev, &asks, &refreshing).ok_or_else(|| format!("plugin {}: its stored manifest does not read", prev.id));
         }
+        // A newer copy the person installed stays, and Lounge carrying an older one is no failure.
+        if built_in
+            && let Some(prev) = existing.as_ref()
+            && let Ok(old) = serde_json::from_str::<Manifest>(&prev.manifest_json)
+            && version_older(&bundle.manifest.version, &old.version)
+        {
+            tracing::info!("built-in plugin {} {} is older than the installed {}", prev.id, bundle.manifest.version, old.version);
+            let state = self.state.lock();
+            let (asks, refreshing) = (self.plugins.asks.lock(), self.plugins.refreshing());
+            return self.row_info(&state, prev, &asks, &refreshing).ok_or_else(|| format!("plugin {}: its stored manifest does not read", prev.id));
+        }
         let (row, manifest, added) = self.plugins.install(bundle, built_in, existing.as_ref())?;
         // The store keeps a plugin's switch through an update, so one turned off by it is turned
         // off here, which also takes away what it published.
