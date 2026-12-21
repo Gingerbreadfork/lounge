@@ -440,6 +440,8 @@ fn mark_loaded(inner: &Inner) {
 pub(crate) struct ArtPlan {
     wants: Vec<(String, Style)>,
     index: HashMap<(String, Style), usize>,
+    /// How soon each want is on screen, lowest first.
+    soon: Vec<u32>,
 }
 
 /// A source file and the wants it serves, by index and style.
@@ -459,6 +461,7 @@ impl ArtPlan {
         ArtPlan {
             wants: Vec::new(),
             index: HashMap::new(),
+            soon: Vec::new(),
         }
     }
 
@@ -471,11 +474,38 @@ impl ArtPlan {
         let i = self.wants.len();
         self.wants.push(key.clone());
         self.index.insert(key, i);
+        self.soon.push(u32::MAX);
         Some(i)
     }
 
-    /// Look everything up, then decode at most `sources` of the files that missed, in the order
-    /// they were asked for. The state lock is taken per lookup, never across the whole plan.
+    /// Mark the wants of `art` as on screen at `rank`, lower sooner. A source is prepared at the
+    /// rank of its soonest want, and sources of equal rank in the order asked.
+    fn rank(&mut self, art: &ItemArt, rank: u32) {
+        for i in art.slots() {
+            self.soon[i] = self.soon[i].min(rank);
+        }
+    }
+
+    /// The sources of the wants that missed, each with the wants it serves, in the order they
+    /// are to be prepared.
+    fn groups(&self, missed: &[bool]) -> VecDeque<Group> {
+        let mut order: Vec<&str> = Vec::new();
+        let mut by_src: HashMap<&str, Vec<(usize, Style)>> = HashMap::new();
+        for (i, (src, style)) in self.wants.iter().enumerate() {
+            if missed[i] {
+                let group = by_src.entry(src.as_str()).or_default();
+                if group.is_empty() {
+                    order.push(src.as_str());
+                }
+                group.push((i, *style));
+            }
+        }
+        order.sort_by_cached_key(|src| by_src[src].iter().map(|&(i, _)| self.soon[i]).min());
+        order.into_iter().map(|src| (src.to_string(), by_src.remove(src).unwrap_or_default())).collect()
+    }
+
+    /// Look everything up, then decode at most `sources` of the files that missed, those shown
+    /// soonest first. The state lock is taken per lookup, never across the whole plan.
     pub(crate) fn run(self, state: &Mutex<State>, sources: usize) -> ArtDone {
         let (art_dir, pool) = {
             let st = state.lock();
@@ -519,23 +549,12 @@ impl ArtPlan {
             tracing::info!("artwork: {} wanted, {} to prepare, looked up in {} ms", self.wants.len(), missed.iter().filter(|m| **m).count(), looking.elapsed().as_millis());
         }
         // Every source that missed is decoded once and all its styles are cut from that decode.
-        let mut order: Vec<&str> = Vec::new();
-        let mut by_src: HashMap<&str, Vec<(usize, Style)>> = HashMap::new();
-        for (i, (src, style)) in self.wants.iter().enumerate() {
-            if missed[i] {
-                let group = by_src.entry(src.as_str()).or_default();
-                if group.is_empty() {
-                    order.push(src.as_str());
-                }
-                group.push((i, *style));
-            }
+        let mut rest = self.groups(&missed);
+        if rest.is_empty() {
+            return ArtDone { results: prepared, rest, stalled: false };
         }
-        if order.is_empty() {
-            return ArtDone { results: prepared, rest: VecDeque::new(), stalled: false };
-        }
-        let rest = order.iter().skip(sources).map(|src| (src.to_string(), by_src.remove(src).unwrap_or_default())).collect();
-        let groups: Vec<(&str, Vec<(usize, Style)>)> = order.into_iter().take(sources).map(|src| (src, by_src.remove(src).unwrap_or_default())).collect();
-        let work = |groups: &[(&str, Vec<(usize, Style)>)]| -> Vec<Vec<(usize, Outcome)>> {
+        let groups: Vec<Group> = rest.drain(..sources.min(rest.len())).collect();
+        let work = |groups: &[Group]| -> Vec<Vec<(usize, Outcome)>> {
             groups
                 .par_iter()
                 .map(|(src, styles)| {
@@ -629,7 +648,7 @@ fn release_freed_memory() {
     }
 }
 
-/// What one ingest still has to prepare, in the order it asked, and the items those pictures dress.
+/// What one ingest still has to prepare, in the order to prepare it, and the items those pictures dress.
 struct ArtBacklog {
     /// The source the items belong to.
     source: String,
@@ -802,6 +821,54 @@ fn aspect(p: Option<&Prepared>) -> f32 {
         Some(p) if p.src_width > 0 && p.src_height > 0 => p.src_width as f32 / p.src_height as f32,
         _ => 0.0,
     }
+}
+
+/// How soon each of a plugin's items is on screen, lower sooner. Every row's first tiles come
+/// before any row's last, with Continue watching led by the Stage and Live now counted as rows.
+/// Other items come after what rows show, and hidden ones and screensaver pictures last.
+fn screen_ranks(plugin: &str, ready: &[ReadyItem], pins: &[String], hidden: &HashSet<String>, seen: &HashMap<String, i64>, used: &HashMap<String, i64>, now: i64) -> Vec<u32> {
+    #[derive(PartialEq, Eq, Hash)]
+    enum Shelf<'a> {
+        Continue,
+        Live,
+        Row(&'a str),
+    }
+    let mut ranks = vec![u32::MAX; ready.len()];
+    // Each shelf's items with what the home sorts them by: weight, then a time, then title.
+    let mut shelves: HashMap<Shelf, Vec<(usize, i32, i64, &str)>> = HashMap::new();
+    for (i, r) in ready.iter().enumerate() {
+        let p = &r.item;
+        let id = format!("plugin:{plugin}:{}", p.id);
+        if hidden.contains(&id) {
+            continue;
+        }
+        if pins.contains(&id) {
+            ranks[i] = 0;
+        }
+        let last_used = p.last_used_ms.or_else(|| used.get(&id).copied());
+        if p.kind == PluginItemKind::Resume {
+            shelves.entry(Shelf::Continue).or_default().push((i, 0, last_used.unwrap_or(now), &p.title));
+        }
+        if let Some(row) = &p.row {
+            let added = p.added_ms.or_else(|| seen.get(&id).copied()).unwrap_or(now);
+            shelves.entry(Shelf::Row(row)).or_default().push((i, p.weight, added, &p.title));
+        } else if p.kind == PluginItemKind::Channel {
+            // Watched last first, the rest in the plugin's order.
+            shelves.entry(Shelf::Live).or_default().push((i, 0, last_used.unwrap_or(i64::MIN), ""));
+        } else if !matches!(p.kind, PluginItemKind::Resume | PluginItemKind::Wallpaper) {
+            // Seen only through a channel or a search.
+            ranks[i] = ranks[i].min(1 + engine::ROW_TILES as u32);
+        }
+    }
+    for (shelf, mut items) in shelves {
+        items.sort_by(|a, b| b.1.cmp(&a.1).then(b.2.cmp(&a.2)).then_with(|| a.3.cmp(b.3)));
+        // The newest thing to continue leads the Stage, as soon as a pin.
+        let first = if shelf == Shelf::Continue { 0 } else { 1 };
+        for (place, (i, ..)) in items.into_iter().enumerate() {
+            ranks[i] = ranks[i].min(first + place as u32);
+        }
+    }
+    ranks
 }
 
 // ---------------------------------------------------------------------------
@@ -1113,6 +1180,13 @@ fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, publi
             }
         })
         .collect();
+    let (pins, hidden) = {
+        let state = inner.state.lock();
+        (state.graph.layout.stage_pins.clone(), state.graph.layout.hidden.clone())
+    };
+    for (w, rank) in wants.iter().zip(screen_ranks(plugin, &ready, &pins, &hidden, &seen, &used, now_ms())) {
+        plan.rank(w, rank);
+    }
     let done = plan.run(&inner.state, art_sources(&inner.state));
     let now = now_ms();
 
@@ -1905,6 +1979,83 @@ mod tests {
         assert_eq!(progress(Some(500), Some(1000)), Some(0.5));
         assert_eq!(progress(Some(500), None), None);
         assert_eq!(progress(Some(5000), Some(1000)), Some(1.0));
+    }
+
+    fn ready(id: &str, kind: PluginItemKind, row: Option<&str>, weight: i32, added_ms: i64, thumbnail: String) -> ReadyItem {
+        ReadyItem {
+            item: lounge_plugin_api::Item { id: id.into(), kind, title: id.into(), row: row.map(Into::into), weight, added_ms: Some(added_ms), ..Default::default() },
+            poster: None,
+            thumbnail: Some(thumbnail),
+            logo: None,
+        }
+    }
+
+    #[test]
+    fn pictures_are_prepared_in_the_order_the_home_shows_them() {
+        let item = |id: &str, kind, row, weight, added_ms| ready(id, kind, row, weight, added_ms, format!("/pictures/{id}.jpg"));
+        let used = |mut r: ReadyItem, ms| {
+            r.item.last_used_ms = Some(ms);
+            r
+        };
+        // Listed by the plugin with what has no row first and what it continues last.
+        let mut ready = vec![
+            item("wallpaper", PluginItemKind::Wallpaper, None, 0, 0),
+            item("guide", PluginItemKind::Schedule, None, 0, 0),
+            item("ch0", PluginItemKind::Channel, None, 0, 0),
+            used(item("ch1", PluginItemKind::Channel, None, 0, 0), 100),
+        ];
+        ready.extend((0..62).map(|n| item(&format!("film{n}"), PluginItemKind::Program, Some("films"), 0, 1_000 - n)));
+        ready.push(item("show0", PluginItemKind::Program, Some("shows"), 0, 500));
+        ready.push(item("show1", PluginItemKind::Program, Some("shows"), 5, 400));
+        ready.push(item("next", PluginItemKind::Resume, None, 0, 0));
+        ready.push(used(item("older", PluginItemKind::Resume, None, 0, 0), -5));
+        let pins = vec!["plugin:films:film5".to_string()];
+        let hidden = HashSet::from(["plugin:films:film1".to_string()]);
+
+        let mut plan = ArtPlan::new();
+        let wants: Vec<ItemArt> = ready.iter().map(|r| ItemArt { landscape: plan.want(r.thumbnail.as_deref(), Style::Landscape), ..Default::default() }).collect();
+        for (w, rank) in wants.iter().zip(screen_ranks("films", &ready, &pins, &hidden, &HashMap::new(), &HashMap::new(), 0)) {
+            plan.rank(w, rank);
+        }
+        let order: Vec<String> = plan.groups(&vec![true; ready.len()]).into_iter().map(|(src, _)| src.trim_start_matches("/pictures/").trim_end_matches(".jpg").to_string()).collect();
+
+        // The Stage's first, then the first tiles of every row in turn: the channel watched last,
+        // the heavier show, the older thing to continue.
+        assert_eq!(order[..9], ["film5", "next", "ch1", "film0", "show1", "older", "ch0", "film2", "show0"]);
+        // What no row shows comes after every row's tiles, then the screensaver's and the hidden.
+        assert_eq!(order[order.len() - 4..], ["guide", "film61", "wallpaper", "film1"]);
+        assert_eq!(order.iter().collect::<HashSet<_>>().len(), ready.len());
+    }
+
+    #[test]
+    fn a_plugin_s_ingest_prepares_its_rows_before_its_screensaver() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = open(dir.path());
+        core.inner.state.lock().plugins.push(crate::plugins::PluginEntry {
+            id: "films".into(),
+            manifest: lounge_plugin_api::Manifest { id: "films".into(), name: "Films".into(), ..Default::default() },
+            enabled: true,
+        });
+        let pictures = dir.path().join("pictures");
+        std::fs::create_dir_all(&pictures).unwrap();
+        let picture = |name: &str, n: u8| {
+            let path = pictures.join(format!("{name}.png"));
+            image::RgbaImage::from_pixel(64, 36, image::Rgba([40, 80, 20 * n, 255])).save(&path).unwrap();
+            path.to_string_lossy().into_owned()
+        };
+        let one_pass = art_sources(&core.inner.state);
+        let mut items = vec![ready("wallpaper", PluginItemKind::Wallpaper, None, 0, 0, picture("wallpaper", 0))];
+        let films = one_pass as u8 + 2;
+        items.extend((0..films).map(|n| ready(&format!("film{n}"), PluginItemKind::Program, Some("films"), 0, 1_000 - i64::from(n), picture(&format!("film{n}"), n + 1))));
+        core.inner.enqueue_job(Job::PluginItems { plugin: "films".into(), items, rows: Vec::new() });
+        let started = Instant::now();
+        while decoded_under(dir.path()).len() < usize::from(films) + 1 {
+            assert!(started.elapsed() < Duration::from_secs(30), "{:?}", decoded_under(dir.path()));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let decoded = decoded_under(dir.path());
+        assert!(decoded[..one_pass].iter().all(|src| src.contains("film")), "{decoded:?}");
+        assert!(decoded.last().unwrap().contains("wallpaper"), "{decoded:?}");
     }
 
     /// Every source a pass decoded, in order, for all the tests running at once.

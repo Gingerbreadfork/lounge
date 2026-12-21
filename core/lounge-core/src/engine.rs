@@ -357,7 +357,7 @@ fn provided(mut tile: Tile, graph: &Graph, index: &BuildIndex, it: &Item) -> Til
 
 /// The most tiles a content row carries, so a big source cannot swell every rebuild. The guide
 /// and search reach the rest.
-const ROW_TILES: usize = 60;
+pub(crate) const ROW_TILES: usize = 60;
 /// The most screensaver pictures the snapshot carries: what the built-in plugins can publish
 /// together, with room for another source to take its turns.
 const SNAPSHOT_WALLPAPERS: usize = 1_000;
