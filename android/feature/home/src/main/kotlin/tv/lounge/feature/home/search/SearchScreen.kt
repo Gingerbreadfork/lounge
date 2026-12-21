@@ -174,7 +174,7 @@ fun SearchScreen(
     )
     val pane = stringResource(DesignR.string.common_search)
     val fieldName = stringResource(R.string.search_screen_field)
-    val local: List<CoreRow> = remember(query, snapshot, titles) { search(snapshot, query, titles) }
+    val local: List<CoreRow> = rememberHomeResults(snapshot, titles, query)
     // The plugins are asked once typing pauses; their last answer stays until the next arrives.
     var fromPlugins by remember { mutableStateOf(emptyList<CoreRow>()) }
     LaunchedEffect(query, again) {
@@ -380,43 +380,20 @@ private class LastResult {
  * name starts with what was typed. Hidden rows and hidden apps are searched too: hiding takes
  * something off the home, not out of reach.
  */
-internal fun search(snapshot: HomeSnapshot, query: String, titles: SearchTitles): List<CoreRow> {
-    val tokens = searchWords(query)
-    if (tokens.isEmpty()) return emptyList()
-    val home = snapshot.rows + snapshot.hiddenRows
-    val apps = (home.filter { it.id == "apps" }.flatMap { it.tiles } + snapshot.allApps).distinctBy { it.id }
-    val sources = buildList {
-        add(CoreRow(id = "allapps", title = titles.apps, kind = TileKind.APP_BANNER, size = RowSize.M, badge = null, tiles = apps, note = null))
-        continueRow(snapshot, home.firstOrNull { it.id == "continue" }, titles)?.let(::add)
-        addAll(home.filter { it.id != "apps" && it.id != "continue" && !it.id.startsWith("notice:") })
-    }
-    val seen = HashSet<String>()
-    val found = sources.mapNotNull { row ->
-        // A tile that only opens search or another screen would lead away from the result, and
-        // one that opens nothing is no result at all.
-        val hits = row.tiles
-            // An app the person renamed is still found by the name its maker gave it.
-            .mapNotNull { t -> (matchScore(t.title, t.subtitle, tokens) ?: t.alsoCalled?.let { own -> matchScore(own, null, tokens) })?.takeIf { t.action.isNotEmpty() && !t.leadsAway() && seen.add(t.id) }?.let { t to it } }
-            .sortedByDescending { it.second }
-        if (hits.isEmpty()) null else row.copy(tiles = hits.map { it.first }) to hits.first().second
-    }
-    val appsLead = found.firstOrNull { it.first.id == "allapps" }?.second == TITLE_START
-    return found.sortedWith(compareByDescending<Pair<CoreRow, Int>> { appsLead && it.first.id == "allapps" }.thenByDescending { it.second }).map { it.first }
-}
-
-private const val TITLE_START = 3
-private const val WORD_START = 2
-private const val ANYWHERE = 1
+internal fun search(snapshot: HomeSnapshot, query: String, titles: SearchTitles): List<CoreRow> =
+    if (searchWords(query).isEmpty()) emptyList() else SearchIndex(snapshot, titles).search(query)
 
 private val wordBreak = Regex("[^\\p{L}\\p{N}]+")
-private val episodeWord = Regex("[se]\\d+|s\\d+e\\d+")
 private val accents = Regex("[\\p{Mn}'’]+")
 
 /** Lower case without accents or apostrophes, so "pokemon" finds "Pokémon" and "greys" finds "Grey's". Turkish's dotless i counts as i. */
 internal fun plain(text: String): String = accents.replace(java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD), "").replace('ı', 'i')
 
 /** What was typed, as the words to look for. */
-internal fun searchWords(query: String): List<String> = plain(query).split(wordBreak).filter { it.isNotEmpty() }
+internal fun searchWords(query: String): List<String> = wordsOf(plain(query))
+
+/** The words of a text already made [plain]. */
+internal fun wordsOf(plain: String): List<String> = plain.split(wordBreak).filter { it.isNotEmpty() }
 
 /**
  * How well a tile matches every word typed, or null when one matches nothing: 3 when its title
@@ -424,31 +401,14 @@ internal fun searchWords(query: String): List<String> = plain(query).split(wordB
  * inside the title or starts a word of the second line. Episode codes such as "S5" never match,
  * and a single letter never matches the second line.
  */
-internal fun matchScore(title: String, subtitle: String?, tokens: List<String>): Int? {
-    val t = plain(title)
-    val titleWords = t.split(wordBreak).filter { it.isNotEmpty() }
-    val lineWords = subtitle?.let { plain(it).split(wordBreak).filter { w -> w.isNotEmpty() && !episodeWord.matches(w) } }.orEmpty()
-    if (t.startsWith(tokens.joinToString(" ")) || titleWords.joinToString(" ").startsWith(tokens.joinToString(" "))) return TITLE_START
-    var score = WORD_START
-    for (token in tokens) {
-        score = minOf(
-            score,
-            when {
-                titleWords.any { it.startsWith(token) } -> WORD_START
-                t.contains(token) -> ANYWHERE
-                token.length > 1 && lineWords.any { it.startsWith(token) } -> ANYWHERE
-                else -> return null
-            },
-        )
-    }
-    return score
-}
+internal fun matchScore(title: String, subtitle: String?, tokens: List<String>): Int? =
+    Words.of(title).score(subtitle?.let(Words::ofLine), tokens, tokens.joinToString(" "))
 
 /**
  * Continue watching as one row: what the Stage strip has to continue, then the row after it, which
  * starts where the strip leaves off.
  */
-private fun continueRow(snapshot: HomeSnapshot, row: CoreRow?, titles: SearchTitles): CoreRow? {
+internal fun continueRow(snapshot: HomeSnapshot, row: CoreRow?, titles: SearchTitles): CoreRow? {
     val tiles = (snapshot.stage.strip.filter { it.provider != null } + row?.tiles.orEmpty().filter { !it.id.startsWith("notice:") }).distinctBy { it.id }
     if (tiles.isEmpty()) return null
     return CoreRow(id = "continue", title = titles.continueWatching, kind = TileKind.LANDSCAPE, size = RowSize.M, badge = null, tiles = tiles, note = null)
