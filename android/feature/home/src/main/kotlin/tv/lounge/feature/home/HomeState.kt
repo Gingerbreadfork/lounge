@@ -80,6 +80,8 @@ sealed interface Overlay {
     data object Ambient : Overlay
     /** Lite mode and the things it leaves out, each of which may be kept. */
     data object Lite : Overlay
+    /** Lounge's sounds: on or off, how loud, and which of them play. */
+    data object Sounds : Overlay
     /** The screensaver drawn in-app, until any key. */
     data object AmbientPreview : Overlay
     data object Onboarding : Overlay

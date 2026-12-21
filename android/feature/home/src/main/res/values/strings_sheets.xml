@@ -304,6 +304,26 @@
     <string name="sheets_hold_time_normal">Normal</string>
     <string name="sheets_hold_time_long">Long</string>
     <string name="sheets_sounds_subtitle">The soft clicks as you move and open things</string>
+    <!-- Under the heading of the Sounds sheet. "They" are Lounge's sounds. -->
+    <string name="sheets_sounds_sheet_subtitle">How loud they are, and which ones play</string>
+    <!-- On the Sounds sheet and the phone while Sounds is off. Moving, opening and going back are the three sounds the sheet has a switch for. -->
+    <string name="sheets_sounds_while_off">Sounds is off, so moving, opening and going back make no sound.</string>
+    <!-- How loud Lounge's own sounds are. The TV's own volume is a separate setting that still applies. -->
+    <string name="sheets_sounds_volume_title">Volume</string>
+    <string name="sheets_sounds_volume_about">How loud the sounds are. The TV\'s own volume still applies.</string>
+    <!-- The three values of Volume. They describe how loud the sounds are; Full is as loud as they are made. -->
+    <string name="sheets_sounds_volume_quiet">Quiet</string>
+    <string name="sheets_sounds_volume_medium">Medium</string>
+    <string name="sheets_sounds_volume_full">Full</string>
+    <!-- The label over a switch for each of the three sounds. -->
+    <string name="sheets_sounds_group">Which sounds play</string>
+    <!-- Three switches, each named for what you are doing when its sound plays: moving from one thing on screen to the next, opening something, and going back. Under each, when it plays; OK and Back are buttons on the remote. -->
+    <string name="sheets_sounds_moving_title">Moving</string>
+    <string name="sheets_sounds_moving_about">When you move from one thing to the next, or change a setting</string>
+    <string name="sheets_sounds_opening_title">Opening</string>
+    <string name="sheets_sounds_opening_about">When OK opens something</string>
+    <string name="sheets_sounds_going_back_title">Going back</string>
+    <string name="sheets_sounds_going_back_about">When Back closes something</string>
     <string name="sheets_updates_subtitle">New versions of Lounge, and whether to look for them</string>
     <string name="sheets_setup_again_subtitle">The steps from the first time Lounge opened</string>
 </resources>

@@ -67,6 +67,7 @@ import tv.lounge.feature.home.settings.HOME_NOT_TAKEN
 import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.settings.LanguageSheet
 import tv.lounge.feature.home.settings.LiteSheet
+import tv.lounge.feature.home.settings.SoundsSheet
 import tv.lounge.feature.home.settings.LocalHoldWatch
 import tv.lounge.feature.home.settings.LocalOpenRemoteButtons
 import tv.lounge.feature.home.settings.LocalOpenRemove
@@ -172,7 +173,7 @@ internal fun SheetContent(
                     enabledPlugins = enabledPlugins,
                     diagnostics = { core.diagnostics() },
                     onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
-                    onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },
+                    onSounds = { open(Overlay.Sounds) },
                     onLite = { open(Overlay.Lite) },
                     onSetReducedMotion = { on -> scope.launch { prefs.setReducedMotion(on) } },
                     onSetShowMobileApps = { on -> scope.launch { prefs.setShowMobileApps(on) } },
@@ -381,6 +382,13 @@ internal fun SheetContent(
             kept = uiPrefs.liteKeeps,
             onSetLite = { on -> scope.launch { prefs.setLiteMode(on) } },
             onKeep = { keep, kept -> scope.launch { prefs.setLiteKeep(keep, kept) } },
+            firstFocus = first,
+        )
+        Overlay.Sounds -> SoundsSheet(
+            ui = uiPrefs,
+            onSetSounds = { on -> scope.launch { prefs.setSounds(on) } },
+            onSetVolume = { volume -> scope.launch { prefs.setSoundsVolume(volume) } },
+            onSetSound = { sound, on -> scope.launch { prefs.setSound(sound, on) } },
             firstFocus = first,
         )
         Overlay.Remove -> RemoveSheet(

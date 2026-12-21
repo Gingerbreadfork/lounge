@@ -115,6 +115,7 @@ import tv.lounge.feature.home.search.listensHere
 import tv.lounge.feature.home.search.rememberVoiceSearch
 import tv.lounge.feature.home.settings.Access
 import tv.lounge.feature.home.settings.SettingsSection
+import tv.lounge.feature.home.settings.FollowSoundChoice
 import tv.lounge.feature.home.stage.StageCollapsedHeight
 import tv.lounge.feature.home.stage.StageExpandedHeight
 import tv.lounge.feature.home.stage.StageView
@@ -173,7 +174,7 @@ fun HomeScreen(
     val liveBackdrops = LoungeTheme.visuals.shaderWallpaper && !motion.reducedMotion
     val uiSounds = LoungeTheme.sounds
     // The sounds arrive after the first frame, so the setting is applied again when they do.
-    LaunchedEffect(uiPrefs.sounds, uiSounds) { uiSounds?.enabled = uiPrefs.sounds }
+    FollowSoundChoice(uiSounds, uiPrefs)
 
     var composedOnce by remember { mutableStateOf(false) }
     SideEffect {
@@ -1260,7 +1261,7 @@ private data class TopInsetShape(val top: Float) : androidx.compose.ui.graphics.
 }
 
 internal fun Overlay.isSheet(): Boolean = when (this) {
-    Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.Lite, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
+    Overlay.QuickSettings, is Overlay.SettingsPage, Overlay.StartWith, Overlay.Ambient, Overlay.Lite, Overlay.Sounds, Overlay.PowerSetup, Overlay.TvControls, Overlay.Channels, Overlay.Rows,
     Overlay.Plugins, is Overlay.PluginDetail, is Overlay.PluginSheet, Overlay.HomeRole, Overlay.Language, Overlay.Companion, Overlay.Updates,
     Overlay.Notifications, is Overlay.NotificationDetail, Overlay.NotificationSettings, Overlay.AskAi, is Overlay.WhatsNew, Overlay.Kids, Overlay.KidsApps, Overlay.Remove,
     is Overlay.AppGroups, is Overlay.AppName, is Overlay.GroupEdit, Overlay.RemoteButtons, is Overlay.RemoteButtonJob,

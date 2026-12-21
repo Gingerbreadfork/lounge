@@ -94,7 +94,7 @@ class PhoneViewsTest {
     fun whatLiteModeLeavesOutIsListedBesideItAsSwitches() = runBlocking {
         // A group of their own under the TV sheet's label, straight after Look.
         val groups = settings().groups()
-        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds"), groups.map { it.title })
+        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds", "Sounds"), groups.map { it.title })
         val left = groups[2]
         assertEquals(Prefs.LiteKeep.entries.map { it.key }, left.settings.map { it.key })
         assertTrue(left.settings.all { it.switch && it.value == "false" })
@@ -115,6 +115,35 @@ class PhoneViewsTest {
         try {
             settings().set(Prefs.LiteKeep.Fades.key, "true")
             assertEquals(setOf(Prefs.LiteKeep.Fades), prefs.all.first().liteKeeps)
+        } finally {
+            prefs.restore(before)
+        }
+    }
+
+    @Test
+    fun theSoundsSheetIsAGroupOfItsOwnAfterTheRemote() = runBlocking {
+        val before = prefs.exported()
+        try {
+            val groups = settings().groups()
+            val sounds = groups.last()
+            assertEquals("Sounds", sounds.title)
+            // The sheet's rows in its order, Sounds first, and nothing of it left under Remote and sounds.
+            assertFalse(groups[3].settings.any { it.key == Prefs.KEY_SOUNDS })
+            assertEquals(listOf(Prefs.KEY_SOUNDS, Prefs.KEY_SOUNDS_VOLUME) + Prefs.Sound.entries.map { it.key }, sounds.settings.map { it.key })
+            assertEquals(listOf("Quiet", "Medium", "Full"), sounds.settings[1].choices.map { it.second })
+            assertEquals("Full", sounds.settings[1].value)
+            assertTrue((sounds.settings.take(1) + sounds.settings.drop(2)).all { it.switch && it.value == "true" })
+            assertEquals(null, sounds.note)
+
+            // While Sounds is off the group says the rest waits for it.
+            settings().set(Prefs.KEY_SOUNDS, "false")
+            assertEquals("Sounds is off, so moving, opening and going back make no sound.", settings().groups().last().note)
+
+            settings().set(Prefs.KEY_SOUNDS_VOLUME, "Quiet")
+            settings().set(Prefs.Sound.Opening.key, "false")
+            assertEquals(Prefs.SoundVolume.Quiet to setOf(Prefs.Sound.Opening), prefs.all.first().let { it.soundsVolume to it.soundsOff })
+            assertThrows(PlatformException.Failed::class.java) { runBlocking { settings().set(Prefs.KEY_SOUNDS_VOLUME, "Loud") } }
+            Unit
         } finally {
             prefs.restore(before)
         }

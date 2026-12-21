@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import tv.lounge.core.RowSize
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeVisuals
+import tv.lounge.design.UiSound
 import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerStatus
 import tv.lounge.feature.home.Overlay
@@ -47,6 +49,7 @@ class SettingsPagesTest {
     private val prefs = Prefs(context)
     private val opened = mutableListOf<SettingsSection>()
     private var liteOpened = 0
+    private var soundsOpened = 0
 
     private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs()) {
         val first = FocusRequester()
@@ -68,7 +71,7 @@ class SettingsPagesTest {
                         enabledPlugins = 2,
                         diagnostics = { error("not asked for") },
                         onSetTheme = {},
-                        onSetSounds = {},
+                        onSounds = { soundsOpened++ },
                         onLite = { liteOpened++ },
                         onSetReducedMotion = {},
                         onSetShowMobileApps = {},
@@ -197,6 +200,103 @@ class SettingsPagesTest {
     fun backFromTheLiteSheetLandsOnItsRow() {
         show(SettingsSection.Look, cameFrom = Overlay.Lite)
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lite mode")).or(hasText("Lite mode")))
+    }
+
+    @Test
+    fun soundsOpensASheetOfItsOwn() {
+        show(SettingsSection.Remote)
+        press("Sounds")
+        assertEquals(1, soundsOpened)
+    }
+
+    @Test
+    fun backFromTheSoundsSheetLandsOnItsRow() {
+        show(SettingsSection.Remote, cameFrom = Overlay.Sounds)
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sounds")).or(hasText("Sounds")))
+    }
+
+    private class SoundsChanged {
+        val sounds = mutableListOf<Boolean>()
+        val volumes = mutableListOf<Prefs.SoundVolume>()
+        val switches = mutableListOf<Pair<Prefs.Sound, Boolean>>()
+    }
+
+    private fun showSounds(ui: Prefs.UiPrefs, changed: SoundsChanged = SoundsChanged()) {
+        val first = FocusRequester()
+        rule.setContent {
+            LoungeTheme {
+                Column {
+                    SoundsSheet(
+                        ui = ui,
+                        onSetSounds = { changed.sounds += it },
+                        onSetVolume = { changed.volumes += it },
+                        onSetSound = { sound, on -> changed.switches += sound to on },
+                        firstFocus = first,
+                    )
+                }
+            }
+        }
+        rule.runOnIdle { runCatching { first.requestFocus() } }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun theSoundsSheetHasSoundsItsVolumeThenASwitchForEachSound() {
+        val changed = SoundsChanged()
+        showSounds(Prefs.UiPrefs(soundsOff = setOf(Prefs.Sound.Opening)), changed)
+        showsInOrder("Volume", "Which sounds play", "Moving", "Opening", "Going back")
+        shows("Full", "When OK opens something", "When Back closes something")
+        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sounds")).or(hasText("Sounds")))
+        rule.onNode(hasText("Sounds is off, so moving, opening and going back make no sound.")).assertDoesNotExist()
+        press("Volume")
+        press("Opening")
+        press("Going back")
+        press("Sounds")
+        // OK steps the volume round from Full to Quiet, like the other values.
+        assertEquals(listOf(Prefs.SoundVolume.Quiet), changed.volumes)
+        assertEquals(listOf(Prefs.Sound.Opening to true, Prefs.Sound.GoingBack to false), changed.switches)
+        assertEquals(listOf(false), changed.sounds)
+    }
+
+    @Test
+    fun withSoundsOffTheRestCanStillBeSetAndTheSheetSaysWhenTheyApply() {
+        val changed = SoundsChanged()
+        showSounds(Prefs.UiPrefs(sounds = false, soundsVolume = Prefs.SoundVolume.Medium), changed)
+        shows("Sounds is off, so moving, opening and going back make no sound.", "Medium")
+        press("Volume")
+        press("Moving")
+        assertEquals(listOf(Prefs.SoundVolume.Full), changed.volumes)
+        assertEquals(listOf(Prefs.Sound.Moving to false), changed.switches)
+    }
+
+    @Test
+    fun aChangeOnTheSoundsSheetIsHeardAsItWillSound() {
+        val untouched = Prefs.UiPrefs()
+        fun heard(after: Prefs.UiPrefs, before: Prefs.UiPrefs = untouched) = soundForChange(before, after)?.let { (sound, choice) -> sound to choice.gain }
+        // A new volume plays the opening sound at the new level, or another still on.
+        assertEquals(UiSound.Open to Prefs.SoundVolume.Quiet.gain, heard(untouched.copy(soundsVolume = Prefs.SoundVolume.Quiet)))
+        val noOpening = untouched.copy(soundsOff = setOf(Prefs.Sound.Opening))
+        assertEquals(UiSound.Tick to Prefs.SoundVolume.Medium.gain, heard(noOpening.copy(soundsVolume = Prefs.SoundVolume.Medium), noOpening))
+        // A sound switched on plays itself; one switched off plays nothing.
+        assertEquals(UiSound.Open to 1f, heard(untouched, noOpening))
+        assertNull(heard(noOpening))
+        // Turning Sounds on plays the sample; turning it off, or anything while it is off, plays nothing.
+        val off = untouched.copy(sounds = false)
+        assertEquals(UiSound.Open to 1f, heard(untouched, off))
+        assertNull(heard(off))
+        assertNull(heard(off.copy(soundsVolume = Prefs.SoundVolume.Quiet), off))
+        assertNull(heard(off, off.copy(soundsOff = setOf(Prefs.Sound.Opening))))
+        // With every sound switched off a new volume has nothing to play.
+        val none = untouched.copy(soundsOff = Prefs.Sound.entries.toSet())
+        assertNull(heard(none.copy(soundsVolume = Prefs.SoundVolume.Quiet), none))
+    }
+
+    @Test
+    fun theSoundsPlayAsTheyAreSet() {
+        val untouched = Prefs.UiPrefs().soundChoice()
+        assertEquals(tv.lounge.design.SoundChoice(), untouched)
+        val set = Prefs.UiPrefs(sounds = true, soundsVolume = Prefs.SoundVolume.Quiet, soundsOff = setOf(Prefs.Sound.Moving, Prefs.Sound.GoingBack)).soundChoice()
+        assertEquals(tv.lounge.design.SoundChoice(on = true, gain = Prefs.SoundVolume.Quiet.gain, off = setOf(tv.lounge.design.UiSound.Tick, tv.lounge.design.UiSound.Close)), set)
     }
 
     private fun showLite(lite: Boolean?, kept: Set<Prefs.LiteKeep>, visuals: LoungeVisuals, movingLight: Boolean = true, keeps: MutableList<Pair<Prefs.LiteKeep, Boolean>> = mutableListOf()) {

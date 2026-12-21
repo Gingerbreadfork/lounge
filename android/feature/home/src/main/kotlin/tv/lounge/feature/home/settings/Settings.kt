@@ -103,7 +103,8 @@ fun QuickSettingsSheet(
     enabledPlugins: Int,
     diagnostics: () -> Diagnostics,
     onSetTheme: (Prefs.Theme) -> Unit,
-    onSetSounds: (Boolean) -> Unit,
+    /** Opens the Sounds sheet. */
+    onSounds: () -> Unit,
     /** Opens the Lite mode sheet. */
     onLite: () -> Unit,
     onSetReducedMotion: (Boolean?) -> Unit,
@@ -165,7 +166,7 @@ fun QuickSettingsSheet(
     val scope = rememberCoroutineScope()
     // Back from one of its pages puts focus on the row that opened it.
     val pages = SettingsSection.entries.map { Overlay.SettingsPage(it) } + listOf(
-        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient, Overlay.Lite,
+        Overlay.Rows, Overlay.AppGroups(), Overlay.Channels, Overlay.StartWith, Overlay.Plugins, Overlay.NotificationSettings, Overlay.Companion, Overlay.Ambient, Overlay.Lite, Overlay.Sounds,
         Overlay.Language, Overlay.HomeRole, Overlay.PowerSetup, Overlay.Updates, Overlay.Onboarding, Overlay.About, Overlay.Donate, Overlay.RemoteButtons, Overlay.AskAi, Overlay.WhatsNew(), Overlay.Kids, Overlay.Remove,
     )
     // Any release's notes lead back to the one row for What's new.
@@ -244,7 +245,7 @@ fun QuickSettingsSheet(
                 reducedMotion = reducedMotion,
                 onSetReducedMotion = onSetReducedMotion,
             )
-            SettingsSection.Remote -> RemotePage(focusFor = ::focusFor, save = ::save, ui = ui, sounds = sounds, onSetSounds = onSetSounds, say = say)
+            SettingsSection.Remote -> RemotePage(focusFor = ::focusFor, save = ::save, ui = ui, sounds = sounds, onSounds = onSounds, say = say)
             SettingsSection.Access -> AccessPage(
                 focusFor = ::focusFor,
                 isDefaultHome = isDefaultHome,
@@ -593,11 +594,10 @@ private fun RemotePage(
     save: (suspend Prefs.() -> Unit) -> Unit,
     ui: Prefs.UiPrefs,
     sounds: Boolean,
-    onSetSounds: (Boolean) -> Unit,
+    onSounds: () -> Unit,
     say: (String) -> Unit,
 ) {
     val colors = LoungeTheme.colors
-    val sounds0 = LoungeTheme.sounds
     val resources = LocalResources.current
     val on = stringResource(DesignR.string.common_on)
     val off = stringResource(DesignR.string.common_off)
@@ -696,8 +696,8 @@ private fun RemotePage(
         subtitleLines = WHOLE,
         value = if (sounds) on else off,
         accent = if (sounds) colors.signal else colors.dust,
-        onClick = { sounds0?.tick(); onSetSounds(!sounds) },
-        onCycle = { sounds0?.tick(); onSetSounds(!sounds) },
+        onClick = onSounds,
+        focusRequester = focusFor(Overlay.Sounds),
     )
 }
 

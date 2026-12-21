@@ -122,15 +122,15 @@ until you turn them on.
 ## Settings
 
 A short list: Home screen, Kids mode, Look, Remote and sounds, Plugins,
-Notifications, Phone companion, Ask AI, Access, This TV, and About and updates, each row saying
-in a line what it does. Among them: turn the Stage off so the home opens on your rows, take the TV
-controls off the home, choose an app or input that opens when the TV starts, make the text or
-tiles larger, hide the clock, set how long OK is held before a tile's options open, and, with
-Power Setup, set how soon the screensaver starts or restart the TV. Restart Lounge is there for
-when something on screen looks wrong. On a few days of the year the sofa in the top bar dresses
-up, with a pumpkin on Halloween, a Santa hat at Christmas and fireworks at New Year, and Look can
-turn that off. What's new, the last row, has the notes for this version and every one before it,
-and reads New until the latest have been opened.
+Notifications, Phone companion, Ask AI, Access, This TV, and About and updates, each row saying in
+a line what it does. Among them: turn the Stage off so the home opens on your rows, take the TV
+controls off the home, choose an app or input that opens when the TV starts, make the text or tiles
+larger, hide the clock, set how long OK is held before a tile's options open, turn Lounge's own
+sounds down or switch any of them off, and, with Power Setup, set how soon the screensaver starts
+or restart the TV. Restart Lounge is there for when something on screen looks wrong. On a few days
+of the year the sofa in the top bar dresses up, with a pumpkin on Halloween, a Santa hat at
+Christmas and fireworks at New Year, and Look can turn that off. What's new, the last row, has the
+notes for this version and every one before it, and reads New until the latest have been opened.
 
 ## Remote buttons
 

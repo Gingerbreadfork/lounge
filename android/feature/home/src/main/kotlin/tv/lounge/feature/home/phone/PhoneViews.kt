@@ -20,6 +20,7 @@ import tv.lounge.feature.home.hasNotificationAccess
 import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.movingLightPossible
 import tv.lounge.feature.home.visualsFor
+import tv.lounge.feature.home.settings.word
 import tv.lounge.feature.home.settings.words
 import tv.lounge.feature.home.notifications.shownNotifications
 import tv.lounge.feature.home.screensaver.ShaderStyle
@@ -74,7 +75,8 @@ class PhoneSettings(
     /** The groups and their settings as they stand now. Reads the store and the core, so call it off the main thread. */
     internal suspend fun groups(): List<PhoneGroup> {
         val now = prefs.exported()
-        val liteOn = visualsFor(tier(), prefs.all.first().liteMode).lite
+        val ui = prefs.all.first()
+        val liteOn = visualsFor(tier(), ui.liteMode).lite
         fun switch(key: String, @StringRes title: Int, @StringRes about: Int?) = PhoneSetting(key, text(title), about?.let(::text), now[key] ?: "false", onOff, switch = true)
         fun choice(key: String, @StringRes title: Int, @StringRes about: Int?, choices: List<Pair<String, String>>) =
             PhoneSetting(key, text(title), about?.let(::text), now[key].orEmpty(), choices)
@@ -82,6 +84,7 @@ class PhoneSettings(
         val backgrounds = listOf(Prefs.STILL_BACKDROP to text(R.string.sheets_background_still)) + scenes().map { it.id to it.nameIn(context.resources) }
         val sizes = listOf("Normal" to text(R.string.sheets_size_normal), "Large" to text(R.string.sheets_size_large), "Largest" to text(R.string.sheets_size_largest))
         val holds = listOf("Short" to text(R.string.sheets_hold_time_short), "Normal" to text(R.string.sheets_hold_time_normal), "Long" to text(R.string.sheets_hold_time_long))
+        val volumes = Prefs.SoundVolume.entries.map { it.name to text(it.word()) }
         fun following(@StringRes follows: Int) = listOf(Prefs.AUTOMATIC to text(follows)) + onOff
         return listOf(
             PhoneGroup(text(R.string.sheets_group_home), listOfNotNull(
@@ -112,8 +115,17 @@ class PhoneSettings(
             PhoneGroup(text(R.string.sheets_section_remote), listOf(
                 choice(Prefs.KEY_HOLD_TIME, R.string.sheets_hold_time_title, R.string.sheets_hold_time_subtitle, holds),
                 switch(Prefs.KEY_HOLD_HINTS, R.string.sheets_hold_hint_title, R.string.sheets_hold_hint_subtitle),
-                switch(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle),
             )),
+            // The Sounds sheet's rows under its title, and while Sounds is off a line saying the rest wait for it.
+            PhoneGroup(
+                text(R.string.sheets_sounds_title),
+                listOf(
+                    switch(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle),
+                    choice(Prefs.KEY_SOUNDS_VOLUME, R.string.sheets_sounds_volume_title, R.string.sheets_sounds_volume_about, volumes),
+                ) +
+                    Prefs.Sound.entries.map { sound -> sound.words().let { (title, about) -> switch(sound.key, title, about) } },
+                note = if (ui.sounds) null else text(R.string.sheets_sounds_while_off),
+            ),
         )
     }
 

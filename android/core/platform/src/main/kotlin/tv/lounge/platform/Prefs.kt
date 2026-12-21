@@ -94,10 +94,26 @@ class Prefs(private val context: Context) {
         internal val pref = booleanPreferencesKey(key)
     }
 
+    /** How loud Lounge's own sounds are, as a gain on each sound's own level. */
+    enum class SoundVolume(val gain: Float) { Quiet(0.16f), Medium(0.4f), Full(1f) }
+
+    /** Each of Lounge's sounds, which may be switched off, by the name a backup and a paired phone know it by. */
+    enum class Sound(val key: String) {
+        Moving("sounds_moving"),
+        Opening("sounds_opening"),
+        GoingBack("sounds_going_back"),
+        ;
+
+        internal val pref = booleanPreferencesKey(key)
+    }
+
     /** Every UI preference at once, so the screen recomposes once per change rather than once per key. */
     data class UiPrefs(
         val theme: Theme = Theme.Dusk,
         val sounds: Boolean = true,
+        val soundsVolume: SoundVolume = SoundVolume.Full,
+        /** The sounds the person switched off. */
+        val soundsOff: Set<Sound> = emptySet(),
         val liteMode: Boolean? = null,
         /** What Lite mode leaves out that the person has kept. */
         val liteKeeps: Set<LiteKeep> = emptySet(),
@@ -172,6 +188,8 @@ class Prefs(private val context: Context) {
         UiPrefs(
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
             sounds = p[SOUNDS] ?: true,
+            soundsVolume = named(p[SOUNDS_VOLUME], SoundVolume.Full),
+            soundsOff = Sound.entries.filterTo(HashSet()) { p[it.pref] == false },
             liteMode = p[LITE_MODE],
             liteKeeps = LiteKeep.entries.filterTo(HashSet()) { p[it.pref] == true },
             reducedMotion = p[REDUCED_MOTION],
@@ -596,6 +614,8 @@ class Prefs(private val context: Context) {
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
     suspend fun setLanguage(tag: String?) { context.dataStore.edit { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
     suspend fun setSounds(on: Boolean) { context.dataStore.edit { it[SOUNDS] = on } }
+    suspend fun setSoundsVolume(volume: SoundVolume) { context.dataStore.edit { it[SOUNDS_VOLUME] = volume.name } }
+    suspend fun setSound(sound: Sound, on: Boolean) { context.dataStore.edit { it[sound.pref] = on } }
     /** Sets Lite mode, null for Automatic. Setting it either way answers the offer of Lite mode, noted at once. */
     suspend fun setLiteMode(on: Boolean?) {
         if (on != null) setLiteOfferAnswered()
@@ -616,9 +636,11 @@ class Prefs(private val context: Context) {
         return mapOf(
             THEME.name to runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk).name,
             SOUNDS.name to (p[SOUNDS] ?: true).toString(),
+            SOUNDS_VOLUME.name to named(p[SOUNDS_VOLUME], SoundVolume.Full).name,
             LITE_MODE.name to (p[LITE_MODE]?.toString() ?: AUTOMATIC),
             REDUCED_MOTION.name to (p[REDUCED_MOTION]?.toString() ?: AUTOMATIC),
-        ) + LiteKeep.entries.associate { it.key to (p[it.pref] ?: false).toString() } + mapOf(
+        ) + LiteKeep.entries.associate { it.key to (p[it.pref] ?: false).toString() } +
+            Sound.entries.associate { it.key to (p[it.pref] ?: true).toString() } + mapOf(
             SHOW_MOBILE_APPS.name to (p[SHOW_MOBILE_APPS] ?: false).toString(),
             HOLD_HINTS_ON.name to (p[HOLD_HINTS_ON] ?: true).toString(),
             SHOW_STAGE.name to (p[SHOW_STAGE] ?: true).toString(),
@@ -644,6 +666,8 @@ class Prefs(private val context: Context) {
         context.dataStore.edit { p ->
             values[THEME.name]?.takeIf { name -> Theme.entries.any { it.name == name } }?.let { p[THEME] = it }
             values[SOUNDS.name]?.toBooleanStrictOrNull()?.let { p[SOUNDS] = it }
+            values[SOUNDS_VOLUME.name]?.takeIf { name -> SoundVolume.entries.any { it.name == name } }?.let { p[SOUNDS_VOLUME] = it }
+            for (sound in Sound.entries) values[sound.key]?.toBooleanStrictOrNull()?.let { p[sound.pref] = it }
             values[SHOW_MOBILE_APPS.name]?.toBooleanStrictOrNull()?.let { p[SHOW_MOBILE_APPS] = it }
             values[HOLD_HINTS_ON.name]?.toBooleanStrictOrNull()?.let { p[HOLD_HINTS_ON] = it }
             values[SHOW_STAGE.name]?.toBooleanStrictOrNull()?.let { p[SHOW_STAGE] = it }
@@ -677,6 +701,7 @@ class Prefs(private val context: Context) {
         const val KEY_THEME = "theme"
         const val KEY_BACKDROP = "backdrop"
         const val KEY_SOUNDS = "sounds"
+        const val KEY_SOUNDS_VOLUME = "sounds_volume"
         const val KEY_LITE_MODE = "lite_mode"
         const val KEY_REDUCED_MOTION = "reduced_motion"
         const val KEY_SHOW_MOBILE_APPS = "show_mobile_apps"
@@ -706,6 +731,7 @@ class Prefs(private val context: Context) {
         private val THEME = stringPreferencesKey(KEY_THEME)
         private val LANGUAGE = stringPreferencesKey("language")
         private val SOUNDS = booleanPreferencesKey(KEY_SOUNDS)
+        private val SOUNDS_VOLUME = stringPreferencesKey(KEY_SOUNDS_VOLUME)
         private val LITE_MODE = booleanPreferencesKey(KEY_LITE_MODE)
         private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         private val ONBOARDING_STEP = intPreferencesKey("onboarding_step")
