@@ -86,7 +86,7 @@ class RestartTest {
     @Test fun aFailureIsSaidUnderTheTitle() {
         failure = "Power Setup couldn't run that. Try again."
         show()
-        shows("Didn't work")
+        shows("Failed")
         shows("Power Setup couldn't run that. Try again.")
     }
 
@@ -94,7 +94,7 @@ class RestartTest {
         connected = false
         show()
         shows("Restart this TV")
-        shows("Needs Power Setup. OK opens it.")
+        shows("Needs Power Setup. Press OK to open it.")
         press()
         assertEquals(1, went)
         // Once it is connected the same row asks before it restarts.

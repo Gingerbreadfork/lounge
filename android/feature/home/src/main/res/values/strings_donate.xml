@@ -3,7 +3,7 @@
     <!-- The Support Lounge page, which asks for a gift of money. Its name, read aloud as the page opens. -->
     <string name="donate_title">Support Lounge</string>
     <string name="donate_headline">No adverts. No tracking. No price.</string>
-    <string name="donate_one_thing">This is the one thing Lounge asks for.</string>
+    <string name="donate_one_thing">This is the only thing Lounge will ever ask of you.</string>
     <!-- How long Lounge has been on this TV. Each of these is followed by the sentence that starts "If it has earned its place". -->
     <plurals name="donate_had_weeks">
         <item quantity="one">You\'ve had Lounge on this TV for %1$d week.</item>
@@ -19,8 +19,8 @@
         <item quantity="one">You\'ve had Lounge on this TV for over %1$d year.</item>
         <item quantity="other">You\'ve had Lounge on this TV for over %1$d years.</item>
     </plurals>
-    <string name="donate_ask">If it has earned its place, give what it has been worth to you. Even the price of a coffee keeps it going, and absolutely anything helps.</string>
-    <string name="donate_how">It takes about a minute from your phone, and all of it goes straight to its maker. Lounge stays just the same whether you give or not.</string>
+    <string name="donate_ask">If Lounge has earned its place, please give whatever it\'s been worth to you. Even the price of a coffee helps keep it going.</string>
+    <string name="donate_how">It takes about a minute on your phone, and all of it goes straight to the developer. Lounge works exactly the same whether you donate or not.</string>
     <!-- Over the maker's name, Gingerbreadfork. -->
     <string name="donate_thank_you">Thank you, from</string>
     <!-- Over the QR code. -->

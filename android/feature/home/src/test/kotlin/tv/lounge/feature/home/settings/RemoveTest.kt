@@ -54,9 +54,9 @@ class RemoveTest {
             rule.waitForIdle()
             rule.onNode(isFocused().and(hasText(label).or(hasAnyDescendant(hasText(label))))).assertExists()
         }
-        focusedShows("Looking at what Lounge changed")
+        focusedShows("Checking what Lounge changed")
         found = Found.Left(listOf(step("home_on_x")))
-        focusedShows("Put back and uninstall")
+        focusedShows("Undo changes and uninstall")
         connected = false
         focusedShows("Connect Power Setup first")
         found = Found.Left(emptyList())

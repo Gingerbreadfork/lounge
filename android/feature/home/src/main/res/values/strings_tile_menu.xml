@@ -20,36 +20,36 @@
     <!-- Opens the sheet where a control, such as a lamp or a thermostat, is set more finely. -->
     <string name="tile_menu_adjust">Adjust</string>
     <string name="tile_menu_pin_app">Pin to the front of Your apps</string>
-    <string name="tile_menu_pin_app_detail">Stays put ahead of recent apps</string>
+    <string name="tile_menu_pin_app_detail">Stays in front of recently used apps</string>
     <string name="tile_menu_unpin_app">Unpin from Your apps</string>
-    <string name="tile_menu_unpin_app_detail">Follows what you open again</string>
+    <string name="tile_menu_unpin_app_detail">Goes back to following what you open</string>
     <string name="tile_menu_pin_stage">Pin to the Stage</string>
-    <string name="tile_menu_pin_stage_detail">Stays in the big pictures up top</string>
+    <string name="tile_menu_pin_stage_detail">Stays in the large pictures at the top</string>
     <string name="tile_menu_unpin_stage">Unpin from the Stage</string>
-    <string name="tile_menu_unpin_stage_detail">What you watch takes its place</string>
+    <string name="tile_menu_unpin_stage_detail">Replaced by what you watch</string>
     <!-- The second line under Hide and under Show. -->
-    <string name="tile_menu_hide_detail">Off every row until you show it</string>
+    <string name="tile_menu_hide_detail">Removed from all rows until you show it again</string>
     <string name="tile_menu_show_detail">Back on every row it belongs in</string>
     <!-- %1$s is the app or service the tile comes from, such as Netflix. -->
     <string name="tile_menu_hide_all_from">Hide everything from %1$s</string>
-    <string name="tile_menu_hide_all_from_detail">Off Continue watching until you show it</string>
+    <string name="tile_menu_hide_all_from_detail">Removed from Continue watching until you show it again</string>
     <string name="tile_menu_hide_row">Hide this row</string>
     <!-- "Settings, Rows" is the way to the setting. -->
-    <string name="tile_menu_hide_row_detail">Settings, Rows brings it back</string>
+    <string name="tile_menu_hide_row_detail">You can bring it back in Settings, then Rows</string>
     <!-- In the group of apps a tile sits in, or on any app. %1$s in the third is the group's name. -->
     <string name="tile_menu_groups">Add to a group</string>
-    <string name="tile_menu_groups_detail">A row of apps you name</string>
+    <string name="tile_menu_groups_detail">A row of apps with your own name</string>
     <string name="tile_menu_remove_from_group">Remove from %1$s</string>
     <string name="tile_menu_edit_group">Edit this group</string>
     <string name="tile_menu_edit_group_detail">Rename it or change its apps</string>
     <!-- On something to continue: takes it out of Continue watching without hiding it for good. -->
     <string name="tile_menu_mark_watched">Mark as watched</string>
-    <string name="tile_menu_mark_watched_detail">Off Continue watching until you watch more of it</string>
+    <string name="tile_menu_mark_watched_detail">Removed from Continue watching until you watch more</string>
     <!-- A choice in an app's menu and the sheet it opens, where the app is given a name of the person's own. -->
     <string name="tile_menu_rename">Rename</string>
-    <string name="tile_menu_rename_detail">A name of your own for it on Lounge</string>
-    <string name="app_name_subtitle">The name this app goes by on Lounge.</string>
+    <string name="tile_menu_rename_detail">Give it your own name in Lounge</string>
+    <string name="app_name_subtitle">The name Lounge shows for this app.</string>
     <string name="app_name_label">Name</string>
     <string name="app_name_own">Use its own name</string>
-    <string name="app_name_footnote">Only Lounge uses this name. The TV\'s own screens and other apps keep calling it what its maker did.</string>
+    <string name="app_name_footnote">This name is only used in Lounge. The TV\'s own menus and other apps still use the original name.</string>
 </resources>

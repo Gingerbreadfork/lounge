@@ -239,9 +239,9 @@ class ReleaseTest {
     @Test
     fun failuresAreSaidAsSentencesWithWhatHappensNext() {
         fun said(e: Throwable, next: Next) = failureCause(resources, e).let { (cause, settled) -> failureMessage(resources, cause, next.takeUnless { settled }) }
-        assertEquals("Lounge couldn't reach GitHub. Check the TV's internet connection. Lounge tries again later.", said(java.net.UnknownHostException("api.github.com"), Next.Later))
-        assertEquals("GitHub took too long to answer. Lounge tries again later.", said(java.net.SocketTimeoutException("Read timed out"), Next.Later))
-        assertEquals("The connection to GitHub dropped. Lounge tries again later.", said(java.io.EOFException(), Next.Later))
+        assertEquals("Lounge couldn't reach GitHub. Check the TV's internet connection. Lounge will try again later.", said(java.net.UnknownHostException("api.github.com"), Next.Later))
+        assertEquals("GitHub took too long to respond. Lounge will try again later.", said(java.net.SocketTimeoutException("Read timed out"), Next.Later))
+        assertEquals("The connection to GitHub dropped. Lounge will try again later.", said(java.io.EOFException(), Next.Later))
         assertEquals("Already a sentence.", said(UpdateProblem("Already a sentence.", settled = true), Next.Later))
         assertFalse(said(IllegalStateException("java.lang.NullPointerException"), Next.Later).contains("java"))
         // Nothing is promised that will not happen: no later try with the checks off or once Lounge has given up.
@@ -249,8 +249,8 @@ class ReleaseTest {
         assertEquals(Next.WhenAsked, nextAfter(auto = false, gaveUp = false))
         assertEquals(Next.NextRelease, nextAfter(auto = true, gaveUp = true))
         assertEquals(Next.NextRelease, nextAfter(auto = false, gaveUp = true))
-        assertEquals("The connection to GitHub dropped. Try again when you are ready.", said(java.io.EOFException(), Next.WhenAsked))
-        assertEquals("GitHub didn't send the update. Lounge waits for the next release.", said(UpdateProblem("GitHub didn't send the update."), Next.NextRelease))
+        assertEquals("The connection to GitHub dropped. Try again when you're ready.", said(java.io.EOFException(), Next.WhenAsked))
+        assertEquals("GitHub didn't send the update. Lounge will wait for the next release.", said(UpdateProblem("GitHub didn't send the update."), Next.NextRelease))
     }
 
     @Test
@@ -269,7 +269,7 @@ class ReleaseTest {
             val problem = installProblem(resources, status)
             assertTrue(installNeverWorks(status) && problem.settled)
             assertFalse(problem.message!!, problem.message!!.contains("Try again", ignoreCase = true))
-            assertTrue(problem.message!!.endsWith("Lounge waits for the next release."))
+            assertTrue(problem.message!!.endsWith("Lounge will wait for the next release."))
         }
         // One that could go better says what the person can do, or leaves the ending to what happens next.
         assertTrue(installProblem(resources, android.content.pm.PackageInstaller.STATUS_FAILURE_STORAGE).message!!.contains("Free some space"))

@@ -2,7 +2,7 @@
 <resources>
     <!-- Power Setup connects Lounge to the TV's own USB debugging, or to the Shizuku app, to do what an app cannot do alone. -->
     <!-- Said before anyone turns USB debugging on, in Power Setup and in the setup steps. -->
-    <string name="power_debugging_stays_on">USB debugging stays on afterwards. Other devices on your home network can then ask to connect, and the TV asks you before any can. TV controls and the phone\'s keys over other apps need it, and turning it off stops them. Updates still come, though the TV may ask you to confirm one.</string>
+    <string name="power_debugging_stays_on">USB debugging stays on afterwards. Other devices on your home network can then ask to connect, but the TV asks you first. TV controls, and your phone\'s buttons when another app is open, need it, so turning it off stops them. Updates still install, though the TV may ask you to confirm them.</string>
     <!-- How to turn USB debugging on. System, About, Android TV OS build and Developer options are places in Android TV's settings; Connect is a row in Power Setup. -->
     <string name="power_debugging_how_heading">To turn on USB debugging:</string>
     <string name="power_debugging_how_1">1. In the TV\'s settings, open System, then About, and press OK on Android TV OS build seven times.</string>
@@ -14,7 +14,7 @@
     <string name="power_status_debugging">Connected to this TV\'s USB debugging.</string>
     <!-- “Always allow” is what Android's own prompt says. -->
     <string name="power_status_waiting">Allow it on the prompt the TV is showing. Tick “Always allow” so you only do this once.</string>
-    <string name="power_status_not_paired">Lets Lounge do the few things an app can\'t: become the home screen, allow its own accesses, and turn the TV on and switch its input.</string>
+    <string name="power_status_not_paired">Lets Lounge do the few things an app can\'t: become the home screen, give itself permissions, and turn the TV on and switch its input.</string>
 
     <!-- The first row of Power Setup: its title in each state. -->
     <string name="power_connect">Connect</string>
@@ -25,7 +25,7 @@
     <string name="power_connect_by_debugging">USB debugging</string>
     <!-- %1$s is the start of the key's fingerprint, which the TV's prompt shows too. -->
     <string name="power_connect_key">Key %1$s…</string>
-    <string name="power_connect_look_at_prompt">Look at the prompt</string>
+    <string name="power_connect_look_at_prompt">Check the prompt on screen</string>
     <string name="power_connect_turn_on_debugging">Turn on USB debugging</string>
     <string name="power_connect_connecting">Connecting…</string>
     <string name="power_connect_asks_once">The TV asks you once</string>
@@ -39,19 +39,19 @@
     <string name="power_action_running">Running…</string>
     <string name="power_action_done">Done</string>
     <string name="power_action_failed">Failed</string>
-    <string name="power_action_didnt_take">Didn\'t take</string>
+    <string name="power_action_didnt_take">No change</string>
     <string name="power_action_run">Run</string>
     <string name="power_action_connect_first">Connect first</string>
     <!-- Under an action that ran without an error and changed nothing. -->
     <string name="power_not_taken">The TV ran this, but nothing changed. Try again.</string>
-    <string name="power_not_taken_homes_first">The TV still opens its own home first. Turn it off below.</string>
+    <string name="power_not_taken_homes_first">The TV still opens its built-in home screen first. Turn that off below.</string>
     <!-- Default home screen is a row in Lounge's Settings. -->
-    <string name="power_home_not_taken">Android didn\'t make Lounge the home screen. Try again, or in Settings open Default home screen for other ways.</string>
+    <string name="power_home_not_taken">Android didn\'t make Lounge the home screen. Try again, or go to Settings, then Default home screen, for other ways.</string>
 
     <!-- The row that forgets the connection, and its second press. -->
     <string name="power_forget">Forget this connection</string>
     <string name="power_forget_confirm">Yes, forget this connection</string>
-    <string name="power_forget_subtitle">The TV asks you again the next time you connect</string>
+    <string name="power_forget_subtitle">The TV will ask you again next time you connect</string>
     <string name="power_forgotten">Connection forgotten</string>
     <string name="power_footnote_shown_first">Nothing runs until you press it, and every command is shown first.</string>
     <!-- %1$s is the fingerprint of the key Power Setup connects with. -->
@@ -60,19 +60,19 @@
 
     <!-- A TV control that did not work, on the TV and on the phone. -->
     <string name="power_control_no_sleep">It didn\'t go to sleep. Try again.</string>
-    <string name="power_control_no_answer">The TV didn\'t answer. Check that HDMI-CEC is on in the TV\'s settings, then try again.</string>
+    <string name="power_control_no_answer">The TV didn\'t respond. Check that HDMI-CEC is on in the TV\'s settings, then try again.</string>
 
     <!-- TV controls as the phone lists them. Shown on the phone when Power Setup is not connected. -->
-    <string name="power_phone_needs_power_setup">Power and input need Power Setup. On the TV, open Settings, then Power Setup.</string>
+    <string name="power_phone_needs_power_setup">Power and input controls need Power Setup. On the TV, go to Settings, then Power Setup.</string>
     <!-- The one control of a television, and of a box whose cable carries no control. -->
     <string name="power_phone_turn_tv_off">Turn the TV off</string>
     <string name="power_phone_sleep">Go to sleep</string>
     <string name="power_phone_wake">Wake the TV and switch to Lounge</string>
-    <string name="power_phone_control_gone">That control isn\'t there any more. Close TV controls and open it again.</string>
+    <string name="power_phone_control_gone">That control is no longer available. Close TV controls and open them again.</string>
 
     <!-- The TV controls sheet. Its rows are also what the phone lists. -->
     <string name="power_controls_subtitle_ready">Turn the TV on, switch its input and choose where the sound plays.</string>
-    <string name="power_controls_subtitle_not_ready">Volume and playback work now. Power and input need Power Setup.</string>
+    <string name="power_controls_subtitle_not_ready">Volume and playback work now. Power and input controls need Power Setup.</string>
     <!-- "me" is this device, a box plugged into the TV. -->
     <string name="power_controls_wake">Wake the TV and switch to me</string>
     <string name="power_controls_set_up">Set up TV power and input</string>
@@ -84,7 +84,7 @@
     <string name="power_tv_power_value">On or off</string>
     <!-- A row that puts this device to sleep, and its value: the TV turns off with it. -->
     <string name="power_everything_off">Everything off</string>
-    <string name="power_everything_off_value">Sleep, TV follows</string>
+    <string name="power_everything_off_value">Sleeps, and the TV turns off too</string>
     <!-- A row that turns everything off after a while. Its value is the time left, or Off. -->
     <string name="power_sleep_timer">Sleep timer</string>
     <string name="power_sleep_timer_subtitle">Turns everything off when it ends</string>
@@ -102,7 +102,7 @@
     <!-- A control's value after OK: the request is going, has gone, or failed. -->
     <string name="power_control_sending">Sending…</string>
     <string name="power_control_sent">Sent</string>
-    <string name="power_control_didnt_work">Didn\'t work</string>
+    <string name="power_control_didnt_work">Failed</string>
     <string name="power_controls_sound_heading">Sound and playback</string>
     <!-- A row that says where the sound comes out now. OK opens the TV's sound screen. -->
     <string name="power_controls_sound_output">Sound output</string>
@@ -110,6 +110,6 @@
     <string name="power_controls_volume_down">Volume down</string>
     <string name="power_controls_mute">Mute</string>
     <string name="power_controls_play_pause">Play or pause</string>
-    <string name="power_controls_footnote_ready">Lounge asks the TV through its HDMI cable; the TV decides what it does.</string>
-    <string name="power_controls_footnote_not_ready">Volume reaches the TV or soundbar the way the remote\'s own buttons do.</string>
+    <string name="power_controls_footnote_ready">Lounge sends requests to the TV over the HDMI cable. The TV decides how to respond.</string>
+    <string name="power_controls_footnote_not_ready">Volume controls reach the TV or soundbar the same way the remote\'s buttons do.</string>
 </resources>

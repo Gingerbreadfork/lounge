@@ -51,13 +51,13 @@ class FocusRulesTest {
 
         // Without Power Setup there is nothing to press, and the phone is told where to set it up.
         val none = phoneTvControls(resources, ready = false, hasCec = true, isTelevision = false, devices = cable)
-        assertEquals("Power and input need Power Setup. On the TV, open Settings, then Power Setup." to emptyList<String>(), none.note to none.controls.map { it.id })
+        assertEquals("Power and input controls need Power Setup. On the TV, go to Settings, then Power Setup." to emptyList<String>(), none.note to none.controls.map { it.id })
 
         // A box plugged into a TV: the sheet's power rows, then the inputs under their own label.
         val box = phoneTvControls(resources, ready = true, hasCec = true, isTelevision = false, devices = cable)
         assertEquals(null, box.note)
         assertEquals(listOf("cec_otp", "cec_tv_power", "sleep", "sleep_timer", "cec_select_4", "cec_select_8"), box.controls.map { it.id })
-        assertEquals(listOf("TV is off", "On or off", "Sleep, TV follows", "Off", "On", "Standby"), box.controls.map { it.value })
+        assertEquals(listOf("TV is off", "On or off", "Sleeps, and the TV turns off too", "Off", "On", "Standby"), box.controls.map { it.value })
         assertEquals(listOf(null, null, null, null, "Switch the TV to", "Switch the TV to"), box.controls.map { it.group })
         assertEquals(listOf("Streamer", "Console"), box.controls.drop(4).map { it.title })
 
@@ -89,10 +89,10 @@ class FocusRulesTest {
 
     @Test
     fun theLastSetupStepNamesTheTopBarThisTvHas() {
-        assertEquals("Up from the Stage reaches Search and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = false)))
-        assertEquals("Up from the Stage reaches Search, TV controls and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = true)))
-        assertEquals("Up from the Stage reaches Search, the TV guide and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = false)))
-        assertEquals("Up from the Stage reaches Search, the TV guide, TV controls and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = true)))
+        assertEquals("Press Up from the Stage to reach Search and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = false)))
+        assertEquals("Press Up from the Stage to reach Search, TV controls and Settings.", resources.getString(topBarWords(showGuide = false, showTvControls = true)))
+        assertEquals("Press Up from the Stage to reach Search, the TV guide and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = false)))
+        assertEquals("Press Up from the Stage to reach Search, the TV guide, TV controls and Settings.", resources.getString(topBarWords(showGuide = true, showTvControls = true)))
     }
 
     @Test
@@ -172,7 +172,7 @@ class FocusRulesTest {
         // Being hidden is a state the tile wears and says, not words to be found by.
         assertTrue(search(snapshot, "hi", testSearchTitles).isEmpty())
         assertTrue(search(snapshot, "ro", testSearchTitles).isEmpty())
-        assertEquals("Xbox, All apps, hidden from every row", tileDescription(resources, hidden, "All apps"))
+        assertEquals("Xbox, All apps, hidden from all rows", tileDescription(resources, hidden, "All apps"))
     }
 
     @Test
@@ -199,9 +199,9 @@ class FocusRulesTest {
         val station = "No player can open this stream. Install VLC or another player."
         assertEquals("Nothing on this TV can play A station. Install VLC or another player, then try again.", friendlyReason(resources, CoreException.Platform(station), station, "A station"))
         val launch = friendlyReason(resources, CoreException.Platform("No launch intent for com.netflix.ninja"), "No launch intent for com.netflix.ninja", "Netflix")
-        assertEquals("Nothing on this TV can open Netflix. Is its app still installed?", launch)
+        assertEquals("No app on this TV can open Netflix. Check that its app is still installed.", launch)
         val unknown = CoreException.UnknownAction("open:wn:42")
-        assertEquals("Alien: Earth isn't on this TV any more. Its app may have removed it.", friendlyReason(resources, unknown, "no such item or action: open:wn:42", "Alien: Earth"))
+        assertEquals("Alien: Earth is no longer on this TV. Its app may have removed it.", friendlyReason(resources, unknown, "no such item or action: open:wn:42", "Alien: Earth"))
         // A plugin's sentence and the host's show as written, whatever words they hold.
         for (written in listOf(
             "Kodi has no episodes of this show. Update Kodi's library, then try again.",
@@ -213,9 +213,9 @@ class FocusRulesTest {
         }
         // What is not a sentence is worded here.
         val late = CoreException.Plugin("tv.lounge.kodi did not answer in time")
-        assertEquals("The Bear's source didn't answer. Check that it is running, then try again.", friendlyReason(resources, late, late.detail, "The Bear"))
+        assertEquals("The server for The Bear isn't responding. Check that it's running, then try again.", friendlyReason(resources, late, late.detail, "The Bear"))
         val gone = CoreException.Plugin("plugin thread is gone")
-        assertEquals("Static Bloom's plugin stopped partway through. Try again in a moment.", friendlyReason(resources, gone, gone.detail, "Static Bloom"))
+        assertEquals("The plugin for Static Bloom stopped unexpectedly. Try again in a moment.", friendlyReason(resources, gone, gone.detail, "Static Bloom"))
         // Text not known here never reaches the screen.
         val odd = RuntimeException("java.lang.IllegalStateException: Binder transaction failed at 0x7f")
         val said = friendlyReason(resources, odd, odd.message!!, "The Bear")

@@ -5,8 +5,8 @@
     <string name="all_apps_screen_letter_other">Apps starting with a number or symbol</string>
 
     <!-- In place of the apps when there are none to show. %1$s is what was typed in the search field. -->
-    <string name="all_apps_screen_empty">Apps appear here once they are installed.</string>
-    <string name="all_apps_screen_empty_search">No app is called “%1$s”. Back clears the search.</string>
+    <string name="all_apps_screen_empty">Apps will appear here once they\'re installed.</string>
+    <string name="all_apps_screen_empty_search">No apps called “%1$s”. Press Back to clear the search.</string>
 
     <!-- The line under the All apps heading. -->
     <string name="all_apps_screen_nothing">Nothing here yet.</string>
@@ -32,17 +32,17 @@
     </plurals>
 
     <!-- How to use the screen. The second is shown while the alphabet is. OK, Up and Left are keys on the remote. -->
-    <string name="all_apps_screen_hint">Hold OK on an app to pin it to Your apps. Up to search or sort.</string>
-    <string name="all_apps_screen_hint_alphabet">Hold OK on an app to pin it to Your apps. Up to search or sort, Left for the alphabet.</string>
+    <string name="all_apps_screen_hint">Hold OK on an app to pin it to Your apps. Press Up to search or sort.</string>
+    <string name="all_apps_screen_hint_alphabet">Hold OK on an app to pin it to Your apps. Press Up to search or sort, or Left to jump to a letter.</string>
 
     <!-- The button that changes the order of the apps. It shows the order in use. -->
     <string name="all_apps_screen_sort_az">A to Z</string>
     <string name="all_apps_screen_sort_opened">Recently opened</string>
     <string name="all_apps_screen_sort_installed">Recently installed</string>
     <!-- The same button as a screen reader says it, one for each order, and what pressing it does. -->
-    <string name="all_apps_screen_sorted_az">Sorted A to Z. OK changes the order</string>
-    <string name="all_apps_screen_sorted_opened">Sorted Recently opened. OK changes the order</string>
-    <string name="all_apps_screen_sorted_installed">Sorted Recently installed. OK changes the order</string>
+    <string name="all_apps_screen_sorted_az">Sorted A to Z. Press OK to change</string>
+    <string name="all_apps_screen_sorted_opened">Sorted by recently opened. Press OK to change</string>
+    <string name="all_apps_screen_sorted_installed">Sorted by recently installed. Press OK to change</string>
     <string name="all_apps_screen_change_order">Change the order</string>
 
     <!-- The search field, before anything is typed in it. -->

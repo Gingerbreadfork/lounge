@@ -147,7 +147,7 @@ class VoiceTest {
         rule.onNode(hasText("Let Lounge listen?")).assertExists()
         rule.onNode(isFocused()).assert(hasText("Allow the microphone"))
         press(Key.DirectionDown)
-        rule.onNode(isFocused()).assert(hasText("Use the TV's own screen"))
+        rule.onNode(isFocused()).assert(hasText("Use the TV's own voice search"))
         press(Key.DirectionCenter)
         assertEquals(1, handedOver)
     }

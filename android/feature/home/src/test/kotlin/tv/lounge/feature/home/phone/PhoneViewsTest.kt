@@ -94,7 +94,7 @@ class PhoneViewsTest {
     fun whatLiteModeLeavesOutIsListedBesideItAsSwitches() = runBlocking {
         // A group of their own under the TV sheet's label, straight after Look.
         val groups = settings().groups()
-        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds"), groups.map { it.title })
+        assertEquals(listOf("Home screen", "Look", "Turned off in Lite mode", "Remote and sounds"), groups.map { it.title })
         val left = groups[2]
         assertEquals(Prefs.LiteKeep.entries.map { it.key }, left.settings.map { it.key })
         assertTrue(left.settings.all { it.switch && it.value == "false" })
@@ -102,7 +102,7 @@ class PhoneViewsTest {
         assertFalse(groups[1].settings.any { it.key.startsWith("lite_keeps_") })
 
         // While Lite mode is off the group says its switches wait for it, and the phone is told so.
-        assertEquals("Lite mode is off, so all of these show. They apply while it is on.", left.note)
+        assertEquals("Lite mode is off, so all of these are shown. These choices apply when it's on.", left.note)
         assertEquals(null, settings(tier = DeviceTier.C).groups()[2].note)
         assertEquals(left.note, JSONObject(settings().json()).getJSONArray("groups").getJSONObject(2).getString("note"))
 

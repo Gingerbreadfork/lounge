@@ -5,7 +5,7 @@
     <!-- Under that name in Android's Accessibility settings. -->
     <string name="remote_buttons_service_summary">Lets a button on the remote open something else</string>
     <!-- What Android's Accessibility settings say the service is for, on its own page. -->
-    <string name="remote_buttons_service_about">Lounge is told which buttons on the remote are pressed, so a button you choose can open an app, an input or Lounge\'s home screen. It reads nothing that is on the screen.</string>
+    <string name="remote_buttons_service_about">Lounge sees which buttons you press on the remote, so a button you choose can open an app, an input or Lounge\'s home screen. It doesn\'t read anything on the screen.</string>
 
     <!-- A row in Settings, Remote and sounds, and the heading of the sheet it opens. -->
     <string name="remote_buttons_title">Remote buttons</string>
@@ -16,33 +16,33 @@
         <item quantity="other">%1$d changed</item>
     </plurals>
     <!-- Under the sheet's heading. An input is one of the TV's sockets, such as HDMI 1. -->
-    <string name="remote_buttons_about">A button can open an app, an input or Lounge\'s home screen instead of what it was made for.</string>
+    <string name="remote_buttons_about">A button can open an app, an input or Lounge\'s home screen instead of doing its usual job.</string>
     <!-- The sheet's first row. Nothing is chosen on screen: the person presses the button itself on the remote. -->
     <string name="remote_buttons_press">Press the button to change</string>
     <!-- Under that row. OK, Back and Home are buttons on the remote. -->
-    <string name="remote_buttons_press_about">Any button but the arrows, OK, Back, Home, volume and power, which keep their jobs.</string>
+    <string name="remote_buttons_press_about">Any button except the arrows, OK, Back, Home, volume and power, which keep their usual jobs.</string>
     <!-- Said when OK is pressed on that row. -->
     <string name="remote_buttons_press_say">Press the button on the remote that you want to change.</string>
     <!-- Under that row after another app came up over Lounge while it waited for a button. -->
-    <string name="remote_buttons_kept_by_tv">If a button just opened its own app, the TV keeps that button to itself and Lounge can\'t change it.</string>
+    <string name="remote_buttons_kept_by_tv">If a button just opened its own app, the TV reserves that button and Lounge can\'t change it.</string>
     <!-- Over the list of buttons that have a new job. -->
     <string name="remote_buttons_changed_group">Changed buttons</string>
     <!-- The row that allows Lounge to be told of button presses, named as Settings names its other accesses, and what it says underneath while that is off. Its value reads On or Not allowed. Accessibility is a page in the TV's own settings. -->
     <string name="remote_buttons_access">Button presses</string>
-    <string name="remote_buttons_access_about">Android keeps this under Accessibility. Lounge is told which buttons are pressed and nothing that is on the screen.</string>
+    <string name="remote_buttons_access_about">Android lists this under Accessibility. Lounge only sees which buttons are pressed, not what\'s on the screen.</string>
     <!-- The same, on a TV where Power Setup is connected and turns it on in one press. -->
-    <string name="remote_buttons_access_about_power">OK turns this on with Power Setup. Lounge is told which buttons are pressed and nothing that is on the screen.</string>
+    <string name="remote_buttons_access_about_power">Press OK to turn this on with Power Setup. Lounge only sees which buttons are pressed, not what\'s on the screen.</string>
     <!-- Under the row while it is on. -->
-    <string name="remote_buttons_access_on_about">OK turns this off. Every button does its own job again, and the changes are kept here.</string>
+    <string name="remote_buttons_access_on_about">Press OK to turn this off. All buttons go back to their usual jobs, and your changes are saved here.</string>
     <!-- Said just before Android's Accessibility page opens, which is a long list. "Lounge remote buttons" is the name it is listed under there. -->
     <string name="remote_buttons_access_hint">Lounge remote buttons is at the end of the list. Turn it on, then press Back.</string>
-    <string name="remote_buttons_access_no_screen">This TV has no screen for this. Power Setup can turn it on.</string>
-    <string name="remote_buttons_access_failed">Power Setup couldn\'t turn this on. Look under Accessibility in the TV\'s settings.</string>
+    <string name="remote_buttons_access_no_screen">This TV has no setting for this, but Power Setup can turn it on.</string>
+    <string name="remote_buttons_access_failed">Power Setup couldn\'t turn this on. Check Accessibility in the TV\'s settings.</string>
     <!-- Said when the row is turned off. -->
-    <string name="remote_buttons_access_off">Buttons do their own jobs again</string>
+    <string name="remote_buttons_access_off">Buttons are back to their usual jobs</string>
     <!-- Two lines at the foot of the sheet while the access is off. Android shows a prompt of its own before turning it on, which reads as a warning. -->
-    <string name="remote_buttons_access_warning">Android will warn that a service like this could see what is typed on a keyboard. It says so of any service that is told of key presses.</string>
-    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, or Home where you let it open Lounge, and keeps no record of any. Away from this page it is told of presses only while a button is changed or Home opens Lounge.</string>
+    <string name="remote_buttons_access_warning">Android will warn that a service like this could see what you type on a keyboard. It shows this warning for any service that can see button presses.</string>
+    <string name="remote_buttons_access_only">Lounge only checks whether a pressed button is one you\'ve changed, or Home if you\'ve set it to open Lounge, and doesn\'t keep a record of any presses. Outside this page, it only sees presses while a button is changed or Home is set to open Lounge.</string>
     <!-- Said just before Android's Accessibility page opens, when Button presses is on there but Android has not started it. -->
     <string name="remote_buttons_access_hint_again">Lounge remote buttons is at the end of the list. Turn it off and on again, then press Back.</string>
     <!-- The same as remote_buttons_access_hint, on Android 13 and later, where Android greys out the switch of an app installed from a file until "Allow restricted settings" is chosen on the app's page. Write that choice and "Apps" as the TV's own settings name them. -->
@@ -51,28 +51,28 @@
     <!-- A switch in the sheet, shown while Lounge is not the TV's home screen. Home is the Home button on the remote. -->
     <string name="remote_buttons_home_title">Home opens Lounge</string>
     <!-- Under it while it is off. Power Setup is the better way, and this the second choice. -->
-    <string name="remote_buttons_home_about">Lounge isn\'t this TV\'s home screen. Power Setup is the way to make it one. Where that can\'t be done, Button presses can take the Home button instead, and holding Home still opens the TV\'s own home screen.</string>
+    <string name="remote_buttons_home_about">Lounge isn\'t this TV\'s home screen. The best way to make it one is with Power Setup. If that isn\'t possible, the Button presses service can make the Home button open Lounge instead. Holding Home still opens the TV\'s own home screen.</string>
     <!-- Under it while it is on. -->
-    <string name="remote_buttons_home_on_about">A press of Home opens Lounge, and holding it opens the TV\'s own home screen. Lounge also opens once after the TV starts from fully off, unless a key reaches Lounge first.</string>
+    <string name="remote_buttons_home_on_about">Pressing Home opens Lounge, and holding it opens the TV\'s own home screen. Lounge also opens once when the TV starts up from fully off, unless you press a button first.</string>
     <!-- Under it once Lounge has become the home screen with the switch still on. -->
-    <string name="remote_buttons_home_is_home">Lounge is the home screen now, so Home opens it without this.</string>
+    <string name="remote_buttons_home_is_home">Lounge is now the home screen, so Home opens it without this switch.</string>
     <!-- Said as it is turned on, and under it until Home is pressed. -->
-    <string name="remote_buttons_home_try">Press Home on the remote now. If the TV\'s own home screen comes up instead, come back to Lounge to see how it went.</string>
+    <string name="remote_buttons_home_try">Press Home on the remote now. If the TV\'s own home screen opens instead, come back to Lounge to see what happened.</string>
     <!-- Said when Home was pressed and reached Lounge. -->
     <string name="remote_buttons_home_works">Home opens Lounge on this TV. Hold it for the TV\'s own home screen.</string>
     <!-- Under the switch while it is on and no press of Home has reached Lounge since it was turned on or since the TV's software was updated. -->
-    <string name="remote_buttons_home_unseen">No press of Home has reached Lounge since this was turned on or the TV\'s software was last updated, so it isn\'t known whether one can. Press Home to try it.</string>
+    <string name="remote_buttons_home_unseen">Lounge hasn\'t received a Home press since this was turned on or the TV was last updated, so it\'s not clear yet whether it works. Press Home to test it.</string>
     <!-- Said on coming back to Lounge after it was left while it waited for a press of Home that never reached it. -->
-    <string name="remote_buttons_home_not_reached">Home hasn\'t reached Lounge yet. If you pressed it and the TV\'s own home screen came up, this TV keeps the Home button to itself, and this switch can be turned off.</string>
+    <string name="remote_buttons_home_not_reached">Lounge hasn\'t received a Home press yet. If you pressed it and the TV\'s own home screen opened, this TV reserves the Home button, so you can turn this switch off.</string>
     <!-- Said when it is turned off. -->
     <string name="remote_buttons_home_off">Home opens the TV\'s own home screen again</string>
     <!-- Said when it is pressed while Button presses, the sheet's last row, is off. -->
-    <string name="remote_buttons_home_needs_access">This needs Button presses, which the last row here turns on.</string>
+    <string name="remote_buttons_home_needs_access">This needs the Button presses service. You can turn it on in the last row here.</string>
 
     <!-- Under the heading of the list that chooses what one button opens. The heading is the button's name. -->
     <string name="remote_buttons_job_about">Choose what this button opens. To change another button, press it.</string>
     <!-- The first choice in that list: the button goes back to what it did before Lounge changed it. -->
-    <string name="remote_buttons_job_own">What it was made for</string>
+    <string name="remote_buttons_job_own">Its usual job</string>
     <string name="remote_buttons_job_own_about">Lounge leaves this button alone</string>
 
     <!-- Names for buttons on a remote, as headings and in a list. Short, as printed on a remote. -->
@@ -109,5 +109,5 @@
     <string name="remote_buttons_job_ask_about">Brings Lounge to the front and listens for your question</string>
     <!-- A job a remote button can be given: it tells an address in the home, such as Home Assistant, that it was pressed. -->
     <string name="remote_buttons_job_tell">Tell your home</string>
-    <string name="remote_buttons_job_tell_about">Your home is told the button was pressed, to switch a lamp or run a scene there</string>
+    <string name="remote_buttons_job_tell_about">Lets your home system know the button was pressed, for example to switch a lamp or run a scene</string>
 </resources>

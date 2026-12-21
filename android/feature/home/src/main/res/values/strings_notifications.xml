@@ -36,29 +36,29 @@
     <string name="notifications_dismiss_all">Dismiss all</string>
     <!-- Under Dismiss all: how many notifications cannot be dismissed. -->
     <plurals name="notifications_staying">
-        <item quantity="one">%1$d stays until its app takes it back</item>
-        <item quantity="other">%1$d stay until their apps take them back</item>
+        <item quantity="one">%1$d stays until its app removes it</item>
+        <item quantity="other">%1$d stay until their apps remove them</item>
     </plurals>
     <!-- Said when a notification was gone before it could be opened or its button pressed. -->
-    <string name="notifications_taken_back">Its app has taken that back, so there is nothing to open.</string>
+    <string name="notifications_taken_back">Its app has removed this notification, so there\'s nothing to open.</string>
     <!-- Said once on the home screen. "Settings, Notifications" is the way to the setting. -->
-    <string name="notifications_offered">Your apps\' notifications can show in the top bar now. Settings, Notifications turns them on</string>
+    <string name="notifications_offered">Your apps\' notifications can now appear in the top bar. Turn them on in Settings, then Notifications</string>
     <!-- Under a notification that has no Dismiss. -->
-    <string name="notifications_stays">This one stays until its app takes it back.</string>
+    <string name="notifications_stays">This stays until its app removes it.</string>
 
     <!-- Beside one of a notification's buttons, just after it was pressed. -->
     <string name="notifications_sent">Sent</string>
     <string name="notifications_dismiss">Dismiss</string>
     <!-- %1$s is the name of the app that posted the notification. -->
     <string name="notifications_hide_app">Hide everything from %1$s</string>
-    <string name="notifications_hide_app_subtitle">Lounge stops showing its notifications</string>
+    <string name="notifications_hide_app_subtitle">Lounge stops showing notifications from this app</string>
 
-    <string name="notifications_settings_subtitle">What apps on this TV want to tell you, a press away in the top bar.</string>
-    <string name="notifications_needs_access">Needs notification access. OK asks for it.</string>
+    <string name="notifications_settings_subtitle">Notifications from your apps, one press away in the top bar.</string>
+    <string name="notifications_needs_access">Needs notification access. Press OK to allow it.</string>
     <!-- The value of the Notifications switch while Lounge has no notification access. -->
     <string name="notifications_not_allowed">Not allowed</string>
     <!-- Over the list of apps whose notifications are left out. -->
     <string name="notifications_hidden_apps">Hidden apps</string>
-    <string name="notifications_footnote_privacy">Lounge reads notifications only to show them here, and not at all while this is off. It keeps none of them and none leave this TV.</string>
-    <string name="notifications_footnote_left_out">Things still going on, such as a download, are left out, and so is what is playing.</string>
+    <string name="notifications_footnote_privacy">Lounge only reads notifications to show them here, and not at all while this is off. It doesn\'t keep them, and they never leave this TV.</string>
+    <string name="notifications_footnote_left_out">Ongoing activity such as downloads, and whatever is playing, isn\'t shown here.</string>
 </resources>

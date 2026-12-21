@@ -31,7 +31,7 @@ class LiteOfferControlTest {
         platform.control("lite")
         listening.cancel()
         assertEquals(true, prefs.liteMode.first())
-        assertEquals(listOf(UiCommand.Toast("Lite mode is on. Settings, Look turns it off")), said)
+        assertEquals(listOf(UiCommand.Toast("Lite mode is on. To turn it off, go to Settings, then Look")), said)
     }
 
     @Test

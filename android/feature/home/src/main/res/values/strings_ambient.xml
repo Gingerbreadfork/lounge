@@ -6,38 +6,38 @@
     <string name="ambient_tv_own">The TV\'s own</string>
 
     <!-- The Screensaver sheet. The line under its heading, with Lounge's screensaver in use and without. -->
-    <string name="ambient_subtitle_ours">Your artwork or a slow abstract scene, with a clock; it drifts and dims to be kind to OLED panels.</string>
-    <string name="ambient_subtitle_other">Show your artwork or a slow abstract scene with a clock when the TV idles.</string>
+    <string name="ambient_subtitle_ours">Your artwork, or a slow abstract scene with a clock. It moves and dims gently to protect OLED screens.</string>
+    <string name="ambient_subtitle_other">Shows your artwork, or a slow abstract scene with a clock, when the TV is idle.</string>
     <!-- Under the Screensaver row: what OK on it does. "The one before" is the screensaver in use before Lounge's. -->
     <string name="ambient_switching">Switching…</string>
-    <string name="ambient_ok_puts_back">OK puts back the one before</string>
-    <string name="ambient_power_puts_back">Power Setup can put back the one before</string>
-    <string name="ambient_ok_makes_lounge">OK makes Lounge\'s the screensaver</string>
-    <string name="ambient_ok_opens_tv_settings">OK opens the TV\'s screensaver settings: choose Lounge there, then press Back</string>
-    <string name="ambient_tv_did_not_take">The TV\'s own settings didn\'t make Lounge the screensaver. OK opens Power Setup, which can once USB debugging is on</string>
-    <string name="ambient_tv_cannot_choose">This TV\'s own settings can\'t choose a screensaver. OK opens Power Setup, which can once USB debugging is on</string>
-    <string name="ambient_ok_opens_power_setup">OK opens Power Setup, which can make Lounge\'s the screensaver</string>
+    <string name="ambient_ok_puts_back">Press OK to restore the previous screensaver</string>
+    <string name="ambient_power_puts_back">Power Setup can restore the previous screensaver</string>
+    <string name="ambient_ok_makes_lounge">Press OK to use Lounge\'s screensaver</string>
+    <string name="ambient_ok_opens_tv_settings">Press OK to open the TV\'s screensaver settings. Choose Lounge, then press Back</string>
+    <string name="ambient_tv_did_not_take">The TV\'s settings didn\'t switch to Lounge\'s screensaver. Press OK to open Power Setup, which can do it once USB debugging is on</string>
+    <string name="ambient_tv_cannot_choose">This TV\'s settings can\'t change the screensaver. Press OK to open Power Setup, which can do it once USB debugging is on</string>
+    <string name="ambient_ok_opens_power_setup">Press OK to open Power Setup, which can switch to Lounge\'s screensaver</string>
     <!-- System and Screensaver are places in the TV's own settings. -->
-    <string name="ambient_not_taken">The TV didn\'t take the change. Try again, or in the TV\'s settings open System, then Screensaver.</string>
+    <string name="ambient_not_taken">The TV didn\'t accept the change. Try again, or open the TV\'s settings and go to System, then Screensaver.</string>
 
     <!-- The row that chooses what the screensaver shows. Pictures and Mix are two of its values; the rest are scenes by name. -->
     <string name="ambient_style_title">Style</string>
     <string name="ambient_style_pictures">Pictures</string>
     <string name="ambient_style_pictures_about">Artwork from your home screen</string>
     <string name="ambient_style_mix">Mix</string>
-    <string name="ambient_style_mix_about">Every scene in shuffled order, a few minutes each</string>
+    <string name="ambient_style_mix_about">All scenes in random order, a few minutes each</string>
     <!-- %1$s is the name of a scene, such as Aurora. Pictures is the style of that name. -->
-    <string name="ambient_style_too_heavy">%1$s is too heavy for this TV, so Pictures shows instead</string>
-    <string name="ambient_style_not_drawn">%1$s could not be drawn on this TV, so Pictures shows instead</string>
+    <string name="ambient_style_too_heavy">%1$s is too demanding for this TV, so Pictures is shown instead</string>
+    <string name="ambient_style_not_drawn">%1$s couldn\'t be displayed on this TV, so Pictures is shown instead</string>
     <string name="ambient_preview_title">See it full screen</string>
-    <string name="ambient_preview_subtitle">Any key brings you back</string>
-    <string name="ambient_footnote_pictures">Pictures come from what is already on your home screen and abstract scenes are drawn on the TV; nothing is downloaded for this.</string>
-    <string name="ambient_footnote_when">The TV decides when the screensaver starts. To change when, in the TV\'s settings open System, then Screensaver.</string>
+    <string name="ambient_preview_subtitle">Press any button to come back</string>
+    <string name="ambient_footnote_pictures">Pictures come from your home screen, and abstract scenes are generated on the TV. Nothing is downloaded.</string>
+    <string name="ambient_footnote_when">The TV decides when the screensaver starts. To change this, open the TV\'s settings and go to System, then Screensaver.</string>
     <!-- A row on the Screensaver sheet: how long the TV waits before the screensaver starts. Its value is a number of minutes. -->
     <string name="ambient_after_title">Starts after</string>
-    <string name="ambient_after_subtitle">How long the TV is left alone before the screensaver shows</string>
+    <string name="ambient_after_subtitle">How long the TV is idle before the screensaver starts</string>
     <!-- Power Setup is a place in Lounge's settings. -->
-    <string name="ambient_after_needs_power">Changing this needs Power Setup. OK opens it.</string>
+    <string name="ambient_after_needs_power">Changing this needs Power Setup. Press OK to open it.</string>
     <plurals name="ambient_after_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>

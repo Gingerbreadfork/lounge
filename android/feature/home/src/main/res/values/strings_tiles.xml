@@ -18,7 +18,7 @@
     <string name="tiles_spoken_pinned_stage">pinned to the Stage</string>
     <!-- Said of an app pinned to the front of Your apps. -->
     <string name="tiles_spoken_pinned">pinned</string>
-    <string name="tiles_spoken_hidden">hidden from every row</string>
+    <string name="tiles_spoken_hidden">hidden from all rows</string>
     <!-- Said by a screen reader in place of an episode code such as S2 E4. %1$s is the season's number and %2$s the episode's. -->
     <string name="tiles_spoken_episode">Season %1$s, Episode %2$s</string>
 
