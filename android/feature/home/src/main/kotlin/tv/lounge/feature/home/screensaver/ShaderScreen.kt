@@ -90,8 +90,8 @@ private fun SaverSurface(style: ShaderStyle, lights: State<Float>, slow: Boolean
     val colors = LoungeTheme.colors
     val panel = remember { PanelSize.of(context) }
     // Each renderer has a finish of its own: one is still drawing as the next starts.
-    val finish = remember(style, colors) { SaverFinish() }
-    val renderer = remember(finish, slow, preview) {
+    val finish = remember(style, colors, slow, preview) { SaverFinish() }
+    val renderer = remember(finish) {
         SceneRenderer(
             context,
             style,

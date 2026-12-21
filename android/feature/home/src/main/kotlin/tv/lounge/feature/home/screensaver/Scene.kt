@@ -58,6 +58,10 @@ private const val STALLED_FRAMES = 6
 private const val MAX_FAILS = 6
 /** A try at a better rung is kept only if it holds within this share of the budget, so it is not kept on the edge. */
 private const val TRY_MARGIN = 0.85f
+/** How long a direct frame waits for the surface to take its rung's size before it is drawn at the surface's. */
+private const val UNSIZED_MS = 1_000L
+/** Why a scene whose frames cannot be timed gives way. It reads as too heavy, so the home tries it again later. */
+private const val UNTIMED = "its frames cannot be timed, so it is taken as too heavy for now"
 /** Bumped when the renderer changes what a frame costs, so remembered steps start over. */
 private const val RENDERER = 7
 /** The same for the live background, whose frames are drawn differently. */
@@ -421,6 +425,8 @@ internal class SceneRenderer(
     private val own = Handler(thread.looper)
     private val scope = CoroutineScope(SupervisorJob() + own.asCoroutineDispatcher())
     private val main = Handler(Looper.getMainLooper())
+    // Not held back behind a pending traversal, so a size asked for lands in that traversal.
+    private val mainAsync = Handler.createAsync(Looper.getMainLooper())
     private val memory = SceneMemory(context)
     @Volatile var paused: Boolean = false
     /** Held while a frame is drawn, so the surface is never used after it is destroyed. */
@@ -437,9 +443,17 @@ internal class SceneRenderer(
     private val waitNode = RenderNode("lounge-scene-wait")
     private var waitRenderer: HardwareRenderer? = null
     private var waitReader: ImageReader? = null
-    /** Direct frames in a row the GPU could not be waited on for. */
+    /** Direct frames in a row that could not be counted: not waited for, or drawn at another size than the rung's. */
     private var untimed = 0
     private var warnedUntimed = false
+    /** The surface's buffer size as last reported. */
+    @Volatile private var surfaceWidth = 0
+    @Volatile private var surfaceHeight = 0
+    /** When a direct frame first found the surface at another size than its rung's, or 0. */
+    private var unsizedSince = 0L
+    /** Whether the last direct frame was drawn at its rung's size. */
+    private var drewAtRung = false
+    private var warnedUnsized = false
     private var use = ""
     private var steps: SceneSteps? = null
     private var memoryKey = ""
@@ -472,6 +486,8 @@ internal class SceneRenderer(
 
     override fun surfaceChanged(h: SurfaceHolder, format: Int, width: Int, height: Int) {
         sizer = h
+        surfaceWidth = width
+        surfaceHeight = height
         scope.launch {
             if (viewWidth == 0) {
                 viewWidth = width
@@ -540,7 +556,7 @@ internal class SceneRenderer(
     /** Asks on the view's own thread, since setFixedSize asks for a layout. */
     private fun askSize(width: Int, height: Int) {
         val h = sizer
-        main.post { h?.setFixedSize(width, height) }
+        mainAsync.post { h?.setFixedSize(width, height) }
     }
 
     private fun start(ladder: SceneLadder) {
@@ -616,6 +632,7 @@ internal class SceneRenderer(
                 pausedAt = 0L
                 settleUntil = System.currentTimeMillis() + SETTLE_MS
                 n = 0
+                unsizedSince = 0L
             }
             val rung = s.rung
             // A frame starts on the first vsync an interval after the last, with half a vsync of
@@ -661,8 +678,34 @@ internal class SceneRenderer(
             drawing.unlock()
         }
         if (!posted) return Drawn.No
+        if (!direct) return Drawn.Timed
         // Outside the lock, so a surface going never waits on the GPU; the wait uses nothing of it.
-        return if (!direct || awaitGpu()) Drawn.Timed else Drawn.Untimed
+        if (awaitGpu() && drewAtRung) {
+            untimed = 0
+            return Drawn.Timed
+        }
+        // Frames that cannot be counted could hide a scene too heavy for this TV.
+        if (++untimed >= WINDOW) giveUp(UNTIMED)
+        return Drawn.Untimed
+    }
+
+    /**
+     * Whether a direct frame should be skipped while the surface has yet to take the rung's size,
+     * so the scene is not drawn at more pixels than the rung asks for. It waits [UNSIZED_MS] at most.
+     */
+    private fun awaitingSize(rung: SceneRung): Boolean {
+        if (surfaceWidth == rung.outWidth && surfaceHeight == rung.outHeight) {
+            unsizedSince = 0L
+            return false
+        }
+        val now = android.os.SystemClock.uptimeMillis()
+        if (unsizedSince == 0L) unsizedSince = now
+        if (now - unsizedSince < UNSIZED_MS) return true
+        if (!warnedUnsized) {
+            warnedUnsized = true
+            Log.w(TAG, "scene: $use ${style.id} draws at ${surfaceWidth}x$surfaceHeight, its surface has not taken ${rung.outWidth}x${rung.outHeight}")
+        }
+        return false
     }
 
     /** Draws the scene at [sw] by [sh] into a buffer the GPU can sample, as a shader scaled by [up]. */
@@ -734,13 +777,12 @@ internal class SceneRenderer(
             val image = reader.acquireLatestImage()
             if (image != null) {
                 image.close()
-                untimed = 0
                 return true
             }
         } catch (e: Exception) {
             releaseWait()
             Log.w(TAG, "scene: cannot wait for the GPU: $e")
-            giveUp("its frames cannot be timed: $e")
+            giveUp(UNTIMED)
             return false
         }
         releaseWait()
@@ -748,8 +790,6 @@ internal class SceneRenderer(
             warnedUntimed = true
             Log.w(TAG, "scene: $use ${style.id} drew a frame that could not be timed")
         }
-        // Untimed frames could hide a scene too heavy for this TV.
-        if (++untimed >= WINDOW) giveUp("its frames cannot be timed")
         return false
     }
 
@@ -809,6 +849,8 @@ internal class SceneRenderer(
     private fun drawLocked(rung: SceneRung, time: Float): Boolean {
         val h = holder ?: return false
         val p = program ?: return false
+        // Checked before locking, since a locked canvas is always posted.
+        if (direct && awaitingSize(rung)) return false
         val canvas: Canvas = try {
             h.lockHardwareCanvas()
         } catch (e: Exception) {
@@ -819,7 +861,8 @@ internal class SceneRenderer(
         try {
             val w = canvas.width
             val hgt = canvas.height
-            // The canvas is the rung's own size once the surface is resized, the window's until then.
+            drewAtRung = w == rung.outWidth && hgt == rung.outHeight
+            // The canvas is the rung's own size once the surface has taken it, the window's before.
             if (finish.prepare(w.toFloat(), hgt.toFloat(), w.toFloat() / viewWidth)) {
                 val scene = if (direct) directScene(p, w, hgt, time) else renderScene(p, rung.sceneWidth, rung.sceneHeight, time, w.toFloat() / rung.sceneWidth)
                 if (scene != null) {
