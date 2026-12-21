@@ -243,6 +243,8 @@
     <string name="sheets_sounds_subtitle">I piccoli clic mentre ti sposti e apri</string>
     <string name="sheets_sounds_sheet_subtitle">Quanto sono forti e quali si sentono</string>
     <string name="sheets_sounds_while_off">I suoni non sono attivi, quindi spostandoti, aprendo e tornando indietro non si sente nulla.</string>
+    <string name="sheets_sounds_same_as_tv">Come la TV</string>
+    <string name="sheets_sounds_while_tv_off">I suoni di sistema sono disattivati nelle impostazioni della TV, quindi spostandoti, aprendo e tornando indietro non si sente nulla. Attivali lì oppure imposta Suoni su Sì.</string>
     <string name="sheets_sounds_volume_title">Volume</string>
     <string name="sheets_sounds_volume_about">Quanto sono forti i suoni. Conta anche il volume della TV.</string>
     <string name="sheets_sounds_volume_quiet">Basso</string>

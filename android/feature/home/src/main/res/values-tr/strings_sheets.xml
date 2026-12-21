@@ -238,6 +238,8 @@
     <string name="sheets_sounds_subtitle">Gezinirken ve bir şey açarken çıkan yumuşak tık sesleri</string>
     <string name="sheets_sounds_sheet_subtitle">Ne kadar yüksek oldukları ve hangilerinin duyulacağı</string>
     <string name="sheets_sounds_while_off">Sesler kapalı, bu yüzden gezinirken, bir şey açarken ve geri dönerken ses çıkmaz.</string>
+    <string name="sheets_sounds_same_as_tv">TV ayarına uy</string>
+    <string name="sheets_sounds_while_tv_off">Sistem sesleri TV ayarlarında kapalı, bu yüzden gezinirken, bir şey açarken ve geri dönerken ses çıkmaz. Oradan açın veya Sesler ayarını Açık yapın.</string>
     <string name="sheets_sounds_volume_title">Ses düzeyi</string>
     <string name="sheets_sounds_volume_about">Seslerin ne kadar yüksek olduğu. TV\'nin kendi ses düzeyi de geçerlidir.</string>
     <string name="sheets_sounds_volume_quiet">Düşük</string>

@@ -308,6 +308,10 @@
     <string name="sheets_sounds_sheet_subtitle">How loud they are, and which ones play</string>
     <!-- On the Sounds sheet and the phone while Sounds is off. Moving, opening and going back are the three sounds the sheet has a switch for. -->
     <string name="sheets_sounds_while_off">Sounds is off, so moving, opening and going back make no sound.</string>
+    <!-- A value of Sounds beside On and Off: Lounge's sounds play only while the TV's own system sounds are on. Short, it sits at the right of a row. -->
+    <string name="sheets_sounds_same_as_tv">Same as the TV</string>
+    <!-- Under Sounds while it is set to the same as the TV and the TV's own system sounds are off. "System sounds" is the switch in the TV's own settings; use the name the TV gives it in your language. "Sounds" and "On" are this setting and its value. -->
+    <string name="sheets_sounds_while_tv_off">System sounds are off in the TV\'s settings, so moving, opening and going back make no sound. Turn them on there, or set Sounds to On.</string>
     <!-- How loud Lounge's own sounds are. The TV's own volume is a separate setting that still applies. -->
     <string name="sheets_sounds_volume_title">Volume</string>
     <string name="sheets_sounds_volume_about">How loud the sounds are. The TV\'s own volume still applies.</string>

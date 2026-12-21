@@ -216,12 +216,12 @@ class SettingsPagesTest {
     }
 
     private class SoundsChanged {
-        val sounds = mutableListOf<Boolean>()
+        val sounds = mutableListOf<Boolean?>()
         val volumes = mutableListOf<Prefs.SoundVolume>()
         val switches = mutableListOf<Pair<Prefs.Sound, Boolean>>()
     }
 
-    private fun showSounds(ui: Prefs.UiPrefs, changed: SoundsChanged = SoundsChanged()) {
+    private fun showSounds(ui: Prefs.UiPrefs, changed: SoundsChanged = SoundsChanged(), tvSounds: Boolean = true) {
         val first = FocusRequester()
         rule.setContent {
             LoungeTheme {
@@ -232,6 +232,7 @@ class SettingsPagesTest {
                         onSetVolume = { changed.volumes += it },
                         onSetSound = { sound, on -> changed.switches += sound to on },
                         firstFocus = first,
+                        tvSounds = tvSounds,
                     )
                 }
             }
@@ -270,9 +271,27 @@ class SettingsPagesTest {
     }
 
     @Test
+    fun soundsStepsThroughOnOffAndTheSameAsTheTvAndSaysWhyNothingPlays() {
+        val changed = SoundsChanged()
+        showSounds(Prefs.UiPrefs(sounds = null), changed, tvSounds = false)
+        shows("Same as the TV", "System sounds are off in the TV's settings, so moving, opening and going back make no sound. Turn them on there, or set Sounds to On.")
+        rule.onNode(hasText("Sounds is off, so moving, opening and going back make no sound.")).assertDoesNotExist()
+        press("Sounds")
+        assertEquals(listOf<Boolean?>(true), changed.sounds)
+        assertEquals(listOf(null, true, false), listOf<Boolean?>(false, null, true).map { it.stepTri(1) })
+    }
+
+    @Test
+    fun theSameAsTheTvSaysNothingWhileTheTvsSoundsAreOn() {
+        showSounds(Prefs.UiPrefs(sounds = null), tvSounds = true)
+        shows("Same as the TV")
+        rule.onNode(hasText("make no sound", substring = true)).assertDoesNotExist()
+    }
+
+    @Test
     fun aChangeOnTheSoundsSheetIsHeardAsItWillSound() {
         val untouched = Prefs.UiPrefs()
-        fun heard(after: Prefs.UiPrefs, before: Prefs.UiPrefs = untouched) = soundForChange(before, after)?.let { (sound, choice) -> sound to choice.gain }
+        fun heard(after: Prefs.UiPrefs, before: Prefs.UiPrefs = untouched, tvSounds: Boolean = true) = soundForChange(before, after, tvSounds)?.let { (sound, choice) -> sound to choice.gain }
         // A new volume plays the opening sound at the new level, or another still on.
         assertEquals(UiSound.Open to Prefs.SoundVolume.Quiet.gain, heard(untouched.copy(soundsVolume = Prefs.SoundVolume.Quiet)))
         val noOpening = untouched.copy(soundsOff = setOf(Prefs.Sound.Opening))
@@ -286,6 +305,12 @@ class SettingsPagesTest {
         assertNull(heard(off))
         assertNull(heard(off.copy(soundsVolume = Prefs.SoundVolume.Quiet), off))
         assertNull(heard(off, off.copy(soundsOff = setOf(Prefs.Sound.Opening))))
+        // The same as the TV plays as the TV's own system sounds do.
+        val same = untouched.copy(sounds = null)
+        assertEquals(UiSound.Open to 1f, heard(same, off, tvSounds = true))
+        assertNull(heard(same, off, tvSounds = false))
+        assertNull(heard(same.copy(soundsVolume = Prefs.SoundVolume.Quiet), same, tvSounds = false))
+        assertEquals(UiSound.Open to 1f, heard(untouched, same, tvSounds = false))
         // With every sound switched off a new volume has nothing to play.
         val none = untouched.copy(soundsOff = Prefs.Sound.entries.toSet())
         assertNull(heard(none.copy(soundsVolume = Prefs.SoundVolume.Quiet), none))

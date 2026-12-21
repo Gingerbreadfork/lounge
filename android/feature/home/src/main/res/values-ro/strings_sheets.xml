@@ -243,6 +243,8 @@
     <string name="sheets_sounds_subtitle">Clicurile discrete când navigați și deschideți</string>
     <string name="sheets_sounds_sheet_subtitle">Cât de tare sunt și care se aud</string>
     <string name="sheets_sounds_while_off">Sunetele sunt dezactivate, deci nu se aude nimic la navigare, deschidere și revenire.</string>
+    <string name="sheets_sounds_same_as_tv">Ca televizorul</string>
+    <string name="sheets_sounds_while_tv_off">Sunetele de sistem sunt dezactivate în setările televizorului, deci nu se aude nimic la navigare, deschidere și revenire. Activați-le acolo sau setați Sunete la Activat.</string>
     <string name="sheets_sounds_volume_title">Volum</string>
     <string name="sheets_sounds_volume_about">Cât de tare sunt sunetele. Volumul televizorului se aplică în continuare.</string>
     <string name="sheets_sounds_volume_quiet">Redus</string>

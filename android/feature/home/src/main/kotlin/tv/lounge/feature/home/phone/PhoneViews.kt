@@ -20,6 +20,8 @@ import tv.lounge.feature.home.hasNotificationAccess
 import tv.lounge.feature.home.kids.clock
 import tv.lounge.feature.home.movingLightPossible
 import tv.lounge.feature.home.visualsFor
+import tv.lounge.design.tvSoundEffectsOn
+import tv.lounge.feature.home.settings.soundsSilentLine
 import tv.lounge.feature.home.settings.word
 import tv.lounge.feature.home.settings.words
 import tv.lounge.feature.home.notifications.shownNotifications
@@ -55,6 +57,8 @@ class PhoneSettings(
     /** Whether the TV can draw the moving light, and so the switch that keeps it in Lite mode. */
     private val movingLight: () -> Boolean = ::movingLightPossible,
     private val tier: () -> DeviceTier = { DeviceTierDetector.detect(context) },
+    /** Whether the TV's own system sounds are on, which Sounds follows when set to the same as the TV. */
+    private val tvSounds: () -> Boolean = { tvSoundEffectsOn(context) },
 ) {
     constructor(context: Context, prefs: Prefs, core: CoreClient, hasTvControls: () -> Boolean) :
         this(context, prefs, { core.appsOnly() }, { core.command(LayoutCommand.SetAppsOnly(it)) }, { ShaderStyles.all(context, core) }, hasTvControls = hasTvControls)
@@ -116,15 +120,15 @@ class PhoneSettings(
                 choice(Prefs.KEY_HOLD_TIME, R.string.sheets_hold_time_title, R.string.sheets_hold_time_subtitle, holds),
                 switch(Prefs.KEY_HOLD_HINTS, R.string.sheets_hold_hint_title, R.string.sheets_hold_hint_subtitle),
             )),
-            // The Sounds sheet's rows under its title, and while Sounds is off a line saying the rest wait for it.
+            // The Sounds sheet's rows under its title, and while nothing plays a line saying why.
             PhoneGroup(
                 text(R.string.sheets_sounds_title),
                 listOf(
-                    switch(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle),
+                    choice(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle, following(R.string.sheets_sounds_same_as_tv)),
                     choice(Prefs.KEY_SOUNDS_VOLUME, R.string.sheets_sounds_volume_title, R.string.sheets_sounds_volume_about, volumes),
                 ) +
                     Prefs.Sound.entries.map { sound -> sound.words().let { (title, about) -> switch(sound.key, title, about) } },
-                note = if (ui.sounds) null else text(R.string.sheets_sounds_while_off),
+                note = soundsSilentLine(ui.sounds, ui.sounds != null || tvSounds())?.let(::text),
             ),
         )
     }

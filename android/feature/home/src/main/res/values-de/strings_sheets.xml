@@ -233,6 +233,8 @@
     <string name="sheets_sounds_subtitle">Die leisen Klicks beim Bewegen und Öffnen</string>
     <string name="sheets_sounds_sheet_subtitle">Wie laut sie sind und welche zu hören sind</string>
     <string name="sheets_sounds_while_off">Töne sind aus, also ist beim Bewegen, Öffnen und Zurückgehen nichts zu hören.</string>
+    <string name="sheets_sounds_same_as_tv">Wie der Fernseher</string>
+    <string name="sheets_sounds_while_tv_off">Die Systemtöne sind in den Einstellungen des Fernsehers aus, also ist beim Bewegen, Öffnen und Zurückgehen nichts zu hören. Schalte sie dort ein oder stelle Töne auf An.</string>
     <string name="sheets_sounds_volume_title">Lautstärke</string>
     <string name="sheets_sounds_volume_about">Wie laut die Töne sind. Die Lautstärke des Fernsehers gilt weiterhin.</string>
     <string name="sheets_sounds_volume_quiet">Leise</string>

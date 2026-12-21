@@ -253,6 +253,8 @@
     <string name="sheets_sounds_subtitle">Jemná cvaknutí při pohybu a otevírání</string>
     <string name="sheets_sounds_sheet_subtitle">Jak jsou hlasité a které zaznívají</string>
     <string name="sheets_sounds_while_off">Zvuky jsou vypnuté, takže při pohybu, otevírání a návratu nic nezazní.</string>
+    <string name="sheets_sounds_same_as_tv">Podle televize</string>
+    <string name="sheets_sounds_while_tv_off">Systémové zvuky jsou v nastavení televize vypnuté, takže při pohybu, otevírání a návratu nic nezazní. Zapněte je tam, nebo nastavte Zvuky na Zapnuto.</string>
     <string name="sheets_sounds_volume_title">Hlasitost</string>
     <string name="sheets_sounds_volume_about">Jak jsou zvuky hlasité. Hlasitost televize platí i nadále.</string>
     <string name="sheets_sounds_volume_quiet">Nízká</string>

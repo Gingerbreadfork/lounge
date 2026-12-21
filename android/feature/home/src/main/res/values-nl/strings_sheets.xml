@@ -233,6 +233,8 @@
     <string name="sheets_sounds_subtitle">De zachte klikjes bij het bewegen en openen</string>
     <string name="sheets_sounds_sheet_subtitle">Hoe hard ze klinken en welke je hoort</string>
     <string name="sheets_sounds_while_off">Geluiden staan uit, dus bij bewegen, openen en teruggaan hoor je niets.</string>
+    <string name="sheets_sounds_same_as_tv">Zoals de tv</string>
+    <string name="sheets_sounds_while_tv_off">Systeemgeluiden staan uit in de instellingen van de tv, dus bij bewegen, openen en teruggaan hoor je niets. Zet ze daar aan, of zet Geluiden op Aan.</string>
     <string name="sheets_sounds_volume_title">Volume</string>
     <string name="sheets_sounds_volume_about">Hoe hard de geluiden klinken. Het volume van de tv telt ook mee.</string>
     <string name="sheets_sounds_volume_quiet">Zacht</string>

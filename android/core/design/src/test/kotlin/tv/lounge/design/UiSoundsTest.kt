@@ -39,10 +39,21 @@ class UiSoundsTest {
 
     @Test
     fun aNewVolumeIsHeardThroughOpeningOrAnotherSoundStillOn() {
-        assertEquals(UiSound.Open, SoundChoice().sample)
-        assertEquals(UiSound.Tick, SoundChoice(off = setOf(UiSound.Open)).sample)
-        assertEquals(UiSound.Close, SoundChoice(off = setOf(UiSound.Open, UiSound.Tick)).sample)
-        assertNull(SoundChoice(off = UiSound.entries.toSet()).sample)
-        assertNull(SoundChoice(on = false).sample)
+        assertEquals(UiSound.Open, SoundChoice().sample(true))
+        assertEquals(UiSound.Tick, SoundChoice(off = setOf(UiSound.Open)).sample(true))
+        assertEquals(UiSound.Close, SoundChoice(off = setOf(UiSound.Open, UiSound.Tick)).sample(true))
+        assertNull(SoundChoice(off = UiSound.entries.toSet()).sample(true))
+        assertNull(SoundChoice(on = false).sample(true))
+    }
+
+    @Test
+    fun theSameAsTheTvPlaysOnlyWhileTheTvsOwnSoundsAreOn() {
+        val same = SoundChoice(on = null, gain = 0.4f)
+        assertEquals(0.9f * 0.4f, soundVolume(UiSound.Open, false, same, tvSounds = true), 1e-6f)
+        assertEquals(0f, soundVolume(UiSound.Open, false, same, tvSounds = false))
+        assertNull(same.sample(false))
+        // On and Off are the person's own and the TV's sounds change neither.
+        assertEquals(0.9f, soundVolume(UiSound.Close, false, SoundChoice(on = true), tvSounds = false))
+        assertEquals(0f, soundVolume(UiSound.Close, false, SoundChoice(on = false), tvSounds = true))
     }
 }

@@ -238,6 +238,8 @@
     <string name="sheets_sounds_subtitle">A halk kattanások mozgáskor és megnyitáskor</string>
     <string name="sheets_sounds_sheet_subtitle">Milyen hangosak, és melyek szólnak</string>
     <string name="sheets_sounds_while_off">A hangok ki vannak kapcsolva, így mozgáskor, megnyitáskor és visszalépéskor nem szól semmi.</string>
+    <string name="sheets_sounds_same_as_tv">A tévé szerint</string>
+    <string name="sheets_sounds_while_tv_off">A rendszerhangok ki vannak kapcsolva a tévé beállításaiban, így mozgáskor, megnyitáskor és visszalépéskor nem szól semmi. Kapcsold be őket ott, vagy állítsd a Hangok beállítást Be értékre.</string>
     <string name="sheets_sounds_volume_title">Hangerő</string>
     <string name="sheets_sounds_volume_about">Milyen hangosak a hangok. A tévé saját hangereje továbbra is számít.</string>
     <string name="sheets_sounds_volume_quiet">Halk</string>

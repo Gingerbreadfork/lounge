@@ -1,5 +1,7 @@
 package tv.lounge.platform
 
+import androidx.datastore.preferences.core.edit
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -81,10 +83,33 @@ class PrefsBackupTest {
         assertEquals(backup, platform.preferences())
 
         // Following the TV again is a value like any other.
-        platform.restorePreferences(mapOf("lite_mode" to "auto", "reduced_motion" to "auto"))
+        platform.restorePreferences(mapOf("lite_mode" to "auto", "reduced_motion" to "auto", "sounds" to "auto"))
         assertNull(prefs.all.first().liteMode)
         assertNull(prefs.all.first().reducedMotion)
+        assertNull(prefs.all.first().sounds)
+        assertEquals("auto", platform.preferences()["sounds"])
+        // A backup from before the sounds could follow the TV still turns them on or off.
+        platform.restorePreferences(mapOf("sounds" to "true"))
+        assertEquals(true, prefs.all.first().sounds)
+        prefs.setSounds(null)
+        prefs.setSounds(false)
+        assertEquals("false", platform.preferences()["sounds"])
         assertEquals("Opera", platform.preferences()["theme"])
+    }
+
+    @Test
+    fun a_file_from_a_lounge_before_same_as_the_tv_reads_as_it_did() = runBlocking {
+        // Written as the released versions write it: the sounds' switch alone, as a boolean.
+        val file = java.io.File(RuntimeEnvironment.getApplication().cacheDir, "released.preferences_pb").apply { delete() }
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO + kotlinx.coroutines.SupervisorJob())
+        val released = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(scope = scope) { file }
+        released.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("sounds")] = false }
+        val read = released.data.first()
+        assertEquals(false, Prefs.soundsIn(read))
+        released.edit { it[androidx.datastore.preferences.core.booleanPreferencesKey("sounds")] = true }
+        assertEquals(true, Prefs.soundsIn(released.data.first()))
+        assertEquals(true, Prefs.soundsIn(androidx.datastore.preferences.core.emptyPreferences()))
+        scope.cancel()
     }
 
     @Test

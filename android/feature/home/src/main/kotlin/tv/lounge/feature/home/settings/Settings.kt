@@ -94,7 +94,8 @@ enum class SettingsSection { Home, Look, Remote, Access, ThisTv, Lounge }
 fun QuickSettingsSheet(
     prefs: Prefs,
     theme: Prefs.Theme,
-    sounds: Boolean,
+    /** On, off, or null for the same as the TV. */
+    sounds: Boolean?,
     lite: Boolean?,
     reducedMotion: Boolean?,
     showMobileApps: Boolean,
@@ -593,11 +594,13 @@ private fun RemotePage(
     focusFor: (Overlay?) -> FocusRequester?,
     save: (suspend Prefs.() -> Unit) -> Unit,
     ui: Prefs.UiPrefs,
-    sounds: Boolean,
+    /** On, off, or null for the same as the TV. */
+    sounds: Boolean?,
     onSounds: () -> Unit,
     say: (String) -> Unit,
 ) {
     val colors = LoungeTheme.colors
+    val tvSounds = tvSoundsOn()
     val resources = LocalResources.current
     val on = stringResource(DesignR.string.common_on)
     val off = stringResource(DesignR.string.common_off)
@@ -694,8 +697,8 @@ private fun RemotePage(
         title = stringResource(R.string.sheets_sounds_title),
         subtitle = stringResource(R.string.sheets_sounds_subtitle),
         subtitleLines = WHOLE,
-        value = if (sounds) on else off,
-        accent = if (sounds) colors.signal else colors.dust,
+        value = stringResource(soundsWord(sounds)),
+        accent = if (sounds ?: tvSounds) colors.signal else colors.dust,
         onClick = onSounds,
         focusRequester = focusFor(Overlay.Sounds),
     )

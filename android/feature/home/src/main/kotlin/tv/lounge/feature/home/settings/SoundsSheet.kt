@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.tv.material3.Text
 import tv.lounge.design.Hairline
 import tv.lounge.design.LoungeTheme
@@ -44,16 +46,17 @@ internal fun Prefs.UiPrefs.soundChoice(): SoundChoice =
 
 /**
  * The sound that lets a change from [before] to [after] be heard, and the setting to play it under:
- * a new volume or Sounds turned on plays the sample, a sound switched on plays itself. Null when
- * nothing should play, as for a sound switched off or anything while Sounds is off.
+ * a new volume or the sounds starting to play plays the sample, a sound switched on plays itself.
+ * Null when nothing should play, as for a sound switched off or anything while the sounds are off,
+ * which under the same as the TV [tvSounds] decides.
  */
-internal fun soundForChange(before: Prefs.UiPrefs, after: Prefs.UiPrefs): Pair<UiSound, SoundChoice>? {
+internal fun soundForChange(before: Prefs.UiPrefs, after: Prefs.UiPrefs, tvSounds: Boolean): Pair<UiSound, SoundChoice>? {
     val choice = after.soundChoice()
     val switchedOn = Prefs.Sound.entries.firstOrNull { it in before.soundsOff && it !in after.soundsOff }
     val sound = when {
-        !choice.on -> null
+        !choice.playing(tvSounds) -> null
         switchedOn != null -> switchedOn.uiSound
-        !before.sounds || before.soundsVolume != after.soundsVolume -> choice.sample
+        !before.soundChoice().playing(tvSounds) || before.soundsVolume != after.soundsVolume -> choice.sample(tvSounds)
         else -> null
     }
     return sound?.takeIf { it !in choice.off }?.let { it to choice }
@@ -64,6 +67,28 @@ internal fun soundForChange(before: Prefs.UiPrefs, after: Prefs.UiPrefs): Pair<U
 internal fun FollowSoundChoice(sounds: UiSounds?, ui: Prefs.UiPrefs) {
     val choice = remember(ui.sounds, ui.soundsVolume, ui.soundsOff) { ui.soundChoice() }
     LaunchedEffect(choice, sounds) { sounds?.choice = choice }
+}
+
+private val alwaysOn = MutableStateFlow(true)
+
+/** Whether the TV's own system sounds are on, followed as they change, or true where Lounge has no sounds to follow them. */
+@Composable
+internal fun tvSoundsOn(): Boolean = (LoungeTheme.sounds?.tvSounds ?: alwaysOn).collectAsStateWithLifecycle().value
+
+/** Sounds' value: On, Off or the same as the TV. */
+@StringRes
+internal fun soundsWord(sounds: Boolean?): Int = when (sounds) {
+    null -> R.string.sheets_sounds_same_as_tv
+    true -> DesignR.string.common_on
+    false -> DesignR.string.common_off
+}
+
+/** The line under Sounds when nothing plays, saying why, or null while the sounds play. */
+@StringRes
+internal fun soundsSilentLine(sounds: Boolean?, tvSounds: Boolean): Int? = when {
+    sounds == false -> R.string.sheets_sounds_while_off
+    sounds == null && !tvSounds -> R.string.sheets_sounds_while_tv_off
+    else -> null
 }
 
 /** Each sound's title and the line saying when it plays. */
@@ -82,16 +107,17 @@ internal fun Prefs.SoundVolume.word(): Int = when (this) {
 
 /**
  * The Sounds sheet: Sounds itself, how loud they are, then a switch for each. A volume or a sound
- * turned on is played at once so it is heard. While Sounds is off the rest can still be set, and
- * the sheet says they wait for it.
+ * turned on is played at once so it is heard. While nothing plays, because Sounds is off or the
+ * TV's own system sounds are, the rest can still be set and the sheet says why.
  */
 @Composable
 fun SoundsSheet(
     ui: Prefs.UiPrefs,
-    onSetSounds: (Boolean) -> Unit,
+    onSetSounds: (Boolean?) -> Unit,
     onSetVolume: (Prefs.SoundVolume) -> Unit,
     onSetSound: (Prefs.Sound, Boolean) -> Unit,
     firstFocus: FocusRequester,
+    tvSounds: Boolean = true,
 ) {
     val colors = LoungeTheme.colors
     val sounds = LoungeTheme.sounds
@@ -99,28 +125,29 @@ fun SoundsSheet(
     val off = stringResource(DesignR.string.common_off)
     // Played with the new setting before it is saved, so the person hears what they picked.
     fun hearChange(next: Prefs.UiPrefs) {
-        soundForChange(ui, next)?.let { (sound, choice) -> sounds?.hear(sound, choice) }
+        soundForChange(ui, next, tvSounds)?.let { (sound, choice) -> sounds?.hear(sound, choice) }
     }
     SheetHeading(stringResource(R.string.sheets_sounds_title), stringResource(R.string.sheets_sounds_sheet_subtitle))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val flipSounds = {
-            hearChange(ui.copy(sounds = !ui.sounds))
-            onSetSounds(!ui.sounds)
+        val stepSounds = { by: Int ->
+            val next = ui.sounds.stepTri(by)
+            hearChange(ui.copy(sounds = next))
+            onSetSounds(next)
         }
         SheetRow(
             icon = null,
             title = stringResource(R.string.sheets_sounds_title),
             subtitle = stringResource(R.string.sheets_sounds_subtitle),
             subtitleLines = WHOLE,
-            value = if (ui.sounds) on else off,
-            accent = if (ui.sounds) colors.signal else colors.dust,
-            onClick = flipSounds,
-            onCycle = { flipSounds() },
+            value = stringResource(soundsWord(ui.sounds)),
+            accent = if (ui.sounds ?: tvSounds) colors.signal else colors.dust,
+            onClick = { stepSounds(1) },
+            onCycle = stepSounds,
             focusRequester = firstFocus,
         )
-        if (!ui.sounds) {
+        soundsSilentLine(ui.sounds, tvSounds)?.let { line ->
             Text(
-                stringResource(R.string.sheets_sounds_while_off),
+                stringResource(line),
                 style = LoungeTheme.typography.caption,
                 color = colors.dust,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 6.dp),

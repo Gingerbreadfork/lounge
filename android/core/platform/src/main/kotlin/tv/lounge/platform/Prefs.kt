@@ -110,7 +110,8 @@ class Prefs(private val context: Context) {
     /** Every UI preference at once, so the screen recomposes once per change rather than once per key. */
     data class UiPrefs(
         val theme: Theme = Theme.Dusk,
-        val sounds: Boolean = true,
+        /** Whether Lounge's sounds play, or null for the same as the TV's own system sounds. */
+        val sounds: Boolean? = true,
         val soundsVolume: SoundVolume = SoundVolume.Full,
         /** The sounds the person switched off. */
         val soundsOff: Set<Sound> = emptySet(),
@@ -187,7 +188,7 @@ class Prefs(private val context: Context) {
     private fun uiPrefs(p: Preferences, tv: Preferences): UiPrefs =
         UiPrefs(
             theme = runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk),
-            sounds = p[SOUNDS] ?: true,
+            sounds = soundsIn(p),
             soundsVolume = named(p[SOUNDS_VOLUME], SoundVolume.Full),
             soundsOff = Sound.entries.filterTo(HashSet()) { p[it.pref] == false },
             liteMode = p[LITE_MODE],
@@ -229,7 +230,7 @@ class Prefs(private val context: Context) {
     val theme: Flow<Theme> = data.map { p ->
         runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk)
     }
-    val sounds: Flow<Boolean> = data.map { it[SOUNDS] ?: true }
+    val sounds: Flow<Boolean?> = data.map { soundsIn(it) }
     val liteMode: Flow<Boolean?> = data.map { it[LITE_MODE] }
     val onboardingDone: Flow<Boolean> = data.map { it[ONBOARDING_DONE] ?: false }
     val reducedMotionOverride: Flow<Boolean?> = data.map { it[REDUCED_MOTION] }
@@ -613,7 +614,17 @@ class Prefs(private val context: Context) {
     suspend fun setTheme(theme: Theme) { context.dataStore.edit { it[THEME] = theme.name } }
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
     suspend fun setLanguage(tag: String?) { context.dataStore.edit { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
-    suspend fun setSounds(on: Boolean) { context.dataStore.edit { it[SOUNDS] = on } }
+    /** Turns the sounds on or off, or with null has them follow the TV's own system sounds. */
+    suspend fun setSounds(on: Boolean?) {
+        context.dataStore.edit {
+            if (on == null) {
+                it[SOUNDS_FOLLOW_TV] = true
+            } else {
+                it.remove(SOUNDS_FOLLOW_TV)
+                it[SOUNDS] = on
+            }
+        }
+    }
     suspend fun setSoundsVolume(volume: SoundVolume) { context.dataStore.edit { it[SOUNDS_VOLUME] = volume.name } }
     suspend fun setSound(sound: Sound, on: Boolean) { context.dataStore.edit { it[sound.pref] = on } }
     /** Sets Lite mode, null for Automatic. Setting it either way answers the offer of Lite mode, noted at once. */
@@ -635,7 +646,7 @@ class Prefs(private val context: Context) {
         val p = data.first()
         return mapOf(
             THEME.name to runCatching { Theme.valueOf(p[THEME] ?: Theme.Dusk.name) }.getOrDefault(Theme.Dusk).name,
-            SOUNDS.name to (p[SOUNDS] ?: true).toString(),
+            SOUNDS.name to (soundsIn(p)?.toString() ?: AUTOMATIC),
             SOUNDS_VOLUME.name to named(p[SOUNDS_VOLUME], SoundVolume.Full).name,
             LITE_MODE.name to (p[LITE_MODE]?.toString() ?: AUTOMATIC),
             REDUCED_MOTION.name to (p[REDUCED_MOTION]?.toString() ?: AUTOMATIC),
@@ -665,7 +676,16 @@ class Prefs(private val context: Context) {
     suspend fun restore(values: Map<String, String>) {
         context.dataStore.edit { p ->
             values[THEME.name]?.takeIf { name -> Theme.entries.any { it.name == name } }?.let { p[THEME] = it }
-            values[SOUNDS.name]?.toBooleanStrictOrNull()?.let { p[SOUNDS] = it }
+            values[SOUNDS.name]?.let { value ->
+                if (value == AUTOMATIC) {
+                    p[SOUNDS_FOLLOW_TV] = true
+                } else {
+                    value.toBooleanStrictOrNull()?.let {
+                        p.remove(SOUNDS_FOLLOW_TV)
+                        p[SOUNDS] = it
+                    }
+                }
+            }
             values[SOUNDS_VOLUME.name]?.takeIf { name -> SoundVolume.entries.any { it.name == name } }?.let { p[SOUNDS_VOLUME] = it }
             for (sound in Sound.entries) values[sound.key]?.toBooleanStrictOrNull()?.let { p[sound.pref] = it }
             values[SHOW_MOBILE_APPS.name]?.toBooleanStrictOrNull()?.let { p[SHOW_MOBILE_APPS] = it }
@@ -721,7 +741,7 @@ class Prefs(private val context: Context) {
         const val SORT_AZ = "az"
         const val SORT_OPENED = "opened"
         const val SORT_INSTALLED = "installed"
-        /** How a backup writes a setting that follows the TV: Lite mode and reduced motion left to it. */
+        /** How a backup writes a setting that follows the TV: Lite mode, reduced motion and the sounds left to it. */
         const val AUTOMATIC = "auto"
         private const val PICTURES = "pictures"
         /** The longest id a background or screensaver style has. */
@@ -731,6 +751,8 @@ class Prefs(private val context: Context) {
         private val THEME = stringPreferencesKey(KEY_THEME)
         private val LANGUAGE = stringPreferencesKey("language")
         private val SOUNDS = booleanPreferencesKey(KEY_SOUNDS)
+        // Beside the sounds' own switch, which keeps the type the released versions read it with.
+        private val SOUNDS_FOLLOW_TV = booleanPreferencesKey("sounds_follow_tv")
         private val SOUNDS_VOLUME = stringPreferencesKey(KEY_SOUNDS_VOLUME)
         private val LITE_MODE = booleanPreferencesKey(KEY_LITE_MODE)
         private val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
@@ -785,6 +807,9 @@ class Prefs(private val context: Context) {
         private val NOTES_SEEN = stringPreferencesKey("notes_seen")
         private val KIDS_HELD = booleanPreferencesKey("kids_held")
         private val KIDS_HELD_APPS = stringSetPreferencesKey("kids_held_apps")
+
+        /** Whether the sounds are on or off in [p], or null where they follow the TV. */
+        internal fun soundsIn(p: Preferences): Boolean? = if (p[SOUNDS_FOLLOW_TV] == true) null else p[SOUNDS] ?: true
 
         /** The value of [E] saved under [name], or [fallback] for none and for one this version does not know. */
         private inline fun <reified E : Enum<E>> named(name: String?, fallback: E): E = enumValues<E>().firstOrNull { it.name == name } ?: fallback

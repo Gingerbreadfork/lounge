@@ -78,7 +78,7 @@ class PhoneViewsTest {
         }
     }
 
-    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true, movingLight: Boolean = true, tier: DeviceTier = DeviceTier.A) = PhoneSettings(
+    private fun settings(appsOnly: () -> Boolean = { false }, setAppsOnly: (Boolean) -> Unit = {}, clock: () -> Long = { 0L }, hasTvControls: Boolean = true, movingLight: Boolean = true, tier: DeviceTier = DeviceTier.A, tvSounds: Boolean = true) = PhoneSettings(
         context,
         prefs,
         appsOnly,
@@ -88,6 +88,7 @@ class PhoneViewsTest {
         hasTvControls = { hasTvControls },
         movingLight = { movingLight },
         tier = { tier },
+        tvSounds = { tvSounds },
     )
 
     @Test
@@ -132,12 +133,20 @@ class PhoneViewsTest {
             assertEquals(listOf(Prefs.KEY_SOUNDS, Prefs.KEY_SOUNDS_VOLUME) + Prefs.Sound.entries.map { it.key }, sounds.settings.map { it.key })
             assertEquals(listOf("Quiet", "Medium", "Full"), sounds.settings[1].choices.map { it.second })
             assertEquals("Full", sounds.settings[1].value)
-            assertTrue((sounds.settings.take(1) + sounds.settings.drop(2)).all { it.switch && it.value == "true" })
+            assertEquals(listOf("auto" to "Same as the TV", "true" to "On", "false" to "Off"), sounds.settings[0].choices)
+            assertEquals("true", sounds.settings[0].value)
+            assertTrue(sounds.settings.drop(2).all { it.switch && it.value == "true" })
             assertEquals(null, sounds.note)
 
             // While Sounds is off the group says the rest waits for it.
             settings().set(Prefs.KEY_SOUNDS, "false")
             assertEquals("Sounds is off, so moving, opening and going back make no sound.", settings().groups().last().note)
+
+            // Under the same as the TV, the group says so only while the TV's own sounds are off.
+            settings().set(Prefs.KEY_SOUNDS, "auto")
+            assertEquals(null, settings(tvSounds = true).groups().last().note)
+            assertEquals("System sounds are off in the TV's settings, so moving, opening and going back make no sound. Turn them on there, or set Sounds to On.", settings(tvSounds = false).groups().last().note)
+            assertEquals(null, prefs.all.first().sounds)
 
             settings().set(Prefs.KEY_SOUNDS_VOLUME, "Quiet")
             settings().set(Prefs.Sound.Opening.key, "false")

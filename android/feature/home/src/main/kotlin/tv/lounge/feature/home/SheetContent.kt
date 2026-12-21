@@ -68,6 +68,7 @@ import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.settings.LanguageSheet
 import tv.lounge.feature.home.settings.LiteSheet
 import tv.lounge.feature.home.settings.SoundsSheet
+import tv.lounge.feature.home.settings.tvSoundsOn
 import tv.lounge.feature.home.settings.LocalHoldWatch
 import tv.lounge.feature.home.settings.LocalOpenRemoteButtons
 import tv.lounge.feature.home.settings.LocalOpenRemove
@@ -99,7 +100,7 @@ internal fun SheetContent(
     updates: tv.lounge.update.UpdateManager,
     powerStatus: tv.lounge.power.PowerStatus,
     theme: Prefs.Theme,
-    sounds: Boolean,
+    sounds: Boolean?,
     lite: Boolean?,
     reduced: Boolean?,
     showMobile: Boolean,
@@ -390,6 +391,7 @@ internal fun SheetContent(
             onSetVolume = { volume -> scope.launch { prefs.setSoundsVolume(volume) } },
             onSetSound = { sound, on -> scope.launch { prefs.setSound(sound, on) } },
             firstFocus = first,
+            tvSounds = tvSoundsOn(),
         )
         Overlay.Remove -> RemoveSheet(
             power = power,

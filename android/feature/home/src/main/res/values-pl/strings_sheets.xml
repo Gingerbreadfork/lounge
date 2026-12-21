@@ -253,6 +253,8 @@
     <string name="sheets_sounds_subtitle">Ciche kliknięcia przy przechodzeniu i otwieraniu</string>
     <string name="sheets_sounds_sheet_subtitle">Głośność i które dźwięki słychać</string>
     <string name="sheets_sounds_while_off">Dźwięki są wyłączone, więc przy przechodzeniu, otwieraniu i powrocie nic nie słychać.</string>
+    <string name="sheets_sounds_same_as_tv">Jak w telewizorze</string>
+    <string name="sheets_sounds_while_tv_off">Dźwięki systemowe są wyłączone w ustawieniach telewizora, więc przy przechodzeniu, otwieraniu i powrocie nic nie słychać. Włącz je tam albo ustaw Dźwięki na Włączone.</string>
     <string name="sheets_sounds_volume_title">Głośność</string>
     <string name="sheets_sounds_volume_about">Jak głośne są dźwięki. Głośność telewizora też ma znaczenie.</string>
     <string name="sheets_sounds_volume_quiet">Niska</string>
