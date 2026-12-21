@@ -11,6 +11,7 @@ import coil3.transition.CrossfadeTransition
 import coil3.transition.Transition
 import coil3.transition.TransitionTarget
 import dagger.hilt.android.HiltAndroidApp
+import tv.lounge.collector.media.settle
 import tv.lounge.core.Core
 import tv.lounge.core.CoreClient
 import tv.lounge.core.CoreConfig
@@ -22,7 +23,6 @@ import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.SpillMask
 import tv.lounge.design.colors
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -267,7 +267,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 if (now != allowed || following == null) {
                     following?.cancel()
                     following = launch {
-                        media.sessions(withArt = false).conflate().collect { sessions ->
+                        // Players report their state often; the core needs only where it settles.
+                        media.sessions(withArt = false).settle(500).collect { sessions ->
                             opened.tellSessions(sessions)
                             // Something playing is a sign of someone watching, unless it plays under the screensaver.
                             if (!screensaverShown && sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }) someoneAtTheTv()
