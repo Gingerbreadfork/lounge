@@ -18,6 +18,7 @@ import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.SurfaceHolder
@@ -43,29 +44,37 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.tv.starts
 
 private const val TAG = "Lounge"
-private const val WINDOW = 45
-private const val SETTLE_MS = 2_500L
+internal const val WINDOW = 45
+internal const val SETTLE_MS = 2_500L
 /**
  * Nothing is measured until the app has run this long: its own start keeps the GPU busy, and a
  * step down taken then would be remembered.
  */
 private const val WARM_MS = 15_000L
 /** Frames this slow, three in a row, mean no step down will save the scene, so it ends at once. */
-private const val HOPELESS_MS = 500f
+internal const val HOPELESS_MS = 500f
 /** Frames in a row at more than twice their interval before a step is taken without waiting for a window. */
-private const val STALLED_FRAMES = 6
+internal const val STALLED_FRAMES = 6
 /** A try at a better rung waits for twice as many starts after each one that fails, up to this many doublings. */
 private const val MAX_FAILS = 6
 /** A try at a better rung is kept only if it holds within this share of the budget, so it is not kept on the edge. */
 private const val TRY_MARGIN = 0.85f
-/** How long a direct frame waits for the surface to take its rung's size before it is drawn at the surface's. */
+/** How long a live frame waits for the surface to take its rung's size before its scene is drawn at the rung's size and scaled. */
 private const val UNSIZED_MS = 1_000L
 /** Why a scene whose frames cannot be timed gives way. It reads as too heavy, so the home tries it again later. */
 private const val UNTIMED = "its frames cannot be timed, so it is taken as too heavy for now"
+/** Drawing time between measures of a live scene, which go through the buffered path. */
+internal const val REMEASURE_MS = 120_000L
+/** How long before its settle ends a measure starts drawing through the buffered path, so the path is warm when timing starts. */
+internal const val LEAD_MS = 500L
+/** Drawing time after a measure in which posts that fall behind do not start another, since the scene was just found to hold. */
+internal const val QUIET_MS = 20_000L
+/** Late time, in intervals, that posts in a row may add up before a measure starts at once. */
+internal const val LATE_INTERVALS = 2f
 /** Bumped when the renderer changes what a frame costs, so remembered steps start over. */
 private const val RENDERER = 7
 /** The same for the live background, whose frames are drawn differently. */
-private const val LIVE_RENDERER = 8
+private const val LIVE_RENDERER = 7
 
 /** One size and rate a scene can be drawn at: the scene's own pixels, the buffer the finish fills, and the interval between frames. */
 internal data class SceneRung(val sceneWidth: Int, val sceneHeight: Int, val outWidth: Int, val outHeight: Int, val frameMs: Long) {
@@ -136,8 +145,116 @@ internal data class SceneRecord(val step: Int, val fails: Int = 0, val starts: I
     }
 }
 
-/** What became of a frame: not drawn, drawn and timed until the GPU had drawn it, or drawn untimed. */
-private enum class Drawn { No, Timed, Untimed }
+/**
+ * What became of a frame: not drawn, drawn through the buffered path and timed until the GPU had
+ * drawn its scene, meant for that path but drawn directly because no buffer came out, or drawn directly.
+ */
+internal enum class Drawn { No, Timed, Untimed, Direct }
+
+/**
+ * Times a scene's frames and acts on them through [steps]. A [direct] scene goes through the
+ * buffered path only while measured, which it is at its start, after each step, every
+ * [REMEASURE_MS] of drawing and when its posts fall behind, until a window leaves nothing to decide.
+ * Times are on a clock that cannot step, and on a clock of drawing that leaves out pauses.
+ */
+internal class SceneMeter(private val steps: SceneSteps, private val direct: Boolean, nowMs: Long, warmMs: Long, private val log: (String) -> Unit) {
+    private var settleUntil = nowMs + maxOf(SETTLE_MS, warmMs)
+    var measuring = true
+        private set
+    /** Set once a window's worth of frames in a row could not be timed. */
+    var timedOut = false
+        private set
+    private var dueMs = 0L
+    private var quietUntil = 0L
+    private var lateMs = 0f
+    private val frames = FloatArray(WINDOW)
+    private var n = 0
+    private var windows = 0
+    private var reported = false
+    private var hopeless = 0
+    private var stalled = 0
+    private var untimed = 0
+
+    /** Whether the frame drawn at [nowMs] goes through the buffered path. */
+    fun buffered(nowMs: Long): Boolean = !direct || measuring && nowMs >= settleUntil - LEAD_MS
+
+    /** Drawing goes on after a pause; what was being counted starts afresh. */
+    fun resumed(nowMs: Long) {
+        settleUntil = nowMs + SETTLE_MS
+        n = 0
+        lateMs = 0f
+    }
+
+    /** Takes a frame that took [tookMs], drawn at [nowMs] and [clockMs] into the scene's drawing. */
+    fun frame(drawn: Drawn, tookMs: Float, nowMs: Long, clockMs: Long): StepChange {
+        val rung = steps.rung
+        if (!measuring) {
+            if (drawn == Drawn.No) return StepChange.None
+            var behind = false
+            // Only a direct post is free of the GPU's own time. Held back past half its interval, it
+            // waits on a GPU that is behind or on the home's own frames.
+            if (drawn == Drawn.Direct) {
+                val over = tookMs - rung.frameMs / 2f
+                lateMs = if (over > 0f) lateMs + over else 0f
+                behind = tookMs >= HOPELESS_MS || lateMs >= LATE_INTERVALS * rung.frameMs && clockMs >= quietUntil
+            }
+            if (behind || clockMs >= dueMs) start(nowMs, early = clockMs < dueMs)
+            return StepChange.None
+        }
+        if (drawn == Drawn.No || drawn == Drawn.Direct || nowMs <= settleUntil) return StepChange.None
+        // Only a frame that was meant to be timed and could not be counts against the scene.
+        untimed = if (drawn == Drawn.Timed) 0 else untimed + 1
+        if (untimed >= WINDOW) timedOut = true
+        if (drawn != Drawn.Timed) return StepChange.None
+        frames[n++] = tookMs
+        hopeless = if (tookMs > HOPELESS_MS) hopeless + 1 else 0
+        stalled = if (tookMs > 2f * rung.frameMs) stalled + 1 else 0
+        var windowEnded = false
+        val change = when {
+            hopeless >= 3 -> steps.hopeless(tookMs)
+            stalled >= STALLED_FRAMES -> steps.stalled(tookMs)
+            n >= WINDOW -> {
+                n = 0
+                windows++
+                windowEnded = true
+                val median = frames.sorted()[WINDOW / 2]
+                if (!reported || windows % 60 == 0) {
+                    log("at ${rung.sceneWidth}x${rung.sceneHeight}, ${rung.fps} fps, $median ms a frame${if (steps.trying) ", trying it" else ""}")
+                    reported = true
+                }
+                steps.window(median)
+            }
+            else -> StepChange.None
+        }
+        if (change != StepChange.None) {
+            n = 0
+            hopeless = 0
+            stalled = 0
+            reported = false
+        }
+        if (change == StepChange.Stepped) settleUntil = nowMs + SETTLE_MS
+        // A step or a give-up leaves the steps settled too; a new rung is measured before the measure ends.
+        if (direct && windowEnded && steps.settled && (change == StepChange.None || change == StepChange.Kept)) {
+            measuring = false
+            dueMs = clockMs + REMEASURE_MS
+            quietUntil = clockMs + QUIET_MS
+            log("measured, the next measure after ${REMEASURE_MS / 1000} s of drawing")
+        }
+        return change
+    }
+
+    private fun start(nowMs: Long, early: Boolean) {
+        measuring = true
+        settleUntil = maxOf(settleUntil, nowMs + LEAD_MS)
+        lateMs = 0f
+        untimed = 0
+        n = 0
+        hopeless = 0
+        stalled = 0
+        reported = false
+        log("is measured again${if (early) ", its frames fall behind" else ""}")
+    }
+}
 
 /** What a measurement changed. */
 internal enum class StepChange { None, Kept, Stepped, Unusable }
@@ -187,6 +304,8 @@ internal class SceneSteps(private val ladder: SceneLadder, saved: SceneRecord?) 
 
     val unusable: Boolean get() = step >= size
     val rung: SceneRung get() = ladder.rungs[step.coerceAtMost(size - 1)]
+    /** Whether the windows so far leave nothing waiting on the next: no try under way and no slow window. */
+    val settled: Boolean get() = !trying && slowWindows == 0
 
     /** The median cost of a window of frames. */
     fun window(medianMs: Float): StepChange {
@@ -404,10 +523,9 @@ internal interface SceneFinish {
 
 /**
  * Draws a scene behind the window on a thread of its own, into a surface buffer the compositor
- * scales to the screen; the scene goes into a buffer of its own that the finish samples, or on a
- * [SceneLadder.direct] ladder into the finish itself. Each frame is timed until the GPU has drawn
- * its scene, and [SceneSteps] chooses the rung from that. Nothing is drawn while [paused], and a
- * [preview] remembers nothing.
+ * scales to the screen. The scene goes into a buffer of its own that the finish samples, timed
+ * until the GPU has drawn it, or on a [SceneLadder.direct] ladder into the finish itself except
+ * while [SceneMeter] measures it. Nothing is drawn while [paused], and a [preview] remembers nothing.
  */
 @RequiresApi(33)
 internal class SceneRenderer(
@@ -438,21 +556,11 @@ internal class SceneRenderer(
     /** The view's holder, which outlives each surface, for asking a buffer size at any time. */
     @Volatile private var sizer: SurfaceHolder? = null
     private var direct = false
-    // A one-pixel frame drawn after each direct one. Its fence is relied on to follow the direct
-    // frame's GPU work: Vulkan promises that, and GL drivers run a context's work in order.
-    private val waitNode = RenderNode("lounge-scene-wait")
-    private var waitRenderer: HardwareRenderer? = null
-    private var waitReader: ImageReader? = null
-    /** Direct frames in a row that could not be counted: not waited for, or drawn at another size than the rung's. */
-    private var untimed = 0
-    private var warnedUntimed = false
     /** The surface's buffer size as last reported. */
     @Volatile private var surfaceWidth = 0
     @Volatile private var surfaceHeight = 0
-    /** When a direct frame first found the surface at another size than its rung's, or 0. */
+    /** When a live frame first found the surface at another size than its rung's, or 0. */
     private var unsizedSince = 0L
-    /** Whether the last direct frame was drawn at its rung's size. */
-    private var drewAtRung = false
     private var warnedUnsized = false
     private var use = ""
     private var steps: SceneSteps? = null
@@ -590,39 +698,17 @@ internal class SceneRenderer(
         val choreographer = Choreographer.getInstance()
         var started = vsync(choreographer)
         var last = 0L
-        val warm = android.os.Process.getStartUptimeMillis() + WARM_MS - android.os.SystemClock.uptimeMillis()
-        var settleUntil = System.currentTimeMillis() + maxOf(SETTLE_MS, warm)
-        val frames = FloatArray(WINDOW)
-        var n = 0
-        var windows = 0
+        val warm = android.os.Process.getStartUptimeMillis() + WARM_MS - SystemClock.uptimeMillis()
+        val meter = SceneMeter(s, direct, SystemClock.uptimeMillis(), warm) { Log.i(TAG, "scene: $use ${style.id} $it") }
         var pausedAt = 0L
-        var reported = false
-        var hopeless = 0
-        var stalled = 0
-
-        /** Acts on what a measurement changed; false when the scene has ended. */
-        fun after(change: StepChange): Boolean {
-            if (change == StepChange.None) return true
-            keep(s)
-            if (change == StepChange.Unusable) {
-                giveUp("it is too heavy for this TV")
-                return false
-            }
-            if (change == StepChange.Stepped) {
-                sizeSurface(s.rung)
-                settleUntil = System.currentTimeMillis() + SETTLE_MS
-            }
-            n = 0
-            hopeless = 0
-            stalled = 0
-            reported = false
-            return true
-        }
-
         while (true) {
             // Without a surface there is nothing to draw on, as when another app is in front.
             if (paused || holder == null) {
-                if (pausedAt == 0L) pausedAt = System.nanoTime()
+                if (pausedAt == 0L) {
+                    pausedAt = System.nanoTime()
+                    // A pause can last hours, so the scene's buffers go; the resume's settle leaves time to make them again.
+                    releaseSceneTarget()
+                }
                 delay(200)
                 continue
             }
@@ -630,11 +716,11 @@ internal class SceneRenderer(
                 // The scene carries on from where it stopped, and the measurements start afresh.
                 started += System.nanoTime() - pausedAt
                 pausedAt = 0L
-                settleUntil = System.currentTimeMillis() + SETTLE_MS
-                n = 0
+                meter.resumed(SystemClock.uptimeMillis())
                 unsizedSince = 0L
             }
             val rung = s.rung
+            val buffered = meter.buffered(SystemClock.uptimeMillis())
             // A frame starts on the first vsync an interval after the last, with half a vsync of
             // slack; none is asked for sooner, so the thread sleeps through the ones between.
             val frameNs = rung.frameMs * 1_000_000L - 8_000_000L
@@ -642,63 +728,45 @@ internal class SceneRenderer(
             while (at - last < frameNs) at = vsync(choreographer)
             last = at
             val t0 = System.nanoTime()
-            val drawn = draw(rung, (at - started) / 1_000_000_000f * speed)
+            val drawn = draw(rung, (at - started) / 1_000_000_000f * speed, buffered)
             val took = (System.nanoTime() - t0) / 1_000_000f
-            // A frame that was not drawn, or not waited for, says nothing of what it cost.
-            if (drawn == Drawn.Timed && System.currentTimeMillis() > settleUntil) {
-                frames[n++] = took
-                hopeless = if (took > HOPELESS_MS) hopeless + 1 else 0
-                stalled = if (took > 2f * rung.frameMs) stalled + 1 else 0
-                val change = when {
-                    hopeless >= 3 -> s.hopeless(took)
-                    stalled >= STALLED_FRAMES -> s.stalled(took)
-                    n >= WINDOW -> {
-                        n = 0
-                        windows++
-                        val median = frames.sorted()[WINDOW / 2]
-                        if (!reported || windows % 60 == 0) {
-                            Log.i(TAG, "scene: $use ${style.id} at ${rung.sceneWidth}x${rung.sceneHeight}, ${rung.fps} fps, $median ms a frame${if (s.trying) ", trying it" else ""}")
-                            reported = true
-                        }
-                        s.window(median)
-                    }
-                    else -> StepChange.None
-                }
-                if (!after(change)) return
+            val change = meter.frame(drawn, took, SystemClock.uptimeMillis(), (at - started) / 1_000_000L)
+            // The scene's buffers are kept through a measure, so a step in it does not make them again.
+            if (drawn == Drawn.Direct && !meter.measuring && sceneRenderer != null) releaseSceneTarget()
+            if (meter.timedOut) {
+                giveUp(UNTIMED)
+                return
             }
+            if (change == StepChange.None) continue
+            keep(s)
+            if (change == StepChange.Unusable) {
+                giveUp("it is too heavy for this TV")
+                return
+            }
+            if (change == StepChange.Stepped) sizeSurface(s.rung)
         }
     }
 
     /** Draws one frame, or none without a surface or anything to light it with. */
-    private fun draw(rung: SceneRung, time: Float): Drawn {
+    private fun draw(rung: SceneRung, time: Float, buffered: Boolean): Drawn {
         drawing.lock()
-        val posted = try {
-            drawLocked(rung, time)
+        try {
+            return drawLocked(rung, time, buffered)
         } finally {
             drawing.unlock()
         }
-        if (!posted) return Drawn.No
-        if (!direct) return Drawn.Timed
-        // Outside the lock, so a surface going never waits on the GPU; the wait uses nothing of it.
-        if (awaitGpu() && drewAtRung) {
-            untimed = 0
-            return Drawn.Timed
-        }
-        // Frames that cannot be counted could hide a scene too heavy for this TV.
-        if (++untimed >= WINDOW) giveUp(UNTIMED)
-        return Drawn.Untimed
     }
 
     /**
-     * Whether a direct frame should be skipped while the surface has yet to take the rung's size,
-     * so the scene is not drawn at more pixels than the rung asks for. It waits [UNSIZED_MS] at most.
+     * Whether a live frame should be skipped while the surface has yet to take the rung's size,
+     * since a frame at another size needs the buffered path. It waits [UNSIZED_MS] at most.
      */
     private fun awaitingSize(rung: SceneRung): Boolean {
         if (surfaceWidth == rung.outWidth && surfaceHeight == rung.outHeight) {
             unsizedSince = 0L
             return false
         }
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = SystemClock.uptimeMillis()
         if (unsizedSince == 0L) unsizedSince = now
         if (now - unsizedSince < UNSIZED_MS) return true
         if (!warnedUnsized) {
@@ -708,23 +776,44 @@ internal class SceneRenderer(
         return false
     }
 
-    /** Draws the scene at [sw] by [sh] into a buffer the GPU can sample, as a shader scaled by [up]. */
-    private fun renderScene(p: Program, sw: Int, sh: Int, time: Float, up: Float): Shader? {
-        if (sw != sceneWidth || sh != sceneHeight) {
-            releaseSceneTarget()
-            val reader = ImageReader.newInstance(sw, sh, PixelFormat.RGBA_8888, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
-            sceneReader = reader
-            sceneRenderer = HardwareRenderer().apply {
-                isOpaque = true
-                setLightSourceGeometry(0f, 0f, 800f, 20f)
-                setLightSourceAlpha(0f, 0f)
-                setSurface(reader.surface)
-                setContentRoot(sceneNode)
-            }
-            sceneWidth = sw
-            sceneHeight = sh
+    /** Makes the buffer the scene is drawn into at [sw] by [sh], and its renderer, unless they are made at that size. */
+    private fun sceneTarget(sw: Int, sh: Int) {
+        if (sw == sceneWidth && sh == sceneHeight) return
+        releaseSceneTarget()
+        val reader = ImageReader.newInstance(sw, sh, PixelFormat.RGBA_8888, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
+        sceneReader = reader
+        sceneRenderer = HardwareRenderer().apply {
+            isOpaque = true
+            setLightSourceGeometry(0f, 0f, 800f, 20f)
+            setLightSourceAlpha(0f, 0f)
+            setSurface(reader.surface)
+            setContentRoot(sceneNode)
         }
+        sceneWidth = sw
+        sceneHeight = sh
+    }
+
+    /**
+     * Draws the scene at [sw] by [sh] into a buffer the GPU can sample, as a shader scaled by [up],
+     * or null when no buffer came out. Taking the buffer waits until the GPU has drawn it.
+     */
+    private fun renderScene(p: Program, sw: Int, sh: Int, time: Float, up: Float): Shader? {
         p.frame(sw.toFloat(), sh.toFloat(), time, hourNow())
+        if (!direct) return sceneBuffer(p, sw, sh, up)
+        // A live scene makes its buffers at every measure, so a failure there gives way for now, not for good.
+        return try {
+            sceneBuffer(p, sw, sh, up)
+        } catch (e: Exception) {
+            Log.w(TAG, "scene: $use ${style.id} cannot use its buffer: $e")
+            releaseSceneTarget()
+            giveUp(UNTIMED)
+            null
+        }
+    }
+
+    /** Draws [p], its uniforms set, into the scene's buffer; see [renderScene]. */
+    private fun sceneBuffer(p: Program, sw: Int, sh: Int, up: Float): Shader? {
+        sceneTarget(sw, sh)
         scenePaint.shader = p.shader
         sceneNode.setPosition(0, 0, sw, sh)
         val sc = sceneNode.beginRecording(sw, sh)
@@ -735,13 +824,13 @@ internal class SceneRenderer(
         }
         sceneRenderer?.createRenderRequest()?.setWaitForPresent(true)?.syncAndDraw()
         // One frame is drawn per acquire, and two stay held, so the third slot is always this one.
-        val image = sceneReader?.acquireNextImage() ?: return sceneShader
+        val image = sceneReader?.acquireNextImage() ?: return null
         val buffer = image.hardwareBuffer
         val bitmap = buffer?.let { Bitmap.wrapHardwareBuffer(it, null) }
         buffer?.close()
         if (bitmap == null) {
             image.close()
-            return sceneShader
+            return null
         }
         // The frame before stays open until this one is posted, so the GPU never reads a refilled
         // buffer. Each frame wraps afresh: a kept Bitmap is not promised to show new content.
@@ -762,65 +851,8 @@ internal class SceneRenderer(
         return p.shader
     }
 
-    /**
-     * Waits until the GPU has finished the frames posted before, by drawing one pixel after them.
-     * False when no such frame came out; the pair is then made afresh for the next frame.
-     */
-    private fun awaitGpu(): Boolean {
-        try {
-            val reader = waitReader ?: makeWait()
-            // Recorded afresh each time, since a frame with nothing changed is skipped.
-            waitNode.beginRecording(1, 1).drawColor(android.graphics.Color.BLACK)
-            waitNode.endRecording()
-            waitRenderer?.createRenderRequest()?.setWaitForPresent(true)?.syncAndDraw()
-            // Acquiring waits on the buffer's fence; nothing reads the pixel, so it is let go at once.
-            val image = reader.acquireLatestImage()
-            if (image != null) {
-                image.close()
-                return true
-            }
-        } catch (e: Exception) {
-            releaseWait()
-            Log.w(TAG, "scene: cannot wait for the GPU: $e")
-            giveUp(UNTIMED)
-            return false
-        }
-        releaseWait()
-        if (!warnedUntimed) {
-            warnedUntimed = true
-            Log.w(TAG, "scene: $use ${style.id} drew a frame that could not be timed")
-        }
-        return false
-    }
-
-    /** Makes the one-pixel reader and its renderer together, leaving neither behind if one fails. */
-    private fun makeWait(): ImageReader {
-        val reader = ImageReader.newInstance(1, 1, PixelFormat.RGBA_8888, 2, HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
-        var renderer: HardwareRenderer? = null
-        try {
-            renderer = HardwareRenderer()
-            waitNode.setPosition(0, 0, 1, 1)
-            renderer.setContentRoot(waitNode)
-            renderer.setSurface(reader.surface)
-        } catch (e: Exception) {
-            renderer?.destroy()
-            reader.close()
-            throw e
-        }
-        waitReader = reader
-        waitRenderer = renderer
-        return reader
-    }
-
-    private fun releaseWait() {
-        waitRenderer?.destroy()
-        waitRenderer = null
-        waitReader?.close()
-        waitReader = null
-    }
-
     private fun hourNow(): Float {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.uptimeMillis()
         if (now - hourAt > 60_000L) {
             hour = localHour()
             hourAt = now
@@ -843,48 +875,54 @@ internal class SceneRenderer(
         sceneReader = null
         sceneWidth = 0
         sceneHeight = 0
-        releaseWait()
     }
 
-    private fun drawLocked(rung: SceneRung, time: Float): Boolean {
-        val h = holder ?: return false
-        val p = program ?: return false
+    private fun drawLocked(rung: SceneRung, time: Float, buffered: Boolean): Drawn {
+        val h = holder ?: return Drawn.No
+        val p = program ?: return Drawn.No
         // Checked before locking, since a locked canvas is always posted.
-        if (direct && awaitingSize(rung)) return false
+        if (direct && awaitingSize(rung)) return Drawn.No
         val canvas: Canvas = try {
             h.lockHardwareCanvas()
         } catch (e: Exception) {
             Log.w(TAG, "scene: no canvas: $e")
             null
-        } ?: return false
-        var posted = false
+        } ?: return Drawn.No
+        var drawn = Drawn.No
         try {
             val w = canvas.width
             val hgt = canvas.height
-            drewAtRung = w == rung.outWidth && hgt == rung.outHeight
             // The canvas is the rung's own size once the surface has taken it, the window's before.
             if (finish.prepare(w.toFloat(), hgt.toFloat(), w.toFloat() / viewWidth)) {
-                val scene = if (direct) directScene(p, w, hgt, time) else renderScene(p, rung.sceneWidth, rung.sceneHeight, time, w.toFloat() / rung.sceneWidth)
+                val up = w.toFloat() / rung.sceneWidth
+                var kind = Drawn.Timed
+                val scene = when {
+                    !direct -> renderScene(p, rung.sceneWidth, rung.sceneHeight, time, up) ?: sceneShader
+                    // Off the rung's size the scene is still drawn at the rung's size, then scaled.
+                    buffered || w != rung.outWidth || hgt != rung.outHeight ->
+                        renderScene(p, rung.sceneWidth, rung.sceneHeight, time, up) ?: directScene(p, w, hgt, time).also { kind = Drawn.Untimed }
+                    else -> directScene(p, w, hgt, time).also { kind = Drawn.Direct }
+                }
                 if (scene != null) {
                     // Set after the scene's uniforms: the finish keeps the scene as it is now.
                     finish.shader.setInputShader("scene", scene)
                     paint.shader = finish.shader
                     canvas.drawRect(0f, 0f, w.toFloat(), hgt.toFloat(), paint)
-                    posted = true
+                    drawn = kind
                 }
             }
-            if (!posted) canvas.drawColor(android.graphics.Color.BLACK)
+            if (drawn == Drawn.No) canvas.drawColor(android.graphics.Color.BLACK)
         } catch (e: Exception) {
             Log.w(TAG, "scene: draw failed: $e")
             giveUp("it does not draw: $e")
         } finally {
             h.unlockCanvasAndPost(canvas)
         }
-        if (posted && !shown) {
+        if (drawn != Drawn.No && !shown) {
             shown = true
             main.post(onShown)
         }
-        return posted
+        return drawn
     }
 }
 
