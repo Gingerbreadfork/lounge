@@ -175,16 +175,40 @@ impl StoredSessions {
     }
 }
 
-/// Ingests whose pictures did not all fit in one pass. Each pass prepares the next few of each,
-/// writes just the items they dress, and queues the next, so layout commands and other ingests
-/// never wait for long.
+/// Ingests whose pictures did not all fit in one pass. Each pass prepares the next few of one
+/// of them, writes just the items they dress, and queues the next, so layout commands and other
+/// ingests wait for one pass at most.
 #[derive(Default)]
 pub(crate) struct PendingArt {
     /// By source, what its latest ingest still has to prepare.
     backlogs: HashMap<String, ArtBacklog>,
+    /// The backlogs still to have a pass this round, so each has one before any has two.
+    turns: VecDeque<String>,
     /// The preview programmes in `State::last_previews` want their pictures.
     previews: bool,
     queued: bool,
+}
+
+impl PendingArt {
+    /// Takes the backlog whose turn it is. A round starts with every backlog then waiting.
+    fn next_turn(&mut self) -> Option<(String, ArtBacklog)> {
+        loop {
+            if self.turns.is_empty() {
+                let mut keys: Vec<String> = self.backlogs.keys().cloned().collect();
+                keys.sort();
+                self.turns = keys.into();
+            }
+            let key = self.turns.pop_front()?;
+            if let Some(backlog) = self.backlogs.remove(&key) {
+                return Some((key, backlog));
+            }
+        }
+    }
+
+    /// Whether a backlog has yet to have its pass this round.
+    fn mid_round(&self) -> bool {
+        self.turns.iter().any(|key| self.backlogs.contains_key(key))
+    }
 }
 
 pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
@@ -195,6 +219,7 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
             let mut next_change: Option<i64> = None;
             let mut housekeeping_at = Instant::now() + FIRST_HOUSEKEEPING;
             let mut last_rebuild = Instant::now() - ART_PUBLISH_EVERY;
+            let mut art_waited = false;
             loop {
                 let screen_on = inner.screen_on.load(Ordering::Relaxed);
                 let now = Instant::now();
@@ -227,6 +252,18 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                     inner.queue_depth.fetch_sub(1, Ordering::Relaxed);
                     pending.push(next);
                 }
+                // A pass of pictures goes back in the queue when a person or an ingest asked for
+                // something meanwhile, so that is published first. Only once in a row, so it is
+                // never held off.
+                let art = |job: &Job| matches!(job, Job::MoreArt);
+                let asked = |job: &Job| !matches!(job, Job::MoreArt | Job::Tick | Job::Usage(_) | Job::IngestSessions(_) | Job::KidsWatched | Job::Housekeeping);
+                if !art_waited && pending.iter().any(art) && pending.iter().any(asked) {
+                    pending.retain(|job| !art(job));
+                    inner.enqueue_job(Job::MoreArt);
+                    art_waited = true;
+                } else {
+                    art_waited = false;
+                }
                 if Instant::now() >= housekeeping_at {
                     housekeeping_at = Instant::now() + HOUSEKEEPING_EVERY;
                     pending.push(Job::Housekeeping);
@@ -237,11 +274,12 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                 // alone changed is published but not written. Kids mode resting is written, so a
                 // restart does not let the apps go for a moment.
                 let mut persist = pending.iter().any(|job| !matches!(job, Job::Tick | Job::KidsWatched));
+                let mut only_art = !pending.is_empty() && pending.iter().all(art);
                 if kids_look.is_some_and(|at| now_ms() >= at) && crate::kids::look(&inner) {
                     dirty = true;
                     persist = true;
+                    only_art = false;
                 }
-                let only_art = !pending.is_empty() && pending.iter().all(|job| matches!(job, Job::MoreArt));
                 for job in pending {
                     // A job that panics is lost on its own; whatever it changed is still published.
                     let finished = crate::guarded("a worker job", || match job {
@@ -344,13 +382,19 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                     });
                     if finished.is_none() {
                         dirty = true;
+                        only_art = false;
                     }
                 }
                 if dirty {
-                    // A pass of pictures with more passes queued publishes only once the last
-                    // publish is old enough; the last pass always does.
-                    let more_to_come = only_art && !inner.state.lock().pending_art.backlogs.is_empty();
-                    if more_to_come && last_rebuild.elapsed() < ART_PUBLISH_EVERY {
+                    // A pass of pictures with more passes queued publishes only at the end of a
+                    // round and once the last publish is old enough; the last pass always does.
+                    let (more_to_come, mid_round) = if only_art {
+                        let state = inner.state.lock();
+                        (!state.pending_art.backlogs.is_empty(), state.pending_art.mid_round())
+                    } else {
+                        (false, false)
+                    };
+                    if mid_round || (more_to_come && last_rebuild.elapsed() < ART_PUBLISH_EVERY) {
                         continue;
                     }
                     last_rebuild = Instant::now();
@@ -495,6 +539,8 @@ impl ArtPlan {
             groups
                 .par_iter()
                 .map(|(src, styles)| {
+                    #[cfg(test)]
+                    tests::DECODED.lock().push(src.to_string());
                     let wanted: Vec<Style> = styles.iter().map(|(_, s)| *s).collect();
                     // A decoder that panics on a file counts as one that cannot read it, so the
                     // file is not tried again until it changes.
@@ -602,13 +648,22 @@ const PREVIEW_ART: &str = "tvprovider previews";
 /// Keep what the ingest named `key` has still to prepare and make sure a pass is queued, or
 /// forget it when nothing is left.
 fn defer(inner: &Inner, key: &str, backlog: Option<ArtBacklog>) {
-    let queue = {
+    {
         let mut state = inner.state.lock();
         let pending = &mut state.pending_art;
         match backlog {
             Some(b) => pending.backlogs.insert(key.to_string(), b),
             None => pending.backlogs.remove(key),
         };
+    }
+    keep_going(inner);
+}
+
+/// Make sure a pass is queued while any backlog waits.
+fn keep_going(inner: &Inner) {
+    let queue = {
+        let mut state = inner.state.lock();
+        let pending = &mut state.pending_art;
         !pending.backlogs.is_empty() && !std::mem::replace(&mut pending.queued, true)
     };
     if queue {
@@ -625,24 +680,24 @@ pub(crate) fn want_program_art(inner: &Inner, state: &mut State) {
     }
 }
 
-/// The next pass: a batch from every backlog, then the preview programmes if they were asked for.
+/// The next pass: the preview programmes if they were asked for, else a batch from the backlog
+/// whose turn it is.
 fn more_art(inner: &Inner) {
-    let (previews, keys) = {
+    let (previews, turn) = {
         let mut state = inner.state.lock();
         let pending = &mut state.pending_art;
         pending.queued = false;
-        (std::mem::take(&mut pending.previews), pending.backlogs.keys().cloned().collect::<Vec<_>>())
+        let previews = std::mem::take(&mut pending.previews);
+        (previews, if previews { None } else { pending.next_turn() })
     };
-    for key in keys {
-        let backlog = inner.state.lock().pending_art.backlogs.remove(&key);
-        if let Some(backlog) = backlog {
-            let rest = next_batch(inner, backlog);
-            defer(inner, &key, rest);
-        }
-    }
     if previews {
         dress_previews(inner);
     }
+    if let Some((key, backlog)) = turn {
+        let rest = next_batch(inner, backlog);
+        defer(inner, &key, rest);
+    }
+    keep_going(inner);
 }
 
 /// Prepare the pictures of the preview programmes whose channel is switched on, and dress the
@@ -1850,5 +1905,216 @@ mod tests {
         assert_eq!(progress(Some(500), Some(1000)), Some(0.5));
         assert_eq!(progress(Some(500), None), None);
         assert_eq!(progress(Some(5000), Some(1000)), Some(1.0));
+    }
+
+    /// Every source a pass decoded, in order, for all the tests running at once.
+    pub(super) static DECODED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+    fn decoded_under(dir: &Path) -> Vec<String> {
+        let dir = dir.to_string_lossy();
+        DECODED.lock().iter().filter(|src| src.starts_with(&*dir)).cloned().collect()
+    }
+
+    struct Quiet;
+
+    impl crate::Platform for Quiet {
+        fn launch_app(&self, _: String, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn view_uri(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn switch_input(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn tune(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn open_app_info(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn media_command(&self, _: String, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn request_permission(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn play_stream(&self, _: String, _: String, _: Option<i64>, _: HashMap<String, String>, _: bool) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn send_key(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn type_text(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn preferences(&self) -> Result<HashMap<String, String>, crate::PlatformError> { Ok(Default::default()) }
+        fn restore_preferences(&self, _: HashMap<String, String>) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
+        fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
+        fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+    }
+
+    fn open(dir: &Path) -> Arc<crate::Core> {
+        let config = crate::CoreConfig {
+            data_dir: dir.join("data").to_string_lossy().into_owned(),
+            cache_dir: dir.join("cache").to_string_lossy().into_owned(),
+            tier: crate::DeviceTier::B,
+            utc_offset_minutes: 0,
+            has_tv_controls: false,
+            device_name: "TV".into(),
+            screen_width: 1920,
+            screen_height: 1080,
+        };
+        crate::Core::open(config, Arc::new(Quiet)).unwrap()
+    }
+
+    /// `count` apps with an icon each and as many programmes to continue with a thumbnail each,
+    /// so the apps and the TV provider each leave a backlog of pictures.
+    fn ingest_pictures(core: &crate::Core, dir: &Path, count: u8) {
+        let pictures = dir.join("pictures");
+        std::fs::create_dir_all(&pictures).unwrap();
+        let picture = |name: String, width: u32, n: u8| {
+            let path = pictures.join(name);
+            image::RgbaImage::from_pixel(width, 36, image::Rgba([40, 80, 3 * n, 255])).save(&path).unwrap();
+            Some(path.to_string_lossy().into_owned())
+        };
+        let apps = (0..count)
+            .map(|n| AppRecord {
+                package: format!("app{n}.tv"),
+                activity: format!("app{n}.tv.Main"),
+                label: format!("App {n}"),
+                banner_path: None,
+                icon_path: picture(format!("icon{n}.png"), 36, n),
+                last_used_ms: None,
+                installed_ms: 1,
+                is_game: false,
+                is_leanback: true,
+            })
+            .collect();
+        let programs = (0..count)
+            .map(|n| ProgramRecord {
+                id: format!("film{n}"),
+                kind: ProgramKind::WatchNext,
+                package: "films.tv".into(),
+                title: format!("Film {n}"),
+                subtitle: None,
+                season: None,
+                episode: None,
+                watch_next_type: WatchNextType::Continue,
+                position_ms: Some(60_000),
+                duration_ms: Some(600_000),
+                engaged_ms: Some(now_ms() - i64::from(n)),
+                poster_path: None,
+                poster_is_portrait: false,
+                thumbnail_path: picture(format!("film{n}.png"), 64, n),
+                logo_path: None,
+                intent_uri: Some(format!("intent://films.tv/{n}")),
+                channel_id: None,
+                channel_name: None,
+                channel_number: None,
+                input_id: None,
+                start_ms: None,
+                end_ms: None,
+                weight: 0,
+                year: None,
+                genres: Vec::new(),
+                summary: None,
+            })
+            .collect();
+        core.ingest_apps(apps);
+        core.ingest_programs(programs);
+    }
+
+    /// Hands each snapshot the worker publishes to the test and holds the worker until the test
+    /// lets it go, so the test reads the pictures prepared at that moment.
+    struct Gate {
+        seen: std::sync::mpsc::Sender<HomeSnapshot>,
+        go: Mutex<std::sync::mpsc::Receiver<()>>,
+    }
+
+    impl crate::SnapshotListener for Gate {
+        fn on_snapshot(&self, s: HomeSnapshot) {
+            if std::thread::current().name() == Some("lounge-core") && self.seen.send(s).is_ok() {
+                let _ = self.go.lock().recv();
+            }
+        }
+    }
+
+    /// A core whose worker is held at the snapshot it last published.
+    struct Gated {
+        go: std::sync::mpsc::Sender<()>,
+        snapshots: std::sync::mpsc::Receiver<HomeSnapshot>,
+        core: Arc<crate::Core>,
+        dir: tempfile::TempDir,
+    }
+
+    impl Gated {
+        /// Opens a core and holds it at a snapshot, so whatever is sent next arrives together.
+        fn open() -> Gated {
+            let dir = tempfile::tempdir().unwrap();
+            let core = open(dir.path());
+            let (seen, snapshots) = std::sync::mpsc::channel();
+            let (go, wait) = std::sync::mpsc::channel();
+            core.add_listener(Arc::new(Gate { seen, go: Mutex::new(wait) }));
+            let held = AppRecord { package: "held.tv".into(), activity: "held.tv.Main".into(), label: "Held".into(), banner_path: None, icon_path: None, last_used_ms: None, installed_ms: 1, is_game: false, is_leanback: true };
+            core.ingest_apps(vec![held]);
+            let g = Gated { go, snapshots, core, dir };
+            let mut s = g.snapshots.recv_timeout(Duration::from_secs(30)).expect("a snapshot");
+            while !s.all_apps.iter().any(|t| t.id == "app:held.tv") {
+                s = g.next();
+            }
+            g
+        }
+
+        /// Lets the worker go on to its next snapshot.
+        fn next(&self) -> HomeSnapshot {
+            self.go.send(()).unwrap();
+            self.snapshots.recv_timeout(Duration::from_secs(30)).expect("a snapshot")
+        }
+
+        fn decoded(&self) -> usize {
+            decoded_under(self.dir.path()).len()
+        }
+    }
+
+    #[test]
+    fn a_command_is_shown_before_the_next_pass_of_pictures_once_in_a_row() {
+        let g = Gated::open();
+        ingest_pictures(&g.core, g.dir.path(), 40);
+        let one_pass = art_sources(&g.core.inner.state);
+        g.next();
+        let pinned = |s: &HomeSnapshot, n: u8| s.all_apps.iter().any(|t| t.id == format!("app:app{n}.tv") && t.stage_pinned);
+        // A pass is queued for each backlog. The first command is shown before any of them.
+        let before = g.decoded();
+        g.core.command(LayoutCommand::PinToStage { id: "app:app0.tv".into() });
+        assert!(pinned(&g.next(), 0));
+        assert_eq!(g.decoded(), before);
+        // A second one straight after waits for one pass, so pictures are not held off.
+        g.core.command(LayoutCommand::PinToStage { id: "app:app1.tv".into() });
+        assert!(pinned(&g.next(), 1));
+        assert_eq!(g.decoded(), before + one_pass);
+    }
+
+    #[test]
+    fn pictures_are_published_once_a_round() {
+        let g = Gated::open();
+        let count = 24;
+        ingest_pictures(&g.core, g.dir.path(), count);
+        let one_pass = art_sources(&g.core.inner.state);
+        g.next();
+        let mut done = vec![g.decoded()];
+        while *done.last().unwrap() < 2 * usize::from(count) {
+            // Held past the time between publishes, so only the round decides.
+            std::thread::sleep(ART_PUBLISH_EVERY + Duration::from_millis(100));
+            g.next();
+            done.push(g.decoded());
+        }
+        let steps: Vec<usize> = done.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(steps.iter().all(|&step| step == 2 * one_pass), "{done:?}");
+    }
+
+    #[test]
+    fn every_picture_waiting_is_prepared_once_and_shown() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = open(dir.path());
+        let count = 30;
+        ingest_pictures(&core, dir.path(), count);
+        let total = 2 * usize::from(count);
+        let started = Instant::now();
+        let pictured = |s: &HomeSnapshot| {
+            let icons = s.all_apps.iter().filter(|t| t.icon_path.is_some()).count();
+            let films = s.stage.strip.iter().chain(s.rows.iter().flat_map(|r| &r.tiles)).filter(|t| t.id.contains("film") && t.artwork_path.is_some()).count();
+            icons + films
+        };
+        while pictured(&core.snapshot()) < total || core.inner.queue_depth.load(Ordering::Relaxed) > 0 {
+            assert!(started.elapsed() < Duration::from_secs(60), "{} of {total} pictures shown", pictured(&core.snapshot()));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let decoded = decoded_under(dir.path());
+        let once: HashSet<&String> = decoded.iter().collect();
+        assert_eq!((decoded.len(), once.len()), (total, total));
+        assert!(core.inner.state.lock().pending_art.backlogs.is_empty());
     }
 }
