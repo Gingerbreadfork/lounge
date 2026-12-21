@@ -254,6 +254,111 @@ fn resampling_keeps_a_gradient_in_order() {
     }
 }
 
+unsafe extern "C" {
+    fn lounge_resize_rgba_plain(src: *const u8, sw: u32, sh: u32, left: f64, top: f64, cw: f64, ch: f64, dst: *mut u8, tw: u32, th: u32, kernel: std::os::raw::c_int) -> std::os::raw::c_int;
+}
+
+/// Noise from a fixed seed, with black and white pixels mixed in so the kernels overshoot and clamp.
+fn noise(w: u32, h: u32, seed: u32) -> RgbaImage {
+    let mut s = seed.max(1);
+    RgbaImage::from_fn(w, h, |_, _| {
+        s ^= s << 13;
+        s ^= s >> 17;
+        s ^= s << 5;
+        match s >> 29 {
+            0 => Rgba([0, 0, 0, 0]),
+            1 => Rgba([255, 255, 255, 255]),
+            _ => Rgba(s.to_le_bytes()),
+        }
+    })
+}
+
+/// The resampler's output with its horizontal pass as built for this target, then in plain C.
+fn both_passes(src: &RgbaImage, (left, top, cw, ch): (f64, f64, f64, f64), tw: u32, th: u32, kernel: i32) -> (Vec<u8>, Vec<u8>) {
+    let (sw, sh) = src.dimensions();
+    let mut built = vec![0u8; tw as usize * th as usize * 4];
+    let mut plain = built.clone();
+    // SAFETY: the source holds sw*sh*4 bytes and each output tw*th*4, as the C side expects.
+    unsafe {
+        assert_eq!(lounge_resize_rgba(src.as_raw().as_ptr(), sw, sh, left, top, cw, ch, built.as_mut_ptr(), tw, th, kernel), 0);
+        assert_eq!(lounge_resize_rgba_plain(src.as_raw().as_ptr(), sw, sh, left, top, cw, ch, plain.as_mut_ptr(), tw, th, kernel), 0);
+    }
+    (built, plain)
+}
+
+#[test]
+fn the_built_horizontal_pass_matches_the_plain_one() {
+    // Every width to 40 into every width to 40 gives every tap count and remainder, up and down.
+    for sw in 1..=40u32 {
+        let src = noise(sw, 3, sw);
+        for tw in 1..=40u32 {
+            for kernel in [0, 1] {
+                let (built, plain) = both_passes(&src, (0.0, 0.0, sw as f64, 3.0), tw, 2, kernel);
+                assert_eq!(built, plain, "{sw} to {tw}, kernel {kernel}");
+                let crop = (sw as f64 * 0.13, 0.4, (sw as f64 * 0.8).max(0.5), 2.2);
+                let (built, plain) = both_passes(&src, crop, tw, 3, kernel);
+                assert_eq!(built, plain, "{sw} cropped to {tw}, kernel {kernel}");
+            }
+        }
+    }
+    for (sw, sh, tw, th, kernel) in [(1500u32, 844u32, 1120u32, 630u32, 0), (2239, 5, 1120, 3, 0), (640, 360, 1120, 630, 1), (333, 7, 1001, 9, 1), (4096, 2, 7, 1, 0)] {
+        let src = noise(sw, sh, sw ^ sh);
+        let (built, plain) = both_passes(&src, (0.0, 0.0, sw as f64, sh as f64), tw, th, kernel);
+        assert_eq!(built, plain, "{sw}x{sh} to {tw}x{th}, kernel {kernel}");
+    }
+}
+
+/// The vignette blended in floating point and rounded with `round`: the reference for the fixed-point one.
+fn vignette_in_floats(img: &mut RgbaImage) {
+    let (w, h) = img.dimensions();
+    let cx = w as f32 / 2.0;
+    let cy = h as f32 / 2.0;
+    let half_diag2 = (cx * cx + cy * cy).max(1.0);
+    let inner2 = 0.36 * half_diag2;
+    let half_diag = half_diag2.sqrt();
+    const VELVET: [f32; 3] = [0x1A as f32, 0x10 as f32, 0x16 as f32];
+    for (x, y, p) in img.enumerate_pixels_mut() {
+        let dx = x as f32 - cx;
+        let dy = y as f32 - cy;
+        let r2 = dx * dx + dy * dy;
+        if r2 <= inner2 {
+            continue;
+        }
+        let t = ((r2.sqrt() / half_diag - 0.6) / 0.4).clamp(0.0, 1.0);
+        let a = t * t * (3.0 - 2.0 * t) * 0.45;
+        for c in 0..3 {
+            p[c] = (p[c] as f32 * (1.0 - a) + VELVET[c] * a).round().clamp(0.0, 255.0) as u8;
+        }
+    }
+}
+
+#[test]
+fn the_vignette_stays_within_a_level_of_the_float_blend() {
+    // The Hero's own size and some odd ones with values mixed at every distance, then every value flat.
+    let mut cases: Vec<RgbaImage> = [(1120u32, 630u32), (1, 1), (2, 3), (641, 359)]
+        .into_iter()
+        .map(|(w, h)| RgbaImage::from_fn(w, h, |x, y| Rgba(std::array::from_fn(|c| ((x * 7 + y * 13 + c as u32 * 85) % 256) as u8))))
+        .collect();
+    cases.extend((0..=255u8).map(|v| RgbaImage::from_pixel(160, 90, Rgba([v, v, v, v]))));
+    let (mut channels, mut changed) = (0u64, 0u64);
+    for img in cases {
+        let mut fixed = img.clone();
+        vignette(&mut fixed);
+        let mut float = img.clone();
+        vignette_in_floats(&mut float);
+        for (a, b) in fixed.pixels().zip(float.pixels()) {
+            assert_eq!(a[3], b[3]);
+            for c in 0..3 {
+                assert!(a[c].abs_diff(b[c]) <= 1, "{a:?} against {b:?}");
+                channels += 1;
+                changed += (a[c] != b[c]) as u64;
+            }
+        }
+    }
+    // A level on a rare channel, never a band or a shift of the whole picture.
+    assert!(changed * 1_000 <= channels, "{changed} of {channels} channels changed");
+}
+
 #[test]
 fn a_webp_comes_out_right_and_a_big_one_decodes_small() {
     let dir = tempfile::tempdir().unwrap();

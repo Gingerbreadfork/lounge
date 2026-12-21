@@ -105,34 +105,55 @@ static inline uint8_t narrow(int32_t acc) {
     return v < 0 ? 0 : v > 255 ? 255 : (uint8_t)v;
 }
 
-// One row of the horizontal pass: `src_row` resampled into `dst_row` of `n_out` pixels.
+// One row of the horizontal pass, tap by tap: `src_row` resampled into `dst_row` of `n_out` pixels.
+static void pass_h_plain(const uint8_t *src_row, uint8_t *dst_row, uint32_t n_out, const axis_t *a) {
+    for (uint32_t i = 0; i < n_out; i++) {
+        const uint8_t *sp = src_row + 4 * (size_t)a->start[i];
+        const int16_t *w = a->weights + (size_t)i * (size_t)a->max_taps;
+        int32_t acc[4] = {0, 0, 0, 0};
+        for (int32_t k = 0; k < a->count[i]; k++) {
+            const uint8_t *p = sp + 4 * (size_t)k;
+            for (int c = 0; c < 4; c++) acc[c] += (int32_t)p[c] * w[k];
+        }
+        for (int c = 0; c < 4; c++) dst_row[4 * (size_t)i + c] = narrow(acc[c]);
+    }
+}
+
+#ifdef LOUNGE_NEON
+// The same pass four taps at a time into two accumulators, then the last few one by one.
+// The sums are exact integers, so the bytes match the plain pass.
 static void pass_h(const uint8_t *src_row, uint8_t *dst_row, uint32_t n_out, const axis_t *a) {
     for (uint32_t i = 0; i < n_out; i++) {
         const uint8_t *sp = src_row + 4 * (size_t)a->start[i];
         const int16_t *w = a->weights + (size_t)i * (size_t)a->max_taps;
         int32_t count = a->count[i];
-#ifdef LOUNGE_NEON
-        int32x4_t acc = vdupq_n_s32(0);
-        for (int32_t k = 0; k < count; k++) {
+        int32x4_t acc0 = vdupq_n_s32(0), acc1 = acc0;
+        int32_t k = 0;
+        for (; k + 4 <= count; k += 4) {
+            uint8x16_t p = vld1q_u8(sp + 4 * (size_t)k);
+            int16x4_t wk = vld1_s16(w + k);
+            int16x8_t p01 = vreinterpretq_s16_u16(vmovl_u8(vget_low_u8(p)));
+            int16x8_t p23 = vreinterpretq_s16_u16(vmovl_u8(vget_high_u8(p)));
+            acc0 = vmlal_lane_s16(acc0, vget_low_s16(p01), wk, 0);
+            acc1 = vmlal_lane_s16(acc1, vget_high_s16(p01), wk, 1);
+            acc0 = vmlal_lane_s16(acc0, vget_low_s16(p23), wk, 2);
+            acc1 = vmlal_lane_s16(acc1, vget_high_s16(p23), wk, 3);
+        }
+        for (; k < count; k++) {
             uint32_t px;
             memcpy(&px, sp + 4 * (size_t)k, 4);
             int16x4_t s = vreinterpret_s16_u16(vget_low_u16(vmovl_u8(vreinterpret_u8_u32(vdup_n_u32(px)))));
-            acc = vmlal_n_s16(acc, s, w[k]);
+            acc0 = vmlal_n_s16(acc0, s, w[k]);
         }
-        int16x4_t n = vqrshrn_n_s32(acc, Q);
+        int16x4_t n = vqrshrn_n_s32(vaddq_s32(acc0, acc1), Q);
         uint8x8_t o = vqmovun_s16(vcombine_s16(n, n));
         uint32_t out = vget_lane_u32(vreinterpret_u32_u8(o), 0);
         memcpy(dst_row + 4 * (size_t)i, &out, 4);
-#else
-        int32_t acc[4] = {0, 0, 0, 0};
-        for (int32_t k = 0; k < count; k++) {
-            const uint8_t *p = sp + 4 * (size_t)k;
-            for (int c = 0; c < 4; c++) acc[c] += (int32_t)p[c] * w[k];
-        }
-        for (int c = 0; c < 4; c++) dst_row[4 * (size_t)i + c] = narrow(acc[c]);
-#endif
     }
 }
+#else
+#define pass_h pass_h_plain
+#endif
 
 // One row of the vertical pass: the taps' rows of `inter`, each `width` pixels, into `dst_row`.
 static void pass_v(const uint8_t *inter, uint32_t width, int32_t first_row, int32_t count, const int16_t *w, uint8_t *dst_row) {
@@ -165,9 +186,7 @@ static void pass_v(const uint8_t *inter, uint32_t width, int32_t first_row, int3
     }
 }
 
-// Resamples the (`left`, `top`, `cw`, `ch`) region of an `sw`×`sh` RGBA8 picture into `dst`,
-// `tw`×`th`, with `kernel` 0 for Lanczos3 or 1 for Mitchell. Returns 0, or -1 when out of memory.
-int lounge_resize_rgba(const uint8_t *src, uint32_t sw, uint32_t sh, double left, double top, double cw, double ch, uint8_t *dst, uint32_t tw, uint32_t th, int kernel) {
+static int resize(const uint8_t *src, uint32_t sw, uint32_t sh, double left, double top, double cw, double ch, uint8_t *dst, uint32_t tw, uint32_t th, int kernel, int plain) {
     if (sw == 0 || sh == 0 || tw == 0 || th == 0) return -1;
     axis_t h = {0}, v = {0};
     if (axis_plan(&h, sw, left, cw, tw, kernel) != 0) return -1;
@@ -185,7 +204,13 @@ int lounge_resize_rgba(const uint8_t *src, uint32_t sw, uint32_t sh, double left
         return -1;
     }
     for (uint32_t r = 0; r < rows; r++) {
-        pass_h(src + (size_t)(row_base + (int32_t)r) * sw * 4, inter + (size_t)r * tw * 4, tw, &h);
+        const uint8_t *src_row = src + (size_t)(row_base + (int32_t)r) * sw * 4;
+        uint8_t *inter_row = inter + (size_t)r * tw * 4;
+        if (plain) {
+            pass_h_plain(src_row, inter_row, tw, &h);
+        } else {
+            pass_h(src_row, inter_row, tw, &h);
+        }
     }
     for (uint32_t j = 0; j < th; j++) {
         pass_v(inter, tw, v.start[j] - row_base, v.count[j], v.weights + (size_t)j * (size_t)v.max_taps, dst + (size_t)j * tw * 4);
@@ -194,4 +219,15 @@ int lounge_resize_rgba(const uint8_t *src, uint32_t sw, uint32_t sh, double left
     axis_free(&h);
     axis_free(&v);
     return 0;
+}
+
+// Resamples the (`left`, `top`, `cw`, `ch`) region of an `sw`×`sh` RGBA8 picture into `dst`,
+// `tw`×`th`, with `kernel` 0 for Lanczos3 or 1 for Mitchell. Returns 0, or -1 when out of memory.
+int lounge_resize_rgba(const uint8_t *src, uint32_t sw, uint32_t sh, double left, double top, double cw, double ch, uint8_t *dst, uint32_t tw, uint32_t th, int kernel) {
+    return resize(src, sw, sh, left, top, cw, ch, dst, tw, th, kernel, 0);
+}
+
+// As lounge_resize_rgba with the horizontal pass in plain C, for tests that hold the NEON pass to it.
+int lounge_resize_rgba_plain(const uint8_t *src, uint32_t sw, uint32_t sh, double left, double top, double cw, double ch, uint8_t *dst, uint32_t tw, uint32_t th, int kernel) {
+    return resize(src, sw, sh, left, top, cw, ch, dst, tw, th, kernel, 1);
 }

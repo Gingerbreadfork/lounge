@@ -653,8 +653,12 @@ fn vignette(img: &mut RgbaImage) {
     let half_diag2 = (cx * cx + cy * cy).max(1.0);
     // Inside six tenths of the half diagonal nothing changes, so no root is taken there.
     let inner2 = 0.36 * half_diag2;
-    let half_diag = half_diag2.sqrt();
-    const VELVET: [f32; 3] = [0x1A as f32, 0x10 as f32, 0x16 as f32];
+    let per_half_diag = 1.0 / half_diag2.sqrt();
+    // The velvet's share is held in fixed point so each channel blends and rounds in integers,
+    // not through roundf, a library call on 32-bit ARM.
+    const SHIFT: u32 = 23;
+    const ONE: u32 = 1 << SHIFT;
+    const VELVET: [u32; 3] = [0x1A, 0x10, 0x16];
     for (x, y, p) in img.enumerate_pixels_mut() {
         let dx = x as f32 - cx;
         let dy = y as f32 - cy;
@@ -662,10 +666,10 @@ fn vignette(img: &mut RgbaImage) {
         if r2 <= inner2 {
             continue;
         }
-        let t = ((r2.sqrt() / half_diag - 0.6) / 0.4).clamp(0.0, 1.0);
-        let a = t * t * (3.0 - 2.0 * t) * 0.45;
+        let t = ((r2.sqrt() * per_half_diag - 0.6) * 2.5).clamp(0.0, 1.0);
+        let a = (t * t * (3.0 - 2.0 * t) * (0.45 * ONE as f32) + 0.5) as u32;
         for c in 0..3 {
-            p[c] = (p[c] as f32 * (1.0 - a) + VELVET[c] * a).round().clamp(0.0, 255.0) as u8;
+            p[c] = ((p[c] as u32 * (ONE - a) + VELVET[c] * a + ONE / 2) >> SHIFT) as u8;
         }
     }
 }
