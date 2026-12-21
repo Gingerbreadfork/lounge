@@ -245,7 +245,9 @@ class SettingsPagesTest {
     fun theSoundsSheetHasSoundsItsVolumeThenASwitchForEachSound() {
         val changed = SoundsChanged()
         showSounds(Prefs.UiPrefs(soundsOff = setOf(Prefs.Sound.Opening)), changed)
+        // The test's screen ends before the chime's label, so only the rows above it are put in order.
         showsInOrder("Volume", "Which sounds play", "Moving", "Opening", "Going back")
+        shows("Pop-ups from your home", "Chime", "With a pop-up, such as a ring at the door, if your home asks for one. Heard over whatever is playing, even with Sounds off.")
         shows("Full", "When OK opens something", "When Back closes something")
         rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sounds")).or(hasText("Sounds")))
         rule.onNode(hasText("Sounds is off, so moving, opening and going back make no sound.")).assertDoesNotExist()
@@ -311,6 +313,16 @@ class SettingsPagesTest {
         assertNull(heard(same, off, tvSounds = false))
         assertNull(heard(same.copy(soundsVolume = Prefs.SoundVolume.Quiet), same, tvSounds = false))
         assertEquals(UiSound.Open to 1f, heard(untouched, same, tvSounds = false))
+        // Pop-ups switched on plays the chime, and a new volume is never heard through it.
+        val noChime = untouched.copy(soundsOff = setOf(Prefs.Sound.PopUps))
+        assertEquals(UiSound.Chime to 1f, heard(untouched, noChime))
+        // As a real chime would, it plays with Sounds off or the TV's sounds off, at the volume set.
+        val offNoChime = noChime.copy(sounds = false, soundsVolume = Prefs.SoundVolume.Quiet)
+        assertEquals(UiSound.Chime to Prefs.SoundVolume.Quiet.gain, heard(offNoChime.copy(soundsOff = emptySet()), offNoChime))
+        val sameNoChime = noChime.copy(sounds = null)
+        assertEquals(UiSound.Chime to 1f, heard(sameNoChime.copy(soundsOff = emptySet()), sameNoChime, tvSounds = false))
+        val onlyChime = untouched.copy(soundsOff = setOf(Prefs.Sound.Moving, Prefs.Sound.Opening, Prefs.Sound.GoingBack))
+        assertNull(heard(onlyChime.copy(soundsVolume = Prefs.SoundVolume.Quiet), onlyChime))
         // With every sound switched off a new volume has nothing to play.
         val none = untouched.copy(soundsOff = Prefs.Sound.entries.toSet())
         assertNull(heard(none.copy(soundsVolume = Prefs.SoundVolume.Quiet), none))

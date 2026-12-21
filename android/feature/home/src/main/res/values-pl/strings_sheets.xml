@@ -267,6 +267,9 @@
     <string name="sheets_sounds_opening_about">Gdy OK coś otwiera</string>
     <string name="sheets_sounds_going_back_title">Powrót</string>
     <string name="sheets_sounds_going_back_about">Gdy Wstecz coś zamyka</string>
+    <string name="sheets_sounds_pop_ups_group">Okienka z twojego domu</string>
+    <string name="sheets_sounds_pop_ups_title">Dzwonek</string>
+    <string name="sheets_sounds_pop_ups_about">Z okienkiem, na przykład gdy ktoś dzwoni do drzwi, jeśli twój dom o niego poprosi. Słychać go ponad wszystkim, co jest odtwarzane, nawet przy wyłączonych Dźwiękach.</string>
     <string name="sheets_updates_subtitle">Nowe wersje Lounge i to, czy ich szukać</string>
     <string name="sheets_setup_again_subtitle">Kroki z pierwszego uruchomienia Lounge</string>
     <string name="sheets_home_button_title">Albo niech Home otwiera Lounge</string>

@@ -14,16 +14,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.random.Random
 
-/** The three sounds (DESIGN.md §9). */
-enum class UiSound { Tick, Open, Close }
+/** The four sounds (DESIGN.md §9): three for moving, opening and going back, and a pop-up's chime. */
+enum class UiSound { Tick, Open, Close, Chime }
 
 /**
  * How the person set the sounds: on, off, or null for the same as the TV's own system sounds; how
  * loud as a gain on each sound's own level; and which are switched off.
  */
 data class SoundChoice(val on: Boolean? = true, val gain: Float = 1f, val off: Set<UiSound> = emptySet()) {
-    /** Whether the sounds play at all, given whether the TV's own system sounds are on. */
+    /** Whether the sounds of moving, opening and going back play, given whether the TV's own system sounds are on. */
     fun playing(tvSounds: Boolean): Boolean = on ?: tvSounds
+
+    /** Whether [sound] plays at all. A pop-up's chime asks only its own switch, since the home sent it on purpose. */
+    fun plays(sound: UiSound, tvSounds: Boolean): Boolean = sound !in off && (sound == UiSound.Chime || playing(tvSounds))
 
     /** The sound that lets a new volume be heard: opening, or another that is switched on, or none while nothing plays. */
     fun sample(tvSounds: Boolean): UiSound? =
@@ -36,23 +39,34 @@ fun tvSoundEffectsOn(context: Context): Boolean =
 
 /** How loud [sound] plays under [choice], or 0 when it does not play. A tick while a key repeats is half as loud. */
 internal fun soundVolume(sound: UiSound, repeating: Boolean, choice: SoundChoice, tvSounds: Boolean = true): Float {
-    if (!choice.playing(tvSounds) || sound in choice.off) return 0f
+    if (!choice.plays(sound, tvSounds)) return 0f
     val level = when (sound) {
         UiSound.Tick -> if (repeating) 0.3f else 0.6f
-        UiSound.Open, UiSound.Close -> 0.9f
+        UiSound.Open, UiSound.Close, UiSound.Chime -> 0.9f
     }
     return level * choice.gain
 }
 
+/** How long after one chime the next pop-up comes quietly, so a burst of them rings once. */
+const val CHIME_GAP_MS = 10_000L
+
 /**
- * The three sounds (DESIGN.md §9): `tick` on focus move, `open` on selection, `close` on Back.
- * Played on the UI sonification stream so the TV's volume applies; silent while music plays, and
- * otherwise at the volume and only the sounds the person chose.
+ * How loud a pop-up's chime plays, or 0 when it does not: only when its sender [asked] for one,
+ * its switch under [choice] is on, and none rang in the last [CHIME_GAP_MS], [sinceLastMs] ago or
+ * null for none yet. Volume scales it; Sounds, the TV's system sounds and music playing do not quiet it.
+ */
+fun chimeVolume(asked: Boolean, choice: SoundChoice, sinceLastMs: Long?): Float =
+    if (!asked || (sinceLastMs != null && sinceLastMs < CHIME_GAP_MS)) 0f else soundVolume(UiSound.Chime, false, choice)
+
+/**
+ * The sounds (DESIGN.md §9): `tick` on focus move, `open` on selection, `close` on Back, and a
+ * pop-up's `chime` as its switch is turned on. Played on the UI sonification stream so the TV's
+ * volume applies; the first three are silent while music plays, and all follow the person's choice.
  */
 class UiSounds(context: Context) {
     private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val pool = SoundPool.Builder()
-        .setMaxStreams(3)
+        .setMaxStreams(4)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -63,6 +77,11 @@ class UiSounds(context: Context) {
     private val tick = pool.load(context, R.raw.ui_tick, 1)
     private val open = pool.load(context, R.raw.ui_open, 1)
     private val close = pool.load(context, R.raw.ui_close, 1)
+    private val appContext = context.applicationContext
+    // Loaded only once a chime is first heard here, which is rare.
+    private var chime = 0
+    private var chimeLoaded = false
+    private var chimeWaiting = 0f
 
     @Volatile var choice: SoundChoice = SoundChoice()
 
@@ -77,6 +96,13 @@ class UiSounds(context: Context) {
     }
 
     init {
+        pool.setOnLoadCompleteListener { _, id, status ->
+            if (id == chime && status == 0) {
+                chimeLoaded = true
+                if (chimeWaiting > 0f) pool.play(chime, chimeWaiting, chimeWaiting, 1, 0, 1f)
+                chimeWaiting = 0f
+            }
+        }
         runCatching { resolver.registerContentObserver(Settings.System.getUriFor(Settings.System.SOUND_EFFECTS_ENABLED), false, tvSoundsChanged) }
     }
 
@@ -104,12 +130,23 @@ class UiSounds(context: Context) {
      */
     fun hear(sound: UiSound, choice: SoundChoice) {
         if (repeating) return
+        val volume = soundVolume(sound, false, choice, tvSoundsNow.value)
         val id = when (sound) {
             UiSound.Tick -> tick
             UiSound.Open -> open
             UiSound.Close -> close
+            UiSound.Chime -> {
+                if (chime == 0) chime = pool.load(appContext, R.raw.ui_chime, 1)
+                if (!chimeLoaded) {
+                    if (volume > 0f) chimeWaiting = volume
+                    return
+                }
+                // Heard as a real chime would be, over whatever plays.
+                if (volume > 0f) pool.play(chime, volume, volume, 1, 0, 1f)
+                return
+            }
         }
-        play(id, soundVolume(sound, false, choice, tvSoundsNow.value))
+        play(id, volume)
     }
 
     private fun play(id: Int, volume: Float, rate: Float = 1f) {

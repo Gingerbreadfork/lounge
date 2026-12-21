@@ -102,6 +102,7 @@ class Prefs(private val context: Context) {
         Moving("sounds_moving"),
         Opening("sounds_opening"),
         GoingBack("sounds_going_back"),
+        PopUps("sounds_pop_ups"),
         ;
 
         internal val pref = booleanPreferencesKey(key)

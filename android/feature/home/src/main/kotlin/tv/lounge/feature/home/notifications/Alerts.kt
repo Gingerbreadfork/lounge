@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.res.ResourcesCompat
 import tv.lounge.core.PlatformException
 import tv.lounge.design.LoungeColors
+import tv.lounge.design.SoundChoice
+import tv.lounge.design.chimeVolume
 import tv.lounge.platform.HomeAlert
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -45,11 +47,21 @@ import tv.lounge.feature.home.screensaver.words
  * Pop-ups from the home, such as a ring at the door: a card in the bottom corner with a picture
  * that is fetched again while it is up. It is drawn over whatever is on screen where the TV
  * lets Lounge draw over other apps, and in Lounge's own window otherwise. The remote cannot
- * reach it, and a pointer's click takes it down.
+ * reach it, and a pointer's click takes it down. A chime its sender asks for plays where its switch allows.
  */
-class AlertPopups(private val context: Context, private val colors: () -> LoungeColors) {
+class AlertPopups(
+    private val context: Context,
+    /** How the sounds are set now, which a chime asked for obeys, or null until they have been read. */
+    private val sounds: () -> SoundChoice?,
+    private val colors: () -> LoungeColors,
+) {
     private val main = Handler(Looper.getMainLooper())
     private var up: Up? = null
+    private val chime by lazy { PopUpChime(context) }
+    private var lastChimeAt: Long? = null
+
+    /** Plays a chime at a volume. A test puts its own here. */
+    internal var playChime: (Float) -> Unit = { chime.play(it) }
 
     /** Set by the home on the main thread: its window's content while it is on screen, or null. */
     @Volatile var homeWindow: () -> ViewGroup? = { null }
@@ -112,7 +124,18 @@ class AlertPopups(private val context: Context, private val colors: () -> Lounge
         card.isFocusable = false
         shown.timeUp = Runnable { take(shown) }.also { main.postDelayed(it, alert.seconds.coerceIn(5, 120) * 1000L) }
         if (picture != null && alert.image != null) shown.picture = follow(alert.image!!, picture, width, shown)
+        ring(alert)
         return true
+    }
+
+    /** Plays the chime its sender asked for, where the sounds as set allow it. Quiet until they have been read. */
+    private fun ring(alert: HomeAlert) {
+        val choice = sounds() ?: return
+        val now = SystemClock.elapsedRealtime()
+        val volume = chimeVolume(alert.sound, choice, lastChimeAt?.let { now - it })
+        if (volume <= 0f) return
+        lastChimeAt = now
+        playChime(volume)
     }
 
     private fun overOtherApps(card: View, width: Int, edgeX: Int, edgeY: Int): Up? {

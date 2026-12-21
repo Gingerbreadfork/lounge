@@ -22,6 +22,7 @@ import tv.lounge.feature.home.movingLightPossible
 import tv.lounge.feature.home.visualsFor
 import tv.lounge.design.tvSoundEffectsOn
 import tv.lounge.feature.home.settings.soundsSilentLine
+import tv.lounge.feature.home.settings.threeSounds
 import tv.lounge.feature.home.settings.word
 import tv.lounge.feature.home.settings.words
 import tv.lounge.feature.home.notifications.shownNotifications
@@ -120,15 +121,20 @@ class PhoneSettings(
                 choice(Prefs.KEY_HOLD_TIME, R.string.sheets_hold_time_title, R.string.sheets_hold_time_subtitle, holds),
                 switch(Prefs.KEY_HOLD_HINTS, R.string.sheets_hold_hint_title, R.string.sheets_hold_hint_subtitle),
             )),
-            // The Sounds sheet's rows under its title, and while nothing plays a line saying why.
+            // The Sounds sheet's rows under its title, and while its three sounds are silent a line saying why.
             PhoneGroup(
                 text(R.string.sheets_sounds_title),
                 listOf(
                     choice(Prefs.KEY_SOUNDS, R.string.sheets_sounds_title, R.string.sheets_sounds_subtitle, following(R.string.sheets_sounds_same_as_tv)),
                     choice(Prefs.KEY_SOUNDS_VOLUME, R.string.sheets_sounds_volume_title, R.string.sheets_sounds_volume_about, volumes),
                 ) +
-                    Prefs.Sound.entries.map { sound -> sound.words().let { (title, about) -> switch(sound.key, title, about) } },
+                    threeSounds.map { sound -> sound.words().let { (title, about) -> switch(sound.key, title, about) } },
                 note = soundsSilentLine(ui.sounds, ui.sounds != null || tvSounds())?.let(::text),
+            ),
+            // The chime, under its own label as on the TV, since Sounds does not quiet it.
+            PhoneGroup(
+                text(R.string.sheets_sounds_pop_ups_group),
+                Prefs.Sound.PopUps.words().let { (title, about) -> listOf(switch(Prefs.Sound.PopUps.key, title, about)) },
             ),
         )
     }

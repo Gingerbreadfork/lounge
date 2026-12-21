@@ -319,15 +319,20 @@
     <string name="sheets_sounds_volume_quiet">Quiet</string>
     <string name="sheets_sounds_volume_medium">Medium</string>
     <string name="sheets_sounds_volume_full">Full</string>
-    <!-- The label over a switch for each of the three sounds. -->
+    <!-- The label over the switches for the three sounds of moving, opening and going back. -->
     <string name="sheets_sounds_group">Which sounds play</string>
-    <!-- Three switches, each named for what you are doing when its sound plays: moving from one thing on screen to the next, opening something, and going back. Under each, when it plays; OK and Back are buttons on the remote. -->
+    <!-- The first three switches, each named for what you are doing when its sound plays: moving from one thing on screen to the next, opening something, and going back. Under each, when it plays; OK and Back are buttons on the remote. -->
     <string name="sheets_sounds_moving_title">Moving</string>
     <string name="sheets_sounds_moving_about">When you move from one thing to the next, or change a setting</string>
     <string name="sheets_sounds_opening_title">Opening</string>
     <string name="sheets_sounds_opening_about">When OK opens something</string>
     <string name="sheets_sounds_going_back_title">Going back</string>
     <string name="sheets_sounds_going_back_about">When Back closes something</string>
+    <!-- The label over the pop-up chime's switch, the same words as the phone companion's section. -->
+    <string name="sheets_sounds_pop_ups_group">Pop-ups from your home</string>
+    <!-- A switch for the short two-note chime that a pop-up from the person's home can ask for, such as a ring at the door. Not an alarm. "Sounds" is the setting above it on the sheet. -->
+    <string name="sheets_sounds_pop_ups_title">Chime</string>
+    <string name="sheets_sounds_pop_ups_about">With a pop-up, such as a ring at the door, if your home asks for one. Heard over whatever is playing, even with Sounds off.</string>
     <string name="sheets_updates_subtitle">New versions of Lounge, and whether to look for them</string>
     <string name="sheets_setup_again_subtitle">The steps from the first time Lounge opened</string>
 </resources>

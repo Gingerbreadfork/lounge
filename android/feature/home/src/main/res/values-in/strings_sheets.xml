@@ -237,6 +237,9 @@
     <string name="sheets_sounds_opening_about">Saat OK membuka sesuatu</string>
     <string name="sheets_sounds_going_back_title">Saat kembali</string>
     <string name="sheets_sounds_going_back_about">Saat Kembali menutup sesuatu</string>
+    <string name="sheets_sounds_pop_ups_group">Pop-up dari rumah Anda</string>
+    <string name="sheets_sounds_pop_ups_title">Lonceng</string>
+    <string name="sheets_sounds_pop_ups_about">Bersama pop-up, misalnya saat bel pintu berbunyi, jika rumah Anda memintanya. Terdengar di atas apa pun yang sedang diputar, meski Suara nonaktif.</string>
     <string name="sheets_updates_subtitle">Versi baru Lounge, dan apakah perlu dicari</string>
     <string name="sheets_setup_again_subtitle">Langkah dari saat Lounge pertama kali dibuka</string>
     <string name="sheets_home_button_title">Atau biarkan Home membuka Lounge</string>

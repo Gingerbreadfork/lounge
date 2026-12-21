@@ -245,6 +245,9 @@ pub struct Alert {
     pub image: Option<String>,
     /// How long the pop-up stays up.
     pub seconds: u32,
+    /// Whether the sender asked for a chime, which the TV may still keep quiet.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sound: bool,
 }
 
 impl Alert {
@@ -271,6 +274,7 @@ impl Alert {
             message: message.map(|m| line(m, Self::MAX_MESSAGE)).filter(|m| !m.is_empty()),
             image: image.map(str::to_string),
             seconds: seconds.unwrap_or(Self::DEFAULT_SECONDS).clamp(5, Self::MAX_SECONDS),
+            sound: false,
         })
     }
 }

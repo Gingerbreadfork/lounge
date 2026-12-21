@@ -58,7 +58,7 @@
           `      authorization: "Bearer ${newKey}"`,
           '    content_type: "application/json"',
           '    payload: >-',
-          '      {"title": {{ title | tojson }}, "message": {{ message | default("") | tojson }}, "image": {{ image | default("") | tojson }}, "seconds": {{ seconds | default(20) | int }}}',
+          '      {"title": {{ title | tojson }}, "message": {{ message | default("") | tojson }}, "image": {{ image | default("") | tojson }}, "seconds": {{ seconds | default(20) | int }}, "sound": {{ sound | default(false) | bool(false) | tojson }}}',
         ].join('\n'),
   );
   /** An automation's action that rings the TV with the camera's picture. */
@@ -69,6 +69,7 @@
       // Translators: the example title of a doorbell pop-up
       `    title: ${JSON.stringify(t('Someone is at the door'))}`,
       `    image: "http://192.168.1.10:8123{{ state_attr('camera.front_door', 'entity_picture') }}"`,
+      '    sound: true',
     ].join('\n'),
   );
   /** Opens Home Assistant on the page that imports Lounge's blueprint for pop-ups from sensors. */

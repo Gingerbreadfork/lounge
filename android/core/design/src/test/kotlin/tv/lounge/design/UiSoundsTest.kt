@@ -47,6 +47,27 @@ class UiSoundsTest {
     }
 
     @Test
+    fun aPopUpChimesOnlyWhenAskedAndAllowedAndNotTwiceInAShortWhile() {
+        val untouched = SoundChoice()
+        // A sender that does not ask gets no chime.
+        assertEquals(0f, chimeVolume(asked = false, untouched, sinceLastMs = null))
+        assertEquals(0.9f, chimeVolume(asked = true, untouched, sinceLastMs = null))
+        // Volume scales it as it does the other three.
+        assertEquals(0.9f * 0.16f, chimeVolume(true, SoundChoice(gain = 0.16f), null), 1e-6f)
+        // Its own switch quiets it; Sounds off or following a TV whose sounds are off do not.
+        assertEquals(0f, chimeVolume(true, SoundChoice(off = setOf(UiSound.Chime)), null))
+        assertEquals(0.9f, chimeVolume(true, SoundChoice(on = false), null))
+        assertEquals(0.9f, soundVolume(UiSound.Chime, false, SoundChoice(on = null), tvSounds = false))
+        assertEquals(0f, soundVolume(UiSound.Open, false, SoundChoice(on = false), tvSounds = true))
+        // Switching off the other three leaves the chime alone.
+        assertEquals(0.9f, chimeVolume(true, SoundChoice(off = setOf(UiSound.Tick, UiSound.Open, UiSound.Close)), null))
+        // A second within the gap is quiet; once it has passed, the next rings.
+        assertEquals(0f, chimeVolume(true, untouched, sinceLastMs = 3_000))
+        assertEquals(0f, chimeVolume(true, untouched, sinceLastMs = CHIME_GAP_MS - 1))
+        assertEquals(0.9f, chimeVolume(true, untouched, sinceLastMs = CHIME_GAP_MS))
+    }
+
+    @Test
     fun theSameAsTheTvPlaysOnlyWhileTheTvsOwnSoundsAreOn() {
         val same = SoundChoice(on = null, gain = 0.4f)
         assertEquals(0.9f * 0.4f, soundVolume(UiSound.Open, false, same, tvSounds = true), 1e-6f)

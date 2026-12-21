@@ -24,7 +24,7 @@ class PrefsBackupTest {
         assertEquals(
             mapOf(
                 "theme" to "Dusk", "sounds" to "true", "lite_mode" to "auto", "reduced_motion" to "auto",
-                "sounds_volume" to "Full", "sounds_moving" to "true", "sounds_opening" to "true", "sounds_going_back" to "true",
+                "sounds_volume" to "Full", "sounds_moving" to "true", "sounds_opening" to "true", "sounds_going_back" to "true", "sounds_pop_ups" to "true",
                 "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "false", "lite_keeps_fades" to "false",
                 "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "false", "lite_keeps_every_row" to "false",
                 "show_mobile_apps" to "false", "hold_hints" to "true", "show_stage" to "true", "show_clock" to "true",
@@ -52,7 +52,7 @@ class PrefsBackupTest {
         prefs.setCompanionEnabled(true)
         val backup = mapOf(
             "theme" to "Opera", "sounds" to "false", "lite_mode" to "true", "reduced_motion" to "false",
-            "sounds_volume" to "Quiet", "sounds_moving" to "true", "sounds_opening" to "false", "sounds_going_back" to "true",
+            "sounds_volume" to "Quiet", "sounds_moving" to "true", "sounds_opening" to "false", "sounds_going_back" to "true", "sounds_pop_ups" to "false",
             "lite_keeps_moving_light" to "false", "lite_keeps_tile_light" to "true", "lite_keeps_fades" to "false",
             "lite_keeps_screensaver_motion" to "false", "lite_keeps_now_playing_bars" to "true", "lite_keeps_every_row" to "false",
             "show_mobile_apps" to "true", "hold_hints" to "false", "show_stage" to "false", "show_clock" to "false", "show_tv_controls" to "false", "holiday_marks" to "false",
@@ -64,7 +64,7 @@ class PrefsBackupTest {
         val restored = prefs.all.first()
         assertEquals(Prefs.Theme.Opera, restored.theme)
         assertEquals(false, restored.sounds)
-        assertEquals(Prefs.SoundVolume.Quiet to setOf(Prefs.Sound.Opening), restored.soundsVolume to restored.soundsOff)
+        assertEquals(Prefs.SoundVolume.Quiet to setOf(Prefs.Sound.Opening, Prefs.Sound.PopUps), restored.soundsVolume to restored.soundsOff)
         assertEquals(true, restored.liteMode)
         assertEquals(setOf(Prefs.LiteKeep.TileLight, Prefs.LiteKeep.NowPlayingBars), restored.liteKeeps)
         assertEquals(false, restored.reducedMotion)

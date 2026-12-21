@@ -826,6 +826,14 @@ struct AlertBody {
     image: Option<String>,
     #[serde(default, alias = "duration")]
     seconds: Option<u32>,
+    /// A chime with the pop-up: only `true` asks for one, and anything else leaves it quiet.
+    #[serde(default, deserialize_with = "only_true")]
+    sound: bool,
+}
+
+/// True for a JSON `true` alone, so a hint an automation got wrong costs the chime and not the pop-up.
+fn only_true<'de, D: serde::Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
+    Ok(matches!(serde::Deserialize::deserialize(d)?, serde_json::Value::Bool(true)))
 }
 
 /// A pop-up from the home. It is let in by its own key and not by a phone's, so what rings the
@@ -837,6 +845,7 @@ async fn alert(State(app): State<Shared>, headers: HeaderMap, Json(b): Json<Aler
     let Some(alert) = crate::Alert::tidy(&b.title, b.message.as_deref(), b.image.as_deref(), b.seconds) else {
         return Err(bad(t!("A pop-up needs a title to show.")));
     };
+    let alert = crate::Alert { sound: b.sound, ..alert };
     on_core(&app, move |a| a.alert(alert)).await?.map_err(refused(mark!("The TV couldn't show that pop-up. Try again.")))?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -922,6 +931,8 @@ async fn clear_alert_key(State(app): State<Shared>) -> Result<StatusCode, ApiErr
 async fn test_alert(State(app): State<Shared>) -> Result<StatusCode, ApiError> {
     // Translators: the title and the line under it of a pop-up sent to the TV as a test.
     let alert = crate::Alert::tidy(&t!("This is a pop-up from your home"), Some(&t!("A ring at the door would show here.")), None, Some(10)).unwrap_or_default();
+    // With its chime, so the person hears what a sender that asks for one sounds like.
+    let alert = crate::Alert { sound: true, ..alert };
     on_core(&app, move |a| a.alert(alert)).await?.map_err(refused(mark!("The TV couldn't show that pop-up. Try again.")))?;
     Ok(StatusCode::NO_CONTENT)
 }

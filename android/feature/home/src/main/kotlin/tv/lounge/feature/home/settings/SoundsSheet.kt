@@ -32,35 +32,38 @@ import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.platform.Prefs
 
-/** Which of the three sounds each switch stands for. */
+/** Which of the four sounds each switch stands for. */
 internal val Prefs.Sound.uiSound: UiSound
     get() = when (this) {
         Prefs.Sound.Moving -> UiSound.Tick
         Prefs.Sound.Opening -> UiSound.Open
         Prefs.Sound.GoingBack -> UiSound.Close
+        Prefs.Sound.PopUps -> UiSound.Chime
     }
 
-/** The sounds as the person set them, for [tv.lounge.design.UiSounds] to play. */
-internal fun Prefs.UiPrefs.soundChoice(): SoundChoice =
+/** The sounds as the person set them, for [tv.lounge.design.UiSounds] and a pop-up's chime to play. */
+fun Prefs.UiPrefs.soundChoice(): SoundChoice =
     SoundChoice(on = sounds, gain = soundsVolume.gain, off = soundsOff.mapTo(HashSet()) { it.uiSound })
 
 /**
  * The sound that lets a change from [before] to [after] be heard, and the setting to play it under:
  * a new volume or the sounds starting to play plays the sample, a sound switched on plays itself.
- * Null when nothing should play, as for a sound switched off or anything while the sounds are off,
- * which under the same as the TV [tvSounds] decides.
+ * Null when nothing should play, as for a sound switched off, or one of the three while the sounds
+ * are off, which under the same as the TV [tvSounds] decides. The chime plays as a pop-up's would.
  */
 internal fun soundForChange(before: Prefs.UiPrefs, after: Prefs.UiPrefs, tvSounds: Boolean): Pair<UiSound, SoundChoice>? {
     val choice = after.soundChoice()
     val switchedOn = Prefs.Sound.entries.firstOrNull { it in before.soundsOff && it !in after.soundsOff }
     val sound = when {
-        !choice.playing(tvSounds) -> null
         switchedOn != null -> switchedOn.uiSound
         !before.soundChoice().playing(tvSounds) || before.soundsVolume != after.soundsVolume -> choice.sample(tvSounds)
         else -> null
     }
-    return sound?.takeIf { it !in choice.off }?.let { it to choice }
+    return sound?.takeIf { choice.plays(it, tvSounds) }?.let { it to choice }
 }
+
+/** The three sounds the Sounds setting turns off, apart from the pop-up's chime under its own label. */
+internal val threeSounds = Prefs.Sound.entries - Prefs.Sound.PopUps
 
 /** Hands [sounds] the sounds as the person set them, again whenever that changes. */
 @Composable
@@ -96,6 +99,7 @@ internal fun Prefs.Sound.words(): Pair<Int, Int> = when (this) {
     Prefs.Sound.Moving -> R.string.sheets_sounds_moving_title to R.string.sheets_sounds_moving_about
     Prefs.Sound.Opening -> R.string.sheets_sounds_opening_title to R.string.sheets_sounds_opening_about
     Prefs.Sound.GoingBack -> R.string.sheets_sounds_going_back_title to R.string.sheets_sounds_going_back_about
+    Prefs.Sound.PopUps -> R.string.sheets_sounds_pop_ups_title to R.string.sheets_sounds_pop_ups_about
 }
 
 @StringRes
@@ -171,25 +175,41 @@ fun SoundsSheet(
         Spacer(Modifier.height(16.dp))
         Hairline(Modifier.fillMaxWidth())
         SheetGroup(stringResource(R.string.sheets_sounds_group))
-        for (sound in Prefs.Sound.entries) {
-            key(sound) {
-                val (title, about) = sound.words()
-                val isOn = sound !in ui.soundsOff
-                val flip = {
-                    hearChange(ui.copy(soundsOff = if (isOn) ui.soundsOff + sound else ui.soundsOff - sound))
-                    onSetSound(sound, !isOn)
-                }
-                SheetRow(
-                    icon = null,
-                    title = stringResource(title),
-                    subtitle = stringResource(about),
-                    subtitleLines = WHOLE,
-                    value = if (isOn) on else off,
-                    accent = if (isOn) colors.signal else colors.dust,
-                    onClick = flip,
-                    onCycle = { flip() },
-                )
-            }
+        for (sound in threeSounds) {
+            key(sound) { SoundSwitch(sound, ui, on, off, ::hearChange, onSetSound) }
         }
+        Spacer(Modifier.height(16.dp))
+        Hairline(Modifier.fillMaxWidth())
+        SheetGroup(stringResource(R.string.sheets_sounds_pop_ups_group))
+        SoundSwitch(Prefs.Sound.PopUps, ui, on, off, ::hearChange, onSetSound)
     }
+}
+
+/** A switch for one sound, which plays as it is turned on. */
+@Composable
+private fun SoundSwitch(
+    sound: Prefs.Sound,
+    ui: Prefs.UiPrefs,
+    on: String,
+    off: String,
+    hearChange: (Prefs.UiPrefs) -> Unit,
+    onSetSound: (Prefs.Sound, Boolean) -> Unit,
+) {
+    val colors = LoungeTheme.colors
+    val (title, about) = sound.words()
+    val isOn = sound !in ui.soundsOff
+    val flip = {
+        hearChange(ui.copy(soundsOff = if (isOn) ui.soundsOff + sound else ui.soundsOff - sound))
+        onSetSound(sound, !isOn)
+    }
+    SheetRow(
+        icon = null,
+        title = stringResource(title),
+        subtitle = stringResource(about),
+        subtitleLines = WHOLE,
+        value = if (isOn) on else off,
+        accent = if (isOn) colors.signal else colors.dust,
+        onClick = flip,
+        onCycle = { flip() },
+    )
 }

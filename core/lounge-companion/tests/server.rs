@@ -484,7 +484,18 @@ fn the_home_shows_a_pop_up_with_its_own_key_and_nothing_else() {
     // What the Home Assistant blueprint sends for a sensor with no camera: empty lines are none.
     assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title": "Front Door", "message": "", "image": "", "seconds": 45}"#)), 204);
     let shown = shown_as("Front Door");
-    assert_eq!((shown.message, shown.image, shown.seconds), (None, None, 45));
+    assert_eq!((shown.message, shown.image, shown.seconds, shown.sound), (None, None, 45, false));
+    // A chime only when the sender asks for one, and it reaches the TV's own app only then.
+    assert!(!shown_as("Someone is at the door").sound);
+    assert_eq!(status(&call("POST", "/api/alert", &key, r#"{"title":"Doorbell","sound":true}"#)), 204);
+    assert!(shown_as("Doorbell").sound);
+    assert!(serde_json::to_string(&shown_as("Doorbell")).unwrap().contains(r#""sound":true"#));
+    assert!(!serde_json::to_string(&shown_as("Front Door")).unwrap().contains("sound"));
+    // Anything but true is no chime, and the pop-up still shows.
+    for (title, sound) in [("Null", "null"), ("Yes", r#""yes""#), ("One", "1"), ("True text", r#""true""#)] {
+        assert_eq!(status(&call("POST", "/api/alert", &key, &format!(r#"{{"title":"{title}","sound":{sound}}}"#))), 204);
+        assert!(!shown_as(title).sound, "{title}");
+    }
     // The key opens nothing but pop-ups.
     assert_eq!(status(&call("GET", "/api/layout", &key, "")), 401);
     // No title is nothing to show, a picture must be a web address, and the TV's own refusal is passed on.
@@ -495,6 +506,7 @@ fn the_home_shows_a_pop_up_with_its_own_key_and_nothing_else() {
     assert_eq!((status(&refused), json_body(&refused)["error"].as_str()), (400, Some("Lounge can't show this over another app yet.")));
     // The phone can send a test, and taking the key away shuts the door again.
     assert_eq!(status(&call("POST", "/api/alerts/test", &phone, "")), 204);
+    assert!(shown_as("This is a pop-up from your home").sound);
     assert_eq!(status(&call("DELETE", "/api/alerts/key", &phone, "")), 204);
     assert_eq!(status(&call("POST", "/api/alert", &key, ring)), 401);
 }

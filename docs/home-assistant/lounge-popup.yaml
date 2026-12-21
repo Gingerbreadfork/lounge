@@ -60,6 +60,16 @@ blueprint:
           min: 5
           max: 120
           unit_of_measurement: seconds
+    sound:
+      name: Chime
+      description: >-
+        Plays a short chime with the pop-up, heard even over a film. The TV can still turn it
+        off under Settings, Remote and sounds, Sounds, Chime. A rest_command pasted before
+        chimes came needs one more field at the end of its payload, inside the closing brace:
+        , "sound": {{ sound | default(false) | bool(false) | tojson }}
+      default: false
+      selector:
+        boolean:
     quiet:
       name: Quiet time
       description: After a pop-up, how long before these sensors may show another.
@@ -112,5 +122,6 @@ actions:
       message: !input message
       image: "{{ picture }}"
       seconds: !input seconds
+      sound: !input sound
   - delay:
       seconds: !input quiet

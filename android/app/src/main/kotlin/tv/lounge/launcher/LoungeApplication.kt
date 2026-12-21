@@ -34,6 +34,7 @@ import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.PanelSize
 import tv.lounge.platform.Prefs
 import tv.lounge.platform.StartGuard
+import tv.lounge.feature.home.settings.soundChoice
 import tv.lounge.feature.home.visualsFor
 
 @HiltAndroidApp
@@ -46,13 +47,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     override val power: tv.lounge.power.PowerSetup by lazy { tv.lounge.power.PowerSetup(this) }
     /** Pop-ups from the home, in the theme chosen now. */
     val alerts: tv.lounge.feature.home.notifications.AlertPopups by lazy {
-        tv.lounge.feature.home.notifications.AlertPopups(this) {
+        tv.lounge.feature.home.notifications.AlertPopups(this, sounds = { sounds }) {
             val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
             runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
         }
     }
     /** The theme as last saved, once the preferences have been read. */
     @Volatile private var theme: Prefs.Theme? = null
+    /** The sounds as last saved, which a pop-up's chime obeys, or null until the preferences have been read. */
+    @Volatile private var sounds: tv.lounge.design.SoundChoice? = null
     private val tier: DeviceTier by lazy { DeviceTierDetector.detect(this) }
     /** The visuals as the preferences last chose them, null until they are read. What the pictures do follows them. */
     @Volatile private var visuals: LoungeVisuals? = null
@@ -284,6 +287,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             prefs.all.collect {
                 tv.lounge.design.Language.choose(it.language)
                 theme = it.theme
+                sounds = it.soundChoice()
                 looks(visualsFor(tier, it.liteMode, it.liteKeeps))
             }
         }

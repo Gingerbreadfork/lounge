@@ -95,7 +95,7 @@ class PhoneViewsTest {
     fun whatLiteModeLeavesOutIsListedBesideItAsSwitches() = runBlocking {
         // A group of their own under the TV sheet's label, straight after Look.
         val groups = settings().groups()
-        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds", "Sounds"), groups.map { it.title })
+        assertEquals(listOf("Home screen", "Look", "Left out in Lite mode", "Remote and sounds", "Sounds", "Pop-ups from your home"), groups.map { it.title })
         val left = groups[2]
         assertEquals(Prefs.LiteKeep.entries.map { it.key }, left.settings.map { it.key })
         assertTrue(left.settings.all { it.switch && it.value == "false" })
@@ -126,11 +126,15 @@ class PhoneViewsTest {
         val before = prefs.exported()
         try {
             val groups = settings().groups()
-            val sounds = groups.last()
+            val sounds = groups[groups.size - 2]
             assertEquals("Sounds", sounds.title)
             // The sheet's rows in its order, Sounds first, and nothing of it left under Remote and sounds.
             assertFalse(groups[3].settings.any { it.key == Prefs.KEY_SOUNDS })
-            assertEquals(listOf(Prefs.KEY_SOUNDS, Prefs.KEY_SOUNDS_VOLUME) + Prefs.Sound.entries.map { it.key }, sounds.settings.map { it.key })
+            assertEquals(listOf(Prefs.KEY_SOUNDS, Prefs.KEY_SOUNDS_VOLUME, "sounds_moving", "sounds_opening", "sounds_going_back"), sounds.settings.map { it.key })
+            // The chime under its own label after them, as on the TV, outside what the note speaks for.
+            val popUps = groups.last()
+            assertEquals("Pop-ups from your home" to listOf("sounds_pop_ups"), popUps.title to popUps.settings.map { it.key })
+            assertEquals("Chime" to null, popUps.settings.single().title to popUps.note)
             assertEquals(listOf("Quiet", "Medium", "Full"), sounds.settings[1].choices.map { it.second })
             assertEquals("Full", sounds.settings[1].value)
             assertEquals(listOf("auto" to "Same as the TV", "true" to "On", "false" to "Off"), sounds.settings[0].choices)
@@ -140,12 +144,12 @@ class PhoneViewsTest {
 
             // While Sounds is off the group says the rest waits for it.
             settings().set(Prefs.KEY_SOUNDS, "false")
-            assertEquals("Sounds is off, so moving, opening and going back make no sound.", settings().groups().last().note)
+            assertEquals("Sounds is off, so moving, opening and going back make no sound.", settings().groups().let { it[it.size - 2] }.note)
 
             // Under the same as the TV, the group says so only while the TV's own sounds are off.
             settings().set(Prefs.KEY_SOUNDS, "auto")
-            assertEquals(null, settings(tvSounds = true).groups().last().note)
-            assertEquals("System sounds are off in the TV's settings, so moving, opening and going back make no sound. Turn them on there, or set Sounds to On.", settings(tvSounds = false).groups().last().note)
+            assertEquals(null, settings(tvSounds = true).groups().let { it[it.size - 2] }.note)
+            assertEquals("System sounds are off in the TV's settings, so moving, opening and going back make no sound. Turn them on there, or set Sounds to On.", settings(tvSounds = false).groups().let { it[it.size - 2] }.note)
             assertEquals(null, prefs.all.first().sounds)
 
             settings().set(Prefs.KEY_SOUNDS_VOLUME, "Quiet")

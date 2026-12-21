@@ -97,8 +97,8 @@ Power and inputs need [Power Setup](#installing-on-a-tv), as do a few other thin
   rooms can too. OK switches a lamp, a blind or a scene, holding OK dims it or sets the heating,
   and a camera opens full screen.
 - **A ring at the door.** Home Assistant, or anything else that can call an address, can put a
-  pop-up in the corner of the TV with a camera picture, without taking focus from what you're
-  watching. A [blueprint](docs/home-assistant/lounge-popup.yaml) makes the automation.
+  pop-up in the corner of the TV with a camera picture and, if it asks, a chime, without taking
+  focus from what you're watching. A [blueprint](docs/home-assistant/lounge-popup.yaml) makes the automation.
 - **Telling your home.** The TV calls a webhook when something starts playing, pauses or ends,
   and when the TV wakes or sleeps, so the lights can dim for a film.
   [Tell your home](docs/TELL_YOUR_HOME.md) lists what is told.

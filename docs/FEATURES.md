@@ -91,9 +91,31 @@ renewing. It takes no focus, so what you were watching carries on, and it goes b
 phone's More page makes the key and writes out what to paste into Home Assistant. For motion,
 doors and other sensors, the blueprint
 [docs/home-assistant/lounge-popup.yaml](home-assistant/lounge-popup.yaml) asks which
-sensors, what to say, which camera and when to stay quiet, and makes the automation itself.
+sensors, what to say, which camera, whether to chime and when to stay quiet, and makes the
+automation itself.
 Pop-ups show over other apps once Power Setup has run "Show pop-ups over other apps", and on
 Lounge's home screen only until then.
+
+A pop-up can ask for a short chime, heard even over a film, with `"sound": true`; left out, it
+comes quietly. The TV can still turn chimes off under Settings, Remote and sounds, Sounds, Chime.
+A `rest_command` pasted before chimes came takes one more field at the end of its payload,
+inside the closing brace:
+
+```
+, "sound": {{ sound | default(false) | bool(false) | tojson }}
+```
+
+Anything else that can call an address sends the same request as Home Assistant, to the
+address the phone companion opens at and with the key made on its More page:
+
+```sh
+curl -X POST "http://192.168.1.20:8787/api/alert" \
+  -H "Authorization: Bearer YOUR-KEY" -H "Content-Type: application/json" \
+  -d '{"title": "Someone is at the door", "message": "Front door", "seconds": 30, "sound": true}'
+```
+
+`title` is needed; `message`, `image` (a web address), `seconds` (5 to 120, 20 when left out)
+and `sound` (a chime only for `true`) are not.
 
 ## Telling your home
 

@@ -23,6 +23,9 @@ import tv.lounge.design.LoungeColors
 import tv.lounge.platform.HomeAlert
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import tv.lounge.design.CHIME_GAP_MS
+import tv.lounge.design.SoundChoice
+import tv.lounge.design.UiSound
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.screensaver.words
 
@@ -30,7 +33,8 @@ import tv.lounge.feature.home.screensaver.words
 @RunWith(RobolectricTestRunner::class)
 class AlertsTest {
     private val context: Context = RuntimeEnvironment.getApplication()
-    private val popups = AlertPopups(context) { LoungeColors.Dusk }
+    private var sounds: SoundChoice? = SoundChoice()
+    private val popups = AlertPopups(context, sounds = { sounds }) { LoungeColors.Dusk }
     private val home = FrameLayout(context)
     private val ring = HomeAlert("Someone is at the door", "Front door", null, 20)
 
@@ -78,6 +82,37 @@ class AlertsTest {
         assertEquals(0, place.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         card.performClick()
         assertTrue(overApps().isEmpty())
+    }
+
+    @Test
+    fun aChimeRingsOnlyWhenAskedAndAllowedAndOnceInAShortWhile() {
+        ShadowSettings.setCanDrawOverlays(false)
+        popups.homeWindow = { home }
+        val rung = mutableListOf<Float>()
+        popups.playChime = { rung += it }
+        val door = ring.copy(sound = true)
+        fun send(alert: HomeAlert) {
+            popups.show(alert)
+            settle()
+        }
+        // Before the settings have been read, and from a sender that did not ask, nothing rings.
+        sounds = null
+        send(door)
+        sounds = SoundChoice()
+        send(ring)
+        assertEquals(emptyList<Float>(), rung)
+        // Refused by its switch, it does not start the gap; Sounds off does not refuse it.
+        sounds = SoundChoice(off = setOf(UiSound.Chime))
+        send(door)
+        sounds = SoundChoice(on = false, gain = 0.4f)
+        send(door)
+        assertEquals(listOf(0.9f * 0.4f), rung)
+        // Another within the gap is quiet, and the next once it has passed rings.
+        send(door)
+        assertEquals(1, rung.size)
+        ShadowLooper.idleMainLooper(CHIME_GAP_MS, TimeUnit.MILLISECONDS)
+        send(door)
+        assertEquals(2, rung.size)
     }
 
     @Test

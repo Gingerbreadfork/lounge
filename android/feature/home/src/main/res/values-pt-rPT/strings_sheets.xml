@@ -257,6 +257,9 @@
     <string name="sheets_sounds_opening_about">Quando OK abre algo</string>
     <string name="sheets_sounds_going_back_title">Ao voltar</string>
     <string name="sheets_sounds_going_back_about">Quando Voltar fecha algo</string>
+    <string name="sheets_sounds_pop_ups_group">Avisos da sua casa</string>
+    <string name="sheets_sounds_pop_ups_title">Toque</string>
+    <string name="sheets_sounds_pop_ups_about">Com um aviso, como quando tocam à campainha, se a sua casa o pedir. Ouve-se por cima do que estiver a reproduzir, mesmo com Sons inativo.</string>
     <string name="sheets_updates_subtitle">Novas versões do Lounge e se devem ser procuradas</string>
     <string name="sheets_setup_again_subtitle">As etapas da primeira vez que o Lounge abriu</string>
     <string name="sheets_home_button_title">Ou deixar Início abrir o Lounge</string>

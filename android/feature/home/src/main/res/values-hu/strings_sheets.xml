@@ -252,6 +252,9 @@
     <string name="sheets_sounds_opening_about">Amikor az OK megnyit valamit</string>
     <string name="sheets_sounds_going_back_title">Visszalépés</string>
     <string name="sheets_sounds_going_back_about">Amikor a Vissza bezár valamit</string>
+    <string name="sheets_sounds_pop_ups_group">Felugró ablakok az otthonodból</string>
+    <string name="sheets_sounds_pop_ups_title">Hangjelzés</string>
+    <string name="sheets_sounds_pop_ups_about">Felugró ablakkal együtt, például ha csengetnek, ha az otthonod kéri. Bármi fölött hallható, ami épp megy, akkor is, ha a Hangok ki vannak kapcsolva.</string>
     <string name="sheets_updates_subtitle">A Lounge új verziói, és hogy keressen-e ilyeneket</string>
     <string name="sheets_setup_again_subtitle">A Lounge első megnyitásakor látott lépések</string>
     <string name="sheets_home_button_title">Vagy nyissa meg a Kezdőlap a Lounge-ot</string>

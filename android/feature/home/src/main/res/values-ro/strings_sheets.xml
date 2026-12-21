@@ -257,6 +257,9 @@
     <string name="sheets_sounds_opening_about">Când OK deschide ceva</string>
     <string name="sheets_sounds_going_back_title">Revenire</string>
     <string name="sheets_sounds_going_back_about">Când Înapoi închide ceva</string>
+    <string name="sheets_sounds_pop_ups_group">Ferestre pop-up de la casa dvs.</string>
+    <string name="sheets_sounds_pop_ups_title">Clinchet</string>
+    <string name="sheets_sounds_pop_ups_about">Cu o fereastră pop-up, de exemplu când sună cineva la ușă, dacă o cere casa dvs. Se aude peste orice se redă, chiar și cu Sunete dezactivat.</string>
     <string name="sheets_updates_subtitle">Versiunile noi ale aplicației Lounge și dacă să fie căutate</string>
     <string name="sheets_setup_again_subtitle">Pașii de la prima deschidere a aplicației Lounge</string>
     <string name="sheets_home_button_title">Sau lăsați Home să deschidă Lounge</string>

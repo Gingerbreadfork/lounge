@@ -252,6 +252,9 @@
     <string name="sheets_sounds_opening_about">OK bir şey açtığında</string>
     <string name="sheets_sounds_going_back_title">Geri dönme</string>
     <string name="sheets_sounds_going_back_about">Geri tuşu bir şey kapattığında</string>
+    <string name="sheets_sounds_pop_ups_group">Evinizden açılır bildirimler</string>
+    <string name="sheets_sounds_pop_ups_title">Zil sesi</string>
+    <string name="sheets_sounds_pop_ups_about">Kapı zili gibi bir açılır bildirimle birlikte, eviniz isterse. Sesler kapalıyken bile, oynatılan her şeyin üzerinde duyulur.</string>
     <string name="sheets_updates_subtitle">Lounge\'un yeni sürümleri ve bunların aranıp aranmayacağı</string>
     <string name="sheets_setup_again_subtitle">Lounge ilk açıldığındaki adımlar</string>
     <string name="sheets_home_button_title">Veya Ana ekran tuşu Lounge\'u açsın</string>

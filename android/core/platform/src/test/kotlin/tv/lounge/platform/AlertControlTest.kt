@@ -19,10 +19,12 @@ class AlertControlTest {
         platform.showAlert = { shown += it }
         platform.control("""alert:{"title":"Someone is at the door","message":"Front door","image":"http://ha.local:8123/c.jpg","seconds":30}""")
         platform.control("""alert:{"title":"Post","seconds":20}""")
+        platform.control("""alert:{"title":"Doorbell","seconds":20,"sound":true}""")
         assertEquals(
             listOf(
                 HomeAlert("Someone is at the door", "Front door", "http://ha.local:8123/c.jpg", 30),
-                HomeAlert("Post", null, null, 20),
+                HomeAlert("Post", null, null, 20, sound = false),
+                HomeAlert("Doorbell", null, null, 20, sound = true),
             ),
             shown,
         )

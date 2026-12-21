@@ -267,6 +267,9 @@
     <string name="sheets_sounds_opening_about">Když OK něco otevře</string>
     <string name="sheets_sounds_going_back_title">Návrat</string>
     <string name="sheets_sounds_going_back_about">Když Zpět něco zavře</string>
+    <string name="sheets_sounds_pop_ups_group">Vyskakovací okna z domácnosti</string>
+    <string name="sheets_sounds_pop_ups_title">Zvonění</string>
+    <string name="sheets_sounds_pop_ups_about">S vyskakovacím oknem, třeba když někdo zazvoní u dveří, pokud o ně domácnost požádá. Zazní přes cokoli, co hraje, i při vypnutých Zvucích.</string>
     <string name="sheets_updates_subtitle">Nové verze aplikace Lounge a zda je hledat</string>
     <string name="sheets_setup_again_subtitle">Kroky z prvního spuštění aplikace Lounge</string>
     <string name="sheets_home_button_title">Nebo ať Domů otevře Lounge</string>

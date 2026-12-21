@@ -247,6 +247,9 @@
     <string name="sheets_sounds_opening_about">Kapag may binuksan ang OK</string>
     <string name="sheets_sounds_going_back_title">Pagbalik</string>
     <string name="sheets_sounds_going_back_about">Kapag may isinara ang Bumalik</string>
+    <string name="sheets_sounds_pop_ups_group">Mga pop-up mula sa iyong bahay</string>
+    <string name="sheets_sounds_pop_ups_title">Chime</string>
+    <string name="sheets_sounds_pop_ups_about">Kasama ng pop-up, gaya ng nagdo-doorbell, kapag hiniling ito ng iyong bahay. Naririnig kahit may nagpe-play, kahit naka-off ang Mga tunog.</string>
     <string name="sheets_updates_subtitle">Mga bagong bersyon ng Lounge, at kung titingnan ang mga ito</string>
     <string name="sheets_setup_again_subtitle">Ang mga hakbang mula sa unang beses na bumukas ang Lounge</string>
     <string name="sheets_home_button_title">O hayaang buksan ng Home ang Lounge</string>

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Renders the three UI sounds (DESIGN.md §9) as 48 kHz 16-bit mono WAV files.
+"""Renders the four UI sounds (DESIGN.md §9) as 48 kHz 16-bit mono WAV files.
 
 tick   a felt-covered key: a short wooden tap with a soft low body
 open   a felt mallet on a warm wooden bar (G3) with a breath of air, lamp coming on
 close  the same mallet a fourth lower (D3), darker, settling downward
+chime  the same mallet an octave up, two strokes rising a fourth (D4, G4): someone wants you
 
 Usage: python3 design/sounds/make.py [out dir]
 """
@@ -139,10 +140,23 @@ def close_():
     return finish(x, 190)
 
 
+def chime():
+    n = seconds(700)
+    x = np.zeros(n)
+    second = seconds(200)
+    for start, f0, amp in ((0, 293.66, 0.8), (second, 392.0, 1.0)):
+        stroke = mallet(n - start, f0, (120, 70, 40, 12), (1.0, 0.3, 0.45, 0.12), 1.0, 3.0)
+        stroke += noise_band(n - start, 1600, 1.0, 4.0, 0.2, seed=41 + start)
+        x[start:] += amp * stroke
+    x += noise_band(n, 3000, 0.7, 160.0, 0.05, rise_ms=60, start_ms=200, seed=43)
+    x = room(x, 90, -19)
+    return finish(x, 600)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
     total = 0
-    for name, render in (("ui_tick", tick), ("ui_open", open_), ("ui_close", close_)):
+    for name, render in (("ui_tick", tick), ("ui_open", open_), ("ui_close", close_), ("ui_chime", chime)):
         x = render()
         path = os.path.join(out, f"{name}.wav")
         write(path, x)

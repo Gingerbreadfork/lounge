@@ -19,8 +19,8 @@ import tv.lounge.core.Platform
 import tv.lounge.core.PlatformException
 import tv.lounge.core.TvControls
 
-/** A pop-up the home asked for, such as a ring at the door, with a picture to show by its address. */
-data class HomeAlert(val title: String, val message: String?, val image: String?, val seconds: Int)
+/** A pop-up the home asked for, such as a ring at the door, with a picture to show by its address and whether to chime. */
+data class HomeAlert(val title: String, val message: String?, val image: String?, val seconds: Int, val sound: Boolean = false)
 
 /** Commands the core asks the shell to show in its own UI rather than hand to Android. */
 sealed interface UiCommand {
@@ -196,7 +196,7 @@ class AndroidPlatform(private val context: Context) : Platform {
             command.startsWith("alert:") -> {
                 val said = runCatching { org.json.JSONObject(command.removePrefix("alert:")) }.getOrNull() ?: throw PlatformException.Failed("Unknown control: alert")
                 fun text(name: String) = said.optString(name).takeIf { it.isNotBlank() && !said.isNull(name) }
-                showAlert(HomeAlert(said.optString("title"), text("message"), text("image"), said.optInt("seconds", 20)))
+                showAlert(HomeAlert(said.optString("title"), text("message"), text("image"), said.optInt("seconds", 20), said.optBoolean("sound", false)))
             }
             command.startsWith("sheet:") || command.startsWith("live:") -> {
                 val screen = pluginScreen(command) ?: throw PlatformException.Failed("Unknown control: $command")

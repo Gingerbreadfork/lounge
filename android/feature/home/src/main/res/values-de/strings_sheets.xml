@@ -247,6 +247,9 @@
     <string name="sheets_sounds_opening_about">Wenn OK etwas öffnet</string>
     <string name="sheets_sounds_going_back_title">Zurückgehen</string>
     <string name="sheets_sounds_going_back_about">Wenn Zurück etwas schließt</string>
+    <string name="sheets_sounds_pop_ups_group">Pop-ups aus deinem Zuhause</string>
+    <string name="sheets_sounds_pop_ups_title">Gong</string>
+    <string name="sheets_sounds_pop_ups_about">Zu einem Pop-up, etwa wenn es an der Tür klingelt, wenn dein Zuhause einen anfordert. Über allem zu hören, was gerade läuft, auch wenn Töne aus sind.</string>
     <string name="sheets_updates_subtitle">Neue Versionen von Lounge und ob danach gesucht wird</string>
     <string name="sheets_setup_again_subtitle">Die Schritte vom ersten Start von Lounge</string>
     <string name="sheets_home_button_title">Oder Home Lounge öffnen lassen</string>
