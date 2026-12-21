@@ -172,7 +172,7 @@ pub fn prepare(src: &Path, out_dir: &Path, style: Style) -> Result<Prepared> {
 /// As [`prepare`] for several styles of one source: the file is read, hashed, decoded and
 /// measured once, and every style is cut from that one decode.
 pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<Prepared>> {
-    let shared = (|| -> Result<(String, (RgbaImage, (u32, u32), bool), Palette, f32, Vec<u32>)> {
+    let shared = (|| -> Result<(String, RgbaImage, (u32, u32), bool)> {
         std::fs::create_dir_all(out_dir)?;
         let size = std::fs::metadata(src)?.len();
         if size > MAX_SOURCE_BYTES {
@@ -186,68 +186,86 @@ pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<
         let opaque = decoded.opaque || decoded.image.pixels().all(|p| p.0[3] == 255);
         let (sw, sh) = decoded.source;
         let mid = reduce(decoded.image, styles, sw, sh)?;
-        let (mw, mh) = mid.dimensions();
-        let palette = palette_of(&mid);
-        let (focal_y, glow) = if styles.iter().any(|s| s.wants_focal()) {
-            let focal_y = focal_line(&mid, mw, mh)?;
-            (focal_y, glow_of(&mid, mw, mh, focal_y)?)
-        } else {
-            (0.5, Vec::new())
-        };
-        Ok((hash, (mid, (sw, sh), opaque), palette, focal_y, glow))
+        Ok((hash, mid, (sw, sh), opaque))
     })();
-    let (hash, (mid, (sw, sh), opaque), palette, focal_y, glow) = match shared {
+    let (hash, mid, (sw, sh), opaque) = match shared {
         Ok(v) => v,
         Err(e) => return styles.iter().map(|_| Err(again(&e))).collect(),
     };
-    let (dw, dh) = mid.dimensions();
+    let palette = palette_of(&mid);
+    let mut halves = Halves::new(&mid);
+    let light = if styles.iter().any(|s| s.wants_focal()) {
+        focal_line(&mut halves).and_then(|focal_y| Ok((focal_y, glow_of(&mut halves, focal_y)?)))
+    } else {
+        Ok((0.5, Vec::new()))
+    };
+    let (focal_y, glow) = match light {
+        Ok(v) => v,
+        Err(e) => return styles.iter().map(|_| Err(again(&e))).collect(),
+    };
     let framed = lounge_graph::framed_aspect(sw as f32 / sh as f32);
-    styles
-        .iter()
-        .map(|&style| {
-            // A plain Backdrop asked of the same picture makes the shared file anyway.
-            if style == Style::BackdropIfFramed && !framed && !styles.contains(&Style::Backdrop) {
-                return Err(ArtworkError::NotDrawn);
+    // Writes `style`, cut by `cut` at its size, unless its file is already there.
+    let made = |style: Style, cut: &mut dyn FnMut(u32, u32) -> Result<RgbaImage>| -> Result<Prepared> {
+        // A plain Backdrop asked of the same picture makes the shared file anyway.
+        if style == Style::BackdropIfFramed && !framed && !styles.contains(&Style::Backdrop) {
+            return Err(ArtworkError::NotDrawn);
+        }
+        let (tw, th) = target_for(style, sw, sh);
+        let out_path = out_dir.join(format!("{}-{}.{}", &hash[..20], style.slug(), if opaque { "jpg" } else { "png" }));
+        if !out_path.exists() {
+            let mut scaled = cut(tw, th)?;
+            if let Some(sigma) = style.blur_sigma() {
+                scaled = image::imageops::blur(&scaled, sigma);
             }
-            let (tw, th) = target_for(style, sw, sh);
-            let out_path = out_dir.join(format!("{}-{}.{}", &hash[..20], style.slug(), if opaque { "jpg" } else { "png" }));
-            if !out_path.exists() {
-                let mut scaled = cover_resize(&mid, dw, dh, tw, th)?;
-                if let Some(sigma) = style.blur_sigma() {
-                    scaled = image::imageops::blur(&scaled, sigma);
-                }
-                if style == Style::Hero {
-                    vignette(&mut scaled);
-                }
-                // Search and the worker can prepare the same picture at once; each writes its own file.
-                static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-                let tmp = out_path.with_extension(format!("{}.tmp", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
-                let written = (|| -> Result<()> {
-                    if opaque {
-                        std::fs::write(&tmp, encode_jpeg(&scaled)?)?;
-                    } else {
-                        scaled.save_with_format(&tmp, ImageFormat::Png).map_err(writing)?;
-                    }
-                    std::fs::rename(&tmp, &out_path)?;
-                    Ok(())
-                })();
-                if let Err(e) = written {
-                    let _ = std::fs::remove_file(&tmp);
-                    return Err(e);
-                }
+            if style == Style::Hero {
+                vignette(&mut scaled);
             }
-            Ok(Prepared {
-                path: out_path.to_string_lossy().into_owned(),
-                width: tw,
-                height: th,
-                palette: palette.clone(),
-                src_width: sw,
-                src_height: sh,
-                focal_y,
-                glow: if style.wants_focal() { glow.clone() } else { Vec::new() },
-            })
+            // Search and the worker can prepare the same picture at once; each writes its own file.
+            static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+            let tmp = out_path.with_extension(format!("{}.tmp", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+            let written = (|| -> Result<()> {
+                if opaque {
+                    std::fs::write(&tmp, encode_jpeg(&scaled)?)?;
+                } else {
+                    scaled.save_with_format(&tmp, ImageFormat::Png).map_err(writing)?;
+                }
+                std::fs::rename(&tmp, &out_path)?;
+                Ok(())
+            })();
+            if let Err(e) = written {
+                let _ = std::fs::remove_file(&tmp);
+                return Err(e);
+            }
+        }
+        Ok(Prepared {
+            path: out_path.to_string_lossy().into_owned(),
+            width: tw,
+            height: th,
+            palette: palette.clone(),
+            src_width: sw,
+            src_height: sh,
+            focal_y,
+            glow: if style.wants_focal() { glow.clone() } else { Vec::new() },
         })
-        .collect()
+    };
+    // A style that is the whole working picture is cut last and takes it, so it is never copied.
+    let (dw, dh) = mid.dimensions();
+    let whole = styles.iter().position(|&s| {
+        let (tw, th) = target_for(s, sw, sh);
+        (tw, th) == (dw, dh) && already_sized(dw, dh, cover_rect(dw, dh, tw as f64 / th as f64), tw, th) == Some((0, 0))
+    });
+    let mut results: Vec<Option<Result<Prepared>>> = styles.iter().map(|_| None).collect();
+    for (i, &style) in styles.iter().enumerate() {
+        if Some(i) != whole {
+            results[i] = Some(made(style, &mut |tw, th| cover_resize(&mut halves, tw, th)));
+        }
+    }
+    drop(halves);
+    if let Some(i) = whole {
+        let mut mid = Some(mid);
+        results[i] = Some(made(styles[i], &mut |_, _| mid.take().ok_or_else(|| ArtworkError::Resize("picture already taken".into()))));
+    }
+    results.into_iter().flatten().collect()
 }
 
 /// The size `style` draws a `sw`×`sh` source at: its target, or the source fitted inside it, held
@@ -284,7 +302,7 @@ fn reduce(image: RgbaImage, styles: &[Style], sw: u32, sh: u32) -> Result<RgbaIm
     }
     let mw = ((dw as f64 * s).round() as u32).max(1);
     let mh = ((dh as f64 * s).round() as u32).max(1);
-    crop_resize(&image, dw, dh, (0.0, 0.0, dw as f64, dh as f64), mw, mh)
+    crop_resize(&mut Halves::new(&image), (0.0, 0.0, dw as f64, dh as f64), mw, mh)
 }
 
 /// The least a `dw`×`dh` decode of a `sw`×`sh` source must be scaled by for every style to be cut
@@ -593,12 +611,13 @@ fn cover_rect(sw: u32, sh: u32, aspect: f64) -> (f64, f64, f64, f64) {
 /// The lowered Stage's light: the picture read in [`GLOW_POOLS`] columns across a strip around its
 /// focal line, each column's colour weighted toward its most saturated pixels so a yellow coat
 /// survives instead of averaging into grey, then toned as light (DESIGN.md §5.2).
-fn glow_of(img: &RgbaImage, sw: u32, sh: u32, focal_y: f32) -> Result<Vec<u32>> {
+fn glow_of(img: &mut Halves, focal_y: f32) -> Result<Vec<u32>> {
+    let (sw, sh) = img.top.dimensions();
     let (left, top, cw, ch) = cover_rect(sw, sh, 16.0 / 9.0);
     let strip_h = (ch * 0.55).max(1.0);
     let strip_top = top + (focal_y as f64 * ch - strip_h / 2.0).clamp(0.0, ch - strip_h);
     let (tw, th) = (96u32, 24u32);
-    let small = crop_resize(img, sw, sh, (left, strip_top, cw, strip_h), tw, th)?;
+    let small = crop_resize(img, (left, strip_top, cw, strip_h), tw, th)?;
     let per = (tw as usize / GLOW_POOLS).max(1);
     let pools = (0..GLOW_POOLS)
         .map(|i| {
@@ -625,11 +644,12 @@ fn glow_of(img: &RgbaImage, sw: u32, sh: u32, focal_y: f32) -> Result<Vec<u32>> 
 
 /// Where the interest is: the horizontal band of the 16:9 frame with the most edge energy, weighted
 /// toward the upper third. Measured on a 160-wide thumbnail.
-fn focal_line(img: &RgbaImage, sw: u32, sh: u32) -> Result<f32> {
+fn focal_line(img: &mut Halves) -> Result<f32> {
+    let (sw, sh) = img.top.dimensions();
     let (left, top, cw, ch) = cover_rect(sw, sh, 16.0 / 9.0);
     let tw = 160u32;
     let th = 90u32;
-    let small = crop_resize(img, sw, sh, (left, top, cw, ch), tw, th)?;
+    let small = crop_resize(img, (left, top, cw, ch), tw, th)?;
     let grey: Vec<f32> = small.pixels().map(|p| 0.299 * p[0] as f32 + 0.587 * p[1] as f32 + 0.114 * p[2] as f32).collect();
     let w = tw as usize;
     let h = th as usize;
@@ -685,41 +705,99 @@ fn vignette(img: &mut RgbaImage) {
     }
 }
 
-fn cover_resize(src: &RgbaImage, sw: u32, sh: u32, tw: u32, th: u32) -> Result<RgbaImage> {
-    let rect = cover_rect(sw, sh, tw as f64 / th as f64);
-    crop_resize(src, sw, sh, rect, tw, th)
+fn cover_resize(img: &mut Halves, tw: u32, th: u32) -> Result<RgbaImage> {
+    let (sw, sh) = img.top.dimensions();
+    crop_resize(img, cover_rect(sw, sh, tw as f64 / th as f64), tw, th)
 }
 
-/// The `(left, top, cw, ch)` region of `src` at `tw`×`th`. A region already that size is copied.
+/// A picture and its halvings, each box filtered from the one before and made once, on first use,
+/// so that every cut needing one shares it.
+struct Halves<'a> {
+    top: &'a RgbaImage,
+    below: Vec<RgbaImage>,
+}
+
+impl<'a> Halves<'a> {
+    fn new(top: &'a RgbaImage) -> Halves<'a> {
+        Halves { top, below: Vec::new() }
+    }
+
+    /// The picture halved `k` times.
+    fn level(&mut self, k: usize) -> &RgbaImage {
+        while self.below.len() < k {
+            let next = halve(self.below.last().unwrap_or(self.top));
+            self.below.push(next);
+        }
+        if k == 0 { self.top } else { &self.below[k - 1] }
+    }
+}
+
+/// Where the `(left, top, cw, ch)` region of a `sw`×`sh` picture starts when it is already `tw`×`th`,
+/// so it can be copied as it is.
+fn already_sized(sw: u32, sh: u32, (left, top, cw, ch): (f64, f64, f64, f64), tw: u32, th: u32) -> Option<(u32, u32)> {
+    let (x, y) = (left.round() as u32, top.round() as u32);
+    ((cw - tw as f64).abs() < 1.0 && (ch - th as f64).abs() < 1.0 && x + tw <= sw && y + th <= sh).then_some((x, y))
+}
+
+/// The `(left, top, cw, ch)` region of `img` at `tw`×`th`. A region already that size is copied.
 /// A region at least twice the size is halved, box filtered, until it is within twice of it: a pass
 /// over the pixels each time, so the resampler, whose cost goes with its source, never runs over
 /// more than four times the output.
-fn crop_resize(src: &RgbaImage, sw: u32, sh: u32, (left, top, cw, ch): (f64, f64, f64, f64), tw: u32, th: u32) -> Result<RgbaImage> {
-    if (cw - tw as f64).abs() < 1.0 && (ch - th as f64).abs() < 1.0 {
-        let (x, y) = (left.round() as u32, top.round() as u32);
-        if x + tw <= sw && y + th <= sh {
-            return Ok(image::imageops::crop_imm(src, x, y, tw, th).to_image());
-        }
+fn crop_resize(img: &mut Halves, (left, top, cw, ch): (f64, f64, f64, f64), tw: u32, th: u32) -> Result<RgbaImage> {
+    let src = img.top;
+    let (sw, sh) = src.dimensions();
+    if let Some((x, y)) = already_sized(sw, sh, (left, top, cw, ch), tw, th) {
+        return Ok(image::imageops::crop_imm(src, x, y, tw, th).to_image());
     }
-    let halved;
-    let (source, rect) = if cw >= 2.0 * tw as f64 && ch >= 2.0 * th as f64 {
-        let (x, y) = (left.floor() as u32, top.floor() as u32);
-        let mut region = image::imageops::crop_imm(src, x, y, (cw.ceil() as u32).min(sw - x), (ch.ceil() as u32).min(sh - y)).to_image();
-        while region.width() >= 2 * tw && region.height() >= 2 * th {
-            region = halve(&region);
+    if !(cw >= 2.0 * tw as f64 && ch >= 2.0 * th as f64) {
+        return resample_rgba(src, (left, top, cw, ch), tw, th);
+    }
+    let (x, y) = (left.floor() as u32, top.floor() as u32);
+    let (w, h) = ((cw.ceil() as u32).min(sw - x), (ch.ceil() as u32).min(sh - y));
+    // A region of at least half the picture is cut from the shared halvings when it lines up with
+    // their blocks, which gives the same pixels as halving the region alone.
+    let shared = aligned_halvings((x, y, w, h), tw, th).filter(|_| 2 * w as u64 * h as u64 >= sw as u64 * sh as u64);
+    let region = match shared {
+        Some((k, (x, y, w, h))) => {
+            let level = img.level(k);
+            if (x, y, w, h) == (0, 0, level.width(), level.height()) {
+                return resample_rgba(level, (0.0, 0.0, w as f64, h as f64), tw, th);
+            }
+            image::imageops::crop_imm(level, x, y, w, h).to_image()
         }
-        halved = region;
-        let (w, h) = halved.dimensions();
-        (&halved, (0.0, 0.0, w as f64, h as f64))
-    } else {
-        (src, (left, top, cw, ch))
+        None => {
+            let mut region = image::imageops::crop_imm(src, x, y, w, h).to_image();
+            while region.width() >= 2 * tw && region.height() >= 2 * th {
+                region = halve(&region);
+            }
+            region
+        }
     };
-    let (sw, sh) = source.dimensions();
-    // Lanczos3 going down, Mitchell going up.
+    let (w, h) = region.dimensions();
+    resample_rgba(&region, (0.0, 0.0, w as f64, h as f64), tw, th)
+}
+
+/// How many halvings take the `(x, y, w, h)` region to within twice of `tw`×`th`, and where it is in
+/// the last of them; `None` when a halving would pair its pixels differently from the whole picture's.
+fn aligned_halvings((mut x, mut y, mut w, mut h): (u32, u32, u32, u32), tw: u32, th: u32) -> Option<(usize, (u32, u32, u32, u32))> {
+    let mut k = 0;
+    while w >= 2 * tw && h >= 2 * th {
+        if x % 2 != 0 || y % 2 != 0 {
+            return None;
+        }
+        (x, y, w, h) = (x / 2, y / 2, w / 2, h / 2);
+        k += 1;
+    }
+    Some((k, (x, y, w, h)))
+}
+
+/// The `(left, top, cw, ch)` region of `src` resampled to `tw`×`th`: Lanczos3 going down, Mitchell going up.
+fn resample_rgba(src: &RgbaImage, rect: (f64, f64, f64, f64), tw: u32, th: u32) -> Result<RgbaImage> {
+    let (sw, sh) = src.dimensions();
     let kernel = if tw < sw || th < sh { 0 } else { 1 };
     let mut out = vec![0u8; tw as usize * th as usize * 4];
     // SAFETY: the source buffer holds sw*sh*4 bytes and the output tw*th*4, as the C side expects.
-    let rc = unsafe { lounge_resize_rgba(source.as_raw().as_ptr(), sw, sh, rect.0, rect.1, rect.2, rect.3, out.as_mut_ptr(), tw, th, kernel) };
+    let rc = unsafe { lounge_resize_rgba(src.as_raw().as_ptr(), sw, sh, rect.0, rect.1, rect.2, rect.3, out.as_mut_ptr(), tw, th, kernel) };
     if rc != 0 {
         return Err(ArtworkError::Resize("out of memory resampling".into()));
     }
@@ -735,8 +813,7 @@ pub fn decode_whole(bytes: &[u8]) -> Result<RgbaImage> {
 /// The resampler on its own, for checking it across platforms.
 #[doc(hidden)]
 pub fn resample(src: &RgbaImage, rect: (f64, f64, f64, f64), tw: u32, th: u32) -> Result<RgbaImage> {
-    let (sw, sh) = src.dimensions();
-    crop_resize(src, sw, sh, rect, tw, th)
+    crop_resize(&mut Halves::new(src), rect, tw, th)
 }
 
 unsafe extern "C" {
@@ -749,13 +826,13 @@ fn halve(img: &RgbaImage) -> RgbaImage {
     let (w, h) = (img.width() / 2, img.height() / 2);
     let stride = img.width() as usize * 4;
     let src = img.as_raw();
-    let mut out = Vec::with_capacity((w * h * 4) as usize);
-    for y in 0..h as usize {
+    let mut out = vec![0u8; w as usize * h as usize * 4];
+    for (y, row) in out.chunks_exact_mut((w as usize * 4).max(1)).enumerate() {
         let a = &src[2 * y * stride..2 * y * stride + w as usize * 8];
         let b = &src[(2 * y + 1) * stride..(2 * y + 1) * stride + w as usize * 8];
-        for (pa, pb) in a.chunks_exact(8).zip(b.chunks_exact(8)) {
+        for ((o, pa), pb) in row.chunks_exact_mut(4).zip(a.chunks_exact(8)).zip(b.chunks_exact(8)) {
             for c in 0..4 {
-                out.push(((pa[c] as u16 + pa[c + 4] as u16 + pb[c] as u16 + pb[c + 4] as u16 + 2) >> 2) as u8);
+                o[c] = ((pa[c] as u16 + pa[c + 4] as u16 + pb[c] as u16 + pb[c + 4] as u16 + 2) >> 2) as u8;
             }
         }
     }

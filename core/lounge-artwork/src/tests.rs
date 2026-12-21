@@ -229,7 +229,7 @@ fn the_most_demanding_style_sets_the_scale() {
 #[test]
 fn a_crop_that_is_already_the_size_is_copied() {
     let src = synthetic(1120, 840);
-    let out = crop_resize(&src, 1120, 840, (0.0, 105.0, 1120.0, 630.0), 1120, 630).unwrap();
+    let out = resample(&src, (0.0, 105.0, 1120.0, 630.0), 1120, 630).unwrap();
     assert_eq!(out.dimensions(), (1120, 630));
     assert_eq!(out.get_pixel(10, 10), src.get_pixel(10, 115));
     assert_eq!(out.get_pixel(1110, 600), src.get_pixel(1110, 705));
@@ -248,7 +248,7 @@ fn halving_averages_each_block() {
     assert_eq!(half.get_pixel(1, 0), &Rgba([75, 0, 255, 255]));
     // A big region reaches the target through halving and still lands at size.
     let big = synthetic(2000, 1200);
-    let out = crop_resize(&big, 2000, 1200, (0.0, 0.0, 2000.0, 1200.0), 160, 90).unwrap();
+    let out = resample(&big, (0.0, 0.0, 2000.0, 1200.0), 160, 90).unwrap();
     assert_eq!(out.dimensions(), (160, 90));
     assert!(out.get_pixel(20, 45)[0] > 200 && out.get_pixel(140, 45)[0] < 60);
 }
@@ -257,11 +257,11 @@ fn halving_averages_each_block() {
 fn resampling_keeps_a_flat_colour_and_a_one_to_one_copy_exact() {
     let flat = RgbaImage::from_pixel(300, 200, Rgba([77, 150, 33, 255]));
     for (tw, th) in [(100u32, 66u32), (600, 400), (300, 200)] {
-        let out = crop_resize(&flat, 300, 200, (0.0, 0.0, 300.0, 200.0), tw, th).unwrap();
+        let out = resample(&flat, (0.0, 0.0, 300.0, 200.0), tw, th).unwrap();
         assert!(out.pixels().all(|p| *p == Rgba([77, 150, 33, 255])), "{tw}x{th}");
     }
     let detailed = synthetic(300, 200);
-    let same = crop_resize(&detailed, 300, 200, (0.3, 0.2, 300.0, 200.0), 300, 200).unwrap();
+    let same = resample(&detailed, (0.3, 0.2, 300.0, 200.0), 300, 200).unwrap();
     assert_eq!(same.as_raw(), detailed.as_raw());
 }
 
@@ -272,7 +272,7 @@ fn resampling_keeps_a_gradient_in_order() {
         *p = Rgba([(x / 2) as u8, 0, 0, 255]);
     }
     for tw in [128u32, 200, 1024] {
-        let out = crop_resize(&img, 512, 8, (0.0, 0.0, 512.0, 8.0), tw, 4).unwrap();
+        let out = resample(&img, (0.0, 0.0, 512.0, 8.0), tw, 4).unwrap();
         let row: Vec<u8> = (0..tw).map(|x| out.get_pixel(x, 2)[0]).collect();
         assert!(row.windows(2).all(|w| w[0] <= w[1]), "{tw}: {row:?}");
         assert!(row[0] < 4 && row[tw as usize - 1] > 250, "{tw}: ends {} {}", row[0], row[tw as usize - 1]);
@@ -598,4 +598,112 @@ fn oversized_pictures_are_refused() {
     bytes.extend_from_slice(&[8, 2, 0, 0, 0, 0, 0, 0, 0]);
     std::fs::write(&src, &bytes).unwrap();
     assert!(prepare(&src, &dir.path().join("art"), Style::Landscape).is_err());
+}
+
+/// Halving one region on its own, a byte pushed at a time: the reference `halve` must match.
+fn halve_alone(img: &RgbaImage) -> RgbaImage {
+    let (w, h) = (img.width() / 2, img.height() / 2);
+    let stride = img.width() as usize * 4;
+    let src = img.as_raw();
+    let mut out = Vec::with_capacity((w * h * 4) as usize);
+    for y in 0..h as usize {
+        let a = &src[2 * y * stride..2 * y * stride + w as usize * 8];
+        let b = &src[(2 * y + 1) * stride..(2 * y + 1) * stride + w as usize * 8];
+        for (pa, pb) in a.chunks_exact(8).zip(b.chunks_exact(8)) {
+            for c in 0..4 {
+                out.push(((pa[c] as u16 + pa[c + 4] as u16 + pb[c] as u16 + pb[c + 4] as u16 + 2) >> 2) as u8);
+            }
+        }
+    }
+    RgbaImage::from_raw(w, h, out).unwrap()
+}
+
+/// A cut made on its own, its region copied out and halved alone: what the shared halvings must match.
+fn crop_resize_alone(src: &RgbaImage, (left, top, cw, ch): (f64, f64, f64, f64), tw: u32, th: u32) -> RgbaImage {
+    let (sw, sh) = src.dimensions();
+    if let Some((x, y)) = already_sized(sw, sh, (left, top, cw, ch), tw, th) {
+        return image::imageops::crop_imm(src, x, y, tw, th).to_image();
+    }
+    if cw >= 2.0 * tw as f64 && ch >= 2.0 * th as f64 {
+        let (x, y) = (left.floor() as u32, top.floor() as u32);
+        let mut region = image::imageops::crop_imm(src, x, y, (cw.ceil() as u32).min(sw - x), (ch.ceil() as u32).min(sh - y)).to_image();
+        while region.width() >= 2 * tw && region.height() >= 2 * th {
+            region = halve_alone(&region);
+        }
+        let (w, h) = region.dimensions();
+        return resample_rgba(&region, (0.0, 0.0, w as f64, h as f64), tw, th).unwrap();
+    }
+    resample_rgba(src, (left, top, cw, ch), tw, th).unwrap()
+}
+
+#[test]
+fn cuts_from_shared_halvings_match_cuts_made_alone() {
+    let styles = [
+        Style::Poster, Style::Landscape, Style::AppBanner, Style::HeroBanner, Style::Hero, Style::PosterLarge, Style::HeroFit, Style::Backdrop, Style::Icon, Style::Logo,
+    ];
+    for (sw, sh) in [(1120u32, 630u32), (1121, 631), (641, 361), (477, 715), (3, 900), (161, 91)] {
+        let src = noise(sw, sh, sw * 31 + sh);
+        let mut cases: Vec<((f64, f64, f64, f64), u32, u32)> = Vec::new();
+        for style in styles {
+            let (tw, th) = target_for(style, sw, sh);
+            cases.push((cover_rect(sw, sh, tw as f64 / th as f64), tw, th));
+        }
+        // The focal line's frame and the glow's strip at every height it can take.
+        let (left, top, cw, ch) = cover_rect(sw, sh, 16.0 / 9.0);
+        cases.push(((left, top, cw, ch), 160, 90));
+        let strip_h = (ch * 0.55).max(1.0);
+        for i in 0..=6 {
+            cases.push(((left, top + (i as f64 / 6.0 * ch - strip_h / 2.0).clamp(0.0, ch - strip_h), cw, strip_h), 96, 24));
+        }
+        // Regions at odd and even places, and fractional ones.
+        for (fx, fy, fw, fh) in [(0.0, 0.0, 1.0, 1.0), (1.0, 1.0, 0.9, 0.9), (2.0, 4.0, 0.8, 0.95), (0.5, 0.25, 0.99, 0.6), (3.0, 0.0, 0.7, 1.0)] {
+            let rect = (fx, fy, (sw as f64 * fw - fx).max(1.0), (sh as f64 * fh - fy).max(1.0));
+            for (tw, th) in [(40u32, 20u32), (97, 55), (13, 7)] {
+                cases.push((rect, tw, th));
+            }
+        }
+        // One set of halvings serves every cut, in an order that reaches its levels out of turn.
+        let mut shared = Halves::new(&src);
+        for (n, &(rect, tw, th)) in cases.iter().enumerate().rev() {
+            let cut = crop_resize(&mut shared, rect, tw, th).unwrap();
+            assert_eq!(cut.as_raw(), crop_resize_alone(&src, rect, tw, th).as_raw(), "{sw}x{sh}, case {n}: {rect:?} to {tw}x{th}");
+        }
+    }
+    let img = noise(999, 333, 5);
+    assert_eq!(halve(&img), halve_alone(&img));
+}
+
+#[test]
+fn every_style_comes_out_as_it_did_when_cut_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let styles = [Style::Landscape, Style::Hero, Style::Backdrop, Style::Poster, Style::HeroFit, Style::PosterLarge];
+    // Noise has clear pixels, so every output is a lossless PNG.
+    for (sw, sh) in [(1280u32, 720u32), (600, 900), (500, 500)] {
+        let src = dir.path().join(format!("{sw}x{sh}.png"));
+        let img = noise(sw, sh, sw ^ (sh << 3));
+        img.save(&src).unwrap();
+        let out = dir.path().join(format!("art{sw}x{sh}"));
+        let made = prepare_many(&src, &out, &styles);
+
+        let s = scale_needed(&styles, sw, sh, sw, sh);
+        let mid = if s < 0.999 {
+            let (mw, mh) = (((sw as f64 * s).round() as u32).max(1), ((sh as f64 * s).round() as u32).max(1));
+            crop_resize_alone(&img, (0.0, 0.0, sw as f64, sh as f64), mw, mh)
+        } else {
+            img.clone()
+        };
+        let (mw, mh) = mid.dimensions();
+        for (style, p) in styles.iter().zip(&made) {
+            let p = p.as_ref().unwrap();
+            let (tw, th) = target_for(*style, sw, sh);
+            let mut want = crop_resize_alone(&mid, cover_rect(mw, mh, tw as f64 / th as f64), tw, th);
+            if let Some(sigma) = style.blur_sigma() {
+                want = image::imageops::blur(&want, sigma);
+            }
+            if *style == Style::Hero {
+                vignette(&mut want);
+            }
+            assert_eq!(image::open(&p.path).unwrap().to_rgba8().as_raw(), want.as_raw(), "{sw}x{sh} {style:?}");
+        }
+    }
 }
