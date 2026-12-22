@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Em andamento…</string>
     <string name="onboarding_home_failed">Não funcionou</string>
     <string name="onboarding_home_do">Fazer agora</string>
-    <string name="onboarding_home_connect_first">Conecte primeiro</string>
-    <string name="onboarding_home_not_taken">O Android não definiu o Lounge como tela inicial. Tente novamente ou, em Configurações, abra Tela inicial padrão para ver outras formas.</string>
+    <string name="onboarding_home_other_ways">Outras formas</string>
+    <string name="onboarding_home_without_debugging">Mesmo sem a Depuração USB, o botão Início pode abrir o Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">A tela inicial da própria TV vem antes de qualquer outra que você escolha, então o Lounge também desativa %1$s. Nada é desinstalado; para reativar esse app, em Configurações, abra Configuração avançada, e faça isso antes de desinstalar o Lounge.</item>
         <item quantity="many">A tela inicial da própria TV vem antes de qualquer outra que você escolha, então o Lounge também desativa %1$s. Nada é desinstalado; para reativar esses apps, em Configurações, abra Configuração avançada, e faça isso antes de desinstalar o Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">em %1$s</string>
     <string name="onboarding_done_title">A casa é sua</string>
     <string name="onboarding_done_body">Pressione Início quando quiser para voltar ao Palco. Mantenha OK pressionado em um cartão para ver o menu, as Configurações têm o essencial, e o resto está no seu celular.</string>
+    <string name="onboarding_done_body_apps">O Lounge está entre os apps da TV: abra por lá para voltar ao Palco. Para que Início abra o Lounge, em Configurações, abra Tela inicial padrão. Mantenha OK pressionado em um cartão para ver o menu, as Configurações têm o essencial, e o resto está no seu celular.</string>
     <string name="onboarding_done_reach">Acima do Palco ficam Pesquisar e Configurações.</string>
     <string name="onboarding_done_reach_controls">Acima do Palco ficam Pesquisar, Controles da TV e Configurações.</string>
     <string name="onboarding_done_reach_guide">Acima do Palco ficam Pesquisar, Guia de TV e Configurações.</string>

@@ -233,7 +233,7 @@ fun HomeScreen(
     val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps
     val homeMenu = menu?.takeIf { it.under == Overlay.None }
     val saverShown = overlay == Overlay.Ambient || overlay == Overlay.AmbientPreview
-    val opaqueOverlay = searchOpen || allAppsOpen || overlay == Overlay.Onboarding || saverShown
+    val opaqueOverlay = searchOpen || allAppsOpen || state.inSetup || saverShown
     FieldSleep(light, { state.lastInputAt }, opaqueOverlay)
     // Rows off screen are built in idle time and every row is kept once built, so neither the
     // proscenium nor a move between rows composes a row in the middle of a frame.
@@ -541,12 +541,12 @@ fun HomeScreen(
                 UiCommand.OpenAccess -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.SettingsPage(SettingsSection.Access)) }
                 is UiCommand.OpenPlugin -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.PluginDetail(cmd.id)) }
                 // A plugin's own screens open over the home, or over the sheet a press was made in.
-                is UiCommand.OpenPluginSheet -> if (state.overlay != Overlay.Onboarding && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                is UiCommand.OpenPluginSheet -> if (!state.inSetup && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     uiSounds?.open()
                     val next = Overlay.PluginSheet(cmd.plugin, cmd.id)
                     if (state.overlay.isSheet()) openSheet(next) else openOverlay(next)
                 }
-                is UiCommand.OpenLive -> if (state.overlay != Overlay.Onboarding && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                is UiCommand.OpenLive -> if (!state.inSetup && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     uiSounds?.open()
                     val next = Overlay.Live(cmd.plugin, cmd.title, cmd.url)
                     val under = state.overlay
@@ -566,7 +566,7 @@ fun HomeScreen(
                 // that never comes to the front listens to nothing.
                 UiCommand.Listen -> if (platform.takeListen()) scope.launch {
                     withTimeoutOrNull(4_000) { lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) } } ?: return@launch
-                    if (state.overlay == Overlay.Onboarding || state.overlay is Overlay.Voice) return@launch
+                    if (state.inSetup || state.overlay is Overlay.Voice) return@launch
                     // Read afresh: just after a start the home may not have heard yet that Ask AI is on.
                     state.readAsk(core)
                     clearOverlays()
@@ -576,7 +576,7 @@ fun HomeScreen(
                 // A question from the phone is answered on the TV, as one typed in Search is.
                 is UiCommand.Ask -> scope.launch {
                     state.readAsk(core)
-                    if (state.askReady && state.overlay != Overlay.Onboarding) {
+                    if (state.askReady && !state.inSetup) {
                         clearOverlays()
                         state.overlay = Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = cmd.question, typed = true)
                     }
@@ -596,10 +596,14 @@ fun HomeScreen(
                         state.stageChosen = false
                     }
                     state.lastHomeAt = now
-                    // Setup steps not yet finished stay up at the step reached.
-                    if (state.overlay != Overlay.Onboarding || onboardingDone.value) {
+                    if (!state.inSetup || onboardingDone.value) {
                         clearOverlays()
                         goToStage(snap = true)
+                    } else {
+                        // Setup steps not yet finished stay up at the step reached, without the sheet that was over them.
+                        state.sheetTrail.clear()
+                        state.sheetLeft = null
+                        state.overlay = Overlay.Onboarding
                     }
                 }
             }

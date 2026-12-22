@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Trwa…</string>
     <string name="onboarding_home_failed">Nie udało się</string>
     <string name="onboarding_home_do">Wykonaj</string>
-    <string name="onboarding_home_connect_first">Najpierw połącz</string>
-    <string name="onboarding_home_not_taken">Android nie ustawił Lounge jako ekranu głównego. Spróbuj ponownie lub w Ustawieniach otwórz Domyślny ekran główny, by poznać inne sposoby.</string>
+    <string name="onboarding_home_other_ways">Inne sposoby</string>
+    <string name="onboarding_home_without_debugging">Także bez debugowania USB przycisk Home może otwierać Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby go włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
         <item quantity="few">Własny ekran główny tego telewizora ma pierwszeństwo przed wybranym, więc Lounge wyłącza też %1$s. Nic nie jest odinstalowywane; aby je włączyć z powrotem, w Ustawieniach otwórz Konfigurację zaawansowaną. Zrób to przed odinstalowaniem Lounge.</item>
@@ -45,6 +45,7 @@
     <string name="onboarding_phone_at">na stronie %1$s</string>
     <string name="onboarding_done_title">Wszystko gotowe</string>
     <string name="onboarding_done_body">Naciśnij Home w każdej chwili, aby wrócić do Sceny. Przytrzymaj OK na kafelku, aby otworzyć jego menu. W Ustawieniach jest to, co najważniejsze, a reszta na telefonie.</string>
+    <string name="onboarding_done_body_apps">Lounge jest wśród aplikacji telewizora: otwórz go tam, aby wrócić do Sceny. Aby otwierał go przycisk Home, w Ustawieniach otwórz Domyślny ekran główny. Przytrzymaj OK na kafelku, aby otworzyć jego menu. W Ustawieniach jest to, co najważniejsze, a reszta na telefonie.</string>
     <string name="onboarding_done_reach">W górę od Sceny: Wyszukiwanie i Ustawienia.</string>
     <string name="onboarding_done_reach_controls">W górę od Sceny: Wyszukiwanie, Sterowanie i Ustawienia.</string>
     <string name="onboarding_done_reach_guide">W górę od Sceny: Wyszukiwanie, Program TV i Ustawienia.</string>

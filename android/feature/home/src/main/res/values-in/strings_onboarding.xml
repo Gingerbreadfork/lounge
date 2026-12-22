@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Memproses…</string>
     <string name="onboarding_home_failed">Gagal</string>
     <string name="onboarding_home_do">Lakukan</string>
-    <string name="onboarding_home_connect_first">Sambungkan dulu</string>
-    <string name="onboarding_home_not_taken">Android tidak menjadikan Lounge layar utama. Coba lagi, atau di Setelan buka Layar utama default untuk cara lain.</string>
+    <string name="onboarding_home_other_ways">Cara lain</string>
+    <string name="onboarding_home_without_debugging">Tanpa Proses debug USB pun, tombol Home dapat membuka Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="other">Layar utama bawaan TV ini didahulukan dari pilihan apa pun, jadi Lounge juga menonaktifkan %1$s. Tidak ada yang di-uninstal; untuk mengaktifkannya lagi, buka Penyiapan lanjutan di Setelan, dan lakukan itu sebelum Anda meng-uninstal Lounge.</item>
     </plurals>
@@ -42,6 +42,7 @@
     <string name="onboarding_phone_at">di %1$s</string>
     <string name="onboarding_done_title">Semua siap</string>
     <string name="onboarding_done_body">Tekan Home kapan saja untuk kembali ke Sorotan. Tahan OK pada kartu untuk membuka menunya, Setelan berisi hal-hal penting, dan sisanya ada di ponsel Anda.</string>
+    <string name="onboarding_done_body_apps">Lounge ada di antara aplikasi TV: buka di sana untuk kembali ke Sorotan. Agar Home membukanya, di Setelan buka Layar utama default. Tahan OK pada kartu untuk membuka menunya, Setelan berisi hal-hal penting, dan sisanya ada di ponsel Anda.</string>
     <string name="onboarding_done_reach">Atas dari Sorotan menuju Cari dan Setelan.</string>
     <string name="onboarding_done_reach_controls">Atas dari Sorotan menuju Cari, Kontrol TV, dan Setelan.</string>
     <string name="onboarding_done_reach_guide">Atas dari Sorotan menuju Cari, Panduan TV, dan Setelan.</string>

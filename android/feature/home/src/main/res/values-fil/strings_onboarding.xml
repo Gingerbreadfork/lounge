@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Ginagawa…</string>
     <string name="onboarding_home_failed">Hindi gumana</string>
     <string name="onboarding_home_do">Gawin</string>
-    <string name="onboarding_home_connect_first">Ikonekta muna</string>
-    <string name="onboarding_home_not_taken">Hindi ginawang home screen ng Android ang Lounge. Subukan ulit, o sa Mga Setting buksan ang Default na home screen para sa ibang paraan.</string>
+    <string name="onboarding_home_other_ways">Ibang paraan</string>
+    <string name="onboarding_home_without_debugging">Kahit walang Pag-debug ng USB, puwedeng buksan ng Home button ang Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Nauuna ang sariling home ng TV na ito sa anumang pinili, kaya io-off din ng Lounge ang %1$s. Walang ina-uninstall; para i-on ulit, sa Mga Setting buksan ang Advanced na setup, at gawin iyon bago mo i-uninstall ang Lounge.</item>
         <item quantity="other">Nauuna ang sariling home ng TV na ito sa anumang pinili, kaya io-off din ng Lounge ang %1$s. Walang ina-uninstall; para i-on ulit, sa Mga Setting buksan ang Advanced na setup, at gawin iyon bago mo i-uninstall ang Lounge.</item>
@@ -43,6 +43,7 @@
     <string name="onboarding_phone_at">sa %1$s</string>
     <string name="onboarding_done_title">Iyan ang bahay</string>
     <string name="onboarding_done_body">Pindutin ang Home kahit kailan para bumalik sa Entablado. Pindutin nang matagal ang OK sa isang tile para sa menu nito, nasa Mga Setting ang mahahalaga, at nasa iyong telepono ang iba pa.</string>
+    <string name="onboarding_done_body_apps">Kasama ang Lounge sa mga app ng TV: buksan ito roon para bumalik sa Entablado. Para buksan ito ng Home, sa Mga Setting buksan ang Default na home screen. Pindutin nang matagal ang OK sa isang tile para sa menu nito, nasa Mga Setting ang mahahalaga, at nasa iyong telepono ang iba pa.</string>
     <string name="onboarding_done_reach">Mula sa Entablado, pataas papunta sa Paghahanap at Mga Setting.</string>
     <string name="onboarding_done_reach_controls">Mula sa Entablado, pataas papunta sa Paghahanap, Mga kontrol ng TV at Mga Setting.</string>
     <string name="onboarding_done_reach_guide">Mula sa Entablado, pataas papunta sa Paghahanap, Gabay sa TV at Mga Setting.</string>

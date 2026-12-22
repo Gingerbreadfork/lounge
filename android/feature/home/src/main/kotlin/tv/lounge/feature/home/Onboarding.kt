@@ -87,7 +87,10 @@ import tv.lounge.design.R as DesignR
 import tv.lounge.design.SpillMask
 import tv.lounge.design.drawSpill
 import tv.lounge.design.lightGlow
+import tv.lounge.platform.HomeButton
+import tv.lounge.platform.HomeStanding
 import tv.lounge.platform.Prefs
+import tv.lounge.platform.RemoteButtonKeys
 import tv.lounge.power.PowerAction
 import tv.lounge.power.PowerSetup
 import tv.lounge.power.PowerStatus
@@ -104,7 +107,9 @@ import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.tv.DEBUGGING_STAYS_ON
 import tv.lounge.feature.home.tv.DebuggingHowTo
+import tv.lounge.feature.home.tv.hasDeveloperOptions
 import tv.lounge.feature.home.tv.label
+import tv.lounge.feature.home.tv.openDeveloperOptions
 
 private const val STEPS = 5
 
@@ -123,7 +128,11 @@ fun OnboardingScreen(
     uiPrefs: Prefs.UiPrefs,
     power: PowerSetup,
     visibleState: MutableTransitionState<Boolean>,
+    /** Whether the guide to becoming the home, or a sheet it led to, is open over the steps. */
+    covered: Boolean,
     say: (String) -> Unit,
+    /** Opens the guide with every way to become the home. */
+    onHomeWays: () -> Unit,
     onDone: () -> Unit,
 ) {
     val colors = LoungeTheme.colors
@@ -136,13 +145,37 @@ fun OnboardingScreen(
     // One per step, since the step leaving is still composed while the next one takes focus.
     val choiceFocus = remember { List(STEPS) { FocusRequester() } }
     var previewTheme by remember { mutableStateOf(uiPrefs.theme) }
-    val leaving = !visibleState.targetState
+    val away = covered || !visibleState.targetState
     val rise = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.roundToPx() }
+
+    var isHome by remember { mutableStateOf(isDefaultHome(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { isHome = isDefaultHome(context) }
+    // Commands begun on an earlier screen may still be making Lounge the home.
+    LaunchedEffect(power) { power.ran.collect { isHome = isDefaultHome(context) } }
+    val buttonsOn by RemoteButtonKeys.on.collectAsStateWithLifecycle()
+    val homeButton = HomeButton.standing(uiPrefs.homeButton, uiPrefs.homeButtonSeen, isHome, buttonsOn)
+    // Whether the guide was opened from the step on screen, so Back from it returns to the row that opened it.
+    var askedWays by remember { mutableStateOf(false) }
 
     LaunchedEffect(step) {
         if (firstRun) prefs.setOnboardingStep(step)
-        delay(80)
+        askedWays = false
+    }
+    suspend fun land() {
         if (!choiceFocus[step].requestWhenReady(6)) primaryFocus.requestWhenReady()
+    }
+    LaunchedEffect(step, covered) {
+        if (covered) return@LaunchedEffect
+        isHome = isDefaultHome(context)
+        delay(80)
+        land()
+    }
+    // A row can leave with focus on it, when what it offered is done meanwhile.
+    var hasFocus by remember { mutableStateOf(true) }
+    LaunchedEffect(hasFocus, away) {
+        if (hasFocus || away) return@LaunchedEffect
+        delay(80)
+        land()
     }
 
     fun next() {
@@ -163,8 +196,9 @@ fun OnboardingScreen(
                     }
                     true
                 }
-                .focusProperties { canFocus = !leaving }
-                .trapFocus(leaving)
+                .onFocusChanged { hasFocus = it.hasFocus }
+                .focusProperties { canFocus = !away }
+                .trapFocus(away)
                 .focusGroup(),
         ) {
             Row(Modifier.fillMaxSize().padding(horizontal = Dimens.safeX, vertical = Dimens.safeY)) {
@@ -186,9 +220,10 @@ fun OnboardingScreen(
                                 when (s) {
                                     0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it }, onChosen = { runCatching { primaryFocus.requestFocus() } })
                                     1 -> StepAccess(core, choiceFocus[1], say, onPowerSetup = { step = 2 })
-                                    2 -> StepPower(power, context, choiceFocus[2])
+                                    2 -> StepPower(power, isHome, homeButton, choiceFocus[2], waysFirst = askedWays, say, onHomeChanged = { isHome = isDefaultHome(context) }, onHomeWays = { askedWays = true; onHomeWays() })
                                     3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3], say, onPowerSetup = { step = 2 })
                                     else -> StepDone(
+                                        homeComesHere = isHome || homeButton == HomeStanding.Works,
                                         showGuide = (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
                                         showTvControls = power.hasTvControls && uiPrefs.showTvControls,
                                     )
@@ -381,25 +416,43 @@ private fun StepAccess(core: CoreClient, choiceFocus: FocusRequester, say: (Stri
     Text(stringResource(R.string.onboarding_access_power), style = LoungeTheme.typography.caption, color = colors.dust)
 }
 
+/**
+ * Making Lounge what Home opens, through Power Setup once that is connected and through the guide
+ * to the other ways until then. [homeButton] is how it stands with Button presses taking Home
+ * instead, and [waysFirst] puts focus on the row that opened the guide.
+ */
 @Composable
-private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusRequester) {
+private fun StepPower(
+    power: PowerSetup,
+    isHome: Boolean,
+    homeButton: HomeStanding,
+    choiceFocus: FocusRequester,
+    waysFirst: Boolean,
+    say: (String) -> Unit,
+    onHomeChanged: () -> Unit,
+    onHomeWays: () -> Unit,
+) {
     val colors = LoungeTheme.colors
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val status by power.status.collectAsStateWithLifecycle()
     var pairing by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var homeFailed by remember { mutableStateOf<HomeFailure?>(null) }
-    var isHome by remember { mutableStateOf(isDefaultHome(context)) }
+    val failed = homeFailed
     val ready = status is PowerStatus.Ready
+    val debuggingOff = (status as? PowerStatus.Unavailable)?.debuggingOff == true
+    // A press of Home that opened Lounge settles the step as well as being the home does.
+    val opensHere = !isHome && homeButton == HomeStanding.Works
+    val awaitsPress = homeButton == HomeStanding.NotSeen
+    val canConnect = remember { hasDeveloperOptions(context) } || !debuggingOff
+    val homeRowFirst = ready || waysFirst || awaitsPress || !canConnect
+    // Until Power Setup is connected, the home row says how Home stands and opens the guide.
+    val homeOpens = !ready && (opensHere || awaitsPress)
     val takeHome by produceState(emptyList<PowerAction>(), isHome) { value = withContext(Dispatchers.IO) { power.takeHome() } }
     val first by produceState(emptyList<String>(), isHome) { value = withContext(Dispatchers.IO) { power.homesFirst().map { it.label } } }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        isHome = isDefaultHome(context)
-        scope.launch { power.refresh() }
-    }
-    // Commands begun on an earlier screen may still be making Lounge the home.
-    LaunchedEffect(power) { power.ran.collect { isHome = isDefaultHome(context) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { power.refresh() } }
     // The approval prompt is a system dialog over this screen, so poll while it is up.
     WhileStarted(status) {
         if (status == PowerStatus.WaitingForApproval) {
@@ -412,7 +465,13 @@ private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusReq
 
     Heading(
         stringResource(R.string.onboarding_power_title),
-        stringResource(if (isHome) R.string.onboarding_power_body_done else R.string.onboarding_power_body),
+        stringResource(
+            when {
+                isHome -> R.string.onboarding_power_body_done
+                opensHere -> R.string.remote_buttons_home_works
+                else -> R.string.onboarding_power_body
+            },
+        ),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SheetRow(
@@ -439,72 +498,86 @@ private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusReq
             onClick = {
                 when (status) {
                     is PowerStatus.Ready, PowerStatus.WaitingForApproval -> Unit
-                    is PowerStatus.Unavailable -> runCatching {
-                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }
+                    is PowerStatus.Unavailable -> openDeveloperOptions(context, say)
                     else -> if (!pairing) {
                         pairing = true
                         scope.launch { power.pair(); pairing = false }
                     }
                 }
             },
-            focusRequester = if (!ready) choiceFocus else null,
+            focusRequester = if (!opensHere && !homeRowFirst) choiceFocus else null,
         )
         SheetRow(
             icon = SettingsGlyphs.Home,
-            title = stringResource(R.string.onboarding_home_title),
-            subtitle = homeFailed?.let { it.reason ?: stringResource(R.string.onboarding_home_not_taken) },
+            title = stringResource(if (homeOpens) R.string.remote_buttons_home_title else R.string.onboarding_home_title),
+            subtitle = when {
+                isHome || opensHere && !ready -> null
+                homeOpens -> stringResource(R.string.remote_buttons_home_unseen)
+                failed != null -> failed.reason ?: stringResource(R.string.sheets_home_not_taken)
+                debuggingOff || status is PowerStatus.Failed -> stringResource(R.string.onboarding_home_without_debugging)
+                else -> null
+            },
             subtitleLines = WHOLE,
             value = stringResource(
                 when {
                     isHome -> R.string.onboarding_home_done
                     working -> R.string.onboarding_home_working
-                    homeFailed != null -> R.string.onboarding_home_failed
-                    ready -> R.string.onboarding_home_do
-                    else -> R.string.onboarding_home_connect_first
+                    homeOpens -> DesignR.string.common_on
+                    !ready -> R.string.onboarding_home_other_ways
+                    failed != null -> R.string.onboarding_home_failed
+                    else -> R.string.onboarding_home_do
                 },
             ),
             accent = when {
-                isHome -> colors.signal
-                homeFailed != null -> colors.ember
-                ready -> colors.houselight
+                isHome || opensHere && !ready -> colors.signal
+                failed != null && ready -> colors.ember
+                ready || !canConnect -> colors.houselight
                 else -> colors.dust
             },
             onClick = {
-                if (ready && !isHome && !working) {
-                    working = true
-                    homeFailed = null
-                    scope.launch {
-                        homeFailed = try {
-                            // Android may put a new home over this one before the last command has run.
-                            val r = power.finish { power.runAll(takeHome.ifEmpty { listOf(power.homeRole) }) }
-                            isHome = isDefaultHome(context)
-                            if (r.ok || isHome) null else HomeFailure(null)
-                        } catch (e: PrivilegedException) {
-                            HomeFailure(e.message)
+                when {
+                    isHome || working -> Unit
+                    !ready -> onHomeWays()
+                    else -> {
+                        working = true
+                        homeFailed = null
+                        scope.launch {
+                            homeFailed = try {
+                                // Android may put a new home over this one before the last command has run.
+                                power.finish { power.runAll(takeHome.ifEmpty { listOf(power.homeRole) }) }
+                                if (isDefaultHome(context)) null else HomeFailure(null)
+                            } catch (e: PrivilegedException) {
+                                HomeFailure(e.message)
+                            }
+                            onHomeChanged()
+                            working = false
                         }
-                        working = false
                     }
                 }
             },
-            focusRequester = if (ready && !isHome) choiceFocus else null,
+            focusRequester = if (!isHome && !opensHere && homeRowFirst) choiceFocus else null,
         )
+        if (failed != null && !isHome) {
+            SheetRow(icon = SettingsGlyphs.Remote, title = stringResource(R.string.onboarding_home_other_ways), onClick = onHomeWays)
+        }
     }
     Spacer(Modifier.height(20.dp))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val s = status
-        if (s is PowerStatus.Unavailable && s.debuggingOff) DebuggingHowTo()
+        if (debuggingOff) DebuggingHowTo()
         if (!ready) Text(stringResource(DEBUGGING_STAYS_ON), style = LoungeTheme.typography.caption, color = colors.dust)
-        Text(
-            if (!isHome && first.isNotEmpty()) {
-                val names = first.reduce { said, next -> stringResource(R.string.onboarding_power_homes_and, said, next) }
-                pluralStringResource(R.plurals.onboarding_power_homes_off, first.size, names)
-            } else {
-                stringResource(R.string.onboarding_power_home_stays)
-            },
-            style = LoungeTheme.typography.caption,
-            color = colors.dust,
-        )
+        // What becoming the home does to the TV's own, once Power Setup is near enough to do it.
+        if (isHome || ready || !debuggingOff && !opensHere) {
+            Text(
+                if (!isHome && first.isNotEmpty()) {
+                    val names = first.reduce { said, next -> stringResource(R.string.onboarding_power_homes_and, said, next) }
+                    pluralStringResource(R.plurals.onboarding_power_homes_off, first.size, names)
+                } else {
+                    stringResource(R.string.onboarding_power_home_stays)
+                },
+                style = LoungeTheme.typography.caption,
+                color = colors.dust,
+            )
+        }
     }
 }
 
@@ -545,10 +618,11 @@ internal fun topBarWords(showGuide: Boolean, showTvControls: Boolean): Int = whe
     else -> R.string.onboarding_done_reach
 }
 
+/** [homeComesHere] is whether Home is known to open Lounge on this TV; without it, Lounge is among the TV's apps. */
 @Composable
-private fun StepDone(showGuide: Boolean, showTvControls: Boolean) {
+private fun StepDone(homeComesHere: Boolean, showGuide: Boolean, showTvControls: Boolean) {
     val colors = LoungeTheme.colors
-    Heading(stringResource(R.string.onboarding_done_title), stringResource(R.string.onboarding_done_body))
+    Heading(stringResource(R.string.onboarding_done_title), stringResource(if (homeComesHere) R.string.onboarding_done_body else R.string.onboarding_done_body_apps))
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(topBarWords(showGuide, showTvControls)), style = LoungeTheme.typography.meta, color = colors.dust)
         Text(stringResource(R.string.onboarding_done_back), style = LoungeTheme.typography.meta, color = colors.dust)

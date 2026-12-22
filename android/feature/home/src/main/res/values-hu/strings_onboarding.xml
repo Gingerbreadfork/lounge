@@ -29,8 +29,8 @@
     <string name="onboarding_home_working">Folyamatban…</string>
     <string name="onboarding_home_failed">Nem sikerült</string>
     <string name="onboarding_home_do">Mehet</string>
-    <string name="onboarding_home_connect_first">Előbb csatlakozz</string>
-    <string name="onboarding_home_not_taken">Az Android nem tette a Lounge-ot kezdőképernyővé. Próbáld újra, vagy más módokért a Beállításokban nyisd meg az Alapértelmezett kezdőképernyő részt.</string>
+    <string name="onboarding_home_other_ways">Más módok</string>
+    <string name="onboarding_home_without_debugging">A Kezdőlap gomb USB-hibakeresés nélkül is megnyithatja a Lounge-ot.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">A tévé saját kezdőképernyője minden választott elé kerül, ezért a Lounge ezt is kikapcsolja: %1$s. Semmi sem lesz eltávolítva; a visszakapcsoláshoz a Beállításokban nyisd meg a Haladó beállítást, és ezt még a Lounge eltávolítása előtt tedd meg.</item>
         <item quantity="other">A tévé saját kezdőképernyője minden választott elé kerül, ezért a Lounge ezeket is kikapcsolja: %1$s. Semmi sem lesz eltávolítva; a visszakapcsolásukhoz a Beállításokban nyisd meg a Haladó beállítást, és ezt még a Lounge eltávolítása előtt tedd meg.</item>
@@ -48,6 +48,7 @@
 
     <string name="onboarding_done_title">Ennyi az egész</string>
     <string name="onboarding_done_body">Nyomd meg bármikor a Kezdőlap gombot, hogy visszatérj a Színpadhoz. Egy kártyán tartsd lenyomva az OK gombot a menüjéhez, a Beállításokban vannak a legfontosabbak, a többi pedig a telefonodon.</string>
+    <string name="onboarding_done_body_apps">A Lounge a tévé alkalmazásai között van: ott megnyitva visszatérsz a Színpadhoz. Hogy a Kezdőlap gomb is megnyissa, a Beállításokban nyisd meg az Alapértelmezett kezdőképernyő részt. Egy kártyán tartsd lenyomva az OK gombot a menüjéhez, a Beállításokban vannak a legfontosabbak, a többi pedig a telefonodon.</string>
     <string name="onboarding_done_reach">A Színpadról felfelé éred el a Keresést és a Beállításokat.</string>
     <string name="onboarding_done_reach_controls">A Színpadról felfelé éred el a Keresést, a TV-vezérlést és a Beállításokat.</string>
     <string name="onboarding_done_reach_guide">A Színpadról felfelé éred el a Keresést, a műsorújságot és a Beállításokat.</string>

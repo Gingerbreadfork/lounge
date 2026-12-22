@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Aplicando…</string>
     <string name="onboarding_home_failed">No funcionó</string>
     <string name="onboarding_home_do">Hacerlo</string>
-    <string name="onboarding_home_connect_first">Conecta primero</string>
-    <string name="onboarding_home_not_taken">Android no puso Lounge como pantalla de inicio. Vuelve a intentarlo o, en Ajustes, abre Pantalla de inicio predeterminada para ver otras formas.</string>
+    <string name="onboarding_home_other_ways">Otras formas</string>
+    <string name="onboarding_home_without_debugging">También sin depuración por USB, el botón Inicio puede abrir Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Esta TV abre su propia pantalla de inicio antes que la que elijas, así que Lounge también desactiva %1$s. No se desinstala nada; para volver a activarla, en Ajustes abre Configuración avanzada, y hazlo antes de desinstalar Lounge.</item>
         <item quantity="many">Esta TV abre sus propias pantallas de inicio antes que la que elijas, así que Lounge también desactiva %1$s. No se desinstala nada; para volver a activarlas, en Ajustes abre Configuración avanzada, y hazlo antes de desinstalar Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">en %1$s</string>
     <string name="onboarding_done_title">Ya conoces la casa</string>
     <string name="onboarding_done_body">Pulsa Inicio cuando quieras para volver al Escenario. Mantén pulsado OK en una tarjeta para ver su menú, en Ajustes está lo esencial y el resto está en tu teléfono.</string>
+    <string name="onboarding_done_body_apps">Lounge está entre las apps de la TV: ábrelo ahí para volver al Escenario. Para que Inicio lo abra, en Ajustes abre Pantalla de inicio predeterminada. Mantén pulsado OK en una tarjeta para ver su menú, en Ajustes está lo esencial y el resto está en tu teléfono.</string>
     <string name="onboarding_done_reach">Desde el Escenario, Arriba lleva a Buscar y Ajustes.</string>
     <string name="onboarding_done_reach_controls">Desde el Escenario, Arriba lleva a Buscar, Controles de la TV y Ajustes.</string>
     <string name="onboarding_done_reach_guide">Desde el Escenario, Arriba lleva a Buscar, Guía de TV y Ajustes.</string>

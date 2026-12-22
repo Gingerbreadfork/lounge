@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Se lucrează…</string>
     <string name="onboarding_home_failed">Nu a funcționat</string>
     <string name="onboarding_home_do">Faceți asta</string>
-    <string name="onboarding_home_connect_first">Conectați mai întâi</string>
-    <string name="onboarding_home_not_taken">Android nu a setat Lounge ca ecran de pornire. Încercați din nou sau, în Setări, deschideți Ecran de pornire implicit pentru alte variante.</string>
+    <string name="onboarding_home_other_ways">Alte variante</string>
+    <string name="onboarding_home_without_debugging">Și fără remedierea erorilor prin USB, butonul Home poate deschide Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Ecranul de pornire al televizorului are prioritate față de cel ales, așa că Lounge dezactivează și %1$s. Nu se dezinstalează nimic; ca s-o reactivați, deschideți Configurare avansată din Setări și faceți asta înainte să dezinstalați Lounge.</item>
         <item quantity="few">Ecranul de pornire al televizorului are prioritate față de cel ales, așa că Lounge dezactivează și %1$s. Nu se dezinstalează nimic; ca să le reactivați, deschideți Configurare avansată din Setări și faceți asta înainte să dezinstalați Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">la %1$s</string>
     <string name="onboarding_done_title">Asta e tot</string>
     <string name="onboarding_done_body">Apăsați oricând Home ca să reveniți la Vitrină. Țineți apăsat OK pe un card pentru meniul lui, Setări conține esențialul, iar restul este pe telefon.</string>
+    <string name="onboarding_done_body_apps">Lounge este printre aplicațiile televizorului: deschideți-l de acolo ca să reveniți la Vitrină. Pentru ca Home să îl deschidă, în Setări, deschideți Ecran de pornire implicit. Țineți apăsat OK pe un card pentru meniul lui, Setări conține esențialul, iar restul este pe telefon.</string>
     <string name="onboarding_done_reach">Sus din Vitrină ajungeți la Căutare și Setări.</string>
     <string name="onboarding_done_reach_controls">Sus din Vitrină ajungeți la Căutare, Comenzi TV și Setări.</string>
     <string name="onboarding_done_reach_guide">Sus din Vitrină ajungeți la Căutare, Ghid TV și Setări.</string>

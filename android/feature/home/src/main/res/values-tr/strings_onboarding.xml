@@ -29,8 +29,8 @@
     <string name="onboarding_home_working">Yapılıyor…</string>
     <string name="onboarding_home_failed">Başarısız</string>
     <string name="onboarding_home_do">Yap</string>
-    <string name="onboarding_home_connect_first">Önce bağlayın</string>
-    <string name="onboarding_home_not_taken">Android, Lounge\'u ana ekran yapmadı. Tekrar deneyin veya diğer yollar için Ayarlar\'da “Varsayılan ana ekran” bölümünü açın.</string>
+    <string name="onboarding_home_other_ways">Diğer yollar</string>
+    <string name="onboarding_home_without_debugging">USB hata ayıklama olmadan da Ana ekran tuşu Lounge\'u açabilir.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Bu TV\'nin kendi ana ekranı seçilen her ana ekrandan önce gelir, bu yüzden Lounge %1$s uygulamasını da devre dışı bırakır. Hiçbir şey kaldırılmaz; yeniden etkinleştirmek için Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve bunu Lounge\'u kaldırmadan önce yapın.</item>
         <item quantity="other">Bu TV\'nin kendi ana ekranı seçilen her ana ekrandan önce gelir, bu yüzden Lounge %1$s uygulamalarını da devre dışı bırakır. Hiçbir şey kaldırılmaz; yeniden etkinleştirmek için Ayarlar\'da “Gelişmiş kurulum” bölümünü açın ve bunu Lounge\'u kaldırmadan önce yapın.</item>
@@ -48,6 +48,7 @@
 
     <string name="onboarding_done_title">Hepsi bu kadar</string>
     <string name="onboarding_done_body">Vitrine dönmek için istediğiniz zaman Ana ekran tuşuna basın. Bir kutucuğun menüsü için üzerinde OK tuşunu basılı tutun; temel ayarlar Ayarlar\'da, gerisi telefonunuzda.</string>
+    <string name="onboarding_done_body_apps">Lounge, TV\'nin uygulamaları arasında: Vitrine dönmek için onu oradan açın. Ana ekran tuşunun onu açması için Ayarlar\'da “Varsayılan ana ekran” bölümünü açın. Bir kutucuğun menüsü için üzerinde OK tuşunu basılı tutun; temel ayarlar Ayarlar\'da, gerisi telefonunuzda.</string>
     <string name="onboarding_done_reach">Vitrinden yukarı çıkınca Arama ve Ayarlar\'a ulaşırsınız.</string>
     <string name="onboarding_done_reach_controls">Vitrinden yukarı çıkınca Arama, TV kontrolleri ve Ayarlar\'a ulaşırsınız.</string>
     <string name="onboarding_done_reach_guide">Vitrinden yukarı çıkınca Arama, TV rehberi ve Ayarlar\'a ulaşırsınız.</string>

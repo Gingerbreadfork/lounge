@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Läuft …</string>
     <string name="onboarding_home_failed">Hat nicht geklappt</string>
     <string name="onboarding_home_do">Erledigen</string>
-    <string name="onboarding_home_connect_first">Zuerst verbinden</string>
-    <string name="onboarding_home_not_taken">Android hat Lounge nicht zum Startbildschirm gemacht. Versuche es erneut oder öffne in den Einstellungen „Standard-Startbildschirm“ für andere Wege.</string>
+    <string name="onboarding_home_other_ways">Andere Wege</string>
+    <string name="onboarding_home_without_debugging">Auch ohne USB-Debugging kann die Home-Taste Lounge öffnen.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Der eigene Startbildschirm dieses Fernsehers kommt vor jedem gewählten, deshalb schaltet Lounge auch %1$s aus. Nichts wird deinstalliert; zum Wiedereinschalten öffne in den Einstellungen „Erweiterte Einrichtung“, und zwar bevor du Lounge deinstallierst.</item>
         <item quantity="other">Der eigene Startbildschirm dieses Fernsehers kommt vor jedem gewählten, deshalb schaltet Lounge auch %1$s aus. Nichts wird deinstalliert; zum Wiedereinschalten öffne in den Einstellungen „Erweiterte Einrichtung“, und zwar bevor du Lounge deinstallierst.</item>
@@ -43,6 +43,7 @@
     <string name="onboarding_phone_at">unter %1$s</string>
     <string name="onboarding_done_title">Das war der Rundgang</string>
     <string name="onboarding_done_body">Drücke jederzeit Home, um zur Bühne zurückzukehren. Halte OK auf einer Kachel gedrückt, um ihr Menü zu öffnen; die Einstellungen haben das Wichtigste, der Rest ist auf deinem Handy.</string>
+    <string name="onboarding_done_body_apps">Lounge ist unter den Apps des Fernsehers: Öffne es dort, um zur Bühne zurückzukehren. Damit Home es öffnet, öffne in den Einstellungen „Standard-Startbildschirm“. Halte OK auf einer Kachel gedrückt, um ihr Menü zu öffnen; die Einstellungen haben das Wichtigste, der Rest ist auf deinem Handy.</string>
     <string name="onboarding_done_reach">Von der Bühne nach oben geht es zu Suche und Einstellungen.</string>
     <string name="onboarding_done_reach_controls">Von der Bühne nach oben geht es zu Suche, TV-Steuerung und Einstellungen.</string>
     <string name="onboarding_done_reach_guide">Von der Bühne nach oben geht es zu Suche, TV-Programm und Einstellungen.</string>

@@ -38,9 +38,10 @@
     <string name="onboarding_home_working">Working…</string>
     <string name="onboarding_home_failed">Didn\'t work</string>
     <string name="onboarding_home_do">Do it</string>
-    <string name="onboarding_home_connect_first">Connect first</string>
-    <!-- Default home screen is a row in Lounge's Settings. -->
-    <string name="onboarding_home_not_taken">Android didn\'t make Lounge the home screen. Try again, or in Settings open Default home screen for other ways.</string>
+    <!-- The value until Power Setup is connected, and a row of its own after it failed: OK opens the sheet with the other ways to make Home open Lounge. -->
+    <string name="onboarding_home_other_ways">Other ways</string>
+    <!-- Under the row that makes Lounge the home screen while USB debugging is off. Home is the Home button on the remote. -->
+    <string name="onboarding_home_without_debugging">Even without USB debugging, the Home button can open Lounge.</string>
     <!-- Counts the TV's own home apps that Lounge turns off. %1$s names them, such as "Google TV Home". -->
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">This TV\'s own home comes before any chosen one, so Lounge turns %1$s off too. Nothing is uninstalled; to turn it back on, in Settings open Power Setup, and do that before you uninstall Lounge.</item>
@@ -65,6 +66,8 @@
     <!-- The last step. -->
     <string name="onboarding_done_title">That\'s the house</string>
     <string name="onboarding_done_body">Press Home any time to come back to the Stage. Hold OK on a tile for its menu, Settings has the essentials, and the rest is on your phone.</string>
+    <!-- The same where Home opens another home screen, so Lounge is opened from among the TV's apps. Default home screen is a row in Lounge's Settings. -->
+    <string name="onboarding_done_body_apps">Lounge is among the TV\'s apps: open it there to come back to the Stage. To have Home open it, in Settings open Default home screen. Hold OK on a tile for its menu, Settings has the essentials, and the rest is on your phone.</string>
     <!-- The top bar's buttons as this TV has them, in their order. -->
     <string name="onboarding_done_reach">Up from the Stage reaches Search and Settings.</string>
     <string name="onboarding_done_reach_controls">Up from the Stage reaches Search, TV controls and Settings.</string>

@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">A trabalhar…</string>
     <string name="onboarding_home_failed">Não funcionou</string>
     <string name="onboarding_home_do">Fazer</string>
-    <string name="onboarding_home_connect_first">Ligue primeiro</string>
-    <string name="onboarding_home_not_taken">O Android não tornou o Lounge o ecrã principal. Tente novamente ou, em Definições, abra Ecrã principal predefinido para ver outras formas.</string>
+    <string name="onboarding_home_other_ways">Outras formas</string>
+    <string name="onboarding_home_without_debugging">Mesmo sem a depuração USB, o botão Início pode abrir o Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">O ecrã principal da própria TV abre antes de qualquer outro escolhido, por isso o Lounge desativa também %1$s. Nada é desinstalado; para o reativar, em Definições abra Configuração avançada, e faça-o antes de desinstalar o Lounge.</item>
         <item quantity="many">O ecrã principal da própria TV abre antes de qualquer outro escolhido, por isso o Lounge desativa também %1$s. Nada é desinstalado; para os reativar, em Definições abra Configuração avançada, e faça-o antes de desinstalar o Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">em %1$s</string>
     <string name="onboarding_done_title">É esta a casa</string>
     <string name="onboarding_done_body">Prima Início em qualquer altura para voltar ao Palco. Mantenha OK premido num cartão para abrir o menu, as Definições têm o essencial e o resto está no telemóvel.</string>
+    <string name="onboarding_done_body_apps">O Lounge está entre as aplicações da TV: abra-o aí para voltar ao Palco. Para que Início o abra, em Definições, abra Ecrã principal predefinido. Mantenha OK premido num cartão para abrir o menu, as Definições têm o essencial e o resto está no telemóvel.</string>
     <string name="onboarding_done_reach">A partir do Palco, Cima leva a Pesquisar e Definições.</string>
     <string name="onboarding_done_reach_controls">A partir do Palco, Cima leva a Pesquisar, Controlos da TV e Definições.</string>
     <string name="onboarding_done_reach_guide">A partir do Palco, Cima leva a Pesquisar, Guia de TV e Definições.</string>

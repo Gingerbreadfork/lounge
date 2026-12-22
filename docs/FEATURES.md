@@ -178,7 +178,7 @@ not from standby, Lounge opens once, if no key has reached it in its first minut
 Home to themselves, so turning this on asks for a press of Home straight away, and the sheet says
 it works only once one has arrived, asking again after an update of the TV's software. Turning
 Button presses off ends it, and a Lounge held back after crashing at every start leaves Home to
-the TV.
+the TV. Setup offers it too, under Other ways.
 
 ## When something stops
 

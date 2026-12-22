@@ -124,6 +124,41 @@ internal fun HomeOverlays(
         }
     }
 
+    // Under the sheets, since the guide to becoming the home opens over the step that leads to it.
+    Presence(if (state.inSetup) Unit else null) { _, visibleState ->
+        OnboardingScreen(
+            core = core,
+            prefs = prefs,
+            uiPrefs = uiPrefs,
+            power = power,
+            visibleState = visibleState,
+            covered = overlay != Overlay.Onboarding,
+            say = home::say,
+            onHomeWays = {
+                uiSounds?.open()
+                state.sheetTrail += Overlay.Onboarding
+                state.sheetLeft = null
+                state.overlay = Overlay.HomeRole
+            },
+            onDone = {
+                home.close()
+                val again = state.setupFromSettings
+                state.setupFromSettings = false
+                onSetupDone()
+                scope.launch { prefs.finishSetup() }
+                isDefaultHome = isDefaultHome(context)
+                if (again) {
+                    // Opened from Settings, so it ends on the row that started it.
+                    state.sheetLeft = Overlay.Onboarding
+                    state.overlay = Overlay.SettingsPage(SettingsSection.Lounge)
+                } else {
+                    home.clearOverlays()
+                    home.goToStage()
+                }
+            },
+        )
+    }
+
     // Overlays stay composed through their exit so each can animate out.
     Presence(overlay.takeIf { it.isSheet() }) { ov, visibleState ->
         RightSheet(
@@ -485,33 +520,6 @@ internal fun HomeOverlays(
             installedMs = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrNull() },
             visibleState = visibleState,
             onClose = { home.backFrom(Overlay.Donate) },
-        )
-    }
-
-    Presence(if (overlay == Overlay.Onboarding) Unit else null) { _, visibleState ->
-        OnboardingScreen(
-            core = core,
-            prefs = prefs,
-            uiPrefs = uiPrefs,
-            power = power,
-            visibleState = visibleState,
-            say = home::say,
-            onDone = {
-                home.close()
-                val again = state.setupFromSettings
-                state.setupFromSettings = false
-                onSetupDone()
-                scope.launch { prefs.finishSetup() }
-                isDefaultHome = isDefaultHome(context)
-                if (again) {
-                    // Opened from Settings, so it ends on the row that started it.
-                    state.sheetLeft = Overlay.Onboarding
-                    state.overlay = Overlay.SettingsPage(SettingsSection.Lounge)
-                } else {
-                    home.clearOverlays()
-                    home.goToStage()
-                }
-            },
         )
     }
 }

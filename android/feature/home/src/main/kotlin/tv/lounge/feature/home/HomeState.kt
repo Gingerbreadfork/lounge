@@ -273,6 +273,9 @@ class HomeState(private val tierA: Boolean = true) {
     /** The sheets under the open one, so Back returns to the sheet that opened it. */
     val sheetTrail = ArrayList<Overlay>()
 
+    /** Whether the setup steps are up, with or without a sheet they opened over them. The trail changes only with [overlay]. */
+    val inSetup: Boolean get() = overlay == Overlay.Onboarding || Overlay.Onboarding in sheetTrail
+
     /** The sheet Back last left, so the sheet under it can focus the row that opened it. */
     var sheetLeft: Overlay? = null
 

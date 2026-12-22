@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">En cours…</string>
     <string name="onboarding_home_failed">Échec</string>
     <string name="onboarding_home_do">Le faire</string>
-    <string name="onboarding_home_connect_first">Connectez d’abord</string>
-    <string name="onboarding_home_not_taken">Android n’a pas fait de Lounge l’écran d’accueil. Réessayez, ou dans Paramètres, ouvrez Écran d’accueil par défaut pour d’autres méthodes.</string>
+    <string name="onboarding_home_other_ways">Autres méthodes</string>
+    <string name="onboarding_home_without_debugging">Même sans débogage USB, le bouton Accueil peut ouvrir Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">L’accueil d’origine de cette TV passe avant tout accueil choisi, donc Lounge désactive aussi %1$s. Rien n’est désinstallé ; pour le réactiver, dans Paramètres, ouvrez Configuration avancée, et faites-le avant de désinstaller Lounge.</item>
         <item quantity="many">L’accueil d’origine de cette TV passe avant tout accueil choisi, donc Lounge désactive aussi %1$s. Rien n’est désinstallé ; pour les réactiver, dans Paramètres, ouvrez Configuration avancée, et faites-le avant de désinstaller Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">à l’adresse %1$s</string>
     <string name="onboarding_done_title">Voilà pour la visite</string>
     <string name="onboarding_done_body">Appuyez sur Accueil à tout moment pour revenir à la Scène. Maintenez OK sur une vignette pour ouvrir son menu, Paramètres réunit l’essentiel, et le reste est sur votre téléphone.</string>
+    <string name="onboarding_done_body_apps">Lounge est parmi les applis de la TV : ouvrez-le là pour revenir à la Scène. Pour qu’Accueil l’ouvre, dans Paramètres, ouvrez Écran d’accueil par défaut. Maintenez OK sur une vignette pour ouvrir son menu, Paramètres réunit l’essentiel, et le reste est sur votre téléphone.</string>
     <string name="onboarding_done_reach">Depuis la Scène, Haut mène à Rechercher et Paramètres.</string>
     <string name="onboarding_done_reach_controls">Depuis la Scène, Haut mène à Rechercher, Commandes TV et Paramètres.</string>
     <string name="onboarding_done_reach_guide">Depuis la Scène, Haut mène à Rechercher, Guide TV et Paramètres.</string>

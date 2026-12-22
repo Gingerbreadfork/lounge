@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Bezig…</string>
     <string name="onboarding_home_failed">Niet gelukt</string>
     <string name="onboarding_home_do">Nu doen</string>
-    <string name="onboarding_home_connect_first">Eerst verbinden</string>
-    <string name="onboarding_home_not_taken">Android heeft Lounge niet als startscherm ingesteld. Probeer het opnieuw, of open in Instellingen Standaard startscherm voor andere manieren.</string>
+    <string name="onboarding_home_other_ways">Andere manieren</string>
+    <string name="onboarding_home_without_debugging">Ook zonder USB-foutopsporing kan de Home-knop Lounge openen.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Het eigen startscherm van deze tv gaat voor op elk gekozen startscherm, dus zet Lounge ook %1$s uit. Er wordt niets verwijderd; open in Instellingen Geavanceerde configuratie om het weer aan te zetten, en doe dat voordat je Lounge verwijdert.</item>
         <item quantity="other">Het eigen startscherm van deze tv gaat voor op elk gekozen startscherm, dus zet Lounge ook %1$s uit. Er wordt niets verwijderd; open in Instellingen Geavanceerde configuratie om ze weer aan te zetten, en doe dat voordat je Lounge verwijdert.</item>
@@ -43,6 +43,7 @@
     <string name="onboarding_phone_at">op %1$s</string>
     <string name="onboarding_done_title">Dat was de rondleiding</string>
     <string name="onboarding_done_body">Druk wanneer je wilt op Home om terug te gaan naar het Podium. Houd OK ingedrukt op een tegel voor het menu, in Instellingen staat het belangrijkste, en de rest vind je op je telefoon.</string>
+    <string name="onboarding_done_body_apps">Lounge staat tussen de apps van de tv: open het daar om terug te gaan naar het Podium. Wil je dat Home het opent, open dan in Instellingen Standaard startscherm. Houd OK ingedrukt op een tegel voor het menu, in Instellingen staat het belangrijkste, en de rest vind je op je telefoon.</string>
     <string name="onboarding_done_reach">Met Omhoog vanaf het Podium kom je bij Zoeken en Instellingen.</string>
     <string name="onboarding_done_reach_controls">Met Omhoog vanaf het Podium kom je bij Zoeken, Tv-bediening en Instellingen.</string>
     <string name="onboarding_done_reach_guide">Met Omhoog vanaf het Podium kom je bij Zoeken, de tv-gids en Instellingen.</string>

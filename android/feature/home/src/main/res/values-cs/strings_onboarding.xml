@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">Probíhá…</string>
     <string name="onboarding_home_failed">Nepodařilo se</string>
     <string name="onboarding_home_do">Provést</string>
-    <string name="onboarding_home_connect_first">Připojte</string>
-    <string name="onboarding_home_not_taken">Android nenastavil Lounge jako domovskou obrazovku. Zkuste to znovu, nebo v Nastavení otevřete Výchozí domovská obrazovka, kde najdete další možnosti.</string>
+    <string name="onboarding_home_other_ways">Další cesty</string>
+    <string name="onboarding_home_without_debugging">I bez ladění přes USB může tlačítko Domů otevírat Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu ji zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
         <item quantity="few">Vlastní domovská obrazovka této televize má přednost před každou zvolenou, takže Lounge vypne i %1$s. Nic se neodinstaluje; znovu je zapnete v Nastavení v části Pokročilé nastavení, a to ještě před odinstalováním aplikace Lounge.</item>
@@ -45,6 +45,7 @@
     <string name="onboarding_phone_at">na adrese %1$s</string>
     <string name="onboarding_done_title">To je vše</string>
     <string name="onboarding_done_body">Tlačítkem Domů se kdykoli vrátíte na Pódium. Podržením OK na dlaždici otevřete její nabídku, v Nastavení je to podstatné a zbytek najdete v telefonu.</string>
+    <string name="onboarding_done_body_apps">Lounge je mezi aplikacemi televize. Když ho tam otevřete, vrátíte se na Pódium. Aby ho otevíralo tlačítko Domů, otevřete v Nastavení Výchozí domovská obrazovka. Podržením OK na dlaždici otevřete její nabídku, v Nastavení je to podstatné a zbytek najdete v telefonu.</string>
     <string name="onboarding_done_reach">Nad Pódiem najdete vyhledávání a Nastavení.</string>
     <string name="onboarding_done_reach_controls">Nad Pódiem najdete vyhledávání, Ovládání TV a Nastavení.</string>
     <string name="onboarding_done_reach_guide">Nad Pódiem najdete vyhledávání, TV program a Nastavení.</string>

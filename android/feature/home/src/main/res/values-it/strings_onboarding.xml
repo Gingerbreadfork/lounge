@@ -26,8 +26,8 @@
     <string name="onboarding_home_working">In corso…</string>
     <string name="onboarding_home_failed">Non ha funzionato</string>
     <string name="onboarding_home_do">Procedi</string>
-    <string name="onboarding_home_connect_first">Prima connetti</string>
-    <string name="onboarding_home_not_taken">Android non ha impostato Lounge come schermata Home. Riprova, oppure in Impostazioni apri Schermata Home predefinita per altri modi.</string>
+    <string name="onboarding_home_other_ways">Altri modi</string>
+    <string name="onboarding_home_without_debugging">Anche senza debug USB, il tasto Home può aprire Lounge.</string>
     <plurals name="onboarding_power_homes_off">
         <item quantity="one">La Home di questa TV viene prima di qualsiasi altra scelta, quindi Lounge disattiva anche %1$s. Non viene disinstallato nulla; per riattivarla, in Impostazioni apri Configurazione avanzata, e fallo prima di disinstallare Lounge.</item>
         <item quantity="many">La Home di questa TV viene prima di qualsiasi altra scelta, quindi Lounge disattiva anche %1$s. Non viene disinstallato nulla; per riattivarle, in Impostazioni apri Configurazione avanzata, e fallo prima di disinstallare Lounge.</item>
@@ -44,6 +44,7 @@
     <string name="onboarding_phone_at">su %1$s</string>
     <string name="onboarding_done_title">Ecco casa tua</string>
     <string name="onboarding_done_body">Premi Home quando vuoi per tornare al Palco. Tieni premuto OK su un riquadro per il suo menu, in Impostazioni trovi l\'essenziale e il resto è sul telefono.</string>
+    <string name="onboarding_done_body_apps">Lounge è tra le app della TV: aprilo da lì per tornare al Palco. Perché Home lo apra, in Impostazioni apri Schermata Home predefinita. Tieni premuto OK su un riquadro per il suo menu, in Impostazioni trovi l\'essenziale e il resto è sul telefono.</string>
     <string name="onboarding_done_reach">Dal Palco, Su porta a Cerca e Impostazioni.</string>
     <string name="onboarding_done_reach_controls">Dal Palco, Su porta a Cerca, Controlli TV e Impostazioni.</string>
     <string name="onboarding_done_reach_guide">Dal Palco, Su porta a Cerca, Guida TV e Impostazioni.</string>

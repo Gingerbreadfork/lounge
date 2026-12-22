@@ -1,6 +1,9 @@
 package tv.lounge.feature.home
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -88,6 +91,10 @@ internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, 
 internal class HomeRig(private val rule: ComposeContentTestRule, start: HomeSnapshot, prefs: Prefs.UiPrefs = Prefs.UiPrefs(onboardingDone = true, loaded = true)) {
     val shown = ShownCore(start)
 
+    /** The settings the home is given. A test changes them as a sheet or the key service would. */
+    var prefs by mutableStateOf(prefs)
+    val platform = AndroidPlatform(RuntimeEnvironment.getApplication())
+
     init {
         val app = RuntimeEnvironment.getApplication()
         val power = PowerSetup(app)
@@ -95,7 +102,7 @@ internal class HomeRig(private val rule: ComposeContentTestRule, start: HomeSnap
         rule.setContent {
             LoungeTheme(visuals = LoungeVisuals.TierB.copy(shaderWallpaper = false)) {
                 CompositionLocalProvider(LocalLightState provides LightState()) {
-                    HomeScreen(core, AndroidPlatform(app), Prefs(app), prefs, power, UpdateManager(app, power, "1.0.0"))
+                    HomeScreen(core, platform, Prefs(app), this@HomeRig.prefs, power, UpdateManager(app, power, "1.0.0"))
                 }
             }
         }
