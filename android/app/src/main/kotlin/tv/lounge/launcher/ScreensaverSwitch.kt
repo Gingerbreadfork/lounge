@@ -20,7 +20,7 @@ internal class ScreensaverSwitch(private val app: LoungeApplication, private val
     fun now(): ScreensaverButton = ScreensaverButton.now(
         awake = app.getSystemService(PowerManager::class.java)?.isInteractive != false,
         ours = ScreensaverActivity.isShown,
-        showing = app.screensaver.value,
+        showing = app.saver.tvsUp,
         canEnd = app.power.status.value is PowerStatus.Ready,
     )
 

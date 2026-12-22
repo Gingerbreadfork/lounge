@@ -34,7 +34,11 @@ class ScreensaverActivity : ComponentActivity() {
         shown = WeakReference(this)
         // The next slide waits in the picture cache, as in AmbientDreamService.
         (application as LoungeApplication).pictureRelease.screensaver(this, true)
-        (application as LoungeApplication).updates.noteScreensaver(true)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (application as LoungeApplication).saver.own(true)
     }
 
     /** Something else has come up, such as the TV's own screensaver after a while. */
@@ -42,8 +46,8 @@ class ScreensaverActivity : ComponentActivity() {
         super.onStop()
         if (shown?.get() === this) shown = null
         (application as LoungeApplication).pictureRelease.screensaver(this, false)
-        // Ended by a key. Otherwise the TV's own screensaver may be over this one.
-        if (isFinishing) (application as LoungeApplication).updates.noteScreensaver(false)
+        val saver = (application as LoungeApplication).saver
+        if (isFinishing) saver.own(false) else saver.ownCovered()
         finish()
     }
 

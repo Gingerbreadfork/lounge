@@ -248,7 +248,7 @@ class RemoteButtonService : AccessibilityService() {
         return ControlsButton.now(
             ready = snapshot != null && snapshot.revision > 0uL,
             kids = snapshot?.kids == true,
-            watched = !app.screensaver.value && getSystemService(PowerManager::class.java)?.isInteractive != false,
+            watched = !app.saver.showing.value && getSystemService(PowerManager::class.java)?.isInteractive != false,
             hasSheet = app.power.hasTvControls,
             shown = app.nowPrefs?.showTvControls != false,
             inFront = MainActivity.homeInFront,

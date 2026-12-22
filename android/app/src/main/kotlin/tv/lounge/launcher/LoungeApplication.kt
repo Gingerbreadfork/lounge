@@ -75,7 +75,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     private val installed by lazy { runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull() }
     val updates: tv.lounge.update.UpdateManager by lazy {
         tv.lounge.update.UpdateManager(this, power, installed?.versionName ?: "0.0.0") {
-            tv.lounge.update.TvNow(playing = playing, screensaver = saver.value && !AmbientDreamService.isShown, working = core != null)
+            tv.lounge.update.TvNow(playing = playing, screensaver = saver.tvsUp && !AmbientDreamService.isShown, working = core != null)
         }
     }
     /** Whether an app's media session says it is playing, as last heard. */
@@ -124,9 +124,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
      * screen coming on, the screensaver ending, a key, something playing or the system saying so.
      */
     private val watching = kotlinx.coroutines.flow.MutableStateFlow(false)
-    private val saver = kotlinx.coroutines.flow.MutableStateFlow(false)
-    /** Whether the screensaver is known to be showing, from its broadcasts since the start. */
-    val screensaver: kotlinx.coroutines.flow.StateFlow<Boolean> = saver
+    /** The screensaver, from its broadcasts since the start and from Lounge's own. */
+    val saver by lazy {
+        tv.lounge.platform.ScreensaverWatch { showing ->
+            tellDevice(getSystemService(android.os.PowerManager::class.java).isInteractive)
+            updates.noteScreensaver(showing)
+        }
+    }
+    /** Whether the TV is awake and whether its screensaver is up, in the order the core is told of them. */
+    private val deviceReports = kotlinx.coroutines.channels.Channel<Pair<Boolean, Boolean>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
 
     /** In the chosen language, so text read through the application follows the choice too. */
     override fun getResources(): android.content.res.Resources = spoken.over(super.getResources())
@@ -234,7 +240,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 emit(false)
                 emitAll(opening.await().snapshots.map { it.kids })
             }
-            kotlinx.coroutines.flow.combine(power.sleepTimer.lastMinute, screensaver, kids, alerts.showing, ::tellsLastMinute)
+            kotlinx.coroutines.flow.combine(power.sleepTimer.lastMinute, saver.showing, kids, alerts.showing, ::tellsLastMinute)
                 .distinctUntilChanged()
                 .dropWhile { !it }
                 .collect { told -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { lastMinute.want(told) } }
@@ -258,9 +264,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val opened = opening.await()
             val power = getSystemService(android.os.PowerManager::class.java)
             // Told in order on a thread of their own, since the core may write down Kids mode's time.
-            val reports = kotlinx.coroutines.channels.Channel<Pair<Boolean, Boolean>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
-            launch(kotlinx.coroutines.Dispatchers.IO) { for ((awake, saver) in reports) runCatching { opened.setDeviceState(awake, saver) } }
-            reports.trySend(power.isInteractive to false)
+            deviceReports.trySend(power.isInteractive to saver.showing.value)
+            launch(kotlinx.coroutines.Dispatchers.IO) { for ((awake, showing) in deviceReports) runCatching { opened.setDeviceState(awake, showing) } }
             val changes = android.content.IntentFilter().apply {
                 addAction(android.content.Intent.ACTION_SCREEN_ON)
                 addAction(android.content.Intent.ACTION_SCREEN_OFF)
@@ -270,18 +275,18 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val receiver = object : android.content.BroadcastReceiver() {
                 override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
                     when (intent.action) {
-                        android.content.Intent.ACTION_DREAMING_STARTED -> saver.value = true
-                        android.content.Intent.ACTION_DREAMING_STOPPED, android.content.Intent.ACTION_SCREEN_OFF -> saver.value = false
-                        // An update may have run while the TV slept, so what Lounge holds is checked once it has woken.
-                        android.content.Intent.ACTION_SCREEN_ON -> appScope.launch { holds.checkWhenSettled() }
-                    }
-                    val awake = intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive
-                    watching.value = awake && !saver.value
-                    reports.trySend(awake to saver.value)
-                    when (intent.action) {
-                        android.content.Intent.ACTION_DREAMING_STARTED -> updates.noteScreensaver(true)
-                        android.content.Intent.ACTION_DREAMING_STOPPED -> updates.noteScreensaver(false)
-                        android.content.Intent.ACTION_SCREEN_OFF -> updates.noteScreenOff()
+                        android.content.Intent.ACTION_DREAMING_STARTED -> saver.tvs(true)
+                        android.content.Intent.ACTION_DREAMING_STOPPED -> saver.tvs(false)
+                        android.content.Intent.ACTION_SCREEN_OFF -> {
+                            saver.screenOff()
+                            tellDevice(awake = false)
+                            updates.noteScreenOff()
+                        }
+                        android.content.Intent.ACTION_SCREEN_ON -> {
+                            tellDevice(power.isInteractive)
+                            // An update may have run while the TV slept, so what Lounge holds is checked once it has woken.
+                            appScope.launch { holds.checkWhenSettled() }
+                        }
                     }
                 }
             }
@@ -294,7 +299,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val kids = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { opened.kidsStatus() }
             if (!kids.on || kids.dailyMinutes == null) return@launch
             kotlinx.coroutines.withTimeoutOrNull(2 * 60_000L) { power.status.first { it is tv.lounge.power.PowerStatus.Ready } } ?: return@launch
-            if (!saver.value && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kids.kidsAwake(power) } == true) someoneAtTheTv()
+            if (!saver.showing.value && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kids.kidsAwake(power) } == true) someoneAtTheTv()
         }
         // What is playing is followed whichever app is in front, since a film plays in its own app.
         appScope.launch {
@@ -313,7 +318,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                             opened.tellSessions(sessions)
                             playing = sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }
                             // Something playing is a sign of someone watching, unless it plays under the screensaver.
-                            if (playing && !saver.value) someoneAtTheTv()
+                            if (playing && !saver.showing.value) someoneAtTheTv()
                         }
                     }
                     allowed = now
@@ -350,6 +355,13 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         if (watching.value || !getSystemService(android.os.PowerManager::class.java).isInteractive) return
         watching.value = true
         core?.let { runCatching { it.someoneWatching() } }
+    }
+
+    /** Notes whether someone may be watching and has the core told what the TV is doing. */
+    private fun tellDevice(awake: Boolean) {
+        val showing = saver.showing.value
+        watching.value = awake && !showing
+        deviceReports.trySend(awake to showing)
     }
 
     /** The core if it has opened, without waiting for it. */
