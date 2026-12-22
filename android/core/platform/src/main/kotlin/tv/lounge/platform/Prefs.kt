@@ -14,7 +14,11 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -50,9 +54,11 @@ internal fun settledNotifications(chosen: Boolean?, setupDone: Boolean, accessGi
     if (chosen == null && setupDone) !accessGiven else null
 
 /** UI-only preferences. Durable data lives in the core. */
-class Prefs(private val context: Context) {
+class Prefs internal constructor(private val context: Context, private val store: DataStore<Preferences>) {
+    constructor(context: Context) : this(context, context.dataStore)
+
     /** The stored preferences, or the defaults while the file cannot be read. */
-    private val data: Flow<Preferences> = context.dataStore.data.catch { e ->
+    private val data: Flow<Preferences> = store.data.catch { e ->
         if (e is IOException) {
             android.util.Log.w("Lounge", "preferences unreadable, using the defaults", e)
             emit(emptyPreferences())
@@ -62,6 +68,19 @@ class Prefs(private val context: Context) {
     }
 
     private val tvStore: DataStore<Preferences> = context.thisTv()
+
+    /** Saves something the person chose and says whether it was saved. A TV that cannot save tells them so. */
+    private suspend fun choose(into: DataStore<Preferences> = store, change: (MutablePreferences) -> Unit): Boolean =
+        note(into, change).also { if (!it) _unsaved.tryEmit(Unit) }
+
+    /** Saves something Lounge notes for itself and says whether it was saved. A TV that cannot save carries on. */
+    private suspend fun note(into: DataStore<Preferences> = store, change: (MutablePreferences) -> Unit): Boolean = try {
+        into.edit { change(it) }
+        true
+    } catch (e: IOException) {
+        android.util.Log.w("Lounge", "the TV could not save its settings", e)
+        false
+    }
 
     /** This TV's own state, or nothing while its file cannot be read. */
     private val tvData: Flow<Preferences> = tvStore.data.catch { e ->
@@ -251,7 +270,7 @@ class Prefs(private val context: Context) {
     val notifications: Flow<NotificationPrefs> = data.map { p ->
         NotificationPrefs(notificationsShown(p[NOTIFICATIONS], p[ONBOARDING_DONE] ?: false), p[NOTIFICATIONS_HIDDEN] ?: emptySet(), p[NOTIFICATIONS_SEEN_AT] ?: 0L)
     }
-    suspend fun setNotifications(on: Boolean) { context.dataStore.edit { it[NOTIFICATIONS] = on } }
+    suspend fun setNotifications(on: Boolean) { choose { it[NOTIFICATIONS] = on } }
 
     /**
      * Settles notifications on a TV that finished setup before Lounge could show them, once.
@@ -261,7 +280,7 @@ class Prefs(private val context: Context) {
     suspend fun settleNotifications(accessGiven: Boolean): Boolean {
         var toTell = false
         try {
-            context.dataStore.edit { p ->
+            store.edit { p ->
                 val settled = settledNotifications(p[NOTIFICATIONS], p[ONBOARDING_DONE] ?: false, accessGiven) ?: return@edit
                 p[NOTIFICATIONS] = settled
                 toTell = !settled
@@ -276,13 +295,13 @@ class Prefs(private val context: Context) {
 
     /** Marks setup finished. Its steps name what notification access covers, so notifications are on from here unless already chosen. */
     suspend fun finishSetup() {
-        context.dataStore.edit { p ->
+        choose { p ->
             p[ONBOARDING_DONE] = true
             if (p[NOTIFICATIONS] == null) p[NOTIFICATIONS] = true
         }
     }
     suspend fun setNotificationsHidden(packageName: String, hidden: Boolean) {
-        context.dataStore.edit { p ->
+        choose { p ->
             val now = p[NOTIFICATIONS_HIDDEN] ?: emptySet()
             p[NOTIFICATIONS_HIDDEN] = if (hidden) now + packageName else now - packageName
         }
@@ -290,7 +309,7 @@ class Prefs(private val context: Context) {
     /** Made by the home itself as the panel opens and closes, so a TV that cannot save carries on. */
     suspend fun setNotificationsSeenAt(at: Long) {
         try {
-            context.dataStore.edit { it[NOTIFICATIONS_SEEN_AT] = at }
+            store.edit { it[NOTIFICATIONS_SEEN_AT] = at }
         } catch (e: IOException) {
             android.util.Log.w("Lounge", "when the notifications were seen was not saved", e)
         }
@@ -301,46 +320,44 @@ class Prefs(private val context: Context) {
 
     /** The screensaver's style: "pictures", or the id of an abstract scene. */
     val ambientStyle: Flow<String> = data.map { it[AMBIENT_STYLE] ?: PICTURES }
-    suspend fun setAmbientStyle(id: String) { context.dataStore.edit { it[AMBIENT_STYLE] = id } }
-    suspend fun setBackdrop(id: String) { context.dataStore.edit { it[BACKDROP] = id } }
-    suspend fun setAllAppsSort(sort: String) { context.dataStore.edit { it[ALL_APPS_SORT] = sort } }
+    suspend fun setAmbientStyle(id: String) { choose { it[AMBIENT_STYLE] = id } }
+    suspend fun setBackdrop(id: String) { choose { it[BACKDROP] = id } }
+    suspend fun setAllAppsSort(sort: String) { choose { it[ALL_APPS_SORT] = sort } }
     suspend fun setPreviousScreensaver(component: String?) {
-        context.dataStore.edit { if (component.isNullOrBlank()) it.remove(PREVIOUS_SCREENSAVER) else it[PREVIOUS_SCREENSAVER] = component }
+        note { if (component.isNullOrBlank()) it.remove(PREVIOUS_SCREENSAVER) else it[PREVIOUS_SCREENSAVER] = component }
     }
 
     /** The screensaver's enabled flag before Lounge took over: "1", "0", "null" for unset, or null when unknown. */
     val previousScreensaverEnabled: Flow<String?> = data.map { it[PREVIOUS_SCREENSAVER_ENABLED] }
     suspend fun setPreviousScreensaverEnabled(value: String?) {
-        context.dataStore.edit { if (value == null) it.remove(PREVIOUS_SCREENSAVER_ENABLED) else it[PREVIOUS_SCREENSAVER_ENABLED] = value }
+        note { if (value == null) it.remove(PREVIOUS_SCREENSAVER_ENABLED) else it[PREVIOUS_SCREENSAVER_ENABLED] = value }
     }
-    /** Turns the hint about holding OK off, or on again with every showing still owed. */
-    suspend fun setHoldHints(on: Boolean) {
-        context.dataStore.edit {
-            it[HOLD_HINTS_ON] = on
-            if (on) it.remove(HOLD_HINTS_LEFT)
-        }
+    /** Turns the hint about holding OK off, or on again with every showing still owed. False when that was not saved. */
+    suspend fun setHoldHints(on: Boolean): Boolean = choose {
+        it[HOLD_HINTS_ON] = on
+        if (on) it.remove(HOLD_HINTS_LEFT)
     }
 
     /** One fewer hint about holding OK is owed, or none once the person has done it. */
     suspend fun useHoldHint(learned: Boolean = false) {
         try {
-            context.dataStore.edit { it[HOLD_HINTS_LEFT] = if (learned) 0 else ((it[HOLD_HINTS_LEFT] ?: HOLD_HINTS) - 1).coerceAtLeast(0) }
+            store.edit { it[HOLD_HINTS_LEFT] = if (learned) 0 else ((it[HOLD_HINTS_LEFT] ?: HOLD_HINTS) - 1).coerceAtLeast(0) }
         } catch (e: IOException) {
             android.util.Log.w("Lounge", "the hint about holding OK was not counted", e)
         }
     }
 
-    suspend fun setShowStage(on: Boolean) { context.dataStore.edit { it[SHOW_STAGE] = on } }
-    suspend fun setShowTvControls(on: Boolean) { context.dataStore.edit { it[SHOW_TV_CONTROLS] = on } }
-    suspend fun setShowClock(on: Boolean) { context.dataStore.edit { it[SHOW_CLOCK] = on } }
-    suspend fun setHolidayMarks(on: Boolean) { context.dataStore.edit { it[HOLIDAY_MARKS] = on } }
-    suspend fun setHoldTime(time: HoldTime) { context.dataStore.edit { it[HOLD_TIME] = time.name } }
-    suspend fun setTextSize(size: TextSize) { context.dataStore.edit { it[TEXT_SIZE] = size.name } }
-    suspend fun setLargeTiles(on: Boolean) { context.dataStore.edit { it[LARGE_TILES] = on } }
+    suspend fun setShowStage(on: Boolean) { choose { it[SHOW_STAGE] = on } }
+    suspend fun setShowTvControls(on: Boolean) { choose { it[SHOW_TV_CONTROLS] = on } }
+    suspend fun setShowClock(on: Boolean) { choose { it[SHOW_CLOCK] = on } }
+    suspend fun setHolidayMarks(on: Boolean) { choose { it[HOLIDAY_MARKS] = on } }
+    suspend fun setHoldTime(time: HoldTime) { choose { it[HOLD_TIME] = time.name } }
+    suspend fun setTextSize(size: TextSize) { choose { it[TEXT_SIZE] = size.name } }
+    suspend fun setLargeTiles(on: Boolean) { choose { it[LARGE_TILES] = on } }
 
     /** Chooses what opens when the TV starts, by a tile's action and title; null opens the home. */
     suspend fun setStartWith(action: String?, title: String?) {
-        context.dataStore.edit {
+        choose {
             if (action == null) {
                 it.remove(START_ACTION)
                 it.remove(START_TITLE)
@@ -356,12 +373,12 @@ class Prefs(private val context: Context) {
 
     /** Gives a remote button a new job, in place of any it had. */
     suspend fun setRemoteButton(button: RemoteButton) {
-        context.dataStore.edit { it[REMOTE_BUTTONS] = RemoteButtons.encode(RemoteButtons.with(RemoteButtons.decode(it[REMOTE_BUTTONS]), button)) }
+        choose { it[REMOTE_BUTTONS] = RemoteButtons.encode(RemoteButtons.with(RemoteButtons.decode(it[REMOTE_BUTTONS]), button)) }
     }
 
     /** Gives a remote button its own job back. */
     suspend fun clearRemoteButton(key: RemoteKey) {
-        context.dataStore.edit {
+        choose {
             val left = RemoteButtons.without(RemoteButtons.decode(it[REMOTE_BUTTONS]), key)
             if (left.isEmpty()) it.remove(REMOTE_BUTTONS) else it[REMOTE_BUTTONS] = RemoteButtons.encode(left)
         }
@@ -388,7 +405,7 @@ class Prefs(private val context: Context) {
                 if (updatedInPlace && old != null && tv[REMOTE_BUTTONS_EXPECTED] == null) tv[REMOTE_BUTTONS_EXPECTED] = old
                 tv[MOVED] = true
             }
-            if (old != null) context.dataStore.edit { it.remove(REMOTE_BUTTONS_EXPECTED) }
+            if (old != null) store.edit { it.remove(REMOTE_BUTTONS_EXPECTED) }
         } catch (e: IOException) {
             android.util.Log.w("Lounge", "this TV's state was not moved", e)
         }
@@ -402,7 +419,7 @@ class Prefs(private val context: Context) {
 
     /** Turns the Home switch on or off. Either way it is not known to work on this TV until a press of Home reaches the key service. */
     suspend fun setHomeButton(on: Boolean) {
-        tvStore.edit {
+        choose(tvStore) {
             it[HOME_BUTTON] = on
             it.remove(HOME_BUTTON_SEEN)
             it.remove(HOME_BUTTON_SEEN_ON)
@@ -579,45 +596,43 @@ class Prefs(private val context: Context) {
         }
     }
 
-    suspend fun setAskSwitches(on: Boolean) { context.dataStore.edit { it[ASK_SWITCHES] = on } }
-    suspend fun setAskTv(on: Boolean) { context.dataStore.edit { it[ASK_TV] = on } }
-    suspend fun setAskAloud(on: Boolean) { context.dataStore.edit { it[ASK_ALOUD] = on } }
+    suspend fun setAskSwitches(on: Boolean) { choose { it[ASK_SWITCHES] = on } }
+    suspend fun setAskTv(on: Boolean) { choose { it[ASK_TV] = on } }
+    suspend fun setAskAloud(on: Boolean) { choose { it[ASK_ALOUD] = on } }
 
     /** Counts one showing of Ask AI's questions to try. */
     suspend fun useAskExample() {
-        context.dataStore.edit { p ->
+        note { p ->
             val left = p[ASK_EXAMPLES_LEFT] ?: ASK_EXAMPLES
             if (left > 0) p[ASK_EXAMPLES_LEFT] = left - 1
         }
     }
 
-    /** Remembers whether Kids mode may be holding apps closed. */
-    suspend fun setKidsHeld(held: Boolean) {
-        context.dataStore.edit {
-            it[KIDS_HELD] = held
-            if (!held) it.remove(KIDS_HELD_APPS)
-        }
+    /** Remembers whether Kids mode may be holding apps closed. False when that was not saved. */
+    suspend fun setKidsHeld(held: Boolean): Boolean = note {
+        it[KIDS_HELD] = held
+        if (!held) it.remove(KIDS_HELD_APPS)
     }
 
-    /** Adds [packages] to the apps Kids mode holds closed. */
-    suspend fun addKidsHeld(packages: Collection<String>) { context.dataStore.edit { it[KIDS_HELD_APPS] = it[KIDS_HELD_APPS].orEmpty() + packages } }
+    /** Adds [packages] to the apps Kids mode holds closed. False when that was not saved. */
+    suspend fun addKidsHeld(packages: Collection<String>): Boolean = note { it[KIDS_HELD_APPS] = it[KIDS_HELD_APPS].orEmpty() + packages }
 
     /** Remembers that the notes of [version] have been opened. */
-    suspend fun setNotesSeen(version: String) { context.dataStore.edit { it[NOTES_SEEN] = version } }
+    suspend fun setNotesSeen(version: String) { note { it[NOTES_SEEN] = version } }
 
-    suspend fun setCompanionEnabled(on: Boolean) { context.dataStore.edit { it[COMPANION_ENABLED] = on } }
+    suspend fun setCompanionEnabled(on: Boolean) { choose { it[COMPANION_ENABLED] = on } }
 
     /** The APK update time the bundled plugins were last installed from; they re-install after an update. */
     val bundledPluginsStamp: Flow<Long> = data.map { it[BUNDLED_PLUGINS_STAMP] ?: 0L }
-    suspend fun setBundledPluginsStamp(stamp: Long) { context.dataStore.edit { it[BUNDLED_PLUGINS_STAMP] = stamp } }
+    suspend fun setBundledPluginsStamp(stamp: Long) { note { it[BUNDLED_PLUGINS_STAMP] = stamp } }
 
-    suspend fun setShowMobileApps(on: Boolean) { context.dataStore.edit { it[SHOW_MOBILE_APPS] = on } }
-    suspend fun setTheme(theme: Theme) { context.dataStore.edit { it[THEME] = theme.name } }
+    suspend fun setShowMobileApps(on: Boolean) { choose { it[SHOW_MOBILE_APPS] = on } }
+    suspend fun setTheme(theme: Theme) { choose { it[THEME] = theme.name } }
     /** Chooses a language over the TV's own by its tag; null follows the TV again. */
-    suspend fun setLanguage(tag: String?) { context.dataStore.edit { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
+    suspend fun setLanguage(tag: String?) { choose { if (tag == null) it.remove(LANGUAGE) else it[LANGUAGE] = tag } }
     /** Turns the sounds on or off, or with null has them follow the TV's own system sounds. */
     suspend fun setSounds(on: Boolean?) {
-        context.dataStore.edit {
+        choose {
             if (on == null) {
                 it[SOUNDS_FOLLOW_TV] = true
             } else {
@@ -626,18 +641,18 @@ class Prefs(private val context: Context) {
             }
         }
     }
-    suspend fun setSoundsVolume(volume: SoundVolume) { context.dataStore.edit { it[SOUNDS_VOLUME] = volume.name } }
-    suspend fun setSound(sound: Sound, on: Boolean) { context.dataStore.edit { it[sound.pref] = on } }
-    /** Sets Lite mode, null for Automatic. Setting it either way answers the offer of Lite mode, noted at once. */
-    suspend fun setLiteMode(on: Boolean?) {
+    suspend fun setSoundsVolume(volume: SoundVolume) { choose { it[SOUNDS_VOLUME] = volume.name } }
+    suspend fun setSound(sound: Sound, on: Boolean) { choose { it[sound.pref] = on } }
+    /** Sets Lite mode, null for Automatic. Setting it either way answers the offer of Lite mode, noted at once. False when it was not saved. */
+    suspend fun setLiteMode(on: Boolean?): Boolean {
         if (on != null) setLiteOfferAnswered()
-        context.dataStore.edit { if (on == null) it.remove(LITE_MODE) else it[LITE_MODE] = on }
+        return choose { if (on == null) it.remove(LITE_MODE) else it[LITE_MODE] = on }
     }
     /** Keeps [keep] in Lite mode, or leaves it out again. */
-    suspend fun setLiteKeep(keep: LiteKeep, kept: Boolean) { context.dataStore.edit { it[keep.pref] = kept } }
-    suspend fun setOnboardingDone(done: Boolean) { context.dataStore.edit { it[ONBOARDING_DONE] = done } }
-    suspend fun setOnboardingStep(step: Int) { context.dataStore.edit { it[ONBOARDING_STEP] = step } }
-    suspend fun setReducedMotion(on: Boolean?) { context.dataStore.edit { if (on == null) it.remove(REDUCED_MOTION) else it[REDUCED_MOTION] = on } }
+    suspend fun setLiteKeep(keep: LiteKeep, kept: Boolean) { choose { it[keep.pref] = kept } }
+    suspend fun setOnboardingDone(done: Boolean) { choose { it[ONBOARDING_DONE] = done } }
+    suspend fun setOnboardingStep(step: Int) { note { it[ONBOARDING_STEP] = step } }
+    suspend fun setReducedMotion(on: Boolean?) { choose { if (on == null) it.remove(REDUCED_MOTION) else it[REDUCED_MOTION] = on } }
 
     /**
      * The settings a backup carries, by name: how the home looks, sounds and is laid out. What
@@ -675,7 +690,7 @@ class Prefs(private val context: Context) {
      * own. Anything else in [values] is passed over, and a setting it leaves out stays as it is.
      */
     suspend fun restore(values: Map<String, String>) {
-        context.dataStore.edit { p ->
+        store.edit { p ->
             values[THEME.name]?.takeIf { name -> Theme.entries.any { it.name == name } }?.let { p[THEME] = it }
             values[SOUNDS.name]?.let { value ->
                 if (value == AUTOMATIC) {
@@ -716,6 +731,11 @@ class Prefs(private val context: Context) {
     }
 
     companion object {
+        private val _unsaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        /** Each time something the person chose could not be saved, whichever part of Lounge they chose it in. */
+        val unsaved: SharedFlow<Unit> = _unsaved.asSharedFlow()
+
         const val STILL_BACKDROP = "still"
 
         // The names a backup, and a paired phone, know these settings by.

@@ -338,8 +338,14 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             dirty = true;
                         }
                         Job::Command(cmd) => {
+                            // Said at every start, so one that is not saved is nothing the person just chose.
+                            let by_the_tv = matches!(cmd, LayoutCommand::SetStageShown { .. } | LayoutCommand::SetTvControlsShown { .. });
                             if let Err(e) = apply_command(&inner, cmd) {
                                 tracing::error!("command failed: {e}");
+                                // The home shows the change until Lounge next starts, so the person is told.
+                                if !by_the_tv {
+                                    let _ = inner.platform.control("unsaved".into());
+                                }
                             }
                             dirty = true;
                         }

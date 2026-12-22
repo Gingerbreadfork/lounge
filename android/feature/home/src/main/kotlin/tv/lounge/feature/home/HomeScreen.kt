@@ -260,6 +260,9 @@ fun HomeScreen(
 
     fun say(@StringRes text: Int, vararg places: Any) = toasts.show(context.getString(text, *places))
 
+    // A choice the TV had no room to save is told, since what was chosen stays as it was.
+    LaunchedEffect(Unit) { Prefs.unsaved.collect { say(PlatformR.string.android_platform_settings_not_saved) } }
+
     // The updater's notice tile and the one-time word after an update.
     LaunchedEffect(updates) {
         val updated = updates.takeJustUpdatedFrom()?.let { context.getString(R.string.home_screen_updated, updates.currentVersion) }
@@ -1292,7 +1295,7 @@ internal fun friendlyReason(resources: Resources, e: Throwable, reason: String, 
     // The platform says these in the language in use, so they are known by its own words for them.
     fun says(@androidx.annotation.StringRes platform: Int) = resources.getString(platform).lowercase() in m
     val sentence = when {
-        e is tv.lounge.core.CoreException.DiskFull -> R.string.home_screen_error_storage_full
+        e is tv.lounge.core.CoreException.DiskFull || says(PlatformR.string.android_platform_settings_not_saved) -> R.string.home_screen_error_storage_full
         e is tv.lounge.core.CoreException.UnknownAction -> R.string.home_screen_error_gone
         "no activity found" in m || "activitynotfound" in m || "no launch intent" in m || "nothing can open" in m ->
             R.string.home_screen_error_nothing_opens

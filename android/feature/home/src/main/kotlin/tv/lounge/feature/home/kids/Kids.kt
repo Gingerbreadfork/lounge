@@ -186,8 +186,9 @@ internal interface KidsHands {
     suspend fun awake(): Boolean?
     /** Whether apps are held on Kids mode's account, and which, as kept on record. */
     suspend fun record(): Pair<Boolean?, Set<String>>
-    suspend fun setHeld(held: Boolean)
-    suspend fun addHeld(packages: List<String>)
+    /** Puts on record that apps are held, or that none are. False when that was not saved. */
+    suspend fun setHeld(held: Boolean): Boolean
+    suspend fun addHeld(packages: List<String>): Boolean
 }
 
 private class AndroidKidsHands(private val context: Context, private val power: PowerSetup, private val prefs: Prefs) : KidsHands {
@@ -201,8 +202,8 @@ private class AndroidKidsHands(private val context: Context, private val power: 
     override suspend fun close(packages: List<String>): Boolean = runCatching { power.closeForKids(packages).ok }.getOrDefault(false)
     override suspend fun awake(): Boolean? = kidsAwake(power)
     override suspend fun record(): Pair<Boolean?, Set<String>> = prefs.all.first().let { it.kidsHeld to it.kidsHeldApps }
-    override suspend fun setHeld(held: Boolean) = prefs.setKidsHeld(held)
-    override suspend fun addHeld(packages: List<String>) = prefs.addKidsHeld(packages)
+    override suspend fun setHeld(held: Boolean): Boolean = prefs.setKidsHeld(held)
+    override suspend fun addHeld(packages: List<String>): Boolean = prefs.addKidsHeld(packages)
 }
 
 /**
@@ -255,7 +256,7 @@ class KidsLock internal constructor(private val hands: KidsHands, private val ch
             }
             return
         }
-        hands.setHeld(true)
+        var noted = false
         val never = hands.neverHeld()
         // What Android will not hold is asked for once and then left alone.
         val refused = HashSet<String>()
@@ -265,11 +266,11 @@ class KidsLock internal constructor(private val hands: KidsHands, private val ch
             val free = allowed.filter(hands::suspended)
             if (free.isNotEmpty()) hands.hold(free, false)
             val open = toHold(hands.launchable(), allowed.toSet(), never).filter { it !in refused && !hands.suspended(it) }
-            if (open.isNotEmpty() && hands.hold(open, true)) {
-                val (taken, not) = open.partition(hands::suspended)
-                refused += not
-                // Kept on record, so an app someone else holds closed is not let go with these.
-                if (taken.isNotEmpty()) hands.addHeld(taken)
+            // On record first: an app held closed with nothing to say so would stay closed for good,
+            // and one that someone else holds is not let go with these.
+            if (!noted) noted = hands.setHeld(true)
+            if (open.isNotEmpty() && noted && hands.addHeld(open) && hands.hold(open, true)) {
+                refused += open.filterNot(hands::suspended)
             }
             if (after?.invoke() == true) after = null
             delay(checkMs)

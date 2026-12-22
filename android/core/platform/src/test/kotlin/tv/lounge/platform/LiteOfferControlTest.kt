@@ -22,7 +22,7 @@ class LiteOfferControlTest {
 
     // The preferences file outlives the test, so the setting goes back to Automatic.
     @After
-    fun automaticAgain() = runBlocking { prefs.setLiteMode(null) }
+    fun automaticAgain() = runBlocking<Unit> { prefs.setLiteMode(null) }
 
     @Test
     fun theOfferTurnsLiteModeOnAndSaysSo() = runBlocking {

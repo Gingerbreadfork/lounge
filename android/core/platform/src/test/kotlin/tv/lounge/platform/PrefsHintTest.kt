@@ -26,7 +26,7 @@ class PrefsHintTest {
     }
 
     @Test
-    fun the_hint_is_turned_off_in_settings_and_owed_in_full_when_turned_back_on() = runBlocking {
+    fun the_hint_is_turned_off_in_settings_and_owed_in_full_when_turned_back_on() = runBlocking<Unit> {
         val prefs = Prefs(RuntimeEnvironment.getApplication())
         prefs.useHoldHint(learned = true)
         prefs.setHoldHints(false)

@@ -3,6 +3,7 @@ package tv.lounge.feature.home.phone
 import android.content.Context
 import androidx.annotation.StringRes
 import kotlinx.coroutines.flow.first
+import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.lounge.core.CoreClient
@@ -14,6 +15,7 @@ import tv.lounge.platform.AppNotification
 import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
+import tv.lounge.platform.R as PlatformR
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.hasNotificationAccess
@@ -167,10 +169,16 @@ class PhoneSettings(
                 setAppsOnly(value == "true")
             }
             // Turned on again, the hint is owed in full, as it is from the TV.
-            Prefs.KEY_HOLD_HINTS -> prefs.setHoldHints(value == "true")
-            else -> prefs.restore(mapOf(key to value))
+            Prefs.KEY_HOLD_HINTS -> if (!prefs.setHoldHints(value == "true")) throw notSaved()
+            else -> try {
+                prefs.restore(mapOf(key to value))
+            } catch (e: IOException) {
+                throw notSaved()
+            }
         }
     }
+
+    private fun notSaved() = PlatformException.Failed(text(PlatformR.string.android_platform_settings_not_saved))
 
     private companion object {
         /** Kept by the core with the layout, and not with the settings a backup names. */

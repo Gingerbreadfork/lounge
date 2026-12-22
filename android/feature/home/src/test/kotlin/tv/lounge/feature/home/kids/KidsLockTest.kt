@@ -47,8 +47,16 @@ class KidsLockTest {
         @Volatile var onRecord: Boolean? = null
         val recorded: MutableSet<String> = ConcurrentHashMap.newKeySet()
         override suspend fun record() = onRecord to recorded.toSet()
-        override suspend fun setHeld(held: Boolean) { onRecord = held }
-        override suspend fun addHeld(packages: List<String>) { recorded += packages }
+        /** Whether the TV has room to keep the record. */
+        @Volatile var saves = true
+        override suspend fun setHeld(held: Boolean): Boolean {
+            if (saves) onRecord = held
+            return saves
+        }
+        override suspend fun addHeld(packages: List<String>): Boolean {
+            if (saves) recorded += packages
+            return saves
+        }
     }
 
     private val kidsHome = testSnapshot(allApps = listOf(testTile("app:kids.shows"))).copy(kids = true)
@@ -88,6 +96,19 @@ class KidsLockTest {
         // A rest of its own closes again.
         home.value = resting
         until("closed for the second rest") { hands.closes.size == 2 }
+    }
+
+    @Test
+    fun nothingIsHeldUntilItCanBePutOnRecord() {
+        hands.saves = false
+        hands.onRecord = false
+        following {
+            delay(200)
+            assertEquals(emptySet<String>(), hands.held)
+            hands.saves = true
+            until("held once there is room") { hands.held == setOf("grown.films") }
+            assertEquals(true to setOf("grown.films"), hands.record())
+        }
     }
 
     @Test

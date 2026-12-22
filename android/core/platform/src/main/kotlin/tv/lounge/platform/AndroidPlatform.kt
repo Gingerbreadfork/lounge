@@ -187,6 +187,8 @@ class AndroidPlatform(private val context: Context) : Platform {
             command == "tv:open" -> _commands.tryEmit(UiCommand.OpenTvControls)
             command == "update" -> _commands.tryEmit(UiCommand.InstallUpdate)
             command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
+            // Something chosen on the home that the core could not save.
+            command == "unsaved" -> _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_settings_not_saved)))
             command == "access" -> _commands.tryEmit(UiCommand.OpenAccess)
             command == LiteOffer.ACTION.removePrefix("control:") -> takeLiteOffer()
             command.startsWith("plugin:") -> _commands.tryEmit(UiCommand.OpenPlugin(command.removePrefix("plugin:")))
@@ -210,7 +212,7 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     /** The offer of Lite mode was taken, on the TV or the phone: turns it on and says where it is turned off. */
     private fun takeLiteOffer() {
-        runBlocking { prefs.setLiteMode(true) }
+        if (!runBlocking { prefs.setLiteMode(true) }) throw notSaved()
         _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_lite_on)))
     }
 
@@ -376,9 +378,11 @@ class AndroidPlatform(private val context: Context) : Platform {
         try {
             runBlocking { prefs.restore(preferences) }
         } catch (e: java.io.IOException) {
-            throw PlatformException.Failed(context.getString(R.string.android_platform_settings_not_saved))
+            throw notSaved()
         }
     }
+
+    private fun notSaved() = PlatformException.Failed(context.getString(R.string.android_platform_settings_not_saved))
 
     override fun openAppInfo(`package`: String) {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$`package`"))
