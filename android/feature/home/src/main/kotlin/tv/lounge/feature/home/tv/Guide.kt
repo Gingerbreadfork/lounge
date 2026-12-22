@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
@@ -47,7 +49,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
@@ -71,7 +75,9 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
@@ -101,8 +107,9 @@ private val RowHeight = 72.dp
 
 /**
  * The TV guide (DESIGN.md §5.4): a bottom sheet with channels down the side and two and a half
- * hours across, laid out to the minute and read again every minute. OK on a programme tunes its
- * channel. Its heading takes focus at once, so the d-pad stays in the sheet while the guide loads.
+ * hours across, laid out to the minute and read again every minute. It opens on the channel watched
+ * last. OK on a programme tunes its channel, and the channel keys move a screenful of channels.
+ * Its heading takes focus at once, so the d-pad stays in the sheet while the guide loads.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -230,6 +237,9 @@ private fun TimeRuler(g: Guide) {
     }
 }
 
+/** Where focus is to land: on [channel], at the programme airing at [atMs] or the one on now if that is later. */
+private class GuidePlace(val channel: String, val atMs: Long, val focus: FocusRequester)
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
@@ -240,11 +250,48 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
     // Rows grow with large text rather than cutting the title or its times (DESIGN.md §4.1).
     val type = LoungeTheme.typography
     val rowHeight = maxOf(RowHeight, with(LocalDensity.current) { type.meta.lineHeight.toDp() + type.caption.lineHeight.toDp() } + 16.dp)
-    Box(Modifier.fillMaxSize().padding(horizontal = Dimens.safeX)) {
+    val scope = rememberCoroutineScope()
+    val opensAt = remember { g.channels.indexOfFirst { it.id == g.lastChannel }.coerceAtLeast(0) }
+    val list = rememberLazyListState(opensAt)
+    var place by remember { mutableStateOf(GuidePlace(g.channels[opensAt].id, 0L, firstFocus)) }
+    // The channel in focus and the time last chosen on it, which paging keeps.
+    var focusedChannel by remember { mutableStateOf(place.channel) }
+    var focusedAt by remember { mutableLongStateOf(0L) }
+    var paging by remember { mutableStateOf<Job?>(null) }
+    fun page(by: Int, held: Boolean) {
+        // A held key turns the next page once this one has focus, as fast as the TV can.
+        if (held && paging?.isActive == true) return
+        val onScreen = list.layoutInfo.run { visibleItemsInfo.count { it.offset >= viewportStartOffset && it.offset + it.size <= viewportEndOffset } }
+        val at = g.channels.indexOfFirst { it.id == focusedChannel }
+        val to = (at + by * onScreen.coerceAtLeast(1)).coerceIn(g.channels.indices)
+        if (to == at) return
+        val next = GuidePlace(g.channels[to].id, focusedAt, FocusRequester())
+        place = next
+        focusedChannel = next.channel
+        paging?.cancel()
+        paging = scope.launch {
+            list.scrollToItem(to)
+            next.focus.requestWhenReady()
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = Dimens.safeX)
+            .onPreviewKeyEvent { e ->
+                if (e.key != Key.ChannelUp && e.key != Key.ChannelDown) return@onPreviewKeyEvent false
+                if (e.type == KeyEventType.KeyDown) page(if (e.key == Key.ChannelUp) -1 else 1, held = e.nativeKeyEvent.repeatCount > 0)
+                true
+            },
+    ) {
         CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(rowHeaderPx)) {
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 items(g.channels, key = { it.id }) { ch ->
-                    ChannelRow(ch, g, gridWidth, rowHeight, if (ch.id == g.channels.firstOrNull()?.id) firstFocus else null, onTune, onFocused)
+                    ChannelRow(ch, g, gridWidth, rowHeight, place.takeIf { it.channel == ch.id }, onTune) { p, spoken ->
+                        focusedChannel = ch.id
+                        if (focusedAt !in p.startMs until p.endMs) focusedAt = p.startMs
+                        onFocused(spoken)
+                    }
                 }
             }
         }
@@ -260,7 +307,7 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
 }
 
 @Composable
-private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp, firstFocus: FocusRequester?, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
+private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp, place: GuidePlace?, onTune: (String) -> Unit, onFocused: (GuideProgramme, String) -> Unit) {
     val colors = LoungeTheme.colors
     Row(Modifier.fillMaxWidth().height(rowHeight)) {
         Row(Modifier.width(ChannelColumn).fillMaxHeight().padding(end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -277,14 +324,15 @@ private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp,
             if (visible.isEmpty()) {
                 ProgrammeCell(
                     GuideProgramme(id = "${ch.id}:none", title = stringResource(R.string.guide_no_programme), subtitle = null, startMs = g.fromMs, endMs = g.fromMs + WINDOW_MS, isNow = false),
-                    ch, g, gridWidth, firstFocus, onFocused,
+                    ch, g, gridWidth, place?.focus, onFocused,
                 ) { onTune(ch.action) }
             } else {
-                // The guide opens on what is on now, not on what the window still shows of the hour before.
-                val first = visible.indexOfFirst { it.isNow }.takeIf { it >= 0 } ?: visible.indexOfFirst { it.endMs > g.nowMs }.coerceAtLeast(0)
+                // Focus never lands on what the window still shows of the hour before.
+                val at = maxOf(place?.atMs ?: 0L, g.nowMs)
+                val landing = visible.indexOfFirst { at in it.startMs until it.endMs }.takeIf { it >= 0 } ?: visible.indexOfFirst { it.endMs > at }.takeIf { it >= 0 } ?: visible.lastIndex
                 // Keyed by programme, so a refresh keeps each cell, and the focus in it, in place.
                 visible.forEachIndexed { i, p ->
-                    key(p.id) { ProgrammeCell(p, ch, g, gridWidth, if (i == first) firstFocus else null, onFocused) { onTune(ch.action) } }
+                    key(p.id) { ProgrammeCell(p, ch, g, gridWidth, if (i == landing) place?.focus else null, onFocused) { onTune(ch.action) } }
                 }
             }
         }
@@ -296,7 +344,7 @@ private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp,
  * `houselight` underline under focus, so the present is never told by colour alone.
  */
 @Composable
-private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWidth: Dp, focusRequester: FocusRequester?, onFocused: (String) -> Unit, onClick: () -> Unit) {
+private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWidth: Dp, focusRequester: FocusRequester?, onFocused: (GuideProgramme, String) -> Unit, onClick: () -> Unit) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
     val visuals = LoungeTheme.visuals
@@ -327,7 +375,7 @@ private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWid
             .focusRim(colors, { rim.value }, 10.dp)
             .onFocusChanged {
                 focused = it.isFocused
-                if (it.isFocused) onFocused(spoken)
+                if (it.isFocused) onFocused(p, spoken)
             }
             .tilePress(onClick, onClick, clickLabel = watch)
             .focusable()
