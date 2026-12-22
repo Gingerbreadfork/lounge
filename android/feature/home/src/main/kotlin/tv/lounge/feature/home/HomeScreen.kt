@@ -990,7 +990,7 @@ private fun HomeBody(
                     else -> state.rowEntryRequester(first)
                 }
             },
-            onFocused = { state.region = FocusRegion.TopBar; light.clear() },
+            onFocused = { state.focusCame(FocusRegion.TopBar); light.clear() },
             onSearch = { uiSounds?.open(); home.openOverlay(Overlay.Search) },
             onVoice = speak?.let { listen -> { listen(state.topBar.voice) } },
             askAi = state.askReady,
@@ -1037,7 +1037,7 @@ private fun HomeBody(
                             shape = belowStage
                             clip = true
                         }
-                        .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Rows }
+                        .onFocusChanged { if (it.hasFocus) state.focusCame(FocusRegion.Rows) }
                         .onPreviewKeyEvent { e ->
                             val focused = state.focusedRowId
                             when {
@@ -1061,7 +1061,11 @@ private fun HomeBody(
                         listState = state.rowListState(row.id),
                         requesterFor = { index -> state.rowRequester(row.id, index) },
                         onTileFocused = { tile, index, _ ->
-                            if (state.focusedRowId != row.id) uiSounds?.tick(rowChange = true) else if (state.focusedTileIndex != index) uiSounds?.tick()
+                            when {
+                                state.covered -> Unit
+                                state.focusedRowId != row.id -> uiSounds?.tick(rowChange = true)
+                                state.focusedTileIndex != index -> uiSounds?.tick()
+                            }
                             state.tileFocused(row.id, index, tile.id)
                         },
                         // A tile scrolled out of view has to be brought back before it can take focus.
@@ -1086,7 +1090,7 @@ private fun HomeBody(
             if (!stageHidden) Box(
                 Modifier
                     .graphicsLayer { alpha = roomAlpha.value }
-                    .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Stage }
+                    .onFocusChanged { if (it.hasFocus) state.focusCame(FocusRegion.Stage) }
                     .onPreviewKeyEvent { e ->
                         // Holding Up stops at the Stage: the way on to the top bar takes a press of its own.
                         if (e.isHeldUp()) return@onPreviewKeyEvent true
@@ -1112,7 +1116,12 @@ private fun HomeBody(
                     onMenu = { tile, bounds, fr -> home.openMenu(tile, "stage", bounds, fr) },
                     onPrimary = { sp -> uiSounds?.open(); home.perform(sp.primary.action, sp.title) },
                     onSecondary = { sp -> uiSounds?.open(); sp.secondary?.let { s -> home.perform(s.action, sp.title) } },
-                    onBandFocused = { uiSounds?.tick(); home.goToStage() },
+                    onBandFocused = {
+                        if (!state.covered) {
+                            uiSounds?.tick()
+                            home.goToStage()
+                        }
+                    },
                     onStart = { uiSounds?.open(); home.openOverlay(Overlay.Onboarding) },
                 )
             }
@@ -1415,10 +1424,8 @@ private fun StageSlot(
         upFocus = state.topBarFocus,
         onPlaybillFocusChanged = { state.playbillFocused = it },
         onStripFocused = { index, tile ->
-            if (state.stageTileId != tile.id || state.focusedRowId != null) uiSounds?.tick()
-            state.stageTileId = tile.id
-            state.stageIndex = index
-            state.focusedRowId = null
+            if (!state.covered && (state.stageTileId != tile.id || state.focusedRowId != null)) uiSounds?.tick()
+            state.stripFocused(index, tile.id)
         },
         onStripClick = onPerform,
         onStripLongPress = onMenu,

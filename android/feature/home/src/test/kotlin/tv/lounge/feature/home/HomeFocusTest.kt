@@ -230,6 +230,41 @@ class HomeFocusTest {
     }
 
     @Test
+    fun aSheetOpenedFromAnotherLeadsBackToTheStage() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))))
+        home.press(Key.ButtonSelect)
+        home.press(Key.DirectionDown)
+        val section = home.focused()
+        home.press(Key.DirectionCenter)
+        assertNotEquals(section, home.focused())
+        home.press(Key.Back)
+        assertEquals(section, home.focused())
+        home.press(Key.Back)
+        assertEquals("m1", home.tile())
+    }
+
+    @Test
+    fun focusPassingOverTheHomeUnderASheetIsNotWhereThePersonWas() {
+        val state = HomeState()
+        state.focusCame(FocusRegion.Rows)
+        state.tileFocused("one", 1, "a2")
+        val tile = state.currentFocus()!!
+        state.overlay = Overlay.QuickSettings
+        // Android hands focus to the first button of the bar as one sheet replaces another.
+        state.focusCame(FocusRegion.TopBar)
+        state.topBar.took(state.topBar.search)
+        assertEquals(tile, state.whereNow(tile))
+        // With the bar out of reach it goes to the first row's tile.
+        state.tileFocused("notices", 0, "n1")
+        assertEquals(tile, state.whereNow(tile))
+        assertEquals("one" to 1, state.focusedRowId to state.focusedTileIndex)
+        state.overlay = Overlay.None
+        state.focusCame(FocusRegion.TopBar)
+        state.topBar.took(state.topBar.settings)
+        assertEquals(state.topBar.settings, state.currentFocus())
+    }
+
+    @Test
     fun theStageKeepsItsTileWhileSomethingIsOpenOverIt() {
         val home = HomeRig(rule, homeOf(listOf(testTile("m1"), testTile("m2"), testTile("m3")), row))
         home.press(Key.DirectionRight)

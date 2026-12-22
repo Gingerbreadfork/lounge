@@ -146,7 +146,7 @@ enum class FocusRegion { TopBar, Stage, Rows }
 
 /** One requester per top-bar button, so an overlay can hand focus back to the button that opened it. */
 @Stable
-class TopBarFocus {
+class TopBarFocus(val covered: () -> Boolean = { false }) {
     val search = FocusRequester()
     val voice = FocusRequester()
     val guide = FocusRequester()
@@ -158,6 +158,13 @@ class TopBarFocus {
     val settings = FocusRequester()
     /** The button that last had focus; not read by composition. */
     var last: FocusRequester = search
+        private set
+
+    /** Notes that [button] has focus, unless the home is covered, as in [HomeState.covered]. */
+    fun took(button: FocusRequester) {
+        if (!covered()) last = button
+    }
+
     /** How far the button at an end of the bar is nudged, in px, read while drawing. */
     val nudge = Animatable(0f)
 }
@@ -184,13 +191,22 @@ class HomeState(private val tierA: Boolean = true) {
     /** The tile each row was left on, for the rows not left on their first; not read by composition. */
     private val rowPlaces = HashMap<String, RowPlace>()
 
-    /** Notes that the tile [tileId], at [index] in the row [rowId], has focus. */
+    /** Notes that the tile [tileId], at [index] in the row [rowId], has focus, unless the home is [covered]. */
     fun tileFocused(rowId: String, index: Int, tileId: String) {
+        if (covered) return
         focusedRowId = rowId
         focusedTileIndex = index
         focusedTileId = tileId
         // A row left at its start is entered at its start, whatever has come to the front since.
         if (index > 0) rowPlaces[rowId] = RowPlace(tileId, index) else rowPlaces.remove(rowId)
+    }
+
+    /** Notes that the strip's tile [tileId], at [index], has focus, unless the home is [covered]. */
+    fun stripFocused(index: Int, tileId: String) {
+        if (covered) return
+        stageTileId = tileId
+        stageIndex = index
+        focusedRowId = null
     }
 
     /** Where focus enters [row]: the tile it was left on, wherever that is now, or the one in its place. */
@@ -233,6 +249,17 @@ class HomeState(private val tierA: Boolean = true) {
             if (shown == Overlay.None && to != Overlay.None) leftFrom = currentFocus()
             shown = to
         }
+
+    /**
+     * Whether something is open over the home. Focus that comes to the home then counts for nothing:
+     * Android can hand it over for a moment as one sheet replaces another.
+     */
+    val covered: Boolean get() = overlay != Overlay.None
+
+    /** Notes that focus has come to [part] of the home, unless it is [covered]. */
+    fun focusCame(part: FocusRegion) {
+        if (!covered) region = part
+    }
 
     /** What had focus on the home as something last opened over it. */
     private var leftFrom: FocusRequester? = null
@@ -281,7 +308,7 @@ class HomeState(private val tierA: Boolean = true) {
     var lastHomeAt: Long = System.currentTimeMillis()
 
     val playbillFocus = FocusRequester()
-    val topBar = TopBarFocus()
+    val topBar = TopBarFocus { covered }
     val topBarFocus: FocusRequester get() = topBar.search
     var playbillFocused by mutableStateOf(false)
     /** The controls pressed and not yet heard back from. */

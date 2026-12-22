@@ -381,9 +381,9 @@ private fun TopBarButton(
             .clip(RoundedCornerShape(24.dp))
             .focusRim(colors, { lift.value }, 24.dp)
             .onFocusChanged {
-                if (it.isFocused && !focused) sounds?.tick()
+                if (it.isFocused && !focused && !focus.covered()) sounds?.tick()
                 focused = it.isFocused
-                if (it.isFocused) focus.last = requester
+                if (it.isFocused) focus.took(requester)
             }
             .tilePress(onClick, onClick)
             .focusProperties { canFocus = takesFocus() }
@@ -497,9 +497,9 @@ private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFoc
             .clip(RoundedCornerShape(24.dp))
             .focusRim(colors, { lift.value }, 24.dp)
             .onFocusChanged {
-                if (it.isFocused && !focused) sounds?.tick()
+                if (it.isFocused && !focused && !focus.covered()) sounds?.tick()
                 focused = it.isFocused
-                if (it.isFocused) focus.last = focus.nowPlaying
+                if (it.isFocused) focus.took(focus.nowPlaying)
             }
             .tilePress(onClick, onClick)
             .focusable()
