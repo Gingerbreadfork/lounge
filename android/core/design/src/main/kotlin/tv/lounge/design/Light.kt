@@ -100,8 +100,8 @@ class LightState {
     private var wake: Channel<Unit>? = null
     /** The system's setting for how long animations run, which an ease follows as Compose's own do. */
     private var motionScale: MotionDurationScale? = null
-    /** The clock an ease starts on when no frame is being drawn. */
-    internal var nanoTime: () -> Long = System::nanoTime
+    /** The clock an ease starts on when no frame is being drawn. It has to be the one frames are timed by. */
+    var nanoTime: () -> Long = System::nanoTime
 
     /** When an ease that begins now starts from: the time of the frame being drawn, or the clock's between frames. */
     internal fun easeStart(): Long = if (frameCurrent) frameNanos else nanoTime()

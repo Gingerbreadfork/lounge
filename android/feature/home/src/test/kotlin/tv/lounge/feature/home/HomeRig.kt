@@ -104,9 +104,11 @@ internal class HomeRig(
         val app = RuntimeEnvironment.getApplication()
         val power = PowerSetup(app)
         val core = CoreClient(shown)
+        // On the test's clock, as frames are. On the real one the light would run the test's clock on to meet it.
+        val light = LightState().apply { nanoTime = { rule.mainClock.currentTime * 1_000_000L } }
         rule.setContent {
             LoungeTheme(visuals = LoungeVisuals.TierB.copy(shaderWallpaper = false)) {
-                CompositionLocalProvider(LocalLightState provides LightState()) {
+                CompositionLocalProvider(LocalLightState provides light) {
                     HomeScreen(core, platform, Prefs(app), this@HomeRig.prefs, power, UpdateManager(app, power, "1.0.0"))
                 }
             }
