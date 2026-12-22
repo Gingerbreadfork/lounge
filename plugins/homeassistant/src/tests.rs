@@ -1092,14 +1092,10 @@ fn a_press_says_what_it_did() {
     assert_eq!(said("cover:cover.living_room_window:toggle", "cover.living_room_window"), "Living Room Window closing");
     assert_eq!(said("cover:cover.garage_door:open", "cover.garage_door"), "Garage Door opening");
     assert_eq!(said("cover:cover.garage_door:stop", "cover.garage_door"), "Garage Door stopped");
-    assert_eq!(said("lock:lock.kitchen_door", "lock.kitchen_door"), "Kitchen Door locked");
-    assert_eq!(said("unlock:lock.front_door", "lock.front_door"), "Front Door unlocked");
     assert_eq!(said("media:media_player.living_room:play_pause", "media_player.living_room"), "Living Room paused");
     assert_eq!(said("media:media_player.living_room:off", "media_player.living_room"), "Living Room off");
     assert_eq!(said("vacuum:vacuum.robo:start", "vacuum.robo"), "Robo cleaning");
     assert_eq!(said("vacuum:vacuum.robo:dock", "vacuum.robo"), "Robo going home");
-    assert_eq!(said("alarm:alarm_control_panel.house_alarm:away", "alarm_control_panel.house_alarm"), "House Alarm armed");
-    assert_eq!(said("alarm:alarm_control_panel.house_alarm:disarm", "alarm_control_panel.house_alarm"), "House Alarm disarmed");
     // A step or a setting shows on its row, and a held key would say it over and over.
     for (quiet, entity) in [
         ("step:media_player.living_room:volume:+5", "media_player.living_room"),
@@ -1119,6 +1115,30 @@ fn a_press_says_what_it_did() {
     assert_eq!(choose_room(&registry, "").and_then(|a| a.say), Some("This TV has no room".to_string()));
     assert_eq!(choose_room(&registry, "cellar"), None);
     assert!(choose_room(&registry, "attic").is_some_and(|a| a.did_the_work()));
+}
+
+#[test]
+fn a_lock_or_an_alarm_is_said_to_be_as_it_came_back() {
+    let after = |action: &str, service: &str, before: &str, answer: &str| {
+        let tv = tv();
+        let id = Press::parse(action).unwrap().entity().unwrap().to_string();
+        let entity = |state: &str| format!(r#"{{"entity_id":"{id}","state":"{state}","attributes":{{"friendly_name":"Hall"}}}}"#);
+        tv.answer(&format!("{BASE}/api/states/{id}"), &entity(before));
+        tv.answer_with("POST", &format!("{BASE}/api/services/{service}"), ok(&if answer.is_empty() { "[]".to_string() } else { format!("[{}]", entity(answer)) }));
+        press(action).map(|a| a.say.unwrap_or_default())
+    };
+    let lock = |before: &str, answer: &str| after("lock:lock.hall", "lock/lock", before, answer);
+    assert_eq!(lock("unlocked", "locked"), Ok("Hall locked".into()));
+    assert_eq!(lock("unlocked", "locking"), Ok("Hall locking".into()));
+    assert_eq!(lock("unlocked", "jammed"), Ok("Hall is jammed. Check the lock, then try again.".into()));
+    // With no word from the lock nothing is claimed, unless it stood that way already.
+    assert_eq!((lock("unlocked", ""), lock("jammed", ""), lock("locked", "")), (Ok("Hall locking".into()), Ok("Hall locking".into()), Ok("Hall locked".into())));
+    let unlock = |answer: &str| after("unlock:lock.hall", "lock/unlock", "locked", answer);
+    assert_eq!((unlock("unlocked"), unlock("open"), unlock("unlocking"), unlock("")), (Ok("Hall unlocked".into()), Ok("Hall unlocked".into()), Ok("Hall unlocking".into()), Ok("Hall unlocking".into())));
+    let arm = |answer: &str| after("alarm:alarm_control_panel.hall:away", "alarm_control_panel/alarm_arm_away", "disarmed", answer);
+    assert_eq!((arm("armed_away"), arm("arming"), arm("")), (Ok("Hall armed".into()), Ok("Hall arming".into()), Ok("Hall arming".into())));
+    let disarm = |answer: &str| after("alarm:alarm_control_panel.hall:disarm", "alarm_control_panel/alarm_disarm", "armed_away", answer);
+    assert_eq!((disarm("disarmed"), disarm("disarming")), (Ok("Hall disarmed".into()), Ok("Hall disarming".into())));
 }
 
 #[test]

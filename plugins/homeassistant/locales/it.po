@@ -224,6 +224,11 @@ msgstr "{name}: bloccato"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name}: blocco in corso"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: spento"
 
@@ -248,6 +253,11 @@ msgstr "{name}: script avviato"
 msgctxt "after a press"
 msgid "{name} unlocked"
 msgstr "{name}: sbloccato"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: sblocco in corso"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -285,14 +295,28 @@ msgid "{name} going home"
 msgstr "{name}: ritorno alla base"
 
 #: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "{name}: la serratura è inceppata. Controllala, poi riprova."
+
+#: src/presses.rs
 msgctxt "after a press"
 msgid "{name} armed"
 msgstr "{name}: attivo"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: in attivazione"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} disarmed"
 msgstr "{name}: disattivo"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name}: in disattivazione"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

@@ -148,7 +148,7 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
     };
     Some(match *press {
         // A lock is only ever locked by a press that could go either way.
-        Press::Toggle(id) if e.domain() == Domain::Lock => on(id, "lock/lock").saying(tc!("after a press", "{name} locked", name = name)),
+        Press::Toggle(id) if e.domain() == Domain::Lock => on(id, "lock/lock"),
         Press::Toggle(id) => {
             let domain = id.split_once('.')?.0;
             if state == "on" { on(id, &format!("{domain}/turn_off")).saying(tc!("after a press", "{name} off", name = name)) } else { on(id, &format!("{domain}/turn_on")).saying(tc!("after a press", "{name} on", name = name)) }
@@ -158,8 +158,8 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
         // Calling a script by its own name waits for it to end, and turning it on does not.
         // Translators: said once a script has been started. {name} is the script's name.
         Press::Script(id) => on(id, "script/turn_on").saying(tc!("after a press", "{name} started", name = name)),
-        Press::Lock(id) => on(id, "lock/lock").saying(tc!("after a press", "{name} locked", name = name)),
-        Press::Unlock(id) => on(id, "lock/unlock").saying(tc!("after a press", "{name} unlocked", name = name)),
+        Press::Lock(id) => on(id, "lock/lock"),
+        Press::Unlock(id) => on(id, "lock/unlock"),
         Press::Step { entity, what, by } => match (e.domain(), what) {
             (Domain::Media, "volume") => with(entity, "media_player/volume_set", "volume_level", json!(((a.volume_level? * 100.0 + by).clamp(0.0, 100.0)).round() / 100.0)),
             (Domain::Cover, "position") => with(entity, "cover/set_cover_position", "position", json!((a.current_position? + by).clamp(0.0, 100.0).round() as i64)),
@@ -219,12 +219,30 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
             _ => on(entity, "vacuum/locate"),
         },
         Press::Alarm { entity, verb } => match verb {
-            "home" => on(entity, "alarm_control_panel/alarm_arm_home").saying(tc!("after a press", "{name} armed", name = name)),
-            "away" => on(entity, "alarm_control_panel/alarm_arm_away").saying(tc!("after a press", "{name} armed", name = name)),
-            "night" => on(entity, "alarm_control_panel/alarm_arm_night").saying(tc!("after a press", "{name} armed", name = name)),
-            _ => on(entity, "alarm_control_panel/alarm_disarm").saying(tc!("after a press", "{name} disarmed", name = name)),
+            "home" => on(entity, "alarm_control_panel/alarm_arm_home"),
+            "away" => on(entity, "alarm_control_panel/alarm_arm_away"),
+            "night" => on(entity, "alarm_control_panel/alarm_arm_night"),
+            _ => on(entity, "alarm_control_panel/alarm_disarm"),
         },
         Press::Camera(_) | Press::AllOff(_) | Press::AllOn(_) | Press::Here(_) | Press::Row(..) => return None,
+    })
+}
+
+/// What to say of a lock or an alarm, which may take a while or fail, from its state after the
+/// call. Nothing comes back for a call on anything else.
+pub(crate) fn outcome(call: &Call, name: &str, state: &str) -> Option<String> {
+    let armed = state.starts_with("armed");
+    Some(match (call.service.as_str(), state) {
+        ("lock/lock" | "lock/unlock", "jammed") => t!("{name} is jammed. Check the lock, then try again.", name = brief(name)),
+        ("lock/lock", "locked") => tc!("after a press", "{name} locked", name = name),
+        ("lock/lock", _) => tc!("after a press", "{name} locking", name = name),
+        ("lock/unlock", "unlocked" | "open") => tc!("after a press", "{name} unlocked", name = name),
+        ("lock/unlock", _) => tc!("after a press", "{name} unlocking", name = name),
+        ("alarm_control_panel/alarm_disarm", "disarmed") => tc!("after a press", "{name} disarmed", name = name),
+        ("alarm_control_panel/alarm_disarm", _) => tc!("after a press", "{name} disarming", name = name),
+        (service, _) if service.starts_with("alarm_control_panel/alarm_arm") && armed => tc!("after a press", "{name} armed", name = name),
+        (service, _) if service.starts_with("alarm_control_panel/alarm_arm") => tc!("after a press", "{name} arming", name = name),
+        _ => return None,
     })
 }
 

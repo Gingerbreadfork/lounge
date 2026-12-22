@@ -224,6 +224,11 @@ msgstr "{name} verriegelt"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name} wird verriegelt"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} aus"
 
@@ -248,6 +253,11 @@ msgstr "{name} gestartet"
 msgctxt "after a press"
 msgid "{name} unlocked"
 msgstr "{name} entriegelt"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} wird entriegelt"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -285,14 +295,28 @@ msgid "{name} going home"
 msgstr "{name} fährt zur Ladestation"
 
 #: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "{name} ist verklemmt. Prüfe das Schloss und versuche es dann erneut."
+
+#: src/presses.rs
 msgctxt "after a press"
 msgid "{name} armed"
 msgstr "{name} aktiviert"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} wird aktiviert"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} disarmed"
 msgstr "{name} deaktiviert"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name} wird deaktiviert"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

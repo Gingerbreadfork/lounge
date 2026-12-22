@@ -224,6 +224,11 @@ msgstr "{name} kilitlendi"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name} kilitleniyor"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} kapatıldı"
 
@@ -248,6 +253,11 @@ msgstr "{name} başlatıldı"
 msgctxt "after a press"
 msgid "{name} unlocked"
 msgstr "{name} kilidi açıldı"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} kilidi açılıyor"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -285,14 +295,28 @@ msgid "{name} going home"
 msgstr "{name} istasyona dönüyor"
 
 #: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "{name} sıkışmış. Kilidi kontrol edin, sonra tekrar deneyin."
+
+#: src/presses.rs
 msgctxt "after a press"
 msgid "{name} armed"
 msgstr "{name} etkinleştirildi"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} etkinleştiriliyor"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} disarmed"
 msgstr "{name} devre dışı bırakıldı"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name} devre dışı bırakılıyor"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

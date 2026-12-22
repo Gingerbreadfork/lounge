@@ -227,6 +227,11 @@ msgstr "{name}: încuiat"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name}: se încuie"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: oprit"
 
@@ -251,6 +256,11 @@ msgstr "{name}: pornit"
 msgctxt "after a press"
 msgid "{name} unlocked"
 msgstr "{name}: descuiat"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: se descuie"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -288,14 +298,28 @@ msgid "{name} going home"
 msgstr "{name}: revine la bază"
 
 #: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "{name}: încuietoarea este blocată. Verificați-o, apoi încercați din nou."
+
+#: src/presses.rs
 msgctxt "after a press"
 msgid "{name} armed"
 msgstr "{name}: armat"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: se armează"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} disarmed"
 msgstr "{name}: dezarmat"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name}: se dezarmează"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

@@ -311,9 +311,12 @@ impl sdk::Plugin for HomeAssistant {
         let name = fresh.as_ref().map(Entity::name).or_else(|| press.entity().map(name_from_id));
         let changed = server.call(&call, name.as_deref(), fresh.is_some())?;
         // A device that has not said what became of it is read again by the next sheet.
-        let told = press.entity().is_some_and(|id| changed.iter().any(|e| e.id == id));
-        Recent::note(fresh.into_iter().chain(changed).collect(), !told, now_ms);
-        Ok(match call.say {
+        let told = changed.iter().find(|e| press.entity() == Some(e.id.as_str())).map(|e| e.state.clone());
+        // With no word from it, a thing stands as it did, except that a jam may have been cleared.
+        let state = told.clone().or_else(|| fresh.as_ref().map(|e| e.state.clone()).filter(|state| state != "jammed")).unwrap_or_default();
+        Recent::note(fresh.into_iter().chain(changed).collect(), told.is_none(), now_ms);
+        let say = outcome(&call, name.as_deref().unwrap_or_default(), &state).or(call.say);
+        Ok(match say {
             Some(words) => Action::default().said(words),
             None => Action::default(),
         })

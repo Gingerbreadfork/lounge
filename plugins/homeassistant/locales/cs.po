@@ -227,6 +227,11 @@ msgstr "{name}: zamčeno"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} locking"
+msgstr "{name}: zamykání"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: vypnuto"
 
@@ -251,6 +256,11 @@ msgstr "{name}: spuštěno"
 msgctxt "after a press"
 msgid "{name} unlocked"
 msgstr "{name}: odemčeno"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: odemykání"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -288,14 +298,28 @@ msgid "{name} going home"
 msgstr "{name}: vrací se do doku"
 
 #: src/presses.rs
+msgid "{name} is jammed. Check the lock, then try again."
+msgstr "{name}: zámek je zaseknutý. Zkontrolujte ho a zkuste to znovu."
+
+#: src/presses.rs
 msgctxt "after a press"
 msgid "{name} armed"
 msgstr "{name}: zabezpečeno"
 
 #: src/presses.rs
 msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: zabezpečování"
+
+#: src/presses.rs
+msgctxt "after a press"
 msgid "{name} disarmed"
 msgstr "{name}: nezabezpečeno"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} disarming"
+msgstr "{name}: odbezpečování"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs
