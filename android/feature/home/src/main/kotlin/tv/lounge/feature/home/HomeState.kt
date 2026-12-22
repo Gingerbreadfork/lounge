@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
+import tv.lounge.core.Row
 import tv.lounge.core.Tile
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.search.search
@@ -200,8 +201,51 @@ class HomeState(private val tierA: Boolean = true) {
                 kids -> next.inKidsMode()
                 else -> next
             }
-            if (to != null) shown = to
+            if (to == null) return
+            if (shown == Overlay.None && to != Overlay.None) leftFrom = currentFocus()
+            shown = to
         }
+
+    /** What had focus on the home as something last opened over it. */
+    private var leftFrom: FocusRequester? = null
+
+    /**
+     * Where [opener] is now. The home can change under what is open over it, so the tile focus left
+     * from is looked for by its id, and any other opener is where it was.
+     */
+    fun whereNow(opener: FocusRequester): FocusRequester =
+        if (opener === leftFrom && opener !== playbillFocus) currentFocus() ?: opener else opener
+
+    /** Where [opener] is now, with its row scrolled to it, so it can take focus. */
+    suspend fun bringBack(opener: FocusRequester): FocusRequester =
+        whereNow(opener).also { if (it === currentFocus()) showFocusedTile() }
+
+    /** Follows the row tile focus left from as [rows] take the place of rows that stood in the order [before]. */
+    fun followTile(before: List<String>, rows: List<Row>) {
+        if (region != FocusRegion.Rows) return
+        val rowId = focusedRowId ?: return
+        val tileId = focusedTileId ?: return
+        when (val next = rowFocusAfter(before, rows, rowId, tileId, focusedTileIndex)) {
+            is RowFocus.Stays -> focusedTileIndex = next.index
+            is RowFocus.Neighbour -> {
+                focusedTileIndex = next.index
+                focusedTileId = rows.first { it.id == rowId }.tiles[next.index].id
+            }
+            is RowFocus.NextRow -> {
+                focusedRowId = next.rowId
+                focusedTileIndex = 0
+                focusedTileId = rows.first { it.id == next.rowId }.tiles.firstOrNull()?.id
+            }
+            RowFocus.Stage -> Unit
+        }
+    }
+
+    /** Scrolls the focused row to its focused tile where that has moved out of view, so it can take focus. */
+    private suspend fun showFocusedTile() {
+        val list = rowListState(focusedRowId?.takeIf { region == FocusRegion.Rows } ?: return)
+        val at = focusedTileIndex.coerceAtLeast(0)
+        if (list.layoutInfo.visibleItemsInfo.none { it.index == at }) list.scrollToItem(at)
+    }
     var idle by mutableStateOf(false)
     var lastInputAt by mutableStateOf(System.currentTimeMillis())
     /** When Home was last pressed with Lounge in front; not read by composition. */

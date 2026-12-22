@@ -2,20 +2,31 @@ package tv.lounge.feature.home.sheets
 
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +58,29 @@ class SheetFocusTest {
         rule.mainClock.advanceTimeBy(500)
         rule.waitForIdle()
         return rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().joinToString { it.words() }
+    }
+
+    @Test
+    fun aSheetThatClosesLeavesFocusWhereItWent() {
+        val opener = FocusRequester()
+        val open = MutableTransitionState(true)
+        @Composable fun Named(name: String, focus: FocusRequester) = Box(Modifier.size(80.dp).focusRequester(focus).semantics { contentDescription = name }.focusable())
+        rule.setContent {
+            LoungeTheme {
+                Column {
+                    Named("first", remember { FocusRequester() })
+                    Named("opener", opener)
+                }
+                RightSheet(open, "sheet", 0, {}) { first, _ -> Named("row", first) }
+            }
+        }
+        assertEquals("row", focused())
+        // Focus is given back before the sheet has been drawn as closing.
+        rule.runOnUiThread {
+            opener.requestFocus()
+            open.targetState = false
+        }
+        assertEquals("opener", focused())
     }
 
     @Test

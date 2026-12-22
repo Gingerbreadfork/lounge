@@ -171,8 +171,10 @@ fun <K : Any> RightSheet(
                                 // Focus leaves the rows for an instant as it moves between them; the anchor takes it only if it stays gone.
                                 if (!it.hasFocus && live && !leaving) {
                                     scope.launch {
-                                        withFrameNanos { }
-                                        if (contentHasFocus) return@launch
+                                        // A sheet that is closing knows it only once the first of these is drawn,
+                                        // and focus has then gone where it belongs.
+                                        repeat(2) { withFrameNanos { } }
+                                        if (contentHasFocus || !visibleState.targetState) return@launch
                                         anchor.requestWhenReady()
                                         // The focused row is gone for good unless the sheet has given another one focus by now.
                                         repeat(FOCUS_SETTLES_FRAMES) { withFrameNanos { } }

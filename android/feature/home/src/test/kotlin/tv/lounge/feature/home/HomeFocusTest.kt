@@ -4,6 +4,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +37,76 @@ class HomeFocusTest {
         assertTrue("$at", at != null && at != "unnamed")
         home.press(Key.DirectionCenter)
         assertEquals(1, home.shown.performed.size)
+    }
+
+    /** The focused tile, without the name of its row. */
+    private fun HomeRig.tile() = focused()?.substringAfterLast(" | ")
+
+    @Test
+    fun backFromWhatATileOpenedLeadsToThatTileWhereverItIsNow() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))))
+        home.press(Key.DirectionDown)
+        home.press(Key.DirectionRight)
+        assertEquals("a2", home.tile())
+        home.press(Key.Menu)
+        // Something pinned from a phone goes ahead of it while its menu is open.
+        home.show(homeOf(stage, testRow("one", testTile("a0"), testTile("a1"), testTile("a2"), testTile("a3")), testRow("two", testTile("b1"))))
+        home.press(Key.Back)
+        assertEquals("a2", home.tile())
+        // Its row going takes focus to the row now in its place.
+        home.press(Key.Menu)
+        home.show(homeOf(stage, testRow("two", testTile("b1"))))
+        home.press(Key.Back)
+        assertEquals("b1", home.tile())
+    }
+
+    @Test
+    fun aTileCarriedFarAlongItsRowTakesFocusBackFromItsMenu() {
+        val far = (1..25).map { testTile("n$it") }.toTypedArray()
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))))
+        home.press(Key.DirectionDown)
+        assertEquals("a1", home.tile())
+        home.press(Key.Menu)
+        home.show(homeOf(stage, testRow("one", *far, testTile("a1"), testTile("a2")), testRow("two", testTile("b1"))))
+        home.press(Key.Back)
+        assertEquals("a1", home.tile())
+    }
+
+    @Test
+    fun aRowThatWasLeftFarAlongTakesFocusWhenTheOneAboveGoes() {
+        val long = testRow("two", *(1..25).map { testTile("b$it") }.toTypedArray())
+        val home = HomeRig(rule, homeOf(stage, row, long))
+        home.press(Key.DirectionDown)
+        home.press(Key.DirectionDown)
+        repeat(18) { home.press(Key.DirectionRight) }
+        home.press(Key.DirectionUp)
+        home.press(Key.Menu)
+        home.show(homeOf(stage, long))
+        home.press(Key.Back)
+        assertEquals("b1", home.tile())
+    }
+
+    @Test
+    fun whatTheStagesButtonOpenedLeadsBackToThatButton() {
+        val home = HomeRig(rule, homeOf(stage, row))
+        home.press(Key.DirectionUp)
+        val button = home.focused()
+        assertTrue(button, button!!.contains("Continue"))
+        home.press(Key.ButtonSelect)
+        assertNotEquals(button, home.focused())
+        home.press(Key.Back)
+        assertEquals(button, home.focused())
+    }
+
+    @Test
+    fun theStageKeepsItsTileWhileSomethingIsOpenOverIt() {
+        val home = HomeRig(rule, homeOf(listOf(testTile("m1"), testTile("m2"), testTile("m3")), row))
+        home.press(Key.DirectionRight)
+        assertEquals("m2", home.tile())
+        home.press(Key.Menu)
+        home.show(homeOf(listOf(testTile("m0"), testTile("m1"), testTile("m2"), testTile("m3")), row))
+        home.press(Key.Back)
+        assertEquals("m2", home.tile())
     }
 
     private fun playing(status: PlaybackStatus = PlaybackStatus.PLAYING, pause: Boolean = true, play: Boolean = true, next: Boolean = true) =

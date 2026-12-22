@@ -14,9 +14,12 @@ import androidx.compose.ui.test.pressKey
 import java.util.Collections
 import org.robolectric.RuntimeEnvironment
 import tv.lounge.core.AskStatus
+import tv.lounge.core.ChannelInfo
 import tv.lounge.core.Core
 import tv.lounge.core.CoreClient
+import tv.lounge.core.GroupInfo
 import tv.lounge.core.HomeSnapshot
+import tv.lounge.core.ItemRef
 import tv.lounge.core.KidsStatus
 import tv.lounge.core.LayoutCommand
 import tv.lounge.core.NoHandle
@@ -24,15 +27,17 @@ import tv.lounge.core.NowPlaying
 import tv.lounge.core.Performed
 import tv.lounge.core.PluginInfo
 import tv.lounge.core.Row
+import tv.lounge.core.RowInfo
 import tv.lounge.core.ShaderScreensaver
 import tv.lounge.core.SnapshotListener
+import tv.lounge.core.SourceInfo
 import tv.lounge.core.SpotlightKind
 import tv.lounge.core.Stage
 import tv.lounge.core.StageAction
 import tv.lounge.core.StageSpotlight
 import tv.lounge.core.Tile
-import tv.lounge.design.LocalLightState
 import tv.lounge.design.LightState
+import tv.lounge.design.LocalLightState
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeVisuals
 import tv.lounge.platform.AndroidPlatform
@@ -60,6 +65,13 @@ internal class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) {
     override fun screensavers() = emptyList<ShaderScreensaver>()
     override fun plugins() = emptyList<PluginInfo>()
     override fun someoneWatching() = Unit
+    override fun availableChannels() = emptyList<ChannelInfo>()
+    override fun recentApps() = 0u
+    override fun appGroups() = emptyList<GroupInfo>()
+    override fun appsOnly() = false
+    override fun homeRows() = emptyList<RowInfo>()
+    override fun hiddenItems() = emptyList<ItemRef>()
+    override fun continueSources() = emptyList<SourceInfo>()
 }
 
 private fun spotlight(tile: Tile) = StageSpotlight(

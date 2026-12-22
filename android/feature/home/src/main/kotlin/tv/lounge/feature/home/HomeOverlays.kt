@@ -285,7 +285,7 @@ internal fun HomeOverlays(
                         if (state.overlay == ov) {
                             state.overlay = ov.under
                             state.askHearsNext = true
-                            scope.launch { home.focusBack(ov.returnFocus, ov.under) }
+                            scope.launch { home.focusBack(state.bringBack(ov.returnFocus), ov.under) }
                             listen()
                         }
                     }
@@ -310,7 +310,7 @@ internal fun HomeOverlays(
                     if (state.overlay == ov) {
                         home.close()
                         state.overlay = ov.under
-                        scope.launch { home.focusBack(ov.returnFocus, ov.under) }
+                        scope.launch { home.focusBack(state.bringBack(ov.returnFocus), ov.under) }
                     }
                 },
             )
@@ -333,7 +333,7 @@ internal fun HomeOverlays(
                     if (state.overlay == ov) {
                         state.overlay = ov.under
                         state.askHearsNext = false
-                        scope.launch { home.focusBack(ov.returnFocus, ov.under) }
+                        scope.launch { home.focusBack(state.bringBack(ov.returnFocus), ov.under) }
                         listen()
                     }
                 }
@@ -342,7 +342,7 @@ internal fun HomeOverlays(
                 if (state.overlay == ov) {
                     home.close()
                     state.overlay = ov.under
-                    scope.launch { home.focusBack(ov.returnFocus, ov.under) }
+                    scope.launch { home.focusBack(state.bringBack(ov.returnFocus), ov.under) }
                 }
             },
         )
@@ -362,12 +362,13 @@ internal fun HomeOverlays(
             uiSounds?.open()
             state.overlay = ov.under
             scope.launch {
-                ov.returnFocus.requestWhenReady(6)
+                val from = state.bringBack(ov.returnFocus)
+                from.requestWhenReady(6)
                 if (ov.under == Overlay.AllApps) {
                     home.openOverlay(sheet)
                     state.sheetTrail += ov.under
                 } else {
-                    home.openOverlay(sheet, from = ov.returnFocus)
+                    home.openOverlay(sheet, from = from)
                 }
             }
         }
@@ -425,7 +426,7 @@ internal fun HomeOverlays(
                 onUninstall = { requestUninstall(context, pkg) },
                 onPlay = { openPlayListing(context, pkg) },
                 onDismissNotice = { core.command(LayoutCommand.DismissNotice(ov.tile.id)) },
-                onGuide = { home.openOverlay(Overlay.Guide, from = ov.returnFocus) },
+                onGuide = { home.openOverlay(Overlay.Guide, from = state.whereNow(ov.returnFocus)) },
                 canForceStop = extras.forceStop != null,
                 onForceStop = { extras.forceStop?.let { action -> scope.launch { home.say(forceStop(power, action, context.resources, ov.tile.title)) } } },
                 shortcuts = extras.shortcuts,
@@ -437,8 +438,9 @@ internal fun HomeOverlays(
                         // remembers it as the tile to return to.
                         state.overlay = ov.under
                         scope.launch {
-                            ov.returnFocus.requestWhenReady(6)
-                            home.openOverlay(Overlay.PluginSheet(more.substringBefore(':'), more.substringAfter(':')), from = ov.returnFocus)
+                            val from = state.bringBack(ov.returnFocus)
+                            from.requestWhenReady(6)
+                            home.openOverlay(Overlay.PluginSheet(more.substringBefore(':'), more.substringAfter(':')), from = from)
                         }
                     }
                 },
@@ -448,7 +450,7 @@ internal fun HomeOverlays(
                 if (state.overlay == ov) {
                     home.close()
                     state.overlay = ov.under
-                    scope.launch { home.focusBack(ov.returnFocus, ov.under) }
+                    scope.launch { home.focusBack(state.bringBack(ov.returnFocus), ov.under) }
                 }
             },
         )

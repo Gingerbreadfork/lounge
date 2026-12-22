@@ -408,9 +408,9 @@ fun HomeScreen(
     /** Closes whatever is open and hands focus back to what opened it (DESIGN.md §6.4). */
     fun closeOverlay(sound: Boolean = true) {
         if (sound) close()
-        val back = state.opener?.takeUnless { chipGone(it) }
+        val back = state.opener?.let(state::whereNow)?.takeUnless { chipGone(it) }
         clearOverlays()
-        scope.launch { if (back == null || !back.requestWhenReady(6)) focusHome() }
+        scope.launch { if (back == null || !state.bringBack(back).requestWhenReady(6)) focusHome() }
     }
 
     // What is said goes to search as if typed, and search opens on what it found.
@@ -668,7 +668,7 @@ fun HomeScreen(
     LaunchedEffect(snapshot) {
         val before = rowIds[0]
         rowIds[0] = snapshot.rows.map { it.id }
-        if (state.overlay != Overlay.None) return@LaunchedEffect
+        if (state.overlay != Overlay.None) return@LaunchedEffect state.followTile(before, snapshot.rows)
         when (state.region) {
             FocusRegion.Rows -> placeRowFocus(before)
             FocusRegion.Stage -> {
