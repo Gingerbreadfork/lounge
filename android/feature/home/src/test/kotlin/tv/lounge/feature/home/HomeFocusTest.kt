@@ -7,7 +7,9 @@ import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performKeyPress
+import androidx.compose.ui.test.pressKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -180,16 +182,19 @@ class HomeFocusTest {
         assertEquals("a1", home.tile())
     }
 
-    /** Holds [key] as a remote does: down once, then down again and again with a count, then up. */
-    private fun HomeRig.repeatKey(key: Key, times: Int) {
+    /** Holds [key] as a remote does: down once, then down again and again with a count, then up. With [every], the home has only that long for each. */
+    private fun HomeRig.repeatKey(key: Key, times: Int, every: Long? = null, settled: Boolean = true) {
         val code = key.nativeKeyCode
         val at = SystemClock.uptimeMillis()
         fun send(action: Int, count: Int) {
             rule.onRoot().performKeyPress(KeyEvent(android.view.KeyEvent(at, at + count * 50L, action, code, count)))
-            settle()
+            if (every == null) settle() else rule.mainClock.advanceTimeBy(every)
         }
+        rule.mainClock.autoAdvance = every == null
         for (count in 0..times) send(android.view.KeyEvent.ACTION_DOWN, count)
         send(android.view.KeyEvent.ACTION_UP, 0)
+        rule.mainClock.autoAdvance = true
+        if (settled) settle()
     }
 
     @Test
@@ -204,6 +209,21 @@ class HomeFocusTest {
         assertTrue("${home.focused()}", home.focused()!!.contains("Continue"))
         home.press(Key.DirectionUp)
         assertTrue("${home.focused()}", home.focused()!!.startsWith("Search"))
+    }
+
+    @Test
+    fun aFastUpStopsAtTheStageWhileItOpens() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1")), testRow("three", testTile("c1"))))
+        for (rows in 2..3) {
+            repeat(rows) { home.press(Key.DirectionDown) }
+            home.repeatKey(Key.DirectionUp, 12, every = 50)
+            assertEquals("m1", home.tile())
+        }
+        // Presses of their own, each before the Stage has finished moving.
+        repeat(2) { home.press(Key.DirectionDown) }
+        home.repeatKey(Key.DirectionUp, 0, every = 50, settled = false)
+        home.repeatKey(Key.DirectionUp, 0, every = 50)
+        assertEquals("m1", home.tile())
     }
 
     @Test

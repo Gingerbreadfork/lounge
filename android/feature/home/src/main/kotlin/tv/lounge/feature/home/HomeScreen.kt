@@ -983,6 +983,12 @@ private fun HomeBody(
     val uiSounds = LoungeTheme.sounds
     val nowPlaying = snapshot.nowPlaying
     val firstRowId = snapshot.rows.firstOrNull()?.id
+    val toStage = {
+        if (!state.covered) {
+            uiSounds?.tick()
+            home.goToStage()
+        }
+    }
     val holdHint = stringResource(R.string.rows_hold_hint)
     val hintsOn = rememberUpdatedState(uiPrefs.holdHints)
     // The rows read the open menu through this, so opening one recomposes only the tile it came from.
@@ -1059,8 +1065,18 @@ private fun HomeBody(
                                 // Down from the last row stays there: the lowered Stage's strip
                                 // sits below it in layout and must not be found.
                                 e.key == Key.DirectionDown -> focused == snapshot.rows.lastOrNull()?.id
+                                e.key != Key.DirectionUp -> false
                                 // With no Stage, holding Up stops at the first row.
-                                else -> stageHidden && e.isHeldUp() && focused == firstRowId
+                                stageHidden -> e.isHeldUp() && focused == firstRowId
+                                // Focus is on its way to the strip already.
+                                state.region == FocusRegion.Stage -> true
+                                // Asked for by name: while the band opens again the first row lies
+                                // over it, and a search upward would find the top bar.
+                                focused == firstRowId -> {
+                                    toStage()
+                                    true
+                                }
+                                else -> false
                             }
                         }
                         .focusGroup(),
@@ -1125,12 +1141,7 @@ private fun HomeBody(
                     onMenu = { tile, bounds, fr -> home.openMenu(tile, "stage", bounds, fr) },
                     onPrimary = { sp -> uiSounds?.open(); home.perform(sp.primary.action, sp.title) },
                     onSecondary = { sp -> uiSounds?.open(); sp.secondary?.let { s -> home.perform(s.action, sp.title) } },
-                    onBandFocused = {
-                        if (!state.covered) {
-                            uiSounds?.tick()
-                            home.goToStage()
-                        }
-                    },
+                    onBandFocused = toStage,
                     onStart = { uiSounds?.open(); home.openOverlay(Overlay.Onboarding) },
                 )
             }
