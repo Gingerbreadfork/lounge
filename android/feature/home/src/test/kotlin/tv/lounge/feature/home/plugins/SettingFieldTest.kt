@@ -1,6 +1,7 @@
 package tv.lounge.feature.home.plugins
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +25,8 @@ import org.robolectric.RobolectricTestRunner
 import tv.lounge.core.PluginSettingInfo
 import tv.lounge.core.PluginSettingOption
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.LocalPhoneText
+import tv.lounge.feature.home.PhoneText
 import tv.lounge.feature.home.sheets.RightSheet
 import tv.lounge.feature.home.tv.label
 
@@ -77,5 +81,41 @@ class SettingFieldTest {
         shows("Kelvin")
         press(Key.DirectionRight)
         shows("Celsius")
+    }
+
+    @Test
+    fun aPasswordFieldLeftBlankKeepsWhatIsSaved() {
+        val saved = mutableListOf<String?>()
+        val phone = MutableSharedFlow<String>(extraBufferCapacity = 4)
+        val password = PluginSettingInfo(key = "password", label = "Password", kind = "password", required = true, help = null, defaultValue = null, value = null, hasValue = true, options = emptyList())
+        rule.setContent {
+            LoungeTheme {
+                CompositionLocalProvider(LocalPhoneText provides PhoneText(phone)) {
+                    RightSheet(visibleState = MutableTransitionState(true), key = "sheet", depth = 0, onDismiss = {}) { first, _ ->
+                        SettingField(setting = password, focusRequester = first, alsoFocus = null, onCommit = { saved += it }, onToggle = {})
+                        SettingField(setting = units, focusRequester = remember { FocusRequester() }, alsoFocus = null, onCommit = {}, onToggle = {})
+                    }
+                }
+            }
+        }
+        rule.waitForIdle()
+        fun leaveAndReturn() {
+            rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+            rule.waitForIdle()
+            rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
+            rule.waitForIdle()
+        }
+        leaveAndReturn()
+        // A stray space is no password, and the field says again that one is saved.
+        phone.tryEmit(" ")
+        rule.waitForIdle()
+        leaveAndReturn()
+        assertEquals(emptyList<String?>(), saved)
+        rule.onNodeWithText("(saved)", substring = true).assertExists()
+        // One that is typed is saved.
+        phone.tryEmit("hunter2")
+        rule.waitForIdle()
+        leaveAndReturn()
+        assertEquals(listOf<String?>("hunter2"), saved)
     }
 }

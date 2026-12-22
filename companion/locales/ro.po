@@ -1471,6 +1471,11 @@ msgstr "{plugin} a fost eliminat"
 msgid "Saved"
 msgstr "Salvat"
 
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Eliminat"
+
 #: src/pages/Plugins.svelte
 msgid "{plugin} installed"
 msgstr "{plugin} a fost instalat"
@@ -1659,6 +1664,17 @@ msgstr "{label} (opțional)"
 #: src/pages/Plugins.svelte
 msgid "On"
 msgstr "Activat"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "Eliminați ce este salvat"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Da, eliminați"
 
 #: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"

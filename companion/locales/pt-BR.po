@@ -1457,6 +1457,11 @@ msgstr "Plugin {plugin} removido"
 msgid "Saved"
 msgstr "Salvo"
 
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Removido"
+
 #: src/pages/Plugins.svelte
 msgid "{plugin} installed"
 msgstr "Plugin {plugin} instalado"
@@ -1642,6 +1647,17 @@ msgstr "{label} (opcional)"
 #: src/pages/Plugins.svelte
 msgid "On"
 msgstr "Sim"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "Remover o que está salvo"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Sim, remover"
 
 #: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"

@@ -1457,6 +1457,11 @@ msgstr "Inalis ang {plugin}"
 msgid "Saved"
 msgstr "Na-save"
 
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Inalis na"
+
 #: src/pages/Plugins.svelte
 msgid "{plugin} installed"
 msgstr "Na-install ang {plugin}"
@@ -1642,6 +1647,17 @@ msgstr "{label} (opsyonal)"
 #: src/pages/Plugins.svelte
 msgid "On"
 msgstr "Naka-on"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "Alisin ang naka-save"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Oo, alisin ito"
 
 #: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"

@@ -602,6 +602,11 @@ internal fun SettingField(
     }
     fun commit() {
         val text = keptNumber(setting, field.text, committed)
+        // A secret's field starts empty whatever is saved, so left blank it keeps what is saved.
+        if (secret && text.isBlank() && committed.isBlank()) {
+            field = TextFieldValue("")
+            return
+        }
         if (text != field.text) {
             field = TextFieldValue(text, TextRange(text.length))
         }

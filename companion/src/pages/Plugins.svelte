@@ -56,11 +56,22 @@
   async function commit(p: Plugin, key: string) {
     const value = drafts[key];
     if (value === undefined) return;
+    const st = p.settings.find((s) => s.key === key);
+    // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
+    if (st && secret(st) && !value.trim()) {
+      delete drafts[key];
+      return;
+    }
     // A password is sent as typed; spaces at its ends can be part of it.
-    const typed = p.settings.find((s) => s.key === key)?.kind === 'password' ? value : value.trim();
+    const typed = st?.kind === 'password' ? value : value.trim();
     const saved = await act(t('Saved'), () => api.pluginSetting(p.id, key, typed ? typed : null).then(() => true));
     // A save that failed keeps what was typed, so it can be tried again.
     if (saved) delete drafts[key];
+    load();
+  }
+  async function removeSecret(p: Plugin, key: string) {
+    // Translators: said once a saved password, key or address has been removed from the TV
+    if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete drafts[key];
     load();
   }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
@@ -122,7 +133,11 @@
     if (first < 0 || !lines.slice(first).every((line) => /^\d+\.\s/.test(line))) return { intro: lines.join('\n'), steps: [] };
     return { intro: lines.slice(0, first).join('\n'), steps: lines.slice(first).map((line) => line.replace(/^\d+\.\s+/, '')) };
   }
-  /** What stands in a field whose saved value is kept out of sight. */
+  /** Whether what is saved for a setting is kept out of sight. */
+  function secret(st: PluginSetting) {
+    return st.kind === 'password' || st.kind === 'secret_url';
+  }
+  /** What stands in the field of a secret that has a value saved. */
   function savedHint() {
     // Translators: stands in a password field that already has a value saved
     return t('•••••••• (saved)');
@@ -283,7 +298,7 @@
               <input
                 id={st.key}
                 type={st.kind === 'password' ? 'password' : st.kind === 'url' || st.kind === 'secret_url' ? 'url' : st.kind === 'number' ? 'number' : 'text'}
-                placeholder={(st.kind === 'password' || st.kind === 'secret_url') && st.hasValue ? savedHint() : (st.defaultValue ?? '')}
+                placeholder={secret(st) && st.hasValue ? savedHint() : (st.defaultValue ?? '')}
                 min={st.kind === 'number' ? (st.min ?? undefined) : undefined}
                 max={st.kind === 'number' ? (st.max ?? undefined) : undefined}
                 step={st.kind === 'number' ? 'any' : undefined}
@@ -300,6 +315,10 @@
               {#if help.steps.length}
                 <ol class="caption steps">{#each help.steps as step, n (n)}<li>{@render words(step)}</li>{/each}</ol>
               {/if}
+            {/if}
+            {#if secret(st) && st.hasValue}
+              <!-- Translators: a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again -->
+              <div class="remove"><Confirm quiet label={t('Remove what is saved')} confirm={tc('what is saved', 'Yes, remove it')} onconfirm={() => removeSecret(current!, st.key)} /></div>
             {/if}
           </div>
         {/each}
@@ -365,6 +384,7 @@
   .code { font: 600 32px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; color: var(--limelight); user-select: all; }
   .status .btn.primary { align-self: flex-start; }
   .back { padding: 0 12px; margin: 0 0 4px -12px; min-height: 44px; align-self: flex-start; }
+  .remove { align-self: flex-start; margin-left: -8px; }
   .status { display: flex; flex-direction: column; gap: 12px; }
   .status-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .log { margin: 0; padding: 12px; border-radius: var(--radius); background: var(--velvet); border: 1px solid var(--curtain-edge); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dust); white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; }

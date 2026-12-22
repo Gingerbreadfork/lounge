@@ -420,8 +420,9 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   detail sheet reads top to bottom: name, "Version 1.2, by Lounge", description, one status sentence
   ("76 items, refreshed 3 minutes ago"), the switch row titled with the plugin's name, settings as
   fields (label in `caption`, value in `title`, 56 px, saved on Done or when focus leaves; passwords
-  show "•••••••• (saved)"), a setting with a list to choose from as a row showing `‹ value ›`, which
-  OK and Right move to the next option and Left to the one before, each saved as it is shown,
+  show "•••••••• (saved)", and one opened and left blank keeps what is saved), a setting with a list
+  to choose from as a row showing `‹ value ›`, which OK and Right move to the next option and Left
+  to the one before, each saved as it is shown,
   Refresh now ("Refreshing…" while it runs), "Get a new code" while a sign-in code the plugin can
   replace is showing, Log, Remove (never for built-in, and it asks again). A sign-in the TV checks
   on by itself says so under the code. A plugin still to set up opens on its first empty required
@@ -429,7 +430,8 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   Done or Back returns to the row. A help of up to about three lines shows whole; a longer one shows
   its first sentence and "Your phone shows the full steps." A plugin its update turned off names the
   hosts the update asks to reach and offers "Allow and turn on"; a later update that no longer asks
-  for them turns it back on.
+  for them turns it back on. On the phone, a saved password has "Remove what is saved" under its
+  field, which asks again.
 - **Phone companion sheet**: the switch row titled Phone companion, then the QR code at 300 px on
   `limelight`, "Or type this code" and the six digits in `display-l` grouped in threes, the address
   in `caption`, New code, and Paired phones, whose "forget every phone" asks again. A code or QR is

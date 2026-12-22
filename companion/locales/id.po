@@ -1443,6 +1443,11 @@ msgstr "{plugin} dihapus"
 msgid "Saved"
 msgstr "Disimpan"
 
+#. said once a saved password, key or address has been removed from the TV
+#: src/pages/Plugins.svelte
+msgid "Removed"
+msgstr "Dihapus"
+
 #: src/pages/Plugins.svelte
 msgid "{plugin} installed"
 msgstr "{plugin} diinstal"
@@ -1625,6 +1630,17 @@ msgstr "{label} (opsional)"
 #: src/pages/Plugins.svelte
 msgid "On"
 msgstr "Aktif"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgid "Remove what is saved"
+msgstr "Hapus yang tersimpan"
+
+#. a button under a field that has a password, key or address saved on the TV, and what it turns into to ask again
+#: src/pages/Plugins.svelte
+msgctxt "what is saved"
+msgid "Yes, remove it"
+msgstr "Ya, hapus"
 
 #: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
