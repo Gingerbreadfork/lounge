@@ -5,7 +5,6 @@ import android.graphics.BitmapShader
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
-import android.view.SurfaceView
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -109,11 +108,8 @@ private fun SaverSurface(style: ShaderStyle, lights: State<Float>, slow: Boolean
     key(renderer) {
         AndroidView(
             factory = { c: Context ->
-                SurfaceView(c).apply {
-                    holder.addCallback(renderer)
-                    // Over a live background's surface, still under the window.
-                    setZOrderMediaOverlay(true)
-                }
+                // Over a live background's surface, still under the window.
+                sceneView(c, renderer).apply { setZOrderMediaOverlay(true) }
             },
             modifier = Modifier.fillMaxSize(),
         )

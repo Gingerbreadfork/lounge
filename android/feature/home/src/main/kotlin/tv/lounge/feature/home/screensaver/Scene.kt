@@ -22,6 +22,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.SurfaceHolder
+import android.view.SurfaceView
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.Color
@@ -525,7 +526,8 @@ internal interface SceneFinish {
  * Draws a scene behind the window on a thread of its own, into a surface buffer the compositor
  * scales to the screen. The scene goes into a buffer of its own that the finish samples, timed
  * until the GPU has drawn it, or on a [SceneLadder.direct] ladder into the finish itself except
- * while [SceneMeter] measures it. Nothing is drawn while [paused], and a [preview] remembers nothing.
+ * while [SceneMeter] measures it. A [paused] scene draws one frame on a new surface and then
+ * nothing, and a [preview] remembers nothing.
  */
 @RequiresApi(33)
 internal class SceneRenderer(
@@ -550,6 +552,8 @@ internal class SceneRenderer(
     /** Held while a frame is drawn, so the surface is never used after it is destroyed. */
     private val drawing = java.util.concurrent.locks.ReentrantLock()
     @Volatile private var holder: SurfaceHolder? = null
+    /** Whether the surface has yet to show a frame. */
+    @Volatile private var blank = true
     private var loop: Job? = null
     private var viewWidth = 0
     private var viewHeight = 0
@@ -588,6 +592,7 @@ internal class SceneRenderer(
     private var hourAt = 0L
 
     override fun surfaceCreated(h: SurfaceHolder) {
+        blank = true
         holder = h
         sizer = h
     }
@@ -703,7 +708,7 @@ internal class SceneRenderer(
         var pausedAt = 0L
         while (true) {
             // Without a surface there is nothing to draw on, as when another app is in front.
-            if (paused || holder == null) {
+            if (holder == null || paused && !blank) {
                 if (pausedAt == 0L) {
                     pausedAt = System.nanoTime()
                     // A pause can last hours, so the scene's buffers go; the resume's settle leaves time to make them again.
@@ -918,12 +923,21 @@ internal class SceneRenderer(
         } finally {
             h.unlockCanvasAndPost(canvas)
         }
+        if (drawn != Drawn.No) blank = false
         if (drawn != Drawn.No && !shown) {
             shown = true
             main.post(onShown)
         }
         return drawn
     }
+}
+
+/** The view [renderer] draws on. */
+@RequiresApi(33)
+internal fun sceneView(context: Context, renderer: SceneRenderer): SurfaceView = SurfaceView(context).apply {
+    holder.addCallback(renderer)
+    // The surface is made in the layout pass after the view's first, which a home at rest never asks for.
+    post { requestLayout() }
 }
 
 /** The local time of day in hours, from 0 to 24. */

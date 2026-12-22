@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.BitmapShader
 import android.graphics.RuntimeShader
 import android.graphics.Shader
-import android.view.SurfaceView
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.Animatable
 import androidx.compose.animation.core.Animatable
@@ -139,7 +138,7 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
     // A new scene gets a new surface: the callbacks that start a renderer fire once per surface.
     key(renderer) {
         AndroidView(
-            factory = { c: Context -> SurfaceView(c).apply { holder.addCallback(renderer) } },
+            factory = { c: Context -> sceneView(c, renderer) },
             modifier = modifier.fillMaxSize(),
         )
     }
