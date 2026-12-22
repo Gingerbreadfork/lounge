@@ -3,6 +3,7 @@ package tv.lounge.feature.home.ask
 import android.os.Bundle
 import android.speech.SpeechRecognizer
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -14,6 +15,10 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.CompletableDeferred
 import org.json.JSONArray
 import org.json.JSONObject
@@ -54,6 +59,11 @@ class AskPanelTest {
     private var searched: String? = null
     private var closed = 0
 
+    private val owner = object : LifecycleOwner {
+        val registry = LifecycleRegistry(this)
+        override val lifecycle: Lifecycle get() = registry
+    }
+
     private val words = object : AskWords {
         override fun sleepSet(minutes: Int) = "Ask AI set the sleep timer for $minutes minutes"
         override fun sleepOff() = "off"
@@ -65,6 +75,7 @@ class AskPanelTest {
 
     @Before
     fun allowTheMicrophone() {
+        owner.registry.currentState = Lifecycle.State.RESUMED
         shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(MICROPHONE)
     }
 
@@ -80,11 +91,13 @@ class AskPanelTest {
         heard: String? = null,
         over: HomeSnapshot = home,
         may: AskMay = AskMay(tv = tv != null),
+        wait: CompletableDeferred<Unit>? = null,
     ) {
         val left = ArrayDeque(replies.toList())
         val session = AskSession(
             chat = { request ->
                 asked += JSONObject(request).getJSONArray("messages").let { it.getJSONObject(it.length() - 1).getString("text") }
+                wait?.await()
                 left.removeFirstOrNull()?.let { Result.success(it.toString()) } ?: Result.failure(IllegalStateException("The AI model's server didn't answer at nas:11434."))
             },
             snapshot = { over },
@@ -97,24 +110,26 @@ class AskPanelTest {
         )
         rule.setContent {
             LoungeTheme {
-                AskPanel(
-                    language = null,
-                    visibleState = MutableTransitionState(true),
-                    session = session,
-                    heard = heard,
-                    heardSpoken = true,
-                    listensHere = true,
-                    examples = examples,
-                    aloud = false,
-                    quiet = { true },
-                    onTvScreen = null,
-                    onAsked = {},
-                    onOpen = { things -> opened += things.map { it.tile.id } },
-                    onPressed = { thing -> opened += "pressed " + thing.tile.id },
-                    onDid = { did = it },
-                    onSearch = { searched = it },
-                    onDismiss = { closed++ },
-                )
+                CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                    AskPanel(
+                        language = null,
+                        visibleState = MutableTransitionState(true),
+                        session = session,
+                        heard = heard,
+                        heardSpoken = true,
+                        listensHere = true,
+                        examples = examples,
+                        aloud = false,
+                        quiet = { true },
+                        onTvScreen = null,
+                        onAsked = {},
+                        onOpen = { things -> opened += things.map { it.tile.id } },
+                        onPressed = { thing -> opened += "pressed " + thing.tile.id },
+                        onDid = { did = it },
+                        onSearch = { searched = it },
+                        onDismiss = { closed++ },
+                    )
+                }
             }
         }
         rule.waitForIdle()
@@ -236,7 +251,10 @@ class AskPanelTest {
         }
         show(calls("tv", JSONObject().put("id", "sleep")), tv = tv)
         hear("turn it all off")
-        press(Key.DirectionCenter)
+        // Two presses before the panel is drawn again are one yes.
+        val yes = rule.onNode(isFocused()).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        rule.runOnUiThread { repeat(2) { yes() } }
+        rule.waitForIdle()
         // While it is being done, neither another yes nor Back counts.
         rule.onNode(hasText("One moment…")).assertExists()
         press(Key.DirectionCenter)
@@ -302,6 +320,44 @@ class AskPanelTest {
         press(Key.DirectionCenter)
         assertEquals("Already as you asked", did)
         assertEquals(emptyList<String>(), opened)
+    }
+
+    /** Has the home paused, as when another app comes to the front. */
+    private fun leave() {
+        rule.runOnUiThread { owner.registry.currentState = Lifecycle.State.STARTED }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun leavingLoungeClosesThePanelAndDropsAnAnswerStillToCome() {
+        // Without the microphone, a typed question or one the TV's own screen took is still asked.
+        shadowOf(RuntimeEnvironment.getApplication()).denyPermissions(MICROPHONE)
+        val answer = CompletableDeferred<Unit>()
+        show(calls("open", JSONObject().put("id", "t2")), heard = "open youtube", wait = answer)
+        assertEquals(listOf("open youtube"), asked)
+        leave()
+        assertEquals(1, closed)
+        rule.runOnIdle { answer.complete(Unit) }
+        rule.waitForIdle()
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
+    fun whatThePersonSaidYesToIsSeenThroughWhenTheyLeave() {
+        val finish = CompletableDeferred<Unit>()
+        val tv = object : AskTv {
+            override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))
+            override suspend fun run(id: String) = finish.await()
+            override fun sleep(minutes: Int) = Unit
+        }
+        show(calls("tv", JSONObject().put("id", "sleep")), tv = tv)
+        hear("turn it all off")
+        press(Key.DirectionCenter)
+        leave()
+        assertEquals(0, closed)
+        rule.runOnIdle { finish.complete(Unit) }
+        rule.waitForIdle()
+        assertEquals("Everything off", did)
     }
 
     @Test

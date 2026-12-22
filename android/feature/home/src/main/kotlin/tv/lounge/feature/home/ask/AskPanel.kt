@@ -237,7 +237,8 @@ internal fun AskPanel(
 
     /** Does what the person has just said yes to, once however often yes is pressed. */
     fun carryOut(asked: AskTurn.Confirming) {
-        if (asked.doing) return
+        // Read afresh: a second press can come before the panel is drawn again.
+        if ((turn as? AskTurn.Confirming)?.doing != false) return
         turn = asked.copy(doing = true)
         job = scope.launch {
             when (val done = session.carryOut(asked.deed)) {
@@ -251,6 +252,14 @@ internal fun AskPanel(
     /** Whether something the person said yes to is under way, which Back and Cancel then leave be. */
     fun doing() = (turn as? AskTurn.Confirming)?.doing == true
 
+    /** Closes the panel and lets go of a question still waiting. What the person said yes to is seen through. */
+    fun leave() {
+        if (doing()) return
+        voice.stop()
+        job?.cancel()
+        onDismiss()
+    }
+
     val leaving = !visibleState.targetState
     // Until a question the TV's own screen took has been asked, the panel does not listen for another.
     var waitsOnHeard by remember { mutableStateOf(heard != null) }
@@ -259,7 +268,7 @@ internal fun AskPanel(
         leaving = leaving,
         onHeard = { words -> ask(words, spoken = true) },
         onTvScreen = onTvScreen,
-        onDismiss = onDismiss,
+        onDismiss = ::leave,
         listening = turn == null && !waitsOnHeard && listensHere,
     )
     // What the TV's own screen heard is asked as the panel opens.
@@ -291,13 +300,7 @@ internal fun AskPanel(
     PanelCard(
         visibleState,
         pane = stringResource(R.string.ask_title),
-        onDismiss = {
-            if (!doing()) {
-                voice.stop()
-                job?.cancel()
-                onDismiss()
-            }
-        },
+        onDismiss = ::leave,
         width = width,
         light = light,
         centered = now == null || now is AskTurn.Thinking,
@@ -335,7 +338,7 @@ internal fun AskPanel(
                 Spacer(Modifier.height(10.dp))
                 Text(now.said, style = LoungeTheme.typography.title, color = colors.limelight, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(32.dp))
-                LoungeButton(stringResource(DesignR.string.common_cancel), onClick = { job?.cancel(); onDismiss() }, kind = ButtonKind.Secondary, focusRequester = firstFocus)
+                LoungeButton(stringResource(DesignR.string.common_cancel), onClick = ::leave, kind = ButtonKind.Secondary, focusRequester = firstFocus)
                 LaunchedEffect(Unit) { firstFocus.requestWhenReady() }
             }
             is AskTurn.Answered -> {
@@ -386,7 +389,7 @@ internal fun AskPanel(
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LoungeButton(stringResource(R.string.ask_confirm_yes), onClick = { carryOut(now) }, focusRequester = firstFocus)
-                    LoungeButton(stringResource(DesignR.string.common_cancel), onClick = { if (!now.doing) onDismiss() }, kind = ButtonKind.Secondary)
+                    LoungeButton(stringResource(DesignR.string.common_cancel), onClick = ::leave, kind = ButtonKind.Secondary)
                 }
                 Byline(session.model)
                 LaunchedEffect(now.deed) { firstFocus.requestWhenReady() }

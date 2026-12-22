@@ -82,7 +82,8 @@ private class PowerAskTv(private val power: PowerSetup, context: Context) : AskT
     override suspend fun controls(): List<AskTvControl> =
         controls.list().controls.filter { it.id != SLEEP_TIMER }.map { AskTvControl(it.id, listOfNotNull(it.group, it.title).joinToString(" ")) }
 
-    override suspend fun run(id: String) = controls.run(id)
+    // Seen through even when the panel closes first, as a press of Home has it do.
+    override suspend fun run(id: String) = power.finish { controls.run(id) }
 
     override fun sleep(minutes: Int) = if (minutes == 0) power.sleepTimer.cancel() else power.sleepTimer.set(minutes)
 }

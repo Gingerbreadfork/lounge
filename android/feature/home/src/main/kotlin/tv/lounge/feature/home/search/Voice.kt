@@ -158,6 +158,9 @@ internal class Listener(allowed: Boolean) {
     /** Brings up Android's dialog for the microphone. */
     var askToAllow: () -> Unit = {}
 
+    /** Whether that dialog is up, which pauses the home though nobody has left it. */
+    var dialogUp = false
+
     /** Listens once more, from nothing, or asks for the microphone again where it is still refused. */
     fun again() {
         words = ""
@@ -184,6 +187,7 @@ internal fun rememberListener(
     val listener = remember { Listener(context.checkSelfPermission(MICROPHONE) == PackageManager.PERMISSION_GRANTED) }
     val heard = rememberUpdatedState(onHeard)
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        listener.dialogUp = false
         listener.allowed = granted
         when {
             granted -> listener.phase = Hearing.Starting
@@ -192,7 +196,12 @@ internal fun rememberListener(
             else -> listener.phase = Hearing.Asking
         }
     }
-    listener.askToAllow = { ask.launch(MICROPHONE) }
+    listener.askToAllow = {
+        if (!listener.dialogUp) {
+            listener.dialogUp = true
+            ask.launch(MICROPHONE)
+        }
+    }
 
     // A panel shown again starts over, with the microphone as it is allowed now.
     LaunchedEffect(leaving) {
@@ -202,8 +211,8 @@ internal fun rememberListener(
             listener.phase = if (listener.allowed) Hearing.Starting else Hearing.Asking
         }
     }
-    // Something else in front ends the listening. Android's own dialog for the microphone is let be.
-    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (listener.phase != Hearing.Asking) onDismiss() }
+    // Something else in front closes the panel. Android's own dialog for the microphone is let be.
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { if (!listener.dialogUp) onDismiss() }
 
     // Lounge's language is asked for until the speech service says it has none for it.
     var inLanguage by remember(language) { mutableStateOf(language) }
