@@ -104,7 +104,7 @@ class ComposeWindow(
     }
 }
 
-/** Calls [onBack] for Back in the window this view is the root of, from Android 16, where Back no longer comes as a key. */
+/** Calls [onBack] for Back in the window this view is the root of, where Android from version 16 does not send Back as a key. */
 internal fun View.hearBack(onBack: () -> Unit) {
     if (Build.VERSION.SDK_INT >= 36) {
         findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, OnBackInvokedCallback { onBack() })
