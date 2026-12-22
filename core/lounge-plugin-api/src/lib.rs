@@ -890,8 +890,8 @@ pub struct Item {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub wrap_title: bool,
     /// The year it came out, and for an episode the year its show did. Like `genres` and
-    /// `summary` it is never drawn: Ask AI reads it, and it tells two shows of one name apart
-    /// when a mark is passed on to a plugin.
+    /// `summary` it is never drawn: Ask AI reads it, and it tells two films or shows of one
+    /// name apart in Continue watching and when a mark is passed on to a plugin.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub year: Option<i32>,
     /// Up to [FACT_GENRES] genres, the main one first.

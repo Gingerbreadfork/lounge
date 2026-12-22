@@ -621,7 +621,7 @@ impl Graph {
     /// other source's entry for its title. Returns the ids newly marked that are the very thing
     /// the person marked, as [Self::same_thing] tells it.
     pub fn mark_watched(&mut self, id: &str) -> Vec<String> {
-        let marks: Vec<(String, i64)> = self.same_to_continue(id).map(|it| (it.id.clone(), it.last_used_ms.unwrap_or(0))).collect();
+        let marks: Vec<(String, i64)> = self.same_to_continue(id).iter().map(|it| (it.id.clone(), it.last_used_ms.unwrap_or(0))).collect();
         if marks.is_empty() {
             return Vec::new();
         }
@@ -639,7 +639,7 @@ impl Graph {
     /// Takes the mark off again. Returns the ids whose mark still stood that are the very
     /// thing the person unmarked.
     pub fn unmark_watched(&mut self, id: &str) -> Vec<String> {
-        let mut ids: Vec<String> = self.same_to_continue(id).map(|it| it.id.clone()).collect();
+        let mut ids: Vec<String> = self.same_to_continue(id).iter().map(|it| it.id.clone()).collect();
         if !ids.iter().any(|same| same == id) {
             ids.push(id.to_string());
         }
@@ -657,7 +657,8 @@ impl Graph {
     fn same_things<'a>(&self, id: &str, among: impl Iterator<Item = &'a str>) -> HashSet<&'a str> {
         let same: HashSet<&str> = among.filter(|other| self.same_thing(id, other)).collect();
         let year = |id: &str| self.get(id).and_then(|it| it.facts.as_ref()).and_then(|facts| facts.year);
-        let years: HashSet<i32> = same.iter().filter_map(|other| year(other)).collect();
+        let namesakes = self.items().filter(|it| it.continues() && self.same_thing(id, &it.id));
+        let years: HashSet<i32> = namesakes.filter_map(|it| year(&it.id)).collect();
         if year(id).is_none() && years.len() > 1 {
             return same.into_iter().filter(|other| *other == id).collect();
         }
@@ -680,11 +681,15 @@ impl Graph {
 
     /// The item and every other source's entry to continue the same title. The row shows one
     /// of them for all, so a mark on it is a mark on each.
-    fn same_to_continue<'a>(&'a self, id: &str) -> impl Iterator<Item = &'a Item> + 'a {
-        let marked = self.get(id);
-        let title = marked.map(|it| rank::normalise(&it.title));
-        let id = id.to_string();
-        self.items().filter(move |it| marked.is_some() && (it.id == id || (it.continues() && Some(rank::normalise(&it.title)) == title)))
+    fn same_to_continue(&self, id: &str) -> Vec<&Item> {
+        let Some(marked) = self.get(id) else { return Vec::new() };
+        let title = rank::normalise(&marked.title);
+        let mut v: Vec<&Item> = self.items().filter(|it| it.id == id || (it.continues() && rank::normalise(&it.title) == title)).collect();
+        rank::by_recency_then_title(&mut v);
+        // What is not in the row beside it comes last, so the titles are told apart as they are there.
+        let watched = self.is_watched(marked);
+        v.sort_by_key(|it| self.is_hidden(&it.id) || self.is_muted(it) || self.is_watched(it) != watched);
+        rank::same_titles(v).into_iter().find(|same| same.iter().any(|it| it.id == id)).unwrap_or_default()
     }
 
     /// Whether the person marked this as watched and has not watched it since.
@@ -899,7 +904,7 @@ impl Graph {
         by_provider.into_iter().map(|(provider, (count, sample))| (provider, count, sample)).collect()
     }
 
-    /// Resume points and Watch Next entries, newest first, one per title, without those from
+    /// Resume points and Watch Next entries, newest first, one per film or show, without those from
     /// apps and plugins the user left out or marked as watched.
     pub fn continue_watching(&self) -> Vec<&Item> {
         let mut v: Vec<&Item> = self.items()

@@ -4,39 +4,64 @@ use crate::{DeepLink, Item, ItemKind};
 use lounge_words::t;
 use std::collections::HashMap;
 
-/// Most recently used first; items never used sort after used ones, alphabetically.
+/// Most recently used first; items never used sort after used ones, alphabetically. Items alike
+/// in both go by id, so their order is the same at every start.
 pub fn by_recency_then_title(items: &mut [&Item]) {
     items.sort_by(|a, b| {
         match (b.last_used_ms, a.last_used_ms) {
             (Some(x), Some(y)) if x != y => x.cmp(&y),
             (Some(_), None) => std::cmp::Ordering::Greater,
             (None, Some(_)) => std::cmp::Ordering::Less,
-            _ => a.title.to_lowercase().cmp(&b.title.to_lowercase()),
+            _ => a.title.to_lowercase().cmp(&b.title.to_lowercase()).then_with(|| a.id.cmp(&b.id)),
         }
     });
 }
 
-/// One item for each normalised title (continue-watching from several sources), in the place of
-/// the first. Where titles collide, the one whose link reaches the title most directly wins: a
-/// Watch Next entry beside a playing session that only opens its app, or a server's resume point
-/// beside a Trakt entry that only searches for the title.
+/// One item for each title that several sources have to continue, in the place of the first.
+/// Of several, the one whose link reaches the title most directly wins: a Watch Next entry beside
+/// a playing session that only opens its app, or a server's resume point beside a Trakt entry
+/// that only searches for the title.
 pub fn dedupe_by_title(items: &mut Vec<&Item>) {
-    let mut place: HashMap<String, usize> = HashMap::new();
-    let mut kept: Vec<&Item> = Vec::with_capacity(items.len());
-    for it in items.drain(..) {
-        match place.get(&normalise(&it.title)) {
+    *items = same_titles(std::mem::take(items))
+        .into_iter()
+        .filter_map(|same| same.into_iter().reduce(|kept, it| if reach(it) > reach(kept) { it } else { kept }))
+        .collect();
+}
+
+/// Puts together the items that are one title under several sources, each group in the place of
+/// its first. Items of one name whose years differ are different titles. One with no year goes
+/// with the first of its name.
+pub fn same_titles(items: Vec<&Item>) -> Vec<Vec<&Item>> {
+    let mut named: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut titles: Vec<(Option<i32>, Vec<&Item>)> = Vec::with_capacity(items.len());
+    for it in items {
+        let year = title_year(it);
+        let namesakes = named.entry(normalise(&it.title)).or_default();
+        match namesakes.iter().find(|&&i| years_agree(titles[i].0, year)) {
             Some(&i) => {
-                if reach(it) > reach(kept[i]) {
-                    kept[i] = it;
-                }
+                titles[i].0 = titles[i].0.or(year);
+                titles[i].1.push(it);
             }
             None => {
-                place.insert(normalise(&it.title), kept.len());
-                kept.push(it);
+                namesakes.push(titles.len());
+                titles.push((year, vec![it]));
             }
         }
     }
-    *items = kept;
+    titles.into_iter().map(|(_, same)| same).collect()
+}
+
+/// The year that tells a title from its namesakes. An app may date an episode by the day it aired
+/// and not by its show, so what it says of an episode is not used.
+fn title_year(it: &Item) -> Option<i32> {
+    let aired = it.source == "tvprovider" && (it.season.is_some() || it.episode.is_some());
+    it.facts.as_ref().and_then(|facts| facts.year).filter(|_| !aired)
+}
+
+/// Whether two years may be one title's. Services go by a festival or a release, which can be
+/// a year apart.
+fn years_agree(a: Option<i32>, b: Option<i32>) -> bool {
+    a.zip(b).is_none_or(|(a, b)| (a - b).abs() <= 1)
 }
 
 /// How directly an item's link reaches its title: only the app, a search for the title, or the

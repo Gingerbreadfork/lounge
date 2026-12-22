@@ -335,6 +335,95 @@ fn continue_watching_includes_watch_next_and_dedupes() {
     assert_eq!(ids, vec!["wn:1", "wn:2"]);
 }
 
+/// A film to continue from `source`, last watched at `used`, with its year where the source gives one.
+fn film(id: &str, source: &str, title: &str, year: Option<i32>, used: i64) -> Item {
+    let mut it = Item::content(id, ItemKind::Resume, source, title, DeepLink::ViewUri(id.to_string()));
+    it.last_used_ms = Some(used);
+    it.facts = Facts::kept(year, &[], None, 4, 320);
+    it
+}
+
+fn continued(g: &Graph) -> Vec<&str> {
+    g.continue_watching().iter().map(|i| i.id.as_str()).collect()
+}
+
+#[test]
+fn two_films_of_one_title_keep_a_tile_each() {
+    let mut g = Graph::default();
+    g.replace_source("plugin:jf", vec![film("jf:2021", "plugin:jf", "Dune", Some(2021), 50), film("jf:1984", "plugin:jf", "Dune", Some(1984), 40)]);
+    assert_eq!(continued(&g), ["jf:2021", "jf:1984"]);
+    // The same films from another service join their own, a year out or not.
+    g.replace_source("plugin:trakt", vec![film("trakt:1984", "plugin:trakt", "Dune", Some(1984), 30), film("trakt:2021", "plugin:trakt", "DUNE", Some(2020), 20)]);
+    assert_eq!(continued(&g), ["jf:2021", "jf:1984"]);
+    // One with no year is one of the two, and never a third.
+    g.replace_source("tvprovider", vec![film("wn:dune", "tvprovider", "Dune", None, 45)]);
+    assert_eq!(continued(&g), ["jf:2021", "jf:1984"]);
+}
+
+#[test]
+fn a_film_is_one_tile_when_a_source_does_not_know_its_year() {
+    for (first, second) in [(None, Some(2021)), (Some(2021), None), (None, None), (Some(2021), Some(2022)), (Some(2021), Some(2020))] {
+        let mut g = Graph::default();
+        g.replace_source("tvprovider", vec![film("wn:1", "tvprovider", "Dune", first, 50)]);
+        g.replace_source("plugin:jf", vec![film("jf:1", "plugin:jf", "Dune", second, 40)]);
+        assert_eq!(continued(&g), ["wn:1"], "{first:?} and {second:?}");
+    }
+}
+
+#[test]
+fn an_app_that_dates_an_episode_by_itself_does_not_split_its_show() {
+    let mut g = Graph::default();
+    let episode = |mut it: Item| {
+        (it.season, it.episode) = (Some("4".into()), Some("2".into()));
+        it
+    };
+    g.replace_source("tvprovider", vec![episode(film("wn:1", "tvprovider", "The Bear", Some(2025), 50))]);
+    g.replace_source("plugin:jf", vec![episode(film("jf:1", "plugin:jf", "The Bear", Some(2022), 40))]);
+    assert_eq!(continued(&g), ["wn:1"]);
+    // A plugin gives a show's own year, which tells two shows of one name apart.
+    g.replace_source("plugin:jf", vec![episode(film("jf:uk", "plugin:jf", "The Office", Some(2001), 40)), episode(film("jf:us", "plugin:jf", "The Office", Some(2005), 30))]);
+    assert_eq!(continued(&g), ["wn:1", "jf:uk", "jf:us"]);
+}
+
+#[test]
+fn a_tie_falls_the_same_way_every_time() {
+    // Each graph keeps its items in an order of its own.
+    for _ in 0..32 {
+        let mut g = Graph::default();
+        g.replace_source("plugin:jf", (1..=6).map(|n| film(&format!("jf:e{n}"), "plugin:jf", "The Bear", None, 50)).collect());
+        assert_eq!(continued(&g), ["jf:e1"]);
+        let games = (1..=6).map(|n| {
+            let mut it = app(&format!("g{n}"), "Chess", None);
+            it.flags.is_game = true;
+            it
+        });
+        g.replace_source("apps", games.collect());
+        assert_eq!(g.games().iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["app:g1", "app:g2", "app:g3", "app:g4", "app:g5", "app:g6"]);
+    }
+}
+
+#[test]
+fn a_mark_leaves_another_film_of_the_same_title() {
+    let mut g = Graph::default();
+    g.replace_source("plugin:jf", vec![film("jf:2021", "plugin:jf", "Dune", Some(2021), 50), film("jf:1984", "plugin:jf", "Dune", Some(1984), 40)]);
+    g.replace_source("plugin:trakt", vec![film("trakt:1984", "plugin:trakt", "Dune", Some(1984), 30)]);
+    g.mark_watched("jf:1984");
+    assert_eq!(continued(&g), ["jf:2021"]);
+    g.unmark_watched("jf:1984");
+    assert_eq!(continued(&g), ["jf:2021", "jf:1984"]);
+    // A tile that stood for an entry with no year takes that entry with it.
+    g.replace_source("tvprovider", vec![film("wn:dune", "tvprovider", "Dune", None, 45)]);
+    g.mark_watched("jf:2021");
+    assert_eq!(continued(&g), ["jf:1984"]);
+    g.unmark_watched("jf:2021");
+    assert!(g.layout.watched.is_empty());
+    // A film left out of the row does not claim the entry in its place.
+    g.hide("jf:2021");
+    assert_eq!(continued(&g), ["wn:dune"]);
+    g.mark_watched("wn:dune");
+    assert!(continued(&g).is_empty());
+}
+
 /// A resume point `title` from `provider`, last watched at `used`.
 fn watching(id: &str, provider: &str, title: &str, used: i64) -> Item {
     let mut it = Item::content(id, ItemKind::Resume, "tvprovider", title, DeepLink::ViewUri(id.to_string()));
