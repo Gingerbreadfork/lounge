@@ -55,6 +55,7 @@
     <string name="remote_buttons_name_app">Buton de aplicație %1$d</string>
     <string name="remote_buttons_name_number">Butonul %1$d</string>
     <string name="remote_buttons_job_ask_about">Aduce Lounge în prim-plan și ascultă întrebarea dvs.</string>
+    <string name="remote_buttons_job_controls_about">Volum, temporizator de oprire și casa dvs. lângă ce se redă. Apăsați din nou pentru a închide.</string>
     <string name="remote_buttons_job_tell">Anunțați casa</string>
     <string name="remote_buttons_job_tell_about">Casa află că butonul a fost apăsat, ca să aprindă o lampă sau să ruleze o scenă acolo</string>
     <string name="remote_buttons_access_hint_again">Serviciul „Butoanele telecomenzii Lounge” este la finalul listei. Dezactivați-l și activați-l din nou, apoi apăsați Înapoi.</string>

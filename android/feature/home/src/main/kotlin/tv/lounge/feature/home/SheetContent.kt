@@ -268,6 +268,7 @@ internal fun SheetContent(
                 button = overlay.button,
                 askAi = askAi,
                 tellsHome = tellsHome,
+                tvControls = !power.hasTvControls || uiPrefs.showTvControls,
                 job = RemoteButtons.find(uiPrefs.remoteButtons, overlay.button),
                 snapshot = snapshot,
                 onChoose = { action, title ->

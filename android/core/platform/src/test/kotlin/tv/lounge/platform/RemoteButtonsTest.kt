@@ -127,6 +127,31 @@ class RemoteButtonsTest {
     }
 
     @Test
+    fun a_press_whose_job_could_not_be_done_is_given_back_whole() {
+        val presses = ButtonPresses()
+        assertEquals(Press.Pressed(netflix), presses.onKey(netflix, down = true, downTime = 10) { true })
+        presses.giveBack(netflix)
+        assertEquals(Press.Passed, presses.onKey(netflix, down = false, downTime = 10) { true })
+    }
+
+    @Test
+    fun the_tv_controls_button_goes_by_what_is_on_the_screen() {
+        fun now(ready: Boolean = true, kids: Boolean = false, watched: Boolean = true, hasSheet: Boolean = true, shown: Boolean = true, inFront: Boolean = false) =
+            ControlsButton.now(ready, kids, watched, hasSheet, shown, inFront)
+        assertEquals(ControlsButton.Panel, now())
+        assertEquals(ControlsButton.HomeSheet, now(inFront = true))
+        // A TV whose home has no such sheet gets the panel there too, whatever a switch it never shows says.
+        assertEquals(ControlsButton.Panel, now(hasSheet = false, shown = false, inFront = true))
+        // Turned off in Settings, in Kids mode, under the screensaver or before the home is read, the button is left alone.
+        for (inFront in listOf(true, false)) {
+            assertEquals(ControlsButton.OwnJob, now(shown = false, inFront = inFront))
+            assertEquals(ControlsButton.OwnJob, now(kids = true, inFront = inFront))
+            assertEquals(ControlsButton.OwnJob, now(watched = false, inFront = inFront))
+            assertEquals(ControlsButton.OwnJob, now(ready = false, inFront = inFront))
+        }
+    }
+
+    @Test
     fun what_is_kept_comes_back_as_it_went() {
         val odd = RemoteButton(RemoteKey(0, 490), "open:input:hdmi 2", "Büro\tTV\n& Café")
         val kept = RemoteButtons.encode(listOf(jellyfin, odd))

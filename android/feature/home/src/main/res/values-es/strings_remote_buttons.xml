@@ -55,6 +55,7 @@
     <string name="remote_buttons_name_app">Botón de app %1$d</string>
     <string name="remote_buttons_name_number">Botón %1$d</string>
     <string name="remote_buttons_job_ask_about">Trae Lounge a primer plano y escucha tu pregunta</string>
+    <string name="remote_buttons_job_controls_about">Volumen, temporizador de apagado y tu casa junto a lo que se reproduce. Pulsa otra vez para cerrar.</string>
     <string name="remote_buttons_job_tell">Avisar a tu casa</string>
     <string name="remote_buttons_job_tell_about">Tu casa sabe que se pulsó el botón, para encender una lámpara o lanzar una escena allí</string>
     <string name="remote_buttons_access_hint_again">«Botones del control remoto de Lounge» está al final de la lista. Desactívalo y vuelve a activarlo, y pulsa Atrás.</string>

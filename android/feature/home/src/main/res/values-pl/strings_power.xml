@@ -78,6 +78,10 @@
     <string name="power_controls_volume_up">Głośniej</string>
     <string name="power_controls_volume_down">Ciszej</string>
     <string name="power_controls_mute">Wycisz</string>
+    <string name="power_controls_volume_about">OK wycisza, a kolejne OK przywraca dźwięk</string>
+    <string name="power_controls_volume_muted">Wyciszono</string>
+    <string name="power_controls_at_home">W domu</string>
+    <string name="power_controls_not_connected">Konfiguracja zaawansowana nie jest połączona, więc jest tu mniej opcji. Połącz ją w Ustawieniach Lounge.</string>
     <string name="power_controls_play_pause">Odtwórz lub wstrzymaj</string>
     <string name="power_controls_footnote_ready">Lounge prosi telewizor przez kabel HDMI; to telewizor decyduje, co zrobi.</string>
     <string name="power_controls_footnote_not_ready">Głośność trafia do telewizora lub soundbara tak jak z przycisków pilota.</string>

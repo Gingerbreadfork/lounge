@@ -78,6 +78,10 @@
     <string name="power_controls_volume_up">Zesílit</string>
     <string name="power_controls_volume_down">Zeslabit</string>
     <string name="power_controls_mute">Ztlumit</string>
+    <string name="power_controls_volume_about">OK ztlumí zvuk, další OK ho vrátí</string>
+    <string name="power_controls_volume_muted">Ztlumeno</string>
+    <string name="power_controls_at_home">Doma</string>
+    <string name="power_controls_not_connected">Pokročilé nastavení není připojené, proto je tu toho méně. Připojte ho v Nastavení Lounge.</string>
     <string name="power_controls_play_pause">Přehrát nebo pozastavit</string>
     <string name="power_controls_footnote_ready">Lounge žádá televizi přes kabel HDMI; co udělá, rozhoduje televize.</string>
     <string name="power_controls_footnote_not_ready">Hlasitost se k televizi nebo soundbaru dostane stejně jako přes tlačítka ovladače.</string>

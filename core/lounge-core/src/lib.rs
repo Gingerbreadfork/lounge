@@ -1651,6 +1651,13 @@ impl Core {
         let _ = self.inner.plugin_set_setting(&id, &key, value);
     }
 
+    /// The TV controls opened over another app: what plugins say of the things at home is
+    /// refreshed where it has grown old. The home is not told anything by it.
+    pub fn refresh_switches(&self) {
+        self.count();
+        plugins::refresh_switches(&self.inner);
+    }
+
     pub fn refresh_plugin(&self, id: String) {
         self.count();
         self.inner.plugins.refresh_now(&id);

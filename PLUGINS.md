@@ -472,8 +472,10 @@ all the tile has no state to show, as a scene has none. `tint` is the thing's ow
 `"#RRGGBB"`, a lamp's for one; the TV makes it readable and uses it for the glyph and the glow
 while the tile is on. Put the state in words in `subtitle` ("On, 60%", "Locked"), since the
 glyph alone says only on or off. `more` names a sheet (see [Sheets](#sheets)) that holding OK
-offers as "Adjust". A control is never put on the Stage. Keep each tile's `weight` the same
-from one refresh to the next, so tiles do not change places as their state does.
+offers as "Adjust". A control is never put on the Stage. The TV controls that a remote button opens
+over another app list up to eight controls that one press switches: a `light`, `plug`, `toggle`,
+`fan`, `humidity` or `blind` with an `on`, and a `scene` or `script`. Keep each tile's `weight` the
+same from one refresh to the next, so tiles do not change places as their state does.
 
 **What is never drawn.** `year`, `genres` and `summary` say of something to watch what no tile
 has room for: when it came out, up to four genres with the main one first, and what it is about

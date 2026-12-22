@@ -56,6 +56,7 @@
     <string name="remote_buttons_name_app">Przycisk aplikacji %1$d</string>
     <string name="remote_buttons_name_number">Przycisk %1$d</string>
     <string name="remote_buttons_job_ask_about">Przywołuje Lounge na wierzch i słucha pytania</string>
+    <string name="remote_buttons_job_controls_about">Głośność, wyłącznik czasowy i Twój dom obok tego, co jest odtwarzane. Naciśnij ponownie, aby zamknąć.</string>
     <string name="remote_buttons_job_tell">Powiadom dom</string>
     <string name="remote_buttons_job_tell_about">Dom dowiaduje się o naciśnięciu, by włączyć lampę lub uruchomić tam scenę</string>
     <string name="remote_buttons_access_hint_again">„Przyciski pilota Lounge” są na końcu listy. Wyłącz je i włącz ponownie, a potem naciśnij Wstecz.</string>

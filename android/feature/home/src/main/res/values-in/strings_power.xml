@@ -75,6 +75,10 @@
     <string name="power_controls_volume_up">Volume naik</string>
     <string name="power_controls_volume_down">Volume turun</string>
     <string name="power_controls_mute">Bisukan</string>
+    <string name="power_controls_volume_about">OK membisukan, dan OK lagi mengembalikan suara</string>
+    <string name="power_controls_volume_muted">Dibisukan</string>
+    <string name="power_controls_at_home">Di rumah</string>
+    <string name="power_controls_not_connected">Penyiapan lanjutan tidak tersambung, jadi isinya lebih sedikit di sini. Sambungkan di Setelan Lounge.</string>
     <string name="power_controls_play_pause">Putar atau jeda</string>
     <string name="power_controls_footnote_ready">Lounge meminta lewat kabel HDMI; TV yang menentukan tindakannya.</string>
     <string name="power_controls_footnote_not_ready">Volume sampai ke TV atau soundbar seperti tombol remote itu sendiri.</string>

@@ -565,6 +565,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** The home in use. Read and set on the main thread. */
         private var current: java.lang.ref.WeakReference<MainActivity>? = null
+        /** Whether the home is what the person has in front of them. */
+        val homeInFront: Boolean get() = current?.get()?.let { it.homeDrawn && it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) } == true
         /** When the current activity instance started; the home screen logs its first composition against it. */
         @Volatile var activityStartedAt: Long = 0L
         const val COMPANION_PORT = CoreClient.COMPANION_PORT

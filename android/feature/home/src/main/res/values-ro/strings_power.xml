@@ -77,6 +77,10 @@
     <string name="power_controls_volume_up">Volum mai tare</string>
     <string name="power_controls_volume_down">Volum mai încet</string>
     <string name="power_controls_mute">Fără sunet</string>
+    <string name="power_controls_volume_about">OK oprește sunetul, iar încă un OK îl readuce</string>
+    <string name="power_controls_volume_muted">Fără sunet</string>
+    <string name="power_controls_at_home">Acasă</string>
+    <string name="power_controls_not_connected">Configurarea avansată nu este conectată, așa că aici sunt mai puține. Conectați-o din Setările Lounge.</string>
     <string name="power_controls_play_pause">Redare sau pauză</string>
     <string name="power_controls_footnote_ready">Lounge transmite cererea televizorului prin cablul HDMI; televizorul decide ce face.</string>
     <string name="power_controls_footnote_not_ready">Volumul ajunge la televizor sau la soundbar la fel ca prin butoanele telecomenzii.</string>

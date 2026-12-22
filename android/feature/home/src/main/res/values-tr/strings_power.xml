@@ -83,6 +83,10 @@
     <string name="power_controls_volume_up">Sesi aç</string>
     <string name="power_controls_volume_down">Sesi kıs</string>
     <string name="power_controls_mute">Sessiz</string>
+    <string name="power_controls_volume_about">OK sesi kapatır, bir OK daha sesi geri getirir</string>
+    <string name="power_controls_volume_muted">Sessiz</string>
+    <string name="power_controls_at_home">Evde</string>
+    <string name="power_controls_not_connected">Gelişmiş kurulum bağlı değil, bu yüzden burada daha az şey var. Lounge\'un Ayarlar bölümünden bağlayın.</string>
     <string name="power_controls_play_pause">Oynat veya duraklat</string>
     <string name="power_controls_footnote_ready">Lounge, TV\'ye HDMI kablosu üzerinden sorar; ne yapacağına TV karar verir.</string>
     <string name="power_controls_footnote_not_ready">Ses düzeyi, kumandanın kendi tuşlarında olduğu gibi TV\'ye veya ses çubuğuna ulaşır.</string>

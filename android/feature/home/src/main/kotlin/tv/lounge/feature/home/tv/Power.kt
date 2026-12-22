@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -29,7 +27,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,7 +64,7 @@ import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
 
 /** How one action went, under its row; `output` is what its command printed. */
-private sealed interface RunState {
+internal sealed interface RunState {
     data object Running : RunState
     data class Done(val output: String) : RunState
     data class Failed(val reason: String, val output: String = "") : RunState
@@ -317,12 +314,6 @@ private fun notTaken(action: PowerAction, power: PowerSetup, homesFirst: Boolean
     else -> R.string.power_home_not_taken
 }
 
-/** A TV control that did not work, as a sentence with what to try. */
-private fun controlFailure(resources: Resources, action: PowerAction, power: PowerSetup): String = when (action) {
-    power.everythingOff -> resources.getString(R.string.power_control_no_sleep)
-    else -> resources.getString(R.string.power_control_no_answer)
-}
-
 /** The other devices the TV can be switched to, when there is more than this one to choose from. */
 internal fun switchable(devices: List<CecDevice>): List<CecDevice> =
     devices.filter { !it.isTv && it.physicalAddress != 0 }.takeIf { it.size > 1 }.orEmpty()
@@ -417,113 +408,46 @@ fun TvControlsSheet(
 ) {
     val colors = LoungeTheme.colors
     val resources = LocalResources.current
-    val scope = rememberCoroutineScope()
     val status by power.status.collectAsStateWithLifecycle()
-    val runs = remember { mutableStateMapOf<String, RunState>() }
+    val runs = rememberControlRuns(power)
     var devices by remember { mutableStateOf<List<CecDevice>>(emptyList()) }
     val ready = status is PowerStatus.Ready
 
     LaunchedEffect(Unit) { power.refresh() }
     LaunchedEffect(ready) { if (ready) devices = power.cecDevices() }
 
-    fun run(action: PowerAction) {
-        if (runs[action.id] == RunState.Running) return
-        runs[action.id] = RunState.Running
-        scope.launch {
-            val result = try {
-                val r = power.run(action)
-                if (r.ok) RunState.Done(r.output) else RunState.Failed(controlFailure(resources, action, power))
-            } catch (e: PrivilegedException) {
-                RunState.Failed(e.message ?: controlFailure(resources, action, power))
-            }
-            runs[action.id] = result
-            // A failure stays with its row until it is pressed again, so there is time to read it.
-            if (result is RunState.Done) {
-                delay(2500)
-                if (runs[action.id] == result) runs.remove(action.id)
-            }
-        }
-    }
-
-    @Composable
-    fun valueFor(action: PowerAction, idle: String? = null) = when (runs[action.id]) {
-        RunState.Running -> stringResource(R.string.power_control_sending)
-        is RunState.Done -> stringResource(R.string.power_control_sent)
-        is RunState.Failed, is RunState.DidntTake -> stringResource(R.string.power_control_didnt_work)
-        null -> idle
-    }
-    fun reasonFor(action: PowerAction) = (runs[action.id] as? RunState.Failed)?.reason
-    fun accentFor(action: PowerAction) = when (runs[action.id]) {
-        is RunState.Done -> colors.signal
-        is RunState.Failed, is RunState.DidntTake -> colors.ember
-        RunState.Running -> colors.houselight
-        null -> colors.dust
-    }
-
     SheetHeading(stringResource(DesignR.string.common_tv_controls), stringResource(if (ready) R.string.power_controls_subtitle_ready else R.string.power_controls_subtitle_not_ready))
 
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         val tv = devices.firstOrNull { it.isTv }
+        val wake = runs.of(power.oneTouchPlay)
         SheetRow(
             icon = if (ready) LoungeIcons.Tv else LoungeIcons.Power,
             title = stringResource(if (ready) R.string.power_controls_wake else R.string.power_controls_set_up),
-            subtitle = if (ready) reasonFor(power.oneTouchPlay) else null,
+            subtitle = if (ready) (wake as? RunState.Failed)?.reason else null,
             subtitleLines = WHOLE,
             value = when {
-                ready -> valueFor(power.oneTouchPlay, tv?.let { stringResource(if (it.isOn) R.string.power_tv_is_on else R.string.power_tv_is_off) })
+                ready -> runValue(wake, tv?.let { stringResource(if (it.isOn) R.string.power_tv_is_on else R.string.power_tv_is_off) })
                 status is PowerStatus.Unavailable -> stringResource(R.string.power_controls_needs_debugging)
                 else -> stringResource(DesignR.string.common_power_setup)
             },
-            accent = if (ready) accentFor(power.oneTouchPlay) else colors.houselight,
-            onClick = { if (ready) run(power.oneTouchPlay) else onPowerSetup() },
+            accent = if (ready) runAccent(wake) else colors.houselight,
+            onClick = { if (ready) runs.run(power.oneTouchPlay) else onPowerSetup() },
             focusRequester = firstFocus,
         )
         if (ready) {
-            SheetRow(icon = LoungeIcons.Power, title = stringResource(R.string.power_tv_power), subtitle = reasonFor(power.tvPower), subtitleLines = WHOLE, value = valueFor(power.tvPower, stringResource(R.string.power_tv_power_value)), accent = accentFor(power.tvPower), onClick = { run(power.tvPower) })
-            SheetRow(icon = LoungeIcons.Power, title = stringResource(R.string.power_everything_off), subtitle = reasonFor(power.everythingOff), subtitleLines = WHOLE, value = valueFor(power.everythingOff, stringResource(R.string.power_everything_off_value)), accent = if (runs[power.everythingOff.id] == null) colors.ember else accentFor(power.everythingOff), onClick = { run(power.everythingOff) })
+            ControlRow(runs, power.tvPower, LoungeIcons.Power, stringResource(R.string.power_tv_power), idle = stringResource(R.string.power_tv_power_value))
+            EverythingOffRow(runs, power, stringResource(R.string.power_everything_off), stringResource(R.string.power_everything_off_value))
         }
-        // Left and Right step the time, and OK steps it on to the next and then off. A timer left
-        // running while Power Setup is away still shows, so it can be taken back.
-        val endsAt by power.sleepTimer.endsAt.collectAsStateWithLifecycle()
-        var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(endsAt) {
-            while (endsAt != null) {
-                clock = System.currentTimeMillis()
-                delay(15_000)
-            }
-        }
-        val left = endsAt?.let { ((it - clock + 59_999) / 60_000).toInt().coerceAtLeast(1) }
-        fun step(forward: Boolean) {
-            val minutes = if (ready) sleepStep(left, forward) else 0
-            if (minutes == 0) power.sleepTimer.cancel() else power.sleepTimer.set(minutes)
-            clock = System.currentTimeMillis()
-        }
-        if (ready || endsAt != null) SheetRow(
-            icon = LoungeIcons.Sleep,
-            title = stringResource(R.string.power_sleep_timer),
-            subtitle = stringResource(R.string.power_sleep_timer_subtitle),
-            value = left?.let { pluralStringResource(R.plurals.power_sleep_timer_left, it, it) } ?: stringResource(DesignR.string.common_off),
-            accent = if (left != null) colors.houselight else colors.dust,
-            onClick = { step(forward = true) },
-            onCycle = { by -> step(forward = by > 0) },
-        )
+        SleepTimerRow(power, ready)
         if (ready) {
             if (power.isTelevision) {
-                SheetRow(icon = LoungeIcons.Soundbar, title = stringResource(R.string.power_controls_sound_soundbar), subtitle = reasonFor(power.systemAudioOn), subtitleLines = WHOLE, value = valueFor(power.systemAudioOn), accent = accentFor(power.systemAudioOn), onClick = { run(power.systemAudioOn) })
-                SheetRow(icon = LoungeIcons.Soundbar, title = stringResource(R.string.power_controls_sound_tv), subtitle = reasonFor(power.systemAudioOff), subtitleLines = WHOLE, value = valueFor(power.systemAudioOff), accent = accentFor(power.systemAudioOff), onClick = { run(power.systemAudioOff) })
+                ControlRow(runs, power.systemAudioOn, LoungeIcons.Soundbar, stringResource(R.string.power_controls_sound_soundbar))
+                ControlRow(runs, power.systemAudioOff, LoungeIcons.Soundbar, stringResource(R.string.power_controls_sound_tv))
             }
-            val others = switchable(devices)
-            if (others.isNotEmpty()) {
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.power_switch_tv_to), style = LoungeTheme.typography.meta, color = colors.dust)
-                others.forEach { d ->
-                    val action = power.selectDevice(d)
-                    SheetRow(icon = LoungeIcons.Hdmi, title = d.name, subtitle = reasonFor(action), subtitleLines = WHOLE, value = valueFor(action, stringResource(if (d.isOn) R.string.power_device_on else R.string.power_device_standby)), accent = accentFor(action), onClick = { run(action) })
-                }
-            }
+            SwitchTvRows(runs, power, devices)
         }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.power_controls_sound_heading), style = LoungeTheme.typography.meta, color = colors.dust)
+        ControlsLabel(stringResource(R.string.power_controls_sound_heading))
         // Where the sound is going now. OK opens the TV's own sound screen, where it is changed.
         val context = LocalContext.current
         val soundSettings = remember { soundSettingsIntent(context) }
@@ -536,9 +460,7 @@ fun TvControlsSheet(
                 onClick = { runCatching { context.startActivity(soundSettings) } },
             )
         }
-        SheetRow(icon = LoungeIcons.Volume, title = stringResource(R.string.power_controls_volume_up), onClick = { onKey("volume_up") })
-        SheetRow(icon = LoungeIcons.Volume, title = stringResource(R.string.power_controls_volume_down), onClick = { onKey("volume_down") })
-        SheetRow(icon = LoungeIcons.Mute, title = stringResource(R.string.power_controls_mute), onClick = { onKey("mute") })
+        VolumeKeyRows(onKey)
         SheetRow(icon = LoungeIcons.Play, title = stringResource(R.string.power_controls_play_pause), onClick = { onKey("play_pause") })
     }
     SheetFootnote(stringResource(if (ready) R.string.power_controls_footnote_ready else R.string.power_controls_footnote_not_ready))

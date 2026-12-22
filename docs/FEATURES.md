@@ -159,8 +159,10 @@ New until the latest have been opened.
 
 ## Remote buttons
 
-A button on the remote can open an app, an input or Lounge's home screen, or,
-once they are on, Ask AI or an automation in your home. Under Remote and sounds, Remote buttons,
+A button on the remote can open an app, an input, Lounge's home screen or the TV controls, or,
+once they are on, Ask AI or an automation in your home. The TV controls open beside whatever is
+playing, without pausing it: the volume, the sleep timer, lights and switches at home, the inputs
+and Everything off. The same button closes them. Under Remote and sounds, Remote buttons,
 press the button and choose what it opens; there are no key codes to look up. The arrows, OK,
 Back, volume and power keep their jobs, and so does Home unless you turn on Home opens Lounge.
 Android asks you to allow it under Accessibility, or Power Setup does it in one press. On Android

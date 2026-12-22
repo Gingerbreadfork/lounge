@@ -48,6 +48,9 @@ object RemoteButtons {
     /** The action of a button that tells an address in the home it was pressed, for an automation there. */
     const val TELL = "tell"
 
+    /** The action of a button that opens the TV controls beside whatever is playing, and closes them again. */
+    const val CONTROLS = "controls"
+
     /** Most buttons kept. A remote has fewer to spare. */
     const val MOST = 24
 
@@ -76,6 +79,29 @@ object RemoteButtons {
     }.toList().takeLast(MOST)
 
     private fun String.oneLine() = replace('\t', ' ').replace('\n', ' ').replace('\r', ' ')
+}
+
+/** What a button given to the TV controls does as things stand. */
+enum class ControlsButton {
+    /** What the button was made for. */
+    OwnJob,
+    /** The home's own TV controls sheet. */
+    HomeSheet,
+    /** The panel over whatever is on the screen. */
+    Panel;
+
+    companion object {
+        /**
+         * [ready] says the home has been read, [kids] that Kids mode is on, and [watched] that the TV is
+         * awake and off its screensaver. On a TV whose home [hasSheet], the sheet opens [inFront], and
+         * [shown] says whether Settings leaves the TV controls on.
+         */
+        fun now(ready: Boolean, kids: Boolean, watched: Boolean, hasSheet: Boolean, shown: Boolean, inFront: Boolean): ControlsButton = when {
+            !ready || kids || !watched || (hasSheet && !shown) -> OwnJob
+            inFront && hasSheet -> HomeSheet
+            else -> Panel
+        }
+    }
 }
 
 /** What the key service does with one key event. */
@@ -115,6 +141,11 @@ class ButtonPresses {
      */
     fun onHome(key: RemoteKey, down: Boolean, downTime: Long, late: Boolean = false, takes: () -> Boolean): Press =
         follow(key, down, downTime) { late || !takes() }
+
+    /** Leaves the rest of a press just taken to the app in front, because its job could not be done. */
+    fun giveBack(key: RemoteKey) {
+        held.remove(key)
+    }
 
     private inline fun follow(key: RemoteKey, down: Boolean, downTime: Long, passes: () -> Boolean): Press {
         if (!down) return if (held.remove(key) != null) Press.Released(key) else Press.Passed

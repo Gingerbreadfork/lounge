@@ -83,6 +83,10 @@
     <string name="power_controls_volume_up">Hangerő fel</string>
     <string name="power_controls_volume_down">Hangerő le</string>
     <string name="power_controls_mute">Némítás</string>
+    <string name="power_controls_volume_about">Az OK elnémítja, egy újabb OK visszahozza a hangot</string>
+    <string name="power_controls_volume_muted">Némítva</string>
+    <string name="power_controls_at_home">Otthon</string>
+    <string name="power_controls_not_connected">A Haladó beállítás nincs csatlakoztatva, ezért itt most kevesebb van. A Lounge Beállításaiban csatlakoztathatod.</string>
     <string name="power_controls_play_pause">Lejátszás vagy szünet</string>
     <string name="power_controls_footnote_ready">A Lounge a HDMI-kábelen keresztül kéri a tévét; hogy mit tesz, azt a tévé dönti el.</string>
     <string name="power_controls_footnote_not_ready">A hangerő ugyanúgy jut el a tévéhez vagy a hangprojektorhoz, mint a távirányító saját gombjaival.</string>

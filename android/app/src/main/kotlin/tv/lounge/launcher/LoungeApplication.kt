@@ -56,7 +56,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     @Volatile private var theme: Prefs.Theme? = null
     /** The sounds as last saved, which a pop-up's chime obeys, or null until the preferences have been read. */
     @Volatile private var sounds: tv.lounge.design.SoundChoice? = null
-    private val tier: DeviceTier by lazy { DeviceTierDetector.detect(this) }
+    val tier: DeviceTier by lazy { DeviceTierDetector.detect(this) }
     /** The visuals as the preferences last chose them, null until they are read. What the pictures do follows them. */
     @Volatile private var visuals: LoungeVisuals? = null
     private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
@@ -100,14 +100,18 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     /** The preferences as they were at process start, once read; the first frame is drawn in that theme. */
     @Volatile var startPrefs: Prefs.UiPrefs? = null
         private set
+    /** The preferences as they are now, or null until they have been read. */
+    @Volatile var nowPrefs: Prefs.UiPrefs? = null
+        private set
     private val spoken = tv.lounge.design.SpokenResources(this)
     /**
      * Whether someone is at the TV: awake, off the screensaver, and seen since the start by the
      * screen coming on, the screensaver ending, a key, something playing or the system saying so.
      */
     private val watching = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private val saver = kotlinx.coroutines.flow.MutableStateFlow(false)
     /** Whether the screensaver is known to be showing, from its broadcasts since the start. */
-    @Volatile private var screensaverShown = false
+    val screensaver: kotlinx.coroutines.flow.StateFlow<Boolean> = saver
 
     /** In the chosen language, so text read through the application follows the choice too. */
     override fun getResources(): android.content.res.Resources = spoken.over(super.getResources())
@@ -241,14 +245,14 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val receiver = object : android.content.BroadcastReceiver() {
                 override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
                     when (intent.action) {
-                        android.content.Intent.ACTION_DREAMING_STARTED -> screensaverShown = true
-                        android.content.Intent.ACTION_DREAMING_STOPPED, android.content.Intent.ACTION_SCREEN_OFF -> screensaverShown = false
+                        android.content.Intent.ACTION_DREAMING_STARTED -> saver.value = true
+                        android.content.Intent.ACTION_DREAMING_STOPPED, android.content.Intent.ACTION_SCREEN_OFF -> saver.value = false
                         // An update may have run while the TV slept, so what Lounge holds is checked once it has woken.
                         android.content.Intent.ACTION_SCREEN_ON -> appScope.launch { holds.checkWhenSettled() }
                     }
                     val awake = intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive
-                    watching.value = awake && !screensaverShown
-                    reports.trySend(awake to screensaverShown)
+                    watching.value = awake && !saver.value
+                    reports.trySend(awake to saver.value)
                 }
             }
             androidx.core.content.ContextCompat.registerReceiver(this@LoungeApplication, receiver, changes, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -260,7 +264,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             val kids = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { opened.kidsStatus() }
             if (!kids.on || kids.dailyMinutes == null) return@launch
             kotlinx.coroutines.withTimeoutOrNull(2 * 60_000L) { power.status.first { it is tv.lounge.power.PowerStatus.Ready } } ?: return@launch
-            if (!screensaverShown && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kids.kidsAwake(power) } == true) someoneAtTheTv()
+            if (!saver.value && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { tv.lounge.feature.home.kids.kidsAwake(power) } == true) someoneAtTheTv()
         }
         // What is playing is followed whichever app is in front, since a film plays in its own app.
         appScope.launch {
@@ -278,7 +282,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                         media.sessions(withArt = false).settle(500).collect { sessions ->
                             opened.tellSessions(sessions)
                             // Something playing is a sign of someone watching, unless it plays under the screensaver.
-                            if (!screensaverShown && sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }) someoneAtTheTv()
+                            if (!saver.value && sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }) someoneAtTheTv()
                         }
                     }
                     allowed = now
@@ -289,6 +293,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // Text and pop-ups drawn outside the screen follow a change of language or theme as well.
         appScope.launch {
             prefs.all.collect {
+                nowPrefs = it
                 tv.lounge.design.Language.choose(it.language)
                 theme = it.theme
                 sounds = it.soundChoice()

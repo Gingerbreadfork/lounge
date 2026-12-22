@@ -54,6 +54,7 @@
     <string name="remote_buttons_name_app">Button ng app %1$d</string>
     <string name="remote_buttons_name_number">Button %1$d</string>
     <string name="remote_buttons_job_ask_about">Inilalabas ang Lounge sa harap at pinapakinggan ang iyong tanong</string>
+    <string name="remote_buttons_job_controls_about">Volume, sleep timer at ang iyong bahay sa tabi ng pine-play. Pindutin ulit para isara.</string>
     <string name="remote_buttons_job_tell">Sabihan ang iyong bahay</string>
     <string name="remote_buttons_job_tell_about">Sinasabihan ang iyong bahay na pinindot ang button, para magpalit ng ilaw o magpatakbo ng eksena doon</string>
     <string name="remote_buttons_access_hint_again">Nasa dulo ng listahan ang Mga button ng remote ng Lounge. I-off ito at i-on ulit, pagkatapos ay pindutin ang Bumalik.</string>

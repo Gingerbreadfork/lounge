@@ -122,6 +122,9 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun refreshPlugin(id: String) = core.refreshPlugin(id)
 
+    /** Has what plugins say of the things at home read again where it is old, for the TV controls over another app. */
+    fun refreshSwitches() = core.refreshSwitches()
+
     fun newPluginCode(id: String) = core.newPluginCode(id)
 
     /** Keeps a sign-in the plugin waits on watched; call it every few seconds while its page shows. */

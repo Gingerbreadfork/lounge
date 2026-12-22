@@ -76,6 +76,10 @@
     <string name="power_controls_volume_up">Lakasan ang volume</string>
     <string name="power_controls_volume_down">Hinaan ang volume</string>
     <string name="power_controls_mute">I-mute</string>
+    <string name="power_controls_volume_about">Imu-mute ito ng OK, at ibabalik ng isa pang OK ang tunog</string>
+    <string name="power_controls_volume_muted">Naka-mute</string>
+    <string name="power_controls_at_home">Sa bahay</string>
+    <string name="power_controls_not_connected">Hindi nakakonekta ang Advanced na setup, kaya mas kaunti ang narito. Ikonekta ito sa Mga Setting ng Lounge.</string>
     <string name="power_controls_play_pause">I-play o i-pause</string>
     <string name="power_controls_footnote_ready">Hinihiling ng Lounge sa TV sa pamamagitan ng HDMI cable nito; ang TV ang nagpapasya kung ano ang gagawin.</string>
     <string name="power_controls_footnote_not_ready">Naaabot ng volume ang TV o soundbar gaya ng sariling mga button ng remote.</string>

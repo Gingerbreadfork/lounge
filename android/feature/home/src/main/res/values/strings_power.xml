@@ -111,6 +111,13 @@
     <string name="power_controls_volume_up">Volume up</string>
     <string name="power_controls_volume_down">Volume down</string>
     <string name="power_controls_mute">Mute</string>
+    <!-- The TV controls opened beside a film by a remote button. A row that Left and Right step, and OK mutes: what stands under its name, and its value while muted. OK is a button on the remote. -->
+    <string name="power_controls_volume_about">OK mutes, and OK again brings the sound back</string>
+    <string name="power_controls_volume_muted">Muted</string>
+    <!-- Over the lamps, plugs and scenes from the home screen that switch with one press. -->
+    <string name="power_controls_at_home">At home</string>
+    <!-- Under the heading there while Power Setup is not connected. Settings is Lounge's own. -->
+    <string name="power_controls_not_connected">Power Setup isn\'t connected, so there is less here. Connect it in Lounge\'s Settings.</string>
     <string name="power_controls_play_pause">Play or pause</string>
     <string name="power_controls_footnote_ready">Lounge asks the TV through its HDMI cable; the TV decides what it does.</string>
     <string name="power_controls_footnote_not_ready">Volume reaches the TV or soundbar the way the remote\'s own buttons do.</string>

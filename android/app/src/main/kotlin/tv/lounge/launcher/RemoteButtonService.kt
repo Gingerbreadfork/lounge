@@ -5,8 +5,10 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -23,14 +25,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import tv.lounge.design.SpokenResources
+import tv.lounge.feature.home.tv.ControlsPanel
+import tv.lounge.feature.home.tv.ControlsPanelRows
+import tv.lounge.feature.home.tv.LookOver
 import tv.lounge.feature.home.tv.canStartWith
 import tv.lounge.feature.home.tv.firstRunSinceBoot
 import tv.lounge.platform.ButtonPresses
+import tv.lounge.platform.ControlsButton
 import tv.lounge.platform.HomeButton
 import tv.lounge.platform.HomeJob
 import tv.lounge.platform.HomePresses
 import tv.lounge.platform.Holds
 import tv.lounge.platform.ListenAsk
+import tv.lounge.platform.Prefs
 import tv.lounge.platform.Press
 import tv.lounge.platform.RemoteButton
 import tv.lounge.platform.RemoteButtonKeys
@@ -38,10 +46,10 @@ import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.RemoteKey
 
 /**
- * Lets a remote button open something other than what it was made for, and the Home button open
+ * Lets a remote button do something other than what it was made for, and the Home button open
  * Lounge on a TV where it cannot be the home screen. Android hands this service each key before
- * the app in front, and only while the person allows it under Accessibility. It asks for no
- * events and reads nothing that is on the screen.
+ * the app in front, and only while the person allows it under Accessibility. It draws the TV
+ * controls over that app, asks for no events and reads nothing on the screen.
  */
 class RemoteButtonService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -66,8 +74,21 @@ class RemoteButtonService : AccessibilityService() {
     private var homeSwitch = false
     private var filtering = false
     private var watching: Job? = null
+    /** The TV controls over the app in front, for the button given to them. */
+    private val controls: ControlsPanel by lazy {
+        val app = application as LoungeApplication
+        ControlsPanel(
+            this,
+            rows = { first, leave -> app.coreOrNull?.let { core -> ControlsPanelRows(core, app.power, { app.platform.sendKey(it) }, first, leave) } },
+            look = { content -> LookOver(app.prefs, app.nowPrefs ?: Prefs.UiPrefs(), app.tier, content) },
+        )
+    }
+    private val spoken = SpokenResources(this)
     /** Whether any key has reached the service since Android started it, which stops it opening Lounge at the start. */
     @Volatile private var keyArrived = false
+
+    /** In the chosen language, for what the service draws. */
+    override fun getResources(): Resources = spoken.over(super.getResources())
 
     override fun onServiceConnected() {
         val app = application as LoungeApplication
@@ -126,6 +147,7 @@ class RemoteButtonService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         keyArrived = true
+        controls.stir()
         val late = SystemClock.uptimeMillis() - event.eventTime > ButtonPresses.IN_TIME_MS
         if (event.keyCode == KeyEvent.KEYCODE_HOME) return onHome(event, late)
         val listener = RemoteButtonKeys.listener.value
@@ -138,8 +160,9 @@ class RemoteButtonService : AccessibilityService() {
             // A job is done as the button goes down. A screen that asks is told as it comes up, so
             // what that screen then draws does not hold up the answer to the release.
             is Press.Pressed -> {
-                if (listener == null) jobOf(press.key)?.let(::open)
-                true
+                val opened = listener != null || jobOf(press.key)?.let(::open) != false
+                if (!opened) presses.giveBack(press.key)
+                opened
             }
             is Press.Released -> {
                 listener?.invoke(press.key)
@@ -155,6 +178,7 @@ class RemoteButtonService : AccessibilityService() {
      * read, so nothing is looked up while the key waits.
      */
     private fun onHome(event: KeyEvent, late: Boolean): Boolean {
+        controls.close()
         val listening = RemoteButtonKeys.homeListener.value != null
         val press = presses.onHome(RemoteKey(event.keyCode, event.scanCode), event.action == KeyEvent.ACTION_DOWN, event.downTime, late) {
             listening || HomeButton.takes(homeSwitch, working()) { RemoteButtonKeys.loungeIsHome.value != false }
@@ -200,13 +224,50 @@ class RemoteButtonService : AccessibilityService() {
     private fun jobOf(key: RemoteKey): RemoteButton? {
         val button = RemoteButtons.find(buttons, key) ?: return null
         if (button.action == RemoteButtons.HOME || button.action == RemoteButtons.ASK) return button
+        if (button.action == RemoteButtons.CONTROLS) return button.takeIf { controls.isOpen || controlsNow() != ControlsButton.OwnJob }
         // With no address to tell, the button is left to its own job.
         if (button.action == RemoteButtons.TELL) return button.takeIf { (application as LoungeApplication).coreOrNull?.tellsHome() == true }
         val snapshot = (application as LoungeApplication).coreOrNull?.snapshots?.value ?: return null
         return button.takeIf { snapshot.revision > 0uL && canStartWith(snapshot, it.action) }
     }
 
-    private fun open(button: RemoteButton) {
+    /** What the button given to the TV controls does as things stand. */
+    private fun controlsNow(): ControlsButton {
+        val app = application as LoungeApplication
+        val snapshot = app.coreOrNull?.snapshots?.value
+        return ControlsButton.now(
+            ready = snapshot != null && snapshot.revision > 0uL,
+            kids = snapshot?.kids == true,
+            watched = !app.screensaver.value && getSystemService(PowerManager::class.java)?.isInteractive != false,
+            hasSheet = app.power.hasTvControls,
+            shown = app.nowPrefs?.showTvControls != false,
+            inFront = MainActivity.homeInFront,
+        )
+    }
+
+    /** Opens the TV controls, or closes them when they are up. False when they could not be opened. */
+    private fun toggleControls(): Boolean {
+        if (controls.isOpen) {
+            controls.close()
+            return true
+        }
+        return when (controlsNow()) {
+            ControlsButton.OwnJob -> false
+            ControlsButton.HomeSheet -> true.also { (application as LoungeApplication).platform.toggleTvControls() }
+            ControlsButton.Panel -> controls.open()
+        }
+    }
+
+    /** Does the job of [button]. False when it could not, and the button is to do what it was made for. */
+    private fun open(button: RemoteButton): Boolean {
+        if (button.action == RemoteButtons.CONTROLS) return toggleControls()
+        // Telling the home changes nothing on the screen. Anything else opens over the panel.
+        if (button.action != RemoteButtons.TELL) controls.close()
+        start(button)
+        return true
+    }
+
+    private fun start(button: RemoteButton) {
         if (button.action == RemoteButtons.HOME) {
             openHome()
             return
@@ -234,6 +295,7 @@ class RemoteButtonService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         watching?.cancel()
+        controls.closeNow()
         homePresses.stop()
         RemoteButtonKeys.serviceOn(null)
         // Turned off by the person, here or in Lounge, the service has already left Android's
@@ -250,6 +312,7 @@ class RemoteButtonService : AccessibilityService() {
     override fun onDestroy() {
         RemoteButtonKeys.serviceOn(null)
         homePresses.stop()
+        controls.closeNow()
         scope.cancel()
         super.onDestroy()
     }

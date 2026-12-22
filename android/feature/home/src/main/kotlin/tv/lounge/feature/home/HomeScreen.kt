@@ -535,6 +535,12 @@ fun HomeScreen(
                 is UiCommand.Toast -> say(cmd.message)
                 UiCommand.InstallUpdate -> Unit
                 UiCommand.OpenTvControls -> openOverlay(Overlay.TvControls)
+                UiCommand.ToggleTvControls -> if (state.overlay == Overlay.TvControls) {
+                    closeOverlay()
+                } else if (!state.inSetup) {
+                    uiSounds?.open()
+                    openOverlay(Overlay.TvControls)
+                }
                 // From the phone: only while Lounge is in front with nothing open, or the screen would wait behind another app.
                 UiCommand.OpenAllApps -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.AllApps) }
                 UiCommand.OpenPlugins -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.Plugins) }

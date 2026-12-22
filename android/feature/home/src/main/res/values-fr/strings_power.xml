@@ -77,6 +77,10 @@
     <string name="power_controls_volume_up">Augmenter le volume</string>
     <string name="power_controls_volume_down">Baisser le volume</string>
     <string name="power_controls_mute">Couper le son</string>
+    <string name="power_controls_volume_about">OK coupe le son, et OK de nouveau le rétablit</string>
+    <string name="power_controls_volume_muted">Son coupé</string>
+    <string name="power_controls_at_home">À la maison</string>
+    <string name="power_controls_not_connected">La Configuration avancée n’est pas connectée, il y a donc moins de choses ici. Connectez-la dans les Paramètres de Lounge.</string>
     <string name="power_controls_play_pause">Lecture ou pause</string>
     <string name="power_controls_footnote_ready">Lounge transmet la demande à la TV par son câble HDMI ; c’est la TV qui décide de ce qu’elle fait.</string>
     <string name="power_controls_footnote_not_ready">Le volume arrive à la TV ou à la barre de son comme avec les touches de la télécommande.</string>

@@ -53,6 +53,7 @@
     <string name="remote_buttons_name_app">Tombol aplikasi %1$d</string>
     <string name="remote_buttons_name_number">Tombol %1$d</string>
     <string name="remote_buttons_job_ask_about">Membawa Lounge ke depan dan mendengarkan pertanyaan Anda</string>
+    <string name="remote_buttons_job_controls_about">Volume, timer tidur, dan rumah Anda di samping yang sedang diputar. Tekan lagi untuk menutup.</string>
     <string name="remote_buttons_job_tell">Beri tahu rumah</string>
     <string name="remote_buttons_job_tell_about">Rumah Anda diberi tahu bahwa tombol ditekan, untuk menyalakan lampu atau menjalankan adegan di sana</string>
     <string name="remote_buttons_access_hint_again">Tombol remote Lounge ada di akhir daftar. Nonaktifkan lalu aktifkan lagi, kemudian tekan Kembali.</string>

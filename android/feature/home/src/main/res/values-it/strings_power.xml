@@ -77,6 +77,10 @@
     <string name="power_controls_volume_up">Alza il volume</string>
     <string name="power_controls_volume_down">Abbassa il volume</string>
     <string name="power_controls_mute">Muto</string>
+    <string name="power_controls_volume_about">OK toglie l\'audio, e di nuovo OK lo riporta</string>
+    <string name="power_controls_volume_muted">Senza audio</string>
+    <string name="power_controls_at_home">A casa</string>
+    <string name="power_controls_not_connected">Configurazione avanzata non è connessa, quindi qui c\'è meno. Connettila nelle Impostazioni di Lounge.</string>
     <string name="power_controls_play_pause">Riproduci o pausa</string>
     <string name="power_controls_footnote_ready">Lounge lo chiede alla TV tramite il cavo HDMI; è la TV a decidere cosa fare.</string>
     <string name="power_controls_footnote_not_ready">Il volume arriva alla TV o alla soundbar come con i tasti del telecomando.</string>

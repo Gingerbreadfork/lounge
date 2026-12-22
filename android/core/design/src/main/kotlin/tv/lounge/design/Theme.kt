@@ -130,6 +130,8 @@ fun LoungeTheme(
     visuals: LoungeVisuals = LoungeVisuals.TierA,
     /** How much larger than designed the words are drawn, as Settings has it. */
     textScale: Float = 1f,
+    /** Whether the theme's `velvet` lies behind [content]. A panel drawn over another app goes without it. */
+    filled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = variant.colors()
@@ -158,7 +160,7 @@ fun LoungeTheme(
     ) {
         // The velvet fill stays even under the light field: the field is a scaled offscreen layer,
         // and without an opaque fill beneath it the GPU leaves last frame's pixels where nothing drew.
-        Box(Modifier.fillMaxSize().background(colors.velvet)) { content() }
+        Box(if (filled) Modifier.fillMaxSize().background(colors.velvet) else Modifier.fillMaxSize()) { content() }
     }
 }
 

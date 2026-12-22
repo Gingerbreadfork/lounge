@@ -25,6 +25,8 @@ data class HomeAlert(val title: String, val message: String?, val image: String?
 /** Commands the core asks the shell to show in its own UI rather than hand to Android. */
 sealed interface UiCommand {
     data object OpenTvControls : UiCommand
+    /** The remote button given to the TV controls, pressed with Lounge in front: open their sheet, or close it when it is open. */
+    data object ToggleTvControls : UiCommand
     data class Toast(val message: String) : UiCommand
     /** Ask for an optional access: tv_listings, notifications, usage. */
     data class RequestPermission(val name: String) : UiCommand
@@ -266,6 +268,11 @@ class AndroidPlatform(private val context: Context) : Platform {
     override fun tvControls(): TvControls = listTvControls()
 
     override fun runTvControl(id: String) = pressTvControl(id)
+
+    /** Opens the home's TV controls sheet, or closes it when it is open. */
+    fun toggleTvControls() {
+        _commands.tryEmit(UiCommand.ToggleTvControls)
+    }
 
     /**
      * A key from the phone. Home, volume and media keys always arrive; the d-pad, Back and Menu

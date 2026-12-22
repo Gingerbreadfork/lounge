@@ -4,6 +4,7 @@ use lounge_plugin_api::{version_older, Deed, Told, Ask, ChatRequest, Item as Api
 use lounge_plugins::http::{host_permitted, reach, Fetcher};
 use parking_lot::Mutex;
 use std::path::Path;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -133,6 +134,22 @@ fn a_plugin_that_refreshes_by_the_second_waits_a_minute_after_a_failure() {
     // The schedule sleeps exactly until then.
     assert_eq!(due_in_ms(Some(10 * second), None, 30 * second, 25 * second), 15 * second);
     assert_eq!(due_in_ms(None, None, 30 * second, 0), 0);
+}
+
+#[test]
+fn only_what_switches_things_at_home_is_refreshed_over_another_app() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    // The start looks for what is due as well, so it is let finish first.
+    crate::engine::wait_for_graph(inner);
+    inner.screen_on.store(false, Ordering::Relaxed);
+    let entry = |id: &str, enabled: bool, refresh_seconds: u32| PluginEntry { id: id.into(), manifest: Manifest { refresh_seconds, ..Manifest::default() }, enabled };
+    inner.state.lock().plugins = vec![entry("lamps", true, 30), entry("films", true, 0), entry("off", false, 30)];
+    assert_eq!(schedule::switches_due(inner), ["lamps"]);
+    // One already on its way is not asked for twice.
+    let _running = refresh::Running::begin(&inner.plugins, "lamps", false).unwrap();
+    assert!(schedule::switches_due(inner).is_empty());
 }
 
 #[test]

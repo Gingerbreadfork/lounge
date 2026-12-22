@@ -142,6 +142,19 @@ class HomeFocusTest {
     }
 
     @Test
+    fun theTvControlsButtonOpensTheSheetAndClosesItAgain() {
+        val home = HomeRig(rule, homeOf(stage, row))
+        home.press(Key.DirectionDown)
+        home.press(Key.DirectionRight)
+        home.platform.toggleTvControls()
+        home.settle()
+        assertTrue("${home.focused()}", home.focused().orEmpty().startsWith("Set up TV power"))
+        home.platform.toggleTvControls()
+        home.settle()
+        assertEquals("a2", home.tile())
+    }
+
+    @Test
     fun aPressHeldLongInKidsModeIsStillAPress() {
         val app = testTile("app:a", "Cartoons")
         val home = HomeRig(rule, homeOf(emptyList(), testRow("apps", app, kind = TileKind.APP_BANNER), kids = true), Prefs.UiPrefs(onboardingDone = true, loaded = true, showStage = false))

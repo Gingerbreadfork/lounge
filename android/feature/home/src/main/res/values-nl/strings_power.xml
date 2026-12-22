@@ -76,6 +76,10 @@
     <string name="power_controls_volume_up">Volume omhoog</string>
     <string name="power_controls_volume_down">Volume omlaag</string>
     <string name="power_controls_mute">Dempen</string>
+    <string name="power_controls_volume_about">OK dempt, en nog eens OK brengt het geluid terug</string>
+    <string name="power_controls_volume_muted">Gedempt</string>
+    <string name="power_controls_at_home">Thuis</string>
+    <string name="power_controls_not_connected">Geavanceerde configuratie is niet verbonden, dus hier staat minder. Verbind die in de Instellingen van Lounge.</string>
     <string name="power_controls_play_pause">Afspelen of pauzeren</string>
     <string name="power_controls_footnote_ready">Lounge vraagt het de tv via de HDMI-kabel; de tv bepaalt wat die ermee doet.</string>
     <string name="power_controls_footnote_not_ready">Het volume bereikt de tv of soundbar op dezelfde manier als de knoppen van de afstandsbediening zelf.</string>

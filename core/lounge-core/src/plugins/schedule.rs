@@ -100,6 +100,11 @@ fn due(inner: &Inner) -> Vec<String> {
     if !inner.screen_on.load(Ordering::Relaxed) {
         return Vec::new();
     }
+    due_among(inner, |_| true)
+}
+
+/// The enabled plugins that `counts` picks, whose refresh is due and neither waiting nor running.
+fn due_among(inner: &Inner, counts: impl Fn(&PluginEntry) -> bool) -> Vec<String> {
     let refreshing = inner.plugins.refreshing();
     let state = inner.state.lock();
     let rows = state.store.plugins().unwrap_or_default();
@@ -108,7 +113,7 @@ fn due(inner: &Inner) -> Vec<String> {
     state
         .plugins
         .iter()
-        .filter(|p| p.enabled && !refreshing.contains(&p.id))
+        .filter(|p| p.enabled && counts(p) && !refreshing.contains(&p.id))
         .filter(|p| {
             let row = rows.iter().find(|r| r.id == p.id);
             let last = row.and_then(|r| r.last_refresh_ms).max(unrecorded.get(&p.id).copied());
@@ -122,6 +127,19 @@ fn due(inner: &Inner) -> Vec<String> {
 /// check a minute on.
 pub(crate) fn refresh_what_is_due(inner: &Inner) {
     for id in due(inner) {
+        inner.plugins.refresh_soon(&id);
+    }
+}
+
+/// The plugins that keep things at home up to date by the second and are due, whatever is on the screen.
+pub(super) fn switches_due(inner: &Inner) -> Vec<String> {
+    due_among(inner, |p| p.manifest.refresh_seconds > 0)
+}
+
+/// Queue a refresh for each plugin whose switches may be out of date in the TV controls that
+/// have just opened over another app.
+pub(crate) fn refresh_switches(inner: &Inner) {
+    for id in switches_due(inner) {
         inner.plugins.refresh_soon(&id);
     }
 }
