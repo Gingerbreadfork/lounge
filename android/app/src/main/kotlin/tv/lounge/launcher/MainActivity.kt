@@ -208,6 +208,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action == ACTION_LISTEN) listenIfAsked()
         val fresh = core.snapshots.value.rows.isEmpty()
         afterFirstFrames(2) {
+            homeDrawn = true
             pushPermissions()
             lifecycleScope.launch(Dispatchers.IO) { guarded("inputs") { core.ingestInputs(inputs.snapshot()) } }
             if (fresh) {
@@ -549,6 +550,8 @@ class MainActivity : ComponentActivity() {
 
     /** Whether the window is on the screen. The core's threads read it. */
     @Volatile private var started = false
+    /** Whether the home itself has been on screen, not only the wait for the core or the recovery screen. */
+    private var homeDrawn = false
 
     private fun collectTvNow() {
         if (!tvProvider.hasPermission()) return
@@ -619,6 +622,7 @@ class MainActivity : ComponentActivity() {
         started = true
         updates.noteOnScreen(true)
         (application as LoungeApplication).pictureRelease.home(true)
+        (application as LoungeApplication).homeLeft.back()
     }
 
     override fun onStop() {
@@ -628,6 +632,7 @@ class MainActivity : ComponentActivity() {
         if (!isCurrent()) return
         updates.noteOnScreen(false)
         (application as LoungeApplication).pictureRelease.home(false)
+        if (homeDrawn) (application as LoungeApplication).homeLeft.left()
         if (!::core.isInitialized) return
         core.setScreenState(false)
         updates.noteForeground(false)

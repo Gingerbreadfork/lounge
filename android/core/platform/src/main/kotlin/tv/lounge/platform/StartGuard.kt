@@ -5,13 +5,18 @@ import android.app.ApplicationExitInfo
 import android.content.Context
 import androidx.annotation.RequiresApi
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Counts the starts in a row that ended in a crash before Lounge had settled, so a build that
  * closes by itself at every start is not started again without end. The count is kept in [file]
  * and holds for [build] alone, and a start the TV itself was restarted after is not counted.
  * Where Android cannot say how a process ended, [crashedSince] is null and an early end counts
- * only when the next start follows it soon, as it does when Android restarts a crashed home screen.
+ * only when the next start follows it soon and the home was not [left] when it came.
  */
 class StartGuard(
     private val file: File,
@@ -21,14 +26,18 @@ class StartGuard(
     private val now: () -> Long = System::currentTimeMillis,
     private val crashedSince: ((startedAtMs: Long) -> Boolean)? = null,
 ) {
-    private class Unsettled(val boot: Long, val starts: Int, val startedAtMs: Long)
+    private class Unsettled(val boot: Long, val starts: Int, val startedAtMs: Long, val left: Boolean)
+
+    /** Set once an error nobody caught is ending the process. */
+    private var crashing = false
 
     /** Counts this start and returns true, or returns false when the last [limit] starts all ended early. */
     fun begin(): Boolean {
         val at = now()
         val last = unsettled()
         val early = when {
-            last == null -> 0
+            // Android ends an app that is out of sight when it wants the memory. That is no crash.
+            last == null || last.left -> 0
             // A held build stays held until a start of it settles, whatever ended the process since.
             last.starts >= limit -> return false
             last.boot != boot -> 0
@@ -40,15 +49,40 @@ class StartGuard(
         return true
     }
 
+    /**
+     * Notes whether the home is out of sight after it was drawn, for a start that has not settled yet.
+     * Does nothing where Android says how a process ended.
+     */
+    @Synchronized
+    fun left(away: Boolean) {
+        if (crashedSince != null || crashing) return
+        val last = unsettled() ?: return
+        if (last.left == away) return
+        val start = "$build ${last.boot} ${last.starts} ${last.startedAtMs}"
+        runCatching { file.writeText(if (away) "$start 1" else start) }
+    }
+
+    /**
+     * An error is about to end the process. Android may show a dialog before it does, so nothing
+     * after this makes the start a good one. Does nothing where Android says how a process ended.
+     */
+    @Synchronized
+    fun crashed() {
+        if (crashedSince != null) return
+        left(false)
+        crashing = true
+    }
+
     /** Lounge has run long enough to count as started, so the next start counts from nothing. */
+    @Synchronized
     fun settled() {
-        file.delete()
+        if (!crashing) file.delete()
     }
 
     /** What the file says of this build's last start, or null when that start settled. */
     private fun unsettled(): Unsettled? = runCatching {
         val words = file.readText().trim().split(' ').map { it.toLong() }
-        if (words.size == 4 && words[0] == build) Unsettled(words[1], words[2].toInt(), words[3]) else null
+        if (words.size in 4..5 && words[0] == build) Unsettled(words[1], words[2].toInt(), words[3], left = words.size == 5) else null
     }.getOrNull()
 
     companion object {
@@ -64,6 +98,36 @@ class StartGuard(
         fun settled(context: Context) {
             file(context).delete()
         }
+    }
+}
+
+/**
+ * Tells [guard] when the home is left and when it is back. Leaving counts only once the process
+ * has outlived it by [settleMs], so a crash brought on by leaving is still taken for one.
+ */
+class HomeLeft(private val scope: CoroutineScope, private val guard: StartGuard, private val settleMs: Long = SETTLE_MS) {
+    private var telling: Job? = null
+
+    /** The drawn home went out of sight. Call on the main thread. */
+    fun left() = tell(true)
+
+    /** The home is on screen again. Call on the main thread. */
+    fun back() {
+        if (telling != null) tell(false)
+    }
+
+    private fun tell(away: Boolean) {
+        val before = telling
+        telling = scope.launch {
+            before?.cancelAndJoin()
+            if (away) delay(settleMs)
+            guard.left(away)
+        }
+    }
+
+    private companion object {
+        /** Longer than stopping the home takes, and short enough to come before Android wants the memory for the app that opened. */
+        const val SETTLE_MS = 3_000L
     }
 }
 

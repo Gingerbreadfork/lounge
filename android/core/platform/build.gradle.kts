@@ -18,6 +18,7 @@ android {
 dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
     implementation(project(":core:bindings"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)

@@ -1,6 +1,10 @@
 package tv.lounge.platform
 
 import java.io.File
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,6 +13,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 /** A build that crashes at every start is held back after three, and only that build. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class StartGuardTest {
     @get:Rule val folder = TemporaryFolder()
 
@@ -29,6 +34,15 @@ class StartGuardTest {
     }
 
     private fun settle() = StartGuard(file, 1, 7).settled()
+
+    /** A new process soon after the last, on an Android that cannot say how that one ended, or null when it is held back. */
+    private fun process(crashedSince: ((Long) -> Boolean)? = null): StartGuard? {
+        clock += 1_000
+        return StartGuard(file, 1, 7, now = { clock }, crashedSince = crashedSince).takeIf { it.begin() }
+    }
+
+    /** What the home on screen tells [guard], on this test's own clock. */
+    private fun TestScope.home(guard: StartGuard) = HomeLeft(this, guard, settleMs = 1_000)
 
     @Test
     fun theFourthStartAfterThreeThatCrashedIsHeldBack() {
@@ -142,5 +156,94 @@ class StartGuardTest {
         val guard = StartGuard(File(folder.root, "missing/start-guard"), 1, 7)
         repeat(5) { assertTrue(guard.begin()) }
         guard.settled()
+    }
+
+    @Test
+    fun whereAndroidCannotSayAStartWhoseHomeWasLeftIsAGoodOne() = runTest {
+        repeat(6) {
+            home(process()!!).left()
+            advanceTimeBy(1_001)
+        }
+    }
+
+    @Test
+    fun aCrashBroughtOnByLeavingTheHomeCounts() = runTest {
+        repeat(3) {
+            home(process()!!).left()
+            advanceTimeBy(500)
+            // The process is gone here, and its wait with it.
+            coroutineContext[kotlinx.coroutines.Job]!!.children.forEach { it.cancel() }
+        }
+        assertEquals(null, process())
+    }
+
+    @Test
+    fun aCrashAfterComingBackToTheHomeCounts() = runTest {
+        repeat(3) {
+            val home = home(process()!!)
+            home.left()
+            advanceTimeBy(1_001)
+            home.back()
+            advanceTimeBy(1)
+        }
+        assertEquals(null, process())
+    }
+
+    @Test
+    fun comingBackBeforeLeavingCountedLeavesTheStartUnsettled() = runTest {
+        repeat(3) {
+            val home = home(process()!!)
+            home.left()
+            advanceTimeBy(500)
+            home.back()
+            advanceTimeBy(5_000)
+        }
+        assertEquals(null, process())
+    }
+
+    @Test
+    fun anErrorNobodyCaughtCountsWhereverTheHomeIs() = runTest {
+        repeat(3) {
+            val guard = process()!!
+            val home = home(guard)
+            home.left()
+            advanceTimeBy(1_001)
+            guard.crashed()
+            // Android shows its dialog, and Lounge is behind it for as long as nobody answers.
+            home.left()
+            advanceTimeBy(5_000)
+            guard.settled()
+        }
+        assertEquals(null, process())
+    }
+
+    @Test
+    fun aStartAllowedAfterTwoCrashesCountsFromNothingOnceTheHomeWasLeft() {
+        repeat(2) { process() }
+        process()!!.left(true)
+        repeat(3) { assertTrue(process() != null) }
+        assertEquals(null, process())
+    }
+
+    @Test
+    fun leavingAfterTheStartSettledWritesNothing() {
+        val guard = process()!!
+        guard.settled()
+        guard.left(true)
+        guard.left(false)
+        assertFalse(file.exists())
+    }
+
+    @Test
+    fun whereAndroidSaysHowAProcessEndedLeavingChangesNothing() {
+        repeat(3) {
+            val guard = process(crashedSince = { true })!!
+            val before = file.readText()
+            guard.left(true)
+            assertEquals(before, file.readText())
+            guard.crashed()
+            assertEquals(before, file.readText())
+        }
+        assertEquals(null, process(crashedSince = { true }))
     }
 }

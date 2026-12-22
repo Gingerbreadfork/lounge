@@ -71,9 +71,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             build = installed?.lastUpdateTime ?: 0L,
             boot = android.provider.Settings.Global.getLong(contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0L),
             // Android says how a process ended from version 11.
-            crashedSince = if (android.os.Build.VERSION.SDK_INT < 30) null else { since -> tv.lounge.platform.LastExit.crashedSince(this, since) },
+            crashedSince = if (saysHowEnded) { since -> tv.lounge.platform.LastExit.crashedSince(this, since) } else null,
         )
     }
+    private val saysHowEnded = android.os.Build.VERSION.SDK_INT >= 30
+    /** Told when the home is left and is back, for the guard to tell a crash from Android wanting the memory. */
+    val homeLeft by lazy { tv.lounge.platform.HomeLeft(appScope, startGuard) }
     /** The core once it has opened, at the start or on a later try. */
     private val opening = kotlinx.coroutines.CompletableDeferred<CoreClient>()
     /** Whether the core was left closed at this start, because the starts before it all ended early. */
@@ -113,6 +116,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         startedAt = android.os.SystemClock.uptimeMillis()
         // Counted first, so a start that ends anywhere after this line is one the guard knows of.
         val mayOpen = startGuard.begin()
+        if (!saysHowEnded) noteCrashes()
         super.onCreate()
         platform = AndroidPlatform(this)
         platform.showAlert = { alert -> alerts.show(alert) }
@@ -357,6 +361,15 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     private fun opened(): CoreClient = CoreClient(Core.open(coreConfig(), platform)).also {
         it.setClock24h(android.text.format.DateFormat.is24HourFormat(this))
         nextUtcOffset().let { (atMs, minutes) -> it.setNextUtcOffset(atMs, minutes) }
+    }
+
+    /** Has an error nobody caught told to the guard before Android ends the process for it. */
+    private fun noteCrashes() {
+        val android = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { startGuard.crashed() }
+            android?.uncaughtException(thread, error)
+        }
     }
 
     /** Counts this start as a good one once it has lasted long enough. */
