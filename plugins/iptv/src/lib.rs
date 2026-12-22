@@ -23,6 +23,8 @@ const GUIDE_FETCH_MS: u32 = 60_000;
 const MAX_FIELD_BYTES: usize = 1024;
 /// Longest description shown under a programme, in characters.
 const DESCRIPTION_CHARS: usize = 140;
+/// With fewer programmes than this for each channel, much of the guide on screen is empty.
+const FEW_PROGRAMMES: usize = 3;
 
 impl sdk::Plugin for Iptv {
     sdk::locales!();
@@ -78,12 +80,17 @@ impl sdk::Plugin for Iptv {
         let budget = sdk::MAX_ITEMS - items.len();
         let epg_url = host::secret("epg_url").filter(|v| !v.trim().is_empty()).or_else(|| guide_in_header(&text)).or_else(|| xtream_guide(&playlist_url));
         drop(text);
+        let mut note = None;
         match epg_url {
-            Some(_) if budget == 0 => sdk::warn!("the channels fill all {} places the TV keeps, so the guide is left out", sdk::MAX_ITEMS),
+            Some(_) if budget == 0 => {
+                sdk::warn!("the channels fill all {} places the TV keeps, so the guide is left out", sdk::MAX_ITEMS);
+                note = Some(t!("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."));
+            }
             Some(epg_url) => match guide(&epg_url, &channels, ctx, budget) {
-                Ok(schedule) => {
+                Ok((schedule, cut_short)) => {
                     sdk::guide_shown(ctx);
                     items.extend(schedule);
+                    note = cut_short.then(|| t!("So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."));
                 }
                 Err(e) if sdk::last_guide_still_showing(ctx) => {
                     sdk::warn!("guide unavailable: {e}");
@@ -93,6 +100,7 @@ impl sdk::Plugin for Iptv {
             },
             None => {}
         }
+        sdk::note(note.as_deref());
         Ok(items)
     }
 }
@@ -136,8 +144,9 @@ fn server_of(url: &str) -> String {
     sdk::address(url).split(['/', '?']).next().unwrap_or_default().to_string()
 }
 
-/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
-fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<Vec<Item>, String> {
+/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items. Also
+/// says whether that leaves much of the guide empty.
+fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<(Vec<Item>, bool), String> {
     let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
         // The rest of the address can hold the account, as the playlist's does.
         let at = sdk::address(url);
@@ -163,8 +172,10 @@ fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -
     }
     let (seen, aliases) = (guide.seen, guide.aliases.len());
     let schedule = guide.into_items();
+    let shown: HashSet<&str> = schedule.iter().filter_map(|it| it.channel_id.as_deref()).collect();
+    let cut_short = schedule.len() >= budget && schedule.len() < FEW_PROGRAMMES * shown.len();
     sdk::info!("{} of {seen} guide programmes fit, for {} channels ({aliases} guide channels matched by name)", schedule.len(), channels.len());
-    Ok(schedule)
+    Ok((schedule, cut_short))
 }
 
 /// Reads a plain or gzipped XMLTV document into `guide`, unpacking at most `cap` bytes.

@@ -52,6 +52,14 @@ msgid "The playlist has no channels. Check the playlist address in the plugin's 
 msgstr "Oynatma listesinde kanal yok. Eklenti ayarlarındaki oynatma listesi adresini kontrol edin."
 
 #: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Bu kadar çok kanal varken rehbere yer kalmıyor. Eklenti ayarlarında daha az kanallı bir grup seçin."
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Bu kadar çok kanal varken rehberin yalnızca bir bölümüne yer kalıyor. Eklenti ayarlarında daha az kanallı bir grup seçin."
+
+#: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Oynatma listesi, bir eklentinin okuyabileceği 8 MB sınırından büyük. Sağlayıcınızdan daha küçük bir liste isteyin, örneğin yalnızca canlı kanallar."
 

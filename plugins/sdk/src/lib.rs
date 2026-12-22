@@ -1135,7 +1135,8 @@ pub fn fair_share(counts: &[usize], budget: usize) -> usize {
 
 /// Keeps at most `budget` schedule items, shared evenly between channels. Each channel keeps
 /// its earliest programmes, and what one channel cannot use goes to the others, earliest first.
-/// Repeated ids are dropped.
+/// With fewer places than channels, those that come first in `items` get one each. Repeated ids
+/// are dropped.
 pub fn fit_schedule(items: Vec<Item>, budget: usize) -> Vec<Item> {
     let mut order: Vec<String> = Vec::new();
     let mut groups: HashMap<String, Vec<Item>> = HashMap::new();
@@ -1161,7 +1162,10 @@ pub fn fit_schedule(items: Vec<Item>, budget: usize) -> Vec<Item> {
     let share = fair_share(&counts, budget);
     let used: usize = counts.iter().map(|&c| c.min(share)).sum();
     let mut extra: Vec<(i64, usize)> = order.iter().enumerate().filter_map(|(n, c)| groups[c].get(share).map(|i| (start(i), n))).collect();
-    extra.sort_unstable();
+    // With fewer places than channels, the channels listed first get the one programme each.
+    if share > 0 {
+        extra.sort_unstable();
+    }
     extra.truncate(budget - used);
     let extra: HashSet<usize> = extra.into_iter().map(|(_, n)| n).collect();
     let mut out = Vec::with_capacity(budget.min(seen.len()));

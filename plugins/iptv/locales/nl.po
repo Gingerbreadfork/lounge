@@ -52,6 +52,14 @@ msgid "The playlist has no channels. Check the playlist address in the plugin's 
 msgstr "De playlist heeft geen zenders. Controleer het adres van de playlist in de instellingen van de plug-in."
 
 #: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Met zo veel zenders blijft er geen ruimte over voor de gids. Kies een groep met minder zenders in de instellingen van de plug-in."
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Met zo veel zenders is er maar ruimte voor een deel van de gids. Kies een groep met minder zenders in de instellingen van de plug-in."
+
+#: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "De playlist is groter dan de 8 MB die een plug-in mag lezen. Vraag je aanbieder om een kleinere, bijvoorbeeld met alleen livezenders."
 

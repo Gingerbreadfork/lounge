@@ -370,6 +370,44 @@ fn the_budget_is_spread_over_every_channel_by_start_time() {
     assert_eq!(uneven.into_items().len(), 1000);
 }
 
+/// A refresh with `channels` channels and a guide that has four hours of `known` of them. Gives
+/// the ids of the channels with something on, and what the plugin's page says.
+fn refreshed(channels: usize, known: usize) -> (Vec<String>, Option<String>) {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let m3u: String = (0..channels).map(|c| format!("#EXTINF:-1 tvg-id=\"c{c}\",Channel {c}\nhttp://s/{c}\n")).collect();
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml");
+    tv.answer("http://s/list.m3u", &m3u).answer("http://s/guide.xml", &big_guide(known, 8));
+    let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert!(items.len() <= sdk::MAX_ITEMS);
+    let mut on: Vec<String> = items.into_iter().filter(|it| it.kind == ItemKind::Schedule).filter_map(|it| it.channel_id).collect();
+    on.dedup();
+    (on, tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap()))
+}
+
+#[test]
+fn channels_that_leave_no_room_for_the_guide_are_said_on_the_plugin_s_page() {
+    let (on, note) = refreshed(2_100, 100);
+    assert!(on.is_empty());
+    assert_eq!(note.as_deref(), Some("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."));
+    // With room for some of it, the channels the playlist lists first have what is on now.
+    let (on, note) = refreshed(1_500, 1_500);
+    assert_eq!((on.len(), on[0].as_str(), on[499].as_str()), (500, "c0", "c499"));
+    assert_eq!(note.as_deref(), Some("So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."));
+    assert!(refreshed(1_000, 1_000).1.is_some());
+    // A guide that fits, or that is only wanted for a few channels, is nothing to speak of.
+    for (channels, known) in [(300, 300), (500, 500), (1_500, 60), (1_990, 0)] {
+        assert_eq!(refreshed(channels, known).1, None, "{channels} channels");
+    }
+}
+
+#[test]
+fn the_note_goes_once_the_guide_fits() {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.keep(sdk::NOTE_KEY, "So many channels").set("playlist_url", "http://s/list.m3u").answer("http://s/list.m3u", "#EXTINF:-1,One\nhttp://s/1\n");
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert_eq!(tv.kept(sdk::NOTE_KEY), None);
+}
+
 #[test]
 fn gzipped_guides_are_read_as_they_unpack() {
     let channels: Vec<Channel> = (0..5).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();

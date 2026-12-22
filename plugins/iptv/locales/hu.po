@@ -52,6 +52,14 @@ msgid "The playlist has no channels. Check the playlist address in the plugin's 
 msgstr "A lejátszási listában nincsenek csatornák. Ellenőrizd a lejátszási lista címét a bővítmény beállításaiban."
 
 #: src/lib.rs
+msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Ennyi csatorna mellett nem marad hely a műsorújságnak. Válassz egy kevesebb csatornát tartalmazó csoportot a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
+msgstr "Ennyi csatorna mellett csak a műsorújság egy részének marad hely. Válassz egy kevesebb csatornát tartalmazó csoportot a bővítmény beállításaiban."
+
+#: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "A lejátszási lista nagyobb, mint a 8 MB, amennyit egy bővítmény beolvashat. Kérj kisebbet a szolgáltatódtól, például csak élő csatornákkal."
 

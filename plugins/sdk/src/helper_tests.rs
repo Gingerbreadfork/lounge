@@ -150,6 +150,13 @@ fn leftover_places_go_to_the_earliest_programmes() {
 }
 
 #[test]
+fn with_fewer_places_than_channels_the_first_channels_get_them() {
+    let items = vec![programme("a", 30), programme("a", 40), programme("b", 20), programme("c", 0)];
+    let ids: Vec<String> = fit_schedule(items, 2).into_iter().map(|i| i.id).collect();
+    assert_eq!(ids, ["a:30", "b:20"]);
+}
+
+#[test]
 fn a_long_schedule_is_trimmed_as_it_arrives() {
     let mut budget = ScheduleBudget::new(30);
     for start in 0..1000 {
