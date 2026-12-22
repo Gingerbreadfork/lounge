@@ -1082,12 +1082,7 @@ private fun HomeBody(
                             }
                             state.tileFocused(row.id, index, tile.id)
                         },
-                        // A tile scrolled out of view has to be brought back before it can take focus.
-                        enter = {
-                            val entered = runCatching { state.rowEntryRequester(row).requestFocus() }.getOrDefault(false)
-                            if (!entered) scope.launch { state.focusRow(row) }
-                            entered
-                        },
+                        enter = { state.enterRow(row, scope) },
                         onTileClick = { home.perform(it) },
                         onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, row.id, bounds, fr) },
                         modifier = keptOnceMeasured(),

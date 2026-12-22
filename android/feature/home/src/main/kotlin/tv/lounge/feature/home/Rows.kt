@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -33,7 +32,6 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
@@ -121,17 +119,17 @@ internal fun rowHeaderHeight(): Dp = Dimens.rowHeaderHeight + 40.dp * (LoungeThe
 fun ContentRow(
     row: CoreRow,
     isFocusedRow: () -> Boolean,
-    listState: LazyListState = rememberLazyListState(),
+    listState: LazyListState,
     requesterFor: (Int) -> FocusRequester,
     onTileFocused: (Tile, Int, Rect) -> Unit,
     onTileClick: (Tile) -> Unit,
     onTileLongPress: (Tile, Rect, FocusRequester) -> Unit,
+    /** Puts focus on the tile an arrow key enters the row at, and says whether that tile took it. */
+    enter: () -> Boolean,
     modifier: Modifier = Modifier,
     heldTileId: () -> String? = { null },
     heldRowId: () -> String? = { null },
     shown: () -> Boolean = { true },
-    /** Puts focus on the tile an arrow key enters the row at, and says whether that tile took it. Without it Compose picks. */
-    enter: (() -> Boolean)? = null,
     /** A word to the person beside the header, such as what holding OK does. Read while composing the header alone. */
     hint: () -> String? = { null },
 ) {
@@ -203,7 +201,7 @@ fun ContentRow(
                         }
                         false
                     }
-                    .then(if (enter != null) Modifier.enteredBy(enter) else Modifier.focusRestorer())
+                    .enteredBy(enter)
                     .focusGroup(),
             ) {
                 itemsIndexed(row.tiles, key = { _, t -> t.id }) { index, tile ->

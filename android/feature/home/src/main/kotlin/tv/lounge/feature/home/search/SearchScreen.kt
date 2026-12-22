@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,6 +81,7 @@ import tv.lounge.design.R as DesignR
 import tv.lounge.feature.home.ContentRow
 import tv.lounge.feature.home.PhoneTextInput
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.RowPlaces
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.ask.AskLine
 import tv.lounge.feature.home.isBack
@@ -121,6 +123,8 @@ fun SearchScreen(
     searchPlugins: (String) -> Flow<List<CoreRow>> = { emptyFlow() },
     /** A change in this asks the plugins again for the same query. */
     again: Int = 0,
+    /** Where each row was left, for the words it was found for. */
+    places: RowPlaces = remember { RowPlaces() },
 ) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
@@ -136,12 +140,6 @@ fun SearchScreen(
     var fieldFocused by remember { mutableStateOf(false) }
     var focusedRow by remember { mutableStateOf<String?>(null) }
     val lastResult = remember { LastResult() }
-    val requesters = remember { HashMap<String, ArrayList<FocusRequester>>() }
-    fun requester(rowId: String, index: Int): FocusRequester {
-        val list = requesters.getOrPut(rowId) { ArrayList() }
-        while (list.size <= index) list += FocusRequester()
-        return list[index]
-    }
     val leaving = !visibleState.targetState
     val interactive = rememberUpdatedState(!leaving && !covered)
     val keyboard = LocalSoftwareKeyboardController.current
@@ -201,14 +199,26 @@ fun SearchScreen(
     val shown = if (query.isBlank()) recent else results
     // What was typed can be asked of the AI once it is more than a letter.
     val asks = onAsk != null && query.trim().length >= 2
+    // A row found for other words starts over, except where its focused tile is still in it. More
+    // found for the same words leaves every row as it was.
+    val foundFor = remember { HashMap<String, String>() }
+    SideEffect {
+        val found = local.mapTo(HashSet()) { it.id }
+        foundFor.keys.retainAll(shown.mapTo(HashSet()) { it.id })
+        for (row in shown) {
+            val words = if (query.isBlank() || row.id in found) query.trim() else fromPlugins.query
+            if (foundFor.put(row.id, words) == words) continue
+            if (row.id != lastResult.rowId || row.tiles.none { it.id == lastResult.tileId }) places.startRowsOver(row.id)
+        }
+    }
     // Not while a menu or the listening panel sits over the screen, which holds focus then.
     LaunchedEffect(landOnResults, results.firstOrNull()?.id, answersQuery, covered) {
         val first = results.firstOrNull()?.takeIf { answersQuery } ?: return@LaunchedEffect
-        if (landOnResults && interactive.value && requester(first.id, 0).requestWhenReady()) landOnResults = false
+        if (landOnResults && interactive.value && places.focusRow(first, 0)) landOnResults = false
     }
 
     // A result hidden or unpinned from its menu leaves the list: focus goes to its neighbour, or
-    // the row that took its place, or the field.
+    // the row that took its place, or the field. In a row that has started over it goes to the first.
     val shownIds = remember { arrayOf(emptyList<String>()) }
     LaunchedEffect(shown) {
         val before = shownIds[0]
@@ -217,12 +227,11 @@ fun SearchScreen(
         if (!interactive.value) return@LaunchedEffect
         val row = shown.firstOrNull { it.id == lastResult.rowId }
         if (row != null && row.tiles.any { it.id == id }) return@LaunchedEffect
-        val target = when {
-            row != null && row.tiles.isNotEmpty() -> requester(row.id, lastResult.index.coerceIn(0, row.tiles.lastIndex))
-            shown.isNotEmpty() -> requester(shown[before.indexOf(lastResult.rowId).coerceIn(0, shown.lastIndex)].id, 0)
-            else -> fieldFocus
+        when {
+            row != null && row.tiles.isNotEmpty() -> places.focusRow(row)
+            shown.isNotEmpty() -> places.focusRow(shown[before.indexOf(lastResult.rowId).coerceIn(0, shown.lastIndex)])
+            else -> fieldFocus.requestWhenReady()
         }
-        target.requestWhenReady()
     }
 
     AnimatedVisibility(visibleState, enter = fadeIn(motion.timed(180)), exit = fadeOut(motion.settle())) {
@@ -246,7 +255,10 @@ fun SearchScreen(
                 exit = fadeOut(motion.settle()),
             ) {
                 Row(
-                    Modifier.padding(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.safeY).fillMaxWidth(),
+                    Modifier
+                        .padding(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.safeY)
+                        .fillMaxWidth()
+                        .onFocusChanged { if (it.hasFocus) lastResult.tileId = null },
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Top,
                 ) {
@@ -274,7 +286,7 @@ fun SearchScreen(
                                         val first = shown.firstOrNull()?.takeIf { query.isBlank() || answersQuery }
                                         // With nothing found, the way on is to ask, and while plugins still look it is their first row.
                                         if (first == null && searching) landOnResults = true
-                                        scope.launch { if (first != null) requester(first.id, 0).requestWhenReady() else if (asks && !searching) askFocus.requestWhenReady() }
+                                        scope.launch { if (first != null) places.focusRow(first, 0) else if (asks && !searching) askFocus.requestWhenReady() }
                                     }),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -284,10 +296,7 @@ fun SearchScreen(
                                         }
                                         .onFocusChanged {
                                             fieldFocused = it.isFocused
-                                            if (it.isFocused) {
-                                                lastResult.tileId = null
-                                                landOnResults = false
-                                            }
+                                            if (it.isFocused) landOnResults = false
                                         }
                                         .semantics { contentDescription = fieldName },
                                 )
@@ -342,14 +351,17 @@ fun SearchScreen(
                     ContentRow(
                         row = row,
                         isFocusedRow = { focusedRow == row.id },
-                        requesterFor = { index -> requester(row.id, index) },
+                        listState = places.rowListState(row.id),
+                        requesterFor = { index -> places.rowRequester(row.id, index) },
                         onTileFocused = { tile, index, bounds ->
                             focusedRow = row.id
                             lastResult.rowId = row.id
                             lastResult.tileId = tile.id
-                            lastResult.index = index
+                            // Focus can pass over a row for a moment as what was open over the screen closes.
+                            if (interactive.value) places.keepPlace(row.id, index, tile.id)
                             onTileFocused(tile, bounds)
                         },
+                        enter = { places.enterRow(row, scope) },
                         onTileClick = onTileClick,
                         // A plugin's result is not on the home, so there is nothing to pin or hide.
                         onTileLongPress = { tile, bounds, fr -> if (!tile.id.startsWith("search:")) onTileLongPress(tile, row.id, bounds, fr) },
@@ -387,11 +399,10 @@ private class FromPlugins(val query: String = "", val rows: List<CoreRow> = empt
 /** The titles of the rows search makes itself, in the language on screen. */
 internal data class SearchTitles(val apps: String, val continueWatching: String, val yourApps: String)
 
-/** The result that last had focus; cleared when the field takes it. */
+/** The result that last had focus; cleared when the field or a button beside it takes it. */
 private class LastResult {
     var rowId: String? = null
     var tileId: String? = null
-    var index = 0
 }
 
 /**

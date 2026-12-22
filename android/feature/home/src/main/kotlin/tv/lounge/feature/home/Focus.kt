@@ -415,13 +415,6 @@ suspend fun HomeState.focusStrip(): Boolean =
 suspend fun HomeState.focusEmptyStage(): Boolean =
     if (kids) topBar.settings.requestWhenReady() else playbillFocus.requestWhenReady(4)
 
-/** Focus [row] at the tile it was left on or the one at [place], scrolled into view; if that takes no focus, at a tile that does. */
-suspend fun HomeState.focusRow(row: Row, place: Int = rowPlace(row)): Boolean {
-    val list = rowListState(row.id)
-    if (list.layoutInfo.visibleItemsInfo.none { it.index == place }) list.requestScrollToItem(place)
-    return rowRequester(row.id, place).requestWhenReady(8) || rowEntryRequester(row).requestWhenReady(8) || rowRequester(row.id, 0).requestWhenReady(8)
-}
-
 /**
  * Which way a d-pad press at an end of the top bar would leave it: -1 for Left off the first
  * button, 1 for Right off the last, 0 for a press that stays inside. The bar nudges instead of

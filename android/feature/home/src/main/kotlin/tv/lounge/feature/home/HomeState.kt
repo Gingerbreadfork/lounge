@@ -172,9 +172,13 @@ class TopBarFocus(val covered: () -> Boolean = { false }) {
     val nudge = Animatable(0f)
 }
 
+/**
+ * What the home is doing: where focus is, what is open over it, and the places of its rows. Each
+ * row keeps a couple of tiles composed past each edge, so Left and Right never compose in the frame.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Stable
-class HomeState(private val tierA: Boolean = true) {
+class HomeState(tierA: Boolean = true) : RowPlaces({ LazyListState(LazyLayoutCacheWindow(ahead = if (tierA) 820.dp else 420.dp, behind = 420.dp), 0, 0) }) {
     var region by mutableStateOf(FocusRegion.Stage)
     /** The Stage's selection: the strip tile's id, with its last known index for when the id is gone. */
     var stageTileId by mutableStateOf<String?>(null)
@@ -189,19 +193,13 @@ class HomeState(private val tierA: Boolean = true) {
     /** The focused row tile's id; not read by composition. */
     var focusedTileId: String? = null
 
-    private class RowPlace(val tileId: String, val index: Int)
-
-    /** The tile each row was left on, for the rows not left on their first; not read by composition. */
-    private val rowPlaces = HashMap<String, RowPlace>()
-
     /** Notes that the tile [tileId], at [index] in the row [rowId], has focus, unless the home is [covered]. */
     fun tileFocused(rowId: String, index: Int, tileId: String) {
         if (covered) return
         focusedRowId = rowId
         focusedTileIndex = index
         focusedTileId = tileId
-        // A row left at its start is entered at its start, whatever has come to the front since.
-        if (index > 0) rowPlaces[rowId] = RowPlace(tileId, index) else rowPlaces.remove(rowId)
+        keepPlace(rowId, index, tileId)
     }
 
     /** Notes that the strip's tile [tileId], at [index], has focus, unless the home is [covered]. */
@@ -212,19 +210,6 @@ class HomeState(private val tierA: Boolean = true) {
         focusedRowId = null
     }
 
-    /** Where focus enters [row]: the tile it was left on, wherever that is now, or the one in its place. */
-    fun rowPlace(row: Row): Int {
-        val place = rowPlaces[row.id] ?: return 0
-        val at = row.tiles.indexOfFirst { it.id == place.tileId }
-        return if (at >= 0) at else place.index.coerceAtMost(row.tiles.lastIndex).coerceAtLeast(0)
-    }
-
-    /** Has the row [rowId] start over at its first tile, or every row. */
-    fun startRowsOver(rowId: String? = null) {
-        if (rowId == null) rowPlaces.clear() else rowPlaces.remove(rowId)
-        val lists = if (rowId == null) rowListStates.values else listOfNotNull(rowListStates[rowId])
-        for (list in lists) list.requestScrollToItem(0)
-    }
     private var shown by mutableStateOf<Overlay>(Overlay.None)
 
     /** Whether Kids mode is on, as the home last showed it. Not read by composition. */
@@ -364,29 +349,6 @@ class HomeState(private val tierA: Boolean = true) {
 
     /** Entering the Stage lands on the selected strip tile, not the first one. */
     fun stripFocus(): FocusRequester = stripRequester(stageIndex)
-
-    private val rowRequesters = HashMap<String, ArrayList<FocusRequester>>()
-    private val rowListStates = HashMap<String, LazyListState>()
-
-    fun rowRequester(rowId: String, index: Int): FocusRequester {
-        val list = rowRequesters.getOrPut(rowId) { ArrayList() }
-        while (list.size <= index) list += FocusRequester()
-        return list[index]
-    }
-
-    /** Each row keeps its own scroll position, so a row re-entered is where it was left; it also
-     *  keeps a couple of tiles composed past each edge so Left and Right never compose in the frame. */
-    fun rowListState(rowId: String): LazyListState = rowListStates.getOrPut(rowId) {
-        LazyListState(LazyLayoutCacheWindow(ahead = if (tierA) 820.dp else 420.dp, behind = 420.dp), 0, 0)
-    }
-
-    /** The tile focus enters [row] at, or its leftmost whole tile while that one is out of view. */
-    fun rowEntryRequester(row: Row): FocusRequester {
-        val list = rowListState(row.id)
-        val place = rowPlace(row)
-        if (list.layoutInfo.visibleItemsInfo.any { it.index == place }) return rowRequester(row.id, place)
-        return rowRequester(row.id, list.firstVisibleItemIndex + if (list.firstVisibleItemScrollOffset > 8) 1 else 0)
-    }
 
     val stageExpanded: Boolean get() = region != FocusRegion.Rows
 
