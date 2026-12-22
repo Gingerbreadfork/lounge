@@ -1,0 +1,199 @@
+package tv.lounge.update
+
+import android.content.Context
+import android.content.pm.PackageInfo
+import android.content.pm.Signature
+import android.media.AudioManager
+import android.os.Build
+import android.os.PowerManager
+import java.io.File
+import java.security.MessageDigest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowPowerManager
+import org.robolectric.util.ReflectionHelpers
+import tv.lounge.power.PowerSetup
+
+/** When an update goes in without a press. */
+@RunWith(RobolectricTestRunner::class)
+class QuietInstallTest {
+    private val hour = 3_600_000L
+    private val context = RuntimeEnvironment.getApplication()
+    private val prefs = context.getSharedPreferences(UpdateManager.PREFS, Context.MODE_PRIVATE)
+    private val audio = shadowOf(context.getSystemService(AudioManager::class.java))
+    private val screen = shadowOf(context.getSystemService(PowerManager::class.java))
+    private val power = PowerSetup(context)
+    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+    private val file = File(context.filesDir, "lounge.apk").apply { writeText("an update") }
+    private val hash = MessageDigest.getInstance("SHA-256").digest(file.readBytes()).joinToString("") { "%02x".format(it) }
+    private val release = Release(Version.parse("9.0.0")!!, "v9.0.0", file.name, "http://127.0.0.1:1/a", file.length(), hash, null, "", "")
+    private var tv = TvNow()
+    private val sdk = Build.VERSION.SDK_INT
+
+    /** A TV on which Lounge may replace itself without Android asking. */
+    @Before
+    fun letLoungeInstallItself() {
+        // The archive below is only found by the call Android had until 13.
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 32)
+        val pm = shadowOf(context.packageManager)
+        val signed = arrayOf(Signature("30"))
+        @Suppress("DEPRECATION")
+        pm.getInternalMutablePackageInfo(context.packageName).apply { signatures = signed; longVersionCode = 1 }
+        @Suppress("DEPRECATION")
+        pm.setPackageArchiveInfo(file.path, PackageInfo().apply { packageName = context.packageName; versionName = "9.0.0"; longVersionCode = 2; signatures = signed })
+        pm.setInstallSourceInfo(context.packageName, context.packageName, context.packageName)
+        pm.setCanRequestPackageInstalls(true)
+        // A look at GitHub is not due.
+        prefs.edit().putLong("last_check", System.currentTimeMillis()).commit()
+    }
+
+    @After
+    fun stop() {
+        power.sleepTimer.cancel()
+        scope.cancel()
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", sdk)
+    }
+
+    private fun manager() = UpdateManager(context, power, "1.0.0") { tv }.also { updates ->
+        updates.start(scope)
+        updates.until { it is UpdateState.UpToDate }
+        updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
+        assertEquals(InstallPath.Silent, updates.currentPath())
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun UpdateManager.set(state: UpdateState) {
+        (UpdateManager::class.java.getDeclaredField("_state").apply { isAccessible = true }.get(this) as MutableStateFlow<UpdateState>).value = state
+    }
+
+    private fun UpdateManager.until(there: (UpdateState) -> Boolean) = runBlocking { withTimeout(10_000) { while (!there(state.value)) delay(5) } }
+
+    /** Whether a pass of the background work now starts the install. The update waits again after it. */
+    private fun UpdateManager.goesIn(): Boolean {
+        runBlocking { tick() }
+        val going = state.value is UpdateState.Installing
+        set(UpdateState.Ready(release, file, hash, currentPath()))
+        return going
+    }
+
+    private fun waitedFor(ms: Long) = prefs.edit().putString("waiting_on", "1.0.0").putLong("waiting_from", System.currentTimeMillis() - ms).commit()
+
+    @Test
+    fun whatAnUpdateWaitsFor() {
+        fun enough(resting: Boolean = false, hidden: Boolean = true, playing: Boolean = false, sleepTimer: Boolean = false, hours: Long = 0) =
+            quietEnough(resting, hidden, playing, sleepTimer, hours * hour)
+        // At rest it goes in at once, whatever was left on the screen.
+        assertTrue(enough(resting = true))
+        assertTrue(enough(resting = true, hidden = false))
+        // Someone in another app is left alone for a day, and a film for three.
+        assertFalse(enough(hours = 23))
+        assertTrue(enough(hours = 24))
+        assertFalse(enough(playing = true, hours = 71))
+        assertFalse(enough(resting = true, playing = true, hours = 71))
+        assertTrue(enough(playing = true, hours = 72))
+        // Never over the home, and never while the sleep timer runs, which ends by itself.
+        assertFalse(enough(hidden = false, hours = 1000))
+        assertFalse(enough(sleepTimer = true, hours = 1000))
+        assertFalse(enough(resting = true, sleepTimer = true))
+    }
+
+    @Test
+    fun aFilmInAnotherAppIsNotInterrupted() {
+        val updates = manager()
+        audio.setIsMusicActive(true)
+        assertFalse(updates.goesIn())
+        // A session counts too, for a film that is muted.
+        audio.setIsMusicActive(false)
+        tv = TvNow(playing = true)
+        waitedFor(30 * hour)
+        assertFalse(updates.goesIn())
+        tv = TvNow()
+        power.sleepTimer.set(30)
+        assertFalse(updates.goesIn())
+        power.sleepTimer.cancel()
+        assertTrue(updates.goesIn())
+        updates.noteForeground(true)
+        assertFalse(updates.goesIn())
+    }
+
+    @Test
+    fun anUpdateReachesATvThatAlwaysPlaysAndCountsItsWaitOverRestartsAndReleases() {
+        audio.setIsMusicActive(true)
+        assertFalse(manager().goesIn())
+        val from = prefs.getLong("waiting_from", 0)
+        assertTrue(from > 0)
+        val again = manager()
+        assertFalse(again.goesIn())
+        assertEquals(from, prefs.getLong("waiting_from", 0))
+        waitedFor(73 * hour)
+        assertTrue(again.goesIn())
+        // Turning updates on again starts the wait afresh, and so does the version it led to.
+        again.setAutoCheck(true)
+        assertFalse(again.goesIn())
+        prefs.edit().putString("waiting_on", "0.9.0").putLong("waiting_from", 1).commit()
+        assertFalse(again.goesIn())
+    }
+
+    @Test
+    fun theScreensaverIsAGoodTimeAndLoungeThatIsNotWorkingWaitsForNone() {
+        val updates = manager()
+        assertFalse(updates.goesIn())
+        tv = TvNow(screensaver = true)
+        assertTrue(updates.goesIn())
+        tv = TvNow(working = false, playing = true)
+        assertTrue(updates.goesIn())
+    }
+
+    @Test
+    fun anUpdateGoesInAsTheScreenGoesOffOnceTheFilmHasStopped() {
+        val updates = manager()
+        updates.noteOnScreen(true)
+        updates.noteOnScreen(false)
+        audio.setIsMusicActive(true)
+        // An app that goes on saying it plays is not believed without sound.
+        tv = TvNow(playing = true)
+        screen.setIsInteractive(false)
+        updates.noteScreenOff()
+        assertTrue(ShadowPowerManager.getLatestWakeLock().isHeld)
+        Thread.sleep(300)
+        assertTrue("${updates.state.value}", updates.state.value is UpdateState.Ready)
+        audio.setIsMusicActive(false)
+        updates.until { it is UpdateState.Installing }
+        // The other app is what the person comes back to.
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
+    fun aTvThatSleepsOnLoungeComesBackToIt() {
+        // Android may take Lounge off the screen before the install or while it runs.
+        for (first in listOf(true, false)) {
+            prefs.edit().remove(UpdateManager.KEY_RETURN).commit()
+            screen.setIsInteractive(true)
+            val updates = manager()
+            updates.noteOnScreen(true)
+            updates.noteForeground(true)
+            screen.setIsInteractive(false)
+            if (first) updates.noteOnScreen(false)
+            updates.noteScreenOff()
+            updates.until { it is UpdateState.Installing }
+            if (!first) updates.noteOnScreen(false)
+            assertTrue("$first", prefs.contains(UpdateManager.KEY_RETURN))
+        }
+    }
+}

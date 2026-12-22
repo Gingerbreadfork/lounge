@@ -25,8 +25,8 @@
     <string name="updates_allow_install">Payagan ang Lounge na mag-install ng mga update</string>
     <string name="updates_install_hint">Binubuksan ng OK ang listahan ng Android: i-on doon ang Lounge, pagkatapos ay pindutin ang Bumalik</string>
     <string name="updates_whats_new">Ano ang bago sa %1$s</string>
-    <string name="updates_how_silent">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Kusang nag-i-install ang mga update habang nasa ibang app ka, at babalik ang Lounge gaya ng dati.</string>
-    <string name="updates_how_power_setup">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Nag-i-install ng mga update ang Advanced na setup nang hindi nagtatanong, habang nasa ibang app ka.</string>
+    <string name="updates_how_silent">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Kusang nag-i-install ang mga update, kadalasan kapag naka-off na ang TV, at babalik ang Lounge gaya ng dati.</string>
+    <string name="updates_how_power_setup">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Nag-i-install ng mga update ang Advanced na setup nang hindi nagtatanong, kadalasan kapag naka-off na ang TV.</string>
     <string name="updates_how_confirm">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Hihilingin ng Android na kumpirmahin mo ang update na ito, at maaaring sabihin ng Play Protect na hindi pa nito kilala ang developer na ito: piliin ang Higit pang detalye, pagkatapos ay I-install pa rin. Pagkatapos nito, kusa nang mag-i-install ang mga update.</string>
     <string name="updates_how_needs_permission">Tinitingnan ng Lounge ang mga release nito sa GitHub dalawang beses sa isang araw. Hindi pa pinapayagan ng Android ang Lounge na mag-install ng mga app. Para payagan ito, sa mga setting ng TV buksan ang Mga App, pagkatapos ang Espesyal na access sa app, pagkatapos ang Mag-install ng mga hindi kilalang app; o ikonekta ang Advanced na setup.</string>
 </resources>

@@ -21,6 +21,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tv.lounge.core.CoreClient
@@ -53,6 +54,7 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
         isInteractive = false
         isFullscreen = true
         val app = application as LoungeApplication
+        shown = WeakReference(this)
         // The next slide is decoded into the picture cache ahead of its crossfade, so the cache is kept while the screensaver is up.
         app.pictureRelease.screensaver(this, true)
         val view = ComposeView(this).apply {
@@ -78,10 +80,17 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
     }
 
     override fun onDetachedFromWindow() {
+        if (shown?.get() === this) shown = null
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
         (application as LoungeApplication).pictureRelease.screensaver(this, false)
         super.onDetachedFromWindow()
+    }
+
+    companion object {
+        @Volatile private var shown: WeakReference<AmbientDreamService>? = null
+
+        val isShown: Boolean get() = shown?.get() != null
     }
 }
 

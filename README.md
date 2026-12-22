@@ -368,9 +368,11 @@ Settings, Access puts it right in one press.
 
 ### Updates
 
-Lounge checks the [Releases](../../releases) page twice a day and installs a newer APK while
-you're in another app, once it matches the hash in the release's `SHA256SUMS` and is signed with
-the same key as the Lounge you have. A TV that was asleep or offline catches up once it is back.
+Lounge checks the [Releases](../../releases) page twice a day and downloads a newer APK, which has
+to match the hash in the release's `SHA256SUMS` and be signed with the same key as the Lounge you
+have. It installs as you turn the TV off, so a film is left alone. On a TV that is never seen to
+go off it installs a day later while you're in another app with nothing playing, and after three
+days whatever plays. A TV that was asleep or offline catches up once it is back.
 Each release carries a profile, and where Android accepts it the update is compiled as it
 installs, so it is quick from its first start. From Android 12 there is no prompt after the first
 update, and with Power Setup none at all; otherwise a tile on the home screen offers it. On Google

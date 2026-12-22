@@ -197,6 +197,25 @@ fun installPath(sdk: Int, selfIsInstaller: Boolean, powerReady: Boolean, canRequ
 fun throughPowerSetup(path: InstallPath, asked: Boolean, adbReady: Boolean): Boolean =
     path == InstallPath.PowerSetup || (asked && path == InstallPath.Silent && adbReady)
 
+/** How long an update waits for the TV to rest before the home being out of sight is enough. */
+internal const val WAITS_FOR_REST_MS = 24 * 3_600_000L
+
+/** How long an update waits for a time when nothing is playing before it goes in all the same. */
+internal const val WAITS_FOR_SILENCE_MS = 3 * WAITS_FOR_REST_MS
+
+/**
+ * Whether an install nobody pressed for, which stops Lounge for a while, may start now. [resting] is
+ * the screen being off or a screensaver showing, and [hidden] the home being out of sight. The longer
+ * the update has waited the less it asks for, so it reaches a TV that never rests or always plays.
+ */
+internal fun quietEnough(resting: Boolean, hidden: Boolean, playing: Boolean, sleepTimer: Boolean, waitedMs: Long): Boolean = when {
+    // The timer soon ends with the screen off.
+    sleepTimer -> false
+    !resting && !hidden -> false
+    playing -> waitedMs >= WAITS_FOR_SILENCE_MS
+    else -> resting || waitedMs >= WAITS_FOR_REST_MS
+}
+
 /**
  * Whether [file] is a profile archive with a profile in it and nothing else. Android would also act
  * on other entries, such as verification data, which no signature covers here.

@@ -74,8 +74,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     /** This build as Android installed it, or null if it would not say. */
     private val installed by lazy { runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull() }
     val updates: tv.lounge.update.UpdateManager by lazy {
-        tv.lounge.update.UpdateManager(this, power, installed?.versionName ?: "0.0.0")
+        tv.lounge.update.UpdateManager(this, power, installed?.versionName ?: "0.0.0") {
+            tv.lounge.update.TvNow(playing = playing, screensaver = saver.value && !AmbientDreamService.isShown, working = core != null)
+        }
     }
+    /** Whether an app's media session says it is playing, as last heard. */
+    @Volatile private var playing = false
     private val startGuard by lazy {
         StartGuard(
             file = StartGuard.file(this),
@@ -275,6 +279,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                     val awake = intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive
                     watching.value = awake && !saver.value
                     reports.trySend(awake to saver.value)
+                    if (intent.action == android.content.Intent.ACTION_SCREEN_OFF) updates.noteScreenOff()
                 }
             }
             androidx.core.content.ContextCompat.registerReceiver(this@LoungeApplication, receiver, changes, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -303,8 +308,9 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                         // Players report their state often; the core needs only where it settles.
                         media.sessions(withArt = false).settle(500).collect { sessions ->
                             opened.tellSessions(sessions)
+                            playing = sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }
                             // Something playing is a sign of someone watching, unless it plays under the screensaver.
-                            if (!saver.value && sessions.any { it.status == tv.lounge.core.PlaybackStatus.PLAYING }) someoneAtTheTv()
+                            if (playing && !saver.value) someoneAtTheTv()
                         }
                     }
                     allowed = now

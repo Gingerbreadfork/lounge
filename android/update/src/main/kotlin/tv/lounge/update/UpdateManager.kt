@@ -10,10 +10,12 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.res.Resources
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import androidx.annotation.StringRes
@@ -103,6 +105,16 @@ internal fun nextAfter(auto: Boolean, gaveUp: Boolean): Next = when {
     else -> Next.WhenAsked
 }
 
+/** What the rest of Lounge knows of the TV, asked before an install nobody pressed for. */
+data class TvNow(
+    /** Whether an app says that it is playing something. */
+    val playing: Boolean = false,
+    /** Whether a screensaver is showing that is not Lounge's own, which an install would take off the screen. */
+    val screensaver: Boolean = false,
+    /** Whether Lounge's core is open. While it is not, a newer version is the likeliest way out. */
+    val working: Boolean = true,
+)
+
 /**
  * Keeps Lounge current from its GitHub releases: a check every half day, a verified download,
  * and an install that asks nothing when Android or Power Setup allows it. Everything happens in
@@ -114,6 +126,7 @@ class UpdateManager(
     private val power: PowerSetup,
     val currentVersion: String,
     private val repo: String = "Gingerbreadfork/lounge",
+    private val tvNow: () -> TvNow = { TvNow() },
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle(0L))
@@ -126,6 +139,8 @@ class UpdateManager(
     @Volatile private var inForeground = false
     /** Whether a screen of Lounge's is showing, the recovery screen included. */
     @Volatile private var onScreen = false
+    /** Whether Lounge was on the screen when the TV went to sleep, so it is what the person comes back to. */
+    @Volatile private var asleepOnLounge = false
     @Volatile private var lastAttemptMs = 0L
     /** The time on a failure that came of having no network. Such a failure is tried again as soon as there is one. */
     @Volatile private var offlineFailureAtMs = 0L
@@ -168,7 +183,8 @@ class UpdateManager(
     }
 
     fun setAutoCheck(on: Boolean) {
-        prefs.edit().putBoolean(KEY_AUTO, on).apply()
+        // An update that waited while Lounge was not to install it waits its day from now.
+        prefs.edit().putBoolean(KEY_AUTO, on).remove(KEY_WAITING_FROM).apply()
         _autoCheck.value = on
         // A failure on show says what happens next, which this has just changed.
         val failed = _state.value as? UpdateState.Failed ?: return
@@ -202,8 +218,32 @@ class UpdateManager(
     /** The activity tells the updater when it shows, so nothing opens over an app the person has gone to. */
     fun noteOnScreen(showing: Boolean) {
         onScreen = showing
-        if (!showing && _state.value is UpdateState.Installing) prefs.edit().remove(KEY_RETURN).commit()
+        asleepOnLounge = !showing && !screenOn()
+        if (!showing && !asleepOnLounge && _state.value is UpdateState.Installing) prefs.edit().remove(KEY_RETURN).commit()
     }
+
+    /**
+     * The screen has just gone off, the best time for an update that waits. What was playing takes
+     * a moment to stop and the TV may soon sleep, so it is kept awake while this looks a few times.
+     */
+    fun noteScreenOff() {
+        if (!_autoCheck.value || _state.value !is UpdateState.Ready) return
+        val scope = workScope ?: return
+        val awake = runCatching {
+            context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lounge:update").apply { acquire(KEPT_AWAKE_MS) }
+        }.getOrNull()
+        scope.launch(Dispatchers.IO) {
+            for (look in 1..SCREEN_OFF_LOOKS) {
+                if (screenOn()) break
+                // The lock is left to run out, since Android has yet to put the update in.
+                if (installIfQuiet()) return@launch
+                delay(SCREEN_OFF_LOOK_MS)
+            }
+            runCatching { awake?.release() }
+        }
+    }
+
+    private fun screenOn(): Boolean = context.getSystemService(PowerManager::class.java)?.isInteractive != false
 
     /** The activity tells the updater when the home screen is on screen, so quiet installs wait. */
     fun noteForeground(foreground: Boolean) {
@@ -288,7 +328,7 @@ class UpdateManager(
      * One pass of the background work: a due check, then the download, then a quiet install.
      * Nothing is fetched while there is no network, and nothing is recorded as failed for it.
      */
-    private suspend fun tick() {
+    internal suspend fun tick() {
         if (!pass.tryLock()) return
         try {
             passLocked()
@@ -325,12 +365,43 @@ class UpdateManager(
                 s is UpdateState.Failed && s.release != null && failures.gaveUpOn(s.release.tag) -> return
                 s is UpdateState.Failed && retryDue(now, s.atMs, online, failedOffline = s.atMs == offlineFailureAtMs) -> if (s.release != null) download(s.release) else check()
                 s is UpdateState.Available && (online || reached) -> download(s.release)
-                // A quiet install waits until the home is off screen; one that needs a confirmation
-                // only prepares the session, so Android has the dialog ready for the notice.
-                s is UpdateState.Ready && currentPath().let { it == InstallPath.Confirm || (!inForeground && it != InstallPath.NeedsPermission) } -> install(interactive = false)
+                s is UpdateState.Ready -> if (!installIfQuiet()) return
                 else -> return
             }
         }
+    }
+
+    /** Installs the update that is ready if it may go in now without a press. False when it goes on waiting. */
+    private suspend fun installIfQuiet(): Boolean = work.withLock {
+        if (_state.value is UpdateState.Ready && mayInstallNow(currentPath())) installLocked(interactive = false)
+        _state.value !is UpdateState.Ready
+    }
+
+    /**
+     * Whether an install by [path] may start now without a press. One that needs a confirmation only
+     * prepares the session, so Android has the dialog ready for the notice; any other stops Lounge.
+     */
+    private fun mayInstallNow(path: InstallPath): Boolean = when (path) {
+        InstallPath.NeedsPermission -> false
+        InstallPath.Confirm -> true
+        InstallPath.Silent, InstallPath.PowerSetup -> {
+            val tv = tvNow()
+            val screenOn = screenOn()
+            // With the screen off, an app that still says it plays is believed only while there is sound.
+            val playing = context.getSystemService(AudioManager::class.java)?.isMusicActive == true || (screenOn && tv.playing)
+            // The screen going off ends the sleep timer.
+            val sleepTimer = screenOn && power.sleepTimer.endsAt.value != null
+            if (tv.working) quietEnough(resting = !screenOn || tv.screensaver, hidden = !inForeground, playing, sleepTimer, waitedMs()) else !inForeground
+        }
+    }
+
+    /** How long there has been an update waiting to replace this version, over restarts and newer releases. */
+    private fun waitedMs(): Long {
+        val now = System.currentTimeMillis()
+        val from = prefs.getLong(KEY_WAITING_FROM, 0L)
+        if (prefs.getString(KEY_WAITING_ON, null) == currentVersion && from in 1..now) return now - from
+        prefs.edit().putString(KEY_WAITING_ON, currentVersion).putLong(KEY_WAITING_FROM, now).apply()
+        return 0L
     }
 
     private fun UpdateState.isWaiting(): Boolean =
@@ -452,6 +523,9 @@ class UpdateManager(
             return fail(e, e is NotInstallable)
         }
         val profile = downloadedProfile(ready.release)
+        // A TV that sleeps on Lounge wakes on it, also where another app is the home screen.
+        val backAsleep = !interactive && path != InstallPath.Confirm && !screenOn() && (onScreen || asleepOnLounge)
+        if (backAsleep) returnAfterInstall()
         val viaPower = throughPowerSetup(path, interactive, adbReady = (power.status.value as? PowerStatus.Ready)?.backend == "adb")
         _state.value = UpdateState.Installing(ready.release)
         installingSince = System.currentTimeMillis()
@@ -466,7 +540,7 @@ class UpdateManager(
                 val staged = stage(ready.file, ready.sha256, ready.release)
                 val stagedProfile = profile?.let { (file, hash) -> runCatching { stageProfile(file, hash) }.getOrNull() }
                 // Someone who has gone to another app since asking is left there.
-                val reopen = if (interactive && inForeground) reopenCommand() else null
+                val reopen = if (backAsleep || (interactive && inForeground)) reopenCommand() else null
                 try {
                     power.run(installAction(staged, ready.sha256, digest(ready.file, "SHA-1"), stagedProfile, reopen))
                 } finally {
@@ -553,7 +627,7 @@ class UpdateManager(
             .isSuccess
     }
 
-    /** The person started this install from Lounge, so it opens again once Android has replaced it. */
+    /** Lounge is what the person comes back to after this install, so it opens again once Android has replaced it. */
     private fun returnAfterInstall() {
         prefs.edit().putLong(KEY_RETURN, System.currentTimeMillis()).commit()
     }
@@ -651,7 +725,10 @@ class UpdateManager(
         }
 
     private fun noteFailure(release: Release?, final: Boolean) {
-        if (release != null) failures = failures.after(release.tag, final)
+        if (release == null) return
+        failures = failures.after(release.tag, final)
+        // The next release starts a wait of its own.
+        if (failures.gaveUpOn(release.tag)) prefs.edit().remove(KEY_WAITING_FROM).apply()
     }
 
     private fun gaveUpMessage(release: Release): String = context.getString(R.string.update_manager_gave_up, release.version.toString())
@@ -955,8 +1032,8 @@ class UpdateManager(
                             val untouched = activeSession == sessionId && now.release?.tag == failed.tag && (now is UpdateState.Installing || now is UpdateState.NeedsConfirmation)
                             if (!untouched) return@withLock
                             _state.value = UpdateState.Ready(failed, file, hash, currentPath())
-                            // A quiet install still waits for the home to be off screen; a later pass takes it then.
-                            if (interactive || currentPath() == InstallPath.Confirm || !inForeground) installLocked(interactive)
+                            // A quiet install still waits for its moment; a later pass takes it then.
+                            if (interactive || mayInstallNow(currentPath())) installLocked(interactive)
                         }
                     }
                     return
@@ -999,6 +1076,9 @@ class UpdateManager(
         private const val KEY_PROFILE_REFUSED = "profile_refused"
         private const val KEY_FAILED_TAG = "failed_tag"
         private const val KEY_FAILED_TRIES = "failed_tries"
+        /** Since when an update has waited to replace the version named by [KEY_WAITING_ON]. */
+        private const val KEY_WAITING_FROM = "waiting_from"
+        private const val KEY_WAITING_ON = "waiting_on"
         private const val FIRST_DELAY_MS = 45_000L
         private const val TICK_MS = 15 * 60_000L
         private const val CHECK_EVERY_MS = 12 * 3_600_000L
@@ -1022,6 +1102,11 @@ class UpdateManager(
         internal fun retryDue(now: Long, failedAtMs: Long, online: Boolean, failedOffline: Boolean): Boolean =
             online && (failedOffline || now - failedAtMs > RETRY_AFTER_MS)
         private const val INSTALL_TIMEOUT_MS = 10 * 60_000L
+        /** How often, and how far apart, a waiting update is looked at once the screen has gone off. */
+        private const val SCREEN_OFF_LOOKS = 20
+        private const val SCREEN_OFF_LOOK_MS = 1_000L
+        /** How long the TV is kept awake for that, with time for a second install without the profile. */
+        private const val KEPT_AWAKE_MS = 2 * 60_000L
         /** How long the words stay up before Android's screen covers them. */
         private const val HINT_MS = 1_500L
         /** How long after one quiet install Android lets the next go in unasked, with some to spare. */
