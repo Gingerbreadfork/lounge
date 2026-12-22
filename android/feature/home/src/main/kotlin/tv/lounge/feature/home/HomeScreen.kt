@@ -863,10 +863,10 @@ fun HomeScreen(
     LaunchedEffect(uiPrefs.showStage, snapshot.rows.isEmpty(), state.overlay == Overlay.None) {
         if (!uiPrefs.showStage && state.overlay == Overlay.None && (state.region == FocusRegion.Stage || awaitingRows.value)) goToStage()
     }
-    // An empty home has no strip; its Start button takes focus instead.
+    // An empty home has no strip; its Start button takes focus instead, or the way out of Kids mode.
     val emptyHome = uiPrefs.showStage && snapshot.revision > 0uL && snapshot.stage.spotlights.isEmpty()
-    LaunchedEffect(emptyHome) {
-        if (emptyHome && state.region == FocusRegion.Stage && state.overlay == Overlay.None) state.playbillFocus.requestWhenReady()
+    LaunchedEffect(emptyHome, snapshot.kids) {
+        if (emptyHome && state.region == FocusRegion.Stage && state.overlay == Overlay.None) state.focusEmptyStage()
     }
 
     // Any Back the UI didn't consume still means "home": never let it reach the Activity.
@@ -1002,7 +1002,7 @@ private fun HomeBody(
             val belowStage = remember(collapsedPx) { TopInsetShape(collapsedPx) }
             if (uiPrefs.showStage) BandRise(state, firstRowId)
             val stageHidden = !uiPrefs.showStage
-            CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(collapsedPx + headerPx), LocalPendingPresses provides state.pending) {
+            CompositionLocalProvider(LocalBringIntoViewSpec provides pivotSpec(collapsedPx + headerPx), LocalPendingPresses provides state.pending, LocalTileMenus provides !snapshot.kids) {
                 LazyColumn(
                     state = listState,
                     // Room for the lowered Stage above the first row, and enough below the last row for it to reach the focus line.
@@ -1376,6 +1376,7 @@ private fun StageSlot(
         height = height,
         closing = closing,
         indexed = snapshot.revision > 0uL,
+        kids = snapshot.kids,
         stripRequester = state::stripRequester,
         stripFocus = { state.stripFocus() },
         playbillFocus = state.playbillFocus,

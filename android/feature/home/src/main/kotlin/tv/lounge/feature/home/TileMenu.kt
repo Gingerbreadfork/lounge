@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -254,6 +255,9 @@ internal const val MORE_BELOW_TAG = "tile_menu_more_below"
 
 /** The size a shortcut's picture is drawn at, and read at, so it is never scaled down. */
 private val ShortcutIcon = 28.dp
+
+/** Whether tiles have menus at all. Kids mode has none, so a press held long is still a press there. */
+val LocalTileMenus = staticCompositionLocalOf { true }
 
 /** Whether holding OK on [tile] opens a menu: a tile that only opens a screen or the TV's own controls has nothing to pin or hide. */
 fun hasMenu(tile: Tile): Boolean = !tile.id.startsWith("control:") && !tile.id.startsWith("search:") && tile.id != "device:tv"

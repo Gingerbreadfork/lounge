@@ -1014,6 +1014,11 @@ impl Graph {
     /// No app or plugin takes more than half the places the pins leave while another has
     /// something to continue; what it is passed over for comes after the others.
     pub fn stage_candidates(&self, cap: usize) -> Vec<&Item> {
+        self.stage_candidates_among(cap, |_| true)
+    }
+
+    /// As [Graph::stage_candidates], choosing only from what `may` lets through.
+    pub fn stage_candidates_among(&self, cap: usize, may: impl Fn(&Item) -> bool) -> Vec<&Item> {
         let mut out: Vec<&Item> = Vec::new();
         for id in &self.layout.stage_pins {
             if out.len() >= cap {
@@ -1021,7 +1026,7 @@ impl Graph {
             }
             if let Some(it) = self.get(id) {
                 // A control has nothing to show on the Stage, and a home of apps alone shows only apps there.
-                if !self.is_hidden(&it.id) && !self.is_watched(it) && !it.is_control() && (!self.layout.apps_only || it.kind == ItemKind::App) {
+                if !self.is_hidden(&it.id) && !self.is_watched(it) && !it.is_control() && (!self.layout.apps_only || it.kind == ItemKind::App) && may(it) {
                     out.push(it);
                 }
             }
@@ -1034,7 +1039,7 @@ impl Graph {
             if out.len() >= cap {
                 break;
             }
-            if out.iter().any(|o| o.id == it.id) {
+            if out.iter().any(|o| o.id == it.id) || !may(it) {
                 continue;
             }
             if let Some(provider) = it.provider() {
@@ -1051,7 +1056,7 @@ impl Graph {
         out.extend(passed_over.into_iter().take(free));
         if out.len() < cap {
             let mut recent: Vec<&Item> = self.items()
-                .filter(|it| it.kind == ItemKind::App && it.last_used_ms.is_some() && !self.is_hidden(&it.id))
+                .filter(|it| it.kind == ItemKind::App && it.last_used_ms.is_some() && !self.is_hidden(&it.id) && may(it))
                 .collect();
             rank::by_recency_then_title(&mut recent);
             for it in recent {
@@ -1070,7 +1075,7 @@ impl Graph {
             let mut named: Vec<&Item> = self.items().filter(|it| it.kind == ItemKind::App && it.flags.has_banner && !it.flags.is_game && !self.is_hidden(&it.id)).collect();
             named.sort_by_cached_key(|it| it.title.to_lowercase());
             fallback.extend(named);
-            for it in fallback {
+            for it in fallback.into_iter().filter(|it| may(it)) {
                 if out.len() >= cap {
                     break;
                 }

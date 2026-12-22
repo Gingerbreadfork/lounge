@@ -391,9 +391,13 @@ suspend fun androidx.compose.ui.focus.FocusRequester.requestWhenReady(maxFrames:
     return false
 }
 
-/** Focus the selected strip tile; if it is not composed, the first tile; with no strip, the playbill's button. */
+/** Focus the selected strip tile; if it is not composed, the first tile; with no strip, what an empty Stage offers. */
 suspend fun HomeState.focusStrip(): Boolean =
-    stripFocus().requestWhenReady(15) || stripRequester(0).requestWhenReady(15) || playbillFocus.requestWhenReady(4)
+    stripFocus().requestWhenReady(15) || stripRequester(0).requestWhenReady(15) || focusEmptyStage()
+
+/** Focus the button of a Stage with nothing on it. In Kids mode it has none, so the way out in the top bar takes focus. */
+suspend fun HomeState.focusEmptyStage(): Boolean =
+    if (kids) topBar.settings.requestWhenReady() else playbillFocus.requestWhenReady(4)
 
 /** Focus a row at its entry tile; if that tile is not composed, the first one. */
 suspend fun HomeState.focusRow(rowId: String): Boolean =

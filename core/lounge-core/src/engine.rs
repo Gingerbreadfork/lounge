@@ -32,7 +32,7 @@ impl<'a> BuildIndex<'a> {
             previews: state.graph.preview_channels(),
             plugin_names: state.plugins.iter().map(|p| (p.id.as_str(), p.manifest.name.as_str())).collect(),
             habits: &state.habits,
-            stage: state.graph.stage_candidates(STAGE_CAP),
+            stage: if state.kids.on { crate::kids::stage(state, STAGE_CAP) } else { state.graph.stage_candidates(STAGE_CAP) },
             stage_shown: !state.graph.layout.stage_off,
             offline: offline_plugins(state),
             clock_24h: state.clock_24h,

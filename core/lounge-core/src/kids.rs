@@ -1024,6 +1024,17 @@ pub(crate) fn allowed(state: &State) -> HashSet<&str> {
     state.graph.layout.kids_apps.iter().map(String::as_str).collect()
 }
 
+/// What the Stage holds for children: what is allowed of what it would hold, and where that is
+/// nothing, the allowed apps themselves.
+pub(crate) fn stage(state: &State, places: usize) -> Vec<&lounge_graph::Item> {
+    let allowed = allowed(state);
+    let stage = state.graph.stage_candidates_among(places, |it| it.package().is_some_and(|p| allowed.contains(p)));
+    if !stage.is_empty() {
+        return stage;
+    }
+    state.graph.every_app().into_iter().filter(|app| app.package().is_some_and(|p| allowed.contains(p))).take(places).collect()
+}
+
 /// Whether the thing a tile stands for opens in an allowed app. An app is allowed by its
 /// package, and anything else by the app it opens in. What opens in no app is left out.
 pub(crate) fn allows(state: &State, allowed: &HashSet<&str>, tile_id: &str) -> bool {

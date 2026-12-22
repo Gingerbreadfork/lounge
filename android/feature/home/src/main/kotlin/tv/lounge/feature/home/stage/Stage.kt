@@ -111,6 +111,7 @@ import tv.lounge.design.drawSpill
 import tv.lounge.design.glowRoom
 import tv.lounge.design.lightGlow
 import tv.lounge.feature.home.KeepStart
+import tv.lounge.feature.home.LocalTileMenus
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.TileView
 import tv.lounge.feature.home.about.shown
@@ -146,6 +147,7 @@ fun StageView(
     expanded: Boolean,
     height: State<Dp>,
     indexed: Boolean,
+    kids: Boolean,
     stripRequester: (Int) -> FocusRequester,
     stripFocus: () -> FocusRequester,
     playbillFocus: FocusRequester,
@@ -219,6 +221,7 @@ fun StageView(
             spotlight = spotlight,
             selected = selected,
             indexed = indexed,
+            kids = kids,
             stripRequester = stripRequester,
             stripFocus = stripFocus,
             playbillFocus = playbillFocus,
@@ -507,6 +510,7 @@ private fun ExpandedStage(
     spotlight: StageSpotlight?,
     selected: androidx.compose.runtime.IntState,
     indexed: Boolean,
+    kids: Boolean,
     stripRequester: (Int) -> FocusRequester,
     stripFocus: () -> FocusRequester,
     playbillFocus: FocusRequester,
@@ -543,7 +547,7 @@ private fun ExpandedStage(
                 if (spotlight != null) {
                     Playbill(spotlight, onPrimary, onSecondary, interactive, playbillFocus, shown)
                 } else {
-                    EmptyPlaybill(indexed, onStart, playbillFocus, interactive)
+                    EmptyPlaybill(indexed, kids, onStart, playbillFocus, interactive)
                 }
             }
             Spacer(Modifier.width(48.dp))
@@ -559,6 +563,7 @@ private fun ExpandedStage(
         Spacer(Modifier.height(32.dp))
         StageStrip(
             strip = stage.strip,
+            kids = kids,
             spotlights = stage.spotlights,
             selected = selected,
             upFocus = if (spotlight != null) playbillFocus else upFocus,
@@ -581,6 +586,7 @@ private fun ExpandedStage(
 @Composable
 private fun StageStrip(
     strip: List<Tile>,
+    kids: Boolean,
     spotlights: List<StageSpotlight>,
     selected: androidx.compose.runtime.IntState,
     upFocus: FocusRequester,
@@ -602,7 +608,7 @@ private fun StageStrip(
     val whole = stripEnd <= screenWidth
     LaunchedEffect(whole) { if (whole) stripState.scrollToItem(0) }
     val pivot = pivotSpec(safeXPx)
-    CompositionLocalProvider(LocalBringIntoViewSpec provides if (whole) Unmoved else pivot) {
+    CompositionLocalProvider(LocalBringIntoViewSpec provides if (whole) Unmoved else pivot, LocalTileMenus provides !kids) {
         LazyRow(
             state = stripState,
             contentPadding = PaddingValues(start = Dimens.safeX, end = Dimens.safeX, top = Dimens.glowRoom, bottom = Dimens.glowRoom),
@@ -927,12 +933,15 @@ private fun PlaybillPart(spotlight: StageSpotlight, delayMs: Int = 0, content: @
  * person to set it up, its one button opening the setup steps.
  */
 @Composable
-private fun EmptyPlaybill(indexed: Boolean, onStart: () -> Unit, startFocus: FocusRequester, interactive: Boolean) {
+private fun EmptyPlaybill(indexed: Boolean, kids: Boolean, onStart: () -> Unit, startFocus: FocusRequester, interactive: Boolean) {
     val colors = LoungeTheme.colors
     Column(Modifier.fillMaxSize().padding(bottom = 6.dp), verticalArrangement = Arrangement.Bottom) {
-        Text(stringResource(R.string.stage_empty_category), style = LoungeTheme.typography.meta, color = colors.dust)
+        Text(stringResource(if (kids) R.string.kids_title else R.string.stage_empty_category), style = LoungeTheme.typography.meta, color = colors.dust)
         Spacer(Modifier.height(16.dp))
-        if (indexed) {
+        if (kids) {
+            // Setting up is for grown-ups, so there is a plain line and nothing to press.
+            Text(stringResource(R.string.kids_apps_none), style = LoungeTheme.typography.displayXl, color = colors.limelight, maxLines = 3)
+        } else if (indexed) {
             Text(stringResource(R.string.stage_empty_title), style = LoungeTheme.typography.displayXl, color = colors.limelight, maxLines = 3)
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.stage_empty_body), style = LoungeTheme.typography.meta, color = colors.dust)

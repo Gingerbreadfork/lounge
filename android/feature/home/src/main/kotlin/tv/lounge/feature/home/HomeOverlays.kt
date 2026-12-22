@@ -228,7 +228,7 @@ internal fun HomeOverlays(
     }
 
     Presence(if (searchOpen) Unit else null) { _, visibleState ->
-        CompositionLocalProvider(LocalPhoneText provides phoneText, LocalPendingPresses provides state.pending) {
+        CompositionLocalProvider(LocalPhoneText provides phoneText, LocalPendingPresses provides state.pending, LocalTileMenus provides !snapshot.kids) {
             SearchScreen(
                 snapshot = snapshot,
                 visibleState = visibleState,

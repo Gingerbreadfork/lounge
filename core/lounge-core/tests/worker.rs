@@ -1163,3 +1163,19 @@ fn a_track_is_known_by_its_album_and_an_audiobook_is_kept() {
     wait_for("the book", || named("A long book"));
     assert_eq!(stored_sessions(dir.path()), ["A long book"]);
 }
+
+#[test]
+fn the_kids_stage_is_filled_from_what_children_may_open() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
+    core.ingest_programs((0..8).map(|i| watching(&format!("wn:grown{i}"), "grown.app")).collect());
+    wait_for("the grown-ups' Stage", || core.snapshot().stage.spotlights.iter().filter(|s| s.id.starts_with("wn:grown")).count() >= 6);
+    core.set_kids_apps(vec!["kids.app".into()]);
+    core.set_kids_code("UULR".into()).unwrap();
+    core.start_kids().unwrap();
+    wait_for("the kids home", || core.snapshot().kids);
+    let stage = core.snapshot().stage;
+    assert_eq!(stage.spotlights.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["app:kids.app"]);
+    assert_eq!(stage.strip.len(), 1);
+}

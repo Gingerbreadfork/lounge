@@ -204,7 +204,7 @@ fun TileView(
     // The curtain only shows where no picture covers it; an opaque JPEG over it would be pure overdraw.
     val needsCurtain = kind == TileKind.COMPACT || tile.artworkPath == null
     val shape = remember { RoundedCornerShape(Dimens.tileRadius) }
-    val menu = hasMenu(tile)
+    val menu = LocalTileMenus.current && hasMenu(tile)
     Box(
         modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
