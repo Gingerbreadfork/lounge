@@ -1441,10 +1441,19 @@ fn ingest_inputs(inner: &Inner, inputs: Vec<InputRecord>) -> Result<(), lounge_s
 // ---------------------------------------------------------------------------
 
 /// Whether a session plays a song or a station, which is nothing to continue. The kind of sound it
-/// claims does not tell, since many players call a film music too.
-fn is_song(s: &SessionRecord) -> bool {
-    let from_album = s.album.as_deref().is_some_and(|a| !a.trim().is_empty());
-    (s.audio_app || from_album) && s.duration_ms.is_none_or(|ms| ms <= SONG_MS)
+/// claims does not tell, since many players call a film music too. `cover` is the shape of its
+/// picture, which is what tells an album's track from an episode in an app that is not for music.
+fn is_song(s: &SessionRecord, cover: f32) -> bool {
+    if s.audio_app {
+        return s.duration_ms.is_none_or(|ms| ms <= SONG_MS);
+    }
+    maybe_track(s) && (0.9..=1.1).contains(&cover)
+}
+
+/// Whether a session in an app that is not for music may be a track: short, and naming an album,
+/// which some apps fill in for an episode too.
+fn maybe_track(s: &SessionRecord) -> bool {
+    !s.audio_app && s.album.as_deref().is_some_and(|a| !a.trim().is_empty()) && s.duration_ms.is_some_and(|ms| ms <= SONG_MS)
 }
 
 fn session_id(s: &SessionRecord, title: &str) -> String {
@@ -1453,12 +1462,17 @@ fn session_id(s: &SessionRecord, title: &str) -> String {
 
 fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lounge_store::StoreError> {
     let titled: Vec<&SessionRecord> = sessions.iter().filter(|s| s.title.as_deref().is_some_and(|t| !t.trim().is_empty())).collect();
+    let mut covers = ArtPlan::new();
+    let measured: Vec<_> = titled.iter().map(|s| covers.want(s.art_path.as_deref().filter(|_| maybe_track(s)), Style::Landscape)).collect();
+    let covers = covers.run(&inner.state, art_sources(&inner.state)).results;
+    let are_songs: Vec<bool> = titled.iter().zip(measured).map(|(s, cover)| is_song(s, aspect(pick(&covers, cover)))).collect();
     let mut plan = ArtPlan::new();
     let wants: Vec<_> = titled
         .iter()
-        .map(|s| {
+        .zip(&are_songs)
+        .map(|(s, song)| {
             // Only what can be continued goes on the Stage, which the larger pictures are for.
-            let staged = s.art_path.as_deref().filter(|_| !is_song(s));
+            let staged = s.art_path.as_deref().filter(|_| !song);
             (
                 plan.want(s.art_path.as_deref(), Style::Landscape),
                 plan.want(staged, Style::Hero),
@@ -1476,7 +1490,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     // Only something playing counts as using its app; a session paused yesterday does not.
     let mut playing: Vec<(String, i64)> = Vec::new();
     let mut now_playing: Option<(NowPlaying, (bool, i64))> = None;
-    for (s, (landscape, hero, hero_fit, backdrop)) in titled.iter().zip(wants) {
+    for ((s, song), (landscape, hero, hero_fit, backdrop)) in titled.iter().zip(are_songs).zip(wants) {
         let title = s.title.clone().unwrap_or_default();
         let landscape = pick(&art, landscape);
         let art_aspect = aspect(landscape);
@@ -1512,7 +1526,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
                 rank,
             ));
         }
-        if is_song(s) {
+        if song {
             songs.push((*s, session_id(s, &title)));
             continue;
         }

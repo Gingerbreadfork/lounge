@@ -1224,12 +1224,15 @@ fn a_track_is_known_by_its_album_and_an_audiobook_is_kept() {
     core.add_listener(latest.clone());
     let now = now_ms();
     let named = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    let cover = dir.path().join("cover.png");
+    image::RgbaImage::from_pixel(300, 300, image::Rgba([40, 80, 120, 255])).save(&cover).unwrap();
     // The app plays films too, and says the track's album only a moment after its title.
     let mut track = SessionRecord { audio_app: false, ..song("media.app", "Track one", now) };
     core.ingest_sessions(vec![track.clone()]);
     wait_for("the track", || named("Track one"));
     assert_eq!(stored_sessions(dir.path()), ["Track one"]);
     track.album = Some("The album".into());
+    track.art_path = Some(cover.to_string_lossy().into_owned());
     core.ingest_sessions(vec![track]);
     let mut book = song("books.app", "A long book", now + 1);
     book.duration_ms = Some(9 * 3_600_000);
@@ -1237,6 +1240,37 @@ fn a_track_is_known_by_its_album_and_an_audiobook_is_kept() {
     core.ingest_sessions(vec![book]);
     wait_for("the book", || named("A long book"));
     assert_eq!(stored_sessions(dir.path()), ["A long book"]);
+}
+
+#[test]
+fn a_short_episode_whose_app_names_an_album_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let picture = |name: &str, width: u32, height: u32| {
+        let path = dir.path().join(name);
+        image::RgbaImage::from_pixel(width, height, image::Rgba([40, 80, 120, 255])).save(&path).unwrap();
+        Some(path.to_string_lossy().into_owned())
+    };
+    let now = now_ms();
+    let show = |package: &str, title: &str, art_path: Option<String>| SessionRecord {
+        title: Some(title.into()),
+        album: Some("The series".into()),
+        art_path,
+        ..playing(package, now)
+    };
+    let short = Some(7 * 60_000);
+    core.ingest_sessions(vec![
+        SessionRecord { duration_ms: short, ..show("a.app", "A still", picture("still.png", 640, 360)) },
+        SessionRecord { duration_ms: short, ..show("b.app", "B poster", picture("poster.png", 200, 300)) },
+        SessionRecord { duration_ms: short, ..show("c.app", "C bare", None) },
+        // Its length comes a moment after its title.
+        SessionRecord { duration_ms: None, ..show("d.app", "D film", picture("square.png", 300, 300)) },
+        SessionRecord { duration_ms: short, ..show("e.app", "E track", picture("cover.png", 300, 300)) },
+    ]);
+    wait_for("the sessions", || latest.0.lock().as_ref().is_some_and(|s| s.now_playing.is_some()));
+    assert_eq!(stored_sessions(dir.path()), ["A still", "B poster", "C bare", "D film"]);
 }
 
 #[test]
