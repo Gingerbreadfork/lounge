@@ -779,3 +779,22 @@ fn an_episode_found_by_search_has_no_year_of_its_own() {
     let found = Jellyfin::search("bear", 5).unwrap();
     assert_eq!(found.iter().map(|it| (it.id.as_str(), it.year)).collect::<Vec<_>>(), [("latest:e5", None), ("latest:s1", Some(2022))]);
 }
+
+#[test]
+fn a_quick_connect_sign_in_outlives_a_server_that_is_being_updated() {
+    let (user, info) = (format!("{JF}/Users/u1"), format!("{JF}/System/Info/Public"));
+    let kept_after = |said: sdk::HttpResponse, about_itself: sdk::HttpResponse| {
+        let tv = signed_in();
+        tv.answer_with("GET", &user, said).answer_with("GET", &info, about_itself);
+        let connected = Session::connect(false);
+        (connected.is_err(), tv.kept("token").is_some())
+    };
+    let jellyfin = || answer(200, r#"{"Id":"s1","Version":"10.11.0"}"#);
+    // A proxy with nothing behind it, a page of the proxy's own, and a firewall.
+    assert_eq!(kept_after(answer(404, "404 page not found"), answer(404, "404 page not found")), (true, true));
+    assert_eq!(kept_after(answer(404, ""), answer(200, "<html>Back soon</html>")), (true, true));
+    assert_eq!(kept_after(answer(403, ""), jellyfin()), (true, true));
+    // Jellyfin itself says the user is gone, or turns the token down.
+    assert_eq!(kept_after(answer(404, r#""User not found""#), jellyfin()), (false, false));
+    assert_eq!(kept_after(answer(401, ""), jellyfin()), (false, false));
+}

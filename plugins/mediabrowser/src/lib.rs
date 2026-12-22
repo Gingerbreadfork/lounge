@@ -79,20 +79,25 @@ pub trait Api {
     }
 
     /// The user's settings while the server still takes the kept token. When it no longer does,
-    /// the token is forgotten and there is nothing.
+    /// or no longer has the user, the token is forgotten and there is nothing. Any other answer
+    /// may come from a proxy or a server that is starting, and leaves the token as it is.
     fn still_signed_in(&self) -> Result<Option<UserConfiguration>, String> {
         let probe = sdk::fetch_from(Self::SERVICE, self.server(), &self.request(&format!("/Users/{}", self.user())))?;
-        match probe.status {
-            _ if probe.ok() => Ok(Some(serde_json::from_str::<User>(&probe.body).unwrap_or_default().configuration)),
-            // The server no longer takes the token, or no longer has the user. Anything else
-            // is the server having a bad moment, which is no reason to sign in again.
-            401 | 403 | 404 => {
-                host::kv_delete("token");
-                host::kv_delete("user_id");
-                Ok(None)
-            }
-            status => Err(sdk::answered_error(Self::SERVICE, self.server(), status)),
+        if probe.ok() {
+            return Ok(Some(serde_json::from_str::<User>(&probe.body).unwrap_or_default().configuration));
         }
+        if probe.status == 401 || (probe.status == 404 && self.answers()) {
+            host::kv_delete("token");
+            host::kv_delete("user_id");
+            return Ok(None);
+        }
+        Err(sdk::answered_error(Self::SERVICE, self.server(), probe.status))
+    }
+
+    /// Whether the server itself is answering, and not something in front of it.
+    fn answers(&self) -> bool {
+        let info = HttpRequest::get(format!("{}{}/System/Info/Public", self.server(), Self::ROOT)).header("Accept", "application/json");
+        sdk::fetch_from(Self::SERVICE, self.server(), &info).is_ok_and(|r| r.ok() && serde_json::from_str::<serde_json::Value>(&r.body).is_ok_and(|info| info["Id"].is_string()))
     }
 
     fn request(&self, path: &str) -> HttpRequest {
