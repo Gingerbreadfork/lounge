@@ -63,6 +63,36 @@ fn handles_and_old_links_are_channels_to_look_up() {
 }
 
 #[test]
+fn a_handle_may_be_in_any_script_typed_or_as_a_link_spells_it() {
+    let named = |typed: &str| parse_sources(typed).unwrap();
+    let one = |name: &str| vec![Source::Named(name.into())];
+    assert_eq!(named("@Müller"), one("@Müller"));
+    assert_eq!(named("https://www.youtube.com/@M%C3%BCller/videos?si=1"), one("@Müller"));
+    assert_eq!(named("https://www.youtube.com/%40M%c3%bcller"), one("@Müller"));
+    assert_eq!(named("https://www.youtube.com/c/%E6%97%A5%E6%9C%AC%E8%AA%9E"), one("c/日本語"));
+    assert_eq!(named("@हिन्दी @แม่"), vec![Source::Named("@हिन्दी".into()), Source::Named("@แม่".into())]);
+    assert_eq!(named("@日本語、"), one("@日本語"));
+    assert_eq!(named("@mkbhd”"), one("@mkbhd"));
+    // Bytes that are no letter stay in the name, so it is never read as the shorter one before them.
+    assert_eq!(named("https://www.youtube.com/@M%FCller"), one("@M\u{FFFD}ller"));
+    assert_eq!(page_url("@日本語"), "https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E8%AA%9E");
+}
+
+#[test]
+fn a_handle_youtube_does_not_know_leaves_the_other_channels() {
+    let tv = sdk::testing::Host::of::<YouTube>();
+    tv.set("channels", "@日本語\n@Müller\nUCHnyfMqiRRG1u-2MsSQLbXA").set("days", "0").at(START_MS);
+    tv.answer_with("GET", "https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E8%AA%9E", sdk::HttpResponse { status: 404, ..Default::default() });
+    tv.answer("https://www.youtube.com/@M%C3%BCller", r#"{"externalId":"UCBJycsmduvYEL83R_U4JriQ"}"#);
+    tv.answer("https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ", FEED);
+    tv.answer("https://www.youtube.com/feeds/videos.xml?channel_id=UCHnyfMqiRRG1u-2MsSQLbXA", &FEED.replace("scwlR0QHGOk", "otherVideo1"));
+    let items = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap();
+    let shown = tiles_of(&items, "new");
+    assert!(["video:scwlR0QHGOk", "video:otherVideo1"].iter().all(|id| shown.iter().any(|tile| tile == id)), "{shown:?}");
+    assert!(tv.logs().iter().any(|line| line.contains("YouTube has no channel @日本語.")), "{:?}", tv.logs());
+}
+
+#[test]
 fn a_takeout_export_can_be_pasted_whole() {
     let csv = "Channel Id,Channel Url,Channel Title\nUCBJycsmduvYEL83R_U4JriQ,http://www.youtube.com/channel/UCBJycsmduvYEL83R_U4JriQ,Marques Brownlee\nUCHnyfMqiRRG1u-2MsSQLbXA,http://www.youtube.com/channel/UCHnyfMqiRRG1u-2MsSQLbXA,\"Smith, John\"\n";
     let s = parse_sources(csv).unwrap();

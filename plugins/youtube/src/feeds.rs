@@ -203,6 +203,8 @@ fn channel_link(piece: &str) -> Option<String> {
 }
 
 pub(crate) fn parse_piece(piece: &str) -> Option<Source> {
+    let piece = unescaped(piece);
+    let piece = piece.as_str();
     // A bare id pasted from a share link can carry "?si=…" after it.
     let token = id_token(piece);
     if let Some(id) = find_param(piece, "list=") {
@@ -324,9 +326,24 @@ fn id_token(s: &str) -> String {
     s.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_' || *c == '-').collect()
 }
 
-/// A handle or channel name as it appears in a link, which may carry dots.
+/// A handle or channel name as it appears in a link: letters and digits of any script, and dots.
+/// A name is never cut short at a character it may hold, since the rest could be another channel's.
 fn name_token(s: &str) -> String {
-    s.chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.')).collect()
+    let punctuation = |c: char| matches!(c, '«' | '»' | '\u{2000}'..='\u{206F}' | '\u{3000}'..='\u{3003}' | '\u{3008}'..='\u{3020}' | '\u{FF01}'..='\u{FF0F}' | '\u{FF1A}'..='\u{FF20}');
+    s.chars().take_while(|&c| if c.is_ascii() { c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.') } else { !c.is_whitespace() && !punctuation(c) }).collect()
+}
+
+/// `text` with its percent escapes turned back into what they stand for, as a link copied from a
+/// browser spells the letters outside English.
+fn unescaped(text: &str) -> String {
+    let mut out = Vec::with_capacity(text.len());
+    let mut at = 0;
+    while let Some(&byte) = text.as_bytes().get(at) {
+        let escape = (byte == b'%').then(|| text.get(at + 1..at + 3).and_then(|hex| u8::from_str_radix(hex, 16).ok())).flatten();
+        out.push(escape.unwrap_or(byte));
+        at += if escape.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8_lossy(&out).into_owned()
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
