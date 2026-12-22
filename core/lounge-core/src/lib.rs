@@ -1642,8 +1642,7 @@ impl Core {
         self.count();
         let clock = kids::Clock::of(&self.inner);
         let mut state = self.inner.state.lock();
-        kids::account(&mut state, &clock);
-        if kids::expire(&mut state, clock.now_ms) {
+        if kids::expire(&mut state, &clock) {
             drop(state);
             self.enqueue(worker::Job::Rebuild);
             return kids::status(&self.inner.state.lock(), &clock);
@@ -1689,7 +1688,7 @@ impl Core {
     /// Tries a code entered on the TV to leave Kids mode.
     pub fn leave_kids(&self, code: String) -> KidsLeave {
         self.count();
-        let left = kids::leave(&mut self.inner.state.lock(), &code, now_ms());
+        let left = kids::leave(&mut self.inner.state.lock(), &code, &kids::Clock::of(&self.inner));
         if left == KidsLeave::Left {
             self.enqueue(worker::Job::Rebuild);
         }
@@ -1709,7 +1708,7 @@ impl Core {
     /// right, and a wrong one counts towards a wait as when leaving.
     pub fn check_kids_code(&self, code: String) -> KidsLeave {
         self.count();
-        kids::check(&mut self.inner.state.lock(), &code, now_ms())
+        kids::check(&mut self.inner.state.lock(), &code, &kids::Clock::of(&self.inner))
     }
 
     /// Sets how many minutes of Kids mode may be watched each day, or with None no limit.
@@ -1753,7 +1752,9 @@ impl Core {
         self.count();
         let clock = kids::Clock::of(&self.inner);
         let mut state = self.inner.state.lock();
-        kids::forgot(&mut state, clock.now_ms);
+        kids::forgot(&mut state, &clock);
+        // The worker looks at the reset as it runs, once it knows of it.
+        self.enqueue(worker::Job::Tick);
         kids::status(&state, &clock)
     }
 

@@ -490,7 +490,7 @@ fn the_time_is_written_when_it_changes_and_not_for_its_own_sake() {
         c = later(&c, 1);
         k.count(&c);
         if k.keep_due(&c) {
-            k.kept = Some(Kept { count: k.count_meta(), believed_ms: c.now_ms, waited_ms: 0 });
+            k.kept = Some(Kept::of(&k));
             writes += 1;
         }
     }
@@ -502,7 +502,7 @@ fn the_time_is_written_when_it_changes_and_not_for_its_own_sake() {
         c = later(&c, 1);
         k.count(&c);
         if k.keep_due(&c) {
-            k.kept = Some(Kept { count: k.count_meta(), believed_ms: c.now_ms, waited_ms: 0 });
+            k.kept = Some(Kept::of(&k));
             counted += 1;
         }
     }
@@ -601,7 +601,7 @@ fn writes(k: &mut Kids, clock: Clock, minutes: i64, twice: bool) -> usize {
             c = Clock { now_ms: c.now_ms + 30_000, elapsed_ms: c.elapsed_ms + 30_000, ..c };
             k.count(&c);
             if k.keep_due(&c) {
-                k.kept = Some(Kept { count: k.count_meta(), believed_ms: k.believed_clock(&c).map_or(0, |b| b.now_ms), waited_ms: k.doubt.map_or(0, |d| d.waited_ms) });
+                k.kept = Some(Kept::of(k));
                 writes += 1;
             }
         }
@@ -628,4 +628,109 @@ fn a_doubted_clock_writes_no_more_than_a_believed_one() {
     let c = run(&mut k, at(9, 0), 5);
     let n = writes(&mut k, set(&c, -6), 59, false);
     assert!(n <= 16, "{n} writes in the hour's wait");
+}
+
+fn forgotten(clock: &Clock) -> Kids {
+    let mut k = kids(None, None);
+    k.count(clock);
+    k.waits.reset_left_ms = Some(RESET_MS);
+    k.count(clock);
+    k
+}
+
+#[test]
+fn a_reset_is_not_ended_by_a_clock_that_starts_wrong_and_is_then_set_right() {
+    let start = at(18, 0);
+    let mut k = forgotten(&start);
+    let asked_for = k.reset_at_ms.unwrap();
+    assert_eq!(asked_for, start.now_ms + RESET_MS);
+    let evening = run(&mut k, start, 120);
+    assert_eq!(k.reset_at_ms, Some(asked_for), "the moment shown stands while the clock keeps time");
+
+    // The power goes for ten minutes, and the TV starts on a date years back until the network answers.
+    let (mut k, _) = restart(&k, &evening, Some(MINUTE_MS));
+    let stale = Clock { now_ms: utc(2024, 1, 1, 0, 0), elapsed_ms: MINUTE_MS, ..evening };
+    let stale = run(&mut k, stale, 5);
+    assert_eq!(k.waits.reset_left_ms, Some(RESET_MS - 125 * MINUTE_MS));
+    let right_again = Clock { now_ms: evening.now_ms + 16 * MINUTE_MS, ..stale };
+    let right_again = run(&mut k, right_again, 10);
+    // The ten minutes off are counted once the clock is believed, and the end is where it was.
+    assert!((k.reset_at_ms.unwrap() - asked_for).abs() <= 2 * MINUTE_MS, "{}", k.reset_at_ms.unwrap() - asked_for);
+    run(&mut k, right_again, 21 * 60);
+    assert!(k.waits.reset_left_ms.unwrap() > 0);
+    run(&mut k, later(&right_again, 21 * 60), 60);
+    assert_eq!(k.waits.reset_left_ms, Some(0));
+}
+
+#[test]
+fn a_reset_ends_on_a_tv_whose_clock_is_never_right() {
+    let stale = Clock { now_ms: utc(2024, 1, 1, 0, 0), elapsed_ms: MINUTE_MS, ..at(0, 0) };
+    let mut k = forgotten(&stale);
+    // Set by hand to any date, it neither ends early nor starts over.
+    let clock = run(&mut k, stale, 12 * 60);
+    let clock = run(&mut k, set(&clock, 400 * 24 * 60), 6 * 60);
+    assert_eq!(k.waits.reset_left_ms, Some(6 * HOUR));
+    run(&mut k, set(&clock, -800 * 24 * 60), 6 * 60);
+    assert_eq!(k.waits.reset_left_ms, Some(0));
+}
+
+#[test]
+fn a_reset_counts_the_nights_a_tv_is_switched_off_at_the_wall() {
+    let start = at(20, 0);
+    let mut k = forgotten(&start);
+    let bed = run(&mut k, start, 60);
+    // Off at nine, and on again at eight in the morning with the clock right a minute in.
+    let (mut k, _) = restart(&k, &bed, Some(MINUTE_MS));
+    let morning = Clock { now_ms: bed.now_ms + 11 * HOUR, elapsed_ms: MINUTE_MS, ..bed };
+    run(&mut k, morning, 5);
+    let left = k.waits.reset_left_ms.unwrap();
+    assert!((left - (12 * HOUR - 5 * MINUTE_MS)).abs() <= 2 * MINUTE_MS, "{}", left / MINUTE_MS);
+}
+
+#[test]
+fn a_wait_after_wrong_codes_is_not_ended_by_pulling_the_plug() {
+    let clock = at(18, 0);
+    let mut k = kids(None, None);
+    k.count(&clock);
+    k.waits.code_left_ms = HOUR;
+    k.waits.quiet_ms = 0;
+    k.count(&clock);
+    let (mut k, _) = restart(&k, &clock, Some(MINUTE_MS));
+    let stale = Clock { now_ms: utc(2024, 1, 1, 0, 0), elapsed_ms: MINUTE_MS, ..clock };
+    let stale = run(&mut k, stale, 30);
+    assert_eq!(k.waits.code_left_ms, HOUR / 2);
+    run(&mut k, stale, 90);
+    assert_eq!((k.waits.code_left_ms, k.wait_until_ms), (0, None));
+    assert_eq!(k.waits.quiet_ms, HOUR, "the quiet time counts from the end of the wait");
+}
+
+#[test]
+fn a_reset_under_way_is_written_down_as_it_goes() {
+    let clock = at(12, 0);
+    let mut k = forgotten(&clock);
+    let written = writes(&mut k, clock, 60, false);
+    assert!((3..=6).contains(&written), "{written}");
+}
+
+#[test]
+fn a_clock_put_ahead_before_the_plug_is_pulled_ends_no_wait_and_gives_no_new_day() {
+    let clock = at(18, 0);
+    let mut k = forgotten(&clock);
+    k.daily_minutes = Some(60);
+    k.count(&clock);
+    k.waits.code_left_ms = HOUR;
+    k.waits.quiet_ms = 0;
+    k.used_ms = 60 * MINUTE_MS;
+    let ahead = set(&clock, 24 * 60);
+    k.count(&ahead);
+    let (mut k, c) = restart(&k, &ahead, Some(MINUTE_MS));
+    let c = run(&mut k, c, 5);
+    assert!(k.waits.reset_left_ms.unwrap() > RESET_MS - 10 * MINUTE_MS);
+    assert!(k.waits.code_left_ms > HOUR - 10 * MINUTE_MS);
+    assert!(left_minutes(&k) <= 0);
+    // Time really off after that still counts.
+    let (mut k, c) = restart(&k, &later(&c, 180), Some(MINUTE_MS));
+    run(&mut k, c, 5);
+    assert_eq!(k.waits.code_left_ms, 0);
+    assert!(k.waits.reset_left_ms.unwrap() < RESET_MS - 3 * HOUR);
 }

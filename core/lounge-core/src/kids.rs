@@ -41,6 +41,8 @@ const AHEAD_WAIT_MS: i64 = 2 * MINUTE_MS;
 const BEHIND_WAIT_MS: i64 = 60 * MINUTE_MS;
 /// How far the believed clock moves on before it is written down again for its own sake.
 const KEEP_CLOCK_MS: i64 = 15 * MINUTE_MS;
+/// How far a moment worked out again may move before it is shown as another.
+const SAME_MOMENT_MS: i64 = 1_000;
 /// How much more waiting on a reading is written down at a time.
 const KEEP_WAIT_MS: i64 = 5 * MINUTE_MS;
 /// How long a wait on the clock goes before the screen tells of it, longer than a reading ahead takes.
@@ -63,15 +65,15 @@ pub(crate) struct Kids {
     pub on: bool,
     /// The code, kept only as a sum of it.
     code: Option<String>,
-    /// When a code reported forgotten ends the mode.
-    pub reset_at_ms: Option<i64>,
+    waits: Waits,
+    /// When a code reported forgotten ends the mode, on the TV's own clock.
+    reset_at_ms: Option<i64>,
+    /// Until when no code is taken, on the TV's own clock.
+    wait_until_ms: Option<i64>,
     /// Wrong codes since the last right one or the last wait.
     wrong: u32,
     /// How many times the tries have run out.
     rounds: usize,
-    wait_until_ms: i64,
-    /// When the last wrong code was entered.
-    last_wrong_ms: i64,
     /// How long may be watched each day, in minutes.
     daily_minutes: Option<u32>,
     bedtime: Option<KidsBedtime>,
@@ -108,6 +110,50 @@ pub(crate) struct Kids {
     watched: bool,
 }
 
+/// The waits that have to do with the code, each as the time it has left. They run by elapsed time,
+/// so no change of the clock ends one. Time the TV was off counts once the clock is believed.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Waits {
+    /// Until a code reported forgotten ends the mode.
+    reset_left_ms: Option<i64>,
+    /// Until a code is taken again after too many wrong ones.
+    code_left_ms: i64,
+    /// How long it has been since the last wrong code, or since the wait it brought was over.
+    quiet_ms: i64,
+    /// The elapsed time they are counted to.
+    at: i64,
+    /// The clock at that moment: the believed one, or the one shown if that is ahead of it.
+    clock_ms: Option<i64>,
+}
+
+impl Waits {
+    fn running(&self) -> bool {
+        self.reset_left_ms.is_some() || self.code_left_ms > 0
+    }
+
+    /// Counts the time up to `elapsed_ms`.
+    fn count_to(&mut self, elapsed_ms: i64) {
+        let step = (elapsed_ms - self.at).max(0);
+        self.at = elapsed_ms;
+        self.clock_ms = self.clock_ms.map(|at| at + step);
+        self.pass(step);
+    }
+
+    fn pass(&mut self, ms: i64) {
+        self.reset_left_ms = self.reset_left_ms.map(|left| (left - ms).max(0));
+        self.quiet_ms += (ms - self.code_left_ms).max(0);
+        self.code_left_ms = (self.code_left_ms - ms).max(0);
+    }
+}
+
+/// `at`, or the moment already shown when the two are one and the same but for rounding.
+fn steady(shown: Option<i64>, at: Option<i64>) -> Option<i64> {
+    match (shown, at) {
+        (Some(was), Some(is)) if (was - is).abs() <= SAME_MOMENT_MS => shown,
+        _ => at,
+    }
+}
+
 /// A reading of the clock that disagrees with the believed one, and how long it has kept step.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Doubt {
@@ -137,6 +183,8 @@ struct Kept {
     count: String,
     believed_ms: i64,
     waited_ms: i64,
+    /// The elapsed time the waits for the code were counted to.
+    waits_at: i64,
 }
 
 /// Bedtime, from a time in the evening to one in the morning, each in minutes after midnight.
@@ -322,17 +370,21 @@ impl Kids {
         let mut kids = Kids {
             on: read(ON).is_some(),
             code: read(CODE),
-            reset_at_ms: read(RESET_AT).and_then(|v| v.parse().ok()),
+            waits: Waits { at: elapsed_ms, ..Waits::default() },
             wrong: made(0).clamp(0, TRIES as i64) as u32,
             rounds: made(1).clamp(0, WAITS_MS.len() as i64) as usize,
-            wait_until_ms: made(2),
-            last_wrong_ms: made(3),
             daily_minutes: limit(0).filter(|&m| daily_fits(m)),
             bedtime,
             ..Kids::default()
         };
         if let Some(time) = read(TIME) {
             kids.read_time(&time, boot, elapsed_ms);
+        }
+        // A reset kept as a moment on the clock has what is left until then, or its whole time
+        // when the clock cannot be right.
+        if let Some(at) = read(RESET_AT).and_then(|v| v.parse::<i64>().ok()).filter(|_| kids.waits.reset_left_ms.is_none()) {
+            let now = crate::now_ms();
+            kids.waits.reset_left_ms = Some(if now < WRITTEN_MS { RESET_MS } else { (at - now).clamp(0, RESET_MS) });
         }
         kids
     }
@@ -357,6 +409,13 @@ impl Kids {
         let same_start = match (&stored_boot, &boot) {
             (Some(was), Some(is)) => was == is && believed.is_none_or(|(_, at)| at <= elapsed_ms),
             _ => believed.is_none_or(|(_, at)| at <= elapsed_ms),
+        };
+        self.waits = Waits {
+            reset_left_ms: n(19).map(|left| left.clamp(0, RESET_MS)),
+            code_left_ms: n(20).unwrap_or(0).clamp(0, WAITS_MS[WAITS_MS.len() - 1]),
+            quiet_ms: n(21).unwrap_or(0).max(0),
+            at: n(22).filter(|&at| same_start && at <= elapsed_ms).unwrap_or(elapsed_ms),
+            clock_ms: n(23),
         };
         let doubt = n(10).zip(n(11)).map(|(reading_ms, at)| Doubt { reading_ms, at, waited_ms: n(12).unwrap_or(0).max(0), before_start: yes(13) });
         if same_start {
@@ -455,6 +514,12 @@ impl Kids {
     /// Takes the clock as it reads now. Unless time is known to have gone by, what was used stays
     /// used and the day ends at the clock's next turn.
     fn believe(&mut self, clock: &Clock, passed: bool) {
+        let was = self.waits.clock_ms.filter(|_| passed);
+        if let Some(was) = was {
+            self.waits.pass((clock.now_ms - was).max(0));
+        }
+        // A clock already past the day's end while the TV was on did not get there while it was off.
+        let passed = passed && !was.zip(self.day_ends_ms).is_some_and(|(was, end)| was >= end);
         self.believed = Some((clock.now_ms, clock.elapsed_ms));
         self.doubt = None;
         self.unanchored = false;
@@ -621,18 +686,18 @@ impl Kids {
     /// The part of what is written down that must be written whenever it changes.
     fn count_meta(&self) -> String {
         let meta = time_meta(self, None);
-        // Leave out the believed reading and the doubted one, which move on by themselves; that a
-        // reading is doubted is kept.
+        // Leave out the believed reading, the doubted one and the waits, which move on by
+        // themselves; that a reading is doubted or a wait is running is kept.
         let parts: Vec<&str> = meta.split(',').collect();
-        let kept: Vec<&str> = parts.iter().enumerate().filter(|(i, _)| ![7, 8, 10, 11, 12].contains(i)).map(|(_, p)| *p).collect();
-        format!("{},{}", kept.join(","), self.doubt.is_some())
+        let kept: Vec<&str> = parts.iter().enumerate().filter(|(i, _)| ![7, 8, 10, 11, 12, 19, 20, 21, 22, 23].contains(i)).map(|(_, p)| *p).collect();
+        format!("{},{},{},{}", kept.join(","), self.doubt.is_some(), self.waits.reset_left_ms.is_some(), self.waits.code_left_ms > 0)
     }
 
     /// Whether the time is due to be written down: when the count or the rest changes, or when the
-    /// believed clock or a wait on a reading has moved on by a few minutes since it was last written.
+    /// believed clock or a wait has moved on by a few minutes since it was last written.
     fn keep_due(&self, clock: &Clock) -> bool {
-        let Some(kept) = &self.kept else { return self.limited() || self.used_ms > 0 };
-        if kept.count != self.count_meta() {
+        let Some(kept) = &self.kept else { return self.limited() || self.used_ms > 0 || self.waits.running() };
+        if kept.count != self.count_meta() || (self.waits.running() && self.waits.at - kept.waits_at >= KEEP_CLOCK_MS) {
             return true;
         }
         let believed = self.believed_clock(clock).map(|b| b.now_ms).unwrap_or(kept.believed_ms);
@@ -641,15 +706,23 @@ impl Kids {
     }
 
     /// Weighs the clock, turns the day, adds the time watched since it was last counted, keeps the
-    /// rest, and starts or stops the count as things stand now. Says whether any time was added.
+    /// rest and the waits, and starts or stops the count as things stand now. Says whether any
+    /// time was added.
     fn count(&mut self, clock: &Clock) -> bool {
+        self.waits.count_to(clock.elapsed_ms);
         self.observe(clock);
         self.keep_day(clock);
         if self.waiting() {
             self.waiting_since.get_or_insert(clock.elapsed_ms);
         } else {
             self.waiting_since = None;
+            self.waits.clock_ms = self.believed_clock(clock).map(|b| b.now_ms);
         }
+        // A clock put ahead while the TV is on is not time the TV was off, should it start again.
+        if self.doubt.is_some() && !self.unanchored {
+            self.waits.clock_ms = self.waits.clock_ms.map(|at| at.max(clock.now_ms));
+        }
+        self.show_waits(clock);
         let mut counted = false;
         // Nothing counts once the mode is off, not even the moments since the last look.
         if let Some(since) = self.counting_since.take().filter(|_| self.on) {
@@ -664,6 +737,26 @@ impl Kids {
             self.counting_since = Some(clock.elapsed_ms);
         }
         counted
+    }
+
+    /// Places the ends of the waits on the TV's own clock as it reads now.
+    fn show_waits(&mut self, clock: &Clock) {
+        let on_clock = |left: i64| clock.now_ms + left;
+        self.reset_at_ms = steady(self.reset_at_ms, self.waits.reset_left_ms.map(on_clock));
+        self.wait_until_ms = steady(self.wait_until_ms, Some(self.waits.code_left_ms).filter(|&left| left > 0).map(on_clock));
+    }
+
+    /// Forgets the wrong codes and the wait they brought.
+    fn forgive(&mut self) {
+        self.wrong = 0;
+        self.rounds = 0;
+        self.waits.code_left_ms = 0;
+        self.wait_until_ms = None;
+    }
+
+    fn drop_reset(&mut self) {
+        self.waits.reset_left_ms = None;
+        self.reset_at_ms = None;
     }
 
     /// More time: from now while resting, and otherwise from the moment watching would end. What
@@ -707,33 +800,40 @@ fn bedtime_fits(b: &KidsBedtime) -> bool {
     (12 * 60..24 * 60).contains(&b.from_minute) && b.to_minute < 12 * 60
 }
 
-fn keep(state: &State) {
+impl Kept {
+    /// What is written down of `k` as it was last counted.
+    fn of(k: &Kids) -> Kept {
+        Kept {
+            count: k.count_meta(),
+            believed_ms: k.believed.map_or(0, |(reading, at)| reading + (k.waits.at - at)),
+            waited_ms: k.doubt.map_or(0, |d| d.waited_ms),
+            waits_at: k.waits.at,
+        }
+    }
+}
+
+fn keep(state: &mut State) {
     let k = &state.kids;
     let saved = state
         .store
         .set_meta(ON, if k.on { "1" } else { "" })
         .and_then(|_| state.store.set_meta(CODE, k.code.as_deref().unwrap_or("")))
-        .and_then(|_| state.store.set_meta(RESET_AT, &k.reset_at_ms.map(|at| at.to_string()).unwrap_or_default()))
-        .and_then(|_| state.store.set_meta(TRIES_MADE, &format!("{},{},{},{}", k.wrong, k.rounds, k.wait_until_ms, k.last_wrong_ms)));
-    if let Err(e) = saved {
-        tracing::warn!("could not keep Kids mode as it stands ({e})");
+        .and_then(|_| state.store.set_meta(TRIES_MADE, &format!("{},{}", k.wrong, k.rounds)))
+        .and_then(|_| state.store.set_meta(TIME, &time_meta(k, boot_id())))
+        .and_then(|_| state.store.set_meta(RESET_AT, ""));
+    match saved {
+        Ok(()) => state.kids.kept = Some(Kept::of(&state.kids)),
+        Err(e) => tracing::warn!("could not keep Kids mode as it stands ({e})"),
     }
 }
 
 /// Writes down the time each day, bedtime, the time used and the believed clock, so a restart or
 /// a power cut neither gives the day's time back nor starts a wait on the clock over.
-fn keep_time(state: &mut State, clock: &Clock) {
+fn keep_time(state: &mut State) {
     let (time, limits) = (time_meta(&state.kids, boot_id()), limits_meta(&state.kids));
     let saved = state.store.set_meta(LIMITS, &limits).and_then(|_| state.store.set_meta(TIME, &time));
     match saved {
-        Ok(()) => {
-            let k = &state.kids;
-            state.kids.kept = Some(Kept {
-                count: k.count_meta(),
-                believed_ms: k.believed_clock(clock).map_or(0, |b| b.now_ms),
-                waited_ms: k.doubt.map_or(0, |d| d.waited_ms),
-            });
-        }
+        Ok(()) => state.kids.kept = Some(Kept::of(&state.kids)),
         Err(e) => tracing::warn!("could not keep Kids mode's time ({e})"),
     }
 }
@@ -743,8 +843,8 @@ fn limits_meta(k: &Kids) -> String {
     format!("{},{},{}", or_empty(k.daily_minutes), or_empty(k.bedtime.map(|b| b.from_minute)), or_empty(k.bedtime.map(|b| b.to_minute)))
 }
 
-/// The time used, the believed clock, a wait on a reading and the rest under way, as kept in the
-/// store, with the start of the TV they belong to.
+/// The time used, the believed clock, a wait on a reading, the rest under way and the waits for
+/// the code, as kept in the store, with the start of the TV they belong to.
 fn time_meta(k: &Kids, boot: Option<String>) -> String {
     let n = |v: Option<i64>| v.map(|v| v.to_string()).unwrap_or_default();
     let flag = |v: bool| if v { "1" } else { "0" };
@@ -770,6 +870,11 @@ fn time_meta(k: &Kids, boot: Option<String>) -> String {
         n(r.map(|r| r.until_ms)),
         n(r.map(|r| r.deadline)),
         boot.unwrap_or_default(),
+        n(k.waits.reset_left_ms),
+        k.waits.code_left_ms.to_string(),
+        k.waits.quiet_ms.to_string(),
+        k.waits.at.to_string(),
+        n(k.waits.clock_ms),
     ];
     fields.join(",")
 }
@@ -778,7 +883,7 @@ fn time_meta(k: &Kids, boot: Option<String>) -> String {
 pub(crate) fn account(state: &mut State, clock: &Clock) {
     state.kids.count(clock);
     if state.kids.keep_due(clock) {
-        keep_time(state, clock);
+        keep_time(state);
     }
 }
 
@@ -812,7 +917,7 @@ fn grown_up_sets(state: &mut State, clock: &Clock, change: impl FnOnce(&mut Kids
     change(&mut state.kids);
     state.kids.resting = None;
     account(state, clock);
-    keep_time(state, clock);
+    keep_time(state);
 }
 
 /// Sets how long may be watched each day, or with None takes the limit away.
@@ -845,38 +950,33 @@ pub(crate) fn more_time(state: &mut State, minutes: u32, clock: &Clock) -> Resul
     account(state, clock);
     state.kids.give_more(minutes, clock);
     account(state, clock);
-    keep_time(state, clock);
+    keep_time(state);
     Ok(())
 }
 
-/// While Kids mode is on with a limit, when to look at its time next on the TV's own clock: within
-/// a minute, and at the next moment it changes the home.
+/// While Kids mode is on with a limit or a reset under way, when to look at its time next on the
+/// TV's own clock: within a minute, and at the next moment it changes the home.
 pub(crate) fn look_at(inner: &Inner) -> Option<i64> {
     let clock = Clock::of(inner);
     let state = inner.state.lock();
-    if !state.kids.on || !state.kids.limited() {
+    let reset_left = state.kids.waits.reset_left_ms;
+    if !state.kids.on || !(state.kids.limited() || reset_left.is_some()) {
         return None;
     }
-    let soon = clock.now_ms + LOOK_EVERY_MS;
-    Some(state.kids.next_change(&clock).map_or(soon, |at| at.min(soon)))
+    let soon = clock.now_ms + reset_left.map_or(LOOK_EVERY_MS, |left| left.min(LOOK_EVERY_MS));
+    Some(state.kids.next_change(&clock).filter(|_| state.kids.limited()).map_or(soon, |at| at.min(soon)))
 }
 
 /// Counts the time and says whether the home shown is behind what Kids mode's time says now.
 pub(crate) fn look(inner: &Inner) -> bool {
     let clock = Clock::of(inner);
-    let (rest, soon) = {
+    let (rest, soon, over) = {
         let mut state = inner.state.lock();
         account(&mut state, &clock);
-        (state.kids.rest(), state.kids.ending_soon(&clock))
+        (state.kids.rest(), state.kids.ending_soon(&clock), state.kids.waits.reset_left_ms == Some(0))
     };
     let shown = inner.snapshot.read();
-    shown.kids_rest.is_some() != rest.is_some() || shown.kids_ending.is_some() != soon.is_some()
-}
-
-/// Until when no code is taken, if a wait is running. One that reaches further ahead than the
-/// longest wait lasts was set by a clock that has since been put back, and counts as over.
-fn waiting_until(k: &Kids, now_ms: i64) -> Option<i64> {
-    Some(k.wait_until_ms).filter(|&until| until > now_ms && until - now_ms <= WAITS_MS[WAITS_MS.len() - 1])
+    over || shown.kids_rest.is_some() != rest.is_some() || shown.kids_ending.is_some() != soon.is_some()
 }
 
 pub(crate) fn status(state: &State, clock: &Clock) -> KidsStatus {
@@ -887,7 +987,7 @@ pub(crate) fn status(state: &State, clock: &Clock) -> KidsStatus {
         has_code: k.code.is_some(),
         apps: state.graph.layout.kids_apps.clone(),
         reset_at_ms: k.reset_at_ms.filter(|_| k.on),
-        wait_until_ms: waiting_until(k, clock.now_ms),
+        wait_until_ms: k.wait_until_ms,
         daily_minutes: k.daily_minutes,
         bedtime: k.bedtime,
         left_ms: k.left_ms().map(|left| left.max(0)),
@@ -906,10 +1006,8 @@ pub(crate) fn set_code(state: &mut State, code: &str) -> Result<(), String> {
         return Err(t!("A code is four arrow presses."));
     }
     state.kids.code = Some(sum(code));
-    state.kids.reset_at_ms = None;
-    state.kids.wrong = 0;
-    state.kids.rounds = 0;
-    state.kids.wait_until_ms = 0;
+    state.kids.drop_reset();
+    state.kids.forgive();
     keep(state);
     Ok(())
 }
@@ -925,7 +1023,7 @@ pub(crate) fn start(state: &mut State, clock: &Clock) -> Result<(), String> {
         return Err(t!("Choose at least one app for Kids mode first."));
     }
     state.kids.on = true;
-    state.kids.reset_at_ms = None;
+    state.kids.drop_reset();
     keep(state);
     if state.kids.limited() {
         grown_up_sets(state, clock, |_| {});
@@ -936,16 +1034,14 @@ pub(crate) fn start(state: &mut State, clock: &Clock) -> Result<(), String> {
 /// Turns Kids mode off without the code, for a paired phone or a reset that has run its time.
 pub(crate) fn end(state: &mut State) {
     state.kids.on = false;
-    state.kids.reset_at_ms = None;
-    state.kids.wrong = 0;
-    state.kids.rounds = 0;
-    state.kids.wait_until_ms = 0;
+    state.kids.drop_reset();
+    state.kids.forgive();
     keep(state);
 }
 
 /// Tries a code entered on the TV to leave Kids mode.
-pub(crate) fn leave(state: &mut State, code: &str, now_ms: i64) -> KidsLeave {
-    let checked = check(state, code, now_ms);
+pub(crate) fn leave(state: &mut State, code: &str, clock: &Clock) -> KidsLeave {
+    let checked = check(state, code, clock);
     if checked == KidsLeave::Left && state.kids.on {
         end(state);
     }
@@ -954,29 +1050,28 @@ pub(crate) fn leave(state: &mut State, code: &str, now_ms: i64) -> KidsLeave {
 
 /// Tries a code entered on the TV, counting a wrong one as `leave` does, and leaves the mode as
 /// it is. `Left` says the code was right.
-pub(crate) fn check(state: &mut State, code: &str, now_ms: i64) -> KidsLeave {
+pub(crate) fn check(state: &mut State, code: &str, clock: &Clock) -> KidsLeave {
     if !state.kids.on {
         return KidsLeave::Left;
     }
-    if let Some(until_ms) = waiting_until(&state.kids, now_ms) {
+    account(state, clock);
+    if let Some(until_ms) = state.kids.wait_until_ms {
         return KidsLeave::Wait { until_ms };
     }
     if state.kids.code.as_deref() == Some(sum(code).as_str()) {
-        state.kids.wrong = 0;
-        state.kids.rounds = 0;
-        state.kids.wait_until_ms = 0;
+        state.kids.forgive();
         keep(state);
         return KidsLeave::Left;
     }
     // A child's presses from earlier in the day should not cost a parent an hour now. Each
     // quiet hour takes one round off, so sitting one out does not start the waits from the top.
-    let quiet_hours = (now_ms - state.kids.last_wrong_ms.max(state.kids.wait_until_ms)) / FORGIVEN_AFTER_MS;
+    let quiet_hours = state.kids.waits.quiet_ms / FORGIVEN_AFTER_MS;
     if quiet_hours >= 1 {
         state.kids.wrong = 0;
         state.kids.rounds = state.kids.rounds.saturating_sub(quiet_hours as usize);
     }
     state.kids.wrong += 1;
-    state.kids.last_wrong_ms = now_ms;
+    state.kids.waits.quiet_ms = 0;
     if state.kids.wrong < TRIES {
         keep(state);
         return KidsLeave::Wrong { tries_left: TRIES - state.kids.wrong };
@@ -985,33 +1080,34 @@ pub(crate) fn check(state: &mut State, code: &str, now_ms: i64) -> KidsLeave {
     let wait = WAITS_MS[state.kids.rounds.min(WAITS_MS.len() - 1)];
     state.kids.rounds += 1;
     state.kids.wrong = 0;
-    state.kids.wait_until_ms = now_ms + wait;
+    state.kids.waits.code_left_ms = wait;
+    state.kids.show_waits(clock);
     keep(state);
-    KidsLeave::Wait { until_ms: state.kids.wait_until_ms }
+    KidsLeave::Wait { until_ms: clock.now_ms + wait }
 }
 
 /// Starts the day's wait after which a forgotten code clears itself and the mode ends.
-pub(crate) fn forgot(state: &mut State, now_ms: i64) {
-    if state.kids.on && state.kids.reset_at_ms.is_none() {
-        state.kids.reset_at_ms = Some(now_ms + RESET_MS);
+pub(crate) fn forgot(state: &mut State, clock: &Clock) {
+    account(state, clock);
+    if state.kids.on && state.kids.waits.reset_left_ms.is_none() {
+        state.kids.waits.reset_left_ms = Some(RESET_MS);
+        state.kids.show_waits(clock);
         keep(state);
     }
 }
 
 pub(crate) fn cancel_reset(state: &mut State) {
-    if state.kids.reset_at_ms.take().is_some() {
+    if state.kids.waits.reset_left_ms.is_some() {
+        state.kids.drop_reset();
         keep(state);
     }
 }
 
-/// Ends the mode and forgets the code once a reset has run its time. True when it just did.
-pub(crate) fn expire(state: &mut State, now_ms: i64) -> bool {
-    // A reset further off than a reset lasts was set by a clock since put back. It runs from now.
-    if state.kids.reset_at_ms.is_some_and(|at| at - now_ms > RESET_MS) {
-        state.kids.reset_at_ms = Some(now_ms + RESET_MS);
-        keep(state);
-    }
-    if !state.kids.on || !state.kids.reset_at_ms.is_some_and(|at| at <= now_ms) {
+/// Counts the time, then ends the mode and forgets the code once a reset has run its time. True
+/// when it just did.
+pub(crate) fn expire(state: &mut State, clock: &Clock) -> bool {
+    account(state, clock);
+    if !state.kids.on || state.kids.waits.reset_left_ms != Some(0) {
         return false;
     }
     state.kids.code = None;

@@ -1764,8 +1764,7 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
         let mut state = inner.state.lock();
         state.revision += 1;
         // A code reported forgotten ends Kids mode once its day is up.
-        crate::kids::expire(&mut state, clock.now_ms);
-        crate::kids::account(&mut state, &clock);
+        crate::kids::expire(&mut state, &clock);
         let plugin_icon = |id: &str| crate::plugins::icon_of(&inner.plugins, &state.graph, id, &state.plugins.iter().find(|p| p.id == id)?.manifest.for_apps);
         let snapshot = engine::build_with(&state, &inner.config, utc_offset_minutes, &plugin_icon);
         let snapshot = if state.kids.on { crate::kids::home(snapshot, &state, &clock) } else { snapshot };
