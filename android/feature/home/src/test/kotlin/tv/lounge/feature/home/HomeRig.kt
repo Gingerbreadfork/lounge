@@ -15,6 +15,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import java.util.Collections
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.robolectric.RuntimeEnvironment
 import tv.lounge.core.AskStatus
 import tv.lounge.core.ChannelInfo
@@ -87,6 +89,13 @@ private fun spotlight(tile: Tile) = StageSpotlight(
 internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, nowPlaying: NowPlaying? = null): HomeSnapshot =
     testSnapshot(rows = rows.toList(), strip = strip).copy(stage = Stage(spotlights = strip.map(::spotlight), strip = strip), kids = kids, nowPlaying = nowPlaying)
 
+/** How long the home's other threads are given to finish. */
+private const val THREADS_WITHIN_NANOS = 2_000_000_000L
+
+/** How far the clock goes at a time, and how often, for the home to settle after a key. */
+private const val STEP_MS = 48L
+private const val SETTLE_STEPS = 25
+
 /** The whole home on a core of the test's own, driven by keys. */
 @OptIn(ExperimentalTestApi::class)
 internal class HomeRig(
@@ -116,11 +125,33 @@ internal class HomeRig(
         settle()
     }
 
+    /**
+     * Runs the test's clock on until the home is still. It goes a few frames at a time, with other
+     * threads done before each step, since a sheet waits only so many frames for what they load.
+     */
     fun settle() {
-        repeat(4) {
-            rule.mainClock.advanceTimeBy(300)
+        val auto = rule.mainClock.autoAdvance
+        rule.mainClock.autoAdvance = false
+        repeat(SETTLE_STEPS) {
+            rule.mainClock.advanceTimeBy(STEP_MS)
             rule.waitForIdle()
+            letThreadsFinish()
         }
+        rule.mainClock.autoAdvance = auto
+        rule.waitForIdle()
+    }
+
+    /** Waits for what the home gave to other threads, which on a TV is done long before the next key. */
+    private fun letThreadsFinish() {
+        val end = System.nanoTime() + THREADS_WITHIN_NANOS
+        // Runs once all that was given to them before it has been taken up.
+        runBlocking(Dispatchers.IO) { }
+        while (threadsBusy() && System.nanoTime() < end) Thread.sleep(1)
+    }
+
+    /** Whether a thread behind [Dispatchers.IO] has work in hand, as its stack tells. */
+    private fun threadsBusy(): Boolean = Thread.getAllStackTraces().any { (thread, stack) ->
+        thread.name.startsWith("DefaultDispatcher-worker") && stack.any { it.methodName == "executeTask" }
     }
 
     fun press(key: Key) {
