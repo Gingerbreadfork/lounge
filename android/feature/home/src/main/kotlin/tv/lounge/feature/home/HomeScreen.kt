@@ -786,7 +786,12 @@ fun HomeScreen(
             .focusProperties {
                 onEnter = {
                     if (hasStrip && state.overlay == Overlay.None && state.region == FocusRegion.Stage) {
-                        runCatching { state.stripFocus().requestFocus() }
+                        // The strip cannot take focus in the frame its focused tile leaves, and focus
+                        // would go on to the top bar, so it is asked again.
+                        if (!runCatching { state.stripFocus().requestFocus() }.getOrDefault(false)) {
+                            cancelFocusChange()
+                            scope.launch { if (!state.focusStrip()) state.topBarFocus.requestWhenReady() }
+                        }
                     } else if (state.overlay == Overlay.None && state.region == FocusRegion.Rows && focusedTileGone()) {
                         // A focused tile that left its row would let focus come back in at the top
                         // bar; it goes to the tile's neighbour instead.
