@@ -681,6 +681,32 @@ fn an_upload_is_not_read_until_its_turn() {
     assert_eq!(status, 413);
 }
 
+/// A connection from `from`, one of this machine's own addresses, with `sent` written on it.
+fn connect_from(from: [u8; 4], port: u16, sent: &str) -> TcpStream {
+    let runtime = tokio::runtime::Builder::new_current_thread().enable_io().build().unwrap();
+    let mut s = runtime.block_on(async {
+        let socket = tokio::net::TcpSocket::new_v4().unwrap();
+        socket.bind((from, 0).into()).unwrap();
+        socket.connect(([127, 0, 0, 1], port).into()).await.unwrap().into_std().unwrap()
+    });
+    s.set_nonblocking(false).unwrap();
+    // The server may already have closed it.
+    let _ = s.write_all(sent.as_bytes());
+    s
+}
+
+/// Whether the server has closed a connection it has sent nothing on.
+fn closed(s: &mut TcpStream) -> bool {
+    s.set_read_timeout(Some(Duration::from_millis(20))).unwrap();
+    match s.read(&mut [0u8; 1]) {
+        Ok(n) => n == 0,
+        Err(e) => !matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut),
+    }
+}
+
+/// A request to pair whose body never comes, which any device on the network can send.
+const NEVER_FINISHED: &str = "POST /api/pair HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{";
+
 #[test]
 fn connections_are_capped_and_stopping_does_not_wait_for_them() {
     let dir = tempfile::tempdir().unwrap();
@@ -691,26 +717,86 @@ fn connections_are_capped_and_stopping_does_not_wait_for_them() {
         .map(|_| {
             let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
             s.write_all(b"GET /api/state HTTP/1.1\r\n").unwrap();
+            std::thread::sleep(Duration::from_millis(10));
             s
         })
         .collect();
-    std::thread::sleep(Duration::from_millis(200));
-    let mut extra = TcpStream::connect(("127.0.0.1", port)).unwrap();
-    extra.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
-    let mut buf = [0u8; 16];
-    assert_eq!(extra.read(&mut buf).unwrap_or(0), 0, "one more is closed unanswered");
-
-    // Once one goes, the next request is answered again.
-    drop(stalled.pop());
-    std::thread::sleep(Duration::from_millis(200));
+    // One more is answered, in the place of the one that came first.
     let (status, _) = send(port, &format!("GET /api/state HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"));
     assert_eq!(status, 401);
+    assert_eq!(stalled.iter_mut().map(closed).collect::<Vec<_>>(), [[true].as_slice(), &[false; 11]].concat());
 
     // Stopping does not wait for the stalled ones, and the port is free straight after.
     let started = Instant::now();
     drop(companion);
     assert!(started.elapsed() < Duration::from_secs(2), "took {:?}", started.elapsed());
     assert!(std::net::TcpListener::bind(("0.0.0.0", port)).is_ok());
+}
+
+#[test]
+fn a_paired_phone_gets_in_while_others_hold_every_connection() {
+    let dir = tempfile::tempdir().unwrap();
+    let companion = Companion::start(0, dir.path(), Arc::new(Fake)).unwrap();
+    let port = companion.port;
+    let host = format!("127.0.0.1:{port}");
+    let token = pair(&companion, &host);
+    let mut live = open_socket(port, &host, &session_cookie(port, &host, &token));
+    assert_eq!(frame(&mut live).0, TEXT);
+    // An upload that is on its way, with half of it still to come.
+    let backup = "{\"backup\":true}";
+    let mut upload = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    upload
+        .write_all(format!("POST /api/restore HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", backup.len(), &backup[..7]).as_bytes())
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(100));
+
+    // One device under many addresses takes every connection there is, and takes it again when it is closed.
+    let mut held: Vec<TcpStream> = Vec::new();
+    for _ in 0..3 {
+        held.retain_mut(|s| !closed(s));
+        for n in 0..60 {
+            held.push(connect_from([127, 0, 0, 2 + n % 6], port, NEVER_FINISHED));
+        }
+        let state = exchange(port, &format!("GET /api/state HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"));
+        assert_eq!(status(&state), 200, "{state}");
+    }
+    // A phone that is new to the TV can pair meanwhile.
+    pair(&companion, &host);
+
+    // What the phone had open is still there.
+    upload.write_all(&backup.as_bytes()[7..]).unwrap();
+    assert_eq!(status(&head(&mut upload, Duration::from_secs(5))), 204);
+    companion.notify();
+    loop {
+        let (op, payload) = frame(&mut live);
+        assert_eq!(op, TEXT);
+        if payload != b"ping" {
+            break;
+        }
+    }
+}
+
+#[test]
+fn a_phone_s_oldest_live_socket_makes_way_when_its_share_is_full() {
+    let dir = tempfile::tempdir().unwrap();
+    let companion = Companion::start(0, dir.path(), Arc::new(Fake)).unwrap();
+    let port = companion.port;
+    let host = format!("127.0.0.1:{port}");
+    let session = session_cookie(port, &host, &pair(&companion, &host));
+    // The phone may have left the first ones behind when its Wi-Fi went.
+    let mut open: Vec<_> = (0..15)
+        .map(|_| {
+            let mut socket = open_socket(port, &host, &session);
+            assert_eq!(frame(&mut socket).0, TEXT);
+            socket
+        })
+        .collect();
+    let still_open = |open: &mut Vec<BufReader<TcpStream>>| open.iter_mut().map(|socket| !closed(socket.get_mut())).collect::<Vec<_>>();
+    assert_eq!(still_open(&mut open), [[false; 3].as_slice(), &[true; 12]].concat());
+
+    // An ordinary request is answered too, for the next oldest.
+    assert_eq!(send(port, &format!("GET /api/state HTTP/1.1\r\nHost: {host}\r\n\r\n")).0, 401);
+    assert_eq!(still_open(&mut open), [[false; 4].as_slice(), &[true; 11]].concat());
 }
 
 #[test]

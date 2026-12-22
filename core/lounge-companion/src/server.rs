@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tower::ServiceExt;
+use tower_http::timeout::RequestBodyTimeoutLayer;
 
 #[derive(RustEmbed)]
 #[folder = "$CARGO_MANIFEST_DIR/../../companion/dist/"]
@@ -54,11 +55,15 @@ const BODY_LIMIT: usize = 64 * 1024;
 const SETTING_LIMIT: usize = 512 * 1024;
 const BUNDLE_LIMIT: usize = 16 * 1024 * 1024;
 const BACKUP_LIMIT: usize = 2 * 1024 * 1024;
-/// Most connections at once, and from one address; a phone's browser opens a handful.
+/// Most connections at once, and from one address, live sockets included; a phone's browser
+/// opens a handful.
 const MAX_CONNECTIONS: usize = 48;
 const MAX_PER_ADDRESS: usize = 12;
 /// A request's head must arrive within this, and a connection idle for this long is closed.
 const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long a request's body may stop arriving, which is time for a phone to come back from a
+/// gap in its Wi-Fi.
+const BODY_STALL: Duration = Duration::from_secs(30);
 /// What one connection may hold while its request's head is still arriving.
 const MAX_BUFFER: usize = 16 * 1024;
 /// How long an upload's body may take to arrive, so a stalled one gives up its turn.
@@ -174,10 +179,9 @@ impl Drop for Companion {
 }
 
 /// Accepts connections until told to stop, within the limits above, then gives open ones the
-/// grace period to finish.
+/// grace period to finish. Past a limit, another one makes way for a new one.
 async fn serve(listener: tokio::net::TcpListener, router: Router, mut shutdown: tokio::sync::oneshot::Receiver<()>, listening: &AtomicBool) {
-    let open = Arc::new(tokio::sync::Semaphore::new(MAX_CONNECTIONS));
-    let per_address = Arc::new(parking_lot::Mutex::new(HashMap::new()));
+    let open = AllOpen::default();
     let (stop, stopped) = tokio::sync::watch::channel(false);
     let mut connections = tokio::task::JoinSet::new();
     loop {
@@ -193,15 +197,15 @@ async fn serve(listener: tokio::net::TcpListener, router: Router, mut shutdown: 
             },
         };
         while connections.try_join_next().is_some() {}
-        // Over either limit, the connection is dropped unanswered.
-        let Ok(permit) = Arc::clone(&open).try_acquire_owned() else { continue };
-        let Some(slot) = AddressSlot::take(&per_address, peer.ip()) else { continue };
+        // With no room to be made, the connection is dropped unanswered.
+        let Some(slot) = Slot::take(&open, peer.ip()) else { continue };
+        let own = Arc::clone(&slot.own);
         let router = router.clone();
         let mut stopped = stopped.clone();
         connections.spawn(async move {
-            let _held = (permit, slot);
             let service = hyper::service::service_fn(move |mut req: Request<hyper::body::Incoming>| {
                 req.extensions_mut().insert(ConnectInfo(peer));
+                req.extensions_mut().insert(Arc::clone(&slot));
                 router.clone().oneshot(req)
             });
             let conn = hyper::server::conn::http1::Builder::new()
@@ -213,6 +217,7 @@ async fn serve(listener: tokio::net::TcpListener, router: Router, mut shutdown: 
             tokio::pin!(conn);
             tokio::select! {
                 _ = conn.as_mut() => {}
+                _ = own.give_up.notified() => {}
                 _ = stopped.changed() => {
                     conn.as_mut().graceful_shutdown();
                     let _ = conn.await;
@@ -226,34 +231,65 @@ async fn serve(listener: tokio::net::TcpListener, router: Router, mut shutdown: 
     let _ = tokio::time::timeout(GRACE, async { while connections.join_next().await.is_some() {} }).await;
 }
 
-/// One connection's place in its address's count, given back when the connection ends.
-struct AddressSlot {
-    counts: Arc<parking_lot::Mutex<HashMap<IpAddr, usize>>>,
+/// An open connection.
+struct Open {
     ip: IpAddr,
+    /// Whether the last request on it came from a paired phone.
+    paired: AtomicBool,
+    /// Whether it has become a live socket.
+    live: AtomicBool,
+    /// Told when the connection has to close, to make way for another.
+    give_up: tokio::sync::Notify,
 }
 
-impl AddressSlot {
-    fn take(counts: &Arc<parking_lot::Mutex<HashMap<IpAddr, usize>>>, ip: IpAddr) -> Option<AddressSlot> {
-        let mut c = counts.lock();
-        let n = c.entry(ip).or_insert(0);
-        if *n >= MAX_PER_ADDRESS {
-            return None;
+/// Every open connection, the oldest first.
+type AllOpen = Arc<parking_lot::Mutex<Vec<Arc<Open>>>>;
+
+/// One connection's place among those open, given back when the connection and any live socket
+/// on it have ended.
+struct Slot {
+    all: AllOpen,
+    own: Arc<Open>,
+}
+
+impl Slot {
+    /// Takes a place for a connection from `ip`. Past a limit another one makes way for it, and
+    /// there is no place when none can.
+    fn take(all: &AllOpen, ip: IpAddr) -> Option<Arc<Slot>> {
+        let mut open = all.lock();
+        let share_taken = open.iter().filter(|o| o.ip == ip).count() >= MAX_PER_ADDRESS;
+        if share_taken || open.len() >= MAX_CONNECTIONS {
+            let at = makes_way(&open, share_taken.then_some(ip))?;
+            open.remove(at).give_up.notify_one();
         }
-        *n += 1;
-        Some(AddressSlot { counts: Arc::clone(counts), ip })
+        let own = Arc::new(Open { ip, paired: AtomicBool::new(false), live: AtomicBool::new(false), give_up: tokio::sync::Notify::new() });
+        open.push(Arc::clone(&own));
+        Some(Arc::new(Slot { all: Arc::clone(all), own }))
     }
 }
 
-impl Drop for AddressSlot {
+impl Drop for Slot {
     fn drop(&mut self) {
-        let mut c = self.counts.lock();
-        if let Some(n) = c.get_mut(&self.ip) {
-            *n -= 1;
-            if *n == 0 {
-                c.remove(&self.ip);
-            }
-        }
+        self.all.lock().retain(|o| !Arc::ptr_eq(o, &self.own));
     }
+}
+
+/// Which connection closes for a new one, of `only` one address when its share is taken. It is
+/// the oldest that no paired phone uses, from the address with the most of those, so a device
+/// that opens many loses its own. After those, a phone past its share loses its oldest live
+/// socket, which may be one it left behind when its Wi-Fi went.
+fn makes_way(open: &[Arc<Open>], only: Option<IpAddr>) -> Option<usize> {
+    let mut unpaired: HashMap<IpAddr, (usize, usize)> = HashMap::new();
+    for (at, o) in open.iter().enumerate().filter(|(_, o)| !o.paired.load(Ordering::Relaxed) && only.is_none_or(|ip| o.ip == ip)) {
+        unpaired.entry(o.ip).or_insert((0, at)).0 += 1;
+    }
+    let most = unpaired.into_values().max_by_key(|&(count, oldest)| (count, std::cmp::Reverse(oldest)));
+    most.map(|(_, oldest)| oldest).or_else(|| open.iter().position(|o| Some(o.ip) == only && o.live.load(Ordering::Relaxed)))
+}
+
+/// What every route is behind: its body's size and how long it may stall, and who may ask.
+fn within_limits<S: Clone + Send + Sync + 'static>(routes: Router<S>) -> Router<S> {
+    routes.layer(DefaultBodyLimit::max(BODY_LIMIT)).layer(RequestBodyTimeoutLayer::new(BODY_STALL)).layer(middleware::from_fn(local_only))
 }
 
 fn routes(app: Shared) -> Router {
@@ -297,15 +333,13 @@ fn routes(app: Shared) -> Router {
         .route("/api/alerts/key", post(new_alert_key).delete(clear_alert_key))
         .route("/api/alerts/test", post(test_alert))
         .route_layer(middleware::from_fn_with_state(Arc::clone(&app), require_token));
-    Router::new()
+    let all = Router::new()
         .route("/api/pair", post(pair).layer(DefaultBodyLimit::max(1024)))
         .route("/api/alert", post(alert).layer(DefaultBodyLimit::max(ALERT_LIMIT)))
         .route("/signin/{plugin}/{key}", get(signed_in))
         .merge(paired)
-        .fallback(get(static_file))
-        .layer(DefaultBodyLimit::max(BODY_LIMIT))
-        .layer(middleware::from_fn(local_only))
-        .with_state(app)
+        .fallback(get(static_file));
+    within_limits(all).with_state(app)
 }
 
 // ---------------------------------------------------------------------------
@@ -340,7 +374,7 @@ fn cookie_route(method: &Method, path: &str) -> bool {
 }
 
 /// Every paired route: the token is checked here, before the handler reads the body. The session
-/// cookie stands in for it on the cookie routes only.
+/// cookie stands in for it on the cookie routes only. The connection is marked as a paired phone's.
 async fn require_token(State(app): State<Shared>, mut req: Request, next: Next) -> Response {
     let headers = req.headers();
     let device = if let Some(token) = bearer(headers) {
@@ -350,6 +384,9 @@ async fn require_token(State(app): State<Shared>, mut req: Request, next: Next) 
     } else {
         return ApiError(StatusCode::UNAUTHORIZED, t!("Pair this phone with the TV first.")).into_response();
     };
+    if let Some(slot) = req.extensions().get::<Arc<Slot>>() {
+        slot.own.paired.store(device.is_some(), Ordering::Relaxed);
+    }
     let Some(device) = device else {
         return ApiError(StatusCode::UNAUTHORIZED, t!("The TV has forgotten this phone. Pair it again to carry on.")).into_response();
     };
@@ -526,7 +563,7 @@ fn state_json(app: &App) -> String {
     )
 }
 
-async fn ws(State(app): State<Shared>, Extension(Paired(device)): Extension<Paired>, headers: HeaderMap, upgrade: WebSocketUpgrade) -> Result<Response, ApiError> {
+async fn ws(State(app): State<Shared>, Extension(Paired(device)): Extension<Paired>, Extension(slot): Extension<Arc<Slot>>, headers: HeaderMap, upgrade: WebSocketUpgrade) -> Result<Response, ApiError> {
     // A socket opened by some other site's page is refused even with the cookie.
     let origin_host = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok()).map(|o| o.split_once("://").map(|(_, h)| h).unwrap_or(o).to_string());
     let host = headers.get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("");
@@ -534,7 +571,14 @@ async fn ws(State(app): State<Shared>, Extension(Paired(device)): Extension<Pair
         return Err(ApiError(StatusCode::FORBIDDEN, "cross-site socket".into()));
     }
     // The phone only ever sends pings here, so a large message is refused before it is read.
-    Ok(upgrade.max_message_size(4096).max_frame_size(4096).on_upgrade(move |socket| ws_loop(app, socket, device)))
+    Ok(upgrade.max_message_size(4096).max_frame_size(4096).on_upgrade(move |socket| async move {
+        // The connection's place is held for as long as the socket is open.
+        slot.own.live.store(true, Ordering::Relaxed);
+        tokio::select! {
+            _ = ws_loop(app, socket, device) => {}
+            _ = slot.own.give_up.notified() => {}
+        }
+    }))
 }
 
 /// Pushes each new snapshot for as long as the device stays paired, and a heartbeat between
@@ -1119,6 +1163,38 @@ mod tests {
         assert_eq!(status(Some("192.168.1.9")), StatusCode::OK);
         assert_eq!(status(Some("203.0.113.7")), StatusCode::FORBIDDEN);
         assert_eq!(status(None), StatusCode::FORBIDDEN);
+    }
+
+    /// Sends each part, waiting `pause` seconds after it, then reads until the server closes the
+    /// connection. Gives what it answered and how many seconds that took.
+    async fn sent_in_parts(to: SocketAddr, parts: &[&str], pause: u64) -> (String, u64) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut s = tokio::net::TcpStream::connect(to).await.unwrap();
+        for part in parts {
+            s.write_all(part.as_bytes()).await.unwrap();
+            tokio::time::sleep(Duration::from_secs(pause)).await;
+        }
+        let began = tokio::time::Instant::now();
+        let mut answer = String::new();
+        let _ = tokio::time::timeout(Duration::from_secs(600), s.read_to_string(&mut answer)).await;
+        (answer, began.elapsed().as_secs())
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_request_that_stops_arriving_is_closed_and_a_slow_one_is_answered() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let to = listener.local_addr().unwrap();
+        let router = within_limits(Router::new().route("/", post(|body: String| async move { body })));
+        let (_stop, stopped) = tokio::sync::oneshot::channel();
+        tokio::spawn(async move { serve(listener, router, stopped, &AtomicBool::new(true)).await });
+
+        let head = "POST / HTTP/1.1\r\nHost: tv.local\r\nConnection: close\r\nContent-Length: 8\r\n\r\n";
+        assert_eq!(sent_in_parts(to, &["POST / HTTP/1.1\r\n"], 0).await, (String::new(), HEAD_TIMEOUT.as_secs()));
+        let (answer, after) = sent_in_parts(to, &[head, "ab"], 0).await;
+        assert!(answer.starts_with("HTTP/1.1 400") && after == BODY_STALL.as_secs(), "{after} s: {answer}");
+        // One that keeps coming may take longer in all than it may stop for.
+        let (answer, _) = sent_in_parts(to, &[head, "ab", "cd", "ef", "gh"], 20).await;
+        assert!(answer.starts_with("HTTP/1.1 200") && answer.ends_with("abcdefgh"), "{answer}");
     }
 
     #[test]
