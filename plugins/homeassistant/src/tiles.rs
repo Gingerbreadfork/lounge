@@ -52,7 +52,7 @@ pub(crate) fn press_of(e: &Entity) -> (Action, Option<String>) {
         Domain::Light => (pressing(format!("toggle:{id}")), (e.dimmable() || e.is_group()).then_some(sheet)),
         Domain::Fan | Domain::Humidifier => (pressing(format!("toggle:{id}")), Some(sheet)),
         Domain::Switch | Domain::Toggle => (pressing(format!("toggle:{id}")), None),
-        Domain::Cover if e.garage_like() => opens(),
+        Domain::Cover if e.may_let_in() => opens(),
         Domain::Cover => (pressing(format!("cover:{id}:toggle")), Some(sheet)),
         Domain::Lock if e.state == "unlocked" && !e.needs_code() => (pressing(format!("lock:{id}")), Some(sheet)),
         Domain::Media => (pressing(format!("media:{id}:play_pause")), Some(sheet)),

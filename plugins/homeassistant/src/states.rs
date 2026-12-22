@@ -338,6 +338,12 @@ impl Entity {
         }
     }
 
+    /// Whether moving this cover should take more than one press: it lets people or cars through,
+    /// or Home Assistant does not say what it is. Only a blind has slats to tilt.
+    pub(crate) fn may_let_in(&self) -> bool {
+        self.garage_like() || (self.class().is_empty() && self.a.current_tilt_position.is_none())
+    }
+
     /// Whether a lock or an alarm asks for a code, which a remote cannot give.
     pub(crate) fn needs_code(&self) -> bool {
         self.a.code_format.as_deref().is_some_and(|format| !format.is_empty() && format != "no_code")

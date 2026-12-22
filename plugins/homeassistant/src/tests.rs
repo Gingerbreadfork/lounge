@@ -1122,6 +1122,20 @@ fn a_press_says_what_it_did() {
 }
 
 #[test]
+fn a_cover_of_no_known_kind_never_moves_on_one_press() {
+    let cover = |name: &str, more: &str| one(&format!(r#"{{"entity_id":"cover.a","state":"closed","attributes":{{"friendly_name":"{name}"{more}}}}}"#));
+    let opens_a_sheet = |e: &Entity| press_of(e).0.sheet.is_some();
+    for name in ["Tor", "Portail", "Cancello", "Brama wjazdowa", "Poort", "Side gate"] {
+        assert!(opens_a_sheet(&cover(name, "")) && opens_a_sheet(&cover(name, r#","current_position":0"#)), "{name}");
+    }
+    // A blind says so, or has slats.
+    assert!(!opens_a_sheet(&cover("Tor", r#","device_class":"blind""#)) && !opens_a_sheet(&cover("Tor", r#","current_tilt_position":0"#)));
+    // In its room's sheet it is a way in too, never a row that moves it.
+    let home = Home::build(vec![cover("Tor", r#","current_position":0"#)], &Registry::default(), None, &Options::default(), now());
+    assert_eq!(home.row(&home.things[0], "Tor").kind, SheetRow::open("a", "Tor", "dev:cover.a").kind);
+}
+
+#[test]
 fn a_lock_never_unlocks_on_one_press() {
     let home = home_in(Some("hall"));
     let items = home.items(BASE);

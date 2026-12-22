@@ -110,7 +110,7 @@ impl Home {
                 SheetRow::step(id, title, format!("step:{id}:speed:-1"), format!("step:{id}:speed:+1")).pressing(format!("toggle:{id}")).value(speed)
             }
             Domain::Light | Domain::Switch | Domain::Toggle | Domain::Fan => SheetRow::press(id, title, format!("toggle:{id}")).value(words),
-            Domain::Cover if e.garage_like() => SheetRow::open(id, title, device_sheet(e)).value(words),
+            Domain::Cover if e.may_let_in() => SheetRow::open(id, title, device_sheet(e)).value(words),
             Domain::Cover if e.a.current_position.is_some() && !e.unavailable() => SheetRow::step(id, title, format!("step:{id}:position:-10"), format!("step:{id}:position:+10")).pressing(format!("cover:{id}:toggle")).value(words),
             Domain::Cover => SheetRow::press(id, title, format!("cover:{id}:toggle")).value(words),
             Domain::Lock if e.needs_code() => SheetRow::text(id, title).value(words).subtitle(t!("Needs its code, so use it in Home Assistant")),
