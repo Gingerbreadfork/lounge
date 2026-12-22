@@ -233,6 +233,21 @@ impl Store {
         Ok(lost)
     }
 
+    /// As `rebuild`, but where nothing can be saved the damaged database is set aside and the next
+    /// `open` starts empty. With no space it fails instead: space can be made, and the damaged file
+    /// still holds what can be saved.
+    pub fn replace_damaged(path: &Path) -> Result<bool> {
+        match Store::rebuild(path) {
+            // With the damaged file already moved away, the rebuilt one waits for the next `open`.
+            Err(e) if !e.is_disk_full() && path.exists() => {
+                let aside = Store::set_aside(path)?;
+                tracing::error!("nothing could be saved ({e}); moved to {} and starting empty", aside.display());
+                Ok(true)
+            }
+            other => other,
+        }
+    }
+
     /// Puts a rebuilt database in place when the power went after the damaged one was moved away.
     fn finish_rebuild(path: &Path) -> Result<()> {
         let fresh = rebuilt(path);
@@ -259,12 +274,12 @@ impl Store {
         Ok(())
     }
 
-    /// As `rebuild`, for the open database, which goes on with what was saved.
+    /// As `replace_damaged`, for the open database, which goes on with what was saved.
     pub fn rebuild_in_place(&mut self) -> Result<bool> {
         self.conn = Connection::open_in_memory()?;
-        let rebuilt = Store::rebuild(&self.path);
+        let lost = Store::replace_damaged(&self.path);
         self.conn = Store::open(&self.path)?.conn;
-        rebuilt
+        lost
     }
 
     /// Copies the rows of `table` that `old` can still read, and says whether that was all of them.
@@ -892,6 +907,22 @@ mod tests {
         drop(s);
         let s = Store::open(&dir.path().join("lounge.db")).unwrap();
         assert_eq!((s.meta("after").unwrap().as_deref(), s.meta("kids_code").unwrap().as_deref()), (Some("1"), Some("1234")));
+    }
+
+    #[test]
+    fn a_store_in_use_that_cannot_be_rebuilt_starts_empty_and_goes_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = damaged(dir.path(), "items");
+        // A column this version does not know has no place in the new database.
+        Connection::open(&path).unwrap().execute("ALTER TABLE plugins ADD COLUMN later TEXT", []).unwrap();
+        assert!(Store::rebuild(&path).is_err_and(|e| !e.is_disk_full()));
+        let mut s = Store::open(&path).unwrap();
+        assert!(s.rebuild_in_place().unwrap());
+        s.set_meta("after", "1").unwrap();
+        s.load_items().unwrap();
+        drop(s);
+        assert_eq!(Store::open(&path).unwrap().meta("after").unwrap().as_deref(), Some("1"));
+        assert!(dir.path().join("lounge.db.broken").exists());
     }
 
     #[test]

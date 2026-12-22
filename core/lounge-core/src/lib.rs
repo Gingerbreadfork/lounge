@@ -1989,16 +1989,7 @@ fn open_store(path: &Path) -> Result<Opened, StoreError> {
         other => return other,
     };
     tracing::error!("database damaged ({broken}); rebuilding it from what still reads");
-    let lost = match Store::rebuild(path) {
-        Ok(lost) => lost,
-        // Space can be made, and the damaged file still holds what can be saved.
-        Err(e) if e.is_disk_full() => return Err(e),
-        Err(e) => {
-            let aside = Store::set_aside(path)?;
-            tracing::error!("nothing could be saved ({e}); moved to {} and starting empty", aside.display());
-            true
-        }
-    };
+    let lost = Store::replace_damaged(path)?;
     read_store(path).map(|opened| Opened { lost, ..opened })
 }
 
