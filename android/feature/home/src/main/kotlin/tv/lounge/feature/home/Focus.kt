@@ -340,6 +340,9 @@ fun Modifier.trapFocus(leaving: Boolean): Modifier = focusProperties {
     onExit = { if (!leaving && requestedFocusDirection in Directional) cancelFocusChange() }
 }
 
+/** The Menu key, or a controller's Y. */
+internal fun KeyEvent.isMenu(): Boolean = key in menuKeys
+
 /** Back, Escape or a controller's B; never a press the system cancelled, as after a long press it took. */
 fun KeyEvent.isBack(): Boolean = key in backKeys && !nativeKeyEvent.isCanceled &&
     (nativeKeyEvent.flags and android.view.KeyEvent.FLAG_CANCELED_LONG_PRESS) == 0

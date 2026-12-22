@@ -100,6 +100,28 @@ class OverlayFocusTest {
         rule.onNodeWithTag("tile").assertIsFocused()
     }
 
+    @Test
+    fun theMenuKeyThatOpenedTheMenuClosesItAndChoosesNothing() {
+        var closed = 0
+        var chosen = 0
+        rule.setContent {
+            LoungeTheme {
+                Box(Modifier.fillMaxSize()) {
+                    TileMenuPopover(
+                        tile = testTile("app:tv.a", "Alpha"),
+                        anchor = Rect(96f, 300f, 480f, 516f),
+                        items = listOf(MenuItem(PinWords.PIN_STAGE, LoungeIcons.Pin) { chosen++ }),
+                        visibleState = MutableTransitionState(true),
+                        onDismiss = { closed++ },
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        press(Key.Menu)
+        assertEquals(1 to 0, closed to chosen)
+    }
+
     private val openRows = listOf(
         PinWords.PIN_STAGE,
         tv.lounge.design.R.string.common_hide,

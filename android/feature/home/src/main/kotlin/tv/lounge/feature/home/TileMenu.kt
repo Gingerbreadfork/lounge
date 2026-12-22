@@ -102,7 +102,7 @@ data class MenuItem(
 /**
  * The long-press menu: a `curtain` popover beside the tile (DESIGN.md §5.4). It grows from the edge
  * facing the tile over `snap`; the room dims with house lights instead of a scrim and the tile
- * stays lit. Back closes it and returns focus to the tile.
+ * stays lit. Back, or the Menu key that opened it, closes it and returns focus to the tile.
  */
 @Composable
 fun TileMenuPopover(
@@ -143,7 +143,7 @@ fun TileMenuPopover(
                             .clip(RoundedCornerShape(16.dp))
                             .background(colors.curtain)
                             .semantics { paneTitle = pane }
-                            .onPreviewKeyEvent { e -> if (e.isBack() && e.type == KeyEventType.KeyUp) { onDismiss(); true } else false }
+                            .onPreviewKeyEvent { e -> if ((e.isBack() || e.isMenu()) && e.type == KeyEventType.KeyUp) { onDismiss(); true } else false }
                             .focusProperties { canFocus = !leaving }
                             .trapFocus(leaving)
                             .focusGroup()
