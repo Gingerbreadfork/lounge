@@ -1,9 +1,13 @@
 package tv.lounge.feature.home
 
+import android.os.SystemClock
+import android.view.KeyCharacterMap
+import android.view.KeyEvent as NativeKeyEvent
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.pressKey
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -88,6 +93,26 @@ class TilePressTest {
         } finally {
             holdTimeMs = null
         }
+    }
+
+    /** Presses [code] and has its key up arrive cancelled, as when another window takes over in the middle of the press. */
+    private fun cancelled(code: Int) {
+        val at = SystemClock.uptimeMillis()
+        val up = NativeKeyEvent(at, at + 50, NativeKeyEvent.ACTION_UP, code, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, NativeKeyEvent.FLAG_CANCELED)
+        rule.onNode(isFocused()).performKeyPress(KeyEvent(NativeKeyEvent(at, at, NativeKeyEvent.ACTION_DOWN, code, 0)))
+        rule.onNode(isFocused()).performKeyPress(KeyEvent(up))
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun aPressTheSystemCancelledDoesNothing() {
+        show(testTile("app:tv.a", "Alpha"))
+        cancelled(NativeKeyEvent.KEYCODE_DPAD_CENTER)
+        cancelled(NativeKeyEvent.KEYCODE_MENU)
+        rule.runOnIdle { assertEquals(0 to 0, presses to menus) }
+        // The next press is one of its own.
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+        rule.runOnIdle { assertEquals(1 to 0, presses to menus) }
     }
 
     @Test

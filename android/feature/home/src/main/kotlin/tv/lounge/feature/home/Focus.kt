@@ -213,8 +213,8 @@ private val backKeys = setOf(Key.Back, Key.Escape, Key.ButtonB)
 /**
  * D-pad centre for tiles: a short press selects, and holding it, or the Menu or controller Y key,
  * is the hold. It reads the repeated KeyDowns in a node, so a recomposition mid-press keeps the
- * press. Accessibility services are offered the press as [clickLabel] unless the tile [opens]
- * nothing, and the hold only when [longPressLabel] names it.
+ * press, and one the system cancels does nothing. Accessibility services are offered the press as
+ * [clickLabel] unless the tile [opens] nothing, and the hold only when [longPressLabel] names it.
  */
 fun Modifier.tilePress(onClick: () -> Unit, onLongPress: () -> Unit, clickLabel: String? = null, longPressLabel: String? = null, opens: Boolean = true): Modifier =
     this then TilePressElement(onClick, onLongPress, clickLabel, longPressLabel, opens)
@@ -283,7 +283,8 @@ private class TilePressNode(
         val isMenu = event.key in menuKeys
         return when {
             isMenu && event.type == KeyEventType.KeyUp -> {
-                hold(); true
+                if (!event.isCancelled()) hold()
+                true
             }
             isMenu && event.type == KeyEventType.KeyDown -> true
             isSelect && event.type == KeyEventType.KeyDown -> {
@@ -317,7 +318,7 @@ private class TilePressNode(
             isSelect && event.type == KeyEventType.KeyUp -> {
                 val armed = downAt != 0L
                 holdTimer?.cancel()
-                if (!longFired && armed) press()
+                if (!longFired && armed && !event.isCancelled()) press()
                 downAt = 0L
                 longFired = false
                 armed
@@ -349,9 +350,12 @@ internal fun Modifier.enteredBy(enter: () -> Boolean): Modifier = focusPropertie
 /** The Menu key, or a controller's Y. */
 internal fun KeyEvent.isMenu(): Boolean = key in menuKeys
 
-/** Back, Escape or a controller's B; never a press the system cancelled, as after a long press it took. */
-fun KeyEvent.isBack(): Boolean = key in backKeys && !nativeKeyEvent.isCanceled &&
-    (nativeKeyEvent.flags and android.view.KeyEvent.FLAG_CANCELED_LONG_PRESS) == 0
+/** Whether the system cancelled this press, as when another window took over or after a long press it took. */
+private fun KeyEvent.isCancelled(): Boolean =
+    nativeKeyEvent.isCanceled || (nativeKeyEvent.flags and android.view.KeyEvent.FLAG_CANCELED_LONG_PRESS) != 0
+
+/** Back, Escape or a controller's B; never a press the system cancelled. */
+fun KeyEvent.isBack(): Boolean = key in backKeys && !isCancelled()
 
 /** Up still held down from the press before. */
 internal fun KeyEvent.isHeldUp(): Boolean = key == Key.DirectionUp && type == KeyEventType.KeyDown && nativeKeyEvent.repeatCount > 0
