@@ -9,7 +9,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -158,17 +157,17 @@ class WhatsNewTest {
         press(Key.DirectionDown)
         rule.onNode(isFocused()).assert(hasText("Remote buttons"))
         repeat(4) { press(Key.DirectionDown) }
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lounge 0.9.6")) and hasAnyDescendant(hasText("A release about pop-ups.")))
+        rule.onNode(isFocused()).assert(hasText("Lounge 0.9.6") and hasText("A release about pop-ups."))
         press(Key.DirectionCenter)
         assertEquals(listOf("0.9.6"), opened)
         press(Key.DirectionDown)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lounge 0.9.5")))
+        rule.onNode(isFocused()).assert(hasText("Lounge 0.9.5"))
     }
 
     @Test
     fun comingBackFromAnEarlierReleaseLandsOnItsRow() {
         show(returnTo = "0.9.5")
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lounge 0.9.5")))
+        rule.onNode(isFocused()).assert(hasText("Lounge 0.9.5"))
     }
 
     @Test
@@ -184,7 +183,7 @@ class WhatsNewTest {
         show(waiting = parseNotes("0.9.8", "What comes next.\n"))
         rule.onNode(hasText("Waiting to be installed")).assertExists()
         repeat(5) { press(Key.DirectionDown) }
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lounge 0.9.8")) and hasAnyDescendant(hasText("What comes next.")))
+        rule.onNode(isFocused()).assert(hasText("Lounge 0.9.8") and hasText("What comes next."))
         press(Key.DirectionCenter)
         assertEquals(listOf("0.9.8"), opened)
     }

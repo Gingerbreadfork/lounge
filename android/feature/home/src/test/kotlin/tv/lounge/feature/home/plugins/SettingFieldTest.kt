@@ -9,7 +9,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -56,7 +55,7 @@ class SettingFieldTest {
             rule.onNode(isFocused()).performKeyInput { pressKey(key) }
             rule.waitForIdle()
         }
-        fun shows(label: String) = rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(label)))
+        fun shows(label: String) = rule.onNode(isFocused()).assert(hasText(label))
         // Until one is chosen it shows its default, with what the setting is for under its name.
         shows("Celsius")
         rule.onNodeWithText("For temperatures and wind.").assertExists()

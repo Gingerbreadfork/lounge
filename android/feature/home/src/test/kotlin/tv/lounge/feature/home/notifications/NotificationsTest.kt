@@ -9,7 +9,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -58,7 +57,7 @@ class NotificationsTest {
         rule.waitForIdle()
     }
 
-    private fun assertFocusedRow(title: String) = rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(title)))
+    private fun assertFocusedRow(title: String) = rule.onNode(isFocused()).assert(hasText(title))
 
     private fun sheet(content: @Composable (FocusRequester) -> Unit) {
         rule.setContent {

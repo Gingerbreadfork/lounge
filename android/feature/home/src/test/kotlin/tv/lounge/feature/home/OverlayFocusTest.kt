@@ -89,13 +89,13 @@ class OverlayFocusTest {
             }
         }
         rule.waitForIdle()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Pin to the Stage")))
+        rule.onNode(isFocused()).assert(hasText("Pin to the Stage"))
         // Up from the first item and Left out of the menu both stay in it.
         press(Key.DirectionUp)
         press(Key.DirectionLeft)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Pin to the Stage")))
+        rule.onNode(isFocused()).assert(hasText("Pin to the Stage"))
         press(Key.DirectionDown)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
+        rule.onNode(isFocused()).assert(hasText("Hide"))
         press(Key.Back)
         rule.onNodeWithTag("tile").assertIsFocused()
     }
@@ -136,7 +136,7 @@ class OverlayFocusTest {
         rule.waitForIdle()
         val firstTop = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot.top
         press(Key.DirectionDown)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
+        rule.onNode(isFocused()).assert(hasText("Hide"))
         val before = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
         items = items + listOf(
             MenuItem(R.string.tile_menu_force_stop, LoungeIcons.Power) {},
@@ -144,7 +144,7 @@ class OverlayFocusTest {
             MenuItem(androidx.core.content.res.ResourcesCompat.ID_NULL, LoungeIcons.Play, words = "Search") {},
         )
         rule.waitForIdle()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Hide")))
+        rule.onNode(isFocused()).assert(hasText("Hide"))
         assertEquals(before, rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot)
         // Down passes every row there was, then reaches the rows that joined, in the order they came,
         // each brought inside the screen's margins.
@@ -152,7 +152,7 @@ class OverlayFocusTest {
         val joined = listOf("Force stop", "Resume", "Search")
         for ((i, row) in joined.withIndex()) {
             press(Key.DirectionDown)
-            rule.onNode(isFocused()).assert(hasAnyDescendant(hasText(row)))
+            rule.onNode(isFocused()).assert(hasText(row))
             val at = rule.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
             assertTrue("$row at $at", at.top >= 54f && at.bottom <= 1080f - 54f)
             val more = rule.onAllNodesWithTag(MORE_BELOW_TAG).fetchSemanticsNodes()

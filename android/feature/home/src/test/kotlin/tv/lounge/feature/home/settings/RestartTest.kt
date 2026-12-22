@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -38,7 +37,7 @@ class RestartTest {
 
     private fun shows(text: String) {
         rule.waitForIdle()
-        rule.onNode(hasClickAction() and hasAnyDescendant(hasText(text))).assertExists()
+        rule.onNode(hasClickAction() and hasText(text)).assertExists()
     }
 
     @Test fun restartingAtOnceIsAskedForTwice() {
@@ -63,7 +62,7 @@ class RestartTest {
                 }
             }
         }
-        val row = rule.onNode(hasClickAction() and hasAnyDescendant(hasText("Shuts it down and starts it again")))
+        val row = rule.onNode(hasClickAction() and hasText("Shuts it down and starts it again"))
         row.performSemanticsAction(SemanticsActions.RequestFocus)
         row.performSemanticsAction(SemanticsActions.OnClick)
         shows("Yes, restart this TV")

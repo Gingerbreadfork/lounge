@@ -4,7 +4,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -52,7 +51,7 @@ class RemoveTest {
         }
         fun focusedShows(label: String) {
             rule.waitForIdle()
-            rule.onNode(isFocused().and(hasText(label).or(hasAnyDescendant(hasText(label))))).assertExists()
+            rule.onNode(isFocused() and hasText(label)).assertExists()
         }
         focusedShows("Looking at what Lounge changed")
         found = Found.Left(listOf(step("home_on_x")))

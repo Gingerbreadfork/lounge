@@ -3,7 +3,6 @@ package tv.lounge.feature.home
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -29,7 +28,7 @@ class OnboardingLookTest {
         rule.setContent {
             LoungeTheme { Column { StepLook(prefs, Prefs.UiPrefs(), FocusRequester(), onPreview = {}, onChosen = { chosen++ }) } }
         }
-        rule.onNode(hasClickAction() and hasAnyDescendant(hasText("House"))).performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNode(hasClickAction() and hasText("House")).performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         assertEquals(1, chosen)
     }

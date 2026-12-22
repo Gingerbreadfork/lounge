@@ -338,7 +338,8 @@ fun SheetRow(
             )
             .tilePress({ direction = 1; onClick() }, onLongClick ?: onClick)
             .focusable()
-            .semantics { role = Role.Button }
+            // One item with the row's words as its name, so TalkBack reads it.
+            .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),

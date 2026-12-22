@@ -8,7 +8,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -115,11 +114,11 @@ class GroupsTest {
             }
         }
         rule.waitForIdle()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Kids")) and hasAnyDescendant(hasText("Not added")) and hasAnyDescendant(hasText("No apps yet")))
+        rule.onNode(isFocused()).assert(hasText("Kids") and hasText("Not added") and hasText("No apps yet"))
         press(Key.DirectionCenter)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Added")) and hasAnyDescendant(hasText("1 app")))
+        rule.onNode(isFocused()).assert(hasText("Added") and hasText("1 app"))
         press(Key.DirectionDown)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sport")) and hasAnyDescendant(hasText("2 apps")))
+        rule.onNode(isFocused()).assert(hasText("Sport") and hasText("2 apps"))
         press(Key.DirectionCenter)
         assertEquals(listOf(listOf("tv.netflix"), listOf("tv.other")), groups.map { it.apps })
     }
@@ -135,12 +134,12 @@ class GroupsTest {
             }
         }
         rule.waitForIdle()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sport")))
+        rule.onNode(isFocused()).assert(hasText("Sport"))
         // The focused group is deleted, as from the phone, and focus goes to the first one left.
         returnTo = "g9"
         groups = groups.filter { it.id != "g2" }
         rule.waitForIdle()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Kids")))
+        rule.onNode(isFocused()).assert(hasText("Kids"))
         // A group counts only the apps its row would show.
         groups = listOf(GroupInfo("g1", "Kids", listOf("tv.a", "tv.gone")))
         rule.waitForIdle()

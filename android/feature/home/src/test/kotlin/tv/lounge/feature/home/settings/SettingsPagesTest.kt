@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
@@ -109,7 +108,7 @@ class SettingsPagesTest {
 
     /** Presses OK on the row with this title. */
     private fun press(title: String) =
-        rule.onNode(hasClickAction() and hasAnyDescendant(hasText(title))).performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNode(hasClickAction() and hasText(title)).performSemanticsAction(SemanticsActions.OnClick)
 
     private fun shows(vararg titles: String) = titles.forEach { rule.onNode(hasText(it)).assertExists() }
 
@@ -126,7 +125,7 @@ class SettingsPagesTest {
         // Each page says what is in it, and none of a page's rows is on the list.
         shows("Theme, background, sizes, the clock and the screensaver")
         rule.onNode(hasText("Theme")).assertDoesNotExist()
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Home screen")).or(hasText("Home screen")))
+        rule.onNode(isFocused()).assert(hasText("Home screen"))
         press("Look")
         assertEquals(listOf(SettingsSection.Look), opened)
     }
@@ -167,7 +166,7 @@ class SettingsPagesTest {
     fun theTvPageOpensOnLanguage() {
         show(SettingsSection.ThisTv)
         shows("Language")
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Language")).or(hasText("Language")))
+        rule.onNode(isFocused()).assert(hasText("Language"))
     }
 
     @Test
@@ -180,13 +179,13 @@ class SettingsPagesTest {
     @Test
     fun backFromAPageLandsOnItsRowInTheList() {
         show(null, cameFrom = Overlay.SettingsPage(SettingsSection.ThisTv))
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("This TV")).or(hasText("This TV")))
+        rule.onNode(isFocused()).assert(hasText("This TV"))
     }
 
     @Test
     fun backFromASheetLandsOnTheRowThatOpenedIt() {
         show(SettingsSection.Look, cameFrom = Overlay.Ambient)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Screensaver")).or(hasText("Screensaver")))
+        rule.onNode(isFocused()).assert(hasText("Screensaver"))
     }
 
     @Test
@@ -199,7 +198,7 @@ class SettingsPagesTest {
     @Test
     fun backFromTheLiteSheetLandsOnItsRow() {
         show(SettingsSection.Look, cameFrom = Overlay.Lite)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Lite mode")).or(hasText("Lite mode")))
+        rule.onNode(isFocused()).assert(hasText("Lite mode"))
     }
 
     @Test
@@ -212,7 +211,7 @@ class SettingsPagesTest {
     @Test
     fun backFromTheSoundsSheetLandsOnItsRow() {
         show(SettingsSection.Remote, cameFrom = Overlay.Sounds)
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sounds")).or(hasText("Sounds")))
+        rule.onNode(isFocused()).assert(hasText("Sounds"))
     }
 
     private class SoundsChanged {
@@ -249,7 +248,7 @@ class SettingsPagesTest {
         showsInOrder("Volume", "Which sounds play", "Moving", "Opening", "Going back")
         shows("Pop-ups from your home", "Chime", "With a pop-up, such as a ring at the door, if your home asks for one. Heard over whatever is playing, even with Sounds off.")
         shows("Full", "When OK opens something", "When Back closes something")
-        rule.onNode(isFocused()).assert(hasAnyDescendant(hasText("Sounds")).or(hasText("Sounds")))
+        rule.onNode(isFocused()).assert(hasText("Sounds"))
         rule.onNode(hasText("Sounds is off, so moving, opening and going back make no sound.")).assertDoesNotExist()
         press("Volume")
         press("Opening")
