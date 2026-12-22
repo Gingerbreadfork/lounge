@@ -1,5 +1,9 @@
 package tv.lounge.feature.home
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusGroup
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
@@ -24,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,7 +40,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -534,18 +542,35 @@ private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFoc
     }
 }
 
+/** What Android says as each minute begins, and as the TV's time, 24-hour setting or time zone changes. */
+private fun clockTurns() = IntentFilter(Intent.ACTION_TIME_TICK).apply {
+    addAction(Intent.ACTION_TIME_CHANGED)
+    addAction(Intent.ACTION_TIMEZONE_CHANGED)
+}
+
 /**
  * The clock, as the TV's 24-hour setting has it and without am or pm. Only the digits that change
- * swap, with a 6 px rise, once a minute.
+ * swap, with a 6 px rise, once a minute. It is [read] when Android says the time has turned, and
+ * as Lounge comes back on screen, never while it is hidden.
  */
 @Composable
-private fun Clock() {
+internal fun Clock(read: () -> LocalTime = LocalTime::now) {
+    val context = LocalContext.current
     val is24Hour = is24HourClock()
-    var now by remember { mutableStateOf(LocalTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = LocalTime.now()
-            delay(60_000L - (System.currentTimeMillis() % 60_000L) + 20)
+    // Every reading is drawn, even of the same minute, since the 24-hour setting is read with it.
+    var now by remember { mutableStateOf(read(), neverEqualPolicy()) }
+    WhileStarted {
+        val turned = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                now = read()
+            }
+        }
+        ContextCompat.registerReceiver(context, turned, clockTurns(), ContextCompat.RECEIVER_NOT_EXPORTED)
+        now = read()
+        try {
+            awaitCancellation()
+        } finally {
+            context.unregisterReceiver(turned)
         }
     }
     val text = Words.clock(LocalResources.current, now, is24Hour, period = false)
