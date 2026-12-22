@@ -168,15 +168,17 @@ impl Fetcher {
         let timeout = if req.timeout_ms == 0 { DEFAULT_TIMEOUT } else { Duration::from_millis(req.timeout_ms as u64).min(LONGEST_TIMEOUT) };
         let deadline = Instant::now() + timeout;
         let mut url = req.url.clone();
+        // The address as an error names it. One on another server may be private, so only its server is told.
+        let mut named = url.clone();
         let mut method = req.method.to_ascii_uppercase();
         let mut body: Option<Vec<u8>> = (req.body.is_some() || req.body_base64.is_some()).then(|| req.body_bytes());
         let mut headers = req.headers.clone();
         for _hop in 0..5 {
-            let host = host_of(&url).ok_or_else(|| not_web(&url))?;
+            let host = host_of(&url).ok_or_else(|| not_web(&named))?;
             if !allowed(&host) {
                 return Err(Stopped::Denied(host_refused(&host)));
             }
-            let timeout = time_left(deadline, &url)?;
+            let timeout = time_left(deadline, &named)?;
             let (address, basic) = credentials_of(&url);
             // A header the plugin set itself wins over a name and password in the URL.
             let basic = basic.filter(|_| !headers.keys().any(|k| k.eq_ignore_ascii_case("authorization")));
@@ -193,7 +195,7 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    self.configured(b, &host, timeout).send(body.as_deref().unwrap_or_default()).map_err(|e| fetch_error(e, &url))?
+                    self.configured(b, &host, timeout).send(body.as_deref().unwrap_or_default()).map_err(|e| fetch_error(e, &named))?
                 }
                 _ => {
                     let mut b = match method.as_str() {
@@ -207,7 +209,7 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    self.configured(b, &host, timeout).call().map_err(|e| fetch_error(e, &url))?
+                    self.configured(b, &host, timeout).call().map_err(|e| fetch_error(e, &named))?
                 }
             };
             let status = response.status().as_u16();
@@ -224,6 +226,7 @@ impl Fetcher {
                     method = "GET".into();
                     body = None;
                 }
+                named = if origin_of(&next) == origin_of(&req.url) { next.clone() } else { server_alone(&next) };
                 url = next;
                 continue;
             }
@@ -242,16 +245,16 @@ impl Fetcher {
                 .reader()
                 .take(self.max_body as u64 + 1)
                 .read_to_end(&mut bytes)
-                .map_err(|e| fetch_error(e.into(), &url))?;
+                .map_err(|e| fetch_error(e.into(), &named))?;
             if bytes.len() > self.max_body {
-                return Err(fetch_error(ureq::Error::BodyExceedsLimit(self.max_body as u64), &url).into());
+                return Err(fetch_error(ureq::Error::BodyExceedsLimit(self.max_body as u64), &named).into());
             }
             return Ok(match String::from_utf8(bytes) {
                 Ok(text) => HttpResponse { status, headers: out_headers, body: text, body_base64: None },
                 Err(e) => HttpResponse { status, headers: out_headers, body: String::new(), body_base64: Some(base64_encode(e.as_bytes())) },
             });
         }
-        Err(too_many_redirects(&url).into())
+        Err(too_many_redirects(&named).into())
     }
 
     /// The cached download of `url` in `dir`, if there is one.
@@ -465,6 +468,13 @@ pub fn redact(url: &str) -> String {
     let authority = rest[..authority_end].rsplit('@').next().unwrap_or("");
     let path = rest[authority_end..].split(['?', '#']).next().unwrap_or("");
     format!("{scheme}://{authority}{path}")
+}
+
+/// A URL with nothing after its server and port.
+fn server_alone(url: &str) -> String {
+    let at = redact(url);
+    let path = at.find("://").and_then(|i| at[i + 3..].find('/').map(|j| i + 3 + j));
+    at[..path.unwrap_or(at.len())].to_string()
 }
 
 /// `text` as the SDK hands an error to a plugin: each web address in it without its password,

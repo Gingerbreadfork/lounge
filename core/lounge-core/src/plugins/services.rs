@@ -1,12 +1,12 @@
 //! What a plugin may call: its store, its settings, what the TV tells it, and fetching.
 
-use super::{PluginManager, push_log, redact_urls};
+use super::{Logs, PluginManager, push_log};
 use crate::Inner;
 use lounge_plugin_api::{HttpRequest, HttpResponse, Manifest};
 use lounge_plugins::host::Services;
 use lounge_plugins::http::{host_permitted, reach, Fetcher, Reach, Refusal};
 use parking_lot::Mutex;
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, OnceLock, Weak};
 
@@ -42,7 +42,7 @@ impl Fetchers {
 pub(crate) struct CoreServices {
     pub(super) inner: OnceLock<Weak<Inner>>,
     pub(super) fetchers: Arc<Fetchers>,
-    pub(super) logs: Arc<Mutex<HashMap<String, VecDeque<String>>>>,
+    pub(super) logs: Arc<Logs>,
 }
 
 impl CoreServices {
@@ -75,7 +75,9 @@ impl Services for CoreServices {
         self.with_store(|s| s.plugin_kv_delete(plugin, key).ok());
     }
     fn secret(&self, plugin: &str, key: &str) -> Option<String> {
-        self.setting(plugin, key)
+        let value = self.setting(plugin, key)?;
+        self.logs.note_secret(plugin, &value);
+        Some(value)
     }
     fn setting(&self, plugin: &str, key: &str) -> Option<String> {
         if key == lounge_plugin_api::CALLBACK_SETTING {
@@ -121,7 +123,7 @@ impl Services for CoreServices {
         self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
     }
     fn log(&self, plugin: &str, level: i32, message: &str) {
-        let message = redact_urls(message);
+        let message = self.logs.cut(plugin, message);
         push_log(&self.logs, plugin, level, &message);
         match level {
             3 => tracing::warn!("plugin {plugin}: {message}"),

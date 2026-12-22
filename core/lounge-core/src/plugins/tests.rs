@@ -3,7 +3,6 @@ use crate::now_ms;
 use lounge_plugin_api::{version_older, Deed, Told, Ask, ChatRequest, Item as ApiItem, ItemKind as ApiItemKind, Manifest};
 use lounge_plugins::http::{host_permitted, reach, Fetcher};
 use parking_lot::Mutex;
-use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -397,15 +396,37 @@ fn clipping_respects_characters() {
 
 #[test]
 fn a_plugin_s_log_shows_where_an_address_leads_and_nothing_more() {
-    let logs = Mutex::new(HashMap::new());
+    let logs = Logs::default();
     push_log(&logs, "p", 1, "GET https://user:pw@host/path?token=x failed");
-    let line = logs.lock()["p"][0].clone();
+    let line = logs.lines.lock()["p"][0].clone();
     assert!(line.ends_with(" info: GET https://host/path failed"), "{line}");
     assert_eq!(redact_urls("→http://u:p@a.tv/x?k=v and \"ftp://b.tv/y#z\""), "→http://a.tv/x and \"ftp://b.tv/y\"");
     assert_eq!(redact_urls("odd :// text, no address"), "odd :// text, no address");
     // A sign-in link is written without its scheme, so it reaches the phone whole.
     let sign_in = "open accounts.example.com/authorize?client_id=abc&code_challenge=xyz.";
     assert_eq!(redact_urls(sign_in), sign_in);
+}
+
+#[test]
+fn an_address_kept_as_a_secret_is_only_ever_told_by_its_server() {
+    let logs = Logs::default();
+    logs.note_secret("tv", "http://TV.example.com:8080/playlist/alice/s3cret/m3u_plus");
+    logs.note_secret("tv", "hunter2/with.a.slash");
+    logs.note_secret("tv", "cal.example.org/ical/private-abc/basic.ics");
+    let cut = |text: &str| logs.cut("tv", text);
+    assert_eq!(cut("http://tv.example.com:8080/playlist/alice/s3cret/m3u_plus took too long"), "http://tv.example.com:8080 took too long");
+    assert_eq!(cut("tv.example.com:8080/live/alice/s3cret/1.ts and \"https://tv.example.com/x\" fail"), "tv.example.com:8080 and \"https://tv.example.com\" fail");
+    assert_eq!(cut("https://Cal.example.org/ical/private-abc/basic.ics: 404"), "https://Cal.example.org 404");
+    assert_eq!(cut("the server at tv.example.com:8080 is away"), "the server at tv.example.com:8080 is away");
+    assert_eq!(cut("https://other.example/path é"), "https://other.example/path é");
+    assert_eq!(logs.cut("other", "http://tv.example.com/path"), "http://tv.example.com/path");
+    logs.note_secret("cal", "https://one.example/private-a/basic.ics\nhttps://two.example/private-b/basic.ics, three.example/private-c");
+    let said = logs.cut("cal", "https://two.example/private-b/basic.ics and https://three.example/private-c and https://one.example/private-a/x");
+    assert_eq!(said, "https://two.example and https://three.example and https://one.example");
+    for not_an_address in ["hunter2", "a/b", "correct horse.battery/staple", ""] {
+        assert_eq!(server_of(not_an_address), None);
+    }
+    assert_eq!(server_of("http://u:p@[fe80::1]:80/x").as_deref(), Some("[fe80::1]"));
 }
 
 #[test]

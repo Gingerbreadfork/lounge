@@ -509,3 +509,21 @@ fn the_timeout_covers_every_redirect() {
     assert!(err.to_string().contains("took too long to answer. Check that it is on, then try again."), "{err}");
     assert!(started.elapsed() < timeout * 2, "{:?}", started.elapsed());
 }
+
+#[test]
+fn a_redirect_to_another_server_is_told_by_that_server_alone() {
+    // Nothing listens where the redirect leads once this listener is gone.
+    let away = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let answer = format!("HTTP/1.1 302 Found\r\nlocation: http://127.0.0.1:{away}/live/alice/s3cret\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+            let _ = std::io::Write::write_all(&mut stream, answer.as_bytes());
+        }
+    });
+    let e = Fetcher::new().fetch(&HttpRequest::get(format!("http://127.0.0.1:{port}/list")), &|_| true).unwrap_err().to_string();
+    assert!(e.contains(&format!("http://127.0.0.1:{away}")) && !e.contains("alice"), "{e}");
+}

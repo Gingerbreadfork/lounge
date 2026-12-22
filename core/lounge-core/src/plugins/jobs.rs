@@ -1,6 +1,6 @@
 //! The plugin threads and the jobs they answer: presses, sheets, searches and Ask AI.
 
-use super::{CoreServices, DUE_EVERY, PluginEntry, PluginJob, PluginManager, Receivers, Running, clip_bytes, configured, note_found_live, pass_word, push_log, redact_urls, refresh_after_presses, refresh_after_row_changes, refresh_what_is_due, run_refresh, schedule_pace, tell_in_turn};
+use super::{CoreServices, DUE_EVERY, PluginEntry, PluginJob, PluginManager, Receivers, Running, clip_bytes, configured, note_found_live, pass_word, push_log, refresh_after_presses, refresh_after_row_changes, refresh_what_is_due, run_refresh, schedule_pace, tell_in_turn};
 use crate::Inner;
 use lounge_plugin_api::{Action, ChatReply, ChatRequest, Kind, Sheet};
 use lounge_plugins::host::kept_sheet;
@@ -249,16 +249,16 @@ impl PluginManager {
 
     fn resolve(&self, entry: &PluginEntry, action: &str) -> Result<Action, String> {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
-        let mut resolved = self.host.resolve(&plugin, action).map_err(|e| e.to_string())?;
+        let mut resolved = self.host.resolve(&plugin, action).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?;
         // What it says is shown as written, so it is cut down as an error is.
-        resolved.say = resolved.say.as_deref().map(|say| clip_bytes(&redact_urls(say.trim()), 200).to_string()).filter(|say| !say.is_empty());
+        resolved.say = resolved.say.as_deref().map(|say| clip_bytes(&self.logs.cut(&entry.id, say.trim()), 200).to_string()).filter(|say| !say.is_empty());
         Ok(resolved)
     }
 
     fn chat(&self, entry: &PluginEntry, request: &ChatRequest) -> Result<ChatReply, String> {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
         self.host.chat(&plugin, request).map_err(|e| {
-            let said = e.to_string();
+            let said = self.logs.cut(&entry.id, &e.to_string());
             push_log(&self.logs, &entry.id, 3, &format!("answering failed: {said}"));
             said
         })
@@ -266,7 +266,7 @@ impl PluginManager {
 
     fn sheet(&self, entry: &PluginEntry, id: &str) -> Result<Sheet, String> {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
-        let (sheet, notes) = kept_sheet(self.host.sheet(&plugin, id).map_err(|e| e.to_string())?);
+        let (sheet, notes) = kept_sheet(self.host.sheet(&plugin, id).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?);
         for n in &notes {
             push_log(&self.logs, &entry.id, 2, n);
         }

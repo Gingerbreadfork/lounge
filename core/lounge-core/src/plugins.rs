@@ -5,7 +5,7 @@
 use lounge_plugin_api::{valid_plugin_id, Action, ChatReply, ChatRequest, Item as ApiItem, Manifest, Sheet};
 use lounge_plugins::host::{Host, Limits, LoadedPlugin};
 use parking_lot::Mutex;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, OnceLock};
@@ -101,7 +101,7 @@ pub(crate) struct PluginManager {
     art_dir: PathBuf,
     /// Modules loaded for a call, each with when it was last used.
     loaded: Mutex<HashMap<String, (Arc<LoadedPlugin>, Instant)>>,
-    logs: Arc<Mutex<HashMap<String, VecDeque<String>>>>,
+    logs: Arc<Logs>,
     refresh_tx: crossbeam_channel::Sender<PluginJob>,
     /// Refreshes the person asked for, which the refresh threads take first.
     asked_tx: crossbeam_channel::Sender<PluginJob>,
@@ -175,7 +175,7 @@ pub(crate) struct Receivers {
 
 impl PluginManager {
     pub fn new(data_dir: &Path, cache_dir: &Path) -> (Arc<PluginManager>, Receivers, Arc<CoreServices>) {
-        let logs = Arc::new(Mutex::new(HashMap::new()));
+        let logs = Arc::new(Logs::default());
         let fetchers = Arc::new(Fetchers::default());
         let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs) });
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();

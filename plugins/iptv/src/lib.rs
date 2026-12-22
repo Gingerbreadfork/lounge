@@ -129,7 +129,11 @@ fn playlist_error(url: &str, status: Option<u16>) -> String {
 
 /// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
 fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<Vec<Item>, String> {
-    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) })?;
+    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
+        // The rest of the address can hold the account, as the playlist's does.
+        let at = sdk::address(url);
+        e.replace(&at, at.split('/').next().unwrap_or_default())
+    })?;
     if !response.ok() {
         return Err(format!("the guide answered with error {}", response.status));
     }

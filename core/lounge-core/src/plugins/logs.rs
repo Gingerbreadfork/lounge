@@ -4,7 +4,7 @@ use super::PluginManager;
 use crate::now_ms;
 use lounge_plugins::http::redact;
 use parking_lot::Mutex;
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 
 const LOG_LINES: usize = 200;
 const LOG_LINE_BYTES: usize = 4096;
@@ -47,10 +47,76 @@ pub(super) fn redact_urls(text: &str) -> String {
     out
 }
 
-pub(super) fn push_log(logs: &Mutex<HashMap<String, VecDeque<String>>>, plugin: &str, level: i32, message: &str) {
+/// `text` with nothing after the server and its port in each address on one of `servers`.
+fn cut_to_server(text: &str, servers: &BTreeSet<String>) -> String {
+    let mut text = text.to_string();
+    for server in servers {
+        let mut from = 0;
+        // Only ASCII letters change, so a place in the lower-case copy is the same in the text.
+        while let Some(at) = text[from..].to_ascii_lowercase().find(server.as_str()) {
+            let after = from + at + server.len();
+            let port = text[after..].strip_prefix(':').map_or(0, |rest| 1 + rest.bytes().take_while(u8::is_ascii_digit).count());
+            from = after + port;
+            if text[from..].starts_with(['/', '?', '#']) {
+                let end = text[from..].find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`')).map_or(text.len(), |i| from + i);
+                text.replace_range(from..end, "");
+            }
+        }
+    }
+    text
+}
+
+/// The server in an address, in lower case and without its port, or nothing when the value is not one.
+pub(super) fn server_of(value: &str) -> Option<String> {
+    let value = value.trim();
+    let (scheme, rest) = value.split_once("://").map_or((None, value), |(scheme, rest)| (Some(scheme), rest));
+    let authority = rest.split(['/', '?', '#']).next()?.rsplit('@').next()?;
+    if scheme.is_none() && (authority.len() == rest.len() || !authority.contains(['.', ':'])) {
+        return None;
+    }
+    let server = match authority.find(']') {
+        Some(end) => &authority[..=end],
+        None => authority.split(':').next()?,
+    };
+    Some(server.to_ascii_lowercase()).filter(|s| !s.is_empty() && !s.contains(char::is_whitespace))
+}
+
+/// Every plugin's log, and the servers its secret settings lead to. An address given as a secret
+/// often has the account in its path, so what is kept or shown names no more than its server.
+#[derive(Default)]
+pub(crate) struct Logs {
+    pub(super) lines: Mutex<HashMap<String, VecDeque<String>>>,
+    secret_servers: Mutex<HashMap<String, BTreeSet<String>>>,
+}
+
+impl Logs {
+    /// Notes where a secret handed to a plugin leads. One setting may hold several addresses.
+    pub(super) fn note_secret(&self, plugin: &str, value: &str) {
+        let servers: Vec<String> = value.split(|c: char| c.is_whitespace() || c == ',').filter_map(server_of).collect();
+        if !servers.is_empty() {
+            self.secret_servers.lock().entry(plugin.to_string()).or_default().extend(servers);
+        }
+    }
+
+    pub(super) fn forget(&self, plugin: &str) {
+        self.lines.lock().remove(plugin);
+        self.secret_servers.lock().remove(plugin);
+    }
+
+    /// A plugin's words as they may be kept and shown.
+    pub(super) fn cut(&self, plugin: &str, text: &str) -> String {
+        let text = redact_urls(text);
+        match self.secret_servers.lock().get(plugin) {
+            Some(servers) => cut_to_server(&text, servers),
+            None => text,
+        }
+    }
+}
+
+pub(super) fn push_log(logs: &Logs, plugin: &str, level: i32, message: &str) {
     let tag = ["debug", "info", "warn", "error"].get(level as usize).copied().unwrap_or("log");
-    let line = format!("{} {tag}: {}", now_ms(), clip_bytes(&redact_urls(message), LOG_LINE_BYTES));
-    let mut logs = logs.lock();
+    let line = format!("{} {tag}: {}", now_ms(), clip_bytes(&logs.cut(plugin, message), LOG_LINE_BYTES));
+    let mut logs = logs.lines.lock();
     let q = logs.entry(plugin.to_string()).or_default();
     if q.len() >= LOG_LINES {
         q.pop_front();
@@ -60,6 +126,6 @@ pub(super) fn push_log(logs: &Mutex<HashMap<String, VecDeque<String>>>, plugin: 
 
 impl PluginManager {
     pub fn logs(&self, plugin: &str) -> Vec<String> {
-        self.logs.lock().get(plugin).map(|q| q.iter().cloned().collect()).unwrap_or_default()
+        self.logs.lines.lock().get(plugin).map(|q| q.iter().cloned().collect()).unwrap_or_default()
     }
 }

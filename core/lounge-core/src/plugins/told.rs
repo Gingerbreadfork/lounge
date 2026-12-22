@@ -1,6 +1,6 @@
 //! Telling a plugin what the person did to its items.
 
-use super::{PluginEntry, PluginJob, PluginManager, push_log, redact_urls};
+use super::{PluginEntry, PluginJob, PluginManager, push_log};
 use crate::Inner;
 use lounge_plugin_api::{Deed, Told};
 
@@ -110,7 +110,7 @@ impl PluginManager {
             // A module with nobody to tell is left alone, and its log with it.
             Ok(false) => {}
             Ok(true) => push_log(&self.logs, &entry.id, 1, &format!("told: {}{more}", named.join(", "))),
-            Err(e) => push_log(&self.logs, &entry.id, 2, &format!("told: {}{more}, and passing it on failed: {}", named.join(", "), redact_urls(&e))),
+            Err(e) => push_log(&self.logs, &entry.id, 2, &format!("told: {}{more}, and passing it on failed: {}", named.join(", "), e)),
         }
     }
 

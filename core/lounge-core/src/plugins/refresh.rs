@@ -1,6 +1,6 @@
 //! Running a plugin's refresh and keeping what it brought.
 
-use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, prune_art_dir, push_log, redact_urls, with_artwork, with_carried};
+use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, prune_art_dir, push_log, with_artwork, with_carried};
 use crate::{now_ms, screensavers, worker, Inner};
 use lounge_plugin_api::{PublishedRow, Ask, ItemKind as ApiItemKind, RefreshContext};
 use lounge_plugins::host::{kept, rowless, Kept, WINDOW_HOURS};
@@ -283,8 +283,8 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
         // the sentence to show; the screens are given the ask itself. Its words are cut down like
         // an error's, so only the link carries an address whole.
         Err(Stopped::Asks(ask)) => {
-            let say = clip_bytes(&redact_urls(&ask.say), 1000).to_string();
-            let ask = Ask { say: say.clone(), after: ask.after.as_deref().map(redact_urls), ..ask };
+            let say = clip_bytes(&inner.plugins.logs.cut(id, &ask.say), 1000).to_string();
+            let ask = Ask { say: say.clone(), after: ask.after.as_deref().map(|after| inner.plugins.logs.cut(id, after)), ..ask };
             let now = now_ms();
             let (watch, changed) = {
                 let state = inner.state.lock();
@@ -315,7 +315,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
         }
         Err(Stopped::Failed(e)) => {
             inner.plugins.quiet_log.lock().remove(id);
-            let e = clip_bytes(&redact_urls(&e), 1000).to_string();
+            let e = clip_bytes(&inner.plugins.logs.cut(id, &e), 1000).to_string();
             tracing::warn!("plugin {id}: {e}");
             push_log(&inner.plugins.logs, id, 3, &e);
             record_refresh(inner, &inner.state.lock().store, id, Some(&e));
