@@ -2,6 +2,7 @@ package tv.lounge.collector.media
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.media.MediaMetadata
@@ -66,7 +67,7 @@ class MediaSessionsCollector(private val context: Context) {
         }
         val callbacks = HashMap<MediaController, MediaController.Callback>()
         val following = AtomicReference<List<Followed>>(emptyList())
-        val labels = ConcurrentHashMap<String, String>()
+        val apps = ConcurrentHashMap<String, App>()
         var closed = false
         val requests = Channel<Unit>(Channel.CONFLATED)
         fun publish() {
@@ -77,7 +78,7 @@ class MediaSessionsCollector(private val context: Context) {
         launch(Dispatchers.IO) {
             for (r in requests) {
                 val followed = following.get()
-                trySend(followed.map { f -> record(f, followed, withArt, labels) { uri -> uriArt(uri, this@callbackFlow) { publish() } } })
+                trySend(followed.map { f -> record(f, followed, withArt, apps) { uri -> uriArt(uri, this@callbackFlow) { publish() } } })
             }
         }
         fun attach(list: List<MediaController>) {
@@ -86,7 +87,7 @@ class MediaSessionsCollector(private val context: Context) {
             callbacks.forEach { (c, cb) -> c.unregisterCallback(cb) }
             callbacks.clear()
             controllers = list
-            labels.keys.retainAll(list.mapTo(HashSet()) { it.packageName })
+            apps.keys.retainAll(list.mapTo(HashSet()) { it.packageName })
             following.set(list.map { c ->
                 val f = Followed(c)
                 // Callbacks carry what changed, so a change of state costs no fetch of the metadata.
@@ -149,7 +150,7 @@ class MediaSessionsCollector(private val context: Context) {
         f: Followed,
         followed: List<Followed>,
         withArt: Boolean,
-        labels: MutableMap<String, String>,
+        apps: MutableMap<String, App>,
         uriArt: (String) -> String?,
     ): SessionRecord {
         val c = f.controller
@@ -182,9 +183,10 @@ class MediaSessionsCollector(private val context: Context) {
             stateTime != null -> now - (android.os.SystemClock.elapsedRealtime() - stateTime)
             else -> firstSeen.getOrPut(c.packageName) { now }
         }
+        val app = apps.getOrPut(c.packageName) { app(c.packageName) }
         return SessionRecord(
             `package` = c.packageName,
-            appLabel = labels.getOrPut(c.packageName) { appLabel(c.packageName) },
+            appLabel = app.label,
             title = about.title,
             subtitle = about.subtitle,
             artPath = if (withArt) art(f, about, followed, uriArt) else null,
@@ -196,6 +198,8 @@ class MediaSessionsCollector(private val context: Context) {
             canSkipNext = actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L,
             canSkipPrevious = actions and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
             updatedMs = updated,
+            album = about.album,
+            audioApp = app.audio,
         )
     }
 
@@ -257,8 +261,13 @@ class MediaSessionsCollector(private val context: Context) {
 
     private fun artName(pkg: String, key: String) = "$pkg-$key.png"
 
-    private fun appLabel(pkg: String): String =
-        runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+    private fun app(pkg: String): App = runCatching {
+        val info = pm.getApplicationInfo(pkg, 0)
+        App(pm.getApplicationLabel(info).toString(), audio = info.category == ApplicationInfo.CATEGORY_AUDIO)
+    }.getOrDefault(App(pkg, audio = false))
+
+    /** What Android says of an app with a session. */
+    private class App(val label: String, val audio: Boolean)
 
     /** One followed session. Each value is null until a callback gives it or it is first read. */
     private class Followed(val controller: MediaController) {
@@ -273,6 +282,7 @@ class MediaSessionsCollector(private val context: Context) {
     private data class About(
         val title: String?,
         val subtitle: String?,
+        val album: String?,
         val durationMs: Long?,
         /** Names the picture the metadata carries, or null when it carries none. */
         val artKey: String?,
@@ -283,15 +293,16 @@ class MediaSessionsCollector(private val context: Context) {
             fun of(md: MediaMetadata?, withArt: Boolean): About {
                 val title = md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)?.takeIf { it.isNotBlank() }
                     ?: md?.getString(MediaMetadata.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
+                val album = md?.getString(MediaMetadata.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
                 val subtitle = md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)?.takeIf { it.isNotBlank() }
                     ?: md?.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
-                    ?: md?.getString(MediaMetadata.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
+                    ?: album
                 val durationMs = md?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 }
-                if (md == null || !withArt) return About(title, subtitle, durationMs, null, null, null)
+                if (md == null || !withArt) return About(title, subtitle, album, durationMs, null, null, null)
                 val bitmap = md.getBitmap(MediaMetadata.METADATA_KEY_ART)
                     ?: md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
                     ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-                    ?: return About(title, subtitle, durationMs, null, ART_URIS.firstNotNullOfOrNull { key -> md.getString(key)?.takeIf { it.isNotBlank() } }, null)
+                    ?: return About(title, subtitle, album, durationMs, null, ART_URIS.firstNotNullOfOrNull { key -> md.getString(key)?.takeIf { it.isNotBlank() } }, null)
                 // Keyed on what the metadata says, not the bitmap object: every fetch is a fresh copy.
                 val described = listOf(
                     title,
@@ -303,7 +314,7 @@ class MediaSessionsCollector(private val context: Context) {
                     md.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI),
                 ).joinToString("\u0000") { it.orEmpty() }
                 val key = (described + bitmap.width + "x" + bitmap.height).hashCode().toUInt().toString(16)
-                return About(title, subtitle, durationMs, key, null, bitmap)
+                return About(title, subtitle, album, durationMs, key, null, bitmap)
             }
 
             private val ART_URIS = listOf(

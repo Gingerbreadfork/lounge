@@ -20,6 +20,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const SESSION_HISTORY: usize = 20;
+/// How many of each app's own sessions are kept whatever other apps have played since.
+const SESSIONS_KEPT_PER_APP: usize = 3;
+/// The longest something can be and still be taken for a song.
+const SONG_MS: i64 = 15 * 60_000;
 /// The longest the snapshot goes without a rebuild while the screen is on, so relative times
 /// such as "23 minutes left" and what is airing stay true.
 /// How long a session that only plays on goes between writes to the database.
@@ -1413,17 +1417,30 @@ fn ingest_inputs(inner: &Inner, inputs: Vec<InputRecord>) -> Result<(), lounge_s
 // Media sessions: now playing, and observed playback as resume items
 // ---------------------------------------------------------------------------
 
+/// Whether a session plays a song or a station, which is nothing to continue. The kind of sound it
+/// claims does not tell, since many players call a film music too.
+fn is_song(s: &SessionRecord) -> bool {
+    let from_album = s.album.as_deref().is_some_and(|a| !a.trim().is_empty());
+    (s.audio_app || from_album) && s.duration_ms.is_none_or(|ms| ms <= SONG_MS)
+}
+
+fn session_id(s: &SessionRecord, title: &str) -> String {
+    format!("session:{}:{}", s.package, session_key(title))
+}
+
 fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lounge_store::StoreError> {
     let titled: Vec<&SessionRecord> = sessions.iter().filter(|s| s.title.as_deref().is_some_and(|t| !t.trim().is_empty())).collect();
     let mut plan = ArtPlan::new();
     let wants: Vec<_> = titled
         .iter()
         .map(|s| {
+            // Only what can be continued goes on the Stage, which the larger pictures are for.
+            let staged = s.art_path.as_deref().filter(|_| !is_song(s));
             (
                 plan.want(s.art_path.as_deref(), Style::Landscape),
-                plan.want(s.art_path.as_deref(), Style::Hero),
-                plan.want(s.art_path.as_deref(), Style::HeroFit),
-                plan.want(s.art_path.as_deref(), Style::BackdropIfFramed),
+                plan.want(staged, Style::Hero),
+                plan.want(staged, Style::HeroFit),
+                plan.want(staged, Style::BackdropIfFramed),
             )
         })
         .collect();
@@ -1431,6 +1448,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     let now = now_ms();
 
     let mut items = Vec::new();
+    let mut songs: Vec<(&SessionRecord, String)> = Vec::new();
     let mut moving = Vec::new();
     // Only something playing counts as using its app; a session paused yesterday does not.
     let mut playing: Vec<(String, i64)> = Vec::new();
@@ -1445,40 +1463,9 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
             .map(|p| lounge_graph::light_from_palette(&p.palette))
             .unwrap_or(lounge_graph::color::HOUSELIGHT);
 
-        let mut it = Item::content(
-            &format!("session:{}:{}", s.package, session_key(&title)),
-            ItemKind::MediaSession,
-            "sessions",
-            &title,
-            DeepLink::LaunchApp {
-                package: s.package.clone(),
-                activity: String::new(),
-            },
-        );
-        it.owner = Some(s.package.clone());
-        it.subtitle = s.subtitle.clone().or_else(|| Some(s.app_label.clone()));
-        it.progress = progress(s.position_ms, s.duration_ms);
-        it.duration_ms = s.duration_ms;
-        it.last_used_ms = Some(s.updated_ms);
-        it.added_ms = Some(s.updated_ms);
-        moving.push(s.status == PlaybackStatus::Playing);
         if s.status == PlaybackStatus::Playing {
             playing.push((s.package.clone(), s.updated_ms.min(now)));
         }
-        it.art_aspect = art_aspect;
-        it.artwork = Artwork {
-            landscape: landscape.map(|p| p.path.clone()),
-            hero: hero.map(|p| p.path.clone()),
-            backdrop: pick(&art, backdrop).map(|p| p.path.clone()),
-            logo: None,
-            poster: None,
-            palette: landscape.map(|p| p.palette),
-            glow: hero.map(|p| p.glow.clone()).unwrap_or_default(),
-            wallpaper: None,
-            focal_y: hero.map(|p| p.focal_y).unwrap_or(0.5),
-        };
-        items.push(it);
-
         // The chip shows what is playing; failing that, the most recently touched session.
         let rank = (s.status == PlaybackStatus::Playing, s.updated_ms);
         if s.status != PlaybackStatus::Stopped && now_playing.as_ref().is_none_or(|(_, r)| rank > *r) {
@@ -1486,7 +1473,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
                 NowPlaying {
                     package: s.package.clone(),
                     app_label: s.app_label.clone(),
-                    title,
+                    title: title.clone(),
                     subtitle: s.subtitle.clone(),
                     art_path: landscape.map(|p| p.path.clone()),
                     light_argb: light,
@@ -1502,6 +1489,41 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
                 rank,
             ));
         }
+        if is_song(s) {
+            songs.push((*s, session_id(s, &title)));
+            continue;
+        }
+
+        let mut it = Item::content(
+            &session_id(s, &title),
+            ItemKind::MediaSession,
+            "sessions",
+            &title,
+            DeepLink::LaunchApp {
+                package: s.package.clone(),
+                activity: String::new(),
+            },
+        );
+        it.owner = Some(s.package.clone());
+        it.subtitle = s.subtitle.clone().or_else(|| Some(s.app_label.clone()));
+        it.progress = progress(s.position_ms, s.duration_ms);
+        it.duration_ms = s.duration_ms;
+        it.last_used_ms = Some(s.updated_ms);
+        it.added_ms = Some(s.updated_ms);
+        moving.push(s.status == PlaybackStatus::Playing);
+        it.art_aspect = art_aspect;
+        it.artwork = Artwork {
+            landscape: landscape.map(|p| p.path.clone()),
+            hero: hero.map(|p| p.path.clone()),
+            backdrop: pick(&art, backdrop).map(|p| p.path.clone()),
+            logo: None,
+            poster: None,
+            palette: landscape.map(|p| p.palette),
+            glow: hero.map(|p| p.glow.clone()).unwrap_or_default(),
+            wallpaper: None,
+            focal_y: hero.map(|p| p.focal_y).unwrap_or(0.5),
+        };
+        items.push(it);
     }
 
     let offset = inner.utc_offset_minutes.load(Ordering::Relaxed);
@@ -1521,12 +1543,13 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     record_usage(state, &started, offset);
     extend_usage(state, &going_on);
     state.stored_sessions.used.extend(started.iter().cloned());
+    forget_songs(state, &songs, &started);
     for it in items {
         state.graph.upsert(it);
     }
     // The history only grows when a row is written.
     if !due.is_empty() {
-        match state.store.prune_source("sessions", SESSION_HISTORY) {
+        match state.store.prune_source("sessions", SESSION_HISTORY, SESSIONS_KEPT_PER_APP) {
             Ok(removed) => {
                 for id in removed {
                     state.graph.remove(&id);
@@ -1538,6 +1561,31 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     }
     state.now_playing = now_playing.map(|(np, _)| np);
     Ok(())
+}
+
+/// Takes songs out of what was stored to continue. When an audio app starts on one, its other short
+/// sessions are songs too and go with it.
+fn forget_songs(state: &mut State, songs: &[(&SessionRecord, String)], started: &[(String, i64)]) {
+    let mut gone: Vec<String> = songs.iter().map(|(_, id)| id).filter(|id| state.graph.get(id).is_some()).cloned().collect();
+    let starting: Vec<&str> = songs.iter().filter(|(s, _)| s.audio_app).map(|(s, _)| s.package.as_str()).filter(|p| started.iter().any(|(pkg, _)| pkg == p)).collect();
+    if !starting.is_empty() {
+        let short = |it: &&Item| {
+            it.kind == ItemKind::MediaSession
+                && it.owner.as_deref().is_some_and(|p| starting.contains(&p))
+                && it.duration_ms.is_none_or(|ms| ms <= SONG_MS)
+        };
+        gone.extend(state.graph.items().filter(short).map(|it| it.id.clone()));
+    }
+    if gone.is_empty() {
+        return;
+    }
+    if let Err(e) = state.store.remove_items(&gone) {
+        tracing::error!("could not remove songs: {e}");
+    }
+    for id in gone {
+        state.graph.remove(&id);
+        state.stored_sessions.rows.remove(&id);
+    }
 }
 
 /// What names a title in its session's id: its slug, or a hash of it when it has no letter or

@@ -2,6 +2,7 @@
 
 use lounge_graph::{Item, Layout};
 use rusqlite::{params, Connection, OptionalExtension};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
@@ -345,22 +346,42 @@ impl Store {
         Ok(())
     }
 
-    /// Keep only the `keep` most recently updated items of a source; returns the ids removed.
-    pub fn prune_source(&mut self, source: &str, keep: usize) -> Result<Vec<String>> {
+    /// Keep only the `keep` most recently updated items of a source, and each owner's own latest
+    /// `per_owner` besides; returns the ids removed.
+    pub fn prune_source(&mut self, source: &str, keep: usize, per_owner: usize) -> Result<Vec<String>> {
+        #[derive(serde::Deserialize)]
+        struct Owned {
+            owner: Option<String>,
+        }
         let mut removed = Vec::new();
         {
-            let mut stmt = self.conn.prepare(
-                "SELECT id FROM items WHERE source = ?1 ORDER BY updated_ms DESC LIMIT -1 OFFSET ?2",
-            )?;
-            let rows = stmt.query_map(params![source, keep as i64], |r| r.get::<_, String>(0))?;
-            for r in rows {
-                removed.push(r?);
+            let mut stmt = self.conn.prepare("SELECT id, json FROM items WHERE source = ?1 ORDER BY updated_ms DESC")?;
+            let rows = stmt.query_map(params![source], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+            let mut of_owner: HashMap<Option<String>, usize> = HashMap::new();
+            for (place, row) in rows.enumerate() {
+                let (id, json) = row?;
+                let owner = serde_json::from_str::<Owned>(&json).ok().and_then(|o| o.owner);
+                let own = of_owner.entry(owner).or_default();
+                *own += 1;
+                if place >= keep && *own > per_owner {
+                    removed.push(id);
+                }
             }
         }
-        for id in &removed {
-            self.conn.execute("DELETE FROM items WHERE id = ?1", params![id])?;
-        }
+        self.remove_items(&removed)?;
         Ok(removed)
+    }
+
+    pub fn remove_items(&mut self, ids: &[String]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut stmt = tx.prepare_cached("DELETE FROM items WHERE id = ?1")?;
+            for id in ids {
+                stmt.execute(params![id])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
     }
 
     /// Every stored item this build can read. A row it cannot read, such as one a newer version
@@ -745,10 +766,29 @@ mod tests {
         for (i, it) in items.iter().enumerate() {
             s.upsert_items(std::slice::from_ref(it), i as i64).unwrap();
         }
-        let removed = s.prune_source("sessions", 2).unwrap();
+        let removed = s.prune_source("sessions", 2, 0).unwrap();
         assert_eq!(removed.len(), 3);
         let left: Vec<String> = s.load_items().unwrap().into_iter().map(|i| i.id).collect();
         assert!(left.contains(&"app:p4".to_string()) && left.contains(&"app:p3".to_string()));
+    }
+
+    #[test]
+    fn one_busy_owner_does_not_push_out_the_others() {
+        let mut s = Store::open_in_memory().unwrap();
+        let mut put = |id: &str, owner: Option<&str>, at: i64| {
+            let mut it = Item::app(id, "A", "A");
+            it.source = "sessions".into();
+            it.owner = owner.map(str::to_string);
+            s.upsert_items(std::slice::from_ref(&it), at).unwrap();
+        };
+        put("film", Some("film.app"), 0);
+        put("nameless", None, 1);
+        for i in 0..6 {
+            put(&format!("clip{i}"), Some("clips.app"), 10 + i);
+        }
+        let mut removed = s.prune_source("sessions", 3, 1).unwrap();
+        removed.sort();
+        assert_eq!(removed, ["app:clip0", "app:clip1", "app:clip2"]);
     }
 
     #[test]

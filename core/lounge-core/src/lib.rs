@@ -189,6 +189,12 @@ pub struct SessionRecord {
     pub can_skip_next: bool,
     pub can_skip_previous: bool,
     pub updated_ms: i64,
+    /// The album it is from, when the app names one.
+    #[uniffi(default = None)]
+    pub album: Option<String>,
+    /// Whether Android lists the app among those for music and audio.
+    #[uniffi(default = false)]
+    pub audio_app: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum, Serialize, Deserialize)]

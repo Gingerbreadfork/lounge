@@ -285,7 +285,28 @@ fn playing(package: &str, updated_ms: i64) -> SessionRecord {
         can_skip_next: false,
         can_skip_previous: false,
         updated_ms,
+        album: None,
+        audio_app: false,
     }
+}
+
+/// A track an audio app plays.
+fn song(package: &str, title: &str, updated_ms: i64) -> SessionRecord {
+    SessionRecord {
+        title: Some(title.into()),
+        subtitle: Some("The band".into()),
+        duration_ms: Some(200_000),
+        position_ms: Some(1_000),
+        audio_app: true,
+        ..playing(package, updated_ms)
+    }
+}
+
+fn stored_sessions(dir: &Path) -> Vec<String> {
+    let db = rusqlite::Connection::open(dir.join("data").join("lounge.db")).unwrap();
+    let mut stmt = db.prepare("SELECT json FROM items WHERE source = 'sessions' ORDER BY id").unwrap();
+    let rows = stmt.query_map([], |r| r.get::<_, String>(0)).unwrap();
+    rows.map(|json| serde_json::from_str::<serde_json::Value>(&json.unwrap()).unwrap()["title"].as_str().unwrap().to_string()).collect()
 }
 
 fn stored_revision(dir: &Path) -> i64 {
@@ -1097,4 +1118,48 @@ fn a_dismissed_lite_offer_stays_answered_through_a_layout_reset_and_a_restart() 
     core.ingest_apps(vec![app("a.tv"), app("b.tv"), app("c.tv")]);
     wait_for("the third app", || has_app(&latest, "c.tv"));
     assert!(!offered(&latest));
+}
+
+#[test]
+fn songs_are_shown_as_playing_and_leave_the_film_to_continue() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    core.ingest_sessions(vec![playing("film.app", now - 60_000)]);
+    let playing_now = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    wait_for("the film", || playing_now("A long film"));
+    for i in 0..30 {
+        core.ingest_sessions(vec![song("music.app", &format!("Song {i}"), now + i)]);
+    }
+    wait_for("the last song", || playing_now("Song 29"));
+
+    let snapshot = latest.0.lock().clone().unwrap();
+    let stage: Vec<&str> = snapshot.stage.spotlights.iter().map(|s| s.title.as_str()).collect();
+    assert_eq!(stage, ["A long film"]);
+    assert_eq!(stored_sessions(dir.path()), ["A long film"]);
+}
+
+#[test]
+fn a_track_is_known_by_its_album_and_an_audiobook_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    let named = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    // The app plays films too, and says the track's album only a moment after its title.
+    let mut track = SessionRecord { audio_app: false, ..song("media.app", "Track one", now) };
+    core.ingest_sessions(vec![track.clone()]);
+    wait_for("the track", || named("Track one"));
+    assert_eq!(stored_sessions(dir.path()), ["Track one"]);
+    track.album = Some("The album".into());
+    core.ingest_sessions(vec![track]);
+    let mut book = song("books.app", "A long book", now + 1);
+    book.duration_ms = Some(9 * 3_600_000);
+    book.album = Some("The series".into());
+    core.ingest_sessions(vec![book]);
+    wait_for("the book", || named("A long book"));
+    assert_eq!(stored_sessions(dir.path()), ["A long book"]);
 }

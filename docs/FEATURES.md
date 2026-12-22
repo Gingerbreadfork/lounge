@@ -34,7 +34,8 @@ Sport. A group is a row like any other, and Settings, App groups renames it, cha
 deletes it.
 
 Streaming apps such as Netflix appear in Continue watching only if they publish Watch Next
-entries and TV listings is allowed in Settings.
+entries and TV listings is allowed in Settings. Songs stay out of it and off the Stage; the top
+bar shows what is playing.
 [TV listings troubleshooting](TV_LISTINGS.md) shows how to check what an app publishes.
 
 ## The hold-OK menu
