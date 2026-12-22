@@ -1,6 +1,7 @@
 //! What waits on a plugin's answer, done in turn on a thread of its own, so a plugin waiting on
 //! its server holds up no other plugin.
 
+use super::SearchFor;
 use crate::Inner;
 use parking_lot::Mutex;
 use std::collections::{HashMap, VecDeque};
@@ -11,8 +12,8 @@ use std::sync::Arc;
 pub(super) enum Lane {
     Press,
     Sheet,
-    /// Only the newest search is worth asking, so one still waiting makes way for the next.
-    Search,
+    /// Only an asker's newest search is worth asking, so one still waiting makes way for the next.
+    Search(SearchFor),
 }
 
 type Call = Box<dyn FnOnce(&Arc<Inner>) + Send>;
@@ -27,7 +28,7 @@ pub(super) fn in_turn(inner: &Arc<Inner>, lane: Lane, plugin: &str, call: impl F
     {
         let mut lanes = inner.plugins.lanes.0.lock();
         if let Some(waiting) = lanes.get_mut(&key) {
-            if lane == Lane::Search {
+            if matches!(lane, Lane::Search(_)) {
                 waiting.clear();
             }
             waiting.push_back(Box::new(call));

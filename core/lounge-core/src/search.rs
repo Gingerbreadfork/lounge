@@ -1,14 +1,13 @@
 //! Plugin search for the TV's search screen: the search plugins are asked side by side, each
 //! answer becomes a row of tiles as it comes, and each tile remembers what it opens.
 
-use crate::plugins::{channel_key, PluginJob, ReadyItem, SearchGroup};
+use crate::plugins::{channel_key, PluginJob, ReadyItem, SearchFor, SearchGroup};
 use crate::worker::{plugin_link, ArtPlan};
 use crate::{Badge, Inner, Row, RowSize, Tile, TileKind};
 use lounge_artwork::Style;
 use lounge_graph::{DeepLink, Facts};
 use lounge_plugin_api::{ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
 use std::collections::{HashMap, VecDeque};
-use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 /// Longest the search screen waits for the slowest plugin, while it shows what the others found.
@@ -63,31 +62,32 @@ impl SearchLinks {
     }
 }
 
-/// What every plugin found that answered in good time, in the plugins' own order.
+/// What every plugin found for a question that answered in good time, in the plugins' own order.
 pub(crate) fn all(inner: &Inner, query: &str) -> Vec<Row> {
     let mut rows = Vec::new();
     // With one batch at the end of the wait, a plugin that answered late cannot jump the order.
-    run(inner, query, WAIT_FOR_ALL, WAIT_FOR_ALL, |found| rows.extend(found));
+    run(inner, SearchFor::Question, query, WAIT_FOR_ALL, WAIT_FOR_ALL, |found| rows.extend(found));
     rows
 }
 
-/// Passes on each plugin's row as it comes, those that answer together in the plugins' own order.
+/// Passes each plugin's row on to the search screen as it comes, those that answer together in
+/// the plugins' own order.
 pub(crate) fn as_found(inner: &Inner, query: &str, found: impl FnMut(Vec<Row>)) {
-    run(inner, query, WAIT, GATHER, found);
+    run(inner, SearchFor::Screen, query, WAIT, GATHER, found);
 }
 
-fn run(inner: &Inner, query: &str, wait: Duration, gather: Duration, mut found: impl FnMut(Vec<Row>)) {
+fn run(inner: &Inner, asker: SearchFor, query: &str, wait: Duration, gather: Duration, mut found: impl FnMut(Vec<Row>)) {
     // In Kids mode a search keeps to what is on the home, which is already only what is allowed.
     if query.chars().count() < 2 || inner.state.lock().kids.on {
         return;
     }
-    let generation = inner.plugins.search_generation.fetch_add(1, Ordering::SeqCst) + 1;
+    let turn = inner.plugins.searches.start(asker);
     let (reply, answers) = crossbeam_channel::unbounded();
-    let job = PluginJob::Search { query: query.to_string(), generation, reply };
+    let job = PluginJob::Search { query: query.to_string(), turn: turn.clone(), reply };
     if inner.plugins.call(job).is_err() {
         return;
     }
-    let replaced = || inner.plugins.search_generation.load(Ordering::SeqCst) != generation;
+    let replaced = || turn.replaced();
     let ends = Instant::now() + wait;
     let mut gather = gather;
     loop {

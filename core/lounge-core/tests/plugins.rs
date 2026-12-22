@@ -1524,12 +1524,103 @@ fn a_search_shows_what_is_found_while_a_slow_plugin_is_still_looking() {
     assert_eq!(rows, ["Slow"]);
     assert!(!searching.is_finished(), "the stuck plugin is still being waited for");
 
-    // One who can use only a whole answer goes without the plugin that is stuck. The newer
-    // search ends the one before it.
+    // One who can use only a whole answer goes without the plugin that is stuck, and leaves the
+    // screen's search as it was.
     let asked = Instant::now();
     let rows = core.search_plugins("gone".into());
     assert!(asked.elapsed() < Duration::from_secs(9), "{:?}", asked.elapsed());
     assert_eq!(rows.iter().map(|r| r.title.as_str()).collect::<Vec<_>>(), ["Slow"]);
+    assert!(!searching.is_finished(), "a question's search ended the screen's");
+
+    // The screen's next search ends the one before it.
+    let next = Arc::new(Batches::default());
+    *next.1.lock() = Some(Instant::now());
+    let asked = Instant::now();
+    let after = {
+        let (core, next) = (Arc::clone(&core), next.clone());
+        std::thread::spawn(move || core.search_plugins_as_found("good".into(), next))
+    };
     searching.join().unwrap();
+    assert!(asked.elapsed() < Duration::from_secs(3), "{:?}", asked.elapsed());
     assert_eq!(seen.0.lock().len(), 1);
+    wait_for("the next search's row", || !next.0.lock().is_empty());
+    assert!(!after.is_finished());
+}
+
+/// A server that answers each request once the test lets it go, and says which search asked.
+fn held_server() -> (u16, crossbeam_channel::Receiver<(String, std::net::TcpStream)>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (asked, requests) = crossbeam_channel::unbounded();
+    std::thread::spawn(move || {
+        for mut s in listener.incoming().flatten() {
+            let mut buf = [0u8; 4096];
+            let n = std::io::Read::read(&mut s, &mut buf).unwrap_or(0);
+            let path = String::from_utf8_lossy(&buf[..n]).split_whitespace().nth(1).unwrap_or_default().to_string();
+            let _ = asked.send((path, s));
+        }
+    });
+    (port, requests)
+}
+
+fn let_go(mut request: std::net::TcpStream) {
+    std::io::Write::write_all(&mut request, b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\nconnection: close\r\n\r\nok").unwrap();
+}
+
+#[test]
+fn a_question_and_the_search_screen_each_get_their_answer_from_one_plugin() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let id = "tv.lounge.testfetches";
+    let manifest = format!(r#"{{"ok":{{"id":"{id}","name":"Library","version":"1","kinds":["search"],"fetch_hosts":["127.0.0.1"]}}}}"#);
+    let found = r#"{"ok":[{"id":"f1","title":"Found","action":{"play":"http://library/f1"}}]}"#;
+    let request = format!(r#"{{"method":"GET","url":"http://127.0.0.1:{port}/looks","headers":{{}}}}"#);
+    let esc = |s: &str| s.replace('"', "\\\"");
+    // The search asks its server before it answers.
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 100000))
+          (data (i32.const 65536) "{}")
+          (data (i32.const 70000) "{}")
+          (data (i32.const 75000) "{}")
+          (func (export "lg_alloc") (param $len i32) (result i32) (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0))
+          (func (export "lg_search") (param i32 i32) (result i64)
+            (drop (call $fetch (i32.const 75000) (i32.const {})))
+            (i64.or (i64.shl (i64.const 70000) (i64.const 32)) (i64.const {}))))"#,
+        esc(&manifest), esc(found), esc(&request), manifest.len(), request.len(), found.len()
+    ))
+    .unwrap();
+    let (core, _platform) = slow_core(dir.path());
+    let bare = manifest.strip_prefix(r#"{"ok":"#).unwrap().strip_suffix('}').unwrap();
+    core.install_plugin(signed(dir.path(), bare, &wasm).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(id.into(), true);
+
+    let next_request = || requests.recv_timeout(Duration::from_secs(5)).expect("the plugin asked its server").1;
+    let seen = Arc::new(Batches::default());
+    *seen.1.lock() = Some(Instant::now());
+    let screen = {
+        let (core, seen) = (Arc::clone(&core), seen.clone());
+        std::thread::spawn(move || core.search_plugins_as_found("go".into(), seen))
+    };
+    let for_screen = next_request();
+    // A question is asked while the screen still waits, and is answered first.
+    let question = {
+        let core = Arc::clone(&core);
+        std::thread::spawn(move || core.search_plugins("gone".into()))
+    };
+    let_go(next_request());
+    let titles: Vec<String> = question.join().unwrap().into_iter().map(|r| r.title).collect();
+    assert!(titles.contains(&"Library".to_string()), "{titles:?}");
+    let_go(for_screen);
+    screen.join().unwrap();
+    let shown: Vec<String> = seen.0.lock().iter().flat_map(|(_, rows)| rows.clone()).collect();
+    assert!(shown.contains(&"Library".to_string()), "the screen's search lost its answer: {shown:?}");
 }

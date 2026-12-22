@@ -36,6 +36,7 @@ pub(crate) use live::*;
 pub(crate) use logs::*;
 pub(crate) use refresh::*;
 pub(crate) use schedule::*;
+pub(crate) use search::*;
 pub(crate) use services::*;
 pub(crate) use settings::*;
 pub(crate) use told::*;
@@ -57,7 +58,7 @@ pub(crate) enum PluginJob {
     },
     Search {
         query: String,
-        generation: u64,
+        turn: SearchTurn,
         /// Each plugin's answer as it comes, and the end once the last sender is let go.
         reply: crossbeam_channel::Sender<SearchGroup>,
     },
@@ -142,8 +143,8 @@ pub(crate) struct PluginManager {
     quiet_log: Mutex<HashMap<String, (usize, i64)>>,
     fetchers: Arc<Fetchers>,
     services: Arc<CoreServices>,
-    /// The newest search; older ones answer with nothing, and one still running is stopped.
-    pub search_generation: Arc<AtomicU64>,
+    /// The newest searches; older ones answer with nothing, and one still running is stopped.
+    pub searches: NewestSearches,
     /// Held through an install, so two of one id cannot both pass the publisher check.
     pub installing: Mutex<()>,
     refreshes: Mutex<Refreshes>,
@@ -217,7 +218,7 @@ impl PluginManager {
             quiet_log: Mutex::new(HashMap::new()),
             fetchers,
             services: Arc::clone(&services),
-            search_generation: Arc::new(AtomicU64::new(0)),
+            searches: NewestSearches::default(),
             installing: Mutex::new(()),
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),

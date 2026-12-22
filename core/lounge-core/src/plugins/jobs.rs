@@ -6,7 +6,6 @@ use crate::Inner;
 use lounge_plugin_api::{Action, ChatReply, ChatRequest, Kind, Sheet};
 use lounge_plugins::host::kept_sheet;
 use lounge_words::{mark, tr};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -185,8 +184,8 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
             let Some(left) = wait_left(asked) else { return };
             let _ = reply.send(running(inner, &plugin).and_then(|e| inner.plugins.sheet(&e, &id, left)));
         }),
-        PluginJob::Search { query, generation, reply } => {
-            if generation < inner.plugins.search_generation.load(Ordering::Relaxed) {
+        PluginJob::Search { query, turn, reply } => {
+            if turn.replaced() {
                 return;
             }
             let entries: Vec<PluginEntry> = {
@@ -200,9 +199,9 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                     .collect()
             };
             for (place, entry) in entries.into_iter().enumerate() {
-                let (query, reply) = (query.clone(), reply.clone());
-                in_turn(inner, Lane::Search, &entry.id.clone(), move |inner| {
-                    let Some(group) = inner.plugins.search(place, &entry, &query, generation) else { return };
+                let (query, turn, reply) = (query.clone(), turn.clone(), reply.clone());
+                in_turn(inner, Lane::Search(turn.asker), &entry.id.clone(), move |inner| {
+                    let Some(group) = inner.plugins.search(place, &entry, &query, &turn) else { return };
                     note_found_live(inner, std::slice::from_ref(&group));
                     let _ = reply.send(group);
                 });

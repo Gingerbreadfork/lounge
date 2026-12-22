@@ -3,19 +3,58 @@
 use super::{ArtBudget, PluginEntry, PluginManager, SearchGroup, push_log, with_artwork, with_carried};
 use lounge_plugins::host::{kept_results, Stop, SEARCH_LIMIT};
 use lounge_plugins::http::host_permitted;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// The time the pictures of one plugin's results may take.
 const SEARCH_ART_TIME: Duration = Duration::from_secs(4);
 
+/// Who a search is for. A newer search takes the place of an older one for the same asker only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(crate) enum SearchFor {
+    Screen,
+    Question,
+}
+
+/// The number of the newest search for each asker.
+#[derive(Default)]
+pub(crate) struct NewestSearches {
+    screen: Arc<AtomicU64>,
+    question: Arc<AtomicU64>,
+}
+
+impl NewestSearches {
+    /// Starts a search, which takes the place of the one before it for the same asker.
+    pub fn start(&self, asker: SearchFor) -> SearchTurn {
+        let newest = match asker {
+            SearchFor::Screen => &self.screen,
+            SearchFor::Question => &self.question,
+        };
+        SearchTurn { asker, number: newest.fetch_add(1, Ordering::SeqCst) + 1, newest: Arc::clone(newest) }
+    }
+}
+
+/// One search, until a newer one for the same asker takes its place.
+#[derive(Clone)]
+pub(crate) struct SearchTurn {
+    pub asker: SearchFor,
+    number: u64,
+    newest: Arc<AtomicU64>,
+}
+
+impl SearchTurn {
+    pub fn replaced(&self) -> bool {
+        self.newest.load(Ordering::SeqCst) != self.number
+    }
+}
+
 impl PluginManager {
     /// Ask one search plugin, and get one picture for each thing it finds. Once a newer search
-    /// than `generation` starts, the plugin stops at its next host call.
-    pub(super) fn search(&self, place: usize, entry: &PluginEntry, query: &str, generation: u64) -> Option<SearchGroup> {
-        let newest = Arc::clone(&self.search_generation);
-        let replaced: Stop = Arc::new(move || newest.load(Ordering::SeqCst) != generation);
+    /// takes this one's place, the plugin stops at its next host call.
+    pub(super) fn search(&self, place: usize, entry: &PluginEntry, query: &str, turn: &SearchTurn) -> Option<SearchGroup> {
+        let own = turn.clone();
+        let replaced: Stop = Arc::new(move || own.replaced());
         if replaced() {
             return None;
         }

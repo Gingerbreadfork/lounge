@@ -1679,16 +1679,16 @@ impl Core {
         self.inner.plugins.keep_watching(&id);
     }
 
-    /// Ask the enabled search plugins about `query`: one row per plugin that found something,
-    /// without any that is slow to answer. It can take a few seconds, so call it off the main
-    /// thread; when a newer search starts, one still waiting returns nothing.
+    /// Ask the enabled search plugins about `query` for a question: one row per plugin that found
+    /// something, without any that is slow to answer. It can take a few seconds, so call it off the
+    /// main thread; when the next of these starts, one still waiting returns nothing.
     pub fn search_plugins(&self, query: String) -> Vec<Row> {
         self.count();
         search::all(&self.inner, query.trim())
     }
 
-    /// As [Core::search_plugins], with each plugin's row handed over as it comes. Returns once the
-    /// last plugin has answered or been given up, or a newer search has started.
+    /// The search screen's search, with each plugin's row handed over as it comes. Returns once the
+    /// last plugin has answered or been given up, or the screen has started a newer search.
     pub fn search_plugins_as_found(&self, query: String, listener: Arc<dyn SearchListener>) {
         self.count();
         search::as_found(&self.inner, query.trim(), |rows| listener.on_found(rows));
