@@ -616,7 +616,7 @@ internal fun SheetContent(
                 homesOff = homesOff,
                 onDoItNow = {
                     scope.launch {
-                        runCatching { power.runAll(takeHome.ifEmpty { listOf(power.homeRole) }) }
+                        runCatching { power.finish { power.runAll(takeHome.ifEmpty { listOf(power.homeRole) }) } }
                             .onSuccess { if (!isDefaultHome(context)) say(context.getString(HOME_NOT_TAKEN)) }
                             .onFailure { say((it as? tv.lounge.power.PrivilegedException)?.message ?: context.getString(HOME_NOT_TAKEN)) }
                         onHomeChanged()

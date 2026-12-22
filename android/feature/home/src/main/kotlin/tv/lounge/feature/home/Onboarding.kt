@@ -397,6 +397,8 @@ private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusReq
         isHome = isDefaultHome(context)
         scope.launch { power.refresh() }
     }
+    // Commands begun on an earlier screen may still be making Lounge the home.
+    LaunchedEffect(power) { power.ran.collect { isHome = isDefaultHome(context) } }
     // The approval prompt is a system dialog over this screen, so poll while it is up.
     WhileStarted(status) {
         if (status == PowerStatus.WaitingForApproval) {
@@ -473,7 +475,8 @@ private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusReq
                     homeFailed = null
                     scope.launch {
                         homeFailed = try {
-                            val r = power.runAll(takeHome.ifEmpty { listOf(power.homeRole) })
+                            // Android may put a new home over this one before the last command has run.
+                            val r = power.finish { power.runAll(takeHome.ifEmpty { listOf(power.homeRole) }) }
                             isHome = isDefaultHome(context)
                             if (r.ok || isHome) null else HomeFailure(null)
                         } catch (e: PrivilegedException) {
