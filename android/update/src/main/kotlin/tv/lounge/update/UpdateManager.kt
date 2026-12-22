@@ -227,9 +227,14 @@ class UpdateManager(
         onScreen = showing
         if (!showing) leftScreenAt = SystemClock.elapsedRealtime()
         asleepOnLounge = !showing && (!screenOn() || (screensaver && asleepOnLounge))
-        val installing = _state.value is UpdateState.Installing
-        if (!showing && !asleepOnLounge && installing) dropReturn()
-        if (showing && !installing && prefs.contains(KEY_RETURN)) dropReturnAlarm(context)
+        val state = _state.value
+        if (showing) {
+            if (state !is UpdateState.Installing && prefs.contains(KEY_RETURN)) dropReturnAlarm(context)
+        } else if (!asleepOnLounge) {
+            if (state is UpdateState.Installing) dropReturn()
+            // Android's own dialog may be what covers Lounge here, so only the alarm goes.
+            if (state is UpdateState.NeedsConfirmation) dropReturnAlarm(context)
+        }
     }
 
     /**
@@ -275,7 +280,7 @@ class UpdateManager(
         inForeground = foreground
         if (!foreground) return
         // The install that asked is left alone to open Android's dialog.
-        if (backFromPermission()) return
+        if (backFromAndroid()) return
         // A TV that has just woken takes the pass it missed without waiting for the loop's next
         // turn, once its network has had a moment to come up.
         if (settled && returnPass.compareAndSet(false, true)) {
@@ -291,10 +296,12 @@ class UpdateManager(
     }
 
     /**
-     * Carries on with the install that sent the person to Android's list of apps allowed to
-     * install, if they are back with Lounge allowed. Returns whether an install was started.
+     * Carries on with the install that sent the person to one of Android's own screens. Back from
+     * its dialog, the update may be going in. Back from its list of apps allowed to install, with
+     * Lounge allowed, the install starts. Returns whether one was started.
      */
-    fun backFromPermission(): Boolean {
+    fun backFromAndroid(): Boolean {
+        if (pendingInteractive && _state.value is UpdateState.NeedsConfirmation) setReturnAlarm(RETURN_SOON_MS)
         if (!awaitingPermission) return false
         awaitingPermission = false
         if (!canRequestInstalls() || _state.value !is UpdateState.Ready) return false
@@ -544,7 +551,7 @@ class UpdateManager(
         val backAsleep = !interactive && path != InstallPath.Confirm && ((asleep && onScreen) || ((asleep || screensaver) && asleepOnLounge))
         if (backAsleep) {
             returnAfterInstall()
-            setReturnAlarm()
+            setReturnAlarm(RETURN_ALARM_MS)
         }
         val viaPower = throughPowerSetup(path, interactive, adbReady = (power.status.value as? PowerStatus.Ready)?.backend == "adb")
         _state.value = UpdateState.Installing(ready.release)
@@ -668,10 +675,10 @@ class UpdateManager(
     }
 
     /** Some TVs tell an app that is not running nothing of its update. An alarm outlives the install and opens Lounge there. */
-    private fun setReturnAlarm() {
+    private fun setReturnAlarm(afterMs: Long) {
         runCatching {
             val open = returnAlarm(context, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
-            context.getSystemService(AlarmManager::class.java)?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + RETURN_ALARM_MS, open)
+            context.getSystemService(AlarmManager::class.java)?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + afterMs, open)
         }.onFailure { Log.w(TAG, "updates: no alarm to come back by: ${it.message}") }
     }
 
@@ -680,6 +687,9 @@ class UpdateManager(
         prefs.edit().remove(KEY_RETURN).commit()
         dropReturnAlarm(context)
     }
+
+    /** Whether Lounge opens again after any install: as the home screen, or through Power Setup. Elsewhere Android may keep it closed. */
+    fun sureToReopen(): Boolean = currentPath() == InstallPath.PowerSetup || reopenIntent(context)?.hasCategory(Intent.CATEGORY_HOME) == true
 
     fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
 
@@ -999,6 +1009,7 @@ class UpdateManager(
                 val intent = Intent(context, InstallReceiver::class.java).setAction(ACTION_RESULT).putExtra(EXTRA_TAG, release.tag)
                 val pending = PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 pendingProfile = profile != null
+                if (silent && pendingInteractive && onScreen) setReturnAlarm(RETURN_SOON_MS)
                 session.commit(pending.intentSender)
             }
         } catch (e: Exception) {
@@ -1048,6 +1059,8 @@ class UpdateManager(
         val release = _state.value.release
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                // Nothing goes in until the person has answered.
+                dropReturnAlarm(context)
                 val file = pendingFile
                 if (release != null && confirm != null && file != null) {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1112,6 +1125,10 @@ class UpdateManager(
         internal const val RETURN_WITHIN_MS = 10 * 60_000L
         /** When the alarm opens Lounge after a quiet install starts: later than Android needs to put it in. */
         private const val RETURN_ALARM_MS = 60_000L
+        /** The same with someone waiting in front of the TV, from when Android has the update. */
+        private const val RETURN_SOON_MS = 25_000L
+        /** On what the alarm opens. Lounge already in front takes it for no press of Home. */
+        const val EXTRA_AFTER_UPDATE = "after_update"
         /** A screensaver heard of this soon after Lounge left the screen is what took it off. */
         private const val JUST_LEFT_MS = 5_000L
         private const val KEY_AUTO = "auto"
@@ -1281,9 +1298,9 @@ class UpdatedReceiver : BroadcastReceiver() {
     }
 }
 
-/** What the alarm after a quiet install opens, made as [flag] says, or null when there is nothing to open. */
+/** What the alarm after an install opens, made as [flag] says, or null when there is nothing to open. */
 private fun returnAlarm(context: Context, flag: Int): PendingIntent? =
-    reopenIntent(context)?.let { PendingIntent.getActivity(context, 0, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flag or PendingIntent.FLAG_IMMUTABLE) }
+    reopenIntent(context)?.let { PendingIntent.getActivity(context, 0, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(UpdateManager.EXTRA_AFTER_UPDATE, true), flag or PendingIntent.FLAG_IMMUTABLE) }
 
 internal fun dropReturnAlarm(context: Context) {
     runCatching {

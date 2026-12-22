@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -67,6 +68,8 @@ private class NextStep(
     val waitsForPress: Boolean = true,
     /** A press opens Android's list of apps allowed to install. */
     val leavesForPermission: Boolean = false,
+    /** Lounge is about to close for its update. */
+    val closes: Boolean = false,
 )
 
 @Composable
@@ -77,10 +80,10 @@ private fun nextStep(state: UpdateState): NextStep? = when (state) {
     is UpdateState.Ready -> if (state.path == InstallPath.NeedsPermission) {
         NextStep(LoungeIcons.Settings, stringResource(R.string.updates_allow_install), stringResource(DesignR.string.common_open), leavesForPermission = true)
     } else {
-        NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(if (state.path == InstallPath.Confirm) R.string.updates_confirm else R.string.updates_now))
+        NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(if (state.path == InstallPath.Confirm) R.string.updates_confirm else R.string.updates_now), closes = true)
     }
-    is UpdateState.NeedsConfirmation -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(R.string.updates_confirm))
-    is UpdateState.Installing -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_installing, state.release.version), waitsForPress = false)
+    is UpdateState.NeedsConfirmation -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(R.string.updates_confirm), closes = true)
+    is UpdateState.Installing -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_installing, state.release.version), waitsForPress = false, closes = true)
     is UpdateState.Failed -> NextStep(LoungeIcons.Refresh, stringResource(DesignR.string.common_try_again), state.release?.let { "Lounge ${it.version}" })
     else -> null
 }
@@ -99,6 +102,7 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
 
     // What OK says first on a row that opens Android's list of apps allowed to install.
     val installHint = stringResource(R.string.updates_install_hint)
+    val reopens = remember(state) { updates.sureToReopen() }
     SheetHeading(stringResource(R.string.updates_title))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SheetRow(
@@ -133,7 +137,12 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
                 icon = step.icon,
                 title = step.title,
                 value = step.value,
-                subtitle = if (step.leavesForPermission) installHint else null,
+                subtitle = when {
+                    step.leavesForPermission -> installHint
+                    step.closes && !reopens -> stringResource(R.string.updates_closes_hint)
+                    else -> null
+                },
+                subtitleLines = WHOLE,
                 accent = if (step.waitsForPress && state !is UpdateState.Failed) colors.houselight else colors.dust,
                 onClick = { if (step.waitsForPress) act() },
             )

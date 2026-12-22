@@ -24,6 +24,7 @@
     <string name="updates_installing">Instalowanie Lounge %1$s…</string>
     <string name="updates_allow_install">Zezwól aplikacji Lounge na instalowanie aktualizacji</string>
     <string name="updates_install_hint">OK otwiera listę Androida: włącz tam Lounge i naciśnij Wstecz</string>
+    <string name="updates_closes_hint">Lounge zamyka się na czas aktualizacji. Jeśli nie wróci w ciągu minuty, otwórz go ponownie.</string>
     <string name="updates_whats_new">Co nowego w %1$s</string>
     <string name="updates_how_silent">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Aktualizacje instalują się same, zwykle po wyłączeniu telewizora, a Lounge wraca w tym samym stanie.</string>
     <string name="updates_how_power_setup">Lounge sprawdza swoje wydania w GitHubie dwa razy dziennie. Konfiguracja zaawansowana instaluje aktualizacje bez pytania, zwykle po wyłączeniu telewizora.</string>

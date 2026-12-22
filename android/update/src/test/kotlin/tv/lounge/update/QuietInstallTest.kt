@@ -1,5 +1,6 @@
 package tv.lounge.update
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
@@ -29,6 +30,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -296,7 +298,61 @@ class QuietInstallTest {
         ResolveInfo().apply { activityInfo = ActivityInfo().apply { packageName = context.packageName; name = "Home" } },
     )
 
+    /** Lounge in front with a press on its update, until Android has the install. */
+    private fun pressed(): UpdateManager {
+        val updates = manager()
+        updates.noteOnScreen(true)
+        updates.noteForeground(true)
+        updates.interact(Robolectric.buildActivity(Activity::class.java).get(), scope)
+        runBlocking { withTimeout(10_000) { while (updates.session() <= 0) delay(5) } }
+        updates.until { it is UpdateState.Installing }
+        return updates
+    }
+
     private fun UpdateManager.session() = ReflectionHelpers.getField<Int>(this, "activeSession")
+
+    @Test
+    fun anUpdateThePersonStartsOpensLoungeAgainUnlessTheyLeave() {
+        loungeIsTheHome()
+        val updates = pressed()
+        runBlocking { withTimeout(10_000) { while (!alarmSet()) delay(5) } }
+        updates.noteOnScreen(false)
+        assertFalse(alarmSet())
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
+    fun anUpdateAndroidAsksAboutOpensLoungeAgainOnceThePersonHasAnswered() {
+        loungeIsTheHome()
+        val updates = pressed()
+        runBlocking { withTimeout(10_000) { while (!alarmSet()) delay(5) } }
+        // While Android's dialog is up nothing goes in, however long it is read.
+        updates.onInstallResult(updates.session(), PackageInstaller.STATUS_PENDING_USER_ACTION, null, Intent("confirm"))
+        assertTrue("${updates.state.value}", updates.state.value is UpdateState.NeedsConfirmation)
+        assertFalse(alarmSet())
+        updates.noteForeground(true)
+        assertTrue(alarmSet())
+        // Gone to another app before the update is in, the person is left there.
+        updates.noteOnScreen(false)
+        assertFalse(alarmSet())
+        updates.noteOnScreen(true)
+        updates.noteForeground(true)
+        assertTrue(alarmSet())
+        // They answered no.
+        updates.onInstallResult(updates.session(), PackageInstaller.STATUS_FAILURE_ABORTED, null, null)
+        assertFalse(alarmSet())
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
+    fun anUpdateThatWaitsForAPressSetsNoAlarm() {
+        loungeIsTheHome()
+        val updates = manager()
+        updates.noteOnScreen(true)
+        updates.set(UpdateState.NeedsConfirmation(release, file, Intent("confirm")))
+        updates.noteForeground(true)
+        assertFalse(alarmSet())
+    }
 
     @Test
     fun anInstallNothingComesOfCanBeTriedAgain() {

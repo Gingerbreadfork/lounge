@@ -25,6 +25,7 @@
     <string name="updates_installing">Lounge %1$s telepítése…</string>
     <string name="updates_allow_install">Frissítések telepítésének engedélyezése</string>
     <string name="updates_install_hint">Az OK megnyitja az Android listáját: ott kapcsold be a Lounge-ot, majd nyomd meg a Vissza gombot</string>
+    <string name="updates_closes_hint">A Lounge bezárul, amíg frissül. Ha egy percen belül nem tér vissza, nyisd meg újra.</string>
     <string name="updates_whats_new">Újdonságok: %1$s</string>
     <string name="updates_how_silent">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. A frissítések maguktól települnek, általában a tévé kikapcsolása után, és a Lounge ugyanúgy tér vissza, ahogy volt.</string>
     <string name="updates_how_power_setup">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. A Haladó beállítás kérdés nélkül telepíti a frissítéseket, általában a tévé kikapcsolása után.</string>

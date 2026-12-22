@@ -8,8 +8,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.w3c.dom.Element
 import java.io.File
 import java.security.MessageDigest
+import javax.xml.parsers.DocumentBuilderFactory
 
 @RunWith(RobolectricTestRunner::class)
 class ReleaseTest {
@@ -401,5 +403,15 @@ class ReleaseTest {
               ]
             }
         """.trimIndent()
+    }
+
+    /** The shell finds an entry named by its category only where the entry has the default category as well. */
+    @Test
+    fun aShellCanOpenLoungeByItsLauncherEntry() {
+        val manifest = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("../app/src/main/AndroidManifest.xml"))
+        val filters = manifest.getElementsByTagName("intent-filter").let { all -> (0 until all.length).map { all.item(it) as Element } }
+        val categories = filters.map { filter -> filter.getElementsByTagName("category").let { all -> (0 until all.length).map { (all.item(it) as Element).getAttribute("android:name") } } }
+        val entry = categories.single { "android.intent.category.LEANBACK_LAUNCHER" in it }
+        assertTrue("$entry", "android.intent.category.DEFAULT" in entry)
     }
 }

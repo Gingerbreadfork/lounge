@@ -69,6 +69,7 @@ import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.ListenAsk
 import tv.lounge.platform.LiteOfferWatch
 import tv.lounge.platform.Prefs
+import tv.lounge.update.UpdateManager
 import java.util.TimeZone
 import javax.inject.Inject
 
@@ -390,7 +391,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         when (intent.action) {
-            Intent.ACTION_MAIN -> platform.goHome()
+            Intent.ACTION_MAIN -> if (!intent.getBooleanExtra(UpdateManager.EXTRA_AFTER_UPDATE, false)) platform.goHome()
             ACTION_LISTEN -> listenIfAsked()
         }
     }
@@ -594,7 +595,7 @@ class MainActivity : ComponentActivity() {
         // Neither the recovery screen nor the wait for the core counts as the home being in front,
         // so a quiet update can still install. An install the recovery screen sent off to
         // Android's list of apps allowed to install carries on from here.
-        if (::core.isInitialized) resumeHome() else updates.backFromPermission()
+        if (::core.isInitialized) resumeHome() else updates.backFromAndroid()
     }
 
     override fun onPause() {

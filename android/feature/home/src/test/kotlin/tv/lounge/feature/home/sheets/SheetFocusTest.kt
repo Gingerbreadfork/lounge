@@ -1,5 +1,8 @@
 package tv.lounge.feature.home.sheets
 
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.ResolveInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.focusable
@@ -32,6 +35,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.about.UpdatesSheet
@@ -99,6 +103,14 @@ class SheetFocusTest {
         assertTrue(focused(), focused().contains("10"))
         state.value = UpdateState.Ready(release, File("x"), "", InstallPath.Confirm)
         assertTrue(focused(), focused().startsWith("Install Lounge 9.0.0"))
+        // Beside another home screen Android may keep Lounge closed after it, which the row says. As the home it comes back.
+        assertTrue(focused(), focused().contains("open it again"))
+        shadowOf(context.packageManager).addResolveInfoForIntent(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+            ResolveInfo().apply { activityInfo = ActivityInfo().apply { packageName = context.packageName; name = "Home" } },
+        )
+        state.value = UpdateState.Installing(release)
+        assertTrue(focused(), focused().startsWith("Installing Lounge 9.0.0") && !focused().contains("open it again"))
         // With nothing left to do the row goes, and the sheet's first row takes focus.
         state.value = UpdateState.UpToDate(1L)
         assertTrue(focused(), focused().startsWith("Lounge 1.0.0"))
