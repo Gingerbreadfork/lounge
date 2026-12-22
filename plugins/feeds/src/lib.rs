@@ -8,6 +8,7 @@ mod text;
 use feed::{Article, Read};
 use lounge_plugin_sdk::{self as sdk, host, t, tn, Action, HttpRequest, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingOption, SettingSpec, Sheet, SheetRow};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 pub struct Feeds;
 
@@ -34,6 +35,8 @@ const DAY_MS: i64 = 24 * 60 * MINUTE_MS;
 const SHOWN_KEY: &str = "shown";
 /// Where the keys of the feeds kept are listed, so one whose address has gone can be dropped.
 const KEPT_KEYS: &str = "kept";
+/// Where the number of each feed's own row is kept, by the feed's key.
+const NUMBERS_KEY: &str = "numbers";
 /// The most bytes one feed's articles may take when kept, which is under what one key may hold.
 const MOST_KEPT_BYTES: usize = 200 << 10;
 
@@ -85,7 +88,7 @@ impl sdk::Plugin for Feeds {
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let Some(setting) = host::setting("feeds").filter(|feeds| !feeds.trim().is_empty()) else {
-            // With the addresses gone, nothing of their feeds is kept.
+            // With the addresses gone, nothing their feeds held is kept.
             forget_others(&[]);
             host::kv_delete(SHOWN_KEY);
             // Translators: names the setting inside "Add the {label} in the plugin's settings."
@@ -96,14 +99,14 @@ impl sdk::Plugin for Feeds {
         let mut sources: Vec<Kept> = Vec::new();
         let mut failed: Option<String> = None;
         let mut bytes = 0;
-        for link in &links {
+        for (link, row) in links.iter().zip(row_numbers(&links)) {
             let host = sdk::host_of(link).unwrap_or_default();
             if bytes > MOST_BYTES {
                 sdk::warn!("the feed at {host} was left for the next refresh, since those before it were as much as one reads");
                 continue;
             }
             match latest(link, &host, ctx.now_ms, &mut bytes) {
-                Ok(kept) => sources.push(kept),
+                Ok(kept) => sources.push(Kept { row: format!("feed:{row}"), ..kept }),
                 Err(why) => {
                     sdk::warn!("{why}");
                     failed.get_or_insert(why);
@@ -173,8 +176,11 @@ struct Headline {
 
 /// The headline a tile or a sheet's row names, from the row as it was last shown.
 fn shown(id: &str) -> Result<Headline, String> {
-    let shown: Vec<Headline> = host::kv_get(SHOWN_KEY).and_then(|kept| serde_json::from_slice(&kept).ok()).unwrap_or_default();
-    shown.into_iter().find(|headline| headline.id == id).ok_or_else(gone)
+    last_shown().into_iter().find(|headline| headline.id == id).ok_or_else(gone)
+}
+
+fn last_shown() -> Vec<Headline> {
+    host::kv_get(SHOWN_KEY).and_then(|kept| serde_json::from_slice(&kept).ok()).unwrap_or_default()
 }
 
 /// The headlines with what is kept of them for their sheets. Where that is more than one key
@@ -187,7 +193,7 @@ fn fitting(mut shown: Vec<Headline>) -> (Vec<Headline>, Vec<u8>) {
             return (shown, json);
         }
         most -= most.div_ceil(4);
-        let mut in_row: std::collections::BTreeMap<String, usize> = Default::default();
+        let mut in_row: BTreeMap<String, usize> = Default::default();
         shown.retain(|headline| {
             let place = in_row.entry(headline.row.clone()).or_default();
             *place += 1;
@@ -238,6 +244,9 @@ struct Kept {
     #[serde(default)]
     image: Option<String>,
     articles: Vec<Article>,
+    /// The id of the feed's own row.
+    #[serde(skip)]
+    row: String,
 }
 
 /// Why a feed did not come: its server could not be reached, or it would not give it.
@@ -256,7 +265,7 @@ enum Fetched {
 /// One feed's latest articles. The feed is fetched unless its server says the one kept still
 /// stands, and the one kept also serves for a day when the server cannot be reached.
 fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept, String> {
-    let key = format!("feed:{:016x}", hash(link));
+    let key = kept_key(link);
     let kept = host::kv_get(&key).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok()).filter(|kept| kept.seen_ms <= now_ms);
     let mut address = kept.as_ref().map_or(link, |kept| kept.address.as_str()).to_string();
     let keep = |kept: &Kept| match serde_json::to_vec(kept) {
@@ -293,7 +302,7 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
             };
             let title = source_name(&read.title, host);
             let heading = if read.title.is_empty() { title.clone() } else { read.title };
-            let fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles };
+            let fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles, row: String::new() };
             // A feed that says what it did before is not written again within the hour.
             let same = before.as_ref().is_some_and(|before| before.articles == fresh.articles && before.etag == fresh.etag && before.modified == fresh.modified && before.address == fresh.address && now_ms - before.seen_ms < 60 * MINUTE_MS);
             if !same {
@@ -351,10 +360,54 @@ fn source_name(title: &str, host: &str) -> String {
     }
 }
 
+/// The key a feed is kept under.
+fn kept_key(link: &str) -> String {
+    format!("feed:{:016x}", hash(link))
+}
+
+/// The keys of the feeds the last refresh was given, in their order.
+fn keys_before() -> Vec<String> {
+    host::kv_get(KEPT_KEYS).and_then(|keys| serde_json::from_slice(&keys).ok()).unwrap_or_default()
+}
+
+/// The number of each feed's row, in the order of `links`. A feed keeps the number it is first
+/// given and no other feed gets it, so what the person chose for a row stays with its feed.
+fn row_numbers(links: &[String]) -> Vec<usize> {
+    let kept = host::kv_get(NUMBERS_KEY).and_then(|kept| serde_json::from_slice::<BTreeMap<String, usize>>(&kept).ok());
+    let mut numbers = kept.clone().unwrap_or_else(numbers_shown);
+    let keys: Vec<String> = links.iter().map(|link| kept_key(link)).collect();
+    let before = keys_before();
+    for (place, key) in keys.iter().enumerate().filter(|(_, key)| !numbers.contains_key(*key)).collect::<Vec<_>>() {
+        // An address changed where it stands is taken for the same feed at a new address.
+        let changed = before.get(place).filter(|old| before.len() == keys.len() && !keys.contains(old));
+        let number = changed.and_then(|old| numbers.remove(old)).unwrap_or_else(|| numbers.values().max().map_or(0, |most| most + 1));
+        numbers.insert(key.clone(), number);
+    }
+    if kept.as_ref() != Some(&numbers) {
+        host::kv_set(NUMBERS_KEY, &serde_json::to_vec(&numbers).unwrap_or_default());
+    }
+    keys.iter().map(|key| numbers[key]).collect()
+}
+
+/// The numbers the feeds' rows have on the home of a TV that keeps none. Version 1.0.6 and older
+/// count only the feeds that could be read, so a feed's number is found by its headlines there.
+fn numbers_shown() -> BTreeMap<String, usize> {
+    let keys = keys_before();
+    let shown: BTreeMap<String, String> = last_shown().into_iter().map(|headline| (headline.id, headline.row)).collect();
+    let number = |key: &String| {
+        let kept: Kept = serde_json::from_slice(&host::kv_get(key)?).ok()?;
+        kept.articles.iter().find_map(|article| shown.get(&headline_id(&kept.address, article))?.strip_prefix("feed:")?.parse().ok())
+    };
+    let found: Vec<Option<usize>> = keys.iter().map(number).collect();
+    // One that was not shown gets a number none of the rows had.
+    let first = found.iter().flatten().max().map_or(0, |most| keys.len().max(most + 1));
+    keys.into_iter().zip(found).enumerate().map(|(place, (key, found))| (key, found.unwrap_or(first + place))).collect()
+}
+
 /// Drops what is kept of feeds whose addresses are no longer in the setting.
 fn forget_others(links: &[String]) {
-    let now: Vec<String> = links.iter().map(|link| format!("feed:{:016x}", hash(link))).collect();
-    let before: Vec<String> = host::kv_get(KEPT_KEYS).and_then(|keys| serde_json::from_slice(&keys).ok()).unwrap_or_default();
+    let now: Vec<String> = links.iter().map(|link| kept_key(link)).collect();
+    let before = keys_before();
     if before == now {
         return;
     }
@@ -474,7 +527,7 @@ fn together(sources: &[Kept]) -> Vec<Headline> {
 
 /// A row for each feed, in the order the feeds are named, each with its own newest first.
 fn by_feed(sources: &[Kept]) -> Vec<Headline> {
-    let mut all: Vec<Headline> = sources.iter().enumerate().flat_map(|(feed, source)| headlines(source, feed, &format!("feed:{feed}")).into_iter().take(MOST_IN_A_ROW)).collect();
+    let mut all: Vec<Headline> = sources.iter().enumerate().flat_map(|(feed, source)| headlines(source, feed, &source.row).into_iter().take(MOST_IN_A_ROW)).collect();
     once(&mut all);
     all
 }
@@ -495,8 +548,7 @@ fn headlines(source: &Kept, feed: usize, row: &str) -> Vec<Headline> {
         articles.sort_by_key(|article| std::cmp::Reverse(article.published_ms));
     }
     let headline = |article: Article| Headline {
-        // Two feeds may tell their articles apart by the same words, so the feed is part of the id.
-        id: format!("a:{:016x}", hash(&format!("{}\n{}", source.address, article.key))),
+        id: headline_id(&source.address, &article),
         row: row.to_string(),
         source: source.title.clone(),
         feed,
@@ -509,6 +561,11 @@ fn headlines(source: &Kept, feed: usize, row: &str) -> Vec<Headline> {
     articles.into_iter().map(headline).collect()
 }
 
+/// Two feeds may tell their articles apart by the same words, so the feed is part of the id.
+fn headline_id(feed: &str, article: &Article) -> String {
+    format!("a:{:016x}", hash(&format!("{feed}\n{}", article.key)))
+}
+
 /// The rows and their tiles. A tile shows the article's picture, or the feed's own mark where
 /// it has none, and opens a sheet with the summary.
 fn tiles(shown: &[Headline], sources: &[Kept], each: bool, now_ms: i64) -> Vec<Item> {
@@ -516,7 +573,7 @@ fn tiles(shown: &[Headline], sources: &[Kept], each: bool, now_ms: i64) -> Vec<I
     if each {
         // Each feed's row is named for the feed, in the feed's own words.
         let named = |source: &Kept| if source.heading.is_empty() { source.title.clone() } else { source.heading.clone() };
-        items.extend(sources.iter().enumerate().map(|(feed, source)| Item::new_row(format!("feed:{feed}"), named(source)).styled(RowStyle::Landscape)));
+        items.extend(sources.iter().map(|source| Item::new_row(source.row.clone(), named(source)).styled(RowStyle::Landscape)));
     }
     let count = shown.len();
     items.extend(shown.iter().enumerate().map(|(i, headline)| {

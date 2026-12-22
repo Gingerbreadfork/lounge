@@ -95,6 +95,51 @@ fn each_feed_can_have_a_row_of_its_own() {
     assert_eq!(in_row("feed:1"), [("Less is more", "45 minutes ago")]);
 }
 
+/// The feeds' own rows, by their ids and titles.
+fn rows(items: &[Item]) -> Vec<(&str, &str)> {
+    items.iter().filter(|i| i.kind == sdk::ItemKind::Row).map(|i| (i.id.as_str(), i.title.as_str())).collect()
+}
+
+#[test]
+fn a_row_stays_with_its_feed_whatever_becomes_of_the_others() {
+    const THIRD: &str = "https://third.example.com/rss";
+    const MOVED: &str = "https://blog.example.org/new.xml";
+    let tv = tv();
+    let gone = sdk::HttpResponse { status: 404, ..Default::default() };
+    tv.set("rows", "each").answer_with("GET", NEWS, gone).answer(NEWS, &news()).answer(BLOG, &blog()).answer(MOVED, &blog()).answer(THIRD, &rss("Third", &[item("t", "Third time", 1, "")]));
+    // The first feed is not there, and the second keeps its own row all the same.
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:1", "The Blog")]);
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:0", "Example News"), ("feed:1", "The Blog")]);
+    // One put before them gets a row nobody has made a choice about.
+    tv.set("feeds", &format!("{THIRD} {NEWS} {BLOG}"));
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:2", "Third"), ("feed:0", "Example News"), ("feed:1", "The Blog")]);
+    // Taking one away, or naming them in another order, moves no row to another feed.
+    tv.set("feeds", &format!("{BLOG} {THIRD}"));
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:1", "The Blog"), ("feed:2", "Third")]);
+    // A feed whose address changes keeps its row.
+    tv.set("feeds", &format!("{MOVED} {THIRD}"));
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:1", "The Blog"), ("feed:2", "Third")]);
+}
+
+#[test]
+fn a_tv_that_counts_only_the_feeds_it_read_keeps_the_rows_it_shows() {
+    const DEAD: &str = "https://dead.example.com/rss";
+    let old = tv();
+    old.set("rows", "each").answer(NEWS, &news()).answer(BLOG, &blog());
+    refresh(&old).unwrap();
+    // Kept as version 1.0.6 keeps it when the first of three feeds cannot be read.
+    let keys = [DEAD, NEWS, BLOG].map(kept_key);
+    let kept: Vec<(String, Vec<u8>)> = [SHOWN_KEY, &keys[1], &keys[2]].iter().map(|key| (key.to_string(), old.kept(key).unwrap())).collect();
+    drop(old);
+    let tv = tv();
+    tv.set("feeds", &format!("{DEAD} {NEWS} {BLOG}")).set("rows", "each").keep(KEPT_KEYS, serde_json::to_vec(&keys).unwrap());
+    for (key, value) in kept {
+        tv.keep(&key, value);
+    }
+    tv.answer(DEAD, &rss("Back again", &[item("d", "Alive", 1, "")])).answer(NEWS, &news()).answer(BLOG, &blog());
+    assert_eq!(rows(&refresh(&tv).unwrap()), [("feed:3", "Back again"), ("feed:0", "Example News"), ("feed:1", "The Blog")]);
+}
+
 #[test]
 fn a_tile_opens_the_summary_and_a_browser_only_when_asked() {
     let tv = tv();
