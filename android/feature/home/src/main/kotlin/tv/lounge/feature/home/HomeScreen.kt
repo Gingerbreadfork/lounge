@@ -757,6 +757,7 @@ fun HomeScreen(
     home.onGoToStage = { goToStage() }
     home.onFocusHome = { focusHome() }
     home.onClearOverlays = { clearOverlays() }
+    home.onShownAgain = { tileId, rowId -> state.focusShownAgain(tileId, rowId, listState) { snapshot } }
 
     // While an anchored menu is open the room dims around its tile (the rows dim their tiles).
     val roomAlpha = animateFloatAsState(if (homeMenu != null) 0.5f else 1f, motion.settle(), label = "roomAlpha")
@@ -809,6 +810,7 @@ fun HomeScreen(
                     uiSounds?.repeating = false
                 }
                 when {
+                    home.undo.onKey(e, state.overlay) -> true
                     e.isBack() && state.overlay == Overlay.None -> {
                         if (e.type == KeyEventType.KeyUp) {
                             when (homeBack(state.region, state.playbillFocused)) {
@@ -912,6 +914,10 @@ internal class HomeActions(private val toasts: ToastController, private val cont
     var onGoToStage: () -> Unit = {}
     var onFocusHome: suspend () -> Unit = {}
     var onClearOverlays: () -> Unit = {}
+    var onShownAgain: suspend (tileId: String?, rowId: String) -> Unit = { _, _ -> }
+
+    /** What Back takes back for the moment, if anything. */
+    val undo = UndoOffer(toasts)
 
     fun say(text: String) = toasts.show(text)
 
@@ -946,6 +952,9 @@ internal class HomeActions(private val toasts: ToastController, private val cont
     }
 
     fun clearOverlays() = onClearOverlays()
+
+    /** Gives focus to the tile [tileId], or to its row, once Back has brought it back to the home. */
+    suspend fun shownAgain(tileId: String?, rowId: String) = onShownAgain(tileId, rowId)
 }
 
 /** The home itself: the top bar, and under it the rows with the Stage over them. */

@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s exige demasiado a esta TV, así que el fondo queda estático</string>
     <string name="home_screen_background_not_drawn">%1$s no se pudo dibujar en esta TV, así que el fondo queda estático</string>
-    <string name="home_screen_hidden">Oculto en todas las filas</string>
+    <string name="home_screen_hidden">Oculto en todas las filas. Pulsa Atrás para deshacerlo</string>
     <string name="home_screen_shown">Visible de nuevo en todas las filas</string>
-    <string name="home_screen_source_hidden">Todo lo de %1$s queda oculto. Se recupera en Ajustes, Filas</string>
-    <string name="home_screen_row_hidden">Fila «%1$s» oculta. Se recupera en Ajustes, Filas</string>
-    <string name="home_screen_row_hidden_unnamed">Fila oculta. Se recupera en Ajustes, Filas</string>
+    <string name="home_screen_undone">Se muestra de nuevo</string>
+    <string name="home_screen_source_hidden">Todo lo de %1$s queda oculto. Pulsa Atrás para deshacerlo, o recupéralo más tarde en Ajustes, Filas</string>
+    <string name="home_screen_row_hidden">Fila «%1$s» oculta. Pulsa Atrás para deshacerlo, o recupérala más tarde en Ajustes, Filas</string>
+    <string name="home_screen_row_hidden_unnamed">Fila oculta. Pulsa Atrás para deshacerlo, o recupérala más tarde en Ajustes, Filas</string>
     <string name="home_screen_pinned_app">Fijada al principio de Tus apps</string>
     <string name="home_screen_unpinned_app">Desfijada de Tus apps</string>
     <string name="home_screen_pinned_stage">Fijado en el Escenario</string>

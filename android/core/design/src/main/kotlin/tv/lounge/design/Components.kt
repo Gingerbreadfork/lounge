@@ -422,14 +422,21 @@ class ToastController {
     // State, so the same text shown again restarts the host's timer.
     private var serial by mutableIntStateOf(0)
 
-    fun show(text: String) {
+    /** The shortest time the toast on show stays, whatever its length. */
+    internal var atLeastMs = 0L
+        private set
+
+    fun show(text: String, atLeastMs: Long = 0L) {
+        this.atLeastMs = atLeastMs
         current = text
         serial++
     }
 
-    internal val version: Int get() = serial
+    /** Which toast is on show: a number that changes with each one. */
+    val version: Int get() = serial
 
-    internal fun clear(version: Int) {
+    /** Takes away the toast numbered [version], unless another has taken its place. */
+    fun clear(version: Int) {
         if (serial == version) current = null
     }
 }
@@ -447,7 +454,7 @@ fun LoungeToastHost(toasts: ToastController, modifier: Modifier = Modifier) {
     LaunchedEffect(text, toasts.version) {
         if (text != null) {
             val v = toasts.version
-            delay(toastMillis(context, text))
+            delay(maxOf(toastMillis(context, text), toasts.atLeastMs))
             toasts.clear(v)
         }
     }

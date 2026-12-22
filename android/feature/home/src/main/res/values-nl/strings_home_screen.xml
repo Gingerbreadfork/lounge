@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s is te zwaar voor deze tv, dus de achtergrond staat stil</string>
     <string name="home_screen_background_not_drawn">%1$s kon op deze tv niet worden getekend, dus de achtergrond staat stil</string>
-    <string name="home_screen_hidden">Verborgen in elke rij</string>
+    <string name="home_screen_hidden">Verborgen in elke rij. Druk op Terug om dit ongedaan te maken</string>
     <string name="home_screen_shown">Weer getoond in elke rij</string>
-    <string name="home_screen_source_hidden">Alles van %1$s verborgen. Terughalen kan via Instellingen, Rijen</string>
-    <string name="home_screen_row_hidden">%1$s verborgen. Terughalen kan via Instellingen, Rijen</string>
-    <string name="home_screen_row_hidden_unnamed">Rij verborgen. Terughalen kan via Instellingen, Rijen</string>
+    <string name="home_screen_undone">Weer getoond</string>
+    <string name="home_screen_source_hidden">Alles van %1$s verborgen. Druk op Terug om dit ongedaan te maken. Later kan het via Instellingen, Rijen</string>
+    <string name="home_screen_row_hidden">%1$s verborgen. Druk op Terug om dit ongedaan te maken. Later kan het via Instellingen, Rijen</string>
+    <string name="home_screen_row_hidden_unnamed">Rij verborgen. Druk op Terug om dit ongedaan te maken. Later kan het via Instellingen, Rijen</string>
     <string name="home_screen_pinned_app">Vooraan in Je apps vastgemaakt</string>
     <string name="home_screen_unpinned_app">Losgemaakt uit Je apps</string>
     <string name="home_screen_pinned_stage">Op het Podium vastgemaakt</string>

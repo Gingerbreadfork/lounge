@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Scéna %1$s je na tuto televizi moc náročná, takže pozadí zůstane statické</string>
     <string name="home_screen_background_not_drawn">Scénu %1$s nešlo na této televizi vykreslit, takže pozadí zůstane statické</string>
-    <string name="home_screen_hidden">Skryto ve všech řadách</string>
+    <string name="home_screen_hidden">Skryto ve všech řadách. Stisknutím Zpět to vrátíte</string>
     <string name="home_screen_shown">Znovu zobrazeno ve všech řadách</string>
-    <string name="home_screen_source_hidden">Vše ze zdroje %1$s je skryto. Vrátíte to v Nastavení, Řady</string>
-    <string name="home_screen_row_hidden">Řada %1$s je skrytá. Vrátíte ji v Nastavení, Řady</string>
-    <string name="home_screen_row_hidden_unnamed">Řada je skrytá. Vrátíte ji v Nastavení, Řady</string>
+    <string name="home_screen_undone">Znovu zobrazeno</string>
+    <string name="home_screen_source_hidden">Vše ze zdroje %1$s je skryto. Stisknutím Zpět to vrátíte, později v Nastavení, Řady</string>
+    <string name="home_screen_row_hidden">Řada %1$s je skrytá. Stisknutím Zpět ji vrátíte, později v Nastavení, Řady</string>
+    <string name="home_screen_row_hidden_unnamed">Řada je skrytá. Stisknutím Zpět ji vrátíte, později v Nastavení, Řady</string>
     <string name="home_screen_pinned_app">Připnuto na začátek řady Vaše aplikace</string>
     <string name="home_screen_unpinned_app">Odepnuto z řady Vaše aplikace</string>
     <string name="home_screen_pinned_stage">Připnuto na Pódium</string>

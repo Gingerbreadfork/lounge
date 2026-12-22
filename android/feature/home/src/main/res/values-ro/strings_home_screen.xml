@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Scena %1$s este prea solicitantă pentru acest televizor, așa că fundalul rămâne static</string>
     <string name="home_screen_background_not_drawn">Scena %1$s nu a putut fi desenată pe acest televizor, așa că fundalul rămâne static</string>
-    <string name="home_screen_hidden">Ascuns din toate rândurile</string>
+    <string name="home_screen_hidden">Ascuns din toate rândurile. Apăsați Înapoi pentru a anula</string>
     <string name="home_screen_shown">Afișat din nou în toate rândurile</string>
-    <string name="home_screen_source_hidden">Tot ce vine de la %1$s a fost ascuns. Setări, Rânduri îl readuce</string>
-    <string name="home_screen_row_hidden">%1$s a fost ascuns. Setări, Rânduri îl readuce</string>
-    <string name="home_screen_row_hidden_unnamed">Rând ascuns. Setări, Rânduri îl readuce</string>
+    <string name="home_screen_undone">Se afișează din nou</string>
+    <string name="home_screen_source_hidden">Tot ce vine de la %1$s a fost ascuns. Apăsați Înapoi pentru a anula. Mai târziu, Setări, Rânduri îl readuce</string>
+    <string name="home_screen_row_hidden">%1$s a fost ascuns. Apăsați Înapoi pentru a anula. Mai târziu, Setări, Rânduri îl readuce</string>
+    <string name="home_screen_row_hidden_unnamed">Rând ascuns. Apăsați Înapoi pentru a anula. Mai târziu, Setări, Rânduri îl readuce</string>
     <string name="home_screen_pinned_app">Fixat la începutul rândului Aplicațiile dvs.</string>
     <string name="home_screen_unpinned_app">Nu mai este fixat în Aplicațiile dvs.</string>
     <string name="home_screen_pinned_stage">Fixat în Vitrină</string>

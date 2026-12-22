@@ -516,7 +516,9 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
 
 ### 7.4 Toasts
 
-Bottom-left (x 96, 54 from the bottom), `curtain` card, 1 px hairline, radius 16, `title` text, never cut short; it stays 4 s, longer for a longer sentence (50 ms a character past 60, up to 10 s) and as long as the TV's accessibility setting asks; at most one at a time. Enter: rise 16 px with a fade over `proscenium`; exit: fade over `settle`. Used for confirmations ("Hidden from every row"), for what a press did where nothing on screen shows it ("Movie time set", in the plugin's words) and for errors written as sentences ("Nothing on this TV can open Alien: Earth. Is its app still installed?"), never an exception's text. The system toast is never used.
+Bottom-left (x 96, 54 from the bottom), `curtain` card, 1 px hairline, radius 16, `title` text, never cut short; it stays 4 s, longer for a longer sentence (50 ms a character past 60, up to 10 s) and as long as the TV's accessibility setting asks; at most one at a time. Enter: rise 16 px with a fade over `proscenium`; exit: fade over `settle`. Used for confirmations ("Pinned to the Stage"), for what a press did where nothing on screen shows it ("Movie time set", in the plugin's words) and for errors written as sentences ("Nothing on this TV can open Alien: Earth. Is its app still installed?"), never an exception's text. The system toast is never used.
+
+A tile, a row or a source hidden from a tile's menu can be brought back by pressing Back while its toast shows: "Hidden from every row. Press Back to undo". That toast stays 8 s at least. It takes no focus, so the person can go on along the row or hide the next tile; Back is taken only while the toast shows and nothing has opened since, which ends the offer and the toast together. The toast then says "Shown again", and focus returns to what came back unless it has been moved. Marking something as watched has no such offer, since a service that was told has already let its place in the film go.
 
 ### 7.5 Pop-ups from the home
 
@@ -555,7 +557,7 @@ No sound on Home, on scroll end, or on errors (the toast is enough).
 ## 10. Voice (copy)
 
 - Sentence case, plain verbs, present tense. "Continue", "Open", "Turn on TV listings", "Hide".
-- Buttons say what will happen. The action keeps its name through the flow: "Hide" → toast "Hidden".
+- Buttons say what will happen. The action keeps its name through the flow: "Hide" → toast "Hidden from every row".
 - Metadata helps decide, not describe: time left beats duration; "Live now" beats a start time.
 - Times and lengths are words: "1 hour 20 minutes left", "3 minutes ago". Clock times follow the TV's 24-hour setting, in the explanation line as on the clock.
 - Explanations are honest and short: "Because you watch at 9 pm", "Added to Jellyfin today", "Connected on HDMI 2".

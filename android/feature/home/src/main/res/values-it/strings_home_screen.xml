@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s è troppo pesante per questa TV: lo sfondo resta fermo</string>
     <string name="home_screen_background_not_drawn">Questa TV non riesce a disegnare %1$s: lo sfondo resta fermo</string>
-    <string name="home_screen_hidden">Nascosto da tutte le righe</string>
+    <string name="home_screen_hidden">Nascosto da tutte le righe. Premi Indietro per annullare</string>
     <string name="home_screen_shown">Di nuovo visibile in tutte le righe</string>
-    <string name="home_screen_source_hidden">Contenuti di %1$s nascosti. Per riaverli: Impostazioni, Righe</string>
-    <string name="home_screen_row_hidden">Riga nascosta: %1$s. Per riaverla: Impostazioni, Righe</string>
-    <string name="home_screen_row_hidden_unnamed">Riga nascosta. Per riaverla: Impostazioni, Righe</string>
+    <string name="home_screen_undone">Di nuovo visibile</string>
+    <string name="home_screen_source_hidden">Contenuti di %1$s nascosti. Premi Indietro per annullare. Per riaverli più tardi: Impostazioni, Righe</string>
+    <string name="home_screen_row_hidden">Riga nascosta: %1$s. Premi Indietro per annullare. Per riaverla più tardi: Impostazioni, Righe</string>
+    <string name="home_screen_row_hidden_unnamed">Riga nascosta. Premi Indietro per annullare. Per riaverla più tardi: Impostazioni, Righe</string>
     <string name="home_screen_pinned_app">Fissata in cima a Le tue app</string>
     <string name="home_screen_unpinned_app">Staccata da Le tue app</string>
     <string name="home_screen_pinned_stage">Fissato sul Palco</string>

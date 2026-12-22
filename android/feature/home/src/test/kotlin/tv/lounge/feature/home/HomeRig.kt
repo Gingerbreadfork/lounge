@@ -48,10 +48,11 @@ import tv.lounge.platform.Prefs
 import tv.lounge.power.PowerSetup
 import tv.lounge.update.UpdateManager
 
-/** A core that shows what it is given and notes what is pressed. */
+/** A core that shows what it is given and notes what is pressed and asked of the layout. */
 internal open class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) {
     var listener: SnapshotListener? = null
     val performed: MutableList<String> = Collections.synchronizedList(ArrayList())
+    val commands: MutableList<LayoutCommand> = Collections.synchronizedList(ArrayList())
 
     override fun snapshot() = first
     override fun addListener(listener: SnapshotListener) { this.listener = listener }
@@ -64,7 +65,7 @@ internal open class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) 
         performed += action
         return Performed(null)
     }
-    override fun command(command: LayoutCommand) = Unit
+    override fun command(command: LayoutCommand) { commands += command }
     override fun screensavers() = emptyList<ShaderScreensaver>()
     override fun plugins() = emptyList<PluginInfo>()
     override fun someoneWatching() = Unit

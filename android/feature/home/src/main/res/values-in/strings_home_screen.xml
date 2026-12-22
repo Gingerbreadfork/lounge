@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s terlalu berat untuk TV ini, jadi latar belakang dibuat diam</string>
     <string name="home_screen_background_not_drawn">%1$s tidak dapat digambar di TV ini, jadi latar belakang dibuat diam</string>
-    <string name="home_screen_hidden">Disembunyikan dari semua baris</string>
+    <string name="home_screen_hidden">Disembunyikan dari semua baris. Tekan Kembali untuk membatalkan</string>
     <string name="home_screen_shown">Ditampilkan lagi di semua baris</string>
-    <string name="home_screen_source_hidden">Semua dari %1$s disembunyikan. Setelan, Baris mengembalikannya</string>
-    <string name="home_screen_row_hidden">%1$s disembunyikan. Setelan, Baris mengembalikannya</string>
-    <string name="home_screen_row_hidden_unnamed">Baris disembunyikan. Setelan, Baris mengembalikannya</string>
+    <string name="home_screen_undone">Ditampilkan lagi</string>
+    <string name="home_screen_source_hidden">Semua dari %1$s disembunyikan. Tekan Kembali untuk membatalkan, atau kembalikan nanti di Setelan, Baris</string>
+    <string name="home_screen_row_hidden">%1$s disembunyikan. Tekan Kembali untuk membatalkan, atau kembalikan nanti di Setelan, Baris</string>
+    <string name="home_screen_row_hidden_unnamed">Baris disembunyikan. Tekan Kembali untuk membatalkan, atau kembalikan nanti di Setelan, Baris</string>
     <string name="home_screen_pinned_app">Disematkan di depan Aplikasi Anda</string>
     <string name="home_screen_unpinned_app">Sematan dilepas dari Aplikasi Anda</string>
     <string name="home_screen_pinned_stage">Disematkan ke Sorotan</string>

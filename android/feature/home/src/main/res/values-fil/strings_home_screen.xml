@@ -4,11 +4,12 @@
     <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Masyadong mabigat ang %1$s para sa TV na ito, kaya hindi gumagalaw ang background</string>
     <string name="home_screen_background_not_drawn">Hindi maiguhit ang %1$s sa TV na ito, kaya hindi gumagalaw ang background</string>
-    <string name="home_screen_hidden">Nakatago sa bawat hilera</string>
+    <string name="home_screen_hidden">Nakatago sa bawat hilera. Pindutin ang Bumalik para i-undo</string>
     <string name="home_screen_shown">Ipinapakita ulit sa bawat hilera</string>
-    <string name="home_screen_source_hidden">Nakatago lahat mula sa %1$s. Ibinabalik ito ng Mga Setting, Mga hilera</string>
-    <string name="home_screen_row_hidden">Nakatago ang %1$s. Ibinabalik ito ng Mga Setting, Mga hilera</string>
-    <string name="home_screen_row_hidden_unnamed">Nakatago ang hilera. Ibinabalik ito ng Mga Setting, Mga hilera</string>
+    <string name="home_screen_undone">Ipinapakita ulit</string>
+    <string name="home_screen_source_hidden">Nakatago lahat mula sa %1$s. Pindutin ang Bumalik para i-undo, o ibalik ito mamaya sa Mga Setting, Mga hilera</string>
+    <string name="home_screen_row_hidden">Nakatago ang %1$s. Pindutin ang Bumalik para i-undo, o ibalik ito mamaya sa Mga Setting, Mga hilera</string>
+    <string name="home_screen_row_hidden_unnamed">Nakatago ang hilera. Pindutin ang Bumalik para i-undo, o ibalik ito mamaya sa Mga Setting, Mga hilera</string>
     <string name="home_screen_pinned_app">Naka-pin sa unahan ng Iyong mga app</string>
     <string name="home_screen_unpinned_app">Na-unpin mula sa Iyong mga app</string>
     <string name="home_screen_pinned_stage">Naka-pin sa Entablado</string>

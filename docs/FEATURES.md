@@ -40,16 +40,16 @@ bar shows what is playing.
 
 ## The hold-OK menu
 
-Hold OK on any tile to pin it to the Stage, hide it or hide its row. The
-remote's Menu button, or Y on a game controller, opens the same menu without holding. Something
-you switch, such as a light, offers Adjust first. An app can also be pinned to the front of Your
-apps, moved and renamed, and has app info, its store page and uninstall, plus Force stop with
-Power Setup. While Lounge is the home screen, up to four of an app's shortcuts are listed too,
-opening straight into that part of the app. In Continue watching you can mark a title as
-watched, which takes it away until you watch more, or hide everything from its app. A title from
-Plex, Jellyfin, Emby, Kodi, Trakt or Audiobookshelf is marked watched there too. Settings, Rows
-lists everything you have hidden, to show it again. On a controller, Start opens Search and
-Select opens Settings.
+Hold OK on any tile to pin it to the Stage, hide it or hide its row. Hid the wrong one? Press Back
+while the message about it shows, and it returns to its place. The remote's Menu button, or Y on a
+game controller, opens the same menu without holding. Something you switch, such as a light, offers
+Adjust first. An app can also be pinned to the front of Your apps, moved and renamed, and has app
+info, its store page and uninstall, plus Force stop with Power Setup. While Lounge is the home
+screen, up to four of an app's shortcuts are listed too, opening straight into that part of the app.
+In Continue watching you can mark a title as watched, which takes it away until you watch more, or
+hide everything from its app. A title from Plex, Jellyfin, Emby, Kodi, Trakt or Audiobookshelf is
+marked watched there too. Settings, Rows lists everything you have hidden, to show it again. On a
+controller, Start opens Search and Select opens Settings.
 
 <p align="center">
   <img src="screenshots/tile-menu.png" width="49%" alt="The long-press menu beside a poster, with Pin to the Stage, Hide and Hide this row, and the room dimmed around it">

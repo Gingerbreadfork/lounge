@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -383,6 +384,8 @@ internal fun HomeOverlays(
         )
     }
 
+    LaunchedEffect(overlay) { home.undo.opened(overlay) }
+
     // The menu draws over Search or All apps when it opened from one of their tiles.
     Presence(menu) { ov, visibleState ->
         val pkg = ov.tile.id.removePrefix("app:")
@@ -405,6 +408,15 @@ internal fun HomeOverlays(
                 } else {
                     home.openOverlay(sheet, from = from)
                 }
+            }
+        }
+        /** Says [text], and lets Back put back what [hide] hides with [show] while it is said. */
+        fun hide(hide: LayoutCommand, show: LayoutCommand, text: String, tileId: String? = ov.tile.id) {
+            core.command(hide)
+            home.undo.make(text, ov.under) {
+                core.command(show)
+                home.say(R.string.home_screen_undone)
+                if (ov.under == Overlay.None) scope.launch { home.shownAgain(tileId, ov.rowId) }
             }
         }
         val extras = rememberAppMenuExtras(ov.tile, power, snapshot.kids)
@@ -433,16 +445,15 @@ internal fun HomeOverlays(
                 onMarkWatched = { core.command(LayoutCommand.MarkWatched(ov.tile.id)); home.say(R.string.home_screen_marked_watched) },
                 isStagePinned = ov.tile.stagePinned,
                 stageShown = uiPrefs.showStage,
-                onHide = { core.command(LayoutCommand.HideItem(ov.tile.id)); home.say(R.string.home_screen_hidden) },
+                onHide = { hide(LayoutCommand.HideItem(ov.tile.id), LayoutCommand.UnhideItem(ov.tile.id), context.getString(R.string.home_screen_hidden)) },
                 onShow = { core.command(LayoutCommand.UnhideItem(ov.tile.id)); home.say(R.string.home_screen_shown) },
                 onHideAllFrom = {
-                    ov.tile.provider?.let { core.command(LayoutCommand.MuteProvider(it)) }
-                    home.say(R.string.home_screen_source_hidden, ov.tile.providerName.orEmpty())
+                    ov.tile.provider?.let { hide(LayoutCommand.MuteProvider(it), LayoutCommand.UnmuteProvider(it), context.getString(R.string.home_screen_source_hidden, ov.tile.providerName.orEmpty())) }
                 },
                 onHideRow = {
-                    core.command(LayoutCommand.HideRow(ov.rowId))
                     val hidden = homeRow?.title
-                    if (hidden != null) home.say(R.string.home_screen_row_hidden, hidden) else home.say(R.string.home_screen_row_hidden_unnamed)
+                    val text = if (hidden != null) context.getString(R.string.home_screen_row_hidden, hidden) else context.getString(R.string.home_screen_row_hidden_unnamed)
+                    hide(LayoutCommand.HideRow(ov.rowId), LayoutCommand.ShowRow(ov.rowId), text, tileId = null)
                 },
                 onPin = { core.command(LayoutCommand.PinApp(pkg)); home.say(R.string.home_screen_pinned_app) },
                 onUnpin = { core.command(LayoutCommand.UnpinApp(pkg)); home.say(R.string.home_screen_unpinned_app) },

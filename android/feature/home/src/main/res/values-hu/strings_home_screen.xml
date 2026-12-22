@@ -6,11 +6,12 @@
     <string name="home_screen_background_too_heavy">%1$s: túl nehéz ennek a tévének, ezért a háttér állókép marad</string>
     <string name="home_screen_background_not_drawn">%1$s: nem rajzolható meg ezen a tévén, ezért a háttér állókép marad</string>
 
-    <string name="home_screen_hidden">Minden sorból elrejtve</string>
+    <string name="home_screen_hidden">Minden sorból elrejtve. A visszavonáshoz nyomd meg a Vissza gombot</string>
     <string name="home_screen_shown">Újra látható minden sorban</string>
-    <string name="home_screen_source_hidden">Minden elrejtve innen: %1$s. A Beállítások, Sorok helyen visszahozhatod</string>
-    <string name="home_screen_row_hidden">%1$s elrejtve. A Beállítások, Sorok helyen visszahozhatod</string>
-    <string name="home_screen_row_hidden_unnamed">Sor elrejtve. A Beállítások, Sorok helyen visszahozhatod</string>
+    <string name="home_screen_undone">Újra látható</string>
+    <string name="home_screen_source_hidden">Minden elrejtve innen: %1$s. A visszavonáshoz nyomd meg a Vissza gombot. Később a Beállítások, Sorok helyen hozhatod vissza</string>
+    <string name="home_screen_row_hidden">%1$s elrejtve. A visszavonáshoz nyomd meg a Vissza gombot. Később a Beállítások, Sorok helyen hozhatod vissza</string>
+    <string name="home_screen_row_hidden_unnamed">Sor elrejtve. A visszavonáshoz nyomd meg a Vissza gombot. Később a Beállítások, Sorok helyen hozhatod vissza</string>
     <string name="home_screen_pinned_app">Kitűzve az Alkalmazásaid sor elejére</string>
     <string name="home_screen_unpinned_app">Levéve az Alkalmazásaid sorból</string>
     <string name="home_screen_pinned_stage">Kitűzve a Színpadra</string>

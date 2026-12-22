@@ -6,11 +6,12 @@
     <string name="home_screen_background_too_heavy">%1$s bu TV için fazla ağır, bu yüzden arka plan durağan</string>
     <string name="home_screen_background_not_drawn">%1$s bu TV\'de çizilemedi, bu yüzden arka plan durağan</string>
 
-    <string name="home_screen_hidden">Tüm sıralardan gizlendi</string>
+    <string name="home_screen_hidden">Tüm sıralardan gizlendi. Geri almak için Geri tuşuna basın</string>
     <string name="home_screen_shown">Tüm sıralarda yeniden gösteriliyor</string>
-    <string name="home_screen_source_hidden">%1$s kaynağından gelen her şey gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
-    <string name="home_screen_row_hidden">%1$s gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
-    <string name="home_screen_row_hidden_unnamed">Sıra gizlendi. Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_undone">Yeniden gösteriliyor</string>
+    <string name="home_screen_source_hidden">%1$s kaynağından gelen her şey gizlendi. Geri almak için Geri tuşuna basın. Daha sonra Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_row_hidden">%1$s gizlendi. Geri almak için Geri tuşuna basın. Daha sonra Ayarlar > Sıralar ile geri getirebilirsiniz</string>
+    <string name="home_screen_row_hidden_unnamed">Sıra gizlendi. Geri almak için Geri tuşuna basın. Daha sonra Ayarlar > Sıralar ile geri getirebilirsiniz</string>
     <string name="home_screen_pinned_app">Uygulamalarınız sırasının başına sabitlendi</string>
     <string name="home_screen_unpinned_app">Uygulamalarınız sırasındaki sabitleme kaldırıldı</string>
     <string name="home_screen_pinned_stage">Vitrine sabitlendi</string>
