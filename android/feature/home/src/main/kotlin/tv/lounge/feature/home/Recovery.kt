@@ -144,7 +144,7 @@ fun RecoveryScreen(
                     onClick = {
                         updateHint = null
                         when (update) {
-                            is UpdateState.Idle, is UpdateState.UpToDate -> scope.launch { updates.check() }
+                            is UpdateState.Idle, is UpdateState.UpToDate -> updates.checkNow()
                             else -> activity?.let { updates.interact(it, scope) }
                         }
                     },

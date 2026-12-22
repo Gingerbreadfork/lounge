@@ -595,6 +595,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         started = true
+        updates.noteOnScreen(true)
         (application as LoungeApplication).pictureRelease.home(true)
     }
 
@@ -603,6 +604,7 @@ class MainActivity : ComponentActivity() {
         started = false
         // A home that gave way stops after the newer one is on the screen, and has nothing to report.
         if (!isCurrent()) return
+        updates.noteOnScreen(false)
         (application as LoungeApplication).pictureRelease.home(false)
         if (!::core.isInitialized) return
         core.setScreenState(false)

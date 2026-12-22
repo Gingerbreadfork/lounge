@@ -21,9 +21,12 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +34,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -120,6 +124,8 @@ class UpdateManager(
     /** Held by the background pass, so the loop's and one asked for at the home's return never overlap. */
     private val pass = Mutex()
     @Volatile private var inForeground = false
+    /** Whether a screen of Lounge's is showing, the recovery screen included. */
+    @Volatile private var onScreen = false
     @Volatile private var lastAttemptMs = 0L
     /** The time on a failure that came of having no network. Such a failure is tried again as soon as there is one. */
     @Volatile private var offlineFailureAtMs = 0L
@@ -129,6 +135,8 @@ class UpdateManager(
     @Volatile private var settled = false
     @Volatile private var installingSince = 0L
     private var loop: Job? = null
+    /** What a press asked for, which goes on when the screen it was pressed on closes. */
+    private val asked = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val state: StateFlow<UpdateState> = _state.asStateFlow()
     val autoCheck: StateFlow<Boolean> = _autoCheck.asStateFlow()
@@ -190,6 +198,12 @@ class UpdateManager(
         val reach = manager.getNetworkCapabilities(network) ?: return@runCatching false
         reach.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }.getOrDefault(true)
+
+    /** The activity tells the updater when it shows, so nothing opens over an app the person has gone to. */
+    fun noteOnScreen(showing: Boolean) {
+        onScreen = showing
+        if (!showing && _state.value is UpdateState.Installing) prefs.edit().remove(KEY_RETURN).commit()
+    }
 
     /** The activity tells the updater when the home screen is on screen, so quiet installs wait. */
     fun noteForeground(foreground: Boolean) {
@@ -322,6 +336,25 @@ class UpdateManager(
     private fun UpdateState.isWaiting(): Boolean =
         this is UpdateState.Available || this is UpdateState.Ready || this is UpdateState.NeedsConfirmation
 
+    /**
+     * Runs [block] and keeps its failure as a result. Being cancelled is no failure of the update,
+     * so the state goes back to [before] and the cancellation carries on.
+     */
+    private suspend fun <T> attempt(before: UpdateState, block: suspend () -> T): Result<T> {
+        val result = runCatching { block() }
+        val e = result.exceptionOrNull()
+        if (e is CancellationException && !currentCoroutineContext().isActive) {
+            _state.value = before
+            throw e
+        }
+        return result
+    }
+
+    /** Looks for a newer release from a press in the UI. */
+    fun checkNow() {
+        asked.launch { check() }
+    }
+
     /** Looks for a newer release right now. */
     suspend fun check(): UpdateState = withContext(Dispatchers.IO) {
         when (val found = work.withLock { checkLocked(quiet = false) }) {
@@ -346,7 +379,7 @@ class UpdateManager(
         val before = _state.value
         if (!quiet) _state.value = UpdateState.Checking
         lastAttemptMs = System.currentTimeMillis()
-        val result = runCatching { fetchLatest() }
+        val result = attempt(before) { fetchLatest() }
         val now = System.currentTimeMillis()
         val next = result.fold(
             onSuccess = { (release, json) ->
@@ -374,7 +407,7 @@ class UpdateManager(
         work.withLock {
             readyIfDownloaded(release)?.let { _state.value = it; return@withLock it }
             _state.value = UpdateState.Downloading(release, 0f)
-            val result = runCatching { fetchApk(release) }
+            val result = attempt(UpdateState.Available(release)) { fetchApk(release) }
             // The update installs without its profile too; one that cannot be had only costs the compile.
             if (result.isSuccess) runCatching { fetchProfile(release) }.onFailure { Log.w(TAG, "updates: no profile for ${release.tag}: ${it.message}") }
             val next = result.fold(
@@ -429,7 +462,7 @@ class UpdateManager(
         pendingProfile = false
         pendingSilent = path == InstallPath.Silent
         if (viaPower) {
-            val r = runCatching {
+            val r = attempt(ready) {
                 val staged = stage(ready.file, ready.sha256, ready.release)
                 val stagedProfile = profile?.let { (file, hash) -> runCatching { stageProfile(file, hash) }.getOrNull() }
                 // Someone who has gone to another app since asking is left there.
@@ -448,7 +481,7 @@ class UpdateManager(
             Log.w(TAG, "updates: Power Setup install failed: ${r.exceptionOrNull()?.message ?: r.getOrNull()?.output}")
             if (!canRequestInstalls()) return fail(UpdateProblem(context.getString(R.string.update_manager_power_setup_failed), settled = true), false)
         }
-        runCatching { commitSession(ready.release, ready.file, ready.sha256, silent = path == InstallPath.Silent, profile = profile) }
+        attempt(ready) { commitSession(ready.release, ready.file, ready.sha256, silent = path == InstallPath.Silent, profile = profile) }
             .onFailure {
                 Log.w(TAG, "updates: the session failed: $it")
                 fail(it as? UpdateProblem ?: UpdateProblem(context.getString(R.string.update_manager_install_not_started)), false)
@@ -456,7 +489,10 @@ class UpdateManager(
         return _state.value
     }
 
-    /** Does the one thing the current state is waiting for, from a press in the UI. */
+    /**
+     * Does the one thing the current state is waiting for, from a press in the UI. [scope] belongs
+     * to the screen pressed on, and only the words said before Android's list of apps wait in it.
+     */
     fun interact(activity: Activity, scope: CoroutineScope) {
         when (val s = _state.value) {
             is UpdateState.NeedsConfirmation -> {
@@ -469,13 +505,19 @@ class UpdateManager(
                 askForInstallPermission(activity, scope)
             } else {
                 returnAfterInstall()
-                scope.launch { install(interactive = true) }
+                asked.launch { install(interactive = true) }
             }
             is UpdateState.Available -> {
-                returnAfterInstall()
-                scope.launch { download(s.release); if (_state.value is UpdateState.Ready) install(interactive = true) }
+                asked.launch {
+                    download(s.release)
+                    // Someone who has gone to another app finds the update waiting when they are back.
+                    if (_state.value is UpdateState.Ready && onScreen) {
+                        returnAfterInstall()
+                        install(interactive = true)
+                    }
+                }
             }
-            is UpdateState.Failed -> scope.launch { if (s.release != null) download(s.release) else check() }
+            is UpdateState.Failed -> asked.launch { if (s.release != null) download(s.release) else check() }
             else -> Unit
         }
     }
@@ -884,7 +926,7 @@ class UpdateManager(
                 if (release != null && confirm != null && file != null) {
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     _state.value = UpdateState.NeedsConfirmation(release, file, confirm)
-                    if (pendingInteractive) _confirmRequests.tryEmit(confirm)
+                    if (pendingInteractive && onScreen) _confirmRequests.tryEmit(confirm)
                 }
                 // The session is still open: whoever asked for it is asked again if it has to be retried.
                 return

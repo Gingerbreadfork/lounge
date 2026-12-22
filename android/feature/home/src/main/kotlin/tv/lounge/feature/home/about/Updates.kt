@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -58,6 +59,32 @@ fun updateStatusWord(state: UpdateState, auto: Boolean): UpdateWord = when (stat
 private fun checked(resources: Resources, ms: Long): String =
     if (ms <= 0) resources.getString(R.string.updates_checked_never) else resources.getString(R.string.updates_checked_ago, Words.ago(resources, System.currentTimeMillis() - ms))
 
+/** The row under the check: what a press does next, or what is being done. */
+private class NextStep(
+    val icon: ImageVector,
+    val title: String,
+    val value: String? = null,
+    val waitsForPress: Boolean = true,
+    /** A press opens Android's list of apps allowed to install. */
+    val leavesForPermission: Boolean = false,
+)
+
+@Composable
+private fun nextStep(state: UpdateState): NextStep? = when (state) {
+    is UpdateState.Available -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_get, state.release.version), stringResource(R.string.updates_download))
+    is UpdateState.Downloading ->
+        NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_downloading, state.release.version), stringResource(R.string.updates_percent, (state.progress * 100).roundToInt()), waitsForPress = false)
+    is UpdateState.Ready -> if (state.path == InstallPath.NeedsPermission) {
+        NextStep(LoungeIcons.Settings, stringResource(R.string.updates_allow_install), stringResource(DesignR.string.common_open), leavesForPermission = true)
+    } else {
+        NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(if (state.path == InstallPath.Confirm) R.string.updates_confirm else R.string.updates_now))
+    }
+    is UpdateState.NeedsConfirmation -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_install, state.release.version), stringResource(R.string.updates_confirm))
+    is UpdateState.Installing -> NextStep(SettingsGlyphs.Download, stringResource(R.string.updates_installing, state.release.version), waitsForPress = false)
+    is UpdateState.Failed -> NextStep(LoungeIcons.Refresh, stringResource(DesignR.string.common_try_again), state.release?.let { "Lounge ${it.version}" })
+    else -> null
+}
+
 /** Updates, from Settings: where Lounge stands against its releases and what, if anything, needs a press. */
 @Composable
 fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: FocusRequester, fromNotes: Boolean = false) {
@@ -90,7 +117,7 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
                 else -> null
             },
             subtitleLines = WHOLE,
-            onClick = { scope.launch { updates.check() } },
+            onClick = updates::checkNow,
             focusRequester = firstFocus.takeIf { !fromNotes || state.release == null },
         )
         SheetRow(
@@ -100,25 +127,16 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
             accent = if (auto) colors.signal else colors.dust,
             onClick = { updates.setAutoCheck(!auto) },
         )
-        when (val s = state) {
-            is UpdateState.Available -> SheetRow(icon = SettingsGlyphs.Download, title = stringResource(R.string.updates_get, s.release.version), value = stringResource(R.string.updates_download), accent = colors.houselight, onClick = ::act)
-            is UpdateState.Downloading -> SheetRow(icon = SettingsGlyphs.Download, title = stringResource(R.string.updates_downloading, s.release.version), value = stringResource(R.string.updates_percent, (s.progress * 100).roundToInt()), onClick = {})
-            is UpdateState.Ready -> SheetRow(
-                icon = if (s.path == InstallPath.NeedsPermission) LoungeIcons.Settings else SettingsGlyphs.Download,
-                title = if (s.path == InstallPath.NeedsPermission) stringResource(R.string.updates_allow_install) else stringResource(R.string.updates_install, s.release.version),
-                subtitle = if (s.path == InstallPath.NeedsPermission) installHint else null,
-                accent = colors.houselight,
-                value = when (s.path) {
-                    InstallPath.NeedsPermission -> stringResource(DesignR.string.common_open)
-                    InstallPath.Confirm -> stringResource(R.string.updates_confirm)
-                    else -> stringResource(R.string.updates_now)
-                },
-                onClick = ::act,
+        // One row whose words change with each step, so it keeps focus from the download to the install.
+        nextStep(state)?.let { step ->
+            SheetRow(
+                icon = step.icon,
+                title = step.title,
+                value = step.value,
+                subtitle = if (step.leavesForPermission) installHint else null,
+                accent = if (step.waitsForPress && state !is UpdateState.Failed) colors.houselight else colors.dust,
+                onClick = { if (step.waitsForPress) act() },
             )
-            is UpdateState.NeedsConfirmation -> SheetRow(icon = SettingsGlyphs.Download, title = stringResource(R.string.updates_install, s.release.version), value = stringResource(R.string.updates_confirm), accent = colors.houselight, onClick = ::act)
-            is UpdateState.Installing -> SheetRow(icon = SettingsGlyphs.Download, title = stringResource(R.string.updates_installing, s.release.version), onClick = {})
-            is UpdateState.Failed -> SheetRow(icon = LoungeIcons.Refresh, title = stringResource(DesignR.string.common_try_again), value = s.release?.let { "Lounge ${it.version}" }, onClick = ::act)
-            else -> Unit
         }
         // What the waiting release brings opens whole from here, before it is installed.
         state.release?.let { r ->
