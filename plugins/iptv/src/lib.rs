@@ -506,6 +506,43 @@ pub fn normalise(name: &str) -> String {
     cut.chars().filter(|c| c.is_alphanumeric()).collect()
 }
 
+/// A channel's name after any brackets it starts with, and the place the first of them names:
+/// "[UK] BBC One" is "BBC One" in "uk". A name without such brackets comes back whole, with none.
+fn split_place(name: &str) -> (&str, Option<String>) {
+    let (mut rest, mut place) = (name.trim_start(), None);
+    loop {
+        let close = match rest.chars().next() {
+            Some('[') => ']',
+            Some('(') => ')',
+            _ => return (rest, place),
+        };
+        let Some((inside, after)) = rest[1..].split_once(close) else { return (rest, place) };
+        rest = after.trim_start();
+        // Brackets that name no place still set the name apart from one written without any.
+        place = place.filter(|p: &String| !p.is_empty()).or_else(|| Some(place_in(inside)));
+    }
+}
+
+/// The country, or other origin, that `text` stands for, or nothing for a word on quality.
+fn place_in(text: &str) -> String {
+    let word: String = text.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();
+    match word.as_str() {
+        "sd" | "hd" | "fhd" | "uhd" | "4k" | "vip" | "tv" | "en" => String::new(),
+        "gb" => "uk".into(),
+        "usa" => "us".into(),
+        _ => word,
+    }
+}
+
+/// The country a guide gives a channel: the code at the end of its name, as in "Gold (UK)", or
+/// at the end of its id, as in "Gold.uk" and "Gold.us2".
+fn country_of(guide_id: &str, display_name: &str) -> String {
+    let in_name = display_name.split(['(', '[']).nth(1).map(place_in);
+    let id = guide_id.split('@').next().unwrap_or_default();
+    let in_id = id.rsplit_once('.').map(|(_, end)| place_in(end.trim_end_matches(|c: char| c.is_ascii_digit())));
+    [in_name, in_id].into_iter().flatten().find(|code| code.len() == 2 && code.chars().all(char::is_alphabetic)).unwrap_or_default()
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Programme {
     pub title: String,
@@ -548,11 +585,18 @@ pub struct Guide<'a> {
     channels: &'a [Channel],
     by_id: FastMap<&'a str, usize>,
     by_name: FastMap<String, usize>,
+    /// Names written after a place in brackets, each with the places and their buckets.
+    by_place: FastMap<String, Vec<(String, usize)>>,
     /// Guide channel ids in lower case, for guides that write them differently.
     by_folded_id: FastMap<String, usize>,
     /// Guide channel ids that match no tvg-id exactly, matched to a bucket by its id in another
-    /// case or by display name.
-    aliases: FastMap<String, usize>,
+    /// case or by display name; true for a match by name.
+    aliases: FastMap<String, (usize, bool)>,
+    /// Buckets whose own id the guide has, which take nothing by name.
+    own_id: Vec<bool>,
+    /// Buckets that show another's programmes when they get none themselves: the channel written
+    /// without a place, and the one with the place the guide gives it.
+    followers: Vec<(usize, usize)>,
     /// Programme channel ids found to match no playlist channel.
     unmatched: FastSet<String>,
     /// Indices into `channels` for each bucket; several when a tvg-id repeats.
@@ -587,6 +631,7 @@ impl<'a> Guide<'a> {
         let mut by_id = FastMap::default();
         let mut by_folded_id = FastMap::default();
         let mut by_name = FastMap::default();
+        let mut by_place: FastMap<String, Vec<(String, usize)>> = FastMap::default();
         let mut buckets: Vec<Vec<usize>> = Vec::new();
         for (i, c) in channels.iter().enumerate() {
             let bucket = *by_id.entry(c.guide_id()).or_insert_with(|| {
@@ -595,23 +640,56 @@ impl<'a> Guide<'a> {
             });
             buckets[bucket].push(i);
             by_folded_id.entry(c.guide_id().to_lowercase()).or_insert(bucket);
-            for name in std::iter::once(&c.name).chain(&c.tvg_name).map(|n| normalise(n)) {
-                if !name.is_empty() {
-                    by_name.entry(name).or_insert(bucket);
+            for (name, place) in std::iter::once(&c.name).chain(&c.tvg_name).map(|n| split_place(n)) {
+                let name = normalise(name);
+                match place {
+                    _ if name.is_empty() => {}
+                    None => {
+                        by_name.entry(name).or_insert(bucket);
+                    }
+                    Some(place) => {
+                        let places = by_place.entry(name).or_default();
+                        if places.iter().all(|(p, _)| *p != place) {
+                            places.push((place, bucket));
+                        }
+                    }
                 }
             }
         }
         let programmes = vec![Vec::new(); buckets.len()];
-        Guide { channels, by_id, by_folded_id, by_name, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0 }
+        let own_id = vec![false; buckets.len()];
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0 }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
         if self.by_id.contains_key(guide_id) {
             return;
         }
-        if let Some(&bucket) = self.by_folded_id.get(&guide_id.to_lowercase()).or_else(|| self.by_name.get(&normalise(display_name))) {
-            self.aliases.entry(guide_id.to_string()).or_insert(bucket);
+        if let Some(&bucket) = self.by_folded_id.get(&guide_id.to_lowercase()) {
+            self.aliases.entry(guide_id.to_string()).or_insert((bucket, false));
+        } else if let Some(bucket) = self.named(guide_id, display_name) {
+            self.aliases.entry(guide_id.to_string()).or_insert((bucket, true));
         }
+    }
+
+    /// The bucket of the playlist channel with this name: the one from the same place, then one
+    /// written without a place, then the only one there is, unless the two are of different countries.
+    fn named(&mut self, guide_id: &str, display_name: &str) -> Option<usize> {
+        let (rest, place) = split_place(display_name);
+        let name = normalise(rest);
+        let plain = self.by_name.get(&name).copied();
+        let Some(places) = self.by_place.get(&name) else { return plain };
+        let place = place.filter(|p| !p.is_empty()).unwrap_or_else(|| country_of(guide_id, rest));
+        if let Some(&(_, bucket)) = places.iter().find(|(p, _)| !p.is_empty() && *p == place) {
+            if let Some(plain) = plain.filter(|plain| places.iter().all(|(_, b)| b != plain)) {
+                self.followers.push((plain, bucket));
+            }
+            return Some(bucket);
+        }
+        plain.or(match places.as_slice() {
+            [(p, bucket)] if p.len() != 2 || place.is_empty() => Some(*bucket),
+            _ => None,
+        })
     }
 
     /// The bucket whose guide id is `guide_id` in another case, for a guide with no `<channel>`
@@ -622,7 +700,7 @@ impl<'a> Guide<'a> {
         }
         let bucket = self.by_folded_id.get(&guide_id.to_lowercase()).copied();
         if let Some(b) = bucket {
-            self.aliases.insert(guide_id.to_string(), b);
+            self.aliases.insert(guide_id.to_string(), (b, false));
         } else {
             self.unmatched.insert(guide_id.to_string());
         }
@@ -644,9 +722,12 @@ impl<'a> Guide<'a> {
         }
         let channel = channel?;
         let channel = if channel.contains(&b'&') { Cow::Owned(decode(channel, MAX_FIELD_BYTES)) } else { String::from_utf8_lossy(channel) };
-        let bucket = match self.by_id.get(&*channel).or_else(|| self.aliases.get(&*channel)) {
-            Some(&bucket) => bucket,
-            None => self.fold(&channel)?,
+        let (bucket, by_name) = match self.by_id.get(&*channel) {
+            Some(&bucket) => (bucket, false),
+            None => match self.aliases.get(&*channel) {
+                Some(&alias) => alias,
+                None => (self.fold(&channel)?, false),
+            },
         };
         self.matched += 1;
         // Most programmes in a guide are on other channels or outside the window, so a time is
@@ -660,6 +741,15 @@ impl<'a> Guide<'a> {
         let end_ms = time(stop).unwrap_or(OPEN_END);
         if end_ms <= self.window.0 || end_ms <= start_ms {
             return None;
+        }
+        // An id match wins over a match by name, whichever the guide lists first.
+        if by_name && self.own_id[bucket] {
+            return None;
+        }
+        if !by_name && !self.own_id[bucket] {
+            self.own_id[bucket] = true;
+            self.stored -= self.programmes[bucket].len();
+            self.programmes[bucket].clear();
         }
         // Once a bucket holds as many earlier programmes as it can use, later ones are not read.
         let list = &self.programmes[bucket];
@@ -707,6 +797,12 @@ impl<'a> Guide<'a> {
 
     /// Schedule items for every playlist channel, at most `budget` of them, shared evenly.
     pub fn into_items(mut self) -> Vec<Item> {
+        for (plain, bucket) in std::mem::take(&mut self.followers) {
+            if self.programmes[plain].is_empty() {
+                let channels = std::mem::take(&mut self.buckets[plain]);
+                self.buckets[bucket].extend(channels);
+            }
+        }
         self.trim();
         // A last programme with no stop has no known end, so it is left out.
         for list in &mut self.programmes {

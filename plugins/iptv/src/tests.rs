@@ -335,6 +335,69 @@ fn channels_sharing_a_tvg_id_both_get_the_guide() {
     assert_eq!(items[0].title, "News");
 }
 
+/// What each channel shows when the guide has these channels, by id and name, each with one
+/// programme titled after its id.
+fn matched(channels: &[Channel], guide: &[(&str, &str)]) -> Vec<(String, String)> {
+    let mut xml = String::from("<tv>");
+    for (id, name) in guide {
+        xml.push_str(&format!("<channel id=\"{id}\"><display-name>{name}</display-name></channel>"));
+    }
+    for (n, (id, _)) in guide.iter().enumerate() {
+        xml.push_str(&format!("<programme start=\"2026101900{n:02}00 +0000\" stop=\"20261019013000 +0000\" channel=\"{id}\"><title>{id}</title></programme>"));
+    }
+    xml.push_str("</tv>");
+    let items = read(&xml, channels, (at("20261018230000"), at("20261019060000")), 100);
+    items.into_iter().map(|i| (i.channel_name.unwrap(), i.title)).collect()
+}
+
+/// A playlist's channels with these names and no tvg-id.
+fn titled(names: &[&str]) -> Vec<Channel> {
+    let m3u: String = names.iter().enumerate().map(|(n, name)| format!("#EXTINF:-1,{name}\nhttp://s/{n}\n")).collect();
+    parse_m3u(&m3u, None, 100).0
+}
+
+fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
+    list.iter().map(|(c, t)| (c.to_string(), t.to_string())).collect()
+}
+
+#[test]
+fn a_name_after_a_bracket_is_matched_by_what_is_left() {
+    let channels = titled(&["[UK] BBC One", "(UK) [HD] ITV", "[VIP] Dave", "[Germany] RTL", "[adult swim]"]);
+    let guide = [("1", "BBC One"), ("2", "ITV (1080p)"), ("Dave.uk", "Dave"), ("RTL.de", "RTL"), ("5", "Adult")];
+    assert_eq!(matched(&channels, &guide), pairs(&[("[UK] BBC One", "1"), ("(UK) [HD] ITV", "2"), ("[VIP] Dave", "Dave.uk"), ("[Germany] RTL", "RTL.de")]));
+}
+
+#[test]
+fn channels_that_share_a_name_are_told_apart_by_country_or_not_matched() {
+    let both = titled(&["[UK] Gold", "[US] Gold"]);
+    let own = pairs(&[("[UK] Gold", "Gold.uk"), ("[US] Gold", "Gold.us2")]);
+    assert_eq!(matched(&both, &[("Gold.us2", "Gold"), ("Gold.uk", "Gold")]), own);
+    let by_name = pairs(&[("[UK] Gold", "a"), ("[US] Gold", "b")]);
+    assert_eq!(matched(&both, &[("a", "[GB] Gold"), ("b", "Gold (USA)")]), by_name);
+    // The guide has one Gold and does not say whose, or says it is another country's.
+    assert_eq!(matched(&both, &[("gold", "Gold")]), []);
+    assert_eq!(matched(&both[..1], &[("Gold.us", "Gold")]), []);
+    assert_eq!(matched(&both[..1], &[("gold", "Gold")]), pairs(&[("[UK] Gold", "gold")]));
+}
+
+#[test]
+fn a_channel_written_without_a_country_keeps_its_guide() {
+    let channels = titled(&["[HD] Gold", "[UK] Gold", "Gold"]);
+    assert_eq!(matched(&channels, &[("gold", "Gold")]), pairs(&[("Gold", "gold")]));
+    assert_eq!(matched(&channels, &[("Gold.uk", "Gold")]), pairs(&[("[UK] Gold", "Gold.uk"), ("Gold", "Gold.uk")]));
+    assert_eq!(matched(&channels, &[("Gold.uk", "Gold"), ("Gold.us", "Gold")]), pairs(&[("[UK] Gold", "Gold.uk"), ("Gold", "Gold.us")]));
+}
+
+#[test]
+fn an_id_match_wins_over_a_name_whichever_the_guide_has_first() {
+    let channels = [channel("one", "[UK] BBC One")];
+    for guide in [[("one", "BBC One"), ("BBCOne.uk", "BBC One")], [("BBCOne.uk", "BBC One"), ("one", "BBC One")], [("BBCOne.uk", "BBC One"), ("ONE", "BBC One")]] {
+        let shown = matched(&channels, &guide);
+        assert_eq!(shown.len(), 1, "{shown:?}");
+        assert_eq!(shown[0].1.to_lowercase(), "one");
+    }
+}
+
 /// A guide written channel by channel, as most are, with far more than fits.
 fn big_guide(channels: usize, per_channel: usize) -> String {
     let mut xml = String::from("<tv>\n");
