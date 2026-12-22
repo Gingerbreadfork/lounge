@@ -26,7 +26,7 @@ fn played(status: u16) -> sdk::HttpResponse {
     sdk::HttpResponse { status, body: if status == 200 { r#"{"Played":true}"#.into() } else { String::new() }, ..Default::default() }
 }
 
-const LATEST: &str = "http://emby:8096/emby/Users/u/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop";
+const LATEST: &str = "http://emby:8096/emby/Users/u/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated,DateLastMediaAdded&EnableImageTypes=Primary,Backdrop";
 
 /// The answers to a refresh with nothing in it but `resume` and `next_up`, all but the
 /// libraries and what is new in them.
@@ -555,4 +555,14 @@ fn media_items_map_to_resume_tiles() {
     assert_eq!(item.action.launch.as_deref(), Some(APP_PACKAGE));
     assert_eq!(item.action.view, None);
     assert_eq!(sdk::url_encode_plus("the bear & co"), "the+bear+%26+co");
+}
+
+#[test]
+fn the_newest_stand_in_the_servers_order() {
+    let s = Session { server: "http://emby:8096".into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new() };
+    let show: MediaItem = serde_json::from_str(r#"{"Id":"s1","Name":"Slow Horses","Type":"Series","DateCreated":"2022-04-01T00:00:00Z","DateLastMediaAdded":"2026-12-19T00:00:00Z"}"#).unwrap();
+    let film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Arrival","Type":"Movie","DateCreated":"2026-12-18T00:00:00Z"}"#).unwrap();
+    let now = parse_iso8601("2026-12-20T00:00:00Z").unwrap();
+    let (first, second) = (s.newest_item(&show, 0, now), s.newest_item(&film, 1, now));
+    assert!(first.is_new && second.is_new && first.weight > second.weight);
 }

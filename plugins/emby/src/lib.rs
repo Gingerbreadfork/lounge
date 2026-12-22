@@ -92,15 +92,13 @@ impl sdk::Plugin for Emby {
         // may use up the refresh's fetches.
         let favourites = session.favourites()?;
         let latest_path = format!(
-            "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
+            "/Users/{}/Items/Latest?Limit=20&IncludeItemTypes=Movie,Series&Fields=Overview,Genres,DateCreated,DateLastMediaAdded&EnableImageTypes=Primary,Backdrop",
             session.user_id
         );
         let libraries = session.libraries();
         if libraries.len() < 2 {
-            for it in session.get_json::<Vec<MediaItem>>(&latest_path)? {
-                let mut item = session.latest_item(&it);
-                item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
-                items.push(item);
+            for (i, it) in session.get_json::<Vec<MediaItem>>(&latest_path)?.iter().enumerate() {
+                items.push(session.newest_item(it, i, ctx.now_ms));
             }
         } else {
             if libraries.len() > MAX_ROWS {
@@ -110,9 +108,8 @@ impl sdk::Plugin for Emby {
             for (library, newest) in read_libraries(libraries, |library| session.get_json(&format!("{latest_path}&ParentId={}", sdk::url_encode_plus(&library.id)))) {
                 let row = format!("library:{}", library.id);
                 items.push(Item::new_row(&row, library_title(&library.name)).styled(RowStyle::Poster));
-                for it in newest {
-                    let mut item = session.latest_item(&it);
-                    item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                for (i, it) in newest.iter().enumerate() {
+                    let mut item = session.newest_item(it, i, ctx.now_ms);
                     item.row = Some(row.clone());
                     items.push(item);
                 }
@@ -261,6 +258,15 @@ impl Session {
         })
     }
 
+    /// An item at `place` in what the server lists as newest. Its weight keeps the server's order,
+    /// since a show stands there by its newest episode.
+    fn newest_item(&self, it: &MediaItem, place: usize, now_ms: i64) -> Item {
+        let mut item = self.latest_item(it);
+        item.is_new = sdk::new_this_week(item.added_ms, now_ms);
+        item.weight = -(place as i32);
+        item
+    }
+
     /// A favourite movie or show; `weight` keeps the row in the server's alphabetical order.
     fn favourite_item(&self, it: &MediaItem, weight: i32) -> Item {
         let mut item = self.latest_item(it);
@@ -290,7 +296,7 @@ impl Session {
             season: it.season.map(|n| n.to_string()),
             episode: it.episode.map(|n| n.to_string()),
             duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
-            added_ms: it.date_created.as_deref().and_then(parse_iso8601),
+            added_ms: it.added_ms(),
             picture_headers: self.picture_headers(&poster, &thumbnail),
             poster,
             thumbnail,

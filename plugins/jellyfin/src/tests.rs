@@ -359,7 +359,7 @@ fn library(id: &str, name: &str, kind: &str) -> String {
 /// The request for the newest in one library, as `ParentId=lm&`, or in all of them, as nothing.
 fn latest_in(parent: &str) -> String {
     let of = if parent.is_empty() { ALL_LIBRARIES } else { parent };
-    format!("{JF}/Users/u1/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
+    format!("{JF}/Users/u1/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated,DateLastMediaAdded&EnableImageTypes=Primary,Backdrop")
 }
 
 /// A refresh against a server whose user has the libraries `views`, each holding `latest`.
@@ -797,4 +797,20 @@ fn a_quick_connect_sign_in_outlives_a_server_that_is_being_updated() {
     // Jellyfin itself says the user is gone, or turns the token down.
     assert_eq!(kept_after(answer(404, r#""User not found""#), jellyfin()), (false, false));
     assert_eq!(kept_after(answer(401, ""), jellyfin()), (false, false));
+}
+
+#[test]
+fn the_newest_stand_in_the_servers_order_and_a_show_is_as_new_as_its_newest_episode() {
+    let tv = signed_in();
+    serve_refresh(&tv, "", "");
+    let now = parse_iso8601("2026-12-20T00:00:00Z").unwrap();
+    tv.answer(&format!("{JF}/Users/u1/Views"), r#"{"Items":[{"Id":"lm","Name":"Movies","CollectionType":"movies"}]}"#).answer(
+        &latest_in(""),
+        r#"[{"Id":"s1","Name":"Slow Horses","Type":"Series","DateCreated":"2022-04-01T00:00:00Z","DateLastMediaAdded":"2026-12-19T00:00:00Z"},
+            {"Id":"m1","Name":"Arrival","Type":"Movie","DateCreated":"2026-12-18T00:00:00Z"},
+            {"Id":"m2","Name":"Brazil","Type":"Movie","DateCreated":"2026-10-01T00:00:00Z"}]"#,
+    );
+    let shown = Jellyfin::refresh(&RefreshContext { now_ms: now, ..Default::default() }).unwrap();
+    assert_eq!(shown.iter().map(|it| (it.title.as_str(), it.is_new)).collect::<Vec<_>>(), [("Slow Horses", true), ("Arrival", true), ("Brazil", false)]);
+    assert!(shown.is_sorted_by(|a, b| a.weight > b.weight), "{:?}", shown.iter().map(|it| it.weight).collect::<Vec<_>>());
 }

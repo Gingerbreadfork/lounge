@@ -162,7 +162,7 @@ impl sdk::Plugin for Jellyfin {
         // may use up the refresh's fetches.
         let favourites = session.favourites()?;
         let latest = |of: &str| {
-            session.get_json::<Vec<MediaItem>>(&format!("/Users/{}/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop", session.user_id))
+            session.get_json::<Vec<MediaItem>>(&format!("/Users/{}/Items/Latest?{of}Limit=20&Fields=Overview,Genres,DateCreated,DateLastMediaAdded&EnableImageTypes=Primary,Backdrop", session.user_id))
         };
         let mut libraries = session.libraries();
         if libraries.len() > MAX_ROWS {
@@ -175,18 +175,15 @@ impl sdk::Plugin for Jellyfin {
             for (library, newest) in read_libraries(&libraries, |library| latest(&format!("ParentId={}&", sdk::url_encode_plus(&library.id)))) {
                 items.push(Item::new_row(library.id.clone(), library_title(&library.name)).styled(RowStyle::Poster));
                 // A mixed library may answer with photos or music too, which have no place in the row.
-                for it in newest.into_iter().filter(|it| matches!(it.kind.as_str(), "Movie" | "Series" | "Season" | "Episode")) {
-                    let mut item = session.latest_item(&it);
-                    item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
+                for (i, it) in newest.iter().filter(|it| matches!(it.kind.as_str(), "Movie" | "Series" | "Season" | "Episode")).enumerate() {
+                    let mut item = session.newest_item(it, i, ctx.now_ms);
                     item.row = Some(library.id.clone());
                     items.push(item);
                 }
             }
         } else {
-            for it in latest(ALL_LIBRARIES)? {
-                let mut item = session.latest_item(&it);
-                item.is_new = sdk::new_this_week(item.added_ms, ctx.now_ms);
-                items.push(item);
+            for (i, it) in latest(ALL_LIBRARIES)?.iter().enumerate() {
+                items.push(session.newest_item(it, i, ctx.now_ms));
             }
         }
         let count = favourites.len() as i32;
@@ -501,13 +498,22 @@ impl Session {
             season: if numbered { it.episode } else { it.season.filter(|_| is_episode) }.map(|n| n.to_string()),
             episode: it.episode.filter(|_| is_episode).map(|n| n.to_string()),
             duration_ms: it.runtime_ticks.map(|t| t / 10_000).filter(|&d| d > 0),
-            added_ms: it.date_created.as_deref().and_then(parse_iso8601),
+            added_ms: it.added_ms(),
             poster: self.poster(it),
             thumbnail: (!it.backdrop_tags.is_empty()).then(|| self.image(&it.id, "Backdrop/0", "maxWidth=1280")),
             row: Some("recent".into()),
             action: open(it, self.app),
             ..Default::default()
         })
+    }
+
+    /// An item at `place` in what the server lists as newest. Its weight keeps the server's order,
+    /// since a show stands there by its newest episode.
+    fn newest_item(&self, it: &MediaItem, place: usize, now_ms: i64) -> Item {
+        let mut item = self.latest_item(it);
+        item.is_new = sdk::new_this_week(item.added_ms, now_ms);
+        item.weight = -(place as i32);
+        item
     }
 
     /// A favourite movie or show; `weight` keeps the row in the server's alphabetical order.

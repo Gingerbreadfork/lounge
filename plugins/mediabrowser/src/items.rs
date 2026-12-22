@@ -69,6 +69,9 @@ pub struct MediaItem {
     pub series_image_tag: Option<String>,
     #[serde(rename = "DateCreated")]
     pub date_created: Option<String>,
+    /// When a show or a season last had an episode added.
+    #[serde(rename = "DateLastMediaAdded")]
+    pub date_last_added: Option<String>,
     #[serde(rename = "ProductionYear")]
     pub year: Option<i64>,
     #[serde(rename = "Genres", default)]
@@ -79,6 +82,11 @@ impl MediaItem {
     /// Whether it is an episode or a season, which belong under their show's name.
     pub fn is_part_of_a_show(&self) -> bool {
         matches!(self.kind.as_str(), "Episode" | "Season")
+    }
+
+    /// When it was added, which for a show or a season is when its newest episode was.
+    pub fn added_ms(&self) -> Option<i64> {
+        self.date_last_added.as_deref().and_then(parse_iso8601).max(self.date_created.as_deref().and_then(parse_iso8601))
     }
 }
 
