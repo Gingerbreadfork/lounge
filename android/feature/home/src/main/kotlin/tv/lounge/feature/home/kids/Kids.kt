@@ -770,7 +770,8 @@ internal fun KidsCodePanel(
                     }
                     when {
                         arrow != null -> {
-                            if (e.type == KeyEventType.KeyDown) press(arrow)
+                            // One press is one arrow however long it is held, so holding one cannot use up the tries.
+                            if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) press(arrow)
                             true
                         }
                         // OK starts the way out for a forgotten code, once a try has missed.

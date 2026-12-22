@@ -245,6 +245,19 @@ class KidsTest {
     }
 
     @Test
+    fun anArrowHeldDownIsOneArrow() {
+        show(leave = { KidsLeave.Wrong(2u) })
+        rule.onNode(isFocused()).performKeyInput {
+            keyDown(Key.DirectionUp)
+            advanceEventTime(3_000)
+            keyUp(Key.DirectionUp)
+        }
+        rule.waitForIdle()
+        assertEquals(emptyList<String>(), tried)
+        rule.onNode(hasContentDescription("1 of 4 pressed", substring = true)).assertExists()
+    }
+
+    @Test
     fun theRightCodeWhileRestingOffersMoreTimeOrLeaving() {
         show(resting = true)
         rule.onNode(hasText("Press the four arrows of the code for more time or to leave Kids mode.")).assertExists()
