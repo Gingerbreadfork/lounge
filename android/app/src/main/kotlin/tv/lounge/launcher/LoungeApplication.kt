@@ -242,8 +242,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         // What Lounge holds is checked once the start has settled, never on the way to the first
         // frame, and again whenever Button presses starts or stops or Power Setup changes something.
         appScope.launch {
-            // A fresh install may carry another TV's settings from a backup, so only an update in place keeps this TV's notes.
-            prefs.moveThisTvState(updatedInPlace = installed?.let { it.firstInstallTime != it.lastUpdateTime } == true)
+            prefs.moveThisTvState()
             holds.finishCutRestart()
             val opened = opening.await()
             launch { holds.followPowerSetup() }

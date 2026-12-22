@@ -202,6 +202,9 @@ your settings could not be saved, a notice at the top of the home restores the l
 press. Lounge keeps one by itself before each update, the newest three, and the phone companion's
 More page can restore any of them. They hold no passwords or sign-ins.
 
+Where Android backs the TV's apps up to a Google account, Lounge's look goes with them and nothing
+about the TV itself: a new TV begins with setup and has the phone page off.
+
 ## The TV's own settings
 
 Settings has rows for the TV's network screen, showing Wi-Fi or
