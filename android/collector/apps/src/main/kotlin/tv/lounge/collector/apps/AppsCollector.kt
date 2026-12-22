@@ -38,6 +38,10 @@ class AppsCollector(private val context: Context) {
     private val indexFile = File(bannerDir, "index.json")
     /** One collection at a time: they share the index and the picture files. */
     private val collecting = Mutex()
+    /** The apps whose pictures did not all come out, for the version each had then. */
+    private val failed = HashMap<String, Failed>()
+
+    private class Failed(val lastUpdate: Long, val tries: Int)
 
     /** Every launchable TV app, with banner and icon files ready for the core. */
     suspend fun snapshot(includeMobileApps: Boolean = false): List<AppRecord> = withContext(Dispatchers.IO) {
@@ -136,15 +140,16 @@ class AppsCollector(private val context: Context) {
         val bannerFile = File(bannerDir, "$pkg.banner.png")
         val iconFile = File(bannerDir, "$pkg.icon.png")
         val stamp = index.optLong(pkg, -1L)
-        if (stamp != lastUpdate || !iconFile.exists()) {
-            val banner = ri.activityInfo.loadBanner(pm) ?: appInfo.loadBanner(pm)
-            if (banner == null) bannerFile.delete()
-            val bannerDone = banner == null || render(banner, 640, 360, bannerFile)
-            val icon = ri.loadIcon(pm) ?: appInfo.loadIcon(pm)
-            if (icon == null) iconFile.delete()
-            val iconDone = icon == null || render(icon, 256, 256, iconFile)
-            // A picture that failed is drawn again on the next pass.
-            if (bannerDone && iconDone) index.put(pkg, lastUpdate)
+        val tries = failed[pkg]?.takeIf { it.lastUpdate == lastUpdate }?.tries ?: 0
+        if ((stamp != lastUpdate || !iconFile.exists()) && tries < MAX_TRIES) {
+            val bannerDone = render(640, 360, bannerFile) { ri.activityInfo.loadBanner(pm) ?: appInfo.loadBanner(pm) }
+            val iconDone = render(256, 256, iconFile) { ri.loadIcon(pm) ?: appInfo.loadIcon(pm) }
+            if (bannerDone && iconDone) {
+                index.put(pkg, lastUpdate)
+                failed.remove(pkg)
+            } else {
+                failed[pkg] = Failed(lastUpdate, tries + 1)
+            }
         }
 
         val isGame = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -167,9 +172,17 @@ class AppsCollector(private val context: Context) {
         )
     }
 
-    /** Draws [drawable] into [out] as a PNG; false when it could not. */
-    private fun render(drawable: Drawable, width: Int, height: Int, out: File): Boolean {
+    /**
+     * Draws what [load] gives into [out] as a PNG, or removes [out] where it gives nothing. False
+     * when it could not, as when another app's picture is too large for the memory there is.
+     */
+    private fun render(width: Int, height: Int, out: File, load: () -> Drawable?): Boolean {
         return try {
+            val drawable = load()
+            if (drawable == null) {
+                out.delete()
+                return true
+            }
             val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
             drawable.setBounds(0, 0, width, height)
@@ -182,7 +195,7 @@ class AppsCollector(private val context: Context) {
             }
             bmp.recycle()
             true
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             Log.w(TAG, "render ${out.name} failed", e)
             out.delete()
             false
@@ -206,6 +219,8 @@ class AppsCollector(private val context: Context) {
 
     private companion object {
         const val TAG = "LoungeApps"
+        /** How often one version of an app may fail before its pictures are left alone until Lounge next starts. */
+        const val MAX_TRIES = 3
         /** The home activity every build of Lounge shares, whatever its application id. */
         const val LOUNGE_ACTIVITY = "tv.lounge.launcher.MainActivity"
     }
