@@ -97,6 +97,11 @@ impl SubsCache {
         None
     }
 
+    /// Whether the feed of `source` did not come when it was last asked for.
+    pub(crate) fn failed(&self, source: &Source) -> bool {
+        Followed::listed(source).and_then(|f| self.channels.get(&f.key)).is_some_and(|c| c.attempted_ms > c.fetched_ms)
+    }
+
     /// The feeds kept from earlier that `followed` does not name.
     pub(crate) fn others(&self, followed: &[Followed]) -> Vec<Followed> {
         self.channels.iter().filter(|(key, _)| !followed.iter().any(|f| &f.key == *key)).map(|(key, c)| Followed { key: key.clone(), title: c.title.clone() }).collect()
@@ -244,11 +249,16 @@ pub(crate) fn page_url(name: &str) -> String {
     format!("https://www.youtube.com/{path}")
 }
 
+/// The ids of the channels looked up so far, by the handle or link that names each.
+pub(crate) fn known_handles() -> BTreeMap<String, String> {
+    host::kv_get_string(HANDLES_KEY).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+}
+
 /// Turns channels named by a handle or an old-style link into channel ids from the channel's own
 /// page, each looked up once and remembered. A refresh looks up at most `LOOKUPS` and keeps
 /// `reserve` fetches back; a channel not found this time is left out and said so.
 pub(crate) fn resolve_named(sources: Vec<Source>, reserve: usize, budget: &mut Budget, failures: &mut Vec<(String, String)>) -> Vec<Source> {
-    let mut known: BTreeMap<String, String> = host::kv_get_string(HANDLES_KEY).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    let mut known = known_handles();
     let mut learned = false;
     let (mut looked_up, mut waiting) = (0, 0);
     let mut out = Vec::new();

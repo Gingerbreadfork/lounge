@@ -90,6 +90,45 @@ fn a_handle_youtube_does_not_know_leaves_the_other_channels() {
     let shown = tiles_of(&items, "new");
     assert!(["video:scwlR0QHGOk", "video:otherVideo1"].iter().all(|id| shown.iter().any(|tile| tile == id)), "{shown:?}");
     assert!(tv.logs().iter().any(|line| line.contains("YouTube has no channel @日本語.")), "{:?}", tv.logs());
+    assert_eq!(noted(&tv).as_deref(), Some("YouTube has no channel @日本語. Check the channels in the plugin's settings."));
+}
+
+/// What the plugin's page says beside the rows.
+fn noted(tv: &sdk::testing::Host) -> Option<String> {
+    tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap())
+}
+
+#[test]
+fn a_channel_with_no_feed_is_named_on_the_plugin_s_page_until_it_comes() {
+    let at = |n: i64| <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * 3_600_000, ..Default::default() }).unwrap();
+    let gone = || sdk::HttpResponse { status: 404, ..Default::default() };
+    let tv = sdk::testing::Host::of::<YouTube>();
+    let (mkbhd, other) = (Source::Channel("UCBJycsmduvYEL83R_U4JriQ".into()).feed_url(), Source::Channel("UCHnyfMqiRRG1u-2MsSQLbXA".into()).feed_url());
+    tv.set("channels", "@mkbhd\nUCHnyfMqiRRG1u-2MsSQLbXA").set("days", "0").at(START_MS);
+    tv.answer("https://www.youtube.com/@mkbhd", r#"{"externalId":"UCBJycsmduvYEL83R_U4JriQ"}"#);
+    tv.answer_with("GET", &mkbhd, gone()).answer(&mkbhd, FEED).answer(&other, FEED);
+    // It is named as the setting has it, not by the id that was looked up.
+    assert!(!at(0).is_empty());
+    assert_eq!(noted(&tv).as_deref(), Some("YouTube gave no feed for channel @mkbhd. If the id is right, it comes with a later refresh."));
+    at(1);
+    assert_eq!(noted(&tv), None);
+    drop(tv);
+
+    // One far down a long list is told of between its turns as well.
+    let tv = sdk::testing::Host::of::<YouTube>();
+    let ids: Vec<String> = (0..MAX_FEEDS + 30).map(|n| format!("UC{n:022}")).collect();
+    tv.set("channels", &ids.join("\n")).set("days", "0").at(START_MS);
+    for (n, id) in ids.iter().enumerate() {
+        let url = Source::Channel(id.clone()).feed_url();
+        if n == MAX_FEEDS { tv.answer_with("GET", &url, gone()) } else { tv.answer(&url, FEED) };
+    }
+    let last = Source::Channel(ids[MAX_FEEDS].clone()).feed_url();
+    let asked = || tv.requests().iter().filter(|r| r.url == last).count();
+    at(0);
+    let said = noted(&tv).unwrap();
+    assert!(said.contains(&ids[MAX_FEEDS]), "{said}");
+    at(1);
+    assert_eq!((asked(), noted(&tv)), (1, Some(said)));
 }
 
 #[test]

@@ -110,6 +110,7 @@ impl FeedCache {
             let cover = f.art.clone().or_else(|| entry.cover.clone());
             let to = if f.from_tv { &mut *tv_failures } else { &mut *failures };
             if entry.oversized_ms > 0 && now_ms - entry.oversized_ms < DAY_MS {
+                to.push(too_large(&f.url));
                 continue;
             }
             budget.fetches += 1;

@@ -323,10 +323,13 @@ impl sdk::Plugin for YouTube {
             && items.is_empty()
             && queued.videos.is_empty()
             && own.is_empty()
-            && let Some((_, e)) = failures.into_iter().next()
+            && let Some((_, e)) = failures.first()
         {
-            return Err(e);
+            return Err(e.clone());
         }
+        // An entry far down the list is told of until it has been read, not only when its turn comes.
+        let behind: Vec<String> = rest.iter().filter(|source| cache.failed(source)).map(no_feed).collect();
+        sdk::note_failures(failures.iter().map(|(_, e)| e.as_str()).chain(behind.iter().map(String::as_str)));
         let mut videos = newest_first(videos);
         videos.truncate(MOST_ITEMS);
         // What only the account's API knows: how long each runs, and which have yet to start.
@@ -499,10 +502,18 @@ impl Budget {
 /// 404 for an id it does not know, and now and then for one it does, so the sentence allows
 /// for both.
 fn feed(source: &Source) -> Result<String, String> {
-    feed_if_any(source)?.ok_or_else(|| match source {
-        Source::Channel(id) | Source::Named(id) => t!("YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh.", id = id),
+    feed_if_any(source)?.ok_or_else(|| no_feed(source))
+}
+
+/// A channel is named as the channels setting has it, which may be by its handle.
+fn no_feed(source: &Source) -> String {
+    match source {
+        Source::Channel(id) | Source::Named(id) => {
+            let handle = known_handles().into_iter().find(|(_, known)| known == id).map(|(name, _)| name);
+            t!("YouTube gave no feed for channel {id}. If the id is right, it comes with a later refresh.", id = handle.as_ref().unwrap_or(id))
+        }
         Source::Playlist(id) => t!("YouTube gave no feed for playlist {id}. If the id is right, it comes with a later refresh.", id = id),
-    })
+    }
 }
 
 /// A source's feed, or nothing when YouTube has none under that id.

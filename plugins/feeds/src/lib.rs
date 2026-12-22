@@ -97,7 +97,7 @@ impl sdk::Plugin for Feeds {
         let links = links(&setting)?;
         let each = host::setting("rows").is_some_and(|rows| rows.trim() == "each");
         let mut sources: Vec<Kept> = Vec::new();
-        let mut failed: Option<String> = None;
+        let mut failed: Vec<String> = Vec::new();
         let mut bytes = 0;
         for (link, row) in links.iter().zip(row_numbers(&links)) {
             let host = sdk::host_of(link).unwrap_or_default();
@@ -109,14 +109,15 @@ impl sdk::Plugin for Feeds {
                 Ok(kept) => sources.push(Kept { row: format!("feed:{row}"), ..kept }),
                 Err(why) => {
                     sdk::warn!("{why}");
-                    failed.get_or_insert(why);
+                    failed.push(why);
                 }
             }
         }
         forget_others(&links);
-        if let (true, Some(why)) = (sources.is_empty(), failed) {
-            return Err(why);
+        if let (true, Some(why)) = (sources.is_empty(), failed.first()) {
+            return Err(why.clone());
         }
+        sdk::note_failures(failed.iter().map(String::as_str));
         let (shown, json) = fitting(if each { by_feed(&sources) } else { together(&sources) });
         sdk::info!("{} headlines from {} of {} feeds", shown.len(), sources.len(), links.len());
         host::kv_set(SHOWN_KEY, &json);

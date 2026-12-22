@@ -214,10 +214,12 @@ fn feeds_are_asked_for_longest_ago_first_and_kept_when_they_fail() {
     assert_eq!(cache.shows["https://feeds.example/kept"].episodes.len(), 4);
     assert_eq!(cache.shows["https://feeds.example/kept"].fetched_ms, 500);
     assert_eq!(cache.shows["https://feeds.example/new"].attempted_ms, 1_000, "a failed feed is not first in line again");
-    // A feed found too big yesterday is left alone today.
+    // A feed found too big yesterday is left alone today, and still said to be.
     let mut budget = Budget::default();
+    failures.clear();
     cache.refresh(&feeds[2..], 1_000 + DAY_MS / 2, &mut budget, &mut failures, &mut Vec::new());
     assert_eq!(budget.fetches, 0);
+    assert_eq!(failures, [too_large("https://feeds.example/huge")]);
 }
 
 /// A feed of `n` episodes a day apart, the newest on 9 November 2026, up to 31 of them.
@@ -472,6 +474,7 @@ fn a_refresh_fails_only_when_no_show_from_either_place_has_episodes() {
     let items = refresh_at(NOW + DAY_MS).unwrap();
     assert_eq!(tiles(&items), [("Radiolab".to_string(), "Latest: Bonus \u{2019} newest".to_string())]);
     assert!(tv.logs().contains(&format!("warn: {SETTINGS_SAY}")));
+    assert_eq!(tv.kept(sdk::NOTE_KEY).as_deref(), Some(SETTINGS_SAY.as_bytes()));
     drop(tv);
 
     // The settings' feed is fine and a followed show is dead: its tile stays, its log line points to it.

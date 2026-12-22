@@ -91,6 +91,23 @@ pub fn note(text: Option<&str>) {
     }
 }
 
+/// The most failures [`note_failures`] shows at once. The plugin's log has them all.
+const MOST_NOTED: usize = 3;
+
+/// [`note`] for a refresh that worked though some of its sources brought nothing: shows why, a
+/// line each, or takes the note away when nothing failed. Give it the sentences a refresh would
+/// fail with. [`host::BUDGET_SPENT`] is left out, since what was put off comes with a later refresh.
+pub fn note_failures<'a>(failures: impl IntoIterator<Item = &'a str>) {
+    let mut lines: Vec<String> = Vec::new();
+    for why in failures.into_iter().filter(|why| *why != host::BUDGET_SPENT) {
+        let line = spoken(why.to_string());
+        if lines.len() < MOST_NOTED && !lines.contains(&line) {
+            lines.push(line);
+        }
+    }
+    note(Some(lines.join("\n")).filter(|text| !text.is_empty()).as_deref());
+}
+
 /// [`ask`] for a sign-in with a code: the person opens `link` on their phone and enters `code`.
 /// The TV shows both with a QR code and refreshes by itself until the code is taken. The
 /// sentence names the page without its scheme or query, as people read it out.

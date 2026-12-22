@@ -351,8 +351,11 @@ fn several_calendars_share_the_row_and_one_that_fails_leaves_the_rest() {
     // The same dinner in both calendars is shown once.
     assert_eq!(lines(&refresh(&tv).unwrap()), [("Stand-up", "Tomorrow, 09:00"), ("Dinner", "Tomorrow, 19:00"), ("Dentist", "Saturday, 09:30")]);
     assert_eq!(tv.requests().into_iter().map(|r| r.url).collect::<Vec<_>>(), [HOME, WORK]);
+    assert_eq!(tv.kept(sdk::NOTE_KEY), None);
     assert_eq!(lines(&refresh(&tv).unwrap()), [("Dinner", "Tomorrow, 19:00"), ("Dentist", "Saturday, 09:30")]);
     assert!(tv.logs().iter().any(|line| line.contains("outlook.example.com no longer gives a calendar")), "{:?}", tv.logs());
+    let note = String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap()).unwrap();
+    assert_eq!(note, "outlook.example.com no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again.");
     // With none of them read, the first one's trouble is what the person is told.
     assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com no longer gives a calendar at that link. Copy the link from the calendar's sharing settings again.");
 }

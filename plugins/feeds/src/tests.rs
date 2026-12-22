@@ -222,7 +222,13 @@ fn what_goes_wrong_names_the_host_alone_and_one_feed_s_trouble_leaves_the_rest()
     tv.set("feeds", &format!("{private} {BLOG}"));
     tv.fail("GET", private, &format!("The server at {private} took too long to answer. Check it, then try again.")).answer(BLOG, &blog());
     assert_eq!(lines(&refresh(&tv).unwrap()).len(), 2);
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    assert!(note().unwrap().starts_with("private.example.com didn't answer"), "{:?}", note());
     assert!(tv.logs().iter().any(|line| line.contains("private.example.com didn't answer")) && tv.logs().iter().all(|line| !line.contains("key-0123abcd")), "{:?}", tv.logs());
+    // The plugin's page stops saying so once every feed is read.
+    tv.set("feeds", BLOG);
+    refresh(&tv).unwrap();
+    assert_eq!(note(), None);
     // A feed on a server of one's own may show a certificate no authority signed.
     let own = "https://nas.example.com/feeds/key-0123abcd/own.rss";
     tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));

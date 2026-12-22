@@ -38,6 +38,11 @@ pub(crate) fn fetch_feed(url: &str, cached: Option<&Show>, timeout_ms: u32) -> R
     }
 }
 
+/// What is said of a feed too big for the host, when it is read and while it is left alone.
+pub(crate) fn too_large(url: &str) -> String {
+    t!("The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed.", address = sdk::address(url))
+}
+
 /// One request for the feed at `url`, or for only its first bytes when `first_bytes` is set.
 pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Option<usize>, timeout_ms: u32) -> Result<Fetched, FeedError> {
     let mut req = HttpRequest::get(url).header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml, */*").header("User-Agent", concat!("Lounge/", env!("CARGO_PKG_VERSION"), " (Android TV podcast reader)"));
@@ -54,7 +59,7 @@ pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Opt
     }
     let r = host::fetch(&req).map_err(|e| {
         if e == host::TOO_LARGE {
-            FeedError::TooLarge(t!("The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed.", address = sdk::address(url)))
+            FeedError::TooLarge(too_large(url))
         } else if e == host::BUDGET_SPENT {
             FeedError::Budget
         } else {

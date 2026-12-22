@@ -244,6 +244,10 @@ group."))` shows the sentence on the plugin's page beside what the refresh broug
 every refresh that works. An error or an ask is shown in its place while there is one. Lounge 1.0.6
 and older show nothing of it.
 
+A plugin that reads several feeds, channels or servers does well to show what came when one of them
+fails, and to say which did not. `sdk::note_failures(failures)` makes the note from the sentences the
+refresh would fail with, the first three of them, and takes it away when there are none.
+
 A sign-in that ends in a browser needs no code. `host::callback()` gives the address of a page
 on the TV, such as `http://192.168.0.20:8787/signin/tv.example.mine/Hq3…`, for the service to
 send the person's phone back to; it is there while the phone companion is on, so say so when it

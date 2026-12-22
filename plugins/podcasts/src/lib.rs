@@ -166,7 +166,8 @@ impl sdk::Plugin for Podcasts {
         let dead = cache.refresh(&feeds, ctx.now_ms, &mut budget, &mut failures, &mut tv_failures);
         cache.save();
         forget_apple(&dead);
-        for e in failures.iter().chain(&tv_failures) {
+        let noted: Vec<String> = failures.iter().chain(&tv_failures).cloned().collect();
+        for e in &noted {
             sdk::warn!("{e}");
         }
         // Only the settings' own failures fail the refresh, and only with nothing to show at all.
@@ -177,6 +178,7 @@ impl sdk::Plugin for Podcasts {
         {
             return Err(e);
         }
+        sdk::note_failures(noted.iter().map(String::as_str));
 
         let mut episodes: Vec<(&Show, &Episode)> = cache.shows.values().flat_map(|s| s.episodes.iter().filter(|e| e.published_ms >= since && !e.trailer).take(per_feed).map(move |e| (s, e))).collect();
         episodes.sort_by_key(|(_, e)| std::cmp::Reverse(e.published_ms));

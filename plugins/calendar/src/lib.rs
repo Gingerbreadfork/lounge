@@ -93,7 +93,7 @@ impl sdk::Plugin for Calendars {
         let tv = TvClock { offset: ctx.utc_offset_minutes, next: host::next_utc_offset() };
         let (ahead, whole_days) = (ahead(), host::setting("all_day").is_none_or(|on| on.trim() != "false"));
         let mut coming: Vec<Happening> = Vec::new();
-        let mut failed: Option<String> = None;
+        let mut failed: Vec<String> = Vec::new();
         let (mut read, mut bytes) = (0, 0);
         for link in &links {
             let host = sdk::host_of(link).unwrap_or_default();
@@ -108,14 +108,15 @@ impl sdk::Plugin for Calendars {
                 }
                 Err(why) => {
                     sdk::warn!("{why}");
-                    failed.get_or_insert(why);
+                    failed.push(why);
                 }
             }
         }
         forget_others(&links);
-        if let (0, Some(why)) = (read, failed) {
-            return Err(why);
+        if let (0, Some(why)) = (read, failed.first()) {
+            return Err(why.clone());
         }
+        sdk::note_failures(failed.iter().map(String::as_str));
         let today = tv.wall(ctx.now_ms).day;
         coming.retain(|happening| happening.within(&tv, ctx.now_ms, ahead) && (whole_days || matches!(happening.span, Span::Times { .. })));
         coming.sort_by_key(|happening| happening.order(&tv, today, ctx.now_ms));

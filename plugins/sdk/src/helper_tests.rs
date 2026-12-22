@@ -52,6 +52,26 @@ fn urls_lose_queries_and_passwords() {
 }
 
 #[test]
+fn the_page_says_what_brought_nothing_beside_what_came() {
+    struct Bare;
+    impl Plugin for Bare {
+        fn manifest() -> Manifest {
+            Manifest { id: "tv.example.bare".into(), name: "Bare".into(), version: "1".into(), ..Default::default() }
+        }
+        fn refresh(_: &RefreshContext) -> Result<Vec<Item>, String> {
+            Ok(Vec::new())
+        }
+    }
+    let tv = testing::Host::of::<Bare>();
+    let note = || tv.kept(NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    // Each is said once, the first three alone, and not what a later refresh reads anyway.
+    note_failures(["a.example is gone.", host::BUDGET_SPENT, "b.example is gone.", "a.example is gone.", "c.example is gone.", "d.example is gone."]);
+    assert_eq!(note().as_deref(), Some("a.example is gone.\nb.example is gone.\nc.example is gone."));
+    note_failures([host::BUDGET_SPENT]);
+    assert_eq!(note(), None);
+}
+
+#[test]
 fn errors_name_the_service_and_what_to_check() {
     assert_eq!(address("https://user:pw@jf.home/jellyfin/"), "jf.home/jellyfin");
     assert_eq!(address("http://192.168.0.20:8096?api_key=k"), "192.168.0.20:8096?…");
