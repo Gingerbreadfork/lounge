@@ -1,6 +1,6 @@
 //! The days a repeating event falls on, worked out from its rule.
 use crate::ics::{nth_weekday, numbered_weekday, weekday_named};
-use crate::time::{civil_from_days, days_from_civil, days_in_month, weekday, Wall};
+use crate::time::{civil_from_days, days_from_civil, days_in_month, weekday, TvClock, Wall, DAY_SECS};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Every {
@@ -16,6 +16,29 @@ pub enum Until {
     Day(i64),
     Moment(i64),
     Wall(Wall),
+}
+
+impl Until {
+    /// The last day this lets an event of whole days fall on. A moment stands for a day, since
+    /// calendars write that day's midnight or its last minute, on UTC or on their own clock.
+    pub fn last_day(self, tv: &TvClock) -> i64 {
+        const QUARTER_MS: i64 = 15 * 60_000;
+        const HOUR: i64 = 3600;
+        let ms = match self {
+            Until::Day(day) => return day,
+            Until::Wall(wall) => return wall.day,
+            Until::Moment(ms) => ms,
+        };
+        // Clocks differ from UTC by whole quarters of an hour, so the minute before one ends a day.
+        let into_quarter = ms.rem_euclid(QUARTER_MS);
+        let ends_the_day = into_quarter >= QUARTER_MS - 60_000;
+        let midnight = if ends_the_day { ms - into_quarter + QUARTER_MS } else { ms };
+        // It is midnight on the TV's clock, give or take daylight saving, or else on another
+        // one, which is then taken to be the midnight nearest on UTC.
+        let on_tv = tv.wall(midnight).plus(HOUR);
+        let day = if on_tv.secs <= 2 * HOUR { on_tv.day } else { Wall::of(midnight, 0).plus(DAY_SECS / 2).day };
+        day - i64::from(ends_the_day)
+    }
 }
 
 /// A rule an event repeats by.

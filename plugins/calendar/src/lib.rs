@@ -24,6 +24,8 @@ const MOST_BYTES: usize = 20 << 20;
 /// How many days ahead a calendar is worked out for when it is read, which is more than is
 /// shown, so that what was worked out still serves on later days when the file has not changed.
 const WORKED_OUT_DAYS: i64 = 45;
+/// How this plugin reads a file. Raising it has what was worked out before worked out again.
+const READING: u32 = 1;
 /// The most of one calendar's events that are kept between refreshes, and the most bytes they
 /// may take, which is under what the TV lets one key hold.
 const MOST_KEPT: usize = 300;
@@ -185,6 +187,9 @@ struct Kept {
     #[serde(default)]
     modified: Option<String>,
     at_ms: i64,
+    /// The [READING] it was worked out by.
+    #[serde(default)]
+    reading: u32,
     /// The first day this was not worked out for.
     until_day: i64,
     /// The TV's clock as it was then, which the times were worked out on.
@@ -212,9 +217,9 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
     let (key, seen_key) = (format!("kept:{:016x}", hash(link)), format!("seen:{:016x}", hash(link)));
     let today = tv.wall(now_ms).day;
     let kept = host::kv_get(&key).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok());
-    // What was worked out on another clock, at a time still to come or not far enough ahead is
-    // worked out again.
-    let kept = kept.filter(|kept| kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms);
+    // What was worked out in another way, on another clock, at a time still to come or not far
+    // enough ahead is worked out again.
+    let kept = kept.filter(|kept| kept.reading == READING && kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms);
     let seen = |now_ms: i64| host::kv_set(&seen_key, now_ms.to_string().as_bytes());
     let asked = kept.as_ref().filter(|kept| kept.etag.is_some() || kept.modified.is_some());
     match (file_at(link, host, asked), kept) {
@@ -234,7 +239,7 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
                 kept.etag == etag && kept.modified == modified && kept.coming.iter().filter(|h| h.within(tv, now_ms, ahead)).eq(coming.iter().filter(|h| h.within(tv, now_ms, ahead)))
             });
             if !same {
-                let fresh = Kept { etag, modified, at_ms: now_ms, until_day: today + WORKED_OUT_DAYS, tv: *tv, coming };
+                let fresh = Kept { etag, modified, at_ms: now_ms, reading: READING, until_day: today + WORKED_OUT_DAYS, tv: *tv, coming };
                 match serde_json::to_vec(&fresh) {
                     Ok(json) if fresh.coming.len() <= MOST_KEPT && json.len() <= MOST_KEPT_BYTES => host::kv_set(&key, &json),
                     _ => host::kv_delete(&key),
@@ -461,6 +466,7 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
         };
         let until = rule.as_ref().and_then(|(_, rule)| rule.as_ref()).and_then(|rule| rule.until);
         times.retain(|time| match until {
+            Some(until) if whole_days => time.wall().day <= until.last_day(tv),
             Some(Until::Day(day)) => time.wall().day <= day,
             Some(Until::Moment(ms)) => clocks.moment(time) <= ms,
             Some(Until::Wall(wall)) => time.wall() <= wall,

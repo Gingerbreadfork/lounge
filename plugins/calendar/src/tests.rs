@@ -419,6 +419,74 @@ fn events_are_read_as_they_are_meant() {
     .starts_with("Nothing coming up"));
 }
 
+/// The days of the month a daily event of whole days from the 18th is shown on, as a TV
+/// `offset` minutes ahead of UTC shows it on the 17th.
+fn days_shown(offset: i32, rule: &str) -> Vec<String> {
+    let tv = Host::of::<Calendars>();
+    tv.set("calendars", HOME).utc_offset(offset).at(at(2026, 12, 17, 14, 0).at_offset(offset));
+    tv.answer(HOME, &calendar(&[event(&format!("UID:a\nSUMMARY:Away\nDTSTART;VALUE=DATE:20261218\nRRULE:{rule}"))]));
+    leaves(&refresh(&tv).unwrap()).into_iter().map(str::to_string).collect()
+}
+
+/// Clocks from Hawaii to New Zealand, some of them half an hour off the rest.
+const CLOCKS: [i32; 12] = [-600, -480, -300, -210, 0, 60, 120, 330, 480, 540, SUMMER, 780];
+
+#[test]
+fn an_event_of_whole_days_keeps_its_last_day_on_every_clock() {
+    let last = ["18", "19", "20"];
+    for tv in CLOCKS {
+        // The day itself, a time on no clock, and the count of days, which are the same everywhere.
+        for rule in ["FREQ=DAILY;UNTIL=20261220", "FREQ=DAILY;UNTIL=20261220T000000", "FREQ=DAILY;UNTIL=20261220T235959", "FREQ=DAILY;COUNT=3", "FREQ=DAILY;COUNT=5;UNTIL=20261220"] {
+            assert_eq!(days_shown(tv, rule), last, "{rule} at {tv}");
+        }
+        // The day written as if it were on UTC, from its start or to its end.
+        for rule in ["FREQ=DAILY;UNTIL=20261220T000000Z", "FREQ=DAILY;UNTIL=20261220T235959Z", "FREQ=DAILY;UNTIL=20261220T235900Z"] {
+            assert_eq!(days_shown(tv, rule), last, "{rule} at {tv}");
+        }
+    }
+}
+
+#[test]
+fn an_event_of_whole_days_ends_on_the_day_its_maker_meant() {
+    let written = |wall: Wall, offset: i32| {
+        let utc = Wall::of(wall.at_offset(offset), 0);
+        let (year, month, day) = time::civil_from_days(utc.day);
+        format!("FREQ=DAILY;UNTIL={year}{month:02}{day:02}T{:02}{:02}{:02}Z", utc.secs / 3600, utc.secs / 60 % 60, utc.secs % 60)
+    };
+    let (starts, ends) = (at(2026, 12, 20, 0, 0), at(2026, 12, 20, 23, 59).plus(59));
+    for tv in CLOCKS {
+        // The last day's midnight or last second on the TV's own clock, or an hour from it where
+        // daylight saving comes between.
+        for wall in [starts, ends] {
+            for maker in [tv, tv - 60, tv + 60] {
+                assert_eq!(days_shown(tv, &written(wall, maker)), ["18", "19", "20"], "{} at {tv}", written(wall, maker));
+            }
+        }
+    }
+    // Made in New York, London, Berlin, Delhi, Tokyo or Sydney and shown somewhere else.
+    for tv in [-480, -300, 0, 60, 330, 540, 600] {
+        for maker in [-300, 0, 60, 330, 540, SUMMER] {
+            for wall in [starts, ends] {
+                assert_eq!(days_shown(tv, &written(wall, maker)), ["18", "19", "20"], "{} at {tv}", written(wall, maker));
+            }
+        }
+    }
+}
+
+#[test]
+fn what_an_older_plugin_worked_out_is_worked_out_again() {
+    let tv = tv();
+    let versioned = || sdk::HttpResponse { status: 200, body: home(), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    tv.answer_with("GET", HOME, versioned()).answer_with("GET", HOME, versioned());
+    refresh(&tv).unwrap();
+    let key = format!("kept:{:016x}", hash(HOME));
+    let mut kept: serde_json::Value = serde_json::from_slice(&tv.kept(&key).unwrap()).unwrap();
+    kept.as_object_mut().unwrap().remove("reading");
+    tv.keep(&key, &serde_json::to_vec(&kept).unwrap());
+    refresh(&tv).unwrap();
+    assert!(tv.requests()[1].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+}
+
 #[test]
 fn a_long_calendar_shows_its_soonest_and_no_more() {
     let tv = tv();
