@@ -3,6 +3,7 @@
 
 use crate::{engine, now_ms, plugins, worker, Inner, State};
 use lounge_graph::Layout;
+use lounge_store::LOST_AT;
 use lounge_words::{mark, t, tr};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -233,9 +234,6 @@ pub(crate) fn restore_kept(inner: &Inner, at_ms: i64) -> Result<(), String> {
 // Settings lost with a damaged database
 // ---------------------------------------------------------------------------
 
-/// Where the store notes when settings were lost, until the person has answered.
-const LOST_AT: &str = "settings_lost_at";
-
 /// Settings the person chose that were lost with a damaged database.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Damage {
@@ -406,6 +404,31 @@ mod tests {
         let size = u16::from_be_bytes([bytes[16], bytes[17]]) as usize;
         bytes[page * size..(page + 1) * size].fill(0x5a);
         std::fs::write(&path, bytes).unwrap();
+    }
+
+    /// Leaves the database as the power going in the middle of a repair does: rebuilt, and not yet in its place.
+    fn half_repaired(dir: &Path) {
+        let path = dir.join("data").join(crate::DB_FILE);
+        lounge_store::Store::rebuild(&path).unwrap();
+        std::fs::rename(&path, path.with_extension("rebuilt")).unwrap();
+    }
+
+    #[test]
+    fn a_repair_cut_short_tells_of_lost_settings_only_when_some_were() {
+        for table in ["items", "layout"] {
+            let dir = tempfile::tempdir().unwrap();
+            let core = open(dir.path());
+            pin(&core, "tv.a");
+            core.keep_backup();
+            let dir = copied(dir.path());
+            spoil(dir.path(), table);
+            half_repaired(dir.path());
+
+            let core = open(dir.path());
+            let lost = table == "layout";
+            assert_eq!(core.settings_lost(), lost, "{table}");
+            assert_eq!(core.inner.state.lock().graph.layout.pinned_apps.is_empty(), lost, "{table}");
+        }
     }
 
     #[test]

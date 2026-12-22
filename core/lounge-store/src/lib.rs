@@ -190,7 +190,15 @@ fn clear_rebuilt(path: &Path) {
     }
 }
 
+/// Where the store notes when settings were lost, until the person has answered.
+pub const LOST_AT: &str = "settings_lost_at";
+
 impl Store {
+    /// Whether `open` finds a database for `path`: the one there, or a rebuilt one still to be put in its place.
+    pub fn exists(path: &Path) -> bool {
+        path.exists() || rebuilt(path).exists()
+    }
+
     pub fn open(path: &Path) -> Result<Store> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
@@ -222,6 +230,11 @@ impl Store {
                     tracing::warn!("part of the {table} table could not be read");
                 }
                 lost |= chosen && !whole;
+            }
+            // Noted here as well, since the power can go before the caller hears of it.
+            if lost {
+                let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+                new.set_meta(LOST_AT, &now.as_millis().to_string())?;
             }
             // The rows leave the journal, so the file alone can be moved.
             new.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
@@ -949,6 +962,7 @@ mod tests {
         Store::rebuild(&path).unwrap();
         std::fs::rename(&path, rebuilt(&path)).unwrap();
         std::fs::write(with(&path, "-wal"), "old").unwrap();
+        assert!(!path.exists() && Store::exists(&path));
         assert_eq!(Store::open(&path).unwrap().meta("kids_code").unwrap().as_deref(), Some("1234"));
         // Setting the database aside asks for an empty one, so a copy half made is not found.
         std::fs::write(rebuilt(&path), "half").unwrap();

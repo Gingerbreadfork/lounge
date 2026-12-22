@@ -1120,7 +1120,7 @@ impl Core {
     pub fn open(config: CoreConfig, platform: Arc<dyn Platform>) -> Result<Arc<Self>, CoreError> {
         init_logging();
         let db_path = PathBuf::from(&config.data_dir).join(DB_FILE);
-        let gone = !db_path.exists() && backups::had_settings(&config.data_dir);
+        let gone = !Store::exists(&db_path) && backups::had_settings(&config.data_dir);
         let Opened { store, layout, persisted, plugins: plugin_rows, habits, language, lost } =
             open_store(&db_path).inspect_err(|e| tracing::error!("could not open the database: {e}"))?;
         // What is stored was written in this language, so it is spoken until the TV says which it shows.
