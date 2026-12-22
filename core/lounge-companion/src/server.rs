@@ -483,7 +483,9 @@ fn device_name(ua: &str) -> String {
     } else if ua.contains("iPad") {
         "iPad".to_string()
     } else if ua.contains("Android") {
-        let model = ua.split(';').nth(2).map(|s| s.split(')').next().unwrap_or("").split(" Build").next().unwrap_or("").trim()).filter(|s| !s.is_empty());
+        let model = ua.split(';').nth(2).map(|s| s.split(')').next().unwrap_or("").split(" Build").next().unwrap_or("").trim());
+        // Browsers that keep the model to themselves send "K" there, or their own version.
+        let model = model.filter(|s| !s.is_empty() && *s != "K" && !s.starts_with("rv:"));
         model.map(str::to_string).unwrap_or_else(|| t!("Android phone"))
     } else if ua.contains("Macintosh") {
         "Mac".to_string()
@@ -1146,6 +1148,8 @@ mod tests {
     fn device_names_read_well() {
         assert_eq!(device_name("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"), "Safari on iPhone");
         assert_eq!(device_name("Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/UQ1A) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36"), "Chrome on Pixel 8");
+        assert_eq!(device_name("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"), "Chrome on Android phone");
+        assert_eq!(device_name("Mozilla/5.0 (Android 15; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0"), "Firefox on Android phone");
         assert_eq!(device_name("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"), "Firefox on Linux");
         // The plugin tool pairs a computer as a browser does.
         assert_eq!(device_name("lgp-tool/1.0 (Linux)"), "lgp-tool on Linux");
