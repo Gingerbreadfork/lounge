@@ -100,6 +100,17 @@ impl From<Refusal> for PluginError {
     }
 }
 
+type Answer = std::result::Result<ureq::http::Response<ureq::Body>, ureq::Error>;
+
+/// The request with its timeout set, taking a certificate of the server's `own` where told to.
+fn configured<Any>(request: ureq::RequestBuilder<Any>, timeout: Duration, own: bool) -> ureq::RequestBuilder<Any> {
+    let mut config = request.config().timeout_global(Some(timeout));
+    if own {
+        config = config.tls_config(TlsConfig::builder().disable_verification(true).build());
+    }
+    config.build()
+}
+
 impl Fetcher {
     /// A fetcher that may connect anywhere, for addresses the person typed themselves.
     pub fn new() -> Fetcher {
@@ -138,14 +149,14 @@ impl Fetcher {
         self.reach.self_signed && (self.reach.home.contains(&host) || (self.reach.any_home_name && is_home_name(&host)))
     }
 
-    /// The request with its timeout set, and the certificate check left out where
-    /// [Self::trusts_own_certificate] allows.
-    fn configured<Any>(&self, request: ureq::RequestBuilder<Any>, host: &str, timeout: Duration) -> ureq::RequestBuilder<Any> {
-        let mut config = request.config().timeout_global(Some(timeout));
-        if self.trusts_own_certificate(host) {
-            config = config.tls_config(TlsConfig::builder().disable_verification(true).build());
+    /// What `host` answers to the request `send` makes, which is told whether to take a certificate
+    /// of the server's own. A server allowed one may turn out to be on the public internet, and is
+    /// then asked with its certificate checked.
+    fn answer(&self, host: &str, send: impl Fn(bool) -> Answer) -> Answer {
+        match send(self.trusts_own_certificate(host)) {
+            Err(ureq::Error::Io(e)) if e.kind() == std::io::ErrorKind::PermissionDenied && e.to_string().ends_with(ONTO_THE_INTERNET) => send(false),
+            answer => answer,
         }
-        config.build()
     }
 
     /// Perform `req` on behalf of a plugin; `allowed` decides per host, including for redirects.
@@ -182,7 +193,7 @@ impl Fetcher {
             let (address, basic) = credentials_of(&url);
             // A header the plugin set itself wins over a name and password in the URL.
             let basic = basic.filter(|_| !headers.keys().any(|k| k.eq_ignore_ascii_case("authorization")));
-            let mut response = match method.as_str() {
+            let send = |own: bool| match method.as_str() {
                 "POST" | "PUT" | "PATCH" => {
                     let mut b = match method.as_str() {
                         "POST" => self.agent.post(&address),
@@ -195,7 +206,7 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    self.configured(b, &host, timeout).send(body.as_deref().unwrap_or_default()).map_err(|e| fetch_error(e, &named))?
+                    configured(b, timeout, own).send(body.as_deref().unwrap_or_default())
                 }
                 _ => {
                     let mut b = match method.as_str() {
@@ -209,9 +220,10 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    self.configured(b, &host, timeout).call().map_err(|e| fetch_error(e, &named))?
+                    configured(b, timeout, own).call()
                 }
             };
+            let mut response = self.answer(&host, send).map_err(|e| fetch_error(e, &named))?;
             let status = response.status().as_u16();
             if self.follow
                 && matches!(status, 301 | 302 | 303 | 307 | 308)
@@ -292,20 +304,23 @@ impl Fetcher {
             }
             let timeout = time_left(deadline, &url)?;
             let (address, basic) = credentials_of(&url);
-            let mut request = self.agent.get(&address);
-            let mut authorised = false;
             left |= origin_of(&url) != asked;
-            if !left {
-                for (name, value) in headers {
-                    authorised |= name.eq_ignore_ascii_case("Authorization");
-                    request = request.header(name, value);
+            let send = |own: bool| {
+                let mut request = self.agent.get(&address);
+                let mut authorised = false;
+                if !left {
+                    for (name, value) in headers {
+                        authorised |= name.eq_ignore_ascii_case("Authorization");
+                        request = request.header(name, value);
+                    }
                 }
-            }
-            // A sign-in the address carries stands in only where the headers bring none.
-            if let Some(basic) = basic.as_ref().filter(|_| !authorised) {
-                request = request.header("Authorization", basic);
-            }
-            let mut response = self.configured(request, &host, timeout).call().map_err(|e| fetch_error(e, &url))?;
+                // A sign-in the address carries stands in only where the headers bring none.
+                if let Some(basic) = basic.as_ref().filter(|_| !authorised) {
+                    request = request.header("Authorization", basic);
+                }
+                configured(request, timeout, own).call()
+            };
+            let mut response = self.answer(&host, send).map_err(|e| fetch_error(e, &url))?;
             let status = response.status().as_u16();
             if matches!(status, 301 | 302 | 303 | 307 | 308)
                 && let Some(loc) = response.headers().get("location").and_then(|v| v.to_str().ok())
@@ -553,12 +568,12 @@ pub fn host_permitted(manifest: &Manifest, host: &str, setting: &dyn Fn(&str) ->
 /// Refuses addresses that lead back into the device, and into the home network for a name the
 /// plugin did not name or was not given, so a public name cannot be pointed at a router or a NAS.
 #[derive(Debug)]
-struct GuardedResolver {
-    inner: DefaultResolver,
+struct GuardedResolver<R = DefaultResolver> {
+    inner: R,
     reach: Reach,
 }
 
-impl Resolver for GuardedResolver {
+impl<R: Resolver> Resolver for GuardedResolver<R> {
     fn resolve(&self, uri: &Uri, config: &Config, timeout: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
         let addrs = self.inner.resolve(uri, config, timeout)?;
         let host = uri.host().unwrap_or("").trim_start_matches('[').trim_end_matches(']').trim_end_matches('.').to_ascii_lowercase();

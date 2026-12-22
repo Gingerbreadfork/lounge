@@ -177,6 +177,44 @@ fn a_servers_own_certificate_is_trusted_only_where_the_plugin_asked() {
     assert!(resolver.resolve(&"https://127.0.0.1:9/".parse().unwrap(), &unverified, timeout()).is_ok());
 }
 
+/// Says every name leads to a public address, and that it leads nowhere once the certificate is to
+/// be checked, so nothing is ever connected to. It notes which of the two each lookup was for.
+#[derive(Debug, Clone, Default)]
+struct OnTheInternet(std::sync::Arc<std::sync::Mutex<Vec<&'static str>>>);
+
+impl Resolver for OnTheInternet {
+    fn resolve(&self, _: &Uri, config: &Config, _: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
+        let unchecked = config.tls_config().disable_verification();
+        self.0.lock().unwrap().push(if unchecked { "unchecked" } else { "checked" });
+        if !unchecked {
+            return Err(ureq::Error::HostNotFound);
+        }
+        let mut found = self.empty();
+        found.push("203.0.113.7:443".parse().unwrap());
+        Ok(found)
+    }
+}
+
+#[test]
+fn a_server_given_by_the_person_is_reached_on_the_internet_with_its_certificate_checked() {
+    let lookups = OnTheInternet::default();
+    let reach = Reach { self_signed: true, home: vec!["home.example.org".into()], ..Reach::default() };
+    let fetcher = Fetcher::with_resolver(GuardedResolver { inner: lookups.clone(), reach: reach.clone() }, reach);
+    let url = "https://home.example.org/api/";
+    let told = |err: PluginError| assert!(err.to_string().contains("couldn't be found"), "{err}");
+    let seen = || std::mem::take(&mut *lookups.0.lock().unwrap());
+    told(fetcher.fetch(&HttpRequest::get(url), &|_| true).unwrap_err());
+    assert_eq!(seen(), ["unchecked", "checked"]);
+    told(fetcher.fetch(&HttpRequest { method: "POST".into(), body: Some("{}".into()), ..HttpRequest::get(url) }, &|_| true).unwrap_err());
+    assert_eq!(seen(), ["unchecked", "checked"]);
+    let dir = tempfile::tempdir().unwrap();
+    told(fetcher.download(url, dir.path(), 1024, Duration::from_secs(5), &|_| true).map(|_| ()).unwrap_err());
+    assert_eq!(seen(), ["unchecked", "checked"]);
+    // A server that is not one of the person's is only ever asked with it checked.
+    told(fetcher.fetch(&HttpRequest::get("https://api.example.com/"), &|_| true).unwrap_err());
+    assert_eq!(seen(), ["checked"]);
+}
+
 #[test]
 fn a_guarded_fetcher_will_not_reach_loopback_by_any_name() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
