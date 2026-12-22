@@ -197,6 +197,19 @@ class ControlsPanelTest {
         assertFalse(focused(), focused().contains("Movie time set"))
     }
 
+    @Test
+    fun a_timer_that_left_the_tv_on_says_so_until_it_is_used_again() {
+        rule.activity.getSharedPreferences("sleep_timer", Context.MODE_PRIVATE).edit().putBoolean("failed", true).commit()
+        val power = PowerSetup(rule.activity)
+        power.sleepTimer.restore()
+        show { SleepTimerRow(power, ready = false) }
+        rule.onNode(hasText("Check that USB debugging is still on", substring = true)).assertExists()
+        rule.onNode(hasText("Didn't work", substring = true)).assertExists()
+        rule.runOnIdle { power.sleepTimer.cancel() }
+        rule.waitForIdle()
+        rule.onNode(hasText("Sleep timer", substring = true)).assertDoesNotExist()
+    }
+
     private val windows get() = shadowOf(RuntimeEnvironment.getApplication().getSystemService(WindowManager::class.java)) as org.robolectric.shadows.ShadowWindowManagerImpl
 
     private fun shownWindows(): List<View> = windows.views.filter { (it.layoutParams as? WindowManager.LayoutParams)?.type == WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY }

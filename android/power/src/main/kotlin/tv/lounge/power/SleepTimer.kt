@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Turns everything off at a time the person chose. The time is kept on disk, so a timer outlives
@@ -29,7 +30,8 @@ class SleepTimer(
     private val context: Context,
     private val clock: () -> Long = System::currentTimeMillis,
     private val screenOn: () -> Boolean = { context.getSystemService(PowerManager::class.java)?.isInteractive != false },
-    private val turnOff: suspend () -> Unit,
+    /** Turns everything off, and says whether the command for it ran. */
+    private val turnOff: suspend () -> Boolean,
 ) {
     private val store by lazy { context.getSharedPreferences("sleep_timer", Context.MODE_PRIVATE) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -42,9 +44,14 @@ class SleepTimer(
 
     /** When everything turns off, in wall-clock milliseconds, or null while no timer runs. */
     val endsAt: StateFlow<Long?> = _endsAt.asStateFlow()
+    private val _failed = MutableStateFlow(false)
+
+    /** Whether the timer last ran out and the TV stayed on. Kept on disk until the timer is used again. */
+    val failed: StateFlow<Boolean> = _failed.asStateFlow()
 
     /** Picks up a timer set before the process last ended, unless its time passed while the TV was off. */
     fun restore() {
+        _failed.value = store.getBoolean(FAILED, false)
         val at = store.getLong(KEY, 0L)
         when {
             at == 0L -> Unit
@@ -56,13 +63,15 @@ class SleepTimer(
     @Synchronized
     fun set(minutes: Int) {
         val at = clock() + minutes * 60_000L
-        store.edit().putLong(KEY, at).apply()
+        store.edit().putLong(KEY, at).remove(FAILED).apply()
+        _failed.value = false
         arm(at)
     }
 
     @Synchronized
     fun cancel() {
-        store.edit().remove(KEY).apply()
+        store.edit().remove(KEY).remove(FAILED).apply()
+        _failed.value = false
         disarm()
     }
 
@@ -117,7 +126,23 @@ class SleepTimer(
                 at >= clock() - LATE_MS && screenOn()
             }
         }
-        if (due) runCatching { turnOff() }.onFailure { android.util.Log.w("Lounge", "sleep timer: could not turn off", it) }
+        if (!due) return
+        val ran = runCatching { turnOff() }.onFailure { android.util.Log.w("Lounge", "sleep timer: could not turn off", it) }.getOrDefault(false)
+        if (!ran) noteFailed() else scope.launch { if (!wentOff()) noteFailed() }
+    }
+
+    /** Whether the screen goes off soon after the command for it, seen even if someone turns it on again at once. */
+    private suspend fun wentOff(): Boolean = withTimeoutOrNull(GOES_OFF_WITHIN_MS) {
+        while (screenOn()) delay(250)
+        true
+    } == true
+
+    /** Keeps word that the TV stayed on, unless the timer has been set again meanwhile. */
+    @Synchronized
+    private fun noteFailed() {
+        if (_endsAt.value != null) return
+        store.edit().putBoolean(FAILED, true).apply()
+        _failed.value = true
     }
 
     private fun alarms(): AlarmManager? = context.getSystemService(AlarmManager::class.java)
@@ -127,10 +152,14 @@ class SleepTimer(
 
     private companion object {
         const val KEY = "ends_at"
+        /** Set while the timer last ran out without turning the TV off. */
+        const val FAILED = "failed"
         /** An alarm a moment early still counts as the timer running out. */
         const val EARLY_MS = 5_000L
         /** Later than this, the TV has been off and on again since, and the timer no longer stands. */
         const val LATE_MS = 60_000L
+        /** How long the TV is given to go off once told to. */
+        const val GOES_OFF_WITHIN_MS = 10_000L
     }
 }
 

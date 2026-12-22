@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Sospensione, TV inclusa</string>
     <string name="power_sleep_timer">Timer di spegnimento</string>
     <string name="power_sleep_timer_subtitle">Alla fine spegne tutto</string>
+    <string name="power_sleep_timer_failed">La TV è rimasta accesa quando il timer è finito l\'ultima volta. Controlla che il debug USB sia ancora attivo e che Configurazione avanzata sia connessa, poi impostalo di nuovo.</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">%1$d min rimanente</item>
         <item quantity="many">%1$d min rimanenti</item>

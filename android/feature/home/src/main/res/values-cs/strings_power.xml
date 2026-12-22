@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Spánek, TV se vypne</string>
     <string name="power_sleep_timer">Časovač vypnutí</string>
     <string name="power_sleep_timer_subtitle">Po uplynutí vše vypne</string>
+    <string name="power_sleep_timer_failed">Televize zůstala zapnutá, když časovač naposledy skončil. Zkontrolujte, zda je ladění přes USB stále zapnuté a Pokročilé nastavení připojené, a pak ho nastavte znovu.</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Zbývá %1$d min</item>
         <item quantity="few">Zbývají %1$d min</item>

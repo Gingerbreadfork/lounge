@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Suspender, y la TV también</string>
     <string name="power_sleep_timer">Temporizador de apagado</string>
     <string name="power_sleep_timer_subtitle">Apaga todo cuando termina</string>
+    <string name="power_sleep_timer_failed">La TV siguió encendida cuando el temporizador terminó la última vez. Comprueba que la depuración por USB siga activada y que la Configuración avanzada esté conectada, y vuelve a ponerlo.</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Queda %1$d min</item>
         <item quantity="many">Quedan %1$d min</item>

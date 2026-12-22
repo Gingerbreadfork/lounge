@@ -48,7 +48,7 @@
   }
   function why(c: TvControl) {
     const r = runs[c.id];
-    return r?.state === 'failed' ? r.why : null;
+    return r?.state === 'failed' ? r.why : c.detail;
   }
   const ready = $derived(!!tv && !tv.note);
   // A box plugged into a TV reaches it through the cable; a TV on its own can only sleep.
@@ -70,7 +70,7 @@
             <span class="title">{c.title}</span>
             {#if why(c)}<span class="caption">{why(c)}</span>{/if}
           </span>
-          <span class="value {runs[c.id]?.state ?? ''}" aria-live="polite">{value(c)}</span>
+          <span class="value {runs[c.id]?.state ?? (c.detail ? 'failed' : '')}" aria-live="polite">{value(c)}</span>
         </button>
       {/each}
     </div>

@@ -607,6 +607,10 @@ pub struct TvControl {
     pub group: Option<String>,
     /// tv, power or input.
     pub glyph: String,
+    /// Why the control last failed and what to do about it, under its title.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[uniffi(default = None)]
+    pub detail: Option<String>,
 }
 
 /// What a press did, when it worked.

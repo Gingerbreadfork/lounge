@@ -466,7 +466,9 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   the device's prompt displays.
 - **TV controls sheet**: the privileged rows first (Wake the TV and switch to me, TV power,
   Everything off in ember, Sleep timer, soundbar or TV sound on televisions, then "Switch the TV
-  to" with the CEC devices on the bus). Sleep timer reads Off or the minutes left in `houselight`;
+  to" with the CEC devices on the bus). Sleep timer reads Off or the minutes left in `houselight`, and "Didn't work" in `ember`
+  when the TV stayed on after it ended, with what to check under its title, on the phone too, until
+  the timer is next set or cancelled;
   Left and Right step it through 15, 30, 45, 60, 90 and 120 minutes and OK steps it on and then
   off. When it ends it does what Everything off does, whatever app is in front. Turning the screen off by hand ends the timer, and one whose time passed while the TV was off is dropped. Each row's value flips to Sending…, then Sent for 2.5 s; a failure stays on
   the row as a sentence with its fix until the row is pressed again. Under "Sound and playback",

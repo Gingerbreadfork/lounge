@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Matulog, susunod ang TV</string>
     <string name="power_sleep_timer">Sleep timer</string>
     <string name="power_sleep_timer_subtitle">Ino-off ang lahat kapag natapos ito</string>
+    <string name="power_sleep_timer_failed">Nanatiling naka-on ang TV noong huling natapos ang timer. Tingnan kung naka-on pa ang Pag-debug ng USB at nakakonekta ang Advanced na setup, pagkatapos ay itakda itong muli.</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">%1$d min na lang</item>
         <item quantity="other">%1$d min na lang</item>

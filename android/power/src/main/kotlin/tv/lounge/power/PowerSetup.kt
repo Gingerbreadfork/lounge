@@ -354,7 +354,7 @@ class PowerSetup(private val context: Context) {
     val restart: PowerAction get() = action("restart", R.string.power_setup_restart_title, R.string.power_setup_restart_detail, RESTART_COMMAND)
 
     /** Turns everything off after a while, as Everything off does when pressed. */
-    val sleepTimer: SleepTimer by lazy { SleepTimer(context) { run(everythingOff) } }
+    val sleepTimer: SleepTimer by lazy { SleepTimer(context) { run(everythingOff).ok } }
     val systemAudioOn: PowerAction get() = action("cec_sam_on", R.string.power_setup_soundbar_title, R.string.power_setup_soundbar_detail, "cmd hdmi_control setsystemaudiomode on")
     val systemAudioOff: PowerAction get() = action("cec_sam_off", R.string.power_setup_tv_sound_title, R.string.power_setup_tv_sound_detail, "cmd hdmi_control setsystemaudiomode off")
     fun selectDevice(d: CecDevice) = PowerAction("cec_select_${d.logicalAddress}", context.getString(R.string.power_setup_select_title, d.name), context.getString(R.string.power_setup_select_detail, d.name), "cmd hdmi_control deviceselect ${d.logicalAddress}")

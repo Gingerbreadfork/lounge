@@ -36,6 +36,7 @@ import tv.lounge.feature.home.title
 import tv.lounge.power.CecDevice
 import tv.lounge.power.PowerAction
 import tv.lounge.power.PowerSetup
+import tv.lounge.power.PowerStatus
 import tv.lounge.power.PrivilegedException
 import tv.lounge.power.sleepStep
 
@@ -135,12 +136,15 @@ internal fun EverythingOffRow(runs: ControlRuns, power: PowerSetup, title: Strin
 
 /**
  * The sleep timer. Left and Right step the time, and OK steps it on to the next and then off. A
- * timer left running while Power Setup is away still shows, so it can be taken back.
+ * timer left running while Power Setup is away still shows, so it can be taken back, and so does
+ * one that last ended with the TV still on, which says what to do about it.
  */
 @Composable
 internal fun SleepTimerRow(power: PowerSetup, ready: Boolean) {
     val colors = LoungeTheme.colors
+    val scope = rememberCoroutineScope()
     val endsAt by power.sleepTimer.endsAt.collectAsStateWithLifecycle()
+    val failed by power.sleepTimer.failed.collectAsStateWithLifecycle()
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(endsAt) {
         while (endsAt != null) {
@@ -149,26 +153,32 @@ internal fun SleepTimerRow(power: PowerSetup, ready: Boolean) {
         }
     }
     val left = sleepMinutesLeft(endsAt, clock)
-    fun step(forward: Boolean) {
-        val minutes = if (ready) sleepStep(left, forward) else 0
+    fun step(forward: Boolean, able: Boolean) {
+        val minutes = if (able) sleepStep(left, forward) else 0
         if (minutes == 0) power.sleepTimer.cancel() else power.sleepTimer.set(minutes)
         clock = System.currentTimeMillis()
     }
-    if (ready || endsAt != null) SheetRow(
+    fun press(forward: Boolean) {
+        // After a failure the person may just have put the connection right, so it is looked at again first.
+        if (ready || !failed) step(forward, ready) else scope.launch { if (power.refresh() is PowerStatus.Ready) step(forward, able = true) }
+    }
+    if (ready || failed || endsAt != null) SheetRow(
         icon = LoungeIcons.Sleep,
         title = stringResource(R.string.power_sleep_timer),
-        subtitle = stringResource(R.string.power_sleep_timer_subtitle),
+        subtitle = stringResource(if (failed) R.string.power_sleep_timer_failed else R.string.power_sleep_timer_subtitle),
         subtitleLines = WHOLE,
         value = when {
+            failed -> stringResource(R.string.power_control_didnt_work)
             left != null -> pluralStringResource(R.plurals.power_sleep_timer_left, left, left)
             else -> stringResource(DesignR.string.common_off)
         },
         accent = when {
+            failed -> colors.ember
             left != null -> colors.houselight
             else -> colors.dust
         },
-        onClick = { step(forward = true) },
-        onCycle = { by -> step(forward = by > 0) },
+        onClick = { press(forward = true) },
+        onCycle = { by -> press(forward = by > 0) },
     )
 }
 

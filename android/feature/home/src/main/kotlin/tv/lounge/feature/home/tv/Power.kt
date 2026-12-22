@@ -323,12 +323,17 @@ internal fun switchable(devices: List<CecDevice>): List<CecDevice> =
  * power and input rows, each under the id of the action it runs. A television, or a box whose
  * cable carries no control, can only be put to sleep. Its words are in the language of [resources].
  */
-internal fun phoneTvControls(resources: Resources, ready: Boolean, hasCec: Boolean, isTelevision: Boolean, devices: List<CecDevice>, sleepLeft: Int? = null): TvControls {
+internal fun phoneTvControls(resources: Resources, ready: Boolean, hasCec: Boolean, isTelevision: Boolean, devices: List<CecDevice>, sleepLeft: Int? = null, sleepFailed: Boolean = false): TvControls {
     fun text(@StringRes id: Int) = resources.getString(id)
     // A press steps the timer on to its next time and then off, as OK does on the TV.
-    val timer = TvControl(SLEEP_TIMER, text(R.string.power_sleep_timer), sleepLeft?.let { resources.getQuantityString(R.plurals.power_sleep_timer_left, it, it) } ?: text(DesignR.string.common_off), null, "sleep")
-    // A timer left running while Power Setup is away is still listed, so it can be taken back.
-    if (!ready) return TvControls(note = text(R.string.power_phone_needs_power_setup), controls = if (sleepLeft != null) listOf(timer) else emptyList())
+    val stands = when {
+        sleepFailed -> text(R.string.power_control_didnt_work)
+        sleepLeft != null -> resources.getQuantityString(R.plurals.power_sleep_timer_left, sleepLeft, sleepLeft)
+        else -> text(DesignR.string.common_off)
+    }
+    val timer = TvControl(SLEEP_TIMER, text(R.string.power_sleep_timer), stands, null, "sleep", detail = if (sleepFailed) text(R.string.power_sleep_timer_failed) else null)
+    // A timer left running while Power Setup is away is still listed, so it can be taken back, and so is one that failed.
+    if (!ready) return TvControls(note = text(R.string.power_phone_needs_power_setup), controls = if (sleepLeft != null || sleepFailed) listOf(timer) else emptyList())
     if (isTelevision) return TvControls(note = null, controls = listOf(TvControl("sleep", text(R.string.power_phone_turn_tv_off), null, null, "power"), timer))
     if (!hasCec) return TvControls(note = null, controls = listOf(TvControl("sleep", text(R.string.power_phone_sleep), null, null, "power"), timer))
     val tv = devices.firstOrNull { it.isTv }
@@ -360,7 +365,7 @@ class PhoneTvControls(private val power: PowerSetup, private val context: Contex
         val status = withTimeoutOrNull(PHONE_STATUS_WAIT_MS) { power.refresh() } ?: power.status.value
         val ready = status is PowerStatus.Ready
         val onCable = ready && power.hasTvControls
-        return phoneTvControls(context.resources, ready, power.hasCec, power.isTelevision, if (onCable) power.cecDevices() else emptyList(), sleepLeft())
+        return phoneTvControls(context.resources, ready, power.hasCec, power.isTelevision, if (onCable) power.cecDevices() else emptyList(), sleepLeft(), power.sleepTimer.failed.value)
     }
 
     private fun sleepLeft(): Int? = sleepMinutesLeft(power.sleepTimer.endsAt.value, System.currentTimeMillis())

@@ -74,7 +74,8 @@ opened last, and the remote's channel keys page through it.
 HDMI inputs carry the names their devices announce over CEC and show whether
 anything is plugged in. On a streamer, TV controls turn the TV on, switch input, send sound to a
 soundbar, change the volume or turn everything off, now or when a sleep timer ends. Volume works
-at once; power and input need Power Setup. While the TV's traffic goes through a VPN, a shield and
+at once; power and input need Power Setup. If the TV stayed on after a sleep
+timer ended, the timer's row says so and what to check. While the TV's traffic goes through a VPN, a shield and
 "VPN" sit beside the clock, whichever app made the connection.
 
 ## The room

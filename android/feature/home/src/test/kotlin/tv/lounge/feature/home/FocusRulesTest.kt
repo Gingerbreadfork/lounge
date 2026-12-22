@@ -85,6 +85,11 @@ class FocusRulesTest {
         // A timer still running once Power Setup has gone is listed under the note, to be taken back.
         val away = phoneTvControls(resources, ready = false, hasCec = false, isTelevision = true, devices = emptyList(), sleepLeft = 28)
         assertEquals(true to listOf("sleep_timer"), (away.note != null) to away.controls.map { it.id })
+        // So is one that ended with the TV still on, with what to do about it.
+        assertEquals(null, running.controls.last().detail)
+        val stayedOn = phoneTvControls(resources, ready = false, hasCec = false, isTelevision = true, devices = emptyList(), sleepFailed = true).controls.single()
+        assertEquals("sleep_timer" to "Didn't work", stayedOn.id to stayedOn.value)
+        assertEquals(true, stayedOn.detail?.contains("USB debugging"))
     }
 
     @Test

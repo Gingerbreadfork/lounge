@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,7 +21,12 @@ class SleepTimerTest {
     private var now = 1_000_000L
     private var turnedOff = 0
     private var screenOn = true
-    private fun timer() = SleepTimer(context, clock = { now }, screenOn = { screenOn }) { turnedOff++ }
+    private var goesOff = true
+    private fun timer() = SleepTimer(context, clock = { now }, screenOn = { screenOn }) {
+        turnedOff++
+        if (goesOff) screenOn = false
+        goesOff
+    }
     private fun alarms() = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.size
 
     @Test
@@ -85,6 +92,36 @@ class SleepTimerTest {
         now += 15 * 60_000L
         timer.fireIfDue()
         assertEquals(0, turnedOff)
+    }
+
+    @Test
+    fun aTvThatStaysOnIsRememberedUntilTheTimerIsUsedAgain() = runBlocking {
+        goesOff = false
+        val timer = timer()
+        timer.set(15)
+        now += 15 * 60_000L
+        timer.fireIfDue()
+        assertTrue(timer.failed.value)
+        val later = timer()
+        later.restore()
+        assertTrue(later.failed.value)
+        later.set(15)
+        assertFalse(later.failed.value)
+        assertFalse(timer().also { it.restore() }.failed.value)
+        // One that does turn the TV off leaves nothing behind.
+        goesOff = true
+        now += 15 * 60_000L
+        later.fireIfDue()
+        assertFalse(later.failed.value)
+        // A command that throws, as when Power Setup has lost its connection, counts as well.
+        screenOn = true
+        val lost = SleepTimer(context, clock = { now }, screenOn = { screenOn }) { error("not connected") }
+        lost.set(15)
+        now += 15 * 60_000L
+        lost.fireIfDue()
+        assertTrue(lost.failed.value)
+        lost.cancel()
+        assertFalse(lost.failed.value)
     }
 
     @Test
