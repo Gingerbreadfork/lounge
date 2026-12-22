@@ -36,7 +36,6 @@
     <string name="ask_did_mute">Întrebați AI-ul: s-a apăsat dezactivarea sunetului</string>
     <string name="ask_confirm_turn_on">Porniți %1$s?</string>
     <string name="ask_confirm_turn_off">Opriți %1$s?</string>
-    <string name="ask_confirm_switch">Comutați %1$s?</string>
     <string name="ask_confirm_run">Rulați %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Setați temporizatorul de oprire la un minut?</item>

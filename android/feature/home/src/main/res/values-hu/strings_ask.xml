@@ -35,7 +35,6 @@
     <string name="ask_did_mute">Kérdezd az MI-t: némítás megnyomva</string>
     <string name="ask_confirm_turn_on">Bekapcsolod: %1$s?</string>
     <string name="ask_confirm_turn_off">Kikapcsolod: %1$s?</string>
-    <string name="ask_confirm_switch">Átkapcsolod: %1$s?</string>
     <string name="ask_confirm_run">Elindítod: %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Beállítod az elalváskapcsolót %1$d percre?</item>

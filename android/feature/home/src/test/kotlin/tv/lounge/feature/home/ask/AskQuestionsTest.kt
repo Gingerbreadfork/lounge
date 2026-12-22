@@ -202,7 +202,7 @@ class AskQuestionsTest {
     private fun AskAnswer.titles(): List<String> = when (this) {
         is AskAnswer.Here -> things.map { it.tile.title }
         is AskAnswer.Open -> things.map { it.tile.title }
-        is AskAnswer.Confirm -> (deed as? AskDeed.Switch)?.things?.map { it.tile.title }.orEmpty()
+        is AskAnswer.Confirm -> (deed as? AskDeed.Switch)?.each?.map { it.thing.tile.title }.orEmpty()
         else -> emptyList()
     }
 

@@ -15,6 +15,7 @@ import org.junit.Test
 import tv.lounge.core.Guide
 import tv.lounge.core.GuideChannel
 import tv.lounge.core.GuideProgramme
+import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.ItemFacts
 import tv.lounge.core.Row
 import tv.lounge.core.TileKind
@@ -93,9 +94,10 @@ class AskTest {
         guide: (suspend () -> Guide)? = null,
         remote: AskRemote? = null,
         alone: Boolean = false,
+        over: HomeSnapshot = home,
     ) = AskSession(
         chat = model.chat,
-        snapshot = { home },
+        snapshot = { over },
         searchPlugins = { found },
         titles = testSearchTitles,
         may = may,
@@ -434,14 +436,14 @@ class AskTest {
         val allowed = Model(calls("open" to JSONObject().put("id", "t2")))
         val asking = session(allowed, may = AskMay(switches = true))
         val asked = (asking.ask("lamp on") as AskAnswer.Confirm).deed as AskDeed.Switch
-        assertTrue(asked.things.single().switches)
+        assertTrue(asked.each.single().thing.switches)
         assertFalse("You are told nothing of lamps" in allowed.messages(0).getJSONObject(0).getString("text"))
         assertEquals(listOf("plugin:ha:lamp"), (asking.carryOut(asked) as AskAnswer.Open).things.map { it.tile.id })
 
         // Two lamps go in one question, but an app does not ride along with them.
         val both = Model(calls("open" to JSONObject().put("id", "t2"), "open" to JSONObject().put("id", "t2"), "open" to JSONObject().put("id", "t4")), says("ok"))
         val lamps = (session(both, may = AskMay(switches = true)).ask("lamp") as AskAnswer.Confirm).deed as AskDeed.Switch
-        assertEquals(listOf("plugin:ha:lamp"), lamps.things.map { it.tile.id })
+        assertEquals(listOf("plugin:ha:lamp"), lamps.each.map { it.thing.tile.id })
 
         // A yes that comes after the permission has gone does nothing.
         assertEquals(AskAnswer.Failed(null), session(Model()).carryOut(asked))
@@ -453,7 +455,7 @@ class AskTest {
         val off = Model(calls("open" to JSONObject().put("id", "t2").put("on", false)))
         val asking = session(off, may = AskMay(switches = true))
         val asked = (asking.ask("Lampe aus") as AskAnswer.Confirm).deed as AskDeed.Switch
-        assertEquals(false, asked.on)
+        assertEquals(false, asked.each.single().on)
         assertEquals(AskAnswer.Did("Already as you asked"), asking.carryOut(asked))
         // Asked on, it is pressed.
         val on = Model(calls("open" to JSONObject().put("id", "t2").put("on", true)))
@@ -461,6 +463,28 @@ class AskTest {
         val wanted = (turning.ask("Lampe an") as AskAnswer.Confirm).deed as AskDeed.Switch
         assertEquals(listOf("plugin:ha:lamp"), (turning.carryOut(wanted) as AskAnswer.Open).things.map { it.tile.id })
         assertTrue("on" in off.requests[0].getJSONArray("tools").toString())
+    }
+
+    @Test
+    fun thingsAskedForTogetherEachGoTheirOwnWay() = runBlocking {
+        val room = { lampOn: Boolean, fanOn: Boolean ->
+            val tiles = listOf(testTile("plugin:ha:lamp", title = "Lamp", kind = TileKind.COMPACT, glyph = "light", on = lampOn), testTile("plugin:ha:fan", title = "Fan", kind = TileKind.COMPACT, glyph = "fan", on = fanOn), testTile("plugin:ha:movie", title = "Movie time", kind = TileKind.COMPACT, glyph = "scene"))
+            testSnapshot(rows = listOf(testRow("plugin:ha:room", *tiles.toTypedArray(), title = "Living room", kind = TileKind.COMPACT)))
+        }
+        val calls = calls("open" to JSONObject().put("id", "t1").put("on", false), "open" to JSONObject().put("id", "t2").put("on", true), "open" to JSONObject().put("id", "t3"))
+        suspend fun pressed(home: HomeSnapshot): List<String> {
+            val asking = session(Model(calls), may = AskMay(switches = true), over = home)
+            val asked = (asking.ask("lamp off, fan on, movie time") as AskAnswer.Confirm).deed as AskDeed.Switch
+            assertEquals(listOf(false, true, null), asked.each.map { it.on })
+            return (asking.carryOut(asked) as AskAnswer.Open).things.map { it.tile.title }
+        }
+        assertEquals(listOf("Lamp", "Fan", "Movie time"), pressed(room(true, false)))
+        // A fan that is on already is left running, and a lamp that is off stays off.
+        assertEquals(listOf("Lamp", "Movie time"), pressed(room(true, true)))
+        assertEquals(listOf("Movie time"), pressed(room(false, true)))
+        // With no way said, each goes the other way from how it is.
+        val either = session(Model(calls("open" to JSONObject().put("id", "t1"))), may = AskMay(switches = true), over = room(true, false))
+        assertEquals(listOf(false), ((either.ask("lamp") as AskAnswer.Confirm).deed as AskDeed.Switch).each.map { it.on })
     }
 
     @Test

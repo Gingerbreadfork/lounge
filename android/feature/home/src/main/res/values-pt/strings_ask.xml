@@ -36,7 +36,6 @@
     <string name="ask_did_mute">Perguntar à IA: botão de mudo pressionado</string>
     <string name="ask_confirm_turn_on">Ligar %1$s?</string>
     <string name="ask_confirm_turn_off">Desligar %1$s?</string>
-    <string name="ask_confirm_switch">Acionar %1$s?</string>
     <string name="ask_confirm_run">Executar %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Definir o timer de desligamento para %1$d minuto?</item>

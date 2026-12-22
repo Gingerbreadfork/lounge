@@ -429,25 +429,19 @@ private fun Byline(model: String?) {
     )
 }
 
-/** What the person is asked before Ask AI does [deed]. A lamp is asked about by what the press would do to it. */
+/** What the person is asked before Ask AI does [deed]: things that go different ways get a line for each way. */
 @Composable
 private fun confirmQuestion(deed: AskDeed): String {
     val resources = LocalResources.current
     return when (deed) {
-        is AskDeed.Switch -> {
-            val names = spokenList(resources, deed.things.map { it.tile.title })
-            val one = deed.things.singleOrNull()?.tile
-            stringResource(
-                when {
-                    one == null -> R.string.ask_confirm_switch
-                    one.on == true -> R.string.ask_confirm_turn_off
-                    one.on == false -> R.string.ask_confirm_turn_on
-                    // One thing that is neither on nor off, such as a scene, is run.
-                    else -> R.string.ask_confirm_run
-                },
-                names,
-            )
-        }
+        is AskDeed.Switch -> deed.each.groupBy { it.on }.map { (on, those) ->
+            val question = when (on) {
+                true -> R.string.ask_confirm_turn_on
+                false -> R.string.ask_confirm_turn_off
+                null -> R.string.ask_confirm_run
+            }
+            resources.getString(question, spokenList(resources, those.map { it.thing.tile.title }))
+        }.joinToString("\n")
         is AskDeed.Sleep -> if (deed.minutes == 0) stringResource(R.string.ask_confirm_sleep_off) else pluralStringResource(R.plurals.ask_confirm_sleep, deed.minutes, deed.minutes)
         is AskDeed.Tv -> stringResource(R.string.ask_confirm_tv, deed.control.label)
     }

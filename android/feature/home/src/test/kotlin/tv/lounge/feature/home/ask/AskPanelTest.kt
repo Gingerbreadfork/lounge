@@ -276,6 +276,35 @@ class AskPanelTest {
     }
 
     @Test
+    fun theCardAsksWhatWasAskedForWithALineForEachWay() {
+        val lamp = testTile("plugin:ha:lamp", title = "Sofa lamp", kind = TileKind.COMPACT, glyph = "light", on = true)
+        val fan = testTile("plugin:ha:fan", title = "Fan", kind = TileKind.COMPACT, glyph = "fan", on = false)
+        val room = testSnapshot(rows = listOf(testRow("plugin:ha:room", lamp, fan, title = "Living room", kind = TileKind.COMPACT)))
+        fun call(id: String, on: Boolean) = JSONObject().put("id", id).put("name", "open").put("arguments", JSONObject().put("id", id).put("on", on).toString())
+        show(
+            JSONObject().put("calls", JSONArray(listOf(call("t1", false), call("t2", true)))),
+            over = room,
+            may = AskMay(switches = true),
+        )
+        hear("sofa lamp off and the fan on")
+        rule.onNode(hasText("Turn off Sofa lamp?\nTurn on Fan?")).assertExists()
+        press(Key.DirectionCenter)
+        assertEquals(listOf("plugin:ha:lamp", "plugin:ha:fan"), opened)
+    }
+
+    @Test
+    fun aLampThatIsOnAlreadyIsNotAskedAboutAsTurnedOff() {
+        val lamp = testTile("plugin:ha:lamp", title = "Sofa lamp", kind = TileKind.COMPACT, glyph = "light", on = true)
+        val room = testSnapshot(rows = listOf(testRow("plugin:ha:room", lamp, title = "Living room", kind = TileKind.COMPACT)))
+        show(calls("open", JSONObject().put("id", "t1").put("on", true)), over = room, may = AskMay(switches = true))
+        hear("sofa lamp on")
+        rule.onNode(hasText("Turn on Sofa lamp?")).assertExists()
+        press(Key.DirectionCenter)
+        assertEquals("Already as you asked", did)
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
     fun sayingNoToWhatAskAiWouldDoClosesThePanelWithNothingDone() {
         val tv = object : AskTv {
             override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))

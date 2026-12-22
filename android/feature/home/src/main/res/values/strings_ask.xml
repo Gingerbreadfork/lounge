@@ -52,7 +52,6 @@
     <!-- Asked before Ask AI changes something. %1$s is the name of a lamp or another thing that switches, or several of them. -->
     <string name="ask_confirm_turn_on">Turn on %1$s?</string>
     <string name="ask_confirm_turn_off">Turn off %1$s?</string>
-    <string name="ask_confirm_switch">Switch %1$s?</string>
     <!-- For one thing that is neither on nor off, such as a scene. -->
     <string name="ask_confirm_run">Run %1$s?</string>
     <plurals name="ask_confirm_sleep">

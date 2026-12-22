@@ -35,7 +35,6 @@
     <string name="ask_did_mute">AI vragen: dempen ingedrukt</string>
     <string name="ask_confirm_turn_on">%1$s aanzetten?</string>
     <string name="ask_confirm_turn_off">%1$s uitzetten?</string>
-    <string name="ask_confirm_switch">%1$s schakelen?</string>
     <string name="ask_confirm_run">%1$s uitvoeren?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Slaaptimer op %1$d minuut zetten?</item>

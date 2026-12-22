@@ -35,7 +35,6 @@
     <string name="ask_did_mute">Yapay zekaya sor: sessiz tuşuna basıldı</string>
     <string name="ask_confirm_turn_on">%1$s açılsın mı?</string>
     <string name="ask_confirm_turn_off">%1$s kapatılsın mı?</string>
-    <string name="ask_confirm_switch">%1$s değiştirilsin mi?</string>
     <string name="ask_confirm_run">%1$s çalıştırılsın mı?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Uyku zamanlayıcısı %1$d dakikaya ayarlansın mı?</item>

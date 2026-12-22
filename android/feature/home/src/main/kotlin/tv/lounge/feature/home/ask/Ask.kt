@@ -65,12 +65,18 @@ internal sealed interface AskAnswer {
 
 /** What Ask AI does only once the person has said yes. */
 internal sealed interface AskDeed {
-    /** Things to switch. With [on] each is left alone if it is already that way, and without it each is pressed. */
-    data class Switch(val things: List<AskThing>, val on: Boolean? = null) : AskDeed
+    /** Things to switch, each its own way. */
+    data class Switch(val each: List<Switching>) : AskDeed
     /** The sleep timer set to end in [minutes], or taken back with 0. */
     data class Sleep(val minutes: Int) : AskDeed
     data class Tv(val control: AskTvControl) : AskDeed
 }
+
+/**
+ * One thing to switch [on] or off, which is left alone when it is already that way. Without a way
+ * it is pressed, as a scene is.
+ */
+internal data class Switching(val thing: AskThing, val on: Boolean?)
 
 /** What a question is waiting on. */
 internal enum class AskStep { Thinking, Looking }
@@ -273,9 +279,9 @@ internal class AskSession(
                 val switching = ((ended as? AskAnswer.Confirm)?.deed as? AskDeed.Switch)?.takeIf { name == "open" }
                 val result = if (switching != null) {
                     val (more, note) = open(args.optString("id"), args.wanted())
-                    val also = ((more as? AskAnswer.Confirm)?.deed as? AskDeed.Switch)?.things
+                    val also = ((more as? AskAnswer.Confirm)?.deed as? AskDeed.Switch)?.each
                     if (also != null) {
-                        ended = AskAnswer.Confirm(AskDeed.Switch((switching.things + also).distinctBy { it.tile.id }, switching.on))
+                        ended = AskAnswer.Confirm(AskDeed.Switch((switching.each + also).distinctBy { it.thing.tile.id }))
                         note
                     } else {
                         "Not run: only things that switch can go together."
@@ -436,7 +442,8 @@ internal class AskSession(
         if (thing.tile.action.isEmpty()) return null to "That is only there to read. It opens nothing."
         // What the model may not be told of it may not open either, however it came by the id.
         if (!may.tells(thing.tile, homePlugins(snapshot()))) return null to NOT_ALLOWED
-        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(thing), on)) to ASKED
+        // With no way said, a lamp goes the other way from how it is now. A scene has no way to go.
+        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(Switching(thing, thing.tile.on?.let { now -> on ?: !now })))) to ASKED
         return AskAnswer.Open(listOf(thing)) to "Done."
     }
 
@@ -464,7 +471,7 @@ internal class AskSession(
                 if (!may.switches) return AskAnswer.Failed(null)
                 // Each thing is looked at again now: one already the way that was asked for is left alone.
                 val now = snapshot().let { home -> (home.rows + home.hiddenRows).flatMap { it.tiles }.associateBy { it.id } }
-                val toPress = deed.things.filter { thing -> deed.on == null || (now[thing.tile.id] ?: thing.tile).on != deed.on }
+                val toPress = deed.each.filter { (thing, on) -> on == null || (now[thing.tile.id] ?: thing.tile).on != on }.map { it.thing }
                 if (toPress.isEmpty()) AskAnswer.Did(words.alreadySo()) else AskAnswer.Open(toPress)
             }
             is AskDeed.Sleep -> {

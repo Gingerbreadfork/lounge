@@ -36,7 +36,6 @@
     <string name="ask_did_mute">Preguntar a la IA: se pulsó silenciar</string>
     <string name="ask_confirm_turn_on">¿Encender %1$s?</string>
     <string name="ask_confirm_turn_off">¿Apagar %1$s?</string>
-    <string name="ask_confirm_switch">¿Accionar %1$s?</string>
     <string name="ask_confirm_run">¿Ejecutar %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">¿Poner el temporizador de apagado en %1$d minuto?</item>

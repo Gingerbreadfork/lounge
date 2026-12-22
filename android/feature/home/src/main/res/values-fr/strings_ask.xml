@@ -36,7 +36,6 @@
     <string name="ask_did_mute">Demander à l’IA : touche muet actionnée</string>
     <string name="ask_confirm_turn_on">Allumer %1$s ?</string>
     <string name="ask_confirm_turn_off">Éteindre %1$s ?</string>
-    <string name="ask_confirm_switch">Actionner %1$s ?</string>
     <string name="ask_confirm_run">Lancer %1$s ?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Régler la minuterie de veille sur %1$d minute ?</item>

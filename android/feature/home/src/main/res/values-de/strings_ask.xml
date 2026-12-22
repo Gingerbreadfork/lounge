@@ -35,7 +35,6 @@
     <string name="ask_did_mute">KI fragen: Stummtaste gedrückt</string>
     <string name="ask_confirm_turn_on">%1$s einschalten?</string>
     <string name="ask_confirm_turn_off">%1$s ausschalten?</string>
-    <string name="ask_confirm_switch">%1$s umschalten?</string>
     <string name="ask_confirm_run">%1$s ausführen?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Ausschalttimer auf %1$d Minute stellen?</item>

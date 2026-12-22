@@ -36,7 +36,6 @@
     <string name="ask_did_mute">Chiedi all\'IA: tasto muto premuto</string>
     <string name="ask_confirm_turn_on">Accendere %1$s?</string>
     <string name="ask_confirm_turn_off">Spegnere %1$s?</string>
-    <string name="ask_confirm_switch">Azionare %1$s?</string>
     <string name="ask_confirm_run">Avviare %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Impostare il timer di spegnimento su %1$d minuto?</item>

@@ -37,7 +37,6 @@
     <string name="ask_did_mute">Zeptat se AI: stisknuto ztlumení</string>
     <string name="ask_confirm_turn_on">Zapnout %1$s?</string>
     <string name="ask_confirm_turn_off">Vypnout %1$s?</string>
-    <string name="ask_confirm_switch">Přepnout %1$s?</string>
     <string name="ask_confirm_run">Spustit %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Nastavit časovač vypnutí na %1$d minutu?</item>

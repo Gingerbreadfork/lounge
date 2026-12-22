@@ -34,7 +34,6 @@
     <string name="ask_did_mute">Tanya AI: tombol bisu ditekan</string>
     <string name="ask_confirm_turn_on">Nyalakan %1$s?</string>
     <string name="ask_confirm_turn_off">Matikan %1$s?</string>
-    <string name="ask_confirm_switch">Ubah %1$s?</string>
     <string name="ask_confirm_run">Jalankan %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="other">Setel timer tidur %1$d menit?</item>

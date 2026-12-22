@@ -35,7 +35,6 @@
     <string name="ask_did_mute">Magtanong sa AI: pinindot ang mute</string>
     <string name="ask_confirm_turn_on">I-on ang %1$s?</string>
     <string name="ask_confirm_turn_off">I-off ang %1$s?</string>
-    <string name="ask_confirm_switch">Ilipat ang %1$s?</string>
     <string name="ask_confirm_run">Patakbuhin ang %1$s?</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Itakda ang sleep timer sa %1$d minuto?</item>
