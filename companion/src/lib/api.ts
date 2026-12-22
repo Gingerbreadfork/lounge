@@ -102,6 +102,8 @@ export type Plugin = {
   /** Set for a plugin that follows things at home by the second; 0 otherwise. */
   refreshSeconds?: number;
   lastRefreshMs?: number | null; lastError?: string | null; ask?: PluginAsk | null; items: number; settings: PluginSetting[];
+  /** Something the plugin says of what it shows, though nothing failed. */
+  note?: string | null;
   /** Where an update that turned the plugin off also asks to reach; empty otherwise. */
   updateAsksToReach?: string[];
 };

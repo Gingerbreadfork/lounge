@@ -257,6 +257,7 @@
       {:else}
         <p class="dust">{tc('a plugin', 'Off')}</p>
       {/if}
+      {#if current.note}<p class="houselight">{current.note}</p>{/if}
       <div class="status-actions">
         <!-- Translators: buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for -->
         <button class="btn {current.enabled ? '' : 'primary'}" disabled={!current.enabled && !current.configured} onclick={() => command(current!, current!.enabled ? 'disable' : 'enable')}>{current.enabled ? t('Turn off') : current.updateAsksToReach?.length ? t('Allow and turn on') : t('Turn on')}</button>

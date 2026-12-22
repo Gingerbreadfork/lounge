@@ -1438,6 +1438,10 @@ pub const APPS_SETTING: &str = "$apps";
 /// The key the query of that landing page is kept under, for the plugin to read and delete.
 pub const CALLBACK_KEY: &str = "callback";
 
+/// The key of a plugin's store under which it keeps a sentence for its page, for something the
+/// person should know though the refresh worked. Lounge 1.0.6 and older show nothing of it.
+pub const NOTE_KEY: &str = "$note";
+
 /// The most of a landing page's query that is kept.
 pub const MAX_CALLBACK_BYTES: usize = 2048;
 

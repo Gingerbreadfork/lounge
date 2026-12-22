@@ -49,7 +49,7 @@ import tv.lounge.power.PowerSetup
 import tv.lounge.update.UpdateManager
 
 /** A core that shows what it is given and notes what is pressed. */
-internal class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) {
+internal open class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) {
     var listener: SnapshotListener? = null
     val performed: MutableList<String> = Collections.synchronizedList(ArrayList())
 

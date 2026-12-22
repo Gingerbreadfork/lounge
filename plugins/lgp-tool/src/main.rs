@@ -451,6 +451,9 @@ fn run(args: &[String]) -> Result<(), String> {
     print_logs(&services);
     let fuel = fuel_used.lock().map(|f| format!(", {} of {} fuel", amount(f), amount(Limits::default().fuel))).unwrap_or_default();
     println!("{} items in {:.0} ms{fuel}", items.len(), elapsed.as_secs_f64() * 1000.0);
+    if let Some(note) = services.kv.lock().get(lounge_plugin_api::NOTE_KEY).filter(|_| refreshed) {
+        println!("  note on its page: {}", String::from_utf8_lossy(note));
+    }
     // Every row the plugin has after a refresh, with how many of the items are in it.
     for row in manifest.rows_with(&rows).into_iter().filter(|_| refreshed) {
         let held = items.iter().filter(|it| it.row.as_deref() == Some(row.id.as_str())).count();

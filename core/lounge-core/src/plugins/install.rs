@@ -1,6 +1,6 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, configured, held_back, keep_published_rows, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, clip_bytes, configured, held_back, keep_published_rows, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
@@ -87,6 +87,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         last_refresh_ms: row.last_refresh_ms,
         last_error: row.last_error.clone(),
         ask: None,
+        note: None,
         items,
         settings: setting_infos,
         for_apps: manifest.for_apps.clone(),
@@ -302,7 +303,17 @@ impl Inner {
             info.last_error = None;
             info.ask = Some(shown_ask(&row.id, &pending.ask, &self.plugins.ask_dir));
         }
+        if row.enabled && info.last_error.is_none() && info.ask.is_none() {
+            info.note = self.plugin_note(&state.store, &row.id);
+        }
         Some(info)
+    }
+
+    /// What the plugin's last refresh left for its page to say, cut to length as an error is.
+    fn plugin_note(&self, store: &lounge_store::Store, id: &str) -> Option<String> {
+        let kept = store.plugin_kv_get(id, lounge_plugin_api::NOTE_KEY).ok()??;
+        let text = self.plugins.logs.cut(id, String::from_utf8_lossy(&kept).trim());
+        Some(clip_bytes(&text, 1000).to_string()).filter(|text| !text.is_empty())
     }
 
     pub(crate) fn plugin_install(&self, path: &Path, built_in: bool) -> Result<PluginInfo, String> {

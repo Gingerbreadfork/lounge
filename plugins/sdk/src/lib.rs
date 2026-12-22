@@ -81,6 +81,16 @@ pub fn ask(ask: Ask) -> String {
     say
 }
 
+/// Shows `text` on the plugin's page beside what the refresh brought, for something the person
+/// can do better though nothing failed, or takes it away with `None`. It stays until the plugin
+/// says otherwise, so say one or the other in every refresh that works.
+pub fn note(text: Option<&str>) {
+    match text {
+        Some(text) => host::kv_set(NOTE_KEY, text.as_bytes()),
+        None => host::kv_delete(NOTE_KEY),
+    }
+}
+
 /// [`ask`] for a sign-in with a code: the person opens `link` on their phone and enters `code`.
 /// The TV shows both with a QR code and refreshes by itself until the code is taken. The
 /// sentence names the page without its scheme or query, as people read it out.

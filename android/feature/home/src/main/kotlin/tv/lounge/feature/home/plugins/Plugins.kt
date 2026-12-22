@@ -255,6 +255,10 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
         ask != null -> AskCard(ask)
         else -> StatusLine(p)
     }
+    p.note?.let {
+        Spacer(Modifier.height(8.dp))
+        Text(it, style = LoungeTheme.typography.meta, color = colors.houselight)
+    }
     Spacer(Modifier.height(20.dp))
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

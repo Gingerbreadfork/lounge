@@ -237,6 +237,13 @@ When a press opens another app, the TV refreshes the plugin once the person is b
 since what the plugin shows may have changed there. A tile's press and a sheet row's both count;
 Lounge 0.9.9 and older do this for a tile's press alone.
 
+A refresh that worked can still leave the person something to know, such as a playlist so long that
+its guide does not fit. `sdk::note(Some("So many channels leave no room for the guide. Choose a
+group."))` shows the sentence on the plugin's page beside what the refresh brought, and
+`sdk::note(None)` takes it away. It stays until the plugin says otherwise, so say one or the other in
+every refresh that works. An error or an ask is shown in its place while there is one. Lounge 1.0.6
+and older show nothing of it.
+
 A sign-in that ends in a browser needs no code. `host::callback()` gives the address of a page
 on the TV, such as `http://192.168.0.20:8787/signin/tv.example.mine/Hq3…`, for the service to
 send the person's phone back to; it is there while the phone companion is on, so say so when it
@@ -842,7 +849,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 |---|---|
 | `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. `host::is_untrusted` tells whether one says that Lounge does not trust the server's certificate, on any version of Lounge, and `sdk::untrusted` tells the person what to do about it. A request's body is text in `body`, or bytes as base64 in `body_base64`, which `HttpRequest::with_bytes` fills in and which is sent when both are given. The whole request is at most 1 MB as the plugin hands it over, where bytes count a third more as base64, and a larger one fails with `host::REQUEST_TOO_LARGE`. Lounge 0.9.8 and older cannot send bytes, and there `fetch` fails with `host::BYTES_NEED_NEWER` and sends nothing. Bodies that come back are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
-| `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. |
+| `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. The key `$note` is what `sdk::note` keeps for the plugin's page. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
 | `required_setting(key, label)` | The same, or the error "Add the {label} in the plugin's settings.", so `label` is the field's name as it reads inside a sentence, such as "server address". `required_secret` does the same for a secret. |
 | `required_secret(key, label)` | `secret(key)`, or the same error when it is missing or only spaces. |
@@ -909,13 +916,13 @@ would allow them, so a host refused here is refused on the TV too.
 | `--artwork` | Downloads every picture the way the TV does, with its item's `picture_headers`, to find the ones that fail. |
 | `--json` | Prints the rows the refresh published and then the items as JSON. |
 
-**What a run prints.** The plugin's log, the fuel it used, each row with how many items it
-holds, and the items. A control's glyph, state and tint are printed beside its item, with a
-note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item
+**What a run prints.** The plugin's log, the fuel it used, the note for its page, each row with how
+many items it holds, and the items. A control's glyph, state and tint are printed beside its item,
+with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item
 with each id and at most 2000 of them, or 12 search results, and prints the TV's notes about the
 rest. After the items come any pictures the TV would not show: one from a host outside
-`fetch_hosts`, or a tile's picture over 4 MB among the fixtures. `host::random` gives the same
-bytes on each run.
+`fetch_hosts`, or a tile's picture over 4 MB among the fixtures. `host::random` gives the same bytes
+on each run.
 
 **Fixtures.** `--fixtures dir` answers a `fetch` from the file named `<sha256 of the URL>.body`
 in that directory. A request that is not a GET, or has a body, first looks for

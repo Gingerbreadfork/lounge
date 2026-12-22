@@ -305,6 +305,40 @@ fn a_plugin_that_fell_due_while_closed_refreshes_on_opening() {
 }
 
 #[test]
+fn a_plugin_s_note_is_on_its_page_while_nothing_else_is_to_say() {
+    let dir = tempfile::tempdir().unwrap();
+    let config = CoreConfig {
+        data_dir: dir.path().join("data").to_string_lossy().into_owned(),
+        cache_dir: dir.path().join("cache").to_string_lossy().into_owned(),
+        tier: DeviceTier::A,
+        utc_offset_minutes: 0,
+        has_tv_controls: false,
+        device_name: "TV".into(),
+        screen_width: 1920,
+        screen_height: 1080,
+    };
+    let core = Core::open(config, Arc::new(Recorder::default())).unwrap();
+    let manifest = format!(r#"{{"id":"{ID}","name":"Test DVR","version":"1","kinds":["epg"],"fetch_hosts":[]}}"#);
+    core.install_plugin(signed(dir.path(), &manifest, &module(&manifest, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(ID.into(), true);
+    wait_for("the first refresh", || core.plugins()[0].last_refresh_ms.is_some());
+    assert_eq!(core.plugins()[0].note, None);
+
+    // As the plugin keeps it during a refresh, with an address that may hold an account.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    let note = " Too many channels at http://me:secret@tv.example/list?user=me. ";
+    db.execute("INSERT INTO plugin_kv(plugin, key, value) VALUES (?1, '$note', ?2)", rusqlite::params![ID, note.as_bytes()]).unwrap();
+    let shown = core.plugins()[0].note.clone().unwrap();
+    assert!(shown.starts_with("Too many channels at ") && !shown.contains("secret") && !shown.contains("user=me"), "{shown}");
+    db.execute("UPDATE plugins SET last_error = 'The server did not answer.'", []).unwrap();
+    assert_eq!(core.plugins()[0].note, None);
+    db.execute("UPDATE plugins SET last_error = NULL", []).unwrap();
+    assert!(core.plugins()[0].note.is_some());
+    core.set_plugin_enabled(ID.into(), false);
+    assert_eq!(core.plugins()[0].note, None);
+}
+
+#[test]
 fn an_update_never_rolls_back_and_is_turned_off_when_it_asks_for_more() {
     let dir = tempfile::tempdir().unwrap();
     let config = CoreConfig {

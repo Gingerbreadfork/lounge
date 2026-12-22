@@ -344,6 +344,10 @@ pub struct PluginInfo {
     pub last_error: Option<String>,
     /// What the plugin waits on the person for, in place of an error.
     pub ask: Option<PluginAsk>,
+    /// Something the plugin says of what it shows, though nothing failed.
+    #[serde(default)]
+    #[uniffi(default = None)]
+    pub note: Option<String>,
     pub items: u32,
     pub settings: Vec<PluginSettingInfo>,
     /// Packages of the apps the plugin brings to the home.
