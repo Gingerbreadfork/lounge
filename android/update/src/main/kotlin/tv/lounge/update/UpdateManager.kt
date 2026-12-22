@@ -537,6 +537,8 @@ class UpdateManager(
             return _state.value
         }
         val fail = { e: Throwable, final: Boolean ->
+            // Nothing goes in, so nothing is to open Lounge over what is on the screen by then.
+            dropReturn()
             noteFailure(ready.release, final)
             failed(e, ready.release).also { _state.value = it }
         }

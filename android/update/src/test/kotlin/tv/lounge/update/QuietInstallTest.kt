@@ -3,6 +3,7 @@ package tv.lounge.update
 import android.app.Activity
 import android.app.AlarmManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageInfo
@@ -79,7 +80,7 @@ class QuietInstallTest {
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", sdk)
     }
 
-    private fun manager(timeoutMs: Long = 60_000L) = UpdateManager(context, power, "1.0.0", installTimeoutMs = timeoutMs) { tv }.also { updates ->
+    private fun manager(timeoutMs: Long = 60_000L, on: Context = context) = UpdateManager(on, power, "1.0.0", installTimeoutMs = timeoutMs) { tv }.also { updates ->
         updates.start(scope)
         updates.until { it is UpdateState.UpToDate }
         updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
@@ -226,6 +227,28 @@ class QuietInstallTest {
             updates.until { it is UpdateState.Installing }
             assertTrue("$saidFirst", prefs.contains(UpdateManager.KEY_RETURN))
         }
+    }
+
+    @Test
+    fun anInstallThatNeverStartsLeavesNothingToOpenLounge() {
+        loungeIsTheHome()
+        // The download is spoilt after its check, as the alarm that brings Lounge back is set.
+        var alarms = 0
+        val spoiling = object : ContextWrapper(context) {
+            override fun getSystemService(name: String): Any? {
+                if (name == Context.ALARM_SERVICE && alarms++ == 0) file.appendText("damaged")
+                return super.getSystemService(name)
+            }
+        }
+        val updates = manager(on = spoiling)
+        updates.noteOnScreen(true)
+        screen.setIsInteractive(false)
+        updates.noteOnScreen(false)
+        updates.noteScreenOff()
+        updates.until { it is UpdateState.Failed }
+        assertTrue(alarms > 0)
+        assertFalse(alarmSet())
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
     }
 
     @Test
