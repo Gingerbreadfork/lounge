@@ -7,6 +7,7 @@
 //! `diagnostics` share a lock with the worker and can wait out an ingest or a build, so they are
 //! called off the main thread too.
 
+mod backups;
 mod companion;
 mod engine;
 mod kids;
@@ -1065,6 +1066,8 @@ pub(crate) struct State {
     pub lost: Option<(String, u32)>,
     /// Whether the home offers Lite mode because this TV has been slow to draw it.
     pub lite_offer: bool,
+    /// Settings lost with a damaged database, until the person has answered the notice of it.
+    pub damage: Option<backups::Damage>,
     /// Set once the worker has loaded the stored items into the graph.
     pub loaded: bool,
     /// Installed plugins with their manifests, for rows and refresh scheduling.
@@ -1106,7 +1109,8 @@ impl Core {
     pub fn open(config: CoreConfig, platform: Arc<dyn Platform>) -> Result<Arc<Self>, CoreError> {
         init_logging();
         let db_path = PathBuf::from(&config.data_dir).join(DB_FILE);
-        let Opened { store, layout, persisted, plugins: plugin_rows, habits, language } =
+        let gone = !db_path.exists() && backups::had_settings(&config.data_dir);
+        let Opened { store, layout, persisted, plugins: plugin_rows, habits, language, lost } =
             open_store(&db_path).inspect_err(|e| tracing::error!("could not open the database: {e}"))?;
         // What is stored was written in this language, so it is spoken until the TV says which it shows.
         if let Some(language) = language {
@@ -1137,6 +1141,7 @@ impl Core {
         let published_rows = plugin_rows.iter().map(|row| (row.id.clone(), plugins::stored_published_rows(&store, &row.id))).filter(|(_, rows)| !rows.is_empty()).collect();
         let (plugin_manager, plugin_jobs, plugin_services) = plugins::PluginManager::new(&PathBuf::from(&config.data_dir), &PathBuf::from(&config.cache_dir));
         let utc_offset = config.utc_offset_minutes;
+        let damage = backups::damage(&store, &config.data_dir, lost || gone);
         let kids = kids::Kids::load(&store);
         let tell = tell::Tell::start(&store, config.device_name.clone());
 
@@ -1155,6 +1160,7 @@ impl Core {
                 update: None,
                 lost: None,
                 lite_offer: false,
+                damage,
                 now_playing: None,
                 loaded: false,
                 plugins: plugin_entries,
@@ -1404,6 +1410,27 @@ impl Core {
         // In the order of the names as they now read.
         channels.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()).then(a.id.cmp(&b.id)));
         channels
+    }
+
+    /// Keeps a backup of how the TV is set up, as before an update changes anything. It reads the
+    /// shell's settings and writes a file, so it is called off the main thread.
+    pub fn keep_backup(&self) {
+        self.count();
+        backups::keep(&self.inner);
+    }
+
+    /// Whether settings were lost with a damaged database and the person has not answered yet.
+    pub fn settings_lost(&self) -> bool {
+        self.count();
+        backups::pending(&self.inner.state.lock())
+    }
+
+    /// Says that the plugins that come with Lounge are in place, so lost settings can be restored.
+    pub fn bundled_plugins_ready(&self) {
+        self.count();
+        if backups::plugins_ready(&mut self.inner.state.lock()) {
+            self.enqueue(worker::Job::Rebuild);
+        }
     }
 
     pub fn command(&self, command: LayoutCommand) {
@@ -1919,28 +1946,41 @@ struct Opened {
     habits: std::collections::HashMap<String, [u32; 24]>,
     /// The language everything stored was last written in.
     language: Option<String>,
+    /// Whether something the person chose was lost with a damaged database.
+    lost: bool,
 }
 
 fn read_store(path: &Path) -> Result<Opened, StoreError> {
     let store = Store::open(path)?;
+    // Damage here would read as Kids mode off, or as a plugin with nothing filled in.
+    store.check(&["meta", "plugin_settings"])?;
     let layout = store.load_layout()?;
     let persisted = store.load_snapshot()?;
     let plugins = store.plugins()?;
     let habits = store.load_habits()?;
     let language = store.meta(LANGUAGE_META)?;
-    Ok(Opened { store, layout, persisted, plugins, habits, language })
+    Ok(Opened { store, layout, persisted, plugins, habits, language, lost: false })
 }
 
-/// Opens the store, setting a database SQLite cannot read aside and starting an empty one.
+/// Opens the store. A damaged database is replaced by one with everything that still reads, or by
+/// an empty one when nothing does.
 fn open_store(path: &Path) -> Result<Opened, StoreError> {
-    match read_store(path) {
-        Err(e) if e.is_corrupt() => {
+    let broken = match read_store(path) {
+        Err(e) if e.is_corrupt() => e,
+        other => return other,
+    };
+    tracing::error!("database damaged ({broken}); rebuilding it from what still reads");
+    let lost = match Store::rebuild(path) {
+        Ok(lost) => lost,
+        // Space can be made, and the damaged file still holds what can be saved.
+        Err(e) if e.is_disk_full() => return Err(e),
+        Err(e) => {
             let aside = Store::set_aside(path)?;
-            tracing::error!("database unreadable ({e}); moved to {} and starting empty", aside.display());
-            read_store(path)
+            tracing::error!("nothing could be saved ({e}); moved to {} and starting empty", aside.display());
+            true
         }
-        other => other,
-    }
+    };
+    read_store(path).map(|opened| Opened { lost, ..opened })
 }
 
 /// Moves the database under `data_dir` aside so the next `Core::open` starts empty. The recovery

@@ -26,6 +26,7 @@ pub(crate) fn state(graph: Graph, plugins: Vec<crate::plugins::PluginEntry>) -> 
         update: None,
         lost: None,
         lite_offer: false,
+        damage: None,
         loaded: true,
         plugins,
         habits: Default::default(),

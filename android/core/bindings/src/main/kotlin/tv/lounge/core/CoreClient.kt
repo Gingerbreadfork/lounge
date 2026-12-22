@@ -45,6 +45,15 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun command(command: LayoutCommand) = core.command(command)
 
+    /** Keeps a backup of how the TV is set up. It reads and writes files, so it is called off the main thread. */
+    fun keepBackup() = core.keepBackup()
+
+    /** Whether settings were lost with a damaged database and the person has not answered yet. */
+    fun settingsLost(): Boolean = core.settingsLost()
+
+    /** Says the plugins that come with Lounge are in place, so lost settings can be restored. */
+    fun bundledPluginsReady() = core.bundledPluginsReady()
+
     /** An app's own name while it goes by one the person gave it, or null while it does not. */
     fun ownAppName(packageName: String): String? = runCatching { core.ownAppName(packageName) }.getOrNull()
 

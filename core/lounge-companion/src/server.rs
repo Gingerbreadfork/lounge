@@ -286,6 +286,8 @@ fn routes(app: Shared) -> Router {
         .route("/api/devices/{id}", delete(revoke_device))
         .route("/api/backup", get(backup))
         .route("/api/restore", post(restore).layer(DefaultBodyLimit::max(BACKUP_LIMIT)))
+        .route("/api/backups", get(kept_backups))
+        .route("/api/backups/{at}/restore", post(restore_kept_backup))
         .route("/api/art", get(art))
         .route("/api/settings", get(settings).put(set_setting))
         .route("/api/notifications", get(notifications))
@@ -975,6 +977,16 @@ async fn restore(State(app): State<Shared>, req: Request) -> Result<StatusCode, 
     let body = upload_body(req).await?;
     let json = String::from_utf8(body.to_vec()).map_err(|_| bad(tr(NOT_A_BACKUP)))?;
     on_core(&app, move |a| a.import_json(&json)).await?.map_err(refused(NOT_A_BACKUP))?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// When each backup the TV keeps by itself was made, in milliseconds, newest first.
+async fn kept_backups(State(app): State<Shared>) -> Result<Response, ApiError> {
+    Ok(Json(on_core(&app, |a| a.kept_backups()).await?).into_response())
+}
+
+async fn restore_kept_backup(State(app): State<Shared>, AxPath(at): AxPath<i64>) -> Result<StatusCode, ApiError> {
+    on_core(&app, move |a| a.restore_kept_backup(at)).await?.map_err(refused(NOT_A_BACKUP))?;
     Ok(StatusCode::NO_CONTENT)
 }
 

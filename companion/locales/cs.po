@@ -1232,6 +1232,7 @@ msgid "Restore {file}"
 msgstr "Obnovit {file}"
 
 #. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
 #: src/pages/More.svelte
 msgid "Yes, replace the TV's layout and settings"
 msgstr "Ano, nahradit rozvržení a nastavení televize"
@@ -1243,6 +1244,15 @@ msgstr "Obnovit ze souboru"
 #: src/pages/More.svelte
 msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
 msgstr "Obnovení nahradí řady, připnuté a skryté položky televize těmi ze souboru a také motiv, pozadí a zvuky, pokud je soubor obsahuje."
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "Televize si také sama ukládá zálohu před každou aktualizací."
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "Obnovit"
 
 #: src/pages/More.svelte
 msgid "Paired phones"

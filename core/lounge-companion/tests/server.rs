@@ -158,6 +158,12 @@ impl CompanionActions for Fake {
     fn import_json(&self, _: &str) -> Result<(), String> {
         Ok(())
     }
+    fn kept_backups(&self) -> Vec<i64> {
+        vec![2_000, 1_000]
+    }
+    fn restore_kept_backup(&self, at_ms: i64) -> Result<(), String> {
+        if at_ms == 2_000 { Ok(()) } else { Err("The TV doesn't have that backup any more. Choose another one.".into()) }
+    }
     fn art_roots(&self) -> Vec<PathBuf> {
         vec![PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")]
     }
@@ -285,6 +291,15 @@ fn the_server_checks_before_it_listens() {
     assert_eq!(status, 200);
     let (status, _) = send(port, &format!("GET /api/state HTTP/1.1\r\nHost: {host}\r\n{cookie}\r\n\r\n"));
     assert_eq!(status, 401);
+    // The backups the TV keeps are listed and restored for a paired phone alone.
+    let (status, _) = send(port, &format!("GET /api/backups HTTP/1.1\r\nHost: {host}\r\n\r\n"));
+    assert_eq!(status, 401);
+    let listed = json_body(&exchange(port, &format!("GET /api/backups HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n")));
+    assert_eq!(listed, serde_json::json!([2_000, 1_000]));
+    for (at, expected) in [("2000", 204), ("5", 400), ("x", 400)] {
+        let (status, _) = send(port, &format!("POST /api/backups/{at}/restore HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nContent-Length: 0\r\n\r\n"));
+        assert_eq!(status, expected, "{at}");
+    }
     let (status, _) = send(port, &format!("GET /api/backup?token={token} HTTP/1.1\r\nHost: {host}\r\n\r\n"));
     assert_eq!(status, 401);
 

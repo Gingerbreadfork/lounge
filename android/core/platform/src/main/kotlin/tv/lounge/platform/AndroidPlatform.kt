@@ -45,6 +45,7 @@ sealed interface UiCommand {
     data object OpenAllApps : UiCommand
     /** The notice that Lounge lost something on the TV was pressed: open Settings, Access, where it is put right. */
     data object OpenAccess : UiCommand
+    data object OpenPlugins : UiCommand
     /** Open a plugin's page, to turn it on and set it up. */
     data class OpenPlugin(val id: String) : UiCommand
     /** Open the sheet a plugin describes under [id]. */
@@ -189,6 +190,7 @@ class AndroidPlatform(private val context: Context) : Platform {
             command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
             // Something chosen on the home that the core could not save.
             command == "unsaved" -> _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_settings_not_saved)))
+            command == "plugins" -> _commands.tryEmit(UiCommand.OpenPlugins)
             command == "access" -> _commands.tryEmit(UiCommand.OpenAccess)
             command == LiteOffer.ACTION.removePrefix("control:") -> takeLiteOffer()
             command.startsWith("plugin:") -> _commands.tryEmit(UiCommand.OpenPlugin(command.removePrefix("plugin:")))

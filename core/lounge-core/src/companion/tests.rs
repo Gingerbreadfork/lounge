@@ -420,7 +420,7 @@ fn a_backup_carries_the_tv_s_own_settings_and_a_restore_hands_them_back() {
     assert_eq!(core.inner.state.lock().graph.layout.pinned_apps, ["tv.a"]);
 
     // A value too long to be a setting never reaches the shell.
-    let long = format!(r#"{{"version":1,"layout":{{"hidden":[],"pinned_apps":[],"row_order":[],"stage_pins":[]}},"plugins":[],"preferences":{{"theme":"Dusk","backdrop":"{}"}}}}"#, "x".repeat(MAX_PREFERENCE_BYTES + 1));
+    let long = format!(r#"{{"version":1,"layout":{{"hidden":[],"pinned_apps":[],"row_order":[],"stage_pins":[]}},"plugins":[],"preferences":{{"theme":"Dusk","backdrop":"{}"}}}}"#, "x".repeat(backups::MAX_PREFERENCE_BYTES + 1));
     actions.import_json(&long).unwrap();
     let last = platform.restored.lock().last().cloned().unwrap();
     assert_eq!(last.keys().collect::<Vec<_>>(), ["theme"]);

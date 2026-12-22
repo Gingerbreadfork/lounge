@@ -205,14 +205,15 @@ which the TV remembers until you forget it, and a fresh code shows as soon as on
   it and shows its log, and says where it can connect and whether it is told what you mark as
   watched or hide.
 - **More** has the TV's settings, such as the theme, the background, the sizes and the switches,
-  in the TV's own words. It backs up your layout, your plugins' settings and the TV's settings to
-  one file, without passwords or sign-ins, and restores it, asking before it replaces anything. It
-  lists the paired phones with when each was last seen, shows the TV's diagnostics, and has the
-  ways to support Lounge and links here. Kids mode turns the mode on and off, chooses its apps,
-  sets a new code and stops a forgotten code's wait, all without the old code, and shows the time
-  left and bedtime, gives more time in one tap and sets both limits. Tell your home takes the
-  address the TV calls, sends a test and says how the last call went. Pop-ups from your home
-  makes, tests and takes away the key Home Assistant uses to show pop-ups.
+  in the TV's own words. It backs up your layout, your plugins' settings and the TV's settings
+  to one file, without passwords or sign-ins, and restores it, asking before it replaces
+  anything. The TV keeps a backup of its own before each update, and those are restored here
+  too. It lists the paired phones with when each was last seen, shows the TV's diagnostics, and
+  has the ways to support Lounge and links here. Kids mode turns the mode on and off, chooses
+  its apps, sets a new code and stops a forgotten code's wait, all without the old code, and
+  shows the time left and bedtime, gives more time in one tap and sets both limits. Tell your
+  home takes the address the TV calls, sends a test and says how the last call went. Pop-ups
+  from your home makes, tests and takes away the key Home Assistant uses to show pop-ups.
 
 ## Plugins
 

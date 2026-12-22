@@ -191,6 +191,11 @@ changed in plain words and puts it right through Power Setup, or says what to do
 opens the screen for it. Don't show this again accepts the TV as it now is. Nothing you never set
 up, or undid yourself, is mentioned, and no backup carries these notes to another TV.
 
+If the TV's storage is damaged, Lounge carries over everything it can still read. Where some of
+your settings could not be saved, a notice at the top of the home restores the last backup in one
+press. Lounge keeps one by itself before each update, the newest three, and the phone companion's
+More page can restore any of them. They hold no passwords or sign-ins.
+
 ## The TV's own settings
 
 Settings has rows for the TV's network screen, showing Wi-Fi or

@@ -38,6 +38,10 @@ impl StoreError {
             _ => false,
         }
     }
+
+    fn is_cannot_open(&self) -> bool {
+        matches!(self, StoreError::Db(rusqlite::Error::SqliteFailure(e, _)) if e.code == rusqlite::ErrorCode::CannotOpen)
+    }
 }
 
 /// An item already serialised for the `items` table.
@@ -122,6 +126,20 @@ CREATE TABLE IF NOT EXISTS usage_hours (
 
 const SCHEMA_VERSION: i64 = 5;
 
+/// Every table, and whether it holds what the person chose rather than what Lounge can gather again.
+const TABLES: [(&str, bool); 10] = [
+    ("meta", true),
+    ("layout", true),
+    ("plugins", true),
+    ("plugin_settings", true),
+    ("plugin_kv", true),
+    ("app_usage", false),
+    ("usage_hours", false),
+    ("items", false),
+    ("artwork", false),
+    ("snapshot", false),
+];
+
 const UPSERT_USAGE: &str = "INSERT INTO app_usage(package, last_used_ms) VALUES (?1, ?2)
      ON CONFLICT(package) DO UPDATE SET last_used_ms = MAX(last_used_ms, excluded.last_used_ms)";
 
@@ -146,11 +164,30 @@ pub struct PluginRow {
     pub last_success_ms: Option<i64>,
 }
 
+/// `path` with `suffix` after its whole name.
+fn with(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+
+/// Where `Store::rebuild` writes the database that takes the place of the one at `path`.
+fn rebuilt(path: &Path) -> PathBuf {
+    path.with_extension("rebuilt")
+}
+
+fn clear_rebuilt(path: &Path) {
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(with(&rebuilt(path), suffix));
+    }
+}
+
 impl Store {
     pub fn open(path: &Path) -> Result<Store> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
+        Store::finish_rebuild(path)?;
         let conn = Connection::open(path)?;
         conn.execute_batch(SCHEMA)?;
         let store = Store {
@@ -161,14 +198,107 @@ impl Store {
         Ok(store)
     }
 
+    /// Puts a new database in place of the damaged one at `path`, with every row that still reads,
+    /// and sets the old one aside. Returns whether something the person chose may have been lost.
+    pub fn rebuild(path: &Path) -> Result<bool> {
+        let fresh = rebuilt(path);
+        clear_rebuilt(path);
+        // The damaged file opened, so one that cannot be made beside it has no room.
+        let new = Store::open(&fresh).map_err(|e| if e.is_cannot_open() { StoreError::Io(std::io::ErrorKind::StorageFull.into()) } else { e });
+        let copied = new.and_then(|new| {
+            let old = Connection::open(path)?;
+            let mut lost = false;
+            for (table, chosen) in TABLES {
+                let whole = new.copy_table(&old, table)?;
+                if !whole {
+                    tracing::warn!("part of the {table} table could not be read");
+                }
+                lost |= chosen && !whole;
+            }
+            // The rows leave the journal, so the file alone can be moved.
+            new.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+            Ok(lost)
+        });
+        let lost = copied.inspect_err(|_| clear_rebuilt(path))?;
+        Store::move_aside(path)?;
+        std::fs::rename(&fresh, path)?;
+        Ok(lost)
+    }
+
+    /// Puts a rebuilt database in place when the power went after the damaged one was moved away.
+    fn finish_rebuild(path: &Path) -> Result<()> {
+        let fresh = rebuilt(path);
+        if fresh != path && !path.exists() && fresh.exists() {
+            // A journal left from the damaged database is not this one's.
+            for suffix in ["-wal", "-shm"] {
+                let _ = std::fs::remove_file(with(path, suffix));
+            }
+            std::fs::rename(&fresh, path)?;
+        }
+        Ok(())
+    }
+
+    /// Reads through `tables` and their indexes, and fails as a damaged database does when a part
+    /// of one cannot be read.
+    pub fn check(&self, tables: &[&str]) -> Result<()> {
+        for table in tables {
+            let found: String = self.conn.query_row(&format!("PRAGMA quick_check({table})"), [], |r| r.get(0))?;
+            if found != "ok" {
+                let corrupt = rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_CORRUPT);
+                return Err(StoreError::Db(rusqlite::Error::SqliteFailure(corrupt, Some(format!("{table}: {found}")))));
+            }
+        }
+        Ok(())
+    }
+
+    /// As `rebuild`, for the open database, which goes on with what was saved.
+    pub fn rebuild_in_place(&mut self) -> Result<bool> {
+        self.conn = Connection::open_in_memory()?;
+        let rebuilt = Store::rebuild(&self.path);
+        self.conn = Store::open(&self.path)?.conn;
+        rebuilt
+    }
+
+    /// Copies the rows of `table` that `old` can still read, and says whether that was all of them.
+    /// Only a failure to write is an error.
+    fn copy_table(&self, old: &Connection, table: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        // From one end up to the damage, then from the other end down to it.
+        let whole = self.copy_rows(old, table, "ASC")? || {
+            self.copy_rows(old, table, "DESC")?;
+            false
+        };
+        tx.commit()?;
+        Ok(whole)
+    }
+
+    fn copy_rows(&self, old: &Connection, table: &str, order: &str) -> Result<bool> {
+        let Ok(mut read) = old.prepare(&format!("SELECT * FROM {table} NOT INDEXED ORDER BY rowid {order}")) else { return Ok(false) };
+        // An older database may lack a column that a new one has.
+        let columns: Vec<String> = read.column_names().map(str::to_string).collect();
+        let places = vec!["?"; columns.len()].join(", ");
+        let mut write = self.conn.prepare(&format!("INSERT OR IGNORE INTO {table}({}) VALUES ({places})", columns.join(", ")))?;
+        let Ok(mut rows) = read.query([]) else { return Ok(false) };
+        loop {
+            let row = match rows.next() {
+                Ok(Some(row)) => row,
+                Ok(None) => return Ok(true),
+                Err(_) => return Ok(false),
+            };
+            let values: rusqlite::Result<Vec<rusqlite::types::Value>> = (0..columns.len()).map(|i| row.get(i)).collect();
+            let Ok(values) = values else { return Ok(false) };
+            write.execute(rusqlite::params_from_iter(values))?;
+        }
+    }
+
     /// Moves the database at `path` and its journal files to `<path>.broken`, replacing an earlier
     /// copy, and returns where it went. The next `open` starts an empty database.
     pub fn set_aside(path: &Path) -> Result<PathBuf> {
-        let with = |p: &Path, suffix: &str| {
-            let mut s = p.as_os_str().to_owned();
-            s.push(suffix);
-            PathBuf::from(s)
-        };
+        clear_rebuilt(path);
+        Store::move_aside(path)
+    }
+
+    fn move_aside(path: &Path) -> Result<PathBuf> {
         let aside = with(path, ".broken");
         // An earlier copy goes first, whatever it is: a rename cannot replace a file with a directory.
         let _ = std::fs::remove_file(&aside);
@@ -672,6 +802,120 @@ impl Store {
 mod tests {
     use super::*;
     use lounge_graph::Item;
+
+    /// A database with some of everything, and the page a table starts on spoilt.
+    fn damaged(dir: &Path, table: &str) -> PathBuf {
+        let path = dir.join("lounge.db");
+        let root: usize = {
+            let mut s = Store::open(&path).unwrap();
+            let mut l = Layout::default();
+            l.pinned_apps.push("com.netflix.ninja".into());
+            s.save_layout(&l).unwrap();
+            s.set_meta("kids_code", "1234").unwrap();
+            s.plugin_setting_set("jellyfin", "server", Some("http://nas:8096")).unwrap();
+            let items: Vec<EncodedItem> = (0..400).map(|i| EncodedItem { id: format!("i{i:03}"), kind: "Movie".into(), json: "x".repeat(300) }).collect();
+            s.replace_items_encoded("a", &items, 1).unwrap();
+            s.save_snapshot(7, &"y".repeat(20_000)).unwrap();
+            s.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(())).unwrap();
+            s.conn.query_row("SELECT rootpage FROM sqlite_master WHERE name = ?1", [table], |r| r.get::<_, i64>(0)).unwrap() as usize - 1
+        };
+        let mut bytes = std::fs::read(&path).unwrap();
+        let size = u16::from_be_bytes([bytes[16], bytes[17]]) as usize;
+        // The items fill many pages, so one that holds some of their rows is spoilt.
+        let page = if table == "items" { bytes.windows(10).position(|w| w == b"i200aMovie").unwrap() / size } else { root };
+        bytes[page * size..(page + 1) * size].fill(0x5a);
+        std::fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_damaged_page_costs_only_what_was_on_it() {
+        for table in ["snapshot", "items", "layout"] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = damaged(dir.path(), table);
+            let spoilt = Store::open(&path).unwrap();
+            assert_eq!(spoilt.check(&["layout"]).is_err(), table == "layout");
+            let fails = match table {
+                "snapshot" => spoilt.load_snapshot().err(),
+                "items" => spoilt.load_items().err(),
+                _ => spoilt.load_layout().err(),
+            };
+            assert!(fails.unwrap().is_corrupt(), "{table}");
+            drop(spoilt);
+            assert_eq!(Store::rebuild(&path).unwrap(), table == "layout", "{table}");
+            let s = Store::open(&path).unwrap();
+            assert_eq!(s.meta("kids_code").unwrap().as_deref(), Some("1234"), "{table}");
+            assert_eq!(s.plugin_setting("jellyfin", "server").unwrap().as_deref(), Some("http://nas:8096"));
+            assert_eq!(s.load_layout().unwrap().pinned_apps.is_empty(), table == "layout");
+            assert_eq!(s.load_snapshot().unwrap().is_some(), table != "snapshot");
+            let items: i64 = s.conn.query_row("SELECT COUNT(*) FROM items", [], |r| r.get(0)).unwrap();
+            // The rows on both sides of the damage are kept.
+            assert!(if table == "items" { (350..400).contains(&items) } else { items == 400 }, "{table}: {items}");
+            assert!(s.conn.query_row("SELECT 1 FROM items WHERE id = 'i399'", [], |_| Ok(())).is_ok());
+            assert!(dir.path().join("lounge.db.broken").exists() && !dir.path().join("lounge.rebuilt").exists());
+        }
+    }
+
+    #[test]
+    fn a_store_in_use_is_rebuilt_and_goes_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = Store::open(&damaged(dir.path(), "items")).unwrap();
+        assert!(!s.rebuild_in_place().unwrap());
+        s.set_meta("after", "1").unwrap();
+        drop(s);
+        let s = Store::open(&dir.path().join("lounge.db")).unwrap();
+        assert_eq!((s.meta("after").unwrap().as_deref(), s.meta("kids_code").unwrap().as_deref()), (Some("1"), Some("1234")));
+    }
+
+    #[test]
+    fn a_check_finds_damage_in_a_table_or_its_index() {
+        for name in ["plugin_settings", "sqlite_autoindex_plugin_settings_1"] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = damaged(dir.path(), name);
+            let s = Store::open(&path).unwrap();
+            assert!(s.check(&["meta", "layout"]).is_ok());
+            assert!(s.check(&["meta", "plugin_settings"]).unwrap_err().is_corrupt(), "{name}");
+            drop(s);
+            // The rows are whole when only the index is damaged.
+            assert_eq!(Store::rebuild(&path).unwrap(), name == "plugin_settings");
+            let s = Store::open(&path).unwrap();
+            s.check(&["plugin_settings"]).unwrap();
+            assert_eq!(s.plugin_setting("jellyfin", "server").unwrap().is_some(), name != "plugin_settings");
+        }
+    }
+
+    #[test]
+    fn a_rebuilt_database_is_found_after_the_power_went() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = damaged(dir.path(), "items");
+        Store::rebuild(&path).unwrap();
+        std::fs::rename(&path, rebuilt(&path)).unwrap();
+        std::fs::write(with(&path, "-wal"), "old").unwrap();
+        assert_eq!(Store::open(&path).unwrap().meta("kids_code").unwrap().as_deref(), Some("1234"));
+        // Setting the database aside asks for an empty one, so a copy half made is not found.
+        std::fs::write(rebuilt(&path), "half").unwrap();
+        Store::set_aside(&path).unwrap();
+        assert_eq!(Store::open(&path).unwrap().meta("kids_code").unwrap(), None);
+    }
+
+    #[test]
+    fn a_copy_that_cannot_be_made_leaves_the_damaged_file_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = damaged(dir.path(), "items");
+        // A folder in the way stands in for a TV with no room for one more file.
+        std::fs::create_dir(rebuilt(&path)).unwrap();
+        assert!(Store::rebuild(&path).unwrap_err().is_disk_full());
+        assert!(path.exists() && !dir.path().join("lounge.db.broken").exists());
+    }
+
+    #[test]
+    fn a_file_that_is_no_database_leaves_nothing_to_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("lounge.db");
+        std::fs::write(&path, vec![0x5a; 8192]).unwrap();
+        assert!(Store::rebuild(&path).unwrap());
+        assert!(Store::open(&path).unwrap().plugins().unwrap().is_empty());
+    }
 
     #[test]
     fn layout_roundtrip() {

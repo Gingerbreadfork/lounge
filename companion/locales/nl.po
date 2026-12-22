@@ -1218,6 +1218,7 @@ msgid "Restore {file}"
 msgstr "{file} terugzetten"
 
 #. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
 #: src/pages/More.svelte
 msgid "Yes, replace the TV's layout and settings"
 msgstr "Ja, indeling en instellingen van de tv vervangen"
@@ -1229,6 +1230,15 @@ msgstr "Terugzetten uit bestand"
 #: src/pages/More.svelte
 msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
 msgstr "Terugzetten vervangt de rijen en de vastgemaakte en verborgen items van de tv door die uit het bestand, en ook het thema, de achtergrond en de geluiden als het bestand die bevat."
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "De tv bewaart ook zelf een back-up voor elke update."
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "Terugzetten"
 
 #: src/pages/More.svelte
 msgid "Paired phones"

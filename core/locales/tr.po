@@ -240,7 +240,7 @@ msgid "Forgotten, but the TV couldn't save that, so a restart could bring it bac
 msgstr "Unutuldu, ancak TV bunu kaydedemedi; yeniden başlatınca geri gelebilir. Tekrar deneyin."
 
 #. "Download backup" is a button in the phone app.
-#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
 msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
 msgstr "Bu dosya bir Lounge yedeği değil. “Yedeği indir” ile kaydedilmiş bir dosya seçin."
 
@@ -263,7 +263,7 @@ msgstr "Oturum açılmadı"
 msgid "Lounge on the TV is restarting. Try again in a moment."
 msgstr "TV'deki Lounge yeniden başlıyor. Biraz sonra tekrar deneyin."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "TV bunu kaydedemedi. Boş alan olduğunu kontrol edin, sonra tekrar deneyin."
 
@@ -359,13 +359,36 @@ msgstr "TV'de bu oturum açmayı bekleyen bir şey yok. TV'deki eklenti sayfası
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "TV oturum açma bilgisini saklayamadı. TV'de biraz yer açın, sonra yeniden başlatın."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
 msgstr "Bu yedek daha yeni bir Lounge sürümünden. TV'deki Lounge'u güncelleyin, sonra geri yükleyin."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
 msgstr "Düzen geri yüklendi, ancak TV görünüm ve ses ayarlarını kaydedemedi. Boş alan olduğunu kontrol edin, sonra yeniden geri yükleyin."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "TV'de o yedek artık yok. Başka birini seçin."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Bazı ayarlar kayboldu"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Son yedeği geri yüklemek için basın"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Eklentilerinizi kontrol etmek için basın"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Geri yüklendi. Eklentiler yeniden oturum açmanızı isteyebilir."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."

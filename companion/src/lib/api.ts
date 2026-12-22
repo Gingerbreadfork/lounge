@@ -313,6 +313,9 @@ export const api = {
     call<Kids>('PUT', '/api/kids', change),
   backupUrl: () => '/api/backup',
   restore: (json: string) => call<void>('POST', '/api/restore', undefined, json, UPLOAD_WAIT_MS),
+  /** When the TV made each backup it keeps by itself, newest first. */
+  keptBackups: () => call<number[]>('GET', '/api/backups'),
+  restoreKept: (at: number) => call<void>('POST', `/api/backups/${at}/restore`, undefined, undefined, UPLOAD_WAIT_MS),
 };
 
 /** An enum name as the TV sends it ("AppBanner", "Live", "Playing") in the page's own form: "APP_BANNER". */

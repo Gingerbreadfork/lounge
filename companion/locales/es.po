@@ -1218,6 +1218,7 @@ msgid "Restore {file}"
 msgstr "Restaurar {file}"
 
 #. the button that restores a backup, and the question it asks first; {file} is the name of the file chosen
+#. a button that puts back the backup made at the time beside it
 #: src/pages/More.svelte
 msgid "Yes, replace the TV's layout and settings"
 msgstr "Sí, reemplazar la organización y los ajustes de la TV"
@@ -1229,6 +1230,15 @@ msgstr "Restaurar desde un archivo"
 #: src/pages/More.svelte
 msgid "Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them."
 msgstr "Restaurar reemplaza las filas, lo fijado y lo oculto de la TV por lo que hay en el archivo, y también su tema, fondo y sonidos si el archivo los incluye."
+
+#: src/pages/More.svelte
+msgid "The TV also keeps a backup of its own before each update."
+msgstr "La TV también guarda su propia copia de seguridad antes de cada actualización."
+
+#. a button that puts back the backup made at the time beside it
+#: src/pages/More.svelte
+msgid "Restore"
+msgstr "Restaurar"
 
 #: src/pages/More.svelte
 msgid "Paired phones"

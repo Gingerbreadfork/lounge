@@ -433,6 +433,9 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
     if let Some(row) = lost_notice(state) {
         rows.insert(0, row);
     }
+    if let (Some(id), Some((title, subtitle, action))) = (crate::backups::shown_notice(state), crate::backups::notice_words(state)) {
+        rows.insert(0, notice_row(&id, "Lounge", &title, &subtitle, action));
+    }
     HomeSnapshot {
         revision: state.revision,
         generated_at_ms: now,
@@ -726,9 +729,9 @@ pub(crate) fn lost_notice_id(state: &State) -> Option<String> {
     state.lost.as_ref().map(|(what, round)| format!("notice:lost:{what}:{round}"))
 }
 
-/// Whether `id` is a notice about this TV alone: what Lounge lost on it, or the offer of Lite mode.
+/// Whether `id` is a notice about this TV alone: what Lounge lost on it, settings among it, or the offer of Lite mode.
 pub(crate) fn is_tv_notice(id: &str) -> bool {
-    id.starts_with("notice:lost:") || id == NOTICE_LITE
+    id.starts_with("notice:lost:") || id.starts_with(crate::backups::NOTICE) || id == NOTICE_LITE
 }
 
 /// The notices dismissed once `incoming` comes from a phone or a backup. This TV's own notices
@@ -736,7 +739,8 @@ pub(crate) fn is_tv_notice(id: &str) -> bool {
 /// other such id is from another TV or another install and would hide a notice unseen.
 pub(crate) fn merged_dismissals(state: &State, incoming: impl IntoIterator<Item = String>) -> HashSet<String> {
     let lost = lost_notice_id(state);
-    let shown = |id: &String| Some(id) == lost.as_ref() || (state.lite_offer && id == NOTICE_LITE);
+    let damage = crate::backups::shown_notice(state);
+    let shown = |id: &String| Some(id) == lost.as_ref() || Some(id) == damage.as_ref() || (state.lite_offer && id == NOTICE_LITE);
     let mut merged: HashSet<String> = incoming.into_iter().filter(|id| !is_tv_notice(id) || shown(id)).collect();
     merged.extend(state.graph.layout.dismissed_notices.iter().filter(|id| is_tv_notice(id)).cloned());
     merged
@@ -1526,6 +1530,8 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
         "url" if target.starts_with("http://") || target.starts_with("https://") => {
             inner.platform.view_uri(target.to_string()).map_err(platform_err).map(done)
         }
+        // The notice of settings lost with a damaged database.
+        "damage" => crate::backups::answer(inner, target).map(|say| Did { say, shows: None }).map_err(|detail| CoreError::Platform { detail }),
         "permission" => inner.platform.request_permission(target.to_string()).map_err(platform_err).map(done),
         "media" => {
             let (package, command) = target.rsplit_once(':').ok_or_else(unknown)?;

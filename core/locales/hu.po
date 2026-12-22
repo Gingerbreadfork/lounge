@@ -240,7 +240,7 @@ msgid "Forgotten, but the TV couldn't save that, so a restart could bring it bac
 msgstr "Elfelejtve, de a tévé nem tudta menteni, így egy újraindítás után visszatérhet. Próbáld újra."
 
 #. "Download backup" is a button in the phone app.
-#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
 msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
 msgstr "Ez a fájl nem a Lounge biztonsági mentése. Olyan fájlt válassz, amelyet a Biztonsági mentés letöltése gomb mentett."
 
@@ -263,7 +263,7 @@ msgstr "Nem sikerült bejelentkezni"
 msgid "Lounge on the TV is restarting. Try again in a moment."
 msgstr "A tévén futó Lounge újraindul. Próbáld újra egy pillanat múlva."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "A tévé nem tudta ezt menteni. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra."
 
@@ -359,13 +359,36 @@ msgstr "A tévén semmi sem várja ezt a bejelentkezést. Indítsd újra a bőv�
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "A tévé nem tudta megőrizni a bejelentkezést. Szabadíts fel helyet a tévén, majd kezdd újra."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
 msgstr "Ez a biztonsági mentés a Lounge egy újabb verziójából származik. Frissítsd a Lounge-ot a tévén, majd állítsd vissza."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
 msgstr "Az elrendezés visszaállt, de a tévé nem tudta menteni a megjelenési és hangbeállításokat. Ellenőrizd, hogy van-e rajta szabad hely, majd állítsd vissza újra."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Ez a biztonsági mentés már nincs meg a tévén. Válassz másikat."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Elveszett beállítások"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Nyomd meg az utolsó mentés visszaállításához"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Nyomd meg a bővítmények ellenőrzéséhez"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Visszaállítva. A bővítmények újra bejelentkezést kérhetnek."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."

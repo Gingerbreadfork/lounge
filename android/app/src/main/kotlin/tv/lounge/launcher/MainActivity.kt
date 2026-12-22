@@ -493,11 +493,13 @@ class MainActivity : ComponentActivity() {
             .isSuccess
     }
 
-    /** The first-party plugins ship in the APK; (re)install them once per APK build. */
+    /** The first-party plugins ship in the APK; (re)install them once per APK build, and after settings were lost. */
     private fun installBundledPlugins() {
         lifecycleScope.launch(Dispatchers.IO) {
             val stamp = runCatching { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(0L)
-            if (prefs.bundledPluginsStamp.first() == stamp) return@launch
+            if (prefs.bundledPluginsStamp.first() == stamp && core.plugins().isNotEmpty() && !core.settingsLost()) return@launch
+            // Before the update changes anything.
+            core.keepBackup()
             val began = android.os.SystemClock.uptimeMillis()
             val names = runCatching { assets.list("plugins")?.toList().orEmpty() }.getOrDefault(emptyList())
             val dir = java.io.File(cacheDir, "bundled-plugins").apply { mkdirs() }
@@ -512,6 +514,7 @@ class MainActivity : ComponentActivity() {
                     .onFailure { ok = false; android.util.Log.w("Lounge", "install $name: ${it.message}") }
             }
             android.util.Log.i("Lounge", "bundled plugins: ${names.size} handed to the core in ${android.os.SystemClock.uptimeMillis() - began} ms")
+            core.bundledPluginsReady()
             if (ok) prefs.setBundledPluginsStamp(stamp)
         }
     }

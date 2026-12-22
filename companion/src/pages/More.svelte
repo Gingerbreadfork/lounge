@@ -2,7 +2,7 @@
   import { api, type Device, type Diagnostics } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
   import { aboutLinks, coins, copyText, paypal, spaced, type Coin } from '../lib/giving';
-  import { t, tr } from '../lib/lang.svelte';
+  import { language, t, tr } from '../lib/lang.svelte';
   import Icon from '../lib/Icon.svelte';
   import { act, app, done, go, quiet, toast, unpair } from '../lib/state.svelte';
   import { ago, decimal, span } from '../lib/words';
@@ -13,6 +13,8 @@
   let chosen = $state<File | null>(null);
   let restoring = $state(false);
   let picker = $state<HTMLInputElement>();
+  /** When the TV made each backup it keeps by itself, newest first. */
+  let kept = $state<number[]>([]);
   /** Whether the TV holds a key for pop-ups, once it has said. */
   let keySet = $state<boolean | null>(null);
   /** A key just made, held only until the page is left. */
@@ -22,6 +24,7 @@
 
   $effect(() => {
     load();
+    loadKept();
     const timer = setInterval(load, 5000);
     return () => clearInterval(timer);
   });
@@ -31,6 +34,9 @@
     const asked = keyChanges;
     const said = (await quiet(() => api.alerts()))?.keySet;
     if (said !== undefined && asked === keyChanges) keySet = said;
+  }
+  async function loadKept() {
+    kept = (await quiet(() => api.keptBackups())) ?? kept;
   }
   async function makeKey() {
     const made = await act('', () => api.newAlertKey());
@@ -90,6 +96,16 @@
     restoring = true;
     if (await done(t('Layout and settings restored on the TV'), async () => api.restore(await file.text()))) chosen = null;
     restoring = false;
+  }
+  async function restoreKept(at: number) {
+    restoring = true;
+    await done(t('Layout and settings restored on the TV'), () => api.restoreKept(at));
+    // The TV keeps how it was set up until now as well.
+    await loadKept();
+    restoring = false;
+  }
+  function when(ms: number): string {
+    return new Date(ms).toLocaleString(language(), { dateStyle: 'medium', timeStyle: 'short' });
   }
   async function forget(d: Device) {
     // Translators: said once the TV has forgotten a paired phone; {name} is that phone's name
@@ -199,6 +215,18 @@
       <input type="file" accept="application/json,.json" onchange={choose} hidden bind:this={picker} />
     </div>
     {#if chosen}<p class="caption" role="status">{t("Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them.")}</p>{/if}
+    {#if kept.length > 0}
+      <p class="caption">{t('The TV also keeps a backup of its own before each update.')}</p>
+      <div class="list">
+        {#each kept as at (at)}
+          <div class="list-row">
+            <div class="grow"><div class="title">{when(at)}</div></div>
+            <!-- Translators: a button that puts back the backup made at the time beside it -->
+            <Confirm quiet label={t('Restore')} confirm={t("Yes, replace the TV's layout and settings")} disabled={restoring} onconfirm={() => restoreKept(at)} />
+          </div>
+        {/each}
+      </div>
+    {/if}
   </section>
 
   <section class="section">

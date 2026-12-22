@@ -1,13 +1,10 @@
 //! The companion server's view of the core: snapshots, actions, layout, plugins, backup. Every
 //! failure it hands the phone is a sentence with the cause and the fix.
 
-use crate::{engine, now_ms, plugins, worker, CompanionStatus, CoreError, Inner, PairingInfo};
+use crate::{backups, engine, now_ms, plugins, worker, CompanionStatus, CoreError, Inner, PairingInfo};
 use lounge_companion::{reads_as_sentence, sentence_or, AppRef, CompanionActions, DeviceInfo, GroupRef, LayoutDoc, LayoutPatch, LiveRef, NamedRef, Pressed, RowRef, SheetRef, SourceRef};
-use lounge_graph::Layout;
 use lounge_plugins::http::{Fetcher, Reach};
 use lounge_words::{mark, t, tr};
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Weak};
@@ -94,8 +91,6 @@ fn bring_forward(inner: &Inner) -> bool {
     }
     in_front
 }
-// Translators: "Download backup" is a button in the phone app.
-const NOT_A_BACKUP: &str = mark!("That file isn't a Lounge backup. Choose a file that Download backup saved.");
 
 /// What the phone reads when a tile, link or control fails on the TV.
 fn failed_to(inner: &Inner, action: &str, e: CoreError) -> String {
@@ -239,29 +234,6 @@ fn layout_doc(inner: &Inner) -> LayoutDoc {
         groups: l.groups.iter().map(|g| GroupRef { id: g.id.clone(), name: g.name.clone(), apps: g.apps.clone() }).collect(),
         renamed_apps: l.app_names.keys().filter_map(|p| graph.own_app_name(p).map(|own| (p.clone(), own.to_string()))).collect(),
     }
-}
-
-#[derive(Serialize, Deserialize)]
-struct Backup {
-    version: u32,
-    layout: Layout,
-    plugins: Vec<BackupPlugin>,
-    /// The shell's own settings by name: the theme, the background and the like. A backup made
-    /// before they were kept has none, and restoring it leaves them alone.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    preferences: BTreeMap<String, String>,
-}
-
-/// The most settings a backup may hand the shell, and the longest a name and a value may be.
-/// A value can be a list of app names, so it has room for the longest the shell keeps.
-const MAX_PREFERENCES: usize = 64;
-const MAX_PREFERENCE_BYTES: usize = 64 * 1024;
-
-#[derive(Serialize, Deserialize)]
-struct BackupPlugin {
-    id: String,
-    enabled: bool,
-    settings: Vec<(String, String)>,
 }
 
 impl CompanionActions for CoreActions {
@@ -682,99 +654,19 @@ impl CompanionActions for CoreActions {
     }
 
     fn export_json(&self) -> String {
-        let Ok(inner) = self.inner() else { return "{}".into() };
-        // Asked for before the state is locked: the shell answers in its own time.
-        let preferences = inner.platform.preferences().unwrap_or_else(|e| {
-            tracing::warn!("companion: the TV's own settings are left out of the backup ({e})");
-            Default::default()
-        });
-        let state = inner.state.lock();
-        let plugins = state
-            .plugins
-            .iter()
-            .map(|p| BackupPlugin {
-                id: p.id.clone(),
-                enabled: p.enabled,
-                settings: state
-                    .store
-                    .plugin_settings(&p.id)
-                    .unwrap_or_default()
-                    .into_iter()
-                    .filter(|(k, _)| !p.manifest.settings.iter().any(|s| &s.key == k && s.kind.is_secret()))
-                    .collect(),
-            })
-            .collect();
-        // This TV's own notices are no other TV's business, and a dismissal carried back would hide a new one.
-        let mut layout = state.graph.layout.clone();
-        layout.dismissed_notices.retain(|id| !engine::is_tv_notice(id));
-        let backup = Backup { version: 1, layout, plugins, preferences: preferences.into_iter().collect() };
-        serde_json::to_string_pretty(&backup).unwrap_or_else(|_| "{}".into())
+        self.inner().map(|inner| backups::export(&inner)).unwrap_or_else(|_| "{}".into())
     }
 
     fn import_json(&self, json: &str) -> Result<(), String> {
-        let backup: Backup = serde_json::from_str(json).map_err(|e| {
-            tracing::warn!("companion: not a backup ({e})");
-            tr(NOT_A_BACKUP)
-        })?;
-        if backup.version != 1 {
-            return Err(t!("That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."));
-        }
-        let inner = self.inner()?;
-        let mut layout = backup.layout.clone();
-        layout.normalise();
-        let changed = {
-            let mut state = inner.state.lock();
-            let hidden_before = plugins::hidden_rows_of_all(&state);
-            let from_backup = std::mem::take(&mut layout.dismissed_notices);
-            layout.dismissed_notices = engine::merged_dismissals(&state, from_backup.into_iter().filter(|id| !engine::is_tv_notice(id)));
-            // The TV's own setting says this, and tells the core again if the restore changes it.
-            layout.tv_controls_off = state.graph.layout.tv_controls_off;
-            state.store.save_layout(&layout).map_err(|e| {
-                tracing::warn!("companion: restored layout not saved ({e})");
-                tr(NOT_SAVED)
-            })?;
-            state.graph.layout = layout;
-            state.graph.name_apps();
-            // Only settings an installed plugin declares, and never a secret, which no backup
-            // carries; each goes through the rule that keeps passwords with their server.
-            for p in &backup.plugins {
-                let Some(manifest) = state.plugins.iter().find(|e| e.id == p.id).map(|e| e.manifest.clone()) else { continue };
-                for (k, v) in &p.settings {
-                    if manifest.settings.iter().any(|s| &s.key == k && !s.kind.is_secret()) {
-                        plugins::store_setting(&state.store, &manifest, &p.id, k, Some(v));
-                    }
-                }
-            }
-            plugins::hidden_rows_changed(&state, &hidden_before)
-        };
-        for plugin in changed {
-            inner.plugins.rows_hidden_or_shown(&plugin);
-        }
-        for p in &backup.plugins {
-            // One whose update asks to reach more stays off until the person allows that.
-            let may = {
-                let state = inner.state.lock();
-                state.plugins.iter().any(|e| e.id == p.id) && !(p.enabled && !plugins::held_back(&state.store, &p.id).is_empty())
-            };
-            if may {
-                inner.plugin_set_enabled(&p.id, p.enabled);
-            }
-        }
-        inner.enqueue_job(worker::Job::Rebuild);
-        // The shell knows its own settings and takes only the names and values it recognises.
-        let preferences: std::collections::HashMap<String, String> = backup
-            .preferences
-            .into_iter()
-            .filter(|(name, value)| name.len() <= MAX_PREFERENCE_BYTES && value.len() <= MAX_PREFERENCE_BYTES)
-            .take(MAX_PREFERENCES)
-            .collect();
-        if !preferences.is_empty() {
-            inner.platform.restore_preferences(preferences).map_err(|e| {
-                tracing::warn!("companion: restored settings not saved ({e})");
-                t!("The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again.")
-            })?;
-        }
-        Ok(())
+        backups::import(&*self.inner()?, json)
+    }
+
+    fn kept_backups(&self) -> Vec<i64> {
+        self.inner().map(|inner| backups::kept(&inner)).unwrap_or_default()
+    }
+
+    fn restore_kept_backup(&self, at_ms: i64) -> Result<(), String> {
+        backups::restore_kept(&*self.inner()?, at_ms)
     }
 
     fn is_plugin_icon(&self, file: &Path) -> bool {

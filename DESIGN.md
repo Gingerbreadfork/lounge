@@ -342,7 +342,7 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
 - **Notice tile** (compact, size L): a `houselight` info glyph, a `title` line that names the
   thing to turn on ("Turn on TV listings") and a `caption` line that says why ("See what you
   were watching"). It sits where the row it stands in for would be, one per row, and its only
-  menu item is "Don't show this again". Three notices about Lounge itself are the exceptions to
+  menu item is "Don't show this again". Four notices about Lounge itself are the exceptions to
   the placement and sit in a row of their own at the top. "Lounge 0.1.2 is ready" shows only when
   the install needs the person (a confirmation, or permission to install). Before OK hands over to
   Android's list of apps allowed to install, a toast says what to do there. Above it, "Not the
@@ -352,7 +352,11 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   the person turned off in Android's settings while Lounge could see it go. OK opens Settings,
   Access, where the row for it says what changed and OK is the one press that puts it right.
   Dismissed, the TV as it is becomes the person's choice and nothing more is said of it until
-  everything holds again and something is lost anew. Below "Lounge 0.1.2 is ready", "Lounge feels
+  everything holds again and something is lost anew. Over them all, "Some settings were lost" shows
+  after the TV's storage was damaged and part of what the person set up could not be read back. OK
+  restores the newest backup Lounge kept, and says plugins may ask for a sign-in again; with none
+  kept it opens Plugins. It waits until the plugins that come with Lounge are in place, and until
+  it is answered no new backup is kept. Below "Lounge 0.1.2 is ready", "Lounge feels
   slow?" over "Press to try Lite mode" offers Lite mode once to a TV that struggles to draw the
   home. While Lounge is in front it reads the platform's timing of each frame drawn in the second
   after a key press, leaving out the first ten seconds after it starts, the first three after each

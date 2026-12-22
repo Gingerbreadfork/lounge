@@ -240,7 +240,7 @@ msgid "Forgotten, but the TV couldn't save that, so a restart could bring it bac
 msgstr "Zapomniano telefon, ale telewizor nie mógł tego zapisać, więc po ponownym uruchomieniu może wrócić. Spróbuj ponownie."
 
 #. "Download backup" is a button in the phone app.
-#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
 msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
 msgstr "Ten plik nie jest kopią zapasową Lounge. Wybierz plik zapisany przyciskiem „Pobierz kopię zapasową”."
 
@@ -263,7 +263,7 @@ msgstr "Nie zalogowano"
 msgid "Lounge on the TV is restarting. Try again in a moment."
 msgstr "Lounge na telewizorze uruchamia się ponownie. Spróbuj ponownie za chwilę."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Telewizor nie mógł tego zapisać. Sprawdź, czy ma wolne miejsce, i spróbuj ponownie."
 
@@ -359,13 +359,36 @@ msgstr "Nic na telewizorze nie czeka na to logowanie. Rozpocznij je ponownie na 
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Telewizor nie mógł zachować logowania. Zwolnij miejsce na telewizorze i rozpocznij je ponownie."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
 msgstr "Ta kopia zapasowa pochodzi z nowszej wersji Lounge. Zaktualizuj Lounge na telewizorze i przywróć ją."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
 msgstr "Układ został przywrócony, ale telewizor nie mógł zapisać ustawień wyglądu i dźwięku. Sprawdź, czy ma wolne miejsce, i przywróć ponownie."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Telewizor nie ma już tej kopii zapasowej. Wybierz inną."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Utracono część ustawień"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Naciśnij, aby przywrócić ostatnią kopię"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Naciśnij, aby sprawdzić wtyczki"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Przywrócono. Wtyczki mogą poprosić o ponowne zalogowanie."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."

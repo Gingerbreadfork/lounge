@@ -240,7 +240,7 @@ msgid "Forgotten, but the TV couldn't save that, so a restart could bring it bac
 msgstr "Telefonul a fost uitat, dar televizorul nu a putut salva modificarea, așa că o repornire l-ar putea readuce. Încercați din nou."
 
 #. "Download backup" is a button in the phone app.
-#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
 msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
 msgstr "Fișierul nu este o copie de rezervă Lounge. Alegeți un fișier salvat cu Descărcați copia de rezervă."
 
@@ -263,7 +263,7 @@ msgstr "Neconectat"
 msgid "Lounge on the TV is restarting. Try again in a moment."
 msgstr "Lounge de pe televizor repornește. Încercați din nou peste câteva momente."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Televizorul nu a putut salva asta. Verificați dacă are spațiu liber, apoi încercați din nou."
 
@@ -359,13 +359,36 @@ msgstr "Nimic de pe televizor nu așteaptă această conectare. Porniți-o din n
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Televizorul nu a putut păstra conectarea. Eliberați spațiu pe televizor, apoi porniți-o din nou."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
 msgstr "Copia de rezervă provine dintr-o versiune Lounge mai nouă. Actualizați Lounge pe televizor, apoi restabiliți-o."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
 msgstr "Aranjarea a fost restabilită, dar televizorul nu a putut salva setările de aspect și sunet. Verificați dacă are spațiu liber, apoi restabiliți din nou."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Televizorul nu mai are acea copie de rezervă. Alegeți alta."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "S-au pierdut setări"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Apăsați ca să restabiliți ultima copie"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Apăsați ca să verificați pluginurile"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Restabilit. Pluginurile vă pot cere să vă conectați din nou."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."

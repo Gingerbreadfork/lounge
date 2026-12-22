@@ -342,6 +342,10 @@ pub trait CompanionActions: Send + Sync {
     fn diagnostics_json(&self) -> String;
     fn export_json(&self) -> String;
     fn import_json(&self, json: &str) -> Result<(), String>;
+    /// When each backup the TV keeps by itself was made, newest first.
+    fn kept_backups(&self) -> Vec<i64>;
+    /// Restores the backup the TV made at `at_ms`.
+    fn restore_kept_backup(&self, at_ms: i64) -> Result<(), String>;
     /// Directories artwork may be served from. Outside them only a plugin's icon is readable.
     fn art_roots(&self) -> Vec<PathBuf>;
     /// Whether `file`, a path with its links resolved, is an installed plugin's own icon, which

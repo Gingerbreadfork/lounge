@@ -240,7 +240,7 @@ msgid "Forgotten, but the TV couldn't save that, so a restart could bring it bac
 msgstr "Zapomenuto, ale televize to nemohla uložit, takže se to po restartu může vrátit. Zkuste to znovu."
 
 #. "Download backup" is a button in the phone app.
-#: lounge-companion/src/server.rs lounge-core/src/companion.rs
+#: lounge-companion/src/server.rs lounge-core/src/backups.rs
 msgid "That file isn't a Lounge backup. Choose a file that Download backup saved."
 msgstr "Tento soubor není záloha aplikace Lounge. Vyberte soubor, který uložila funkce „Stáhnout zálohu“."
 
@@ -263,7 +263,7 @@ msgstr "Nepřihlášeno"
 msgid "Lounge on the TV is restarting. Try again in a moment."
 msgstr "Aplikace Lounge v televizi se restartuje. Za chvíli to zkuste znovu."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Televize to nemohla uložit. Zkontrolujte, že má volné místo, a zkuste to znovu."
 
@@ -359,13 +359,36 @@ msgstr "Na toto přihlášení na televizi nic nečeká. Začněte znovu na str�
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Televize nemohla přihlášení uložit. Uvolněte na televizi místo a začněte znovu."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
 msgstr "Tato záloha pochází z novější verze aplikace Lounge. Aktualizujte Lounge na televizi a pak ji obnovte."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/backups.rs
 msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
 msgstr "Rozvržení je obnovené, ale televize nemohla uložit nastavení vzhledu a zvuku. Zkontrolujte, že má volné místo, a obnovte zálohu znovu."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Televize už tuto zálohu nemá. Vyberte jinou."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Některá nastavení se ztratila"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Stisknutím obnovíte poslední zálohu"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Stisknutím zkontrolujete pluginy"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Obnoveno. Pluginy vás mohou požádat o nové přihlášení."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."

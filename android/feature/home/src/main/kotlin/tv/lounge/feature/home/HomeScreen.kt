@@ -537,6 +537,7 @@ fun HomeScreen(
                 UiCommand.OpenTvControls -> openOverlay(Overlay.TvControls)
                 // From the phone: only while Lounge is in front with nothing open, or the screen would wait behind another app.
                 UiCommand.OpenAllApps -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.AllApps) }
+                UiCommand.OpenPlugins -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.Plugins) }
                 UiCommand.OpenAccess -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.SettingsPage(SettingsSection.Access)) }
                 is UiCommand.OpenPlugin -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.PluginDetail(cmd.id)) }
                 // A plugin's own screens open over the home, or over the sheet a press was made in.

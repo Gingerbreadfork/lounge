@@ -420,8 +420,21 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
 fn load_graph(inner: &Inner) -> Result<(), lounge_store::StoreError> {
     let started = std::time::Instant::now();
     let mut state = inner.state.lock();
-    let items = state.store.load_items()?;
-    let usage = state.store.load_usage()?;
+    let read = |store: &lounge_store::Store| {
+        // These hold what the person chose, and are otherwise read only as they are needed.
+        store.check(&["layout", "plugins", "plugin_kv"])?;
+        Ok((store.load_items()?, store.load_usage()?))
+    };
+    let (items, usage) = match read(&state.store) {
+        Err(e) if lounge_store::StoreError::is_corrupt(&e) => {
+            tracing::error!("database damaged ({e}); rebuilding it from what still reads");
+            if state.store.rebuild_in_place()? {
+                state.damage = crate::backups::damage(&state.store, &inner.config.data_dir, true);
+            }
+            read(&state.store)?
+        }
+        other => other?,
+    };
     let count = items.len();
     for it in items {
         state.graph.upsert(it);
@@ -1737,6 +1750,8 @@ fn apply_command(inner: &Inner, cmd: LayoutCommand) -> Result<(), lounge_store::
         LayoutCommand::DismissNotice { id } => {
             if id == crate::engine::NOTICE_LITE {
                 crate::engine::answer_lite_offer(&mut state);
+            } else if id.starts_with(crate::backups::NOTICE) {
+                crate::backups::put_right(&mut state);
             }
             state.graph.layout.dismissed_notices.insert(id);
         }
