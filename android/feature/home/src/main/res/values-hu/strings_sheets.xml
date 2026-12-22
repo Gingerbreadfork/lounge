@@ -77,15 +77,19 @@
     <string name="sheets_access_notifications_what">Ami épp megy, és amit az alkalmazások közölni szeretnének</string>
     <string name="sheets_access_usage">Használati hozzáférés</string>
     <string name="sheets_access_usage_what">Az Alkalmazásaid sor követi, mit nyitsz meg</string>
+    <string name="sheets_access_home_network">Otthoni hálózat</string>
+    <string name="sheets_access_home_network_what">A Lounge a telefonon funkcióhoz és az otthoni eszközöket elérő bővítményekhez kell</string>
     <string name="sheets_access_wont_ask">Az Android nem kérdez rá újra. Az OK megnyitja a Lounge oldalát az Android beállításaiban.</string>
     <string name="sheets_access_no_screen">Ezen a tévén ehhez nincs képernyő. Az OK megnyitja a Haladó beállítást, amely engedélyezni tudja.</string>
     <string name="sheets_access_hint_find">Keresd meg a Lounge-ot a listában, kapcsold be, majd nyomd meg a Vissza gombot.</string>
     <string name="sheets_access_tv_listings_allow">Nyisd meg az Engedélyek részt, engedélyezd a TV-műsoradatokat, majd nyomd meg a Vissza gombot.</string>
     <string name="sheets_access_notifications_allow">Nyisd meg az Engedélyek részt, engedélyezd az Értesítési hozzáférést, majd nyomd meg a Vissza gombot.</string>
     <string name="sheets_access_usage_allow">Nyisd meg az Engedélyek részt, engedélyezd a Használati hozzáférést, majd nyomd meg a Vissza gombot.</string>
+    <string name="sheets_access_home_network_allow">Nyisd meg az Engedélyek részt, engedélyezd a Közeli eszközöket, majd nyomd meg a Vissza gombot.</string>
     <string name="sheets_access_tv_listings_no_screen">Ezen a tévén nincs képernyő a TV-műsoradatok engedélyezéséhez. A Haladó beállítás engedélyezni tudja.</string>
     <string name="sheets_access_notifications_no_screen">Ezen a tévén nincs képernyő az Értesítési hozzáférés engedélyezéséhez. A Haladó beállítás engedélyezni tudja.</string>
     <string name="sheets_access_usage_no_screen">Ezen a tévén nincs képernyő a Használati hozzáférés engedélyezéséhez. A Haladó beállítás engedélyezni tudja.</string>
+    <string name="sheets_access_home_network_no_screen">Ezen a tévén nincs képernyő az otthoni hálózat engedélyezéséhez. A Haladó beállítás engedélyezni tudja.</string>
 
     <string name="sheets_group_this_tv">Ez a tévé</string>
     <string name="sheets_default_home_title">Alapértelmezett kezdőképernyő</string>

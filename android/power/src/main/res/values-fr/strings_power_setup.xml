@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Permet à une touche de la télécommande d’ouvrir autre chose. Lounge peut aussi modifier les paramètres sécurisés de la TV, ce qu’il utilise seulement pour redémarrer cette fonction quand une mise à jour l’arrête.</string>
     <string name="power_setup_usage_title">Autoriser l’accès aux données d’utilisation</string>
     <string name="power_setup_usage_detail">Permet à Vos applis de suivre ce que vous ouvrez.</string>
+    <string name="power_setup_home_network_title">Autoriser le réseau domestique</string>
+    <string name="power_setup_home_network_detail">Permet à Lounge sur téléphone et aux plugins de joindre les appareils de la maison.</string>
     <string name="power_setup_overlay_title">Afficher les alertes par-dessus les autres applis</string>
     <string name="power_setup_overlay_detail">Pour qu’un coup de sonnette s’affiche pendant que vous regardez autre chose.</string>
     <string name="power_setup_animations_title">Animations système plus rapides</string>

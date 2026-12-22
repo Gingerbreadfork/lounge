@@ -33,6 +33,8 @@
     <string name="power_setup_usage_title">Allow usage access</string>
     <!-- "Your apps" is the row of apps on the home screen. -->
     <string name="power_setup_usage_detail">Lets Your apps follow what you open.</string>
+    <string name="power_setup_home_network_title">Allow the home network</string>
+    <string name="power_setup_home_network_detail">Lets the phone companion and plugins reach devices at home.</string>
     <!-- Lets Lounge draw a pop-up from the home, such as a doorbell, over whatever app is on screen. -->
     <string name="power_setup_overlay_title">Show pop-ups over other apps</string>
     <string name="power_setup_overlay_detail">Lets a ring at the door show while you watch something else.</string>

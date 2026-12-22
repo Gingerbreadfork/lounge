@@ -716,7 +716,7 @@ private fun AccessPage(
     say: (String) -> Unit,
 ) {
     val access = rememberAccessAsker(onRequestPermission, say, onPowerSetup)
-    Access.entries.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }
+    Access.asked.forEachIndexed { i, a -> AccessRow(a, access, focusFor(null).takeIf { i == 0 }) }
     HoldRows(
         isDefaultHome = isDefaultHome,
         powerStatus = powerStatus,

@@ -97,6 +97,7 @@ private fun glyphFor(action: PowerAction): ImageVector = when {
     action.id == "tv_listings" -> LoungeIcons.Tv
     action.id == "notifications" -> LoungeIcons.Equaliser
     action.id == "usage" -> SettingsGlyphs.Clock
+    action.id == "home_network" -> LoungeIcons.Network
     action.id.startsWith("animations") -> LoungeIcons.Move
     action.id == "optimise" -> SettingsGlyphs.Gauge
     else -> LoungeIcons.Power

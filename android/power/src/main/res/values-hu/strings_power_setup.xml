@@ -24,6 +24,8 @@
     <string name="power_setup_buttons_detail">A távirányító egy gombja mást is megnyithat. A Lounge a tévé védett beállításait is módosíthatja, de ezt csak arra használja, hogy újraindítsa ezt, ha egy frissítés leállítja.</string>
     <string name="power_setup_usage_title">Használati hozzáférés engedélyezése</string>
     <string name="power_setup_usage_detail">Az Alkalmazásaid sor követi, mit nyitsz meg.</string>
+    <string name="power_setup_home_network_title">Otthoni hálózat engedélyezése</string>
+    <string name="power_setup_home_network_detail">A Lounge a telefonon és a bővítmények elérhetik az otthoni eszközöket.</string>
     <string name="power_setup_overlay_title">Felugró ablakok bármi felett</string>
     <string name="power_setup_overlay_detail">A csengetés akkor is megjelenik, ha épp mást nézel.</string>
     <string name="power_setup_animations_title">Gyorsabb rendszeranimációk</string>

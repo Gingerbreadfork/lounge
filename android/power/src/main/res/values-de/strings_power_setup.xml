@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Lässt eine Taste der Fernbedienung etwas anderes öffnen. Lounge darf außerdem die geschützten Einstellungen des Fernsehers ändern und nutzt das nur, um dies wieder zu starten, wenn ein Update es stoppt.</string>
     <string name="power_setup_usage_title">Zugriff auf Nutzungsdaten erlauben</string>
     <string name="power_setup_usage_detail">Damit „Deine Apps“ dem folgt, was du öffnest.</string>
+    <string name="power_setup_home_network_title">Heimnetz erlauben</string>
+    <string name="power_setup_home_network_detail">Lässt Lounge fürs Handy und Plugins Geräte bei dir zu Hause erreichen.</string>
     <string name="power_setup_overlay_title">Pop-ups über anderen Apps zeigen</string>
     <string name="power_setup_overlay_detail">Damit ein Klingeln an der Tür erscheint, während du etwas anderes schaust.</string>
     <string name="power_setup_animations_title">Schnellere Systemanimationen</string>

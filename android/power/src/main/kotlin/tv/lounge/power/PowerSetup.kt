@@ -231,7 +231,7 @@ class PowerSetup(private val context: Context) {
             record(PowerLogEntry(System.currentTimeMillis(), action.title, action.command, r, null))
             if (!r.ok) android.util.Log.w("Lounge", "power setup: ${action.id} exited ${r.exitCode}: ${r.output.take(LOGGED_OUTPUT)}")
             keepResult(action, PowerResult(r.ok, r.output, if (r.ok) null else failureSentence(context.resources, r.output)))
-            if (r.ok && (action.id == TV_LISTINGS || action.id == NOTIFICATIONS || action.id == USAGE)) _accessGranted.tryEmit(Unit)
+            if (r.ok && (action.id == TV_LISTINGS || action.id == NOTIFICATIONS || action.id == USAGE || action.id == HOME_NETWORK)) _accessGranted.tryEmit(Unit)
             if (r.ok) _ran.tryEmit(action.id)
             r
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -266,6 +266,7 @@ class PowerSetup(private val context: Context) {
         when (action.id) {
             HOME -> context.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName == context.packageName
             TV_LISTINGS -> context.checkSelfPermission("android.permission.READ_TV_LISTINGS") == PackageManager.PERMISSION_GRANTED
+            HOME_NETWORK -> homeNetworkOpen(context)
             NOTIFICATIONS -> androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
             USAGE -> context.getSystemService(android.app.AppOpsManager::class.java)?.let { ops ->
                 if (android.os.Build.VERSION.SDK_INT >= 29) {
@@ -328,6 +329,7 @@ class PowerSetup(private val context: Context) {
     val tvListings: PowerAction get() = action(TV_LISTINGS, R.string.power_setup_tv_listings_title, R.string.power_setup_tv_listings_detail, grantCommand(context.packageName, "android.permission.READ_TV_LISTINGS", userId))
     val notificationAccess: PowerAction get() = action(NOTIFICATIONS, R.string.power_setup_notifications_title, R.string.power_setup_notifications_detail, "cmd notification allow_listener ${context.packageName}/tv.lounge.collector.media.NowPlayingListener")
     val usageAccess: PowerAction get() = action(USAGE, R.string.power_setup_usage_title, R.string.power_setup_usage_detail, "appops set ${context.packageName} GET_USAGE_STATS allow")
+    val homeNetwork: PowerAction get() = action(HOME_NETWORK, R.string.power_setup_home_network_title, R.string.power_setup_home_network_detail, grantCommand(context.packageName, ACCESS_LOCAL_NETWORK, userId))
     /** Starts the screensaver after [minutes] with nothing pressed. Only the times in [SCREENSAVER_MINUTES] are taken. */
     fun screensaverAfter(minutes: Int): PowerAction? = screensaverCommand(minutes)?.let {
         action("saver_after", R.string.power_setup_saver_after_title, R.string.power_setup_saver_after_detail, it)
@@ -377,7 +379,7 @@ class PowerSetup(private val context: Context) {
         allowServiceCommand(ComponentName(context.packageName, "tv.lounge.launcher.RemoteButtonService").flattenToString(), userId),
     )
 
-    val setupActions: List<PowerAction> get() = listOf(homeRole, tvListings, notificationAccess, usageAccess, drawOverApps, quickAnimations, optimise)
+    val setupActions: List<PowerAction> get() = listOfNotNull(homeRole, tvListings, notificationAccess, usageAccess, homeNetwork.takeIf { asksForHomeNetwork }, drawOverApps, quickAnimations, optimise)
 
     // ----- home screens that come before Lounge -----
 
@@ -524,6 +526,7 @@ class PowerSetup(private val context: Context) {
         fun screensaverCommand(minutes: Int): String? =
             minutes.takeIf { it in SCREENSAVER_MINUTES }?.let { "settings put system screen_off_timeout ${it * 60_000}" }
         private const val USAGE = "usage"
+        private const val HOME_NETWORK = "home_network"
         private const val OVERLAY = "overlay"
         private const val ANIMATIONS = "animations"
         private const val ANIMATIONS_RESET = "animations_reset"

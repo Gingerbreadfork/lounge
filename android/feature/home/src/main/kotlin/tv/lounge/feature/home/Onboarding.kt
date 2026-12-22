@@ -98,6 +98,7 @@ import tv.lounge.feature.home.phone.pairingProblem
 import tv.lounge.feature.home.settings.Access
 import tv.lounge.feature.home.settings.AccessRow
 import tv.lounge.feature.home.settings.SettingsGlyphs
+import tv.lounge.feature.home.settings.HomeNetworkRow
 import tv.lounge.feature.home.settings.rememberAccessAsker
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
@@ -186,7 +187,7 @@ fun OnboardingScreen(
                                     0 -> StepLook(prefs, uiPrefs, choiceFocus[0], onPreview = { previewTheme = it }, onChosen = { runCatching { primaryFocus.requestFocus() } })
                                     1 -> StepAccess(core, choiceFocus[1], say, onPowerSetup = { step = 2 })
                                     2 -> StepPower(power, context, choiceFocus[2])
-                                    3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3])
+                                    3 -> StepPhone(core, prefs, uiPrefs, choiceFocus[3], say, onPowerSetup = { step = 2 })
                                     else -> StepDone(
                                         showGuide = (snapshot.rows + snapshot.hiddenRows).any { it.id == "live" },
                                         showTvControls = power.hasTvControls && uiPrefs.showTvControls,
@@ -372,9 +373,9 @@ private fun StepAccess(core: CoreClient, choiceFocus: FocusRequester, say: (Stri
         onPowerSetup = onPowerSetup,
     )
     Heading(stringResource(R.string.onboarding_access_title), stringResource(R.string.onboarding_access_body))
-    val first = Access.entries.firstOrNull { !access.isOn(it) }
+    val first = Access.asked.firstOrNull { !access.isOn(it) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Access.entries.forEach { a -> AccessRow(a, access, focusRequester = if (a == first) choiceFocus else null) }
+        Access.asked.forEach { a -> AccessRow(a, access, focusRequester = if (a == first) choiceFocus else null) }
     }
     Spacer(Modifier.height(20.dp))
     Text(stringResource(R.string.onboarding_access_power), style = LoungeTheme.typography.caption, color = colors.dust)
@@ -508,7 +509,7 @@ private fun StepPower(power: PowerSetup, context: Context, choiceFocus: FocusReq
 }
 
 @Composable
-private fun StepPhone(core: CoreClient, prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRequester) {
+private fun StepPhone(core: CoreClient, prefs: Prefs, uiPrefs: Prefs.UiPrefs, choiceFocus: FocusRequester, say: (String) -> Unit, onPowerSetup: () -> Unit) {
     val colors = LoungeTheme.colors
     val scope = rememberCoroutineScope()
     val on = uiPrefs.companionEnabled
@@ -530,6 +531,7 @@ private fun StepPhone(core: CoreClient, prefs: Prefs, uiPrefs: Prefs.UiPrefs, ch
         },
         focusRequester = if (!on) choiceFocus else null,
     )
+    HomeNetworkRow(needs = on, core, say, onPowerSetup)
     Spacer(Modifier.height(20.dp))
     Text(stringResource(R.string.onboarding_phone_footnote), style = LoungeTheme.typography.caption, color = colors.dust)
 }

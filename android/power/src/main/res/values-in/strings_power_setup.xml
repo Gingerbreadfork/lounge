@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Tombol di remote dapat membuka hal lain. Lounge juga boleh mengubah setelan aman TV, yang hanya dipakai untuk menjalankan fitur ini lagi saat update menghentikannya.</string>
     <string name="power_setup_usage_title">Izinkan akses penggunaan</string>
     <string name="power_setup_usage_detail">Aplikasi Anda mengikuti yang Anda buka.</string>
+    <string name="power_setup_home_network_title">Izinkan jaringan rumah</string>
+    <string name="power_setup_home_network_detail">Lounge di ponsel dan plugin dapat menjangkau perangkat di rumah.</string>
     <string name="power_setup_overlay_title">Tampilkan pop-up di atas aplikasi lain</string>
     <string name="power_setup_overlay_detail">Bel pintu dapat muncul saat Anda menonton hal lain.</string>
     <string name="power_setup_animations_title">Animasi sistem lebih cepat</string>

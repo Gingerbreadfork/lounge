@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Hinahayaan ang isang button sa remote na magbukas ng iba. Puwede ring baguhin ng Lounge ang mga secure na setting ng TV, na ginagamit lang nito para simulan ulit ito kapag pinahinto ng update.</string>
     <string name="power_setup_usage_title">Payagan ang access sa paggamit</string>
     <string name="power_setup_usage_detail">Hinahayaan ang Iyong mga app na sundan ang binubuksan mo.</string>
+    <string name="power_setup_home_network_title">Payagan ang home network</string>
+    <string name="power_setup_home_network_detail">Hinahayaan ang Lounge sa telepono at ang mga plugin na maabot ang mga device sa bahay.</string>
     <string name="power_setup_overlay_title">Mga pop-up sa ibabaw ng ibang app</string>
     <string name="power_setup_overlay_detail">Hinahayaang lumabas ang tunog ng doorbell habang nanonood ka ng iba.</string>
     <string name="power_setup_animations_title">Mas mabilis na animation ng system</string>

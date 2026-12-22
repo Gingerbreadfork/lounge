@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Permite que um botão do comando abra outra coisa. O Lounge também pode alterar as definições protegidas da TV, e só usa isso para voltar a iniciar esta função quando uma atualização a para.</string>
     <string name="power_setup_usage_title">Permitir o acesso de utilização</string>
     <string name="power_setup_usage_detail">Permite à linha As suas apps seguir o que abre.</string>
+    <string name="power_setup_home_network_title">Permitir a rede doméstica</string>
+    <string name="power_setup_home_network_detail">Permite ao Lounge no telemóvel e aos plugins aceder aos dispositivos da casa.</string>
     <string name="power_setup_overlay_title">Mostrar avisos sobre outras apps</string>
     <string name="power_setup_overlay_detail">Para a campainha aparecer enquanto vê outra coisa.</string>
     <string name="power_setup_animations_title">Animações do sistema mais rápidas</string>

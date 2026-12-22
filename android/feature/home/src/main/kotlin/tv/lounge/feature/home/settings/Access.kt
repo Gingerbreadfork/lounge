@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,8 +18,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import tv.lounge.core.CoreClient
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
@@ -29,6 +33,8 @@ import tv.lounge.feature.home.hasUsageAccess
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
+import tv.lounge.power.asksForHomeNetwork
+import tv.lounge.power.homeNetworkOpen
 
 /**
  * One of Lounge's optional accesses, as Settings and the setup steps name it: its name, what it is
@@ -38,24 +44,31 @@ internal enum class Access(val key: String, @StringRes val title: Int, @StringRe
     TvListings("tv_listings", R.string.sheets_access_tv_listings, R.string.sheets_access_tv_listings_what, R.string.sheets_access_tv_listings_allow, R.string.sheets_access_tv_listings_no_screen),
     NowPlaying("notifications", R.string.sheets_access_notifications, R.string.sheets_access_notifications_what, R.string.sheets_access_notifications_allow, R.string.sheets_access_notifications_no_screen),
     Usage("usage", R.string.sheets_access_usage, R.string.sheets_access_usage_what, R.string.sheets_access_usage_allow, R.string.sheets_access_usage_no_screen),
+    HomeNetwork("home_network", R.string.sheets_access_home_network, R.string.sheets_access_home_network_what, R.string.sheets_access_home_network_allow, R.string.sheets_access_home_network_no_screen);
+
+    companion object {
+        /** The accesses this TV's Android has a say in. */
+        val asked: List<Access> get() = entries.filter { it != HomeNetwork || asksForHomeNetwork }
+    }
 }
 
 private fun Access.granted(context: android.content.Context): Boolean = when (this) {
     Access.TvListings -> hasTvListings(context)
     Access.NowPlaying -> hasNotificationAccess(context)
     Access.Usage -> hasUsageAccess(context)
+    Access.HomeNetwork -> homeNetworkOpen(context)
 }
 
-/** The system screen that allows an access; TV listings has a dialog instead. */
+/** The system screen that allows an access; TV listings and the home network have a dialog instead. */
 private fun Access.screen(): String? = when (this) {
-    Access.TvListings -> null
+    Access.TvListings, Access.HomeNetwork -> null
     Access.NowPlaying -> android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
     Access.Usage -> android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS
 }
 
 /**
  * Lounge's accesses and how to ask for each without leaving the sheet. Once Android stops showing
- * its TV listings dialog, the next press opens Lounge's page in Android's settings; an access with
+ * a dialog, the next press opens Lounge's page in Android's settings; an access with
  * no screen on this TV goes to Power Setup. Every way out says where it goes first.
  */
 @Stable
@@ -159,6 +172,7 @@ internal fun AccessRow(access: Access, asker: AccessAsker, focusRequester: Focus
             Access.TvListings -> LoungeIcons.Tv
             Access.NowPlaying -> LoungeIcons.Equaliser
             Access.Usage -> SettingsGlyphs.Clock
+            Access.HomeNetwork -> LoungeIcons.Network
         },
         title = stringResource(access.title),
         subtitle = stringResource(asker.note(access)),
@@ -168,4 +182,33 @@ internal fun AccessRow(access: Access, asker: AccessAsker, focusRequester: Focus
         onClick = { asker.ask(access) },
         focusRequester = focusRequester,
     )
+}
+
+/** Whether Android's dialog for the home network has come up by itself since Lounge started. */
+internal var homeNetworkOffered = false
+
+/**
+ * The home network's row, on a sheet for something that [needs] it and on a TV that keeps it
+ * from Lounge. Android's dialog comes up by itself the first time, so nobody has to work out why
+ * nothing answers.
+ */
+@Composable
+internal fun HomeNetworkRow(needs: Boolean, core: CoreClient, say: (String) -> Unit, onPowerSetup: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val access = rememberAccessAsker(
+        requestDialog = { name -> scope.launch { withContext(Dispatchers.IO) { core.perform("permission:$name") } } },
+        say = say,
+        onPowerSetup = onPowerSetup,
+    )
+    val shut = needs && !access.isOn(Access.HomeNetwork)
+    LaunchedEffect(shut) {
+        if (shut && !homeNetworkOffered) {
+            homeNetworkOffered = true
+            access.ask(Access.HomeNetwork)
+        }
+    }
+    // Once allowed the row stays and says On, so focus is not lost with it.
+    var shown by remember { mutableStateOf(false) }
+    if (shut) shown = true
+    if (needs && shown) AccessRow(Access.HomeNetwork, access)
 }

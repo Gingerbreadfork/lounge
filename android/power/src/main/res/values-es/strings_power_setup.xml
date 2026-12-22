@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Permite que un botón del control remoto abra otra cosa. Lounge también puede cambiar los ajustes protegidos de la TV, y solo lo usa para volver a iniciar esto cuando una actualización lo detiene.</string>
     <string name="power_setup_usage_title">Permitir acceso a datos de uso</string>
     <string name="power_setup_usage_detail">Permite que la fila Tus apps siga lo que abres.</string>
+    <string name="power_setup_home_network_title">Permitir la red doméstica</string>
+    <string name="power_setup_home_network_detail">Permite que Lounge en el teléfono y los plugins lleguen a los dispositivos de casa.</string>
     <string name="power_setup_overlay_title">Mostrar avisos sobre otras apps</string>
     <string name="power_setup_overlay_detail">Permite que un timbrazo en la puerta se vea mientras ves otra cosa.</string>
     <string name="power_setup_animations_title">Animaciones del sistema más rápidas</string>

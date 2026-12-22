@@ -24,6 +24,8 @@
     <string name="power_setup_buttons_detail">Kumandadaki bir tuş başka bir şeyi açabilir. Lounge ayrıca TV\'nin güvenli ayarlarını değiştirebilir ve bunu yalnızca bir güncelleme bunu durdurduğunda yeniden başlatmak için kullanır.</string>
     <string name="power_setup_usage_title">Kullanım erişimine izin ver</string>
     <string name="power_setup_usage_detail">Uygulamalarınız sırası, açtıklarınızı takip edebilir.</string>
+    <string name="power_setup_home_network_title">Ev ağına izin ver</string>
+    <string name="power_setup_home_network_detail">Telefonda Lounge ve eklentiler evdeki cihazlara ulaşabilir.</string>
     <string name="power_setup_overlay_title">Diğer uygulamaların üzerinde göster</string>
     <string name="power_setup_overlay_detail">Başka bir şey izlerken kapı zili ekranda görünebilir.</string>
     <string name="power_setup_animations_title">Daha hızlı sistem animasyonları</string>

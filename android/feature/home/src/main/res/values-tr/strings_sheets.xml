@@ -77,15 +77,19 @@
     <string name="sheets_access_notifications_what">Oynatılanlar ve uygulamaların size söylemek istedikleri</string>
     <string name="sheets_access_usage">Kullanım erişimi</string>
     <string name="sheets_access_usage_what">Uygulamalarınız sırası, açtıklarınızı takip edebilir</string>
+    <string name="sheets_access_home_network">Ev ağı</string>
+    <string name="sheets_access_home_network_what">Telefonda Lounge ve evdeki cihazlara bağlanan eklentiler için gerekir</string>
     <string name="sheets_access_wont_ask">Android bir daha sormayacak. OK, Android ayarlarında Lounge\'un sayfasını açar.</string>
     <string name="sheets_access_no_screen">Bu TV\'de bunun için bir ekran yok. OK, buna izin verebilen Gelişmiş kurulumu açar.</string>
     <string name="sheets_access_hint_find">Listede Lounge\'u bulup açın, sonra Geri tuşuna basın.</string>
     <string name="sheets_access_tv_listings_allow">“İzinler” bölümünü açıp TV yayın akışına izin verin, sonra Geri tuşuna basın.</string>
     <string name="sheets_access_notifications_allow">“İzinler” bölümünü açıp bildirim erişimine izin verin, sonra Geri tuşuna basın.</string>
     <string name="sheets_access_usage_allow">“İzinler” bölümünü açıp kullanım erişimine izin verin, sonra Geri tuşuna basın.</string>
+    <string name="sheets_access_home_network_allow">“İzinler” bölümünü açıp “Yakındaki cihazlar” iznini verin, sonra Geri tuşuna basın.</string>
     <string name="sheets_access_tv_listings_no_screen">Bu TV\'de TV yayın akışına izin verecek bir ekran yok. Gelişmiş kurulum buna izin verebilir.</string>
     <string name="sheets_access_notifications_no_screen">Bu TV\'de bildirim erişimine izin verecek bir ekran yok. Gelişmiş kurulum buna izin verebilir.</string>
     <string name="sheets_access_usage_no_screen">Bu TV\'de kullanım erişimine izin verecek bir ekran yok. Gelişmiş kurulum buna izin verebilir.</string>
+    <string name="sheets_access_home_network_no_screen">Bu TV\'de ev ağına izin verecek bir ekran yok. Gelişmiş kurulum buna izin verebilir.</string>
 
     <string name="sheets_group_this_tv">Bu TV</string>
     <string name="sheets_default_home_title">Varsayılan ana ekran</string>

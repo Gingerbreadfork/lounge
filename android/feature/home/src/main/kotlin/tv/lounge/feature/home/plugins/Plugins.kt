@@ -94,6 +94,7 @@ import tv.lounge.feature.home.ask.ASSISTANT_KIND
 import tv.lounge.feature.home.ask.line
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.settings.SettingsGlyphs
+import tv.lounge.feature.home.settings.HomeNetworkRow
 import tv.lounge.feature.home.sheets.LocalSheetBack
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetHeading
@@ -186,7 +187,7 @@ private fun statusColour(p: PluginInfo) = with(LoungeTheme.colors) {
  * empty required field, and offers Turn on after the last one.
  */
 @Composable
-fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester) {
+fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit, say: (String) -> Unit, onPowerSetup: () -> Unit, firstFocus: FocusRequester) {
     val colors = LoungeTheme.colors
     val resources = LocalResources.current
     var info by remember { mutableStateOf<PluginInfo?>(null) }
@@ -277,6 +278,7 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
                 focusRequester = if (startAtField) null else firstFocus,
             )
         }
+        HomeNetworkRow(needs = p.enabled && p.mayReachHome(), core, say, onPowerSetup)
         if (p.settings.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             Text(stringResource(R.string.plugins_settings), style = LoungeTheme.typography.meta, color = colors.dust)
@@ -397,6 +399,9 @@ private fun joined(parts: List<String>): String {
     val before = parts.dropLast(1).reduce { said, next -> stringResource(R.string.plugins_list_next, said, next) }
     return stringResource(R.string.plugins_list_last, before, parts.last())
 }
+
+/** Whether a plugin may connect to something at home: it finds devices there, or is given an address that may be one. */
+fun PluginInfo.mayReachHome(): Boolean = fetchHosts.any { it == "local-network" || it.startsWith("$") }
 
 /** Where a plugin may connect, as a sentence; a host it names is shown as it is. */
 @Composable

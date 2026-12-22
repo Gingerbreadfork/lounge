@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- From Android 17 the phone page and servers at home are out of reach without this. Asked for where one is turned on. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- Some TVs keep their pairing screen to apps that hold this. Asked for when Remotes and accessories is pressed on one. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- For the listening panel of voice search. Asked for there, the first time someone speaks. -->

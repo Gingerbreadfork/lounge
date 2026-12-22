@@ -59,6 +59,7 @@ import tv.lounge.design.colors
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.design.toArgbInt
 import tv.lounge.feature.home.HomeScreen
+import tv.lounge.feature.home.plugins.mayReachHome
 import tv.lounge.feature.home.visualsFor
 import tv.lounge.feature.home.OtherHome
 import tv.lounge.feature.home.RecoveryReason
@@ -94,7 +95,7 @@ class MainActivity : ComponentActivity() {
     /** This window's content while it is on screen, for a pop-up from the home. */
     private val homeWindow: () -> android.view.ViewGroup? = { if (started && !isDestroyed) findViewById(android.R.id.content) else null }
 
-    private val tvListingsRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { pushPermissions() }
+    private val accessRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { pushPermissions() }
 
     override fun onDestroy() {
         if (isCurrent()) {
@@ -406,7 +407,8 @@ class MainActivity : ComponentActivity() {
     /** Settings and the setup steps say where they are going before they ask; this only opens it. */
     private fun requestAccess(name: String) {
         when (name) {
-            "tv_listings" -> tvListingsRequest.launch("android.permission.READ_TV_LISTINGS")
+            "tv_listings" -> accessRequest.launch("android.permission.READ_TV_LISTINGS")
+            "home_network" -> accessRequest.launch(tv.lounge.power.ACCESS_LOCAL_NETWORK)
             "notifications" -> openSettings(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             "usage" -> openSettings(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)
         }
@@ -514,6 +516,18 @@ class MainActivity : ComponentActivity() {
 
     private fun pushPermissions() {
         permissions.value = Permissions(tvListings = tvProvider.hasPermission(), notifications = media.isEnabled(), usage = apps.hasUsageAccess())
+        val open = tv.lounge.power.homeNetworkOpen(this)
+        if (open && homeNetworkWasOpen == false) refreshHomePlugins()
+        homeNetworkWasOpen = open
+    }
+
+    private var homeNetworkWasOpen: Boolean? = null
+
+    /** What the plugins could not reach while the home network was shut to Lounge is fetched now. */
+    private fun refreshHomePlugins() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            core.plugins().filter { it.enabled && it.mayReachHome() }.forEach { core.refreshPlugin(it.id) }
+        }
     }
 
     private val tvCollects = Channel<Unit>(Channel.CONFLATED)

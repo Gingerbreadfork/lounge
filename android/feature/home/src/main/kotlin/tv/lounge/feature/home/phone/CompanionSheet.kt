@@ -42,6 +42,7 @@ import tv.lounge.feature.home.WhileStarted
 import tv.lounge.feature.home.readsAsSentence
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetHeading
+import tv.lounge.feature.home.settings.HomeNetworkRow
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 
@@ -51,7 +52,7 @@ import tv.lounge.feature.home.sheets.WHOLE
  * place as soon as a phone pairs.
  */
 @Composable
-fun CompanionSheet(core: CoreClient, enabled: Boolean, onSetEnabled: (Boolean) -> Unit, firstFocus: FocusRequester) {
+fun CompanionSheet(core: CoreClient, enabled: Boolean, onSetEnabled: (Boolean) -> Unit, say: (String) -> Unit, onPowerSetup: () -> Unit, firstFocus: FocusRequester) {
     val colors = LoungeTheme.colors
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -101,6 +102,7 @@ fun CompanionSheet(core: CoreClient, enabled: Boolean, onSetEnabled: (Boolean) -
         onClick = { onSetEnabled(!enabled) },
         focusRequester = firstFocus,
     )
+    HomeNetworkRow(needs = enabled, core, say, onPowerSetup)
     Spacer(Modifier.height(20.dp))
     val s = status
     if (enabled) {

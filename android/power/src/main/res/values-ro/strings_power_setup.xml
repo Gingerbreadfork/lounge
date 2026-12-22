@@ -21,6 +21,8 @@
     <string name="power_setup_buttons_detail">Un buton de pe telecomandă poate deschide altceva. Lounge poate modifica și setările securizate ale televizorului, pe care le folosește doar ca să repornească această funcție când o actualizare o oprește.</string>
     <string name="power_setup_usage_title">Permiteți accesul la datele de utilizare</string>
     <string name="power_setup_usage_detail">Aplicațiile dvs. urmează ce deschideți.</string>
+    <string name="power_setup_home_network_title">Permiteți rețeaua de acasă</string>
+    <string name="power_setup_home_network_detail">Lounge pe telefon și pluginurile pot accesa dispozitivele de acasă.</string>
     <string name="power_setup_overlay_title">Afișați ferestre peste alte aplicații</string>
     <string name="power_setup_overlay_detail">Soneria de la ușă apare și când vizionați altceva.</string>
     <string name="power_setup_animations_title">Animații de sistem mai rapide</string>

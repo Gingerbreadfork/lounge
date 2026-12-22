@@ -588,6 +588,7 @@ internal fun SheetContent(
             // The page of a removed plugin has nothing to go back to.
             onRemoved = { open(Overlay.Plugins); forget(overlay) },
             say = say,
+            onPowerSetup = { open(Overlay.PowerSetup) },
             firstFocus = first,
         )
         Overlay.AskAi -> AskSheet(
@@ -634,6 +635,8 @@ internal fun SheetContent(
             core = core,
             enabled = uiPrefs.companionEnabled,
             onSetEnabled = { on -> scope.launch { prefs.setCompanionEnabled(on) } },
+            say = say,
+            onPowerSetup = { open(Overlay.PowerSetup) },
             firstFocus = first,
         )
         else -> Unit

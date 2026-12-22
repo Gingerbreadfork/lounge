@@ -93,6 +93,8 @@
     <string name="sheets_access_notifications_what">What is playing, and what apps want to tell you</string>
     <string name="sheets_access_usage">Usage access</string>
     <string name="sheets_access_usage_what">Lets Your apps follow what you open</string>
+    <string name="sheets_access_home_network">Home network</string>
+    <string name="sheets_access_home_network_what">Needed for the phone companion, and for plugins that reach devices at home</string>
     <!-- Under an access when OK cannot ask for it on this TV. -->
     <string name="sheets_access_wont_ask">Android won\'t ask again. OK opens Lounge\'s page in Android\'s settings.</string>
     <string name="sheets_access_no_screen">This TV has no screen for this. OK opens Power Setup, which can allow it.</string>
@@ -101,10 +103,12 @@
     <string name="sheets_access_tv_listings_allow">Open Permissions and allow TV listings, then press Back.</string>
     <string name="sheets_access_notifications_allow">Open Permissions and allow Notification access, then press Back.</string>
     <string name="sheets_access_usage_allow">Open Permissions and allow Usage access, then press Back.</string>
+    <string name="sheets_access_home_network_allow">Open Permissions and allow Nearby devices, then press Back.</string>
     <!-- Said when Android has no screen to open, as Power Setup opens instead. -->
     <string name="sheets_access_tv_listings_no_screen">This TV has no screen to allow TV listings. Power Setup can allow it.</string>
     <string name="sheets_access_notifications_no_screen">This TV has no screen to allow Notification access. Power Setup can allow it.</string>
     <string name="sheets_access_usage_no_screen">This TV has no screen to allow Usage access. Power Setup can allow it.</string>
+    <string name="sheets_access_home_network_no_screen">This TV has no screen to allow the home network. Power Setup can allow it.</string>
 
     <string name="sheets_group_this_tv">This TV</string>
     <string name="sheets_default_home_title">Default home screen</string>
