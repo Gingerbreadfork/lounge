@@ -126,6 +126,7 @@ class UpdateManager(
     private val power: PowerSetup,
     val currentVersion: String,
     private val repo: String = "Gingerbreadfork/lounge",
+    private val installTimeoutMs: Long = INSTALL_TIMEOUT_MS,
     private val tvNow: () -> TvNow = { TvNow() },
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -148,8 +149,9 @@ class UpdateManager(
     private val returnPass = java.util.concurrent.atomic.AtomicBoolean(false)
     /** Set once the loop has waited out the start of the app, before which nothing is fetched. */
     @Volatile private var settled = false
-    @Volatile private var installingSince = 0L
     private var loop: Job? = null
+    /** Waits for the install under way to end, one way or the other. */
+    private var unfinished: Job? = null
     /** What a press asked for, which goes on when the screen it was pressed on closes. */
     private val asked = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -346,16 +348,7 @@ class UpdateManager(
             val now = System.currentTimeMillis()
             val online = online()
             when {
-                s is UpdateState.Installing -> {
-                    // Power Setup can report success without Android replacing the app; give up and retry later.
-                    if (now - installingSince > INSTALL_TIMEOUT_MS) {
-                        Log.w(TAG, "updates: the install of ${s.release.tag} never finished")
-                        noteFailure(s.release, final = false)
-                        _state.value = failed(context.getString(R.string.update_manager_install_unfinished), whatNext(s.release), s.release, now)
-                    }
-                    return
-                }
-                s is UpdateState.Checking || s is UpdateState.Downloading -> return
+                s is UpdateState.Checking || s is UpdateState.Downloading || s is UpdateState.Installing -> return
                 // Due checks run from every resting state, so a newer release replaces one still waiting.
                 checkDue(now, lastAttemptMs, online) -> {
                     val answeredBefore = lastCheckedMs
@@ -528,7 +521,7 @@ class UpdateManager(
         if (backAsleep) returnAfterInstall()
         val viaPower = throughPowerSetup(path, interactive, adbReady = (power.status.value as? PowerStatus.Ready)?.backend == "adb")
         _state.value = UpdateState.Installing(ready.release)
-        installingSince = System.currentTimeMillis()
+        endUnanswered()
         pendingInteractive = interactive
         pendingRelease = ready.release
         pendingFile = ready.file
@@ -561,6 +554,21 @@ class UpdateManager(
                 fail(it as? UpdateProblem ?: UpdateProblem(context.getString(R.string.update_manager_install_not_started)), false)
             }
         return _state.value
+    }
+
+    /**
+     * Ends the install that has just begun if nothing comes of it, so it can be tried again. Power
+     * Setup can report success without Android replacing the app, and Android can fail to answer.
+     */
+    private fun endUnanswered() {
+        unfinished?.cancel()
+        unfinished = asked.launch {
+            delay(installTimeoutMs)
+            val s = _state.value as? UpdateState.Installing ?: return@launch
+            Log.w(TAG, "updates: the install of ${s.release.tag} never finished")
+            noteFailure(s.release, final = false)
+            _state.compareAndSet(s, failed(context.getString(R.string.update_manager_install_unfinished), whatNext(s.release), s.release, System.currentTimeMillis()))
+        }
     }
 
     /**

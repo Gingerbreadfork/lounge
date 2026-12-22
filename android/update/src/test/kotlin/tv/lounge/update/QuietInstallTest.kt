@@ -2,6 +2,7 @@ package tv.lounge.update
 
 import android.content.Context
 import android.content.pm.PackageInfo
+import android.content.pm.PackageInstaller
 import android.content.pm.Signature
 import android.media.AudioManager
 import android.os.Build
@@ -30,7 +31,7 @@ import org.robolectric.shadows.ShadowPowerManager
 import org.robolectric.util.ReflectionHelpers
 import tv.lounge.power.PowerSetup
 
-/** When an update goes in without a press. */
+/** When an update goes in without a press, and how an install ends that nothing comes of. */
 @RunWith(RobolectricTestRunner::class)
 class QuietInstallTest {
     private val hour = 3_600_000L
@@ -70,7 +71,7 @@ class QuietInstallTest {
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", sdk)
     }
 
-    private fun manager() = UpdateManager(context, power, "1.0.0") { tv }.also { updates ->
+    private fun manager(timeoutMs: Long = 60_000L) = UpdateManager(context, power, "1.0.0", installTimeoutMs = timeoutMs) { tv }.also { updates ->
         updates.start(scope)
         updates.until { it is UpdateState.UpToDate }
         updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
@@ -195,5 +196,29 @@ class QuietInstallTest {
             if (!first) updates.noteOnScreen(false)
             assertTrue("$first", prefs.contains(UpdateManager.KEY_RETURN))
         }
+    }
+
+    @Test
+    fun anInstallNothingComesOfCanBeTriedAgain() {
+        for (auto in listOf(false, true)) {
+            prefs.edit().remove("failed_tag").putBoolean("auto", auto).commit()
+            val updates = manager(timeoutMs = 1_500)
+            runBlocking { updates.install(interactive = true) }
+            assertTrue("${updates.state.value}", updates.state.value is UpdateState.Installing)
+            updates.until { it is UpdateState.Failed }
+            val failed = updates.state.value as UpdateState.Failed
+            assertEquals(release to (if (auto) Next.Later else Next.WhenAsked), failed.release to failed.next)
+            assertTrue(failed.message, failed.message.startsWith(context.getString(R.string.update_manager_install_unfinished)))
+        }
+    }
+
+    @Test
+    fun anInstallThatWasAnsweredIsLeftAsItEnded() {
+        val updates = manager(timeoutMs = 1_500)
+        runBlocking { updates.install(interactive = true) }
+        val session = context.packageManager.packageInstaller.mySessions.last().sessionId
+        updates.onInstallResult(session, PackageInstaller.STATUS_FAILURE_STORAGE, null, null)
+        Thread.sleep(2_000)
+        assertEquals(context.getString(R.string.update_manager_install_no_space), (updates.state.value as UpdateState.Failed).message)
     }
 }
