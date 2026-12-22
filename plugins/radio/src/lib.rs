@@ -28,6 +28,12 @@ const LOOKUP_MS: i64 = 30_000;
 const FETCHES_PER_LOOKUP: usize = 4;
 /// How many stations one request asks for by id.
 const BATCH: usize = 50;
+/// A code on each line, then what the country is called at home and in Lounge's languages, in
+/// lower case and with and without accents.
+const COUNTRIES: &str = include_str!("countries.txt");
+/// The notice those names are licensed under, kept in the module so it goes wherever they do.
+#[used]
+static COUNTRIES_LICENSE: &str = include_str!("../COUNTRIES-LICENSE");
 const GONE: &str = mark!("Radio Browser no longer lists that station.");
 
 impl sdk::Plugin for Radio {
@@ -85,16 +91,25 @@ impl sdk::Plugin for Radio {
         let mut items = yours(ctx.now_ms)?;
         let typed = host::setting("country").map(|c| c.trim().to_string()).filter(|c| !c.is_empty());
         let code = match &typed {
-            // Translators: {country} is the country as typed into the plugin's settings.
-            Some(typed) => Some(country_code(typed)?.ok_or_else(|| t!("Radio Browser has no country called {country}. Check the country in the plugin's settings.", country = typed))?),
+            Some(typed) => country_code(typed)?,
             None => None,
         };
-        let popular = popular(code.as_deref())?;
+        let popular = if typed.is_some() && code.is_none() { Vec::new() } else { popular(code.as_deref())? };
         if popular.is_empty()
             && let Some(typed) = &typed
         {
-            // Translators: {country} is the country as typed into the plugin's settings.
-            return Err(t!("Radio Browser lists no stations for {country}. Check the country in the plugin's settings.", country = typed));
+            let wrong = if code.is_none() {
+                // Translators: {country} is the country as typed into the plugin's settings.
+                t!("Radio Browser has no country called {country}. Check the country in the plugin's settings.", country = typed)
+            } else {
+                // Translators: {country} is the country as typed into the plugin's settings.
+                t!("Radio Browser lists no stations for {country}. Check the country in the plugin's settings.", country = typed)
+            };
+            // The person's own stations show whatever is wrong with the country.
+            if items.is_empty() {
+                return Err(wrong);
+            }
+            sdk::warn!("{wrong}");
         }
         // A row of one country's stations is titled with that country.
         if code.is_some()
@@ -235,11 +250,12 @@ fn best_match(name: &str, found: Vec<Station>) -> Option<Station> {
     exact.map(|i| found[i].clone()).or_else(|| found.into_iter().next())
 }
 
-/// The two-letter code for a country as the person typed it: a code as it is, a common name for
-/// one, the directory's country called that, or else the one with most stations whose name holds it.
+/// The two-letter code for a country as the person typed it: a code as it is, a name for one in
+/// any of the languages known here, the directory's country called that, or else the one with most
+/// stations whose name holds it.
 fn country_code(typed: &str) -> Result<Option<String>, String> {
     let typed = typed.trim().to_lowercase();
-    if let Some(code) = common_name(&typed) {
+    if let Some(code) = common_name(&typed).or_else(|| known_name(&typed)) {
         return Ok(Some(code.into()));
     }
     if typed.len() == 2 && typed.bytes().all(|b| b.is_ascii_alphabetic()) {
@@ -267,6 +283,16 @@ fn common_name(typed: &str) -> Option<&'static str> {
         "north korea" => Some("KP"),
         _ => None,
     }
+}
+
+/// The code of the country called `typed`, in lower case, in any language of [COUNTRIES].
+fn known_name(typed: &str) -> Option<&'static str> {
+    // An accent may come as a mark of its own after its letter, as after the i of a lowered İ.
+    let typed: String = typed.replace('\u{2019}', "'").chars().filter(|c| !matches!(c, '\u{300}'..='\u{36F}')).collect();
+    COUNTRIES.lines().find_map(|line| {
+        let (code, names) = line.split_once(';')?;
+        names.split(';').any(|name| name == typed).then_some(code)
+    })
 }
 
 fn match_country(typed: &str, all: &[Country]) -> Option<String> {
@@ -680,6 +706,56 @@ mod tests {
         assert_eq!(code("the united states of america").as_deref(), Some("US"));
         assert_eq!(code("Atlantis"), None);
         assert_eq!((common_name("uk"), common_name("holland"), common_name("france")), (Some("GB"), Some("NL"), None));
+    }
+
+    #[test]
+    fn a_country_is_known_by_its_own_name_and_in_lounge_s_languages() {
+        let code = |typed: &str| country_code(typed).unwrap();
+        for (typed, meant) in [
+            ("España", "ES"),
+            ("ESPANA", "ES"),
+            ("Espan\u{303}a", "ES"),
+            ("Spanien", "ES"),
+            ("İspanya", "ES"),
+            ("Deutschland", "DE"),
+            ("Německo", "DE"),
+            ("nemecko", "DE"),
+            ("Österreich", "AT"),
+            ("Osterreich", "AT"),
+            ("Polska", "PL"),
+            ("Türkiye", "TR"),
+            ("Magyarország", "HU"),
+            ("Reino Unido", "GB"),
+            ("États-Unis", "US"),
+            ("EE. UU.", "US"),
+            ("Côte d\u{2019}Ivoire", "CI"),
+            ("Ελλάδα", "GR"),
+            ("日本", "JP"),
+        ] {
+            assert_eq!(code(typed).as_deref(), Some(meant), "{typed}");
+        }
+        // The table is written again when a language is added, by the script its first line names.
+        let mut languages: Vec<String> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/locales")).unwrap().filter_map(|file| Some(file.ok()?.file_name().to_str()?.strip_suffix(".po")?.to_string())).collect();
+        languages.sort();
+        assert_eq!(COUNTRIES.lines().next().unwrap().rsplit(": ").next().unwrap(), languages.join(" "));
+    }
+
+    #[test]
+    fn a_country_that_is_not_understood_leaves_the_persons_own_stations() {
+        let tv = sdk::testing::Host::of::<Radio>();
+        let own = "042d3140-227c-4fac-9387-4903b692d5f2";
+        tv.set("country", "Atlantis").answer(&format!("{}/json/countries", API[0]), r#"[{"name":"France","iso_3166_1":"FR","stationcount":9}]"#);
+        let no_country = "Radio Browser has no country called Atlantis. Check the country in the plugin's settings.";
+        // With nothing else to show it is the refresh that fails.
+        assert_eq!(<Radio as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some(no_country));
+        tv.set("stations", own).answer(&format!("{}/json/stations/byuuid?uuids={own}", API[0]), &format!("[{RTL}]"));
+        let shown = || <Radio as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap().into_iter().map(|item| item.id).collect::<Vec<_>>();
+        assert_eq!(shown(), [format!("yours:{own}")]);
+        assert_eq!(tv.logs().iter().filter(|line| line.contains(no_country)).count(), 1);
+        // A country with no stations leaves them too.
+        tv.set("country", "Tuvalu").answer(&format!("{}/json/stations/bycountrycodeexact/TV?limit=60&order=clickcount&reverse=true&hidebroken=true", API[0]), "[]");
+        assert_eq!(shown(), [format!("yours:{own}")]);
+        assert!(tv.logs().iter().any(|line| line.contains("Radio Browser lists no stations for Tuvalu.")));
     }
 
     #[test]
