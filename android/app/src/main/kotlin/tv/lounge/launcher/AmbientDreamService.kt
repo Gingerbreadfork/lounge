@@ -4,6 +4,7 @@ import android.service.dreams.DreamService
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -28,7 +29,6 @@ import tv.lounge.design.LoungeThemeVariant
 import tv.lounge.design.systemReducedMotion
 import tv.lounge.feature.home.screensaver.Screensaver
 import tv.lounge.feature.home.visualsFor
-import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.Prefs
 
 /** The system screensaver, drawn with Compose from the same snapshot as the home screen. */
@@ -54,30 +54,13 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
         isFullscreen = true
         val app = application as LoungeApplication
         // The next slide is decoded into the picture cache ahead of its crossfade, so the cache is kept while the screensaver is up.
-        app.pictureRelease.screensaver(true)
-        val prefs = app.prefs
-        val tier = DeviceTierDetector.detect(this)
+        app.pictureRelease.screensaver(this, true)
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@AmbientDreamService)
             setViewTreeSavedStateRegistryOwner(this@AmbientDreamService)
             setViewTreeViewModelStoreOwner(this@AmbientDreamService)
             setContent {
-                val uiPrefs by prefs.all.collectAsState(initial = app.startPrefs ?: Prefs.UiPrefs())
-                tv.lounge.design.InLanguage(uiPrefs.language) {
-                    LoungeTheme(
-                        variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
-                        reducedMotion = uiPrefs.reducedMotion ?: systemReducedMotion(),
-                        visuals = visualsFor(tier, uiPrefs.liteMode, uiPrefs.liteKeeps),
-                    ) {
-                        // A dream started while the core is still opening waits for it off the main thread.
-                        val opened by produceState<CoreClient?>(if (app.coreSettled) app.awaitCoreOrNull() else null) {
-                            if (value == null) value = withContext(Dispatchers.IO) { app.awaitCoreOrNull() }
-                        }
-                        val core = opened
-                        // Without a core there is nothing to show, but the panel still rests in the dark.
-                        if (core != null) Screensaver(core, prefs) else Box(Modifier.fillMaxSize().background(LoungeTheme.colors.velvet))
-                    }
-                }
+                LoungeScreensaver(app)
             }
         }
         setContentView(view)
@@ -97,7 +80,29 @@ class AmbientDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOw
     override fun onDetachedFromWindow() {
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
         viewModelStore.clear()
-        (application as LoungeApplication).pictureRelease.screensaver(false)
+        (application as LoungeApplication).pictureRelease.screensaver(this, false)
         super.onDetachedFromWindow()
+    }
+}
+
+/** The screensaver chosen in Settings, in the person's theme and language. */
+@Composable
+internal fun LoungeScreensaver(app: LoungeApplication) {
+    val prefs = app.prefs
+    val uiPrefs by prefs.all.collectAsState(initial = app.startPrefs ?: Prefs.UiPrefs())
+    tv.lounge.design.InLanguage(uiPrefs.language) {
+        LoungeTheme(
+            variant = LoungeThemeVariant.valueOf(uiPrefs.theme.name),
+            reducedMotion = uiPrefs.reducedMotion ?: systemReducedMotion(),
+            visuals = visualsFor(app.tier, uiPrefs.liteMode, uiPrefs.liteKeeps),
+        ) {
+            // One started while the core is still opening waits for it off the main thread.
+            val opened by produceState<CoreClient?>(if (app.coreSettled) app.awaitCoreOrNull() else null) {
+                if (value == null) value = withContext(Dispatchers.IO) { app.awaitCoreOrNull() }
+            }
+            val core = opened
+            // Without a core there is nothing to show, but the panel still rests in the dark.
+            if (core != null) Screensaver(core, prefs) else Box(Modifier.fillMaxSize().background(LoungeTheme.colors.velvet))
+        }
     }
 }

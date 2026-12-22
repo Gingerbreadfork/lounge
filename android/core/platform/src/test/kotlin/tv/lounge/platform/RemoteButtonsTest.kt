@@ -56,6 +56,18 @@ class RemoteButtonsTest {
     }
 
     @Test
+    fun the_screensavers_button_starts_it_and_ends_it() {
+        fun now(awake: Boolean = true, ours: Boolean = false, showing: Boolean = false, canEnd: Boolean = false) = ScreensaverButton.now(awake, ours, showing, canEnd)
+        assertEquals(ScreensaverButton.Start, now())
+        assertEquals(ScreensaverButton.End, now(ours = true))
+        assertEquals(ScreensaverButton.End, now(showing = true, canEnd = true))
+        // One that Lounge cannot end is ended by the press going on to it.
+        assertEquals(ScreensaverButton.OwnJob, now(showing = true))
+        // A TV that is off is left to the button's own job, as with every other.
+        assertEquals(ScreensaverButton.OwnJob, now(awake = false, canEnd = true))
+    }
+
+    @Test
     fun the_keys_that_work_the_tv_are_never_taken() {
         val presses = ButtonPresses()
         val fixed = listOf(

@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Forçar a paragem de %1$s</string>
     <string name="power_setup_kids_close_title">Fechar as apps quando o tempo do modo infantil acabar</string>
     <string name="power_setup_kids_awake_title">Perguntar se a TV está em utilização, para o modo infantil</string>
+    <string name="power_setup_saver_start_title">Iniciar a proteção de ecrã</string>
+    <string name="power_setup_saver_end_title">Terminar a proteção de ecrã</string>
 </resources>

@@ -195,7 +195,7 @@ internal fun RemoteButtonsRow(changed: Int, focusRequester: FocusRequester?) {
 
 /** Whether [action] is one of Lounge's own jobs for a button, and not an app or an input. */
 private fun ownJob(action: String): Boolean =
-    action == RemoteButtons.HOME || action == RemoteButtons.ASK || action == RemoteButtons.TELL || action == RemoteButtons.CONTROLS
+    action == RemoteButtons.HOME || action == RemoteButtons.ASK || action == RemoteButtons.TELL || action == RemoteButtons.CONTROLS || action == RemoteButtons.SCREENSAVER
 
 /** The glyph or picture a row shows for what a button opens. */
 private class JobMark(val icon: ImageVector?, val picture: (@Composable RowScope.() -> Unit)?)
@@ -206,6 +206,7 @@ private fun markFor(snapshot: HomeSnapshot, action: String): JobMark {
     if (action == RemoteButtons.ASK) return JobMark(LoungeIcons.Mic, null)
     if (action == RemoteButtons.TELL) return JobMark(LoungeIcons.Bell, null)
     if (action == RemoteButtons.CONTROLS) return JobMark(LoungeIcons.Tv, null)
+    if (action == RemoteButtons.SCREENSAVER) return JobMark(LoungeIcons.Frame, null)
     val tile = tileFor(snapshot, action)
     val app = tile?.id?.takeIf { it.startsWith("app:") }?.removePrefix("app:")
     return when {
@@ -396,6 +397,7 @@ fun RemoteButtonsSheet(
                             RemoteButtons.ASK -> stringResource(R.string.ask_title)
                             RemoteButtons.TELL -> stringResource(R.string.remote_buttons_job_tell)
                             RemoteButtons.CONTROLS -> stringResource(DesignR.string.common_tv_controls)
+                            RemoteButtons.SCREENSAVER -> stringResource(DesignR.string.common_screensaver)
                             else -> tile?.title ?: button.title
                         },
                         accent = when {
@@ -532,6 +534,7 @@ fun RemoteButtonJobSheet(
     val askTitle = stringResource(R.string.ask_title)
     val tellTitle = stringResource(R.string.remote_buttons_job_tell)
     val controlsTitle = stringResource(DesignR.string.common_tv_controls)
+    val screensaverTitle = stringResource(DesignR.string.common_screensaver)
     val known = chosen?.takeIf { ownJob(it) || tileFor(snapshot, it) != null }
     // A choice the TV does not have now is listed by the name it was chosen under, so it can be seen and changed.
     val missing = job?.title?.takeIf { chosen != null && known == null }
@@ -582,6 +585,16 @@ fun RemoteButtonJobSheet(
                 focusRequester = firstFocus.takeIf { chosen == RemoteButtons.CONTROLS },
             )
         }
+        SheetRow(
+            icon = LoungeIcons.Frame,
+            title = screensaverTitle,
+            subtitle = stringResource(R.string.remote_buttons_job_screensaver_about),
+            subtitleLines = WHOLE,
+            value = inUse.takeIf { chosen == RemoteButtons.SCREENSAVER },
+            accent = colors.signal,
+            onClick = { sounds?.tick(); onChoose(RemoteButtons.SCREENSAVER, screensaverTitle) },
+            focusRequester = firstFocus.takeIf { chosen == RemoteButtons.SCREENSAVER },
+        )
         // A button already given to the home keeps its row after the address is taken away, so it can be changed.
         if (tellsHome || chosen == RemoteButtons.TELL) {
             SheetRow(

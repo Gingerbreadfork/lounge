@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Sapilitang itigil ang %1$s</string>
     <string name="power_setup_kids_close_title">Isara ang mga app kapag naubos ang oras ng Kids mode</string>
     <string name="power_setup_kids_awake_title">Alamin kung ginagamit ang TV, para sa Kids mode</string>
+    <string name="power_setup_saver_start_title">Simulan ang screensaver</string>
+    <string name="power_setup_saver_end_title">Tapusin ang screensaver</string>
 </resources>

@@ -51,6 +51,9 @@ object RemoteButtons {
     /** The action of a button that opens the TV controls beside whatever is playing, and closes them again. */
     const val CONTROLS = "controls"
 
+    /** The action of a button that starts the screensaver, and ends it again. */
+    const val SCREENSAVER = "screensaver"
+
     /** Most buttons kept. A remote has fewer to spare. */
     const val MOST = 24
 
@@ -100,6 +103,28 @@ enum class ControlsButton {
             !ready || kids || !watched || (hasSheet && !shown) -> OwnJob
             inFront && hasSheet -> HomeSheet
             else -> Panel
+        }
+    }
+}
+
+/** What a button given to the screensaver does as things stand. */
+enum class ScreensaverButton {
+    /** What the button was made for. */
+    OwnJob,
+    Start,
+    End;
+
+    companion object {
+        /**
+         * [awake] says the TV is on, [ours] that Lounge's screensaver is over the app in front,
+         * [showing] that the TV's own is up, and [canEnd] that Lounge can end that one. One it
+         * cannot end is ended by the button's own press, as by any other.
+         */
+        fun now(awake: Boolean, ours: Boolean, showing: Boolean, canEnd: Boolean): ScreensaverButton = when {
+            !awake -> OwnJob
+            ours -> End
+            showing -> if (canEnd) End else OwnJob
+            else -> Start
         }
     }
 }

@@ -58,6 +58,7 @@
     <string name="remote_buttons_name_number">Tuş %1$d</string>
     <string name="remote_buttons_job_ask_about">Lounge\'u öne getirir ve sorunuzu dinler</string>
     <string name="remote_buttons_job_controls_about">Ses düzeyi, uyku zamanlayıcısı ve eviniz, oynatılanın yanında. Kapatmak için yeniden basın.</string>
+    <string name="remote_buttons_job_screensaver_about">Hemen başlatır, herhangi bir tuş kapatır</string>
     <string name="remote_buttons_job_tell">Evinize bildir</string>
     <string name="remote_buttons_job_tell_about">Tuşa basıldığı evinize bildirilir; böylece orada bir lamba yakılabilir veya bir sahne çalıştırılabilir</string>
     <string name="remote_buttons_access_hint_again">Lounge kumanda tuşları listenin sonundadır. Kapatıp yeniden açın, sonra Geri tuşuna basın.</string>

@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Beenden von „%1$s“ erzwingen</string>
     <string name="power_setup_kids_close_title">Die Apps schließen, wenn die Zeit im Kindermodus abläuft</string>
     <string name="power_setup_kids_awake_title">Fragen, ob der Fernseher benutzt wird, für den Kindermodus</string>
+    <string name="power_setup_saver_start_title">Den Bildschirmschoner starten</string>
+    <string name="power_setup_saver_end_title">Den Bildschirmschoner beenden</string>
 </resources>

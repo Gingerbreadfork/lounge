@@ -13,6 +13,8 @@ import java.time.Duration
 class PictureReleaseTest {
     private var released = 0
     private val release = PictureRelease(30_000L) { released++ }
+    private val tv = "the TV's"
+    private val button = "the button's"
 
     private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
@@ -41,10 +43,10 @@ class PictureReleaseTest {
     fun theScreensaverKeepsThemAndItsEndStartsTheWaitAgain() {
         release.home(false)
         pass(20_000)
-        release.screensaver(true)
+        release.screensaver(tv, true)
         pass(60_000)
         assertEquals(0, released)
-        release.screensaver(false)
+        release.screensaver(tv, false)
         pass(29_000)
         assertEquals(0, released)
         pass(1_000)
@@ -54,10 +56,23 @@ class PictureReleaseTest {
     @Test
     fun theScreensaverEndingIntoTheHomeKeepsThem() {
         release.home(false)
-        release.screensaver(true)
-        release.screensaver(false)
+        release.screensaver(tv, true)
+        release.screensaver(tv, false)
         release.home(true)
         pass(60_000)
         assertEquals(0, released)
+    }
+
+    @Test
+    fun oneScreensaverTakingOverFromAnotherKeepsThem() {
+        release.home(false)
+        release.screensaver(button, true)
+        release.screensaver(tv, true)
+        release.screensaver(button, false)
+        pass(60_000)
+        assertEquals(0, released)
+        release.screensaver(tv, false)
+        pass(30_000)
+        assertEquals(1, released)
     }
 }

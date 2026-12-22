@@ -85,8 +85,8 @@ The short version. [Lounge in detail](docs/FEATURES.md) goes through each of the
 - **Notifications.** What your apps want to tell you, counted in the top bar to read, open or
   dismiss. Lounge keeps and sends none of it.
 - **Remote buttons.** Give a button on the remote a new job: an app, an input, Lounge's home
-  screen, Ask AI, or the TV controls beside whatever is playing. Press the button and choose, with
-  no key codes to look up.
+  screen, Ask AI, the screensaver, or the TV controls beside whatever is playing. Press the button
+  and choose, with no key codes to look up.
 - **The TV's own settings.** Rows that lead to its network, sound and pairing screens, with the
   battery of each remote, controller or pair of headphones that reports one.
 

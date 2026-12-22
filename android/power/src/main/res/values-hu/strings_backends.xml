@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">%1$s kényszerített leállítása</string>
     <string name="power_setup_kids_close_title">Az alkalmazások bezárása, amikor lejár a Gyerekmód ideje</string>
     <string name="power_setup_kids_awake_title">Annak lekérdezése, hogy használják-e a tévét, a Gyerekmódhoz</string>
+    <string name="power_setup_saver_start_title">A képernyővédő indítása</string>
+    <string name="power_setup_saver_end_title">A képernyővédő bezárása</string>
 </resources>

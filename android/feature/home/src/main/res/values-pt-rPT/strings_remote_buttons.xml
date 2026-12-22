@@ -56,6 +56,7 @@
     <string name="remote_buttons_name_number">Botão %1$d</string>
     <string name="remote_buttons_job_ask_about">Traz o Lounge para primeiro plano e ouve a sua pergunta</string>
     <string name="remote_buttons_job_controls_about">Volume, temporizador de suspensão e a sua casa ao lado do que está a ser reproduzido. Prima de novo para fechar.</string>
+    <string name="remote_buttons_job_screensaver_about">Começa de imediato, e qualquer botão termina-a</string>
     <string name="remote_buttons_job_tell">Avisar a casa</string>
     <string name="remote_buttons_job_tell_about">A sua casa fica a saber que o botão foi premido, para acender um candeeiro ou correr uma cena</string>
     <string name="remote_buttons_access_hint_again">“Botões do comando do Lounge” está no fim da lista. Desative-o e volte a ativá-lo, depois prima Voltar.</string>

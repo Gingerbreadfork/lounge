@@ -44,6 +44,7 @@ import tv.lounge.platform.RemoteButton
 import tv.lounge.platform.RemoteButtonKeys
 import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.RemoteKey
+import tv.lounge.platform.ScreensaverButton
 
 /**
  * Lets a remote button do something other than what it was made for, and the Home button open
@@ -83,6 +84,8 @@ class RemoteButtonService : AccessibilityService() {
             look = { content -> LookOver(app.prefs, app.nowPrefs ?: Prefs.UiPrefs(), app.tier, content) },
         )
     }
+    /** The screensaver, for the button given to it. */
+    private val screensaver by lazy { ScreensaverSwitch(application as LoungeApplication, scope) }
     private val spoken = SpokenResources(this)
     /** Whether any key has reached the service since Android started it, which stops it opening Lounge at the start. */
     @Volatile private var keyArrived = false
@@ -231,6 +234,7 @@ class RemoteButtonService : AccessibilityService() {
         val button = RemoteButtons.find(buttons, key) ?: return null
         if (button.action == RemoteButtons.HOME || button.action == RemoteButtons.ASK) return button
         if (button.action == RemoteButtons.CONTROLS) return button.takeIf { controls.isOpen || controlsNow() != ControlsButton.OwnJob }
+        if (button.action == RemoteButtons.SCREENSAVER) return button.takeIf { screensaver.now() != ScreensaverButton.OwnJob }
         // With no address to tell, the button is left to its own job.
         if (button.action == RemoteButtons.TELL) return button.takeIf { (application as LoungeApplication).coreOrNull?.tellsHome() == true }
         val snapshot = (application as LoungeApplication).coreOrNull?.snapshots?.value ?: return null
@@ -269,7 +273,7 @@ class RemoteButtonService : AccessibilityService() {
         if (button.action == RemoteButtons.CONTROLS) return toggleControls()
         // Telling the home changes nothing on the screen. Anything else opens over the panel.
         if (button.action != RemoteButtons.TELL) controls.close()
-        start(button)
+        if (button.action == RemoteButtons.SCREENSAVER) screensaver.press() else start(button)
         return true
     }
 

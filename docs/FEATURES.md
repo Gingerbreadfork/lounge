@@ -161,18 +161,19 @@ New until the latest have been opened.
 
 ## Remote buttons
 
-A button on the remote can open an app, an input, Lounge's home screen or the TV controls, or,
-once they are on, Ask AI or an automation in your home. The TV controls open beside whatever is
-playing, without pausing it: the volume, the sleep timer, lights and switches at home, the inputs
-and Everything off. The same button closes them. Under Remote and sounds, Remote buttons,
-press the button and choose what it opens; there are no key codes to look up. The arrows, OK,
-Back, volume and power keep their jobs, and so does Home unless you turn on Home opens Lounge.
-Android asks you to allow it under Accessibility, or Power Setup does it in one press. On Android
-13 and later, an app installed from a file may first need Allow restricted settings on its page
-under Apps, and Lounge says so before sending you there. Lounge is told which buttons are pressed
-and nothing on the screen. Power Setup also lets Lounge change the TV's secure settings, used for
-one thing only: starting Button presses again when an update leaves it listed as on but not
-running. If you turned it off, it stays off.
+A button on the remote can open an app, an input, Lounge's home screen or the TV controls, start the
+screensaver, or, once they are on, reach Ask AI or an automation in your home. The TV controls open
+beside whatever is playing, without pausing it: the volume, the sleep timer, lights and switches at
+home, the inputs and Everything off. The same button closes them. The screensaver comes up over
+whatever is on, and any button ends it: with Power Setup it is the one your TV uses, and without it
+Lounge's own. Under Remote and sounds, Remote buttons, press the button and choose what it opens;
+there are no key codes to look up. The arrows, OK, Back, volume and power keep their jobs, and so
+does Home unless you turn on Home opens Lounge. Android asks you to allow it under Accessibility, or
+Power Setup does it in one press. On Android 13 and later, an app installed from a file may first
+need Allow restricted settings on its page under Apps, and Lounge says so before sending you there.
+Lounge is told which buttons are pressed and nothing on the screen. Power Setup also lets Lounge
+change the TV's secure settings, used for one thing only: starting Button presses again when an
+update leaves it listed as on but not running. If you turned it off, it stays off.
 
 ## Home opens Lounge
 

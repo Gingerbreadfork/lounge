@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Paksa hentikan %1$s</string>
     <string name="power_setup_kids_close_title">Tutup aplikasi saat waktu Mode anak habis</string>
     <string name="power_setup_kids_awake_title">Tanyakan apakah TV sedang digunakan, untuk Mode anak</string>
+    <string name="power_setup_saver_start_title">Mulai screensaver</string>
+    <string name="power_setup_saver_end_title">Tutup screensaver</string>
 </resources>

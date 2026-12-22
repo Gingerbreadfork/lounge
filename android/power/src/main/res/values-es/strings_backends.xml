@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Forzar la detención de %1$s</string>
     <string name="power_setup_kids_close_title">Cerrar las apps al acabarse el tiempo del modo infantil</string>
     <string name="power_setup_kids_awake_title">Preguntar si la TV está en uso, para el modo infantil</string>
+    <string name="power_setup_saver_start_title">Iniciar el salvapantallas</string>
+    <string name="power_setup_saver_end_title">Cerrar el salvapantallas</string>
 </resources>

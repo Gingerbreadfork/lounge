@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Zorla durdur: %1$s</string>
     <string name="power_setup_kids_close_title">Çocuk modunun süresi dolunca uygulamaları kapat</string>
     <string name="power_setup_kids_awake_title">Çocuk modu için TV\'nin kullanımda olup olmadığını sor</string>
+    <string name="power_setup_saver_start_title">Ekran koruyucuyu başlat</string>
+    <string name="power_setup_saver_end_title">Ekran koruyucuyu kapat</string>
 </resources>

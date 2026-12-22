@@ -17,4 +17,7 @@
     <string name="power_setup_force_stop_title">Force stop %1$s</string>
     <string name="power_setup_kids_close_title">Close the apps as Kids mode\'s time runs out</string>
     <string name="power_setup_kids_awake_title">Ask whether the TV is in use, for Kids mode</string>
+    <!-- In Power Setup's log: what a remote button given to the screensaver does. -->
+    <string name="power_setup_saver_start_title">Start the screensaver</string>
+    <string name="power_setup_saver_end_title">End the screensaver</string>
 </resources>

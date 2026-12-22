@@ -57,6 +57,7 @@
     <string name="remote_buttons_name_number">Tlačítko %1$d</string>
     <string name="remote_buttons_job_ask_about">Přenese Lounge do popředí a poslouchá vaši otázku</string>
     <string name="remote_buttons_job_controls_about">Hlasitost, časovač vypnutí a vaše domácnost vedle toho, co se přehrává. Dalším stiskem se zavřou.</string>
+    <string name="remote_buttons_job_screensaver_about">Spustí ho hned a ukončí ho libovolné tlačítko</string>
     <string name="remote_buttons_job_tell">Dát vědět domácnosti</string>
     <string name="remote_buttons_job_tell_about">Vaše domácnost se dozví o stisku tlačítka a může rozsvítit lampu nebo spustit scénu</string>
     <string name="remote_buttons_access_hint_again">Tlačítka ovladače Lounge najdete na konci seznamu. Vypněte je a znovu zapněte, pak stiskněte Zpět.</string>

@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">%1$s gedwongen stoppen</string>
     <string name="power_setup_kids_close_title">De apps sluiten als de tijd van de kindermodus om is</string>
     <string name="power_setup_kids_awake_title">Vragen of de tv in gebruik is, voor de kindermodus</string>
+    <string name="power_setup_saver_start_title">De screensaver starten</string>
+    <string name="power_setup_saver_end_title">De screensaver sluiten</string>
 </resources>

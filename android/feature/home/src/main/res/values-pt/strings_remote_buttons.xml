@@ -56,6 +56,7 @@
     <string name="remote_buttons_name_number">Botão %1$d</string>
     <string name="remote_buttons_job_ask_about">Traz o Lounge para o primeiro plano e ouve sua pergunta</string>
     <string name="remote_buttons_job_controls_about">Volume, timer de desligamento e a sua casa ao lado do que está tocando. Pressione de novo para fechar.</string>
+    <string name="remote_buttons_job_screensaver_about">Começa na hora, e qualquer botão encerra</string>
     <string name="remote_buttons_job_tell">Avisar a casa</string>
     <string name="remote_buttons_job_tell_about">Sua casa fica sabendo que o botão foi pressionado, para acender uma lâmpada ou rodar uma cena</string>
     <string name="remote_buttons_access_hint_again">“Botões do controle remoto do Lounge” fica no fim da lista. Desative e ative de novo, depois pressione Voltar.</string>

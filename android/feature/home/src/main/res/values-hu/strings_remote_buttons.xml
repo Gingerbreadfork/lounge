@@ -58,6 +58,7 @@
     <string name="remote_buttons_name_number">%1$d. gomb</string>
     <string name="remote_buttons_job_ask_about">Előhozza a Lounge-ot, és meghallgatja a kérdésedet</string>
     <string name="remote_buttons_job_controls_about">Hangerő, elalváskapcsoló és az otthonod a lejátszás mellett. Nyomd meg újra a bezáráshoz.</string>
+    <string name="remote_buttons_job_screensaver_about">Azonnal elindítja, és bármelyik gomb bezárja</string>
     <string name="remote_buttons_job_tell">Jelzés az otthonnak</string>
     <string name="remote_buttons_job_tell_about">Az otthonod értesül a gombnyomásról, hogy ott felkapcsoljon egy lámpát vagy elindítson egy jelenetet</string>
     <string name="remote_buttons_access_hint_again">A „Lounge távirányító-gombok” a lista végén található. Kapcsold ki, majd újra be, aztán nyomd meg a Vissza gombot.</string>

@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Forza interruzione di %1$s</string>
     <string name="power_setup_kids_close_title">Chiudere le app allo scadere del tempo della modalità bambini</string>
     <string name="power_setup_kids_awake_title">Chiedere se la TV è in uso, per la modalità bambini</string>
+    <string name="power_setup_saver_start_title">Avviare il salvaschermo</string>
+    <string name="power_setup_saver_end_title">Chiudere il salvaschermo</string>
 </resources>

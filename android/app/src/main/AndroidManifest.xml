@@ -77,6 +77,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Lounge's screensaver over the app in front, for a remote button. It keeps out of the home's task. -->
+        <activity
+            android:name=".ScreensaverActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection|colorMode|touchscreen|mcc|mnc|grammaticalGender"
+            android:theme="@style/Theme.Lounge" />
+
         <service
             android:name=".AmbientDreamService"
             android:exported="true"

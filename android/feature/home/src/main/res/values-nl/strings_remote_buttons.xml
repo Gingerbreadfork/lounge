@@ -55,6 +55,7 @@
     <string name="remote_buttons_name_number">Knop %1$d</string>
     <string name="remote_buttons_job_ask_about">Haalt Lounge naar voren en luistert naar je vraag</string>
     <string name="remote_buttons_job_controls_about">Volume, slaaptimer en je huis naast wat er speelt. Druk nog eens om te sluiten.</string>
+    <string name="remote_buttons_job_screensaver_about">Start hem meteen, en elke knop sluit hem</string>
     <string name="remote_buttons_job_tell">Je huis laten weten</string>
     <string name="remote_buttons_job_tell_about">Je huis hoort dat de knop is ingedrukt, om daar een lamp te schakelen of een scène te starten</string>
     <string name="remote_buttons_access_hint_again">‘Lounge-afstandsbedieningsknoppen’ staat onderaan de lijst. Zet het uit en weer aan en druk dan op Terug.</string>

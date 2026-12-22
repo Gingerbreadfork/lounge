@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Forcer l’arrêt de %1$s</string>
     <string name="power_setup_kids_close_title">Fermer les applis quand le temps du mode enfants est écoulé</string>
     <string name="power_setup_kids_awake_title">Demander si la TV est utilisée, pour le mode enfants</string>
+    <string name="power_setup_saver_start_title">Démarrer l’économiseur d’écran</string>
+    <string name="power_setup_saver_end_title">Arrêter l’économiseur d’écran</string>
 </resources>

@@ -335,6 +335,16 @@ class PowerSetup(private val context: Context) {
         action("saver_after", R.string.power_setup_saver_after_title, R.string.power_setup_saver_after_detail, it)
     }
 
+    /** Starts the screensaver the TV is set to, and says whether it came up, which it does not where the TV has it off. */
+    suspend fun startScreensaver(): Boolean = screensaverCall(SAVER_START, R.string.power_setup_saver_start_title, DREAM_COMMAND) == "Dreaming"
+
+    /** Ends the TV's screensaver, and says whether it has gone. */
+    suspend fun endScreensaver(): Boolean = screensaverCall(SAVER_END, R.string.power_setup_saver_end_title, AWAKEN_COMMAND) == "Awake"
+
+    /** Runs [command] and returns the wakefulness it prints, or null when it could not be run. */
+    private suspend fun screensaverCall(id: String, @StringRes title: Int, command: String): String? =
+        runCatching { run(PowerAction(id, context.getString(title), "", command)) }.getOrNull()?.let { wakefulnessIn(it.output) }
+
     /** How long the TV waits before its screensaver, to the nearest minute, or null where it does not say. */
     fun screensaverMinutes(): Int? = runCatching { waitInMinutes(Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_OFF_TIMEOUT)) }.getOrNull()
 
@@ -499,6 +509,12 @@ class PowerSetup(private val context: Context) {
         const val KIDS_CLOSE = "kids_close"
         const val KIDS_AWAKE = "kids_awake"
         const val WAKEFULNESS_COMMAND = "dumpsys power | grep -m1 'mWakefulness='"
+        const val SAVER_START = "saver_start"
+        const val SAVER_END = "saver_end"
+
+        /** Android's dream service answers 1 by starting the screensaver and 2 by ending it. Its own shell command is kept for root. */
+        const val DREAM_COMMAND = "service call dreams 1; sleep 1; $WAKEFULNESS_COMMAND"
+        const val AWAKEN_COMMAND = "service call dreams 2; sleep 1; $WAKEFULNESS_COMMAND"
 
         /** The wakefulness in a `dumpsys power` line, such as Awake or Dreaming. */
         fun wakefulnessIn(output: String): String? = Regex("mWakefulness=(\\w+)").find(output)?.groupValues?.get(1)

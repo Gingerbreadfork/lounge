@@ -13,4 +13,6 @@
     <string name="power_setup_force_stop_title">Vynutit zastavení aplikace %1$s</string>
     <string name="power_setup_kids_close_title">Zavřít aplikace, když dětskému režimu vyprší čas</string>
     <string name="power_setup_kids_awake_title">Zjistit, zda se televize používá, pro dětský režim</string>
+    <string name="power_setup_saver_start_title">Spustit spořič obrazovky</string>
+    <string name="power_setup_saver_end_title">Ukončit spořič obrazovky</string>
 </resources>
