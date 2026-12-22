@@ -1,6 +1,7 @@
 package tv.lounge.update
 
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -16,6 +17,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.annotation.StringRes
@@ -140,8 +142,11 @@ class UpdateManager(
     @Volatile private var inForeground = false
     /** Whether a screen of Lounge's is showing, the recovery screen included. */
     @Volatile private var onScreen = false
-    /** Whether Lounge was on the screen when the TV went to sleep, so it is what the person comes back to. */
+    /** Whether Lounge was on the screen when the TV went to sleep or its screensaver came up, so it is what the person comes back to. */
     @Volatile private var asleepOnLounge = false
+    /** When Lounge last left the screen, since the TV started. */
+    @Volatile private var leftScreenAt = Long.MIN_VALUE / 2
+    @Volatile private var screensaver = false
     @Volatile private var lastAttemptMs = 0L
     /** The time on a failure that came of having no network. Such a failure is tried again as soon as there is one. */
     @Volatile private var offlineFailureAtMs = 0L
@@ -220,8 +225,25 @@ class UpdateManager(
     /** The activity tells the updater when it shows, so nothing opens over an app the person has gone to. */
     fun noteOnScreen(showing: Boolean) {
         onScreen = showing
-        asleepOnLounge = !showing && !screenOn()
-        if (!showing && !asleepOnLounge && _state.value is UpdateState.Installing) prefs.edit().remove(KEY_RETURN).commit()
+        if (!showing) leftScreenAt = SystemClock.elapsedRealtime()
+        asleepOnLounge = !showing && (!screenOn() || (screensaver && asleepOnLounge))
+        val installing = _state.value is UpdateState.Installing
+        if (!showing && !asleepOnLounge && installing) dropReturn()
+        if (showing && !installing && prefs.contains(KEY_RETURN)) dropReturnAlarm(context)
+    }
+
+    /**
+     * The screensaver has come up or gone. The home may leave the screen just before or just after
+     * it comes up, and it goes too when the TV is turned off under it.
+     */
+    fun noteScreensaver(showing: Boolean) {
+        val before = screensaver && asleepOnLounge
+        screensaver = showing
+        if (showing) {
+            asleepOnLounge = before || onScreen || SystemClock.elapsedRealtime() - leftScreenAt < JUST_LEFT_MS
+        } else if (screenOn()) {
+            asleepOnLounge = false
+        }
     }
 
     /**
@@ -229,6 +251,7 @@ class UpdateManager(
      * a moment to stop and the TV may soon sleep, so it is kept awake while this looks a few times.
      */
     fun noteScreenOff() {
+        screensaver = false
         if (!_autoCheck.value || _state.value !is UpdateState.Ready) return
         val scope = workScope ?: return
         val awake = runCatching {
@@ -517,8 +540,12 @@ class UpdateManager(
         }
         val profile = downloadedProfile(ready.release)
         // A TV that sleeps on Lounge wakes on it, also where another app is the home screen.
-        val backAsleep = !interactive && path != InstallPath.Confirm && !screenOn() && (onScreen || asleepOnLounge)
-        if (backAsleep) returnAfterInstall()
+        val asleep = !screenOn()
+        val backAsleep = !interactive && path != InstallPath.Confirm && ((asleep && onScreen) || ((asleep || screensaver) && asleepOnLounge))
+        if (backAsleep) {
+            returnAfterInstall()
+            setReturnAlarm()
+        }
         val viaPower = throughPowerSetup(path, interactive, adbReady = (power.status.value as? PowerStatus.Ready)?.backend == "adb")
         _state.value = UpdateState.Installing(ready.release)
         endUnanswered()
@@ -638,6 +665,20 @@ class UpdateManager(
     /** Lounge is what the person comes back to after this install, so it opens again once Android has replaced it. */
     private fun returnAfterInstall() {
         prefs.edit().putLong(KEY_RETURN, System.currentTimeMillis()).commit()
+    }
+
+    /** Some TVs tell an app that is not running nothing of its update. An alarm outlives the install and opens Lounge there. */
+    private fun setReturnAlarm() {
+        runCatching {
+            val open = returnAlarm(context, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
+            context.getSystemService(AlarmManager::class.java)?.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + RETURN_ALARM_MS, open)
+        }.onFailure { Log.w(TAG, "updates: no alarm to come back by: ${it.message}") }
+    }
+
+    /** Leaves the person where they are once the install is through. */
+    private fun dropReturn() {
+        prefs.edit().remove(KEY_RETURN).commit()
+        dropReturnAlarm(context)
     }
 
     fun canRequestInstalls(): Boolean = context.packageManager.canRequestPackageInstalls()
@@ -1054,7 +1095,7 @@ class UpdateManager(
                 // Only Android refusing a quiet install says quiet installs do not work here; storage or a cancel does not.
                 if (pendingSilent && status == PackageInstaller.STATUS_FAILURE_BLOCKED) prefs.edit().putString(KEY_SILENT_BLOCKED_AT, currentVersion).apply()
                 // Cancelled or refused: a later quiet update must not pull Lounge to the front.
-                prefs.edit().remove(KEY_RETURN).apply()
+                dropReturn()
                 _state.value = failed(installProblem(context.resources, status), release)
             }
         }
@@ -1069,6 +1110,10 @@ class UpdateManager(
         internal const val KEY_RETURN = "return_after_install"
         /** How long after a person starts an install Lounge still opens itself when it lands. */
         internal const val RETURN_WITHIN_MS = 10 * 60_000L
+        /** When the alarm opens Lounge after a quiet install starts: later than Android needs to put it in. */
+        private const val RETURN_ALARM_MS = 60_000L
+        /** A screensaver heard of this soon after Lounge left the screen is what took it off. */
+        private const val JUST_LEFT_MS = 5_000L
         private const val KEY_AUTO = "auto"
         private const val KEY_LAST_CHECK = "last_check"
         private const val KEY_SEEN_VERSION = "seen_version"
@@ -1228,10 +1273,23 @@ class UpdatedReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences(UpdateManager.PREFS, Context.MODE_PRIVATE)
         val askedAt = prefs.getLong(UpdateManager.KEY_RETURN, 0L)
         prefs.edit().remove(UpdateManager.KEY_RETURN).apply()
+        dropReturnAlarm(context)
         if (System.currentTimeMillis() - askedAt > UpdateManager.RETURN_WITHIN_MS) return
         val open = reopenIntent(context) ?: return
         runCatching { context.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             .onFailure { Log.w(UpdateManager.TAG, "updates: could not reopen Lounge: ${it.message}") }
+    }
+}
+
+/** What the alarm after a quiet install opens, made as [flag] says, or null when there is nothing to open. */
+private fun returnAlarm(context: Context, flag: Int): PendingIntent? =
+    reopenIntent(context)?.let { PendingIntent.getActivity(context, 0, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flag or PendingIntent.FLAG_IMMUTABLE) }
+
+internal fun dropReturnAlarm(context: Context) {
+    runCatching {
+        val open = returnAlarm(context, PendingIntent.FLAG_NO_CREATE) ?: return
+        context.getSystemService(AlarmManager::class.java)?.cancel(open)
+        open.cancel()
     }
 }
 

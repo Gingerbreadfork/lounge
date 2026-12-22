@@ -278,7 +278,11 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                     val awake = intent.action != android.content.Intent.ACTION_SCREEN_OFF && power.isInteractive
                     watching.value = awake && !saver.value
                     reports.trySend(awake to saver.value)
-                    if (intent.action == android.content.Intent.ACTION_SCREEN_OFF) updates.noteScreenOff()
+                    when (intent.action) {
+                        android.content.Intent.ACTION_DREAMING_STARTED -> updates.noteScreensaver(true)
+                        android.content.Intent.ACTION_DREAMING_STOPPED -> updates.noteScreensaver(false)
+                        android.content.Intent.ACTION_SCREEN_OFF -> updates.noteScreenOff()
+                    }
                 }
             }
             androidx.core.content.ContextCompat.registerReceiver(this@LoungeApplication, receiver, changes, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)

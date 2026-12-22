@@ -1,14 +1,19 @@
 package tv.lounge.update
 
+import android.app.AlarmManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
+import android.content.pm.ResolveInfo
 import android.content.pm.Signature
 import android.media.AudioManager
 import android.os.Build
 import android.os.PowerManager
 import java.io.File
 import java.security.MessageDigest
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowPowerManager
+import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.util.ReflectionHelpers
 import tv.lounge.power.PowerSetup
 
@@ -197,6 +203,100 @@ class QuietInstallTest {
             assertTrue("$first", prefs.contains(UpdateManager.KEY_RETURN))
         }
     }
+
+    /** Whether an alarm waits to open Lounge again. */
+    private fun alarmSet() = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.isNotEmpty()
+
+    @Test
+    fun aTvTurnedOffUnderTheScreensaverComesBackToLounge() {
+        // Android may say that the screensaver is up before the home leaves the screen or after.
+        for (saidFirst in listOf(true, false)) {
+            prefs.edit().remove(UpdateManager.KEY_RETURN).commit()
+            screen.setIsInteractive(true)
+            val updates = manager()
+            updates.noteOnScreen(true)
+            if (saidFirst) updates.noteScreensaver(true)
+            updates.noteOnScreen(false)
+            if (!saidFirst) updates.noteScreensaver(true)
+            screen.setIsInteractive(false)
+            updates.noteScreensaver(false)
+            updates.noteScreenOff()
+            updates.until { it is UpdateState.Installing }
+            assertTrue("$saidFirst", prefs.contains(UpdateManager.KEY_RETURN))
+        }
+    }
+
+    @Test
+    fun anUpdateUnderTheScreensaverComesBackToWhatWasBehindIt() {
+        val updates = manager()
+        updates.noteOnScreen(true)
+        updates.noteScreensaver(true)
+        updates.noteOnScreen(false)
+        tv = TvNow(screensaver = true)
+        assertTrue(updates.goesIn())
+        assertTrue(prefs.contains(UpdateManager.KEY_RETURN))
+        // The person comes back to the home, goes to another app and leaves the TV to its screensaver there.
+        prefs.edit().remove(UpdateManager.KEY_RETURN).commit()
+        updates.noteScreensaver(false)
+        updates.noteOnScreen(true)
+        updates.noteOnScreen(false)
+        ShadowSystemClock.advanceBy(Duration.ofMinutes(10))
+        updates.noteScreensaver(true)
+        assertTrue(updates.goesIn())
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+        // Turned off under a screensaver over the home, the TV wakes in another app and stays there.
+        updates.noteOnScreen(true)
+        updates.noteScreensaver(true)
+        updates.noteOnScreen(false)
+        updates.set(UpdateState.UpToDate(0))
+        screen.setIsInteractive(false)
+        updates.noteScreenOff()
+        screen.setIsInteractive(true)
+        updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
+        tv = TvNow()
+        waitedFor(25 * hour)
+        assertTrue(updates.goesIn())
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
+    fun anAlarmOpensLoungeWhereTheTvDoesNotTellItOfItsUpdate() {
+        loungeIsTheHome()
+        fun sleeps(): UpdateManager {
+            screen.setIsInteractive(true)
+            val updates = manager()
+            updates.noteOnScreen(true)
+            screen.setIsInteractive(false)
+            updates.noteOnScreen(false)
+            updates.noteScreenOff()
+            updates.until { it is UpdateState.Installing }
+            return updates
+        }
+        assertFalse(alarmSet())
+        sleeps()
+        assertTrue(alarmSet())
+        val opens = shadowOf(shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.single().operation).savedIntent
+        assertTrue("$opens", opens.hasCategory(Intent.CATEGORY_HOME))
+        // Told of the update after all, Lounge opens at once and the alarm goes.
+        UpdatedReceiver().onReceive(context, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+        assertTrue(shadowOf(context).nextStartedActivity.hasCategory(Intent.CATEGORY_HOME))
+        assertFalse(alarmSet())
+        // It goes as well once Lounge is on the screen in the new version, and after an install that failed.
+        sleeps()
+        manager().noteOnScreen(true)
+        assertFalse(alarmSet())
+        val updates = sleeps()
+        runBlocking { withTimeout(10_000) { while (updates.session() <= 0) delay(5) } }
+        updates.onInstallResult(updates.session(), PackageInstaller.STATUS_FAILURE_ABORTED, null, null)
+        assertFalse(alarmSet())
+    }
+
+    private fun loungeIsTheHome() = shadowOf(context.packageManager).addResolveInfoForIntent(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+        ResolveInfo().apply { activityInfo = ActivityInfo().apply { packageName = context.packageName; name = "Home" } },
+    )
+
+    private fun UpdateManager.session() = ReflectionHelpers.getField<Int>(this, "activeSession")
 
     @Test
     fun anInstallNothingComesOfCanBeTriedAgain() {
