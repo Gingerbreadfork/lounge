@@ -227,12 +227,10 @@ impl sdk::Plugin for HomeAssistant {
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let server = Server::connect()?;
         let options = Options::read();
+        let before = Before::note();
         let (fresh, agents) = server.states(0)?;
-        let recent = Recent::load();
-        let seen_ms = recent.at_ms;
-        let kept = Snap::stored().with(recent);
         // A Home Assistant that has just restarted lists only some of its things at first.
-        if fresh.len() * 2 < kept.entities.len() && !server.running() {
+        if fresh.len() * 2 < Snap::stored().entities.len() && !server.running() {
             return Err(still_starting(&server.base));
         }
         Agents::keep(agents);
@@ -243,9 +241,7 @@ impl sdk::Plugin for HomeAssistant {
         if asked && registry.mode == Mode::Rooms && chosen.is_some() && here.is_none() {
             host::kv_delete(HERE_KEY);
         }
-        let snap = kept.renewed(fresh, ctx.now_ms);
-        snap.save();
-        Recent::forget(seen_ms);
+        let snap = before.renew(fresh, ctx.now_ms);
         let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows());
         let mut items = home.items(&server.base);
         sdk::dedup_ids(&mut items);
@@ -284,6 +280,7 @@ impl sdk::Plugin for HomeAssistant {
             return choose_row(&Registry::load().unwrap_or_default(), area, on).ok_or_else(unknown)?;
         }
         let server = Server::connect()?;
+        let before = Before::note();
         if !matches!(press, Press::Camera(_)) && server.barred(host::kv_get_string(NO_CALLS_KEY).as_deref()) {
             return Err(sdk::tr(NOT_ALLOWED));
         }
@@ -314,7 +311,7 @@ impl sdk::Plugin for HomeAssistant {
         let told = changed.iter().find(|e| press.entity() == Some(e.id.as_str())).map(|e| e.state.clone());
         // With no word from it, a thing stands as it did, except that a jam may have been cleared.
         let state = told.clone().or_else(|| fresh.as_ref().map(|e| e.state.clone()).filter(|state| state != "jammed")).unwrap_or_default();
-        Recent::note(fresh.into_iter().chain(changed).collect(), told.is_none(), now_ms);
+        before.add(fresh.into_iter().chain(changed).collect(), told.is_none(), now_ms);
         let say = outcome(&call, name.as_deref().unwrap_or_default(), &state).or(call.say);
         Ok(match say {
             Some(words) => Action::default().said(words),
@@ -344,8 +341,8 @@ impl sdk::Plugin for HomeAssistant {
             }
             // The list of rooms is the same whatever state things are in.
             None if id != ROOMS && !(0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms)) => {
-                snap = snap.renewed(server.states(SHEET_TIMEOUT_MS)?.0, now_ms);
-                snap.save();
+                let before = Before::note();
+                snap = before.renew(server.states(SHEET_TIMEOUT_MS)?.0, now_ms);
             }
             None => {}
         }

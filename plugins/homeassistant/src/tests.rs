@@ -365,7 +365,7 @@ fn a_changed_setting_or_an_old_answer_asks_for_the_rooms_again() {
 
 #[test]
 fn what_is_kept_comes_back_as_it_went() {
-    let snap = Snap::default().renewed(states(), now());
+    let snap = Snap::renewed(states(), Vec::new(), now());
     let lists = snap.lists();
     assert_eq!(lists.len(), 1);
     let back = Snap::read(snap.at_ms, lists.into_iter());
@@ -1245,7 +1245,7 @@ fn a_garage_door_asks_before_it_moves() {
 
 #[test]
 fn changed_states_from_a_press_update_what_is_kept() {
-    let mut snap = Snap::default().renewed(states(), now());
+    let mut snap = Snap::renewed(states(), Vec::new(), now());
     let at = |snap: &Snap, id: &str| snap.entities.iter().find(|e| e.id == id).map(|e| (e.state.clone(), e.a.brightness, e.updated_ms));
     let three = sdk::epoch_ms(2026, 11, 20, 15, 0, 0, 0);
     assert_eq!(at(&snap, "light.ceiling_lights"), Some(("on".to_string(), Some(180.0), Some(three))));
@@ -1254,16 +1254,14 @@ fn changed_states_from_a_press_update_what_is_kept() {
     snap.patch(changed);
     assert_eq!(at(&snap, "light.ceiling_lights"), Some(("off".to_string(), None, Some(now() + 1000))));
     assert_eq!(snap.entities.len(), 41);
-    // An older reading does not undo it, as when a refresh read the states just before the press.
-    let stale = snap.clone().renewed(states(), now() + 2000);
+    // A reading that was on its way during the press does not undo it.
+    let stale = Snap::renewed(states(), snap.entities.clone(), now() + 2000);
     assert_eq!(at(&stale, "light.ceiling_lights"), Some(("off".to_string(), None, Some(now() + 1000))));
     assert_eq!(stale.at_ms, now() + 2000);
-    snap.patch(vec![thing("light.ceiling_lights")]);
-    assert_eq!(at(&snap, "light.ceiling_lights").map(|s| s.0), Some("off".to_string()));
-    // A newer one does, and a thing Home Assistant no longer lists goes.
+    // A later one does, and a thing Home Assistant no longer lists goes.
     let later = one(r#"{"entity_id":"light.ceiling_lights","state":"on","attributes":{"brightness":26},"last_updated":"2026-11-20T16:05:00+00:00"}"#);
     let fewer: Vec<Entity> = vec![later, thing("light.kitchen_lights")];
-    let renewed = snap.clone().renewed(fewer, now() + 120_000);
+    let renewed = Snap::renewed(fewer, snap.entities.clone(), now() + 120_000);
     assert_eq!(renewed.entities.iter().map(|e| (e.id.as_str(), e.state.as_str())).collect::<Vec<_>>(), [("light.ceiling_lights", "on"), ("light.kitchen_lights", "off")]);
     // Something read for the first time is taken in.
     snap.patch(vec![one(r#"{"entity_id":"light.new_lamp","state":"on"}"#)]);
@@ -1271,7 +1269,7 @@ fn changed_states_from_a_press_update_what_is_kept() {
     // A call's answer may be empty, or not a list of states at all.
     assert!(read_states("[]").unwrap().is_empty() && read_states(r#"{"message":"ok"}"#).is_err());
     // A press writes down only what it found, and the kept home takes that in when it is read.
-    let kept = Snap::default().renewed(states(), now());
+    let kept = Snap::renewed(states(), Vec::new(), now());
     let off = one(r#"{"entity_id":"light.ceiling_lights","state":"off","last_updated":"2026-11-20T16:03:05+00:00"}"#);
     let found = Recent::default().with(vec![off.clone()], false, now() + 5000);
     assert_eq!((found.at_ms, found.unsure, found.entities.len()), (now() + 5000, false, 1));
@@ -1280,9 +1278,6 @@ fn changed_states_from_a_press_update_what_is_kept() {
     // A device that has not said what became of it makes the kept home count as old.
     let unsure = found.clone().with(vec![thing("light.kitchen_lights")], true, now() + 6000);
     assert_eq!((unsure.entities.len(), unsure.unsure, kept.clone().with(unsure.clone()).at_ms), (2, true, 0));
-    // Once the home has been read again, what was found before that reading says nothing new.
-    let later = kept.clone().renewed(states(), now() + 30_000);
-    assert_eq!((later.clone().with(unsure.clone()).at_ms, at(&later.clone().with(unsure.clone()), "light.ceiling_lights").map(|s| s.0)), (now() + 30_000, Some("on".to_string())));
     // What was found long ago is dropped when the next press writes, and it comes back as it went.
     let again = unsure.clone().with(vec![off], false, now() + 10 * 60_000);
     assert_eq!((again.entities.len(), again.unsure), (1, false));
@@ -1290,6 +1285,78 @@ fn changed_states_from_a_press_update_what_is_kept() {
     // More than one stored value holds is not kept, and the next sheet reads the home again.
     let flood = Recent::default().with((0..3000).map(|n| one(&format!(r#"{{"entity_id":"light.l{n}","state":"off","attributes":{{"friendly_name":"A light with quite a long name, number {n}"}}}}"#))).collect(), false, 9);
     assert_eq!(serde_json::from_slice::<Recent>(&flood.kept()).unwrap(), Recent { at_ms: 9, unsure: true, entities: Vec::new() });
+}
+
+/// The home above with the front door's lock in `state`, which Home Assistant dates `at`.
+fn home_with_lock(state: &str, at: &str) -> String {
+    let mut home: Vec<Value> = serde_json::from_str(HOME).unwrap();
+    let lock = home.iter_mut().find(|e| e["entity_id"] == "lock.front_door").unwrap();
+    (lock["state"], lock["last_changed"], lock["last_updated"]) = (json!(state), json!(at), json!(at));
+    serde_json::to_string(&home).unwrap()
+}
+
+/// What the kept home says of the front door's lock.
+fn kept_lock() -> String {
+    Snap::load().entities.into_iter().find(|e| e.id == "lock.front_door").unwrap().state
+}
+
+#[test]
+fn what_was_just_read_stands_whichever_way_a_clock_moved() {
+    let tile = |items: &[Item]| lines(items).iter().find(|line| line.0 == "e:lock.front_door").map(|line| line.2.to_string());
+    let tv = tv();
+    tv.keep(HERE_KEY, "hall");
+    serve(&tv, &home_with_lock("locked", "2026-11-20T16:00:00+00:00"));
+    assert_eq!(tile(&refresh_at(now())).as_deref(), Some("Locked"));
+    // Home Assistant's clock goes back an hour, the door is unlocked, and nothing dates it again.
+    tv.answer(&format!("{BASE}/api/states"), &home_with_lock("unlocked", "2026-11-20T15:01:00+00:00"));
+    refresh_at(now() + 30_000);
+    let items = refresh_at(now() + 60_000);
+    assert_eq!((tile(&items).as_deref(), kept_lock().as_str()), (Some("Unlocked"), "unlocked"));
+    // A sheet that reads the home itself shows the same, also with the TV's clock back a day.
+    tv.at(now() - 86_400_000);
+    assert!(rows(&sheet_of("room:hall")).iter().any(|row| row.contains("Front Door") && row.contains("Unlocked")), "{:?}", rows(&sheet_of("room:hall")));
+    // What a press finds stands too, though both clocks say it came before the reading.
+    let answer = r#"[{"entity_id":"lock.front_door","state":"locked","attributes":{"friendly_name":"Front Door"},"last_changed":"2026-11-20T14:00:00+00:00","last_updated":"2026-11-20T14:00:00+00:00"}]"#;
+    tv.answer(&format!("{BASE}/api/states/lock.front_door"), r#"{"entity_id":"lock.front_door","state":"unlocked","attributes":{"friendly_name":"Front Door"},"last_updated":"2026-11-20T15:01:00+00:00"}"#);
+    tv.answer_with("POST", &format!("{BASE}/api/services/lock/lock"), ok(answer)).at(now() - 2 * 86_400_000);
+    assert_eq!(press("lock:lock.front_door").unwrap().say.as_deref(), Some("Front Door locked"));
+    assert_eq!(kept_lock(), "locked");
+    // The next reading of the home says otherwise again, and is believed.
+    refresh_at(now() - 2 * 86_400_000 + 30_000);
+    assert_eq!((kept_lock().as_str(), tv.kept(RECENT_KEY)), ("unlocked", None));
+}
+
+#[test]
+fn a_press_that_came_while_the_home_was_being_read_is_kept() {
+    let tv = tv();
+    let lock = |state: &str, at: &str| one(&format!(r#"{{"entity_id":"lock.front_door","state":"{state}","last_updated":"2026-11-20T{at}+00:00"}}"#));
+    let home = |state: &str, at: &str| read_states(&home_with_lock(state, &format!("2026-11-20T{at}+00:00"))).unwrap();
+    Before::note().renew(home("unlocked", "16:00:00"), now());
+    // The states were read just before the press, and arrive just after it.
+    let reading = Before::note();
+    Before::note().add(vec![lock("locked", "16:00:05")], false, now() + 5000);
+    reading.renew(home("unlocked", "16:00:00"), now() + 4000);
+    assert_eq!((kept_lock().as_str(), tv.kept(RECENT_KEY)), ("locked", None));
+    // Or they were read just after it, and say what has happened since.
+    let reading = Before::note();
+    Before::note().add(vec![lock("unlocking", "16:01:00")], false, now() + 60_000);
+    reading.renew(home("unlocked", "16:01:02"), now() + 60_000);
+    assert_eq!(kept_lock(), "unlocked");
+    // A press that took so long that the home was read during it does not undo that reading.
+    let press = Before::note();
+    Before::note().renew(home("locked", "16:02:05"), now() + 125_000);
+    press.add(vec![lock("locking", "16:02:00"), one(r#"{"entity_id":"light.hall","state":"on"}"#)], false, now() + 120_000);
+    assert_eq!((kept_lock().as_str(), Recent::load().entities.len()), ("locked", 1));
+    // A reading takes in what came before it was stored, and leaves what a press adds later.
+    let early = Recent::load();
+    Before::note().add(vec![lock("unlocked", "16:03:00")], false, now() + 180_000);
+    Recent::forget(&early);
+    assert_eq!((kept_lock().as_str(), Recent::load().entities.len()), ("unlocked", 1));
+    // Two readings at once keep the later state of each thing, whichever is stored last.
+    let slow = Before::note();
+    Before::note().renew(home("locked", "16:04:00"), now() + 240_000);
+    slow.renew(home("unlocked", "16:03:00"), now() + 239_000);
+    assert_eq!(kept_lock(), "locked");
 }
 
 // Sheets
@@ -1759,6 +1826,10 @@ fn a_room_given_a_row_of_its_own_shows_on_the_home() {
     assert_eq!(tv.requests().len(), read);
     assert_eq!(tv.kept(ROWS_KEY).as_deref(), Some(br#"["hall","kitchen"]"#.as_slice()));
     assert_eq!(rows(&sheet_of("room:kitchen")).last().unwrap(), "Press | Its own row on the home screen | On | ok row_off:kitchen");
+    // From the refresh after this one, Home Assistant lists the kitchen lights as on.
+    let mut lit: Vec<Value> = serde_json::from_str(HOME).unwrap();
+    lit.iter_mut().find(|e| e["entity_id"] == "light.kitchen_lights").unwrap()["state"] = json!("on");
+    tv.answer(&format!("{BASE}/api/states"), &serde_json::to_string(&lit).unwrap());
     // Each has a row under its name, in the order Home Assistant lists the rooms.
     let items = refresh_at(now() + 30_000);
     assert_eq!(room_rows(&items), [("row:kitchen", "Kitchen"), ("row:hall", "Hall")]);

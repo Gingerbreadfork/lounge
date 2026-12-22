@@ -395,6 +395,12 @@ struct Kept {
     sums: Vec<String>,
 }
 
+impl Kept {
+    fn load() -> Option<Kept> {
+        host::kv_get(SNAP_KEY).and_then(|v| serde_json::from_slice(&v).ok())
+    }
+}
+
 /// Whether list `part` is already stored as it is now.
 pub(crate) fn unchanged(stored: &[String], sums: &[String], part: usize) -> bool {
     stored.get(part).is_some_and(|sum| Some(sum) == sums.get(part))
@@ -404,11 +410,10 @@ pub(crate) fn part_key(part: usize) -> String {
     format!("{SNAP_KEY}:{part}")
 }
 
-/// Takes into `entities` the states of `found` that are no older than the ones already there.
+/// Puts the states of `found` in `entities`, each in place of what was read of that thing before.
 fn take_in(entities: &mut Vec<Entity>, found: Vec<Entity>) {
     for new in found {
         match entities.iter_mut().find(|e| e.id == new.id) {
-            Some(old) if old.updated_ms > new.updated_ms => {}
             Some(old) => *old = new,
             None => entities.push(new),
         }
@@ -445,15 +450,54 @@ impl Recent {
         if whole.len() <= KV_ROOM { whole } else { serde_json::to_vec(&Recent { at_ms: self.at_ms, unsure: true, entities: Vec::new() }).unwrap_or_default() }
     }
 
-    pub(crate) fn note(found: Vec<Entity>, unsure: bool, now_ms: i64) {
+    /// What was found that `before` does not hold.
+    fn since(&self, before: &[Entity]) -> Vec<Entity> {
+        self.entities.iter().filter(|e| !before.contains(e)).cloned().collect()
+    }
+
+    /// Clears `taken`, which the stored home has taken in, and leaves what a press has added since.
+    pub(crate) fn forget(taken: &Recent) {
+        let recent = Recent::load();
+        if recent != *taken {
+            let left = Recent { entities: recent.since(&taken.entities), ..recent };
+            host::kv_set(RECENT_KEY, &left.kept());
+        } else if recent != Recent::default() {
+            host::kv_delete(RECENT_KEY);
+        }
+    }
+}
+
+/// What was stored when a reading of the home or a press began. What comes of it is newer than
+/// that, whatever the clocks say. Against what was stored since, Home Assistant's dates decide.
+pub(crate) struct Before {
+    snap: Option<Vec<u8>>,
+    recent: Vec<Entity>,
+}
+
+impl Before {
+    pub(crate) fn note() -> Before {
+        Before { snap: host::kv_get(SNAP_KEY), recent: Recent::load().entities }
+    }
+
+    /// Keeps what a press found, except where a reading stored in the meantime is the later one.
+    pub(crate) fn add(&self, mut found: Vec<Entity>, unsure: bool, now_ms: i64) {
+        if host::kv_get(SNAP_KEY) != self.snap {
+            let read = Snap::stored().entities;
+            found.retain(|new| !read.iter().any(|e| e.id == new.id && e.updated_ms > new.updated_ms));
+        }
         host::kv_set(RECENT_KEY, &Recent::load().with(found, unsure, now_ms).kept());
     }
 
-    /// Clears what a refresh has taken in, unless a press has added to it since it was read at `seen_ms`.
-    pub(crate) fn forget(seen_ms: i64) {
-        if seen_ms != 0 && Recent::load().at_ms == seen_ms {
-            host::kv_delete(RECENT_KEY);
-        }
+    /// Stores the home as just read and returns it, with what a press or another reading has
+    /// stored in the meantime where that is the later one.
+    pub(crate) fn renew(&self, fresh: Vec<Entity>, now_ms: i64) -> Snap {
+        let recent = Recent::load();
+        let mut meanwhile = if host::kv_get(SNAP_KEY) == self.snap { Vec::new() } else { Snap::stored().entities };
+        meanwhile.extend(recent.since(&self.recent));
+        let snap = Snap { parts: Kept::load().map_or(0, |kept| kept.parts), ..Snap::renewed(fresh, meanwhile, now_ms) };
+        snap.save();
+        Recent::forget(&recent);
+        snap
     }
 }
 
@@ -464,16 +508,13 @@ impl Snap {
     }
 
     pub(crate) fn stored() -> Snap {
-        let Some(kept) = host::kv_get(SNAP_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok()) else { return Snap::default() };
+        let Some(kept) = Kept::load() else { return Snap::default() };
         Snap::read(kept.at_ms, (0..kept.parts.min(SNAP_PARTS)).map(|part| host::kv_get(&part_key(part)).unwrap_or_default()))
     }
 
     /// These states with what presses have found since they were read. A press whose outcome
     /// is not known yet makes them count as old, so a sheet reads them again.
     pub(crate) fn with(mut self, recent: Recent) -> Snap {
-        if recent.at_ms < self.at_ms {
-            return self;
-        }
         take_in(&mut self.entities, recent.entities);
         if recent.unsure {
             self.at_ms = 0;
@@ -492,23 +533,28 @@ impl Snap {
         snap
     }
 
-    /// The states just read. Where the kept state of a thing is the later one, as after a
-    /// press that came between the read and now, the kept one stays.
-    pub(crate) fn renewed(self, fresh: Vec<Entity>, now_ms: i64) -> Snap {
-        let mut kept: HashMap<String, Entity> = self.entities.into_iter().map(|e| (e.id.clone(), e)).collect();
+    /// The states just read. `meanwhile` is what was found while they were on their way, and
+    /// its state of a thing is used where Home Assistant dates it later.
+    pub(crate) fn renewed(fresh: Vec<Entity>, meanwhile: Vec<Entity>, now_ms: i64) -> Snap {
+        let mut found: HashMap<String, Entity> = HashMap::new();
+        for e in meanwhile {
+            if found.get(&e.id).is_none_or(|other| other.updated_ms <= e.updated_ms) {
+                found.insert(e.id.clone(), e);
+            }
+        }
         let mut entities: Vec<Entity> = fresh
             .into_iter()
-            .map(|new| match kept.remove(&new.id) {
-                Some(old) if old.updated_ms > new.updated_ms => old,
+            .map(|new| match found.remove(&new.id) {
+                Some(other) if other.updated_ms > new.updated_ms => other,
                 _ => new,
             })
             .collect();
         // The kinds a home shows first come first, so a home too large to keep whole loses its sensors.
         entities.sort_by(|a, b| (a.domain(), &a.id).cmp(&(b.domain(), &b.id)));
-        Snap { at_ms: now_ms, entities, parts: self.parts }
+        Snap { at_ms: now_ms, entities, parts: 0 }
     }
 
-    /// Takes in states that are no older than the ones kept.
+    /// Takes in states read after the ones kept.
     pub(crate) fn patch(&mut self, changed: Vec<Entity>) {
         take_in(&mut self.entities, changed);
     }
@@ -542,7 +588,7 @@ impl Snap {
     /// where nothing changed costs one small write.
     pub(crate) fn save(&self) {
         let lists = self.lists();
-        let stored = host::kv_get(SNAP_KEY).and_then(|v| serde_json::from_slice::<Kept>(&v).ok()).map(|kept| kept.sums).unwrap_or_default();
+        let stored = Kept::load().map(|kept| kept.sums).unwrap_or_default();
         let sums: Vec<String> = lists.iter().map(|list| fnv_of(list)).collect();
         for (part, list) in lists.iter().enumerate() {
             if !unchanged(&stored, &sums, part) {
