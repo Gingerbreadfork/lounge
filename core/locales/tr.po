@@ -844,54 +844,54 @@ msgid "Choose at least one app for Kids mode first."
 msgstr "Önce Çocuk modu için en az bir uygulama seçin."
 
 #. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "servers with a certificate of their own"
 msgstr "kendi sertifikası olan sunucular"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
 msgstr "{plugin} için Lounge {needed} veya üstü gerekiyor, bu TV'de ise {installed} var. Lounge'u güncelleyin, sonra eklentiyi yeniden yükleyin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
 msgstr "{plugin} için bu TV'dekinden daha yeni bir Lounge gerekiyor. Lounge'u güncelleyin, sonra eklentiyi yeniden yükleyin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
 msgstr "{plugin} eklentisinin bu kopyası, yüklü olandan farklı bir yayıncı tarafından imzalanmış, bu yüzden Lounge onu değiştirmiyor. Bu dosyaya güveniyorsanız önce yüklü olanı kaldırın."
 
 #. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
 msgstr "Yüklü {plugin} {installed} sürümü, bu {offered} sürümünden daha yeni; güncellenecek bir şey yok."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Bu eklentinin modülü manifest dosyasıyla uyuşmuyor. Yayıncısından düzeltilmiş bir sürüm isteyin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Ait olduğu eklenti kapalı ya da artık yüklü değil. Eklentiyi açın, sonra tekrar deneyin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "The AI model took too long to answer. Try again in a moment."
 msgstr "Yapay zeka modelinin yanıtı çok uzun sürdü. Biraz sonra tekrar deneyin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Kurulu bir yapay zeka modeli yok. Ayarlar'da “Yapay zekaya sor” özelliğini açın ve kullanılacak modeli seçin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "yenileme, Lounge içindeki bir hata yüzünden durdu"
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "A plugin that comes with Lounge can be turned off but not removed"
 msgstr "Lounge ile gelen bir eklenti kapatılabilir ama kaldırılamaz"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting}: bu değer geçerli değil."
 

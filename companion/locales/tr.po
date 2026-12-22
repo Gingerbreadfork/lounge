@@ -435,13 +435,13 @@ msgstr ","
 msgid "under a minute"
 msgstr "bir dakikadan az"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} dakika"
 msgstr[1] "{n} dakika"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} saat"
@@ -1633,7 +1633,7 @@ msgstr "{label} (isteğe bağlı)"
 msgid "On"
 msgstr "Açık"
 
-#: src/pages/Plugins.svelte
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
 msgstr "Kapalı"
 

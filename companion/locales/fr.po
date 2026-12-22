@@ -435,13 +435,13 @@ msgstr ","
 msgid "under a minute"
 msgstr "moins d’une minute"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} minute"
 msgstr[1] "{n} minutes"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} heure"
@@ -1633,7 +1633,7 @@ msgstr "{label} (facultatif)"
 msgid "On"
 msgstr "Oui"
 
-#: src/pages/Plugins.svelte
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
 msgstr "Non"
 

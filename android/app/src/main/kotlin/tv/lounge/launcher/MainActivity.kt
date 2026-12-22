@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -96,19 +97,50 @@ class MainActivity : ComponentActivity() {
     private val tvListingsRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { pushPermissions() }
 
     override fun onDestroy() {
-        (application as LoungeApplication).alerts.let { alerts ->
-            alerts.homeGone()
-            if (alerts.homeWindow === homeWindow) alerts.homeWindow = { null }
+        if (isCurrent()) {
+            leaveAlerts()
+            current = null
         }
         uiSounds?.release()
         uiSounds = null
         super.onDestroy()
     }
 
+    /** Whether this is the home in use, and not one that a newer start has taken over from. */
+    private fun isCurrent() = current?.get() === this
+
+    /**
+     * Android gives the Home button's start a task of its own, so pressing Home after opening
+     * Lounge from its icon makes a second home. The newer one takes over and the older one closes.
+     */
+    private fun takeOver() {
+        val earlier = current?.get()
+        current = java.lang.ref.WeakReference(this)
+        if (earlier == null || earlier === this || earlier.isDestroyed) return
+        android.util.Log.i("Lounge", "a newer home takes over from the one before it")
+        earlier.giveWay()
+    }
+
+    /** Stops listening and frees what is drawn at once, since Android may take a while to destroy it. */
+    private fun giveWay() {
+        lifecycleScope.coroutineContext.cancelChildren()
+        leaveAlerts()
+        setContentView(android.view.View(this))
+        finishAndRemoveTask()
+    }
+
+    private fun leaveAlerts() {
+        (application as LoungeApplication).alerts.let { alerts ->
+            alerts.homeGone()
+            if (alerts.homeWindow === homeWindow) alerts.homeWindow = { null }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val t0 = android.os.SystemClock.uptimeMillis()
         activityStartedAt = t0
         super.onCreate(savedInstanceState)
+        takeOver()
         android.util.Log.i("Lounge", "startup: activity onCreate +${t0 - LoungeApplication.startedAt} ms after process start")
         window.decorView.post { android.util.Log.i("Lounge", "startup: first frame posted +${android.os.SystemClock.uptimeMillis() - t0} ms after activity start") }
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -506,6 +538,8 @@ class MainActivity : ComponentActivity() {
     private var liteOffer: LiteOfferWatch? = null
 
     companion object {
+        /** The home in use. Read and set on the main thread. */
+        private var current: java.lang.ref.WeakReference<MainActivity>? = null
         /** When the current activity instance started; the home screen logs its first composition against it. */
         @Volatile var activityStartedAt: Long = 0L
         const val COMPANION_PORT = CoreClient.COMPANION_PORT
@@ -567,6 +601,8 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         started = false
+        // A home that gave way stops after the newer one is on the screen, and has nothing to report.
+        if (!isCurrent()) return
         (application as LoungeApplication).pictureRelease.home(false)
         if (!::core.isInitialized) return
         core.setScreenState(false)

@@ -435,14 +435,14 @@ msgstr ","
 msgid "under a minute"
 msgstr "niecała minuta"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} minuta"
 msgstr[1] "{n} minuty"
 msgstr[2] "{n} minut"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} godzina"
@@ -1650,7 +1650,7 @@ msgstr "{label} (opcjonalnie)"
 msgid "On"
 msgstr "Włączone"
 
-#: src/pages/Plugins.svelte
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
 msgstr "Wyłączone"
 

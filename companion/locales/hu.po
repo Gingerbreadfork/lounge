@@ -435,13 +435,13 @@ msgstr ","
 msgid "under a minute"
 msgstr "kevesebb mint egy perc"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} perc"
 msgstr[1] "{n} perc"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} óra"
@@ -1633,7 +1633,7 @@ msgstr "{label} (nem kötelező)"
 msgid "On"
 msgstr "Be"
 
-#: src/pages/Plugins.svelte
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
 msgstr "Ki"
 

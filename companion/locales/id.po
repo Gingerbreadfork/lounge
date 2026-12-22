@@ -435,12 +435,12 @@ msgstr ","
 msgid "under a minute"
 msgstr "kurang dari semenit"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} minute"
 msgid_plural "{n} minutes"
 msgstr[0] "{n} menit"
 
-#: src/lib/words.ts
+#: src/lib/words.ts src/pages/Kids.svelte
 msgid "{n} hour"
 msgid_plural "{n} hours"
 msgstr[0] "{n} jam"
@@ -1616,7 +1616,7 @@ msgstr "{label} (opsional)"
 msgid "On"
 msgstr "Aktif"
 
-#: src/pages/Plugins.svelte
+#: src/pages/Kids.svelte src/pages/Plugins.svelte
 msgid "Off"
 msgstr "Nonaktif"
 

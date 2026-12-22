@@ -844,54 +844,54 @@ msgid "Choose at least one app for Kids mode first."
 msgstr "Pumili muna ng kahit isang app para sa Kids mode."
 
 #. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "servers with a certificate of their own"
 msgstr "mga server na may sariling certificate"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
 msgstr "Kailangan ng {plugin} ang Lounge {needed} o mas bago, at {installed} ang nasa TV na ito. I-update ang Lounge, pagkatapos ay i-install ulit ito."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
 msgstr "Kailangan ng {plugin} ng mas bagong Lounge kaysa sa nasa TV na ito. I-update ang Lounge, pagkatapos ay i-install ulit ito."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
 msgstr "Ibang publisher ang pumirma sa kopyang ito ng {plugin} kaysa sa naka-install, kaya hindi ito papalitan ng Lounge. Alisin muna ang naka-install kung pinagkakatiwalaan mo ang file na ito."
 
 #. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
 msgstr "Mas bago ang naka-install na {plugin} {installed} kaysa sa {offered} na ito, kaya walang ia-update."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Hindi tugma ang module ng plugin na ito sa manifest nito. Humingi sa publisher nito ng naitamang bersyon."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Naka-off o hindi na naka-install ang plugin nito. I-on ang plugin, pagkatapos ay subukan ulit."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "The AI model took too long to answer. Try again in a moment."
 msgstr "Masyadong natagalan sumagot ang AI model. Subukan ulit maya-maya."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Walang naka-set up na AI model. I-on ang Magtanong sa AI sa Mga Setting at piliin ang model na gagamitin."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "huminto ang refresh dahil sa error sa loob ng Lounge"
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "A plugin that comes with Lounge can be turned off but not removed"
 msgstr "Puwedeng i-off ang plugin na kasama ng Lounge, pero hindi ito maaalis"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "Hindi puwede ang value na iyon sa {setting}."
 

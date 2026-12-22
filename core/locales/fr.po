@@ -844,54 +844,54 @@ msgid "Choose at least one app for Kids mode first."
 msgstr "Choisissez d’abord au moins une appli pour le mode enfants."
 
 #. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "servers with a certificate of their own"
 msgstr "des serveurs dotés de leur propre certificat"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs Lounge {needed} or newer, and this TV has {installed}. Update Lounge, then install it again."
 msgstr "{plugin} a besoin de Lounge {needed} ou d’une version plus récente, et cette TV a la version {installed}. Mettez Lounge à jour, puis installez-le de nouveau."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "{plugin} needs a newer Lounge than this TV has. Update Lounge, then install it again."
 msgstr "{plugin} a besoin d’un Lounge plus récent que celui de cette TV. Mettez Lounge à jour, puis installez-le de nouveau."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This copy of {plugin} is signed by a different publisher than the installed one, so Lounge won't replace it. Remove the installed one first if you trust this file."
 msgstr "Cet exemplaire de {plugin} est signé par un autre éditeur que celui déjà installé : Lounge ne le remplacera pas. Supprimez d’abord le plugin installé si vous faites confiance à ce fichier."
 
 #. {installed} and {offered} are version numbers, as in "The installed Jellyfin 1.4 is newer than this 1.2".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "The installed {plugin} {installed} is newer than this {offered}, so there is nothing to update."
 msgstr "{plugin} {installed}, déjà installé, est plus récent que cette version {offered} : il n’y a rien à mettre à jour."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Le module de ce plugin ne correspond pas à son manifeste. Demandez une version corrigée à son éditeur."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Son plugin est désactivé ou n’est plus installé. Activez le plugin, puis réessayez."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "The AI model took too long to answer. Try again in a moment."
 msgstr "Le modèle d’IA a mis trop de temps à répondre. Réessayez dans un instant."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Aucun modèle d’IA n’est configuré. Activez « Demander à l’IA » dans Paramètres et indiquez quel modèle utiliser."
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "l’actualisation s’est arrêtée sur une erreur interne à Lounge"
 
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/install.rs
 msgid "A plugin that comes with Lounge can be turned off but not removed"
 msgstr "Un plugin fourni avec Lounge peut être désactivé, mais pas supprimé"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
-#: lounge-core/src/plugins.rs
+#: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting} n’accepte pas cette valeur."
 
