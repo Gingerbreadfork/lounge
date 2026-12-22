@@ -8,10 +8,12 @@ import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Looper
+import android.os.Parcel
 import android.provider.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -179,6 +181,76 @@ class SessionCallbacksTest {
         coroutineContext.cancelChildren()
     }
 
+    /**
+     * Metadata still packed as it was sent, whose [title] can be unpacked and the value after it
+     * cannot. It fails at the first read, as on versions of Android that unpack nothing before that.
+     */
+    private fun broken(title: String): MediaMetadata {
+        val parcel = Parcel.obtain()
+        parcel.writeInt(0)
+        parcel.writeInt(BUNDLE_MAGIC)
+        parcel.writeInt(2)
+        parcel.writeString(MediaMetadata.METADATA_KEY_TITLE)
+        parcel.writeValue(title)
+        parcel.writeString(MediaMetadata.METADATA_KEY_ARTIST)
+        parcel.writeInt(NO_SUCH_TYPE)
+        val end = parcel.dataPosition()
+        parcel.setDataPosition(0)
+        parcel.writeInt(end - 8)
+        parcel.setDataPosition(0)
+        return track(title).also { metadata ->
+            MediaMetadata::class.java.getDeclaredField("mBundle").apply { isAccessible = true }.set(metadata, parcel.readBundle())
+        }
+    }
+
+    /** Collects on a thread of its own, so a collection that fails says so. Each call gives the next publication. */
+    private fun collectingApart(): Pair<Job, suspend () -> List<SessionRecord>> {
+        val out = Channel<List<SessionRecord>>(Channel.UNLIMITED)
+        val job = CoroutineScope(Dispatchers.Default).launch {
+            out.close(runCatching { MediaSessionsCollector(context).sessions().collect { out.send(it) } }.exceptionOrNull())
+        }
+        return job to {
+            withTimeout(5_000) {
+                var next = out.tryReceive()
+                while (next.isFailure && !next.isClosed) {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    delay(10)
+                    next = out.tryReceive()
+                }
+                next.getOrThrow()
+            }
+        }
+    }
+
+    @Test
+    fun metadataThatCannotBeUnpackedCostsItsSessionOnlyThat() = runBlocking {
+        val films = session("films.app", broken("First"), state(PlaybackState.STATE_PLAYING))
+        val music = session("music.app", track("Song"), state(PlaybackState.STATE_PAUSED))
+        val (job, next) = collectingApart()
+
+        next().associateBy { it.`package` }.let {
+            assertEquals("First", it.getValue("films.app").title)
+            assertNull(it.getValue("films.app").subtitle)
+            assertEquals(PlaybackStatus.PLAYING, it.getValue("films.app").status)
+            assertEquals("Song", it.getValue("music.app").title)
+        }
+        films.executeOnMetadataChanged(broken("Second"))
+        assertEquals("Second", next().first { it.`package` == "films.app" }.title)
+        music.executeOnMetadataChanged(track("Next song"))
+        assertEquals("Next song", next().first { it.`package` == "music.app" }.title)
+        job.cancel()
+    }
+
+    @Test
+    fun aCallbackWithMetadataThatCannotBeUnpackedDoesNotThrow() = runBlocking {
+        val shadow = session("films.app", track("First"), state(PlaybackState.STATE_PLAYING))
+        val (job, next) = collectingApart()
+        assertEquals("First", next().single().title)
+        shadow.executeOnMetadataChanged(broken("Second"))
+        assertEquals("Second", next().single().title)
+        job.cancel()
+    }
+
     @Test
     fun sessionsAreAttachedAndLetGoOnTheMainThread() = runBlocking {
         val shadow = session("films.app", track("First"), state(PlaybackState.STATE_PLAYING))
@@ -205,5 +277,11 @@ class SessionCallbacksTest {
             }
         }
         assertTrue(shadow.callbacks.isEmpty())
+    }
+
+    private companion object {
+        /** What a packed bundle starts with, after its length. */
+        const val BUNDLE_MAGIC = 0x4C444E42
+        const val NO_SUCH_TYPE = 9_999
     }
 }

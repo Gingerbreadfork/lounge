@@ -93,7 +93,7 @@ class MediaSessionsCollector(private val context: Context) {
                 // Callbacks carry what changed, so a change of state costs no fetch of the metadata.
                 val cb = object : MediaController.Callback() {
                     override fun onMetadataChanged(metadata: MediaMetadata?) {
-                        f.about.set(About.of(metadata, withArt))
+                        f.about.set(About.of(c.packageName, metadata, withArt))
                         publish()
                     }
                     override fun onPlaybackStateChanged(state: PlaybackState?) {
@@ -135,7 +135,7 @@ class MediaSessionsCollector(private val context: Context) {
         val c = current.firstOrNull { it.packageName == packageName } ?: return false
         val t = c.transportControls
         when (command) {
-            "play-pause" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
+            "play-pause" -> if (unpacked(packageName) { c.playbackState }?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
             "play" -> t.play()
             "pause" -> t.pause()
             "next" -> t.skipToNext()
@@ -155,8 +155,8 @@ class MediaSessionsCollector(private val context: Context) {
     ): SessionRecord {
         val c = f.controller
         // Read once from the session until its callbacks say more.
-        val about = f.about.orRead { About.of(c.metadata, withArt) }
-        val ps = f.state.orRead { Heard(c.playbackState) }.state
+        val about = f.about.orRead { About.of(c.packageName, unpacked(c.packageName) { c.metadata }, withArt) }
+        val ps = f.state.orRead { Heard(unpacked(c.packageName) { c.playbackState }) }.state
         val status = when (ps?.state) {
             PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_FAST_FORWARDING,
             PlaybackState.STATE_REWINDING, PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
@@ -214,7 +214,7 @@ class MediaSessionsCollector(private val context: Context) {
         if (!file.exists()) {
             // A file cleared away after its bitmap was let go is written again from a fresh read.
             val bitmap = about.bitmap
-                ?: f.controller.metadata?.let { About.of(it, withArt = true) }?.takeIf { it.artKey == key }?.bitmap
+                ?: About.of(pkg, unpacked(pkg) { f.controller.metadata }, withArt = true).takeIf { it.artKey == key }?.bitmap
             // Another collection of the sessions can be writing the same file.
             if (bitmap != null) synchronized(artDir) {
                 if (!file.exists()) {
@@ -290,28 +290,32 @@ class MediaSessionsCollector(private val context: Context) {
         val bitmap: Bitmap?,
     ) {
         companion object {
-            fun of(md: MediaMetadata?, withArt: Boolean): About {
-                val title = md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)?.takeIf { it.isNotBlank() }
-                    ?: md?.getString(MediaMetadata.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
-                val album = md?.getString(MediaMetadata.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
-                val subtitle = md?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)?.takeIf { it.isNotBlank() }
-                    ?: md?.getString(MediaMetadata.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }
-                    ?: album
-                val durationMs = md?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.takeIf { it > 0 }
-                if (md == null || !withArt) return About(title, subtitle, album, durationMs, null, null, null)
-                val bitmap = md.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                    ?: md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                    ?: md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-                    ?: return About(title, subtitle, album, durationMs, null, ART_URIS.firstNotNullOfOrNull { key -> md.getString(key)?.takeIf { it.isNotBlank() } }, null)
+            /** What the app [pkg] says in [md], less anything in it that cannot be unpacked. */
+            fun of(pkg: String, md: MediaMetadata?, withArt: Boolean): About {
+                if (md == null) return About(null, null, null, null, null, null, null)
+                // The first look inside unpacks it all. After one that fails, what came before the fault can still be read.
+                unpacked(pkg) { md.size() }
+                fun text(key: String): String? = unpacked(pkg) { md.getString(key) }
+                fun words(key: String): String? = text(key)?.takeIf { it.isNotBlank() }
+                fun picture(key: String): Bitmap? = unpacked(pkg) { md.getBitmap(key) }
+                val title = words(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: words(MediaMetadata.METADATA_KEY_TITLE)
+                val album = words(MediaMetadata.METADATA_KEY_ALBUM)
+                val subtitle = words(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: words(MediaMetadata.METADATA_KEY_ARTIST) ?: album
+                val durationMs = unpacked(pkg) { md.getLong(MediaMetadata.METADATA_KEY_DURATION) }?.takeIf { it > 0 }
+                if (!withArt) return About(title, subtitle, album, durationMs, null, null, null)
+                val bitmap = picture(MediaMetadata.METADATA_KEY_ART)
+                    ?: picture(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                    ?: picture(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                    ?: return About(title, subtitle, album, durationMs, null, ART_URIS.firstNotNullOfOrNull(::words), null)
                 // Keyed on what the metadata says, not the bitmap object: every fetch is a fresh copy.
                 val described = listOf(
                     title,
-                    md.getString(MediaMetadata.METADATA_KEY_MEDIA_ID),
-                    md.getString(MediaMetadata.METADATA_KEY_ARTIST),
-                    md.getString(MediaMetadata.METADATA_KEY_ALBUM),
-                    md.getString(MediaMetadata.METADATA_KEY_ART_URI),
-                    md.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI),
-                    md.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI),
+                    text(MediaMetadata.METADATA_KEY_MEDIA_ID),
+                    text(MediaMetadata.METADATA_KEY_ARTIST),
+                    text(MediaMetadata.METADATA_KEY_ALBUM),
+                    text(MediaMetadata.METADATA_KEY_ART_URI),
+                    text(MediaMetadata.METADATA_KEY_ALBUM_ART_URI),
+                    text(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI),
                 ).joinToString("\u0000") { it.orEmpty() }
                 val key = (described + bitmap.width + "x" + bitmap.height).hashCode().toUInt().toString(16)
                 return About(title, subtitle, album, durationMs, key, null, bitmap)
@@ -333,5 +337,9 @@ class MediaSessionsCollector(private val context: Context) {
         const val TAG = "LoungeMedia"
         /** How many fetched pictures are kept from the cache's clear-out. */
         const val KEPT_ART = 32
+
+        /** What [read] unpacks of what the app [pkg] sent, or null, with the reason in the log, where that fails. */
+        inline fun <T : Any> unpacked(pkg: String, read: () -> T?): T? =
+            runCatching(read).onFailure { Log.w(TAG, "something from the session of $pkg could not be read", it) }.getOrNull()
     }
 }
