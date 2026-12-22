@@ -230,6 +230,25 @@ class QuietInstallTest {
     }
 
     @Test
+    fun aTvThatWokeInAnotherAppStaysThere() {
+        val updates = manager()
+        updates.set(UpdateState.UpToDate(0))
+        updates.noteOnScreen(true)
+        screen.setIsInteractive(false)
+        updates.noteOnScreen(false)
+        updates.noteScreenOff()
+        // An app's button on the remote wakes the TV in that app, and Lounge is not seen.
+        screen.setIsInteractive(true)
+        updates.noteScreenOn()
+        updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
+        screen.setIsInteractive(false)
+        updates.noteScreenOff()
+        updates.until { it is UpdateState.Installing }
+        assertFalse(prefs.contains(UpdateManager.KEY_RETURN))
+        assertFalse(alarmSet())
+    }
+
+    @Test
     fun anInstallThatNeverStartsLeavesNothingToOpenLounge() {
         loungeIsTheHome()
         // The download is spoilt after its check, as the alarm that brings Lounge back is set.

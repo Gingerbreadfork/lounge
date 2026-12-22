@@ -284,6 +284,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                         }
                         android.content.Intent.ACTION_SCREEN_ON -> {
                             tellDevice(power.isInteractive)
+                            updates.noteScreenOn()
                             // An update may have run while the TV slept, so what Lounge holds is checked once it has woken.
                             appScope.launch { holds.checkWhenSettled() }
                         }

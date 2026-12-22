@@ -273,6 +273,11 @@ class UpdateManager(
         }
     }
 
+    /** The screen has come on. A TV that slept on Lounge and wakes in another app has left Lounge. */
+    fun noteScreenOn() {
+        if (screenOn()) asleepOnLounge = false
+    }
+
     private fun screenOn(): Boolean = context.getSystemService(PowerManager::class.java)?.isInteractive != false
 
     /** The activity tells the updater when the home screen is on screen, so quiet installs wait. */
