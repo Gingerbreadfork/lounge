@@ -30,6 +30,7 @@ import tv.lounge.platform.HomeButton
 import tv.lounge.platform.HomeJob
 import tv.lounge.platform.HomePresses
 import tv.lounge.platform.Holds
+import tv.lounge.platform.ListenAsk
 import tv.lounge.platform.Press
 import tv.lounge.platform.RemoteButton
 import tv.lounge.platform.RemoteButtonKeys
@@ -211,6 +212,7 @@ class RemoteButtonService : AccessibilityService() {
             return
         }
         if (button.action == RemoteButtons.ASK) {
+            ListenAsk.note(SystemClock.elapsedRealtime())
             val listen = Intent(MainActivity.ACTION_LISTEN).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { startActivity(listen) }.onFailure { Log.w(TAG, "a button did not start Lounge listening", it) }
             return

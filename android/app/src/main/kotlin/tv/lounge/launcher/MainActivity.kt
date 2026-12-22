@@ -66,6 +66,7 @@ import tv.lounge.feature.home.RecoveryReason
 import tv.lounge.feature.home.RecoveryScreen
 import tv.lounge.platform.AndroidPlatform
 import tv.lounge.platform.DeviceTierDetector
+import tv.lounge.platform.ListenAsk
 import tv.lounge.platform.LiteOfferWatch
 import tv.lounge.platform.Prefs
 import java.util.TimeZone
@@ -204,7 +205,7 @@ class MainActivity : ComponentActivity() {
             uiSounds = UiSounds(this).also { soundsState.value = it }
         }
         // Started by a remote button given to Ask AI, the home listens once it is there to.
-        if (intent?.action == ACTION_LISTEN) platform.listen()
+        if (intent?.action == ACTION_LISTEN) listenIfAsked()
         val fresh = core.snapshots.value.rows.isEmpty()
         afterFirstFrames(2) {
             pushPermissions()
@@ -388,8 +389,12 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         when (intent.action) {
             Intent.ACTION_MAIN -> platform.goHome()
-            ACTION_LISTEN -> platform.listen()
+            ACTION_LISTEN -> listenIfAsked()
         }
+    }
+
+    private fun listenIfAsked() {
+        if (ListenAsk.take(android.os.SystemClock.elapsedRealtime())) platform.listen()
     }
 
     private fun afterFirstFrames(frames: Int, block: () -> Unit) {
