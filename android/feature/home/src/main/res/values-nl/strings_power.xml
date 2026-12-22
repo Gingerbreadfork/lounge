@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Verbonden</string>
     <string name="power_connect_waiting">Wachten tot je het toestaat…</string>
     <string name="power_connect_open_developer_options">Ontwikkelaarsopties openen</string>
+    <string name="power_no_developer_options">Op deze tv kunnen de Ontwikkelaarsopties niet vanaf hier worden geopend. Zoek ze in de instellingen van de tv.</string>
     <string name="power_connect_by_debugging">USB-foutopsporing</string>
     <string name="power_connect_key">Sleutel %1$s…</string>
     <string name="power_connect_look_at_prompt">Kijk naar de vraag op de tv</string>

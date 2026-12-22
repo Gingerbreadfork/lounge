@@ -325,21 +325,6 @@ internal fun leaveForAccessibility(context: Context, scope: CoroutineScope, list
     return true
 }
 
-/**
- * On a TV with a screen for choosing the home, says what to choose there and opens it a moment
- * later. Returns false where there is none, for the guide to the other ways instead.
- */
-internal fun leaveForHomeChoice(context: Context, scope: CoroutineScope, say: (String) -> Unit): Boolean {
-    val screen = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    if (runCatching { screen.resolveActivity(context.packageManager) }.getOrNull() == null) return false
-    say(context.getString(R.string.holds_home_choose))
-    scope.launch {
-        delay(1_500)
-        runCatching { context.startActivity(screen) }
-    }
-    return true
-}
-
 /** What the Access page says of a loss: what happened, then what OK does about it. */
 @Composable
 private fun lostWords(lost: Lost, report: HoldsReport, repair: Repair): String {
@@ -418,7 +403,7 @@ internal fun HoldRows(
         }
         when {
             lost == Lost.PowerSetup || lost == Lost.HomeBackOn -> onPowerSetup()
-            lost == Lost.Home -> if (!leaveForHomeChoice(context, scope, say)) onRecheckHome()
+            lost == Lost.Home -> onRecheckHome()
             else -> {
                 val noScreen = {
                     say(resources.getString(R.string.remote_buttons_access_no_screen))

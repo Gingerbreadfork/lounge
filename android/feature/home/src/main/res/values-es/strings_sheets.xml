@@ -267,5 +267,6 @@
     <string name="sheets_updates_subtitle">Versiones nuevas de Lounge y si se buscan solas</string>
     <string name="sheets_setup_again_subtitle">Los pasos de la primera vez que se abrió Lounge</string>
     <string name="sheets_home_button_title">O deja que Inicio abra Lounge</string>
-    <string name="sheets_home_button_about">Donde no se puede usar ninguna de estas, Pulsaciones de botones puede quedarse con el botón Inicio y abrir Lounge. Lounge se abre, pero no pasa a ser la pantalla de inicio. El interruptor está en Botones del control remoto.</string>
+    <string name="sheets_home_tv_screen_title">O elígelo en los ajustes de la TV</string>
+    <string name="sheets_home_tv_screen_closes">Si esa pantalla se cierra enseguida, esta TV no ofrece la opción, así que usa otra de estas formas.</string>
 </resources>

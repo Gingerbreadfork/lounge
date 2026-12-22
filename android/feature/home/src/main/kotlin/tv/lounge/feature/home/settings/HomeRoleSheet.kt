@@ -1,6 +1,9 @@
 package tv.lounge.feature.home.settings
 
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -32,10 +36,22 @@ import tv.lounge.feature.home.sheets.SheetHeading
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
+import tv.lounge.feature.home.tv.openDeveloperOptions
+import tv.lounge.platform.HomeStanding
 
 /** Said when Do it now ran and Lounge is still not the home screen. */
 @StringRes
 internal val HOME_NOT_TAKEN: Int = R.string.sheets_home_not_taken
+
+/**
+ * The TV's own screen for choosing the home, or null where it has none. The Settings of Android TV
+ * answer for it with an empty page that closes at once, which counts as none.
+ */
+internal fun homeChoiceScreen(context: Context): Intent? {
+    val screen = Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val answers = runCatching { context.packageManager.resolveActivity(screen, PackageManager.MATCH_DEFAULT_ONLY) }.getOrNull()?.activityInfo ?: return null
+    return screen.takeUnless { answers.name.endsWith(".EmptyStubActivity") }
+}
 
 /**
  * The "make this my home screen" guide, honest about what each path needs. [takeHome] is what
@@ -50,18 +66,27 @@ fun HomeRoleSheet(
     homesOff: List<String>,
     onDoItNow: () -> Unit,
     onPowerSetup: () -> Unit,
-    /** Whether Button presses takes the Home button instead, and the way to where that is switched. */
-    homeButton: Boolean,
+    /** How it stands with Button presses taking the Home button instead, and the way to where that is switched. */
+    homeButton: HomeStanding,
     onHomeButton: () -> Unit,
     onRecheck: () -> Unit,
+    say: (String) -> Unit,
     firstFocus: FocusRequester,
+    /** Whether Back just left Remote buttons, to put focus on the row that opened it. */
+    fromHomeButton: Boolean = false,
 ) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val turnOff = takeHome.filter { it.id.startsWith("home_off_") }
+    // Where the TV's own home comes before any chosen one, choosing Lounge would change nothing.
+    val choice = remember { homeChoiceScreen(context) }?.takeIf { takeHome.isNotEmpty() && turnOff.isEmpty() }
     SheetHeading(
         stringResource(if (isDefaultHome) R.string.sheets_home_is_lounge else R.string.sheets_home_make_lounge),
-        stringResource(if (isDefaultHome) R.string.sheets_home_is_lounge_subtitle else R.string.sheets_home_make_subtitle),
+        when {
+            isDefaultHome -> stringResource(R.string.sheets_home_is_lounge_subtitle)
+            choice == null -> stringResource(R.string.sheets_home_make_subtitle)
+            else -> null
+        },
     )
     if (!isDefaultHome) {
         SheetRow(
@@ -70,7 +95,7 @@ fun HomeRoleSheet(
             value = stringResource(if (powerReady) R.string.sheets_home_through_power_setup else DesignR.string.common_power_setup),
             accent = colors.houselight,
             onClick = if (powerReady) onDoItNow else onPowerSetup,
-            focusRequester = firstFocus,
+            focusRequester = firstFocus.takeUnless { fromHomeButton },
         )
         if (turnOff.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -81,35 +106,58 @@ fun HomeRoleSheet(
             )
         }
         Spacer(Modifier.height(20.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Step(
-                stringResource(R.string.sheets_home_from_computer_title),
-                stringResource(R.string.sheets_home_from_computer_body),
-                takeHome.joinToString("\n") { "adb shell ${it.command}" }.ifEmpty { "adb shell cmd package set-home-activity $packageName/tv.lounge.launcher.MainActivity" },
+        // For a TV where Power Setup cannot be had: Lounge is opened, not made the home.
+        SheetRow(
+            icon = SettingsGlyphs.Remote,
+            title = stringResource(R.string.sheets_home_button_title),
+            subtitle = stringResource(
+                when (homeButton) {
+                    HomeStanding.Works -> R.string.remote_buttons_home_on_about
+                    HomeStanding.NotSeen -> R.string.remote_buttons_home_unseen
+                    else -> R.string.remote_buttons_home_about
+                },
+            ),
+            subtitleLines = WHOLE,
+            value = stringResource(
+                when (homeButton) {
+                    HomeStanding.Works, HomeStanding.NotSeen -> DesignR.string.common_on
+                    HomeStanding.NeedsService -> R.string.sheets_not_allowed
+                    else -> DesignR.string.common_off
+                },
+            ),
+            accent = if (homeButton == HomeStanding.Works) colors.signal else colors.dust,
+            onClick = onHomeButton,
+            focusRequester = firstFocus.takeIf { fromHomeButton },
+        )
+        if (choice != null) {
+            SheetRow(
+                icon = SettingsGlyphs.Home,
+                title = stringResource(R.string.sheets_home_tv_screen_title),
+                // The page behind it closes at once on some TVs, and nothing tells which before it is opened.
+                subtitle = stringResource(R.string.holds_two_sentences, stringResource(R.string.holds_home_choose), stringResource(R.string.sheets_home_tv_screen_closes)),
+                subtitleLines = WHOLE,
+                onClick = { runCatching { context.startActivity(choice) }.onFailure { say(context.getString(HOME_NOT_TAKEN)) } },
             )
+        }
+        Spacer(Modifier.height(20.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Step(
                 stringResource(R.string.sheets_home_let_android_title),
                 stringResource(R.string.sheets_home_let_android_body),
                 null,
             )
+            Step(
+                stringResource(R.string.sheets_home_from_computer_title),
+                stringResource(R.string.sheets_home_from_computer_body),
+                takeHome.joinToString("\n") { "adb shell ${it.command}" }.ifEmpty { "adb shell cmd package set-home-activity $packageName/tv.lounge.launcher.MainActivity" },
+            )
         }
-        Spacer(Modifier.height(20.dp))
-        // The last way, for a TV where none of these can be used: Lounge is opened, not made the home.
-        SheetRow(
-            icon = SettingsGlyphs.Remote,
-            title = stringResource(R.string.sheets_home_button_title),
-            subtitle = stringResource(R.string.sheets_home_button_about),
-            subtitleLines = WHOLE,
-            value = stringResource(if (homeButton) DesignR.string.common_on else DesignR.string.common_off),
-            accent = if (homeButton) colors.signal else colors.dust,
-            onClick = onHomeButton,
-        )
         Spacer(Modifier.height(24.dp))
         SheetRow(icon = LoungeIcons.Refresh, title = stringResource(R.string.sheets_home_check_again), onClick = onRecheck)
         SheetRow(
             icon = LoungeIcons.Settings,
             title = stringResource(R.string.sheets_home_open_developer_options),
-            onClick = { runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+            onClick = { openDeveloperOptions(context, say) },
         )
     } else {
         SheetRow(icon = LoungeIcons.Refresh, title = stringResource(R.string.sheets_home_check_again), onClick = onRecheck, focusRequester = firstFocus)

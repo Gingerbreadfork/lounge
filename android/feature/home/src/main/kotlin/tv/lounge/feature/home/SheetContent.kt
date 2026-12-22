@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,9 +28,11 @@ import tv.lounge.core.LayoutCommand
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.sounds
 import tv.lounge.platform.AndroidPlatform
+import tv.lounge.platform.HomeButton
 import tv.lounge.platform.NotificationSource
 import tv.lounge.platform.Prefs
 import tv.lounge.platform.RemoteButton
+import tv.lounge.platform.RemoteButtonKeys
 import tv.lounge.platform.RemoteButtons
 import tv.lounge.feature.home.about.LocalWhatsNewRow
 import tv.lounge.feature.home.about.UpdatesSheet
@@ -609,6 +613,9 @@ internal fun SheetContent(
             val holds = LocalHoldWatch.current
             val takeHome by produceState(emptyList<tv.lounge.power.PowerAction>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.takeHome() } }
             val homesOff by produceState(emptyList<String>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.homesOff().map { it.label } } }
+            val buttonsOn by RemoteButtonKeys.on.collectAsStateWithLifecycle()
+            // The home may have been chosen on one of the TV's own screens meanwhile.
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onHomeChanged() }
             HomeRoleSheet(
                 isDefaultHome = isDefaultHome,
                 packageName = context.packageName,
@@ -625,10 +632,12 @@ internal fun SheetContent(
                     }
                 },
                 onPowerSetup = { open(Overlay.PowerSetup) },
-                homeButton = uiPrefs.homeButton,
+                homeButton = HomeButton.standing(uiPrefs.homeButton, uiPrefs.homeButtonSeen, isDefaultHome, buttonsOn),
                 onHomeButton = { open(Overlay.RemoteButtons) },
                 onRecheck = onHomeChanged,
+                say = say,
                 firstFocus = first,
+                fromHomeButton = cameFrom == Overlay.RemoteButtons,
             )
         }
         Overlay.Companion -> CompanionSheet(

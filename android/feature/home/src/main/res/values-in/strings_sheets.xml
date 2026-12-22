@@ -247,5 +247,6 @@
     <string name="sheets_updates_subtitle">Versi baru Lounge, dan apakah perlu dicari</string>
     <string name="sheets_setup_again_subtitle">Langkah dari saat Lounge pertama kali dibuka</string>
     <string name="sheets_home_button_title">Atau biarkan Home membuka Lounge</string>
-    <string name="sheets_home_button_about">Jika tidak ada yang bisa dipakai, Penekanan tombol dapat mengambil alih tombol Home dan membuka Lounge. Lounge hanya dibuka, bukan dijadikan layar utama. Pengaturannya ada di Tombol remote.</string>
+    <string name="sheets_home_tv_screen_title">Atau pilih di setelan TV</string>
+    <string name="sheets_home_tv_screen_closes">Jika layar itu langsung tertutup, TV ini tidak menyediakan pilihannya, jadi gunakan cara lain di sini.</string>
 </resources>

@@ -21,6 +21,8 @@
     <string name="power_connect_connected">Connected</string>
     <string name="power_connect_waiting">Waiting for you to allow it…</string>
     <string name="power_connect_open_developer_options">Open Developer options</string>
+    <!-- Said when that opens nothing. -->
+    <string name="power_no_developer_options">Developer options can\'t be opened from here on this TV. Look for them in the TV\'s settings.</string>
     <!-- The same row's value in each state. The first says what Power Setup is connected through. -->
     <string name="power_connect_by_debugging">USB debugging</string>
     <!-- %1$s is the start of the key's fingerprint, which the TV's prompt shows too. -->

@@ -15,6 +15,7 @@
     <string name="power_connect_connected">Csatlakoztatva</string>
     <string name="power_connect_waiting">Várakozás az engedélyezésre…</string>
     <string name="power_connect_open_developer_options">Fejlesztői beállítások megnyitása</string>
+    <string name="power_no_developer_options">Ezen a tévén innen nem nyithatók meg a Fejlesztői beállítások. Keresd meg őket a tévé beállításaiban.</string>
     <string name="power_connect_by_debugging">USB-hibakeresés</string>
     <string name="power_connect_key">Kulcs: %1$s…</string>
     <string name="power_connect_look_at_prompt">Nézd meg a kérdést a tévén</string>

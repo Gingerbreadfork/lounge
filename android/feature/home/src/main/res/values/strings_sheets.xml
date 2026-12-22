@@ -225,9 +225,11 @@
     <string name="sheets_home_let_android_title">Or let Android ask</string>
     <!-- Always is a choice in Android's own chooser. -->
     <string name="sheets_home_let_android_body">Some TVs show a chooser the next time you press Home. Pick Lounge and choose Always.</string>
-    <!-- The last way on the "make Lounge the home screen" sheet, for a TV where none of the others can be used. OK opens Remote buttons, where the switch is. -->
+    <!-- The way for a TV where Power Setup can't be used. OK opens Remote buttons, where the switch is. -->
     <string name="sheets_home_button_title">Or let Home open Lounge</string>
-    <string name="sheets_home_button_about">Where none of these can be used, Button presses can take the Home button and open Lounge. Lounge is then opened, not made the home screen. The switch is under Remote buttons.</string>
+    <!-- A row that opens the TV's own screen for choosing the home. Under it: Choose Lounge as the home screen there, then press Back. Then this sentence. -->
+    <string name="sheets_home_tv_screen_title">Or choose it in the TV\'s settings</string>
+    <string name="sheets_home_tv_screen_closes">If that screen closes at once, this TV doesn\'t offer the choice, so use another way here.</string>
     <string name="sheets_home_check_again">Check again</string>
     <string name="sheets_home_open_developer_options">Open Developer options</string>
     <!-- Turns the TV's own home screens back on, counted by how many are off. The number is not shown. -->

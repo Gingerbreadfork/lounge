@@ -79,6 +79,17 @@ private sealed interface RunState {
 @StringRes
 internal val DEBUGGING_STAYS_ON: Int = R.string.power_debugging_stays_on
 
+private val DEVELOPER_OPTIONS = Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+/** Whether the TV has Developer options that another app can open. */
+internal fun hasDeveloperOptions(context: Context): Boolean =
+    runCatching { DEVELOPER_OPTIONS.resolveActivity(context.packageManager) }.getOrNull() != null
+
+/** Opens the TV's Developer options, or says that it has none to open. */
+internal fun openDeveloperOptions(context: Context, say: (String) -> Unit) {
+    runCatching { context.startActivity(DEVELOPER_OPTIONS) }.onFailure { say(context.getString(R.string.power_no_developer_options)) }
+}
+
 /** How to turn USB debugging on, step by step, for Power Setup and the setup steps. */
 @Composable
 internal fun DebuggingHowTo() {
@@ -194,7 +205,7 @@ fun PowerSetupSheet(power: PowerSetup, onHomeRoleChanged: () -> Unit, onForgotte
             onClick = {
                 when (s) {
                     is PowerStatus.Ready, PowerStatus.WaitingForApproval -> Unit
-                    is PowerStatus.Unavailable -> runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    is PowerStatus.Unavailable -> openDeveloperOptions(context, say)
                     else -> if (!pairing) {
                         pairing = true
                         scope.launch { power.pair(); pairing = false }

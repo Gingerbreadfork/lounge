@@ -267,5 +267,6 @@
     <string name="sheets_updates_subtitle">Novas versões do Lounge e se devem ser procuradas</string>
     <string name="sheets_setup_again_subtitle">As etapas da primeira vez que o Lounge abriu</string>
     <string name="sheets_home_button_title">Ou deixar Início abrir o Lounge</string>
-    <string name="sheets_home_button_about">Onde nenhuma destas formas é possível, Pressões de botões pode ficar com o botão Início e abrir o Lounge. O Lounge é aberto, mas não passa a ser o ecrã principal. O interruptor está em Botões do comando.</string>
+    <string name="sheets_home_tv_screen_title">Ou escolha-o nas definições da TV</string>
+    <string name="sheets_home_tv_screen_closes">Se esse ecrã se fechar logo, esta TV não oferece a escolha, por isso use outra das formas daqui.</string>
 </resources>

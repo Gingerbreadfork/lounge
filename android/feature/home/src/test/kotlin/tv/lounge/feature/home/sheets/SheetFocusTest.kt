@@ -37,6 +37,7 @@ import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.about.UpdatesSheet
 import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.words
+import tv.lounge.platform.HomeStanding
 import tv.lounge.power.PowerSetup
 import tv.lounge.update.InstallPath
 import tv.lounge.update.Release
@@ -106,7 +107,7 @@ class SheetFocusTest {
     @Test
     fun takingTheHomeScreenLeavesFocusOnTheSheetsFirstRow() {
         var home by mutableStateOf(false)
-        show { HomeRoleSheet(home, "tv.lounge", true, emptyList(), emptyList(), {}, {}, false, {}, {}, it) }
+        show { HomeRoleSheet(home, "tv.lounge", true, emptyList(), emptyList(), {}, {}, HomeStanding.Off, {}, {}, {}, it) }
         assertTrue(focused(), focused().startsWith("Do it now"))
         home = true
         assertTrue(focused(), focused().startsWith("Check again"))

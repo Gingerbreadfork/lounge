@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Conectat</string>
     <string name="power_connect_waiting">Se așteaptă permisiunea dvs.…</string>
     <string name="power_connect_open_developer_options">Opțiuni pentru dezvoltatori</string>
+    <string name="power_no_developer_options">Pe acest televizor, Opțiunile pentru dezvoltatori nu se pot deschide de aici. Căutați-le în setările televizorului.</string>
     <string name="power_connect_by_debugging">Remedierea erorilor prin USB</string>
     <string name="power_connect_key">Cheia %1$s…</string>
     <string name="power_connect_look_at_prompt">Uitați-vă la solicitare</string>

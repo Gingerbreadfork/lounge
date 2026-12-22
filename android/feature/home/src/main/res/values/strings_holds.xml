@@ -22,7 +22,7 @@
     <string name="holds_ok_power_setup">OK opens Power Setup.</string>
     <!-- Two whole sentences one after the other: what happened, then what OK does. -->
     <string name="holds_two_sentences" translatable="false">%1$s %2$s</string>
-    <!-- Said just before the TV's own screen for choosing the home screen opens. -->
+    <!-- Under the row that opens the TV's own screen for choosing the home screen. -->
     <string name="holds_home_choose">Choose Lounge as the home screen there, then press Back.</string>
     <!-- Said after OK put it right. -->
     <string name="holds_home_mended">Lounge is the home screen again</string>

@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Nakakonekta</string>
     <string name="power_connect_waiting">Hinihintay mong payagan ito…</string>
     <string name="power_connect_open_developer_options">Buksan ang Mga opsyon ng developer</string>
+    <string name="power_no_developer_options">Hindi mabubuksan mula rito ang Mga opsyon ng developer sa TV na ito. Hanapin ang mga ito sa mga setting ng TV.</string>
     <string name="power_connect_by_debugging">Pag-debug ng USB</string>
     <string name="power_connect_key">Key %1$s…</string>
     <string name="power_connect_look_at_prompt">Tingnan ang prompt</string>

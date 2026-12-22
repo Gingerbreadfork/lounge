@@ -262,5 +262,6 @@
     <string name="sheets_updates_subtitle">A Lounge új verziói, és hogy keressen-e ilyeneket</string>
     <string name="sheets_setup_again_subtitle">A Lounge első megnyitásakor látott lépések</string>
     <string name="sheets_home_button_title">Vagy nyissa meg a Kezdőlap a Lounge-ot</string>
-    <string name="sheets_home_button_about">Ahol egyik sem használható, a Gombnyomások hozzáférés átveheti a Kezdőlap gombot, és megnyithatja a Lounge-ot. A Lounge ilyenkor megnyílik, de nem lesz kezdőképernyő. A kapcsoló a Távirányító-gombok részben van.</string>
+    <string name="sheets_home_tv_screen_title">Vagy válaszd ki a tévé beállításaiban</string>
+    <string name="sheets_home_tv_screen_closes">Ha az a képernyő azonnal bezárul, ez a tévé nem kínálja fel a választást, ezért használj egy másik módot innen.</string>
 </resources>

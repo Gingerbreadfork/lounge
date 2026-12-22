@@ -277,5 +277,6 @@
     <string name="sheets_updates_subtitle">Nowe wersje Lounge i to, czy ich szukać</string>
     <string name="sheets_setup_again_subtitle">Kroki z pierwszego uruchomienia Lounge</string>
     <string name="sheets_home_button_title">Albo niech Home otwiera Lounge</string>
-    <string name="sheets_home_button_about">Gdzie żadnego z tych sposobów nie da się użyć, Naciśnięcia przycisków mogą przejąć przycisk Home i otwierać Lounge. Lounge jest wtedy otwierany, a nie ustawiany jako ekran główny. Przełącznik jest w sekcji Przyciski pilota.</string>
+    <string name="sheets_home_tv_screen_title">Albo wybierz go w ustawieniach telewizora</string>
+    <string name="sheets_home_tv_screen_closes">Jeśli ten ekran od razu się zamknie, ten telewizor nie daje wyboru, więc użyj innego z tych sposobów.</string>
 </resources>

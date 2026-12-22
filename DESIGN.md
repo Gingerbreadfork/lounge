@@ -350,7 +350,8 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   something Lounge was set up to hold on the TV has been lost, as a firmware update can do. It
   says nothing of what was never set up, of what was undone in Lounge, or of Button presses that
   the person turned off in Android's settings while Lounge could see it go. OK opens Settings,
-  Access, where the row for it says what changed and OK is the one press that puts it right.
+  Access, where the row for it says what changed and OK is the one press that puts it right. Where
+  only the person can make Lounge the home screen again, OK opens the Default home screen sheet.
   Dismissed, the TV as it is becomes the person's choice and nothing more is said of it until
   everything holds again and something is lost anew. Over them all, "Some settings were lost" shows
   after the TV's storage was damaged and part of what the person set up could not be read back. OK

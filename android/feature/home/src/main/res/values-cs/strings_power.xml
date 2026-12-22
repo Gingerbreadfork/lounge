@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Připojeno</string>
     <string name="power_connect_waiting">Čeká se na vaše povolení…</string>
     <string name="power_connect_open_developer_options">Otevřít Pro vývojáře</string>
+    <string name="power_no_developer_options">Na této televizi odsud nejde otevřít Pro vývojáře. Podívejte se do nastavení televize.</string>
     <string name="power_connect_by_debugging">Ladění přes USB</string>
     <string name="power_connect_key">Klíč %1$s…</string>
     <string name="power_connect_look_at_prompt">Podívejte se na výzvu</string>

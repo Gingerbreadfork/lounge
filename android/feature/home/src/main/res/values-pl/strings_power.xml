@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Połączono</string>
     <string name="power_connect_waiting">Oczekiwanie na zgodę…</string>
     <string name="power_connect_open_developer_options">Otwórz Opcje programistyczne</string>
+    <string name="power_no_developer_options">Na tym telewizorze nie można stąd otworzyć Opcji programistycznych. Poszukaj ich w ustawieniach telewizora.</string>
     <string name="power_connect_by_debugging">Debugowanie USB</string>
     <string name="power_connect_key">Klucz %1$s…</string>
     <string name="power_connect_look_at_prompt">Spójrz na komunikat</string>

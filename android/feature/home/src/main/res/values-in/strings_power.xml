@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Tersambung</string>
     <string name="power_connect_waiting">Menunggu Anda mengizinkannya…</string>
     <string name="power_connect_open_developer_options">Buka Opsi developer</string>
+    <string name="power_no_developer_options">Opsi developer tidak dapat dibuka dari sini di TV ini. Cari di setelan TV.</string>
     <string name="power_connect_by_debugging">Proses debug USB</string>
     <string name="power_connect_key">Kunci %1$s…</string>
     <string name="power_connect_look_at_prompt">Lihat permintaan di layar</string>

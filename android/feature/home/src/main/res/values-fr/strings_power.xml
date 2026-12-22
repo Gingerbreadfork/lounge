@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Connecté</string>
     <string name="power_connect_waiting">En attente de votre accord…</string>
     <string name="power_connect_open_developer_options">Ouvrir Options pour les développeurs</string>
+    <string name="power_no_developer_options">Sur cette TV, Options pour les développeurs ne peut pas s’ouvrir d’ici. Regardez dans les paramètres de la TV.</string>
     <string name="power_connect_by_debugging">Débogage USB</string>
     <string name="power_connect_key">Clé %1$s…</string>
     <string name="power_connect_look_at_prompt">Regardez la demande à l’écran</string>

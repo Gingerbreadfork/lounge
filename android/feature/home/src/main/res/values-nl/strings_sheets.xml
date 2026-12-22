@@ -257,5 +257,6 @@
     <string name="sheets_updates_subtitle">Nieuwe versies van Lounge, en of ernaar wordt gezocht</string>
     <string name="sheets_setup_again_subtitle">De stappen van de eerste keer dat Lounge opende</string>
     <string name="sheets_home_button_title">Of laat Home Lounge openen</string>
-    <string name="sheets_home_button_about">Waar geen van deze werkt, kan Knopdrukken de Home-knop overnemen en Lounge openen. Lounge wordt dan geopend, niet het startscherm gemaakt. De schakelaar staat onder Knoppen op de afstandsbediening.</string>
+    <string name="sheets_home_tv_screen_title">Of kies het in de instellingen van de tv</string>
+    <string name="sheets_home_tv_screen_closes">Sluit dat scherm meteen, dan biedt deze tv de keuze niet. Gebruik dan een van de andere manieren hier.</string>
 </resources>

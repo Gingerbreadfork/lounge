@@ -257,5 +257,6 @@
     <string name="sheets_updates_subtitle">Mga bagong bersyon ng Lounge, at kung titingnan ang mga ito</string>
     <string name="sheets_setup_again_subtitle">Ang mga hakbang mula sa unang beses na bumukas ang Lounge</string>
     <string name="sheets_home_button_title">O hayaang buksan ng Home ang Lounge</string>
-    <string name="sheets_home_button_about">Kung hindi magagamit ang alinman dito, puwedeng kunin ng Mga pindot ng button ang Home button at buksan ang Lounge. Binubuksan lang ang Lounge, hindi ito ginagawang home screen. Nasa ilalim ng Mga button ng remote ang switch.</string>
+    <string name="sheets_home_tv_screen_title">O piliin ito sa mga setting ng TV</string>
+    <string name="sheets_home_tv_screen_closes">Kung agad magsara ang screen na iyon, wala sa TV na ito ang pagpipilian, kaya gumamit ng ibang paraan dito.</string>
 </resources>

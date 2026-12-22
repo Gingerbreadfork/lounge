@@ -13,6 +13,7 @@
     <string name="power_connect_connected">Ligada</string>
     <string name="power_connect_waiting">À espera da sua autorização…</string>
     <string name="power_connect_open_developer_options">Abrir Opções de programador</string>
+    <string name="power_no_developer_options">Nesta TV, não é possível abrir as Opções de programador a partir daqui. Procure-as nas definições da TV.</string>
     <string name="power_connect_by_debugging">Depuração USB</string>
     <string name="power_connect_key">Chave %1$s…</string>
     <string name="power_connect_look_at_prompt">Veja o pedido</string>
