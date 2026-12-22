@@ -1,9 +1,11 @@
 package tv.lounge.feature.home
 
+import android.graphics.Rect
 import android.os.SystemClock
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.pressKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -18,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import tv.lounge.core.NowPlaying
 import tv.lounge.core.PlaybackStatus
 import tv.lounge.core.TileKind
@@ -224,6 +228,19 @@ class HomeFocusTest {
         home.repeatKey(Key.DirectionUp, 0, every = 50, settled = false)
         home.repeatKey(Key.DirectionUp, 0, every = 50)
         assertEquals("m1", home.tile())
+    }
+
+    /** TalkBack is told only of what nothing covers, and the rows sit higher with no Stage. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun withNoStageTheTopBarIsStillRead() {
+        HomeRig(rule, homeOf(stage, long("one", "a"), long("two", "b")), Prefs.UiPrefs(onboardingDone = true, loaded = true, showStage = false))
+        val search = rule.onNode(hasText("Search")).fetchSemanticsNode()
+        val view = (search.root as ViewRootForTest).view
+        // What is covered comes back empty.
+        val read = Rect()
+        rule.runOnIdle { view.accessibilityNodeProvider.createAccessibilityNodeInfo(search.id)?.getBoundsInScreen(read) }
+        assertFalse(read.isEmpty)
     }
 
     @Test

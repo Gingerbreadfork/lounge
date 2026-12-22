@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -1026,7 +1027,8 @@ private fun HomeBody(
                 (pairedAccessoriesIntent(context) ?: soundSettingsIntent(context) ?: tvSettingsIntent(context))?.let { runCatching { context.startActivity(it) } }
             },
             onSettings = { uiSounds?.open(); home.openOverlay(Overlay.QuickSettings) },
-            modifier = Modifier.graphicsLayer { alpha = roomAlpha.value },
+            // Above the rows, which reach over it with no Stage and would hide it from TalkBack.
+            modifier = Modifier.zIndex(1f).graphicsLayer { alpha = roomAlpha.value },
             showClock = uiPrefs.showClock,
             kids = snapshot.kids,
             kidsEndsAt = state.kidsEndsAt,
