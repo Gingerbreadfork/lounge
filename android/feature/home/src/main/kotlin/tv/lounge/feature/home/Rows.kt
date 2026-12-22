@@ -109,8 +109,8 @@ internal fun keptOnceMeasured(): Modifier {
 internal fun rowHeaderHeight(): Dp = Dimens.rowHeaderHeight + 40.dp * (LoungeTheme.textScale - 1f)
 
 /**
- * A content row: a header with an optional badge and a pivot-scrolling tile list that remembers its
- * focused child (DESIGN.md §5.3). The header follows the light, the list keeps glow room, the
+ * A content row: a header with an optional badge and a pivot-scrolling tile list that is entered at
+ * the tile it was left on (DESIGN.md §5.3). The header follows the light, the list keeps glow room, the
  * focused tile nudges at either end, and the room dims while a menu is open on [heldTileId] in
  * the row [heldRowId]. Both are read inside the tiles' light, so a menu opening or closing
  * recomposes only the tile it belongs to. [shown] is false while the row is kept off screen, and
@@ -130,6 +130,8 @@ fun ContentRow(
     heldTileId: () -> String? = { null },
     heldRowId: () -> String? = { null },
     shown: () -> Boolean = { true },
+    /** Puts focus on the tile an arrow key enters the row at, and says whether that tile took it. Without it Compose picks. */
+    enter: (() -> Boolean)? = null,
     /** A word to the person beside the header, such as what holding OK does. Read while composing the header alone. */
     hint: () -> String? = { null },
 ) {
@@ -201,7 +203,7 @@ fun ContentRow(
                         }
                         false
                     }
-                    .focusRestorer()
+                    .then(if (enter != null) Modifier.enteredBy(enter) else Modifier.focusRestorer())
                     .focusGroup(),
             ) {
                 itemsIndexed(row.tiles, key = { _, t -> t.id }) { index, tile ->

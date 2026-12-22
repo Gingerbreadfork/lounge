@@ -83,7 +83,96 @@ class HomeFocusTest {
         home.press(Key.Menu)
         home.show(homeOf(stage, long))
         home.press(Key.Back)
+        assertEquals("b19", home.tile())
+    }
+
+    private fun long(id: String, start: String) = testRow(id, *(1..25).map { testTile("$start$it") }.toTypedArray())
+
+    @Test
+    fun aRowIsEnteredAtTheTileItWasLeftOn() {
+        val home = HomeRig(rule, homeOf(stage, long("one", "a"), long("two", "b")))
+        home.press(Key.DirectionDown)
+        assertEquals("a1", home.tile())
+        repeat(2) { home.press(Key.DirectionRight) }
+        home.press(Key.DirectionDown)
         assertEquals("b1", home.tile())
+        repeat(12) { home.press(Key.DirectionRight) }
+        home.press(Key.DirectionUp)
+        assertEquals("a3", home.tile())
+        home.press(Key.DirectionDown)
+        assertEquals("b13", home.tile())
+        // By way of the Stage too.
+        repeat(2) { home.press(Key.DirectionUp) }
+        assertEquals("m1", home.tile())
+        home.press(Key.DirectionDown)
+        assertEquals("a3", home.tile())
+    }
+
+    @Test
+    fun aRowIsEnteredAtItsTileWhereverThatHasMovedTo() {
+        val home = HomeRig(rule, homeOf(stage, long("one", "a"), long("two", "b")))
+        repeat(2) { home.press(Key.DirectionDown) }
+        repeat(3) { home.press(Key.DirectionRight) }
+        assertEquals("b4", home.tile())
+        home.press(Key.DirectionUp)
+        // Carried far along its row, out of view.
+        val moved = testRow("two", *((1..20).map { testTile("n$it") } + testTile("b4") + testTile("b5")).toTypedArray())
+        home.show(homeOf(stage, long("one", "a"), moved))
+        home.press(Key.DirectionDown)
+        assertEquals("b4", home.tile())
+        // Gone from it, the tile now in its place is next best.
+        home.press(Key.DirectionUp)
+        home.show(homeOf(stage, long("one", "a"), testRow("two", testTile("c1"), testTile("c2"))))
+        home.press(Key.DirectionDown)
+        assertEquals("c2", home.tile())
+    }
+
+    @Test
+    fun aRowLeftAtItsStartIsEnteredAtItsStart() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))))
+        home.press(Key.DirectionDown)
+        home.press(Key.DirectionUp)
+        home.show(homeOf(stage, testRow("one", testTile("a0"), testTile("a1"), testTile("a2")), testRow("two", testTile("b1"))))
+        home.press(Key.DirectionDown)
+        assertEquals("a0", home.tile())
+    }
+
+    @Test
+    fun homeKeepsTheRowsPlaces() {
+        val home = HomeRig(rule, homeOf(stage, long("one", "a"), long("two", "b")))
+        home.press(Key.DirectionDown)
+        repeat(9) { home.press(Key.DirectionRight) }
+        rule.runOnUiThread { home.platform.goHome() }
+        home.settle()
+        assertEquals("m1", home.tile())
+        home.press(Key.DirectionDown)
+        assertEquals("a10", home.tile())
+    }
+
+    @Test
+    fun rowsStartOverTogetherOrOneAtATime() {
+        val one = long("one", "a")
+        val two = long("two", "b")
+        val state = HomeState()
+        state.tileFocused("one", 4, "a5")
+        state.tileFocused("two", 6, "b7")
+        assertEquals(4 to 6, state.rowPlace(one) to state.rowPlace(two))
+        state.startRowsOver("one")
+        assertEquals(0 to 6, state.rowPlace(one) to state.rowPlace(two))
+        state.startRowsOver()
+        assertEquals(0, state.rowPlace(two))
+    }
+
+    @Test
+    fun withNoStageHomeIsTheFirstTileAndTheTopBarLeadsBackToTheRowsTile() {
+        val home = HomeRig(rule, homeOf(stage, long("one", "a"), long("two", "b")), Prefs.UiPrefs(onboardingDone = true, loaded = true, showStage = false))
+        repeat(9) { home.press(Key.DirectionRight) }
+        assertEquals("a10", home.tile())
+        home.press(Key.DirectionUp)
+        home.press(Key.DirectionDown)
+        assertEquals("a10", home.tile())
+        home.press(Key.Back)
+        assertEquals("a1", home.tile())
     }
 
     @Test

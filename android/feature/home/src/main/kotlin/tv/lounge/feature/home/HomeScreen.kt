@@ -318,9 +318,9 @@ fun HomeScreen(
                     state.topBarFocus.requestWhenReady()
                 } else {
                     state.region = FocusRegion.Rows
-                    state.rowListState(first.id).scrollToItem(0)
+                    state.startRowsOver(first.id)
                     state.focusedTileIndex = 0
-                    state.focusRow(first.id)
+                    state.focusRow(first)
                 }
             }
             return
@@ -375,7 +375,7 @@ fun HomeScreen(
                 val row = rows.firstOrNull { it.id == state.focusedRowId }
                 when {
                     row != null && row.tiles.isNotEmpty() -> state.rowRequester(row.id, state.focusedTileIndex.coerceIn(0, row.tiles.lastIndex)).requestWhenReady()
-                    rows.isNotEmpty() -> state.focusRow(rows.first().id)
+                    rows.isNotEmpty() -> state.focusRow(rows.first())
                     else -> goToStage()
                 }
             }
@@ -600,6 +600,7 @@ fun HomeScreen(
                         state.stageTileId = null
                         state.stageIndex = 0
                         state.stageChosen = false
+                        state.startRowsOver()
                     }
                     state.lastHomeAt = now
                     if (!state.inSetup || onboardingDone.value) {
@@ -660,7 +661,7 @@ fun HomeScreen(
             }
             is RowFocus.NextRow -> {
                 state.focusedTileId = null
-                state.focusRow(next.rowId)
+                snapshot.rows.firstOrNull { it.id == next.rowId }?.let { state.focusRow(it) }
             }
             RowFocus.Stage -> {
                 state.focusedTileId = null
@@ -986,7 +987,7 @@ private fun HomeBody(
                 when {
                     uiPrefs.showStage -> state.stripFocus()
                     first == null -> FocusRequester.Default
-                    else -> state.rowRequester(first.id, if (state.focusedRowId == first.id) state.focusedTileIndex.coerceIn(0, (first.tiles.size - 1).coerceAtLeast(0)) else 0)
+                    else -> state.rowEntryRequester(first)
                 }
             },
             onFocused = { state.region = FocusRegion.TopBar; light.clear() },
@@ -1055,9 +1056,13 @@ private fun HomeBody(
                         requesterFor = { index -> state.rowRequester(row.id, index) },
                         onTileFocused = { tile, index, _ ->
                             if (state.focusedRowId != row.id) uiSounds?.tick(rowChange = true) else if (state.focusedTileIndex != index) uiSounds?.tick()
-                            state.focusedRowId = row.id
-                            state.focusedTileIndex = index
-                            state.focusedTileId = tile.id
+                            state.tileFocused(row.id, index, tile.id)
+                        },
+                        // A tile scrolled out of view has to be brought back before it can take focus.
+                        enter = {
+                            val entered = runCatching { state.rowEntryRequester(row).requestFocus() }.getOrDefault(false)
+                            if (!entered) scope.launch { state.focusRow(row) }
+                            entered
                         },
                         onTileClick = { home.perform(it) },
                         onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, row.id, bounds, fr) },
@@ -1077,14 +1082,14 @@ private fun HomeBody(
                     .graphicsLayer { alpha = roomAlpha.value }
                     .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Stage }
                     .onPreviewKeyEvent { e ->
-                        // Down from the strip enters the first row at its leftmost tile, like the
-                        // system launcher, instead of whichever tile happens to sit underneath.
+                        // Down from the strip enters the first row at the tile it was left on,
+                        // instead of whichever tile happens to sit underneath.
                         val firstRow = snapshot.rows.firstOrNull()
                         if (e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && !state.playbillFocused && firstRow != null) {
                             scope.launch {
                                 // The first row has to be composed to take focus.
                                 if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
-                                state.focusRow(firstRow.id)
+                                state.focusRow(firstRow)
                             }
                             true
                         } else {

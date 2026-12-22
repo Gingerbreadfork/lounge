@@ -178,6 +178,34 @@ class HomeState(private val tierA: Boolean = true) {
     var focusedTileIndex by mutableIntStateOf(-1)
     /** The focused row tile's id; not read by composition. */
     var focusedTileId: String? = null
+
+    private class RowPlace(val tileId: String, val index: Int)
+
+    /** The tile each row was left on, for the rows not left on their first; not read by composition. */
+    private val rowPlaces = HashMap<String, RowPlace>()
+
+    /** Notes that the tile [tileId], at [index] in the row [rowId], has focus. */
+    fun tileFocused(rowId: String, index: Int, tileId: String) {
+        focusedRowId = rowId
+        focusedTileIndex = index
+        focusedTileId = tileId
+        // A row left at its start is entered at its start, whatever has come to the front since.
+        if (index > 0) rowPlaces[rowId] = RowPlace(tileId, index) else rowPlaces.remove(rowId)
+    }
+
+    /** Where focus enters [row]: the tile it was left on, wherever that is now, or the one in its place. */
+    fun rowPlace(row: Row): Int {
+        val place = rowPlaces[row.id] ?: return 0
+        val at = row.tiles.indexOfFirst { it.id == place.tileId }
+        return if (at >= 0) at else place.index.coerceAtMost(row.tiles.lastIndex).coerceAtLeast(0)
+    }
+
+    /** Has the row [rowId] start over at its first tile, or every row. */
+    fun startRowsOver(rowId: String? = null) {
+        if (rowId == null) rowPlaces.clear() else rowPlaces.remove(rowId)
+        val lists = if (rowId == null) rowListStates.values else listOfNotNull(rowListStates[rowId])
+        for (list in lists) list.requestScrollToItem(0)
+    }
     private var shown by mutableStateOf<Overlay>(Overlay.None)
 
     /** Whether Kids mode is on, as the home last showed it. Not read by composition. */
@@ -232,9 +260,10 @@ class HomeState(private val tierA: Boolean = true) {
                 focusedTileId = rows.first { it.id == rowId }.tiles[next.index].id
             }
             is RowFocus.NextRow -> {
-                focusedRowId = next.rowId
-                focusedTileIndex = 0
-                focusedTileId = rows.first { it.id == next.rowId }.tiles.firstOrNull()?.id
+                val row = rows.first { it.id == next.rowId }
+                focusedRowId = row.id
+                focusedTileIndex = rowPlace(row)
+                focusedTileId = row.tiles.getOrNull(focusedTileIndex)?.id
             }
             RowFocus.Stage -> Unit
         }
@@ -321,11 +350,12 @@ class HomeState(private val tierA: Boolean = true) {
         LazyListState(LazyLayoutCacheWindow(ahead = if (tierA) 820.dp else 420.dp, behind = 420.dp), 0, 0)
     }
 
-    /** Entering a row from above lands on its leftmost fully visible tile (where the pivot left it). */
-    fun rowEntryRequester(rowId: String): FocusRequester {
-        val list = rowListState(rowId)
-        val first = list.firstVisibleItemIndex + if (list.firstVisibleItemScrollOffset > 8) 1 else 0
-        return rowRequester(rowId, first)
+    /** The tile focus enters [row] at, or its leftmost whole tile while that one is out of view. */
+    fun rowEntryRequester(row: Row): FocusRequester {
+        val list = rowListState(row.id)
+        val place = rowPlace(row)
+        if (list.layoutInfo.visibleItemsInfo.any { it.index == place }) return rowRequester(row.id, place)
+        return rowRequester(row.id, list.firstVisibleItemIndex + if (list.firstVisibleItemScrollOffset > 8) 1 else 0)
     }
 
     val stageExpanded: Boolean get() = region != FocusRegion.Rows

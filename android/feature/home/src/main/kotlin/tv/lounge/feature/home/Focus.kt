@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.onLongClick
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import tv.lounge.core.Row
 import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.tv.label
 
@@ -340,6 +341,11 @@ fun Modifier.trapFocus(leaving: Boolean): Modifier = focusProperties {
     onExit = { if (!leaving && requestedFocusDirection in Directional) cancelFocusChange() }
 }
 
+/** Has an arrow key that would enter this focus group go through [enter], and stay where it was when that places no focus. */
+internal fun Modifier.enteredBy(enter: () -> Boolean): Modifier = focusProperties {
+    onEnter = { if (requestedFocusDirection in Directional && !enter()) cancelFocusChange() }
+}
+
 /** The Menu key, or a controller's Y. */
 internal fun KeyEvent.isMenu(): Boolean = key in menuKeys
 
@@ -402,9 +408,12 @@ suspend fun HomeState.focusStrip(): Boolean =
 suspend fun HomeState.focusEmptyStage(): Boolean =
     if (kids) topBar.settings.requestWhenReady() else playbillFocus.requestWhenReady(4)
 
-/** Focus a row at its entry tile; if that tile is not composed, the first one. */
-suspend fun HomeState.focusRow(rowId: String): Boolean =
-    rowEntryRequester(rowId).requestWhenReady(8) || rowRequester(rowId, 0).requestWhenReady(8)
+/** Focus [row] at the tile it was left on or the one at [place], scrolled into view; if that takes no focus, at a tile that does. */
+suspend fun HomeState.focusRow(row: Row, place: Int = rowPlace(row)): Boolean {
+    val list = rowListState(row.id)
+    if (list.layoutInfo.visibleItemsInfo.none { it.index == place }) list.requestScrollToItem(place)
+    return rowRequester(row.id, place).requestWhenReady(8) || rowEntryRequester(row).requestWhenReady(8) || rowRequester(row.id, 0).requestWhenReady(8)
+}
 
 /**
  * Which way a d-pad press at an end of the top bar would leave it: -1 for Left off the first
@@ -463,7 +472,7 @@ sealed interface RowFocus {
     data object Stage : RowFocus
 }
 
-internal fun rowFocusAfter(before: List<String>, rows: List<tv.lounge.core.Row>, rowId: String, tileId: String, index: Int): RowFocus {
+internal fun rowFocusAfter(before: List<String>, rows: List<Row>, rowId: String, tileId: String, index: Int): RowFocus {
     val row = rows.firstOrNull { it.id == rowId }
     val at = row?.tiles?.indexOfFirst { it.id == tileId } ?: -1
     return when {
