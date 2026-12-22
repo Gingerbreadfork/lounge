@@ -1,8 +1,13 @@
 package tv.lounge.feature.home
 
+import android.os.SystemClock
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyPress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -173,6 +178,43 @@ class HomeFocusTest {
         assertEquals("a10", home.tile())
         home.press(Key.Back)
         assertEquals("a1", home.tile())
+    }
+
+    /** Holds [key] as a remote does: down once, then down again and again with a count, then up. */
+    private fun HomeRig.repeatKey(key: Key, times: Int) {
+        val code = key.nativeKeyCode
+        val at = SystemClock.uptimeMillis()
+        fun send(action: Int, count: Int) {
+            rule.onRoot().performKeyPress(KeyEvent(android.view.KeyEvent(at, at + count * 50L, action, code, count)))
+            settle()
+        }
+        for (count in 0..times) send(android.view.KeyEvent.ACTION_DOWN, count)
+        send(android.view.KeyEvent.ACTION_UP, 0)
+    }
+
+    @Test
+    fun holdingUpStopsAtTheStage() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))))
+        repeat(2) { home.press(Key.DirectionDown) }
+        assertEquals("b1", home.tile())
+        home.repeatKey(Key.DirectionUp, 8)
+        assertEquals("m1", home.tile())
+        // A press of its own goes on, and holding that one goes no further either.
+        home.repeatKey(Key.DirectionUp, 8)
+        assertTrue("${home.focused()}", home.focused()!!.contains("Continue"))
+        home.press(Key.DirectionUp)
+        assertTrue("${home.focused()}", home.focused()!!.startsWith("Search"))
+    }
+
+    @Test
+    fun withNoStageHoldingUpStopsAtTheFirstRow() {
+        val home = HomeRig(rule, homeOf(stage, row, testRow("two", testTile("b1"))), Prefs.UiPrefs(onboardingDone = true, loaded = true, showStage = false))
+        home.press(Key.DirectionDown)
+        assertEquals("b1", home.tile())
+        home.repeatKey(Key.DirectionUp, 8)
+        assertEquals("a1", home.tile())
+        home.press(Key.DirectionUp)
+        assertTrue("${home.focused()}", home.focused()!!.startsWith("Search"))
     }
 
     @Test

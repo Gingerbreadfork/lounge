@@ -1039,9 +1039,15 @@ private fun HomeBody(
                         }
                         .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Rows }
                         .onPreviewKeyEvent { e ->
-                            // Down from the last row stays there: the lowered Stage's strip
-                            // sits below it in layout and must not be found.
-                            e.key == Key.DirectionDown && e.type == KeyEventType.KeyDown && state.focusedRowId == snapshot.rows.lastOrNull()?.id
+                            val focused = state.focusedRowId
+                            when {
+                                e.type != KeyEventType.KeyDown -> false
+                                // Down from the last row stays there: the lowered Stage's strip
+                                // sits below it in layout and must not be found.
+                                e.key == Key.DirectionDown -> focused == snapshot.rows.lastOrNull()?.id
+                                // With no Stage, holding Up stops at the first row.
+                                else -> stageHidden && e.isHeldUp() && focused == firstRowId
+                            }
                         }
                         .focusGroup(),
                 ) {
@@ -1082,6 +1088,8 @@ private fun HomeBody(
                     .graphicsLayer { alpha = roomAlpha.value }
                     .onFocusChanged { if (it.hasFocus) state.region = FocusRegion.Stage }
                     .onPreviewKeyEvent { e ->
+                        // Holding Up stops at the Stage: the way on to the top bar takes a press of its own.
+                        if (e.isHeldUp()) return@onPreviewKeyEvent true
                         // Down from the strip enters the first row at the tile it was left on,
                         // instead of whichever tile happens to sit underneath.
                         val firstRow = snapshot.rows.firstOrNull()

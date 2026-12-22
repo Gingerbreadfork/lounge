@@ -353,6 +353,9 @@ internal fun KeyEvent.isMenu(): Boolean = key in menuKeys
 fun KeyEvent.isBack(): Boolean = key in backKeys && !nativeKeyEvent.isCanceled &&
     (nativeKeyEvent.flags and android.view.KeyEvent.FLAG_CANCELED_LONG_PRESS) == 0
 
+/** Up still held down from the press before. */
+internal fun KeyEvent.isHeldUp(): Boolean = key == Key.DirectionUp && type == KeyEventType.KeyDown && nativeKeyEvent.repeatCount > 0
+
 /** Text [typed] on the phone, for the Lounge text field in use, and whether any field is taking it. */
 class PhoneText(val typed: Flow<String> = emptyFlow()) {
     private val taking = AtomicInteger(0)
