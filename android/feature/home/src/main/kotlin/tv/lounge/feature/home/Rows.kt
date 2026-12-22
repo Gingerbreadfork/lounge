@@ -195,11 +195,15 @@ fun ContentRow(
                     .fillMaxWidth()
                     .glowRoom()
                     .onPreviewKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
-                            if (e.key == Key.DirectionLeft && focusedIndex.value == 0) nudgeBy(-nudgePx)
-                            if (e.key == Key.DirectionRight && focusedIndex.value == row.tiles.lastIndex) nudgeBy(nudgePx)
+                        val off = when {
+                            e.type != KeyEventType.KeyDown -> 0
+                            e.key == Key.DirectionLeft && focusedIndex.value == 0 -> -1
+                            e.key == Key.DirectionRight && focusedIndex.value == row.tiles.lastIndex -> 1
+                            else -> 0
                         }
-                        false
+                        if (off != 0 && e.nativeKeyEvent.repeatCount == 0) nudgeBy(off * nudgePx)
+                        // Let through, it would take focus to whatever lies further that way, such as Search's field.
+                        off != 0
                     }
                     .enteredBy(enter)
                     .focusGroup(),

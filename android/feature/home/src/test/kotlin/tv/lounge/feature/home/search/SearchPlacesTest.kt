@@ -124,6 +124,17 @@ class SearchPlacesTest {
     }
 
     @Test
+    fun leftAndRightStayInTheRowAtItsEnds() {
+        show()
+        type("alien 20")
+        land()
+        for (key in listOf(Key.DirectionRight, Key.DirectionLeft)) {
+            press(key)
+            assertTrue("$key: ${focused()}", focused().contains("Alien 20"))
+        }
+    }
+
+    @Test
     fun rowsFoundForOtherWordsStartOver() {
         show()
         type("alien")
