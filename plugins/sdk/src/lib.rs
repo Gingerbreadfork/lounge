@@ -347,6 +347,12 @@ pub mod host {
         }
     }
 
+    /// Whether an error `fetch` returned says that the server's certificate is not one Lounge
+    /// trusts, on any version of it. [`untrusted`](crate::untrusted) tells the person what to do.
+    pub fn is_untrusted(error: &str) -> bool {
+        error.contains(lounge_plugin_api::UNTRUSTED_CERTIFICATE)
+    }
+
     /// The error `fetch` returns when a request is bigger than the host lets a plugin send.
     pub const REQUEST_TOO_LARGE: &str = mark!("The request is larger than the 1 MB a plugin may send.");
 
@@ -834,6 +840,13 @@ pub fn didnt_answer(service: &str, url: &str) -> String {
     t!("{service} didn't answer at {address}. Check the server, then try again.", service = service, address = address(url))
 }
 
+/// The error for a server the user named whose certificate Lounge does not trust, as
+/// [`host::is_untrusted`] finds.
+pub fn untrusted(url: &str) -> String {
+    // Translators: {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+    t!("Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority.", address = address(url))
+}
+
 /// The error for a server the user named that answered with HTTP `status`.
 pub fn answered_error(service: &str, url: &str, status: u16) -> String {
     t!("{service} at {address} answered with error {status}. Check the server, then try again.", service = service, address = address(url), status = status)
@@ -872,25 +885,25 @@ pub fn not_set(label: &str) -> String {
 }
 
 /// [`host::fetch`] from the `service` at `server`. A server that cannot be reached gives
-/// [`didnt_answer`] and the cause goes to the log; [`host::TOO_LARGE`],
-/// [`host::REQUEST_TOO_LARGE`], [`host::BYTES_NEED_NEWER`] and [`host::BUDGET_SPENT`] come back
-/// unchanged, so callers can still tell them apart.
+/// [`didnt_answer`], one with a certificate Lounge does not trust gives [`untrusted`], and the
+/// cause goes to the log. [`host::TOO_LARGE`], [`host::REQUEST_TOO_LARGE`],
+/// [`host::BYTES_NEED_NEWER`] and [`host::BUDGET_SPENT`] come back unchanged.
 pub fn fetch_from(service: &str, server: &str, request: &HttpRequest) -> Result<HttpResponse, String> {
-    fetch_or(request, || didnt_answer(service, server))
+    fetch_or(request, |why| if host::is_untrusted(why) { untrusted(server) } else { didnt_answer(service, server) })
 }
 
 /// [`fetch_from`] for an online service, which gives [`offline`] when it cannot be reached.
 pub fn fetch_online(service: &str, request: &HttpRequest) -> Result<HttpResponse, String> {
-    fetch_or(request, || offline(service))
+    fetch_or(request, |_| offline(service))
 }
 
-fn fetch_or(request: &HttpRequest, unreachable: impl FnOnce() -> String) -> Result<HttpResponse, String> {
+fn fetch_or(request: &HttpRequest, unreachable: impl FnOnce(&str) -> String) -> Result<HttpResponse, String> {
     host::fetch(request).map_err(|e| {
         if [host::TOO_LARGE, host::REQUEST_TOO_LARGE, host::BYTES_NEED_NEWER, host::BUDGET_SPENT].contains(&e.as_str()) {
             return e;
         }
         warn!("{e}");
-        unreachable()
+        unreachable(&e)
     })
 }
 

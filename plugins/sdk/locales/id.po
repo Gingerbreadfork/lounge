@@ -64,6 +64,11 @@ msgstr "Panduan TV tidak masuk, jadi TV menampilkan panduan terakhir yang dimili
 msgid "{service} didn't answer at {address}. Check the server, then try again."
 msgstr "{service} tidak menjawab di {address}. Periksa server, lalu coba lagi."
 
+#. {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+#: plugins/sdk/src/lib.rs
+msgid "Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority."
+msgstr "Lounge tidak dapat memercayai sertifikat server di {address}. Gunakan alamat http:// server itu, atau beri server sertifikat dari otoritas publik."
+
 #: plugins/sdk/src/lib.rs
 msgid "{service} at {address} answered with error {status}. Check the server, then try again."
 msgstr "{service} di {address} menjawab dengan error {status}. Periksa server, lalu coba lagi."

@@ -23,6 +23,10 @@ fn a_failed_playlist_names_only_its_server() {
     assert_eq!(playlist_error(url, Some(403)), "The playlist server at iptv.example.com:8080 answered with error 403. Check the playlist address, then try again.");
     assert_eq!(playlist_error("https://lists.example.org/me.m3u", None), "The playlist server didn't answer at lists.example.org. Check the playlist address, then try again.");
     assert_eq!(playlist(url).err().as_deref(), Some("The playlist server didn't answer at iptv.example.com:8080. Check the playlist address, then try again."));
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let own = "https://nas.example.com:8443/get.php?password=secret";
+    tv.set("playlist_url", own).fail("GET", own, "Lounge couldn't trust the certificate of https://nas.example.com:8443/get.php?…: invalid peer certificate: UnknownIssuer.");
+    assert_eq!(playlist(own).err(), Some(sdk::untrusted("nas.example.com:8443")));
 }
 
 #[test]

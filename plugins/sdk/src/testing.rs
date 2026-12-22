@@ -369,6 +369,20 @@ mod tests {
     }
 
     #[test]
+    fn a_certificate_that_is_not_trusted_is_told_from_a_server_that_is_off() {
+        let tv = Host::of::<Shelf>();
+        let server = "https://nas:8920";
+        tv.set("server", server)
+            .fail("GET", "https://nas:8920/a", "Lounge couldn't trust the certificate of https://nas:8920/a: invalid peer certificate: UnknownIssuer.")
+            // Lounge 1.0.6 and older word it as a server that is off.
+            .fail("GET", "https://nas:8920/b", "Nothing answered at https://nas:8920/b: io: invalid peer certificate: UnknownIssuer.")
+            .fail("GET", "https://nas:8920/c", "Nothing answered at https://nas:8920/c. Check that it is on and reachable, then try again.");
+        let told = |path: &str| crate::fetch_from("Shelf", server, &HttpRequest::get(format!("{server}/{path}"))).unwrap_err();
+        let advice = "Lounge couldn't trust the certificate of the server at nas:8920. Use the server's http:// address, or give it a certificate from a public authority.";
+        assert_eq!((told("a").as_str(), told("b").as_str(), told("c")), (advice, advice, crate::didnt_answer("Shelf", server)));
+    }
+
+    #[test]
     fn bytes_are_sent_where_the_lounge_can_send_them_and_a_request_has_a_size() {
         let tv = Host::of::<Shelf>();
         tv.set("server", "http://nas").answer_with("POST", "http://nas/upload", HttpResponse { status: 201, ..Default::default() });

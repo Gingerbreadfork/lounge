@@ -137,7 +137,8 @@ fn a_servers_own_certificate_is_trusted_only_where_the_plugin_asked() {
 
     // Without the flag the certificate is checked like any other and fails.
     let err = Fetcher::guarded(loopback.clone()).fetch(&HttpRequest::get(url.clone()), &|_| true).unwrap_err().to_string();
-    assert!(err.to_ascii_lowercase().contains("certificate") || err.contains("Unknown") || err.contains("tls"), "{err}");
+    // In English, so that a plugin finds it whatever language the TV is in.
+    assert!(err.starts_with(&format!("Lounge couldn't trust the certificate of {url}: {UNTRUSTED_CERTIFICATE}")), "{err}");
 
     // With it, a server the plugin was given answers.
     let trusting = Fetcher::guarded(Reach { self_signed: true, ..loopback.clone() });

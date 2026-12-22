@@ -104,7 +104,13 @@ sdk::export_plugin!(Iptv);
 fn playlist(url: &str) -> Result<String, String> {
     let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
         sdk::warn!("{e}");
-        if e == host::TOO_LARGE { too_large_playlist() } else { playlist_error(url, None) }
+        if e == host::TOO_LARGE {
+            too_large_playlist()
+        } else if host::is_untrusted(&e) {
+            sdk::untrusted(&server_of(url))
+        } else {
+            playlist_error(url, None)
+        }
     })?;
     if !r.ok() {
         return Err(playlist_error(url, Some(r.status)));
@@ -117,14 +123,17 @@ fn too_large_playlist() -> String {
 }
 
 /// The error for a playlist that did not arrive, with the server's HTTP `status` if it answered.
-/// Only the host and port are named, since the rest of the address holds the account.
 fn playlist_error(url: &str, status: Option<u16>) -> String {
-    let at = sdk::address(url);
-    let host = at.split(['/', '?']).next().unwrap_or_default();
+    let host = server_of(url);
     match status {
         Some(status) => t!("The playlist server at {host} answered with error {status}. Check the playlist address, then try again.", host = host, status = status),
         None => t!("The playlist server didn't answer at {host}. Check the playlist address, then try again.", host = host),
     }
+}
+
+/// The host and port of a playlist's address, since the rest of it holds the account.
+fn server_of(url: &str) -> String {
+    sdk::address(url).split(['/', '?']).next().unwrap_or_default().to_string()
 }
 
 /// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.

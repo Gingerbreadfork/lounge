@@ -64,6 +64,11 @@ msgstr "O guia não chegou, por isso a TV mostra o último que tinha. Volta a te
 msgid "{service} didn't answer at {address}. Check the server, then try again."
 msgstr "{service} não respondeu em {address}. Verifique o servidor e tente novamente."
 
+#. {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+#: plugins/sdk/src/lib.rs
+msgid "Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority."
+msgstr "O Lounge não pôde confiar no certificado do servidor em {address}. Use o endereço http:// do servidor ou dê-lhe um certificado de uma autoridade pública."
+
 #: plugins/sdk/src/lib.rs
 msgid "{service} at {address} answered with error {status}. Check the server, then try again."
 msgstr "{service} em {address} respondeu com o erro {status}. Verifique o servidor e tente novamente."

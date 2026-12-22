@@ -840,7 +840,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 
 | Function | What it does |
 |---|---|
-| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. A request's body is text in `body`, or bytes as base64 in `body_base64`, which `HttpRequest::with_bytes` fills in and which is sent when both are given. The whole request is at most 1 MB as the plugin hands it over, where bytes count a third more as base64, and a larger one fails with `host::REQUEST_TOO_LARGE`. Lounge 0.9.8 and older cannot send bytes, and there `fetch` fails with `host::BYTES_NEED_NEWER` and sends nothing. Bodies that come back are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
+| `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. `host::is_untrusted` tells whether one says that Lounge does not trust the server's certificate, on any version of Lounge, and `sdk::untrusted` tells the person what to do about it. A request's body is text in `body`, or bytes as base64 in `body_base64`, which `HttpRequest::with_bytes` fills in and which is sent when both are given. The whole request is at most 1 MB as the plugin hands it over, where bytes count a third more as base64, and a larger one fails with `host::REQUEST_TOO_LARGE`. Lounge 0.9.8 and older cannot send bytes, and there `fetch` fails with `host::BYTES_NEED_NEWER` and sends nothing. Bodies that come back are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
 | `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 KB each. Once all 256 are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
@@ -1051,10 +1051,10 @@ one definition the host and the SDK share.
   `resolve` that fails returns one sentence naming the cause and the fix ("Jellyfin didn't
   answer at 192.168.0.20. Check the server, then try again."), never a stack trace, a status
   code on its own or a parser's message. `sdk::fetch_from`, `fetch_online`, `didnt_answer`,
-  `answered_error`, `wrong_server`, `unreadable`, `offline`, `online_error` and `not_set` word
-  the usual failures, and the two that carry a status put it inside the sentence ("Jellyfin at
-  nas:8096 answered with error 503. Check the server, then try again."); log the raw cause with
-  `sdk::warn!`.
+  `untrusted`, `answered_error`, `wrong_server`, `unreadable`, `offline`, `online_error` and
+  `not_set` word the usual failures, and the two that carry a status put it inside the sentence
+  ("Jellyfin at nas:8096 answered with error 503. Check the server, then try again."); log the raw
+  cause with `sdk::warn!`.
 - A `help` may have several lines. The phone keeps the line breaks, shows lines numbered "1.",
   "2." and so on at its end as a list of steps, and makes an address with a path, such as
   example.com/account/keys, a link to tap.

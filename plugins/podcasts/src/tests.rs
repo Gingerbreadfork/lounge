@@ -695,6 +695,10 @@ fn errors_say_what_to_check() {
     assert_eq!(<Podcasts as sdk::Plugin>::resolve("latest:https://feeds.example/x").err().as_deref(), Some("The feed at feeds.example/x didn't answer. Check the link in the plugin's settings and the TV's connection."));
     assert_eq!(<Podcasts as sdk::Plugin>::resolve("other").err().as_deref(), Some(OUT_OF_DATE));
     assert_eq!(<Podcasts as sdk::Plugin>::search("  ", 12).unwrap().len(), 0);
+    let tv = sdk::testing::Host::of::<Podcasts>();
+    let own = "https://nas.example/own.xml";
+    tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
+    assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("latest:{own}")).err(), Some(sdk::untrusted("nas.example/own.xml")));
     assert!(<Podcasts as sdk::Plugin>::manifest().settings.iter().all(|s| !s.required));
     assert_eq!(zone_offset("PDT"), Some(-420));
     assert_eq!(zone_offset("+0530"), Some(330));

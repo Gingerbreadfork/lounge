@@ -377,6 +377,13 @@ fn a_missing_address_says_where_to_add_it() {
 }
 
 #[test]
+fn a_certificate_that_is_not_trusted_is_named_as_the_trouble() {
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.set("server", "https://kodi.lan:8443").fail("POST", "https://kodi.lan:8443/jsonrpc", "Lounge couldn't trust the certificate of https://kodi.lan:8443/jsonrpc: invalid peer certificate: UnknownIssuer.");
+    assert_eq!(<Kodi as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap_err(), sdk::untrusted("https://kodi.lan:8443"));
+}
+
+#[test]
 fn kodi_on_this_tv_is_within_reach() {
     let hosts = <Kodi as sdk::Plugin>::manifest().fetch_hosts;
     assert!(hosts.iter().any(|h| h == "localhost") && hosts.iter().any(|h| h == "127.0.0.1"));

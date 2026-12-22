@@ -64,6 +64,11 @@ msgstr "A műsorújság nem érkezett meg, ezért a tévé a legutóbbit mutatja
 msgid "{service} didn't answer at {address}. Check the server, then try again."
 msgstr "Nem válaszolt a szolgáltatás: {service} ({address}). Ellenőrizd a szervert, majd próbáld újra."
 
+#. {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+#: plugins/sdk/src/lib.rs
+msgid "Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority."
+msgstr "A Lounge nem tudta elfogadni a szerver tanúsítványát ({address}). Használd a szerver http:// címét, vagy adj neki nyilvános hitelesítésszolgáltatótól származó tanúsítványt."
+
 #: plugins/sdk/src/lib.rs
 msgid "{service} at {address} answered with error {status}. Check the server, then try again."
 msgstr "{service} ({address}) {status} hibakóddal válaszolt. Ellenőrizd a szervert, majd próbáld újra."

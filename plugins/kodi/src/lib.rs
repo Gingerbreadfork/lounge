@@ -544,6 +544,8 @@ impl Server {
             if e.contains("leads to this device itself") {
                 // Translators: {address} is the address in the settings and {local} the one to use, such as http://localhost:8080.
                 t!("The address {address} is this TV's own, which a plugin may not use. For Kodi on this TV, set the address to {local}.", address = redact_url(&self.base), local = on_localhost(&self.base))
+            } else if host::is_untrusted(&e) {
+                sdk::untrusted(&self.base)
             } else {
                 t!("Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again.", address = sdk::address(&self.base))
             }

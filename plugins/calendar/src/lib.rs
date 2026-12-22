@@ -291,6 +291,8 @@ fn file_at(link: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Troub
             Trouble::Refused(why)
         } else if why.contains("allow list") {
             Trouble::Refused(t!("{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives.", host = host))
+        } else if host::is_untrusted(&why) {
+            Trouble::Unreachable(sdk::untrusted(host))
         } else {
             Trouble::Unreachable(sdk::offline(host))
         }

@@ -1483,6 +1483,10 @@ const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012
 /// What a plugin is told of a request too large for the host to read.
 pub const REQUEST_TOO_LARGE: &str = "The request is larger than the 1 MB a plugin may send.";
 
+/// Stands in what a plugin is told of any fetch that failed over the server's certificate. It is
+/// how the TLS library words it, so a Lounge that says nothing else of certificates has it too.
+pub const UNTRUSTED_CERTIFICATE: &str = "invalid peer certificate";
+
 /// Whether `text` is base64 as [base64_encode] writes it: its own alphabet in fours, padded
 /// at the end and nowhere else.
 pub fn is_base64(text: &str) -> bool {

@@ -178,6 +178,10 @@ fn what_goes_wrong_names_the_host_alone_and_one_feed_s_trouble_leaves_the_rest()
     tv.fail("GET", private, &format!("The server at {private} took too long to answer. Check it, then try again.")).answer(BLOG, &blog());
     assert_eq!(lines(&refresh(&tv).unwrap()).len(), 2);
     assert!(tv.logs().iter().any(|line| line.contains("private.example.com didn't answer")) && tv.logs().iter().all(|line| !line.contains("key-0123abcd")), "{:?}", tv.logs());
+    // A feed on a server of one's own may show a certificate no authority signed.
+    let own = "https://nas.example.com/feeds/key-0123abcd/own.rss";
+    tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
+    assert_eq!(refresh(&tv).unwrap_err(), sdk::untrusted("nas.example.com"));
     // With no feed read, the first one's trouble is what the person is told.
     let gone = "https://gone.example.com/feed";
     tv.set("feeds", gone).answer_with("GET", gone, sdk::HttpResponse { status: 404, ..Default::default() });

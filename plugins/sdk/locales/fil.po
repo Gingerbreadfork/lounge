@@ -64,6 +64,11 @@ msgstr "Hindi dumating ang gabay, kaya ipinapakita ng TV ang huling gabay na may
 msgid "{service} didn't answer at {address}. Check the server, then try again."
 msgstr "Hindi sumagot ang {service} sa {address}. Tingnan ang server, pagkatapos ay subukan ulit."
 
+#. {address} is a server's address, such as nas:8920. A public authority is one that signs certificates for websites, such as Let's Encrypt.
+#: plugins/sdk/src/lib.rs
+msgid "Lounge couldn't trust the certificate of the server at {address}. Use the server's http:// address, or give it a certificate from a public authority."
+msgstr "Hindi mapagkatiwalaan ng Lounge ang certificate ng server sa {address}. Gamitin ang http:// address ng server, o bigyan ito ng certificate mula sa pampublikong awtoridad."
+
 #: plugins/sdk/src/lib.rs
 msgid "{service} at {address} answered with error {status}. Check the server, then try again."
 msgstr "Sumagot ang {service} sa {address} ng error {status}. Tingnan ang server, pagkatapos ay subukan ulit."

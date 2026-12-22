@@ -1,7 +1,7 @@
 //! The one way out of the sandbox: HTTP(S) to hosts the manifest declared. Bodies are capped,
 //! redirects are followed only to allowed hosts, and artwork downloads land in a cache directory.
 
-use crate::api::{base64_encode, is_home_name, is_local_network, HttpRequest, HttpResponse, Manifest};
+use crate::api::{base64_encode, is_home_name, is_local_network, HttpRequest, HttpResponse, Manifest, UNTRUSTED_CERTIFICATE};
 pub use crate::api::host_of;
 use crate::{PluginError, Result};
 use lounge_words::mark;
@@ -369,6 +369,8 @@ fn fetch_error(e: ureq::Error, url: &str) -> Refusal {
     let didnt_answer = || Refusal::new(mark!("Nothing answered at {address}. Check that it is on and reachable, then try again."), &[("address", &at)]);
     // Translators: {address} is a web address.
     let too_slow = || Refusal::new(mark!("The server at {address} took too long to answer. Check that it is on, then try again."), &[("address", &at)]);
+    // Translators: {address} is a web address and {reason} what was wrong with its certificate, in English.
+    let untrusted = |why: &dyn Display| Refusal::new(mark!("Lounge couldn't trust the certificate of {address}: {reason}."), &[("address", &at), ("reason", why)]);
     match e {
         ureq::Error::Timeout(_) => too_slow(),
         // Translators: {address} is a web address.
@@ -386,8 +388,9 @@ fn fetch_error(e: ureq::Error, url: &str) -> Refusal {
         {
             didnt_answer()
         }
-        // Translators: {address} is a web address and {reason} what was wrong with its certificate, in English.
-        tls @ (ureq::Error::Tls(_) | ureq::Error::Rustls(_)) => Refusal::new(mark!("Lounge couldn't trust the certificate of {address}: {reason}."), &[("address", &at), ("reason", &tls)]),
+        // A certificate that is turned away comes up through the connection, as a failure to read from it.
+        ureq::Error::Io(io) if io.to_string().starts_with(UNTRUSTED_CERTIFICATE) => untrusted(&io),
+        tls @ (ureq::Error::Tls(_) | ureq::Error::Rustls(_)) => untrusted(&tls),
         // Translators: {address} is a web address and {reason} what went wrong, in English.
         other => Refusal::new(mark!("Nothing answered at {address}: {reason}."), &[("address", &at), ("reason", &other)]),
     }

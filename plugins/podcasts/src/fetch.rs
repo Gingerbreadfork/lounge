@@ -59,6 +59,9 @@ pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Opt
             FeedError::Budget
         } else {
             sdk::warn!("{e}");
+            if host::is_untrusted(&e) {
+                return FeedError::Other(sdk::untrusted(url));
+            }
             FeedError::Unanswered(t!("The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection.", address = sdk::address(url)))
         }
     })?;

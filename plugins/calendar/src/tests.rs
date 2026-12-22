@@ -109,6 +109,10 @@ fn nothing_of_a_link_but_its_host_is_written_down_or_shown() {
     let large = "https://large.example.com/secret-path/basic.ics";
     tv.set("calendars", large).fail("GET", large, host::TOO_LARGE);
     assert_eq!(refresh(&tv).unwrap_err(), "The calendar at large.example.com is larger than the 8 MB a plugin may read.");
+    // A calendar on a server of one's own may show a certificate no authority signed.
+    let own = "https://nas.example.com/secret-path/own.ics";
+    tv.set("calendars", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
+    assert_eq!(refresh(&tv).unwrap_err(), sdk::untrusted("nas.example.com"));
     assert!(tv.logs().iter().all(|line| !line.contains("secret-path") && !line.contains("/owa/")), "{:?}", tv.logs());
     // An event's id is made from what the calendar calls it, never from the link.
     let other = "https://ids.example.com/private-0123abcd/basic.ics";
