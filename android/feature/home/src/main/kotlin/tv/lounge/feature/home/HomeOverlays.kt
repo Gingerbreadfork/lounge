@@ -539,7 +539,7 @@ internal fun HomeOverlays(
 private fun Overlay.sheetDepth(): Int = when (this) {
     Overlay.QuickSettings, Overlay.TvControls, Overlay.Notifications -> 0
     is Overlay.SettingsPage -> 1
-    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob, Overlay.KidsApps -> 3
+    is Overlay.PluginDetail, Overlay.PowerSetup, is Overlay.GroupEdit, is Overlay.RemoteButtonJob, is Overlay.KidsApps -> 3
     // One release's notes open from the list of them, or from Updates.
     is Overlay.WhatsNew -> if (version == null) 2 else 3
     else -> 2

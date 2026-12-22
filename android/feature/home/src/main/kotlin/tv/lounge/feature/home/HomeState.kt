@@ -96,10 +96,13 @@ sealed interface Overlay {
     data class WhatsNew(val version: String? = null) : Overlay
     /** Kids mode in Settings: its apps, its code and the way to start it. */
     data object Kids : Overlay
-    /** The apps children may open, each a row to allow or not. */
-    data object KidsApps : Overlay
-    /** The panel that takes four arrow presses: to leave Kids mode, or with [setting] to choose its code. */
-    data class KidsCode(val setting: Boolean = false) : Overlay
+    /** The apps children may open, each a row to allow or not. [fromStart] when the Start row opened it, for want of an app. */
+    data class KidsApps(val fromStart: Boolean = false) : Overlay
+    /**
+     * The panel that takes four arrow presses: to leave Kids mode, or with [setting] to choose its
+     * code. [fromStart] when the Start row opened it, for want of a code, and [saved] once one was chosen.
+     */
+    data class KidsCode(val setting: Boolean = false, val fromStart: Boolean = false, val saved: Boolean = false) : Overlay
 }
 
 /**

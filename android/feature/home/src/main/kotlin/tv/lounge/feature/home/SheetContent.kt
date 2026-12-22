@@ -358,14 +358,14 @@ internal fun SheetContent(
             held = uiPrefs.kidsHeld,
             homeButtonWorks = uiPrefs.homeButton && uiPrefs.homeButtonSeen,
             apps = core.snapshots.collectAsStateWithLifecycle().value.allApps,
-            onApps = { open(Overlay.KidsApps) },
-            onCode = { open(Overlay.KidsCode(setting = true)) },
+            onApps = { fromStart -> open(Overlay.KidsApps(fromStart)) },
+            onCode = { fromStart -> open(Overlay.KidsCode(setting = true, fromStart = fromStart)) },
             onPowerSetup = { open(Overlay.PowerSetup) },
             say = say,
             firstFocus = first,
             cameFrom = cameFrom,
         )
-        Overlay.KidsApps -> KidsAppsSheet(core = core, apps = core.snapshots.collectAsStateWithLifecycle().value.allApps, firstFocus = first)
+        is Overlay.KidsApps -> KidsAppsSheet(core = core, apps = core.snapshots.collectAsStateWithLifecycle().value.allApps, firstFocus = first)
         is Overlay.WhatsNew -> WhatsNewSheet(
             version = overlay.version,
             updates = updates,
@@ -613,7 +613,7 @@ internal fun SheetContent(
         Overlay.HomeRole -> {
             val holds = LocalHoldWatch.current
             val takeHome by produceState(emptyList<tv.lounge.power.PowerAction>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.takeHome() } }
-            val homesOff by produceState(emptyList<String>(), isDefaultHome) { value = withContext(Dispatchers.IO) { power.homesOff().map { it.label } } }
+            val homesOff by produceState<List<String>?>(null, isDefaultHome) { value = withContext(Dispatchers.IO) { power.homesOff().map { it.label } } }
             val buttonsOn by RemoteButtonKeys.on.collectAsStateWithLifecycle()
             // The home may have been chosen on one of the TV's own screens meanwhile.
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onHomeChanged() }
@@ -639,6 +639,7 @@ internal fun SheetContent(
                 say = say,
                 firstFocus = first,
                 fromHomeButton = cameFrom == Overlay.RemoteButtons,
+                fromPowerSetup = cameFrom == Overlay.PowerSetup,
             )
         }
         Overlay.Companion -> CompanionSheet(

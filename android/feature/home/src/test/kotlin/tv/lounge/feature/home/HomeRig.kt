@@ -89,8 +89,12 @@ internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, 
 
 /** The whole home on a core of the test's own, driven by keys. */
 @OptIn(ExperimentalTestApi::class)
-internal class HomeRig(private val rule: ComposeContentTestRule, start: HomeSnapshot, prefs: Prefs.UiPrefs = Prefs.UiPrefs(onboardingDone = true, loaded = true)) {
-    val shown = ShownCore(start)
+internal class HomeRig(
+    private val rule: ComposeContentTestRule,
+    start: HomeSnapshot,
+    prefs: Prefs.UiPrefs = Prefs.UiPrefs(onboardingDone = true, loaded = true),
+    val shown: ShownCore = ShownCore(start),
+) {
 
     /** The settings the home is given. A test changes them as a sheet or the key service would. */
     var prefs by mutableStateOf(prefs)

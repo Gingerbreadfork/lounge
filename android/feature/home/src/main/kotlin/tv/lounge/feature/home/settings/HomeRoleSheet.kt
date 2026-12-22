@@ -55,7 +55,8 @@ internal fun homeChoiceScreen(context: Context): Intent? {
 
 /**
  * The "make this my home screen" guide, honest about what each path needs. [takeHome] is what
- * "Do it now" runs, shown before it does; [homesOff] names the home screens switched off.
+ * "Do it now" runs, shown before it does; [homesOff] names the home screens switched off, null
+ * until that is known.
  */
 @Composable
 fun HomeRoleSheet(
@@ -63,7 +64,7 @@ fun HomeRoleSheet(
     packageName: String,
     powerReady: Boolean,
     takeHome: List<PowerAction>,
-    homesOff: List<String>,
+    homesOff: List<String>?,
     onDoItNow: () -> Unit,
     onPowerSetup: () -> Unit,
     /** How it stands with Button presses taking the Home button instead, and the way to where that is switched. */
@@ -74,10 +75,13 @@ fun HomeRoleSheet(
     firstFocus: FocusRequester,
     /** Whether Back just left Remote buttons, to put focus on the row that opened it. */
     fromHomeButton: Boolean = false,
+    /** Whether Back just left Power Setup, for the same. */
+    fromPowerSetup: Boolean = false,
 ) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val turnOff = takeHome.filter { it.id.startsWith("home_off_") }
+    val off = homesOff.orEmpty()
     // Where the TV's own home comes before any chosen one, choosing Lounge would change nothing.
     val choice = remember { homeChoiceScreen(context) }?.takeIf { takeHome.isNotEmpty() && turnOff.isEmpty() }
     SheetHeading(
@@ -160,16 +164,24 @@ fun HomeRoleSheet(
             onClick = { openDeveloperOptions(context, say) },
         )
     } else {
-        SheetRow(icon = LoungeIcons.Refresh, title = stringResource(R.string.sheets_home_check_again), onClick = onRecheck, focusRequester = firstFocus)
-        if (homesOff.isNotEmpty()) {
-            SheetRow(icon = LoungeIcons.Power, title = pluralStringResource(R.plurals.sheets_home_turn_back_on, homesOff.size), value = stringResource(DesignR.string.common_power_setup), onClick = onPowerSetup)
+        // Back from Power Setup, focus waits until it is known whether the row that led there is still here.
+        val toTurnOn = fromPowerSetup && (homesOff == null || off.isNotEmpty())
+        SheetRow(icon = LoungeIcons.Refresh, title = stringResource(R.string.sheets_home_check_again), onClick = onRecheck, focusRequester = firstFocus.takeUnless { toTurnOn })
+        if (off.isNotEmpty()) {
+            SheetRow(
+                icon = LoungeIcons.Power,
+                title = pluralStringResource(R.plurals.sheets_home_turn_back_on, off.size),
+                value = stringResource(DesignR.string.common_power_setup),
+                onClick = onPowerSetup,
+                focusRequester = firstFocus.takeIf { toTurnOn },
+            )
         }
     }
     SheetFootnote(
         when {
-            homesOff.isNotEmpty() -> {
-                val names = homesOff.reduce { listed, name -> stringResource(R.string.sheets_home_names_and, listed, name) }
-                pluralStringResource(R.plurals.sheets_home_footnote_off, homesOff.size, names)
+            off.isNotEmpty() -> {
+                val names = off.reduce { listed, name -> stringResource(R.string.sheets_home_names_and, listed, name) }
+                pluralStringResource(R.plurals.sheets_home_footnote_off, off.size, names)
             }
             turnOff.isNotEmpty() -> pluralStringResource(R.plurals.sheets_home_footnote_missing, turnOff.size)
             else -> stringResource(R.string.sheets_home_footnote_stays)

@@ -383,19 +383,20 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
     }
     Presence(state.overlay as? Overlay.KidsCode) { panel, visibleState ->
         val status by produceState<KidsStatus?>(null) { value = withContext(Dispatchers.IO) { core.kidsStatus() } }
+        val saved = remember(panel) { booleanArrayOf(false) }
         KidsCodePanel(
             setting = panel.setting,
             visibleState = visibleState,
             status = status,
             restChoices = choices.takeIf { rest != null && !panel.setting },
             onLeave = { code -> withContext(Dispatchers.IO) { core.leaveKids(code) } },
-            onSet = { code -> withContext(Dispatchers.IO) { core.setKidsCode(code) } },
+            onSet = { code -> withContext(Dispatchers.IO) { core.setKidsCode(code) }.onSuccess { saved[0] = true } },
             onForgot = { withContext(Dispatchers.IO) { core.forgotKidsCode() }.resetAtMs },
             say = say,
             onDone = {
                 // A code is chosen from the sheet in Settings, and leads back to it.
                 if (panel.setting && !state.kids) {
-                    state.sheetLeft = panel
+                    state.sheetLeft = panel.copy(saved = saved[0])
                     state.overlay = Overlay.Kids
                 } else {
                     onClose()
@@ -895,12 +896,16 @@ internal fun KidsSettingsRow(focusRequester: FocusRequester?) {
     )
 }
 
+/** The rows of the Kids mode sheet that open something. */
+private enum class KidsRow { Apps, Code, Start, Power }
+
 /**
  * Kids mode in Settings: which apps, the code, and the row that starts it. It says plainly how
- * far the mode can lock the TV, which depends on Power Setup.
+ * far the mode can lock the TV, which depends on Power Setup. [onApps] and [onCode] are told
+ * whether the Start row leads there, for what is still missing.
  */
 @Composable
-internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, homeButtonWorks: Boolean, apps: List<Tile>, onApps: () -> Unit, onCode: () -> Unit, onPowerSetup: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
+internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, homeButtonWorks: Boolean, apps: List<Tile>, onApps: (Boolean) -> Unit, onCode: (Boolean) -> Unit, onPowerSetup: () -> Unit, say: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
     val colors = LoungeTheme.colors
     val scope = rememberCoroutineScope()
     val sounds = LoungeTheme.sounds
@@ -921,6 +926,15 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
     SheetHeading(stringResource(R.string.kids_title), stringResource(R.string.kids_sheet_subtitle))
     val s = status ?: return
     val chosen = apps.filter { it.id.removePrefix("app:") in s.apps }
+    val offersPower = !locked || !isHome
+    // Back puts focus on the row that opened what it left, and a code just chosen puts it on the next step.
+    val opener = when {
+        cameFrom is Overlay.KidsApps && cameFrom.fromStart -> KidsRow.Start
+        cameFrom is Overlay.KidsCode -> if (cameFrom.fromStart || (cameFrom.saved && chosen.isNotEmpty())) KidsRow.Start else KidsRow.Code
+        cameFrom == Overlay.PowerSetup && offersPower -> KidsRow.Power
+        else -> KidsRow.Apps
+    }
+    fun focusFor(row: KidsRow) = firstFocus.takeIf { row == opener }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SheetRow(
             icon = LoungeIcons.Apps,
@@ -933,10 +947,9 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             subtitleLines = WHOLE,
             value = chosen.size.takeIf { it > 0 }?.toString(),
             accent = if (chosen.isEmpty()) colors.houselight else colors.dust,
-            onClick = onApps,
-            focusRequester = firstFocus.takeIf { cameFrom !is Overlay.KidsCode },
+            onClick = { onApps(false) },
+            focusRequester = focusFor(KidsRow.Apps),
         )
-        val ready = chosen.isNotEmpty() && s.hasCode
         SheetRow(
             icon = LoungeIcons.Lock,
             title = stringResource(R.string.kids_code_title),
@@ -944,8 +957,8 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             subtitleLines = WHOLE,
             value = stringResource(if (s.hasCode) R.string.kids_code_set else R.string.kids_code_not_set),
             accent = if (s.hasCode) colors.dust else colors.houselight,
-            onClick = onCode,
-            focusRequester = firstFocus.takeIf { cameFrom is Overlay.KidsCode && !ready },
+            onClick = { onCode(false) },
+            focusRequester = focusFor(KidsRow.Code),
         )
         SheetRow(
             icon = LoungeIcons.Kids,
@@ -963,12 +976,12 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
             onClick = {
                 sounds?.tick()
                 when {
-                    chosen.isEmpty() -> onApps()
-                    !s.hasCode -> onCode()
+                    chosen.isEmpty() -> onApps(true)
+                    !s.hasCode -> onCode(true)
                     else -> scope.launch { withContext(Dispatchers.IO) { core.startKids() }.fold({ say(started) }, { say(it.reason) }) }
                 }
             },
-            focusRequester = firstFocus.takeIf { cameFrom is Overlay.KidsCode && ready },
+            focusRequester = focusFor(KidsRow.Start),
         )
     }
     KidsTimeRows(s, core, say)
@@ -985,13 +998,14 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
         if (s.dailyMinutes != null || s.bedtime != null) {
             Text(stringResource(limitStatement(locked)), style = LoungeTheme.typography.meta, color = colors.dust, modifier = Modifier.padding(horizontal = 20.dp))
         }
-        if (!locked || !isHome) {
+        if (offersPower) {
             SheetRow(
                 icon = LoungeIcons.Power,
                 title = stringResource(if (locked) R.string.kids_home_title else R.string.kids_power_title),
                 subtitle = stringResource(if (isHome) R.string.kids_power_about else R.string.kids_home_about),
                 subtitleLines = WHOLE,
                 onClick = onPowerSetup,
+                focusRequester = focusFor(KidsRow.Power),
             )
         }
     }
