@@ -285,7 +285,7 @@ internal fun HomeOverlays(
                         if (state.overlay == ov) {
                             state.overlay = ov.under
                             state.askHearsNext = true
-                            scope.launch { ov.returnFocus.requestWhenReady() }
+                            scope.launch { home.focusBack(ov.returnFocus, ov.under) }
                             listen()
                         }
                     }
@@ -310,7 +310,7 @@ internal fun HomeOverlays(
                     if (state.overlay == ov) {
                         home.close()
                         state.overlay = ov.under
-                        scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) home.focusHome() }
+                        scope.launch { home.focusBack(ov.returnFocus, ov.under) }
                     }
                 },
             )
@@ -333,7 +333,7 @@ internal fun HomeOverlays(
                     if (state.overlay == ov) {
                         state.overlay = ov.under
                         state.askHearsNext = false
-                        scope.launch { ov.returnFocus.requestWhenReady() }
+                        scope.launch { home.focusBack(ov.returnFocus, ov.under) }
                         listen()
                     }
                 }
@@ -342,7 +342,7 @@ internal fun HomeOverlays(
                 if (state.overlay == ov) {
                     home.close()
                     state.overlay = ov.under
-                    scope.launch { if (!ov.returnFocus.requestWhenReady(6) && ov.under == Overlay.None) home.focusHome() }
+                    scope.launch { home.focusBack(ov.returnFocus, ov.under) }
                 }
             },
         )
@@ -448,7 +448,7 @@ internal fun HomeOverlays(
                 if (state.overlay == ov) {
                     home.close()
                     state.overlay = ov.under
-                    scope.launch { ov.returnFocus.requestWhenReady() }
+                    scope.launch { home.focusBack(ov.returnFocus, ov.under) }
                 }
             },
         )

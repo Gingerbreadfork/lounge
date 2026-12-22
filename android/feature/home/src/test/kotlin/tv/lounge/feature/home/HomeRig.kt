@@ -1,0 +1,125 @@
+package tv.lounge.feature.home
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import java.util.Collections
+import org.robolectric.RuntimeEnvironment
+import tv.lounge.core.AskStatus
+import tv.lounge.core.Core
+import tv.lounge.core.CoreClient
+import tv.lounge.core.HomeSnapshot
+import tv.lounge.core.KidsStatus
+import tv.lounge.core.LayoutCommand
+import tv.lounge.core.NoHandle
+import tv.lounge.core.NowPlaying
+import tv.lounge.core.Performed
+import tv.lounge.core.PluginInfo
+import tv.lounge.core.Row
+import tv.lounge.core.ShaderScreensaver
+import tv.lounge.core.SnapshotListener
+import tv.lounge.core.SpotlightKind
+import tv.lounge.core.Stage
+import tv.lounge.core.StageAction
+import tv.lounge.core.StageSpotlight
+import tv.lounge.core.Tile
+import tv.lounge.design.LocalLightState
+import tv.lounge.design.LightState
+import tv.lounge.design.LoungeTheme
+import tv.lounge.design.LoungeVisuals
+import tv.lounge.platform.AndroidPlatform
+import tv.lounge.platform.Prefs
+import tv.lounge.power.PowerSetup
+import tv.lounge.update.UpdateManager
+
+/** A core that shows what it is given and notes what is pressed. */
+internal class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) {
+    var listener: SnapshotListener? = null
+    val performed: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+    override fun snapshot() = first
+    override fun addListener(listener: SnapshotListener) { this.listener = listener }
+    override fun askStatus() = AskStatus(null, false, false)
+    override fun kidsStatus() = KidsStatus(first.kids, true, emptyList(), null, null)
+    override fun setClock24h(on: Boolean) = Unit
+    override fun setLocale(tag: String) = tag
+    override fun setUpdateNotice(version: String?) = Unit
+    override fun perform(action: String): Performed {
+        performed += action
+        return Performed(null)
+    }
+    override fun command(command: LayoutCommand) = Unit
+    override fun screensavers() = emptyList<ShaderScreensaver>()
+    override fun plugins() = emptyList<PluginInfo>()
+    override fun someoneWatching() = Unit
+}
+
+private fun spotlight(tile: Tile) = StageSpotlight(
+    id = tile.id, kind = SpotlightKind.CONTENT, category = "Continue watching", title = tile.title, lines = emptyList(), progress = null,
+    artworkPath = null, backdropPath = null, iconPath = null, lightArgb = 0xFFF2B263u, primary = StageAction("Continue", "open:" + tile.id), secondary = null,
+    explanation = null, framed = false, artAspect = 0f, glowArgb = emptyList(), focalY = 0.5f, source = null, sourceIconPath = null,
+)
+
+internal fun homeOf(strip: List<Tile>, vararg rows: Row, kids: Boolean = false, nowPlaying: NowPlaying? = null): HomeSnapshot =
+    testSnapshot(rows = rows.toList(), strip = strip).copy(stage = Stage(spotlights = strip.map(::spotlight), strip = strip), kids = kids, nowPlaying = nowPlaying)
+
+/** The whole home on a core of the test's own, driven by keys. */
+@OptIn(ExperimentalTestApi::class)
+internal class HomeRig(private val rule: ComposeContentTestRule, start: HomeSnapshot, prefs: Prefs.UiPrefs = Prefs.UiPrefs(onboardingDone = true, loaded = true)) {
+    val shown = ShownCore(start)
+
+    init {
+        val app = RuntimeEnvironment.getApplication()
+        val power = PowerSetup(app)
+        val core = CoreClient(shown)
+        rule.setContent {
+            LoungeTheme(visuals = LoungeVisuals.TierB.copy(shaderWallpaper = false)) {
+                CompositionLocalProvider(LocalLightState provides LightState()) {
+                    HomeScreen(core, AndroidPlatform(app), Prefs(app), prefs, power, UpdateManager(app, power, "1.0.0"))
+                }
+            }
+        }
+        settle()
+    }
+
+    fun settle() {
+        repeat(4) {
+            rule.mainClock.advanceTimeBy(300)
+            rule.waitForIdle()
+        }
+    }
+
+    fun press(key: Key) {
+        rule.onRoot().performKeyInput { pressKey(key) }
+        settle()
+    }
+
+    /** Holds [key] down for [ms]. */
+    fun hold(key: Key, ms: Long) {
+        rule.onRoot().performKeyInput { keyDown(key) }
+        rule.mainClock.advanceTimeBy(ms)
+        rule.onRoot().performKeyInput { keyUp(key) }
+        settle()
+    }
+
+    fun show(snapshot: HomeSnapshot) {
+        rule.runOnUiThread { shown.listener!!.onSnapshot(snapshot) }
+        settle()
+    }
+
+    /** The words of what has focus, or null when nothing does. */
+    fun focused(): String? = rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()?.let { it.words().ifEmpty { "unnamed" } }
+}
+
+/** Everything a node says, its children's words included. */
+internal fun SemanticsNode.words(): String =
+    (config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() + config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty() + children.map { it.words() })
+        .filter { it.isNotEmpty() }.joinToString(" | ")

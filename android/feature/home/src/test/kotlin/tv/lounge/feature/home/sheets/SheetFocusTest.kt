@@ -1,0 +1,87 @@
+package tv.lounge.feature.home.sheets
+
+import androidx.activity.ComponentActivity
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import java.io.File
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import tv.lounge.design.LoungeIcons
+import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.about.UpdatesSheet
+import tv.lounge.feature.home.settings.HomeRoleSheet
+import tv.lounge.feature.home.words
+import tv.lounge.power.PowerSetup
+import tv.lounge.update.InstallPath
+import tv.lounge.update.Release
+import tv.lounge.update.UpdateManager
+import tv.lounge.update.UpdateState
+import tv.lounge.update.Version
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class SheetFocusTest {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private fun show(content: @Composable (FocusRequester) -> Unit) {
+        rule.setContent { LoungeTheme { RightSheet(MutableTransitionState(true), "sheet", 0, {}) { first, _ -> content(first) } } }
+        rule.waitForIdle()
+    }
+
+    private fun focused(): String {
+        rule.mainClock.advanceTimeBy(500)
+        rule.waitForIdle()
+        return rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().joinToString { it.words() }
+    }
+
+    @Test
+    fun theRowThatGetsAnUpdateKeepsFocusToTheInstall() {
+        val context = rule.activity.applicationContext
+        val updates = UpdateManager(context, PowerSetup(context), "1.0.0")
+        @Suppress("UNCHECKED_CAST")
+        val state = UpdateManager::class.java.getDeclaredField("_state").apply { isAccessible = true }.get(updates) as MutableStateFlow<UpdateState>
+        val release = Release(Version.parse("9.0.0")!!, "v9.0.0", "lounge.apk", "http://x", 10, "", null, "", "")
+        state.value = UpdateState.Available(release)
+        show { UpdatesSheet(updates, {}, it) }
+        repeat(2) { rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) } }
+        assertTrue(focused(), focused().startsWith("Get Lounge 9.0.0"))
+        state.value = UpdateState.Downloading(release, 0.1f)
+        assertTrue(focused(), focused().contains("10"))
+        state.value = UpdateState.Ready(release, File("x"), "", InstallPath.Confirm)
+        assertTrue(focused(), focused().startsWith("Install Lounge 9.0.0"))
+        // With nothing left to do the row goes, and the sheet's first row takes focus.
+        state.value = UpdateState.UpToDate(1L)
+        assertTrue(focused(), focused().startsWith("Lounge 1.0.0"))
+    }
+
+    @Test
+    fun takingTheHomeScreenLeavesFocusOnTheSheetsFirstRow() {
+        var home by mutableStateOf(false)
+        show { HomeRoleSheet(home, "tv.lounge", true, emptyList(), emptyList(), {}, {}, false, {}, {}, it) }
+        assertTrue(focused(), focused().startsWith("Do it now"))
+        home = true
+        assertTrue(focused(), focused().startsWith("Check again"))
+    }
+
+    @Test
+    fun aRowIsOneItemThatSaysAllItsWords() {
+        show { SheetRow(LoungeIcons.Phone, "Phone companion", {}, value = "On", subtitle = "A page on your phone", focusRequester = it) }
+        focused()
+        rule.onNode(isFocused()).assertTextContains("Phone companion").assertTextContains("A page on your phone").assertTextContains("On")
+    }
+}

@@ -46,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -170,7 +171,11 @@ fun NowPlayingCard(
     LaunchedEffect(Unit) { firstFocus.requestWhenReady() }
 }
 
-/** A 56 px round transport button; the primary one is filled with the artwork's light. Focus adds the tiles' rim. */
+/**
+ * A 56 px round transport button; the primary one is filled with the artwork's light. Focus adds
+ * the tiles' rim. One the app does not offer now is dimmed and still takes focus, so a button that
+ * goes out of use under a press keeps the highlight.
+ */
 @Composable
 private fun TransportButton(
     icon: ImageVector,
@@ -202,8 +207,8 @@ private fun TransportButton(
             .alpha(if (enabled) 1f else 0.4f)
             .onFocusChanged { focused = it.isFocused }
             .then(if (enabled) Modifier.tilePress(onClick, onClick) else Modifier)
-            .focusable(enabled)
-            .semantics { role = Role.Button; contentDescription = label }
+            .focusable()
+            .semantics { role = Role.Button; contentDescription = label; if (!enabled) disabled() }
             .size(56.dp),
         contentAlignment = Alignment.Center,
     ) {

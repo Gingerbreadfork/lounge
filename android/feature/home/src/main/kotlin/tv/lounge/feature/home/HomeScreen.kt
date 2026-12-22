@@ -920,6 +920,11 @@ internal class HomeActions(private val toasts: ToastController, private val cont
 
     suspend fun focusHome() = onFocusHome()
 
+    /** Gives focus back to what opened an overlay, or to the home when that has gone and nothing else is open. */
+    suspend fun focusBack(opener: FocusRequester, under: Overlay) {
+        if (!opener.requestWhenReady(6) && under == Overlay.None) focusHome()
+    }
+
     fun clearOverlays() = onClearOverlays()
 }
 

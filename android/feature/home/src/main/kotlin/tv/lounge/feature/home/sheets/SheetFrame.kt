@@ -156,7 +156,11 @@ fun <K : Any> RightSheet(
                     // with nothing to focus keeps it on this anchor instead of the home behind.
                     val anchor = remember { FocusRequester() }
                     var contentHasFocus by remember { mutableStateOf(false) }
-                    Box(Modifier.size(1.dp).focusRequester(anchor).focusProperties { canFocus = !contentHasFocus }.focusable())
+                    var anchorHasFocus by remember { mutableStateOf(false) }
+                    Box(
+                        Modifier.size(1.dp).focusRequester(anchor).onFocusChanged { anchorHasFocus = it.isFocused }
+                            .focusProperties { canFocus = !contentHasFocus }.focusable(),
+                    )
                     Swap(key, rise = 0.dp, shiftX = if (forward) 8.dp else (-8).dp, durationMs = 180) { shown ->
                         val firstFocus = remember { FocusRequester() }
                         val live = LocalSwapSlotActive.current.value
@@ -168,7 +172,11 @@ fun <K : Any> RightSheet(
                                 if (!it.hasFocus && live && !leaving) {
                                     scope.launch {
                                         withFrameNanos { }
-                                        if (!contentHasFocus) anchor.requestWhenReady()
+                                        if (contentHasFocus) return@launch
+                                        anchor.requestWhenReady()
+                                        // The focused row is gone for good unless the sheet has given another one focus by now.
+                                        repeat(FOCUS_SETTLES_FRAMES) { withFrameNanos { } }
+                                        if (anchorHasFocus) firstFocus.requestWhenReady()
                                     }
                                 }
                             },
@@ -186,6 +194,9 @@ fun <K : Any> RightSheet(
         }
     }
 }
+
+/** How long a sheet that replaces the focused row has to focus the next one itself. */
+private const val FOCUS_SETTLES_FRAMES = 4
 
 /** Lets what a sheet shows take Back for itself, such as a row being moved; the sheet closes otherwise. */
 class SheetBack {
