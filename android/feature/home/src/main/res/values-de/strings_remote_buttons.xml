@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Lounge-Fernbedienungstasten</string>
     <string name="remote_buttons_service_summary">Lässt eine Taste der Fernbedienung etwas anderes öffnen</string>
-    <string name="remote_buttons_service_about">Lounge erfährt, welche Tasten der Fernbedienung gedrückt werden, damit eine von dir gewählte Taste eine App, einen Eingang oder den Startbildschirm von Lounge öffnen kann. Was auf dem Bildschirm steht, liest es nicht.</string>
+    <string name="remote_buttons_service_about">Lounge erfährt, welche Tasten der Fernbedienung gedrückt werden, damit eine von dir gewählte Taste eine App, einen Eingang oder den Startbildschirm von Lounge öffnen und jede Taste den Ausschalttimer hinausschieben kann. Was auf dem Bildschirm steht, liest es nicht.</string>
     <string name="remote_buttons_title">Fernbedienungstasten</string>
     <string name="remote_buttons_subtitle">Gib einer Taste eine neue Aufgabe, etwa eine App zu öffnen</string>
     <plurals name="remote_buttons_changed">
@@ -24,7 +24,7 @@
     <string name="remote_buttons_access_failed">Die Erweiterte Einrichtung konnte das nicht einschalten. Sieh in den Einstellungen des Fernsehers unter Bedienungshilfen nach.</string>
     <string name="remote_buttons_access_off">Die Tasten erledigen wieder ihre eigenen Aufgaben</string>
     <string name="remote_buttons_access_warning">Android warnt, dass ein solcher Dienst sehen könnte, was auf einer Tastatur getippt wird. Das sagt es bei jedem Dienst, der von Tastendrücken erfährt.</string>
-    <string name="remote_buttons_access_only">Lounge prüft nur, ob eine gedrückte Taste eine ist, die du geändert hast, oder Home, wo du es Lounge öffnen lässt, und merkt sich keine. Außerhalb dieser Seite erfährt es nur dann von Tastendrücken, wenn eine Taste geändert ist oder Home Lounge öffnet.</string>
+    <string name="remote_buttons_access_only">Lounge prüft nur, ob eine gedrückte Taste eine ist, die du geändert hast, oder Home, wo du es Lounge öffnen lässt, und merkt sich keine. Außerhalb dieser Seite erfährt es nur dann von Tastendrücken, wenn eine Taste geändert ist oder Home Lounge öffnet, und in der letzten Minute des Ausschalttimers, in der ihm jede Taste mehr Zeit gibt.</string>
     <string name="remote_buttons_job_about">Wähle, was diese Taste öffnet. Um eine andere Taste zu ändern, drücke sie.</string>
     <string name="remote_buttons_job_own">Wofür sie gedacht war</string>
     <string name="remote_buttons_job_own_about">Lounge lässt diese Taste in Ruhe</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Mga button ng remote ng Lounge</string>
     <string name="remote_buttons_service_summary">Hinahayaan ang isang button sa remote na magbukas ng iba</string>
-    <string name="remote_buttons_service_about">Sinasabihan ang Lounge kung aling mga button sa remote ang pinipindot, para makapagbukas ang button na pipiliin mo ng app, input o ng home screen ng Lounge. Wala itong binabasang anuman sa screen.</string>
+    <string name="remote_buttons_service_about">Sinasabihan ang Lounge kung aling mga button sa remote ang pinipindot, para makapagbukas ang button na pipiliin mo ng app, input o ng home screen ng Lounge, at para mapahaba ng kahit anong button ang sleep timer. Wala itong binabasang anuman sa screen.</string>
     <string name="remote_buttons_title">Mga button ng remote</string>
     <string name="remote_buttons_subtitle">Bigyan ng bagong trabaho ang isang button, gaya ng pagbukas ng app</string>
     <plurals name="remote_buttons_changed">
@@ -24,7 +24,7 @@
     <string name="remote_buttons_access_failed">Hindi ito ma-on ng Advanced na setup. Tumingin sa ilalim ng Accessibility sa mga setting ng TV.</string>
     <string name="remote_buttons_access_off">Bumalik sa sariling trabaho ang mga button</string>
     <string name="remote_buttons_access_warning">Magbababala ang Android na puwedeng makita ng ganitong service ang tina-type sa keyboard. Sinasabi nito iyon sa anumang service na sinasabihan ng mga pindot ng key.</string>
-    <string name="remote_buttons_access_only">Tinitingnan lang ng Lounge kung ang pinindot na button ay isa sa mga binago mo, o ang Home kung hinayaan mo itong magbukas ng Lounge, at wala itong itinatagong tala. Sa labas ng page na ito, sinasabihan lang ito ng mga pindot habang may binagong button o habang binubuksan ng Home ang Lounge.</string>
+    <string name="remote_buttons_access_only">Tinitingnan lang ng Lounge kung ang pinindot na button ay isa sa mga binago mo, o ang Home kung hinayaan mo itong magbukas ng Lounge, at wala itong itinatagong tala. Sa labas ng page na ito, sinasabihan lang ito ng mga pindot habang may binagong button o habang binubuksan ng Home ang Lounge, at sa huling minuto ng sleep timer, kung kailan binibigyan ito ng dagdag na oras ng kahit anong button.</string>
     <string name="remote_buttons_job_about">Piliin kung ano ang bubuksan ng button na ito. Para baguhin ang ibang button, pindutin ito.</string>
     <string name="remote_buttons_job_own">Ang orihinal nitong trabaho</string>
     <string name="remote_buttons_job_own_about">Hindi gagalawin ng Lounge ang button na ito</string>

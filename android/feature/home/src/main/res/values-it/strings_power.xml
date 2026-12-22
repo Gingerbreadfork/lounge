@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Timer di spegnimento</string>
     <string name="power_sleep_timer_subtitle">Alla fine spegne tutto</string>
     <string name="power_sleep_timer_failed">La TV è rimasta accesa quando il timer è finito l\'ultima volta. Controlla che il debug USB sia ancora attivo e che Configurazione avanzata sia connessa, poi impostalo di nuovo.</string>
+    <string name="power_sleep_timer_ending">La TV si spegne tra un minuto</string>
+    <string name="power_sleep_timer_more">Premi un tasto qualsiasi per altri 15 minuti</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">%1$d min rimanente</item>
         <item quantity="many">%1$d min rimanenti</item>

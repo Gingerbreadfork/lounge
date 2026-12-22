@@ -26,6 +26,8 @@ import tv.lounge.design.colors
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -34,6 +36,7 @@ import tv.lounge.platform.DeviceTierDetector
 import tv.lounge.platform.PanelSize
 import tv.lounge.platform.Prefs
 import tv.lounge.platform.StartGuard
+import tv.lounge.feature.home.notifications.tellsLastMinute
 import tv.lounge.feature.home.settings.soundChoice
 import tv.lounge.feature.home.visualsFor
 
@@ -45,12 +48,20 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         private set
     private val coreReady = java.util.concurrent.CountDownLatch(1)
     override val power: tv.lounge.power.PowerSetup by lazy { tv.lounge.power.PowerSetup(this) }
+
+    /** The colours of the theme chosen now, for what is drawn outside the screens. */
+    private fun themeColors(): tv.lounge.design.LoungeColors {
+        val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
+        return runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
+    }
+
     /** Pop-ups from the home, in the theme chosen now. */
     val alerts: tv.lounge.feature.home.notifications.AlertPopups by lazy {
-        tv.lounge.feature.home.notifications.AlertPopups(this, sounds = { sounds }) {
-            val chosen = (theme ?: startPrefs?.theme ?: Prefs.Theme.Dusk).name
-            runCatching { LoungeThemeVariant.valueOf(chosen) }.getOrDefault(LoungeThemeVariant.Dusk).colors()
-        }
+        tv.lounge.feature.home.notifications.AlertPopups(this, sounds = { sounds }, colors = ::themeColors)
+    }
+    /** The card that says the sleep timer is about to turn the TV off. */
+    val lastMinute: tv.lounge.feature.home.notifications.LastMinuteCard by lazy {
+        tv.lounge.feature.home.notifications.LastMinuteCard(this, alerts, ::themeColors) { power.sleepTimer.set(MORE_MINUTES) }
     }
     /** The theme as last saved, once the preferences have been read. */
     @Volatile private var theme: Prefs.Theme? = null
@@ -212,6 +223,17 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         appScope.launch {
             val opened = opening.await()
             tv.lounge.feature.home.kids.warnKids(this@LoungeApplication, alerts, opened.snapshots)
+        }
+        // In the sleep timer's last minute a card says so, over whichever app is on the screen.
+        appScope.launch {
+            val kids = kotlinx.coroutines.flow.flow {
+                emit(false)
+                emitAll(opening.await().snapshots.map { it.kids })
+            }
+            kotlinx.coroutines.flow.combine(power.sleepTimer.lastMinute, screensaver, kids, alerts.showing, ::tellsLastMinute)
+                .distinctUntilChanged()
+                .dropWhile { !it }
+                .collect { told -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { lastMinute.want(told) } }
         }
         // What Lounge holds is checked once the start has settled, never on the way to the first
         // frame, and again whenever Button presses starts or stops or Power Setup changes something.
@@ -413,6 +435,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         private const val HOLDS_AGAIN_MS = 3_000L
         /** How long the pictures are kept once nothing of Lounge is in sight, long enough for an app opened by mistake. */
         private const val PICTURES_KEPT_MS = 30_000L
+        /** What a key in the sleep timer's last minute gives it. */
+        private const val MORE_MINUTES = 15
     }
 
     /** The image loader once Coil has asked for it. */

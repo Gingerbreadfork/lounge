@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Lounge távirányító-gombok</string>
     <string name="remote_buttons_service_summary">A távirányító egy gombja mást is megnyithat</string>
-    <string name="remote_buttons_service_about">A Lounge megtudja, mely gombokat nyomod meg a távirányítón, így egy általad választott gomb megnyithat egy alkalmazást, egy bemenetet vagy a Lounge kezdőképernyőjét. A képernyőn lévő tartalomból semmit sem olvas.</string>
+    <string name="remote_buttons_service_about">A Lounge megtudja, mely gombokat nyomod meg a távirányítón, így egy általad választott gomb megnyithat egy alkalmazást, egy bemenetet vagy a Lounge kezdőképernyőjét, és bármelyik gomb kitolhatja az elalváskapcsolót. A képernyőn lévő tartalomból semmit sem olvas.</string>
 
     <string name="remote_buttons_title">Távirányító-gombok</string>
     <string name="remote_buttons_subtitle">Adj egy gombnak új feladatot, például egy alkalmazás megnyitását</string>
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">A Haladó beállítás nem tudta bekapcsolni. Nézd meg a tévé beállításaiban a Kisegítő lehetőségek között.</string>
     <string name="remote_buttons_access_off">A gombok újra a saját feladatukat végzik</string>
     <string name="remote_buttons_access_warning">Az Android figyelmeztetni fog, hogy egy ilyen szolgáltatás láthatja, mit gépelsz a billentyűzeten. Ezt minden olyan szolgáltatásról mondja, amely értesül a gombnyomásokról.</string>
-    <string name="remote_buttons_access_only">A Lounge csak azt nézi, hogy a megnyomott gomb olyan-e, amelyet módosítottál, vagy a Kezdőlap gomb, ha engedted, hogy megnyissa a Lounge-ot, és semmiről nem vezet nyilvántartást. Ezen az oldalon kívül csak akkor tud a gombnyomásokról, ha van módosított gomb, vagy a Kezdőlap gomb a Lounge-ot nyitja meg.</string>
+    <string name="remote_buttons_access_only">A Lounge csak azt nézi, hogy a megnyomott gomb olyan-e, amelyet módosítottál, vagy a Kezdőlap gomb, ha engedted, hogy megnyissa a Lounge-ot, és semmiről nem vezet nyilvántartást. Ezen az oldalon kívül csak akkor tud a gombnyomásokról, ha van módosított gomb, vagy a Kezdőlap gomb a Lounge-ot nyitja meg, valamint az elalváskapcsoló utolsó percében, amikor bármelyik gomb több időt ad neki.</string>
 
     <string name="remote_buttons_job_about">Válaszd ki, mit nyisson meg ez a gomb. Másik gomb módosításához nyomd meg azt.</string>
     <string name="remote_buttons_job_own">Az eredeti feladata</string>

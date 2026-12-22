@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Touches de télécommande Lounge</string>
     <string name="remote_buttons_service_summary">Permet à une touche de la télécommande d’ouvrir autre chose</string>
-    <string name="remote_buttons_service_about">Lounge est informé des touches de la télécommande sur lesquelles on appuie, pour qu’une touche de votre choix puisse ouvrir une appli, une entrée ou l’écran d’accueil de Lounge. Il ne lit rien de ce qui est à l’écran.</string>
+    <string name="remote_buttons_service_about">Lounge est informé des touches de la télécommande sur lesquelles on appuie, pour qu’une touche de votre choix puisse ouvrir une appli, une entrée ou l’écran d’accueil de Lounge, et que n’importe quelle touche puisse repousser la minuterie de veille. Il ne lit rien de ce qui est à l’écran.</string>
     <string name="remote_buttons_title">Touches de la télécommande</string>
     <string name="remote_buttons_subtitle">Donnez un nouveau rôle à une touche, comme ouvrir une appli</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">Configuration avancée n’a pas pu l’activer. Regardez dans Accessibilité, dans les paramètres de la TV.</string>
     <string name="remote_buttons_access_off">Les touches retrouvent leur propre rôle</string>
     <string name="remote_buttons_access_warning">Android avertira qu’un service de ce genre pourrait voir ce qui est saisi au clavier. Il le dit de tout service informé des appuis sur les touches.</string>
-    <string name="remote_buttons_access_only">Lounge vérifie seulement si la touche pressée est l’une de celles que vous avez modifiées, ou Accueil si vous l’avez laissé ouvrir Lounge, et n’en garde aucune trace. En dehors de cette page, il n’est informé des appuis que tant qu’une touche est modifiée ou qu’Accueil ouvre Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge vérifie seulement si la touche pressée est l’une de celles que vous avez modifiées, ou Accueil si vous l’avez laissé ouvrir Lounge, et n’en garde aucune trace. En dehors de cette page, il n’est informé des appuis que tant qu’une touche est modifiée ou qu’Accueil ouvre Lounge, et pendant la dernière minute de la minuterie de veille, que n’importe quelle touche prolonge.</string>
     <string name="remote_buttons_job_about">Choisissez ce que cette touche ouvre. Pour modifier une autre touche, appuyez dessus.</string>
     <string name="remote_buttons_job_own">Ce pour quoi elle a été faite</string>
     <string name="remote_buttons_job_own_about">Lounge laisse cette touche telle quelle</string>

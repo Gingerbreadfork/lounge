@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Botones del control remoto de Lounge</string>
     <string name="remote_buttons_service_summary">Permite que un botón del control remoto abra otra cosa</string>
-    <string name="remote_buttons_service_about">Lounge sabe qué botones del control remoto se pulsan, para que un botón que elijas pueda abrir una app, una entrada o la pantalla de inicio de Lounge. No lee nada de lo que hay en pantalla.</string>
+    <string name="remote_buttons_service_about">Lounge sabe qué botones del control remoto se pulsan, para que un botón que elijas pueda abrir una app, una entrada o la pantalla de inicio de Lounge, y cualquier botón pueda aplazar el temporizador de apagado. No lee nada de lo que hay en pantalla.</string>
     <string name="remote_buttons_title">Botones del control remoto</string>
     <string name="remote_buttons_subtitle">Dale a un botón una función nueva, como abrir una app</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">Configuración avanzada no pudo activarlo. Mira en Accesibilidad, en los ajustes de la TV.</string>
     <string name="remote_buttons_access_off">Los botones vuelven a su propia función</string>
     <string name="remote_buttons_access_warning">Android avisará de que un servicio así podría ver lo que se escribe con un teclado. Lo dice de cualquier servicio que sepa qué teclas se pulsan.</string>
-    <string name="remote_buttons_access_only">Lounge solo comprueba si el botón pulsado es uno que cambiaste, o Inicio si dejaste que abra Lounge, y no guarda registro de ninguno. Fuera de esta página solo sabe de las pulsaciones mientras hay un botón cambiado o Inicio abre Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge solo comprueba si el botón pulsado es uno que cambiaste, o Inicio si dejaste que abra Lounge, y no guarda registro de ninguno. Fuera de esta página solo sabe de las pulsaciones mientras hay un botón cambiado o Inicio abre Lounge, y en el último minuto del temporizador de apagado, cuando cualquier botón le da más tiempo.</string>
     <string name="remote_buttons_job_about">Elige qué abre este botón. Para cambiar otro botón, púlsalo.</string>
     <string name="remote_buttons_job_own">Aquello para lo que se hizo</string>
     <string name="remote_buttons_job_own_about">Lounge deja este botón como está</string>

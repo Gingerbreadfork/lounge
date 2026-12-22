@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Butoanele telecomenzii Lounge</string>
     <string name="remote_buttons_service_summary">Un buton de pe telecomandă poate deschide altceva</string>
-    <string name="remote_buttons_service_about">Lounge află ce butoane de pe telecomandă sunt apăsate, ca un buton ales de dvs. să poată deschide o aplicație, o intrare sau ecranul de pornire Lounge. Nu citește nimic din ce este pe ecran.</string>
+    <string name="remote_buttons_service_about">Lounge află ce butoane de pe telecomandă sunt apăsate, ca un buton ales de dvs. să poată deschide o aplicație, o intrare sau ecranul de pornire Lounge, iar orice buton să poată amâna temporizatorul de oprire. Nu citește nimic din ce este pe ecran.</string>
     <string name="remote_buttons_title">Butoanele telecomenzii</string>
     <string name="remote_buttons_subtitle">Dați unui buton o funcție nouă, cum ar fi deschiderea unei aplicații</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">Configurarea avansată nu a putut activa asta. Căutați la Accesibilitate în setările televizorului.</string>
     <string name="remote_buttons_access_off">Butoanele își fac din nou funcțiile proprii</string>
     <string name="remote_buttons_access_warning">Android va avertiza că un astfel de serviciu ar putea vedea ce se tastează. Spune asta despre orice serviciu care află de apăsările de taste.</string>
-    <string name="remote_buttons_access_only">Lounge verifică doar dacă butonul apăsat este unul pe care l-ați schimbat, sau Home dacă l-ați lăsat să deschidă Lounge, și nu păstrează nicio evidență. În afara acestei pagini află de apăsări doar cât timp un buton este schimbat sau Home deschide Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge verifică doar dacă butonul apăsat este unul pe care l-ați schimbat, sau Home dacă l-ați lăsat să deschidă Lounge, și nu păstrează nicio evidență. În afara acestei pagini află de apăsări doar cât timp un buton este schimbat sau Home deschide Lounge și în ultimul minut al temporizatorului de oprire, când orice buton îi dă mai mult timp.</string>
     <string name="remote_buttons_job_about">Alegeți ce deschide acest buton. Ca să schimbați alt buton, apăsați-l.</string>
     <string name="remote_buttons_job_own">Funcția sa obișnuită</string>
     <string name="remote_buttons_job_own_about">Lounge nu schimbă acest buton</string>

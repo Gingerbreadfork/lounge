@@ -36,6 +36,9 @@ import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.shown
@@ -57,6 +60,10 @@ class AlertPopups(
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var up: Up? = null
+    private val showingNow = MutableStateFlow(false)
+
+    /** Whether a pop-up is up, for what else would stand in its place to wait. */
+    val showing: StateFlow<Boolean> = showingNow.asStateFlow()
     private val chime by lazy { PopUpChime(context) }
     private var lastChimeAt: Long? = null
 
@@ -99,31 +106,31 @@ class AlertPopups(
     /** Takes down a pop-up drawn in the home's window, as when that window goes away. */
     fun homeGone() = main.post { up?.takeIf { it.inHome }?.let(::take) }
 
-    private fun take(shown: Up?) {
+    /** Takes [shown] down. One that is [replaced] at once by the next leaves its place taken. */
+    private fun take(shown: Up?, replaced: Boolean = false) {
         if (shown == null || shown.gone) return
         shown.gone = true
         shown.timeUp?.let(main::removeCallbacks)
         shown.picture?.interrupt()
         runCatching { shown.remove() }
         if (up === shown) up = null
+        if (!replaced) showingNow.value = up != null
     }
 
     /** Puts the card up, and says whether anything took it. */
     private fun present(alert: HomeAlert): Boolean {
-        take(up)
-        val screen = context.resources.displayMetrics
-        // Sized by the screen, since this window does not share the home's own scale.
-        val width = (screen.widthPixels * 0.25f).roundToInt()
-        val edgeX = (screen.widthPixels * 0.05f).roundToInt()
-        val edgeY = (screen.heightPixels * 0.05f).roundToInt()
-        val (card, picture) = card(alert, width, screen.heightPixels)
-        val shown = overOtherApps(card, width, edgeX, edgeY) ?: inHome(card, width, edgeX, edgeY) ?: return false
+        take(up, replaced = true)
+        val corner = Corner(context)
+        val (card, picture) = popUpCard(context, colors(), alert, corner)
+        val shown = overOtherApps(card, corner) ?: inHome(card, corner)
+        showingNow.value = shown != null
+        if (shown == null) return false
         up = shown
         card.setOnClickListener { take(shown) }
         // A click is for a pointer. The remote's focus stays where it was.
         card.isFocusable = false
         shown.timeUp = Runnable { take(shown) }.also { main.postDelayed(it, alert.seconds.coerceIn(5, 120) * 1000L) }
-        if (picture != null && alert.image != null) shown.picture = follow(alert.image!!, picture, width, shown)
+        if (picture != null && alert.image != null) shown.picture = follow(alert.image!!, picture, corner.width, shown)
         ring(alert)
         return true
     }
@@ -138,77 +145,19 @@ class AlertPopups(
         playChime(volume)
     }
 
-    private fun overOtherApps(card: View, width: Int, edgeX: Int, edgeY: Int): Up? {
+    private fun overOtherApps(card: View, corner: Corner): Up? {
         if (!overApps()) return null
         val windows = context.getSystemService(WindowManager::class.java) ?: return null
-        val place = WindowManager.LayoutParams(
-            width,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            // Android draws an overlay that lets touches through part see-through, so this one takes them.
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.BOTTOM or Gravity.END
-            x = edgeX
-            y = edgeY
-        }
+        // Android draws an overlay that lets touches through part see-through, so this one takes them.
+        val place = corner.window(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         if (runCatching { windows.addView(card, place) }.isFailure) return null
         return Up(card, inHome = false) { windows.removeView(card) }
     }
 
-    private fun inHome(card: View, width: Int, edgeX: Int, edgeY: Int): Up? {
+    private fun inHome(card: View, corner: Corner): Up? {
         val home = homeWindow() ?: return null
-        val place = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, edgeX, edgeY) }
-        if (runCatching { home.addView(card, place) }.isFailure) return null
+        if (runCatching { home.addView(card, corner.inside()) }.isFailure) return null
         return Up(card, inHome = true) { home.removeView(card) }
-    }
-
-    /** The card and, when the alert has a picture, the view that shows it. */
-    private fun card(alert: HomeAlert, width: Int, screenHeight: Int): Pair<View, ImageView?> {
-        val palette = colors()
-        val corner = screenHeight * 0.0185f
-        val card = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                setColor(palette.curtain.toArgb())
-                cornerRadius = corner
-                setStroke((screenHeight / 1080f).roundToInt().coerceAtLeast(1), palette.curtainEdge.toArgb())
-            }
-            clipToOutline = true
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            contentDescription = listOfNotNull(alert.title, alert.message).joinToString(". ")
-        }
-        val picture = alert.image?.let {
-            ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                setBackgroundColor(palette.velvet.toArgb())
-                card.addView(this, LinearLayout.LayoutParams(width, width * 9 / 16))
-            }
-        }
-        val pad = (screenHeight * 0.0185f).roundToInt()
-        val words = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad * 3 / 4, pad, pad)
-        }
-        fun line(text: String, font: Int, size: Float, colour: Int, lines: Int) = TextView(context).apply {
-            this.text = text
-            typeface = runCatching { ResourcesCompat.getFont(context, font) }.getOrNull() ?: Typeface.DEFAULT
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, screenHeight * size)
-            setTextColor(colour)
-            maxLines = lines
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            includeFontPadding = false
-        }
-        words.addView(line(alert.title, tv.lounge.design.R.font.figtree_semibold, 0.026f, palette.limelight.toArgb(), 2))
-        alert.message?.let { message ->
-            words.addView(
-                line(message, tv.lounge.design.R.font.figtree_regular, 0.0185f, palette.dust.toArgb(), 3),
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = pad / 3 },
-            )
-        }
-        card.addView(words, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        return card to picture
     }
 
     /** Fetches the picture again and again while the pop-up is up, so a camera is seen as it is now. */
@@ -270,4 +219,74 @@ class AlertPopups(
         /** How long the caller waits to hear that the card is up. */
         const val SHOW_WAIT_MS = 3_000L
     }
+}
+
+/**
+ * The bottom corner a pop-up stands in, a quarter of the screen wide. Sized by the screen, since
+ * its window does not share the home's own scale.
+ */
+internal class Corner(context: Context) {
+    private val screen = context.resources.displayMetrics
+    val screenHeight: Int = screen.heightPixels
+    val width: Int = (screen.widthPixels * 0.25f).roundToInt()
+    private val edgeX = (screen.widthPixels * 0.05f).roundToInt()
+    private val edgeY = (screenHeight * 0.05f).roundToInt()
+
+    /** The place as a window of its own. */
+    fun window(type: Int, flags: Int) = WindowManager.LayoutParams(width, WindowManager.LayoutParams.WRAP_CONTENT, type, flags, PixelFormat.TRANSLUCENT).apply {
+        gravity = Gravity.BOTTOM or Gravity.END
+        x = edgeX
+        y = edgeY
+    }
+
+    /** The place inside the home's window. */
+    fun inside() = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, edgeX, edgeY) }
+}
+
+/** The card and, when the alert has a picture, the view that shows it. */
+internal fun popUpCard(context: Context, palette: LoungeColors, alert: HomeAlert, place: Corner): Pair<View, ImageView?> {
+    val width = place.width
+    val screenHeight = place.screenHeight
+    val corner = screenHeight * 0.0185f
+    val card = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = GradientDrawable().apply {
+            setColor(palette.curtain.toArgb())
+            cornerRadius = corner
+            setStroke((screenHeight / 1080f).roundToInt().coerceAtLeast(1), palette.curtainEdge.toArgb())
+        }
+        clipToOutline = true
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        contentDescription = listOfNotNull(alert.title, alert.message).joinToString(". ")
+    }
+    val picture = alert.image?.let {
+        ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setBackgroundColor(palette.velvet.toArgb())
+            card.addView(this, LinearLayout.LayoutParams(width, width * 9 / 16))
+        }
+    }
+    val pad = (screenHeight * 0.0185f).roundToInt()
+    val words = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(pad, pad * 3 / 4, pad, pad)
+    }
+    fun line(text: String, font: Int, size: Float, colour: Int, lines: Int) = TextView(context).apply {
+        this.text = text
+        typeface = runCatching { ResourcesCompat.getFont(context, font) }.getOrNull() ?: Typeface.DEFAULT
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, screenHeight * size)
+        setTextColor(colour)
+        maxLines = lines
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        includeFontPadding = false
+    }
+    words.addView(line(alert.title, tv.lounge.design.R.font.figtree_semibold, 0.026f, palette.limelight.toArgb(), 2))
+    alert.message?.let { message ->
+        words.addView(
+            line(message, tv.lounge.design.R.font.figtree_regular, 0.0185f, palette.dust.toArgb(), 3),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = pad / 3 },
+        )
+    }
+    card.addView(words, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    return card to picture
 }

@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Botões do controle remoto do Lounge</string>
     <string name="remote_buttons_service_summary">Permite que um botão do controle remoto abra outra coisa</string>
-    <string name="remote_buttons_service_about">O Lounge fica sabendo quais botões do controle remoto são pressionados, para que um botão que você escolher possa abrir um app, uma entrada ou a tela inicial do Lounge. Ele não lê nada do que está na tela.</string>
+    <string name="remote_buttons_service_about">O Lounge fica sabendo quais botões do controle remoto são pressionados, para que um botão que você escolher possa abrir um app, uma entrada ou a tela inicial do Lounge, e qualquer botão possa adiar o timer de desligamento. Ele não lê nada do que está na tela.</string>
     <string name="remote_buttons_title">Botões do controle remoto</string>
     <string name="remote_buttons_subtitle">Dê a um botão uma nova função, como abrir um app</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">A Configuração avançada não conseguiu ativar isso. Procure em Acessibilidade, nas configurações da TV.</string>
     <string name="remote_buttons_access_off">Os botões voltam às próprias funções</string>
     <string name="remote_buttons_access_warning">O Android vai avisar que um serviço como este poderia ver o que é digitado em um teclado. Ele diz isso de qualquer serviço que fica sabendo das teclas pressionadas.</string>
-    <string name="remote_buttons_access_only">O Lounge só verifica se o botão pressionado é um dos que você alterou, ou Início se você deixou que ele abra o Lounge, e não guarda registro de nenhum. Fora desta página, ele só fica sabendo dos pressionamentos enquanto algum botão está alterado ou Início abre o Lounge.</string>
+    <string name="remote_buttons_access_only">O Lounge só verifica se o botão pressionado é um dos que você alterou, ou Início se você deixou que ele abra o Lounge, e não guarda registro de nenhum. Fora desta página, ele só fica sabendo dos pressionamentos enquanto algum botão está alterado ou Início abre o Lounge, e no último minuto do timer de desligamento, quando qualquer botão dá mais tempo a ele.</string>
     <string name="remote_buttons_job_about">Escolha o que este botão abre. Para alterar outro botão, pressione-o.</string>
     <string name="remote_buttons_job_own">Aquilo para que foi feito</string>
     <string name="remote_buttons_job_own_about">O Lounge deixa este botão como está</string>

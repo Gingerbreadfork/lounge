@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Wyłącznik czasowy</string>
     <string name="power_sleep_timer_subtitle">Po upływie czasu wyłącza wszystko</string>
     <string name="power_sleep_timer_failed">Telewizor pozostał włączony, gdy wyłącznik czasowy ostatnio zakończył odliczanie. Sprawdź, czy debugowanie USB jest nadal włączone, a Konfiguracja zaawansowana połączona, i ustaw go ponownie.</string>
+    <string name="power_sleep_timer_ending">Telewizor wyłączy się za minutę</string>
+    <string name="power_sleep_timer_more">Naciśnij dowolny przycisk, aby dodać 15 minut</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Została %1$d min</item>
         <item quantity="few">Zostały %1$d min</item>

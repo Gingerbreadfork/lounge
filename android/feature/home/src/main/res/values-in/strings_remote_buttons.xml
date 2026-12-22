@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Tombol remote Lounge</string>
     <string name="remote_buttons_service_summary">Tombol di remote dapat membuka hal lain</string>
-    <string name="remote_buttons_service_about">Lounge diberi tahu tombol mana di remote yang ditekan, sehingga tombol pilihan Anda dapat membuka aplikasi, input, atau layar utama Lounge. Lounge tidak membaca apa pun yang ada di layar.</string>
+    <string name="remote_buttons_service_about">Lounge diberi tahu tombol mana di remote yang ditekan, sehingga tombol pilihan Anda dapat membuka aplikasi, input, atau layar utama Lounge, dan tombol apa saja dapat menunda timer tidur. Lounge tidak membaca apa pun yang ada di layar.</string>
     <string name="remote_buttons_title">Tombol remote</string>
     <string name="remote_buttons_subtitle">Beri tombol tugas baru, misalnya membuka aplikasi</string>
     <plurals name="remote_buttons_changed">
@@ -23,7 +23,7 @@
     <string name="remote_buttons_access_failed">Penyiapan lanjutan tidak dapat mengaktifkannya. Lihat di Aksesibilitas pada setelan TV.</string>
     <string name="remote_buttons_access_off">Tombol kembali ke tugasnya sendiri</string>
     <string name="remote_buttons_access_warning">Android akan memperingatkan bahwa layanan seperti ini dapat melihat yang diketik di keyboard. Peringatan itu muncul untuk semua layanan yang diberi tahu penekanan tombol.</string>
-    <string name="remote_buttons_access_only">Lounge hanya memeriksa apakah tombol yang ditekan adalah tombol yang Anda ubah, atau Home jika Anda membiarkannya membuka Lounge, dan tidak menyimpan catatan apa pun. Di luar halaman ini, Lounge hanya diberi tahu penekanan selama ada tombol yang diubah atau Home membuka Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge hanya memeriksa apakah tombol yang ditekan adalah tombol yang Anda ubah, atau Home jika Anda membiarkannya membuka Lounge, dan tidak menyimpan catatan apa pun. Di luar halaman ini, Lounge hanya diberi tahu penekanan selama ada tombol yang diubah atau Home membuka Lounge, dan pada menit terakhir timer tidur, saat tombol apa saja memberinya waktu tambahan.</string>
     <string name="remote_buttons_job_about">Pilih yang dibuka tombol ini. Untuk mengubah tombol lain, tekan tombol itu.</string>
     <string name="remote_buttons_job_own">Fungsi aslinya</string>
     <string name="remote_buttons_job_own_about">Lounge tidak mengubah tombol ini</string>

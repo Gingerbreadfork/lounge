@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Timer tidur</string>
     <string name="power_sleep_timer_subtitle">Mematikan semua saat waktunya habis</string>
     <string name="power_sleep_timer_failed">TV tetap menyala saat timer terakhir kali habis. Periksa apakah Proses debug USB masih aktif dan Penyiapan lanjutan tersambung, lalu setel lagi.</string>
+    <string name="power_sleep_timer_ending">TV mati dalam satu menit</string>
+    <string name="power_sleep_timer_more">Tekan tombol apa saja untuk tambahan 15 menit</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="other">Sisa %1$d mnt</item>
     </plurals>

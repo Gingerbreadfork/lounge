@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Tasti del telecomando di Lounge</string>
     <string name="remote_buttons_service_summary">Permette a un tasto del telecomando di aprire qualcos\'altro</string>
-    <string name="remote_buttons_service_about">Lounge viene informato di quali tasti del telecomando vengono premuti, così un tasto scelto da te può aprire un\'app, un ingresso o la schermata Home di Lounge. Non legge nulla di ciò che è sullo schermo.</string>
+    <string name="remote_buttons_service_about">Lounge viene informato di quali tasti del telecomando vengono premuti, così un tasto scelto da te può aprire un\'app, un ingresso o la schermata Home di Lounge, e qualsiasi tasto può rimandare il timer di spegnimento. Non legge nulla di ciò che è sullo schermo.</string>
     <string name="remote_buttons_title">Tasti del telecomando</string>
     <string name="remote_buttons_subtitle">Dai a un tasto un nuovo compito, come aprire un\'app</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">Configurazione avanzata non è riuscita ad attivarlo. Guarda in Accessibilità, nelle impostazioni della TV.</string>
     <string name="remote_buttons_access_off">I tasti tornano al loro compito</string>
     <string name="remote_buttons_access_warning">Android avviserà che un servizio come questo potrebbe vedere ciò che viene digitato su una tastiera. Lo dice di ogni servizio informato dei tasti premuti.</string>
-    <string name="remote_buttons_access_only">Lounge controlla solo se il tasto premuto è uno di quelli che hai modificato, o Home se gli hai lasciato aprire Lounge, e non ne tiene traccia. Fuori da questa pagina viene informato delle pressioni solo mentre c\'è un tasto modificato o Home apre Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge controlla solo se il tasto premuto è uno di quelli che hai modificato, o Home se gli hai lasciato aprire Lounge, e non ne tiene traccia. Fuori da questa pagina viene informato delle pressioni solo mentre c\'è un tasto modificato o Home apre Lounge, e nell\'ultimo minuto del timer di spegnimento, quando qualsiasi tasto gli dà più tempo.</string>
     <string name="remote_buttons_job_about">Scegli cosa apre questo tasto. Per modificare un altro tasto, premilo.</string>
     <string name="remote_buttons_job_own">Ciò per cui è stato fatto</string>
     <string name="remote_buttons_job_own_about">Lounge lascia stare questo tasto</string>

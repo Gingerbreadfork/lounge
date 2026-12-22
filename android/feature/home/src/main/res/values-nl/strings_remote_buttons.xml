@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Lounge-afstandsbedieningsknoppen</string>
     <string name="remote_buttons_service_summary">Laat een knop op de afstandsbediening iets anders openen</string>
-    <string name="remote_buttons_service_about">Lounge krijgt te horen welke knoppen op de afstandsbediening worden ingedrukt, zodat een knop die jij kiest een app, een ingang of het startscherm van Lounge kan openen. Het leest niets van wat er op het scherm staat.</string>
+    <string name="remote_buttons_service_about">Lounge krijgt te horen welke knoppen op de afstandsbediening worden ingedrukt, zodat een knop die jij kiest een app, een ingang of het startscherm van Lounge kan openen en elke knop de slaaptimer kan uitstellen. Het leest niets van wat er op het scherm staat.</string>
     <string name="remote_buttons_title">Knoppen op de afstandsbediening</string>
     <string name="remote_buttons_subtitle">Geef een knop een nieuwe taak, zoals een app openen</string>
     <plurals name="remote_buttons_changed">
@@ -24,7 +24,7 @@
     <string name="remote_buttons_access_failed">Geavanceerde configuratie kon dit niet aanzetten. Kijk onder Toegankelijkheid in de instellingen van de tv.</string>
     <string name="remote_buttons_access_off">Knoppen doen weer hun eigen taak</string>
     <string name="remote_buttons_access_warning">Android waarschuwt dat zo’n service kan zien wat er op een toetsenbord wordt getypt. Dat zegt het over elke service die te horen krijgt welke toetsen worden ingedrukt.</string>
-    <string name="remote_buttons_access_only">Lounge controleert alleen of een ingedrukte knop er een is die je hebt gewijzigd, of Home als je die Lounge laat openen, en houdt van geen enkele iets bij. Buiten deze pagina krijgt het alleen van knopdrukken te horen zolang er een knop is gewijzigd of Home Lounge opent.</string>
+    <string name="remote_buttons_access_only">Lounge controleert alleen of een ingedrukte knop er een is die je hebt gewijzigd, of Home als je die Lounge laat openen, en houdt van geen enkele iets bij. Buiten deze pagina krijgt het alleen van knopdrukken te horen zolang er een knop is gewijzigd of Home Lounge opent, en in de laatste minuut van de slaaptimer, waarin elke knop hem meer tijd geeft.</string>
     <string name="remote_buttons_job_about">Kies wat deze knop opent. Druk op een andere knop om die te wijzigen.</string>
     <string name="remote_buttons_job_own">Waarvoor hij gemaakt is</string>
     <string name="remote_buttons_job_own_about">Lounge laat deze knop met rust</string>

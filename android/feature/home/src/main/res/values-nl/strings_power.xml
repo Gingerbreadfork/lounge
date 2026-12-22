@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Slaaptimer</string>
     <string name="power_sleep_timer_subtitle">Zet alles uit als hij afloopt</string>
     <string name="power_sleep_timer_failed">De tv bleef aan toen de timer de laatste keer afliep. Controleer of USB-foutopsporing nog aanstaat en Geavanceerde configuratie verbonden is, en stel hem dan opnieuw in.</string>
+    <string name="power_sleep_timer_ending">De tv gaat over een minuut uit</string>
+    <string name="power_sleep_timer_more">Druk op een willekeurige knop voor 15 minuten extra</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Nog %1$d min</item>
         <item quantity="other">Nog %1$d min</item>

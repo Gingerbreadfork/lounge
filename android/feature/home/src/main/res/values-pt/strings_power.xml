@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Timer de desligamento</string>
     <string name="power_sleep_timer_subtitle">Desliga tudo quando termina</string>
     <string name="power_sleep_timer_failed">A TV continuou ligada quando o timer terminou da última vez. Verifique se a Depuração USB ainda está ativada e se a Configuração avançada está conectada e defina-o de novo.</string>
+    <string name="power_sleep_timer_ending">A TV desliga em um minuto</string>
+    <string name="power_sleep_timer_more">Pressione qualquer botão para mais 15 minutos</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Falta %1$d min</item>
         <item quantity="many">Faltam %1$d min</item>

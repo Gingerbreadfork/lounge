@@ -92,6 +92,9 @@
     <string name="power_sleep_timer_subtitle">Turns everything off when it ends</string>
     <!-- Under Sleep timer on the TV and on the phone, after it ended and the TV stayed on. -->
     <string name="power_sleep_timer_failed">The TV stayed on when the timer last ended. Check that USB debugging is still on and Power Setup is connected, then set it again.</string>
+    <!-- A card in the corner over whatever is playing, in the sleep timer's last minute, and the line under it. -->
+    <string name="power_sleep_timer_ending">The TV turns off in a minute</string>
+    <string name="power_sleep_timer_more">Press any button for 15 more minutes</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">%1$d min left</item>
         <item quantity="other">%1$d min left</item>

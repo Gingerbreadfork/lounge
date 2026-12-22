@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Tlačítka ovladače Lounge</string>
     <string name="remote_buttons_service_summary">Tlačítko na ovladači pak může otevřít něco jiného</string>
-    <string name="remote_buttons_service_about">Lounge se dozví, která tlačítka na ovladači jsou stisknutá, takže tlačítko, které zvolíte, může otevřít aplikaci, vstup nebo domovskou obrazovku Lounge. Nečte nic z toho, co je na obrazovce.</string>
+    <string name="remote_buttons_service_about">Lounge se dozví, která tlačítka na ovladači jsou stisknutá, takže tlačítko, které zvolíte, může otevřít aplikaci, vstup nebo domovskou obrazovku Lounge a libovolné tlačítko může oddálit časovač vypnutí. Nečte nic z toho, co je na obrazovce.</string>
     <string name="remote_buttons_title">Tlačítka ovladače</string>
     <string name="remote_buttons_subtitle">Dejte tlačítku nový úkol, třeba otevření aplikace</string>
     <plurals name="remote_buttons_changed">
@@ -26,7 +26,7 @@
     <string name="remote_buttons_access_failed">Pokročilé nastavení to nemohlo zapnout. Podívejte se do části Přístupnost v nastavení televize.</string>
     <string name="remote_buttons_access_off">Tlačítka zase dělají své původní úkoly</string>
     <string name="remote_buttons_access_warning">Android upozorní, že taková služba by mohla vidět, co se píše na klávesnici. Říká to o každé službě, která se dozvídá o stiscích kláves.</string>
-    <string name="remote_buttons_access_only">Lounge jen kontroluje, zda je stisknuté tlačítko jedno z těch, která jste změnili, nebo tlačítko Domů, pokud smí otevírat Lounge, a nic si nezaznamenává. Mimo tuto stránku se o stiscích dozví jen tehdy, když je nějaké tlačítko změněné nebo když tlačítko Domů otevírá Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge jen kontroluje, zda je stisknuté tlačítko jedno z těch, která jste změnili, nebo tlačítko Domů, pokud smí otevírat Lounge, a nic si nezaznamenává. Mimo tuto stránku se o stiscích dozví jen tehdy, když je nějaké tlačítko změněné nebo když tlačítko Domů otevírá Lounge, a v poslední minutě časovače vypnutí, kdy mu libovolné tlačítko přidá čas.</string>
     <string name="remote_buttons_job_about">Vyberte, co toto tlačítko otevře. Jiné tlačítko změníte tak, že ho stisknete.</string>
     <string name="remote_buttons_job_own">Původní úkol</string>
     <string name="remote_buttons_job_own_about">Lounge toto tlačítko nechá být</string>

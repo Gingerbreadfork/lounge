@@ -49,7 +49,7 @@ import tv.lounge.platform.RemoteKey
  * Lets a remote button do something other than what it was made for, and the Home button open
  * Lounge on a TV where it cannot be the home screen. Android hands this service each key before
  * the app in front, and only while the person allows it under Accessibility. It draws the TV
- * controls over that app, asks for no events and reads nothing on the screen.
+ * controls and the sleep timer's card over that app, asks for no events and reads nothing on the screen.
  */
 class RemoteButtonService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -104,9 +104,9 @@ class RemoteButtonService : AccessibilityService() {
                 Triple(kept.isNotEmpty(), listener != null || homeListener != null, home)
             }
             // Follows whether Lounge works, so a held-back start recovered in place takes Home again.
-            combine(asked, RemoteButtonKeys.loungeIsHome, app.working) { (changed, listening, home), isHome, working ->
+            combine(asked, RemoteButtonKeys.loungeIsHome, app.working, app.lastMinute.takesKeys) { (changed, listening, home), isHome, working, lastMinute ->
                 // Home is asked for only while another home screen is known to answer it.
-                HomeButton.wantsKeys(changed, listening, home, isHome, working)
+                lastMinute || HomeButton.wantsKeys(changed, listening, home, isHome, working)
             }.collect(::filterKeys)
         }
         scope.launch { app.prefs.setRemoteButtonsExpected(true) }
@@ -114,6 +114,7 @@ class RemoteButtonService : AccessibilityService() {
             if (RemoteButtonKeys.loungeIsHome.value == null) RemoteButtonKeys.noteHome(withContext(Dispatchers.IO) { isHome() })
         }
         RemoteButtonKeys.serviceOn(::disableSelf)
+        app.lastMinute.service = this
         scope.launch { openAtStart(app, startedAfterBoot) }
     }
 
@@ -134,7 +135,10 @@ class RemoteButtonService : AccessibilityService() {
         if (HomeButton.opensAtStart(HomeButton.takes(homeSwitch, working()) { isHome }, startedAfterBoot, keyArrived)) openHome()
     }
 
-    /** Asks Android for the keys only while a button or Home has a new job or a screen is asking which one is meant. */
+    /**
+     * Asks Android for the keys only while a button or Home has a new job, a screen is asking which
+     * one is meant, or the sleep timer's last minute is on the screen.
+     */
     private fun filterKeys(on: Boolean) {
         if (on == filtering) return
         if (!on) homePresses.stop()
@@ -149,6 +153,8 @@ class RemoteButtonService : AccessibilityService() {
         keyArrived = true
         controls.stir()
         val late = SystemClock.uptimeMillis() - event.eventTime > ButtonPresses.IN_TIME_MS
+        // In the sleep timer's last minute any key asks for more time, before it is anything else.
+        if ((application as LoungeApplication).lastMinute.onKey(event, late)) return true
         if (event.keyCode == KeyEvent.KEYCODE_HOME) return onHome(event, late)
         val listener = RemoteButtonKeys.listener.value
         val press = presses.onKey(RemoteKey(event.keyCode, event.scanCode), event.action == KeyEvent.ACTION_DOWN, event.downTime, late) { key ->
@@ -296,6 +302,7 @@ class RemoteButtonService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         watching?.cancel()
         controls.closeNow()
+        (application as LoungeApplication).lastMinute.service = null
         homePresses.stop()
         RemoteButtonKeys.serviceOn(null)
         // Turned off by the person, here or in Lounge, the service has already left Android's
@@ -313,6 +320,7 @@ class RemoteButtonService : AccessibilityService() {
         RemoteButtonKeys.serviceOn(null)
         homePresses.stop()
         controls.closeNow()
+        (application as LoungeApplication).lastMinute.let { if (it.service === this) it.service = null }
         scope.cancel()
         super.onDestroy()
     }

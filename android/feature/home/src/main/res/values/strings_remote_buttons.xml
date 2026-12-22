@@ -5,7 +5,7 @@
     <!-- Under that name in Android's Accessibility settings. -->
     <string name="remote_buttons_service_summary">Lets a button on the remote open something else</string>
     <!-- What Android's Accessibility settings say the service is for, on its own page. -->
-    <string name="remote_buttons_service_about">Lounge is told which buttons on the remote are pressed, so a button you choose can open an app, an input or Lounge\'s home screen. It reads nothing that is on the screen.</string>
+    <string name="remote_buttons_service_about">Lounge is told which buttons on the remote are pressed, so a button you choose can open an app, an input or Lounge\'s home screen, and any button can put off the sleep timer. It reads nothing that is on the screen.</string>
 
     <!-- A row in Settings, Remote and sounds, and the heading of the sheet it opens. -->
     <string name="remote_buttons_title">Remote buttons</string>
@@ -42,7 +42,7 @@
     <string name="remote_buttons_access_off">Buttons do their own jobs again</string>
     <!-- Two lines at the foot of the sheet while the access is off. Android shows a prompt of its own before turning it on, which reads as a warning. -->
     <string name="remote_buttons_access_warning">Android will warn that a service like this could see what is typed on a keyboard. It says so of any service that is told of key presses.</string>
-    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, or Home where you let it open Lounge, and keeps no record of any. Away from this page it is told of presses only while a button is changed or Home opens Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge only checks whether a button pressed is one you changed, or Home where you let it open Lounge, and keeps no record of any. Away from this page it is told of presses only while a button is changed or Home opens Lounge, and in the sleep timer\'s last minute, when any button gives it more time.</string>
     <!-- Said just before Android's Accessibility page opens, when Button presses is on there but Android has not started it. -->
     <string name="remote_buttons_access_hint_again">Lounge remote buttons is at the end of the list. Turn it off and on again, then press Back.</string>
     <!-- The same as remote_buttons_access_hint, on Android 13 and later, where Android greys out the switch of an app installed from a file until "Allow restricted settings" is chosen on the app's page. Write that choice and "Apps" as the TV's own settings name them. -->

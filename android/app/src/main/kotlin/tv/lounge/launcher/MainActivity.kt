@@ -134,6 +134,7 @@ class MainActivity : ComponentActivity() {
     private fun leaveAlerts() {
         (application as LoungeApplication).alerts.let { alerts ->
             alerts.homeGone()
+            (application as LoungeApplication).lastMinute.homeGone()
             if (alerts.homeWindow === homeWindow) alerts.homeWindow = { null }
         }
     }
@@ -303,7 +304,7 @@ class MainActivity : ComponentActivity() {
                         val now = android.os.SystemClock.uptimeMillis()
                         dispatchKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_DOWN, cmd.keyCode, 0))
                         dispatchKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_UP, cmd.keyCode, 0))
-                    } else {
+                    } else if (!askedMoreTime(cmd.keyCode)) {
                         power.inputKey(cmd.keyCode)?.let { remoteKeys.trySend(it) }
                     }
                     UiCommand.InstallUpdate -> updates.interact(this@MainActivity, lifecycleScope)
@@ -583,6 +584,8 @@ class MainActivity : ComponentActivity() {
             (application as? LoungeApplication)?.someoneAtTheTv()
             liteOffer?.keyPressed()
         }
+        // In the sleep timer's last minute any key asks for more time and does nothing else.
+        if ((application as? LoungeApplication)?.lastMinute?.onKey(event) == true) return true
         return super.dispatchKeyEvent(event)
     }
 
@@ -599,7 +602,16 @@ class MainActivity : ComponentActivity() {
         liteOffer?.away()
     }
 
+    /** Whether a key from the phone went to the sleep timer's card, as one from the remote does, and not to the app in front. */
+    private fun askedMoreTime(keyCode: Int): Boolean {
+        val card = (application as LoungeApplication).lastMinute
+        val taken = card.onKey(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keyCode))
+        card.onKey(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keyCode))
+        return taken
+    }
+
     private fun resumeHome() {
+        (application as LoungeApplication).lastMinute.again()
         liteOffer?.front(window)
         core.setScreenState(true)
         updates.noteForeground(true)

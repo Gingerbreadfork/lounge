@@ -44,6 +44,10 @@ class SleepTimer(
 
     /** When everything turns off, in wall-clock milliseconds, or null while no timer runs. */
     val endsAt: StateFlow<Long?> = _endsAt.asStateFlow()
+    private val _lastMinute = MutableStateFlow(false)
+
+    /** Whether everything turns off within the minute, for whoever is still watching to be told. */
+    val lastMinute: StateFlow<Boolean> = _lastMinute.asStateFlow()
     private val _failed = MutableStateFlow(false)
 
     /** Whether the timer last ran out and the TV stayed on. Kept on disk until the timer is used again. */
@@ -56,16 +60,17 @@ class SleepTimer(
         when {
             at == 0L -> Unit
             at < clock() - LATE_MS -> cancel()
-            else -> arm(at)
+            else -> arm(at, at - LAST_MINUTE_MS)
         }
     }
 
     @Synchronized
     fun set(minutes: Int) {
-        val at = clock() + minutes * 60_000L
+        val now = clock()
+        val at = now + minutes * 60_000L
         store.edit().putLong(KEY, at).remove(FAILED).apply()
         _failed.value = false
-        arm(at)
+        arm(at, lastMinuteFrom(now, at))
     }
 
     @Synchronized
@@ -76,15 +81,25 @@ class SleepTimer(
     }
 
     @Synchronized
-    private fun arm(at: Long) {
+    private fun arm(at: Long, tellAt: Long?) {
         disarm()
         _endsAt.value = at
         waiting = scope.launch {
+            if (tellAt != null) {
+                delay((tellAt - clock()).coerceAtLeast(0L))
+                tell(at)
+            }
             delay((at - clock()).coerceAtLeast(0L))
             withContext(NonCancellable) { fireIfDue() }
         }
         runCatching { alarms()?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm()) }
         watchScreen(true)
+    }
+
+    /** Notes that the timer ending [at] is in its last minute, unless it has been set again or taken back since. */
+    @Synchronized
+    private fun tell(at: Long) {
+        if (_endsAt.value == at) _lastMinute.value = true
     }
 
     private fun watchScreen(watch: Boolean) {
@@ -104,6 +119,7 @@ class SleepTimer(
         waiting?.cancel()
         waiting = null
         _endsAt.value = null
+        _lastMinute.value = false
         runCatching { alarms()?.cancel(alarm()) }
         watchScreen(false)
     }
@@ -120,6 +136,7 @@ class SleepTimer(
             } else {
                 store.edit().remove(KEY).apply()
                 _endsAt.value = null
+                _lastMinute.value = false
                 waiting = null
                 runCatching { alarms()?.cancel(alarm()) }
                 watchScreen(false)
@@ -162,6 +179,11 @@ class SleepTimer(
         const val GOES_OFF_WITHIN_MS = 10_000L
     }
 }
+
+private const val LAST_MINUTE_MS = 60_000L
+
+/** When whoever is watching is told that a timer set [now] ends [at], or null for one so short that it would be at once. */
+internal fun lastMinuteFrom(now: Long, at: Long): Long? = (at - LAST_MINUTE_MS).takeIf { it - now >= LAST_MINUTE_MS }
 
 /** What holds the app's one [PowerSetup], so a receiver can reach it. The application implements it. */
 interface PowerSetupOwner {

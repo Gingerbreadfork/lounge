@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Lounge kumanda tuşları</string>
     <string name="remote_buttons_service_summary">Kumandadaki bir tuşun başka bir şey açmasını sağlar</string>
-    <string name="remote_buttons_service_about">Lounge, kumandada hangi tuşlara basıldığını öğrenir; böylece seçtiğiniz bir tuş bir uygulamayı, bir girişi veya Lounge\'un ana ekranını açabilir. Ekrandaki hiçbir şeyi okumaz.</string>
+    <string name="remote_buttons_service_about">Lounge, kumandada hangi tuşlara basıldığını öğrenir; böylece seçtiğiniz bir tuş bir uygulamayı, bir girişi veya Lounge\'un ana ekranını açabilir ve herhangi bir tuş uyku zamanlayıcısını erteleyebilir. Ekrandaki hiçbir şeyi okumaz.</string>
 
     <string name="remote_buttons_title">Kumanda tuşları</string>
     <string name="remote_buttons_subtitle">Bir tuşa yeni bir görev verin, örneğin bir uygulama açmak</string>
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">Gelişmiş kurulum bunu açamadı. TV ayarlarında “Erişilebilirlik” bölümüne bakın.</string>
     <string name="remote_buttons_access_off">Tuşlar yeniden kendi görevlerini yapıyor</string>
     <string name="remote_buttons_access_warning">Android, böyle bir hizmetin klavyede yazılanları görebileceği konusunda uyaracak. Bunu, tuş basışlarını öğrenen her hizmet için söyler.</string>
-    <string name="remote_buttons_access_only">Lounge yalnızca basılan tuşun değiştirdiğiniz bir tuş ya da Lounge\'u açmasına izin verdiğiniz Ana ekran tuşu olup olmadığına bakar ve hiçbir kayıt tutmaz. Bu sayfanın dışında, yalnızca değiştirilmiş bir tuş varken veya Ana ekran tuşu Lounge\'u açarken basışları öğrenir.</string>
+    <string name="remote_buttons_access_only">Lounge yalnızca basılan tuşun değiştirdiğiniz bir tuş ya da Lounge\'u açmasına izin verdiğiniz Ana ekran tuşu olup olmadığına bakar ve hiçbir kayıt tutmaz. Bu sayfanın dışında basışları yalnızca değiştirilmiş bir tuş varken veya Ana ekran tuşu Lounge\'u açarken, bir de uyku zamanlayıcısının son dakikasında, herhangi bir tuş ona ek süre verirken öğrenir.</string>
 
     <string name="remote_buttons_job_about">Bu tuşun ne açacağını seçin. Başka bir tuşu değiştirmek için ona basın.</string>
     <string name="remote_buttons_job_own">Asıl görevi</string>

@@ -3,7 +3,9 @@ package tv.lounge.power
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -92,6 +94,32 @@ class SleepTimerTest {
         now += 15 * 60_000L
         timer.fireIfDue()
         assertEquals(0, turnedOff)
+    }
+
+    private fun until(what: () -> Boolean) = runBlocking { withTimeout(5_000) { while (!what()) delay(10) } }
+
+    @Test
+    fun theLastMinuteIsToldOfOnceItComes() {
+        assertEquals(now + 14 * 60_000L, lastMinuteFrom(now, now + 15 * 60_000L))
+        assertEquals(now + 60_000L, lastMinuteFrom(now, now + 2 * 60_000L))
+        assertNull(lastMinuteFrom(now, now + 60_000L))
+        val timer = timer()
+        timer.set(15)
+        assertFalse(timer.lastMinute.value)
+        // A process that starts within the last minute says so at once.
+        now += 14 * 60_000L + 20_000L
+        val later = timer()
+        later.restore()
+        until { later.lastMinute.value }
+        // Fifteen minutes more, and there is nothing to say again.
+        later.set(15)
+        assertFalse(later.lastMinute.value)
+        assertEquals(now + 15 * 60_000L, later.endsAt.value)
+        // One set for a minute is not told of the moment it is set.
+        later.set(1)
+        Thread.sleep(100)
+        assertFalse(later.lastMinute.value)
+        later.cancel()
     }
 
     @Test

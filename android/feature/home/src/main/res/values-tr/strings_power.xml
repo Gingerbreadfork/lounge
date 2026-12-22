@@ -67,6 +67,8 @@
     <string name="power_sleep_timer">Uyku zamanlayıcısı</string>
     <string name="power_sleep_timer_subtitle">Süre dolunca her şeyi kapatır</string>
     <string name="power_sleep_timer_failed">Zamanlayıcı en son bittiğinde TV açık kaldı. USB hata ayıklamanın hâlâ açık ve Gelişmiş kurulumun bağlı olduğunu kontrol edin, sonra yeniden ayarlayın.</string>
+    <string name="power_sleep_timer_ending">TV bir dakika içinde kapanacak</string>
+    <string name="power_sleep_timer_more">15 dakika daha için herhangi bir tuşa basın</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">%1$d dk kaldı</item>
         <item quantity="other">%1$d dk kaldı</item>

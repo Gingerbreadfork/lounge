@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Botões do comando do Lounge</string>
     <string name="remote_buttons_service_summary">Permite que um botão do comando abra outra coisa</string>
-    <string name="remote_buttons_service_about">O Lounge fica a saber que botões do comando são premidos, para que um botão à sua escolha possa abrir uma app, uma entrada ou o ecrã principal do Lounge. Não lê nada do que está no ecrã.</string>
+    <string name="remote_buttons_service_about">O Lounge fica a saber que botões do comando são premidos, para que um botão à sua escolha possa abrir uma app, uma entrada ou o ecrã principal do Lounge, e qualquer botão possa adiar o temporizador de suspensão. Não lê nada do que está no ecrã.</string>
     <string name="remote_buttons_title">Botões do comando</string>
     <string name="remote_buttons_subtitle">Dê a um botão uma nova função, como abrir uma app</string>
     <plurals name="remote_buttons_changed">
@@ -25,7 +25,7 @@
     <string name="remote_buttons_access_failed">A Configuração avançada não conseguiu ativar isto. Procure em Acessibilidade, nas definições da TV.</string>
     <string name="remote_buttons_access_off">Os botões voltam às suas próprias funções</string>
     <string name="remote_buttons_access_warning">O Android vai avisar que um serviço como este poderia ver o que é escrito num teclado. Di-lo de qualquer serviço que fique a saber das teclas premidas.</string>
-    <string name="remote_buttons_access_only">O Lounge só verifica se o botão premido é um dos que alterou, ou Início se o deixou abrir o Lounge, e não guarda registo de nenhum. Fora desta página, só fica a saber das pressões enquanto houver um botão alterado ou Início abrir o Lounge.</string>
+    <string name="remote_buttons_access_only">O Lounge só verifica se o botão premido é um dos que alterou, ou Início se o deixou abrir o Lounge, e não guarda registo de nenhum. Fora desta página, só fica a saber das pressões enquanto houver um botão alterado ou Início abrir o Lounge, e no último minuto do temporizador de suspensão, quando qualquer botão lhe dá mais tempo.</string>
     <string name="remote_buttons_job_about">Escolha o que este botão abre. Para alterar outro botão, prima-o.</string>
     <string name="remote_buttons_job_own">Aquilo para que foi feito</string>
     <string name="remote_buttons_job_own_about">O Lounge deixa este botão como está</string>

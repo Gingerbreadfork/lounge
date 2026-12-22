@@ -83,6 +83,13 @@ internal fun volumeChanges() = IntentFilter().apply {
 
 private const val MUTE_CHANGED = "android.media.STREAM_MUTE_CHANGED_ACTION"
 
+/** Whether [change], one of [volumeChanges], is of the sound people listen to and moved it. */
+internal fun volumeMoved(change: Intent): Boolean {
+    if (change.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1) != AudioManager.STREAM_MUSIC) return false
+    return change.action == MUTE_CHANGED ||
+        change.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1) != change.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1)
+}
+
 /** The volume, followed while it is on screen, or null where Android has none to give. */
 @Composable
 internal fun rememberVolume(): Volume? {

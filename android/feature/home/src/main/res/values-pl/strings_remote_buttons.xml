@@ -2,7 +2,7 @@
 <resources>
     <string name="remote_buttons_service_name">Przyciski pilota Lounge</string>
     <string name="remote_buttons_service_summary">Przycisk na pilocie może otwierać coś innego</string>
-    <string name="remote_buttons_service_about">Lounge dowiaduje się, które przyciski pilota są naciskane, więc wybrany przycisk może otworzyć aplikację, wejście lub ekran główny Lounge. Nie odczytuje niczego z ekranu.</string>
+    <string name="remote_buttons_service_about">Lounge dowiaduje się, które przyciski pilota są naciskane, więc wybrany przycisk może otworzyć aplikację, wejście lub ekran główny Lounge, a dowolny przycisk może odsunąć wyłącznik czasowy. Nie odczytuje niczego z ekranu.</string>
     <string name="remote_buttons_title">Przyciski pilota</string>
     <string name="remote_buttons_subtitle">Daj przyciskowi nowe zadanie, np. otwieranie aplikacji</string>
     <plurals name="remote_buttons_changed">
@@ -26,7 +26,7 @@
     <string name="remote_buttons_access_failed">Konfiguracja zaawansowana nie mogła tego włączyć. Poszukaj w Ułatwieniach dostępu w ustawieniach telewizora.</string>
     <string name="remote_buttons_access_off">Przyciski znów robią swoje</string>
     <string name="remote_buttons_access_warning">Android ostrzeże, że taka usługa może widzieć to, co wpisujesz na klawiaturze. Mówi tak o każdej usłudze, która dowiaduje się o naciśnięciach klawiszy.</string>
-    <string name="remote_buttons_access_only">Lounge sprawdza tylko, czy naciśnięty przycisk jest jednym z tych, które zmieniono, albo przyciskiem Home, jeśli może otwierać Lounge, i niczego nie zapisuje. Poza tą stroną dowiaduje się o naciśnięciach tylko wtedy, gdy jakiś przycisk jest zmieniony albo Home otwiera Lounge.</string>
+    <string name="remote_buttons_access_only">Lounge sprawdza tylko, czy naciśnięty przycisk jest jednym z tych, które zmieniono, albo przyciskiem Home, jeśli może otwierać Lounge, i niczego nie zapisuje. Poza tą stroną dowiaduje się o naciśnięciach tylko wtedy, gdy jakiś przycisk jest zmieniony albo Home otwiera Lounge, oraz w ostatniej minucie wyłącznika czasowego, gdy dowolny przycisk daje mu więcej czasu.</string>
     <string name="remote_buttons_job_about">Wybierz, co otwiera ten przycisk. Aby zmienić inny przycisk, naciśnij go.</string>
     <string name="remote_buttons_job_own">To, do czego służy</string>
     <string name="remote_buttons_job_own_about">Lounge nie zmienia tego przycisku</string>

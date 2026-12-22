@@ -60,6 +60,8 @@
     <string name="power_sleep_timer">Ausschalttimer</string>
     <string name="power_sleep_timer_subtitle">Schaltet am Ende alles aus</string>
     <string name="power_sleep_timer_failed">Der Fernseher blieb an, als der Timer zuletzt endete. Prüfe, ob USB-Debugging noch eingeschaltet und die Erweiterte Einrichtung verbunden ist, und stelle ihn dann neu ein.</string>
+    <string name="power_sleep_timer_ending">Der Fernseher geht in einer Minute aus</string>
+    <string name="power_sleep_timer_more">Drücke eine beliebige Taste für 15 Minuten mehr</string>
     <plurals name="power_sleep_timer_left">
         <item quantity="one">Noch %1$d Min.</item>
         <item quantity="other">Noch %1$d Min.</item>
