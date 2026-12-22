@@ -1075,3 +1075,29 @@ fn a_layout_that_cannot_be_saved_changes_nothing() {
     assert!(actions.import_json(&restored.to_string()).is_err());
     assert!(actions.layout().pinned_apps.is_empty());
 }
+
+#[test]
+fn a_restore_leaves_a_plugin_off_while_its_update_asks_for_more() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    let id = "tv.example.media";
+    let manifest = lounge_plugin_api::Manifest { id: id.into(), name: "Media".into(), version: "1".into(), ..Default::default() };
+    let hold = |reach: &[String]| plugins::set_held_back(&core.inner.state.lock().store, id, reach);
+    {
+        let mut state = core.inner.state.lock();
+        let row = lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: 0, last_refresh_ms: Some(now_ms()), last_error: None, last_success_ms: None };
+        state.store.plugin_upsert(&row).unwrap();
+        state.plugins = plugins::entries_from_rows(&state.store.plugins().unwrap());
+    }
+    let backup = actions.export_json();
+    core.inner.plugin_set_enabled(id, false);
+    hold(&["new.example".into()]);
+    actions.import_json(&backup).unwrap();
+    let plugin = core.plugins().remove(0);
+    assert!(!plugin.enabled && !plugin.update_asks_to_reach.is_empty(), "{plugin:?}");
+    // With nothing left to ask, a restore turns it on as it was.
+    hold(&[]);
+    actions.import_json(&backup).unwrap();
+    assert!(core.plugins().remove(0).enabled);
+}

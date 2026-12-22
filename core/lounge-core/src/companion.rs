@@ -751,8 +751,12 @@ impl CompanionActions for CoreActions {
             inner.plugins.rows_hidden_or_shown(&plugin);
         }
         for p in &backup.plugins {
-            let installed = inner.state.lock().plugins.iter().any(|e| e.id == p.id);
-            if installed {
+            // One whose update asks to reach more stays off until the person allows that.
+            let may = {
+                let state = inner.state.lock();
+                state.plugins.iter().any(|e| e.id == p.id) && !(p.enabled && !plugins::held_back(&state.store, &p.id).is_empty())
+            };
+            if may {
                 inner.plugin_set_enabled(&p.id, p.enabled);
             }
         }
