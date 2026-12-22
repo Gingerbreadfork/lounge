@@ -132,6 +132,11 @@ function slow(): string {
 /** How long a request may take before the phone gives up on it; uploads and installs get longer. */
 const WAIT_MS = 8000;
 const UPLOAD_WAIT_MS = 120000;
+/** The TV gives a plugin 15 s to answer a press or describe a panel. The phone waits a little longer,
+ *  so it never gives up on something the TV is still doing. */
+const PLUGIN_WAIT_MS = 18000;
+/** A press in a panel the TV has forgotten since it was shown reads the panel again first. */
+const PANEL_PRESS_WAIT_MS = 33000;
 /** A TV control is tried for as long as the TV itself tries it. */
 const CONTROL_WAIT_MS = 25000;
 /** A live picture's frame may take as long as the TV waits for the camera. */
@@ -261,17 +266,17 @@ export const api = {
   key: (key: string) => call<void>('POST', '/api/key', { key }),
   text: (text: string) => call<void>('POST', '/api/text', { text }),
   /** Answers with what the press said, when it said anything. */
-  open: (action: string) => call<{ say?: string } | undefined>('POST', '/api/open', { action }),
+  open: (action: string) => call<{ say?: string } | undefined>('POST', '/api/open', { action }, undefined, PLUGIN_WAIT_MS),
   /** Presses a tile for this phone: a panel or a live picture comes back to be shown here. */
-  press: (action: string) => call<Pressed | undefined>('POST', '/api/open', { action, here: true }),
-  panel: (plugin: string, id: string) => call<Panel>('GET', `/api/plugins/${encodeURIComponent(plugin)}/sheet?id=${encodeURIComponent(id)}`),
+  press: (action: string) => call<Pressed | undefined>('POST', '/api/open', { action, here: true }, undefined, PLUGIN_WAIT_MS),
+  panel: (plugin: string, id: string) => call<Panel>('GET', `/api/plugins/${encodeURIComponent(plugin)}/sheet?id=${encodeURIComponent(id)}`, undefined, undefined, PLUGIN_WAIT_MS),
   /** Presses a row of a panel this phone was given: its own press, or a step down or up. */
   panelPress: (plugin: string, sheet: string, row: string, which: 'press' | 'down' | 'up') =>
-    call<Pressed>('POST', `/api/plugins/${encodeURIComponent(plugin)}/sheet`, { sheet, row, which }),
+    call<Pressed>('POST', `/api/plugins/${encodeURIComponent(plugin)}/sheet`, { sheet, row, which }, undefined, PANEL_PRESS_WAIT_MS),
   livePicture: (live: Live) => picture(`/api/plugins/${encodeURIComponent(live.plugin)}/picture?url=${encodeURIComponent(live.url)}`),
   /** A new address for a live picture whose address has stopped answering. */
-  liveAgain: (live: Live) => call<{ url: string }>('POST', `/api/plugins/${encodeURIComponent(live.plugin)}/live`, { url: live.url }),
-  liveOnTv: (live: Live) => call<void>('POST', `/api/plugins/${encodeURIComponent(live.plugin)}/live`, { url: live.url, title: live.title, tv: true }),
+  liveAgain: (live: Live) => call<{ url: string }>('POST', `/api/plugins/${encodeURIComponent(live.plugin)}/live`, { url: live.url }, undefined, PLUGIN_WAIT_MS),
+  liveOnTv: (live: Live) => call<void>('POST', `/api/plugins/${encodeURIComponent(live.plugin)}/live`, { url: live.url, title: live.title, tv: true }, undefined, PLUGIN_WAIT_MS),
   tv: () => call<TvControls>('GET', '/api/tv'),
   tvControl: (id: string) => call<void>('POST', '/api/tv', { id }, undefined, CONTROL_WAIT_MS),
   launch: (pkg: string) => call<void>('POST', '/api/launch', { package: pkg }),

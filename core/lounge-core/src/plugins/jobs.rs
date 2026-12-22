@@ -118,8 +118,9 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
 /// What a press says when its tile's plugin has been turned off or removed since the tile was drawn.
 pub(crate) const NOT_RUNNING: &str = mark!("Its plugin is turned off or no longer installed. Turn the plugin on, then try again.");
 
-/// How long a screen waits for a plugin to answer a press or describe a sheet.
-const ANSWER_WAIT: Duration = Duration::from_secs(15);
+/// How long a screen waits for a plugin to answer a press or describe a sheet. The phone page
+/// waits a little longer, in `companion/src/lib/api.ts`.
+pub(super) const ANSWER_WAIT: Duration = Duration::from_secs(15);
 
 /// How much of that wait is left, or `None` once the screen has stopped waiting.
 fn wait_left(asked: Instant) -> Option<Duration> {

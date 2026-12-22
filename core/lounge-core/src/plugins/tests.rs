@@ -30,6 +30,26 @@ fn an_assistant_that_answers_alone_is_given_only_what_was_said() {
 }
 
 #[test]
+fn the_phone_waits_longer_than_a_plugin_may_take() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../companion/src/lib/api.ts");
+    let page = std::fs::read_to_string(path).unwrap();
+    // The wait each call of the page names last, or its usual one.
+    let wait = |call: &str| {
+        let body = page.split_once(&format!("\n  {call}: (")).unwrap_or_else(|| panic!("the page has no call {call}")).1.split("),\n").next().unwrap();
+        let named = body.rsplit(", ").next().filter(|name| name.ends_with("_MS")).unwrap_or("WAIT_MS");
+        let ms: u64 = page.split_once(&format!("\nconst {named} = ")).unwrap().1.split(';').next().unwrap().parse().unwrap();
+        Duration::from_millis(ms)
+    };
+    let room = Duration::from_secs(2);
+    for call in ["open", "press", "panel", "liveAgain", "liveOnTv"] {
+        assert!(wait(call) >= jobs::ANSWER_WAIT + room, "{call} is given up on after {:?}", wait(call));
+    }
+    // A press in a panel may have to read the panel first.
+    assert!(wait("panelPress") >= jobs::ANSWER_WAIT * 2 + room);
+    assert!(wait("state") < jobs::ANSWER_WAIT);
+}
+
+#[test]
 fn channel_keys_are_negative_and_stable() {
     let a = channel_key("tv.lounge.iptv", "abc.au");
     assert!(a < 0);
