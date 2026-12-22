@@ -101,6 +101,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.TextStyle
+import tv.lounge.feature.home.FocusRegion
 import tv.lounge.feature.home.HomeState
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
@@ -349,8 +350,9 @@ internal fun KidsLayer(state: HomeState, snapshot: HomeSnapshot, core: CoreClien
         if (kids && state.overlay.inKidsMode() != state.overlay) {
             state.sheetTrail.clear()
             state.sheetLeft = null
-            // The button that opened Settings is the way out of the mode now, so focus goes to the home.
+            // The button that opened Settings is the way out of the mode now, so focus goes to the Stage.
             state.opener = null
+            state.region = FocusRegion.Stage
             onClose()
         }
         state.readAsk(core)

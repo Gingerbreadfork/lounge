@@ -350,6 +350,17 @@ class HomeFocusTest {
     }
 
     @Test
+    fun kidsModeStartedFromSettingsBeginsOnTheStage() {
+        val home = HomeRig(rule, homeOf(stage, row))
+        repeat(2) { home.press(Key.DirectionUp) }
+        repeat(6) { if (!home.focused().orEmpty().startsWith("Settings")) home.press(Key.DirectionRight) }
+        home.press(Key.DirectionCenter)
+        assertTrue("${home.focused()}", home.focused().orEmpty().startsWith("Home screen"))
+        home.show(homeOf(stage, row, kids = true).copy(revision = 3uL))
+        assertEquals("m1", home.tile())
+    }
+
+    @Test
     fun aKidsHomeWithNothingOnItDoesNotInviteAnyoneToSetItUp() {
         val home = HomeRig(rule, homeOf(emptyList(), kids = true).copy(revision = 3uL))
         rule.onNode(hasText("Choose what children may open"), useUnmergedTree = true).assertExists()
