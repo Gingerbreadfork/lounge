@@ -1,8 +1,14 @@
 package tv.lounge.core
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.buffer
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.flowOn
 
 /** Why a core call failed, as the core put it, without the binding's field names. For the log; the screen words it first. */
 val Throwable.reason: String
@@ -114,7 +120,20 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun pluginLog(id: String): List<String> = core.pluginLog(id)
 
-    /** Rows from the search plugins; blocks while they answer, so call it off the main thread. */
+    /**
+     * Rows from the search plugins, each plugin's as it answers. It ends with the last answer, or
+     * when a newer search takes its place.
+     */
+    fun searchPluginsAsFound(query: String): Flow<List<Row>> = channelFlow {
+        val listener = object : SearchListener {
+            override fun onFound(rows: List<Row>) {
+                trySend(rows)
+            }
+        }
+        runCatching { core.searchPluginsAsFound(query, listener) }
+    }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
+
+    /** Rows from the search plugins that answer in good time; blocks meanwhile, so call it off the main thread. */
     fun searchPlugins(query: String): List<Row> = runCatching { core.searchPlugins(query) }.getOrDefault(emptyList())
 
     /** One turn with the AI model behind Ask AI: a chat request as JSON in, its reply as JSON out. Blocks while the model answers. */

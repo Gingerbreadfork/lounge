@@ -15,6 +15,7 @@ mod artwork;
 mod asks;
 mod install;
 mod jobs;
+mod lanes;
 mod live;
 mod logs;
 mod refresh;
@@ -51,16 +52,20 @@ pub(crate) enum PluginJob {
         plugin: String,
         action: String,
         reply: crossbeam_channel::Sender<Result<Action, String>>,
+        /// When it was pressed, so nothing happens once the screen has said it did not.
+        asked: Instant,
     },
     Search {
         query: String,
         generation: u64,
-        reply: crossbeam_channel::Sender<Vec<SearchGroup>>,
+        /// Each plugin's answer as it comes, and the end once the last sender is let go.
+        reply: crossbeam_channel::Sender<SearchGroup>,
     },
     Sheet {
         plugin: String,
         id: String,
         reply: crossbeam_channel::Sender<Result<Sheet, String>>,
+        asked: Instant,
     },
     Chat {
         request: ChatRequest,
@@ -90,6 +95,8 @@ pub(crate) struct ReadyItem {
 
 /// One plugin's answer to a search, pictures downloaded.
 pub(crate) struct SearchGroup {
+    /// Where the plugin stands among those asked.
+    pub place: usize,
     pub plugin: String,
     pub plugin_name: String,
     pub items: Vec<ReadyItem>,
@@ -106,9 +113,8 @@ pub(crate) struct PluginManager {
     /// Refreshes the person asked for, which the refresh threads take first.
     asked_tx: crossbeam_channel::Sender<PluginJob>,
     calls_tx: crossbeam_channel::Sender<PluginJob>,
-    resolve_tx: crossbeam_channel::Sender<PluginJob>,
-    told_tx: crossbeam_channel::Sender<PluginJob>,
-    sheet_tx: crossbeam_channel::Sender<PluginJob>,
+    /// The presses, sheets and searches each plugin has yet to answer.
+    lanes: lanes::Lanes,
     chat_tx: crossbeam_channel::Sender<PluginJob>,
     /// Tells the press thread a plugin did something on a press, so its tiles are read again.
     pressed_tx: crossbeam_channel::Sender<String>,
@@ -164,9 +170,6 @@ pub(crate) struct Receivers {
     refresh: crossbeam_channel::Receiver<PluginJob>,
     asked: crossbeam_channel::Receiver<PluginJob>,
     calls: crossbeam_channel::Receiver<PluginJob>,
-    resolve: crossbeam_channel::Receiver<PluginJob>,
-    told: crossbeam_channel::Receiver<PluginJob>,
-    sheets: crossbeam_channel::Receiver<PluginJob>,
     chats: crossbeam_channel::Receiver<PluginJob>,
     pressed: crossbeam_channel::Receiver<String>,
     rows: crossbeam_channel::Receiver<String>,
@@ -181,9 +184,6 @@ impl PluginManager {
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();
         let (asked_tx, asked) = crossbeam_channel::unbounded();
         let (calls_tx, calls) = crossbeam_channel::unbounded();
-        let (resolve_tx, resolve) = crossbeam_channel::unbounded();
-        let (told_tx, told) = crossbeam_channel::unbounded();
-        let (sheet_tx, sheets) = crossbeam_channel::unbounded();
         let (chat_tx, chats) = crossbeam_channel::unbounded();
         let (pressed_tx, pressed) = crossbeam_channel::unbounded();
         let (rows_tx, rows) = crossbeam_channel::unbounded();
@@ -197,9 +197,7 @@ impl PluginManager {
             refresh_tx,
             asked_tx,
             calls_tx,
-            resolve_tx,
-            told_tx,
-            sheet_tx,
+            lanes: lanes::Lanes::default(),
             chat_tx,
             pressed_tx,
             rows_tx,
@@ -227,7 +225,7 @@ impl PluginManager {
             ask_pages: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
-        (manager, Receivers { refresh, asked, calls, resolve, told, sheets, chats, pressed, rows, wake }, services)
+        (manager, Receivers { refresh, asked, calls, chats, pressed, rows, wake }, services)
     }
 
     /// Lets go of modules no call has used for a while.

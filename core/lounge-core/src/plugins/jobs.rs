@@ -1,5 +1,6 @@
 //! The plugin threads and the jobs they answer: presses, sheets, searches and Ask AI.
 
+use super::lanes::{in_turn, Lane};
 use super::{CoreServices, DUE_EVERY, PluginEntry, PluginJob, PluginManager, Receivers, Running, clip_bytes, configured, note_found_live, pass_word, push_log, refresh_after_presses, refresh_after_row_changes, refresh_what_is_due, run_refresh, schedule_pace, tell_in_turn};
 use crate::Inner;
 use lounge_plugin_api::{Action, ChatReply, ChatRequest, Kind, Sheet};
@@ -43,8 +44,9 @@ pub(super) fn words_only(request: ChatRequest) -> ChatRequest {
 }
 
 /// Starts the plugin threads. A few run refreshes, so one plugin waiting on its server does not
-/// hold up the rest; one answers searches and one answers presses; and one, once a minute, queues
-/// the refreshes that are due and lets idle modules go.
+/// hold up the rest; one hands presses, sheets, searches and word of what was done to each
+/// plugin's own threads; and one, once a minute, queues the refreshes that are due and lets idle
+/// modules go.
 pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServices>) {
     let _ = services.inner.set(Arc::downgrade(&inner));
     let answering = |name: &str, rx: crossbeam_channel::Receiver<PluginJob>| {
@@ -59,10 +61,6 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
             .expect("spawn a plugin thread");
     };
     answering("lounge-plugin-calls", jobs.calls);
-    answering("lounge-plugin-resolve", jobs.resolve);
-    // A plugin passing word on to its service waits on that service, and no press waits on it.
-    answering("lounge-plugin-told", jobs.told);
-    answering("lounge-plugin-sheet", jobs.sheets);
     // A question given up on still waits out its model, so the next one has a thread to itself.
     for n in 0..CHAT_WORKERS {
         answering(&format!("lounge-plugin-chat-{n}"), jobs.chats.clone());
@@ -120,6 +118,18 @@ pub(crate) fn spawn(inner: Arc<Inner>, jobs: Receivers, services: Arc<CoreServic
 /// What a press says when its tile's plugin has been turned off or removed since the tile was drawn.
 pub(crate) const NOT_RUNNING: &str = mark!("Its plugin is turned off or no longer installed. Turn the plugin on, then try again.");
 
+/// How long a screen waits for a plugin to answer a press or describe a sheet.
+const ANSWER_WAIT: Duration = Duration::from_secs(15);
+
+/// How much of that wait is left, or `None` once the screen has stopped waiting.
+fn wait_left(asked: Instant) -> Option<Duration> {
+    ANSWER_WAIT.checked_sub(asked.elapsed()).filter(|left| !left.is_zero())
+}
+
+fn running(inner: &Inner, plugin: &str) -> Result<PluginEntry, String> {
+    inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled).cloned().ok_or_else(|| tr(NOT_RUNNING))
+}
+
 /// How many turns with a model run at once.
 const CHAT_WORKERS: usize = 2;
 /// How long the screen waits on one turn with a model.
@@ -161,29 +171,21 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                 inner.plugins.forget_word(&plugin);
             }
         }
-        PluginJob::Resolve { plugin, action, reply } => {
-            let entry = inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled).cloned();
-            let result = match entry {
-                Some(e) => inner.plugins.resolve(&e, &action),
-                None => Err(tr(NOT_RUNNING)),
-            };
+        PluginJob::Resolve { plugin, action, reply, asked } => in_turn(inner, Lane::Press, &plugin.clone(), move |inner| {
+            let Some(left) = wait_left(asked) else { return };
+            let result = running(inner, &plugin).and_then(|e| inner.plugins.resolve(&e, &action, left));
             // It did the work itself, so what its tiles say is out of date.
             if result.as_ref().is_ok_and(Action::did_the_work) {
                 inner.plugins.refresh_after_press(&plugin);
             }
             let _ = reply.send(result);
-        }
-        PluginJob::Sheet { plugin, id, reply } => {
-            let entry = inner.state.lock().plugins.iter().find(|p| p.id == plugin && p.enabled).cloned();
-            let result = match entry {
-                Some(e) => inner.plugins.sheet(&e, &id),
-                None => Err(tr(NOT_RUNNING)),
-            };
-            let _ = reply.send(result);
-        }
+        }),
+        PluginJob::Sheet { plugin, id, reply, asked } => in_turn(inner, Lane::Sheet, &plugin.clone(), move |inner| {
+            let Some(left) = wait_left(asked) else { return };
+            let _ = reply.send(running(inner, &plugin).and_then(|e| inner.plugins.sheet(&e, &id, left)));
+        }),
         PluginJob::Search { query, generation, reply } => {
             if generation < inner.plugins.search_generation.load(Ordering::Relaxed) {
-                let _ = reply.send(Vec::new());
                 return;
             }
             let entries: Vec<PluginEntry> = {
@@ -196,19 +198,31 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
                     .cloned()
                     .collect()
             };
-            let found = inner.plugins.search(&entries, &query, generation);
-            note_found_live(inner, &found);
-            let _ = reply.send(found);
+            for (place, entry) in entries.into_iter().enumerate() {
+                let (query, reply) = (query.clone(), reply.clone());
+                in_turn(inner, Lane::Search, &entry.id.clone(), move |inner| {
+                    let Some(group) = inner.plugins.search(place, &entry, &query, generation) else { return };
+                    note_found_live(inner, std::slice::from_ref(&group));
+                    let _ = reply.send(group);
+                });
+            }
         }
     }
 }
 
 impl PluginManager {
+    /// What a press on one of a plugin's tiles comes to. Blocks while the plugin answers.
+    pub fn press(&self, plugin: &str, action: &str) -> Result<Action, String> {
+        let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
+        self.call(PluginJob::Resolve { plugin: plugin.to_string(), action: action.to_string(), reply: reply_tx, asked: Instant::now() })?;
+        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| format!("{plugin} did not answer in time"))?
+    }
+
     /// The sheet a plugin describes under `id`. Blocks while the plugin answers.
     pub fn read_sheet(&self, plugin: &str, id: &str) -> Result<Sheet, String> {
         let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
-        self.call(PluginJob::Sheet { plugin: plugin.to_string(), id: id.to_string(), reply: reply_tx })?;
-        reply_rx.recv_timeout(Duration::from_secs(15)).map_err(|_| format!("{plugin} did not answer in time"))?
+        self.call(PluginJob::Sheet { plugin: plugin.to_string(), id: id.to_string(), reply: reply_tx, asked: Instant::now() })?;
+        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| format!("{plugin} did not answer in time"))?
     }
 
     /// One turn with the model the assistant plugin speaks to. Blocks while it answers.
@@ -234,22 +248,19 @@ impl PluginManager {
         self.phone_sheets.lock().iter().find(|((p, i), _)| p == plugin && i == id).map(|(_, sheet)| sheet.clone())
     }
 
-    /// Queue a resolve, a sheet or a search. Each kind has a thread of its own, so a press
-    /// never waits on a search, nor on a sheet that is slow to read.
+    /// Queue a call to a plugin. A press never waits on a search, on a sheet that is slow to
+    /// read, or on another plugin.
     pub fn call(&self, job: PluginJob) -> Result<(), String> {
         let tx = match job {
-            PluginJob::Resolve { .. } => &self.resolve_tx,
-            PluginJob::Told(_) => &self.told_tx,
-            PluginJob::Sheet { .. } => &self.sheet_tx,
             PluginJob::Chat { .. } => &self.chat_tx,
             _ => &self.calls_tx,
         };
         tx.send(job).map_err(|_| "plugin thread is gone".to_string())
     }
 
-    fn resolve(&self, entry: &PluginEntry, action: &str) -> Result<Action, String> {
+    fn resolve(&self, entry: &PluginEntry, action: &str, within: Duration) -> Result<Action, String> {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
-        let mut resolved = self.host.resolve(&plugin, action).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?;
+        let mut resolved = self.host.resolve_within(&plugin, action, within).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?;
         // What it says is shown as written, so it is cut down as an error is.
         resolved.say = resolved.say.as_deref().map(|say| clip_bytes(&self.logs.cut(&entry.id, say.trim()), 200).to_string()).filter(|say| !say.is_empty());
         Ok(resolved)
@@ -264,9 +275,9 @@ impl PluginManager {
         })
     }
 
-    fn sheet(&self, entry: &PluginEntry, id: &str) -> Result<Sheet, String> {
+    fn sheet(&self, entry: &PluginEntry, id: &str, within: Duration) -> Result<Sheet, String> {
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
-        let (sheet, notes) = kept_sheet(self.host.sheet(&plugin, id).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?);
+        let (sheet, notes) = kept_sheet(self.host.sheet_within(&plugin, id, within).map_err(|e| self.logs.cut(&entry.id, &e.to_string()))?);
         for n in &notes {
             push_log(&self.logs, &entry.id, 2, n);
         }

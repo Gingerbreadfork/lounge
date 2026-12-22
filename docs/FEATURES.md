@@ -204,7 +204,8 @@ network the top bar says so, and OK there opens the network screen.
 
 ## Search
 
-One box for apps, what you've been watching and whatever the plugins can find. Speak,
+One box for apps, what you've been watching and whatever the plugins can find, each
+plugin's results showing as they arrive. Speak,
 in the top bar and beside the box, listens through the TV's own speech service, which may send
 what you say to its maker; Lounge keeps only the words. It asks for the microphone first, and if
 you say no it uses the TV's own listening screen where there is one.

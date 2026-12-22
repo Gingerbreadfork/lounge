@@ -1416,3 +1416,85 @@ fn a_live_picture_is_fetched_with_the_headers_its_action_gave() {
     assert_eq!(core.plugin_live(id.into(), door.clone()).unwrap(), door);
     assert_eq!(core.plugin_picture(id.into(), door).unwrap(), b"picture");
 }
+
+const STUCK_ID: &str = "tv.lounge.stuck";
+
+/// Turns on a plugin with one tile whose presses and searches never come to an end by themselves.
+fn add_stuck_plugin(core: &Core, dir: &std::path::Path) {
+    let manifest = format!(r#"{{"id":"{STUCK_ID}","name":"Stuck","version":"1","kinds":["content","search"],"fetch_hosts":[],"rows":[{{"id":"r","title":"Films on Stuck"}}]}}"#);
+    let (m, i) = (format!(r#"{{"ok":{manifest}}}"#), r#"{"ok":[{"id":"p1","title":"A film","row":"r","action":{"resolve":"p1"}}]}"#);
+    let esc = |s: &str| s.replace('"', "\\\"");
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const 65536) "{}")
+          (data (i32.const 70000) "{}")
+          (func (export "lg_alloc") (param $len i32) (result i32) (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const 70000) (i64.const 32)) (i64.const {})))
+          (func (export "lg_resolve") (param i32 i32) (result i64) (loop $spin (br $spin)) (unreachable))
+          (func (export "lg_search") (param i32 i32) (result i64) (loop $spin (br $spin)) (unreachable)))"#,
+        esc(&m), esc(i), m.len(), i.len()
+    ))
+    .unwrap();
+    core.install_plugin(signed(dir, &manifest, &wasm).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(STUCK_ID.into(), true);
+    wait_for("the stuck plugin's tile", || core.snapshot().rows.iter().any(|r| r.title == "Films on Stuck"));
+}
+
+#[test]
+fn a_press_does_not_wait_for_another_plugin() {
+    let dir = tempfile::tempdir().unwrap();
+    let (core, _platform) = lamp_core(dir.path());
+    add_stuck_plugin(&core, dir.path());
+    for _ in 0..2 {
+        let core = Arc::clone(&core);
+        std::thread::spawn(move || core.perform(format!("open:plugin:{STUCK_ID}:p1")));
+    }
+    std::thread::sleep(Duration::from_millis(300));
+    let pressed = Instant::now();
+    core.perform(format!("open:plugin:{LAMP_ID}:lamp")).unwrap();
+    assert!(pressed.elapsed() < Duration::from_secs(3), "the lamp took {:?}", pressed.elapsed());
+}
+
+#[derive(Default)]
+struct Batches(Mutex<Vec<(Duration, Vec<String>)>>, Mutex<Option<Instant>>);
+
+impl lounge_core::SearchListener for Batches {
+    fn on_found(&self, rows: Vec<lounge_core::Row>) {
+        let began = self.1.lock().unwrap();
+        self.0.lock().push((began.elapsed(), rows.into_iter().map(|r| r.title).collect()));
+    }
+}
+
+#[test]
+fn a_search_shows_what_is_found_while_a_slow_plugin_is_still_looking() {
+    let dir = tempfile::tempdir().unwrap();
+    let (core, _platform) = slow_core(dir.path());
+    add_stuck_plugin(&core, dir.path());
+    let seen = Arc::new(Batches::default());
+    *seen.1.lock() = Some(Instant::now());
+    let searching = {
+        let (core, seen) = (Arc::clone(&core), seen.clone());
+        std::thread::spawn(move || core.search_plugins_as_found("go".into(), seen))
+    };
+    wait_for("the quick plugin's row", || !seen.0.lock().is_empty());
+    let (after, rows) = seen.0.lock()[0].clone();
+    assert!(after < Duration::from_secs(3), "{after:?}");
+    assert_eq!(rows, ["Slow"]);
+    assert!(!searching.is_finished(), "the stuck plugin is still being waited for");
+
+    // One who can use only a whole answer goes without the plugin that is stuck. The newer
+    // search ends the one before it.
+    let asked = Instant::now();
+    let rows = core.search_plugins("gone".into());
+    assert!(asked.elapsed() < Duration::from_secs(9), "{:?}", asked.elapsed());
+    assert_eq!(rows.iter().map(|r| r.title.as_str()).collect::<Vec<_>>(), ["Slow"]);
+    searching.join().unwrap();
+    assert_eq!(seen.0.lock().len(), 1);
+}

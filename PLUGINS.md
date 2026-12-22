@@ -220,8 +220,9 @@ the TV deletes that key and refreshes, and the plugin, finding no code, asks its
 another. Keep under that key only what should go when the person starts again.
 
 Two plugins refresh at a time, and a plugin never has two refreshes running: one asked for while
-it refreshes follows it. `search` and `resolve` each run on a thread of their own, so pressing a
-tile never waits for a refresh or a search.
+it refreshes follows it. `search` and `resolve` each run on a thread of their own for
+each plugin, so pressing a tile never waits for a refresh, a search or another plugin. A press is
+given up on after fifteen seconds.
 
 When `resolve` does the work itself and returns nothing to open, the TV refreshes the plugin a
 quarter of a second later and once more two seconds after that, for a device that reports late.
@@ -245,7 +246,7 @@ comes back, as the service's own rules for such a sign-in ask.
 
 `search` runs as the user types on the TV's search screen, for plugins whose manifest lists the
 `search` kind and whose required settings are filled in. Each plugin that finds something gets a
-row under its own name, with one picture for each result: its poster, else its thumbnail, else
+row under its own name as soon as it answers, with one picture for each result: its poster, else its thumbnail, else
 its logo, which makes the row compact tiles. The results' actions work exactly as they do in a
 refresh. A search that a newer one has replaced is not run at all, and one already running is
 stopped at its next host call.

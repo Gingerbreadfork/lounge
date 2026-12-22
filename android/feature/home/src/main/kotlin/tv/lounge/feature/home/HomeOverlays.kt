@@ -245,7 +245,7 @@ internal fun HomeOverlays(
                 onTileClick = { home.perform(it) },
                 onTileLongPress = { tile, rowId, bounds, fr -> home.openMenu(tile, rowId, bounds, fr) },
                 onClose = { home.closeOverlay() },
-                searchPlugins = { q -> core.searchPlugins(q) },
+                searchPlugins = core::searchPluginsAsFound,
                 again = searchAgain(),
             )
         }

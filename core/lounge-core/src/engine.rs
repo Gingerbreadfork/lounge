@@ -1562,15 +1562,7 @@ fn phone_shows(control: &str) -> bool {
 pub(crate) fn live_again(inner: &Inner, plugin: &str, url: &str) -> Result<String, CoreError> {
     let none = || CoreError::Plugin { detail: t!("The picture has no address now.") };
     let action = inner.plugins.live_action(plugin, url).filter(|action| !action.is_empty()).ok_or_else(none)?;
-    let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
-    inner
-        .plugins
-        .call(crate::plugins::PluginJob::Resolve { plugin: plugin.to_string(), action: action.clone(), reply: reply_tx })
-        .map_err(|detail| CoreError::Plugin { detail })?;
-    let resolved = reply_rx
-        .recv_timeout(std::time::Duration::from_secs(15))
-        .map_err(|_| CoreError::Plugin { detail: format!("{plugin} did not answer in time") })?
-        .map_err(|detail| CoreError::Plugin { detail })?;
+    let resolved = inner.plugins.press(plugin, &action).map_err(|detail| CoreError::Plugin { detail })?;
     let fresh = resolved.live.clone().ok_or_else(none)?;
     crate::plugins::note_live(inner, plugin, &fresh, &action, resolved.sent_with_live());
     Ok(fresh)
@@ -1620,15 +1612,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
             inner.platform.play_stream(url, title, start_ms, headers.into_iter().collect(), audio).map_err(platform_err).map(done)
         }
         DeepLink::PluginResolve { plugin, action } => {
-            let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
-            inner
-                .plugins
-                .call(crate::plugins::PluginJob::Resolve { plugin: plugin.clone(), action: action.clone(), reply: reply_tx })
-                .map_err(|detail| CoreError::Plugin { detail })?;
-            let resolved = reply_rx
-                .recv_timeout(std::time::Duration::from_secs(15))
-                .map_err(|_| CoreError::Plugin { detail: format!("{plugin} did not answer in time") })?
-                .map_err(|detail| CoreError::Plugin { detail })?;
+            let resolved = inner.plugins.press(&plugin, &action).map_err(|detail| CoreError::Plugin { detail })?;
             let link = if let Some(url) = &resolved.play {
                 crate::worker::play_link(&resolved, url, resolved.title.clone().unwrap_or_default())
             } else if let (Some(uri), Some(pkg)) = (resolved.view.clone(), resolved.fallback_launch.clone()) {

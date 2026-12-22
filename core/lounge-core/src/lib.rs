@@ -987,6 +987,12 @@ pub trait SnapshotListener: Send + Sync {
     fn on_snapshot(&self, snapshot: HomeSnapshot);
 }
 
+#[uniffi::export(with_foreign)]
+pub trait SearchListener: Send + Sync {
+    /// More rows for the search, to go below those already handed over.
+    fn on_found(&self, rows: Vec<Row>);
+}
+
 // ---------------------------------------------------------------------------
 // The core object
 // ---------------------------------------------------------------------------
@@ -1627,12 +1633,19 @@ impl Core {
         self.inner.plugins.keep_watching(&id);
     }
 
-    /// Ask the enabled search plugins about `query`: one row per plugin that found something.
-    /// It can take a few seconds, so call it off the main thread; when a newer search starts,
-    /// one still waiting returns nothing.
+    /// Ask the enabled search plugins about `query`: one row per plugin that found something,
+    /// without any that is slow to answer. It can take a few seconds, so call it off the main
+    /// thread; when a newer search starts, one still waiting returns nothing.
     pub fn search_plugins(&self, query: String) -> Vec<Row> {
         self.count();
-        search::run(&self.inner, query.trim())
+        search::all(&self.inner, query.trim())
+    }
+
+    /// As [Core::search_plugins], with each plugin's row handed over as it comes. Returns once the
+    /// last plugin has answered or been given up, or a newer search has started.
+    pub fn search_plugins_as_found(&self, query: String, listener: Arc<dyn SearchListener>) {
+        self.count();
+        search::as_found(&self.inner, query.trim(), |rows| listener.on_found(rows));
     }
 
     // ----- Kids mode -----

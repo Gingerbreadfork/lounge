@@ -61,9 +61,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import androidx.tv.material3.Text
 import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.Row as CoreRow
@@ -117,8 +117,8 @@ fun SearchScreen(
     covered: Boolean = false,
     heldTileId: () -> String? = { null },
     heldRowId: () -> String? = { null },
-    /** Rows from the search plugins for a query; may take seconds. */
-    searchPlugins: suspend (String) -> List<CoreRow> = { emptyList() },
+    /** Rows from the search plugins for a query, each plugin's as it answers, which may take seconds. */
+    searchPlugins: (String) -> Flow<List<CoreRow>> = { emptyFlow() },
     /** A change in this asks the plugins again for the same query. */
     again: Int = 0,
 ) {
@@ -175,25 +175,35 @@ fun SearchScreen(
     val pane = stringResource(DesignR.string.common_search)
     val fieldName = stringResource(R.string.search_screen_field)
     val local: List<CoreRow> = rememberHomeResults(snapshot, titles, query)
-    // The plugins are asked once typing pauses; their last answer stays until the next arrives.
-    var fromPlugins by remember { mutableStateOf(emptyList<CoreRow>()) }
+    // The plugins are asked once typing pauses; what they last found stays until something arrives.
+    var fromPlugins by remember { mutableStateOf(FromPlugins()) }
     LaunchedEffect(query, again) {
         val q = query.trim()
         if (q.length < 2) {
-            fromPlugins = emptyList()
+            fromPlugins = FromPlugins(q, done = true)
             return@LaunchedEffect
         }
         delay(PLUGIN_SEARCH_PAUSE_MS)
-        fromPlugins = withContext(Dispatchers.IO) { searchPlugins(q) }
+        // Asked again for the same words, the rows on screen change once, when all are in.
+        val showEach = fromPlugins.query != q
+        var found = emptyList<CoreRow>()
+        searchPlugins(q).collect { rows ->
+            found = found + rows
+            if (showEach) fromPlugins = FromPlugins(q, found)
+        }
+        fromPlugins = FromPlugins(q, found, done = true)
     }
-    val results: List<CoreRow> = remember(local, fromPlugins, query) { mergedResults(local, fromPlugins, query) }
+    val results: List<CoreRow> = remember(local, fromPlugins, query) { mergedResults(local, fromPlugins.rows, query) }
+    // Rows found for other words are no place to land, and nothing is missing while plugins still look.
+    val answersQuery = local.isNotEmpty() || fromPlugins.query == query.trim()
+    val searching = query.trim().length >= 2 && !(fromPlugins.query == query.trim() && fromPlugins.done)
     val recent: List<CoreRow> = remember(snapshot, titles) { recentlyOpened(snapshot, titles) }
     val shown = if (query.isBlank()) recent else results
     // What was typed can be asked of the AI once it is more than a letter.
     val asks = onAsk != null && query.trim().length >= 2
     // Not while a menu or the listening panel sits over the screen, which holds focus then.
-    LaunchedEffect(landOnResults, results.firstOrNull()?.id, covered) {
-        val first = results.firstOrNull() ?: return@LaunchedEffect
+    LaunchedEffect(landOnResults, results.firstOrNull()?.id, answersQuery, covered) {
+        val first = results.firstOrNull()?.takeIf { answersQuery } ?: return@LaunchedEffect
         if (landOnResults && interactive.value && requester(first.id, 0).requestWhenReady()) landOnResults = false
     }
 
@@ -222,6 +232,8 @@ fun SearchScreen(
                 .background(colors.velvet)
                 .semantics { paneTitle = pane }
                 .onPreviewKeyEvent { e ->
+                    // Whoever moves on by themselves is not pulled back to the first result.
+                    if (e.type == KeyEventType.KeyDown) landOnResults = false
                     if (e.isBack() && e.type == KeyEventType.KeyUp && !fieldFocused) { onClose(); true } else false
                 }
                 .trapFocus(leaving)
@@ -247,7 +259,11 @@ fun SearchScreen(
                                 }
                                 BasicTextField(
                                     value = field,
-                                    onValueChange = { field = it },
+                                    onValueChange = {
+                                        // Other words are other results, so the wish to land goes with the old ones.
+                                        if (it.text != field.text) landOnResults = false
+                                        field = it
+                                    },
                                     singleLine = true,
                                     textStyle = LoungeTheme.typography.displayL.copy(color = colors.limelight),
                                     cursorBrush = SolidColor(colors.houselight),
@@ -255,9 +271,10 @@ fun SearchScreen(
                                     // The keyboard keeps Down while it is up, so its search key is the way to the results.
                                     keyboardActions = KeyboardActions(onSearch = {
                                         keyboard?.hide()
-                                        val first = shown.firstOrNull()
-                                        // With nothing found, the way on is to ask.
-                                        scope.launch { if (first != null) requester(first.id, 0).requestWhenReady() else if (asks) askFocus.requestWhenReady() }
+                                        val first = shown.firstOrNull()?.takeIf { query.isBlank() || answersQuery }
+                                        // With nothing found, the way on is to ask, and while plugins still look it is their first row.
+                                        if (first == null && searching) landOnResults = true
+                                        scope.launch { if (first != null) requester(first.id, 0).requestWhenReady() else if (asks && !searching) askFocus.requestWhenReady() }
                                     }),
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -305,7 +322,7 @@ fun SearchScreen(
                         Hairline(Modifier.fillMaxWidth())
                         Text(
                             when {
-                                query.isBlank() -> stringResource(if (onVoice != null) R.string.search_screen_hint_empty_voice else R.string.search_screen_hint_empty)
+                                query.isBlank() || (results.isEmpty() && searching) -> stringResource(if (onVoice != null) R.string.search_screen_hint_empty_voice else R.string.search_screen_hint_empty)
                                 results.isEmpty() -> stringResource(R.string.search_screen_no_match, query)
                                 else -> stringResource(R.string.search_screen_hint_results)
                             },
@@ -363,6 +380,9 @@ fun SearchScreen(
 }
 
 private const val PLUGIN_SEARCH_PAUSE_MS = 350L
+
+/** What the search plugins have found so far for [query], and whether they have all answered. */
+private class FromPlugins(val query: String = "", val rows: List<CoreRow> = emptyList(), val done: Boolean = false)
 
 /** The titles of the rows search makes itself, in the language on screen. */
 internal data class SearchTitles(val apps: String, val continueWatching: String, val yourApps: String)

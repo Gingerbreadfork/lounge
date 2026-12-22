@@ -858,7 +858,7 @@ fn a_live_picture_s_headers_are_kept_only_for_a_plugin_that_is_on() {
     let press = |url: &str| engine::dispatch_for(&core.inner, lounge_graph::DeepLink::Control(worker::live_control(id, "Door", url)), true).unwrap();
     let search = |url: &str| {
         let item = lounge_plugin_api::Item { id: url.into(), action: lounge_plugin_api::Action::live(url, "Yard").header("X-Key", "yard"), ..Default::default() };
-        let found = plugins::SearchGroup { plugin: id.into(), plugin_name: "Cameras".into(), items: vec![plugins::ReadyItem { item, poster: None, thumbnail: None, logo: None }] };
+        let found = plugins::SearchGroup { place: 0, plugin: id.into(), plugin_name: "Cameras".into(), items: vec![plugins::ReadyItem { item, poster: None, thumbnail: None, logo: None }] };
         plugins::note_found_live(&core.inner, &[found]);
     };
     let key = |url: &str| core.inner.plugins.live_headers(id, url).get("X-Key").cloned();

@@ -749,3 +749,17 @@ fn a_built_in_plugin_damaged_on_disk_is_installed_again() {
     inner.plugin_install(Path::new(&bundle), true).unwrap();
     assert_eq!(std::fs::read(&module).unwrap(), whole);
 }
+
+#[test]
+fn a_press_nobody_waits_for_any_more_does_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let press = |asked: Instant| {
+        let (reply, answer) = crossbeam_channel::bounded(1);
+        core.inner.plugins.call(PluginJob::Resolve { plugin: "gone".into(), action: "a".into(), reply, asked }).unwrap();
+        answer.recv_timeout(Duration::from_secs(5))
+    };
+    assert!(press(Instant::now()).unwrap().is_err(), "a press in time is answered, if only to say no");
+    let long_ago = Instant::now().checked_sub(Duration::from_secs(16)).unwrap();
+    assert_eq!(press(long_ago).map(|_| ()), Err(crossbeam_channel::RecvTimeoutError::Disconnected));
+}

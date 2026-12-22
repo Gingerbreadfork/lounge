@@ -280,24 +280,34 @@ impl Host {
     }
 
     pub fn resolve(&self, plugin: &LoadedPlugin, action: &str) -> Result<Action> {
+        self.resolve_within(plugin, action, self.limits.call_time)
+    }
+
+    /// As [Host::resolve], for a caller that waits no longer than `within`.
+    pub fn resolve_within(&self, plugin: &LoadedPlugin, action: &str, within: Duration) -> Result<Action> {
         if plugin.module.get_export(exports::RESOLVE).is_none() {
             return Err(PluginError::Failed(match named(&plugin.manifest.name) {
                 Some(name) => t!("{plugin} can't open that.", plugin = name),
                 None => t!("The plugin can't open that."),
             }));
         }
-        self.outcome(self.call_json(plugin, exports::RESOLVE, Some(&action.to_string()), self.limits.call_time, self.limits.call_result_bytes)?)
+        self.outcome(self.call_json(plugin, exports::RESOLVE, Some(&action.to_string()), within.min(self.limits.call_time), self.limits.call_result_bytes)?)
     }
 
     /// The sheet the plugin describes under `id`.
     pub fn sheet(&self, plugin: &LoadedPlugin, id: &str) -> Result<Sheet> {
+        self.sheet_within(plugin, id, self.limits.call_time)
+    }
+
+    /// As [Host::sheet], for a caller that waits no longer than `within`.
+    pub fn sheet_within(&self, plugin: &LoadedPlugin, id: &str, within: Duration) -> Result<Sheet> {
         if plugin.module.get_export(exports::SHEET).is_none() {
             return Err(PluginError::Failed(match named(&plugin.manifest.name) {
                 Some(name) => t!("{plugin} has nothing more to show here.", plugin = name),
                 None => t!("The plugin has nothing more to show here."),
             }));
         }
-        self.outcome(self.call_json(plugin, exports::SHEET, Some(&id.to_string()), self.limits.call_time, self.limits.call_result_bytes)?)
+        self.outcome(self.call_json(plugin, exports::SHEET, Some(&id.to_string()), within.min(self.limits.call_time), self.limits.call_result_bytes)?)
     }
 
     /// Tells the plugin what the person did to some of its items, in the order it was done.

@@ -1,5 +1,5 @@
-//! Plugin search for the TV's search screen: the search plugins are asked on the thread that
-//! answers presses, their answers become rows of tiles, and each tile remembers what it opens.
+//! Plugin search for the TV's search screen: the search plugins are asked side by side, each
+//! answer becomes a row of tiles as it comes, and each tile remembers what it opens.
 
 use crate::plugins::{channel_key, PluginJob, ReadyItem, SearchGroup};
 use crate::worker::{plugin_link, ArtPlan};
@@ -9,10 +9,16 @@ use lounge_graph::{DeepLink, Facts};
 use lounge_plugin_api::{ItemKind as PluginItemKind, FACT_GENRES, FACT_SUMMARY};
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-/// Longest the screen waits for every plugin to answer.
+/// Longest the search screen waits for the slowest plugin, while it shows what the others found.
 const WAIT: Duration = Duration::from_secs(20);
+/// Longest anyone waits who can use only a whole answer. A plugin slower than this is left out.
+const WAIT_FOR_ALL: Duration = Duration::from_secs(6);
+/// How long the first answer waits for others, so plugins of like speed keep their order.
+const GATHER: Duration = Duration::from_millis(250);
+/// How often a wait looks whether a newer search has taken its place.
+const LOOK_EVERY: Duration = Duration::from_millis(200);
 /// How many results stay openable. Past that the ones found longest ago are forgotten.
 const LINKS_KEPT: usize = 600;
 
@@ -57,22 +63,72 @@ impl SearchLinks {
     }
 }
 
-pub(crate) fn run(inner: &Inner, query: &str) -> Vec<Row> {
+/// What every plugin found that answered in good time, in the plugins' own order.
+pub(crate) fn all(inner: &Inner, query: &str) -> Vec<Row> {
+    let mut rows = Vec::new();
+    // With one batch at the end of the wait, a plugin that answered late cannot jump the order.
+    run(inner, query, WAIT_FOR_ALL, WAIT_FOR_ALL, |found| rows.extend(found));
+    rows
+}
+
+/// Passes on each plugin's row as it comes, those that answer together in the plugins' own order.
+pub(crate) fn as_found(inner: &Inner, query: &str, found: impl FnMut(Vec<Row>)) {
+    run(inner, query, WAIT, GATHER, found);
+}
+
+fn run(inner: &Inner, query: &str, wait: Duration, gather: Duration, mut found: impl FnMut(Vec<Row>)) {
     // In Kids mode a search keeps to what is on the home, which is already only what is allowed.
     if query.chars().count() < 2 || inner.state.lock().kids.on {
-        return Vec::new();
+        return;
     }
     let generation = inner.plugins.search_generation.fetch_add(1, Ordering::SeqCst) + 1;
-    let (reply, answers) = crossbeam_channel::bounded(1);
+    let (reply, answers) = crossbeam_channel::unbounded();
     let job = PluginJob::Search { query: query.to_string(), generation, reply };
     if inner.plugins.call(job).is_err() {
-        return Vec::new();
+        return;
     }
-    let groups = answers.recv_timeout(WAIT).unwrap_or_default();
-    if inner.plugins.search_generation.load(Ordering::SeqCst) != generation {
-        return Vec::new();
+    let replaced = || inner.plugins.search_generation.load(Ordering::SeqCst) != generation;
+    let ends = Instant::now() + wait;
+    let mut gather = gather;
+    loop {
+        let (mut groups, more) = next_answers(&answers, ends, gather, &replaced);
+        if replaced() {
+            return;
+        }
+        if !groups.is_empty() {
+            groups.sort_by_key(|g| g.place);
+            let rows = rows_for(inner, groups);
+            if !rows.is_empty() {
+                found(rows);
+            }
+        }
+        if !more {
+            return;
+        }
+        // The rows already shown stay where they are, so later ones have no order to wait for.
+        gather = Duration::ZERO;
     }
-    rows_for(inner, groups)
+}
+
+/// Waits for an answer and takes those that come within `gather` of it, and says whether more may follow.
+fn next_answers(answers: &crossbeam_channel::Receiver<SearchGroup>, ends: Instant, gather: Duration, replaced: &impl Fn() -> bool) -> (Vec<SearchGroup>, bool) {
+    let mut groups = Vec::new();
+    let mut until = ends;
+    loop {
+        let left = until.saturating_duration_since(Instant::now());
+        match answers.recv_timeout(left.min(LOOK_EVERY)) {
+            Ok(group) => {
+                if groups.is_empty() {
+                    until = ends.min(Instant::now() + gather);
+                }
+                groups.push(group);
+            }
+            Err(crossbeam_channel::RecvTimeoutError::Disconnected) => return (groups, false),
+            Err(crossbeam_channel::RecvTimeoutError::Timeout) if replaced() => return (groups, false),
+            Err(crossbeam_channel::RecvTimeoutError::Timeout) if Instant::now() >= until => return (groups, Instant::now() < ends),
+            Err(crossbeam_channel::RecvTimeoutError::Timeout) => {}
+        }
+    }
 }
 
 fn rows_for(inner: &Inner, groups: Vec<SearchGroup>) -> Vec<Row> {
