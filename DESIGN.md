@@ -168,6 +168,7 @@ The Stage lowers to a 200 px band at y 136, full width between the safe margins:
 
 - Header: `headline`, left at x 96, 58 px tall: a 40 px line and 18 px of clear air, so a focused tile lifts into space, not type. The focused row's header is `limelight`; every other header is `limelight` at 62 %, animated over `settle`, so moving between rows reads. A row header may carry one trailing badge: a live dot (`ember`, 10 px, pulsing per 7.3) for Live now; a controller glyph for Games while a game controller is connected, never for the remote. A row a plugin fills may carry a `meta` note in `dust` beside its title: "Offline, showing what we have" while the plugin's last refresh has failed.
 - Tiles start at x 96, gutter 24, and run off the right edge. Row vertical gap 32 px.
+- Live now starts with the channels opened from Lounge in the last two months, the last one first, on at most a third of its 60 tiles. The others follow by number. Where they do not all fit, each app or plugin that brings channels gets an even share of the tiles left, so a long list does not push a short one out. The order changes on the way back from a channel, not under the press.
 - Every focusable container reserves 56 px of glow room on all sides; light is never clipped. A d-pad press off either end of a row nudges the focused tile 6 px that way over `snap` and back over `settle`, without a sound. OK on a tile that opens nothing nudges it the same way.
 - Tile styles and sizes (width × height, radius 12 everywhere except the Stage):
 

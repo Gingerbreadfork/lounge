@@ -122,12 +122,16 @@ CREATE TABLE IF NOT EXISTS usage_hours (
     count INTEGER NOT NULL,
     PRIMARY KEY (package, hour)
 );
+CREATE TABLE IF NOT EXISTS channels_opened (
+    id TEXT PRIMARY KEY,
+    opened_ms INTEGER NOT NULL
+);
 "#;
 
 const SCHEMA_VERSION: i64 = 5;
 
 /// Every table, and whether it holds what the person chose rather than what Lounge can gather again.
-const TABLES: [(&str, bool); 10] = [
+const TABLES: [(&str, bool); 11] = [
     ("meta", true),
     ("layout", true),
     ("plugins", true),
@@ -135,6 +139,7 @@ const TABLES: [(&str, bool); 10] = [
     ("plugin_kv", true),
     ("app_usage", false),
     ("usage_hours", false),
+    ("channels_opened", false),
     ("items", false),
     ("artwork", false),
     ("snapshot", false),
@@ -142,6 +147,9 @@ const TABLES: [(&str, bool); 10] = [
 
 const UPSERT_USAGE: &str = "INSERT INTO app_usage(package, last_used_ms) VALUES (?1, ?2)
      ON CONFLICT(package) DO UPDATE SET last_used_ms = MAX(last_used_ms, excluded.last_used_ms)";
+
+/// How many opened channels are remembered.
+const MAX_CHANNELS_OPENED: i64 = 100;
 
 pub struct Store {
     conn: Connection,
@@ -604,6 +612,23 @@ impl Store {
         Ok(out)
     }
 
+    /// Remembers when a channel was opened, by its item id, and lets go of the oldest past
+    /// [`MAX_CHANNELS_OPENED`].
+    pub fn set_channel_opened(&self, id: &str, opened_ms: i64) -> Result<()> {
+        self.conn.execute("INSERT OR REPLACE INTO channels_opened(id, opened_ms) VALUES (?1, ?2)", params![id, opened_ms])?;
+        self.conn.execute(
+            "DELETE FROM channels_opened WHERE id NOT IN (SELECT id FROM channels_opened ORDER BY opened_ms DESC LIMIT ?1)",
+            params![MAX_CHANNELS_OPENED],
+        )?;
+        Ok(())
+    }
+
+    pub fn load_channels_opened(&self) -> Result<Vec<(String, i64)>> {
+        let mut stmt = self.conn.prepare("SELECT id, opened_ms FROM channels_opened")?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
     /// The remembered result for a source as stored, unparsed: a prepared picture's JSON, or
     /// `null` for a source that could not be prepared.
     pub fn artwork_cached_json(&self, src_path: &str, src_len: u64, src_mtime_ms: i64) -> Result<Option<String>> {
@@ -697,6 +722,8 @@ impl Store {
         tx.execute("DELETE FROM plugin_kv WHERE plugin = ?1", params![id])?;
         tx.execute("DELETE FROM plugin_settings WHERE plugin = ?1", params![id])?;
         tx.execute("DELETE FROM items WHERE source = ?1", params![format!("plugin:{id}")])?;
+        let prefix = format!("plugin:{id}:");
+        tx.execute("DELETE FROM channels_opened WHERE substr(id, 1, length(?1)) = ?1", params![prefix])?;
         tx.commit()?;
         Ok(())
     }

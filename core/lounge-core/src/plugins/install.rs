@@ -399,6 +399,7 @@ impl Inner {
             keep_published_rows(&mut state, id, Vec::new());
             set_held_back(&state.store, id, &[]);
             state.graph.replace_source(&format!("plugin:{id}"), Vec::new());
+            state.graph.forget_opened(&format!("plugin:{id}:"));
             let rows = state.store.plugins().unwrap_or_default();
             state.plugins = entries_from_rows(&rows);
         }

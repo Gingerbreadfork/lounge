@@ -423,9 +423,9 @@ fn load_graph(inner: &Inner) -> Result<(), lounge_store::StoreError> {
     let read = |store: &lounge_store::Store| {
         // These hold what the person chose, and are otherwise read only as they are needed.
         store.check(&["layout", "plugins", "plugin_kv"])?;
-        Ok((store.load_items()?, store.load_usage()?))
+        Ok((store.load_items()?, store.load_usage()?, store.load_channels_opened()?))
     };
-    let (items, usage) = match read(&state.store) {
+    let (items, usage, opened) = match read(&state.store) {
         Err(e) if lounge_store::StoreError::is_corrupt(&e) => {
             tracing::error!("database damaged ({e}); rebuilding it from what still reads");
             if state.store.rebuild_in_place()? {
@@ -441,6 +441,9 @@ fn load_graph(inner: &Inner) -> Result<(), lounge_store::StoreError> {
     }
     for (pkg, ms) in usage {
         state.graph.set_usage(&pkg, ms);
+    }
+    for (id, ms) in opened {
+        state.graph.set_opened(&id, ms);
     }
     // An app renamed since its row was last stored gets its name now.
     state.graph.name_apps();
@@ -855,7 +858,8 @@ fn first_seen(state: &State, source: &str) -> HashMap<String, i64> {
 }
 
 fn last_used(state: &State, source: &str) -> HashMap<String, i64> {
-    state.graph.items().filter(|it| it.source == source).filter_map(|it| Some((it.id.clone(), it.last_used_ms?))).collect()
+    let used = |it: &Item| it.last_used_ms.max(state.graph.opened_ms(&it.id));
+    state.graph.items().filter(|it| it.source == source).filter_map(|it| Some((it.id.clone(), used(it)?))).collect()
 }
 
 fn pick<'a>(results: &'a [Option<Prepared>], idx: Option<usize>) -> Option<&'a Prepared> {

@@ -262,7 +262,7 @@ pub(crate) fn row_infos(state: &State, config: &CoreConfig) -> Vec<RowInfo> {
                         (n, if n == 0 { t!("No games installed") } else { tn!(n, "{n} game", "{n} games") })
                     }
                     "live" => {
-                        let n = graph.live_now().len();
+                        let n = graph.channels().len();
                         (n, if n == 0 { t!("No channels yet") } else { tn!(n, "{n} channel", "{n} channels") })
                     }
                     "tvcontrols" => {
@@ -498,7 +498,7 @@ fn build_row(state: &State, index: &BuildIndex, row_id: &str, now: i64, config: 
         }
         "games" => (t!("Games"), TileKind::Landscape, RowSize::M, Some(Badge::Controller), graph.games()),
         "live" => {
-            let channels = graph.live_now();
+            let channels = graph.live_now(ROW_TILES, now);
             if channels.is_empty() {
                 return None;
             }
@@ -508,7 +508,7 @@ fn build_row(state: &State, index: &BuildIndex, row_id: &str, now: i64, config: 
                 kind: TileKind::Landscape,
                 size: RowSize::M,
                 badge: Some(Badge::Live),
-                tiles: channels.iter().take(ROW_TILES).map(|ch| live_tile(graph, index.airing(ch), ch, now)).collect(),
+                tiles: channels.iter().map(|ch| live_tile(graph, index.airing(ch), ch, now)).collect(),
                 note: None,
             });
         }
@@ -1504,10 +1504,13 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
                 };
                 (link, told)
             };
-            let did = dispatch_for(inner, link, here)?;
+            let did = dispatch_for(inner, link.clone(), here)?;
             // What a phone shows on its own screen was not opened on the TV.
-            if let Some((title, app, package)) = told.filter(|_| did.shows.is_none()) {
-                inner.tell.opened(&title, app.as_deref(), package.as_deref());
+            if did.shows.is_none() {
+                note_channel(inner, target, &link);
+                if let Some((title, app, package)) = told {
+                    inner.tell.opened(&title, app.as_deref(), package.as_deref());
+                }
             }
             Ok(did)
         }
@@ -1542,6 +1545,20 @@ pub(crate) fn perform_for(inner: &Inner, action: &str, here: bool) -> Result<Did
                 .map(done)
         }
         _ => Err(unknown()),
+    }
+}
+
+/// Remembers the channel that opening `target` led to, for Live now and the guide. The home is
+/// not rebuilt for it: that happens on the way back from the channel. Kids mode leaves no trace.
+fn note_channel(inner: &Inner, target: &str, link: &DeepLink) {
+    let mut state = inner.state.lock();
+    if state.kids.on {
+        return;
+    }
+    let Some(id) = state.graph.channel_opened(target, link).map(|ch| ch.id.clone()) else { return };
+    let at = state.graph.note_opened(&id, now_ms());
+    if let Err(e) = state.store.set_channel_opened(&id, at) {
+        tracing::error!("could not store the channel opened: {e}");
     }
 }
 

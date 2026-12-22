@@ -65,8 +65,8 @@ in All apps.
 
 ## Live TV
 
-Channels from the tuner and from plugins show what's on now, and a guide lays the
-schedule out by channel and time.
+Channels from the tuner and from plugins show what's on now, with the ones you opened last in
+front, and a guide lays the schedule out by channel and time.
 
 ## The TV itself
 

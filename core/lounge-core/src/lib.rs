@@ -277,6 +277,9 @@ pub struct Guide {
     pub to_ms: i64,
     pub now_ms: i64,
     pub channels: Vec<GuideChannel>,
+    /// The channel opened last, when it is among `channels`.
+    #[uniffi(default = None)]
+    pub last_channel: Option<String>,
 }
 
 /// One setting a plugin asks for, with its current value (secrets only say whether one is set).
@@ -1298,12 +1301,12 @@ impl Core {
         let state = self.inner.state.lock();
         // Channels play in no app a parent could have allowed, so Kids mode has no guide.
         if state.kids.on {
-            return Guide { from_ms, to_ms, now_ms: now, channels: Vec::new() };
+            return Guide { from_ms, to_ms, now_ms: now, channels: Vec::new(), last_channel: None };
         }
         let schedules = state.graph.schedule_index(from_ms, to_ms);
-        let channels = state
-            .graph
-            .channels()
+        let channels = state.graph.channels();
+        let last_channel = state.graph.opened_lately(&channels, now).first().map(|ch| ch.id.clone());
+        let channels = channels
             .into_iter()
             .map(|ch| GuideChannel {
                 id: ch.id.clone(),
@@ -1336,6 +1339,7 @@ impl Core {
             to_ms,
             now_ms: now,
             channels,
+            last_channel,
         }
     }
 

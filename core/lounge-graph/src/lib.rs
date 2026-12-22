@@ -50,6 +50,17 @@ pub enum DeepLink {
     None,
 }
 
+impl DeepLink {
+    /// Whether both open the same thing. One stream may be titled after its channel in one place
+    /// and after a programme in another.
+    fn same_as(&self, other: &DeepLink) -> bool {
+        match (self, other) {
+            (DeepLink::Play { url, .. }, DeepLink::Play { url: other, .. }) => url == other,
+            _ => self == other,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Artwork {
     pub poster: Option<String>,
@@ -417,6 +428,8 @@ pub const DEFAULT_RECENT_APPS: u32 = 5;
 const MAX_WATCHED: usize = 500;
 /// Most rows the saved order holds places for.
 const MAX_ROW_ORDER: usize = 400;
+/// How long a channel opened once keeps its place at the front of Live now.
+const OPENED_LATELY_MS: i64 = 60 * 86_400_000;
 
 fn default_recent_apps() -> u32 {
     DEFAULT_RECENT_APPS
@@ -501,6 +514,9 @@ impl Layout {
 pub struct Graph {
     /// Each item is boxed: the map keeps room for more entries than it holds, and an item is large.
     items: HashMap<String, Box<Item>>,
+    /// When each channel was last opened from Lounge, by item id. A refresh replaces the items,
+    /// so this is kept beside them.
+    opened: HashMap<String, i64>,
     pub layout: Layout,
 }
 
@@ -509,6 +525,7 @@ impl Graph {
         layout.normalise();
         Graph {
             items: HashMap::new(),
+            opened: HashMap::new(),
             layout,
         }
     }
@@ -553,6 +570,29 @@ impl Graph {
                 None => last_used_ms,
             });
         }
+    }
+
+    /// Takes in a stored time a channel was opened.
+    pub fn set_opened(&mut self, id: &str, opened_ms: i64) {
+        self.opened.insert(id.to_string(), opened_ms);
+    }
+
+    /// Notes that a channel is opened now and returns the time to store. The time is always the
+    /// newest one, so a clock that was set back does not put the channel behind older ones.
+    pub fn note_opened(&mut self, id: &str, now_ms: i64) -> i64 {
+        let at = self.opened.values().max().map_or(now_ms, |newest| now_ms.max(newest + 1));
+        self.set_opened(id, at);
+        at
+    }
+
+    /// When a channel was last opened from Lounge.
+    pub fn opened_ms(&self, id: &str) -> Option<i64> {
+        self.opened.get(id).copied()
+    }
+
+    /// Forgets the opened channels whose ids start with `prefix`.
+    pub fn forget_opened(&mut self, prefix: &str) {
+        self.opened.retain(|id, _| !id.starts_with(prefix));
     }
 
     /// Hides an item from every row. Returns whether that changed anything.
@@ -889,11 +929,29 @@ impl Graph {
         v
     }
 
-    /// Tuner channels, most recently watched first; what each is airing comes from the airing index.
-    pub fn live_now(&self) -> Vec<&Item> {
-        let mut v = self.channels();
-        v.sort_by(|a, b| b.last_used_ms.cmp(&a.last_used_ms));
-        v
+    /// Those of `channels` opened within the last two months, the last one first.
+    pub fn opened_lately<'a>(&self, channels: &[&'a Item], now_ms: i64) -> Vec<&'a Item> {
+        let mut v: Vec<(i64, &Item)> = channels
+            .iter()
+            .filter_map(|it| Some((self.opened_ms(&it.id).max(it.last_used_ms)?, *it)))
+            .filter(|(at, _)| now_ms - at < OPENED_LATELY_MS)
+            .collect();
+        v.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
+        v.into_iter().map(|(_, it)| it).collect()
+    }
+
+    /// The channels of the Live now row, at most `places`: up to a third of them opened lately,
+    /// the last one first, then the others by number. Where the others do not all fit, every
+    /// source gets an even share of what is left. What each is airing comes from the airing index.
+    pub fn live_now(&self, places: usize, now_ms: i64) -> Vec<&Item> {
+        let mut rest = self.channels();
+        let mut row = self.opened_lately(&rest, now_ms);
+        row.truncate(places / 3);
+        let first: HashSet<&str> = row.iter().map(|it| it.id.as_str()).collect();
+        rest.retain(|it| !first.contains(it.id.as_str()));
+        keep_even_shares(&mut rest, places - row.len());
+        row.extend(rest);
+        row
     }
 
     /// What is airing on every channel at `now_ms`, in one pass over the items. Where a guide's
@@ -946,6 +1004,23 @@ impl Graph {
     /// The channel a schedule entry belongs to.
     pub fn channel_for(&self, channel_id: i64) -> Option<&Item> {
         self.items().find(|it| it.kind == ItemKind::Channel && it.channel_id == Some(channel_id))
+    }
+
+    /// The channel that opening the item `id` by `link` leads to: the item itself, the channel it
+    /// belongs to, or any channel with the same link. A link that only launches an app does not
+    /// say which channel.
+    pub fn channel_opened(&self, id: &str, link: &DeepLink) -> Option<&Item> {
+        let item = self.get(id);
+        if let Some(channel) = item.filter(|it| it.kind == ItemKind::Channel) {
+            return Some(channel);
+        }
+        let own = item.and_then(|it| it.channel_id).and_then(|c| self.channel_for(c));
+        own.filter(|ch| ch.deep_link.same_as(link)).or_else(|| {
+            if matches!(link, DeepLink::None | DeepLink::LaunchApp { .. }) {
+                return None;
+            }
+            self.items().find(|it| it.kind == ItemKind::Channel && it.deep_link.same_as(link))
+        })
     }
 
     /// Items a plugin published into one of its rows, by weight then recency, without the hidden ones.
@@ -1105,6 +1180,37 @@ fn airing_within(it: &Item, from_ms: i64, to_ms: i64) -> bool {
         (Some(s), None) => s < to_ms,
         _ => false,
     }
+}
+
+/// Cuts `items` to `places`, giving every source the same number of them and what one source
+/// cannot use to the others. The order stays.
+fn keep_even_shares(items: &mut Vec<&Item>, places: usize) {
+    if items.len() <= places {
+        return;
+    }
+    let mut counts: HashMap<&str, usize> = HashMap::new();
+    for it in items.iter() {
+        *counts.entry(provider_of(it)).or_default() += 1;
+    }
+    let taken = |share: usize| counts.values().map(|&n| n.min(share)).sum::<usize>();
+    let share = (1..=places).take_while(|&share| taken(share) <= places).last().unwrap_or(0);
+    let mut spare = places - taken(share);
+    let mut kept: HashMap<&str, usize> = HashMap::new();
+    items.retain(|it| {
+        let n = kept.entry(provider_of(it)).or_default();
+        let extra = *n == share && spare > 0;
+        if *n >= share && !extra {
+            return false;
+        }
+        *n += 1;
+        spare -= usize::from(extra);
+        true
+    });
+}
+
+/// Who a channel comes from: its plugin, or the app that lists it with the TV.
+fn provider_of(it: &Item) -> &str {
+    if it.source.starts_with("plugin:") { &it.source } else { it.owner.as_deref().unwrap_or(&it.source) }
 }
 
 fn channel_number_key(s: &str) -> Option<f64> {

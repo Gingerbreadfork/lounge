@@ -495,6 +495,68 @@ fn the_clock_alone_does_not_rewrite_the_stored_home() {
     assert_eq!(stored_revision(dir.path()), written);
 }
 
+/// The tuner's channels 1 to `n`, each with its own news on now.
+fn tuner(n: i64) -> Vec<ProgramRecord> {
+    let now = now_ms();
+    (1..=n)
+        .flat_map(|c| {
+            let on = |id: String, kind, start_ms, end_ms| ProgramRecord {
+                intent_uri: Some(format!("content://tv/channel/{c}")),
+                channel_id: Some(c),
+                channel_number: Some(c.to_string()),
+                ..on_channel_five(&id, kind, start_ms, end_ms)
+            };
+            [on(format!("chan:{c}"), ProgramKind::Channel, None, None), on(format!("news:{c}"), ProgramKind::Schedule, Some(now - 600_000), Some(now + 3_600_000))]
+        })
+        .collect()
+}
+
+#[test]
+fn a_channel_opened_leads_live_now_from_then_on_without_a_rebuild() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let live = |core: &Core| -> Vec<String> { core.snapshot().rows.iter().find(|r| r.id == "live").map(|r| r.tiles.iter().map(|t| t.id.clone()).collect()).unwrap_or_default() };
+    let last = |core: &Core| core.guide(now_ms(), 3).last_channel;
+    core.ingest_apps(vec![app("tv.tuner")]);
+    core.ingest_programs(tuner(100));
+    wait_for("Live now", || live(&core).len() == 60 && core.diagnostics().queue_depth == 0);
+    assert_eq!(live(&core)[..2], ["chan:1", "chan:2"]);
+    assert_eq!(last(&core), None);
+
+    // From the guide, and from a programme that search or the phone found.
+    let before = core.diagnostics().revision;
+    core.perform("open:chan:90".into()).unwrap();
+    core.perform("open:news:80".into()).unwrap();
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(core.diagnostics().revision, before, "opening a channel does not build the home again");
+    assert_eq!(last(&core).as_deref(), Some("chan:80"));
+    core.set_screen_state(true);
+    wait_for("the channels opened", || live(&core)[..3] == ["chan:80", "chan:90", "chan:1"]);
+
+    // A refresh replaces every channel, and a restart reads them anew.
+    core.ingest_programs(tuner(101));
+    wait_for("the refresh", || core.guide(now_ms(), 3).channels.len() == 101);
+    assert_eq!(live(&core)[..3], ["chan:80", "chan:90", "chan:1"]);
+    drop(core);
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    assert_eq!(last(&core).as_deref(), Some("chan:80"));
+    wait_for("the first home", || live(&core).starts_with(&["chan:80".to_string(), "chan:90".to_string()]));
+
+    // Hidden, it leads nothing.
+    core.command(LayoutCommand::HideItem { id: "chan:80".into() });
+    wait_for("the hidden channel to go", || live(&core)[0] == "chan:90");
+    assert_eq!(last(&core).as_deref(), Some("chan:90"));
+
+    // Kids mode opens what a parent allowed and keeps no note of it.
+    core.set_kids_apps(vec!["tv.tuner".into()]);
+    core.set_kids_code("UULR".into()).unwrap();
+    core.start_kids().unwrap();
+    assert_eq!(last(&core), None);
+    core.perform("open:chan:50".into()).unwrap();
+    core.end_kids();
+    assert_eq!(last(&core).as_deref(), Some("chan:90"));
+}
+
 #[test]
 fn a_preview_channel_switched_on_gets_its_pictures_and_the_rest_stays() {
     let dir = tempfile::tempdir().unwrap();

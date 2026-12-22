@@ -196,6 +196,7 @@ fn a_dvr_plugin_fills_the_guide_and_answers_search() {
     assert_eq!(tiles, vec!["News", "A film"]);
     core.perform(rows[0].tiles[1].action.clone()).unwrap();
     assert_eq!(platform.calls.lock().last().map(String::as_str), Some("play http://dvr/m1 A film from 600000"));
+    assert_eq!(core.guide(now(), 6).last_channel.as_deref(), Some(format!("plugin:{ID}:ch1").as_str()));
     core.perform(rows[0].tiles[0].action.clone()).unwrap();
     assert_eq!(platform.calls.lock().last().map(String::as_str), Some("play http://tuner/1 One"));
     assert!(core.search_plugins("x".into()).is_empty());

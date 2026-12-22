@@ -421,6 +421,98 @@ fn channels_sort_by_number_and_schedule_finds_now() {
     assert_eq!(g.schedule_index(0, 1000).get(&2).map(Vec::len), Some(1));
 }
 
+fn numbered(source: &str, owner: Option<&str>, n: usize) -> Item {
+    let id = if source == "tvprovider" { format!("chan:{n}") } else { format!("{source}:ch:{n}") };
+    let mut ch = Item::content(&id, ItemKind::Channel, source, &format!("{n} on {source}"), DeepLink::Tune(id.clone()));
+    ch.subtitle = Some(n.to_string());
+    ch.channel_id = Some(n as i64);
+    ch.owner = owner.map(str::to_string);
+    ch
+}
+
+#[test]
+fn a_channel_opened_from_lounge_leads_live_now_across_refreshes() {
+    let day = 86_400_000;
+    let mut g = Graph::default();
+    let tuner = || (1..=200).map(|n| numbered("tvprovider", Some("tv.tuner"), n)).collect::<Vec<_>>();
+    let streams = || (1001..=1080).map(|n| numbered("plugin:tw", None, n)).collect::<Vec<_>>();
+    g.replace_source("tvprovider", tuner());
+    g.replace_source("plugin:tw", streams());
+    let ids = |g: &Graph, now: i64| g.live_now(60, now).iter().map(|it| it.id.clone()).collect::<Vec<_>>();
+    g.note_opened("chan:150", 10 * day);
+    g.note_opened("plugin:tw:ch:1070", 11 * day);
+    // The clock was set back in between, and the newest still leads.
+    g.note_opened("chan:9", day);
+    g.replace_source("tvprovider", tuner());
+    g.replace_source("plugin:tw", streams());
+    let row = ids(&g, 12 * day);
+    assert_eq!(row[..5], ["chan:9", "plugin:tw:ch:1070", "chan:150", "chan:1", "chan:2"]);
+    assert_eq!(row.len(), 60);
+    assert_eq!(row.iter().collect::<HashSet<_>>().len(), 60);
+    // Months later they stand by their numbers again.
+    assert_eq!(ids(&g, 100 * day)[..2], ["chan:1", "chan:2"]);
+    // What is hidden stays hidden.
+    g.hide("chan:9");
+    assert!(!ids(&g, 12 * day).contains(&"chan:9".to_string()));
+    // Many channels opened leave most of the row to the others.
+    for n in 100..160 {
+        g.note_opened(&format!("chan:{n}"), 12 * day + n);
+    }
+    let row = ids(&g, 13 * day);
+    assert_eq!((row[0].as_str(), row[19].as_str(), row[20].as_str()), ("chan:159", "chan:140", "chan:1"));
+    // A plugin that is gone takes what was opened with it.
+    g.forget_opened("plugin:tw:");
+    assert_eq!(g.opened_ms("plugin:tw:ch:1070"), None);
+}
+
+#[test]
+fn every_source_gets_its_share_of_live_now() {
+    let mut g = Graph::default();
+    let many = |source: &str, owner: Option<&str>, from: usize, n: usize| (from..from + n).map(|n| numbered(source, owner, n)).collect::<Vec<_>>();
+    let of = |g: &Graph, id: &str| g.live_now(60, 0).iter().filter(|it| it.id.starts_with(id)).count();
+    // Two apps listing channels with the TV count as two sources.
+    let tuners: Vec<Item> = many("tvprovider", Some("tv.tuner"), 1, 300).into_iter().chain(many("tvprovider", Some("tv.free"), 1000, 200)).collect();
+    g.replace_source("tvprovider", tuners);
+    g.replace_source("plugin:tw", many("plugin:tw", None, 5000, 8));
+    assert_eq!(g.live_now(60, 0).len(), 60);
+    assert_eq!(of(&g, "plugin:tw"), 8);
+    assert_eq!((of(&g, "chan:1000"), g.live_now(60, 0).iter().filter(|it| it.owner.as_deref() == Some("tv.free")).count()), (1, 26));
+    // The order is still by number.
+    let numbers: Vec<i64> = g.live_now(60, 0).iter().filter_map(|it| it.channel_id).collect();
+    assert!(numbers.is_sorted());
+    // More sources than places: the first ones get one each.
+    assert_eq!(g.live_now(2, 0).len(), 2);
+    // Where everything fits, everything shows.
+    assert_eq!(g.live_now(508, 0).len(), 508);
+}
+
+#[test]
+fn whatever_plays_a_channel_counts_as_opening_it() {
+    let play = |url: &str, title: &str| DeepLink::Play { url: url.into(), title: title.into(), start_ms: None, headers: Default::default(), audio: false };
+    let mut g = Graph::default();
+    let mut one = Item::content("plugin:p:ch:1", ItemKind::Channel, "plugin:p", "One", play("http://tuner/1", "One"));
+    one.channel_id = Some(1);
+    let app = DeepLink::LaunchApp { package: "tv.app".into(), activity: String::new() };
+    let mut two = Item::content("plugin:p:ch:2", ItemKind::Channel, "plugin:p", "Two", app.clone());
+    two.channel_id = Some(2);
+    let on = |id: &str, channel: i64, link: DeepLink| {
+        let mut it = Item::content(id, ItemKind::Program, "plugin:p", id, link);
+        it.channel_id = Some(channel);
+        it
+    };
+    g.replace_source("plugin:p", vec![one, two, on("news", 1, DeepLink::None), on("film", 2, app.clone()), on("recording", 1, play("http://tuner/rec", "News"))]);
+    let opened = |id: &str, link: &DeepLink| g.channel_opened(id, link).map(|ch| ch.title.clone());
+    assert_eq!(opened("plugin:p:ch:1", &DeepLink::None).as_deref(), Some("One"));
+    assert_eq!(opened("news", &play("http://tuner/1", "One")).as_deref(), Some("One"));
+    assert_eq!(opened("film", &app).as_deref(), Some("Two"));
+    // A search result is no item of the home, and is titled after the programme.
+    assert_eq!(opened("search:p:x", &play("http://tuner/1", "News at ten")).as_deref(), Some("One"));
+    // A recording of a channel is not the channel, and an app opened by itself says nothing of one.
+    assert_eq!(opened("recording", &play("http://tuner/rec", "News")), None);
+    assert_eq!(opened("app:tv.app", &app), None);
+    assert_eq!(opened("search:p:y", &DeepLink::None), None);
+}
+
 #[test]
 fn a_stream_with_no_end_is_on_from_its_start() {
     let mut g = Graph::default();
@@ -432,7 +524,7 @@ fn a_stream_with_no_end_is_on_from_its_start() {
     g.replace_source("plugin:tw", vec![ch, live]);
     assert!(!g.airing_index(50).contains_key(&7));
     assert_eq!(g.airing_index(5_000_000).get(&7).map(|i| i.title.as_str()), Some("Speedruns"));
-    assert_eq!(g.live_now().len(), 1);
+    assert_eq!(g.live_now(60, 5_000_000).len(), 1);
     assert_eq!(g.schedule_index(1_000, 2_000).get(&7).map(Vec::len), Some(1));
     assert_eq!(g.next_airing_change(50), Some(100));
     assert_eq!(g.next_airing_change(200), None);
