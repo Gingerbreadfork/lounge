@@ -134,15 +134,18 @@ impl Services for CoreServices {
         self.fetch_worded(plugin, request).map_err(|refusal| refusal.english)
     }
     fn fetch_worded(&self, plugin: &str, request: &HttpRequest) -> Result<HttpResponse, Refusal> {
-        let manifest = self
-            .inner
-            .get()
-            .and_then(|w| w.upgrade())
+        let inner = self.inner.get().and_then(|w| w.upgrade());
+        let manifest = inner
+            .as_ref()
             .and_then(|inner| inner.state.lock().plugins.iter().find(|p| p.id == plugin).map(|p| p.manifest.clone()))
             .ok_or_else(|| Refusal::plain("plugin is not installed".to_string()))?;
         let setting = |key: &str| self.setting(plugin, key);
         let fetcher = self.fetchers.for_plugin(plugin, &manifest, &setting);
-        fetcher.fetch_worded(request, &|host| host_permitted(&manifest, host, &setting))
+        let answer = fetcher.fetch_worded(request, &|host| host_permitted(&manifest, host, &setting));
+        if let Some(inner) = inner {
+            inner.plugins.note_answer(plugin, answer.as_ref().ok().map(|r| r.status));
+        }
+        answer
     }
 }
 

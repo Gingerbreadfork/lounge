@@ -60,25 +60,59 @@ fn what_an_update_asks_to_reach_waits_until_a_later_one_stops_asking() {
 #[test]
 fn a_failed_refresh_is_tried_again_sooner() {
     let minute = 60_000;
-    assert!(refresh_due(None, false, 15 * minute, 0));
-    assert!(!refresh_due(Some(0), false, 15 * minute, 14 * minute));
-    assert!(refresh_due(Some(0), false, 15 * minute, 15 * minute));
-    assert!(refresh_due(Some(0), true, 15 * minute, 5 * minute));
-    assert!(!refresh_due(Some(0), true, 15 * minute, 4 * minute));
-    assert!(!refresh_due(Some(0), true, 60 * minute, 4 * minute));
-    assert!(refresh_due(Some(0), true, 5 * minute, 5 * minute));
+    let failed = Some(Failing::default());
+    assert!(refresh_due(None, None, 15 * minute, 0));
+    assert!(!refresh_due(Some(0), None, 15 * minute, 14 * minute));
+    assert!(refresh_due(Some(0), None, 15 * minute, 15 * minute));
+    assert!(refresh_due(Some(0), failed, 15 * minute, 5 * minute));
+    assert!(!refresh_due(Some(0), failed, 15 * minute, 4 * minute));
+    assert!(!refresh_due(Some(0), failed, 60 * minute, 4 * minute));
+    assert!(refresh_due(Some(0), failed, 5 * minute, 5 * minute));
+}
+
+#[test]
+fn a_refresh_that_keeps_failing_waits_longer_each_time() {
+    let minute = 60_000;
+    let waits = |refused: bool, every: i64| -> Vec<i64> { (0..9).map(|again| due_in_ms(Some(0), Some(Failing { again, refused }), every * minute, 0) / minute).collect() };
+    // A server that does not answer is never left longer than the plugin's own interval.
+    assert_eq!(waits(false, 60), [5, 10, 20, 40, 60, 60, 60, 60, 60]);
+    assert_eq!(waits(false, 1), [1; 9]);
+    // One that refuses the sign-in is asked less and less.
+    assert_eq!(waits(true, 15), [5, 10, 20, 40, 80, 160, 320, 360, 360]);
+    assert_eq!(waits(true, 24 * 60)[8], 1280);
+    assert_eq!(due_in_ms(Some(0), Some(Failing { again: u32::MAX, refused: true }), 15 * minute, 0), 360 * minute);
+}
+
+#[test]
+fn only_a_failure_that_ends_on_a_refused_sign_in_counts_as_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let plugins = &core.inner.plugins;
+    let failing = || plugins.failing.lock().get("p").map(|f| (f.again, f.refused));
+    plugins.note_answer("p", Some(401));
+    plugins.note_failure("p");
+    assert_eq!(failing(), Some((0, true)));
+    // The sign-in went through before the server went away.
+    plugins.note_answer("p", Some(403));
+    plugins.note_answer("p", None);
+    plugins.note_failure("p");
+    assert_eq!(failing(), Some((1, false)));
+    // Refresh now, or a changed setting, starts over.
+    plugins.refresh_now("p");
+    assert_eq!(failing(), None);
 }
 
 #[test]
 fn a_plugin_that_refreshes_by_the_second_waits_a_minute_after_a_failure() {
     let second = 1_000;
-    assert!(!refresh_due(Some(0), false, 30 * second, 29 * second));
-    assert!(refresh_due(Some(0), false, 30 * second, 30 * second));
-    assert!(!refresh_due(Some(0), true, 30 * second, 59 * second));
-    assert!(refresh_due(Some(0), true, 30 * second, 60 * second));
+    let failed = Some(Failing::default());
+    assert!(!refresh_due(Some(0), None, 30 * second, 29 * second));
+    assert!(refresh_due(Some(0), None, 30 * second, 30 * second));
+    assert!(!refresh_due(Some(0), failed, 30 * second, 59 * second));
+    assert!(refresh_due(Some(0), failed, 30 * second, 60 * second));
     // The schedule sleeps exactly until then.
-    assert_eq!(due_in_ms(Some(10 * second), false, 30 * second, 25 * second), 15 * second);
-    assert_eq!(due_in_ms(None, false, 30 * second, 0), 0);
+    assert_eq!(due_in_ms(Some(10 * second), None, 30 * second, 25 * second), 15 * second);
+    assert_eq!(due_in_ms(None, None, 30 * second, 0), 0);
 }
 
 #[test]

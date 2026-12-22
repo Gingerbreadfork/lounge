@@ -236,12 +236,18 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
         window_hours: WINDOW_HOURS,
     };
     let started = Instant::now();
+    inner.plugins.note_answer(id, None);
     // A panic while running the plugin or fetching its pictures is that refresh's error, so the
     // plugin waits its interval rather than failing again every minute.
     let outcome = crate::guarded("a plugin refresh", || inner.plugins.refresh(&entry, &ctx))
         .unwrap_or_else(|| Err(Stopped::Failed(t!("the refresh stopped on an error inside Lounge"))));
     if !matches!(outcome, Err(Stopped::Asks(_))) {
         inner.plugins.asks.lock().remove(id);
+    }
+    // One that waits on the person is not failing: its code is watched at the usual pace.
+    match outcome {
+        Err(Stopped::Failed(_)) => inner.plugins.note_failure(id),
+        _ => inner.plugins.forget_failures(id),
     }
     match outcome {
         Ok((items, rows, notes)) => {
@@ -332,6 +338,7 @@ impl PluginManager {
             pending.since_ms = now_ms();
         }
         self.ask_pages.lock().remove(id);
+        self.forget_failures(id);
         self.queue_refresh(id, true);
         self.wake_schedule();
     }

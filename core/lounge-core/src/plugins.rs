@@ -149,6 +149,10 @@ pub(crate) struct PluginManager {
     refreshes: Mutex<Refreshes>,
     /// When refreshes ran that the store could not record, so those plugins are not due at once.
     unrecorded_refresh: Mutex<HashMap<String, i64>>,
+    /// How the refreshes of each plugin have failed since one last worked or the person asked for one.
+    failing: Mutex<HashMap<String, Failing>>,
+    /// The plugins whose latest request a server refused the sign-in of.
+    refused: Mutex<HashSet<String>>,
     /// What each plugin has yet to be told of.
     untold: Mutex<HashMap<String, Untold>>,
     /// The plugins being told now, so each hears one batch at a time and in order.
@@ -217,6 +221,8 @@ impl PluginManager {
             installing: Mutex::new(()),
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),
+            failing: Mutex::new(HashMap::new()),
+            refused: Mutex::new(HashSet::new()),
             untold: Mutex::new(HashMap::new()),
             telling: Mutex::new(HashSet::new()),
             icons: Mutex::new(HashMap::new()),

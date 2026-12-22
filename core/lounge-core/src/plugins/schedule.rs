@@ -35,7 +35,7 @@ pub(super) fn schedule_pace(inner: &Inner) -> Duration {
         .map(|p| {
             let row = rows.iter().find(|r| r.id == p.id);
             let last = row.and_then(|r| r.last_refresh_ms).max(unrecorded.get(&p.id).copied());
-            due_in_ms(last, row.is_some_and(|r| r.last_error.is_some()), refresh_every_ms(&state.store, p), now)
+            due_in_ms(last, failure(inner, row), refresh_every_ms(&state.store, p), now)
         })
         .min()
         .unwrap_or(i64::MAX);
@@ -45,20 +45,44 @@ pub(super) fn schedule_pace(inner: &Inner) -> Duration {
 /// How soon a failed refresh is tried again, when the plugin's own interval is longer. A sign-in
 /// that waits on the user fails until it is done, and its code must not expire in between.
 const RETRY_AFTER_FAILURE_MS: i64 = 5 * 60_000;
+/// The longest a refresh waits after its sign-in was refused again and again. Many servers lock
+/// an account, or shut the TV out, when they are asked too often.
+const RETRY_REFUSED_MS: i64 = 6 * 60 * 60_000;
+
+/// How a plugin's refreshes have failed, one after another.
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Failing {
+    /// How many failed after the first.
+    pub again: u32,
+    /// Whether the last one ended on a sign-in the server refused.
+    pub refused: bool,
+}
+
+impl Failing {
+    /// How long to wait before the next try: twice as long each time, up to the plugin's own
+    /// interval, or to a few hours when it is the sign-in that is refused.
+    fn wait_ms(self, every_ms: i64) -> i64 {
+        let first = every_ms.clamp(RETRY_NO_SOONER_MS, RETRY_AFTER_FAILURE_MS);
+        let most = if self.refused { every_ms.max(RETRY_REFUSED_MS) } else { every_ms.max(first) };
+        (first << self.again.min(16)).min(most)
+    }
+}
+
+/// How the last refresh in `row` failed, or nothing when it did not. After a restart it counts as the first.
+fn failure(inner: &Inner, row: Option<&lounge_store::PluginRow>) -> Option<Failing> {
+    let row = row.filter(|r| r.last_error.is_some())?;
+    Some(inner.plugins.failing.lock().get(&row.id).copied().unwrap_or_default())
+}
 
 /// Whether a plugin last refreshed at `last_ms` is due again at `now`, refreshing every `every_ms`.
-pub(super) fn refresh_due(last_ms: Option<i64>, failed: bool, every_ms: i64, now: i64) -> bool {
+pub(super) fn refresh_due(last_ms: Option<i64>, failed: Option<Failing>, every_ms: i64, now: i64) -> bool {
     due_in_ms(last_ms, failed, every_ms, now) <= 0
 }
 
 /// How long until such a plugin is due, in milliseconds; nothing or less once it is.
-pub(super) fn due_in_ms(last_ms: Option<i64>, failed: bool, every_ms: i64, now: i64) -> i64 {
+pub(super) fn due_in_ms(last_ms: Option<i64>, failed: Option<Failing>, every_ms: i64, now: i64) -> i64 {
     let Some(last) = last_ms else { return 0 };
-    let mut every = every_ms;
-    if failed {
-        every = every.clamp(RETRY_NO_SOONER_MS, RETRY_AFTER_FAILURE_MS);
-    }
-    last + every - now
+    last + failed.map_or(every_ms, |f| f.wait_ms(every_ms)) - now
 }
 
 /// How long a plugin leaves between refreshes with its settings as they stand, in milliseconds.
@@ -88,7 +112,7 @@ fn due(inner: &Inner) -> Vec<String> {
         .filter(|p| {
             let row = rows.iter().find(|r| r.id == p.id);
             let last = row.and_then(|r| r.last_refresh_ms).max(unrecorded.get(&p.id).copied());
-            refresh_due(last, row.is_some_and(|r| r.last_error.is_some()), refresh_every_ms(&state.store, p), now)
+            refresh_due(last, failure(inner, row), refresh_every_ms(&state.store, p), now)
         })
         .map(|p| p.id.clone())
         .collect()
@@ -126,5 +150,28 @@ impl PluginManager {
     /// changed how often it refreshes.
     pub fn wake_schedule(&self) {
         let _ = self.wake_tx.try_send(());
+    }
+
+    /// Notes what a server answered a plugin with: whether it was to refuse its sign-in.
+    pub(super) fn note_answer(&self, id: &str, status: Option<u16>) {
+        let mut refused = self.refused.lock();
+        if matches!(status, Some(401 | 403)) {
+            refused.insert(id.to_string());
+        } else {
+            refused.remove(id);
+        }
+    }
+
+    /// Counts a refresh that failed, so the next try waits longer than the last.
+    pub(super) fn note_failure(&self, id: &str) {
+        let refused = self.refused.lock().contains(id);
+        let mut failing = self.failing.lock();
+        let again = failing.get(id).map_or(0, |f| f.again.saturating_add(1));
+        failing.insert(id.to_string(), Failing { again, refused });
+    }
+
+    /// Forgets how a plugin's refreshes failed: one worked, or the person has done something about it.
+    pub(super) fn forget_failures(&self, id: &str) {
+        self.failing.lock().remove(id);
     }
 }

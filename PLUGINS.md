@@ -191,7 +191,10 @@ too, so a loop of `kv_set` runs out like a loop of arithmetic. There is no state
 apart from the key-value store. `refresh` runs when the plugin is turned on, every
 `refresh_minutes` while the screen is on, when a setting changes, and when someone asks for it
 on the phone. A refresh that fails is tried again after 5 minutes when `refresh_minutes` is
-longer.
+longer, and each time it fails again the wait doubles, up to `refresh_minutes`. When the last
+answer your plugin got was a 401 or a 403 the wait goes on growing to 6 hours, so a changed
+password does not get the account locked. Refresh now, a changed setting or a restart of Lounge
+tries at once and starts the count over.
 
 An error the plugin returns is shown on the TV and the phone exactly as the plugin wrote it: on
 the plugin's page for a refresh, and as a message on the TV when a `resolve` fails. Write it as a
