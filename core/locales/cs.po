@@ -259,13 +259,44 @@ msgstr "Plugin {plugin} má, co potřebuje. Podívejte se na televizi."
 msgid "Not signed in"
 msgstr "Nepřihlášeno"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "Aplikace Lounge v televizi se restartuje. Za chvíli to zkuste znovu."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Televize to nemohla uložit. Zkontrolujte, že má volné místo, a zkuste to znovu."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Tato záloha pochází z novější verze aplikace Lounge. Aktualizujte Lounge na televizi a pak ji obnovte."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Rozvržení je obnovené, ale televize nemohla uložit nastavení vzhledu a zvuku. Zkontrolujte, že má volné místo, a obnovte zálohu znovu."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Televize už tuto zálohu nemá. Vyberte jinou."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Některá nastavení se ztratila"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Stisknutím obnovíte poslední zálohu"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Stisknutím zkontrolujete pluginy"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Obnoveno. Pluginy vás mohou požádat o nové přihlášení."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Aplikace Lounge v televizi se restartuje. Za chvíli to zkuste znovu."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "Na toto přihlášení na televizi nic nečeká. Začněte znovu na str�
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Televize nemohla přihlášení uložit. Uvolněte na televizi místo a začněte znovu."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Tato záloha pochází z novější verze aplikace Lounge. Aktualizujte Lounge na televizi a pak ji obnovte."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Rozvržení je obnovené, ale televize nemohla uložit nastavení vzhledu a zvuku. Zkontrolujte, že má volné místo, a obnovte zálohu znovu."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "Televize už tuto zálohu nemá. Vyberte jinou."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "Některá nastavení se ztratila"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Stisknutím obnovíte poslední zálohu"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Stisknutím zkontrolujete pluginy"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Obnoveno. Pluginy vás mohou požádat o nové přihlášení."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -593,15 +593,6 @@ msgstr "Zapnout oznámení"
 msgid "See what your apps tell you"
 msgstr "Uvidíte, co vám aplikace hlásí"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Lounge {version} je tu"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Stisknutím nainstalujete aktualizaci"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -675,6 +666,33 @@ msgstr "Stisky tlačítek přestaly fungovat"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Stisknutím zjistíte, jak je znovu zapnout"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Vyšel Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Zobrazit novinky a stáhnout"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} je tu"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Stisknutím nainstalujete aktualizaci"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Aktualizováno na {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Zobrazit novinky"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -873,6 +891,14 @@ msgstr[0] "Otevřeno před {n} dnem"
 msgstr[1] "Otevřeno před {n} dny"
 msgstr[2] "Otevřeno před {n} dny"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Čas dětského režimu teď vypršel."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Tento čas dětský režim použít nemůže."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Kód tvoří čtyři stisknutí šipek."
@@ -884,11 +910,6 @@ msgstr "Nejdřív nastavte kód, aby šlo dětský režim zase opustit."
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Nejdřív vyberte pro dětský režim alespoň jednu aplikaci."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "servery s vlastním certifikátem"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -912,6 +933,10 @@ msgstr "Nainstalovaný plugin {plugin} {installed} je novější než tato verze
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Modul tohoto pluginu neodpovídá jeho manifestu. Požádejte vydavatele o opravenou verzi."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Plugin dodávaný s aplikací Lounge jde vypnout, ale ne odebrat"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Jeho plugin je vypnutý nebo už není nainstalovaný. Zapněte plugin a zkuste to znovu."
@@ -928,9 +953,10 @@ msgstr "Není nastavený žádný model AI. V Nastavení zapněte Zeptat se AI a
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "obnova skončila chybou uvnitř aplikace Lounge"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Plugin dodávaný s aplikací Lounge jde vypnout, ale ne odebrat"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "servery s vlastním certifikátem"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1169,15 +1195,15 @@ msgstr "Na adrese {address} nic neodpovídá. Zkontrolujte, že je zařízení z
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "Server na adrese {address} odpovídal příliš dlouho. Zkontrolujte, že je zapnutý, a zkuste to znovu."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "Server na adrese {address} nebyl nalezen. Zkontrolujte adresu a připojení televize k internetu."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Lounge nemůže důvěřovat certifikátu adresy {address}: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Server na adrese {address} nebyl nalezen. Zkontrolujte adresu a připojení televize k internetu."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1269,11 +1295,3 @@ msgstr "{first} a {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Čas dětského režimu teď vypršel."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Tento čas dětský režim použít nemůže."

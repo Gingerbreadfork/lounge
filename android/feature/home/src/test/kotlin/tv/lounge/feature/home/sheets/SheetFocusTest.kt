@@ -89,6 +89,18 @@ class SheetFocusTest {
     }
 
     @Test
+    fun okStepsThroughWhatLoungeDoesAboutNewVersions() {
+        val context = rule.activity.applicationContext
+        val updates = UpdateManager(context, PowerSetup(context), "1.0.0")
+        show { UpdatesSheet(updates, {}, it) }
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+        for (value in listOf("Install by itself", "Tell me first", "Off", "Install by itself")) {
+            assertTrue(focused(), focused().startsWith("New versions") && focused().contains(value))
+            rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+        }
+    }
+
+    @Test
     fun theRowThatGetsAnUpdateKeepsFocusToTheInstall() {
         val context = rule.activity.applicationContext
         val updates = UpdateManager(context, PowerSetup(context), "1.0.0")

@@ -317,7 +317,7 @@ fn what_lounge_lost_is_said_at_the_top_until_dismissed_and_again_in_a_new_round(
     let mut s = state(g, Vec::new());
     let first = |s: &State| build(s, &config(), 0).rows.into_iter().next().unwrap();
     assert_eq!(first(&s).id, "apps");
-    s.update = Some("9.9.9".into());
+    s.update = Some(UpdateNotice::Ready { version: "9.9.9".into() });
     s.lost = Some(("home".into(), 1));
     let row = first(&s);
     assert_eq!(row.id, "notice:lost:home:1");
@@ -332,6 +332,25 @@ fn what_lounge_lost_is_said_at_the_top_until_dismissed_and_again_in_a_new_round(
     assert_eq!(first(&s).id, "notice:lost:home:2");
     s.lost = None;
     assert_eq!(first(&s).id, "notice:update:9.9.9");
+}
+
+#[test]
+fn a_new_version_is_said_at_each_step_until_that_step_is_dismissed() {
+    let mut g = Graph::default();
+    g.replace_source("apps", vec![Item::app("tv.a", "Main", "Alpha")]);
+    let mut s = state(g, Vec::new());
+    let version = || "9.9.9".to_string();
+    for (notice, id, title, action) in [
+        (UpdateNotice::Available { version: version() }, "notice:available:9.9.9", "Lounge 9.9.9 is out", "control:updates"),
+        (UpdateNotice::Ready { version: version() }, "notice:update:9.9.9", "Lounge 9.9.9 is ready", "control:update"),
+        (UpdateNotice::Installed { version: version() }, "notice:updated:9.9.9", "Updated to 9.9.9", "control:whatsnew"),
+    ] {
+        s.update = Some(notice);
+        let row = build(&s, &config(), 0).rows.remove(0);
+        assert_eq!((row.id.as_str(), row.tiles[0].title.as_str(), row.tiles[0].action.as_str()), (id, title, action));
+        s.graph.layout.dismissed_notices.insert(id.to_string());
+        assert_eq!(build(&s, &config(), 0).rows[0].id, "apps");
+    }
 }
 
 #[test]
@@ -350,6 +369,18 @@ fn a_phone_or_a_backup_never_hides_a_loss_this_tv_has_not_shown() {
 }
 
 #[test]
+fn a_backup_or_another_tv_never_hides_a_new_version_unseen() {
+    let mut s = state(Graph::default(), Vec::new());
+    s.graph.layout.dismissed_notices.insert("notice:updated:1.0.0".into());
+    let incoming = vec!["notice:available:9.9.9".to_string(), "notice:updated:9.9.9".to_string()];
+    let kept = |s: &State| merged_dismissals(s, incoming.clone());
+    assert_eq!(kept(&s), HashSet::from(["notice:updated:1.0.0".to_string()]));
+    // The one on show may be dismissed from the phone.
+    s.update = Some(UpdateNotice::Available { version: "9.9.9".into() });
+    assert_eq!(kept(&s), HashSet::from(["notice:updated:1.0.0".to_string(), "notice:available:9.9.9".to_string()]));
+}
+
+#[test]
 fn the_offer_of_lite_mode_sits_under_the_other_notices_until_dismissed() {
     let mut g = Graph::default();
     g.replace_source("apps", vec![Item::app("tv.a", "Main", "Alpha")]);
@@ -360,7 +391,7 @@ fn the_offer_of_lite_mode_sits_under_the_other_notices_until_dismissed() {
     let row = build(&s, &config(), 0).rows.into_iter().next().unwrap();
     assert_eq!(row.id, NOTICE_LITE);
     assert_eq!((row.tiles[0].title.as_str(), row.tiles[0].action.as_str()), ("Lounge feels slow?", "control:lite"));
-    s.update = Some("9.9.9".into());
+    s.update = Some(UpdateNotice::Ready { version: "9.9.9".into() });
     s.lost = Some(("home".into(), 1));
     assert_eq!(ids(&s)[..3], ["notice:lost:home:1", "notice:update:9.9.9", NOTICE_LITE]);
     s.graph.layout.dismissed_notices.insert(NOTICE_LITE.to_string());

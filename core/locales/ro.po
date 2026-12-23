@@ -259,13 +259,44 @@ msgstr "{plugin} are tot ce îi trebuie. Uitați-vă la televizor."
 msgid "Not signed in"
 msgstr "Neconectat"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "Lounge de pe televizor repornește. Încercați din nou peste câteva momente."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Televizorul nu a putut salva asta. Verificați dacă are spațiu liber, apoi încercați din nou."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Copia de rezervă provine dintr-o versiune Lounge mai nouă. Actualizați Lounge pe televizor, apoi restabiliți-o."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Aranjarea a fost restabilită, dar televizorul nu a putut salva setările de aspect și sunet. Verificați dacă are spațiu liber, apoi restabiliți din nou."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Televizorul nu mai are acea copie de rezervă. Alegeți alta."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "S-au pierdut setări"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Apăsați ca să restabiliți ultima copie"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Apăsați ca să verificați pluginurile"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Restabilit. Pluginurile vă pot cere să vă conectați din nou."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Lounge de pe televizor repornește. Încercați din nou peste câteva momente."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "Nimic de pe televizor nu așteaptă această conectare. Porniți-o din n
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Televizorul nu a putut păstra conectarea. Eliberați spațiu pe televizor, apoi porniți-o din nou."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Copia de rezervă provine dintr-o versiune Lounge mai nouă. Actualizați Lounge pe televizor, apoi restabiliți-o."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Aranjarea a fost restabilită, dar televizorul nu a putut salva setările de aspect și sunet. Verificați dacă are spațiu liber, apoi restabiliți din nou."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "Televizorul nu mai are acea copie de rezervă. Alegeți alta."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "S-au pierdut setări"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Apăsați ca să restabiliți ultima copie"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Apăsați ca să verificați pluginurile"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Restabilit. Pluginurile vă pot cere să vă conectați din nou."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -593,15 +593,6 @@ msgstr "Activați notificările"
 msgid "See what your apps tell you"
 msgstr "Vedeți ce vă spun aplicațiile"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Lounge {version} e gata"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Apăsați pentru a instala actualizarea"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -675,6 +666,33 @@ msgstr "„Apăsări de butoane” s-a oprit"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Apăsați ca să vedeți cum o reactivați"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "A apărut Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Vedeți noutățile și descărcați"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} e gata"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Apăsați pentru a instala actualizarea"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Actualizat la {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Vedeți noutățile"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -873,6 +891,14 @@ msgstr[0] "Deschis acum {n} zi"
 msgstr[1] "Deschis acum {n} zile"
 msgstr[2] "Deschis acum {n} de zile"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Timpul din Modul copii s-a terminat deocamdată."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Modul copii nu poate folosi acest timp."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Un cod înseamnă patru apăsări pe săgeți."
@@ -884,11 +910,6 @@ msgstr "Mai întâi setați un cod, ca să se poată ieși din Modul copii."
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Mai întâi alegeți cel puțin o aplicație pentru Modul copii."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "servere cu certificat propriu"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -912,6 +933,10 @@ msgstr "Versiunea instalată, {plugin} {installed}, este mai nouă decât {offer
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Modulul acestui plugin nu corespunde manifestului său. Cereți editorului o versiune corectată."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Un plugin inclus în Lounge poate fi dezactivat, dar nu eliminat"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Pluginul său este dezactivat sau nu mai este instalat. Activați pluginul, apoi încercați din nou."
@@ -928,9 +953,10 @@ msgstr "Niciun model AI nu este configurat. Activați „Întrebați AI-ul” î
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "actualizarea s-a oprit din cauza unei erori în Lounge"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Un plugin inclus în Lounge poate fi dezactivat, dar nu eliminat"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "servere cu certificat propriu"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1169,15 +1195,15 @@ msgstr "Nu a răspuns nimic la {address}. Verificați dacă este pornit și acce
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "Serverul de la {address} nu a răspuns la timp. Verificați dacă este pornit, apoi încercați din nou."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "Serverul de la {address} nu a fost găsit. Verificați adresa și conexiunea la internet a televizorului."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Lounge nu poate considera de încredere certificatul de la {address}: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Serverul de la {address} nu a fost găsit. Verificați adresa și conexiunea la internet a televizorului."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1269,11 +1295,3 @@ msgstr "{first} și {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Timpul din Modul copii s-a terminat deocamdată."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Modul copii nu poate folosi acest timp."

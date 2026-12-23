@@ -100,10 +100,20 @@ enum class Next(@StringRes val said: Int) {
 internal fun failureMessage(resources: Resources, cause: String, next: Next?): String =
     if (next == null) cause else "$cause ${resources.getString(next.said)}"
 
-/** What follows a failure that could go better another time: [auto] is the twice-a-day check, [gaveUp] that this release has failed too often. */
-internal fun nextAfter(auto: Boolean, gaveUp: Boolean): Next = when {
+/** What Lounge does about new versions without being asked. */
+enum class UpdateMode {
+    /** Looks for them, downloads them and installs them. */
+    Install,
+    /** Looks for them and says so on the home. The download waits for a press. */
+    Tell,
+    /** Looks only when asked. */
+    Off,
+}
+
+/** What follows a failure that could go better another time: [again] is whether Lounge tries again by itself, [gaveUp] that this release has failed too often. */
+internal fun nextAfter(again: Boolean, gaveUp: Boolean): Next = when {
     gaveUp -> Next.NextRelease
-    auto -> Next.Later
+    again -> Next.Later
     else -> Next.WhenAsked
 }
 
@@ -119,7 +129,8 @@ data class TvNow(
 
 /**
  * Keeps Lounge current from its GitHub releases: a check every half day, a verified download,
- * and an install that asks nothing when Android or Power Setup allows it. Everything happens in
+ * and an install that asks nothing when Android or Power Setup allows it. [UpdateMode] says how
+ * much of that happens without a press. Everything happens in
  * the background and off the main thread; the Settings sheet and the home notice only show where
  * it stands.
  */
@@ -133,7 +144,9 @@ class UpdateManager(
 ) {
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle(0L))
-    private val _autoCheck = MutableStateFlow(true)
+    private val _mode = MutableStateFlow(UpdateMode.Install)
+    /** When the mode was last chosen, since the TV started. */
+    @Volatile private var modeChosenAt = Long.MIN_VALUE / 2
     private val _confirmRequests = MutableSharedFlow<Intent>(extraBufferCapacity = 1)
     private val _hints = MutableSharedFlow<String>(extraBufferCapacity = 2)
     private val work = Mutex()
@@ -161,7 +174,7 @@ class UpdateManager(
     private val asked = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val state: StateFlow<UpdateState> = _state.asStateFlow()
-    val autoCheck: StateFlow<Boolean> = _autoCheck.asStateFlow()
+    val mode: StateFlow<UpdateMode> = _mode.asStateFlow()
     /** Android's confirmation dialogs, to be started by the activity. */
     val confirmRequests: SharedFlow<Intent> = _confirmRequests.asSharedFlow()
     /** Words for the home screen's own toast, said before Lounge hands over to one of Android's screens. */
@@ -181,25 +194,37 @@ class UpdateManager(
         }
     }
 
-    /** The version this process replaced, once, so the home can say so. */
-    fun takeJustUpdatedFrom(): String? {
+    /** Whether this version came as an update of another, rather than as a first install. */
+    fun cameAsUpdate(): Boolean {
         val previous = prefs.getString(KEY_SEEN_VERSION, null)
-        if (previous == currentVersion) return null
-        prefs.edit().putString(KEY_SEEN_VERSION, currentVersion).apply()
-        return previous
+        if (previous == currentVersion) return prefs.getBoolean(KEY_CAME_AS_UPDATE, false)
+        prefs.edit().putString(KEY_SEEN_VERSION, currentVersion).putBoolean(KEY_CAME_AS_UPDATE, previous != null).apply()
+        return previous != null
     }
 
-    fun setAutoCheck(on: Boolean) {
+    fun setMode(mode: UpdateMode) {
         // An update that waited while Lounge was not to install it waits its day from now.
-        prefs.edit().putBoolean(KEY_AUTO, on).remove(KEY_WAITING_FROM).apply()
-        _autoCheck.value = on
+        prefs.edit().putString(KEY_MODE, mode.name).remove(KEY_WAITING_FROM).apply()
+        modeChosenAt = SystemClock.elapsedRealtime()
+        _mode.value = mode
         // A failure on show says what happens next, which this has just changed.
         val failed = _state.value as? UpdateState.Failed ?: return
         if (failed.next == Next.Later || failed.next == Next.WhenAsked) _state.compareAndSet(failed, failed(failed.cause, whatNext(failed.release), failed.release, failed.atMs))
     }
 
-    /** What follows a failure with [release], after it has been counted. */
-    private fun whatNext(release: Release?): Next = nextAfter(_autoCheck.value, release != null && failures.gaveUpOn(release.tag))
+    /** The mode chosen. A TV that has chosen none may hold an on or off for the check instead. */
+    private fun savedMode(): UpdateMode =
+        UpdateMode.entries.firstOrNull { it.name == prefs.getString(KEY_MODE, null) } ?: if (prefs.getBoolean(KEY_AUTO, true)) UpdateMode.Install else UpdateMode.Off
+
+    /** What follows a failure with [release], after it has been counted. A look has none. */
+    private fun whatNext(release: Release?): Next {
+        val again = when (_mode.value) {
+            UpdateMode.Install -> true
+            UpdateMode.Tell -> release == null
+            UpdateMode.Off -> false
+        }
+        return nextAfter(again, release != null && failures.gaveUpOn(release.tag))
+    }
 
     /** A failure as the state to show, worded by [failureCause]. */
     private fun failed(e: Throwable, release: Release?): UpdateState.Failed {
@@ -257,7 +282,7 @@ class UpdateManager(
      */
     fun noteScreenOff() {
         screensaver = false
-        if (!_autoCheck.value || _state.value !is UpdateState.Ready) return
+        if (_mode.value != UpdateMode.Install || _state.value !is UpdateState.Ready) return
         val scope = workScope ?: return
         val awake = runCatching {
             context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lounge:update").apply { acquire(KEPT_AWAKE_MS) }
@@ -335,7 +360,7 @@ class UpdateManager(
         loop = scope.launch(Dispatchers.IO) {
             work.withLock {
                 runCatching { context.packageManager.packageInstaller.let { pi -> pi.mySessions.forEach { pi.abandonSession(it.sessionId) } } }
-                _autoCheck.value = prefs.getBoolean(KEY_AUTO, true)
+                _mode.value = savedMode()
                 lastAttemptMs = if (lookNow) 0L else lastCheckedMs
                 if (_state.value is UpdateState.Idle) _state.value = restoredState()
                 prefs.getString(KEY_PROFILE_SUSPECT, null)?.let { tag ->
@@ -362,7 +387,7 @@ class UpdateManager(
     }
 
     /**
-     * One pass of the background work: a due check, then the download, then a quiet install.
+     * One pass of the background work: a due check, then, as the mode allows, the download and a quiet install.
      * Nothing is fetched while there is no network, and nothing is recorded as failed for it.
      */
     internal suspend fun tick() {
@@ -378,7 +403,10 @@ class UpdateManager(
         // Set once a look in this pass got an answer, which shows there is a network whatever Android says.
         var reached = false
         repeat(3) {
-            if (!_autoCheck.value) return
+            val mode = _mode.value
+            if (mode == UpdateMode.Off) return
+            // Stepping through the choices passes over some that are not meant.
+            if (SystemClock.elapsedRealtime() - modeChosenAt < MODE_SETTLES_MS) return
             val s = _state.value
             val now = System.currentTimeMillis()
             val online = online()
@@ -390,6 +418,8 @@ class UpdateManager(
                     work.withLock { checkLocked(quiet = s.isWaiting()) }
                     reached = lastCheckedMs != answeredBefore
                 }
+                // The person has been told of it and decides the rest.
+                mode == UpdateMode.Tell && s.release != null -> return
                 s is UpdateState.Failed && s.release != null && failures.gaveUpOn(s.release.tag) -> return
                 s is UpdateState.Failed && retryDue(now, s.atMs, online, failedOffline = s.atMs == offlineFailureAtMs) -> if (s.release != null) download(s.release) else check()
                 s is UpdateState.Available && (online || reached) -> download(s.release)
@@ -454,9 +484,11 @@ class UpdateManager(
         asked.launch { check() }
     }
 
-    /** Looks for a newer release right now. */
+    /** Looks for a newer release right now, and goes on to get it where Lounge installs them by itself. */
     suspend fun check(): UpdateState = withContext(Dispatchers.IO) {
-        when (val found = work.withLock { checkLocked(quiet = false) }) {
+        val found = work.withLock { checkLocked(quiet = false) }
+        if (_mode.value != UpdateMode.Install) return@withContext found
+        when (found) {
             is UpdateState.Available -> prepare(download(found.release))
             is UpdateState.Ready -> prepare(found)
             else -> found
@@ -627,14 +659,15 @@ class UpdateManager(
             is UpdateState.Ready -> if (currentPath() == InstallPath.NeedsPermission) {
                 askForInstallPermission(activity, scope)
             } else {
-                returnAfterInstall()
+                // A press on the phone may come while the TV is in another app, which is left in front.
+                if (onScreen) returnAfterInstall()
                 asked.launch { install(interactive = true) }
             }
             is UpdateState.Available -> {
                 asked.launch {
                     download(s.release)
-                    // Someone who has gone to another app finds the update waiting when they are back.
-                    if (_state.value is UpdateState.Ready && onScreen) {
+                    // Someone who has gone to another app, or who decides each step, finds the update waiting.
+                    if (_mode.value == UpdateMode.Install && _state.value is UpdateState.Ready && onScreen) {
                         returnAfterInstall()
                         install(interactive = true)
                     }
@@ -1138,9 +1171,12 @@ class UpdateManager(
         const val EXTRA_AFTER_UPDATE = "after_update"
         /** A screensaver heard of this soon after Lounge left the screen is what took it off. */
         private const val JUST_LEFT_MS = 5_000L
+        private const val KEY_MODE = "mode"
+        /** Whether to check by itself, read where there is no [KEY_MODE]. */
         private const val KEY_AUTO = "auto"
         private const val KEY_LAST_CHECK = "last_check"
         private const val KEY_SEEN_VERSION = "seen_version"
+        private const val KEY_CAME_AS_UPDATE = "came_as_update"
         private const val KEY_RELEASE_JSON = "release_json"
         private const val KEY_SILENT_BLOCKED_AT = "silent_blocked_at"
         private const val KEY_APK_HASH = "apk_hash"
@@ -1157,6 +1193,8 @@ class UpdateManager(
         private const val KEY_WAITING_FROM = "waiting_from"
         private const val KEY_WAITING_ON = "waiting_on"
         private const val FIRST_DELAY_MS = 45_000L
+        /** How long a mode is left before the background pass acts on it. */
+        private const val MODE_SETTLES_MS = 10_000L
         private const val TICK_MS = 15 * 60_000L
         private const val CHECK_EVERY_MS = 12 * 3_600_000L
         private const val RETRY_AFTER_MS = 3_600_000L

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Zaktualizowano Lounge do wersji %1$s. Zobacz „Co nowego” w Ustawieniach</string>
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Sceneria %1$s jest za ciężka dla tego telewizora, więc tło jest nieruchome</string>
     <string name="home_screen_background_not_drawn">Nie udało się narysować scenerii %1$s, więc tło jest nieruchome</string>
     <string name="home_screen_hidden">Ukryto we wszystkich rzędach. Naciśnij Wstecz, aby cofnąć</string>

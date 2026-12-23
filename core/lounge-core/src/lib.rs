@@ -167,6 +167,17 @@ pub struct ProgramRecord {
     pub summary: Option<String>,
 }
 
+/// What the home says of a new version of Lounge.
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum UpdateNotice {
+    /// It can be had, and waits for the person to ask for it.
+    Available { version: String },
+    /// It has been downloaded and waits for the person to install it.
+    Ready { version: String },
+    /// It has been installed, and its notes have not been opened.
+    Installed { version: String },
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum, Serialize, Deserialize)]
 pub enum PlaybackStatus {
     Playing,
@@ -1071,8 +1082,8 @@ pub(crate) struct State {
     pub art_pool: Option<Arc<rayon::ThreadPool>>,
     pub permissions: Permissions,
     pub now_playing: Option<NowPlaying>,
-    /// A downloaded update waiting for the person; the version it would install.
-    pub update: Option<String>,
+    /// What the home says of a new version, if anything.
+    pub update: Option<UpdateNotice>,
     /// What Lounge has lost on this TV, `home`, `home_back_on` or `buttons`, with the round it was lost in.
     pub lost: Option<(String, u32)>,
     /// Whether the home offers Lite mode because this TV has been slow to draw it.
@@ -1274,10 +1285,10 @@ impl Core {
         self.enqueue(worker::Job::Permissions(permissions));
     }
 
-    /// A downloaded update that waits for the person to install it; `None` takes the notice down.
-    pub fn set_update_notice(&self, version: Option<String>) {
+    /// What the home says of a new version; `None` takes the notice down.
+    pub fn set_update_notice(&self, notice: Option<UpdateNotice>) {
         self.count();
-        self.enqueue(worker::Job::UpdateNotice(version));
+        self.enqueue(worker::Job::UpdateNotice(notice));
     }
 
     /// Something Lounge was set up to hold and has lost, `home`, `home_back_on` or `buttons`, for a

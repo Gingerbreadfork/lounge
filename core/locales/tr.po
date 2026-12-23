@@ -259,13 +259,44 @@ msgstr "{plugin} ihtiyaç duyduğu her şeyi aldı. TV'ye bakın."
 msgid "Not signed in"
 msgstr "Oturum açılmadı"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "TV'deki Lounge yeniden başlıyor. Biraz sonra tekrar deneyin."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "TV bunu kaydedemedi. Boş alan olduğunu kontrol edin, sonra tekrar deneyin."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Bu yedek daha yeni bir Lounge sürümünden. TV'deki Lounge'u güncelleyin, sonra geri yükleyin."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Düzen geri yüklendi, ancak TV görünüm ve ses ayarlarını kaydedemedi. Boş alan olduğunu kontrol edin, sonra yeniden geri yükleyin."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "TV'de o yedek artık yok. Başka birini seçin."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Bazı ayarlar kayboldu"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Son yedeği geri yüklemek için basın"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Eklentilerinizi kontrol etmek için basın"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Geri yüklendi. Eklentiler yeniden oturum açmanızı isteyebilir."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "TV'deki Lounge yeniden başlıyor. Biraz sonra tekrar deneyin."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "TV'de bu oturum açmayı bekleyen bir şey yok. TV'deki eklenti sayfası
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "TV oturum açma bilgisini saklayamadı. TV'de biraz yer açın, sonra yeniden başlatın."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Bu yedek daha yeni bir Lounge sürümünden. TV'deki Lounge'u güncelleyin, sonra geri yükleyin."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Düzen geri yüklendi, ancak TV görünüm ve ses ayarlarını kaydedemedi. Boş alan olduğunu kontrol edin, sonra yeniden geri yükleyin."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "TV'de o yedek artık yok. Başka birini seçin."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "Bazı ayarlar kayboldu"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Son yedeği geri yüklemek için basın"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Eklentilerinizi kontrol etmek için basın"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Geri yüklendi. Eklentiler yeniden oturum açmanızı isteyebilir."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -581,15 +581,6 @@ msgstr "Bildirimleri aç"
 msgid "See what your apps tell you"
 msgstr "Uygulamalarınızın bildirimlerini görün"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Lounge {version} hazır"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Güncellemeyi yüklemek için basın"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -663,6 +654,33 @@ msgstr "Tuş basışları durdu"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Yeniden nasıl açılacağını görmek için basın"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Lounge {version} çıktı"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Yeniliklere bakın ve indirin"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} hazır"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Güncellemeyi yüklemek için basın"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Güncellendi: {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Yeniliklere bakın"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -854,6 +872,14 @@ msgid_plural "Opened {n} days ago"
 msgstr[0] "{n} gün önce açıldı"
 msgstr[1] "{n} gün önce açıldı"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Çocuk modunun süresi şimdilik doldu."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Çocuk modu bu süreyi kullanamaz."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Kod, dört ok tuşu basışından oluşur."
@@ -865,11 +891,6 @@ msgstr "Çocuk modundan yeniden çıkılabilmesi için önce bir kod belirleyin.
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Önce Çocuk modu için en az bir uygulama seçin."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "kendi sertifikası olan sunucular"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -893,6 +914,10 @@ msgstr "Yüklü {plugin} {installed} sürümü, bu {offered} sürümünden daha 
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Bu eklentinin modülü manifest dosyasıyla uyuşmuyor. Yayıncısından düzeltilmiş bir sürüm isteyin."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Lounge ile gelen bir eklenti kapatılabilir ama kaldırılamaz"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Ait olduğu eklenti kapalı ya da artık yüklü değil. Eklentiyi açın, sonra tekrar deneyin."
@@ -909,9 +934,10 @@ msgstr "Kurulu bir yapay zeka modeli yok. Ayarlar'da “Yapay zekaya sor” öze
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "yenileme, Lounge içindeki bir hata yüzünden durdu"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Lounge ile gelen bir eklenti kapatılabilir ama kaldırılamaz"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "kendi sertifikası olan sunucular"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1150,15 +1176,15 @@ msgstr "{address} adresinden yanıt gelmedi. Açık ve erişilebilir olduğunu k
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "{address} adresindeki sunucunun yanıtı çok uzun sürdü. Açık olduğunu kontrol edin, sonra tekrar deneyin."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "{address} adresindeki sunucu bulunamadı. Adresi ve TV'nin internet bağlantısını kontrol edin."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Lounge, {address} adresinin sertifikasına güvenemedi: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "{address} adresindeki sunucu bulunamadı. Adresi ve TV'nin internet bağlantısını kontrol edin."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1250,11 +1276,3 @@ msgstr "{first} ve {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Çocuk modunun süresi şimdilik doldu."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Çocuk modu bu süreyi kullanamaz."

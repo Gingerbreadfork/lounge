@@ -41,6 +41,7 @@ import tv.lounge.core.Stage
 import tv.lounge.core.StageAction
 import tv.lounge.core.StageSpotlight
 import tv.lounge.core.Tile
+import tv.lounge.core.UpdateNotice
 import tv.lounge.design.LightState
 import tv.lounge.design.LocalLightState
 import tv.lounge.design.LoungeTheme
@@ -62,7 +63,9 @@ internal open class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) 
     override fun kidsStatus() = KidsStatus(first.kids, true, emptyList(), null, null)
     override fun setClock24h(on: Boolean) = Unit
     override fun setLocale(tag: String) = tag
-    override fun setUpdateNotice(version: String?) = Unit
+    /** What the home was last asked to say of a new version. */
+    @Volatile var notice: UpdateNotice? = null
+    override fun setUpdateNotice(notice: UpdateNotice?) { this.notice = notice }
     override fun perform(action: String): Performed {
         performed += action
         return Performed(null)

@@ -208,7 +208,8 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun setPermissions(permissions: Permissions) = core.setPermissions(permissions)
 
-    fun setUpdateNotice(version: String?) = core.setUpdateNotice(version)
+    /** What the home says of a new version, or null for nothing. */
+    fun setUpdateNotice(notice: UpdateNotice?) = core.setUpdateNotice(notice)
 
     /** The notice that Lounge lost something on the TV, by its key such as `home`, or null to take it down. */
     fun setLostNotice(lost: String?, round: Int) = core.setLostNotice(lost, round.coerceAtLeast(0).toUInt())

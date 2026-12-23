@@ -24,13 +24,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import tv.lounge.core.UpdateNotice
 import tv.lounge.design.Hairline
 import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.design.Words
 import tv.lounge.update.InstallPath
+import tv.lounge.update.Next
 import tv.lounge.update.UpdateManager
+import tv.lounge.update.UpdateMode
 import tv.lounge.update.UpdateState
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.settings.SettingsGlyphs
@@ -45,7 +48,7 @@ data class UpdateWord(@StringRes val text: Int, val version: String? = null)
 fun UpdateWord.shown(): String = if (version == null) stringResource(text) else stringResource(text, version)
 
 /** The one word the Settings row shows for the updater. */
-fun updateStatusWord(state: UpdateState, auto: Boolean): UpdateWord = when (state) {
+fun updateStatusWord(state: UpdateState, mode: UpdateMode): UpdateWord = when (state) {
     UpdateState.Checking -> UpdateWord(R.string.updates_word_checking)
     is UpdateState.Available -> UpdateWord(R.string.updates_word_available, state.release.version.toString())
     is UpdateState.Downloading -> UpdateWord(R.string.updates_word_downloading)
@@ -53,7 +56,28 @@ fun updateStatusWord(state: UpdateState, auto: Boolean): UpdateWord = when (stat
     is UpdateState.Installing -> UpdateWord(R.string.updates_word_installing)
     is UpdateState.Failed -> UpdateWord(R.string.updates_word_problem)
     is UpdateState.UpToDate -> UpdateWord(R.string.updates_word_up_to_date)
-    is UpdateState.Idle -> UpdateWord(if (auto) DesignR.string.common_on else R.string.updates_word_manual)
+    is UpdateState.Idle -> UpdateWord(if (mode == UpdateMode.Off) R.string.updates_word_manual else DesignR.string.common_on)
+}
+
+/** What the home says of a new version. [unread] is this version when it came as an update and its notes have not been opened. */
+internal fun updateNotice(state: UpdateState, mode: UpdateMode, unread: String?): UpdateNotice? {
+    val waiting = state.release?.version?.toString()
+    return when {
+        waiting != null && mode == UpdateMode.Tell && (state is UpdateState.Available || (state as? UpdateState.Failed)?.next == Next.WhenAsked) -> UpdateNotice.Available(waiting)
+        waiting != null && waitsForPress(state, mode) -> UpdateNotice.Ready(waiting)
+        else -> unread?.let { UpdateNotice.Installed(it) }
+    }
+}
+
+/** Whether a downloaded update goes in only once the person says so. */
+private fun waitsForPress(state: UpdateState, mode: UpdateMode): Boolean =
+    state is UpdateState.NeedsConfirmation || (state is UpdateState.Ready && (mode == UpdateMode.Tell || state.path == InstallPath.NeedsPermission))
+
+@StringRes
+private fun modeName(mode: UpdateMode): Int = when (mode) {
+    UpdateMode.Install -> R.string.updates_mode_install
+    UpdateMode.Tell -> R.string.updates_mode_tell
+    UpdateMode.Off -> DesignR.string.common_off
 }
 
 /** When the last check was, as a line: [ms] is its time, and nothing or less means there has been none. */
@@ -96,7 +120,7 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val state by updates.state.collectAsStateWithLifecycle()
-    val auto by updates.autoCheck.collectAsStateWithLifecycle()
+    val mode by updates.mode.collectAsStateWithLifecycle()
     val activity = context as? Activity
     fun act() { activity?.let { updates.interact(it, scope) } }
 
@@ -108,7 +132,7 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
         SheetRow(
             icon = LoungeIcons.Info,
             title = "Lounge ${updates.currentVersion}",
-            value = if (state is UpdateState.Idle) stringResource(R.string.updates_not_checked) else updateStatusWord(state, auto).shown(),
+            value = if (state is UpdateState.Idle) stringResource(R.string.updates_not_checked) else updateStatusWord(state, mode).shown(),
             accent = when (state) {
                 is UpdateState.UpToDate -> colors.signal
                 is UpdateState.Failed -> colors.ember
@@ -126,10 +150,10 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
         )
         SheetRow(
             icon = SettingsGlyphs.Clock,
-            title = stringResource(R.string.updates_check_twice),
-            value = stringResource(if (auto) DesignR.string.common_on else DesignR.string.common_off),
-            accent = if (auto) colors.signal else colors.dust,
-            onClick = { updates.setAutoCheck(!auto) },
+            title = stringResource(R.string.updates_new_versions),
+            value = stringResource(modeName(mode)),
+            accent = if (mode == UpdateMode.Off) colors.dust else colors.signal,
+            onClick = { updates.setMode(UpdateMode.entries[(mode.ordinal + 1) % UpdateMode.entries.size]) },
         )
         // One row whose words change with each step, so it keeps focus from the download to the install.
         nextStep(state)?.let { step ->
@@ -165,13 +189,21 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
         Hairline(Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         val path = updates.currentPath()
-        val how = when (path) {
-            InstallPath.Silent -> R.string.updates_how_silent
-            InstallPath.PowerSetup -> R.string.updates_how_power_setup
-            InstallPath.Confirm -> R.string.updates_how_confirm
-            InstallPath.NeedsPermission -> R.string.updates_how_needs_permission
+        val how = when (mode) {
+            UpdateMode.Tell -> R.string.updates_how_tell
+            UpdateMode.Off -> R.string.updates_how_off
+            UpdateMode.Install -> when (path) {
+                InstallPath.Silent -> R.string.updates_how_silent
+                InstallPath.PowerSetup -> R.string.updates_how_power_setup
+                InstallPath.Confirm -> R.string.updates_how_confirm
+                InstallPath.NeedsPermission -> R.string.updates_how_needs_permission
+            }
         }
         Text(stringResource(how), style = LoungeTheme.typography.caption, color = colors.dust, modifier = Modifier.padding(horizontal = 16.dp))
+        if (path == InstallPath.Confirm && mode != UpdateMode.Install) {
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.updates_how_confirm_short), style = LoungeTheme.typography.caption, color = colors.dust, modifier = Modifier.padding(horizontal = 16.dp))
+        }
         if (path == InstallPath.NeedsPermission) {
             Spacer(Modifier.height(8.dp))
             SheetRow(icon = LoungeIcons.Settings, title = stringResource(R.string.updates_allow_install), subtitle = installHint, onClick = { activity?.let { updates.askForInstallPermission(it, scope) } })

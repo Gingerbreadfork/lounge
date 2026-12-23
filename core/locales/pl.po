@@ -259,13 +259,44 @@ msgstr "Wtyczka {plugin} ma wszystko, czego potrzebuje. Spójrz na telewizor."
 msgid "Not signed in"
 msgstr "Nie zalogowano"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "Lounge na telewizorze uruchamia się ponownie. Spróbuj ponownie za chwilę."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Telewizor nie mógł tego zapisać. Sprawdź, czy ma wolne miejsce, i spróbuj ponownie."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Ta kopia zapasowa pochodzi z nowszej wersji Lounge. Zaktualizuj Lounge na telewizorze i przywróć ją."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Układ został przywrócony, ale telewizor nie mógł zapisać ustawień wyglądu i dźwięku. Sprawdź, czy ma wolne miejsce, i przywróć ponownie."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Telewizor nie ma już tej kopii zapasowej. Wybierz inną."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Utracono część ustawień"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Naciśnij, aby przywrócić ostatnią kopię"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Naciśnij, aby sprawdzić wtyczki"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Przywrócono. Wtyczki mogą poprosić o ponowne zalogowanie."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Lounge na telewizorze uruchamia się ponownie. Spróbuj ponownie za chwilę."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "Nic na telewizorze nie czeka na to logowanie. Rozpocznij je ponownie na 
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Telewizor nie mógł zachować logowania. Zwolnij miejsce na telewizorze i rozpocznij je ponownie."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Ta kopia zapasowa pochodzi z nowszej wersji Lounge. Zaktualizuj Lounge na telewizorze i przywróć ją."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Układ został przywrócony, ale telewizor nie mógł zapisać ustawień wyglądu i dźwięku. Sprawdź, czy ma wolne miejsce, i przywróć ponownie."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "Telewizor nie ma już tej kopii zapasowej. Wybierz inną."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "Utracono część ustawień"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Naciśnij, aby przywrócić ostatnią kopię"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Naciśnij, aby sprawdzić wtyczki"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Przywrócono. Wtyczki mogą poprosić o ponowne zalogowanie."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -593,15 +593,6 @@ msgstr "Powiadomienia"
 msgid "See what your apps tell you"
 msgstr "Zobacz, o czym informują aplikacje"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Nowy Lounge {version}"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Naciśnij, aby zainstalować aktualizację"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -675,6 +666,33 @@ msgstr "Naciśnięcia przycisków nie działają"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Naciśnij, aby zobaczyć, jak je włączyć"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Jest już Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Zobacz, co nowego, i pobierz"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Nowy Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Naciśnij, aby zainstalować aktualizację"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Zaktualizowano: {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Zobacz, co nowego"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -873,6 +891,14 @@ msgstr[0] "Otwarto {n} dzień temu"
 msgstr[1] "Otwarto {n} dni temu"
 msgstr[2] "Otwarto {n} dni temu"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Czas trybu dla dzieci na razie się skończył."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Tryb dla dzieci nie może użyć tego czasu."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Kod to cztery naciśnięcia strzałek."
@@ -884,11 +910,6 @@ msgstr "Najpierw ustaw kod, aby można było wyjść z trybu dla dzieci."
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Najpierw wybierz co najmniej jedną aplikację dla trybu dla dzieci."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "serwery z własnym certyfikatem"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -912,6 +933,10 @@ msgstr "Zainstalowana wtyczka {plugin} {installed} jest nowsza niż ta wersja {o
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Moduł tej wtyczki nie pasuje do jej manifestu. Poproś wydawcę o poprawioną wersję."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Wtyczkę dołączoną do Lounge można wyłączyć, ale nie usunąć"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Wtyczka jest wyłączona lub nie jest już zainstalowana. Włącz wtyczkę i spróbuj ponownie."
@@ -928,9 +953,10 @@ msgstr "Nie skonfigurowano modelu AI. Włącz Zapytaj AI w Ustawieniach i wybier
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "odświeżanie przerwał błąd w aplikacji Lounge"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Wtyczkę dołączoną do Lounge można wyłączyć, ale nie usunąć"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "serwery z własnym certyfikatem"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1169,15 +1195,15 @@ msgstr "Nic nie odpowiada pod adresem {address}. Sprawdź, czy urządzenie jest 
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "Serwer pod adresem {address} zbyt długo nie odpowiadał. Sprawdź, czy jest włączony, i spróbuj ponownie."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "Nie znaleziono serwera pod adresem {address}. Sprawdź adres i połączenie telewizora z internetem."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Lounge nie może zaufać certyfikatowi {address}: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Nie znaleziono serwera pod adresem {address}. Sprawdź adres i połączenie telewizora z internetem."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1269,11 +1295,3 @@ msgstr "{first} i {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Czas trybu dla dzieci na razie się skończył."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Tryb dla dzieci nie może użyć tego czasu."

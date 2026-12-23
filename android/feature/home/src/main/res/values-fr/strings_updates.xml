@@ -13,7 +13,9 @@
     <string name="updates_checked_ago">Vérifié %1$s</string>
     <string name="updates_checked_never">Jamais vérifié</string>
     <string name="updates_press_to_check">Appuyez pour vérifier</string>
-    <string name="updates_check_twice">Vérifier deux fois par jour</string>
+    <string name="updates_new_versions">Nouvelles versions</string>
+    <string name="updates_mode_install">Installation automatique</string>
+    <string name="updates_mode_tell">Me prévenir d’abord</string>
     <string name="updates_get">Obtenir Lounge %1$s</string>
     <string name="updates_download">Télécharger</string>
     <string name="updates_downloading">Téléchargement de Lounge %1$s</string>
@@ -30,4 +32,7 @@
     <string name="updates_how_power_setup">Lounge consulte ses versions sur GitHub deux fois par jour. La Configuration avancée installe les mises à jour sans rien demander, en général une fois la TV éteinte.</string>
     <string name="updates_how_confirm">Lounge consulte ses versions sur GitHub deux fois par jour. Android vous demande de confirmer cette mise à jour, et Play Protect peut ajouter qu’il ne connaît pas ce développeur : choisissez Plus de détails, puis Installer quand même. Après celle-ci, les mises à jour s’installent toutes seules.</string>
     <string name="updates_how_needs_permission">Lounge consulte ses versions sur GitHub deux fois par jour. Android ne laisse pas encore Lounge installer des applis. Pour l’autoriser, dans les paramètres de la TV, ouvrez Applications, puis Accès spécifiques des applications, puis Installer des applis inconnues ; ou connectez la Configuration avancée.</string>
+    <string name="updates_how_tell">Lounge consulte ses versions sur GitHub deux fois par jour et vous prévient sur l’écran d’accueil. Rien n’est téléchargé ni installé tant que vous ne le demandez pas.</string>
+    <string name="updates_how_off">Lounge ne cherche une nouvelle version que lorsque vous appuyez sur la première ligne. Rien n’est téléchargé ni installé tant que vous ne le demandez pas.</string>
+    <string name="updates_how_confirm_short">Android vous demande de confirmer chaque mise à jour, et Play Protect peut ajouter qu’il ne connaît pas ce développeur : choisissez Plus de détails, puis Installer quand même.</string>
 </resources>

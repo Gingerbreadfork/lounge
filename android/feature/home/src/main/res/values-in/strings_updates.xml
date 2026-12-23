@@ -13,7 +13,9 @@
     <string name="updates_checked_ago">Diperiksa %1$s</string>
     <string name="updates_checked_never">Belum pernah diperiksa</string>
     <string name="updates_press_to_check">Tekan untuk memeriksa sekarang</string>
-    <string name="updates_check_twice">Periksa dua kali sehari</string>
+    <string name="updates_new_versions">Versi baru</string>
+    <string name="updates_mode_install">Instal otomatis</string>
+    <string name="updates_mode_tell">Beri tahu dulu</string>
     <string name="updates_get">Dapatkan Lounge %1$s</string>
     <string name="updates_download">Unduh</string>
     <string name="updates_downloading">Mengunduh Lounge %1$s</string>
@@ -30,4 +32,7 @@
     <string name="updates_how_power_setup">Lounge memeriksa rilisnya di GitHub dua kali sehari. Penyiapan lanjutan menginstal update tanpa bertanya, biasanya setelah TV dimatikan.</string>
     <string name="updates_how_confirm">Lounge memeriksa rilisnya di GitHub dua kali sehari. Android meminta Anda mengonfirmasi update ini, dan Play Protect mungkin menyebut belum mengenal developer ini: pilih Detail selengkapnya, lalu Tetap instal. Setelah ini, update terinstal sendiri.</string>
     <string name="updates_how_needs_permission">Lounge memeriksa rilisnya di GitHub dua kali sehari. Android belum mengizinkan Lounge menginstal aplikasi. Untuk mengizinkannya, di setelan TV buka Aplikasi, lalu Akses khusus aplikasi, lalu Instal aplikasi tak dikenal; atau sambungkan Penyiapan lanjutan.</string>
+    <string name="updates_how_tell">Lounge memeriksa rilisnya di GitHub dua kali sehari dan memberi tahu Anda di layar utama. Tidak ada yang diunduh atau diinstal sampai Anda memintanya.</string>
+    <string name="updates_how_off">Lounge hanya mencari versi baru saat Anda menekan baris pertama. Tidak ada yang diunduh atau diinstal sampai Anda memintanya.</string>
+    <string name="updates_how_confirm_short">Android meminta Anda mengonfirmasi setiap update, dan Play Protect mungkin menyebut belum mengenal developer ini: pilih Detail selengkapnya, lalu Tetap instal.</string>
 </resources>

@@ -2,7 +2,7 @@
 
 use crate::{
     now_ms, Badge, CoreConfig, CoreError, HomeSnapshot, Inner, ItemRef, Performed, Row, RowInfo, RowSize, SourceInfo, Stage, StageAction,
-    StageSpotlight, State, Tile, TileKind,
+    StageSpotlight, State, Tile, TileKind, UpdateNotice,
 };
 use lounge_graph::{DeepLink, Graph, Item, ItemKind};
 use lounge_words::{mark, t, tc, tn, tr};
@@ -70,6 +70,8 @@ const NOTICE_PLUGINS: &str = "notice:plugins";
 const NOTICE_NOTIFICATIONS: &str = "notice:notifications";
 /// The offer of Lite mode on a TV that has been slow to draw the home.
 pub(crate) const NOTICE_LITE: &str = "notice:lite";
+/// How the ids of the notices of a new version start: one that is out, one that is ready and one that is installed.
+const NOTICES_VERSION: [&str; 3] = ["notice:available:", "notice:update:", "notice:updated:"];
 /// Beside the header of a plugin's row while its last refresh failed (DESIGN.md §8).
 const OFFLINE_NOTE: &str = mark!("Offline, showing what we have");
 
@@ -422,13 +424,8 @@ pub(crate) fn build_with(state: &State, config: &CoreConfig, utc_offset_minutes:
     if state.lite_offer && !graph.layout.dismissed_notices.contains(NOTICE_LITE) {
         rows.insert(0, lite_notice());
     }
-    if let Some(version) = &state.update {
-        let id = format!("notice:update:{version}");
-        if !graph.layout.dismissed_notices.contains(&id) {
-            // Translators: {version} is a version number, as in "Lounge 1.2 is ready".
-            let ready = t!("Lounge {version} is ready", version = version);
-            rows.insert(0, notice_row(&id, "Lounge", &ready, &t!("Press to install the update"), "control:update"));
-        }
+    if let Some(row) = state.update.as_ref().map(update_notice).filter(|row| !graph.layout.dismissed_notices.contains(&row.id)) {
+        rows.insert(0, row);
     }
     if let Some(row) = lost_notice(state) {
         rows.insert(0, row);
@@ -729,9 +726,9 @@ pub(crate) fn lost_notice_id(state: &State) -> Option<String> {
     state.lost.as_ref().map(|(what, round)| format!("notice:lost:{what}:{round}"))
 }
 
-/// Whether `id` is a notice about this TV alone: what Lounge lost on it, settings among it, or the offer of Lite mode.
+/// Whether `id` is a notice about this TV alone: what Lounge lost on it, settings among it, its version, or the offer of Lite mode.
 pub(crate) fn is_tv_notice(id: &str) -> bool {
-    id.starts_with("notice:lost:") || id.starts_with(crate::backups::NOTICE) || id == NOTICE_LITE
+    id.starts_with("notice:lost:") || id.starts_with(crate::backups::NOTICE) || id == NOTICE_LITE || NOTICES_VERSION.iter().any(|start| id.starts_with(start))
 }
 
 /// The notices dismissed once `incoming` comes from a phone or a backup. This TV's own notices
@@ -740,7 +737,8 @@ pub(crate) fn is_tv_notice(id: &str) -> bool {
 pub(crate) fn merged_dismissals(state: &State, incoming: impl IntoIterator<Item = String>) -> HashSet<String> {
     let lost = lost_notice_id(state);
     let damage = crate::backups::shown_notice(state);
-    let shown = |id: &String| Some(id) == lost.as_ref() || Some(id) == damage.as_ref() || (state.lite_offer && id == NOTICE_LITE);
+    let version = state.update.as_ref().map(|notice| update_notice(notice).id);
+    let shown = |id: &String| Some(id) == lost.as_ref() || Some(id) == version.as_ref() || Some(id) == damage.as_ref() || (state.lite_offer && id == NOTICE_LITE);
     let mut merged: HashSet<String> = incoming.into_iter().filter(|id| !is_tv_notice(id) || shown(id)).collect();
     merged.extend(state.graph.layout.dismissed_notices.iter().filter(|id| is_tv_notice(id)).cloned());
     merged
@@ -804,6 +802,27 @@ fn lost_notice(state: &State) -> Option<Row> {
         _ => return None,
     };
     Some(notice_row(&id, "Lounge", &title, &subtitle, "control:access"))
+}
+
+/// The notice of a new version. Each step has an id of its own, so dismissing one leaves the next to be shown.
+fn update_notice(notice: &UpdateNotice) -> Row {
+    match notice {
+        UpdateNotice::Available { version } => {
+            // Translators: a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+            let title = t!("Lounge {version} is out", version = version);
+            notice_row(&format!("notice:available:{version}"), "Lounge", &title, &t!("See what's new and get it"), "control:updates")
+        }
+        UpdateNotice::Ready { version } => {
+            // Translators: {version} is a version number, as in "Lounge 1.2 is ready".
+            let title = t!("Lounge {version} is ready", version = version);
+            notice_row(&format!("notice:update:{version}"), "Lounge", &title, &t!("Press to install the update"), "control:update")
+        }
+        UpdateNotice::Installed { version } => {
+            // Translators: Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+            let title = t!("Updated to {version}", version = version);
+            notice_row(&format!("notice:updated:{version}"), "Lounge", &title, &t!("See what's new"), "control:whatsnew")
+        }
+    }
 }
 
 fn notice_row(id: &str, row_title: &str, title: &str, subtitle: &str, action: &str) -> Row {

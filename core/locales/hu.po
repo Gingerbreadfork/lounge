@@ -259,13 +259,44 @@ msgstr "{plugin} megkapta, amire szüksége van. Nézz a tévére."
 msgid "Not signed in"
 msgstr "Nem sikerült bejelentkezni"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "A tévén futó Lounge újraindul. Próbáld újra egy pillanat múlva."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "A tévé nem tudta ezt menteni. Ellenőrizd, hogy van-e rajta szabad hely, majd próbáld újra."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Ez a biztonsági mentés a Lounge egy újabb verziójából származik. Frissítsd a Lounge-ot a tévén, majd állítsd vissza."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Az elrendezés visszaállt, de a tévé nem tudta menteni a megjelenési és hangbeállításokat. Ellenőrizd, hogy van-e rajta szabad hely, majd állítsd vissza újra."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Ez a biztonsági mentés már nincs meg a tévén. Válassz másikat."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Elveszett beállítások"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Nyomd meg az utolsó mentés visszaállításához"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Nyomd meg a bővítmények ellenőrzéséhez"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Visszaállítva. A bővítmények újra bejelentkezést kérhetnek."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "A tévén futó Lounge újraindul. Próbáld újra egy pillanat múlva."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "A tévén semmi sem várja ezt a bejelentkezést. Indítsd újra a bőv�
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "A tévé nem tudta megőrizni a bejelentkezést. Szabadíts fel helyet a tévén, majd kezdd újra."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Ez a biztonsági mentés a Lounge egy újabb verziójából származik. Frissítsd a Lounge-ot a tévén, majd állítsd vissza."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Az elrendezés visszaállt, de a tévé nem tudta menteni a megjelenési és hangbeállításokat. Ellenőrizd, hogy van-e rajta szabad hely, majd állítsd vissza újra."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "Ez a biztonsági mentés már nincs meg a tévén. Válassz másikat."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "Elveszett beállítások"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Nyomd meg az utolsó mentés visszaállításához"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Nyomd meg a bővítmények ellenőrzéséhez"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Visszaállítva. A bővítmények újra bejelentkezést kérhetnek."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -581,15 +581,6 @@ msgstr "Kérsz értesítést?"
 msgid "See what your apps tell you"
 msgstr "Lásd, mit üzennek az alkalmazásaid"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Kész a Lounge {version}"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Nyomd meg a frissítés telepítéséhez"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -663,6 +654,33 @@ msgstr "A Gombnyomások hozzáférés leállt"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Nyomd meg, és megnézheted, hogyan kapcsolhatod vissza"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Itt a Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Nézd meg az újdonságokat, és töltsd le"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Kész a Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Nyomd meg a frissítés telepítéséhez"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Frissítve: {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Nézd meg az újdonságokat"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -854,6 +872,14 @@ msgid_plural "Opened {n} days ago"
 msgstr[0] "{n} napja megnyitva"
 msgstr[1] "{n} napja megnyitva"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "A Gyerekmód ideje most lejárt."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Ezt az időt a Gyerekmód nem tudja használni."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "A kód négy nyílgomb-lenyomásból áll."
@@ -865,11 +891,6 @@ msgstr "Előbb állíts be egy kódot, hogy ki lehessen lépni a Gyerekmódból.
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Előbb válassz legalább egy alkalmazást a Gyerekmódhoz."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "saját tanúsítványú szerverek"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -893,6 +914,10 @@ msgstr "A telepített {plugin} {installed} újabb, mint ez: {offered}, így ninc
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "A bővítmény modulja nem egyezik a leírófájljával. Kérj javított változatot a kiadójától."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "A Lounge beépített bővítményei kikapcsolhatók, de nem távolíthatók el"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "A hozzá tartozó bővítmény ki van kapcsolva, vagy már nincs telepítve. Kapcsold be a bővítményt, majd próbáld újra."
@@ -909,9 +934,10 @@ msgstr "Nincs beállítva MI-modell. Kapcsold be a Beállításokban a „Kérde
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "a frissítés egy Lounge-on belüli hiba miatt leállt"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "A Lounge beépített bővítményei kikapcsolhatók, de nem távolíthatók el"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "saját tanúsítványú szerverek"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1150,15 +1176,15 @@ msgstr "Semmi sem válaszolt ezen a címen: {address}. Ellenőrizd, hogy be van-
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "A szerver ({address}) túl sokáig nem válaszolt. Ellenőrizd, hogy be van-e kapcsolva, majd próbáld újra."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "A szerver ({address}) nem található. Ellenőrizd a címet és a tévé internetkapcsolatát."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "A Lounge nem tudta elfogadni a tanúsítványt ({address}): {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "A szerver ({address}) nem található. Ellenőrizd a címet és a tévé internetkapcsolatát."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1250,11 +1276,3 @@ msgstr "{first} és {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "A Gyerekmód ideje most lejárt."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Ezt az időt a Gyerekmód nem tudja használni."

@@ -11,6 +11,8 @@ import android.content.pm.PackageInstaller
 import android.content.pm.ResolveInfo
 import android.content.pm.Signature
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import java.io.File
@@ -35,6 +37,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetworkCapabilities
 import org.robolectric.shadows.ShadowPowerManager
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.util.ReflectionHelpers
@@ -102,6 +105,12 @@ class QuietInstallTest {
         return going
     }
 
+    /** Chooses [mode] and leaves it for long enough to count. */
+    private fun UpdateManager.choose(mode: UpdateMode) {
+        setMode(mode)
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(11))
+    }
+
     private fun waitedFor(ms: Long) = prefs.edit().putString("waiting_on", "1.0.0").putLong("waiting_from", System.currentTimeMillis() - ms).commit()
 
     @Test
@@ -121,6 +130,84 @@ class QuietInstallTest {
         assertFalse(enough(hidden = false, hours = 1000))
         assertFalse(enough(sleepTimer = true, hours = 1000))
         assertFalse(enough(resting = true, sleepTimer = true))
+    }
+
+    @Test
+    fun aPersonWhoAsksToBeToldFirstDecidesEachStep() {
+        val updates = manager()
+        updates.choose(UpdateMode.Tell)
+        // Not even at the best of times, and not after any wait.
+        tv = TvNow(screensaver = true)
+        waitedFor(100 * hour)
+        assertFalse(updates.goesIn())
+        screen.setIsInteractive(false)
+        updates.noteScreenOff()
+        Thread.sleep(300)
+        assertTrue("${updates.state.value}", updates.state.value is UpdateState.Ready)
+        screen.setIsInteractive(true)
+        // With a network, so only the choice holds it back. One that was found is not downloaded, and one whose download failed is not tried again.
+        val network = context.getSystemService(ConnectivityManager::class.java)
+        shadowOf(network).setNetworkCapabilities(network.activeNetwork, ShadowNetworkCapabilities.newInstance().also { shadowOf(it).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) })
+        val found = UpdateState.Available(release.copy(sha256 = "0"))
+        updates.set(found)
+        runBlocking { updates.tick() }
+        assertEquals(found, updates.state.value)
+        val failed = UpdateState.Failed("Cause.", Next.WhenAsked, release, 1L, "Cause.")
+        updates.set(failed)
+        runBlocking { updates.tick() }
+        assertEquals(failed, updates.state.value)
+        updates.choose(UpdateMode.Install)
+        assertEquals(Next.Later, (updates.state.value as UpdateState.Failed).next)
+        updates.set(found)
+        runBlocking { updates.tick() }
+        assertTrue("${updates.state.value}", updates.state.value is UpdateState.Failed)
+        updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
+        updates.choose(UpdateMode.Install)
+        assertTrue(updates.goesIn())
+    }
+
+    @Test
+    fun aChoiceThatIsOnlySteppedOverDoesNothing() {
+        val updates = manager()
+        updates.choose(UpdateMode.Off)
+        tv = TvNow(screensaver = true)
+        updates.setMode(UpdateMode.Install)
+        assertFalse(updates.goesIn())
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(11))
+        assertTrue(updates.goesIn())
+    }
+
+    @Test
+    fun aPressOnThePhoneInstallsWithoutOpeningLoungeOverAnotherApp() {
+        for (inFront in listOf(false, true)) {
+            prefs.edit().remove(UpdateManager.KEY_RETURN).commit()
+            val updates = manager()
+            updates.choose(UpdateMode.Tell)
+            updates.noteOnScreen(true)
+            if (!inFront) updates.noteOnScreen(false)
+            updates.interact(Robolectric.buildActivity(Activity::class.java).get(), scope)
+            updates.until { it is UpdateState.Installing }
+            assertEquals(inFront, prefs.contains(UpdateManager.KEY_RETURN))
+        }
+    }
+
+    @Test
+    fun theOlderSwitchForTheCheckIsKeptAndAChoiceOutlivesARestart() {
+        assertEquals(UpdateMode.Install, manager().mode.value)
+        prefs.edit().putBoolean("auto", false).commit()
+        val updates = manager()
+        assertEquals(UpdateMode.Off, updates.mode.value)
+        updates.choose(UpdateMode.Tell)
+        assertEquals(UpdateMode.Tell, manager().mode.value)
+    }
+
+    @Test
+    fun onlyAVersionThatReplacedAnotherCameAsAnUpdate() {
+        val first = UpdateManager(context, power, "1.0.0")
+        assertFalse(first.cameAsUpdate())
+        assertFalse(first.cameAsUpdate())
+        // It stays one over restarts, until the next takes its place.
+        repeat(2) { assertTrue(UpdateManager(context, power, "1.1.0").cameAsUpdate()) }
     }
 
     @Test
@@ -154,7 +241,7 @@ class QuietInstallTest {
         waitedFor(73 * hour)
         assertTrue(again.goesIn())
         // Turning updates on again starts the wait afresh, and so does the version it led to.
-        again.setAutoCheck(true)
+        again.choose(UpdateMode.Install)
         assertFalse(again.goesIn())
         prefs.edit().putString("waiting_on", "0.9.0").putLong("waiting_from", 1).commit()
         assertFalse(again.goesIn())

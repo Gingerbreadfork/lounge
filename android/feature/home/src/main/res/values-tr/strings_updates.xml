@@ -14,7 +14,9 @@
     <string name="updates_checked_ago">%1$s kontrol edildi</string>
     <string name="updates_checked_never">Hiç kontrol edilmedi</string>
     <string name="updates_press_to_check">Şimdi kontrol etmek için basın</string>
-    <string name="updates_check_twice">Günde iki kez kontrol et</string>
+    <string name="updates_new_versions">Yeni sürümler</string>
+    <string name="updates_mode_install">Kendiliğinden yükle</string>
+    <string name="updates_mode_tell">Önce bana haber ver</string>
     <string name="updates_get">Lounge %1$s sürümünü al</string>
     <string name="updates_download">İndir</string>
     <string name="updates_downloading">Lounge %1$s indiriliyor</string>
@@ -31,4 +33,7 @@
     <string name="updates_how_power_setup">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Gelişmiş kurulum, güncellemeleri genellikle TV kapalıyken sormadan yükler.</string>
     <string name="updates_how_confirm">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Android bu güncellemeyi onaylamanızı ister ve Play Protect bu geliştiriciyi tanımadığını ekleyebilir: “Daha fazla ayrıntı”, sonra “Yine de yükle” seçeneğini belirleyin. Bundan sonra güncellemeler kendiliğinden yüklenir.</string>
     <string name="updates_how_needs_permission">Lounge, GitHub\'daki sürümlerine günde iki kez bakar. Android henüz Lounge\'un uygulama yüklemesine izin vermiyor. İzin vermek için TV ayarlarında “Uygulamalar”, sonra “Özel uygulama erişimi”, sonra “Bilinmeyen uygulamaları yükle” bölümünü açın veya Gelişmiş kurulumu bağlayın.</string>
+    <string name="updates_how_tell">Lounge, GitHub\'daki sürümlerine günde iki kez bakar ve yeni sürümü ana ekranda haber verir. Siz istemeden hiçbir şey indirmez ve yüklemez.</string>
+    <string name="updates_how_off">Lounge yalnızca ilk satıra bastığınızda yeni sürüm arar. Siz istemeden hiçbir şey indirmez ve yüklemez.</string>
+    <string name="updates_how_confirm_short">Android her güncellemeyi onaylamanızı ister ve Play Protect bu geliştiriciyi tanımadığını ekleyebilir: “Daha fazla ayrıntı”, sonra “Yine de yükle” seçeneğini belirleyin.</string>
 </resources>

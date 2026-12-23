@@ -259,13 +259,44 @@ msgstr "Nasa {plugin} na ang kailangan nito. Tumingin sa TV."
 msgid "Not signed in"
 msgstr "Hindi naka-sign in"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "Nire-restart ang Lounge sa TV. Subukan ulit maya-maya."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "Hindi iyon ma-save ng TV. Tingnan kung may bakanteng espasyo ito, pagkatapos ay subukan ulit."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Galing sa mas bagong Lounge ang backup na iyon. I-update ang Lounge sa TV, pagkatapos ay i-restore ito."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Na-restore na ang layout, pero hindi ma-save ng TV ang mga setting nito sa itsura at tunog. Tingnan kung may bakanteng espasyo ito, pagkatapos ay i-restore ulit."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "Wala na sa TV ang backup na iyon. Pumili ng iba."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "May nawalang mga setting"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Pindutin para i-restore ang huling backup"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Pindutin para tingnan ang mga plugin mo"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Na-restore na. Maaaring hilingin ng mga plugin na mag-sign in ka ulit."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Nire-restart ang Lounge sa TV. Subukan ulit maya-maya."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "Walang naghihintay sa TV para sa pag-sign in na ito. Simulan ulit ito mu
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "Hindi ma-save ng TV ang pag-sign in. Magbakante ng espasyo sa TV, pagkatapos ay simulan ulit ito."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Galing sa mas bagong Lounge ang backup na iyon. I-update ang Lounge sa TV, pagkatapos ay i-restore ito."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Na-restore na ang layout, pero hindi ma-save ng TV ang mga setting nito sa itsura at tunog. Tingnan kung may bakanteng espasyo ito, pagkatapos ay i-restore ulit."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "Wala na sa TV ang backup na iyon. Pumili ng iba."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "May nawalang mga setting"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Pindutin para i-restore ang huling backup"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Pindutin para tingnan ang mga plugin mo"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Na-restore na. Maaaring hilingin ng mga plugin na mag-sign in ka ulit."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -581,15 +581,6 @@ msgstr "I-on ang notification"
 msgid "See what your apps tell you"
 msgstr "Tingnan ang sinasabi ng iyong mga app"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Bagong Lounge {version}"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Pindutin para i-install ang update"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -663,6 +654,33 @@ msgstr "Huminto ang Mga pindot ng button"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Pindutin para makita kung paano ito i-on ulit"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "May Lounge {version} na"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Tingnan ang bago at kunin ito"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Bagong Lounge {version}"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Pindutin para i-install ang update"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Na-update sa {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Tingnan kung ano ang bago"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -854,6 +872,14 @@ msgid_plural "Opened {n} days ago"
 msgstr[0] "Binuksan {n} araw na ang nakalipas"
 msgstr[1] "Binuksan {n} araw na ang nakalipas"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Ubos na ang oras ng Kids mode sa ngayon."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Hindi magagamit ng Kids mode ang oras na iyon."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Ang code ay apat na pindot ng arrow."
@@ -865,11 +891,6 @@ msgstr "Magtakda muna ng code, para makalabas ulit sa Kids mode."
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Pumili muna ng kahit isang app para sa Kids mode."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "mga server na may sariling certificate"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -893,6 +914,10 @@ msgstr "Mas bago ang naka-install na {plugin} {installed} kaysa sa {offered} na 
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Hindi tugma ang module ng plugin na ito sa manifest nito. Humingi sa publisher nito ng naitamang bersyon."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Puwedeng i-off ang plugin na kasama ng Lounge, pero hindi ito maaalis"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Naka-off o hindi na naka-install ang plugin nito. I-on ang plugin, pagkatapos ay subukan ulit."
@@ -909,9 +934,10 @@ msgstr "Walang naka-set up na AI model. I-on ang Magtanong sa AI sa Mga Setting 
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "huminto ang refresh dahil sa error sa loob ng Lounge"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Puwedeng i-off ang plugin na kasama ng Lounge, pero hindi ito maaalis"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "mga server na may sariling certificate"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1150,15 +1176,15 @@ msgstr "Walang sumagot sa {address}. Tingnan kung naka-on ito at naaabot, pagkat
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "Masyadong natagalan sumagot ang server sa {address}. Tingnan kung naka-on ito, pagkatapos ay subukan ulit."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "Hindi makita ang server sa {address}. Tingnan ang address at ang koneksyon sa internet ng TV."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Hindi mapagkatiwalaan ng Lounge ang certificate ng {address}: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Hindi makita ang server sa {address}. Tingnan ang address at ang koneksyon sa internet ng TV."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1250,11 +1276,3 @@ msgstr "{first} at {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr "."
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Ubos na ang oras ng Kids mode sa ngayon."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Hindi magagamit ng Kids mode ang oras na iyon."

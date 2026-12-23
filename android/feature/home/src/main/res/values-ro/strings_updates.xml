@@ -13,7 +13,9 @@
     <string name="updates_checked_ago">Verificat %1$s</string>
     <string name="updates_checked_never">Neverificat niciodată</string>
     <string name="updates_press_to_check">Apăsați ca să verificați acum</string>
-    <string name="updates_check_twice">Verificați de două ori pe zi</string>
+    <string name="updates_new_versions">Versiuni noi</string>
+    <string name="updates_mode_install">Instalare automată</string>
+    <string name="updates_mode_tell">Anunțați-mă întâi</string>
     <string name="updates_get">Obțineți Lounge %1$s</string>
     <string name="updates_download">Descărcați</string>
     <string name="updates_downloading">Se descarcă Lounge %1$s</string>
@@ -30,4 +32,7 @@
     <string name="updates_how_power_setup">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Configurarea avansată instalează actualizările fără să întrebe, de obicei după ce televizorul este oprit.</string>
     <string name="updates_how_confirm">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Android vă cere să confirmați această actualizare, iar Play Protect poate adăuga că nu cunoaște acest dezvoltator: alegeți Mai multe detalii, apoi Instalați oricum. După aceasta, actualizările se instalează singure.</string>
     <string name="updates_how_needs_permission">Lounge verifică versiunile sale pe GitHub de două ori pe zi. Android nu permite încă aplicației Lounge să instaleze aplicații. Ca să permiteți, în setările televizorului deschideți Aplicații, apoi Acces special pentru aplicații, apoi Instalați aplicații necunoscute, sau conectați Configurarea avansată.</string>
+    <string name="updates_how_tell">Lounge verifică versiunile sale pe GitHub de două ori pe zi și vă anunță pe ecranul de pornire. Nu descarcă și nu instalează nimic până nu cereți.</string>
+    <string name="updates_how_off">Lounge caută o versiune nouă numai când apăsați primul rând. Nu descarcă și nu instalează nimic până nu cereți.</string>
+    <string name="updates_how_confirm_short">Android vă cere să confirmați fiecare actualizare, iar Play Protect poate adăuga că nu cunoaște acest dezvoltator: alegeți Mai multe detalii, apoi Instalați oricum.</string>
 </resources>

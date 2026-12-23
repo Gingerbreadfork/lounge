@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- A toast after Lounge has updated itself. %1$s is the new version, such as 0.9.1. -->
-    <string name="home_screen_updated">Lounge updated to %1$s. What\'s new is in Settings</string>
-    <!-- Two things said in one toast, the first and then the second. Neither ends in a full stop. -->
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
-
     <!-- Toasts when the chosen live background cannot be used. %1$s is the scene's name. -->
     <string name="home_screen_background_too_heavy">%1$s is too heavy for this TV, so the background is still</string>
     <string name="home_screen_background_not_drawn">%1$s could not be drawn on this TV, so the background is still</string>

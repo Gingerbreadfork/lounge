@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Na-update ang Lounge sa %1$s. Nasa Mga Setting kung ano ang bago</string>
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">Masyadong mabigat ang %1$s para sa TV na ito, kaya hindi gumagalaw ang background</string>
     <string name="home_screen_background_not_drawn">Hindi maiguhit ang %1$s sa TV na ito, kaya hindi gumagalaw ang background</string>
     <string name="home_screen_hidden">Nakatago sa bawat hilera. Pindutin ang Bumalik para i-undo</string>

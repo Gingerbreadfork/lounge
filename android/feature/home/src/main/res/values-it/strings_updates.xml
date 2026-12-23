@@ -13,7 +13,9 @@
     <string name="updates_checked_ago">Controllato %1$s</string>
     <string name="updates_checked_never">Mai controllato</string>
     <string name="updates_press_to_check">Premi per controllare ora</string>
-    <string name="updates_check_twice">Controlla due volte al giorno</string>
+    <string name="updates_new_versions">Nuove versioni</string>
+    <string name="updates_mode_install">Installazione automatica</string>
+    <string name="updates_mode_tell">Prima avvisami</string>
     <string name="updates_get">Ottieni Lounge %1$s</string>
     <string name="updates_download">Scarica</string>
     <string name="updates_downloading">Download di Lounge %1$s</string>
@@ -30,4 +32,7 @@
     <string name="updates_how_power_setup">Lounge controlla le sue versioni su GitHub due volte al giorno. Configurazione avanzata installa gli aggiornamenti senza chiedere, di solito a TV spenta.</string>
     <string name="updates_how_confirm">Lounge controlla le sue versioni su GitHub due volte al giorno. Android ti chiede di confermare questo aggiornamento, e Play Protect potrebbe aggiungere di non conoscere questo sviluppatore: scegli Altri dettagli, poi Installa comunque. Dopo questo, gli aggiornamenti si installano da soli.</string>
     <string name="updates_how_needs_permission">Lounge controlla le sue versioni su GitHub due volte al giorno. Android non permette ancora a Lounge di installare app. Per consentirlo, nelle impostazioni della TV apri App, poi Accesso speciale per le app, poi Installa app sconosciute; oppure connetti Configurazione avanzata.</string>
+    <string name="updates_how_tell">Lounge controlla le sue versioni su GitHub due volte al giorno e ti avvisa nella schermata Home. Non scarica né installa nulla finché non lo chiedi.</string>
+    <string name="updates_how_off">Lounge cerca una nuova versione solo quando premi la prima riga. Non scarica né installa nulla finché non lo chiedi.</string>
+    <string name="updates_how_confirm_short">Android ti chiede di confermare ogni aggiornamento, e Play Protect potrebbe aggiungere di non conoscere questo sviluppatore: scegli Altri dettagli, poi Installa comunque.</string>
 </resources>

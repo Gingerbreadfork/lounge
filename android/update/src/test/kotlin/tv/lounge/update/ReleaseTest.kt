@@ -247,10 +247,10 @@ class ReleaseTest {
         assertEquals("Already a sentence.", said(UpdateProblem("Already a sentence.", settled = true), Next.Later))
         assertFalse(said(IllegalStateException("java.lang.NullPointerException"), Next.Later).contains("java"))
         // Nothing is promised that will not happen: no later try with the checks off or once Lounge has given up.
-        assertEquals(Next.Later, nextAfter(auto = true, gaveUp = false))
-        assertEquals(Next.WhenAsked, nextAfter(auto = false, gaveUp = false))
-        assertEquals(Next.NextRelease, nextAfter(auto = true, gaveUp = true))
-        assertEquals(Next.NextRelease, nextAfter(auto = false, gaveUp = true))
+        assertEquals(Next.Later, nextAfter(again = true, gaveUp = false))
+        assertEquals(Next.WhenAsked, nextAfter(again = false, gaveUp = false))
+        assertEquals(Next.NextRelease, nextAfter(again = true, gaveUp = true))
+        assertEquals(Next.NextRelease, nextAfter(again = false, gaveUp = true))
         assertEquals("The connection to GitHub dropped. Try again when you are ready.", said(java.io.EOFException(), Next.WhenAsked))
         assertEquals("GitHub didn't send the update. Lounge waits for the next release.", said(UpdateProblem("GitHub didn't send the update."), Next.NextRelease))
     }

@@ -14,7 +14,9 @@
     <string name="updates_checked_ago">Ellenőrizve: %1$s</string>
     <string name="updates_checked_never">Még sosem ellenőrizve</string>
     <string name="updates_press_to_check">Nyomd meg az ellenőrzéshez</string>
-    <string name="updates_check_twice">Ellenőrzés naponta kétszer</string>
+    <string name="updates_new_versions">Új verziók</string>
+    <string name="updates_mode_install">Telepítés magától</string>
+    <string name="updates_mode_tell">Előbb értesítés</string>
     <string name="updates_get">Lounge %1$s beszerzése</string>
     <string name="updates_download">Letöltés</string>
     <string name="updates_downloading">Lounge %1$s letöltése</string>
@@ -31,4 +33,7 @@
     <string name="updates_how_power_setup">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. A Haladó beállítás kérdés nélkül telepíti a frissítéseket, általában a tévé kikapcsolása után.</string>
     <string name="updates_how_confirm">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. Az Android megerősítést kér ehhez a frissítéshez, a Play Protect pedig jelezheti, hogy nem ismeri ezt a fejlesztőt: válaszd a További részletek, majd a Telepítés mindenképp lehetőséget. Ezután a frissítések maguktól települnek.</string>
     <string name="updates_how_needs_permission">A Lounge naponta kétszer megnézi a kiadásait a GitHubon. Az Android még nem engedi, hogy a Lounge alkalmazásokat telepítsen. Az engedélyezéshez a tévé beállításaiban nyisd meg az Alkalmazások, majd a Speciális alkalmazás-hozzáférés, végül az Ismeretlen alkalmazások telepítése menüt, vagy csatlakoztasd a Haladó beállítást.</string>
+    <string name="updates_how_tell">A Lounge naponta kétszer megnézi a kiadásait a GitHubon, és a kezdőképernyőn szól, ha van új. Semmit sem tölt le és nem telepít, amíg nem kéred.</string>
+    <string name="updates_how_off">A Lounge csak akkor keres új verziót, amikor megnyomod az első sort. Semmit sem tölt le és nem telepít, amíg nem kéred.</string>
+    <string name="updates_how_confirm_short">Az Android megerősítést kér minden frissítéshez, a Play Protect pedig jelezheti, hogy nem ismeri ezt a fejlesztőt: válaszd a További részletek, majd a Telepítés mindenképp lehetőséget.</string>
 </resources>

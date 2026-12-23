@@ -130,7 +130,7 @@ internal fun SheetContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val updateState by updates.state.collectAsStateWithLifecycle()
-    val updateAuto by updates.autoCheck.collectAsStateWithLifecycle()
+    val updateMode by updates.mode.collectAsStateWithLifecycle()
     when (overlay) {
         Overlay.QuickSettings, is Overlay.SettingsPage -> {
             val backdrops by produceState(emptyList<ShaderStyle>()) { value = withContext(Dispatchers.IO) { ShaderStyles.all(context, core) } }
@@ -217,7 +217,7 @@ internal fun SheetContent(
                     onLanguage = { open(Overlay.Language) },
                     screensaver = { screensaverName(power, context) },
                     onUpdates = { open(Overlay.Updates) },
-                    updateStatus = updateStatusWord(updateState, updateAuto),
+                    updateStatus = updateStatusWord(updateState, updateMode),
                     firstFocus = first,
                     cameFrom = cameFrom,
                     backdrop = uiPrefs.backdrop,

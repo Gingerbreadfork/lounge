@@ -53,7 +53,7 @@ pub(crate) enum Job {
     Usage(Vec<AppUsage>),
     Command(LayoutCommand),
     Permissions(Permissions),
-    UpdateNotice(Option<String>),
+    UpdateNotice(Option<crate::UpdateNotice>),
     LostNotice(Option<(String, u32)>),
     LiteOffer(bool),
     UtcOffset(i32),
@@ -354,8 +354,11 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             dirty = true;
                         }
                         Job::UpdateNotice(v) => {
-                            inner.state.lock().update = v;
-                            dirty = true;
+                            let mut state = inner.state.lock();
+                            if state.update != v {
+                                state.update = v;
+                                dirty = true;
+                            }
                         }
                         Job::LostNotice(lost) => {
                             let mut state = inner.state.lock();

@@ -80,6 +80,19 @@ class UpdateLeftTest {
     }
 
     @Test
+    fun aPersonWhoDecidesEachStepIsAskedAgainAfterTheDownload() {
+        updates.setMode(UpdateMode.Tell)
+        found()
+        updates.noteOnScreen(true)
+        updates.interact(Robolectric.buildActivity(Activity::class.java).get(), screen)
+        runBlocking { withTimeout(20_000) { while (updates.state.value !is UpdateState.Ready) delay(5) } }
+        Thread.sleep(200)
+        // An install would have asked for the way back, or failed on a file that is no app.
+        assertTrue("${updates.state.value}", updates.state.value is UpdateState.Ready)
+        assertFalse(context.getSharedPreferences(UpdateManager.PREFS, 0).contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
     fun anInstallUnderWayWhenTheScreenIsLeftDoesNotOpenLoungeAgain() {
         val prefs = context.getSharedPreferences(UpdateManager.PREFS, 0)
         for ((state, kept) in listOf(UpdateState.Installing(release) to false, UpdateState.NeedsConfirmation(release, File("x"), Intent()) to true)) {

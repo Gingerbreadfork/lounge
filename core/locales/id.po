@@ -259,13 +259,44 @@ msgstr "{plugin} sudah mendapat yang dibutuhkan. Lihat TV."
 msgid "Not signed in"
 msgstr "Belum login"
 
-#: lounge-core/src/companion.rs
-msgid "Lounge on the TV is restarting. Try again in a moment."
-msgstr "Lounge di TV sedang dimulai ulang. Coba lagi sebentar lagi."
-
 #: lounge-core/src/backups.rs lounge-core/src/companion.rs
 msgid "The TV couldn't save that. Check it has free space, then try again."
 msgstr "TV tidak dapat menyimpannya. Pastikan TV punya ruang kosong, lalu coba lagi."
+
+#: lounge-core/src/backups.rs
+msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
+msgstr "Cadangan itu dari Lounge yang lebih baru. Update Lounge di TV, lalu pulihkan."
+
+#: lounge-core/src/backups.rs
+msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
+msgstr "Tata letak sudah dipulihkan, tetapi TV tidak dapat menyimpan setelan tampilan dan suaranya. Pastikan TV punya ruang kosong, lalu pulihkan lagi."
+
+#: lounge-core/src/backups.rs
+msgid "The TV doesn't have that backup any more. Choose another one."
+msgstr "TV sudah tidak punya cadangan itu. Pilih yang lain."
+
+#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
+#: lounge-core/src/backups.rs
+msgid "Some settings were lost"
+msgstr "Beberapa setelan hilang"
+
+#. under that title; the press puts the newest backup back.
+#: lounge-core/src/backups.rs
+msgid "Press to restore the last backup"
+msgstr "Tekan untuk memulihkan cadangan terakhir"
+
+#. under that title, when there is no backup; the press opens the list of plugins.
+#: lounge-core/src/backups.rs
+msgid "Press to check your plugins"
+msgstr "Tekan untuk memeriksa plugin"
+
+#: lounge-core/src/backups.rs
+msgid "Restored. Plugins may ask you to sign in again."
+msgstr "Dipulihkan. Plugin mungkin meminta Anda masuk lagi."
+
+#: lounge-core/src/companion.rs
+msgid "Lounge on the TV is restarting. Try again in a moment."
+msgstr "Lounge di TV sedang dimulai ulang. Coba lagi sebentar lagi."
 
 #: lounge-core/src/companion.rs
 msgid "That isn't on the TV's home screen any more. Choose it again from what the TV shows now."
@@ -358,37 +389,6 @@ msgstr "Tidak ada yang menunggu login ini di TV. Mulai lagi dari halaman plugin 
 #: lounge-core/src/companion.rs
 msgid "The TV couldn't keep the sign-in. Free some space on the TV, then start it again."
 msgstr "TV tidak dapat menyimpan login. Kosongkan ruang di TV, lalu mulai lagi."
-
-#: lounge-core/src/backups.rs
-msgid "That backup comes from a newer Lounge. Update Lounge on the TV, then restore it."
-msgstr "Cadangan itu dari Lounge yang lebih baru. Update Lounge di TV, lalu pulihkan."
-
-#: lounge-core/src/backups.rs
-msgid "The layout is restored, but the TV couldn't save its look and sound settings. Check it has free space, then restore again."
-msgstr "Tata letak sudah dipulihkan, tetapi TV tidak dapat menyimpan setelan tampilan dan suaranya. Pastikan TV punya ruang kosong, lalu pulihkan lagi."
-
-#: lounge-core/src/backups.rs
-msgid "The TV doesn't have that backup any more. Choose another one."
-msgstr "TV sudah tidak punya cadangan itu. Pilih yang lain."
-
-#. the title of a tile with room for about 265 pixels: the TV's storage was damaged and some of what the person set up is gone.
-#: lounge-core/src/backups.rs
-msgid "Some settings were lost"
-msgstr "Beberapa setelan hilang"
-
-#. under that title; the press puts the newest backup back.
-#: lounge-core/src/backups.rs
-msgid "Press to restore the last backup"
-msgstr "Tekan untuk memulihkan cadangan terakhir"
-
-#. under that title, when there is no backup; the press opens the list of plugins.
-#: lounge-core/src/backups.rs
-msgid "Press to check your plugins"
-msgstr "Tekan untuk memeriksa plugin"
-
-#: lounge-core/src/backups.rs
-msgid "Restored. Plugins may ask you to sign in again."
-msgstr "Dipulihkan. Plugin mungkin meminta Anda masuk lagi."
 
 #: lounge-core/src/companion.rs
 msgid "That link leads back to the TV itself. Use a link to the plugin on the internet or another device."
@@ -569,15 +569,6 @@ msgstr "Aktifkan notifikasi"
 msgid "See what your apps tell you"
 msgstr "Lihat pesan dari aplikasi Anda"
 
-#. {version} is a version number, as in "Lounge 1.2 is ready".
-#: lounge-core/src/engine.rs
-msgid "Lounge {version} is ready"
-msgstr "Lounge {version} siap"
-
-#: lounge-core/src/engine.rs
-msgid "Press to install the update"
-msgstr "Tekan untuk menginstal update"
-
 #. the title of a tile with room for about 265 pixels, roughly what this English takes; the line under it says why.
 #: lounge-core/src/engine.rs
 msgid "Turn on TV listings"
@@ -651,6 +642,33 @@ msgstr "Penekanan tombol berhenti"
 #: lounge-core/src/engine.rs
 msgid "Press to see how to turn it back on"
 msgstr "Tekan untuk melihat cara mengaktifkannya lagi"
+
+#. a new version can be had. {version} is a version number, as in "Lounge 1.2 is out". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is out"
+msgstr "Lounge {version} dirilis"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new and get it"
+msgstr "Lihat yang baru dan dapatkan"
+
+#. {version} is a version number, as in "Lounge 1.2 is ready".
+#: lounge-core/src/engine.rs
+msgid "Lounge {version} is ready"
+msgstr "Lounge {version} siap"
+
+#: lounge-core/src/engine.rs
+msgid "Press to install the update"
+msgstr "Tekan untuk menginstal update"
+
+#. Lounge has been updated. {version} is a version number, as in "Updated to 1.2". The title of a tile with room for about 265 pixels.
+#: lounge-core/src/engine.rs
+msgid "Updated to {version}"
+msgstr "Diupdate ke {version}"
+
+#: lounge-core/src/engine.rs
+msgid "See what's new"
+msgstr "Lihat yang baru"
 
 #. the title of a small tile with room for about 140 pixels, about nine letters. Where the screen's usual name is longer, use a shorter word for it here.
 #: lounge-core/src/engine.rs
@@ -835,6 +853,14 @@ msgid "Opened {n} day ago"
 msgid_plural "Opened {n} days ago"
 msgstr[0] "Dibuka {n} hari lalu"
 
+#: lounge-core/src/engine.rs
+msgid "Kids mode's time is up for now."
+msgstr "Waktu Mode anak sudah habis untuk saat ini."
+
+#: lounge-core/src/kids.rs
+msgid "Kids mode can't use that time."
+msgstr "Mode anak tidak dapat memakai waktu itu."
+
 #: lounge-core/src/kids.rs
 msgid "A code is four arrow presses."
 msgstr "Kode terdiri dari empat tekanan tombol panah."
@@ -846,11 +872,6 @@ msgstr "Atur kode dulu, agar Mode anak bisa ditinggalkan lagi."
 #: lounge-core/src/kids.rs
 msgid "Choose at least one app for Kids mode first."
 msgstr "Pilih setidaknya satu aplikasi untuk Mode anak dulu."
-
-#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
-#: lounge-core/src/plugins/settings.rs
-msgid "servers with a certificate of their own"
-msgstr "server dengan sertifikat sendiri"
 
 #. {needed} and {installed} are version numbers, as in "Bin day needs Lounge 1.2 or newer, and this TV has 1.1".
 #: lounge-core/src/plugins/install.rs
@@ -874,6 +895,10 @@ msgstr "{plugin} {installed} yang terinstal lebih baru dari {offered} ini, jadi 
 msgid "This plugin's module doesn't match its manifest. Ask its publisher for a corrected one."
 msgstr "Modul plugin ini tidak cocok dengan manifesnya. Minta versi yang sudah diperbaiki dari penerbitnya."
 
+#: lounge-core/src/plugins/install.rs
+msgid "A plugin that comes with Lounge can be turned off but not removed"
+msgstr "Plugin bawaan Lounge bisa dinonaktifkan, tetapi tidak bisa dihapus"
+
 #: lounge-core/src/plugins/jobs.rs
 msgid "Its plugin is turned off or no longer installed. Turn the plugin on, then try again."
 msgstr "Plugin-nya nonaktif atau sudah tidak terinstal. Aktifkan plugin, lalu coba lagi."
@@ -890,9 +915,10 @@ msgstr "Belum ada model AI yang disiapkan. Aktifkan Tanya AI di Setelan dan pili
 msgid "the refresh stopped on an error inside Lounge"
 msgstr "pemuatan ulang berhenti karena error di dalam Lounge"
 
-#: lounge-core/src/plugins/install.rs
-msgid "A plugin that comes with Lounge can be turned off but not removed"
-msgstr "Plugin bawaan Lounge bisa dinonaktifkan, tetapi tidak bisa dihapus"
+#. stands in a list of server names, as in "asks to reach example.com and servers with a certificate of their own".
+#: lounge-core/src/plugins/settings.rs
+msgid "servers with a certificate of their own"
+msgstr "server dengan sertifikat sendiri"
 
 #. {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
 #: lounge-core/src/plugins/settings.rs
@@ -1131,15 +1157,15 @@ msgstr "Tidak ada yang menjawab di {address}. Pastikan alamat itu aktif dan dapa
 msgid "The server at {address} took too long to answer. Check that it is on, then try again."
 msgstr "Server di {address} terlalu lama menjawab. Pastikan server aktif, lalu coba lagi."
 
-#. {address} is a web address.
-#: lounge-plugins/src/http.rs
-msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
-msgstr "Server di {address} tidak ditemukan. Periksa alamatnya dan koneksi internet TV."
-
 #. {address} is a web address and {reason} what was wrong with its certificate, in English.
 #: lounge-plugins/src/http.rs
 msgid "Lounge couldn't trust the certificate of {address}: {reason}."
 msgstr "Lounge tidak dapat memercayai sertifikat {address}: {reason}."
+
+#. {address} is a web address.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} couldn't be found. Check the address and the TV's internet connection."
+msgstr "Server di {address} tidak ditemukan. Periksa alamatnya dan koneksi internet TV."
 
 #. {address} is a web address and {reason} what went wrong, in English.
 #: lounge-plugins/src/http.rs
@@ -1231,11 +1257,3 @@ msgstr "{first} dan {last}"
 msgctxt "decimal mark"
 msgid "."
 msgstr ","
-
-#: lounge-core/src/engine.rs
-msgid "Kids mode's time is up for now."
-msgstr "Waktu Mode anak sudah habis untuk saat ini."
-
-#: lounge-core/src/kids.rs
-msgid "Kids mode can't use that time."
-msgstr "Mode anak tidak dapat memakai waktu itu."

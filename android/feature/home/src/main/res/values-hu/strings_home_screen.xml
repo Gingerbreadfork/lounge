@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">A Lounge frissült: %1$s. Az újdonságokat a Beállításokban találod</string>
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
-
     <string name="home_screen_background_too_heavy">%1$s: túl nehéz ennek a tévének, ezért a háttér állókép marad</string>
     <string name="home_screen_background_not_drawn">%1$s: nem rajzolható meg ezen a tévén, ezért a háttér állókép marad</string>
 

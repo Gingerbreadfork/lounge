@@ -377,9 +377,10 @@ Each release carries a profile, and where Android accepts it the update is compi
 installs, so it is quick from its first start. From Android 12 there is no prompt after the first
 update, and with Power Setup none at all; otherwise a tile on the home screen offers it. On Google
 TV, Play Protect may warn the first time that it doesn't know the developer: choose More details,
-then Install anyway. Settings, Updates turns the check off if you'd rather manage updates
-yourself, for example with [Obtainium](https://github.com/ImranR98/Obtainium) pointed at this
-repository.
+then Install anyway. If you'd rather decide yourself, set New versions in Settings, Updates to Tell
+me first: Lounge then says on the home screen that there is a new version and downloads nothing
+until you ask. Set it to Off to manage updates another way, for example with
+[Obtainium](https://github.com/ImranR98/Obtainium) pointed at this repository.
 
 ### Removing Lounge
 

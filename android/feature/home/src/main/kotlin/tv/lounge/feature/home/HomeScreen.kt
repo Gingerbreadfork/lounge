@@ -75,6 +75,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -100,7 +101,9 @@ import tv.lounge.platform.Prefs
 import tv.lounge.platform.RemoteButtons
 import tv.lounge.platform.UiCommand
 import kotlin.math.roundToInt
+import tv.lounge.feature.home.about.plainVersion
 import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.about.updateNotice
 import tv.lounge.feature.home.ask.AskWatch
 import tv.lounge.feature.home.ask.readAsk
 import tv.lounge.feature.home.kids.KidsLayer
@@ -264,17 +267,15 @@ fun HomeScreen(
     // A choice the TV had no room to save is told, since what was chosen stays as it was.
     LaunchedEffect(Unit) { Prefs.unsaved.collect { say(PlatformR.string.android_platform_settings_not_saved) } }
 
-    // The updater's notice tile and the one-time word after an update.
+    // The notice of a new version, before it is installed and after.
+    val notesSeen = rememberUpdatedState(if (uiPrefs.loaded) uiPrefs.notesSeen else null)
     LaunchedEffect(updates) {
-        val updated = updates.takeJustUpdatedFrom()?.let { context.getString(R.string.home_screen_updated, updates.currentVersion) }
         // Notification access given before it covered notifications does not turn them on: the person is told where to.
-        val offered = NotificationWords.OFFERED.takeIf { prefs.settleNotifications(hasNotificationAccess(context)) }?.let { context.getString(it) }
-        if (updated != null && offered != null) say(R.string.home_screen_two_notes, updated, offered) else (updated ?: offered)?.let { say(it) }
-        updates.state.collect { s ->
-            val waiting = s is tv.lounge.update.UpdateState.NeedsConfirmation ||
-                (s is tv.lounge.update.UpdateState.Ready && s.path == tv.lounge.update.InstallPath.NeedsPermission)
-            core.setUpdateNotice(if (waiting) s.release?.version?.toString() else null)
-        }
+        if (prefs.settleNotifications(hasNotificationAccess(context))) say(NotificationWords.OFFERED)
+        val here = plainVersion(updates.currentVersion).takeIf { withContext(Dispatchers.IO) { updates.cameAsUpdate() } }
+        combine(updates.state, updates.mode, snapshotFlow { notesSeen.value }) { s, mode, seen -> updateNotice(s, mode, here.takeIf { seen != null && seen != here }) }
+            .distinctUntilChanged()
+            .collect { core.setUpdateNotice(it) }
     }
 
     // What the updater says before it hands over to one of Android's screens.
@@ -546,6 +547,8 @@ fun HomeScreen(
                 UiCommand.OpenAllApps -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.AllApps) }
                 UiCommand.OpenPlugins -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.Plugins) }
                 UiCommand.OpenAccess -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.SettingsPage(SettingsSection.Access)) }
+                UiCommand.OpenUpdates -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.Updates) }
+                UiCommand.OpenWhatsNew -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.WhatsNew()) }
                 is UiCommand.OpenPlugin -> if (state.overlay == Overlay.None && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) { uiSounds?.open(); openOverlay(Overlay.PluginDetail(cmd.id)) }
                 // A plugin's own screens open over the home, or over the sheet a press was made in.
                 is UiCommand.OpenPluginSheet -> if (!state.inSetup && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {

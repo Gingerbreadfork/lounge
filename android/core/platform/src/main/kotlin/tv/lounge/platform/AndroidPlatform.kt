@@ -43,6 +43,10 @@ sealed interface UiCommand {
     data class Ask(val question: String) : UiCommand
     /** The update notice was pressed: install, confirm or ask for permission as the state needs. */
     data object InstallUpdate : UiCommand
+    /** The notice of a new version was pressed: open Updates, where it can be read about and had. */
+    data object OpenUpdates : UiCommand
+    /** The notice after an update was pressed: open its notes. */
+    data object OpenWhatsNew : UiCommand
     /** The All apps tile at the end of Your apps was pressed. */
     data object OpenAllApps : UiCommand
     /** The notice that Lounge lost something on the TV was pressed: open Settings, Access, where it is put right. */
@@ -189,6 +193,8 @@ class AndroidPlatform(private val context: Context) : Platform {
         when {
             command == "tv:open" -> _commands.tryEmit(UiCommand.OpenTvControls)
             command == "update" -> _commands.tryEmit(UiCommand.InstallUpdate)
+            command == "updates" -> _commands.tryEmit(UiCommand.OpenUpdates)
+            command == "whatsnew" -> _commands.tryEmit(UiCommand.OpenWhatsNew)
             command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
             // Something chosen on the home that the core could not save.
             command == "unsaved" -> _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_settings_not_saved)))

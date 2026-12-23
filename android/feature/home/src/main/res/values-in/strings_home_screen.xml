@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_screen_updated">Lounge diupdate ke %1$s. Yang baru ada di Setelan</string>
-    <string name="home_screen_two_notes">%1$s. %2$s</string>
     <string name="home_screen_background_too_heavy">%1$s terlalu berat untuk TV ini, jadi latar belakang dibuat diam</string>
     <string name="home_screen_background_not_drawn">%1$s tidak dapat digambar di TV ini, jadi latar belakang dibuat diam</string>
     <string name="home_screen_hidden">Disembunyikan dari semua baris. Tekan Kembali untuk membatalkan</string>
