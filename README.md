@@ -29,7 +29,7 @@
 ## At a glance
 
 <p align="center">
-  <img src="docs/readme/glance.svg" width="100%" alt="Lounge's key features as a wall of tiles, lit by the picture on the first. The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. The whole TV: inputs, power and sound. A screensaver of twenty-four scenes or your own art. Plugins, sandboxed and signed: Jellyfin, Plex, Emby, Kodi, Stremio, IPTV playlist, Trakt, Twitch, YouTube, Home Assistant, Spotify, Podcasts, Internet radio, Tvheadend, HDHomeRun, Channels DVR, NextPVR, Simkl, Nuvio, Moonlight, Sonarr and Radarr, Seerr, Audiobookshelf, Immich photos, Internet Archive, Weather, Calendar, Crypto prices, News feeds, Art mode and AI model. Languages, the TV’s own or yours: English, Bahasa Indonesia, Čeština, Deutsch, Español, Filipino, Français, Italiano, Magyar, Nederlands, Polski, Português (Brasil), Português (Portugal), Română and Türkçe.">
+  <img src="docs/readme/glance.svg" width="100%" alt="Lounge's key features as a wall of tiles, lit by the picture on the first. The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. The whole TV: inputs, power and sound. A screensaver of twenty-nine scenes or your own art. Plugins, sandboxed and signed: Jellyfin, Plex, Emby, Kodi, Stremio, IPTV playlist, Trakt, Twitch, YouTube, Home Assistant, Spotify, Podcasts, Internet radio, Tvheadend, HDHomeRun, Channels DVR, NextPVR, Simkl, Nuvio, Moonlight, Sonarr and Radarr, Seerr, Audiobookshelf, Immich photos, Internet Archive, Weather, Calendar, Crypto prices, News feeds, Art mode and AI model. Languages, the TV’s own or yours: English, Bahasa Indonesia, Čeština, Deutsch, Español, Filipino, Français, Italiano, Magyar, Nederlands, Polski, Português (Brasil), Português (Portugal), Română and Türkçe.">
 </p>
 
 <p align="center"><sub>Updates itself from this repository's releases. Android 9 and up, arm64 and 32-bit ARM.</sub></p>
@@ -138,12 +138,13 @@ limits, the clock and the ways out of a forgotten code.
 
 ### Screensaver
 
-Twenty-four abstract scenes drawn in your theme's colours, a mix of them all, or pictures: artwork
+Twenty-four abstract scenes drawn in your theme's colours, five 2D ones that are light on slower
+TVs, a mix of them all, or pictures: artwork
 from the home screen, or your own photos or paintings with a plugin. Any scene can also run
 behind the home screen, dimmed so the tiles stay the brightest thing in the room.
 
 <p align="center">
-  <img src="docs/readme/scenes.svg" width="100%" alt="The screensaver's twenty-four scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns, Snow, Palace, Matinee, Noir, Jellyfish and Dunes. A twenty-fifth choice, Mix, shows every scene in shuffled order.">
+  <img src="docs/readme/scenes.svg" width="100%" alt="The screensaver's twenty-nine scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns, Snow, Palace, Matinee, Noir, Jellyfish, Dunes, Toy Theatre, Koi, Deco, Night Train and Bounce. A thirtieth choice, Mix, shows every scene in shuffled order.">
 </p>
 
 ### Settings and upkeep

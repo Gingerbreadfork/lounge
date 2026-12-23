@@ -2,6 +2,7 @@ package tv.lounge.feature.home.screensaver
 
 import android.content.Context
 import android.graphics.BitmapShader
+import android.graphics.Canvas
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import androidx.annotation.RequiresApi
@@ -19,8 +20,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.flow.collectLatest
 import tv.lounge.design.BlueNoise
@@ -29,6 +32,11 @@ import tv.lounge.design.FollowLight
 import tv.lounge.design.LightState
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.rememberIdleLevel
+import tv.lounge.feature.home.screensaver.flat.FlatRenderer
+import tv.lounge.feature.home.screensaver.flat.Pool
+import tv.lounge.feature.home.screensaver.flat.dim
+import tv.lounge.feature.home.screensaver.flat.flat
+import tv.lounge.feature.home.screensaver.flat.flatView
 
 // The room's light over a live scene, drawn with it at the scene's own size: the scene clamped as a
 // buffer would hold it, dimmed and held under a ceiling so the tiles stay the brightest things in
@@ -75,20 +83,14 @@ private class Lights(
     val billRadii: Offset,
     val billAlpha: Float,
     val billColor: Color,
+    val windowWidth: Float,
 )
 
-/**
- * A live background: one of the abstract scenes behind the room instead of the still light
- * field, with the same lights over it. It is drawn on a surface of its own behind the window, so
- * the home itself does not redraw for it; it freezes with the field's clock, after a minute without
- * input or under an opaque overlay, and gives way to the still field when it is too heavy.
- */
-@RequiresApi(33)
+/** Follows the home's lights, giving [onLights] each change; it starts over for a new [target]. */
 @Composable
-fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun RoomLights(state: LightState, target: Any, onLights: (Lights) -> Unit) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
-    val context = LocalContext.current
     val density = LocalDensity.current
     DisposableEffect(state) {
         state.fieldDrawsLights = true
@@ -110,14 +112,10 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
     val activeLevel = animateFloatAsState(if (state.active) 1f else 0f, if (state.active) motion.snap() else motion.settle(), label = "liveSpillActive")
     val spillAlpha = 0.20f * colors.spillScale
     val billAlpha = 0.22f * colors.spillScale
+    val windowWidth = LocalResources.current.displayMetrics.widthPixels.toFloat()
     val spillRadius = with(density) { Dimens.spillRadius.toPx() }
 
-    // Each renderer has a finish of its own: one is still drawing as the next starts.
-    val finish = remember(style, colors) { LiveFinish() }
-    val renderer = remember(finish) {
-        SceneRenderer(context, style, colors, finish, { w, h -> SceneLadder.live(w, h) }, preview = false, speed = 1f, onUnusable = onUnusable)
-    }
-    LaunchedEffect(finish) {
+    LaunchedEffect(target) {
         snapshotFlow {
             val level = idleLevel.value * state.warmth
             val bill = state.bill
@@ -131,9 +129,29 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
                 billRadii = if (bill != null) Offset(bill.rx, bill.ry) else Offset(1f, 1f),
                 billAlpha = if (bill != null) billAlpha * level * bill.strength().coerceIn(0f, 1f) else 0f,
                 billColor = bill?.color ?: Color.Black,
+                windowWidth = windowWidth,
             )
-        }.collect { finish.lights = it }
+        }.collect { onLights(it) }
     }
+}
+
+/**
+ * A live background: one of the abstract scenes behind the room instead of the still light
+ * field, with the same lights over it. It is drawn on a surface of its own behind the window, so
+ * the home itself does not redraw for it; it freezes with the field's clock, after a minute without
+ * input or under an opaque overlay, and gives way to the still field when it is too heavy.
+ */
+@RequiresApi(33)
+@Composable
+fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = LoungeTheme.colors
+    val context = LocalContext.current
+    // Each renderer has a finish of its own: one is still drawing as the next starts.
+    val finish = remember(style, colors) { LiveFinish() }
+    val renderer = remember(finish) {
+        SceneRenderer(context, style, colors, finish, { w, h -> SceneLadder.live(w, h) }, preview = false, speed = 1f, onUnusable = onUnusable)
+    }
+    RoomLights(state, finish) { finish.lights = it }
     LaunchedEffect(renderer) { snapshotFlow { state.paused }.collect { renderer.paused = it } }
     // A new scene gets a new surface: the callbacks that start a renderer fire once per surface.
     key(renderer) {
@@ -143,6 +161,39 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
         )
     }
     DisposableEffect(renderer) { onDispose { renderer.close() } }
+}
+
+/** A flat scene as the live background, with the same lights over it; see [LiveBackdrop]. */
+@Composable
+internal fun FlatBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> Unit, modifier: Modifier = Modifier) {
+    val colors = LoungeTheme.colors
+    val light = remember(style, colors) { FlatLight() }
+    val renderer = remember(light) { FlatRenderer(style.id, colors.flat(), speed = 1f, light = light::draw, onFailed = onUnusable) }
+    RoomLights(state, light) { light.lights = it }
+    LaunchedEffect(renderer) { snapshotFlow { state.paused }.collect { renderer.paused = it } }
+    key(renderer) {
+        AndroidView(factory = { c: Context -> flatView(c, renderer) }, modifier = modifier.fillMaxSize())
+    }
+    DisposableEffect(renderer) { onDispose { renderer.close() } }
+}
+
+/** The room's light over a flat scene, drawn as plain shapes. */
+private class FlatLight {
+    @Volatile var lights: Lights? = null
+    private val spill = Pool(reach = 0.7f, falloff = 1.8f)
+    private val bill = Pool(reach = 1f, falloff = 1.6f)
+
+    fun draw(canvas: Canvas, width: Int, height: Int) {
+        val l = lights
+        // Lower than a shaded scene, whose brightest parts are held down on their own.
+        dim(canvas, 0.8f * (l?.level ?: 0.5f))
+        if (l == null) return
+        // The lights are placed in the window's pixels, 16 to 9 like the frame.
+        val k = width / l.windowWidth
+        spill.draw(canvas, l.spill.x * k, l.spill.y * k, l.spillRadius * k, l.spillRadius * k, l.spillColor.toArgb(), l.spillAlpha)
+        val at = l.bill ?: return
+        bill.draw(canvas, at.x * k, at.y * k, l.billRadii.x * k, l.billRadii.y * k, l.billColor.toArgb(), l.billAlpha)
+    }
 }
 
 /** The live background's finish: the lights of the frame being drawn, in the buffer's own pixels. */

@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Des méduses dans l\'eau sombre, éclairées de l\'intérieur</string>
     <string name="shader_styles_dunes_name">Dunes</string>
     <string name="shader_styles_dunes_description">La dernière lumière sur une grande dune, le sable s\'envolant de sa crête</string>
+    <string name="shader_styles_theatre_name">Théâtre de papier</string>
+    <string name="shader_styles_theatre_description">Un bateau en papier sur des vagues en carton</string>
+    <string name="shader_styles_koi_name">Koï</string>
+    <string name="shader_styles_koi_description">Des carpes koï glissent sous les nénuphars</string>
+    <string name="shader_styles_deco_name">Art déco</string>
+    <string name="shader_styles_deco_description">Des éventails dorés à la lueur de lampes qui passent</string>
+    <string name="shader_styles_train_name">Train de nuit</string>
+    <string name="shader_styles_train_description">Un train franchit un viaduc au clair de lune, en gros pixels</string>
+    <string name="shader_styles_bounce_name">Rebond</string>
+    <string name="shader_styles_bounce_description">Le canapé de Lounge dérive d’un bord à l’autre. Surveillez les coins</string>
     <string name="shader_styles_local_description">Du dossier screensavers de cette TV</string>
     <string name="shader_styles_local_origin">Cette TV</string>
 </resources>

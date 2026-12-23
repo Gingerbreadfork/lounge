@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Ubur-ubur di air gelap, bercahaya dari dalam</string>
     <string name="shader_styles_dunes_name">Bukit Pasir</string>
     <string name="shader_styles_dunes_description">Cahaya terakhir di bukit pasir besar, pasir tertiup dari puncaknya</string>
+    <string name="shader_styles_theatre_name">Teater Kertas</string>
+    <string name="shader_styles_theatre_description">Perahu kertas di atas ombak kardus</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Ikan koi meluncur di bawah daun teratai</string>
+    <string name="shader_styles_deco_name">Art Deco</string>
+    <string name="shader_styles_deco_description">Kipas berlapis emas dalam cahaya lampu yang lewat</string>
+    <string name="shader_styles_train_name">Kereta Malam</string>
+    <string name="shader_styles_train_description">Kereta melintasi viaduk di bawah sinar bulan, dalam piksel besar</string>
+    <string name="shader_styles_bounce_name">Pantulan</string>
+    <string name="shader_styles_bounce_description">Sofa Lounge melayang dari tepi ke tepi. Perhatikan sudutnya</string>
     <string name="shader_styles_local_description">Dari folder screensaver TV ini</string>
     <string name="shader_styles_local_origin">TV ini</string>
 </resources>

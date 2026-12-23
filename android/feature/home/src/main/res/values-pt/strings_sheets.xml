@@ -57,8 +57,8 @@
     <string name="sheets_lite_group">O que o modo leve tira</string>
     <string name="sheets_lite_while_off">O modo leve está desativado, então tudo isto aparece. Estas escolhas valem enquanto ele estiver ativado.</string>
     <string name="sheets_lite_moving_light_title">Luz em movimento e planos de fundo animados</string>
-    <string name="sheets_lite_moving_light_about">A luz lenta atrás da tela inicial e as cenas de Plano de fundo. O que mais dá trabalho à TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Precisa do Android 13 ou mais recente, que esta TV não tem</string>
+    <string name="sheets_lite_moving_light_about">A luz lenta atrás da tela inicial e as cenas de Plano de fundo. O que mais dá trabalho à TV. As cenas 2D continuam em movimento.</string>
+    <string name="sheets_lite_moving_light_not_here">Precisa do Android 13 ou mais recente, que esta TV não tem. As cenas 2D continuam em movimento.</string>
     <string name="sheets_lite_tile_light_title">Luz atrás do cartão selecionado</string>
     <string name="sheets_lite_tile_light_about">Uma luz suave na cor do cartão, que acompanha você. Pouco trabalho para a TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Faz parte da luz em movimento enquanto ela estiver ativada</string>

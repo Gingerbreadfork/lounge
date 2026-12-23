@@ -234,6 +234,7 @@ internal fun SheetContent(
                     backdrops = memory.scenes,
                     memory = memory,
                     liveBackdrops = liveBackdrops,
+                    flatBackdrops = !LoungeTheme.motion.reducedMotion,
                     onSetBackdrop = { id -> scope.launch { prefs.setBackdrop(id) } },
                     notificationsOn = uiPrefs.notifications,
                     onNotifications = { open(Overlay.NotificationSettings) },

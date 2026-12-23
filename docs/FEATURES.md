@@ -298,7 +298,9 @@ children. Turn Kids mode off before removing Lounge; an app still held then is l
 ## Screensaver
 
 Under Style, choose Pictures, one of twenty-four abstract scenes drawn on the GPU in
-your theme's colours, or Mix, which plays every scene in turn for a few minutes each. Pictures
+your theme's colours, one of five 2D scenes, or Mix, which plays every scene in turn for a few
+minutes each. The 2D scenes are flat and light on the TV, so they suit slower TVs, and they work on
+every Android version Lounge does; the abstract ones need Android 13. Pictures
 shows artwork from the Stage and the rows with a slow push-in, or, with a plugin such as Immich
 photos or Art mode, your photos or paintings, a painting hung whole on a dark wall. The clock moves
 a little each minute and crosses the screen every ten, the light goes lower late at night and
@@ -307,7 +309,7 @@ after half an hour, and a line under the clock says what is playing. Plugins can
 so the tiles stay the brightest thing in the room.
 
 <p align="center">
-  <img src="readme/scenes.svg" width="100%" alt="The screensaver's twenty-four scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns, Snow, Palace, Matinee, Noir, Jellyfish and Dunes. A twenty-fifth choice, Mix, shows every scene in shuffled order.">
+  <img src="readme/scenes.svg" width="100%" alt="The screensaver's twenty-nine scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns, Snow, Palace, Matinee, Noir, Jellyfish, Dunes, Toy Theatre, Koi, Deco, Night Train and Bounce. A thirtieth choice, Mix, shows every scene in shuffled order.">
 </p>
 
 ## Setup

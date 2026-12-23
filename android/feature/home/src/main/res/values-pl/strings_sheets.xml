@@ -61,8 +61,8 @@
     <string name="sheets_lite_group">Co pomija tryb lekki</string>
     <string name="sheets_lite_while_off">Tryb lekki jest wyłączony, więc wszystko to widać. Te ustawienia działają, gdy jest włączony.</string>
     <string name="sheets_lite_moving_light_title">Ruchome światło i żywe tła</string>
-    <string name="sheets_lite_moving_light_about">Powolne światło za ekranem głównym i sceny z ustawienia Tło. Najwięcej pracy dla telewizora.</string>
-    <string name="sheets_lite_moving_light_not_here">Wymaga Androida 13 lub nowszego, a ten telewizor go nie ma</string>
+    <string name="sheets_lite_moving_light_about">Powolne światło za ekranem głównym i sceny z ustawienia Tło. Najwięcej pracy dla telewizora. Sceny 2D nadal się poruszają.</string>
+    <string name="sheets_lite_moving_light_not_here">Wymaga Androida 13 lub nowszego, a ten telewizor go nie ma. Sceny 2D nadal się poruszają.</string>
     <string name="sheets_lite_tile_light_title">Światło za wybranym kafelkiem</string>
     <string name="sheets_lite_tile_light_about">Łagodne światło w kolorze kafelka, które podąża za tobą. Mało pracy dla telewizora.</string>
     <string name="sheets_lite_tile_light_in_moving">Część ruchomego światła, gdy jest ono włączone</string>

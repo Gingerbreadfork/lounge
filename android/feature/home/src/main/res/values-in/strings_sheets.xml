@@ -49,8 +49,8 @@
     <string name="sheets_lite_group">Yang dihilangkan mode ringan</string>
     <string name="sheets_lite_while_off">Mode ringan nonaktif, jadi semua ini tampil. Pilihan ini berlaku saat mode ringan aktif.</string>
     <string name="sheets_lite_moving_light_title">Cahaya bergerak dan latar belakang hidup</string>
-    <string name="sheets_lite_moving_light_about">Cahaya pelan di belakang layar utama, dan adegan di Latar belakang. Pekerjaan terberat untuk TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Memerlukan Android 13 atau yang lebih baru, yang tidak dimiliki TV ini</string>
+    <string name="sheets_lite_moving_light_about">Cahaya pelan di belakang layar utama, dan adegan di Latar belakang. Pekerjaan terberat untuk TV. Adegan 2D tetap bergerak.</string>
+    <string name="sheets_lite_moving_light_not_here">Memerlukan Android 13 atau yang lebih baru, yang tidak dimiliki TV ini. Adegan 2D tetap bergerak.</string>
     <string name="sheets_lite_tile_light_title">Cahaya di belakang kartu yang dipilih</string>
     <string name="sheets_lite_tile_light_about">Cahaya lembut dengan warna kartu yang mengikuti Anda. Pekerjaan ringan untuk TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Bagian dari cahaya bergerak selama itu aktif</string>

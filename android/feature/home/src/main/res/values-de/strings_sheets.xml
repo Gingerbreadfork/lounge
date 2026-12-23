@@ -53,8 +53,8 @@
     <string name="sheets_lite_group">Im leichten Modus weggelassen</string>
     <string name="sheets_lite_while_off">Der leichte Modus ist aus, also ist all das zu sehen. Diese Auswahl gilt, solange er an ist.</string>
     <string name="sheets_lite_moving_light_title">Wanderndes Licht und bewegte Hintergründe</string>
-    <string name="sheets_lite_moving_light_about">Das langsame Licht hinter dem Startbildschirm und die Szenen unter „Hintergrund“. Die meiste Arbeit für den Fernseher.</string>
-    <string name="sheets_lite_moving_light_not_here">Braucht Android 13 oder neuer, was dieser Fernseher nicht hat</string>
+    <string name="sheets_lite_moving_light_about">Das langsame Licht hinter dem Startbildschirm und die Szenen unter „Hintergrund“. Die meiste Arbeit für den Fernseher. 2D-Szenen bewegen sich weiter.</string>
+    <string name="sheets_lite_moving_light_not_here">Braucht Android 13 oder neuer, was dieser Fernseher nicht hat. 2D-Szenen bewegen sich weiter.</string>
     <string name="sheets_lite_tile_light_title">Licht hinter der ausgewählten Kachel</string>
     <string name="sheets_lite_tile_light_about">Ein sanftes Licht in der Farbe der Kachel, das dir folgt. Wenig Arbeit für den Fernseher.</string>
     <string name="sheets_lite_tile_light_in_moving">Gehört zum wandernden Licht, solange es an ist</string>

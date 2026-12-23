@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Meduze în apă întunecată, luminate din interior</string>
     <string name="shader_styles_dunes_name">Dune</string>
     <string name="shader_styles_dunes_description">Ultima lumină pe o dună mare, cu nisipul spulberat de pe creastă</string>
+    <string name="shader_styles_theatre_name">Teatru de hârtie</string>
+    <string name="shader_styles_theatre_description">O bărcuță de hârtie pe valuri de carton</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Crapi koi alunecând pe sub nuferi</string>
+    <string name="shader_styles_deco_name">Art deco</string>
+    <string name="shader_styles_deco_description">Evantaie aurite în lumina lămpilor care trec</string>
+    <string name="shader_styles_train_name">Tren de noapte</string>
+    <string name="shader_styles_train_description">Un tren traversează un viaduct la lumina lunii, în pixeli mari</string>
+    <string name="shader_styles_bounce_name">Ricoșeu</string>
+    <string name="shader_styles_bounce_description">Canapeaua Lounge plutește de la o margine la alta. Atenție la colțuri</string>
     <string name="shader_styles_local_description">Din dosarul de economizoare de ecran al acestui televizor</string>
     <string name="shader_styles_local_origin">Acest televizor</string>
 </resources>

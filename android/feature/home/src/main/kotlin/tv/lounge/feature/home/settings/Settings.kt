@@ -159,6 +159,7 @@ internal fun QuickSettingsSheet(
     backdrops: List<ShaderStyle>? = emptyList(),
     memory: SheetMemory = remember { SheetMemory() },
     liveBackdrops: Boolean = true,
+    flatBackdrops: Boolean = true,
     onSetBackdrop: (String) -> Unit = {},
     notificationsOn: Boolean = true,
     onNotifications: () -> Unit = {},
@@ -241,6 +242,7 @@ internal fun QuickSettingsSheet(
                 backdrop = backdrop,
                 backdrops = backdrops,
                 liveBackdrops = liveBackdrops,
+                flatBackdrops = flatBackdrops,
                 onSetBackdrop = onSetBackdrop,
                 screensaver = screensaver,
                 onAmbient = onAmbient,
@@ -487,6 +489,7 @@ private fun LookPage(
     /** Null until read. */
     backdrops: List<ShaderStyle>?,
     liveBackdrops: Boolean,
+    flatBackdrops: Boolean,
     onSetBackdrop: (String) -> Unit,
     screensaver: () -> TvScreensaver,
     onAmbient: () -> Unit,
@@ -528,7 +531,7 @@ private fun LookPage(
         value = scenes[sceneAt].second.takeIf { sceneKnown },
         subtitle = when {
             !sceneKnown -> null
-            !liveBackdrops && sceneAt > 0 -> stringResource(R.string.sheets_background_still_for_now)
+            sceneAt > 0 && !(if (backdrops.orEmpty()[sceneAt - 1].flat) flatBackdrops else liveBackdrops) -> stringResource(R.string.sheets_background_still_for_now)
             else -> scenes[sceneAt].third
         },
         onClick = { stepScene(1) },

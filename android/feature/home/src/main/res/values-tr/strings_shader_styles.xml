@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Karanlık suda içten aydınlanan denizanaları</string>
     <string name="shader_styles_dunes_name">Kumullar</string>
     <string name="shader_styles_dunes_description">Büyük bir kumulun üzerinde günün son ışığı, tepesinden savrulan kumlar</string>
+    <string name="shader_styles_theatre_name">Kâğıt Tiyatro</string>
+    <string name="shader_styles_theatre_description">Karton dalgalarda kâğıttan bir tekne</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Nilüfer yapraklarının altında süzülen koi balıkları</string>
+    <string name="shader_styles_deco_name">Art Deco</string>
+    <string name="shader_styles_deco_description">Gezinen lambaların ışığında yaldızlı yelpazeler</string>
+    <string name="shader_styles_train_name">Gece Treni</string>
+    <string name="shader_styles_train_description">Ay ışığında viyadükten geçen bir tren, iri piksellerle</string>
+    <string name="shader_styles_bounce_name">Sekme</string>
+    <string name="shader_styles_bounce_description">Lounge’ın kanepesi kenardan kenara süzülür. Köşelere dikkat</string>
     <string name="shader_styles_local_description">Bu TV\'nin ekran koruyucu klasöründen</string>
     <string name="shader_styles_local_origin">Bu TV</string>
 </resources>

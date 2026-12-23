@@ -585,11 +585,11 @@ def sandbox(freeze=None):
     )
 
 
-SCENES = "Ink Current Rain Smoke Embers Shallows Lava Aurora Silk Curtain Moonpath City Record Eclipse Gravity Orbit Tide Lanterns Snow Palace Matinee Noir Jellyfish Dunes".split()
+SCENES = "Ink Current Rain Smoke Embers Shallows Lava Aurora Silk Curtain Moonpath City Record Eclipse Gravity Orbit Tide Lanterns Snow Palace Matinee Noir Jellyfish Dunes".split() + ["Toy Theatre", "Koi", "Deco", "Night Train", "Bounce"]
 
 
 def scenes(freeze=None):
-    """The screensaver's twenty-four scenes, each as the TV draws it in the Dusk theme. A still picture."""
+    """The screensaver's twenty-nine scenes, each as the TV draws it in the Dusk theme. A still picture."""
     c = themes()["Dusk"]
     W, margin, gap, across = 1920, 56, 20, 5
     w = (W - 2 * margin - (across - 1) * gap) / across
@@ -606,12 +606,12 @@ def scenes(freeze=None):
             body.append(text("Every scene in", "meta", x + w / 2, y + h / 2 - 6, c["dust"], anchor="middle"))
             body.append(text("shuffled order", "meta", x + w / 2, y + h / 2 + 26, c["dust"], anchor="middle"))
         else:
-            body.append(f'<g transform="translate({num(x)} {num(y)})"><image width="{num(w)}" height="{num(h)}" clip-path="url(#cell)" href="{picture(os.path.join(ART, "scenes", name.lower() + ".jpg"))}"/></g>')
+            body.append(f'<g transform="translate({num(x)} {num(y)})"><image width="{num(w)}" height="{num(h)}" clip-path="url(#cell)" href="{picture(os.path.join(ART, "scenes", name.lower().replace(" ", "-") + ".jpg"))}"/></g>')
         body.append(text(name, "title", x + 4, y + h + 38, c["limelight"], size=26))
     names = ", ".join(SCENES[:-1]) + " and " + SCENES[-1]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t">'
-        f'<title id="t">The screensaver\u2019s twenty-four scenes as the TV draws them, each with the clock in a lower corner: {names}. A twenty-fifth choice, Mix, shows every scene in shuffled order.</title>'
+        f'<title id="t">The screensaver\u2019s twenty-nine scenes as the TV draws them, each with the clock in a lower corner: {names}. A thirtieth choice, Mix, shows every scene in shuffled order.</title>'
         f'<defs>{"".join(defs)}</defs><g clip-path="url(#room)">{"".join(body)}</g></svg>\n'
     )
 
@@ -1024,7 +1024,7 @@ def glance(freeze=None):
 
     # The screensaver: three of its scenes, one over another.
     x, y, w, h = cards["saver"]
-    body.append(card("saver", "Screensaver", "Twenty-four scenes, or your art."))
+    body.append(card("saver", "Screensaver", "Nineteen scenes, or your art."))
     saver = []
     for i, name in enumerate(["aurora", "lava", "eclipse"]):
         tw, th = 244, 137
@@ -1056,7 +1056,7 @@ def glance(freeze=None):
     features = (
         "The Stage: what you were watching, up front. Continue watching: one list, not one per app. Your rows: pin, move and hide. "
         "Phone remote: a page the TV serves. Lit by the artwork, with fourteen themes. Live TV and a guide, from the tuner and from plugins. "
-        "The whole TV: inputs, power and sound. A screensaver of twenty-four scenes or your own art. "
+        "The whole TV: inputs, power and sound. A screensaver of twenty-nine scenes or your own art. "
         "Plugins, sandboxed and signed: " + ", ".join(PLUGINS[:-1]) + " and " + PLUGINS[-1] + ". "
         "Languages, the TV\u2019s own or yours: " + ", ".join(languages[:-1]) + " and " + languages[-1] + "."
     )

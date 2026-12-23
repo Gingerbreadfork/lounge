@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Meduzy w ciemnej wodzie, rozświetlone od środka</string>
     <string name="shader_styles_dunes_name">Wydmy</string>
     <string name="shader_styles_dunes_description">Ostatnie światło na wielkiej wydmie, piasek zwiewany z grzbietu</string>
+    <string name="shader_styles_theatre_name">Teatrzyk</string>
+    <string name="shader_styles_theatre_description">Papierowa łódka na falach z kartonu</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Karpie koi sunące pod liśćmi lilii wodnych</string>
+    <string name="shader_styles_deco_name">Art déco</string>
+    <string name="shader_styles_deco_description">Złocone wachlarze w świetle przesuwających się lamp</string>
+    <string name="shader_styles_train_name">Nocny pociąg</string>
+    <string name="shader_styles_train_description">Pociąg przejeżdża przez wiadukt w świetle księżyca, w dużych pikselach</string>
+    <string name="shader_styles_bounce_name">Odbicie</string>
+    <string name="shader_styles_bounce_description">Sofa Lounge dryfuje od krawędzi do krawędzi. Uważaj na rogi</string>
     <string name="shader_styles_local_description">Z folderu wygaszaczy tego telewizora</string>
     <string name="shader_styles_local_origin">Ten telewizor</string>
 </resources>

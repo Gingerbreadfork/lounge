@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Quallen in dunklem Wasser, von innen erleuchtet</string>
     <string name="shader_styles_dunes_name">Dünen</string>
     <string name="shader_styles_dunes_description">Das letzte Licht auf einer großen Düne, Sand weht von ihrem Kamm</string>
+    <string name="shader_styles_theatre_name">Papiertheater</string>
+    <string name="shader_styles_theatre_description">Ein Papierboot auf Wellen aus Pappe</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Kois gleiten unter Seerosenblättern</string>
+    <string name="shader_styles_deco_name">Art déco</string>
+    <string name="shader_styles_deco_description">Vergoldete Fächer im Licht wandernder Lampen</string>
+    <string name="shader_styles_train_name">Nachtzug</string>
+    <string name="shader_styles_train_description">Ein Zug überquert bei Mondschein ein Viadukt, in großen Pixeln</string>
+    <string name="shader_styles_bounce_name">Abpraller</string>
+    <string name="shader_styles_bounce_description">Das Sofa von Lounge treibt von Rand zu Rand. Achte auf die Ecken</string>
     <string name="shader_styles_local_description">Aus dem Ordner „screensavers“ auf diesem Fernseher</string>
     <string name="shader_styles_local_origin">Dieser Fernseher</string>
 </resources>

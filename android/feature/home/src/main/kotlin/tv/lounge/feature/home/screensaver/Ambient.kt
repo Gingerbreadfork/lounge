@@ -772,7 +772,7 @@ fun AmbientSheet(power: PowerSetup, prefs: Prefs, core: CoreClient, onPowerSetup
                 choices[at].first == ShaderStyles.MIX -> stringResource(R.string.ambient_style_mix_about)
                 else -> stringResource(R.string.ambient_style_pictures_about)
             },
-            subtitleLines = if (problem != null) WHOLE else 2,
+            subtitleLines = WHOLE,
             onClick = { step(1) },
             onCycle = { step(it) },
         )

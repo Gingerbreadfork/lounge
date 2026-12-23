@@ -57,8 +57,8 @@
     <string name="sheets_lite_group">Cosa toglie la modalità leggera</string>
     <string name="sheets_lite_while_off">La modalità leggera non è attiva, quindi si vede tutto. Queste scelte valgono quando è attiva.</string>
     <string name="sheets_lite_moving_light_title">Luce in movimento e sfondi animati</string>
-    <string name="sheets_lite_moving_light_about">La luce lenta dietro la schermata Home e le scene di Sfondo. Il lavoro più pesante per la TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Richiede Android 13 o successivo, che questa TV non ha</string>
+    <string name="sheets_lite_moving_light_about">La luce lenta dietro la schermata Home e le scene di Sfondo. Il lavoro più pesante per la TV. Le scene 2D continuano a muoversi.</string>
+    <string name="sheets_lite_moving_light_not_here">Richiede Android 13 o successivo, che questa TV non ha. Le scene 2D continuano a muoversi.</string>
     <string name="sheets_lite_tile_light_title">Luce dietro il riquadro selezionato</string>
     <string name="sheets_lite_tile_light_about">Una luce morbida del colore del riquadro che ti segue. Poco lavoro per la TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Fa parte della luce in movimento quando è attiva</string>

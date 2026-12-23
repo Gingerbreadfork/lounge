@@ -57,8 +57,8 @@
     <string name="sheets_lite_group">Ce que retire le mode léger</string>
     <string name="sheets_lite_while_off">Le mode léger est désactivé : tout ceci s’affiche. Ces choix s’appliquent quand il est activé.</string>
     <string name="sheets_lite_moving_light_title">Lumière mouvante et arrière-plans animés</string>
-    <string name="sheets_lite_moving_light_about">La lumière lente derrière l’écran d’accueil et les décors proposés dans Arrière-plan. Ce qui demande le plus de travail à la TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Nécessite Android 13 ou version ultérieure, que cette TV n’a pas</string>
+    <string name="sheets_lite_moving_light_about">La lumière lente derrière l’écran d’accueil et les décors proposés dans Arrière-plan. Ce qui demande le plus de travail à la TV. Les scènes 2D restent animées.</string>
+    <string name="sheets_lite_moving_light_not_here">Nécessite Android 13 ou version ultérieure, que cette TV n’a pas. Les scènes 2D restent animées.</string>
     <string name="sheets_lite_tile_light_title">Lumière derrière la vignette sélectionnée</string>
     <string name="sheets_lite_tile_light_about">Une lumière douce de la couleur de la vignette, qui vous suit. Peu de travail pour la TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Fait partie de la lumière mouvante quand celle-ci est activée</string>

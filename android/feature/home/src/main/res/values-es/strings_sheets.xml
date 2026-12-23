@@ -57,8 +57,8 @@
     <string name="sheets_lite_group">Lo que quita el modo ligero</string>
     <string name="sheets_lite_while_off">El modo ligero está desactivado, así que todo esto se ve. Estas opciones se aplican mientras está activado.</string>
     <string name="sheets_lite_moving_light_title">Luz en movimiento y fondos animados</string>
-    <string name="sheets_lite_moving_light_about">La luz lenta detrás de la pantalla de inicio y las escenas de Fondo. Lo que más trabajo da a la TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Necesita Android 13 o posterior, y esta TV no lo tiene</string>
+    <string name="sheets_lite_moving_light_about">La luz lenta detrás de la pantalla de inicio y las escenas de Fondo. Lo que más trabajo da a la TV. Las escenas 2D siguen en movimiento.</string>
+    <string name="sheets_lite_moving_light_not_here">Necesita Android 13 o posterior, y esta TV no lo tiene. Las escenas 2D siguen en movimiento.</string>
     <string name="sheets_lite_tile_light_title">Luz detrás de la tarjeta seleccionada</string>
     <string name="sheets_lite_tile_light_about">Una luz suave del color de la tarjeta que te sigue. Poco trabajo para la TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Forma parte de la luz en movimiento mientras esté activada</string>

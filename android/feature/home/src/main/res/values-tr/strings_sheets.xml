@@ -53,8 +53,8 @@
     <string name="sheets_lite_group">Hafif modun dışarıda bıraktıkları</string>
     <string name="sheets_lite_while_off">Hafif mod kapalı, bu yüzden bunların hepsi görünür. Bu seçimler mod açıkken geçerlidir.</string>
     <string name="sheets_lite_moving_light_title">Hareketli ışık ve canlı arka planlar</string>
-    <string name="sheets_lite_moving_light_about">Ana ekranın arkasındaki yavaş ışık ve Arka plan\'daki sahneler. TV için en çok iş.</string>
-    <string name="sheets_lite_moving_light_not_here">Android 13 veya üstü gerekir, bu TV\'de yok</string>
+    <string name="sheets_lite_moving_light_about">Ana ekranın arkasındaki yavaş ışık ve Arka plan\'daki sahneler. TV için en çok iş. 2D sahneler hareket etmeyi sürdürür.</string>
+    <string name="sheets_lite_moving_light_not_here">Android 13 veya üstü gerekir, bu TV\'de yok. 2D sahneler hareket etmeyi sürdürür.</string>
     <string name="sheets_lite_tile_light_title">Seçili kutucuğun arkasındaki ışık</string>
     <string name="sheets_lite_tile_light_about">Kutucuğun renginde, sizi izleyen yumuşak bir ışık. TV için az iş.</string>
     <string name="sheets_lite_tile_light_in_moving">Hareketli ışık açıkken onun bir parçası</string>

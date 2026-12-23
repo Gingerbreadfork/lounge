@@ -53,8 +53,8 @@
     <string name="sheets_lite_group">Inaalis sa Lite mode</string>
     <string name="sheets_lite_while_off">Naka-off ang Lite mode, kaya lumalabas ang lahat ng ito. Gumagana ang mga ito habang naka-on ito.</string>
     <string name="sheets_lite_moving_light_title">Gumagalaw na ilaw at mga live na background</string>
-    <string name="sheets_lite_moving_light_about">Ang mabagal na ilaw sa likod ng home screen, at ang mga scene sa Background. Pinakamabigat na trabaho para sa TV.</string>
-    <string name="sheets_lite_moving_light_not_here">Kailangan ng Android 13 o mas bago, na wala sa TV na ito</string>
+    <string name="sheets_lite_moving_light_about">Ang mabagal na ilaw sa likod ng home screen, at ang mga scene sa Background. Pinakamabigat na trabaho para sa TV. Patuloy na gumagalaw ang mga eksenang 2D.</string>
+    <string name="sheets_lite_moving_light_not_here">Kailangan ng Android 13 o mas bago, na wala sa TV na ito. Patuloy na gumagalaw ang mga eksenang 2D.</string>
     <string name="sheets_lite_tile_light_title">Ilaw sa likod ng napiling tile</string>
     <string name="sheets_lite_tile_light_about">Malambot na ilaw sa kulay ng tile na sumusunod sa iyo. Magaang trabaho para sa TV.</string>
     <string name="sheets_lite_tile_light_in_moving">Bahagi ng gumagalaw na ilaw habang naka-on iyon</string>

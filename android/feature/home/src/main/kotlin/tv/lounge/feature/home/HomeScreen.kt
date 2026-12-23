@@ -110,6 +110,7 @@ import tv.lounge.feature.home.kids.KidsLayer
 import tv.lounge.feature.home.notifications.NotificationWords
 import tv.lounge.feature.home.notifications.NotificationsShown
 import tv.lounge.feature.home.notifications.shownNotifications
+import tv.lounge.feature.home.screensaver.FlatBackdrop
 import tv.lounge.feature.home.screensaver.LiveBackdrop
 import tv.lounge.feature.home.screensaver.ShaderStyle
 import tv.lounge.feature.home.screensaver.ShaderStyles
@@ -841,7 +842,7 @@ fun HomeScreen(
                 }
             },
     ) {
-        HomeBackdrop(core, uiPrefs.backdrop, liveBackdrops) { say(it) }
+        HomeBackdrop(core, uiPrefs.backdrop, liveBackdrops, flat = !motion.reducedMotion) { say(it) }
 
         HomeBody(
             home = home,
@@ -1184,15 +1185,16 @@ private const val LIVE_RETRY_MS = 6 * 60 * 60 * 1000L
 
 /**
  * What is behind the room: the live scene [backdrop] names when one is chosen and this TV can
- * draw it, and the still field otherwise and again when a scene proves too heavy.
+ * draw it, and the still field otherwise and again when a scene proves too heavy. Shaded scenes
+ * show while [live], and flat ones while [flat], which Lite mode leaves on since they cost little.
  */
 @Composable
-private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, say: (String) -> Unit) {
+private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, flat: Boolean, say: (String) -> Unit) {
     val context = LocalContext.current
     val light = LocalLightState.current
     // Read off the main thread; the still field shows until the scene is known.
-    val chosenStyle by produceState<ShaderStyle?>(null, backdrop, live) {
-        value = if (!live || backdrop == Prefs.STILL_BACKDROP) null else withContext(Dispatchers.IO) { ShaderStyles.find(context, core, backdrop) }
+    val chosenStyle by produceState<ShaderStyle?>(null, backdrop, live, flat) {
+        value = if (backdrop == Prefs.STILL_BACKDROP) null else withContext(Dispatchers.IO) { ShaderStyles.find(context, core, backdrop) }?.takeIf { if (it.flat) flat else live }
     }
     val liveStyle = chosenStyle
     var liveFailed by remember(backdrop) { mutableStateOf(false) }
@@ -1205,8 +1207,8 @@ private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, say:
         val rested = heavyAt[0] != 0L && android.os.SystemClock.elapsedRealtime() - heavyAt[0] >= LIVE_RETRY_MS
         if (liveFailed && rested) liveFailed = false
     }
-    if (liveStyle != null && !liveFailed && android.os.Build.VERSION.SDK_INT >= 33) {
-        LiveBackdrop(liveStyle, light, onUnusable = { why ->
+    val onUnusable: (String) -> Unit = { why ->
+        if (liveStyle != null) {
             android.util.Log.w("Lounge", "background: ${liveStyle.id} falls back to the still field: $why")
             val heavy = "too heavy" in why
             heavyAt[0] = if (heavy) android.os.SystemClock.elapsedRealtime() else 0L
@@ -1214,9 +1216,13 @@ private fun HomeBackdrop(core: CoreClient, backdrop: String, live: Boolean, say:
             // Said once, not at every later try. A compile error's own text is for the log, not the screen (DESIGN.md §8).
             if (!told[0]) say(context.getString(if (heavy) R.string.home_screen_background_too_heavy else R.string.home_screen_background_not_drawn, liveStyle.nameIn(context.resources)))
             told[0] = true
-        })
-    } else {
-        LightField(light)
+        }
+    }
+    when {
+        liveStyle == null || liveFailed -> LightField(light)
+        liveStyle.flat -> FlatBackdrop(liveStyle, light, onUnusable)
+        android.os.Build.VERSION.SDK_INT >= 33 -> LiveBackdrop(liveStyle, light, onUnusable)
+        else -> LightField(light)
     }
 }
 

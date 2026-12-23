@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Medúzák a sötét vízben, belülről megvilágítva</string>
     <string name="shader_styles_dunes_name">Dűnék</string>
     <string name="shader_styles_dunes_description">Az utolsó fény egy nagy dűnén, gerincéről homokot fúj a szél</string>
+    <string name="shader_styles_theatre_name">Papírszínház</string>
+    <string name="shader_styles_theatre_description">Papírhajó kartonhullámokon</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Koipontyok siklanak a tavirózsák alatt</string>
+    <string name="shader_styles_deco_name">Art déco</string>
+    <string name="shader_styles_deco_description">Aranyozott legyezők vándorló lámpák fényében</string>
+    <string name="shader_styles_train_name">Éjszakai vonat</string>
+    <string name="shader_styles_train_description">Vonat halad át egy viadukton a holdfényben, nagy pixelekkel</string>
+    <string name="shader_styles_bounce_name">Pattogás</string>
+    <string name="shader_styles_bounce_description">A Lounge kanapéja széltől szélig sodródik. Figyeld a sarkokat</string>
     <string name="shader_styles_local_description">A tévé képernyővédő-mappájából</string>
     <string name="shader_styles_local_origin">Ez a tévé</string>
 </resources>

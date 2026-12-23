@@ -53,8 +53,8 @@
     <string name="sheets_lite_group">Amit a könnyített mód kihagy</string>
     <string name="sheets_lite_while_off">A könnyített mód ki van kapcsolva, ezért mindez látszik. Ezek a beállítások akkor érvényesek, ha be van kapcsolva.</string>
     <string name="sheets_lite_moving_light_title">Mozgó fény és élő háttér</string>
-    <string name="sheets_lite_moving_light_about">A lassú fény a kezdőképernyő mögött és a Háttér jelenetei. Ez adja a legtöbb munkát a tévének.</string>
-    <string name="sheets_lite_moving_light_not_here">Android 13 vagy újabb kell hozzá, ez a tévé nem ilyen</string>
+    <string name="sheets_lite_moving_light_about">A lassú fény a kezdőképernyő mögött és a Háttér jelenetei. Ez adja a legtöbb munkát a tévének. A 2D jelenetek tovább mozognak.</string>
+    <string name="sheets_lite_moving_light_not_here">Android 13 vagy újabb kell hozzá, ez a tévé nem ilyen. A 2D jelenetek tovább mozognak.</string>
     <string name="sheets_lite_tile_light_title">Fény a kijelölt kártya mögött</string>
     <string name="sheets_lite_tile_light_about">Lágy fény a kártya színében, amely követ téged. Kevés munka a tévének.</string>
     <string name="sheets_lite_tile_light_in_moving">A mozgó fény része, amíg az be van kapcsolva</string>

@@ -48,6 +48,16 @@
     <string name="shader_styles_jellyfish_description">Medúzy v temné vodě, prosvícené zevnitř</string>
     <string name="shader_styles_dunes_name">Duny</string>
     <string name="shader_styles_dunes_description">Poslední světlo na velké duně, z jejíhož hřebene vane písek</string>
+    <string name="shader_styles_theatre_name">Papírové divadlo</string>
+    <string name="shader_styles_theatre_description">Papírová loďka na lepenkových vlnách</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Kapři koi plující pod listy leknínů</string>
+    <string name="shader_styles_deco_name">Art deco</string>
+    <string name="shader_styles_deco_description">Zlacené vějíře ve světle putujících lamp</string>
+    <string name="shader_styles_train_name">Noční vlak</string>
+    <string name="shader_styles_train_description">Vlak přejíždí viadukt za svitu měsíce, ve velkých pixelech</string>
+    <string name="shader_styles_bounce_name">Odraz</string>
+    <string name="shader_styles_bounce_description">Pohovka Lounge pluje od okraje k okraji. Sledujte rohy</string>
     <string name="shader_styles_local_description">Ze složky spořičů obrazovky této televize</string>
     <string name="shader_styles_local_origin">Tato televize</string>
 </resources>

@@ -9,11 +9,12 @@ import org.json.JSONObject
 import tv.lounge.core.CoreClient
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.shown
+import tv.lounge.feature.home.screensaver.flat.FlatScenes
 
 /** A value for one of a program's own uniforms: floats, or a colour as ARGB. */
 class ShaderValue(val name: String, val floats: FloatArray = FloatArray(0), val color: Int? = null)
 
-/** An abstract scene: an AGSL program, values for its uniforms, and where it came from. */
+/** A scene: an AGSL program with values for its uniforms, or one of the [flat] ones, and where it came from. */
 data class ShaderStyle(
     val id: String,
     val name: String,
@@ -23,6 +24,8 @@ data class ShaderStyle(
     val origin: String,
     /** Fine detail that blurs at half size, so it may climb to full size on a TV that holds it there. */
     val fine: Boolean = false,
+    /** Drawn with plain shapes instead of a program, which every TV can do. */
+    val flat: Boolean = false,
 )
 
 /** The texts that name one of Lounge's own scenes and say what it shows. */
@@ -54,13 +57,21 @@ private val bundledWords = mapOf(
     "lounge:noir" to SceneWords(R.string.shader_styles_noir_name, R.string.shader_styles_noir_description),
     "lounge:jellyfish" to SceneWords(R.string.shader_styles_jellyfish_name, R.string.shader_styles_jellyfish_description),
     "lounge:dunes" to SceneWords(R.string.shader_styles_dunes_name, R.string.shader_styles_dunes_description),
+    "lounge:theatre" to SceneWords(R.string.shader_styles_theatre_name, R.string.shader_styles_theatre_description),
+    "lounge:koi" to SceneWords(R.string.shader_styles_koi_name, R.string.shader_styles_koi_description),
+    "lounge:deco" to SceneWords(R.string.shader_styles_deco_name, R.string.shader_styles_deco_description),
+    "lounge:train" to SceneWords(R.string.shader_styles_train_name, R.string.shader_styles_train_description),
+    "lounge:bounce" to SceneWords(R.string.shader_styles_bounce_name, R.string.shader_styles_bounce_description),
 )
 
 /** The scene's name in the language of [resources]. Only Lounge's own are translated; the rest arrive worded. */
 fun ShaderStyle.nameIn(resources: Resources): String = bundledWords[id]?.let { resources.getString(it.name) } ?: name
 
 /** The line about the scene in the language of [resources]: what it shows, or where it came from. */
-fun ShaderStyle.aboutIn(resources: Resources): String = bundledWords[id]?.let { resources.getString(it.description) } ?: description ?: origin
+fun ShaderStyle.aboutIn(resources: Resources): String {
+    val about = bundledWords[id]?.let { resources.getString(it.description) } ?: description ?: origin
+    return if (flat) "2D · $about" else about
+}
 
 /** One `uniform` a program declares. */
 data class UniformDecl(val name: String, val type: String, val components: Int, val color: Boolean, val count: Int = 1) {
@@ -143,9 +154,16 @@ object ShaderStyles {
     private const val SHOWN_IN_MIX = "mix:shown"
 
     fun all(context: Context, core: CoreClient): List<ShaderStyle> =
-        if (Build.VERSION.SDK_INT < 33) emptyList() else bundled(context) + fromPlugins(core) + local(context)
+        if (Build.VERSION.SDK_INT < 33) flat(context) else bundled(context) + flat(context) + fromPlugins(core) + local(context)
+
+    /** The scenes drawn with plain shapes, on any version of Android. */
+    fun flat(context: Context): List<ShaderStyle> = FlatScenes.ids.map { id ->
+        val words = bundledWords.getValue(id)
+        ShaderStyle(id, context.getString(words.name), context.getString(words.description), source = "", values = emptyList(), origin = "Lounge", flat = true)
+    }
 
     fun find(context: Context, core: CoreClient, id: String): ShaderStyle? = when {
+        id in FlatScenes.ids -> flat(context).firstOrNull { it.id == id }
         Build.VERSION.SDK_INT < 33 -> null
         id.startsWith("lounge:") -> bundled(context).firstOrNull { it.id == id }
         id.startsWith("plugin:") -> fromPlugins(core).firstOrNull { it.id == id }

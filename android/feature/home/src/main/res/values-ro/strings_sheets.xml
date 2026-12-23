@@ -57,8 +57,8 @@
     <string name="sheets_lite_group">Ce omite Modul ușor</string>
     <string name="sheets_lite_while_off">Modul ușor este dezactivat, deci toate acestea apar. Aceste alegeri se aplică cât timp este activat.</string>
     <string name="sheets_lite_moving_light_title">Lumină în mișcare și fundaluri animate</string>
-    <string name="sheets_lite_moving_light_about">Lumina lentă din spatele ecranului de pornire și scenele din Fundal. Cea mai multă muncă pentru televizor.</string>
-    <string name="sheets_lite_moving_light_not_here">Necesită Android 13 sau o versiune ulterioară, pe care acest televizor nu o are</string>
+    <string name="sheets_lite_moving_light_about">Lumina lentă din spatele ecranului de pornire și scenele din Fundal. Cea mai multă muncă pentru televizor. Scenele 2D se mișcă în continuare.</string>
+    <string name="sheets_lite_moving_light_not_here">Necesită Android 13 sau o versiune ulterioară, pe care acest televizor nu o are. Scenele 2D se mișcă în continuare.</string>
     <string name="sheets_lite_tile_light_title">Lumină în spatele cardului selectat</string>
     <string name="sheets_lite_tile_light_about">O lumină blândă în culoarea cardului, care vă urmărește. Puțină muncă pentru televizor.</string>
     <string name="sheets_lite_tile_light_in_moving">Face parte din lumina în mișcare cât timp aceasta este activată</string>

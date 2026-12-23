@@ -61,8 +61,8 @@
     <string name="sheets_lite_group">Co odlehčený režim vynechává</string>
     <string name="sheets_lite_while_off">Odlehčený režim je vypnutý, takže se zobrazuje všechno. Tyto volby platí, když je zapnutý.</string>
     <string name="sheets_lite_moving_light_title">Pohyblivé světlo a živá pozadí</string>
-    <string name="sheets_lite_moving_light_about">Pomalé světlo za domovskou obrazovkou a scény v nabídce Pozadí. Pro televizi nejvíc práce.</string>
-    <string name="sheets_lite_moving_light_not_here">Vyžaduje Android 13 nebo novější, který tato televize nemá</string>
+    <string name="sheets_lite_moving_light_about">Pomalé světlo za domovskou obrazovkou a scény v nabídce Pozadí. Pro televizi nejvíc práce. 2D scény se hýbou dál.</string>
+    <string name="sheets_lite_moving_light_not_here">Vyžaduje Android 13 nebo novější, který tato televize nemá. 2D scény se hýbou dál.</string>
     <string name="sheets_lite_tile_light_title">Světlo za vybranou dlaždicí</string>
     <string name="sheets_lite_tile_light_about">Jemné světlo v barvě dlaždice, které vás sleduje. Pro televizi málo práce.</string>
     <string name="sheets_lite_tile_light_in_moving">Je součástí pohyblivého světla, když je zapnuté</string>

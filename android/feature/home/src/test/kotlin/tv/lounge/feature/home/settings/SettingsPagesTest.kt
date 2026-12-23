@@ -390,7 +390,7 @@ class SettingsPagesTest {
     fun theLiteSheetSaysWhenItsSwitchesChangeNothingAndWhatThisTvCannotDo() {
         val keeps = mutableListOf<Pair<Prefs.LiteKeep, Boolean>>()
         showLite(lite = false, kept = emptySet(), visuals = LoungeVisuals.TierB, movingLight = false, keeps = keeps)
-        shows("Lite mode is off, so all of these show. They apply while it is on.", "Needs Android 13 or later, which this TV does not have")
+        shows("Lite mode is off, so all of these show. They apply while it is on.", "Needs Android 13 or later, which this TV does not have. 2D scenes keep moving.")
         press("Moving light and live backgrounds")
         assertEquals(emptyList<Pair<Prefs.LiteKeep, Boolean>>(), keeps)
     }

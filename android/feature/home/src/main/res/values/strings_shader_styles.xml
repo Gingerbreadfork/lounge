@@ -49,6 +49,16 @@
     <string name="shader_styles_jellyfish_description">Jellyfish in dark water, lit from inside</string>
     <string name="shader_styles_dunes_name">Dunes</string>
     <string name="shader_styles_dunes_description">The last light on a great dune, sand blowing off its crest</string>
+    <string name="shader_styles_theatre_name">Toy Theatre</string>
+    <string name="shader_styles_theatre_description">A paper boat on cardboard waves</string>
+    <string name="shader_styles_koi_name">Koi</string>
+    <string name="shader_styles_koi_description">Koi gliding under lily pads</string>
+    <string name="shader_styles_deco_name">Deco</string>
+    <string name="shader_styles_deco_description">Gilded fans in the light of passing lamps</string>
+    <string name="shader_styles_train_name">Night Train</string>
+    <string name="shader_styles_train_description">A train crossing a viaduct by moonlight, in big pixels</string>
+    <string name="shader_styles_bounce_name">Bounce</string>
+    <string name="shader_styles_bounce_description">Lounge’s sofa drifting from edge to edge. Watch the corners</string>
     <!-- A scene read from a file put on the TV: the line about it, and where it came from. -->
     <string name="shader_styles_local_description">From this TV\'s screensavers folder</string>
     <string name="shader_styles_local_origin">This TV</string>

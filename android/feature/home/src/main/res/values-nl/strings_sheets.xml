@@ -53,8 +53,8 @@
     <string name="sheets_lite_group">Weggelaten in de lichte modus</string>
     <string name="sheets_lite_while_off">De lichte modus staat uit, dus je ziet dit allemaal. Deze keuzes gelden zolang hij aanstaat.</string>
     <string name="sheets_lite_moving_light_title">Bewegend licht en live-achtergronden</string>
-    <string name="sheets_lite_moving_light_about">Het trage licht achter het startscherm en de scènes onder Achtergrond. Het meeste werk voor de tv.</string>
-    <string name="sheets_lite_moving_light_not_here">Werkt vanaf Android 13, en dat heeft deze tv niet</string>
+    <string name="sheets_lite_moving_light_about">Het trage licht achter het startscherm en de scènes onder Achtergrond. Het meeste werk voor de tv. 2D-scènes blijven bewegen.</string>
+    <string name="sheets_lite_moving_light_not_here">Werkt vanaf Android 13, en dat heeft deze tv niet. 2D-scènes blijven bewegen.</string>
     <string name="sheets_lite_tile_light_title">Licht achter de geselecteerde tegel</string>
     <string name="sheets_lite_tile_light_about">Een zacht licht in de kleur van de tegel dat je volgt. Weinig werk voor de tv.</string>
     <string name="sheets_lite_tile_light_in_moving">Hoort bij het bewegende licht zolang dat aanstaat</string>
