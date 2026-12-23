@@ -22,6 +22,7 @@ import tv.lounge.core.Tile
 import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.search.search
 import tv.lounge.feature.home.settings.SettingsSection
+import tv.lounge.feature.home.sheets.SheetMemory
 
 /** Which overlay, if any, is open. Overlays answer one question each (DESIGN.md §2). */
 sealed interface Overlay {
@@ -325,6 +326,9 @@ class HomeState(tierA: Boolean = true) : RowPlaces({ LazyListState(LazyLayoutCac
 
     /** The row focus was last on in each plugin sheet, for coming back to it; not read by composition. */
     val pluginSheetRows = HashMap<Overlay.PluginSheet, String>()
+
+    /** What the sheets last read, for them to open on. */
+    internal val sheetMemory = SheetMemory()
 
     /** The place in the list of the notification last opened, for when it is gone on the way back; not read by composition. */
     var notificationIndex = 0

@@ -37,6 +37,7 @@ import tv.lounge.feature.home.settings.SettingsGlyphs
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetGroup
 import tv.lounge.feature.home.sheets.SheetHeading
+import tv.lounge.feature.home.sheets.SheetMemory
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
@@ -63,21 +64,17 @@ private val lastChoice = HashMap<String, PluginSheet>()
  * each.
  */
 @Composable
-internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel: (String) -> Unit, onChoose: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?) {
+internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel: (String) -> Unit, onChoose: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?, memory: SheetMemory = remember { SheetMemory() }) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sounds = LoungeTheme.sounds
-    var able by remember { mutableStateOf<List<PluginInfo>>(emptyList()) }
-    var status by remember { mutableStateOf(AskStatus(null, false, false)) }
-    var loaded by remember { mutableStateOf(false) }
     // Who would answer if Ask AI were turned on, chosen while it is off.
     var picked by remember { mutableStateOf<String?>(null) }
     suspend fun read() {
-        val (plugins, chosen) = withContext(Dispatchers.IO) { answerers(core.plugins()) to core.askStatus() }
-        able = plugins
-        status = chosen
-        loaded = true
+        val (plugins, chosen) = withContext(Dispatchers.IO) { core.plugins() to core.askStatus() }
+        memory.plugins = plugins
+        memory.askStatus = chosen
     }
     WhileStarted {
         while (true) {
@@ -92,7 +89,8 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
     val fromChoice = cameFrom is Overlay.PluginSheet
 
     SheetHeading(stringResource(R.string.ask_title), stringResource(R.string.ask_sheet_subtitle))
-    if (!loaded) return
+    val able = remember(memory.plugins) { memory.plugins?.let(::answerers) } ?: return
+    val status = memory.askStatus ?: return
     val p = able.firstOrNull { it.id == status.plugin && it.enabled } ?: able.firstOrNull { it.id == picked } ?: able.firstOrNull()
     if (p == null) {
         Text(stringResource(R.string.ask_no_plugin), style = LoungeTheme.typography.meta, color = colors.dust)

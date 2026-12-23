@@ -31,6 +31,7 @@ import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.UpdateWord
 import tv.lounge.feature.home.larger
 import tv.lounge.feature.home.menuItemsFor
+import tv.lounge.feature.home.screensaver.ShaderStyle
 import tv.lounge.feature.home.screensaver.TvScreensaver
 import tv.lounge.feature.home.testRow
 import tv.lounge.feature.home.testSnapshot
@@ -49,8 +50,10 @@ class SettingsPagesTest {
     private val opened = mutableListOf<SettingsSection>()
     private var liteOpened = 0
     private var soundsOpened = 0
+    private val recentSet = mutableListOf<Int>()
+    private val backdropSet = mutableListOf<String>()
 
-    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs()) {
+    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs(), known: Boolean = true) {
         val first = FocusRequester()
         rule.setContent {
             LoungeTheme {
@@ -66,8 +69,8 @@ class SettingsPagesTest {
                         reducedMotion = null,
                         showMobileApps = false,
                         isDefaultHome = true,
-                        enabledChannels = 0,
-                        enabledPlugins = 2,
+                        enabledChannels = 0.takeIf { known },
+                        enabledPlugins = 2.takeIf { known },
                         diagnostics = { error("not asked for") },
                         onSetTheme = {},
                         onSounds = { soundsOpened++ },
@@ -81,8 +84,11 @@ class SettingsPagesTest {
                         rowsSummary = "All shown",
                         onGroups = {},
                         groupsSummary = "None",
-                        recentApps = 5,
-                        onSetRecentApps = {},
+                        recentApps = 5.takeIf { known },
+                        onSetRecentApps = { recentSet += it },
+                        backdrop = "lounge:ink",
+                        backdrops = emptyList<ShaderStyle>().takeIf { known },
+                        onSetBackdrop = { backdropSet += it },
                         onPlugins = {},
                         onCompanion = {},
                         companionOn = false,
@@ -116,6 +122,29 @@ class SettingsPagesTest {
     private fun showsInOrder(vararg titles: String) {
         val tops = titles.map { rule.onNode(hasText(it)).fetchSemanticsNode().positionInRoot.y }
         assertEquals(titles.toList(), titles.zip(tops).sortedBy { it.second }.map { it.first })
+    }
+
+    @Test
+    fun yourAppsSaysAndDoesNothingUntilItsNumberIsKnown() {
+        show(SettingsSection.Home, known = false)
+        rule.onNode(hasText("5 recent", substring = true)).assertDoesNotExist()
+        press("Your apps")
+        assertEquals(emptyList<Int>(), recentSet)
+    }
+
+    @Test
+    fun yourAppsStepsOnFromItsNumber() {
+        show(SettingsSection.Home)
+        press("Your apps")
+        assertEquals(listOf(10), recentSet)
+    }
+
+    @Test
+    fun theBackgroundIsNotCalledStillBeforeTheScenesAreRead() {
+        show(SettingsSection.Look, known = false)
+        rule.onNode(hasText("Still")).assertDoesNotExist()
+        press("Background")
+        assertEquals(emptyList<String>(), backdropSet)
     }
 
     @Test

@@ -57,6 +57,7 @@ import tv.lounge.feature.home.screensaver.nameIn
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetHeading
+import tv.lounge.feature.home.sheets.SheetMemory
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
@@ -91,7 +92,7 @@ enum class SettingsSection { Home, Look, Remote, Access, ThisTv, Lounge }
  * with Left and Right, and a row with more behind it opens its own sheet.
  */
 @Composable
-fun QuickSettingsSheet(
+internal fun QuickSettingsSheet(
     prefs: Prefs,
     theme: Prefs.Theme,
     /** On, off, or null for the same as the TV. */
@@ -100,8 +101,9 @@ fun QuickSettingsSheet(
     reducedMotion: Boolean?,
     showMobileApps: Boolean,
     isDefaultHome: Boolean,
-    enabledChannels: Int,
-    enabledPlugins: Int,
+    /** Null until the core has answered, as is each number below. */
+    enabledChannels: Int?,
+    enabledPlugins: Int?,
     diagnostics: () -> Diagnostics,
     onSetTheme: (Prefs.Theme) -> Unit,
     /** Opens the Sounds sheet. */
@@ -135,7 +137,7 @@ fun QuickSettingsSheet(
     appsOnly: Boolean? = false,
     onSetAppsOnly: (Boolean) -> Unit = {},
     /** How many recently opened apps follow the pins in Your apps. */
-    recentApps: Int,
+    recentApps: Int?,
     onSetRecentApps: (Int) -> Unit,
     onPlugins: () -> Unit,
     onCompanion: () -> Unit,
@@ -154,7 +156,8 @@ fun QuickSettingsSheet(
     firstFocus: FocusRequester,
     cameFrom: Overlay? = null,
     backdrop: String = Prefs.STILL_BACKDROP,
-    backdrops: List<ShaderStyle> = emptyList(),
+    backdrops: List<ShaderStyle>? = emptyList(),
+    memory: SheetMemory = remember { SheetMemory() },
     liveBackdrops: Boolean = true,
     onSetBackdrop: (String) -> Unit = {},
     notificationsOn: Boolean = true,
@@ -246,7 +249,7 @@ fun QuickSettingsSheet(
                 reducedMotion = reducedMotion,
                 onSetReducedMotion = onSetReducedMotion,
             )
-            SettingsSection.Remote -> RemotePage(focusFor = ::focusFor, save = ::save, ui = ui, sounds = sounds, onSounds = onSounds, say = say)
+            SettingsSection.Remote -> RemotePage(focusFor = ::focusFor, save = ::save, ui = ui, sounds = sounds, onSounds = onSounds, say = say, memory = memory)
             SettingsSection.Access -> AccessPage(
                 focusFor = ::focusFor,
                 isDefaultHome = isDefaultHome,
@@ -277,7 +280,7 @@ fun QuickSettingsSheet(
 private fun SettingsList(
     focusFor: (Overlay?) -> FocusRequester?,
     onSection: (SettingsSection) -> Unit,
-    enabledPlugins: Int,
+    enabledPlugins: Int?,
     onPlugins: () -> Unit,
     notificationsOn: Boolean,
     onNotifications: () -> Unit,
@@ -314,7 +317,7 @@ private fun SettingsList(
             title = stringResource(R.string.sheets_plugins_title),
             subtitle = stringResource(R.string.sheets_plugins_subtitle),
             subtitleLines = WHOLE,
-            value = if (enabledPlugins == 0) stringResource(R.string.sheets_plugins_none_on) else pluralStringResource(R.plurals.sheets_plugins_on, enabledPlugins, enabledPlugins),
+            value = enabledPlugins?.let { if (it == 0) stringResource(R.string.sheets_plugins_none_on) else pluralStringResource(R.plurals.sheets_plugins_on, it, it) },
             onClick = onPlugins,
             focusRequester = focusFor(Overlay.Plugins),
         )
@@ -365,9 +368,9 @@ private fun HomeScreenPage(
     onRows: () -> Unit,
     groupsSummary: String,
     onGroups: () -> Unit,
-    enabledChannels: Int,
+    enabledChannels: Int?,
     onChannels: () -> Unit,
-    recentApps: Int,
+    recentApps: Int?,
     onSetRecentApps: (Int) -> Unit,
     hasTvControls: Boolean,
     appsOnly: Boolean?,
@@ -400,19 +403,25 @@ private fun HomeScreenPage(
         icon = LoungeIcons.Guide,
         title = stringResource(R.string.sheets_channels_title),
         subtitle = stringResource(R.string.sheets_channels_subtitle),
-        value = if (enabledChannels == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, enabledChannels, enabledChannels),
+        value = enabledChannels?.let { if (it == 0) stringResource(R.string.sheets_channels_none) else pluralStringResource(R.plurals.sheets_channels_on, it, it) },
         onClick = onChannels,
         focusRequester = focusFor(Overlay.Channels),
     )
     val steps = listOf(0, 5, 10, 15)
-    val at = steps.indexOf(recentApps).let { if (it < 0) 1 else it }
+    /** Steps from the number in use, or does nothing until it is known. */
+    fun stepApps(by: Int) {
+        if (recentApps == null) return
+        val at = steps.indexOf(recentApps).let { if (it < 0) 1 else it }
+        sounds0?.tick()
+        onSetRecentApps(steps[(at + by).mod(steps.size)])
+    }
     SheetRow(
         icon = LoungeIcons.Apps,
         title = stringResource(R.string.sheets_your_apps_title),
         subtitle = stringResource(R.string.sheets_your_apps_subtitle),
-        value = if (recentApps == 0) stringResource(R.string.sheets_your_apps_pinned_only) else pluralStringResource(R.plurals.sheets_your_apps_recent, recentApps, recentApps),
-        onClick = { sounds0?.tick(); onSetRecentApps(steps[(at + 1) % steps.size]) },
-        onCycle = { by -> sounds0?.tick(); onSetRecentApps(steps[(at + by).mod(steps.size)]) },
+        value = recentApps?.let { if (it == 0) stringResource(R.string.sheets_your_apps_pinned_only) else pluralStringResource(R.plurals.sheets_your_apps_recent, it, it) },
+        onClick = { stepApps(1) },
+        onCycle = ::stepApps,
     )
     SheetRow(
         icon = LoungeIcons.Frame,
@@ -475,7 +484,8 @@ private fun LookPage(
     theme: Prefs.Theme,
     onSetTheme: (Prefs.Theme) -> Unit,
     backdrop: String,
-    backdrops: List<ShaderStyle>,
+    /** Null until read. */
+    backdrops: List<ShaderStyle>?,
     liveBackdrops: Boolean,
     onSetBackdrop: (String) -> Unit,
     screensaver: () -> TvScreensaver,
@@ -503,15 +513,26 @@ private fun LookPage(
         focusRequester = focusFor(null),
     )
     val scenes = listOf(Triple(Prefs.STILL_BACKDROP, stringResource(R.string.sheets_background_still), stringResource(R.string.sheets_background_still_about))) +
-        backdrops.map { Triple(it.id, it.nameIn(resources), it.aboutIn(resources)) }
+        backdrops.orEmpty().map { Triple(it.id, it.nameIn(resources), it.aboutIn(resources)) }
     val sceneAt = scenes.indexOfFirst { it.first == backdrop }.coerceAtLeast(0)
+    val sceneKnown = backdrops != null || backdrop == Prefs.STILL_BACKDROP
+    /** Steps to another background once there are any to step to. */
+    fun stepScene(by: Int) {
+        if (backdrops == null) return
+        sounds0?.tick()
+        onSetBackdrop(scenes[(sceneAt + by).mod(scenes.size)].first)
+    }
     SheetRow(
         icon = SettingsGlyphs.Scene,
         title = stringResource(R.string.sheets_background_title),
-        value = scenes[sceneAt].second,
-        subtitle = if (!liveBackdrops && sceneAt > 0) stringResource(R.string.sheets_background_still_for_now) else scenes[sceneAt].third,
-        onClick = { sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + 1).mod(scenes.size)].first) },
-        onCycle = { by -> sounds0?.tick(); onSetBackdrop(scenes[(sceneAt + by).mod(scenes.size)].first) },
+        value = scenes[sceneAt].second.takeIf { sceneKnown },
+        subtitle = when {
+            !sceneKnown -> null
+            !liveBackdrops && sceneAt > 0 -> stringResource(R.string.sheets_background_still_for_now)
+            else -> scenes[sceneAt].third
+        },
+        onClick = { stepScene(1) },
+        onCycle = ::stepScene,
     )
     val textSizes = Prefs.TextSize.entries
     SheetRow(
@@ -598,6 +619,7 @@ private fun RemotePage(
     sounds: Boolean?,
     onSounds: () -> Unit,
     say: (String) -> Unit,
+    memory: SheetMemory,
 ) {
     val colors = LoungeTheme.colors
     val tvSounds = tvSoundsOn()
@@ -609,7 +631,8 @@ private fun RemotePage(
     // What each paired device says of its battery, read again on coming back and once Nearby devices is allowed.
     var batteriesRead by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { batteriesRead++ }
-    val batteries by produceState(emptyList<AccessoryBattery>(), batteriesRead) { value = withContext(Dispatchers.IO) { accessoryBatteries(context) } }
+    LaunchedEffect(batteriesRead) { memory.batteries = withContext(Dispatchers.IO) { accessoryBatteries(context) } }
+    val batteries = memory.batteries.orEmpty()
     val accessoryScope = rememberCoroutineScope()
     var leavingForSettings by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     // Says what to look for and leaves it on screen a moment, since the TV's settings cover it.

@@ -219,6 +219,7 @@ internal fun HomeOverlays(
                     onNotificationIndex = { state.notificationIndex = it },
                     pluginSheetRow = { state.pluginSheetRows[it] },
                     onPluginSheetRow = { sheet, row -> state.pluginSheetRows[sheet] = row },
+                    memory = state.sheetMemory,
                 )
             }
         }

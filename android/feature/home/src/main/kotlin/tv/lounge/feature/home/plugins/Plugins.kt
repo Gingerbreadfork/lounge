@@ -98,6 +98,7 @@ import tv.lounge.feature.home.settings.HomeNetworkRow
 import tv.lounge.feature.home.sheets.LocalSheetBack
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetHeading
+import tv.lounge.feature.home.sheets.SheetMemory
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
@@ -105,14 +106,14 @@ import tv.lounge.feature.home.tv.label
 
 /** Installed plugins by name, each with its state. Selecting one opens its detail sheet. */
 @Composable
-fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay? = null) {
+internal fun PluginsSheet(core: CoreClient, onOpen: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay? = null, memory: SheetMemory = remember { SheetMemory() }) {
     val colors = LoungeTheme.colors
     val snapshot by core.snapshots.collectAsStateWithLifecycle()
-    var plugins by remember { mutableStateOf<List<PluginInfo>?>(null) }
+    val plugins = remember(memory.plugins) { memory.plugins?.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) }
     // Each read waits on the core's lock, which a big refresh can hold, so the reads run off the main thread.
     WhileStarted {
         while (true) {
-            plugins = withContext(Dispatchers.IO) { core.plugins() }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+            memory.plugins = withContext(Dispatchers.IO) { core.plugins() }
             delay(2000)
         }
     }
@@ -187,11 +188,25 @@ private fun statusColour(p: PluginInfo) = with(LoungeTheme.colors) {
  * empty required field, and offers Turn on after the last one.
  */
 @Composable
-fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit, say: (String) -> Unit, onPowerSetup: () -> Unit, firstFocus: FocusRequester) {
+internal fun PluginDetailSheet(
+    core: CoreClient,
+    pluginId: String,
+    onRemoved: () -> Unit,
+    say: (String) -> Unit,
+    onPowerSetup: () -> Unit,
+    firstFocus: FocusRequester,
+    memory: SheetMemory = remember { SheetMemory() },
+) {
     val colors = LoungeTheme.colors
     val resources = LocalResources.current
+    // Not opened on what was last read: a text field keeps the value it starts with.
     var info by remember { mutableStateOf<PluginInfo?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    /** Shows this plugin as [all] has it, here and in the lists behind. */
+    fun show(all: List<PluginInfo>) {
+        memory.plugins = all
+        info = all.firstOrNull { it.id == pluginId }
+    }
     var showLog by remember { mutableStateOf(false) }
     var log by remember { mutableStateOf<List<String>?>(null) }
     var refreshAsked by remember { mutableStateOf<Long?>(null) }
@@ -202,10 +217,12 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
     fun focusOf(key: String) = fieldFocus.getOrPut(key) { FocusRequester() }
     WhileStarted(pluginId) {
         while (true) {
-            info = withContext(Dispatchers.IO) {
-                core.watchPlugin(pluginId)
-                core.plugins().firstOrNull { it.id == pluginId }
-            }
+            show(
+                withContext(Dispatchers.IO) {
+                    core.watchPlugin(pluginId)
+                    core.plugins()
+                },
+            )
             loaded = true
             if (showLog) log = withContext(Dispatchers.IO) { core.pluginLog(pluginId) }
             delay(1500)
@@ -229,14 +246,15 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
     /** Turns it on once every required setting is in; until then, takes focus to the one still empty. */
     fun switch(on: Boolean) {
         scope.launch {
-            val now = writes.withLock {
+            val all = writes.withLock {
                 withContext(Dispatchers.IO) {
                     val fresh = core.plugins().firstOrNull { it.id == pluginId }
                     if (fresh != null && (!on || fresh.configured)) core.setPluginEnabled(fresh.id, on)
-                    core.plugins().firstOrNull { it.id == pluginId }
+                    core.plugins()
                 }
             }
-            info = now
+            show(all)
+            val now = info
             if (on && now != null && !now.enabled) now.settings.firstOrNull { it.required && !it.hasValue }?.let { focusOf(it.key).requestWhenReady() }
         }
     }
@@ -378,6 +396,7 @@ fun PluginDetailSheet(core: CoreClient, pluginId: String, onRemoved: () -> Unit,
                     } else {
                         scope.launch {
                             withContext(Dispatchers.IO) { core.removePlugin(p.id) }
+                            memory.plugins = memory.plugins?.filter { it.id != p.id }
                             say(resources.getString(R.string.plugins_removed, p.name))
                             onRemoved()
                         }

@@ -63,7 +63,6 @@ import tv.lounge.feature.home.plugins.PluginDetailSheet
 import tv.lounge.feature.home.plugins.PluginSheetContent
 import tv.lounge.feature.home.plugins.PluginsSheet
 import tv.lounge.feature.home.screensaver.AmbientSheet
-import tv.lounge.feature.home.screensaver.ShaderStyle
 import tv.lounge.feature.home.screensaver.ShaderStyles
 import tv.lounge.feature.home.screensaver.screensaverName
 import tv.lounge.feature.home.settings.Access
@@ -71,6 +70,7 @@ import tv.lounge.feature.home.settings.HOME_NOT_TAKEN
 import tv.lounge.feature.home.settings.HomeRoleSheet
 import tv.lounge.feature.home.settings.LanguageSheet
 import tv.lounge.feature.home.settings.LiteSheet
+import tv.lounge.feature.home.settings.SettingsSection
 import tv.lounge.feature.home.settings.SoundsSheet
 import tv.lounge.feature.home.settings.tvSoundsOn
 import tv.lounge.feature.home.settings.LocalHoldWatch
@@ -83,6 +83,7 @@ import tv.lounge.feature.home.settings.RemoteButtonsSheet
 import tv.lounge.feature.home.settings.RemoveSheet
 import tv.lounge.feature.home.settings.Restarts
 import tv.lounge.feature.home.settings.rememberAccessAsker
+import tv.lounge.feature.home.sheets.SheetMemory
 import tv.lounge.feature.home.tv.ChannelsSheet
 import tv.lounge.feature.home.tv.PowerSetupSheet
 import tv.lounge.feature.home.tv.SoundOutput
@@ -126,6 +127,7 @@ internal fun SheetContent(
     /** The row focus was last on in a plugin's sheet. */
     pluginSheetRow: (Overlay.PluginSheet) -> String?,
     onPluginSheetRow: (Overlay.PluginSheet, String) -> Unit,
+    memory: SheetMemory,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -133,25 +135,32 @@ internal fun SheetContent(
     val updateMode by updates.mode.collectAsStateWithLifecycle()
     when (overlay) {
         Overlay.QuickSettings, is Overlay.SettingsPage -> {
-            val backdrops by produceState(emptyList<ShaderStyle>()) { value = withContext(Dispatchers.IO) { ShaderStyles.all(context, core) } }
+            val section = (overlay as? Overlay.SettingsPage)?.section
             val liveBackdrops = LoungeTheme.visuals.shaderWallpaper && !LoungeTheme.motion.reducedMotion
-            // Both wait on the core, which may still be loading, so they are read off the main thread.
-            val enabledChannels by produceState(0) { value = withContext(Dispatchers.IO) { core.availableChannels().count { it.enabled } } }
-            val enabledPlugins by produceState(0) { value = withContext(Dispatchers.IO) { core.plugins().count { it.enabled } } }
-            var recentApps by remember { mutableStateOf(-1) }
-            var appsOnly by remember { mutableStateOf<Boolean?>(null) }
-            // Read again with each snapshot, so a change made on the phone shows here too.
+            // Each page reads what it shows. The core may still be loading, so nothing is read on the main thread.
             LaunchedEffect(Unit) {
-                core.snapshots.collect {
-                    val (recent, only) = withContext(Dispatchers.IO) { core.recentApps().toInt() to core.appsOnly() }
-                    recentApps = recent
-                    appsOnly = only
+                when (section) {
+                    null -> {
+                        val (plugins, ask) = withContext(Dispatchers.IO) { core.plugins() to core.askStatus() }
+                        memory.plugins = plugins
+                        memory.askStatus = ask
+                    }
+                    SettingsSection.Home -> {
+                        launch { memory.channels = memory.settled { core.availableChannels() } }
+                        launch { memory.groups = memory.settled { core.appGroups() } }
+                        launch { memory.rows = memory.settled { core.homeRows() } }
+                        // Read again with each snapshot, so a change made on the phone shows here too.
+                        core.snapshots.collect {
+                            val (recent, only) = memory.settled { core.recentApps().toInt() to core.appsOnly() }
+                            memory.recentApps = recent
+                            memory.appsOnly = only
+                        }
+                    }
+                    SettingsSection.Look -> memory.scenes = withContext(Dispatchers.IO) { ShaderStyles.all(context, core).map { it.copy(source = "", values = emptyList()) } }
+                    else -> Unit
                 }
             }
-            // Only rows the person hid count.
-            val groupCount by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.appGroups().size } }
-            val rowsHidden by produceState<Int?>(null) { value = withContext(Dispatchers.IO) { core.homeRows().count { !it.shown && it.chosen } } }
-            val askOn by produceState<Boolean?>(null) { value = withContext(Dispatchers.IO) { askOn(core.askStatus(), core.plugins()) } }
+            val askOn = memory.askStatus?.let { status -> memory.plugins?.let { askOn(status, it) } }
             val notes = WhatsNewRow(plainVersion(updates.currentVersion), uiPrefs.loaded && uiPrefs.notesSeen != plainVersion(updates.currentVersion)) { open(Overlay.WhatsNew()) }
             CompositionLocalProvider(
                 LocalOpenRemoteButtons provides { open(Overlay.RemoteButtons) },
@@ -163,7 +172,7 @@ internal fun SheetContent(
             ) {
                 QuickSettingsSheet(
                     prefs = prefs,
-                    section = (overlay as? Overlay.SettingsPage)?.section,
+                    section = section,
                     onSection = { open(Overlay.SettingsPage(it)) },
                     ui = uiPrefs,
                     onStartWith = { open(Overlay.StartWith) },
@@ -174,8 +183,8 @@ internal fun SheetContent(
                     reducedMotion = reduced,
                     showMobileApps = showMobile,
                     isDefaultHome = isDefaultHome,
-                    enabledChannels = enabledChannels,
-                    enabledPlugins = enabledPlugins,
+                    enabledChannels = memory.channels?.count { it.enabled },
+                    enabledPlugins = memory.plugins?.count { it.enabled },
                     diagnostics = { core.diagnostics() },
                     onSetTheme = { t -> scope.launch { prefs.setTheme(t) } },
                     onSounds = { open(Overlay.Sounds) },
@@ -189,20 +198,21 @@ internal fun SheetContent(
                     onRows = { open(Overlay.Rows) },
                     onGroups = { open(Overlay.AppGroups()) },
                     soundOutput = soundOutput,
-                    appsOnly = appsOnly,
-                    onSetAppsOnly = { on -> appsOnly = on; core.command(LayoutCommand.SetAppsOnly(on)) },
-                    groupsSummary = when (val count = groupCount) {
+                    appsOnly = memory.appsOnly,
+                    onSetAppsOnly = { on -> memory.edited(); memory.appsOnly = on; core.command(LayoutCommand.SetAppsOnly(on)) },
+                    groupsSummary = when (val count = memory.groups?.size) {
                         null -> ""
                         0 -> stringResource(R.string.sheets_groups_none)
                         else -> pluralStringResource(R.plurals.sheets_groups_count, count, count)
                     },
-                    rowsSummary = when (val hidden = rowsHidden) {
+                    // Only rows the person hid count.
+                    rowsSummary = when (val hidden = memory.rows?.count { !it.shown && it.chosen }) {
                         null -> ""
                         0 -> stringResource(R.string.home_screen_rows_all_shown)
                         else -> pluralStringResource(R.plurals.home_screen_rows_hidden, hidden, hidden)
                     },
-                    recentApps = if (recentApps < 0) 5 else recentApps,
-                    onSetRecentApps = { n -> recentApps = n; core.command(LayoutCommand.SetRecentApps(n.toUInt())) },
+                    recentApps = memory.recentApps,
+                    onSetRecentApps = { n -> memory.edited(); memory.recentApps = n; core.command(LayoutCommand.SetRecentApps(n.toUInt())) },
                     onPlugins = { open(Overlay.Plugins) },
                     onCompanion = { open(Overlay.Companion) },
                     companionOn = uiPrefs.companionEnabled,
@@ -221,7 +231,8 @@ internal fun SheetContent(
                     firstFocus = first,
                     cameFrom = cameFrom,
                     backdrop = uiPrefs.backdrop,
-                    backdrops = backdrops,
+                    backdrops = memory.scenes,
+                    memory = memory,
                     liveBackdrops = liveBackdrops,
                     onSetBackdrop = { id -> scope.launch { prefs.setBackdrop(id) } },
                     notificationsOn = uiPrefs.notifications,
@@ -262,12 +273,15 @@ internal fun SheetContent(
         }
         is Overlay.RemoteButtonJob -> {
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
-            val askAi by produceState(false) { value = withContext(Dispatchers.IO) { core.askStatus().ready } }
-            val tellsHome by produceState(false) { value = withContext(Dispatchers.IO) { core.tellsHome() } }
+            LaunchedEffect(Unit) {
+                val (ask, tells) = withContext(Dispatchers.IO) { core.askStatus() to core.tellsHome() }
+                memory.askStatus = ask
+                memory.tellsHome = tells
+            }
             RemoteButtonJobSheet(
                 button = overlay.button,
-                askAi = askAi,
-                tellsHome = tellsHome,
+                askAi = memory.askStatus?.ready == true,
+                tellsHome = memory.tellsHome == true,
                 tvControls = !power.hasTvControls || uiPrefs.showTvControls,
                 job = RemoteButtons.find(uiPrefs.remoteButtons, overlay.button),
                 snapshot = snapshot,
@@ -324,7 +338,7 @@ internal fun SheetContent(
             )
         }
         Overlay.NotificationSettings -> {
-            val noticePrefs by prefs.notifications.collectAsStateWithLifecycle(Prefs.NotificationPrefs())
+            val noticePrefs by prefs.notifications.collectAsStateWithLifecycle(Prefs.NotificationPrefs(shown = uiPrefs.notifications))
             val access = rememberAccessAsker(
                 requestDialog = { name -> scope.launch { withContext(Dispatchers.IO) { core.perform("permission:$name") } } },
                 say = say,
@@ -415,30 +429,26 @@ internal fun SheetContent(
             soundOutput = soundOutput,
         )
         Overlay.Channels -> {
-            var channels by remember { mutableStateOf<List<tv.lounge.core.ChannelInfo>?>(null) }
-            LaunchedEffect(Unit) { channels = withContext(Dispatchers.IO) { core.availableChannels() } }
+            LaunchedEffect(Unit) { memory.channels = memory.settled { core.availableChannels() } }
             ChannelsSheet(
-                channels = channels,
+                channels = memory.channels,
                 onToggle = { ch ->
+                    memory.edited()
                     core.command(if (ch.enabled) LayoutCommand.DisableChannel(ch.id) else LayoutCommand.EnableChannel(ch.id))
-                    channels = channels?.map { if (it.id == ch.id) it.copy(enabled = !it.enabled) else it }
+                    memory.channels = memory.channels?.map { if (it.id == ch.id) it.copy(enabled = !it.enabled) else it }
                 },
                 firstFocus = first,
             )
         }
         is Overlay.AppName -> AppNameSheet(core = core, app = overlay.app, firstFocus = first)
         is Overlay.AppGroups -> {
-            var groups by remember { mutableStateOf<List<tv.lounge.core.GroupInfo>?>(null) }
-            val edits = remember { intArrayOf(0) }
             suspend fun reload() {
-                val began = edits[0]
-                val read = withContext(Dispatchers.IO) { core.appGroups() }
-                if (edits[0] == began) groups = read
+                memory.groups = memory.settled { core.appGroups() }
             }
             LaunchedEffect(Unit) { core.snapshots.collect { reload() } }
             fun edited() {
-                edits[0]++
-                scope.launch { kotlinx.coroutines.delay(400); reload() }
+                memory.edited()
+                scope.launch { reload() }
             }
             val pkg = overlay.app?.id?.removePrefix("app:")
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
@@ -446,13 +456,13 @@ internal fun SheetContent(
             val onTv = remember(snapshot.allApps) { snapshot.allApps.filter { !it.hidden }.map { it.id.removePrefix("app:") }.toSet().takeIf { it.isNotEmpty() } }
             GroupsSheet(
                 app = overlay.app,
-                groups = groups,
+                groups = memory.groups,
                 onTv = onTv,
                 onToggle = { group, add ->
                     if (pkg != null) {
                         edited()
                         core.command(if (add) LayoutCommand.AddToGroup(group.id, pkg) else LayoutCommand.RemoveFromGroup(group.id, pkg))
-                        groups = groups?.map { if (it.id == group.id) it.copy(apps = if (add) it.apps + pkg else it.apps - pkg) else it }
+                        memory.groups = memory.groups?.map { if (it.id == group.id) it.copy(apps = if (add) it.apps + pkg else it.apps - pkg) else it }
                     }
                 },
                 onOpen = { group -> open(Overlay.GroupEdit(group.id)) },
@@ -465,22 +475,24 @@ internal fun SheetContent(
             )
         }
         is Overlay.GroupEdit -> {
-            var group by remember { mutableStateOf<tv.lounge.core.GroupInfo?>(null) }
+            var group by remember { mutableStateOf(memory.groups?.firstOrNull { it.id == overlay.groupId }) }
             var read by remember { mutableStateOf(false) }
-            val edits = remember { intArrayOf(0) }
             val snapshot by core.snapshots.collectAsStateWithLifecycle()
             suspend fun reload() {
-                val began = edits[0]
-                val found = withContext(Dispatchers.IO) { core.appGroups() }.firstOrNull { it.id == overlay.groupId }
-                if (edits[0] == began) {
-                    group = found
-                    read = true
-                }
+                val all = memory.settled { core.appGroups() }
+                memory.groups = all
+                group = all.firstOrNull { it.id == overlay.groupId }
+                read = true
             }
             LaunchedEffect(Unit) { core.snapshots.collect { reload() } }
             fun edited() {
-                edits[0]++
-                scope.launch { kotlinx.coroutines.delay(400); reload() }
+                memory.edited()
+                scope.launch { reload() }
+            }
+            /** Shows the group as [changed], here and in the list behind it. */
+            fun show(changed: tv.lounge.core.GroupInfo) {
+                group = changed
+                memory.groups = memory.groups?.map { if (it.id == changed.id) changed else it }
             }
             var deleting by remember { mutableStateOf(false) }
             // A group deleted from the phone leaves nothing to edit here.
@@ -494,16 +506,18 @@ internal fun SheetContent(
                     onRename = { name ->
                         edited()
                         core.command(LayoutCommand.RenameGroup(shown.id, name))
-                        group = group?.copy(name = name.trim())
+                        group?.let { show(it.copy(name = name.trim())) }
                     },
                     onToggle = { app, add ->
                         val pkg = app.id.removePrefix("app:")
                         edited()
                         core.command(if (add) LayoutCommand.AddToGroup(shown.id, pkg) else LayoutCommand.RemoveFromGroup(shown.id, pkg))
-                        group = group?.let { now -> now.copy(apps = if (add) now.apps + pkg else now.apps - pkg) }
+                        group?.let { now -> show(now.copy(apps = if (add) now.apps + pkg else now.apps - pkg)) }
                     },
                     onDelete = {
                         deleting = true
+                        edited()
+                        memory.groups = memory.groups?.filter { it.id != shown.id }
                         core.command(LayoutCommand.DeleteGroup(shown.id))
                         say(context.getString(R.string.home_screen_group_deleted, shown.name))
                         back(overlay)
@@ -513,42 +527,35 @@ internal fun SheetContent(
             }
         }
         Overlay.Rows -> {
-            var rows by remember { mutableStateOf<List<tv.lounge.core.RowInfo>?>(null) }
-            var hidden by remember { mutableStateOf<List<tv.lounge.core.ItemRef>?>(null) }
-            var sources by remember { mutableStateOf<List<tv.lounge.core.SourceInfo>?>(null) }
             // Each change is shown at once; a read that began before a later change is thrown away,
             // so it cannot put the older state back on screen.
-            val edits = remember { intArrayOf(0) }
             suspend fun reload() {
-                val began = edits[0]
-                val (r, h, s) = withContext(Dispatchers.IO) { Triple(core.homeRows(), core.hiddenItems(), core.continueSources()) }
-                if (edits[0] == began) {
-                    rows = r
-                    hidden = h
-                    sources = s
-                }
+                val (rows, hidden, sources) = memory.settled { Triple(core.homeRows(), core.hiddenItems(), core.continueSources()) }
+                memory.rows = rows
+                memory.hiddenItems = hidden
+                memory.sources = sources
             }
             // A change that alters nothing on screen publishes no snapshot, so the list is also
             // read again a moment after each command has had its turn.
             LaunchedEffect(Unit) { core.snapshots.collect { reload() } }
             fun edited() {
-                edits[0]++
-                scope.launch { kotlinx.coroutines.delay(400); reload() }
+                memory.edited()
+                scope.launch { reload() }
             }
             RowsSheet(
-                rows = rows,
-                hidden = hidden,
-                sources = sources,
+                rows = memory.rows,
+                hidden = memory.hiddenItems,
+                sources = memory.sources,
                 onToggle = { row ->
-                    val shown = rows?.firstOrNull { it.id == row.id }?.shown ?: row.shown
+                    val shown = memory.rows?.firstOrNull { it.id == row.id }?.shown ?: row.shown
                     edited()
                     core.command(if (shown) LayoutCommand.HideRow(row.id) else LayoutCommand.ShowRow(row.id))
-                    rows = rows?.map { if (it.id == row.id) it.copy(shown = !shown, chosen = true) else it }
+                    memory.rows = memory.rows?.map { if (it.id == row.id) it.copy(shown = !shown, chosen = true) else it }
                 },
                 onMove = { row, to ->
                     edited()
                     core.command(LayoutCommand.MoveRow(row.id, to.toUInt()))
-                    rows = rows?.let { list ->
+                    memory.rows = memory.rows?.let { list ->
                         val moved = list.filter { it.id != row.id }.toMutableList()
                         moved.add(to.coerceIn(0, moved.size), row)
                         moved
@@ -561,19 +568,19 @@ internal fun SheetContent(
                 onShowItem = { item ->
                     edited()
                     core.command(LayoutCommand.UnhideItem(item.id))
-                    hidden = hidden?.filter { it.id != item.id }
+                    memory.hiddenItems = memory.hiddenItems?.filter { it.id != item.id }
                 },
                 onToggleSource = { source ->
-                    val shown = sources?.firstOrNull { it.id == source.id }?.shown ?: source.shown
+                    val shown = memory.sources?.firstOrNull { it.id == source.id }?.shown ?: source.shown
                     edited()
                     core.command(if (shown) LayoutCommand.MuteProvider(source.id) else LayoutCommand.UnmuteProvider(source.id))
                     // One that brings nothing is only listed while it is hidden.
-                    sources = sources?.filter { it.id != source.id || shown || it.count > 0u }?.map { if (it.id == source.id) it.copy(shown = !shown) else it }
+                    memory.sources = memory.sources?.filter { it.id != source.id || shown || it.count > 0u }?.map { if (it.id == source.id) it.copy(shown = !shown) else it }
                 },
                 firstFocus = first,
             )
         }
-        Overlay.Plugins -> PluginsSheet(core = core, onOpen = { id -> open(Overlay.PluginDetail(id)) }, firstFocus = first, cameFrom = cameFrom)
+        Overlay.Plugins -> PluginsSheet(core = core, memory = memory, onOpen = { id -> open(Overlay.PluginDetail(id)) }, firstFocus = first, cameFrom = cameFrom)
         is Overlay.PluginSheet -> PluginSheetContent(
             core = core,
             plugin = overlay.plugin,
@@ -589,6 +596,7 @@ internal fun SheetContent(
         )
         is Overlay.PluginDetail -> PluginDetailSheet(
             core = core,
+            memory = memory,
             pluginId = overlay.id,
             // The page of a removed plugin has nothing to go back to.
             onRemoved = { open(Overlay.Plugins); forget(overlay) },
@@ -598,6 +606,7 @@ internal fun SheetContent(
         )
         Overlay.AskAi -> AskSheet(
             core = core,
+            memory = memory,
             prefs = prefs,
             ui = uiPrefs,
             onModel = { id -> open(Overlay.PluginDetail(id)) },
