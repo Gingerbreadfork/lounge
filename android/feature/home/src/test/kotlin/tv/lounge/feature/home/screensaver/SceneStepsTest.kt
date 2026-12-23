@@ -21,19 +21,22 @@ class SceneStepsTest {
     }
 
     @Test
-    fun laddersStartAtHalfTheWindow() {
+    fun laddersStartWithDetailAtTheWindowsSize() {
         assertEquals(0, plain.base)
-        assertEquals(SceneRung(960, 540, 1920, 1080, 33L), plain.rungs[plain.base])
+        assertEquals(SceneRung(640, 360, 1920, 1080, 33L, detail = true), plain.rungs[plain.base])
+        assertEquals(SceneRung(960, 540, 1920, 1080, 33L), plain.rungs[2])
         assertEquals(SceneRung(320, 180, 1920, 1080, 50L), plain.rungs.last())
-        // A fine scene may climb to the window's size and the panel's, and starts where the rest do.
-        assertEquals(SceneRung(3840, 2160, 3840, 2160, 33L), fine.rungs.first())
-        assertEquals(SceneRung(1920, 1080, 1920, 1080, 33L), fine.rungs[2])
-        assertEquals(SceneRung(960, 540, 1920, 1080, 33L), fine.rungs[fine.base])
+        // A fine scene may climb to the panel's size, and starts where the rest do.
+        assertEquals(SceneRung(960, 540, 3840, 2160, 33L, detail = true), fine.rungs.first())
+        assertEquals(plain.rungs[plain.base], fine.rungs[fine.base])
         // On a panel no larger than the window there is no rung above the window's size.
-        assertEquals(2, SceneLadder.saver(1920, 1080, PanelSize(1920, 1080), fine = true).base)
-        // The live background is finished at the scene's own size.
-        assertEquals(SceneRung(960, 540, 960, 540, 33L), live.rungs.first())
-        assertEquals(4, live.rungs.size)
+        assertEquals(0, SceneLadder.saver(1920, 1080, PanelSize(1920, 1080), fine = true).base)
+        // Without its detail the live background is finished at the scene's own size.
+        assertEquals(plain.rungs[plain.base], live.rungs.first())
+        assertEquals(SceneRung(960, 540, 960, 540, 33L), live.rungs[2])
+        assertEquals(6, live.rungs.size)
+        // A smaller window draws its scene no smaller than a large one does.
+        assertEquals(SceneRung(640, 360, 1280, 720, 33L, detail = true), SceneLadder.live(1280, 720).rungs.first())
     }
 
     @Test
@@ -50,10 +53,10 @@ class SceneStepsTest {
     @Test
     fun aRateThatCannotHelpIsPassedOver() {
         val s = SceneSteps(plain, null)
-        // 60 ms is over what 20 frames a second allows at this size, so the picture shrinks.
+        // 60 ms is over what 20 frames a second allows at this size, so the detail goes.
         assertEquals(StepChange.Stepped, s.slow(2, ms = 60f))
         assertEquals(2, s.step)
-        assertEquals(640, s.rung.sceneWidth)
+        assertFalse(s.rung.detail)
     }
 
     @Test
@@ -99,7 +102,7 @@ class SceneStepsTest {
     fun aTryFarOverBudgetWaitsMuchLonger() {
         val s = SceneSteps(fine, SceneRecord(fine.base, fails = 0, starts = 0))
         assertTrue(s.trying)
-        assertEquals(1920, s.rung.sceneWidth)
+        assertEquals(3840, s.rung.outWidth)
         assertEquals(StepChange.Stepped, s.stalled(200f))
         assertEquals(fine.base, s.step)
         assertEquals(3, s.record.fails)

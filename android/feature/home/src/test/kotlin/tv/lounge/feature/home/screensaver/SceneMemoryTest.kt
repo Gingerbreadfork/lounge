@@ -33,16 +33,15 @@ class SceneMemoryTest {
     }
 
     @Test
-    fun theLiveBackgroundKeepsWhatTheReleasedVersionRemembered() {
+    fun stepsFromBeforeTheDetailAreForgotten() {
         val context = RuntimeEnvironment.getApplication()
         val memory = SceneMemory(context)
         val live = memory.key(SceneLadder.live(1920, 1080), style)
-        // The live key is the one version 1.0.6 writes; keys under any other version are dropped.
-        assertEquals("7:live:ink:${style.source.hashCode()}:960x540/4/0", live)
+        assertEquals("8:live:ink:${style.source.hashCode()}:1920x1080/6/0", live)
         val prefs = context.getSharedPreferences(SceneMemory.FILE, Context.MODE_PRIVATE)
         prefs.edit()
             .putString(live, "2:1:0:")
-            .putString("8" + live.drop(1), "0:0:0:")
+            .putString("7:live:ink:${style.source.hashCode()}:960x540/4/0", "0:0:0:")
             .putString("9" + live.drop(1), "1:0:0:")
             .commit()
         memory.prune(again = true)

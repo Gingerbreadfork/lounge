@@ -149,35 +149,40 @@ fun LiveBackdrop(style: ShaderStyle, state: LightState, onUnusable: (String) -> 
 @RequiresApi(33)
 private class LiveFinish : SceneFinish {
     @Volatile var lights: Lights? = null
-    override val shader = RuntimeShader(LIVE_FINISH_SKSL).apply {
+    override val shader = made()
+    override val detailShader = made()
+
+    private fun made() = RuntimeShader(LIVE_FINISH_SKSL).apply {
         setInputShader("blue", BitmapShader(BlueNoise.bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT))
     }
 
     private var applied: Lights? = null
+    private var appliedTo: RuntimeShader? = null
     private var appliedScale = 0f
 
-    override fun prepare(width: Float, height: Float, scale: Float): Boolean {
+    override fun prepare(target: RuntimeShader, width: Float, height: Float, scale: Float): Boolean {
         val l = lights ?: return false
         val k = scale
-        if (l === applied && k == appliedScale) return true
+        if (l === applied && target === appliedTo && k == appliedScale) return true
         applied = l
+        appliedTo = target
         appliedScale = k
-        shader.setFloatUniform("level", l.level)
-        shader.setFloatUniform("spill", l.spill.x * k, l.spill.y * k)
-        shader.setFloatUniform("spillR", l.spillRadius * k)
-        shader.setFloatUniform("spillAlpha", l.spillAlpha)
-        shader.setColorUniform("spillColor", android.graphics.Color.valueOf(l.spillColor.red, l.spillColor.green, l.spillColor.blue, 1f))
+        target.setFloatUniform("level", l.level)
+        target.setFloatUniform("spill", l.spill.x * k, l.spill.y * k)
+        target.setFloatUniform("spillR", l.spillRadius * k)
+        target.setFloatUniform("spillAlpha", l.spillAlpha)
+        target.setColorUniform("spillColor", android.graphics.Color.valueOf(l.spillColor.red, l.spillColor.green, l.spillColor.blue, 1f))
         val bill = l.bill
         if (bill != null) {
-            shader.setFloatUniform("bill", bill.x * k, bill.y * k)
-            shader.setFloatUniform("billRadii", (l.billRadii.x * k).coerceAtLeast(1f), (l.billRadii.y * k).coerceAtLeast(1f))
-            shader.setFloatUniform("billAlpha", l.billAlpha)
-            shader.setColorUniform("billColor", android.graphics.Color.valueOf(l.billColor.red, l.billColor.green, l.billColor.blue, 1f))
+            target.setFloatUniform("bill", bill.x * k, bill.y * k)
+            target.setFloatUniform("billRadii", (l.billRadii.x * k).coerceAtLeast(1f), (l.billRadii.y * k).coerceAtLeast(1f))
+            target.setFloatUniform("billAlpha", l.billAlpha)
+            target.setColorUniform("billColor", android.graphics.Color.valueOf(l.billColor.red, l.billColor.green, l.billColor.blue, 1f))
         } else {
-            shader.setFloatUniform("bill", -10000f, -10000f)
-            shader.setFloatUniform("billRadii", 1f, 1f)
-            shader.setFloatUniform("billAlpha", 0f)
-            shader.setColorUniform("billColor", android.graphics.Color.valueOf(0f, 0f, 0f, 1f))
+            target.setFloatUniform("bill", -10000f, -10000f)
+            target.setFloatUniform("billRadii", 1f, 1f)
+            target.setFloatUniform("billAlpha", 0f)
+            target.setColorUniform("billColor", android.graphics.Color.valueOf(0f, 0f, 0f, 1f))
         }
         return true
     }

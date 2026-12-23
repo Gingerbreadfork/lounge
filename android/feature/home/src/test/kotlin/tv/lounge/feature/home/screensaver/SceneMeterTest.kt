@@ -8,8 +8,8 @@ import org.junit.Test
 /** Which frames of a scene are timed and counted, and when a live scene is measured. */
 class SceneMeterTest {
     /** A scene drawn one frame an interval, as the renderer's loop draws it. */
-    private class Scene(direct: Boolean = true, saved: SceneRecord? = null) {
-        val steps = SceneSteps(SceneLadder.live(1920, 1080), saved)
+    private class Scene(direct: Boolean = true, saved: SceneRecord? = null, ladder: SceneLadder = plain) {
+        val steps = SceneSteps(ladder, saved)
         val lines = ArrayList<String>()
         var now = 0L
         var clock = 0L
@@ -41,6 +41,26 @@ class SceneMeterTest {
             }
             return limit
         }
+    }
+
+    private companion object {
+        val live = SceneLadder.live(1920, 1080)
+        /** The live ladder below its rungs with detail. */
+        val plain = SceneLadder("live", live.rungs.filterNot { it.detail }, 0, live.budgetMs, live.remembersUnusable, direct = true)
+    }
+
+    @Test
+    fun aRungWithDetailIsAlwaysTimedAndThoseBelowItAreNot() {
+        val s = Scene(ladder = live)
+        assertTrue(s.meter.buffered(0L))
+        repeat(1_000) { s.frame(10f) }
+        assertTrue(s.meter.measuring)
+        assertEquals("at 640x360 with detail at 1920x1080, 30 fps, 10.0 ms a frame", s.lines.first())
+        // Too slow for its detail at either rate, it is drawn plainly and its measure ends.
+        while (s.steps.rung.detail) s.frame(60f)
+        s.untilMeasured(10f)
+        assertFalse(s.meter.measuring)
+        assertFalse(s.meter.buffered(s.now))
     }
 
     @Test

@@ -42,7 +42,7 @@ uniform float2 resolution;
 uniform float brightness;
 
 half4 main(float2 coord) {
-    half3 c = scene.eval(coord).rgb;
+    half3 c = saturate(scene.eval(coord).rgb);
     float2 v = coord / resolution - 0.5;
     v.x *= resolution.x / resolution.y;
     c *= half(brightness * (1.0 - 0.32 * smoothstep(0.55, 1.1, length(v))));
@@ -120,25 +120,16 @@ private fun SaverSurface(style: ShaderStyle, lights: State<Float>, slow: Boolean
 @RequiresApi(33)
 private class SaverFinish : SceneFinish {
     @Volatile var brightness: Float = 1f
-    override val shader = RuntimeShader(FINISH_SKSL).apply {
+    override val shader = made()
+    override val detailShader = made()
+
+    private fun made() = RuntimeShader(FINISH_SKSL).apply {
         setInputShader("blue", BitmapShader(BlueNoise.bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT))
     }
 
-    private var width = 0f
-    private var height = 0f
-    private var applied = -1f
-
-    override fun prepare(width: Float, height: Float, scale: Float): Boolean {
-        if (width != this.width || height != this.height) {
-            shader.setFloatUniform("resolution", width, height)
-            this.width = width
-            this.height = height
-        }
-        val b = brightness
-        if (b != applied) {
-            shader.setFloatUniform("brightness", b)
-            applied = b
-        }
+    override fun prepare(target: RuntimeShader, width: Float, height: Float, scale: Float): Boolean {
+        target.setFloatUniform("resolution", width, height)
+        target.setFloatUniform("brightness", brightness)
         return true
     }
 }

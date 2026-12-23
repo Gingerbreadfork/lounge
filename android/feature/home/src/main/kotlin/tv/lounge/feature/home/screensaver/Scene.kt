@@ -4,17 +4,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.HardwareRenderer
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.RenderNode
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.hardware.HardwareBuffer
+import android.hardware.SyncFence
 import android.media.Image
-import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -27,6 +24,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import java.nio.ByteOrder
 import java.util.Calendar
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
@@ -70,23 +68,29 @@ internal const val REMEASURE_MS = 120_000L
 internal const val LEAD_MS = 500L
 /** Drawing time after a measure in which posts that fall behind do not start another, since the scene was just found to hold. */
 internal const val QUIET_MS = 20_000L
+/** Frames with detail from one timed by the GPU to the next, since timing one costs a little. */
+private const val MARK_EVERY = 5
 /** Late time, in intervals, that posts in a row may add up before a measure starts at once. */
 internal const val LATE_INTERVALS = 2f
 /** Bumped when the renderer changes what a frame costs, so remembered steps start over. */
-private const val RENDERER = 7
+private const val RENDERER = 8
 /** The same for the live background, whose frames are drawn differently. */
-private const val LIVE_RENDERER = 7
+private const val LIVE_RENDERER = 8
 
-/** One size and rate a scene can be drawn at: the scene's own pixels, the buffer the finish fills, and the interval between frames. */
-internal data class SceneRung(val sceneWidth: Int, val sceneHeight: Int, val outWidth: Int, val outHeight: Int, val frameMs: Long) {
+/**
+ * One size and rate a scene can be drawn at: the scene's own pixels, the buffer the finish fills,
+ * and the interval between frames. With [detail] the scene is drawn again at the buffer's size
+ * wherever the scaled-up one would look soft or stepped, as at edges and points of light.
+ */
+internal data class SceneRung(val sceneWidth: Int, val sceneHeight: Int, val outWidth: Int, val outHeight: Int, val frameMs: Long, val detail: Boolean = false) {
     val fps: Int get() = (1000L / frameMs).toInt()
 }
 
 /**
  * The steps a scene takes as it proves too heavy, best first: the frame rate drops before the
  * picture shrinks. A scene new to this TV starts at [base]; the rungs before it are only reached
- * by holding them. [budgetMs] is what a frame may cost at 30 frames a second. A [direct] scene is
- * drawn within the finish's own pass, which needs every rung's scene to be its output's size.
+ * by holding them. [budgetMs] is what a frame may cost at 30 frames a second. On a [direct] ladder a
+ * rung without detail is drawn within the finish's own pass, so its scene must be its output's size.
  */
 internal class SceneLadder(val use: String, val rungs: List<SceneRung>, val base: Int, val budgetMs: Float, val remembersUnusable: Boolean, val direct: Boolean = false) {
     fun budget(rung: SceneRung): Float = budgetMs * rung.frameMs / 33f
@@ -96,30 +100,33 @@ internal class SceneLadder(val use: String, val rungs: List<SceneRung>, val base
 
         private fun rungs(sizes: List<IntArray>): List<SceneRung> = sizes.flatMap { s -> RATES.map { SceneRung(s[0], s[1], s[2], s[3], it) } }
 
+        /** The scene small, with its detail drawn at [width] by [height]. */
+        private fun detailed(width: Int, height: Int): List<SceneRung> {
+            val d = if (height > 1080) 4 else if (height > 720) 3 else 2
+            return RATES.map { SceneRung(part(width, d), part(height, d), width, height, it, detail = true) }
+        }
+
         private fun part(of: Int, divisor: Int): Int = ceil(of / divisor.toFloat()).toInt().coerceAtLeast(1)
 
         /**
-         * The screensaver's: the scene from half the window down to a sixth, finished at the
-         * window's size. A scene with fine detail may also hold the window's own size, and the
-         * panel's where that is larger.
+         * The screensaver's: the scene with its detail at the window's size, then without it from
+         * half the window down to a sixth. A scene with [fine] detail may also hold the panel's
+         * size where that is larger.
          */
         fun saver(width: Int, height: Int, panel: PanelSize, fine: Boolean): SceneLadder {
-            val sizes = ArrayList<IntArray>()
-            if (fine && panel.height > height && panel.width > width) sizes += intArrayOf(panel.width, panel.height, panel.width, panel.height)
-            if (fine) sizes += intArrayOf(width, height, width, height)
-            val base = sizes.size * RATES.size
-            for (d in 2..6) sizes += intArrayOf(part(width, d), part(height, d), width, height)
-            return SceneLadder("saver", rungs(sizes), base, budgetMs = 24f, remembersUnusable = true)
+            val above = if (fine && panel.height > height && panel.width > width) detailed(panel.width, panel.height) else emptyList()
+            val sizes = (2..6).map { d -> intArrayOf(part(width, d), part(height, d), width, height) }
+            return SceneLadder("saver", above + detailed(width, height) + rungs(sizes), above.size, budgetMs = 24f, remembersUnusable = true)
         }
 
         /**
-         * The live background's: the scene at a half or a third of the window, drawn with its
-         * finish in one pass into a buffer of that size the compositor scales, so the home keeps
-         * the GPU.
+         * The live background's: the scene with its detail at the window's size, then at a half or
+         * a third of it, drawn with its finish in one pass into a buffer of that size the
+         * compositor scales, so the home keeps the GPU.
          */
         fun live(width: Int, height: Int): SceneLadder {
             val sizes = (2..3).map { d -> intArrayOf(part(width, d), part(height, d), part(width, d), part(height, d)) }
-            return SceneLadder("live", rungs(sizes), 0, budgetMs = 24f, remembersUnusable = false, direct = true)
+            return SceneLadder("live", detailed(width, height) + rungs(sizes), 0, budgetMs = 24f, remembersUnusable = false, direct = true)
         }
     }
 }
@@ -153,12 +160,16 @@ internal data class SceneRecord(val step: Int, val fails: Int = 0, val starts: I
 internal enum class Drawn { No, Timed, Untimed, Direct }
 
 /**
- * Times a scene's frames and acts on them through [steps]. A [direct] scene goes through the
- * buffered path only while measured, which it is at its start, after each step, every
+ * Times a scene's frames and acts on them through [steps]. A rung with detail always goes through
+ * the buffered path and is always measured. On a [direct] ladder the others go through it only
+ * while measured, which it is at its start, after each step, every
  * [REMEASURE_MS] of drawing and when its posts fall behind, until a window leaves nothing to decide.
  * Times are on a clock that cannot step, and on a clock of drawing that leaves out pauses.
  */
-internal class SceneMeter(private val steps: SceneSteps, private val direct: Boolean, nowMs: Long, warmMs: Long, private val log: (String) -> Unit) {
+internal class SceneMeter(private val steps: SceneSteps, private val directLadder: Boolean, nowMs: Long, warmMs: Long, private val log: (String) -> Unit) {
+    /** Said after a frame's cost in the log. */
+    var note = ""
+    private val direct: Boolean get() = directLadder && !steps.rung.detail
     private var settleUntil = nowMs + maxOf(SETTLE_MS, warmMs)
     var measuring = true
         private set
@@ -220,7 +231,7 @@ internal class SceneMeter(private val steps: SceneSteps, private val direct: Boo
                 windowEnded = true
                 val median = frames.sorted()[WINDOW / 2]
                 if (!reported || windows % 60 == 0) {
-                    log("at ${rung.sceneWidth}x${rung.sceneHeight}, ${rung.fps} fps, $median ms a frame${if (steps.trying) ", trying it" else ""}")
+                    log("at ${rung.sceneWidth}x${rung.sceneHeight}${if (rung.detail) " with detail at ${rung.outWidth}x${rung.outHeight}" else ""}, ${rung.fps} fps, $median ms a frame$note${if (steps.trying) ", trying it" else ""}")
                     reported = true
                 }
                 steps.window(median)
@@ -305,6 +316,8 @@ internal class SceneSteps(private val ladder: SceneLadder, saved: SceneRecord?) 
 
     val unusable: Boolean get() = step >= size
     val rung: SceneRung get() = ladder.rungs[step.coerceAtMost(size - 1)]
+    /** What a frame may cost at the rung the scene is on. */
+    val budgetMs: Float get() = ladder.budget(rung)
     /** Whether the windows so far leave nothing waiting on the next: no try under way and no slow window. */
     val settled: Boolean get() = !trying && slowWindows == 0
 
@@ -355,7 +368,7 @@ internal class SceneSteps(private val ladder: SceneLadder, saved: SceneRecord?) 
         var next = step + 1
         // A slower rate cannot save a frame that costs more than the slower interval allows.
         if (next < size) {
-            val same = ladder.rungs[next].sceneWidth == rung.sceneWidth && ladder.rungs[next].outWidth == rung.outWidth
+            val same = ladder.rungs[next].sceneWidth == rung.sceneWidth && ladder.rungs[next].outWidth == rung.outWidth && ladder.rungs[next].detail == rung.detail
             if (same && costMs > ladder.budget(ladder.rungs[next])) next++
         }
         step = next
@@ -423,6 +436,9 @@ internal class SceneMemory(context: Context) {
         val seen = mutableStateMapOf<String, String>()
     }
 }
+
+/** Stands in for a scene's buffer once that is gone. */
+internal val NO_SCENE: Shader by lazy { LinearGradient(0f, 0f, 1f, 0f, android.graphics.Color.BLACK, android.graphics.Color.BLACK, Shader.TileMode.CLAMP) }
 
 /** A program compiled and checked against everything that will be set on it. */
 @RequiresApi(33)
@@ -514,12 +530,14 @@ internal fun compileScene(style: ShaderStyle, colors: LoungeColors): Result<Prog
 internal interface SceneFinish {
     /** Takes the scene as its `scene` input. */
     val shader: RuntimeShader
+    /** The same pass for the scene's program itself, run at the buffer's own pixels. */
+    val detailShader: RuntimeShader
 
     /**
-     * Sets the pass's uniforms for a buffer of [width] by [height], [scale] buffer pixels to one
-     * of the window's. False while there is nothing to light the scene with yet.
+     * Sets the uniforms of [target], one of the two, for a buffer of [width] by [height], [scale]
+     * buffer pixels to one of the window's. False while there is nothing to light the scene with yet.
      */
-    fun prepare(width: Float, height: Float, scale: Float): Boolean
+    fun prepare(target: RuntimeShader, width: Float, height: Float, scale: Float): Boolean
 }
 
 /**
@@ -576,15 +594,20 @@ internal class SceneRenderer(
     private val paint = Paint()
     private val scenePaint = Paint()
     // The scene is drawn small into a buffer the GPU can sample, and the finish reads it scaled.
-    private val sceneNode = RenderNode("lounge-scene")
-    private var sceneRenderer: HardwareRenderer? = null
-    private var sceneReader: ImageReader? = null
-    private var sceneWidth = 0
-    private var sceneHeight = 0
+    private var sceneTarget: GpuBuffer? = null
     private var shownImage: Image? = null
     private var lastImage: Image? = null
     private var sceneShader: Shader? = null
-    private val noScene = LinearGradient(0f, 0f, 1f, 0f, android.graphics.Color.BLACK, android.graphics.Color.BLACK, Shader.TileMode.CLAMP)
+    private var tiles: DetailTiles? = null
+    private val share = DetailShare()
+    /** One pixel drawn after a frame now and then, whose fence tells when the GPU was done with that frame. */
+    private var mark: GpuBuffer? = null
+    /** When the marked frame was started, or 0 while none is out, and what the last one cost. */
+    private var markedAt = 0L
+    private var markedMs = 0f
+    private var sinceMark = 0
+    /** What the last search took, while the GPU was drawing. */
+    private var searchMs = 0f
     private val sceneMatrix = Matrix()
     private var given = false
     private var shown = false
@@ -695,7 +718,7 @@ internal class SceneRenderer(
         sizedWidth = viewWidth
         sizedHeight = viewHeight
         sizeSurface(s.rung)
-        Log.i(TAG, "scene: $use ${style.id} starts at ${s.rung.sceneWidth}x${s.rung.sceneHeight}, ${s.rung.fps} fps${if (s.trying) ", trying it" else ""}")
+        Log.i(TAG, "scene: $use ${style.id} starts at ${s.rung.sceneWidth}x${s.rung.sceneHeight}${if (s.rung.detail) " with detail" else ""}, ${s.rung.fps} fps${if (s.trying) ", trying it" else ""}")
         loop = scope.launch { run(s) }
     }
 
@@ -734,10 +757,16 @@ internal class SceneRenderer(
             last = at
             val t0 = System.nanoTime()
             val drawn = draw(rung, (at - started) / 1_000_000_000f * speed, buffered)
-            val took = (System.nanoTime() - t0) / 1_000_000f
+            val spent = (System.nanoTime() - t0) / 1_000_000f
+            // What the GPU spent on a frame with detail is only known from the marks.
+            val took = if (rung.detail && drawn == Drawn.Timed && spent < rung.frameMs) maxOf(spent - searchMs, markedMs) else spent
+            if (rung.detail && drawn == Drawn.Timed) {
+                share.frame(took, s.budgetMs)
+                meter.note = " with ${(share.share * 100).toInt()} % drawn twice at most"
+            }
             val change = meter.frame(drawn, took, SystemClock.uptimeMillis(), (at - started) / 1_000_000L)
             // The scene's buffers are kept through a measure, so a step in it does not make them again.
-            if (drawn == Drawn.Direct && !meter.measuring && sceneRenderer != null) releaseSceneTarget()
+            if (drawn == Drawn.Direct && !meter.measuring && sceneTarget != null) releaseSceneTarget()
             if (meter.timedOut) {
                 giveUp(UNTIMED)
                 return
@@ -781,33 +810,29 @@ internal class SceneRenderer(
         return false
     }
 
-    /** Makes the buffer the scene is drawn into at [sw] by [sh], and its renderer, unless they are made at that size. */
-    private fun sceneTarget(sw: Int, sh: Int) {
-        if (sw == sceneWidth && sh == sceneHeight) return
+    /** The buffer the scene is drawn into at [sw] by [sh]. */
+    private fun sceneTarget(sw: Int, sh: Int): GpuBuffer {
+        sceneTarget?.let { if (it.width == sw && it.height == sh) return it }
         releaseSceneTarget()
-        val reader = ImageReader.newInstance(sw, sh, PixelFormat.RGBA_8888, 3, HardwareBuffer.USAGE_GPU_SAMPLED_IMAGE or HardwareBuffer.USAGE_GPU_COLOR_OUTPUT)
-        sceneReader = reader
-        sceneRenderer = HardwareRenderer().apply {
-            isOpaque = true
-            setLightSourceGeometry(0f, 0f, 800f, 20f)
-            setLightSourceAlpha(0f, 0f)
-            setSurface(reader.surface)
-            setContentRoot(sceneNode)
-        }
-        sceneWidth = sw
-        sceneHeight = sh
+        // One frame is drawn per acquire, and two stay held, so the third image is always free.
+        return GpuBuffer(sw, sh, images = 3, usage = if (steps?.rung?.detail == true) HardwareBuffer.USAGE_CPU_READ_OFTEN else 0L).also { sceneTarget = it }
     }
 
     /**
-     * Draws the scene at [sw] by [sh] into a buffer the GPU can sample, as a shader scaled by [up],
+     * Draws the scene at the rung's size into a buffer the GPU can sample, as a shader scaled by [up],
      * or null when no buffer came out. Taking the buffer waits until the GPU has drawn it.
      */
-    private fun renderScene(p: Program, sw: Int, sh: Int, time: Float, up: Float): Shader? {
-        p.frame(sw.toFloat(), sh.toFloat(), time, hourNow())
-        if (!direct) return sceneBuffer(p, sw, sh, up)
+    private fun renderScene(p: Program, rung: SceneRung, time: Float, up: Float): Shader? {
+        val sw = rung.sceneWidth
+        val sh = rung.sceneHeight
+        // With detail the program is told the full size in both passes, so the two agree.
+        if (rung.detail) p.frame(rung.outWidth.toFloat(), rung.outHeight.toFloat(), time, hourNow()) else p.frame(sw.toFloat(), sh.toFloat(), time, hourNow())
+        val across = if (rung.detail) rung.outWidth else sw
+        val down = if (rung.detail) rung.outHeight else sh
+        if (!direct) return sceneBuffer(p, sw, sh, across, down, up)
         // A live scene makes its buffers at every measure, so a failure there gives way for now, not for good.
         return try {
-            sceneBuffer(p, sw, sh, up)
+            sceneBuffer(p, sw, sh, across, down, up)
         } catch (e: Exception) {
             Log.w(TAG, "scene: $use ${style.id} cannot use its buffer: $e")
             releaseSceneTarget()
@@ -816,20 +841,15 @@ internal class SceneRenderer(
         }
     }
 
-    /** Draws [p], its uniforms set, into the scene's buffer; see [renderScene]. */
-    private fun sceneBuffer(p: Program, sw: Int, sh: Int, up: Float): Shader? {
-        sceneTarget(sw, sh)
+    /** Draws all [across] by [down] of [p], its uniforms set, into the scene's buffer; see [renderScene]. */
+    private fun sceneBuffer(p: Program, sw: Int, sh: Int, across: Int, down: Int, up: Float): Shader? {
         scenePaint.shader = p.shader
-        sceneNode.setPosition(0, 0, sw, sh)
-        val sc = sceneNode.beginRecording(sw, sh)
-        try {
-            sc.drawRect(0f, 0f, sw.toFloat(), sh.toFloat(), scenePaint)
-        } finally {
-            sceneNode.endRecording()
+        val target = sceneTarget(sw, sh)
+        target.submit(wait = true) { c ->
+            c.scale(sw.toFloat() / across, sh.toFloat() / down)
+            c.drawRect(0f, 0f, across.toFloat(), down.toFloat(), scenePaint)
         }
-        sceneRenderer?.createRenderRequest()?.setWaitForPresent(true)?.syncAndDraw()
-        // One frame is drawn per acquire, and two stay held, so the third slot is always this one.
-        val image = sceneReader?.acquireNextImage() ?: return null
+        val image = target.take() ?: return null
         val buffer = image.hardwareBuffer
         val bitmap = buffer?.let { Bitmap.wrapHardwareBuffer(it, null) }
         buffer?.close()
@@ -850,6 +870,48 @@ internal class SceneRenderer(
         }
     }
 
+    /** Draws the scene at full size over [canvas] in the tiles the last search found. */
+    private fun drawDetail(canvas: Canvas, p: Program, rung: SceneRung) {
+        // A first frame has no search before it, and searches its own, so that even one frame has its detail.
+        val t = tiles ?: DetailTiles(rung.sceneWidth, rung.sceneHeight).also {
+            tiles = it
+            findDetail(it, rung)
+        }
+        if (t.used == 0) return
+        finish.detailShader.setInputShader("scene", p.shader)
+        paint.shader = finish.detailShader
+        canvas.drawVertices(Canvas.VertexMode.TRIANGLES, t.used, t.corners, 0, t.corners, 0, t.cover, 0, null, 0, 0, paint)
+    }
+
+    /**
+     * Searches the small picture just drawn. The next frame uses the answer: scenes move little in
+     * a frame, and the search runs while the GPU draws this one.
+     */
+    private fun findDetail(t: DetailTiles, rung: SceneRung) {
+        val t0 = System.nanoTime()
+        val plane = shownImage?.planes?.get(0) ?: return
+        t.find(plane.buffer.order(ByteOrder.nativeOrder()).asIntBuffer(), plane.rowStride / 4, rung.outWidth.toFloat() / rung.sceneWidth, rung.outHeight.toFloat() / rung.sceneHeight, share.share)
+        searchMs = (System.nanoTime() - t0) / 1_000_000f
+    }
+
+    /** Marks the end of a frame started at [startedAt], every few frames, and reads the mark before it. */
+    private fun markFrame(startedAt: Long) {
+        if (++sinceMark < MARK_EVERY) return
+        sinceMark = 0
+        val m = mark ?: GpuBuffer(1, 1, images = 2).also { mark = it }
+        if (markedAt != 0L) {
+            m.take()?.use { i ->
+                val doneAt = i.fence.use { f ->
+                    f.awaitForever()
+                    f.signalTime
+                }
+                if (doneAt != SyncFence.SIGNAL_TIME_INVALID && doneAt != SyncFence.SIGNAL_TIME_PENDING) markedMs = (doneAt - markedAt) / 1_000_000f
+            }
+        }
+        m.submit(wait = false) { it.drawColor(android.graphics.Color.BLACK) }
+        markedAt = startedAt
+    }
+
     /** The scene as a shader the finish evaluates at [w] by [h] itself, in its own pass. */
     private fun directScene(p: Program, w: Int, h: Int, time: Float): Shader {
         p.frame(w.toFloat(), h.toFloat(), time, hourNow())
@@ -867,19 +929,21 @@ internal class SceneRenderer(
 
     private fun releaseSceneTarget() {
         // The finish and its paint would otherwise hold the last buffer until the next frame.
-        finish.shader.setInputShader("scene", noScene)
+        finish.shader.setInputShader("scene", NO_SCENE)
+        finish.detailShader.setInputShader("scene", NO_SCENE)
         paint.shader = null
         lastImage?.close()
         lastImage = null
         shownImage?.close()
         shownImage = null
         sceneShader = null
-        sceneRenderer?.destroy()
-        sceneRenderer = null
-        sceneReader?.close()
-        sceneReader = null
-        sceneWidth = 0
-        sceneHeight = 0
+        tiles = null
+        mark?.close()
+        mark = null
+        markedAt = 0L
+        markedMs = 0f
+        sceneTarget?.close()
+        sceneTarget = null
     }
 
     private fun drawLocked(rung: SceneRung, time: Float, buffered: Boolean): Drawn {
@@ -893,19 +957,24 @@ internal class SceneRenderer(
             Log.w(TAG, "scene: no canvas: $e")
             null
         } ?: return Drawn.No
+        val startedAt = System.nanoTime()
         var drawn = Drawn.No
+        var detailed = false
         try {
             val w = canvas.width
             val hgt = canvas.height
             // The canvas is the rung's own size once the surface has taken it, the window's before.
-            if (finish.prepare(w.toFloat(), hgt.toFloat(), w.toFloat() / viewWidth)) {
+            // Off the rung's size the detail would be drawn for other pixels than the buffer's.
+            val detail = rung.detail && w == rung.outWidth && hgt == rung.outHeight
+            val scale = w.toFloat() / viewWidth
+            if (finish.prepare(finish.shader, w.toFloat(), hgt.toFloat(), scale)) {
                 val up = w.toFloat() / rung.sceneWidth
                 var kind = Drawn.Timed
                 val scene = when {
-                    !direct -> renderScene(p, rung.sceneWidth, rung.sceneHeight, time, up) ?: sceneShader
+                    !direct -> renderScene(p, rung, time, up) ?: sceneShader
                     // Off the rung's size the scene is still drawn at the rung's size, then scaled.
-                    buffered || w != rung.outWidth || hgt != rung.outHeight ->
-                        renderScene(p, rung.sceneWidth, rung.sceneHeight, time, up) ?: directScene(p, w, hgt, time).also { kind = Drawn.Untimed }
+                    rung.detail || buffered || w != rung.outWidth || hgt != rung.outHeight ->
+                        renderScene(p, rung, time, up) ?: directScene(p, w, hgt, time).also { kind = Drawn.Untimed }
                     else -> directScene(p, w, hgt, time).also { kind = Drawn.Direct }
                 }
                 if (scene != null) {
@@ -914,6 +983,10 @@ internal class SceneRenderer(
                     paint.shader = finish.shader
                     canvas.drawRect(0f, 0f, w.toFloat(), hgt.toFloat(), paint)
                     drawn = kind
+                    if (detail && kind == Drawn.Timed && finish.prepare(finish.detailShader, w.toFloat(), hgt.toFloat(), scale)) {
+                        drawDetail(canvas, p, rung)
+                        detailed = true
+                    }
                 }
             }
             if (drawn == Drawn.No) canvas.drawColor(android.graphics.Color.BLACK)
@@ -922,6 +995,10 @@ internal class SceneRenderer(
             giveUp("it does not draw: $e")
         } finally {
             h.unlockCanvasAndPost(canvas)
+        }
+        if (detailed) {
+            markFrame(startedAt)
+            tiles?.let { findDetail(it, rung) }
         }
         if (drawn != Drawn.No) blank = false
         if (drawn != Drawn.No && !shown) {
