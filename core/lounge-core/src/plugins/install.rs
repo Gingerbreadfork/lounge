@@ -289,10 +289,18 @@ impl Inner {
     }
 
     fn row_info(&self, state: &crate::State, row: &PluginRow, asks: &HashMap<String, PendingAsk>, refreshing: &HashSet<String>) -> Option<PluginInfo> {
-        let manifest: Manifest = serde_json::from_str(&row.manifest_json).ok()?;
+        // Reading a manifest again is slow with many plugins, and this is asked for every second or two.
+        let read: Manifest;
+        let manifest = match state.plugins.iter().find(|entry| entry.id == row.id) {
+            Some(entry) => &entry.manifest,
+            None => {
+                read = serde_json::from_str(&row.manifest_json).ok()?;
+                &read
+            }
+        };
         let settings = state.store.plugin_settings(&row.id).unwrap_or_default();
         let items = state.graph.count_source(&format!("plugin:{}", row.id)) as u32;
-        let mut info = info_for(row, &manifest, &settings, items);
+        let mut info = info_for(row, manifest, &settings, items);
         info.icon_path = icon_of(&self.plugins, &state.graph, &row.id, &manifest.for_apps);
         info.refreshing = refreshing.contains(&row.id);
         if !row.enabled {

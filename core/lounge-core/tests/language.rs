@@ -75,6 +75,35 @@ fn shown(core: &Core) -> (Option<String>, Option<String>) {
     (apps, tuner)
 }
 
+/// A signed bundle of a plugin called Films, and Filme in German.
+fn films(dir: &Path) -> String {
+    use ed25519_dalek::{Signer, SigningKey};
+    let manifest = r#"{"id":"tv.example.films","name":"Films","version":"1","kinds":["content"],"locales":{"de":{"Films":"Filme"}}}"#;
+    let ok = format!(r#"{{"ok":{manifest}}}"#);
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (memory (export "memory") 2)
+          (data (i32.const 1024) "{said}")
+          (func (export "lg_alloc") (param i32) (result i32) (i32.const 32768))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 1024) (i64.const 32)) (i64.const {len})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.const 0)))"#,
+        said = ok.replace('"', "\\\""),
+        len = ok.len(),
+    ))
+    .unwrap();
+    let key = SigningKey::from_bytes(&[7; 32]);
+    let signature = key.sign(&lounge_plugins::bundle::Bundle::signed_bytes(manifest.as_bytes(), &wasm));
+    let path = dir.join("films.lgp");
+    lounge_plugins::bundle::Bundle::write(&path, manifest.as_bytes(), &wasm, &key.verifying_key().to_bytes(), &signature.to_bytes()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// The names of the installed plugins, as Settings lists them.
+fn plugins(core: &Core) -> Vec<String> {
+    core.plugins().into_iter().map(|p| p.name).collect()
+}
+
 #[test]
 fn the_home_is_written_in_the_language_it_is_told() {
     let dir = tempfile::tempdir().unwrap();
@@ -84,6 +113,8 @@ fn the_home_is_written_in_the_language_it_is_told() {
     let english = (Some("Your apps".to_string()), Some("Live TV".to_string()));
     wait_for("the English home", || shown(&core) == english);
     assert_eq!(core.language(), "en");
+    core.install_plugin(films(dir.path()), true).unwrap();
+    assert_eq!(plugins(&core), ["Films"]);
 
     // A region Lounge has no translation of its own for reads as the language.
     assert_eq!(core.set_locale("de-AT".into()), "de");
@@ -92,16 +123,19 @@ fn the_home_is_written_in_the_language_it_is_told() {
         apps.is_some() && tuner.is_some() && apps != english.0 && tuner != english.1
     });
     let german = shown(&core);
+    assert_eq!(plugins(&core), ["Filme"]);
 
     // What was stored was written in German, so a restart starts in German before it is told anything.
     drop(core);
     assert_eq!(lounge_words::speak("en", &[]), "en");
     let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
     assert_eq!(core.language(), "de");
+    assert_eq!(plugins(&core), ["Filme"]);
     wait_for("the German home after a restart", || shown(&core).0 == german.0);
 
     // A language Lounge does not ship is English.
     assert_eq!(core.set_locale("ja".into()), "en");
+    assert_eq!(plugins(&core), ["Films"]);
     wait_for("the English row of apps again", || shown(&core).0 == english.0);
     // The inputs the core was given before the restart went with it, so the TV sends them again.
     core.ingest_inputs(vec![tuner()]);
