@@ -68,24 +68,26 @@ float3 mist(float2 uv, float t, float cols, float rows, float seed, float densit
     return float3(d / r * cover, cover);
 }
 
-// One lamp of the street, at `at` with one over its radius squared `inv`: its out-of-focus disc
-// at `p`, the same through a drop at `seen`, and the drop's sharp picture of it.
-void lamp(float2 p, float2 seen, float2 at, float inv, float speed, float phase, float toEmber, float strength, float t,
-          inout half3 here, inout half3 blurred, inout half3 sharp) {
-    // A slow rise and fall, as a triangle wave.
-    half breathe = half(0.85 + 0.15 * abs(fract(t * speed + phase) * 2.0 - 1.0));
-    half3 color = mix(houselight.rgb, ember.rgb, half(toEmber)) * half(strength) * breathe;
-    // Half precision is plenty for soft lamps, and faster on some TVs' GPUs.
-    half2 dh = half2(p - at);
-    half2 ds = half2(seen - at);
-    half qh = dot(dh, dh) * half(inv);
-    half qs = dot(ds, ds) * half(inv);
-    here += color * (smoothstep(1.0, 0.5, qh) * (0.6 + 0.4 * clamp(qh * 1.2, 0.0, 1.0)));
-    blurred += color * smoothstep(1.0, 0.5, qs);
-    // A bright core with a short tail, from multiplications alone.
-    half point = clamp(1.0 - qs * 40.0, 0.0, 1.0);
+// The colour of a lamp just now: a slow rise and fall, as a triangle wave.
+half3 glow(float speed, float phase, float toEmber, float strength) {
+    return mix(houselight.rgb, ember.rgb, half(toEmber)) * half(strength * (0.85 + 0.15 * abs(fract(time * speed + phase) * 2.0 - 1.0)));
+}
+
+// How brightly the out-of-focus disc of a lamp at `at` shows at `p`, with one over its radius
+// squared as `inv`. Half precision is plenty for soft lamps, and faster on some TVs' GPUs.
+half disc(float2 p, float2 at, float inv) {
+    half2 d = half2(p - at);
+    half q = dot(d, d) * half(inv);
+    return smoothstep(1.0, 0.72, q) * (0.62 + 0.38 * q);
+}
+
+// The same lamp through a drop: a soft disc with a bright core.
+half through(float2 seen, float2 at, float inv) {
+    half2 d = half2(seen - at);
+    half q = dot(d, d) * half(inv);
+    half point = clamp(1.0 - q * 40.0, 0.0, 1.0);
     point *= point;
-    sharp += color * (2.2 * point * point);
+    return 0.75 * smoothstep(1.0, 0.5, q) + 0.99 * point * point;
 }
 
 half4 main(float2 coord) {
@@ -107,25 +109,37 @@ half4 main(float2 coord) {
     // Through a drop the street is upside down and smaller.
     float2 seen = p + float2(-n.x, n.y) * lens;
 
-    // The street, out of focus through the glass: dark above, a haze low down, and its lamps as
-    // discs with a soft edge and a brighter rim. One pass over the lamps gives the view here, the
-    // view through the drop, and the drop's own sharp picture of each lamp.
-    // The warm haze the street lamps cast low down.
-    half3 haze = houselight.rgb * half(0.07 * smoothstep(0.55, 0.0, p.y));
-    half3 here = mix(velvet.rgb * 0.7, horizon.rgb * 1.7, half(smoothstep(0.95, -0.05, p.y))) + haze;
-    half3 skySeen = mix(velvet.rgb * 0.7, horizon.rgb * 1.7, half(smoothstep(0.95, -0.05, seen.y)));
-    half3 blurred = skySeen;
-    half3 sharp = half3(0.0);
-    // Five lamps, written out: the values are fixed, so no TV works them out for every pixel.
-    lamp(p, seen, float2(-0.3741 * aspect, 0.3175), 78.91, 0.1055, 0.9280, 0.775, 0.3408, t, here, blurred, sharp);
-    lamp(p, seen, float2(-0.2129 * aspect, 0.7219), 341.76, 0.0908, 0.5461, 0.039, 0.2318, t, here, blurred, sharp);
-    lamp(p, seen, float2(-0.0517 * aspect, 0.1704), 27.26, 0.0761, 0.1641, 0.304, 0.3638, t, here, blurred, sharp);
-    lamp(p, seen, float2(0.2634 * aspect, 0.0969), 98.03, 0.0614, 0.7821, 0.569, 0.2832, t, here, blurred, sharp);
-    lamp(p, seen, float2(0.4246 * aspect, 0.8278), 391.63, 0.1067, 0.4002, 0.833, 0.2017, t, here, blurred, sharp);
-
-    half3 col = here;
+    // The street, out of focus through the glass: dark above, a warm haze low down, and its lamps
+    // as discs with a soft edge and a brighter rim, strung along it and running together.
+    float pass = fract(t * 0.031);
+    float2 at0 = float2(-0.405 * aspect, 0.40);
+    half3 glow0 = glow(0.1055, 0.9280, 0.15, 0.36);
+    float2 at1 = float2(-0.335 * aspect, 0.31);
+    half3 glow1 = glow(0.0908, 0.5461, 0.85, 0.34);
+    float2 at2 = float2(0.12 * aspect, 0.37);
+    half3 glow2 = glow(0.0614, 0.7821, 0.3, 0.33);
+    float2 at3 = float2(0.2 * aspect, 0.27);
+    half3 glow3 = glow(0.0861, 0.2821, 0.95, 0.36);
+    float2 at4 = float2(0.405 * aspect, 0.55);
+    half3 glow4 = glow(0.1067, 0.4002, 0.1, 0.25);
+    // A car's light going by beyond them, now and then.
+    float2 at5 = float2((1.5 - 3.0 * pass) * aspect, 0.2 + 0.02 * pass);
+    half3 glow5 = glow(0.05, 0.3, 0.0, 0.42);
+    half3 col = mix(velvet.rgb * 0.7, horizon.rgb * 1.7, half(smoothstep(0.95, -0.05, p.y))) + houselight.rgb * half(0.07 * smoothstep(0.55, 0.0, p.y));
+    col += glow0 * disc(p, at0, 150.0);
+    col += glow1 * disc(p, at1, 175.0);
+    col += glow2 * disc(p, at2, 170.0);
+    col += glow3 * disc(p, at3, 130.0);
+    col += glow4 * disc(p, at4, 190.0);
+    col += glow5 * disc(p, at5, 115.0);
     if (cover > 0.001) {
-        half3 inside = blurred * 0.75 + (skySeen + sharp) * 0.45;
+        half3 inside = mix(velvet.rgb * 0.7, horizon.rgb * 1.7, half(smoothstep(0.95, -0.05, seen.y))) * 1.2;
+        inside += glow0 * through(seen, at0, 150.0);
+        inside += glow1 * through(seen, at1, 175.0);
+        inside += glow2 * through(seen, at2, 170.0);
+        inside += glow3 * through(seen, at3, 130.0);
+        inside += glow4 * through(seen, at4, 190.0);
+        inside += glow5 * through(seen, at5, 115.0);
         float edge = length(n) / cover;
         // The rim darkens where the glass bends the light away, which shows on the larger drops.
         half3 drop = inside * half(1.0 - (0.1 + 0.3 * smoothstep(0.12, 0.34, lens)) * smoothstep(0.6, 1.0, edge));

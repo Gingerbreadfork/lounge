@@ -1,35 +1,65 @@
-// Shallows: light on the floor of a pool, with the surface above it never quite still.
+// Shallows: the tiled floor of a pool at night, seen through water that is never quite still.
 uniform float2 resolution;
 uniform float time;
+uniform shader noise;
 layout(color) uniform half4 velvet;
 layout(color) uniform half4 horizon;
 layout(color) uniform half4 houselight;
 layout(color) uniform half4 signal;
 
-half4 main(float2 coord) {
-    float2 uv = coord / resolution.y * 1.4;
-    // Far from the origin the folded sines cross often, which is what makes the net of light.
+float3 n(float2 p) {
+    return float3(noise.eval(p * 16.0).rgb);
+}
+
+// The net of light the surface throws on the floor.
+float net(float2 uv, float t) {
+    // Far from the origin the folded sines cross often, which is what makes the net.
     float2 p = mod(uv * 6.28318, 6.28318) - 250.0;
     float2 i = p;
-    float t = time * 0.3;
     float c = 0.0;
-    for (int n = 0; n < 3; n++) {
-        float tn = t * (1.0 - 3.5 / (float(n) + 1.0));
+    for (int k = 0; k < 3; k++) {
+        float tn = t * (1.0 - 3.5 / (float(k) + 1.0));
         i = p + float2(cos(tn - i.x) + sin(tn + i.y), sin(tn - i.y) + cos(tn + i.x));
         c += 1.0 / length(float2(p.x / (sin(i.x + tn) * 200.0), p.y / (cos(i.y + tn) * 200.0)));
     }
-    c /= 3.0;
-    c = 1.17 - pow(c, 1.4);
-    // Only the crossings light up: a net of thin lines over a dark floor.
-    float caustic = smoothstep(0.93, 1.17, abs(c));
-    caustic *= caustic;
+    c = 1.17 - pow(c / 3.0, 1.4);
+    return abs(c);
+}
 
-    float2 q = (coord - 0.5 * resolution) / resolution.y;
-    float depth = smoothstep(-0.6, 0.6, q.y * 0.9 - q.x * 0.25);
-    half3 floor = mix(horizon.rgb * 1.4, velvet.rgb * 0.7, half(depth));
-    half3 col = floor * half(0.8 + 0.2 * (1.0 - depth));
-    col += signal.rgb * half(0.9 * caustic);
-    col += houselight.rgb * half(0.35 * caustic * caustic);
-    col *= half(1.0 - 0.3 * smoothstep(0.55, 1.1, length(q * float2(0.6, 1.0))));
+half4 main(float2 coord) {
+    float2 p = float2((coord.x - 0.5 * resolution.x) / resolution.y, 0.5 - coord.y / resolution.y);
+    // The floor runs away from us, down toward the deep end.
+    float z = 1.0 / (1.02 - 0.95 * p.y);
+    float2 w = float2(p.x * z + 0.12 * z, z * 1.55);
+    // The surface bends everything seen through it.
+    float3 s1 = n(w * 1.1 + float2(time * 0.035, -time * 0.05));
+    float3 s2 = n(w * 2.7 + float2(-time * 0.07, time * 0.045));
+    float2 bend = 0.09 * (s1.rg - 0.5) + 0.035 * (s2.rg - 0.5);
+
+    // Tiles, their joints widening with the water's wobble and lost in the distance.
+    float2 tile = (w + bend) * 7.0;
+    float2 cell = floor(tile);
+    float2 f = abs(tile - cell - 0.5);
+    float px = 0.018 * z * z;
+    float joint = smoothstep(0.475 - 1.2 * px, 0.475 + 1.2 * px, max(f.x, f.y)) * smoothstep(0.3, 0.06, px);
+    float own = fract((fract(cell.x * 0.618) + 0.13) * (fract(cell.y * 0.7549) + 3.7) * 11.0);
+
+    // The net is stretched and turned from place to place, so no part of it is seen twice.
+    float2 wide = n(w * 0.42 + 3.0).rg - 0.5;
+    float2 at = (w + 1.4 * bend) * 0.86 + 0.62 * wide + float2(time * 0.008, 0.0);
+    float c = net(float2(0.88 * at.x - 0.47 * at.y, 0.47 * at.x + 0.88 * at.y), time * 0.26);
+    float line = smoothstep(0.94, 1.16, c);
+    line *= line;
+    float light = line + 0.35 * line * line + 0.07 * smoothstep(0.6, 1.1, c);
+
+    // A lamp in the wall lights the near water, and the far end goes dark.
+    float far = exp(-0.55 * max(z - 0.75, 0.0) * 2.2);
+    float2 l = p - float2(-0.35, -0.05);
+    float lamp = exp(-1.1 * dot(l, l));
+    half3 water = mix(horizon.rgb * 1.5, signal.rgb, 0.12);
+    half3 col = velvet.rgb * 0.35 + water * half((0.16 + 0.62 * lamp) * far * (0.82 + 0.3 * own));
+    col *= half(1.0 - 0.45 * joint);
+    half3 ray = mix(signal.rgb, houselight.rgb, half(0.05 + 0.25 * line));
+    col += ray * half(light * (0.22 + 0.72 * lamp) * far * (1.0 - 0.35 * joint) * (0.65 + 0.7 * s1.b));
     return half4(col, 1.0);
 }

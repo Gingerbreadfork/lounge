@@ -47,11 +47,15 @@ half4 main(float2 coord) {
     // The moon's edge is not smooth: its mountains break the last of the sun into beads.
     float2 mdir = m / rm;
     float edge = MOON * (1.0 + 0.004 * (n(mdir * 13.0 + 4.0) - 0.5));
-    if (rm < edge) {
+    // The moon's face, laid over the light with an edge about a pixel wide.
+    half3 face_ = half3(0.0);
+    float hidden = smoothstep(0.9 / resolution.y, -0.9 / resolution.y, rm - edge);
+    if (hidden > 0.0) {
         // The moon's face, lit only by the earth: almost nothing, and darker toward its edge.
         float face = 0.6 + 0.4 * n(m * 9.0 + 3.0);
-        col = velvet.rgb * 0.1 + dust.rgb * half(0.028 * face * (1.0 - 0.7 * rm / MOON));
-    } else {
+        face_ = velvet.rgb * 0.1 + dust.rgb * half(0.028 * face * (1.0 - 0.7 * rm / MOON));
+    }
+    if (hidden < 1.0) {
         // Read round a circle, so the rays join up where the angle would wrap.
         float2 dir = d / r;
         float h = max(r - DISC, 0.0);
@@ -79,6 +83,8 @@ half4 main(float2 coord) {
             col += dust.rgb * half(0.8 * points(p * 30.0 + 7.0, 0.2, 60.0) * smoothstep(0.4, 0.75, r) * (1.0 - open));
         }
     }
+
+    col = mix(col, face_, half(hidden));
 
     // The bead of sunlight, with the bloom and the spikes a lens gives it, fainter over the moon.
     if (open > 0.0) {

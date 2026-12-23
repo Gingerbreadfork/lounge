@@ -47,6 +47,9 @@ half4 main(float2 coord) {
         // Specks in the brightest of it, and the breaking edge itself.
         col += glow * half(0.9 * points(q * 58.0 + float2(0.0, time * 0.25), 0.4, 30.0) * stirred * near);
         col += glow * half(0.9 * exp(-h * 60.0) + 0.5 * exp(-h * 14.0) * wisp);
+        // The edge thins into the wet sand over about a pixel.
+        half3 sand = velvet.rgb * 0.45 + horizon.rgb * 0.4 + signal.rgb * 0.36;
+        col = mix(sand, col, half(smoothstep(0.0, 1.8 / resolution.y, h)));
     } else {
         // Sand: dry above the reach of the waves, wet and shining below it, where the water
         // has left sparks that fade the longer it has been gone.

@@ -1,36 +1,101 @@
-// Current: slow water with something in it, silt or oil, folding over itself under one light.
+// Current: a slow stream at night, seen from above. The water draws out into long threads of
+// light that part round the stones and close again behind them.
 uniform float2 resolution;
 uniform float time;
+uniform shader noise;
 layout(color) uniform half4 velvet;
 layout(color) uniform half4 horizon;
 layout(color) uniform half4 houselight;
 layout(color) uniform half4 signal;
 layout(color) uniform half4 dust;
 
-half4 main(float2 coord) {
-    float2 p = (coord - 0.5 * resolution) / resolution.y * 2.2;
-    float t = time * 0.05;
-    float2 q = p;
-    float stretch = 0.0;
-    // The field is bent again and again by slow waves, the way a stream carries whatever is in it.
-    for (int i = 0; i < 5; i++) {
-        float fi = float(i) + 1.0;
-        float2 w = float2(sin(q.y * (0.9 + 0.35 * fi) + t * (0.7 + 0.15 * fi) + fi * 1.7),
-                          cos(q.x * (0.8 + 0.3 * fi) - t * (0.5 + 0.12 * fi) + fi * 0.9));
-        q += w * (0.42 / fi);
-        stretch += dot(w, w) / fi;
-    }
-    float stream = 0.5 + 0.5 * sin(q.x * 2.2 + q.y * 1.4);
-    float threads = 0.5 + 0.5 * sin(q.x * 5.0 - q.y * 3.0 + 1.0);
-    float t3 = threads * threads * threads;
-    float ridges = stream * stream * stream;
-    float lamp = smoothstep(1.8, 0.1, length(p - float2(0.4, -0.3)));
+// The stones: where each lies and how large it is.
+const float3 A = float3(-0.55, 0.2, 0.14);
+const float3 B = float3(0.26, -0.13, 0.2);
+const float3 C = float3(0.66, 0.24, 0.1);
 
-    half3 silt = mix(dust.rgb, houselight.rgb, half(0.35));
-    half3 body = mix(velvet.rgb * 0.9, mix(horizon.rgb * 2.4, silt, half(0.45)), half(smoothstep(0.05, 0.95, stream)));
-    half3 col = body;
-    col += signal.rgb * half(0.6 * t3 * t3 * stream);
-    col += silt * half(0.6 * ridges * (0.4 + 0.6 * lamp));
-    col *= half(0.95 - 0.25 * length(p * float2(0.6, 1.0)) + 0.05 * stretch);
-    return half4(col, 1.0);
+float3 n(float2 p) {
+    return float3(noise.eval(p * 16.0).rgb);
+}
+
+// How a stone turns the water aside: added to the way along the stream and across it.
+float2 part(float2 p, float3 s) {
+    float2 d = p - s.xy;
+    return float2(d.x, -d.y) * (s.z * s.z / max(dot(d, d), s.z * s.z));
+}
+
+// How far inside a stone [p] is, 0 at its edge and 1 at its middle. Its outline is read round a
+// circle, so it joins up, and no two stones share one.
+float stone(float2 p, float3 s, float2 stretch) {
+    float2 d = (p - s.xy) / s.z * stretch;
+    float r = length(d);
+    // Far from the stone its outline makes no difference.
+    if (r > 1.9) {
+        return 1.0 - r;
+    }
+    float2 way = d / max(r, 0.001);
+    float worn = 0.62 * n(way * 0.75 + s.xy * 5.0).g + 0.38 * n(way * 2.1 + s.yx * 9.0).b;
+    return 1.0 - r / (0.72 + 0.5 * worn);
+}
+
+// The height of the rock's face, for its light and shade.
+float crag(float2 p) {
+    return 0.6 * n(p * 3.7 + 2.0).r + 0.28 * n(float2(p.x * 8.1 + 0.6 * p.y, p.y * 9.7)).g + 0.12 * n(p * 24.0).b;
+}
+
+half4 main(float2 coord) {
+    float2 p = float2((coord.x - 0.5 * resolution.x) / resolution.y, 0.5 - coord.y / resolution.y);
+    // The stream runs a little downhill across the frame.
+    p = float2(0.985 * p.x - 0.174 * p.y, 0.174 * p.x + 0.985 * p.y);
+    float a = stone(p, A, float2(1.12, 0.94));
+    float b = stone(p, B, float2(0.9, 1.2));
+    float c = stone(p, C, float2(1.1, 0.95));
+    float top = max(a, max(b, c));
+    float2 lampAt = p - float2(-0.12, 0.12);
+    float lamp = exp(-2.1 * dot(lampAt, lampAt));
+    half3 light = mix(houselight.rgb, dust.rgb, 0.3);
+
+    // Along the stream and across it, as the stones bend it.
+    float2 q = p + part(p, A) + part(p, B) + part(p, C);
+    float t = time * 0.055;
+    // The water is never quite steady, and less so the further it has come.
+    float3 slow = n(float2(q.x * 0.7 - t * 1.6, q.y * 1.5 + t * 0.2));
+    q.y += 0.12 * (slow.r - 0.5) + 0.02 * sin(q.x * 6.0 - time * 0.5 + 5.0 * slow.g);
+    // Threads at three widths, each carried along at its own pace, as a height and its slope.
+    float2 broad = float2(q.x * 0.55 - t * 1.9, q.y * 4.2);
+    float2 thin = float2(q.x * 1.1 - t * 3.1, q.y * 13.0 + 3.0);
+    float2 fine = float2(q.x * 2.3 - t * 4.6, q.y * 37.0 + 7.0);
+    float3 h1 = n(broad);
+    float3 h2 = n(thin);
+    float slope = 1.3 * (n(broad + float2(0.0, 0.12)).r - h1.r) / 0.12 + 0.8 * (n(thin + float2(0.0, 0.15)).r - h2.r) / 0.15 + 0.28 * (n(fine).g - 0.5);
+    // Where the water leans toward the lamp it shines.
+    float lean = slope - 2.6 * lampAt.y;
+    float shine = exp(-lean * lean * 3.2);
+    float glint = exp(-lean * lean * 26.0) * smoothstep(0.35, 0.85, h2.b);
+    half3 col = velvet.rgb * half(0.3 + 0.25 * h1.g) + horizon.rgb * half(0.3 + 0.7 * h1.r);
+    col += mix(signal.rgb, light, half(0.35 + 0.65 * lamp)) * half((0.05 + 0.34 * lamp) * shine * (0.35 + 0.9 * h1.b) + (0.04 + 0.75 * lamp) * glint);
+
+    // The water piles up pale against each stone and trails off behind it.
+    float edge = exp(-max(-top, 0.0) * 13.0);
+    col += light * half(0.3 * edge * (0.25 + lamp) * (0.3 + h2.g));
+    // Under the lip of each stone the water is dark.
+    col *= half(1.0 - 0.75 * exp(-max(-top, 0.0) * 60.0));
+
+    if (top > 0.0) {
+        float3 s = top == a ? A : (top == b ? B : C);
+        float2 d = (p - s.xy) / s.z;
+        // Low and broken, dry and pale on top, dark and shining where the water wets its foot.
+        float e = 0.012;
+        float h = crag(p);
+        float2 lean_ = float2(crag(p + float2(e, 0.0)) - h, crag(p + float2(0.0, e)) - h) / e;
+        float round = 1.0 - smoothstep(0.0, 0.7, top);
+        float3 nrm = normalize(float3(1.3 * d * round - 0.24 * lean_, 1.0));
+        float face = clamp(dot(nrm, normalize(float3(-1.25 * lampAt / (0.12 + length(lampAt)), 0.85))), 0.0, 1.0);
+        float dry = smoothstep(-0.02, 0.09, top + 0.16 * (h - 0.5) - 0.1 * dot(d, lampAt));
+        half3 grey = mix(dust.rgb, horizon.rgb, 0.45) * half(0.16 + 0.62 * h * dry);
+        half3 wet = grey * light * half(face * face * (0.4 + 1.7 * lamp)) + velvet.rgb * 0.1;
+        wet += light * half(0.5 * pow(face, 20.0) * (1.0 - dry) * (0.2 + lamp));
+        col = mix(col, wet, half(smoothstep(0.0, 1.8 / (resolution.y * s.z), top)));
+    }
+    return half4(col * half(1.0 - 0.35 * dot(p, p)), 1.0);
 }

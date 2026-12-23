@@ -48,11 +48,13 @@ half4 main(float2 coord) {
         half3 c = sky(view, moon);
         float2 m = p - MOON;
         float rim = exp(-dot(m, m) * 40.0);
+        // The air round the moon glows.
+        c += houselight.rgb * half(0.2 * exp(-length(m) * 24.0));
         // Long thin cloud drifting past the moon, lit at its edges where the moon is behind it.
         float strand = n(float2(p.x * 0.7 + time * 0.003, p.y * 9.0)) * n(float2(p.x * 1.9 - time * 0.002, p.y * 15.0 + 3.0));
         float cloud = smoothstep(0.2, 0.55, strand) * smoothstep(SEA + 0.03, SEA + 0.1, p.y);
-        float disc = smoothstep(0.027, 0.024, length(m)) * (1.0 - 0.85 * cloud);
-        float seas = 0.86 + 0.14 * n(m * 9.0 + 2.0);
+        float disc = smoothstep(0.036, 0.0335, length(m)) * (1.0 - 0.85 * cloud);
+        float seas = (0.66 + 0.4 * smoothstep(0.3, 0.65, n(m * 21.0 + 2.0))) * (1.0 - 0.18 * dot(m, m) * 800.0);
         c = mix(c, mix(houselight.rgb, half3(1.0), 0.4) * half(seas), half(disc));
         c = mix(c, c * 0.8 + mix(dust.rgb, houselight.rgb, 0.6) * half(0.5 * rim), half(cloud * 0.7));
         return half4(c, 1.0);

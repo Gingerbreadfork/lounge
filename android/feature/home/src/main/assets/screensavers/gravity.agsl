@@ -82,6 +82,11 @@ half4 main(float2 coord) {
         // The thin ring of light that has been all the way round.
         float ring = exp(-abs(r - SHADOW * 1.012) * 420.0) * (1.0 - 0.45 * d.x / r);
         lit += float2(0.9 * ring, 0.6 * ring);
+        // The shadow's edge is about a pixel wide.
+        float edge = smoothstep(0.0, 1.8 / resolution.y, r - SHADOW);
+        col *= half(edge);
+        stars *= edge;
+        lit.x *= edge;
     } else {
         col = half3(0.0);
         if (d.y < 0.0) {

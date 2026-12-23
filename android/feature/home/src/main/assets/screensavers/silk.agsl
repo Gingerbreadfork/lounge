@@ -17,7 +17,7 @@ float folds(float2 p, float t) {
 
 half4 main(float2 coord) {
     float2 p = (coord - 0.5 * resolution) / resolution.y * 1.4;
-    float t = time * 0.03;
+    float t = time * 0.055;
     float h = folds(p, t);
     float e = 1.5 / resolution.y;
     float hx = (folds(p + float2(e, 0.0), t) - h) / e;

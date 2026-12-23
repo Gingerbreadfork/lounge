@@ -1,4 +1,5 @@
-// Lava: a lava lamp, slowly. Wax rises and falls through warm oil and merges where it meets.
+// Lava: a lava lamp, slowly. Wax warms on the bulb below, rises through the oil, cools and
+// sinks, and merges where it meets.
 uniform float2 resolution;
 uniform float time;
 layout(color) uniform half4 velvet;
@@ -6,27 +7,27 @@ layout(color) uniform half4 horizon;
 layout(color) uniform half4 houselight;
 layout(color) uniform half4 ember;
 
-// The wax field and its slope in one pass: each blob adds its own, so no second sample is needed.
+// The wax and its slope in one pass: each blob adds its own, so no second look is needed.
 float3 field(float2 p, float t) {
     float v = 0.0;
     float2 g = float2(0.0);
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
         float fi = float(i);
-        float2 c = float2(0.62 * sin(fi * 2.4 + t * 0.045 * (1.0 + 0.21 * fi)),
-                          0.44 * sin(t * (0.10 + 0.021 * fi) + fi * 1.9));
-        float r = 0.11 + 0.035 * fract(fi * 0.618);
+        float2 c = float2(0.7 * sin(fi * 2.4 + t * 0.04 * (1.0 + 0.21 * fi)),
+                          0.06 + 0.47 * sin(t * (0.085 + 0.019 * fi) + fi * 1.9));
+        float r = 0.1 + 0.085 * fract(fi * 0.618 + 0.2);
+        // Drawn out tall while it moves, round where it turns.
+        float2 squash = float2(1.0, 0.8);
         float2 d = p - c;
-        d.y *= 0.8;
-        float e = exp(-dot(d, d) / (r * r));
+        float e = exp(-dot(d * d, squash) / (r * r));
         v += e;
-        g -= 2.0 * d * float2(1.0, 0.8) / (r * r) * e;
+        g -= 2.0 * d * squash / (r * r) * e;
     }
-    float bottom = p.y + 0.56;
-    float top = p.y - 0.57;
-    float eb = exp(-bottom * bottom / 0.006);
-    float et = 0.8 * exp(-top * top / 0.003);
-    v += eb + et;
-    g.y -= 2.0 * bottom / 0.006 * eb + 2.0 * top / 0.003 * et;
+    // The pool of wax lying on the bulb, its top slowly heaving.
+    float low = p.y + 0.44 + 0.03 * sin(p.x * 3.1 + t * 0.13) + 0.02 * sin(p.x * 6.7 - t * 0.19);
+    float pool = 1.0 / (1.0 + exp(clamp(low * 34.0, -20.0, 20.0)));
+    v += 1.5 * pool;
+    g.y -= 51.0 * pool * (1.0 - pool);
     return float3(v, g);
 }
 
@@ -34,19 +35,34 @@ half4 main(float2 coord) {
     float2 p = float2(coord.x - 0.5 * resolution.x, 0.5 * resolution.y - coord.y) / resolution.y;
     float3 f = field(p, time);
     float v = f.x;
-    float2 g = f.yz;
+    float slope = length(f.yz) + 0.001;
 
-    float heat = exp(-(p.y + 0.5) * 2.6);
-    half3 oil = mix(velvet.rgb * 0.8, horizon.rgb * 1.5, half(clamp(0.6 - p.y, 0.0, 1.0)));
-    oil += ember.rgb * half(0.12 * heat + 0.10 * smoothstep(0.15, 0.5, v));
+    // The oil, lit through from the bulb underneath.
+    float heat = exp(-(p.y + 0.5) * 1.9) * exp(-0.35 * p.x * p.x);
+    half3 oil = velvet.rgb * 0.45 + horizon.rgb * half(0.4 + 0.9 * heat) + ember.rgb * half(0.2 * heat);
+    // Wax nearby colours it.
+    oil += mix(ember.rgb, houselight.rgb, 0.25) * half(0.34 * smoothstep(0.02, 0.5, v) * smoothstep(0.02, 0.5, v) * (0.35 + 0.65 * heat));
 
-    float3 n = normalize(float3(-g * 0.03, 1.0));
-    float below = clamp(-n.y * 1.2 + 0.2, 0.0, 1.0);
-    float thick = smoothstep(0.5, 1.4, v);
-    float skin = smoothstep(0.5, 0.58, v) * (1.0 - smoothstep(0.58, 0.85, v));
-    half3 wax = mix(ember.rgb * 0.55, houselight.rgb * 0.95, half(thick));
-    float gloss = pow(clamp(dot(n, normalize(float3(-0.3, 0.4, 0.85))), 0.0, 1.0), 30.0);
-    wax += houselight.rgb * half(0.35 * skin + 0.25 * below * heat + 0.22 * gloss);
-    wax *= half(0.7 + 0.5 * heat);
-    return half4(mix(oil, wax, half(smoothstep(0.46, 0.54, v))), 1.0);
+    // How thick the wax stands toward us, and the way its surface faces.
+    float in_ = max(v - 0.5, 0.0);
+    float high = sqrt(max(1.0 - exp(-3.2 * in_), 0.0));
+    float3 nrm = normalize(float3(-f.yz / (slope + 2.5) * (1.0 - high) * 2.0, 0.25 + high));
+    // Light comes up from the bulb and through the wax, so its underside is the bright one.
+    float under = clamp(0.5 - 0.62 * nrm.y, 0.0, 1.0);
+    float glow = (0.22 + 0.9 * under * under) * (0.35 + 0.95 * heat);
+    half3 deep = mix(ember.rgb * 0.7, houselight.rgb, half(clamp(1.25 * glow - 0.1, 0.0, 1.0)));
+    half3 wax = deep * half(0.2 + 1.05 * glow);
+    // Thin at the edges, where the light behind shows through.
+    wax += ember.rgb * half(0.26 * (1.0 - high) * (0.4 + heat));
+    // The room's lamp on the glass side of it.
+    float3 h = normalize(float3(-0.45, 0.62, 1.0));
+    float shine = max(dot(nrm, h), 0.0);
+    shine *= shine;
+    shine *= shine;
+    shine *= shine;
+    wax += mix(houselight.rgb, half3(1.0), 0.4) * half(0.1 * shine + 0.26 * shine * shine * shine * shine);
+
+    float edge = clamp((v - 0.5) / (slope * 1.8 / resolution.y) + 0.5, 0.0, 1.0);
+    half3 col = mix(oil, wax, half(edge));
+    return half4(col * half(1.0 - 0.25 * smoothstep(0.5, 0.95, abs(p.x))), 1.0);
 }

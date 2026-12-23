@@ -33,6 +33,7 @@ half4 main(float2 coord) {
     half3 col = velvet.rgb * 0.5 + mix(horizon.rgb * 1.6, houselight.rgb * 0.18, 0.3) * half(1.6 * near * near * (1.0 - 0.7 * shade));
 
     if (r < EDGE) {
+        half3 table = col;
         // A record is never quite flat: the warp tilts the grooves along their way round as it
         // turns, and the light on them sways.
         float a = atan(d.y, d.x);
@@ -45,7 +46,7 @@ half4 main(float2 coord) {
         // Tracks with smooth gaps between them, and grooves cut louder or quieter within each.
         float span = (r - LABEL - 0.04) / (EDGE - LABEL - 0.1);
         float track = fract(span * 5.3 + 0.3 * n(float2(span * 3.0, 4.0)));
-        float gap = smoothstep(0.0, 0.02, track) * smoothstep(1.0, 0.97, track) * step(0.0, span) * step(span, 1.0);
+        float gap = smoothstep(0.0, 0.02, track) * smoothstep(1.0, 0.97, track) * smoothstep(0.0, 2.6 / resolution.y, span) * smoothstep(0.0, 2.6 / resolution.y, 1.0 - span);
         float cut = 0.5 + 0.5 * n(float2(r * 85.0, 1.5)) * (0.6 + 0.4 * n(float2(r * 23.0, 6.5)));
         float groovy = gap * cut;
 
@@ -64,15 +65,17 @@ half4 main(float2 coord) {
             float spin = a - turn;
             // Read round a circle, so the print joins up where the angle wraps.
             float2 round = float2(cos(spin), sin(spin));
-            float words = step(0.52, n(round * 4.2 + 2.0)) * step(0.3, fract(spin * 5.0 / 6.2832));
+            float words = smoothstep(0.505, 0.535, n(round * 4.2 + 2.0)) * smoothstep(0.29, 0.31, fract(spin * 5.0 / 6.2832));
             float line = words * smoothstep(0.012, 0.004, abs(r - (LABEL - 0.045)));
             float rule = smoothstep(0.004, 0.0015, abs(r - 0.2));
-            float title = step(0.5, n(round * 2.3 + 5.0)) * step(fract(spin / 6.2832 + 0.1), 0.25) * smoothstep(0.014, 0.006, abs(r - 0.27));
+            float title = smoothstep(0.49, 0.51, n(round * 2.3 + 5.0)) * step(fract(spin / 6.2832 + 0.1), 0.25) * smoothstep(0.014, 0.006, abs(r - 0.27));
             half3 paper = mix(ember.rgb * 0.42, horizon.rgb, 0.35) * half(0.35 + 1.1 * near) * half(0.92 + 0.08 * n(round * 0.5 + float2(r * 20.0, 0.0)));
             half3 ink = mix(houselight.rgb, dust.rgb, 0.4) * half(0.25 + 0.7 * near);
             paper = mix(paper, ink, half(0.55 * max(max(line, rule), title)));
-            col = mix(paper, vinyl, half(smoothstep(0.016, 0.012, r)));
+            // A thread of the vinyl shows round the label's edge.
+            col = mix(paper, vinyl, half(max(smoothstep(0.016, 0.012, r), smoothstep(LABEL - 1.8 / resolution.y, LABEL, r))));
         }
+        col = mix(table, col, half(smoothstep(0.0, 1.8 / resolution.y, EDGE - r)));
     }
     return half4(col, 1.0);
 }

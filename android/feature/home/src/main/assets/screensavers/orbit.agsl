@@ -57,6 +57,8 @@ half4 main(float2 coord) {
     float near = exp(-ss * 4.0);
     half3 white = mix(houselight.rgb, half3(1.0), 0.6);
     half3 col;
+    // The world's edge, softened by the air.
+    float rim = smoothstep(0.0, 0.005, h);
 
     if (h > 0.0) {
         // Space, with the galaxy lying across it, and the stars sliding by as we go round.
@@ -81,6 +83,8 @@ half4 main(float2 coord) {
         float along = dot(s, ALONG);
         float streaks = exp(-across * across * 2600.0 - along * along * 5.0) + 0.5 * exp(-along * along * 2600.0 - across * across * 14.0);
         col += white * half(1.6 * exp(-ss * 900.0) + 0.45 * exp(-ss * 45.0) + 0.3 * streaks);
+        half3 shore = white * half(0.35 * (0.1 + near)) + mix(ember.rgb, houselight.rgb, 0.5) * half(0.6 * near) + velvet.rgb * 0.14;
+        col = mix(shore, col, half(rim));
     } else {
         // The ground, laid out by how far round from the edge it is, so it crowds toward the
         // edge as a globe does, and sliding toward us as we go round.

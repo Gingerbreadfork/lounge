@@ -19,7 +19,11 @@ float n(float2 p) {
 // pixel only needs its own cell. Which cells hold one, and where, comes from the noise texture's
 // lattice, read from a different place for each block of sixteen cells.
 half3 lanterns(float2 p, float scale, float rise, float many, float seed) {
-    float2 c = float2(p.x * scale + seed, p.y * scale - time * rise);
+    float2 c = float2(p.x * scale + seed, p.y * scale);
+    // Each column climbs at its own pace from its own start, so they never line up.
+    float lane = floor(c.x);
+    float own = fract(lane * 0.618 + 0.1 * seed);
+    c.y += 7.0 * own - time * rise * (0.7 + 0.6 * fract(own * 7.3));
     float2 id = floor(c);
     half3 draw = noise.eval((id + 5.0 * floor(id.yx / 16.0) + seed) * 16.0 + 0.5).rgb;
     if (float(draw.r) > many) {
@@ -36,7 +40,7 @@ half3 lanterns(float2 p, float scale, float rise, float many, float seed) {
     }
     f.x += 0.25 * f.y * sway;
     // Each has its own size. The shade is a rounded box, a little wider at the top.
-    float size = 0.7 + 0.5 * float(draw.g);
+    float size = 0.6 + 0.65 * float(draw.g);
     float2 g = float2(f.x / (0.047 + 0.1 * f.y), f.y / 0.066) / size;
     float2 gg = g * g;
     float shade = smoothstep(1.0, 0.55, dot(gg, gg));
@@ -68,13 +72,19 @@ half4 main(float2 coord) {
     // The sky: deep overhead, and the air low down warm with the light of all of them.
     half3 col = mix(horizon.rgb * 1.9 + houselight.rgb * 0.05, velvet.rgb * 0.35, half(smoothstep(0.0, 0.62, up)));
     col += mix(ember.rgb, houselight.rgb, 0.5) * half(0.16 * exp(-up * 5.0));
-    col += lanterns(p, 7.0, 0.085, 0.55, 3.0) * 0.5;
+    if (up > 0.02) {
+        // Not behind the hills.
+        col += lanterns(p, 11.0, 0.1, 0.5, 5.0) * 0.32;
+        col += lanterns(p, 6.0, 0.075, 0.5, 3.0) * 0.55;
+    }
     col += lanterns(p, 2.6, 0.045, 0.55, 8.0) * 0.8;
     // Hills beyond the far shore, paler with distance, and mist lying along the water.
-    float far = 0.02 + 0.06 * n(float2(p.x * 0.9 + 2.0, 4.0)) + 0.012 * n(float2(p.x * 4.0, 9.0));
-    float nearer = 0.006 + 0.045 * n(float2(p.x * 1.4 + 7.0, 6.0)) * n(float2(p.x * 3.1, 2.0));
-    col = mix(col, velvet.rgb * 0.3 + horizon.rgb * 0.7, half(smoothstep(far + 0.004, far - 0.004, up)));
-    col = mix(col, velvet.rgb * 0.16 + horizon.rgb * 0.2, half(smoothstep(nearer + 0.003, nearer - 0.003, up)));
+    if (up < 0.1) {
+        float far = 0.02 + 0.06 * n(float2(p.x * 0.9 + 2.0, 4.0)) + 0.012 * n(float2(p.x * 4.0, 9.0));
+        float nearer = 0.006 + 0.045 * n(float2(p.x * 1.4 + 7.0, 6.0)) * n(float2(p.x * 3.1, 2.0));
+        col = mix(col, velvet.rgb * 0.3 + horizon.rgb * 0.7, half(smoothstep(far + 0.004, far - 0.004, up)));
+        col = mix(col, velvet.rgb * 0.16 + horizon.rgb * 0.2, half(smoothstep(nearer + 0.003, nearer - 0.003, up)));
+    }
     col += mix(dust.rgb, houselight.rgb, 0.5) * half(0.07 * exp(-up * 40.0));
     // The nearest ones are this side of the hills.
     col += lanterns(p, 1.2, 0.03, 0.7, 13.0);
