@@ -17,5 +17,10 @@
   { "id": "orbit", "name": "Orbit", "description": "Daybreak from orbit, over the lights of the night side", "file": "orbit.agsl", "fine": true },
   { "id": "tide", "name": "Tide", "description": "The sea coming in at night, glowing where it breaks", "file": "tide.agsl", "fine": true },
   { "id": "lanterns", "name": "Lanterns", "description": "Paper lanterns let go over the lake", "file": "lanterns.agsl" },
-  { "id": "snow", "name": "Snow", "description": "A lane of street lamps in falling snow", "file": "snow.agsl", "fine": true }
+  { "id": "snow", "name": "Snow", "description": "A lane of street lamps in falling snow", "file": "snow.agsl", "fine": true },
+  { "id": "palace", "name": "Palace", "description": "The curtain of an old picture palace, parting on the film", "file": "palace.agsl", "fine": true },
+  { "id": "matinee", "name": "Matinee", "description": "The projector's beam over an empty house", "file": "matinee.agsl", "fine": true },
+  { "id": "noir", "name": "Noir", "description": "Neon through the blinds, and now and then a car going by", "file": "noir.agsl" },
+  { "id": "jellyfish", "name": "Jellyfish", "description": "Jellyfish in dark water, lit from inside", "file": "jellyfish.agsl", "fine": true },
+  { "id": "dunes", "name": "Dunes", "description": "The last light on a great dune, sand blowing off its crest", "file": "dunes.agsl", "fine": true }
 ]

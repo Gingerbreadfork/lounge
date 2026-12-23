@@ -49,6 +49,11 @@ private val bundledWords = mapOf(
     "lounge:tide" to SceneWords(R.string.shader_styles_tide_name, R.string.shader_styles_tide_description),
     "lounge:lanterns" to SceneWords(R.string.shader_styles_lanterns_name, R.string.shader_styles_lanterns_description),
     "lounge:snow" to SceneWords(R.string.shader_styles_snow_name, R.string.shader_styles_snow_description),
+    "lounge:palace" to SceneWords(R.string.shader_styles_palace_name, R.string.shader_styles_palace_description),
+    "lounge:matinee" to SceneWords(R.string.shader_styles_matinee_name, R.string.shader_styles_matinee_description),
+    "lounge:noir" to SceneWords(R.string.shader_styles_noir_name, R.string.shader_styles_noir_description),
+    "lounge:jellyfish" to SceneWords(R.string.shader_styles_jellyfish_name, R.string.shader_styles_jellyfish_description),
+    "lounge:dunes" to SceneWords(R.string.shader_styles_dunes_name, R.string.shader_styles_dunes_description),
 )
 
 /** The scene's name in the language of [resources]. Only Lounge's own are translated; the rest arrive worded. */

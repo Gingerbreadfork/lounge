@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Papierowe lampiony puszczone nad jeziorem</string>
     <string name="shader_styles_snow_name">Śnieg</string>
     <string name="shader_styles_snow_description">Uliczka z latarniami w padającym śniegu</string>
+    <string name="shader_styles_palace_name">Stare kino</string>
+    <string name="shader_styles_palace_description">Kurtyna starego kina, rozsuwająca się przed filmem</string>
+    <string name="shader_styles_matinee_name">Poranek</string>
+    <string name="shader_styles_matinee_description">Snop światła z projektora nad pustą salą</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon przez żaluzje, a od czasu do czasu przejeżdżający samochód</string>
+    <string name="shader_styles_jellyfish_name">Meduzy</string>
+    <string name="shader_styles_jellyfish_description">Meduzy w ciemnej wodzie, rozświetlone od środka</string>
+    <string name="shader_styles_dunes_name">Wydmy</string>
+    <string name="shader_styles_dunes_description">Ostatnie światło na wielkiej wydmie, piasek zwiewany z grzbietu</string>
     <string name="shader_styles_local_description">Z folderu wygaszaczy tego telewizora</string>
     <string name="shader_styles_local_origin">Ten telewizor</string>
 </resources>

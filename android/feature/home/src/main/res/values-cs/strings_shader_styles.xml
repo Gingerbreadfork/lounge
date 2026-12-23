@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Papírové lampiony vypuštěné nad jezerem</string>
     <string name="shader_styles_snow_name">Sníh</string>
     <string name="shader_styles_snow_description">Ulička pouličních lamp v padajícím sněhu</string>
+    <string name="shader_styles_palace_name">Biograf</string>
+    <string name="shader_styles_palace_description">Opona starého biografu, která se rozevírá před filmem</string>
+    <string name="shader_styles_matinee_name">Matiné</string>
+    <string name="shader_styles_matinee_description">Paprsek projektoru nad prázdným sálem</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon skrz žaluzie a občas projíždějící auto</string>
+    <string name="shader_styles_jellyfish_name">Medúzy</string>
+    <string name="shader_styles_jellyfish_description">Medúzy v temné vodě, prosvícené zevnitř</string>
+    <string name="shader_styles_dunes_name">Duny</string>
+    <string name="shader_styles_dunes_description">Poslední světlo na velké duně, z jejíhož hřebene vane písek</string>
     <string name="shader_styles_local_description">Ze složky spořičů obrazovky této televize</string>
     <string name="shader_styles_local_origin">Tato televize</string>
 </resources>

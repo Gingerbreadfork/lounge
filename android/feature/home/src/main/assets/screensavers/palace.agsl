@@ -1,0 +1,126 @@
+// Palace: the curtain of an old picture palace. Velvet drapes under a swagged valance with a
+// gold fringe, parting now and then on the film already running behind them.
+uniform float2 resolution;
+uniform float time;
+uniform shader noise;
+layout(color) uniform half4 velvet;
+layout(color) uniform half4 horizon;
+layout(color) uniform half4 houselight;
+layout(color) uniform half4 ember;
+
+// How far apart the cords of the valance are, where its edge is at a cord, and where the drapes end.
+const float WIDE = 0.42;
+const float CORD = 0.385;
+const float HEM = -0.385;
+
+float3 n(float2 p) {
+    return float3(noise.eval(p * 16.0).rgb);
+}
+
+// The film, too far out of focus to follow: slow shapes of light, and the shutter's flicker.
+half3 film(float2 p) {
+    float3 a = n(float2(p.x * 1.5 + time * 0.05, p.y * 1.9 - time * 0.03));
+    float3 b = n(float2(p.x * 3.3 - time * 0.07, p.y * 2.7 + 4.0 + a.g));
+    float shape = smoothstep(0.25, 0.8, 0.62 * a.r + 0.38 * b.r);
+    float flick = 0.93 + 0.07 * n(float2(time * 1.3, 9.0)).r;
+    half3 light = mix(half3(0.7, 0.8, 1.0), houselight.rgb, half(0.1 + 0.55 * b.g));
+    return light * half(flick * (0.36 + 0.62 * shape) * (1.0 - 0.9 * dot(p, p)));
+}
+
+half4 main(float2 coord) {
+    float2 p = float2((coord.x - 0.5 * resolution.x) / resolution.y, 0.5 - coord.y / resolution.y);
+    half3 cloth = mix(ember.rgb, half3(0.86, 0.08, 0.12), 0.4) * 0.62;
+    half3 gold = mix(houselight.rgb, half3(0.95, 0.8, 0.4), 0.6);
+    // The house lights: one colour drifts into the other across the cloth.
+    half3 lamp = mix(half3(1.0, 0.62, 0.7), mix(houselight.rgb, half3(1.0), 0.25), half(0.5 + 0.5 * sin(p.x * 1.9 + time * 0.1)));
+    float open = 0.3 * smoothstep(-0.25, 0.8, sin(time * 0.09 - 0.9));
+
+    float across = p.x / WIDE + 0.5;
+    float id = floor(across);
+    float x = 2.0 * (across - id) - 1.0;
+    float belly = 1.0 - x * x;
+    float edge = CORD - 0.15 * belly;
+    float under = edge - p.y;
+    half3 col;
+    if (under < 0.0) {
+        // The valance hangs from cord to cord, its folds closing up toward each.
+        float3 own = n(float2(id * 3.7 + 0.5, 2.5)) - 0.5;
+        float v = (0.55 - p.y) / (0.55 - edge);
+        float3 crease = n(float2(p.x * 5.0, v * 1.7));
+        float w = 3.7 * pow(v, 0.85) + belly * (0.7 * (crease.r - 0.5) + 0.7 * own.g + 0.3 * own.r * x) + 0.1;
+        float a = 6.2832 * w + 0.4 * sin(6.2832 * w);
+        float slope = cos(a);
+        float3 nrm = normalize(float3(0.6 * x + 0.9 * (crease.g - 0.5) - 0.5 * slope * x, -0.95 * slope + 0.4 * (crease.b - 0.5), 1.0));
+        float high = 0.5 + 0.5 * sin(a);
+        float foot = clamp(dot(nrm, float3(0.0, -0.6, 0.8)), 0.0, 1.0);
+        float front = clamp(dot(nrm, float3(-0.35, 0.5, 0.79)), 0.0, 1.0);
+        float hollow = (0.3 + 0.7 * high) * (1.0 - 0.6 * x * x * x * x);
+        col = velvet.rgb * 0.25 + cloth * lamp * half((0.62 * foot * foot + 0.42 * front) * hollow * (0.4 + 0.6 * v));
+        col += lamp * cloth * half(0.55 * pow(foot, 7.0) * hollow);
+    } else {
+        float side = abs(p.x);
+        float gap = open * (1.0 + 0.05 * sin(p.y * 4.0 + time * 0.23));
+        float s = (side - gap) / (1.0 - gap);
+        float low = p.y - HEM;
+        if (low < 0.0) {
+            // The stage: dark boards, holding a little of what is above them.
+            half3 floorlight = cloth * lamp * half(0.2 * step(0.0, s));
+            col = velvet.rgb * 0.18 + floorlight * half(exp(low * 26.0));
+            col += film(float2(p.x, 2.0 * HEM - p.y)) * half(0.4 * smoothstep(0.05, -0.05, side - gap) * smoothstep(0.0, 0.05, open) * exp(low * 14.0));
+        } else if (s > 0.0) {
+            // The drapes, their pleats closing up as they part.
+            float3 wide = n(float2(s * 4.0 + 3.0 * step(0.0, p.x), 0.37 + 0.16 * p.y));
+            float3 fine = n(float2(s * 11.0 + 5.0 * step(0.0, p.x), 7.3 + 0.3 * p.y));
+            float u = 52.0 * s + 6.0 * wide.r + 2.0 * fine.r + 0.45 * sin(time * 0.17 + 5.0 * s + 2.0 * p.y);
+            float deep = 0.65 + 1.3 * wide.b;
+            float3 nrm = normalize(float3(-cos(u) * deep * sign(p.x), 0.0, 1.0));
+            float hollow = mix(0.24, 1.0, smoothstep(-1.0, 0.7, sin(u)));
+            float foot = clamp(dot(nrm, normalize(float3(-0.5 * p.x, 0.0, 0.7))), 0.0, 1.0);
+            float reach = 0.24 + 0.76 * exp(-low * 3.4);
+            float turn = 1.0 - nrm.z;
+            float nap = 0.9 + 0.2 * (fine.g - 0.5);
+            col = velvet.rgb * 0.22 + cloth * lamp * half(1.15 * foot * hollow * reach * nap);
+            col += lamp * mix(cloth, half3(1.0), 0.25) * half(0.75 * turn * turn * hollow * reach);
+            // The film's light runs along the edges it comes between.
+            col += half3(0.75, 0.8, 1.0) * half(0.3 * exp(-s * 15.0) * smoothstep(0.0, 0.15, open) * hollow * (0.3 + turn));
+            // A band of gold along the bottom.
+            float rim = low - 0.004 * sin(u) - 0.006;
+            float band = smoothstep(0.012, 0.013, rim) * smoothstep(0.03, 0.029, rim);
+            col = mix(col, gold * half(0.62 * hollow * (0.25 + foot)), half(band));
+            col = mix(velvet.rgb * 0.1, col, half(smoothstep(-0.002, 0.002, rim)));
+            // The valance throws its shadow on them.
+            col *= half(0.2 + 0.8 * smoothstep(0.0, 0.17, under));
+        } else {
+            col = film(p) * half(smoothstep(0.0, 0.012, gap - side) * smoothstep(0.0, 0.03, low));
+        }
+
+        // The fringe: a braid, then strands of bullion.
+        float len = 0.034;
+        if (under < len) {
+            float strand = 0.5 + 0.5 * sin(p.x * 700.0);
+            float clump = n(float2(p.x * 19.0, 6.3)).g;
+            float braid = smoothstep(0.009, 0.006, under);
+            float lit = mix((0.35 + 0.65 * strand) * (0.35 + 0.65 * clump) * (1.0 - 0.5 * under / len), 0.8 + 0.2 * sin(p.x * 420.0 + 300.0 * under), braid);
+            float there = smoothstep(len, len - 0.005, under + 0.01 * clump);
+            // Its upper edge is softened into the cloth over the width of a pixel or two.
+            half3 thread = mix(cloth * lamp * 0.34, gold * half(0.68 * lit), half(smoothstep(0.0, 1.8 / resolution.y, under)));
+            col = mix(col, thread, half(there));
+        }
+    }
+    // A tassel hangs from each cord, never quite still.
+    float2 q = float2((x - sign(x)) * 0.5 * WIDE, p.y - CORD);
+    if (abs(q.x) < 0.035 && q.y < 0.03) {
+        float along = -q.y - 0.02;
+        q.x += 0.05 * max(along, 0.0) * sin(time * 0.6 + 2.0 * floor(across + 0.5));
+        float skirt = 0.0085 + 0.008 * smoothstep(0.0, 0.03, along) + 0.03 * max(along, 0.0);
+        float body = smoothstep(-0.002, 0.001, along) * smoothstep(0.085, 0.081, along) * smoothstep(skirt, skirt - 0.003, abs(q.x));
+        float r = q.x / skirt;
+        float threads = 0.65 + 0.35 * sin(r * 17.0 + 1.0);
+        float waist = 1.0 - 0.6 * smoothstep(0.006, 0.0, abs(along - 0.004));
+        col = mix(col, gold * half(0.8 * sqrt(max(1.0 - r * r, 0.0)) * threads * waist), half(body));
+        float2 k = (q - float2(0.0, -0.004)) / 0.0165;
+        float kk = dot(k, k);
+        col = mix(col, gold * half(0.3 + 0.65 * clamp(1.0 - dot(k - float2(-0.25, 0.3), k - float2(-0.25, 0.3)), 0.0, 1.0)), half(smoothstep(1.0, 0.8, kk)));
+    }
+    return half4(col, 1.0);
+}

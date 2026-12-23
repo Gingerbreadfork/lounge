@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Papírlampionok szállnak a tó fölött</string>
     <string name="shader_styles_snow_name">Hó</string>
     <string name="shader_styles_snow_description">Utcai lámpák sora a hulló hóban</string>
+    <string name="shader_styles_palace_name">Filmpalota</string>
+    <string name="shader_styles_palace_description">Egy régi filmpalota függönye, amely szétnyílik a film előtt</string>
+    <string name="shader_styles_matinee_name">Matiné</string>
+    <string name="shader_styles_matinee_description">A vetítő fénysugara az üres nézőtér fölött</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neonfény a redőnyön át, és néha egy elhaladó autó</string>
+    <string name="shader_styles_jellyfish_name">Medúzák</string>
+    <string name="shader_styles_jellyfish_description">Medúzák a sötét vízben, belülről megvilágítva</string>
+    <string name="shader_styles_dunes_name">Dűnék</string>
+    <string name="shader_styles_dunes_description">Az utolsó fény egy nagy dűnén, gerincéről homokot fúj a szél</string>
     <string name="shader_styles_local_description">A tévé képernyővédő-mappájából</string>
     <string name="shader_styles_local_origin">Ez a tévé</string>
 </resources>

@@ -1,0 +1,118 @@
+// Matinee: an empty picture house. The projector's beam crosses the smoke over rows of velvet
+// seats.
+uniform float2 resolution;
+uniform float time;
+uniform shader noise;
+layout(color) uniform half4 velvet;
+layout(color) uniform half4 horizon;
+layout(color) uniform half4 houselight;
+layout(color) uniform half4 ember;
+
+// The projector's window, high on the far wall.
+const float2 PORT = float2(0.64, 0.33);
+
+float3 n(float2 p) {
+    return float3(noise.eval(p * 16.0).rgb);
+}
+
+// One row of seats, each one across, the tops of their backs at zero. Gives how far inside a seat
+// or an arm [q] is, how far across the seat it is, and 1 where it is an arm.
+float3 row(float2 q) {
+    float s = fract(q.x) - 0.5;
+    // A tall back, its shoulders rounded and its sides drawn in a little toward the foot.
+    float2 b = abs(float2(s, q.y + 0.75)) - float2(0.43 + 0.05 * q.y - 0.21, 0.75 - 0.21);
+    float seat = 0.21 - length(max(b, 0.0)) - min(max(b.x, b.y), 0.0) - 0.12 * s * s;
+    // The arm shared by two seats, flat on top, with only the dark under it.
+    float arm = -0.47 - 0.6 * (0.5 - abs(s)) * (0.5 - abs(s)) - q.y;
+    return seat > 0.0 ? float3(seat, s, 0.0) : float3(arm, s, 1.0);
+}
+
+half4 main(float2 coord) {
+    float2 p = float2((coord.x - 0.5 * resolution.x) / resolution.y, 0.5 - coord.y / resolution.y);
+    half3 white = mix(houselight.rgb, half3(0.9, 0.95, 1.0), 0.65);
+    half3 col;
+    // What the seats show so far, and how much of the pixel they cover.
+    half3 seats = half3(0.0);
+    float cover = 0.0;
+    if (p.y < -0.08) {
+        // Three rows, the nearest first, bowed as the house is.
+        for (int i = 0; i < 3; i++) {
+            float k = float(i);
+            float wide = i == 0 ? 0.33 : (i == 1 ? 0.215 : 0.15);
+            float top = i == 0 ? -0.335 : (i == 1 ? -0.225 : -0.15);
+            float2 q = float2(p.x + 0.07 + 0.04 * k, p.y - top - 0.035 * p.x * p.x) / wide;
+            if (q.y > 0.0) {
+                continue;
+            }
+            float3 at = row(q);
+            if (at.x > 0.0) {
+                float e = at.x * wide;
+                float part = (1.0 - cover) * (at.z < 0.5 && q.y < -0.48 ? 1.0 : smoothstep(0.0, 1.8 / resolution.y, e));
+                // The beam lights them from in front and above, most under its middle.
+                float light = (0.35 + 0.9 * exp(-2.2 * (p.x + 0.45) * (p.x + 0.45))) * (0.62 + 0.19 * k);
+                half3 rim = mix(ember.rgb, white, 0.5);
+                half3 plush = mix(ember.rgb, velvet.rgb, 0.35);
+                float high = exp(2.6 * q.y);
+                if (at.z > 0.5) {
+                    col = velvet.rgb * 0.07 + rim * half(0.22 * light * smoothstep(0.0, 0.02, at.x) * exp(-at.x * 28.0));
+                } else {
+                    // The back is a soft curve of worn velvet, with a seam sewn in from its edge.
+                    float turn = 1.0 - 3.4 * at.y * at.y;
+                    float nap = 0.7 + 0.6 * n(float2(q.x * 0.9 + 3.0 * k, q.y * 0.8)).g;
+                    float seam = (at.x - 0.075) * 34.0;
+                    col = velvet.rgb * half(0.1 + 0.05 * k);
+                    col += plush * half(0.13 * light * high * turn * nap * (1.0 - 0.6 * exp(-seam * seam)));
+                    float lip = smoothstep(-0.32, -0.02, q.y);
+                    col += rim * half(light * lip * (0.5 * exp(-max(e - 1.8 / resolution.y, 0.0) * 260.0) + 0.1 * exp(-at.x * 17.0)));
+                }
+                seats += col * half(part);
+                cover += part;
+                if (cover > 0.99) {
+                    return half4(seats, 1.0);
+                }
+            }
+        }
+    }
+
+    float2 d = p - PORT;
+    float r = length(d);
+    // Along the beam and across it: it opens to the left and a little down.
+    float along = -d.x * 0.975 - d.y * 0.222;
+    float slope = (-d.y * 0.975 + d.x * 0.222) / max(along, 0.001);
+
+    col = velvet.rgb * 0.3 + horizon.rgb * half(0.5 * exp(-2.5 * r) + 0.25 * exp(-9.0 * (p.y + 0.2)));
+    if (along > 0.0 && abs(slope) < 0.6) {
+        // Smoke, drifting up through the beam and folding over itself.
+        float3 big = n(float2(p.x * 1.9 + time * 0.022, p.y * 2.6 - time * 0.02));
+        float3 mid = n(float2(p.x * 4.3 + 1.9 * big.r - time * 0.02, p.y * 6.1 + 2.1 * big.g - time * 0.035));
+        float3 thin = n(float2(p.x * 9.7 + 2.9 * mid.r, p.y * 17.0 + 3.1 * mid.g - time * 0.05));
+        float wisp = 1.0 - abs(2.0 * thin.b - 1.0);
+        float smoke = 0.22 + 1.1 * smoothstep(0.25, 0.8, 0.5 * big.b + 0.5 * mid.b) * (0.6 + 0.6 * wisp * wisp);
+
+        // The picture is in the beam: its bright and dark parts go out as rays.
+        float3 rays = n(float2(slope * 10.0 + 0.3 * sin(time * 0.21), 0.5 + time * 0.13));
+        float3 fine = n(float2(slope * 37.0, 4.0 + time * 0.19));
+        float flick = 0.93 + 0.07 * n(float2(time * 1.7, 9.0)).r;
+        float inside = smoothstep(0.29, 0.255, abs(slope));
+        float bright = 0.22 + 1.1 * rays.r * rays.r + 0.5 * fine.g * fine.g;
+        half3 tint = mix(white, mix(ember.rgb, houselight.rgb, 0.6), half(0.4 * smoothstep(0.4, 0.8, rays.b)));
+        float fall = 0.4 / (0.24 + along);
+        col += tint * half(inside * bright * smoke * flick * fall * 0.85);
+        // A little of it is scattered outside the beam.
+        col += white * half(0.045 * smoothstep(0.6, 0.25, abs(slope)) * smoke * fall);
+
+        // Dust turning in the light, a mote to a cell.
+        float2 c = float2(p.x * 26.0 + time * 0.16, p.y * 26.0 + 0.5 * sin(time * 0.2 + p.x * 3.0));
+        float2 cell = floor(c);
+        half3 draw = noise.eval((cell + 5.0 * floor(cell.yx / 16.0)) * 16.0 + 0.5).rgb;
+        float2 f = c - cell - 0.25 - 0.5 * float2(draw.gb);
+        float mote = max(1.0 - dot(f, f) * 90.0, 0.0);
+        float turn = 0.5 + 0.5 * sin(time * (0.7 + float(draw.g)) + 40.0 * float(draw.r));
+        col += white * half(1.1 * mote * mote * turn * inside * bright * step(float(draw.r), 0.55) * fall);
+    }
+    // The lens and its glare.
+    if (r < 0.4) {
+        col += white * half(1.6 * exp(-r * r * 6000.0) + 0.4 * exp(-r * 30.0) + 0.08 * exp(-r * 9.0) - 0.002);
+    }
+    return half4(seats + max(col, half3(0.0)) * half(1.0 - cover), 1.0);
+}

@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Mga papel na parol na pinakawalan sa ibabaw ng lawa</string>
     <string name="shader_styles_snow_name">Niyebe</string>
     <string name="shader_styles_snow_description">Isang daan ng mga poste ng ilaw sa bumabagsak na niyebe</string>
+    <string name="shader_styles_palace_name">Lumang Sinehan</string>
+    <string name="shader_styles_palace_description">Ang telon ng isang lumang sinehan, bumubukas sa pelikula</string>
+    <string name="shader_styles_matinee_name">Matinee</string>
+    <string name="shader_styles_matinee_description">Ang sinag ng projector sa ibabaw ng sinehang walang tao</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon sa pagitan ng mga blinds, at paminsan-minsang dumaraang kotse</string>
+    <string name="shader_styles_jellyfish_name">Dikya</string>
+    <string name="shader_styles_jellyfish_description">Mga dikya sa madilim na tubig, may liwanag mula sa loob</string>
+    <string name="shader_styles_dunes_name">Mga Buhanginan</string>
+    <string name="shader_styles_dunes_description">Ang huling liwanag sa malaking burol ng buhangin, tinatangay ng hangin ang tuktok</string>
     <string name="shader_styles_local_description">Mula sa folder ng mga screensaver ng TV na ito</string>
     <string name="shader_styles_local_origin">Ang TV na ito</string>
 </resources>

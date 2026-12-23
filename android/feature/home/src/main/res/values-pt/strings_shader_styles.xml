@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Lanternas de papel soltas sobre o lago</string>
     <string name="shader_styles_snow_name">Neve</string>
     <string name="shader_styles_snow_description">Uma rua de postes de luz sob a neve que cai</string>
+    <string name="shader_styles_palace_name">Cine Palácio</string>
+    <string name="shader_styles_palace_description">A cortina de um velho cinema, abrindo-se para o filme</string>
+    <string name="shader_styles_matinee_name">Matinê</string>
+    <string name="shader_styles_matinee_description">O feixe do projetor sobre uma sala vazia</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon através das persianas e, de vez em quando, um carro que passa</string>
+    <string name="shader_styles_jellyfish_name">Águas-vivas</string>
+    <string name="shader_styles_jellyfish_description">Águas-vivas na água escura, iluminadas por dentro</string>
+    <string name="shader_styles_dunes_name">Dunas</string>
+    <string name="shader_styles_dunes_description">A última luz sobre uma grande duna, com a areia voando da crista</string>
     <string name="shader_styles_local_description">Da pasta “screensavers” desta TV</string>
     <string name="shader_styles_local_origin">Esta TV</string>
 </resources>

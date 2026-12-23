@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Papieren lampionnen, losgelaten boven het meer</string>
     <string name="shader_styles_snow_name">Sneeuw</string>
     <string name="shader_styles_snow_description">Een laantje met straatlantaarns in de vallende sneeuw</string>
+    <string name="shader_styles_palace_name">Filmpaleis</string>
+    <string name="shader_styles_palace_description">Het doek van een oud filmpaleis, dat opengaat voor de film</string>
+    <string name="shader_styles_matinee_name">Matinee</string>
+    <string name="shader_styles_matinee_description">De straal van de projector boven een lege zaal</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neonlicht door de jaloezieën, en af en toe een auto die langsrijdt</string>
+    <string name="shader_styles_jellyfish_name">Kwallen</string>
+    <string name="shader_styles_jellyfish_description">Kwallen in donker water, van binnenuit verlicht</string>
+    <string name="shader_styles_dunes_name">Duinen</string>
+    <string name="shader_styles_dunes_description">Het laatste licht op een groot duin, zand dat van de kam waait</string>
     <string name="shader_styles_local_description">Uit de map screensavers van deze tv</string>
     <string name="shader_styles_local_origin">Deze tv</string>
 </resources>

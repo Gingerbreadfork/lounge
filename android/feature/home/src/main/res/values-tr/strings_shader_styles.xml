@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Gölün üzerine salınan kağıt fenerler</string>
     <string name="shader_styles_snow_name">Kar</string>
     <string name="shader_styles_snow_description">Yağan karda sokak lambalarıyla dizili bir yol</string>
+    <string name="shader_styles_palace_name">Eski Sinema</string>
+    <string name="shader_styles_palace_description">Eski bir sinema salonunun filme açılan perdesi</string>
+    <string name="shader_styles_matinee_name">Matine</string>
+    <string name="shader_styles_matinee_description">Boş salonun üzerinde projektörün ışığı</string>
+    <string name="shader_styles_noir_name">Kara Film</string>
+    <string name="shader_styles_noir_description">Jaluzilerin arasından neon ışığı ve ara sıra geçen bir araba</string>
+    <string name="shader_styles_jellyfish_name">Denizanaları</string>
+    <string name="shader_styles_jellyfish_description">Karanlık suda içten aydınlanan denizanaları</string>
+    <string name="shader_styles_dunes_name">Kumullar</string>
+    <string name="shader_styles_dunes_description">Büyük bir kumulun üzerinde günün son ışığı, tepesinden savrulan kumlar</string>
     <string name="shader_styles_local_description">Bu TV\'nin ekran koruyucu klasöründen</string>
     <string name="shader_styles_local_origin">Bu TV</string>
 </resources>

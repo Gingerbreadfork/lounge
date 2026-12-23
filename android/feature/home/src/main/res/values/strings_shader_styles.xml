@@ -39,6 +39,16 @@
     <string name="shader_styles_lanterns_description">Paper lanterns let go over the lake</string>
     <string name="shader_styles_snow_name">Snow</string>
     <string name="shader_styles_snow_description">A lane of street lamps in falling snow</string>
+    <string name="shader_styles_palace_name">Palace</string>
+    <string name="shader_styles_palace_description">The curtain of an old picture palace, parting on the film</string>
+    <string name="shader_styles_matinee_name">Matinee</string>
+    <string name="shader_styles_matinee_description">The projector\'s beam over an empty house</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon through the blinds, and now and then a car going by</string>
+    <string name="shader_styles_jellyfish_name">Jellyfish</string>
+    <string name="shader_styles_jellyfish_description">Jellyfish in dark water, lit from inside</string>
+    <string name="shader_styles_dunes_name">Dunes</string>
+    <string name="shader_styles_dunes_description">The last light on a great dune, sand blowing off its crest</string>
     <!-- A scene read from a file put on the TV: the line about it, and where it came from. -->
     <string name="shader_styles_local_description">From this TV\'s screensavers folder</string>
     <string name="shader_styles_local_origin">This TV</string>

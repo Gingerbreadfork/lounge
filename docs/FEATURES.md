@@ -297,7 +297,7 @@ children. Turn Kids mode off before removing Lounge; an app still held then is l
 
 ## Screensaver
 
-Under Style, choose Pictures, one of nineteen abstract scenes drawn on the GPU in
+Under Style, choose Pictures, one of twenty-four abstract scenes drawn on the GPU in
 your theme's colours, or Mix, which plays every scene in turn for a few minutes each. Pictures
 shows artwork from the Stage and the rows with a slow push-in, or, with a plugin such as Immich
 photos or Art mode, your photos or paintings, a painting hung whole on a dark wall. The clock moves
@@ -307,7 +307,7 @@ after half an hour, and a line under the clock says what is playing. Plugins can
 so the tiles stay the brightest thing in the room.
 
 <p align="center">
-  <img src="readme/scenes.svg" width="100%" alt="The screensaver's nineteen scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns and Snow. A twentieth choice, Mix, shows every scene in shuffled order.">
+  <img src="readme/scenes.svg" width="100%" alt="The screensaver's twenty-four scenes as the TV draws them, each with the clock in a lower corner: Ink, Current, Rain, Smoke, Embers, Shallows, Lava, Aurora, Silk, Curtain, Moonpath, City, Record, Eclipse, Gravity, Orbit, Tide, Lanterns, Snow, Palace, Matinee, Noir, Jellyfish and Dunes. A twenty-fifth choice, Mix, shows every scene in shuffled order.">
 </p>
 
 ## Setup

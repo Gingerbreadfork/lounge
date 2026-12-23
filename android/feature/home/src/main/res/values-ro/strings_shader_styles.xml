@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Lampioane de hârtie lăsate să zboare peste lac</string>
     <string name="shader_styles_snow_name">Zăpadă</string>
     <string name="shader_styles_snow_description">O alee cu felinare în ninsoare</string>
+    <string name="shader_styles_palace_name">Cinema vechi</string>
+    <string name="shader_styles_palace_description">Cortina unui cinematograf vechi, deschizându-se spre film</string>
+    <string name="shader_styles_matinee_name">Matineu</string>
+    <string name="shader_styles_matinee_description">Fasciculul proiectorului deasupra unei săli goale</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Neon printre jaluzele și, din când în când, o mașină care trece</string>
+    <string name="shader_styles_jellyfish_name">Meduze</string>
+    <string name="shader_styles_jellyfish_description">Meduze în apă întunecată, luminate din interior</string>
+    <string name="shader_styles_dunes_name">Dune</string>
+    <string name="shader_styles_dunes_description">Ultima lumină pe o dună mare, cu nisipul spulberat de pe creastă</string>
     <string name="shader_styles_local_description">Din dosarul de economizoare de ecran al acestui televizor</string>
     <string name="shader_styles_local_origin">Acest televizor</string>
 </resources>

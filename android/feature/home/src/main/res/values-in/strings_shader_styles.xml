@@ -38,6 +38,16 @@
     <string name="shader_styles_lanterns_description">Lampion kertas yang dilepas di atas danau</string>
     <string name="shader_styles_snow_name">Salju</string>
     <string name="shader_styles_snow_description">Jalan berlampu di tengah salju yang turun</string>
+    <string name="shader_styles_palace_name">Bioskop Lama</string>
+    <string name="shader_styles_palace_description">Tirai bioskop tua yang membuka ke arah film</string>
+    <string name="shader_styles_matinee_name">Matine</string>
+    <string name="shader_styles_matinee_description">Sorot proyektor di atas ruang yang kosong</string>
+    <string name="shader_styles_noir_name">Noir</string>
+    <string name="shader_styles_noir_description">Cahaya neon menembus kerai, dan sesekali mobil yang lewat</string>
+    <string name="shader_styles_jellyfish_name">Ubur-ubur</string>
+    <string name="shader_styles_jellyfish_description">Ubur-ubur di air gelap, bercahaya dari dalam</string>
+    <string name="shader_styles_dunes_name">Bukit Pasir</string>
+    <string name="shader_styles_dunes_description">Cahaya terakhir di bukit pasir besar, pasir tertiup dari puncaknya</string>
     <string name="shader_styles_local_description">Dari folder screensaver TV ini</string>
     <string name="shader_styles_local_origin">TV ini</string>
 </resources>

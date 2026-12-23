@@ -1,0 +1,86 @@
+// Noir: a dark room, the street coming in through the blinds past a palm by the window. A neon
+// sign breathes outside, and now and then a car goes by.
+uniform float2 resolution;
+uniform float time;
+uniform shader noise;
+layout(color) uniform half4 velvet;
+layout(color) uniform half4 horizon;
+layout(color) uniform half4 houselight;
+layout(color) uniform half4 ember;
+
+float3 n(float2 p) {
+    return float3(noise.eval(p * 16.0).rgb);
+}
+
+// What a lamp outside throws on the wall: a window of two sashes, sliced by its blinds. [q] is
+// measured from the middle of the window's shape and [soft] is how far its edges spread.
+float thrown(float2 q, float soft) {
+    float slat = abs(fract(q.y * 13.0 + 0.012 * sin(q.x * 9.0)) - 0.5) * 2.0;
+    float bars = smoothstep(0.45 - 11.0 * soft, 0.45 + 11.0 * soft, slat);
+    float pane = smoothstep(0.56 + soft, 0.56 - soft, abs(q.x)) * smoothstep(0.46 + soft, 0.46 - soft, abs(q.y));
+    float post = smoothstep(0.016 - soft, 0.016 + 1.5 * soft, abs(q.x));
+    float cords = 1.0 - 0.45 * smoothstep(0.003 + soft, 0.0, abs(abs(q.x) - 0.3));
+    return bars * pane * post * cords;
+}
+
+// The shadow of one palm frond, 1 where it falls: a bent stem from the origin along x, with
+// leaflets set along both sides of it.
+float frond(float2 q, float turn, float size, float soft) {
+    float c = cos(turn);
+    float s = sin(turn);
+    q = float2(c * q.x + s * q.y, c * q.y - s * q.x) / size;
+    if (q.x < 0.0 || q.x > 1.1) {
+        return 0.0;
+    }
+    q.y += 0.55 * c * q.x * q.x;
+    float side = abs(q.y);
+    float reach = 0.36 * sqrt(q.x) * smoothstep(1.1, 0.45, q.x);
+    if (side > reach + soft) {
+        return 0.0;
+    }
+    float leaf = abs(fract(q.x * 12.0 - side * 15.0) - 0.5) * 2.0;
+    float blade = 0.66 * (1.0 - side / (reach + 0.001));
+    float edge = soft * 20.0;
+    return max(smoothstep(blade + edge, blade - edge, leaf) * smoothstep(0.12, 0.25, q.x), smoothstep(0.012 + soft, 0.012 - soft, side + 0.05 * smoothstep(0.85, 1.1, q.x)));
+}
+
+half4 main(float2 coord) {
+    float2 p = float2((coord.x - 0.5 * resolution.x) / resolution.y, 0.5 - coord.y / resolution.y);
+    // Old plaster, trowelled unevenly.
+    float3 rough = n(float2(p.x * 3.1 + 2.0, p.y * 4.3));
+    float3 grain = n(float2(p.x * 23.0 + 3.0 * rough.r, p.y * 31.0));
+    float wall = 0.86 + 0.3 * (rough.r - 0.5) + 0.16 * (grain.g - 0.5) * rough.b;
+
+    // The neon comes in low from the left and rakes to the right, softer the further it goes.
+    float2 a = float2(p.x + 0.06, 0.0);
+    a.y = p.y - 0.03 + 0.24 * a.x;
+    float soft = 0.005 + 0.016 * smoothstep(-0.7, 0.7, p.x);
+    float sign = thrown(a, soft);
+    // It passes the palm on its way.
+    float2 root = float2(p.x - 0.27, p.y + 0.52);
+    float sway = 0.03 * sin(time * 0.37) + 0.015 * sin(time * 0.83 + 1.0);
+    if (sign > 0.01) {
+        float palm = frond(root, 2.62 + sway, 0.78, 0.01);
+        palm = max(palm, frond(root, 1.98 + 1.2 * sway, 0.92, 0.012));
+        palm = max(palm, 0.9 * frond(root, 1.33 - sway, 0.86, 0.016));
+        palm = max(palm, 0.8 * frond(root, 0.72 - 0.7 * sway, 0.7, 0.022));
+        sign *= 1.0 - 0.95 * palm;
+    }
+    float neon = 0.8 + 0.2 * sin(time * 0.5) * sin(time * 0.31 + 1.0);
+
+    // A car: its light swings across the wall and tips as it goes.
+    float go = fract(time / 28.0) * 2.4 - 0.7;
+    float car = 0.0;
+    if (go > -0.1 && go < 1.15) {
+        float2 b = float2(p.x + 1.4 - 2.8 * go, 0.0);
+        b.y = p.y - 0.06 - (0.34 - 0.68 * go) * b.x;
+        car = thrown(float2(b.x * 0.85, b.y), 0.013) * smoothstep(-0.1, 0.25, go) * smoothstep(1.15, 0.8, go);
+    }
+
+    half3 col = (velvet.rgb * 0.4 + horizon.rgb * 0.35) * half(wall * (1.0 - 0.5 * length(p)));
+    // What comes in lifts the whole room a little.
+    col += ember.rgb * half(0.03 * neon * wall);
+    col += mix(ember.rgb, houselight.rgb, half(0.35 * smoothstep(0.2, -0.6, p.x))) * half(0.55 * sign * neon * wall * (1.0 - 0.55 * smoothstep(-0.3, 0.8, p.x)));
+    col += mix(houselight.rgb, half3(1.0), 0.4) * half(0.46 * car * wall);
+    return half4(col, 1.0);
+}
