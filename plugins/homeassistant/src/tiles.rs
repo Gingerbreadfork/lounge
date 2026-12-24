@@ -249,14 +249,19 @@ impl Home {
         }
         row.extend(self.of(Domain::Alarm).map(|t| self.tile(t, &t.e.name())));
 
-        let locks: Vec<&Thing> = self.of(Domain::Lock).filter(|t| t.e.known()).collect();
+        let names = |things: &[&Thing]| listed(&things.iter().map(|t| t.e.name()).collect::<Vec<_>>());
+        let locks: Vec<&Thing> = self.of(Domain::Lock).collect();
         if !locks.is_empty() {
-            let undone: Vec<&Thing> = locks.iter().copied().filter(|t| t.e.state != "locked").collect();
-            let (title, words) = match undone[..] {
+            let undone: Vec<&Thing> = locks.iter().copied().filter(|t| t.e.known() && t.e.state != "locked").collect();
+            let unsure: Vec<&Thing> = locks.iter().copied().filter(|t| !t.e.known()).collect();
+            // One that is not locked is said first, then one that may not be for all anyone knows.
+            let (title, words) = match (&undone[..], &unsure[..]) {
                 // Translators: every lock in the home is locked.
-                [] => (t!("All locked"), Some(tn!(locks.len(), "{n} lock", "{n} locks"))),
-                [one] => (unlocked_title(&one.e), self.how_long(one)),
-                _ => (tn!(undone.len(), "{n} lock unlocked", "{n} locks unlocked"), Some(listed(&undone.iter().map(|t| t.e.name()).collect::<Vec<_>>()))),
+                ([], []) => (t!("All locked"), Some(tn!(locks.len(), "{n} lock", "{n} locks"))),
+                // Translators: how many locks cannot be said to be locked or not, since they have not reported or do not answer. Their names follow on the next line.
+                ([], _) => (tn!(unsure.len(), "{n} lock unknown", "{n} locks unknown"), Some(names(&unsure))),
+                ([one], _) => (unlocked_title(&one.e), self.how_long(one)),
+                _ => (tn!(undone.len(), "{n} lock unlocked", "{n} locks unlocked"), Some(names(&undone))),
             };
             row.push(Item { on: Some(!undone.is_empty()), action: Action::sheet("locks"), ..tile("locks", title, words, "lock") });
         }
@@ -265,7 +270,6 @@ impl Home {
         if !openings.is_empty() {
             let open: Vec<&Thing> = openings.iter().copied().filter(|t| t.e.is_on()).collect();
             let unsure: Vec<&Thing> = openings.iter().copied().filter(|t| !t.e.known()).collect();
-            let names = |things: &[&Thing]| listed(&things.iter().map(|t| t.e.name()).collect::<Vec<_>>());
             // One that stands open is said first, then one that may be open for all anyone knows,
             // which a sensor with a flat battery is.
             let (title, words) = match (&open[..], &unsure[..]) {

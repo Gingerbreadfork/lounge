@@ -749,6 +749,26 @@ fn a_door_whose_state_is_not_known_is_not_called_closed() {
 }
 
 #[test]
+fn a_lock_whose_state_is_not_known_is_not_called_locked() {
+    let locked = [("lock.kitchen_door", "locked"), ("lock.front_door", "locked"), ("lock.cellar_door", "locked")];
+    let locks = |changes: &[(&str, &str)]| {
+        let all: Vec<(&str, &str)> = locked.iter().chain(changes).copied().collect();
+        let items = home_after(Some("living_room"), &all).items(BASE);
+        items.into_iter().find(|i| i.id == "locks").map(|tile| (tile.title, tile.subtitle.unwrap_or_default(), tile.on))
+    };
+    assert_eq!(locks(&[]), Some(("All locked".into(), "3 locks".into(), Some(false))));
+    // One that has not reported, or does not answer, may stand unlocked.
+    assert_eq!(locks(&[("lock.front_door", "unknown")]), Some(("1 lock unknown".into(), "Front Door".into(), Some(false))));
+    assert_eq!(locks(&[("lock.front_door", "unavailable")]), Some(("1 lock unknown".into(), "Front Door".into(), Some(false))));
+    // The tile stays when none of them answers.
+    let none = [("lock.kitchen_door", "unavailable"), ("lock.front_door", "unknown"), ("lock.cellar_door", "unavailable")];
+    assert_eq!(locks(&none), Some(("3 locks unknown".into(), "Cellar Door, Front Door, Kitchen Door".into(), Some(false))));
+    // One that is known to be unlocked is the first thing said.
+    assert_eq!(locks(&[("lock.front_door", "unknown"), ("lock.kitchen_door", "unlocked")]), Some(("Kitchen Door unlocked".into(), "For 2 hours".into(), Some(true))));
+    assert_eq!(locks(&[("lock.front_door", "unavailable"), ("lock.kitchen_door", "jammed"), ("lock.cellar_door", "unlocked")]), Some(("2 locks unlocked".into(), "Cellar Door and Kitchen Door".into(), Some(true))));
+}
+
+#[test]
 fn a_phones_battery_is_nobodys_problem() {
     let home = home_in(None);
     let phone = home.find("sensor.ana_s_phone_battery_level").unwrap();

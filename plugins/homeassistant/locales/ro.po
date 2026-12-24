@@ -1059,6 +1059,14 @@ msgstr[0] "{n} încuietoare"
 msgstr[1] "{n} încuietori"
 msgstr[2] "{n} de încuietori"
 
+#. how many locks cannot be said to be locked or not, since they have not reported or do not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} lock unknown"
+msgid_plural "{n} locks unknown"
+msgstr[0] "{n} încuietoare fără date"
+msgstr[1] "{n} încuietori fără date"
+msgstr[2] "{n} de încuietori fără date"
+
 #: src/tiles.rs
 msgid "{n} lock unlocked"
 msgid_plural "{n} locks unlocked"

@@ -1059,6 +1059,14 @@ msgstr[0] "{n} zámek"
 msgstr[1] "{n} zámky"
 msgstr[2] "{n} zámků"
 
+#. how many locks cannot be said to be locked or not, since they have not reported or do not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} lock unknown"
+msgid_plural "{n} locks unknown"
+msgstr[0] "{n} zámek: neznámý stav"
+msgstr[1] "{n} zámky: neznámý stav"
+msgstr[2] "{n} zámků: neznámý stav"
+
 #: src/tiles.rs
 msgid "{n} lock unlocked"
 msgid_plural "{n} locks unlocked"

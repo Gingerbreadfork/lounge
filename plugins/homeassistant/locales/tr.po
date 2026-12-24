@@ -1049,6 +1049,13 @@ msgid_plural "{n} locks"
 msgstr[0] "{n} kilit"
 msgstr[1] "{n} kilit"
 
+#. how many locks cannot be said to be locked or not, since they have not reported or do not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} lock unknown"
+msgid_plural "{n} locks unknown"
+msgstr[0] "{n} kilit bilinmiyor"
+msgstr[1] "{n} kilit bilinmiyor"
+
 #: src/tiles.rs
 msgid "{n} lock unlocked"
 msgid_plural "{n} locks unlocked"
