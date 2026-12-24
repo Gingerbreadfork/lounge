@@ -451,6 +451,26 @@ msgstr "Viola"
 msgid "Pink"
 msgstr "Rosa"
 
+#: src/sheets.rs
+msgid "Mode"
+msgstr "Modalità"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/sheets.rs
+msgid "Preset"
+msgstr "Preimpostazione"
+
+#. how hard a thermostat's own fan blows.
+#: src/sheets.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "Ventilazione"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/sheets.rs
+msgid "Source"
+msgstr "Sorgente"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "On"
@@ -619,24 +639,15 @@ msgstr "Chi è in casa"
 msgid "Batteries"
 msgstr "Batterie"
 
-#. what a speaker or a TV plays from, such as an input or an app.
 #: src/sheets.rs
-msgid "Source"
-msgstr "Sorgente"
+msgid "Check its power and connection"
+msgstr "Controlla alimentazione e connessione"
 
 #. the row that turns a device on or off.
 #: src/sheets.rs
 msgctxt "on or off"
 msgid "Power"
 msgstr "Accensione"
-
-#: src/sheets.rs
-msgid "Mode"
-msgstr "Modalità"
-
-#: src/sheets.rs
-msgid "Check its power and connection"
-msgstr "Controlla alimentazione e connessione"
 
 #: src/sheets.rs
 msgid "Brightness"
@@ -743,17 +754,6 @@ msgstr "Raffresca fino a"
 #: src/sheets.rs
 msgid "Temperature"
 msgstr "Temperatura"
-
-#. a thermostat's ready-made setting, such as Eco or Away.
-#: src/sheets.rs
-msgid "Preset"
-msgstr "Preimpostazione"
-
-#. how hard a thermostat's own fan blows.
-#: src/sheets.rs
-msgctxt "setting"
-msgid "Fan"
-msgstr "Ventilazione"
 
 #. a water heater's setting for when nobody is home.
 #: src/sheets.rs

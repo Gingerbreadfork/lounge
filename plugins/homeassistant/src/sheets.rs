@@ -34,7 +34,8 @@ fn nearest(count: usize, far: impl Fn(usize) -> f64) -> usize {
 }
 
 /// A row that steps through `choices`, left to the one before `current` and right to the one
-/// after, coming round at the ends.
+/// after, coming round at the ends. Each step is made on the device, so this is for levels and
+/// never for modes.
 fn cycle(id: &str, title: &str, entity: &str, what: &str, choices: &[String], current: Option<&str>) -> Option<SheetRow> {
     if choices.is_empty() {
         return None;
@@ -50,6 +51,51 @@ fn cycle(id: &str, title: &str, entity: &str, what: &str, choices: &[String], cu
         Some(current) => row.value(worded(current)),
         None => row,
     })
+}
+
+/// What a thing offers to choose between: its modes, its presets or its sources.
+struct Offered<'a> {
+    title: String,
+    choices: &'a [String],
+    current: Option<&'a str>,
+    /// Whether the choices are Home Assistant's own words, which are worded for people. A
+    /// source is shown as the device names it.
+    worded: bool,
+}
+
+impl Offered<'_> {
+    fn word(&self, choice: &str) -> String {
+        if self.worded { worded(choice) } else { choice.to_string() }
+    }
+}
+
+/// What `e` offers for `what`, as a press that sets it spells that, when it offers anything.
+fn offered<'a>(e: &'a Entity, what: &str) -> Option<Offered<'a>> {
+    let a = &e.a;
+    let state = Some(e.state.as_str());
+    let (title, choices, current) = match (e.domain(), what) {
+        (Domain::Climate, "mode") => (t!("Mode"), &a.hvac_modes, state),
+        (Domain::WaterHeater, "mode") => (t!("Mode"), &a.operation_list, a.operation_mode.as_deref().or(state)),
+        (Domain::Humidifier, "mode") => (t!("Mode"), &a.available_modes, a.mode.as_deref()),
+        (Domain::Fan, "preset") => (t!("Mode"), &a.preset_modes, a.preset_mode.as_deref()),
+        // Translators: a thermostat's ready-made setting, such as Eco or Away.
+        (Domain::Climate, "preset") => (t!("Preset"), &a.preset_modes, a.preset_mode.as_deref()),
+        // Translators: how hard a thermostat's own fan blows.
+        (Domain::Climate, "fan") => (tc!("setting", "Fan"), &a.fan_modes, a.fan_mode.as_deref()),
+        // Translators: what a speaker or a TV plays from, such as an input or an app.
+        (Domain::Media, "source") => (t!("Source"), &a.source_list, a.source.as_deref()),
+        _ => return None,
+    };
+    let choices = choices.as_deref().filter(|choices| !choices.is_empty())?;
+    Some(Offered { title, choices, current, worded: what != "source" })
+}
+
+/// A row that opens the list of what `e` offers for `what`, with the one in use at its end.
+/// Stepping through them on the row itself would set each one on the way to another.
+fn choose(row: &str, e: &Entity, what: &str) -> Option<SheetRow> {
+    let offered = offered(e, what)?;
+    let current = offered.current.map(|current| offered.word(current)).unwrap_or_default();
+    Some(valued(SheetRow::open(row, offered.title.as_str(), format!("pick:{}:{what}", e.id)), &current))
 }
 
 /// `value` kept between two bounds, whichever of them is the lower.
@@ -86,7 +132,10 @@ impl Home {
                 match kind {
                     "room" => self.room_sheet(area_id(rest)?)?,
                     "dev" => self.device_sheet(self.find(entity_id(rest)?)?),
-                    "src" => self.sources_sheet(self.find(entity_id(rest)?)?),
+                    "pick" => {
+                        let (entity, what) = rest.split_once(':')?;
+                        self.choices_sheet(self.find(entity_id(entity)?)?, what)?
+                    }
                     _ => return None,
                 }
             }
@@ -270,13 +319,16 @@ impl Home {
         Sheet { title: t!("Batteries"), subtitle: None, footnote: None, rows }
     }
 
-    /// A speaker's or a TV's sources, for a list too long to step through.
-    fn sources_sheet(&self, t: &Thing) -> Sheet {
+    /// What one thing offers for `what`, one press each, with the one in use lit.
+    fn choices_sheet(&self, t: &Thing, what: &str) -> Option<Sheet> {
         let e = &t.e;
-        let sources = e.a.source_list.as_deref().unwrap_or(&[]);
-        let rows = sources.iter().enumerate().map(|(n, source)| SheetRow::press(format!("s{n}"), source, format!("set:{}:source:{source}", e.id)).on(e.a.source.as_ref() == Some(source))).collect();
-        // Translators: what a speaker or a TV plays from, such as an input or an app.
-        Sheet { title: t!("Source"), subtitle: Some(e.name()), footnote: None, rows }
+        if e.unavailable() {
+            let rows = vec![SheetRow::text("state", t!("Not responding")).subtitle(t!("Check its power and connection"))];
+            return Some(Sheet { title: e.name(), subtitle: None, footnote: None, rows });
+        }
+        let offered = offered(e, what)?;
+        let rows = offered.choices.iter().enumerate().map(|(n, choice)| SheetRow::press(format!("s{n}"), offered.word(choice), format!("set:{}:{what}:{choice}", e.id)).on(offered.current == Some(choice.as_str()))).collect();
+        Some(Sheet { title: offered.title, subtitle: Some(e.name()), footnote: None, rows })
     }
 
     /// All that can be done with one thing. A row is there only for what the thing can do.
@@ -290,7 +342,6 @@ impl Home {
         let press = |row: &str, title: String, action: String| SheetRow::press(row, title, action);
         // Translators: the row that turns a device on or off.
         let power = || tc!("on or off", "Power");
-        let mode = || t!("Mode");
         let mut rows: Vec<SheetRow> = Vec::new();
         let mut footnote = None;
         if e.unavailable() {
@@ -329,7 +380,7 @@ impl Home {
                         // Translators: whether a fan turns from side to side.
                         rows.push(press("oscillating", t!("Oscillate"), format!("set:{id}:oscillating:{}", if turning { "off" } else { "on" })).value(switched(turning)).on(turning));
                     }
-                    rows.extend(cycle("preset", &mode(), id, "preset", a.preset_modes.as_deref().unwrap_or(&[]), a.preset_mode.as_deref()));
+                    rows.extend(choose("preset", e, "preset"));
                 }
                 Domain::Cover if e.garage_like() => {
                     match state {
@@ -414,13 +465,9 @@ impl Home {
                         _ => {}
                     }
                     if e.domain() == Domain::Climate {
-                        rows.extend(cycle("mode", &mode(), id, "mode", a.hvac_modes.as_deref().unwrap_or(&[]), Some(state)));
-                        // Translators: a thermostat's ready-made setting, such as Eco or Away.
-                        rows.extend(cycle("preset", &t!("Preset"), id, "preset", a.preset_modes.as_deref().unwrap_or(&[]), a.preset_mode.as_deref()));
-                        // Translators: how hard a thermostat's own fan blows.
-                        rows.extend(cycle("fan", &tc!("setting", "Fan"), id, "fan", a.fan_modes.as_deref().unwrap_or(&[]), a.fan_mode.as_deref()));
+                        rows.extend(["mode", "preset", "fan"].into_iter().filter_map(|what| choose(what, e, what)));
                     } else {
-                        rows.extend(cycle("mode", &mode(), id, "mode", a.operation_list.as_deref().unwrap_or(&[]), a.operation_mode.as_deref().or(Some(state))));
+                        rows.extend(choose("mode", e, "mode"));
                         if let Some(away) = a.away_mode.as_deref().map(|mode| mode == "on") {
                             // Translators: a water heater's setting for when nobody is home.
                             rows.push(press("away", t!("Away mode"), format!("set:{id}:away:{}", if away { "off" } else { "on" })).value(switched(away)).on(away));
@@ -441,7 +488,7 @@ impl Home {
                         }
                         None => press("power", power(), toggle).value(on_off(lit)).on(lit),
                     });
-                    rows.extend(cycle("mode", &mode(), id, "mode", a.available_modes.as_deref().unwrap_or(&[]), a.mode.as_deref()));
+                    rows.extend(choose("mode", e, "mode"));
                 }
                 Domain::Media => {
                     if matches!(state, "off" | "standby") {
@@ -462,14 +509,7 @@ impl Home {
                             // Translators: a button that goes back to the track before.
                             rows.push(press("previous", tc!("track", "Previous"), format!("media:{id}:previous")));
                         }
-                        let sources = a.source_list.as_deref().unwrap_or(&[]);
-                        // Translators: what a speaker or a TV plays from, such as an input or an app.
-                        let source = t!("Source");
-                        if sources.len() > 8 {
-                            rows.push(valued(SheetRow::open("source", source, format!("src:{id}")), a.source.as_deref().unwrap_or("")));
-                        } else if let Some(row) = cycle("source", &source, id, "source", sources, a.source.as_deref()) {
-                            rows.push(SheetRow { value: a.source.clone(), ..row });
-                        }
+                        rows.extend(choose("source", e, "source"));
                         if a.supported_features.is_some_and(|features| features & 256 != 0) {
                             rows.push(press("off", t!("Turn off"), format!("media:{id}:off")));
                         }

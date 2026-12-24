@@ -455,6 +455,26 @@ msgstr "Mov"
 msgid "Pink"
 msgstr "Roz"
 
+#: src/sheets.rs
+msgid "Mode"
+msgstr "Mod"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/sheets.rs
+msgid "Preset"
+msgstr "Presetare"
+
+#. how hard a thermostat's own fan blows.
+#: src/sheets.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "Ventilator"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/sheets.rs
+msgid "Source"
+msgstr "Sursă"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "On"
@@ -628,24 +648,15 @@ msgstr "Cine e acasă"
 msgid "Batteries"
 msgstr "Baterii"
 
-#. what a speaker or a TV plays from, such as an input or an app.
 #: src/sheets.rs
-msgid "Source"
-msgstr "Sursă"
+msgid "Check its power and connection"
+msgstr "Verificați alimentarea și conexiunea"
 
 #. the row that turns a device on or off.
 #: src/sheets.rs
 msgctxt "on or off"
 msgid "Power"
 msgstr "Pornire/oprire"
-
-#: src/sheets.rs
-msgid "Mode"
-msgstr "Mod"
-
-#: src/sheets.rs
-msgid "Check its power and connection"
-msgstr "Verificați alimentarea și conexiunea"
 
 #: src/sheets.rs
 msgid "Brightness"
@@ -752,17 +763,6 @@ msgstr "Răcire la"
 #: src/sheets.rs
 msgid "Temperature"
 msgstr "Temperatură"
-
-#. a thermostat's ready-made setting, such as Eco or Away.
-#: src/sheets.rs
-msgid "Preset"
-msgstr "Presetare"
-
-#. how hard a thermostat's own fan blows.
-#: src/sheets.rs
-msgctxt "setting"
-msgid "Fan"
-msgstr "Ventilator"
 
 #. a water heater's setting for when nobody is home.
 #: src/sheets.rs

@@ -372,7 +372,9 @@ impl sdk::Plugin for HomeAssistant {
         let server = Server::connect()?;
         let now_ms = host::now_ms();
         let mut snap = Snap::load();
-        match id.strip_prefix("dev:").or_else(|| id.strip_prefix("src:")) {
+        // A list of one device's modes or sources names the device before what is chosen.
+        let listed = id.strip_prefix("pick:").map(|rest| rest.split_once(':').map_or(rest, |(entity, _)| entity));
+        match id.strip_prefix("dev:").or(listed) {
             // One device is always read again, since a lock or a door has to show the truth.
             Some(entity) => {
                 let entity = entity_id(entity).ok_or_else(unknown)?;

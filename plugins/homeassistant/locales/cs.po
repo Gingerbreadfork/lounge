@@ -455,6 +455,26 @@ msgstr "Fialová"
 msgid "Pink"
 msgstr "Růžová"
 
+#: src/sheets.rs
+msgid "Mode"
+msgstr "Režim"
+
+#. a thermostat's ready-made setting, such as Eco or Away.
+#: src/sheets.rs
+msgid "Preset"
+msgstr "Předvolba"
+
+#. how hard a thermostat's own fan blows.
+#: src/sheets.rs
+msgctxt "setting"
+msgid "Fan"
+msgstr "Ventilátor"
+
+#. what a speaker or a TV plays from, such as an input or an app.
+#: src/sheets.rs
+msgid "Source"
+msgstr "Zdroj"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "On"
@@ -628,24 +648,15 @@ msgstr "Kdo je doma"
 msgid "Batteries"
 msgstr "Baterie"
 
-#. what a speaker or a TV plays from, such as an input or an app.
 #: src/sheets.rs
-msgid "Source"
-msgstr "Zdroj"
+msgid "Check its power and connection"
+msgstr "Zkontrolujte napájení a připojení"
 
 #. the row that turns a device on or off.
 #: src/sheets.rs
 msgctxt "on or off"
 msgid "Power"
 msgstr "Napájení"
-
-#: src/sheets.rs
-msgid "Mode"
-msgstr "Režim"
-
-#: src/sheets.rs
-msgid "Check its power and connection"
-msgstr "Zkontrolujte napájení a připojení"
 
 #: src/sheets.rs
 msgid "Brightness"
@@ -752,17 +763,6 @@ msgstr "Chladit na"
 #: src/sheets.rs
 msgid "Temperature"
 msgstr "Teplota"
-
-#. a thermostat's ready-made setting, such as Eco or Away.
-#: src/sheets.rs
-msgid "Preset"
-msgstr "Předvolba"
-
-#. how hard a thermostat's own fan blows.
-#: src/sheets.rs
-msgctxt "setting"
-msgid "Fan"
-msgstr "Ventilátor"
 
 #. a water heater's setting for when nobody is home.
 #: src/sheets.rs

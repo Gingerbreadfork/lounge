@@ -1000,7 +1000,7 @@ fn presses_are_read_strictly() {
     assert_eq!(plan(&Press::parse("step:switch.ac:brightness:+10").unwrap(), None), None);
     // Sheets are named as strictly.
     let home = home_in(None);
-    for id in ["room:Living Room", "room:../x", "dev:light", "dev:light.nope", "dev:light.bed/..", "src:nothing", "attic", ""] {
+    for id in ["room:Living Room", "room:../x", "dev:light", "dev:light.nope", "dev:light.bed/..", "pick:nothing", "pick:climate.heatpump", "pick:climate.heatpump:colour", "pick:light.ceiling_lights:mode", "attic", ""] {
         assert!(home.sheet(id).is_none(), "{id}");
     }
     // Anything unknown is said in the words of a tile that has aged.
@@ -1630,7 +1630,7 @@ fn a_thermostat_steps_by_its_own_step() {
         [
             "Text | Now | 19.5°",
             "Step | Temperature | 21° | left set:climate.heatpump:temperature:20.5, right set:climate.heatpump:temperature:21.5",
-            "Step | Mode | Heat | left set:climate.heatpump:mode:off, right set:climate.heatpump:mode:off",
+            "Open | Mode | Heat | opens pick:climate.heatpump:mode",
         ]
     );
     let stepped = |attributes: &str| {
@@ -1642,7 +1642,7 @@ fn a_thermostat_steps_by_its_own_step() {
     // It stops at the ends of what the thermostat takes.
     assert_eq!(stepped(r#"{"temperature":35,"min_temp":7,"max_temp":35}"#), ["Step | Temperature | 35° | left set:climate.a:temperature:34.5, right set:climate.a:temperature:35.0"]);
     assert_eq!(stepped(r#"{"temperature":7,"min_temp":7,"max_temp":35,"target_temp_step":2}"#), ["Step | Temperature | 7° | left set:climate.a:temperature:7.0, right set:climate.a:temperature:9.0"]);
-    // One that holds a range has an end to heat to and an end to cool to, and its modes come round.
+    // One that holds a range has an end to heat to and an end to cool to.
     let ecobee = home.sheet("dev:climate.ecobee").unwrap();
     assert_eq!(ecobee.subtitle.as_deref(), Some("Büro & Café, 23°, 21° to 24°"));
     assert_eq!(
@@ -1651,9 +1651,9 @@ fn a_thermostat_steps_by_its_own_step() {
             "Text | Now | 23°",
             "Step | Heat to | 21° | left set:climate.ecobee:low:20.5, right set:climate.ecobee:low:21.5",
             "Step | Cool to | 24° | left set:climate.ecobee:high:23.5, right set:climate.ecobee:high:24.5",
-            "Step | Mode | Heat and cool | left set:climate.ecobee:mode:cool, right set:climate.ecobee:mode:auto",
-            "Step | Preset | Home | left set:climate.ecobee:preset:away, right set:climate.ecobee:preset:eco",
-            "Step | Fan | Auto low | left set:climate.ecobee:fan:on_high, right set:climate.ecobee:fan:auto_high",
+            "Open | Mode | Heat and cool | opens pick:climate.ecobee:mode",
+            "Open | Preset | Home | opens pick:climate.ecobee:preset",
+            "Open | Fan | Auto low | opens pick:climate.ecobee:fan",
         ]
     );
     // A water heater steps the same way and has its own modes.
@@ -1662,7 +1662,7 @@ fn a_thermostat_steps_by_its_own_step() {
         rows(&Home::build(vec![heater], &Registry::default(), None, &Options::default(), now()).sheet("dev:water_heater.tank").unwrap()),
         [
             "Step | Temperature | 48.3° | left set:water_heater.tank:temperature:47.3, right set:water_heater.tank:temperature:49.3",
-            "Step | Mode | Eco | left set:water_heater.tank:mode:off, right set:water_heater.tank:mode:electric",
+            "Open | Mode | Eco | opens pick:water_heater.tank:mode",
             "Press | Away mode | Off | ok set:water_heater.tank:away:on",
         ]
     );
@@ -1673,9 +1673,56 @@ fn a_thermostat_steps_by_its_own_step() {
         [
             "Text | Now | 45%",
             "Step | Humidity | 68% | ok toggle:humidifier.bedroom, left set:humidifier.bedroom:humidity:63, right set:humidifier.bedroom:humidity:70",
-            "Step | Mode | Home | left set:humidifier.bedroom:mode:eco, right set:humidifier.bedroom:mode:eco",
+            "Open | Mode | Home | opens pick:humidifier.bedroom:mode",
         ]
     );
+}
+
+#[test]
+fn a_mode_is_chosen_from_a_list_and_set_by_one_press() {
+    let home = home_in(Some("living_room"));
+    // No row of a thermostat sets a mode, a preset or a fan setting on the way to another.
+    let sets = |sheet: &Sheet, what: &str| sheet.rows.iter().flat_map(|r| [&r.resolve, &r.down, &r.up]).flatten().any(|action| action.contains(what));
+    let ecobee = home.sheet("dev:climate.ecobee").unwrap();
+    assert!(!sets(&ecobee, ":mode:") && !sets(&ecobee, ":preset:") && !sets(&ecobee, ":fan:"));
+    // The list names each mode as people read it, marks the one in use, and a press sets that one.
+    let modes = home.sheet("pick:climate.ecobee:mode").unwrap();
+    assert_eq!((modes.title.as_str(), modes.subtitle.as_deref()), ("Mode", Some("Ecobee")));
+    assert_eq!(
+        rows(&modes),
+        [
+            "Press | Off |  | ok set:climate.ecobee:mode:off",
+            "Press | Cool |  | ok set:climate.ecobee:mode:cool",
+            "Press | Heat and cool |  | ok set:climate.ecobee:mode:heat_cool",
+            "Press | Auto |  | ok set:climate.ecobee:mode:auto",
+            "Press | Dry |  | ok set:climate.ecobee:mode:dry",
+            "Press | Fan only |  | ok set:climate.ecobee:mode:fan_only",
+        ]
+    );
+    assert_eq!(modes.rows.iter().map(|r| r.on == Some(true)).collect::<Vec<_>>(), [false, false, true, false, false, false]);
+    let call = plan(&Press::parse("set:climate.ecobee:mode:auto").unwrap(), Some(&thing("climate.ecobee"))).unwrap();
+    assert_eq!((call.service.as_str(), &call.data), ("climate/set_hvac_mode", &json!({"entity_id": "climate.ecobee", "hvac_mode": "auto"})));
+    let presets = home.sheet("pick:climate.ecobee:preset").unwrap();
+    assert_eq!((presets.title.as_str(), rows(&presets)[1].as_str(), presets.rows[0].on), ("Preset", "Press | Eco |  | ok set:climate.ecobee:preset:eco", Some(true)));
+    let fans = home.sheet("pick:climate.ecobee:fan").unwrap();
+    assert_eq!((fans.title.as_str(), rows(&fans)[0].as_str(), fans.rows.len()), ("Fan", "Press | On low |  | ok set:climate.ecobee:fan:on_low", 5));
+    // A fan's modes, with none in use while it is off.
+    let fan = home.sheet("pick:fan.living_room_fan:preset").unwrap();
+    assert_eq!((fan.title.as_str(), fan.rows.len(), fan.rows.iter().any(|r| r.on == Some(true))), ("Mode", 4, false));
+    // A source is shown as the speaker names it.
+    assert_eq!(rows(&home.sheet("pick:media_player.living_room:source").unwrap()), ["Press | dvd |  | ok set:media_player.living_room:source:dvd", "Press | youtube |  | ok set:media_player.living_room:source:youtube"]);
+    // A thing that has stopped answering while its list is open says so.
+    let away = home_after(Some("living_room"), &[("climate.ecobee", "unavailable")]);
+    assert_eq!(rows(&away.sheet("pick:climate.ecobee:mode").unwrap()), ["Text | Not responding"]);
+    // The list is read for the one thing it is about.
+    let tv = tv();
+    serve(&tv, HOME);
+    refresh_at(now());
+    tv.answer(&format!("{BASE}/api/states/climate.ecobee"), &serde_json::to_string(&json!({"entity_id": "climate.ecobee", "state": "cool", "attributes": {"hvac_modes": ["off", "cool", "heat_cool"], "friendly_name": "Ecobee"}})).unwrap());
+    let from = tv.requests().len();
+    let read = sheet_of("pick:climate.ecobee:mode");
+    assert_eq!(tv.requests()[from..].iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [format!("{BASE}/api/states/climate.ecobee")]);
+    assert_eq!(read.rows.iter().map(|r| (r.title.as_str(), r.on == Some(true))).collect::<Vec<_>>(), [("Off", false), ("Cool", true), ("Heat and cool", false)]);
 }
 
 #[test]
@@ -1742,7 +1789,7 @@ fn a_light_sheet_offers_only_what_the_light_can_do() {
         [
             "Step | Speed | Off | ok toggle:fan.living_room_fan, left step:fan.living_room_fan:speed:-1, right step:fan.living_room_fan:speed:+1",
             "Press | Oscillate | Off | ok set:fan.living_room_fan:oscillating:on",
-            "Step | Mode |  | left set:fan.living_room_fan:preset:on, right set:fan.living_room_fan:preset:auto",
+            "Open | Mode |  | opens pick:fan.living_room_fan:preset",
         ]
     );
     assert_eq!(
@@ -1752,7 +1799,7 @@ fn a_light_sheet_offers_only_what_the_light_can_do() {
             "Step | Volume | 40% | ok media:media_player.living_room:mute, left step:media_player.living_room:volume:-5, right step:media_player.living_room:volume:+5",
             "Press | Next |  | ok media:media_player.living_room:next",
             "Press | Previous |  | ok media:media_player.living_room:previous",
-            "Step | Source | dvd | left set:media_player.living_room:source:youtube, right set:media_player.living_room:source:youtube",
+            "Open | Source | dvd | opens pick:media_player.living_room:source",
             "Press | Turn off |  | ok media:media_player.living_room:off",
         ]
     );
@@ -1765,12 +1812,12 @@ fn a_light_sheet_offers_only_what_the_light_can_do() {
             "Step | Power | Medium | left set:vacuum.robo:fan:min, right set:vacuum.robo:fan:high",
         ]
     );
-    // A speaker with many sources lists them on a sheet of their own.
+    // A speaker's sources are a list on a sheet of their own, however many there are.
     let sources: Vec<String> = (1..=10).map(|n| format!("\"HDMI {n}\"")).collect();
     let tv = one(&format!(r#"{{"entity_id":"media_player.tv","state":"on","attributes":{{"device_class":"tv","source_list":[{}],"source":"HDMI 2","friendly_name":"TV","supported_features":2441}}}}"#, sources.join(",")));
     let den = Home::build(vec![tv], &Registry::default(), None, &Options::default(), now());
-    assert_eq!(rows(&den.sheet("dev:media_player.tv").unwrap()), ["Press | Play | On | ok media:media_player.tv:play_pause", "Open | Source | HDMI 2 | opens src:media_player.tv", "Press | Turn off |  | ok media:media_player.tv:off"]);
-    let list = den.sheet("src:media_player.tv").unwrap();
+    assert_eq!(rows(&den.sheet("dev:media_player.tv").unwrap()), ["Press | Play | On | ok media:media_player.tv:play_pause", "Open | Source | HDMI 2 | opens pick:media_player.tv:source", "Press | Turn off |  | ok media:media_player.tv:off"]);
+    let list = den.sheet("pick:media_player.tv:source").unwrap();
     assert_eq!((list.title.as_str(), list.subtitle.as_deref(), list.rows.len()), ("Source", Some("TV"), 10));
     assert_eq!(rows(&list)[1], "Press | HDMI 2 |  | ok set:media_player.tv:source:HDMI 2");
     assert_eq!(list.rows.iter().filter(|r| r.on == Some(true)).count(), 1);
