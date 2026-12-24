@@ -159,6 +159,10 @@ fn a_channel_page_names_its_channel() {
     assert_eq!(channel_id_in(r#"{"externalId":"UCHnyfMqiRRG1u-2MsSQLbXA","channelId":"UCBJycsmduvYEL83R_U4JriQ"}"#).as_deref(), Some("UCHnyfMqiRRG1u-2MsSQLbXA"));
     assert_eq!(channel_id_in(r#"{"channelId":"UCBJycsmduvYEL83R_U4JriQ"}"#), None);
     assert_eq!(channel_id_in("nothing here"), None);
+    // A page cut short at its canonical link, or with other letters there, names nothing.
+    for cut in ["<link rel=\"canonical\" href=\"", "<link rel=\"canonical\" href=\"\u{e9}\u{e9}\">", "<link rel=\"canonical\" href=\"h", "<link rel=\"canonical\" href=\"\">"] {
+        assert_eq!(channel_id_in(cut), None, "{cut}");
+    }
 }
 
 #[test]

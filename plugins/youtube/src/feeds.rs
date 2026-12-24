@@ -436,11 +436,9 @@ fn channel_page_id(name: &str) -> Result<String, String> {
 
 /// The page's own channel id: its canonical link, else its identifier, else its external id.
 pub fn channel_id_in(html: &str) -> Option<String> {
-    let canonical = html.find("rel=\"canonical\" href=\"").and_then(|start| {
-        let link = &html[start..];
-        let end = link[23..].find('"')? + 23;
-        let channel = link[..end].find("/channel/")? + 9;
-        Some(id_token(&link[channel..end]))
+    let canonical = html.split_once("rel=\"canonical\" href=\"").and_then(|(_, rest)| {
+        let link = &rest[..rest.find('"')?];
+        Some(id_token(&link[link.find("/channel/")? + 9..]))
     });
     let marked = |marker: &str| html.find(marker).map(|start| id_token(&html[start + marker.len()..]));
     [canonical, marked("itemprop=\"identifier\" content=\""), marked("\"externalId\":\"")].into_iter().flatten().find(|id| id.starts_with("UC") && id.len() == 24)
