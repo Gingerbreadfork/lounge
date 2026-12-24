@@ -134,6 +134,15 @@ fn a_plugin_that_refreshes_by_the_second_waits_a_minute_after_a_failure() {
     // The schedule sleeps exactly until then.
     assert_eq!(due_in_ms(Some(10 * second), None, 30 * second, 25 * second), 15 * second);
     assert_eq!(due_in_ms(None, None, 30 * second, 0), 0);
+    // One refreshed while the clock was a day ahead is due once the clock is right again, where
+    // the store could not be given the new time as well.
+    let today = crate::kids::WRITTEN_MS + 86_400 * second;
+    assert_eq!(last_refresh(Some(today + 86_400 * second), None, today), None);
+    assert_eq!(last_refresh(None, Some(today + 86_400 * second), today), None);
+    assert_eq!(last_refresh(Some(today + 86_400 * second), Some(today - second), today), Some(today - second));
+    assert_eq!(last_refresh(Some(today - 5 * second), Some(today - second), today), Some(today - second));
+    // A TV that has just started with no time set doubts nothing it holds.
+    assert_eq!(last_refresh(Some(today), None, 12 * second), Some(today));
 }
 
 #[test]

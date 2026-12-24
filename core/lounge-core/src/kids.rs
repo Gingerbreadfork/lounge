@@ -31,7 +31,7 @@ const MOST_MINUTES: u32 = 24 * 60;
 const MOST_MORE_MINUTES: u32 = 4 * 60;
 /// When this version of Lounge was written. A clock before it has not been set, as on a TV that
 /// starts with no network and reads its firmware's date.
-const WRITTEN_MS: i64 = 1_796_083_200_000;
+pub(crate) const WRITTEN_MS: i64 = 1_796_083_200_000;
 /// How far a reading may stray from the believed clock and still agree with it.
 const AGREE_MS: i64 = 3 * MINUTE_MS;
 /// How long a reading ahead of the believed clock keeps step before it is believed. Network time

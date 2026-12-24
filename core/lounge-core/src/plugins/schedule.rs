@@ -34,7 +34,7 @@ pub(super) fn schedule_pace(inner: &Inner) -> Duration {
         .filter(fast)
         .map(|p| {
             let row = rows.iter().find(|r| r.id == p.id);
-            let last = row.and_then(|r| r.last_refresh_ms).max(unrecorded.get(&p.id).copied());
+            let last = last_refresh(row.and_then(|r| r.last_refresh_ms), unrecorded.get(&p.id).copied(), now);
             due_in_ms(last, failure(inner, row), refresh_every_ms(&state.store, p), now)
         })
         .min()
@@ -87,6 +87,15 @@ pub(super) fn due_in_ms(last_ms: Option<i64>, failed: Option<Failing>, every_ms:
     last + failed.map_or(every_ms, |f| f.wait_ms(every_ms)) - now
 }
 
+/// When a plugin last refreshed, from what the store holds and what it could not be given. A
+/// time still to come was noted while the TV's clock was ahead, and counts as none, so the
+/// plugin is not left waiting for that time to come round. A clock that cannot be right yet,
+/// as on a TV that has just started with no time set, puts nothing in doubt.
+pub(super) fn last_refresh(stored: Option<i64>, unrecorded: Option<i64>, now: i64) -> Option<i64> {
+    let sound = |at: &i64| *at <= now || now < crate::kids::WRITTEN_MS;
+    stored.filter(sound).max(unrecorded.filter(sound))
+}
+
 /// How long a plugin leaves between refreshes with its settings as they stand, in milliseconds.
 fn refresh_every_ms(store: &lounge_store::Store, plugin: &PluginEntry) -> i64 {
     if plugin.manifest.refresh_seconds == 0 {
@@ -118,7 +127,7 @@ fn due_among(inner: &Inner, counts: impl Fn(&PluginEntry) -> bool) -> Vec<String
         .filter(|p| p.enabled && counts(p) && !refreshing.contains(&p.id))
         .filter(|p| {
             let row = rows.iter().find(|r| r.id == p.id);
-            let last = row.and_then(|r| r.last_refresh_ms).max(unrecorded.get(&p.id).copied());
+            let last = last_refresh(row.and_then(|r| r.last_refresh_ms), unrecorded.get(&p.id).copied(), now);
             refresh_due(last, failure(inner, row), refresh_every_ms(&state.store, p), now)
         })
         .map(|p| p.id.clone())
@@ -175,6 +184,9 @@ pub(crate) fn home_back(inner: &Inner) {
         return;
     }
     let unreached: Vec<String> = inner.plugins.failing.lock().iter().filter(|(_, f)| f.unreached).map(|(id, _)| id.clone()).collect();
+    if !unreached.is_empty() {
+        tracing::info!("plugins: the network is back, trying {}", unreached.join(", "));
+    }
     for id in unreached {
         inner.plugins.try_after_network_back(&id, false);
     }
