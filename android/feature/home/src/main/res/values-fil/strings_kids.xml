@@ -63,6 +63,7 @@
     <string name="kids_morning_about">Bumabalik ang mga app sa oras na ito</string>
     <string name="kids_limits_locked">Kapag ubos na ang oras, pananatilihin ding sarado ang mga pinayagang app, at isasara ang nakabukas, hanggang may oras ulit.</string>
     <string name="kids_limits_open">Kapag ubos na ang oras, ipapakita ng Lounge na oras na ng pahinga, pero tuloy pa rin ang app na bukas na.</string>
+    <string name="kids_warning_unseen">Hindi pa maipapakita sa ibabaw ng ibang app ang babala bago maubos ang oras. Pinapayagan ito ng OK.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minuto</item>

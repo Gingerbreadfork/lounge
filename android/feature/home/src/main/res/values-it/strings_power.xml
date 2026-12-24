@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Sospensione, TV inclusa</string>
     <string name="power_sleep_timer">Timer di spegnimento</string>
     <string name="power_sleep_timer_subtitle">Alla fine spegne tutto</string>
+    <string name="power_sleep_timer_warning_unseen">L\'avviso un minuto prima che la TV si spenga non può ancora comparire sopra un\'altra app. OK lo consente.</string>
     <string name="power_sleep_timer_failed">La TV è rimasta accesa quando il timer è finito l\'ultima volta. Controlla che il debug USB sia ancora attivo e che Configurazione avanzata sia connessa, poi impostalo di nuovo.</string>
     <string name="power_sleep_timer_ending">La TV si spegne tra un minuto</string>
     <string name="power_sleep_timer_more">Premi un tasto qualsiasi per altri 15 minuti</string>

@@ -78,6 +78,8 @@
     <!-- Under how locked Kids mode is, once a time each day or a bedtime is set. -->
     <string name="kids_limits_locked">When the time is up, the allowed apps are held closed as well, and one that is open is closed, until there is time again.</string>
     <string name="kids_limits_open">When the time is up, Lounge shows that it is time to rest, but an app that is already open keeps playing.</string>
+    <!-- Under Kids mode's time limits, on a row whose OK lets Lounge draw over other apps. The warning comes a few minutes before the time is up. -->
+    <string name="kids_warning_unseen">The warning before the time is up can\'t show over another app yet. OK allows it.</string>
     <!-- A length of time chosen for each day. -->
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minute</item>

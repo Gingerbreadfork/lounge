@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Uśpienie, telewizor też</string>
     <string name="power_sleep_timer">Wyłącznik czasowy</string>
     <string name="power_sleep_timer_subtitle">Po upływie czasu wyłącza wszystko</string>
+    <string name="power_sleep_timer_warning_unseen">Ostrzeżenie na minutę przed wyłączeniem telewizora nie może jeszcze pojawić się nad inną aplikacją. Przycisk OK na to pozwala.</string>
     <string name="power_sleep_timer_failed">Telewizor pozostał włączony, gdy wyłącznik czasowy ostatnio zakończył odliczanie. Sprawdź, czy debugowanie USB jest nadal włączone, a Konfiguracja zaawansowana połączona, i ustaw go ponownie.</string>
     <string name="power_sleep_timer_ending">Telewizor wyłączy się za minutę</string>
     <string name="power_sleep_timer_more">Naciśnij dowolny przycisk, aby dodać 15 minut</string>

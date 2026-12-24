@@ -64,6 +64,7 @@
     <string name="kids_morning_about">Aplicațiile revin la această oră</string>
     <string name="kids_limits_locked">Când timpul s-a terminat, și aplicațiile permise sunt ținute închise, iar cea deschisă se închide, până când e din nou timp.</string>
     <string name="kids_limits_open">Când timpul s-a terminat, Lounge arată că e timpul de odihnă, dar o aplicație deja deschisă continuă să ruleze.</string>
+    <string name="kids_warning_unseen">Avertismentul de dinainte să se termine timpul nu poate apărea încă peste altă aplicație. OK permite asta.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minut</item>
         <item quantity="few">%1$d minute</item>

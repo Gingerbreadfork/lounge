@@ -63,6 +63,7 @@
     <string name="kids_morning_about">Ekkor térnek vissza az alkalmazások</string>
     <string name="kids_limits_locked">Ha lejár az idő, az engedélyezett alkalmazások is zárva maradnak, a megnyitott pedig bezárul, amíg újra van idő.</string>
     <string name="kids_limits_open">Ha lejár az idő, a Lounge jelzi, hogy pihenőidő van, de egy már megnyitott alkalmazás tovább fut.</string>
+    <string name="kids_warning_unseen">Az idő lejárta előtti figyelmeztetés még nem jelenhet meg más alkalmazás felett. Az OK gombbal engedélyezheted.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d perc</item>
         <item quantity="other">%1$d perc</item>

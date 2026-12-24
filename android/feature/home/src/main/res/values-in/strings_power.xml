@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Tidur, TV ikut mati</string>
     <string name="power_sleep_timer">Timer tidur</string>
     <string name="power_sleep_timer_subtitle">Mematikan semua saat waktunya habis</string>
+    <string name="power_sleep_timer_warning_unseen">Peringatan satu menit sebelum TV mati belum bisa muncul di atas aplikasi lain. OK mengizinkannya.</string>
     <string name="power_sleep_timer_failed">TV tetap menyala saat timer terakhir kali habis. Periksa apakah Proses debug USB masih aktif dan Penyiapan lanjutan tersambung, lalu setel lagi.</string>
     <string name="power_sleep_timer_ending">TV mati dalam satu menit</string>
     <string name="power_sleep_timer_more">Tekan tombol apa saja untuk tambahan 15 menit</string>

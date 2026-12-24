@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Repaus, cu tot cu TV-ul</string>
     <string name="power_sleep_timer">Temporizator de oprire</string>
     <string name="power_sleep_timer_subtitle">Oprește tot când se termină</string>
+    <string name="power_sleep_timer_warning_unseen">Avertismentul cu un minut înainte de oprirea televizorului nu poate apărea încă peste altă aplicație. OK permite asta.</string>
     <string name="power_sleep_timer_failed">Televizorul a rămas pornit când s-a terminat ultima dată temporizatorul. Verificați dacă remedierea erorilor prin USB este încă activată și Configurarea avansată este conectată, apoi setați-l din nou.</string>
     <string name="power_sleep_timer_ending">Televizorul se oprește într-un minut</string>
     <string name="power_sleep_timer_more">Apăsați orice buton pentru încă 15 minute</string>

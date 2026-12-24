@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Matulog, susunod ang TV</string>
     <string name="power_sleep_timer">Sleep timer</string>
     <string name="power_sleep_timer_subtitle">Ino-off ang lahat kapag natapos ito</string>
+    <string name="power_sleep_timer_warning_unseen">Hindi pa maipapakita sa ibabaw ng ibang app ang babala isang minuto bago mag-off ang TV. Pinapayagan ito ng OK.</string>
     <string name="power_sleep_timer_failed">Nanatiling naka-on ang TV noong huling natapos ang timer. Tingnan kung naka-on pa ang Pag-debug ng USB at nakakonekta ang Advanced na setup, pagkatapos ay itakda itong muli.</string>
     <string name="power_sleep_timer_ending">Mag-o-off ang TV sa loob ng isang minuto</string>
     <string name="power_sleep_timer_more">Pindutin ang kahit anong button para sa 15 minuto pa</string>

@@ -62,6 +62,7 @@
     <string name="kids_morning_about">Aplikasi kembali pada jam ini</string>
     <string name="kids_limits_locked">Saat waktunya habis, aplikasi yang diizinkan juga ditahan, dan yang sedang terbuka ditutup, sampai ada waktu lagi.</string>
     <string name="kids_limits_open">Saat waktunya habis, Lounge menunjukkan bahwa ini waktu istirahat, tetapi aplikasi yang sudah terbuka tetap berjalan.</string>
+    <string name="kids_warning_unseen">Peringatan sebelum waktunya habis belum bisa muncul di atas aplikasi lain. OK mengizinkannya.</string>
     <plurals name="kids_minutes">
         <item quantity="other">%1$d menit</item>
     </plurals>

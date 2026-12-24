@@ -63,6 +63,7 @@
     <string name="kids_morning_about">Um diese Uhrzeit kommen die Apps zurück</string>
     <string name="kids_limits_locked">Ist die Zeit um, werden auch die erlaubten Apps geschlossen gehalten, und eine geöffnete wird geschlossen, bis wieder Zeit ist.</string>
     <string name="kids_limits_open">Ist die Zeit um, zeigt Lounge, dass Pause ist, aber eine schon geöffnete App läuft weiter.</string>
+    <string name="kids_warning_unseen">Der Hinweis kurz vor Ablauf der Zeit kann noch nicht über anderen Apps erscheinen. Mit OK erlaubst du es.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minuten</item>

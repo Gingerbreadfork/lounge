@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Suspende e desliga a TV</string>
     <string name="power_sleep_timer">Timer de desligamento</string>
     <string name="power_sleep_timer_subtitle">Desliga tudo quando termina</string>
+    <string name="power_sleep_timer_warning_unseen">O aviso um minuto antes de a TV desligar ainda não pode aparecer sobre outro app. OK permite isso.</string>
     <string name="power_sleep_timer_failed">A TV continuou ligada quando o timer terminou da última vez. Verifique se a Depuração USB ainda está ativada e se a Configuração avançada está conectada e defina-o de novo.</string>
     <string name="power_sleep_timer_ending">A TV desliga em um minuto</string>
     <string name="power_sleep_timer_more">Pressione qualquer botão para mais 15 minutos</string>

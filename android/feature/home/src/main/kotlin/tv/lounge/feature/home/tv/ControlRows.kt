@@ -30,6 +30,7 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.feature.home.R
+import tv.lounge.feature.home.notifications.OverAppsRow
 import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.sheets.WHOLE
 import tv.lounge.feature.home.title
@@ -180,6 +181,7 @@ internal fun SleepTimerRow(power: PowerSetup, ready: Boolean) {
         onClick = { press(forward = true) },
         onCycle = { by -> press(forward = by > 0) },
     )
+    if (endsAt != null) OverAppsRow(power, stringResource(R.string.power_sleep_timer_warning_unseen))
 }
 
 /** The label over a group of the TV controls' rows. */

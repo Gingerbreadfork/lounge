@@ -64,6 +64,7 @@
     <string name="kids_morning_about">Les applis reviennent à cette heure</string>
     <string name="kids_limits_locked">Quand le temps est écoulé, les applis autorisées restent fermées elles aussi, et celle qui est ouverte est fermée, jusqu’à ce qu’il y ait de nouveau du temps.</string>
     <string name="kids_limits_open">Quand le temps est écoulé, Lounge indique que c’est l’heure de la pause, mais une appli déjà ouverte continue de jouer.</string>
+    <string name="kids_warning_unseen">L’avertissement avant que le temps soit écoulé ne peut pas encore s’afficher par-dessus une autre appli. OK l’autorise.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="many">%1$d minutes</item>

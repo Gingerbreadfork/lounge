@@ -114,6 +114,7 @@ import tv.lounge.feature.home.inKidsMode
 import tv.lounge.feature.home.isDefaultHome
 import tv.lounge.feature.home.notifications.AlertPopups
 import tv.lounge.feature.home.notifications.AppIcon
+import tv.lounge.feature.home.notifications.OverAppsRow
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.screensaver.words
 import tv.lounge.feature.home.search.PanelCard
@@ -297,7 +298,7 @@ class KidsLock internal constructor(private val hands: KidsHands, private val ch
 
 /**
  * Tells the child a few minutes before Kids mode's time ends, in a pop-up over whatever is on the
- * screen. Over another app it shows only where the TV lets Lounge draw over other apps.
+ * screen. Over another app it shows only where a pop-up can.
  */
 suspend fun warnKids(context: Context, alerts: AlertPopups, snapshots: Flow<HomeSnapshot>) {
     snapshots
@@ -999,6 +1000,7 @@ internal fun KidsSheet(core: CoreClient, power: PowerSetup, held: Boolean?, home
         )
         if (s.dailyMinutes != null || s.bedtime != null) {
             Text(stringResource(limitStatement(locked)), style = LoungeTheme.typography.meta, color = colors.dust, modifier = Modifier.padding(horizontal = 20.dp))
+            OverAppsRow(power, stringResource(R.string.kids_warning_unseen))
         }
         if (offersPower) {
             SheetRow(

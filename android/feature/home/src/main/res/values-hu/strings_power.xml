@@ -66,6 +66,7 @@
     <string name="power_everything_off_value">Alvó mód, a tévé is</string>
     <string name="power_sleep_timer">Elalváskapcsoló</string>
     <string name="power_sleep_timer_subtitle">A lejártakor mindent kikapcsol</string>
+    <string name="power_sleep_timer_warning_unseen">A tévé kikapcsolása előtti egyperces figyelmeztetés még nem jelenhet meg más alkalmazás felett. Az OK gombbal engedélyezheted.</string>
     <string name="power_sleep_timer_failed">A tévé bekapcsolva maradt, amikor az elalváskapcsoló legutóbb lejárt. Nézd meg, hogy az USB-hibakeresés még be van-e kapcsolva, és a Haladó beállítás csatlakozik-e, majd állítsd be újra.</string>
     <string name="power_sleep_timer_ending">A tévé egy perc múlva kikapcsol</string>
     <string name="power_sleep_timer_more">Nyomj meg egy tetszőleges gombot, és kapsz még 15 percet</string>

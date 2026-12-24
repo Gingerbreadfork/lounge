@@ -63,6 +63,7 @@
     <string name="kids_morning_about">Uygulamalar bu saatte geri gelir</string>
     <string name="kids_limits_locked">Süre dolduğunda izin verilen uygulamalar da kapalı tutulur ve açık olan kapatılır; bu, yeniden süre olana kadar sürer.</string>
     <string name="kids_limits_open">Süre dolduğunda Lounge dinlenme zamanı olduğunu gösterir, ama zaten açık olan bir uygulama oynamaya devam eder.</string>
+    <string name="kids_warning_unseen">Süre dolmadan önceki uyarı henüz başka bir uygulamanın üzerinde gösterilemiyor. OK buna izin verir.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d dakika</item>
         <item quantity="other">%1$d dakika</item>

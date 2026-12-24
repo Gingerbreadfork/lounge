@@ -63,6 +63,7 @@
     <string name="kids_morning_about">Om deze tijd komen de apps terug</string>
     <string name="kids_limits_locked">Is de tijd om, dan blijven ook de toegestane apps dicht, en wordt een app die open is gesloten, tot er weer tijd is.</string>
     <string name="kids_limits_open">Is de tijd om, dan laat Lounge zien dat het rusttijd is, maar een app die al open is speelt door.</string>
+    <string name="kids_warning_unseen">De waarschuwing voordat de tijd om is kan nog niet boven een andere app worden getoond. Met OK sta je dat toe.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minuut</item>
         <item quantity="other">%1$d minuten</item>

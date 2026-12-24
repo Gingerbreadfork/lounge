@@ -64,6 +64,7 @@
     <string name="kids_morning_about">Le app tornano a quest\'ora</string>
     <string name="kids_limits_locked">Quando il tempo è scaduto, anche le app consentite restano chiuse, e quella aperta viene chiusa, finché non c\'è di nuovo tempo.</string>
     <string name="kids_limits_open">Quando il tempo è scaduto, Lounge mostra che è ora di riposare, ma un\'app già aperta continua la riproduzione.</string>
+    <string name="kids_warning_unseen">L\'avviso prima che il tempo scada non può ancora comparire sopra un\'altra app. OK lo consente.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="many">%1$d minuti</item>

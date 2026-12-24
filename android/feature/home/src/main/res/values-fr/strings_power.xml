@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Veille, la TV suit</string>
     <string name="power_sleep_timer">Minuterie de veille</string>
     <string name="power_sleep_timer_subtitle">Éteint tout à la fin</string>
+    <string name="power_sleep_timer_warning_unseen">L’avertissement une minute avant l’extinction de la TV ne peut pas encore s’afficher par-dessus une autre appli. OK l’autorise.</string>
     <string name="power_sleep_timer_failed">La TV est restée allumée la dernière fois que la minuterie s’est terminée. Vérifiez que le débogage USB est toujours activé et que la Configuration avancée est connectée, puis réglez-la de nouveau.</string>
     <string name="power_sleep_timer_ending">La TV s’éteint dans une minute</string>
     <string name="power_sleep_timer_more">Appuyez sur n’importe quelle touche pour 15 minutes de plus</string>

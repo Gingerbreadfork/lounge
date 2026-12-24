@@ -59,6 +59,7 @@
     <string name="power_everything_off_value">Suspensão, a TV acompanha</string>
     <string name="power_sleep_timer">Temporizador de suspensão</string>
     <string name="power_sleep_timer_subtitle">Desliga tudo quando termina</string>
+    <string name="power_sleep_timer_warning_unseen">O aviso um minuto antes de a TV se desligar ainda não pode aparecer sobre outra app. OK permite isto.</string>
     <string name="power_sleep_timer_failed">A TV ficou ligada quando o temporizador terminou da última vez. Verifique se a depuração USB ainda está ativada e se a Configuração avançada está ligada e defina-o de novo.</string>
     <string name="power_sleep_timer_ending">A TV desliga-se dentro de um minuto</string>
     <string name="power_sleep_timer_more">Prima qualquer botão para mais 15 minutos</string>

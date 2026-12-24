@@ -65,6 +65,7 @@
     <string name="kids_morning_about">V tuto dobu se aplikace vrátí</string>
     <string name="kids_limits_locked">Když čas vyprší, zůstanou zavřené i povolené aplikace a ta, která je otevřená, se zavře, dokud zase nebude čas.</string>
     <string name="kids_limits_open">Když čas vyprší, Lounge ukáže, že je čas odpočívat, ale aplikace, která už je otevřená, hraje dál.</string>
+    <string name="kids_warning_unseen">Upozornění před vypršením času se zatím nemůže zobrazit přes jinou aplikaci. Tlačítkem OK to povolíte.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minuta</item>
         <item quantity="few">%1$d minuty</item>

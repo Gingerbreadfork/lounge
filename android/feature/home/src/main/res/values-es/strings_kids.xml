@@ -64,6 +64,7 @@
     <string name="kids_morning_about">Las apps vuelven a esta hora</string>
     <string name="kids_limits_locked">Cuando se acaba el tiempo, las apps permitidas también quedan retenidas, y la que esté abierta se cierra, hasta que vuelva a haber tiempo.</string>
     <string name="kids_limits_open">Cuando se acaba el tiempo, Lounge muestra que toca descansar, pero una app que ya esté abierta sigue reproduciéndose.</string>
+    <string name="kids_warning_unseen">El aviso antes de que se acabe el tiempo aún no puede verse sobre otra app. OK lo permite.</string>
     <plurals name="kids_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="many">%1$d minutos</item>
