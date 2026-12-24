@@ -311,9 +311,9 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
 
 ### 6.4 Focus behaviour
 
-- Each row remembers the tile it was left on; coming back to the row, from the row above or below or from the Stage or the top bar, lands on that tile wherever it is in the row now, or on the one in its place once it has gone. A row left on its first tile is entered at whatever is first by then. After more than 10 minutes since Home was last pressed, Home starts every row over at its first tile; with the Stage off, Home and Back always start the first row over.
+- Each row remembers the tile it was left on; coming back to the row, from the row above or below or from the Stage or the top bar, lands on that tile wherever it is in the row now, or on the one in its place once it has gone. A row left on its first tile is entered at whatever is first by then. After more than 10 minutes since a key was last pressed in Lounge, Home starts every row over at its first tile; with the Stage off, Home and Back always start the first row over.
 - Holding Up runs up the rows and stops at the strip, or at the first row with the Stage off: the way on to the playbill and the top bar takes a press of its own.
-- Home from anywhere: Stage expanded, focus on the strip's first tile, or on the last Stage tile if Home was pressed within the last 10 minutes.
+- Home from anywhere: Stage expanded, focus on the strip's first tile, or on the last Stage tile if a key was pressed in Lounge within the last 10 minutes.
 - Back from a row returns focus to the strip, not to the top bar. Back from the strip does nothing (we are home). Back from an overlay closes it and restores focus to the element that opened it, wherever that has moved to since.
 - Long-press OK opens the tile menu, and on a tile with no menu it is a press; long-press Back is a no-op; long-press Home is reserved for the system unless the accessibility module owns it.
 - When a focused tile leaves, focus goes to its neighbour in the row, or to the row now in its place; never to the top bar.

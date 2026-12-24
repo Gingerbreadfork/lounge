@@ -139,8 +139,6 @@ private const val IDLE_AFTER_MS = 20_000L
 
 /** How long after a control is pressed in search its plugin is asked again, once the press has had time to show. */
 private const val SEARCH_AGAIN_AFTER_MS = 900L
-/** Home within this long of the last Home press keeps the strip's selection; later it starts over. */
-private const val HOME_KEEPS_PLACE_MS = 10 * 60_000L
 
 /** Set once per process: the lamp warms up on a cold start only, not on every return home. */
 private var lampLit = false
@@ -604,14 +602,12 @@ fun HomeScreen(
                 // a while away the Stage opens on its first tile again (DESIGN.md 6.4).
                 UiCommand.GoHome -> {
                     state.touched()
-                    val now = System.currentTimeMillis()
-                    if (now - state.lastHomeAt > HOME_KEEPS_PLACE_MS) {
+                    if (!state.homeKeepsPlace()) {
                         state.stageTileId = null
                         state.stageIndex = 0
                         state.stageChosen = false
                         state.startRowsOver()
                     }
-                    state.lastHomeAt = now
                     if (!state.inSetup || onboardingDone.value) {
                         clearOverlays()
                         goToStage(snap = true)
@@ -814,6 +810,7 @@ fun HomeScreen(
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) {
                     state.touched()
+                    state.lastKeyAt = System.currentTimeMillis()
                     uiSounds?.repeating = e.nativeKeyEvent.repeatCount > 0
                 } else if (e.type == KeyEventType.KeyUp) {
                     uiSounds?.repeating = false

@@ -17,6 +17,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +70,18 @@ class StageRowsTest {
     private fun rowsAt(): Float {
         rule.waitForIdle()
         return rule.onNodeWithTag("rows").fetchSemanticsNode().positionInRoot.y / rule.density.density
+    }
+
+    @Test
+    fun homeKeepsThePlaceOfSomeoneWhoWasHereLately() {
+        val left = 1_000_000L
+        state.lastKeyAt = left
+        // A wrong app opened after a long while of browsing, and Home pressed at once.
+        assertTrue(state.homeKeepsPlace(left + 20_000))
+        // A second Home soon after the first counts from the first.
+        assertTrue(state.homeKeepsPlace(left + 20_000 + HOME_KEEPS_PLACE_MS))
+        // Home after a film starts over.
+        assertFalse(state.homeKeepsPlace(left + 3 * HOME_KEEPS_PLACE_MS))
     }
 
     @Test

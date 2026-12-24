@@ -173,6 +173,9 @@ class TopBarFocus(val covered: () -> Boolean = { false }) {
     val nudge = Animatable(0f)
 }
 
+/** Home within this long of the last key pressed in Lounge keeps the place; later it starts over. */
+internal const val HOME_KEEPS_PLACE_MS = 10 * 60_000L
+
 /**
  * What the home is doing: where focus is, what is open over it, and the places of its rows. Each
  * row keeps a couple of tiles composed past each edge, so Left and Right never compose in the frame.
@@ -293,8 +296,11 @@ class HomeState(tierA: Boolean = true) : RowPlaces({ LazyListState(LazyLayoutCac
     }
     var idle by mutableStateOf(false)
     var lastInputAt by mutableStateOf(System.currentTimeMillis())
-    /** When Home was last pressed with Lounge in front; not read by composition. */
-    var lastHomeAt: Long = System.currentTimeMillis()
+    /** When a key was last pressed in Lounge, Home among them; not read by composition. */
+    var lastKeyAt: Long = System.currentTimeMillis()
+
+    /** Notes a Home press, and says whether Lounge was in use lately enough for its place to be kept. */
+    fun homeKeepsPlace(now: Long = System.currentTimeMillis()): Boolean = (now - lastKeyAt <= HOME_KEEPS_PLACE_MS).also { lastKeyAt = now }
 
     val playbillFocus = FocusRequester()
     val topBar = TopBarFocus { covered }
