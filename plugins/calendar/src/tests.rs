@@ -537,8 +537,8 @@ fn calendars_past_what_one_refresh_reads_are_said_to_be_left_out() {
     let padded = |title: &str| format!("BEGIN:VCALENDAR\r\nX-PAD:{}\r\n{}END:VCALENDAR\r\n", "a".repeat(11 << 20), event(&format!("UID:{title}\nSUMMARY:{title}\nDTSTART:20261218T223000Z")));
     let versioned = |title: &str| sdk::HttpResponse { status: 200, body: padded(title), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
     let unchanged = || sdk::HttpResponse { status: 304, ..Default::default() };
-    tv.answer_with("GET", &links[0], versioned("One")).answer_with("GET", &links[0], unchanged()).answer_with("GET", &links[0], versioned("One"));
-    tv.answer_with("GET", &links[1], versioned("Two")).answer_with("GET", &links[1], unchanged()).answer_with("GET", &links[1], versioned("Two"));
+    tv.answer_with("GET", &links[0], versioned("One")).answer_with("GET", &links[0], unchanged()).answer_with("GET", &links[0], versioned("One again"));
+    tv.answer_with("GET", &links[1], versioned("Two")).answer_with("GET", &links[1], unchanged()).answer_with("GET", &links[1], versioned("Two again"));
     tv.answer(&links[2], &padded("Three"));
     let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
     assert_eq!(lines(&refresh(&tv).unwrap()), [("One", "Saturday, 09:30"), ("Two", "Saturday, 09:30")]);
@@ -622,4 +622,28 @@ fn each_language_names_the_days_and_fits_the_tile() {
             fits(nothing.title);
         }
     }
+}
+
+#[test]
+fn a_file_that_says_what_the_last_one_did_is_not_worked_out_again() {
+    let tv = tv();
+    // As Google sends it: no version named, and every event stamped with the time of the fetch.
+    let file = |stamp: &str, extra: &str| calendar(&[event(&format!("UID:pills@x\nDTSTAMP:{stamp}\nSUMMARY:Tablets\nDTSTART;TZID=Australia/Sydney:20261218T080000\nRRULE:FREQ=HOURLY;INTERVAL=8")), extra.to_string()]);
+    tv.answer(HOME, &file("20261217T030000Z", "")).answer(HOME, &file("20261217T031500Z", "")).answer(HOME, &file("20261217T033000Z", &event("UID:new@x\nDTSTAMP:20261217T033000Z\nSUMMARY:New\nDTSTART:20261218T223000Z")));
+    // The log has a line for each time the file's repeat rules were worked out.
+    let worked_out = || tv.logs().iter().filter(|line| line.contains("does not work out")).count();
+    let first = refresh(&tv).unwrap();
+    tv.at(that_afternoon() + 15 * 60_000);
+    assert_eq!((refresh(&tv).unwrap(), worked_out(), tv.requests().len()), (first, 1, 2));
+    // A file that says something new is.
+    tv.at(that_afternoon() + 30 * 60_000);
+    assert_eq!((lines(&refresh(&tv).unwrap()), worked_out()), (vec![("Tablets", "Tomorrow, 08:00"), ("New", "Saturday, 09:30")], 2));
+    // A server that gives the same words a new name is asked by that name from then on.
+    let named = |etag: &str| sdk::HttpResponse { status: 200, body: file("20261217T040000Z", ""), headers: [("etag".to_string(), etag.to_string())].into(), ..Default::default() };
+    tv.set("calendars", WORK).answer_with("GET", WORK, named("\"v1\"")).answer_with("GET", WORK, named("\"v2\"")).answer_with("GET", WORK, sdk::HttpResponse { status: 304, ..Default::default() });
+    (0..3).for_each(|_| drop(refresh(&tv).unwrap()));
+    assert_eq!((tv.requests().last().unwrap().headers["If-None-Match"].as_str(), worked_out()), ("\"v2\"", 3));
+    assert_ne!(sum_of(b"SUMMARY:One\r\nDTSTAMP:1\r\n"), sum_of(b"SUMMARY:Two\r\nDTSTAMP:1\r\n"));
+    assert_eq!(sum_of(b"SUMMARY:One\r\nDTSTAMP:1\r\nEND:VEVENT"), sum_of(b"SUMMARY:One\r\nDTSTAMP:20261217T033000Z\r\nEND:VEVENT"));
+    assert_ne!(sum_of(b"A:1\nB:2\n"), sum_of(b"A:1\nB:\n2"));
 }

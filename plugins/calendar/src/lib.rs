@@ -19,8 +19,8 @@ const ROW: &str = "coming";
 /// The most calendars read, and the most tiles shown.
 const MOST_CALENDARS: usize = 8;
 const MOST_TILES: usize = 24;
-/// Once this much has been read in one refresh, the calendars still to come show as they were
-/// read before, or are left out.
+/// Once this much has been worked out in one refresh, the calendars still to come show as they
+/// were read before, or are left out.
 const MOST_BYTES: usize = 20 << 20;
 /// How many days ahead a calendar is worked out for when it is read, which is more than is
 /// shown, so that what was worked out still serves on later days when the file has not changed.
@@ -239,6 +239,9 @@ struct Kept {
     /// The TV's clock as it was then, which the times were worked out on.
     tv: TvClock,
     coming: Vec<Happening>,
+    /// The [sum_of] the file, to tell whether one fetched again says anything new.
+    #[serde(default)]
+    sum: Option<u64>,
 }
 
 /// Why a calendar's file did not come: its server could not be reached, or it would not give it.
@@ -255,13 +258,18 @@ enum Fetched {
 }
 
 /// What one calendar holds for the days ahead. The file is fetched unless its server says the
-/// one worked out before still stands, and that one also serves for a day after the server
-/// last answered when it cannot be reached.
+/// one worked out before still stands, and worked out unless it says what that one said. What
+/// was worked out before also serves for a day after the server last answered when it cannot be
+/// reached. `bytes` counts the files worked out.
 fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usize) -> Result<Vec<Happening>, String> {
     let (key, seen_key) = (format!("kept:{:016x}", hash(link)), format!("seen:{:016x}", hash(link)));
     let today = tv.wall(now_ms).day;
     let kept = kept_for(link, tv, now_ms);
     let seen = |now_ms: i64| host::kv_set(&seen_key, now_ms.to_string().as_bytes());
+    let keep = |kept: &Kept| match serde_json::to_vec(kept) {
+        Ok(json) if kept.coming.len() <= MOST_KEPT && json.len() <= MOST_KEPT_BYTES => host::kv_set(&key, &json),
+        _ => host::kv_delete(&key),
+    };
     let asked = kept.as_ref().filter(|kept| kept.etag.is_some() || kept.modified.is_some());
     match (file_at(link, host, asked), kept) {
         (Ok(Fetched::Unchanged), Some(kept)) => {
@@ -270,24 +278,24 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         }
         (Ok(Fetched::Unchanged), None) => Err(sdk::online_error(host, 304)),
         (Ok(Fetched::File { bytes: file, etag, modified }), kept) => {
+            let sum = Some(sum_of(&file));
+            // Many servers name no version, so the same file comes at every refresh.
+            if let Some(mut kept) = kept.filter(|kept| kept.sum == sum) {
+                seen(now_ms);
+                // A new name for the same file is the one to ask by from here on.
+                if kept.etag != etag || kept.modified != modified {
+                    (kept.etag, kept.modified) = (etag, modified);
+                    keep(&kept);
+                }
+                return Ok(kept.coming);
+            }
             *bytes += file.len();
             let calendar = ics::parse(&file).ok_or_else(|| t!("{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics.", host = host))?;
             let coming = upcoming(&calendar, tv, now_ms, WORKED_OUT_DAYS);
             seen(now_ms);
-            // A file that says what the last one did, as far as that one looked, is not written again.
-            let same = kept.as_ref().is_some_and(|kept| {
-                let ahead = kept.until_day - today;
-                kept.etag == etag && kept.modified == modified && kept.coming.iter().filter(|h| h.within(tv, now_ms, ahead)).eq(coming.iter().filter(|h| h.within(tv, now_ms, ahead)))
-            });
-            if !same {
-                let fresh = Kept { etag, modified, at_ms: now_ms, reading: READING, until_day: today + WORKED_OUT_DAYS, tv: *tv, coming };
-                match serde_json::to_vec(&fresh) {
-                    Ok(json) if fresh.coming.len() <= MOST_KEPT && json.len() <= MOST_KEPT_BYTES => host::kv_set(&key, &json),
-                    _ => host::kv_delete(&key),
-                }
-                return Ok(fresh.coming);
-            }
-            Ok(coming)
+            let fresh = Kept { etag, modified, at_ms: now_ms, reading: READING, until_day: today + WORKED_OUT_DAYS, tv: *tv, coming, sum };
+            keep(&fresh);
+            Ok(fresh.coming)
         }
         (Err(Trouble::Unreachable(why)), Some(kept)) => {
             let last_seen = host::kv_get_string(&seen_key).and_then(|at| at.parse::<i64>().ok()).unwrap_or(kept.at_ms).max(kept.at_ms);
@@ -308,6 +316,27 @@ fn kept_for(link: &str, tv: &TvClock, now_ms: i64) -> Option<Kept> {
     let kept = host::kv_get(&format!("kept:{:016x}", hash(link))).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok());
     let today = tv.wall(now_ms).day;
     kept.filter(|kept| kept.reading == READING && kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms)
+}
+
+/// A number for a calendar's file that stays the same while the file says the same. A line that
+/// only says when the file was made is passed over, since Google writes it anew at every fetch.
+fn sum_of(file: &[u8]) -> u64 {
+    let mix = |sum: u64, word: u64| (sum ^ word).wrapping_mul(0x9e37_79b9_7f4a_7c15).rotate_left(29);
+    let (mut sum, mut rest) = (0xcbf2_9ce4_8422_2325u64, file);
+    while !rest.is_empty() {
+        let end = sdk::find_first_of(rest, b"\n").map_or(rest.len(), |at| at + 1);
+        let (line, after) = rest.split_at(end);
+        rest = after;
+        if line.starts_with(b"DTSTAMP") {
+            continue;
+        }
+        let (words, tail) = line.as_chunks::<8>();
+        sum = words.iter().fold(sum, |sum, word| mix(sum, u64::from_le_bytes(*word)));
+        let mut last = [0u8; 8];
+        last[..tail.len()].copy_from_slice(tail);
+        sum = mix(sum, u64::from_le_bytes(last) ^ ((line.len() as u64) << 56));
+    }
+    sum
 }
 
 /// Drops what is kept of calendars whose links are no longer in the setting.
