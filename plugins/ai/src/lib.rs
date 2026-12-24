@@ -94,10 +94,9 @@ impl sdk::Plugin for Ai {
             None => choose_model(&base)?,
         };
         let response = post(&base, &model, request, ANSWER_MS)?;
-        // A model picked from the list may since have left the server. Another is then settled
-        // on and asked, where the settings name none.
-        if response.status == 404 && named_model().is_none() {
-            host::kv_delete(PICKED_KEY);
+        // A model may since have left the server. Where its list says so and the settings name
+        // none, another is settled on and asked. One that only lacks tools is still there.
+        if response.status == 404 && named_model().is_none() && !lacks_tools(response.status, &response.body) {
             let other = choose_model(&base)?;
             if other != model {
                 sdk::warn!("the server no longer has {model}; asking {other}");
@@ -595,6 +594,30 @@ mod tests {
         // One the person picks is theirs to pick.
         <Ai as sdk::Plugin>::resolve("pick:text-embedding-3-small").unwrap();
         assert_eq!(refresh().as_deref(), Ok("text-embedding-3-small"));
+    }
+
+    #[test]
+    fn a_picked_model_is_swapped_only_once_the_server_no_longer_lists_it() {
+        let tv = sdk::testing::Host::of::<Ai>();
+        let chat = "http://nas:11434/v1/chat/completions";
+        let not_found = |body: &str| sdk::HttpResponse { status: 404, body: body.into(), ..Default::default() };
+        let said = |model: &str| sdk::HttpResponse { status: 200, body: json!({ "model": model, "choices": [{ "message": { "content": "Hello." } }] }).to_string(), ..Default::default() };
+        let ask = || <Ai as sdk::Plugin>::chat(&ChatRequest { messages: vec![ChatMessage { text: "Hi".into(), ..Default::default() }], ..Default::default() });
+        tv.set("address", "http://nas:11434").answer(MODELS, &listing(&["dear/model", "free/model"])).answer(MODELS, &listing(&["dear/model"]));
+        <Ai as sdk::Plugin>::resolve("pick:free/model").unwrap();
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"No endpoints found that support tool use.","code":404}}"#));
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"No endpoints found for free/model.","code":404}}"#));
+        tv.answer_with("POST", chat, not_found(r#"{"error":{"message":"No endpoints found for free/model.","code":404}}"#));
+        tv.answer_with("POST", chat, said("dear/model"));
+        // One that cannot use tools is said to be so, and stays the pick with no other asked.
+        assert_eq!(ask().unwrap_err(), "The model free/model can't use the tools Ask AI needs. Choose another model in the plugin's settings.");
+        assert_eq!((tv.kept(PICKED_KEY).as_deref(), tv.requests().len()), (Some(b"free/model".as_slice()), 1));
+        // One the server still lists is not swapped for another either.
+        assert_eq!(ask().unwrap_err(), "The server at nas:11434/v1 has no model called free/model. Check the model's name in the plugin's settings.");
+        assert_eq!(current_model().as_deref(), Some("free/model"));
+        // Gone from the list, it gives way, and the plugin's page says which model answers.
+        assert_eq!(ask().unwrap().model.as_deref(), Some("dear/model"));
+        assert_eq!(tv.kept(sdk::NOTE_KEY).as_deref(), Some(b"Answers now come from dear/model instead of free/model. To use another model, choose it in the plugin's settings.".as_slice()));
     }
 
     #[test]
