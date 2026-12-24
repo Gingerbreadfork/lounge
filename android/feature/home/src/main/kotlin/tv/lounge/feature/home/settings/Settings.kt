@@ -790,7 +790,7 @@ private fun ThisTvPage(focusFor: (Overlay?) -> FocusRequester?, language: String
             onClick = { runCatching { context.startActivity(screen) } },
         )
     }
-    RestartTvRow()
+    RestartTvRow(focusFor(Overlay.PowerSetup))
 }
 
 /** The rows of the About and updates page. */

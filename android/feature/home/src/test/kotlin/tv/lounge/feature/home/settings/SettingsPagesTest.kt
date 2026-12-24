@@ -1,6 +1,7 @@
 package tv.lounge.feature.home.settings
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
@@ -24,8 +25,6 @@ import tv.lounge.core.RowSize
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.LoungeVisuals
 import tv.lounge.design.UiSound
-import tv.lounge.platform.Prefs
-import tv.lounge.power.PowerStatus
 import tv.lounge.feature.home.Overlay
 import tv.lounge.feature.home.R
 import tv.lounge.feature.home.about.UpdateWord
@@ -39,6 +38,9 @@ import tv.lounge.feature.home.testTile
 import tv.lounge.feature.home.title
 import tv.lounge.feature.home.tv.canStartWith
 import tv.lounge.feature.home.tv.inputsOf
+import tv.lounge.platform.Prefs
+import tv.lounge.power.PowerSetup
+import tv.lounge.power.PowerStatus
 
 /** Settings as a list of pages: what each holds, where focus lands on the way back, and what the newer switches do. */
 @RunWith(RobolectricTestRunner::class)
@@ -53,58 +55,60 @@ class SettingsPagesTest {
     private val recentSet = mutableListOf<Int>()
     private val backdropSet = mutableListOf<String>()
 
-    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs(), known: Boolean = true) {
+    private fun show(section: SettingsSection?, cameFrom: Overlay? = null, ui: Prefs.UiPrefs = Prefs.UiPrefs(), known: Boolean = true, power: PowerSetup? = null) {
         val first = FocusRequester()
         rule.setContent {
             LoungeTheme {
-                Column {
-                    QuickSettingsSheet(
-                        prefs = prefs,
-                        section = section,
-                        onSection = { opened += it },
-                        ui = ui,
-                        theme = Prefs.Theme.Dusk,
-                        sounds = true,
-                        lite = null,
-                        reducedMotion = null,
-                        showMobileApps = false,
-                        isDefaultHome = true,
-                        enabledChannels = 0.takeIf { known },
-                        enabledPlugins = 2.takeIf { known },
-                        diagnostics = { error("not asked for") },
-                        onSetTheme = {},
-                        onSounds = { soundsOpened++ },
-                        onLite = { liteOpened++ },
-                        onSetReducedMotion = {},
-                        onSetShowMobileApps = {},
-                        onRequestPermission = {},
-                        say = {},
-                        onChannels = {},
-                        onRows = {},
-                        rowsSummary = "All shown",
-                        onGroups = {},
-                        groupsSummary = "None",
-                        recentApps = 5.takeIf { known },
-                        onSetRecentApps = { recentSet += it },
-                        backdrop = "lounge:ink",
-                        backdrops = emptyList<ShaderStyle>().takeIf { known },
-                        onSetBackdrop = { backdropSet += it },
-                        onPlugins = {},
-                        onCompanion = {},
-                        companionOn = false,
-                        onRecheckHome = {},
-                        onPowerSetup = {},
-                        powerStatus = PowerStatus.NotPaired,
-                        onAmbient = {},
-                        screensaver = { TvScreensaver.Lounge },
-                        onSetupAgain = {},
-                        onAbout = {},
-                        onDonate = {},
-                        onUpdates = {},
-                        updateStatus = UpdateWord(R.string.updates_word_up_to_date),
-                        firstFocus = first,
-                        cameFrom = cameFrom,
-                    )
+                CompositionLocalProvider(LocalRestarts provides Restarts(power) {}) {
+                    Column {
+                        QuickSettingsSheet(
+                            prefs = prefs,
+                            section = section,
+                            onSection = { opened += it },
+                            ui = ui,
+                            theme = Prefs.Theme.Dusk,
+                            sounds = true,
+                            lite = null,
+                            reducedMotion = null,
+                            showMobileApps = false,
+                            isDefaultHome = true,
+                            enabledChannels = 0.takeIf { known },
+                            enabledPlugins = 2.takeIf { known },
+                            diagnostics = { error("not asked for") },
+                            onSetTheme = {},
+                            onSounds = { soundsOpened++ },
+                            onLite = { liteOpened++ },
+                            onSetReducedMotion = {},
+                            onSetShowMobileApps = {},
+                            onRequestPermission = {},
+                            say = {},
+                            onChannels = {},
+                            onRows = {},
+                            rowsSummary = "All shown",
+                            onGroups = {},
+                            groupsSummary = "None",
+                            recentApps = 5.takeIf { known },
+                            onSetRecentApps = { recentSet += it },
+                            backdrop = "lounge:ink",
+                            backdrops = emptyList<ShaderStyle>().takeIf { known },
+                            onSetBackdrop = { backdropSet += it },
+                            onPlugins = {},
+                            onCompanion = {},
+                            companionOn = false,
+                            onRecheckHome = {},
+                            onPowerSetup = {},
+                            powerStatus = PowerStatus.NotPaired,
+                            onAmbient = {},
+                            screensaver = { TvScreensaver.Lounge },
+                            onSetupAgain = {},
+                            onAbout = {},
+                            onDonate = {},
+                            onUpdates = {},
+                            updateStatus = UpdateWord(R.string.updates_word_up_to_date),
+                            firstFocus = first,
+                            cameFrom = cameFrom,
+                        )
+                    }
                 }
             }
         }
@@ -215,6 +219,12 @@ class SettingsPagesTest {
     fun backFromASheetLandsOnTheRowThatOpenedIt() {
         show(SettingsSection.Look, cameFrom = Overlay.Ambient)
         rule.onNode(isFocused()).assert(hasText("Screensaver"))
+    }
+
+    @Test
+    fun backFromPowerSetupOnThisTvLandsOnTheRowThatOpenedIt() {
+        show(SettingsSection.ThisTv, cameFrom = Overlay.PowerSetup, power = PowerSetup(context))
+        rule.onNode(isFocused()).assert(hasText("Restart this TV"))
     }
 
     @Test

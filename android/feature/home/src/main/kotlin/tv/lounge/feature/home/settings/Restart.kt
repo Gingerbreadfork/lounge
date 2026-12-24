@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -35,9 +36,9 @@ internal val LocalRestarts = compositionLocalOf { Restarts(null) {} }
 /** How long the TV has to go down. Lounge goes with it, so being here after this means it did not restart. */
 private const val RESTART_WAIT_MS = 30_000L
 
-/** The row in Settings, This TV that restarts the TV, which only Power Setup can do. */
+/** The row in Settings, This TV that restarts the TV, which only Power Setup can do. [focusRequester] is for the way back from Power Setup. */
 @Composable
-internal fun RestartTvRow() {
+internal fun RestartTvRow(focusRequester: FocusRequester? = null) {
     val restarts = LocalRestarts.current
     val power = restarts.power ?: return
     val resources = LocalResources.current
@@ -46,7 +47,7 @@ internal fun RestartTvRow() {
     var sending by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
     val connected = status is PowerStatus.Ready
-    RestartTvRow(connected, sending, failure) {
+    RestartTvRow(connected, sending, failure, focusRequester) {
         if (!connected) return@RestartTvRow restarts.onPowerSetup()
         sending = true
         failure = null
@@ -72,7 +73,7 @@ internal fun RestartTvRow() {
  * without Power Setup, OK calls it at once to open that. A [failure] stays under the title.
  */
 @Composable
-internal fun RestartTvRow(connected: Boolean, sending: Boolean, failure: String?, onGo: () -> Unit) {
+internal fun RestartTvRow(connected: Boolean, sending: Boolean, failure: String?, focusRequester: FocusRequester? = null, onGo: () -> Unit) {
     val colors = LoungeTheme.colors
     var asking by remember { mutableStateOf(false) }
     SheetRow(
@@ -92,6 +93,7 @@ internal fun RestartTvRow(connected: Boolean, sending: Boolean, failure: String?
             else -> colors.dust
         },
         modifier = Modifier.onFocusChanged { if (!it.isFocused) asking = false },
+        focusRequester = focusRequester,
         onClick = {
             when {
                 sending -> Unit
