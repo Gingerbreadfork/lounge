@@ -418,7 +418,7 @@ pub fn stream_items(s: &Stream, avatar: Option<&str>, app: &str, now_ms: i64) ->
     }
     let name = if s.user_name.trim().is_empty() { s.user_login.clone() } else { s.user_name.clone() };
     let preview = (!s.thumbnail_url.is_empty()).then(|| format!("{}?r={}", s.thumbnail_url.replace("{width}", "1280").replace("{height}", "720"), now_ms / PREVIEW_MS));
-    let action = Action { view: Some(format!("twitch://stream/{}", s.user_login)), fallback_launch: Some(app.to_string()), title: Some(name.clone()), ..Default::default() };
+    let action = Action { view: Some(stream_link(&s.user_login, app)), fallback_launch: Some(app.to_string()), title: Some(name.clone()), ..Default::default() };
     let channel = Item {
         id: format!("ch:{}", s.user_login),
         kind: ItemKind::Channel,
@@ -447,6 +447,20 @@ pub fn stream_items(s: &Stream, avatar: Option<&str>, app: &str, now_ms: i64) ->
         ..Default::default()
     };
     vec![channel, live]
+}
+
+/// The link that opens a channel's stream. With the setting as it comes, Twitch's own link goes
+/// to whichever app takes it. Another app named there is the one asked: one of Twitch's own with
+/// that link, and any other with the channel's web address, which is what such apps open.
+fn stream_link(login: &str, app: &str) -> String {
+    let package = app.contains('.') && app.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_'));
+    if app == DEFAULT_APP || !package {
+        format!("twitch://stream/{login}")
+    } else if app.starts_with("tv.twitch.") {
+        format!("intent://stream/{login}#Intent;scheme=twitch;package={app};end")
+    } else {
+        format!("intent://www.twitch.tv/{login}#Intent;scheme=https;package={app};end")
+    }
 }
 
 /// How many are watching a stream that names no game.
@@ -508,6 +522,23 @@ mod tests {
         let preview = live.thumbnail.as_deref().unwrap();
         assert!(preview.starts_with("https://static-cdn.jtvnw.net/previews-ttv/live_user_summoningsalt-1280x720.jpg?r="));
         assert_eq!(ch.thumbnail, live.thumbnail);
+    }
+
+    #[test]
+    fn the_app_named_in_the_settings_is_the_one_asked_to_open_a_stream() {
+        let live = Stream { user_login: "summoningsalt".into(), ..Default::default() };
+        let opens = |app: &str| stream_items(&live, None, app, 0)[0].action.clone();
+        // Left as it comes, Twitch's own link goes to whichever app takes it.
+        assert_eq!((opens(DEFAULT_APP).view.as_deref(), opens(DEFAULT_APP).fallback_launch.as_deref()), (Some("twitch://stream/summoningsalt"), Some(DEFAULT_APP)));
+        // Another app is asked by name, with the kind of link it opens.
+        let other = opens("com.github.andreyasadchy.xtra");
+        assert_eq!((other.view.as_deref(), other.fallback_launch.as_deref()), (Some("intent://www.twitch.tv/summoningsalt#Intent;scheme=https;package=com.github.andreyasadchy.xtra;end"), Some("com.github.andreyasadchy.xtra")));
+        assert_eq!(opens("tv.twitch.android.viewer").view.as_deref(), Some("intent://stream/summoningsalt#Intent;scheme=twitch;package=tv.twitch.android.viewer;end"));
+        // What is no package name cannot be asked for by name.
+        assert_eq!(opens("Twitch;S.x=1").view.as_deref(), Some("twitch://stream/summoningsalt"));
+        // Both tiles of a stream open the same way.
+        let items = stream_items(&live, None, "com.github.andreyasadchy.xtra", 0);
+        assert_eq!(items[0].action, items[1].action);
     }
 
     #[test]
