@@ -93,6 +93,10 @@ msgid "The address {address} is this TV's own, which a plugin may not use. For K
 msgstr "O endereço {address} é o desta própria TV, que um plugin não pode usar. Para o Kodi nesta TV, mude o endereço para {local}."
 
 #: src/lib.rs
+msgid "Kodi on this TV answers only while it is open, so its tiles are from the last time it was."
+msgstr "O Kodi nesta TV só responde enquanto está aberto, então os cartões dele são da última vez em que esteve."
+
+#: src/lib.rs
 msgid "Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again."
 msgstr "O Kodi não respondeu em {address}. Verifique se ele está aberto e se permite o controle remoto via HTTP e tente novamente."
 

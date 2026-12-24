@@ -384,6 +384,34 @@ fn a_certificate_that_is_not_trusted_is_named_as_the_trouble() {
 }
 
 #[test]
+fn a_kodi_on_this_tv_that_is_not_open_is_not_called_a_wrong_address() {
+    use sdk::Plugin;
+    let local = "http://localhost:8080/jsonrpc";
+    let check = "Kodi didn't answer at localhost:8080. Check that it is running and allows remote control over HTTP, then try again.";
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.set("server", "http://localhost:8080").set("pvr", "false");
+    // It lists its library once, and is closed from then on.
+    for result in [r#"{"movies":[]}"#, r#"{"episodes":[]}"#, r#"{"tvshows":[]}"#, r#"{"movies":[]}"#, r#"{"episodes":[]}"#] {
+        tv.answer_with("POST", local, reply(result));
+    }
+    tv.fail("POST", local, "Nothing answered at http://localhost:8080/jsonrpc. Check that it is on and reachable, then try again.");
+    assert!(Kodi::refresh(&tv.context()).is_ok());
+    assert_eq!(Kodi::refresh(&tv.context()).unwrap_err(), "Kodi on this TV answers only while it is open, so its tiles are from the last time it was.");
+    // A search is not about the tiles, so it says what is wrong as before.
+    assert_eq!(Kodi::search("charade", 5).unwrap_err(), check);
+    drop(tv);
+
+    // A Kodi on this TV that has never listed anything may be set up wrongly, and so may one elsewhere.
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.set("server", "http://localhost:8080").fail("POST", local, "Nothing answered.");
+    assert_eq!(Kodi::refresh(&tv.context()).unwrap_err(), check);
+    tv.keep(PUBLISHED_KEY, r#"{"server":"http://kodi.lan:8080","places":[]}"#);
+    assert_eq!(Kodi::refresh(&tv.context()).unwrap_err(), check);
+    tv.set("server", "http://kodi.lan:8080").fail("POST", RPC, "Nothing answered.");
+    assert_eq!(Kodi::refresh(&tv.context()).unwrap_err(), "Kodi didn't answer at kodi.lan:8080. Check that it is running and allows remote control over HTTP, then try again.");
+}
+
+#[test]
 fn kodi_on_this_tv_is_within_reach() {
     let hosts = <Kodi as sdk::Plugin>::manifest().fetch_hosts;
     assert!(hosts.iter().any(|h| h == "localhost") && hosts.iter().any(|h| h == "127.0.0.1"));

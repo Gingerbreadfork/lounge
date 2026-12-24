@@ -160,7 +160,7 @@ impl sdk::Plugin for Kodi {
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let kodi = Server::connect()?;
+        let kodi = Server { refreshing: true, ..Server::connect()? };
         let offset = ctx.utc_offset_minutes;
         let mut items = Vec::new();
 
@@ -500,6 +500,9 @@ pub struct Broadcast {
 pub struct Server {
     base: String,
     auth: Option<String>,
+    /// Whether this is for a refresh, which a Kodi on this TV that is not open fails as a
+    /// matter of course.
+    refreshing: bool,
 }
 
 impl Server {
@@ -513,7 +516,12 @@ impl Server {
 
     pub fn new(base: &str, username: Option<&str>, password: &str) -> Server {
         let auth = username.map(|u| format!("Basic {}", base64(format!("{u}:{password}").as_bytes())));
-        Server { base: base.to_string(), auth }
+        Server { base: base.to_string(), auth, refreshing: false }
+    }
+
+    /// Whether a refresh has listed this Kodi's library before, so that its tiles are on the home.
+    fn listed_before(&self) -> bool {
+        host::kv_get(PUBLISHED_KEY).and_then(|v| serde_json::from_slice::<Published>(&v).ok()).is_some_and(|published| published.server == self.base)
     }
 
     fn request(&self, method: &str, params: Value) -> HttpRequest {
@@ -546,6 +554,9 @@ impl Server {
                 t!("The address {address} is this TV's own, which a plugin may not use. For Kodi on this TV, set the address to {local}.", address = redact_url(&self.base), local = on_localhost(&self.base))
             } else if host::is_untrusted(&e) {
                 sdk::untrusted(&self.base)
+            } else if self.refreshing && self.on_this_tv() && self.listed_before() {
+                // Kodi's web server stops with Kodi, and Android holds it still in the background.
+                t!("Kodi on this TV answers only while it is open, so its tiles are from the last time it was.")
             } else {
                 t!("Kodi didn't answer at {address}. Check that it is running and allows remote control over HTTP, then try again.", address = sdk::address(&self.base))
             }
