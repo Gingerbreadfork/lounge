@@ -943,8 +943,13 @@ fn kids_mode_rests_once_the_day_is_used_and_a_grown_up_gives_more() {
     assert!(core.perform("open:app:kids.app".into()).unwrap_err().to_string().contains("time is up"));
     // The code is checked without leaving the mode, and a wrong one counts as when leaving.
     assert_eq!(core.check_kids_code("DDDD".into()), KidsLeave::Wrong { tries_left: 2 });
+    // Someone reports the code forgotten, which starts a day's wait before Kids mode ends by itself.
+    core.forgot_kids_code();
+    assert!(core.kids_status().reset_at_ms.is_some());
+    // The right code ends that wait, as the rest screen says it does, and leaves the mode on.
     assert_eq!(core.check_kids_code("UULR".into()), KidsLeave::Left);
     assert!(core.kids_status().on);
+    assert!(core.kids_status().reset_at_ms.is_none());
     // More time ends the rest at once, and the apps come back.
     assert!(core.more_kids_time(0).is_err() && core.more_kids_time(24 * 60).is_err(), "out of range is refused");
     core.more_kids_time(15).unwrap();

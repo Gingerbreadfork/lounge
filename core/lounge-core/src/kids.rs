@@ -1068,6 +1068,8 @@ pub(crate) fn check(state: &mut State, code: &str, clock: &Clock) -> KidsLeave {
         return KidsLeave::Wait { until_ms };
     }
     if state.kids.code.as_deref() == Some(sum(code).as_str()) {
+        // The code is not forgotten after all, so a reset under way for it ends.
+        state.kids.drop_reset();
         state.kids.forgive();
         keep(state);
         return KidsLeave::Left;
