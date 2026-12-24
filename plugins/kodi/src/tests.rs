@@ -412,6 +412,28 @@ fn a_kodi_on_this_tv_that_is_not_open_is_not_called_a_wrong_address() {
 }
 
 #[test]
+fn a_press_gives_a_kodi_on_this_tv_a_moment_to_answer_and_then_opens_it() {
+    use sdk::Plugin;
+    let local = "http://localhost:8080/jsonrpc";
+    let tv = sdk::testing::Host::of::<Kodi>();
+    // Kodi holds the connection and says nothing, which the TV ends as a server too slow.
+    tv.set("server", "http://localhost:8080").fail("POST", local, "The server at http://localhost:8080/jsonrpc took too long to answer. Check that it is on, then try again.");
+    let action = Kodi::resolve("movie:12").unwrap();
+    assert_eq!(action.launch.as_deref(), Some(DEFAULT_APP));
+    let asked = tv.requests();
+    assert_eq!(asked.len(), 1);
+    assert!(asked[0].body.as_deref().unwrap().contains("JSONRPC.Ping"));
+    assert_eq!(asked[0].timeout_ms, 2_500);
+    drop(tv);
+
+    // One that answers is told to play, with the usual time for that.
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.set("server", "http://localhost:8080").answer_with("POST", local, reply(r#""pong""#)).answer_with("POST", local, reply(r#""OK""#));
+    assert_eq!(Kodi::resolve("movie:12").unwrap().launch.as_deref(), Some(DEFAULT_APP));
+    assert_eq!(tv.requests().iter().map(|r| r.timeout_ms).collect::<Vec<_>>(), [2_500, 0]);
+}
+
+#[test]
 fn kodi_on_this_tv_is_within_reach() {
     let hosts = <Kodi as sdk::Plugin>::manifest().fetch_hosts;
     assert!(hosts.iter().any(|h| h == "localhost") && hosts.iter().any(|h| h == "127.0.0.1"));

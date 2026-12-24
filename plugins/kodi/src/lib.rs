@@ -55,6 +55,9 @@ impl Place {
     }
 }
 
+/// How long a Kodi on this TV has to answer a press before it is opened instead.
+const PING_MS: u32 = 2_500;
+
 /// Shows whose next episode is looked up, one request each.
 const UP_NEXT_SHOWS: usize = 12;
 const RECENT: usize = 20;
@@ -534,9 +537,10 @@ impl Server {
         req
     }
 
-    /// Whether anything answers at Kodi's address at all.
+    /// Whether anything answers at Kodi's address at all, and soon. A press has little time, and
+    /// a Kodi that takes the connection and says nothing must not use it all up.
     fn answers(&self) -> bool {
-        host::fetch(&self.request("JSONRPC.Ping", json!({}))).is_ok()
+        host::fetch(&HttpRequest { timeout_ms: PING_MS, ..self.request("JSONRPC.Ping", json!({})) }).is_ok()
     }
 
     fn on_this_tv(&self) -> bool {
