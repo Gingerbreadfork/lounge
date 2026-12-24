@@ -12,7 +12,7 @@
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
 //! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--language tag] [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
@@ -42,28 +42,37 @@ mod author;
 mod words;
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let result = match args.first().map(String::as_str) {
-        Some("new") => author::new(&args[1..]),
-        Some("build") => author::build(&args[1..]),
-        Some("install") => author::install(&args[1..]),
-        Some("set") => author::set(&args[1..]),
-        Some("log") => author::log(&args[1..]),
-        Some("remove") => author::remove(&args[1..]),
-        Some("keygen") => keygen(&args[1..]),
-        Some("bundle") => bundle(&args[1..]),
-        Some("inspect") => inspect(&args[1..]),
-        Some("run") => run(&args[1..]),
-        Some("words") => words::words(&args[1..]),
-        _ => Err(format!("{USAGE}\n\n{FIXTURES}")),
+    let given: Vec<String> = std::env::args().skip(1).collect();
+    let command = given.first().map(String::as_str).unwrap_or_default();
+    let args = match arguments(command, given.get(1..).unwrap_or_default()) {
+        Ok(Some(args)) => Ok(args),
+        Ok(None) => {
+            println!("{}", usage_of(command));
+            return;
+        }
+        Err(refused) => Err(refused),
     };
+    let result = args.and_then(|args| match command {
+        "new" => author::new(&args),
+        "build" => author::build(&args),
+        "install" => author::install(&args),
+        "set" => author::set(&args),
+        "log" => author::log(&args),
+        "remove" => author::remove(&args),
+        "keygen" => keygen(&args),
+        "bundle" => bundle(&args),
+        "inspect" => inspect(&args),
+        "run" => run(&args),
+        "words" => words::words(&args),
+        _ => Err(format!("{USAGE}\n\n{FIXTURES}")),
+    });
     if let Err(e) = result {
         eprintln!("{e}");
         std::process::exit(1);
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] | log [folder|lgp|id] [--tv address] | remove [folder|lgp|id] [--yes] [--tv address] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] [--code digits] | log [folder|lgp|id] [--tv address] [--code digits] | remove [folder|lgp|id] [--yes] [--tv address] [--code digits] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--app package] [--language tag] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -718,6 +727,76 @@ fn save_state(file: &Path, kv: &HashMap<String, Vec<u8>>) -> Result<(), String> 
     std::fs::write(file, serde_json::to_string_pretty(&map).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", file.display()))
 }
 
+/// What each command takes: the flags followed by a value, the flags that stand alone, and the
+/// fewest and the most words beside them. A command that says itself what is wrong with its
+/// words is given any number.
+type Takes = (&'static str, &'static [&'static str], &'static [&'static str], (usize, usize));
+const TAKES: [Takes; 11] = [
+    ("new", &["--id", "--name", "--sdk"], &[], (1, 1)),
+    ("build", &["--key"], &[], (0, 1)),
+    ("install", &["--tv", "--code", "--key"], &["--on"], (0, 1)),
+    ("set", &["--ask", "--tv", "--code"], &[], (0, usize::MAX)),
+    ("log", &["--tv", "--code"], &[], (0, usize::MAX)),
+    ("remove", &["--tv", "--code"], &["--yes"], (0, usize::MAX)),
+    ("keygen", &[], &[], (1, 1)),
+    ("bundle", &["--manifest", "--assets"], &[], (3, 3)),
+    ("inspect", &[], &[], (1, 1)),
+    (
+        "run",
+        &[
+            "--set", "--secret", "--fixtures", "--now", "--state", "--search", "--resolve", "--sheet", "--told", "--chat", "--lang", "--language", "--utc-offset", "--next-utc-offset", "--clock",
+            "--tier", "--hidden-row", "--app",
+        ],
+        &["--artwork", "--json"],
+        (0, 1),
+    ),
+    ("words", &["--add"], &[], (1, 2)),
+];
+
+/// The part of the usage line that is about `command`.
+fn usage_of(command: &str) -> String {
+    let all = USAGE.trim_start_matches("usage: lgp-tool ");
+    let own: Vec<&str> = all.split(" | ").filter(|part| part.split(' ').next() == Some(command)).collect();
+    format!("usage: lgp-tool {}", own.join(" | "))
+}
+
+/// A command's arguments as its code reads them: its words first in the order given, then its
+/// flags, with `--flag=value` as two. A flag the command does not take, or a word too many, is
+/// refused with the command's usage, so that nothing is passed over. `None` when help was asked for.
+fn arguments(command: &str, given: &[String]) -> Result<Option<Vec<String>>, String> {
+    let Some((_, valued, bare, (least, most))) = TAKES.iter().find(|(name, ..)| *name == command) else { return Ok(Some(given.to_vec())) };
+    let usage = usage_of(command);
+    let (mut words, mut flags) = (Vec::new(), Vec::new());
+    let mut given = given.iter();
+    while let Some(arg) = given.next() {
+        if !arg.starts_with('-') || arg == "-" {
+            words.push(arg.clone());
+            continue;
+        }
+        let (name, joined) = arg.split_once('=').map_or((arg.as_str(), None), |(name, value)| (name, Some(value.to_string())));
+        if valued.contains(&name) {
+            let value = joined.or_else(|| given.next().cloned()).ok_or_else(|| format!("{name} needs a value after it.\n{usage}"))?;
+            flags.extend([name.to_string(), value]);
+        } else if bare.contains(&name) && joined.is_none() {
+            flags.push(name.to_string());
+        } else if bare.contains(&name) {
+            return Err(format!("{name} takes no value.\n{usage}"));
+        } else if name == "--help" || name == "-h" {
+            return Ok(None);
+        } else if command == "set" {
+            // The word is not repeated: it may be a password that begins with a dash.
+            return Err(format!("lgp-tool set has no flag like that. A value that begins with a dash is written key=value.\n{usage}"));
+        } else {
+            return Err(format!("lgp-tool {command} has no {name}.\n{usage}"));
+        }
+    }
+    if words.len() < *least || words.len() > *most {
+        return Err(usage);
+    }
+    words.extend(flags);
+    Ok(Some(words))
+}
+
 fn flag(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
@@ -892,6 +971,49 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_flag_is_read_wherever_it_stands_and_one_the_command_does_not_take_is_refused() {
+        let read = |line: &str| {
+            let given: Vec<String> = line.split(' ').map(String::from).collect();
+            arguments(&given[0], &given[1..]).map(|args| args.map(|args| args.join(" ")))
+        };
+        let args = |line: &str| read(line).unwrap().unwrap();
+        // A value joined with = is the same as one that follows, and the folder is found after a flag.
+        assert_eq!(args("install --on --tv=192.168.1.20 ../demo"), "../demo --on --tv 192.168.1.20");
+        assert_eq!(args("build --key=other.key"), "--key other.key");
+        assert_eq!(args("run demo --set a=b=c --set=d=e --utc-offset -60 --json"), "demo --set a=b=c --set d=e --utc-offset -60 --json");
+        assert_eq!(args("set demo key=--value --ask token --code 123456"), "demo key=--value --ask token --code 123456");
+        assert_eq!(args("log demo --code 123456 --tv 10.0.0.2"), "demo --code 123456 --tv 10.0.0.2");
+        assert_eq!(args("remove --yes --code=123456"), "--yes --code 123456");
+        // A misspelt flag does not leave the command to do something else.
+        let refused = read("run demo --fixture dir").unwrap_err();
+        assert!(refused.starts_with("lgp-tool run has no --fixture.\nusage: lgp-tool run [folder|wasm|lgp]") && !refused.contains("keygen"), "{refused}");
+        assert!(read("remove demo --yes=1").unwrap_err().starts_with("--yes takes no value."));
+        assert!(read("install --tv").unwrap_err().starts_with("--tv needs a value after it."));
+        assert!(read("build --on").is_err());
+        // Nor does a word too many, or a flag where a file belongs.
+        assert!(read("run demo.lgp jellyfin on").unwrap_err().starts_with("usage: lgp-tool run"));
+        assert!(read("build ../x key other.key").is_err());
+        assert!(read("install x.lgp on tv 10.0.0.2").is_err());
+        assert!(read("bundle a.wasm key --assets pics").unwrap_err().starts_with("usage: lgp-tool bundle"));
+        assert_eq!(args("bundle a.wasm key out.lgp --assets pics"), "a.wasm key out.lgp --assets pics");
+        // What may be a password is not repeated.
+        assert!(!read("set demo token -hunter2").unwrap_err().contains("hunter2"));
+        // Asking for help does nothing else, and a value that reads like it is a value.
+        assert_eq!(read("install --help"), Ok(None));
+        assert_eq!(read("build -h ../demo"), Ok(None));
+        assert_eq!(args("run demo --search --help"), "demo --search --help");
+        assert_eq!(usage_of("words"), "usage: lgp-tool words sync [folder] [--add tag] | words check [folder]");
+        // The usage line and this table name the same flags for every command.
+        for (command, valued, bare, _) in TAKES {
+            let usage = usage_of(command);
+            assert!(usage.len() > "usage: lgp-tool ".len(), "{command} is not in the usage line");
+            let shown: Vec<&str> = usage.split(['[', ']', ' ']).filter(|word| word.starts_with("--")).collect();
+            let taken: Vec<&str> = valued.iter().chain(bare).copied().collect();
+            assert!(shown.iter().all(|flag| taken.contains(flag)) && taken.iter().all(|flag| shown.contains(flag)), "{command}: {shown:?} against {taken:?}");
+        }
     }
 
     #[test]
