@@ -498,6 +498,26 @@ class QuietInstallTest {
     }
 
     @Test
+    fun noRoomOnTheTvIsNotOneOfTheReleasesTriesAndAnyOtherRefusalIs() {
+        prefs.edit().remove("failed_tag").remove("failed_tries").commit()
+        val updates = manager()
+        fun refusedWith(status: Int) {
+            updates.set(UpdateState.Ready(release, file, hash, updates.currentPath()))
+            runBlocking { updates.install(interactive = true) }
+            val session = context.packageManager.packageInstaller.mySessions.last().sessionId
+            updates.onInstallResult(session, status, null, null)
+            updates.until { it is UpdateState.Failed }
+        }
+        repeat(Failures.MAX_TRIES + 1) { refusedWith(PackageInstaller.STATUS_FAILURE_STORAGE) }
+        assertEquals(0, prefs.getInt("failed_tries", 0))
+        assertEquals(context.getString(R.string.update_manager_install_no_space), (updates.state.value as UpdateState.Failed).message)
+        repeat(2) { refusedWith(PackageInstaller.STATUS_FAILURE) }
+        assertEquals(2, prefs.getInt("failed_tries", 0))
+        refusedWith(PackageInstaller.STATUS_FAILURE_ABORTED)
+        assertEquals(Failures.MAX_TRIES, prefs.getInt("failed_tries", 0))
+    }
+
+    @Test
     fun anInstallThatWasAnsweredIsLeftAsItEnded() {
         val updates = manager(timeoutMs = 1_500)
         runBlocking { updates.install(interactive = true) }

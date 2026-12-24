@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import tv.lounge.power.PowerSetup
 
 /** A download whose screen is left before it is done. */
@@ -77,6 +78,26 @@ class UpdateLeftTest {
         assertTrue("${updates.state.value}", updates.state.value is UpdateState.Ready)
         // Lounge does not open again by itself over the app the person went to.
         assertFalse(context.getSharedPreferences(UpdateManager.PREFS, 0).contains(UpdateManager.KEY_RETURN))
+    }
+
+    @Test
+    fun aDownloadThereIsNoRoomForIsNotBegunAndIsNotOneOfTheReleasesTries() {
+        val network = context.getSystemService(android.net.ConnectivityManager::class.java)
+        shadowOf(network).setNetworkCapabilities(network.activeNetwork, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance().also { shadowOf(it).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) })
+        val prefs = context.getSharedPreferences(UpdateManager.PREFS, 0)
+        val old = File(File(context.noBackupFilesDir, "updates").apply { mkdirs() }, "lounge-8.apk").apply { writeText("an earlier release") }
+        // Larger than any storage, and from an address that would fail if it were asked.
+        val huge = release.copy(apkName = "lounge-9.apk", apkUrl = "http://127.0.0.1:1/a", apkSize = 1L shl 60)
+        repeat(Failures.MAX_TRIES + 1) {
+            val ended = runBlocking { updates.download(huge) }
+            assertEquals(context.getString(R.string.update_manager_not_stored), (ended as UpdateState.Failed).cause)
+        }
+        assertEquals(0, prefs.getInt("failed_tries", 0))
+        // What the earlier release left was cleared first, to make what room there is.
+        assertFalse(old.exists())
+        // A download that fails for another reason is still one of the tries.
+        runBlocking { updates.download(release.copy(apkName = "lounge-9.apk", apkUrl = "http://127.0.0.1:1/a")) }
+        assertEquals(1, prefs.getInt("failed_tries", 0))
     }
 
     @Test

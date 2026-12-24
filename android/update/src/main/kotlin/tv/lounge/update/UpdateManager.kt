@@ -545,9 +545,10 @@ class UpdateManager(
                 onSuccess = { (file, hash) -> UpdateState.Ready(release, file, hash, currentPath()) },
                 onFailure = {
                     Log.w(TAG, "updates: the download failed: $it${it.cause?.let { c -> " ($c)" }.orEmpty()}")
-                    // A download cut off by the network going is not one of the tries a release gets.
+                    // A download cut off by the network going is not one of the tries a release gets,
+                    // and neither is one not begun for want of room.
                     val offline = !online()
-                    if (!offline) noteFailure(release, final = false)
+                    if (!offline && it !is NoRoom) noteFailure(release, final = false)
                     failed(it, release).also { f -> if (offline) offlineFailureAtMs = f.atMs }
                 },
             )
@@ -925,9 +926,13 @@ class UpdateManager(
 
     /** The APK and the hash it was checked against. */
     private suspend fun fetchApk(release: Release): Pair<File, String> = withContext(Dispatchers.IO) {
+        val target = fileFor(release)
+        // What an earlier release left is in the way of this one. With no room even so, nothing
+        // is asked for, and waiting for room costs no data.
+        downloadDir().listFiles()?.filter { it != target }?.forEach { it.delete() }
+        if (downloadDir().usableSpace < release.apkSize + ROOM_TO_SPARE) throw NoRoom(context.getString(R.string.update_manager_not_stored))
         val expected = release.sha256 ?: listedHash(release, release.apkName)
             ?: throw UpdateProblem(context.getString(R.string.update_manager_no_checksum), settled = true)
-        val target = fileFor(release)
         var lastReported = 0f
         // A body that never ends must not fill the storage.
         fetchChecked(release.apkUrl, target, expected, limit = 2 * release.apkSize) { done, length ->
@@ -1144,7 +1149,8 @@ class UpdateManager(
                 if (!pendingProfile && status != PackageInstaller.STATUS_FAILURE_ABORTED) prefs.edit().remove(KEY_PROFILE_SUSPECT).remove(KEY_PROFILE_NAMED).apply()
                 Log.w(TAG, "updates: install status $status: $message")
                 val final = installNeverWorks(status)
-                noteFailure(release, final)
+                // Android having no room for it says nothing of the release, so it is tried again while that lasts.
+                if (status != PackageInstaller.STATUS_FAILURE_STORAGE) noteFailure(release, final)
                 // Only Android refusing a quiet install says quiet installs do not work here; storage or a cancel does not.
                 if (pendingSilent && status == PackageInstaller.STATUS_FAILURE_BLOCKED) prefs.edit().putString(KEY_SILENT_BLOCKED_AT, currentVersion).apply()
                 // Cancelled or refused: a later quiet update must not pull Lounge to the front.
@@ -1217,6 +1223,8 @@ class UpdateManager(
         internal fun retryDue(now: Long, failedAtMs: Long, online: Boolean, failedOffline: Boolean): Boolean =
             online && (failedOffline || now - failedAtMs > RETRY_AFTER_MS)
         private const val INSTALL_TIMEOUT_MS = 10 * 60_000L
+        /** What the storage must have free beyond the file's own size before it is downloaded. */
+        private const val ROOM_TO_SPARE = 8L * 1024 * 1024
         /** How often, and how far apart, a waiting update is looked at once the screen has gone off. */
         private const val SCREEN_OFF_LOOKS = 20
         private const val SCREEN_OFF_LOOK_MS = 1_000L
@@ -1279,6 +1287,9 @@ class UpdateManager(
 
 /** A failure whose message is a sentence for the screen. [settled] when it also says what happens next. */
 internal open class UpdateProblem(message: String, val settled: Boolean = false) : IllegalStateException(message)
+
+/** The TV's storage having no room to begin a download, which says nothing of the release. */
+internal class NoRoom(message: String) : UpdateProblem(message)
 
 /** Runs a read or write of the TV's own storage, so a failure there is not blamed on the network. */
 internal inline fun <T> onStorage(resources: Resources, block: () -> T): T = try {
