@@ -178,24 +178,30 @@
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     // The plugin's own drafts, since another plugin's page may be open before the saves are done.
     const mine = drafts;
+    const pending = () => Object.keys(mine).filter((key) => unsaved(p, key, mine));
     try {
-      // What is typed while the saves are out is saved too, so nothing is still on its way when
-      // the plugin is turned on. A field the keyboard is in is left to be finished first.
+      // What is typed while the saves are out, or while the TV is asked for its list, is saved
+      // too, so nothing is still on its way when the plugin is turned on. A field the keyboard
+      // is in is left to be finished first.
+      let list: Plugin[] | undefined;
       for (;;) {
-        const keys = Object.keys(mine).filter((key) => unsaved(p, key, mine));
-        if (keys.length === 0) break;
+        const keys = pending();
         if (keys.some((key) => typing(key, mine))) {
           await pause(200);
           continue;
         }
-        const why = (await Promise.all(keys.map((key) => commit(p, key, mine)))).find(Boolean);
-        // The reason comes after every other save's word, so it is the one left to read.
-        if (why) return toast(why);
+        if (keys.length > 0) {
+          const why = (await Promise.all(keys.map((key) => commit(p, key, mine)))).find(Boolean);
+          // The reason comes after every other save's word, so it is the one left to read.
+          if (why) return toast(why);
+          continue;
+        }
+        // Saving an address can take a password with it, so the TV is asked how the plugin stands.
+        // It is asked whether or not the page is still in view, and a failure says its own reason.
+        list = await act('', () => api.plugins());
+        if (!list) return;
+        if (pending().length === 0) break;
       }
-      // Saving an address can take a password with it, so the TV is asked how the plugin stands.
-      // It is asked whether or not the page is still in view, and a failure says its own reason.
-      const list = await act('', () => api.plugins());
-      if (!list) return;
       if (list.find((plugin) => plugin.id === p.id)?.configured) await command(p, 'enable');
       else toast(t('Fill in the settings, then turn it on.'));
     } finally {
