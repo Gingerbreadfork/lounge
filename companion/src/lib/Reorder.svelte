@@ -37,9 +37,12 @@
   let startTop = 0;
   let scroller: number | undefined;
   let moved = false;
+  /** The pointer that lifted the row, and the handle it holds. */
+  let pointer = 0;
+  let held: HTMLElement | null = null;
 
   onDestroy(() => {
-    window.clearInterval(scroller);
+    letGo();
     if (lifted !== null) onhold?.(false);
   });
 
@@ -58,10 +61,16 @@
     return clientY - container.getBoundingClientRect().top;
   }
 
+  // A row that changes place is taken out of the page and put back, which lets go of the pointer.
+  // The window hears the pointer wherever it is, and the handle takes it again after each move.
   function begin(e: PointerEvent, i: number) {
     if (e.button !== 0 || lifted !== null) return;
-    const grip = e.currentTarget as HTMLElement;
-    grip.setPointerCapture(e.pointerId);
+    pointer = e.pointerId;
+    held = e.currentTarget as HTMLElement;
+    capture();
+    window.addEventListener('pointermove', dragged);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
     lifted = keyOf(items[i]);
     moved = false;
     startFinger = fingerY = inList(e.clientY);
@@ -72,8 +81,20 @@
     scroller = window.setInterval(edgeScroll, 16);
   }
 
+  function capture() {
+    try { held?.setPointerCapture(pointer); } catch { /* the pointer has been let go */ }
+  }
+  function letGo() {
+    window.clearInterval(scroller);
+    scroller = undefined;
+    window.removeEventListener('pointermove', dragged);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    held = null;
+  }
+
   async function dragged(e: PointerEvent) {
-    if (lifted === null) return;
+    if (lifted === null || e.pointerId !== pointer) return;
     fingerY = inList(e.clientY);
     await settle();
   }
@@ -91,15 +112,15 @@
       moved = true;
       navigator.vibrate?.(6);
       await tick();
+      capture();
     }
     const top = rowAt(indexOf(lifted))?.offsetTop ?? startTop;
     offset = fingerY - startFinger - (top - startTop);
   }
 
-  function end() {
-    if (lifted === null) return;
-    window.clearInterval(scroller);
-    scroller = undefined;
+  function end(e: PointerEvent) {
+    if (lifted === null || e.pointerId !== pointer) return;
+    letGo();
     const key = lifted;
     lifted = null;
     offset = 0;
@@ -163,9 +184,6 @@
         class="grip"
         aria-label={t('Drag to move {name}, or use the arrow keys', { name: nameOf(item) })}
         onpointerdown={(e) => begin(e, i)}
-        onpointermove={dragged}
-        onpointerup={end}
-        onpointercancel={end}
         onkeydown={(e) => keys(e, i)}
       >
         <Icon name="grip" size={22} />
