@@ -33,6 +33,49 @@ fn channels_read_either_naming() {
 }
 
 #[test]
+fn a_flag_is_read_as_a_number_or_as_true_and_false() {
+    // The list of channels gives 1 and 0 where the guide gives true and false.
+    let listed: Vec<Channel> = serde_json::from_str(
+        r#"[{"ID": "WESH", "GuideNumber": "2", "GuideName": "WESH", "HD": 1, "Favorite": 1, "Station": "21647", "Categories": ["Locals"]},
+            {"GuideNumber": "3", "GuideName": "Shop", "HD": 0, "Favorite": 0, "Hidden": 1},
+            {"GuideNumber": "4", "GuideName": "News", "HD": null, "Favorite": "1", "Hidden": false}]"#,
+    )
+    .unwrap();
+    assert_eq!(listed.iter().map(|c| (c.hd, c.favorite, c.hidden)).collect::<Vec<_>>(), [(true, true, false), (false, false, true), (false, true, false)]);
+    let recorded: Recording = serde_json::from_str(r#"{"ID": "9", "Completed": 1, "Cancelled": 0, "Watched": true}"#).unwrap();
+    assert!(recorded.completed && !recorded.cancelled && !recorded.delete && recorded.watched);
+}
+
+#[test]
+fn channels_listed_with_numbers_for_flags_reach_the_home() {
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089")
+        .set("favorites_only", "true")
+        .answer(
+            "http://dvr:8089/devices/ANY/channels",
+            r#"[{"GuideNumber": "2", "GuideName": "WESH", "HD": 1, "Favorite": 1}, {"GuideNumber": "3", "GuideName": "Shop", "Favorite": 0}, {"GuideNumber": "4", "GuideName": "Gone", "Favorite": 1, "Hidden": 1}]"#,
+        )
+        .answer("http://dvr:8089/dvr/files", "[]");
+    let items = <Channels as sdk::Plugin>::refresh(&RefreshContext { now_ms: 1_765_000_800_000, window_hours: 12, ..Default::default() }).unwrap();
+    let channels: Vec<&str> = items.iter().filter(|i| i.kind == ItemKind::Channel).map(|i| i.title.as_str()).collect();
+    assert_eq!(channels, ["WESH"]);
+}
+
+#[test]
+fn a_server_that_answers_and_is_not_understood_is_not_said_to_be_silent() {
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089").answer("http://dvr:8089/devices/ANY/channels", r#"{"channels": "moved"}"#);
+    let unread = <Channels as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap_err();
+    assert_eq!(unread, "Channels DVR at dvr:8089/devices/ANY/channels sent a reply this plugin can't read.");
+    drop(tv);
+    // With no answer at all, the address is what to check.
+    let silent = sdk::testing::Host::of::<Channels>();
+    silent.set("server", "http://dvr:8089");
+    let none = <Channels as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap_err();
+    assert_eq!(none, "No Channels DVR answered at dvr:8089. Check the server and its address, then try again.");
+}
+
+#[test]
 fn the_guide_turns_into_schedule_items() {
     let g: Vec<GuideEntry> = serde_json::from_str(r#"[{"Channel": {"Number": "2.1", "Name": "KTVU"}, "Airings": [
             {"Time": 1760800000, "Duration": 1800, "Title": "News", "EpisodeTitle": "", "Summary": "Tonight. Later.", "SeasonNumber": 12, "EpisodeNumber": 3, "Image": "http://i/n.jpg", "Channel": "2.1"}

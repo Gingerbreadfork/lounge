@@ -48,11 +48,7 @@ impl sdk::Plugin for Channels {
         // What the refresh is made from, to tell whether a guide kept from before still belongs.
         let from = format!("{base} {favorites_only} {max_recordings}");
         let mut numbers = HashSet::new();
-        let mut channels: Vec<Channel> = lineup(&base)
-            .map_err(|e| {
-                sdk::warn!("{e}");
-                t!("No Channels DVR answered at {address}. Check the server and its address, then try again.", address = sdk::address(&base))
-            })?
+        let mut channels: Vec<Channel> = lineup(&base)?
             .into_iter()
             .filter(|c| !c.hidden && (c.favorite || !favorites_only) && !c.number().is_empty() && numbers.insert(c.number()))
             .collect();
@@ -122,7 +118,16 @@ impl sdk::Plugin for Channels {
 
 /// The server's channel lineup, or its older channel list when the lineup is not there.
 fn lineup(base: &str) -> Result<Vec<Channel>, String> {
-    get_json(&format!("{base}/devices/ANY/channels")).or_else(|e| get_json(&format!("{base}/api/channels")).map_err(|_| e))
+    let newer = format!("{base}/devices/ANY/channels");
+    let older = || get_json(&format!("{base}/api/channels"));
+    match host::get_text(&newer) {
+        // A server that answered and was not understood is said as that, where the older list is no help.
+        Ok(body) => read_json(&body, &newer).or_else(|unread| older().map_err(|_| unread)),
+        Err(e) => older().map_err(|_| {
+            sdk::warn!("{e}");
+            t!("No Channels DVR answered at {address}. Check the server and its address, then try again.", address = sdk::address(base))
+        }),
+    }
 }
 
 /// Most part-watched recordings kept for Continue watching.
@@ -162,12 +167,30 @@ pub struct Channel {
     pub name: String,
     #[serde(rename = "Logo", default)]
     pub logo: Option<String>,
-    #[serde(rename = "Favorite", default)]
+    #[serde(rename = "Favorite", default, deserialize_with = "flag")]
     pub favorite: bool,
-    #[serde(rename = "Hidden", default)]
+    #[serde(rename = "Hidden", default, deserialize_with = "flag")]
     pub hidden: bool,
-    #[serde(rename = "HD", default)]
+    #[serde(rename = "HD", default, deserialize_with = "flag")]
     pub hd: bool,
+}
+
+/// A yes or no as the server writes it: true or false in the guide, 1 or 0 in the list of
+/// channels. Nothing at all is a no.
+fn flag<'de, D: serde::Deserializer<'de>>(from: D) -> Result<bool, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Flag {
+        Said(bool),
+        Counted(f64),
+        Written(String),
+    }
+    Ok(match Option::<Flag>::deserialize(from)? {
+        Some(Flag::Said(yes)) => yes,
+        Some(Flag::Counted(n)) => n != 0.0,
+        Some(Flag::Written(word)) => matches!(word.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"),
+        None => false,
+    })
 }
 
 impl Channel {
@@ -214,13 +237,13 @@ pub struct Recording {
     pub id: String,
     #[serde(rename = "Airing", default)]
     pub airing: Airing,
-    #[serde(rename = "Completed", default)]
+    #[serde(rename = "Completed", default, deserialize_with = "flag")]
     pub completed: bool,
-    #[serde(rename = "Cancelled", default)]
+    #[serde(rename = "Cancelled", default, deserialize_with = "flag")]
     pub cancelled: bool,
-    #[serde(rename = "Delete", default)]
+    #[serde(rename = "Delete", default, deserialize_with = "flag")]
     pub delete: bool,
-    #[serde(rename = "Watched", default)]
+    #[serde(rename = "Watched", default, deserialize_with = "flag")]
     pub watched: bool,
     #[serde(rename = "Duration", default)]
     pub duration: f64,
@@ -243,8 +266,12 @@ impl Recording {
 }
 
 fn get_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, String> {
-    let body = host::get_text(url)?;
-    serde_json::from_str(&body).map_err(|e| {
+    read_json(&host::get_text(url)?, url)
+}
+
+/// What the server at `url` answered, read as JSON.
+fn read_json<T: serde::de::DeserializeOwned>(body: &str, url: &str) -> Result<T, String> {
+    serde_json::from_str(body).map_err(|e| {
         sdk::warn!("unexpected answer from {}: {e}", sdk::redact_url(url));
         sdk::unreadable("Channels DVR", url)
     })
