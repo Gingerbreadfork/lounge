@@ -37,6 +37,9 @@ pub fn remember(auth: &AuthResponse, owner: &str) {
     host::kv_set("session_for", owner.as_bytes());
 }
 
+/// How many favourites the row of them holds.
+pub const FAVOURITES: i64 = 60;
+
 /// A plugin's session with its server. The plugin says how its server differs and where the
 /// session keeps its parts; the requests, and the reading of their answers, are made here.
 pub trait Api {
@@ -154,13 +157,20 @@ pub trait Api {
         Ok(Finished::from_plays(&played.items))
     }
 
-    /// The user's favourite films and shows, in alphabetical order.
+    /// The user's favourite films and shows in alphabetical order. With more of them than the
+    /// row holds, it is the ones newest to the library, newest first, so the row does not stay
+    /// at the start of the alphabet.
     fn favourites(&self) -> Result<Vec<MediaItem>, String> {
-        let favourites: ItemsResponse = self.get_json(&format!(
-            "/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop",
-            self.user()
-        ))?;
-        Ok(favourites.items)
+        let listed = |order: &str| {
+            format!("/Users/{}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&{order}&Limit={FAVOURITES}&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop", self.user())
+        };
+        let by_name: ItemsResponse = self.get_json(&listed("SortBy=SortName"))?;
+        if by_name.total.is_none_or(|total| total <= FAVOURITES) {
+            return Ok(by_name.items);
+        }
+        // Without the newest the row stays as it would have been.
+        let newest = self.get_json::<ItemsResponse>(&listed("SortBy=DateCreated,SortName&SortOrder=Descending&EnableTotalRecordCount=false"));
+        Ok(newest.map_or(by_name.items, |newest| newest.items))
     }
 
     /// The user's libraries that may hold films and shows and that `fits` takes, in the server's

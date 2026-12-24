@@ -37,6 +37,9 @@ pub struct UserConfiguration {
 pub struct ItemsResponse {
     #[serde(rename = "Items", default)]
     pub items: Vec<MediaItem>,
+    /// How many items there are in all, where the server was left to count them.
+    #[serde(rename = "TotalRecordCount", default)]
+    pub total: Option<i64>,
 }
 
 #[derive(Deserialize, Default, Clone)]

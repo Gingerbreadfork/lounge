@@ -509,6 +509,33 @@ fn favourites_url() -> String {
     format!("{JF}/Users/u1/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop")
 }
 
+#[test]
+fn more_favourites_than_the_row_holds_are_the_newest_and_fewer_stay_in_order_of_name() {
+    let newest_url = favourites_url().replace("SortBy=SortName", "SortBy=DateCreated,SortName&SortOrder=Descending&EnableTotalRecordCount=false");
+    let listed = |total: usize, ids: &[&str]| format!(r#"{{"Items":[{}],"TotalRecordCount":{total}}}"#, ids.iter().map(|id| format!(r#"{{"Id":"{id}","Name":"Film {id}","Type":"Movie"}}"#)).collect::<Vec<_>>().join(","));
+    let session = Session { server: JF.into(), token: "t".into(), user_id: "u1".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
+    let shown = || session.favourites().unwrap().into_iter().map(|it| it.id).collect::<Vec<_>>();
+
+    // Sixty or fewer are every one of them, by name, in one request.
+    let tv = signed_in();
+    tv.answer(&favourites_url(), &listed(60, &["a", "b"]));
+    assert_eq!(shown(), ["a", "b"]);
+    assert_eq!(tv.requests().len(), 1);
+    drop(tv);
+
+    // With more, the newest are asked for, and a server that will not say leaves the first by name.
+    let tv = signed_in();
+    tv.answer(&favourites_url(), &listed(61, &["a", "b"])).answer(&newest_url, &listed(0, &["z", "a"])).answer_with("GET", &newest_url, answer(500, ""));
+    assert_eq!(shown(), ["z", "a"]);
+    assert_eq!(shown(), ["a", "b"]);
+    drop(tv);
+
+    // A server that gives no count is taken at its word.
+    let tv = signed_in();
+    tv.answer(&favourites_url(), r#"{"Items":[{"Id":"a","Name":"A","Type":"Movie"}]}"#);
+    assert_eq!(shown(), ["a"]);
+}
+
 fn rows_of(items: &[Item]) -> Vec<&str> {
     items.iter().filter(|it| it.kind == ItemKind::Row).map(|it| it.id.as_str()).collect()
 }

@@ -516,7 +516,7 @@ impl Session {
         item
     }
 
-    /// A favourite movie or show; `weight` keeps the row in the server's alphabetical order.
+    /// A favourite movie or show; `weight` keeps the row in the order the server gave.
     fn favourite_item(&self, it: &MediaItem, weight: i32) -> Item {
         let mut item = self.latest_item(it);
         item.id = format!("fav:{}", it.id);
