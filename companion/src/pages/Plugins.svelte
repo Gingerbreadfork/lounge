@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { api, art, type Plugin, type PluginSetting } from '../lib/api';
+  import { api, art, explain, type Plugin, type PluginSetting } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
+  import { complete, movesOrigin, secret, sent } from '../lib/drafts';
   import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
-  import { act, app, done, go, goBack, quiet, toast } from '../lib/state.svelte';
+  import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
   import { ago, around, list } from '../lib/words';
   import { onDestroy } from 'svelte';
 
@@ -45,12 +46,24 @@
     return () => clearInterval(timer);
   });
 
+  // Reads are counted as they are asked for. An answer older than the one showing changes
+  // nothing, so a late one cannot put an older list back.
+  let reads = 0;
+  let shown = 0;
   async function load() {
     if (gone) return;
+    const turn = ++reads;
     const p = await quiet(() => api.plugins());
-    if (p) {
+    if (p && turn > shown) {
+      shown = turn;
       plugins = p;
       loaded = true;
+      // What was typed gives way to the TV's value once a list asked for after its save shows.
+      for (const [at, held] of landed) {
+        if (turn <= held.after) continue;
+        if (held.mine[held.key] === held.value) delete held.mine[held.key];
+        landed.delete(at);
+      }
     }
     if (id && showLog) log = (await quiet(() => api.pluginLog(id!))) ?? log;
     // While this page shows a sign-in, the TV keeps checking whether it is done.
@@ -68,41 +81,95 @@
     }
     load();
   }
-  /** The values on their way to the TV, so one is not sent twice while the first is still going. */
-  const sending = new Map<string, string>();
+  type Drafts = Record<string, string>;
+  /** The saves on their way to the TV, so a value is not sent twice while the first is still going. */
+  const sending = new Map<string, { value: string; saved: Promise<string> }>();
+  /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
+  const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
   /** The value of each setting the TV last answered with a refusal. */
   const refused = new Map<string, string>();
-  async function commit(p: Plugin, key: string) {
-    // The page's own drafts, since another plugin's page may be open by the time the TV answers.
-    const mine = drafts;
+  /** Whether what is typed for a setting is still to be saved. */
+  function unsaved(p: Plugin, key: string, mine: Drafts): boolean {
+    const held = landed.get(`${p.id} ${key}`);
+    return mine[key] !== undefined && !(held?.mine === mine && held.value === mine[key]);
+  }
+  /**
+   * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
+   * value is left unsaved. `mine` is the page's own drafts, since another plugin's page may be
+   * open by the time the TV answers.
+   */
+  function commit(p: Plugin, key: string, mine: Drafts = drafts): Promise<string> {
+    if (!unsaved(p, key, mine)) return Promise.resolve('');
     const value = mine[key];
-    if (value === undefined || sending.get(`${p.id} ${key}`) === value) return;
+    const at = `${p.id} ${key}`;
+    const going = sending.get(at);
+    if (going?.value === value) return going.saved;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
     if (st && secret(st) && !value.trim()) {
       delete mine[key];
-      return;
+      return Promise.resolve('');
     }
-    // A password is sent as typed; spaces at its ends can be part of it.
-    const typed = st?.kind === 'password' ? value : value.trim();
-    const at = `${p.id} ${key}`;
-    sending.set(at, value);
-    refused.delete(at);
-    const save = () =>
-      api.pluginSetting(p.id, key, typed ? typed : null).then(
-        () => true,
-        (e) => {
-          // An answer with a status is the TV's refusal, and no answer at all is worth another try.
-          if (e?.status) refused.set(at, value);
-          throw e;
-        },
-      );
-    const saved = await act(t('Saved'), save).finally(() => {
-      if (sending.get(at) === value) sending.delete(at);
+    const saved = send(p, key, st, value, mine).then((why) => {
+      if (sending.get(at)?.value === value) sending.delete(at);
+      // What was typed stays until the TV's own list holds it, so the field and Turn on never
+      // fall back to the older value in between. A save that failed keeps it to be tried again.
+      if (!why) {
+        landed.set(at, { mine, key, value, after: reads });
+        load();
+      }
+      return why;
     });
-    // A save that failed keeps what was typed, so it can be tried again.
-    if (saved && mine[key] === value) delete mine[key];
-    load();
+    sending.set(at, { value, saved });
+    return saved;
+  }
+  async function send(p: Plugin, key: string, st: PluginSetting | undefined, value: string, mine: Drafts): Promise<string> {
+    // A password waits for the addresses typed with it, or their save would make the TV forget
+    // it. One corrected during the wait is waited for as well.
+    if (st && secret(st) && !movesOrigin(p.fetchHosts, st)) {
+      for (;;) {
+        const first = p.settings.filter((s) => movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine));
+        if (first.length === 0) break;
+        const why = (await Promise.all(first.map((s) => commit(p, s.key, mine)))).find(Boolean);
+        if (why) return why;
+      }
+    }
+    const at = `${p.id} ${key}`;
+    const typed = sent(st, value);
+    refused.delete(at);
+    try {
+      await api.pluginSetting(p.id, key, typed ? typed : null);
+      toast(t('Saved'));
+      return '';
+    } catch (e: any) {
+      const why = explain(e);
+      if (e?.status === 401) unpair();
+      else toast(why);
+      // An answer with a status is the TV's refusal, and no answer at all is worth another try.
+      if (e?.status) refused.set(at, value);
+      return why;
+    }
+  }
+  /** Whether Turn on can be pressed: every setting the plugin needs is saved or typed. */
+  let ready = $derived(!!current && complete(current.settings, drafts));
+  let turning = $state(false);
+  /** Turns a plugin on. What is still in its fields is saved first, so one tap does both. */
+  async function turnOn(p: Plugin) {
+    if (turning) return;
+    turning = true;
+    try {
+      const why = (await Promise.all(Object.keys(drafts).map((key) => commit(p, key)))).find(Boolean);
+      // The reason comes after every other save's word, so it is the one left to read.
+      if (why) return toast(why);
+      // Saving an address can take a password with it, so the TV is asked how the plugin stands.
+      // It is asked whether or not the page is still in view, and a failure says its own reason.
+      const list = await act('', () => api.plugins());
+      if (!list) return;
+      if (list.find((plugin) => plugin.id === p.id)?.configured) await command(p, 'enable');
+      else toast(t('Fill in the settings, then turn it on.'));
+    } finally {
+      turning = false;
+    }
   }
   async function removeSecret(p: Plugin, key: string) {
     // Translators: said once a saved password, key or address has been removed from the TV
@@ -168,10 +235,6 @@
     const first = lines.findIndex((line) => /^\d+\.\s/.test(line));
     if (first < 0 || !lines.slice(first).every((line) => /^\d+\.\s/.test(line))) return { intro: lines.join('\n'), steps: [] };
     return { intro: lines.slice(0, first).join('\n'), steps: lines.slice(first).map((line) => line.replace(/^\d+\.\s+/, '')) };
-  }
-  /** Whether what is saved for a setting is kept out of sight. */
-  function secret(st: PluginSetting) {
-    return st.kind === 'password' || st.kind === 'secret_url';
   }
   /** What stands in the field of a secret that has a value saved. */
   function savedHint() {
@@ -296,7 +359,7 @@
       {#if current.note}<p class="houselight">{current.note}</p>{/if}
       <div class="status-actions">
         <!-- Translators: buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for -->
-        <button class="btn {current.enabled ? '' : 'primary'}" disabled={!current.enabled && !current.configured} onclick={() => command(current!, current!.enabled ? 'disable' : 'enable')}>{current.enabled ? t('Turn off') : current.updateAsksToReach?.length ? t('Allow and turn on') : t('Turn on')}</button>
+        <button class="btn {current.enabled ? '' : 'primary'}" disabled={!current.enabled && (turning || !ready)} onclick={() => (current!.enabled ? command(current!, 'disable') : turnOn(current!))}>{current.enabled ? t('Turn off') : current.updateAsksToReach?.length ? t('Allow and turn on') : t('Turn on')}</button>
         {#if current.enabled}<button class="btn" onclick={() => command(current!, 'refresh')}>{t('Refresh now')}</button>{/if}
         <!-- Translators: a button beside a sign-in code: has the plugin ask its service for another code -->
         {#if current.enabled && current.ask?.newCode}<button class="btn" onclick={() => command(current!, 'new-code')}>{t('Get a new code')}</button>{/if}

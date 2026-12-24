@@ -1,0 +1,32 @@
+// What is typed for a plugin's settings before the TV has it.
+import type { PluginSetting } from './api';
+
+/** Whether what is saved for a setting is kept out of sight. */
+export function secret(st: PluginSetting): boolean {
+  return st.kind === 'password' || st.kind === 'secret_url';
+}
+
+/** What the TV is sent for what was typed. A password goes as typed, since spaces at its ends can be part of it. */
+export function sent(st: PluginSetting | undefined, typed: string): string {
+  return st?.kind === 'password' ? typed : typed.trim();
+}
+
+/**
+ * Whether saving a setting can move where the plugin connects. The TV forgets a plugin's
+ * passwords when it does, so such a setting is saved before them.
+ */
+export function movesOrigin(fetchHosts: string[], st: PluginSetting): boolean {
+  return st.kind === 'url' || fetchHosts.includes(`$${st.key}`);
+}
+
+/** Whether a setting holds a value once what is typed for it has been saved. */
+function filled(st: PluginSetting, typed: string | undefined): boolean {
+  // A secret's field left empty keeps what is saved.
+  if (typed === undefined || (secret(st) && !typed.trim())) return st.hasValue;
+  return sent(st, typed) !== '';
+}
+
+/** Whether every setting a plugin needs is saved or typed, so it can be turned on. */
+export function complete(settings: PluginSetting[], drafts: Record<string, string>): boolean {
+  return settings.every((st) => !st.required || filled(st, drafts[st.key]));
+}
