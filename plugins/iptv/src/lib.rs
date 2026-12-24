@@ -752,8 +752,14 @@ impl<'a> Guide<'a> {
             self.programmes[bucket].clear();
         }
         // Once a bucket holds as many earlier programmes as it can use, later ones are not read.
-        let list = &self.programmes[bucket];
-        if list.len() >= self.keep && list.iter().filter(|p| p.start_ms <= start_ms).count() >= self.keep {
+        // One with no stop that this one ends before the window does not count among them.
+        let from = self.window.0;
+        let list = &mut self.programmes[bucket];
+        if list.len() >= self.keep && list.iter().filter(|p| p.start_ms <= start_ms && !(p.open && p.start_ms < start_ms && start_ms <= from)).count() >= self.keep {
+            // Not kept, but it still says when the one before it ends.
+            if let Some(before) = list.iter_mut().filter(|p| p.start_ms < start_ms).max_by_key(|p| p.start_ms).filter(|p| p.open) {
+                before.end_ms = before.end_ms.min(start_ms);
+            }
             return None;
         }
         Some(Pending { bucket, start_ms, end_ms, title: None, sub_title: None, desc: None })
@@ -763,6 +769,18 @@ impl<'a> Guide<'a> {
         let Some(title) = p.title else { return };
         if self.keep != usize::MAX && self.programmes[p.bucket].iter().any(|q| q.start_ms == p.start_ms) {
             return;
+        }
+        // A programme with no stop ends where the next begins, so of those that begin before
+        // the window opens only the latest can still be on.
+        let from = self.window.0;
+        if p.start_ms <= from {
+            let list = &mut self.programmes[p.bucket];
+            if p.end_ms == OPEN_END && list.iter().any(|q| q.start_ms <= from && q.start_ms >= p.start_ms) {
+                return;
+            }
+            let before = list.len();
+            list.retain(|q| !(q.open && q.start_ms < p.start_ms));
+            self.stored -= before - list.len();
         }
         let description = p.desc.or(p.sub_title).map(|d| truncate(&d, DESCRIPTION_CHARS));
         self.programmes[p.bucket].push(Programme { title, description, start_ms: p.start_ms, end_ms: p.end_ms, open: p.end_ms == OPEN_END });
@@ -781,8 +799,9 @@ impl<'a> Guide<'a> {
             list.sort_by_key(|p| p.start_ms);
             list.dedup_by_key(|p| p.start_ms);
             for i in 0..list.len() {
-                if list[i].open {
-                    list[i].end_ms = list.get(i + 1).map_or(OPEN_END, |next| next.start_ms);
+                // With its successor since dropped, a programme keeps the end that one gave it.
+                if let (true, Some(next)) = (list[i].open, list.get(i + 1).map(|next| next.start_ms)) {
+                    list[i].end_ms = list[i].end_ms.min(next);
                 }
             }
             list.retain(|p| p.end_ms > from);

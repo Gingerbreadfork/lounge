@@ -50,6 +50,73 @@ fn a_programme_without_a_stop_ends_where_the_next_one_starts() {
     );
 }
 
+/// A guide with no stops: an hour-long programme on each of `channels` from the day before to
+/// the day after, the channels in the order given, listed a channel at a time or an hour at a time.
+fn guide_without_stops(channels: impl Iterator<Item = usize> + Clone, by_time: bool) -> String {
+    let line = |c: usize, p: usize| format!("<programme start=\"202610{:02}{:02}0000 +0000\" channel=\"c{c}\"><title>P{p}</title></programme>\n", 18 + p / 24, p % 24);
+    let mut xml = String::from("<tv>\n");
+    if by_time {
+        (0..60).for_each(|p| channels.clone().for_each(|c| xml.push_str(&line(c, p))));
+    } else {
+        channels.for_each(|c| (0..60).for_each(|p| xml.push_str(&line(c, p))));
+    }
+    xml + "</tv>\n"
+}
+
+#[test]
+fn a_guide_that_gives_a_stop_to_some_programmes_only_still_says_what_is_on_now() {
+    // Hours with no stop until the evening before, then hours with one, an hour at a time.
+    let now = at("20261019121000 +0000");
+    let mut xml = String::from("<tv>\n");
+    for p in 0..60 {
+        for c in 0..400 {
+            let stop = if p >= 20 { format!(" stop=\"202610{:02}{:02}0000 +0000\"", 18 + (p + 1) / 24, (p + 1) % 24) } else { String::new() };
+            xml.push_str(&format!("<programme start=\"202610{:02}{:02}0000 +0000\"{stop} channel=\"c{c}\"><title>P{p}</title></programme>\n", 18 + p / 24, p % 24));
+        }
+    }
+    xml.push_str("</tv>\n");
+    let channels: Vec<Channel> = (0..400).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let items = read(&xml, &channels, (now, now + 7 * HOUR), 400);
+    let on = on_now(&items, now);
+    assert_eq!((on.len(), on.iter().all(|(_, title)| title == "P36")), (400, true));
+}
+
+/// The channels that have a programme on at `now` in `items`, with its title.
+fn on_now(items: &[Item], now: i64) -> Vec<(String, String)> {
+    items.iter().filter(|i| i.start_ms.unwrap() <= now && i.end_ms.unwrap() > now).map(|i| (i.channel_id.clone().unwrap(), i.title.clone())).collect()
+}
+
+#[test]
+fn a_large_guide_without_stops_still_says_what_is_on_now_on_every_channel() {
+    // Ten past noon on the second day, so the thirty-seventh hour is on.
+    let now = at("20261019121000 +0000");
+    let channels: Vec<Channel> = (0..300).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let all: Vec<(String, String)> = channels.iter().map(|c| (c.id.clone(), "P36".to_string())).collect();
+    for by_time in [false, true] {
+        let items = read(&guide_without_stops(0..300, by_time), &channels, (now, now + 7 * HOUR), 1700);
+        let mut on = on_now(&items, now);
+        on.sort_by_key(|(id, _)| id[1..].parse::<usize>().unwrap());
+        assert_eq!(on, all, "listed by time: {by_time}");
+        // What is on now ends when the next hour begins.
+        assert!(items.iter().filter(|i| i.title == "P36").all(|i| i.end_ms == Some(at("20261019130000 +0000"))));
+    }
+}
+
+#[test]
+fn a_guide_without_stops_gives_the_channels_listed_first_their_places_like_any_other() {
+    // More channels than places for programmes, and the guide lists them the other way round.
+    let channels: Vec<Channel> = (0..1_500).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let first_500 = |xml: &str, now: i64| {
+        let items = read(xml, &channels, (now, now + 7 * HOUR), 500);
+        let mut on: Vec<usize> = on_now(&items, now).into_iter().filter(|(_, title)| title == "P36").map(|(id, _)| id[1..].parse().unwrap()).collect();
+        on.sort_unstable();
+        assert_eq!(on, (0..500).collect::<Vec<_>>());
+    };
+    first_500(&guide_without_stops((0..1_500).rev(), false), at("20261019121000 +0000"));
+    // The same an hour at a time, read at the moment a programme begins.
+    first_500(&guide_without_stops(0..1_500, true), at("20261019120000 +0000"));
+}
+
 #[test]
 fn parses_extended_m3u() {
     let m3u = r#"#EXTM3U
