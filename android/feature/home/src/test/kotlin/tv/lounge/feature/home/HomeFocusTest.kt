@@ -24,6 +24,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import tv.lounge.core.NowPlaying
 import tv.lounge.core.PlaybackStatus
+import tv.lounge.core.Row
+import tv.lounge.core.Tile
 import tv.lounge.core.TileKind
 import tv.lounge.platform.Prefs
 
@@ -395,6 +397,33 @@ class HomeFocusTest {
         home.platform.toggleTvControls()
         home.settle()
         assertEquals("a2", home.tile())
+    }
+
+    /** A home with channels, and with focus on the guide's button in the top bar. */
+    private fun onTheGuideButton(stage: List<Tile>, vararg rows: Row): HomeRig {
+        val home = HomeRig(rule, homeOf(stage, *rows))
+        home.repeatKey(Key.DirectionUp, 6)
+        repeat(8) { if (!home.focused().orEmpty().startsWith("TV guide")) home.press(Key.DirectionRight) }
+        assertTrue("${home.focused()}", home.focused()!!.startsWith("TV guide"))
+        return home
+    }
+
+    private fun HomeRig.onABarButton() = listOf("Search", "Speak", "Settings", "Grown").any { focused().orEmpty().startsWith(it) }
+
+    @Test
+    fun theGuideButtonGoingWithTheLastChannelLeavesFocusOnTheBar() {
+        val (stage, apps) = listOf(testTile("m1")) to testRow("apps", testTile("a1"))
+        val home = onTheGuideButton(stage, testRow("live", testTile("c1")), apps)
+        home.show(homeOf(stage, apps).copy(revision = 3uL))
+        assertTrue("${home.focused()}", home.onABarButton())
+    }
+
+    @Test
+    fun kidsModeStartedFromThePhoneLeavesFocusOnTheBar() {
+        val (stage, apps) = listOf(testTile("m1")) to testRow("apps", testTile("a1"))
+        val home = onTheGuideButton(stage, testRow("live", testTile("c1")), apps)
+        home.show(homeOf(stage, apps, kids = true).copy(revision = 3uL))
+        assertTrue("${home.focused()}", home.onABarButton())
     }
 
     @Test

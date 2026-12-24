@@ -355,13 +355,17 @@ fun HomeScreen(
 
     val tvControlsShown = rememberUpdatedState(power.hasTvControls && uiPrefs.showTvControls)
 
-    /** Whether [button] is a top-bar chip that has left with what it showed, or a button turned off. */
+    /**
+     * Whether [button] is a top-bar chip that has left with what it showed, or a button turned
+     * off. Kids mode takes all but Now playing with it, and the guide goes with the last channel.
+     */
     fun chipGone(button: FocusRequester?): Boolean =
-        (button === state.topBar.tvControls && !tvControlsShown.value) ||
+        (button === state.topBar.tvControls && (snapshot.kids || !tvControlsShown.value)) ||
+            (button === state.topBar.guide && (snapshot.kids || (snapshot.rows + snapshot.hiddenRows).none { it.id == "live" })) ||
             (button === state.topBar.nowPlaying && snapshot.nowPlaying == null) ||
-            (button === state.topBar.notifications && notices.value.list.isEmpty()) ||
-            (button === state.topBar.offline && !offline()) ||
-            (button === state.topBar.sound && soundThrough() == null)
+            (button === state.topBar.notifications && (snapshot.kids || notices.value.list.isEmpty())) ||
+            (button === state.topBar.offline && (snapshot.kids || !offline())) ||
+            (button === state.topBar.sound && (snapshot.kids || soundThrough() == null))
 
     /** Focus back on the home where it was, or as near as the current rows allow. */
     suspend fun focusHome() {
