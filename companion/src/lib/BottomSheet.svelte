@@ -72,7 +72,7 @@
 
 <style>
   .scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--velvet) 60%, transparent); z-index: 20; animation: fade 160ms ease-out; }
-  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--curtain); border-radius: var(--radius-l) var(--radius-l) 0 0; border-top: 1px solid var(--curtain-edge); padding: 14px var(--side-r) calc(env(safe-area-inset-bottom) + 16px) var(--side-l); display: flex; flex-direction: column; gap: 14px; animation: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 85vh; overflow-y: auto; outline: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: var(--column); margin: 0 auto; z-index: 21; background: var(--curtain); border-radius: var(--radius-l) var(--radius-l) 0 0; border-top: 1px solid var(--curtain-edge); padding: 14px var(--side-r) calc(env(safe-area-inset-bottom) + 16px) var(--side-l); display: flex; flex-direction: column; gap: 14px; animation: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 85vh; overflow-y: auto; outline: none; }
   .sheet-head { display: flex; align-items: center; gap: 12px; }
   .sheet-head .title { font-weight: 600; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

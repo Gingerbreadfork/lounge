@@ -23,6 +23,8 @@
   /* The gutter, or more where a landscape phone's notch or rounded corner needs it. */
   --side-l: max(var(--gutter), env(safe-area-inset-left));
   --side-r: max(var(--gutter), env(safe-area-inset-right));
+  /* How wide a page grows. A tablet or a laptop shows it as a column in the middle. */
+  --column: 720px;
   --display: 'Bricolage Display', 'Bricolage Headline', system-ui, sans-serif;
   --headline: 'Bricolage Headline', system-ui, sans-serif;
   --text: 'Figtree', system-ui, sans-serif;
@@ -50,7 +52,7 @@ p { margin: 0; }
 .caption { font-size: 13px; color: var(--dust); }
 
 /* Layout */
-.page { flex: 1; padding: calc(env(safe-area-inset-top) + 20px) var(--side-r) calc(env(safe-area-inset-bottom) + 96px) var(--side-l); display: flex; flex-direction: column; gap: 24px; }
+.page { flex: 1; width: 100%; max-width: var(--column); align-self: center; padding: calc(env(safe-area-inset-top) + 20px) var(--side-r) calc(env(safe-area-inset-bottom) + 96px) var(--side-l); display: flex; flex-direction: column; gap: 24px; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .section { display: flex; flex-direction: column; gap: 12px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; }
@@ -106,7 +108,7 @@ p { margin: 0; }
 .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); }
 
 /* Tab bar */
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px var(--side-r) calc(env(safe-area-inset-bottom) + 8px) var(--side-l); background: var(--velvet); border-top: 1px solid var(--curtain-edge); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; padding: 8px max(var(--side-r), calc(50% - var(--column) / 2)) calc(env(safe-area-inset-bottom) + 8px) max(var(--side-l), calc(50% - var(--column) / 2)); background: var(--velvet); border-top: 1px solid var(--curtain-edge); }
 .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 56px; padding: 6px 4px; color: var(--dust); font-size: 11px; font-weight: 500; border-radius: 12px; }
 .tab svg { width: 24px; height: 24px; }
 .tab.active { color: var(--limelight); }

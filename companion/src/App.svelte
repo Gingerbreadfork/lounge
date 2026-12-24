@@ -84,6 +84,6 @@
 </div>
 
 <style>
-  .away-region { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: var(--side-l); right: var(--side-r); z-index: 25; pointer-events: none; }
+  .away-region { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: var(--side-l); right: var(--side-r); max-width: calc(var(--column) - 2 * var(--gutter)); margin: 0 auto; z-index: 25; pointer-events: none; }
   .away { background: var(--curtain); border: 1px solid var(--curtain-edge); border-left: 3px solid var(--houselight); border-radius: 14px; padding: 12px 16px; font-weight: 600; box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.8); }
 </style>
