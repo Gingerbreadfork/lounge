@@ -134,15 +134,10 @@ msgstr "Bu podcast'te henüz oynatılacak bölüm yok."
 msgid "Latest episodes"
 msgstr "En son bölümler"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "Eklenti ayarlarında {count} podcast var ve Lounge en fazla {most} tanesini okur. Bunu takip etmek için oradan birini kaldırın."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "{count} podcast takip ediyorsunuz ve Lounge en fazla {most} tanesini okur. Birini takip etmeyi bırakın, sonra tekrar deneyin."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "TV'den {most} podcast takip ediyorsunuz ve TV daha fazlasını tutmaz. Birini takip etmeyi bırakın, sonra tekrar deneyin."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

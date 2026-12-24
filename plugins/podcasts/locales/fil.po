@@ -134,15 +134,10 @@ msgstr "Wala pang episode na mape-play ang podcast na ito."
 msgid "Latest episodes"
 msgstr "Mga pinakabagong episode"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "May {count} podcast sa mga setting ng plugin, at {most} lang ang pinakamaraming nababasa ng Lounge. Mag-alis ng isa roon para i-follow ito."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "{count} podcast ang fina-follow mo, at {most} lang ang pinakamaraming nababasa ng Lounge. Mag-unfollow ng isa, pagkatapos ay subukan ulit."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "{most} podcast ang fina-follow mo mula sa TV, at hanggang doon lang ang natatandaan nito. Mag-unfollow ng isa, pagkatapos ay subukan ulit."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

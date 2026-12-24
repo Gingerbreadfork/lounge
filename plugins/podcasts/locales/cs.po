@@ -134,15 +134,10 @@ msgstr "Tento podcast zatím nemá žádné díly k přehrání."
 msgid "Latest episodes"
 msgstr "Nejnovější díly"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "V nastavení pluginu je uvedeno {count} podcastů a Lounge jich přečte nejvýš {most}. Chcete-li sledovat tento, jeden tam odeberte."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "Sledujete {count} podcastů a Lounge jich přečte nejvýš {most}. Jeden přestaňte sledovat a zkuste to znovu."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "Z televize sledujete {most} podcastů a víc jich televize neuchová. Jeden přestaňte sledovat a zkuste to znovu."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

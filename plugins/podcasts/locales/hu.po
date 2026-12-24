@@ -134,15 +134,10 @@ msgstr "Ennek a podcastnak még nincs lejátszható része."
 msgid "Latest episodes"
 msgstr "Legújabb részek"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "A bővítmény beállításaiban {count} podcast szerepel, a Lounge pedig legfeljebb {most} podcastot olvas be. Távolíts el ott egyet, hogy ezt követhesd."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "{count} podcastot követsz, a Lounge pedig legfeljebb {most} podcastot olvas be. Szüntesd meg egynek a követését, majd próbáld újra."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "{most} podcastot követsz a tévéről, és ennél többet nem jegyez meg. Szüntesd meg egynek a követését, majd próbáld újra."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

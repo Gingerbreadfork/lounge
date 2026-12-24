@@ -134,15 +134,10 @@ msgstr "Podcast ini belum punya episode untuk diputar."
 msgid "Latest episodes"
 msgstr "Episode terbaru"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "Setelan plugin mencantumkan {count} podcast, dan Lounge membaca paling banyak {most}. Hapus satu di sana untuk mengikuti podcast ini."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "Anda mengikuti {count} podcast, dan Lounge membaca paling banyak {most}. Berhenti mengikuti satu, lalu coba lagi."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "Anda mengikuti {most} podcast dari TV, dan TV tidak menyimpan lebih dari itu. Berhenti mengikuti satu, lalu coba lagi."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

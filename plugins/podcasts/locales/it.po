@@ -134,15 +134,10 @@ msgstr "Questo podcast non ha ancora episodi da riprodurre."
 msgid "Latest episodes"
 msgstr "Ultimi episodi"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "Le impostazioni del plugin elencano {count} podcast e Lounge ne legge al massimo {most}. Rimuovine uno lì per seguire questo."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "Segui {count} podcast e Lounge ne legge al massimo {most}. Smetti di seguirne uno, poi riprova."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "Segui {most} podcast dalla TV, e non ne tiene di più. Smetti di seguirne uno, poi riprova."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."

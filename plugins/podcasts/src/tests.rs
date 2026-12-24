@@ -568,20 +568,25 @@ fn a_show_followed_but_not_yet_read_says_its_episodes_are_coming() {
 }
 
 #[test]
-fn following_past_what_a_refresh_reads_says_so() {
+fn more_podcasts_can_be_followed_than_one_refresh_reads() {
     let tv = sdk::testing::Host::of::<Podcasts>();
-    let listed: Vec<String> = (0..FEEDS_PER_REFRESH - 1).map(|i| format!("https://feeds.example/{i}")).collect();
+    let listed: Vec<String> = (0..FEEDS_PER_REFRESH).map(|i| format!("https://feeds.example/{i}")).collect();
     tv.at(NOW).set("feeds", &listed.join("\n")).answer(SEARCH, FOUND_RADIO).answer(RADIOLAB, FEED);
-    tv.answer("https://itunes.apple.com/search?media=podcast&entity=podcast&limit=12&term=other", r#"{"results":[{"collectionId":9,"collectionName":"Other","feedUrl":"https://feeds.example/other"}]}"#).answer("https://feeds.example/other", &feed_with("Other", 2));
+    for url in &listed {
+        tv.answer(url, &feed_with("Listed", 1));
+    }
+    // With forty in the settings a forty-first is followed all the same, and read at its turn.
     let id = <Podcasts as sdk::Plugin>::search("radio", 12).unwrap()[0].action.sheet.clone().unwrap();
-    assert!(press(&sheet(&id).rows[0]).is_ok(), "the fortieth fits");
-    let other = <Podcasts as sdk::Plugin>::search("other", 12).unwrap()[0].action.sheet.clone().unwrap();
-    let refused = press(&sheet(&other).rows[0]).unwrap_err();
-    assert_eq!(refused, "You follow 40 podcasts, and Lounge reads 40 at most. Stop following one, then try again.");
-    assert_eq!(sheet(&other).rows[0].title, "Follow");
-    // When the settings alone hold that many, it is there that one must go.
-    tv.keep(FOLLOWED_KEY, "[]").set("feeds", &(0..FEEDS_PER_REFRESH).map(|i| format!("https://feeds.example/{i}")).collect::<Vec<_>>().join(" "));
-    assert_eq!(press(&sheet(&other).rows[0]).unwrap_err(), "The plugin's settings list 40 podcasts, and Lounge reads 40 at most. Remove one there to follow this one.");
+    assert!(press(&sheet(&id).rows[0]).unwrap().did_the_work());
+    assert_eq!(sheet(&id).rows[0].title, "Stop following");
+    refresh_at(NOW).unwrap();
+    let second = refresh_at(NOW + 1_800_000).unwrap();
+    assert_eq!(second.iter().filter(|i| i.row.as_deref() == Some("shows")).count(), FEEDS_PER_REFRESH + 1);
+    // Only what the TV itself keeps has an end.
+    let many: Vec<Followed> = (0..MOST_FOLLOWED).map(|i| Followed { feed: format!("https://tv.example/{i}"), name: format!("Show {i}"), art: None }).collect();
+    tv.keep(FOLLOWED_KEY, serde_json::to_vec(&many).unwrap());
+    assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("follow:{}", fnv(RADIOLAB))).unwrap_err(), "You follow 200 podcasts from the TV, and it keeps no more than that. Stop following one, then try again.");
+    assert!(tv.kept(FOLLOWED_KEY).unwrap().len() < sdk::testing::KV_VALUE_BYTES / 4);
 }
 
 #[test]

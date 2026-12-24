@@ -254,7 +254,8 @@ pub(crate) fn show_sheet(feed: &str) -> Sheet {
     Sheet { title: clip(&name, SHEET_TITLE_CHARS), subtitle: Some(clip(&artist, SHEET_SUBTITLE_CHARS)).filter(|a| !a.is_empty()), footnote: None, rows }
 }
 
-/// Follows a show from its sheet, while the shows followed stay within what a refresh reads.
+/// Follows a show from its sheet, while the shows followed from the TV are no more than it
+/// keeps. However many there are, a refresh reads them in turn.
 pub(crate) fn follow(feed: &str) -> Result<Action, String> {
     let mut list = followed();
     let listed = settings_feeds();
@@ -264,16 +265,9 @@ pub(crate) fn follow(feed: &str) -> Result<Action, String> {
     if known_gone(feed) {
         return Err(cannot_follow());
     }
-    let from_tv = list.iter().filter(|f| !in_settings(&f.feed, &listed)).count();
-    let count = listed.len() + from_tv;
-    if count >= FEEDS_PER_REFRESH {
-        return Err(if from_tv == 0 {
-            // Translators: {count} is never less than {most}, which is 40.
-            t!("The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one.", count = count, most = FEEDS_PER_REFRESH)
-        } else {
-            // Translators: {count} is never less than {most}, which is 40.
-            t!("You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again.", count = count, most = FEEDS_PER_REFRESH)
-        });
+    if list.len() >= MOST_FOLLOWED {
+        // Translators: {most} is always 200.
+        return Err(t!("You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again.", most = MOST_FOLLOWED));
     }
     let (name, art, _) = about(feed, &FeedCache::load());
     list.push(Followed { feed: feed.to_string(), name, art });

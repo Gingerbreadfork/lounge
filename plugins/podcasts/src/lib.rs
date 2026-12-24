@@ -37,6 +37,8 @@ const FOUND_KEY: &str = "found";
 const PEEK_KEY: &str = "peek";
 /// Feeds read in one refresh; the rest keep last time's episodes and come first next time.
 const FEEDS_PER_REFRESH: usize = 40;
+/// The most podcasts followed from the TV, which fit the one key they are kept under.
+const MOST_FOLLOWED: usize = 200;
 /// Feed bytes read in one refresh, inside the fuel the host allows for decoding them.
 const BYTES_PER_REFRESH: usize = 100 << 20;
 /// What a byte of UTF-8 weighs when it came as base64, for the decoding.

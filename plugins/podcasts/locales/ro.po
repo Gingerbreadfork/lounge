@@ -134,15 +134,10 @@ msgstr "Acest podcast nu are încă episoade de redat."
 msgid "Latest episodes"
 msgstr "Cele mai noi episoade"
 
-#. {count} is never less than {most}, which is 40.
+#. {most} is always 200.
 #: src/following.rs
-msgid "The plugin's settings list {count} podcasts, and Lounge reads {most} at most. Remove one there to follow this one."
-msgstr "Setările pluginului listează {count} de podcasturi, iar Lounge citește cel mult {most}. Eliminați unul de acolo ca să-l urmăriți pe acesta."
-
-#. {count} is never less than {most}, which is 40.
-#: src/following.rs
-msgid "You follow {count} podcasts, and Lounge reads {most} at most. Stop following one, then try again."
-msgstr "Urmăriți {count} de podcasturi, iar Lounge citește cel mult {most}. Nu mai urmăriți unul, apoi încercați din nou."
+msgid "You follow {most} podcasts from the TV, and it keeps no more than that. Stop following one, then try again."
+msgstr "Urmăriți {most} de podcasturi de pe televizor, iar acesta nu reține mai multe. Nu mai urmăriți unul, apoi încercați din nou."
 
 #: src/following.rs
 msgid "This episode is no longer in the podcast's feed."
