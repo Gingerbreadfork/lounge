@@ -172,8 +172,8 @@
     }
   }
   async function removeSecret(p: Plugin, key: string) {
-    // Translators: said once a saved password, key or address has been removed from the TV
     const mine = drafts;
+    // Translators: said once a saved password, key or address has been removed from the TV
     if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete mine[key];
     load();
   }
