@@ -707,3 +707,38 @@ fn every_style_comes_out_as_it_did_when_cut_alone() {
         }
     }
 }
+
+/// A progressive JPEG of `img`, with its last scan written `scans` times over.
+fn progressive_jpeg(img: &RgbaImage, scans: usize) -> Vec<u8> {
+    let (w, h) = img.dimensions();
+    let mut compressor = turbojpeg::Compressor::new().unwrap();
+    compressor.set_progressive(true).unwrap();
+    let image = turbojpeg::Image { pixels: img.as_raw().as_slice(), width: w as usize, pitch: w as usize * 4, height: h as usize, format: turbojpeg::PixelFormat::RGBA };
+    let jpeg = compressor.compress_to_vec(image).unwrap();
+    // The last scan runs from its start-of-scan marker to the end-of-image marker.
+    let last_scan = jpeg.windows(2).rposition(|m| m == [0xFF, 0xDA]).unwrap();
+    let end = jpeg.len() - 2;
+    assert_eq!(jpeg[end..], [0xFF, 0xD9]);
+    let mut out = jpeg[..last_scan].to_vec();
+    for _ in 0..scans {
+        out.extend_from_slice(&jpeg[last_scan..end]);
+    }
+    out.extend_from_slice(&jpeg[end..]);
+    out
+}
+
+#[test]
+fn a_progressive_jpeg_decodes_and_one_with_a_scan_repeated_without_end_is_refused() {
+    let img = synthetic(640, 360);
+    let dir = tempfile::tempdir().unwrap();
+    let plain = dir.path().join("plain.jpg");
+    std::fs::write(&plain, progressive_jpeg(&img, 1)).unwrap();
+    let p = prepare(&plain, &dir.path().join("art"), Style::Landscape).unwrap();
+    assert_eq!((p.src_width, p.src_height), (640, 360));
+
+    let slow = dir.path().join("slow.jpg");
+    std::fs::write(&slow, progressive_jpeg(&img, 5_000)).unwrap();
+    // Refused once it passes the limit, however many scans follow.
+    let refused = prepare(&slow, &dir.path().join("art"), Style::Landscape).unwrap_err().to_string();
+    assert!(refused.contains("scans"), "{refused}");
+}

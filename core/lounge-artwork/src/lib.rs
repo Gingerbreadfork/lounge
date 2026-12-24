@@ -27,6 +27,9 @@ pub const MAX_SOURCE_BYTES: u64 = 12 * 1024 * 1024;
 const MAX_SOURCE_SIDE: u32 = 8192;
 /// Most pixels a source may decode to: a 12 megapixel photo, about 52 MB as RGBA.
 const MAX_SOURCE_PIXELS: u64 = 13_000_000;
+/// Most scans a JPEG may have. A progressive picture is read scan by scan, each over the whole
+/// picture, and one made to be slow repeats a scan thousands of times.
+const MAX_JPEG_SCANS: u32 = 100;
 /// The lowered Stage's band: full width × 200 at 1080p.
 const BAND_ASPECT: f64 = 1728.0 / 200.0;
 /// How many colours the lowered Stage's light is read in, left to right.
@@ -372,6 +375,7 @@ fn decode(bytes: &[u8], want: impl FnOnce(u32, u32) -> (u32, u32)) -> Result<Dec
     let too_big = |w: u64, h: u64| w > MAX_SOURCE_SIDE as u64 || h > MAX_SOURCE_SIDE as u64 || w * h > MAX_SOURCE_PIXELS;
     if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
         let mut decoder = turbojpeg::Decompressor::new().map_err(jpeg)?;
+        decoder.set_scan_limit(MAX_JPEG_SCANS).map_err(jpeg)?;
         let header = decoder.read_header(bytes).map_err(jpeg)?;
         let (w, h) = (header.width as u32, header.height as u32);
         if too_big(w as u64, h as u64) {
