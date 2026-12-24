@@ -734,3 +734,31 @@ fn a_clock_put_ahead_before_the_plug_is_pulled_ends_no_wait_and_gives_no_new_day
     assert_eq!(k.waits.code_left_ms, 0);
     assert!(k.waits.reset_left_ms.unwrap() < RESET_MS - 3 * HOUR);
 }
+
+#[test]
+fn the_time_used_is_written_once_a_minute_while_it_counts_and_at_once_when_it_stops() {
+    let seconds_on = |c: &Clock, seconds: i64| Clock { now_ms: c.now_ms + seconds * 1_000, elapsed_ms: c.elapsed_ms + seconds * 1_000, ..*c };
+    let mut k = kids(Some(60), None);
+    let mut c = at(10, 0);
+    k.count(&c);
+    k.kept = Some(Kept::of(&k));
+    // A player reports every few seconds while a child watches, and each report counts the time.
+    for _ in 0..11 {
+        c = seconds_on(&c, 5);
+        k.count(&c);
+        assert!(!k.keep_due(&c), "{} ms used", k.used_ms);
+    }
+    c = seconds_on(&c, 5);
+    k.count(&c);
+    assert!(k.keep_due(&c), "a minute on");
+    k.kept = Some(Kept::of(&k));
+    // The TV sleeps a few seconds later, and what was watched since is written then.
+    c = seconds_on(&c, 5);
+    k.asleep = true;
+    k.count(&c);
+    assert!(k.counting_since.is_none() && k.keep_due(&c));
+    k.kept = Some(Kept::of(&k));
+    c = seconds_on(&c, 5);
+    k.count(&c);
+    assert!(!k.keep_due(&c), "asleep, nothing more is used");
+}

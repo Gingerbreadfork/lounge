@@ -45,6 +45,8 @@ const KEEP_CLOCK_MS: i64 = 15 * MINUTE_MS;
 const SAME_MOMENT_MS: i64 = 1_000;
 /// How much more waiting on a reading is written down at a time.
 const KEEP_WAIT_MS: i64 = 5 * MINUTE_MS;
+/// How much more time used is written down at a time while it counts.
+const KEEP_USED_MS: i64 = MINUTE_MS;
 /// How long a wait on the clock goes before the screen tells of it, longer than a reading ahead takes.
 const SHOW_WAIT_MS: i64 = 5 * MINUTE_MS;
 
@@ -181,6 +183,7 @@ struct Resting {
 #[derive(Clone, Debug, PartialEq)]
 struct Kept {
     count: String,
+    used_ms: i64,
     believed_ms: i64,
     waited_ms: i64,
     /// The elapsed time the waits for the code were counted to.
@@ -686,18 +689,23 @@ impl Kids {
     /// The part of what is written down that must be written whenever it changes.
     fn count_meta(&self) -> String {
         let meta = time_meta(self, None);
-        // Leave out the believed reading, the doubted one and the waits, which move on by
-        // themselves; that a reading is doubted or a wait is running is kept.
+        // Leave out the time used, the believed reading, the doubted one and the waits, which
+        // move on by themselves; that a reading is doubted or a wait is running is kept.
         let parts: Vec<&str> = meta.split(',').collect();
-        let kept: Vec<&str> = parts.iter().enumerate().filter(|(i, _)| ![7, 8, 10, 11, 12, 19, 20, 21, 22, 23].contains(i)).map(|(_, p)| *p).collect();
+        let kept: Vec<&str> = parts.iter().enumerate().filter(|(i, _)| ![1, 7, 8, 10, 11, 12, 19, 20, 21, 22, 23].contains(i)).map(|(_, p)| *p).collect();
         format!("{},{},{},{}", kept.join(","), self.doubt.is_some(), self.waits.reset_left_ms.is_some(), self.waits.code_left_ms > 0)
     }
 
-    /// Whether the time is due to be written down: when the count or the rest changes, or when the
-    /// believed clock or a wait has moved on by a few minutes since it was last written.
+    /// Whether the time is due to be written down: when the count or the rest changes, when the
+    /// time used has moved on by a minute or has stopped counting, or when the believed clock or
+    /// a wait has moved on by a few minutes since it was last written.
     fn keep_due(&self, clock: &Clock) -> bool {
         let Some(kept) = &self.kept else { return self.limited() || self.used_ms > 0 || self.waits.running() };
         if kept.count != self.count_meta() || (self.waits.running() && self.waits.at - kept.waits_at >= KEEP_CLOCK_MS) {
+            return true;
+        }
+        let used = (self.used_ms - kept.used_ms).abs();
+        if used >= KEEP_USED_MS || (used > 0 && self.counting_since.is_none()) {
             return true;
         }
         let believed = self.believed_clock(clock).map(|b| b.now_ms).unwrap_or(kept.believed_ms);
@@ -805,6 +813,7 @@ impl Kept {
     fn of(k: &Kids) -> Kept {
         Kept {
             count: k.count_meta(),
+            used_ms: k.used_ms,
             believed_ms: k.believed.map_or(0, |(reading, at)| reading + (k.waits.at - at)),
             waited_ms: k.doubt.map_or(0, |d| d.waited_ms),
             waits_at: k.waits.at,
