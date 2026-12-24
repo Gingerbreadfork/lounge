@@ -53,10 +53,16 @@ pub(crate) struct Asked {
 
 /// The newest videos of each followed feed, from the public feeds. A refresh reads the feeds
 /// not asked for longest, as many as the budget allows, and keeps the rest from last time, so
-/// a long list still fits the host's fetches.
+/// a long list still fits the host's fetches. A feed asked for a short while ago is left alone,
+/// unless the settings have changed since.
 #[derive(Serialize, Deserialize, Default)]
 pub(crate) struct SubsCache {
     pub(crate) channels: BTreeMap<String, CachedChannel>,
+    /// The settings the feeds are read under, and when they came to be those.
+    #[serde(default)]
+    asked: String,
+    #[serde(default)]
+    asked_ms: i64,
 }
 
 impl SubsCache {
@@ -78,7 +84,7 @@ impl SubsCache {
     /// feeds read longest ago. Every feed keeps its entry, so each still gets its turn and its
     /// videos come back when it is read again.
     pub(crate) fn fitted(&self, now_ms: i64) -> Option<Vec<u8>> {
-        let mut trimmed = SubsCache { channels: self.channels.clone() };
+        let mut trimmed = SubsCache { channels: self.channels.clone(), asked: self.asked.clone(), asked_ms: self.asked_ms };
         let fits = |cache: &SubsCache| serde_json::to_vec(cache).ok().filter(|json| json.len() <= CACHE_BYTES);
         for per_channel in [FEED_SIZE, 10, 7, STORED_PER_CHANNEL, 3, 2, 1] {
             for c in trimmed.channels.values_mut() {
@@ -116,20 +122,35 @@ impl SubsCache {
 
     /// Reads the feeds due, those not asked for longest first, keeping `reserve` fetches back,
     /// and forgets feeds no longer followed. What is kept of a feed follows `asked`, so after
-    /// those settings change each channel catches up when its turn comes.
-    pub(crate) fn refresh(&mut self, followed: &[Followed], now_ms: i64, asked: Asked, upcoming: &dyn Fn(&Video) -> bool, reserve: usize, budget: &mut Budget) {
+    /// those settings change each channel catches up when its turn comes, and none waits for
+    /// having been read a short while before the change. Says whether there is something new
+    /// to keep.
+    pub(crate) fn refresh(&mut self, followed: &[Followed], now_ms: i64, asked: Asked, upcoming: &dyn Fn(&Video) -> bool, reserve: usize, budget: &mut Budget) -> bool {
         let most = asked.per_channel.max(STORED_PER_CHANNEL);
         // A channel's other feeds are read to make up a higher count only while every feed
         // followed could have its own read in one refresh, so a long list takes its turns as fast.
         let roomy = followed.len() * (1 + WITHOUT_SHORTS.len()) <= budget.left().saturating_sub(reserve);
         let want = if roomy { most } else { STORED_PER_CHANNEL };
+        let before = self.channels.len();
+        let under = format!("{} {}", asked.per_channel, asked.shorts);
+        let settled = self.asked == under;
+        if !settled {
+            (self.asked, self.asked_ms) = (under, now_ms);
+        }
         self.channels.retain(|key, _| followed.iter().any(|f| &f.key == key));
         let mut due: Vec<&Followed> = followed.iter().collect();
         // A time noted while the clock was ahead counts as never read.
         let noted = |ms: i64| if ms > now_ms { 0 } else { ms };
+        let since = noted(self.asked_ms);
         due.sort_by_key(|f| self.channels.get(&f.key).map_or(0, |c| noted(c.attempted_ms).max(noted(c.fetched_ms))));
         let mut read = 0;
         for s in due {
+            // The feeds still to come were asked for more lately than this one. One asked for
+            // under other settings has nothing to rest for.
+            let last = self.channels.get(&s.key).map_or(0, |c| noted(c.attempted_ms).max(noted(c.fetched_ms)));
+            if settled && last > 0 && last >= since && now_ms - last < FEED_REST_MS {
+                break;
+            }
             if budget.left() <= reserve || !budget.spend() {
                 break;
             }
@@ -148,32 +169,60 @@ impl SubsCache {
             }
         }
         sdk::info!("{read} of {} followed feeds read this time", followed.len());
+        read > 0 || self.channels.len() != before || !settled
     }
 }
 
 /// The videos last read from each feed at the head of the channels setting, kept so that a feed
 /// which does not come one time still has its videos in the row. When each was read is kept
-/// apart, so a read that brings nothing new writes only that.
+/// apart, with the settings they are read under, so a read that brings nothing new writes
+/// only that.
 #[derive(Default)]
 pub(crate) struct ListedKept {
     videos: BTreeMap<String, Vec<Video>>,
-    read_ms: BTreeMap<String, i64>,
+    read: ListedRead,
     /// Whether the videos, and the times, differ from what the store holds.
     changed: (bool, bool),
 }
 
+/// When each feed was read, with the settings they are read under and when they came to be those.
+#[derive(Serialize, Deserialize, Default)]
+struct ListedRead {
+    asked: String,
+    asked_ms: i64,
+    at_ms: BTreeMap<String, i64>,
+}
+
 impl ListedKept {
-    pub(crate) fn load() -> ListedKept {
+    /// What is kept, for a refresh at `now_ms` under the settings `asked` stands for.
+    pub(crate) fn load(asked: String, now_ms: i64) -> ListedKept {
         let videos = host::kv_get(LISTED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
-        let read_ms = host::kv_get(LISTED_READ_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
-        ListedKept { videos, read_ms, changed: (false, false) }
+        let mut read: ListedRead = host::kv_get(LISTED_READ_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        let moved = read.asked != asked;
+        if moved {
+            (read.asked, read.asked_ms) = (asked, now_ms);
+        }
+        ListedKept { videos, read, changed: (false, moved) }
     }
 
     /// A feed's videos as last read, where that was within the day.
     pub(crate) fn of(&self, source: &Source, now_ms: i64) -> Option<Vec<Video>> {
+        self.read_within(source, now_ms, DAY_MS)
+    }
+
+    /// A feed's videos where it was read too short a while ago to be read again. One read
+    /// before a setting changed was not.
+    pub(crate) fn lately(&self, source: &Source, now_ms: i64) -> Option<Vec<Video>> {
+        // A change noted while the clock was ahead counts as long past.
+        let since = if self.read.asked_ms > now_ms { 0 } else { self.read.asked_ms };
+        let read_since = Followed::listed(source).and_then(|f| self.read.at_ms.get(&f.key)).is_some_and(|read_ms| *read_ms >= since);
+        self.read_within(source, now_ms, FEED_REST_MS).filter(|_| read_since)
+    }
+
+    fn read_within(&self, source: &Source, now_ms: i64, span_ms: i64) -> Option<Vec<Video>> {
         let key = Followed::listed(source)?.key;
-        let read_ms = *self.read_ms.get(&key)?;
-        (0..DAY_MS).contains(&(now_ms - read_ms)).then(|| self.videos.get(&key).cloned().unwrap_or_default())
+        let read_ms = *self.read.at_ms.get(&key)?;
+        (0..span_ms).contains(&(now_ms - read_ms)).then(|| self.videos.get(&key).cloned().unwrap_or_default())
     }
 
     pub(crate) fn keep(&mut self, source: &Source, videos: &[Video], now_ms: i64) {
@@ -182,7 +231,7 @@ impl ListedKept {
             self.videos.insert(key.clone(), videos.to_vec());
             self.changed.0 = true;
         }
-        self.read_ms.insert(key, now_ms);
+        self.read.at_ms.insert(key, now_ms);
         self.changed.1 = true;
     }
 
@@ -190,11 +239,11 @@ impl ListedKept {
     /// videos where all of them are more than one key holds.
     pub(crate) fn save(&mut self, sources: &[Source]) {
         let listed: Vec<String> = sources.iter().filter_map(Followed::listed).map(|f| f.key).collect();
-        let before = (self.videos.len(), self.read_ms.len());
+        let before = (self.videos.len(), self.read.at_ms.len());
         self.videos.retain(|key, _| listed.contains(key));
-        self.read_ms.retain(|key, _| listed.contains(key));
-        if self.changed.1 || self.read_ms.len() != before.1 {
-            host::kv_set(LISTED_READ_KEY, &serde_json::to_vec(&self.read_ms).unwrap_or_default());
+        self.read.at_ms.retain(|key, _| listed.contains(key));
+        if self.changed.1 || self.read.at_ms.len() != before.1 {
+            host::kv_set(LISTED_READ_KEY, &serde_json::to_vec(&self.read).unwrap_or_default());
         }
         if !self.changed.0 && self.videos.len() == before.0 {
             return;

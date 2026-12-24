@@ -223,27 +223,36 @@ fn googles_sign_in_answers_are_read() {
 
 #[test]
 fn subscriptions_are_read_longest_ago_first_within_the_budget() {
+    const HOUR: i64 = 60 * MINUTE_MS;
+    let asked = Asked { shorts: false, per_channel: 4 };
     let subs: Vec<Followed> = (1..=5).map(|i| Followed::subscribed(Subscribed { channel_id: format!("UC{i}"), title: format!("Channel {i}") })).collect();
     let mut cache = SubsCache::default();
-    cache.channels.insert("UC1".into(), CachedChannel { title: "Channel 1".into(), fetched_ms: 500, ..Default::default() });
-    cache.channels.insert("UC2".into(), CachedChannel { title: "Channel 2".into(), fetched_ms: 100, ..Default::default() });
-    cache.channels.insert("UCgone".into(), CachedChannel { title: "Unsubscribed".into(), fetched_ms: 900, ..Default::default() });
+    cache.channels.insert("UC1".into(), CachedChannel { title: "Channel 1".into(), fetched_ms: 5 * HOUR, ..Default::default() });
+    cache.channels.insert("UC2".into(), CachedChannel { title: "Channel 2".into(), fetched_ms: HOUR, ..Default::default() });
+    cache.channels.insert("UCgone".into(), CachedChannel { title: "Unsubscribed".into(), fetched_ms: 9 * HOUR, ..Default::default() });
     // Two fetches above the reserve: the three never-read channels come before the two read ones.
     let mut budget = Budget::new(ART_RESERVE + 2);
-    cache.refresh(&subs, 1_000, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
+    cache.refresh(&subs, 10 * HOUR, asked, &|_| false, ART_RESERVE, &mut budget);
     assert_eq!(budget.left(), ART_RESERVE);
     assert!(!cache.channels.contains_key("UCgone"));
     // Off the TV the feeds fail, so the entries exist with their titles but no read time.
     let read: Vec<&str> = cache.channels.iter().filter(|(_, c)| c.fetched_ms == 0).map(|(id, _)| id.as_str()).collect();
     assert_eq!(read.len(), 2);
     assert!(read.iter().all(|id| ["UC3", "UC4", "UC5"].contains(id)));
-    assert_eq!(cache.channels["UC2"].fetched_ms, 100);
+    assert_eq!(cache.channels["UC2"].fetched_ms, HOUR);
     // A feed that did not come waits its turn: next the channel never asked, then the oldest read.
     let mut budget = Budget::new(ART_RESERVE + 2);
-    cache.refresh(&subs, 2_000, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
-    assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 1_000).count(), 2);
-    assert_eq!(cache.channels["UC2"].attempted_ms, 2_000);
+    cache.refresh(&subs, 20 * HOUR, asked, &|_| false, ART_RESERVE, &mut budget);
+    assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 10 * HOUR).count(), 2);
+    assert_eq!(cache.channels["UC2"].attempted_ms, 20 * HOUR);
     assert_eq!(cache.channels["UC1"].attempted_ms, 0);
+    // One asked for a short while ago is left alone, however many fetches there are.
+    let mut budget = Budget::new(ART_RESERVE + 9);
+    cache.refresh(&subs, 20 * HOUR + FEED_REST_MS - 1, asked, &|_| false, ART_RESERVE, &mut budget);
+    assert_eq!(budget.left(), ART_RESERVE + 6);
+    assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 20 * HOUR).count(), 2);
+    cache.refresh(&subs, 20 * HOUR + FEED_REST_MS, asked, &|_| false, ART_RESERVE, &mut budget);
+    assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 20 * HOUR + FEED_REST_MS).count(), 2);
 }
 
 #[test]
@@ -1105,5 +1114,57 @@ fn a_subscribed_channel_keeps_as_many_videos_as_are_asked_for() {
         cache.save(now_ms);
         SubsCache::load().channels["UC1"].videos.len()
     };
-    assert_eq!((kept(4, 1_000), kept(10, 2_000), kept(15, 3_000)), (STORED_PER_CHANNEL, 10, 12));
+    // A feed read a minute ago is read again at once when the setting has changed.
+    assert_eq!((kept(4, FEED_REST_MS), kept(10, FEED_REST_MS + MINUTE_MS), kept(15, FEED_REST_MS + 2 * MINUTE_MS)), (STORED_PER_CHANNEL, 10, 12));
+    assert_eq!((kept(15, FEED_REST_MS + 3 * MINUTE_MS), tv.requests().len()), (12, 3));
+}
+
+#[test]
+fn after_a_changed_setting_no_feed_rests_for_a_read_made_before_it() {
+    const HOUR: i64 = 60 * MINUTE_MS;
+    let tv = sdk::testing::Host::of::<YouTube>();
+    // More subscriptions than one refresh reads, all read an hour in, under four videos and no Shorts.
+    let subs: Vec<Followed> = (0..60).map(|n| Followed::subscribed(Subscribed { channel_id: format!("UC{n:03}"), title: format!("Channel {n}") })).collect();
+    let channels: serde_json::Map<String, serde_json::Value> = subs.iter().map(|sub| (sub.key.clone(), serde_json::json!({ "title": sub.title, "fetched_ms": HOUR, "attempted_ms": HOUR }))).collect();
+    tv.keep(SUBS_KEY, serde_json::json!({ "channels": channels, "asked": "4 false", "asked_ms": 0 }).to_string());
+    for sub in &subs {
+        tv.answer(&sub.source().feed_url(), FEED);
+    }
+    let read = |minute: i64, shorts: bool| {
+        let (before, now_ms) = (tv.requests().len(), HOUR + minute * MINUTE_MS);
+        let mut cache = SubsCache::load();
+        if cache.refresh(&subs, now_ms, Asked { shorts, per_channel: 4 }, &|_| false, ART_RESERVE, &mut Budget::new(FETCH_BUDGET)) {
+            cache.save(now_ms);
+        }
+        tv.requests().len() - before
+    };
+    assert_eq!(read(1, false), 0);
+    // With Shorts turned on, as many are read as there are fetches for, and the rest at the next
+    // refresh, however lately they were read without.
+    assert_eq!((read(2, true), read(3, true), read(4, true)), (FETCH_BUDGET - ART_RESERVE, 60 - (FETCH_BUDGET - ART_RESERVE), 0));
+    assert!(SubsCache::load().channels.values().all(|channel| channel.videos.iter().any(|video| video.short)));
+    // Each then rests from its own read.
+    assert_eq!((read(2 + 24, true), read(2 + 25, true), read(3 + 25, true)), (0, FETCH_BUDGET - ART_RESERVE, 60 - (FETCH_BUDGET - ART_RESERVE)));
+}
+
+#[test]
+fn a_listed_feed_read_a_short_while_ago_is_not_read_again() {
+    let tv = sdk::testing::Host::of::<YouTube>();
+    let feed = Source::Channel("UCBJycsmduvYEL83R_U4JriQ".into()).feed_url();
+    tv.set("channels", "UCBJycsmduvYEL83R_U4JriQ").set("days", "0").at(START_MS).answer(&feed, FEED);
+    let asked = || tv.requests().iter().filter(|r| r.url == feed).count();
+    let first = tiles_of(&refresh_at(0), "new");
+    // A quarter of an hour on the row is as it was, with no feed fetched; at the half hour it is read.
+    assert_eq!((tiles_of(&refresh_at(1), "new"), asked()), (first.clone(), 1));
+    assert_eq!((tiles_of(&refresh_at(2), "new"), asked()), (first.clone(), 2));
+    // A changed setting does not wait: the feed is read at the next refresh, under the new one.
+    let at = |minutes: i64| <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + (30 + minutes) * MINUTE_MS, ..Default::default() }).unwrap();
+    for (minute, (setting, value, shown)) in [("shorts", "true", 3), ("per_source", "1", 1), ("days", "3650", 1)].into_iter().enumerate() {
+        let before = asked();
+        tv.set(setting, value);
+        assert_eq!((tiles_of(&at(1 + minute as i64), "new").len(), asked()), (shown, before + 1), "{setting}");
+        assert_eq!((tiles_of(&at(1 + minute as i64), "new").len(), asked()), (shown, before + 1), "{setting}");
+    }
+    tv.set("shorts", "false").set("per_source", "4").set("days", "0");
+    assert_eq!(tiles_of(&at(4), "new"), first);
 }

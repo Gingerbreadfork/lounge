@@ -77,6 +77,9 @@ const MOST_ITEMS: usize = 200;
 const CACHE_BYTES: usize = 200 * 1024;
 const MINUTE_MS: i64 = 60_000;
 const DAY_MS: i64 = 24 * 60 * MINUTE_MS;
+/// A feed asked for less than this long ago is not asked for again, which has each read at
+/// every other refresh.
+const FEED_REST_MS: i64 = 25 * MINUTE_MS;
 // Translators: "Refresh now" is the button on the plugin's page on the TV.
 const SIGNED_OUT: &str = mark!("Google no longer accepts this sign-in. Press Refresh now to sign in again.");
 const QUOTA: &str = mark!("YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time.");
@@ -240,7 +243,7 @@ impl sdk::Plugin for YouTube {
         let sources = resolve_named(sources, reserve, &mut budget, &mut failures);
         let (first, rest) = sources.split_at(sources.len().min(MAX_FEEDS));
         let mut unread = 0;
-        let mut kept = ListedKept::load();
+        let mut kept = ListedKept::load(format!("{per_source} {shorts} {days}"), ctx.now_ms);
         // A feed's videos take their place in the row, read this time or kept from the last.
         let mut take = |mut parsed: Vec<Video>| {
             parsed.retain(wanted);
@@ -250,6 +253,10 @@ impl sdk::Plugin for YouTube {
             videos.extend(parsed);
         };
         for (i, source) in first.iter().enumerate() {
+            if let Some(lately) = kept.lately(source, ctx.now_ms) {
+                take(lately);
+                continue;
+            }
             if budget.left() <= reserve || !budget.spend() {
                 unread += 1;
                 take(kept.of(source, ctx.now_ms).unwrap_or_default());
@@ -302,8 +309,7 @@ impl sdk::Plugin for YouTube {
         // A channel named twice, or already read above, is read once.
         let mut seen: std::collections::HashSet<String> = first.iter().filter_map(Followed::listed).map(|f| f.key).collect();
         followed.retain(|f| seen.insert(f.key.clone()));
-        if !followed.is_empty() || !cache.channels.is_empty() {
-            cache.refresh(&followed, ctx.now_ms, Asked { shorts, per_channel: per_source }, &upcoming, reserve, &mut budget);
+        if (!followed.is_empty() || !cache.channels.is_empty()) && cache.refresh(&followed, ctx.now_ms, Asked { shorts, per_channel: per_source }, &upcoming, reserve, &mut budget) {
             cache.save(ctx.now_ms);
         }
         for channel in cache.channels.values() {
