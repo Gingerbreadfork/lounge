@@ -99,6 +99,29 @@ fn each_way_the_list_of_channels_can_fail_is_said_as_what_it_is() {
 }
 
 #[test]
+fn a_server_that_is_there_and_not_understood_or_slow_is_not_called_silent() {
+    let refresh = || <Channels as sdk::Plugin>::refresh(&RefreshContext { now_ms: 1_765_000_800_000, window_hours: 12, ..Default::default() });
+    // A certificate Lounge does not trust is said as that, with what to do about it.
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "https://dvr:8089");
+    for path in ["/devices/ANY/channels", "/api/channels"] {
+        tv.fail("GET", &format!("https://dvr:8089{path}"), sdk::UNTRUSTED_CERTIFICATE);
+    }
+    assert!(refresh().unwrap_err().starts_with("Lounge couldn't trust the certificate of the server at dvr:8089."));
+    drop(tv);
+    // The older list is not there on a current server, so a slow answer to the newer one is a slow server.
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089").fail("GET", "http://dvr:8089/devices/ANY/channels", sdk::TOO_SLOW);
+    tv.answer_with("GET", "http://dvr:8089/api/channels", sdk::HttpResponse { status: 404, ..Default::default() });
+    assert_eq!(refresh().unwrap_err(), "Channels DVR didn't answer at dvr:8089. Check the server, then try again.");
+    drop(tv);
+    // A list written as null is an empty one.
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089").answer("http://dvr:8089/devices/ANY/channels", "null");
+    assert!(refresh().unwrap_err().starts_with("Channels DVR has no channels to show."));
+}
+
+#[test]
 fn a_name_or_a_list_written_as_null_reads_as_empty() {
     let guide: Vec<GuideEntry> = serde_json::from_str(r#"[{"Channel": {"Number": "2", "Name": null}, "Airings": null}, {"Channel": {"Number": "3"}, "Airings": [{"Time": 1, "Duration": 60, "Title": null, "Genres": null}]}]"#).unwrap();
     assert!(guide[0].airings.is_empty() && guide[0].channel.name.is_empty());

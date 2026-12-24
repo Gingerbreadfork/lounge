@@ -130,7 +130,12 @@ fn lineup(base: &str) -> Result<Vec<Channel>, String> {
         // What a server said of itself is passed on before the fact that another list was not there.
         (NoList::Answered(said), _) | (_, NoList::Answered(said)) => said,
         (NoList::NotThere, NoList::NotThere) => sdk::wrong_server("Channels DVR", base),
-        (NoList::Silent(e), _) | (_, NoList::Silent(e)) => {
+        // One list was not there and the other was not waited out: a server is there, and slow.
+        (NoList::Silent(e), NoList::NotThere) | (NoList::NotThere, NoList::Silent(e)) => {
+            sdk::warn!("{e}");
+            sdk::didnt_answer("Channels DVR", base)
+        }
+        (NoList::Silent(e), NoList::Silent(_)) => {
             sdk::warn!("{e}");
             t!("No Channels DVR answered at {address}. Check the server and its address, then try again.", address = sdk::address(base))
         }
@@ -150,7 +155,12 @@ enum NoList {
 /// The list of channels at `path`, read or told apart by how it failed.
 fn listed(base: &str, path: &str) -> Result<Vec<Channel>, NoList> {
     let url = format!("{base}{path}");
-    let answer = host::fetch(&sdk::HttpRequest::get(&url)).map_err(NoList::Silent)?;
+    let answer = host::fetch(&sdk::HttpRequest::get(&url)).map_err(|e| match e {
+        // A server that answered with a certificate Lounge does not trust, or with too much, did answer.
+        e if host::is_untrusted(&e) => NoList::Answered(sdk::untrusted(base)),
+        e if e == host::TOO_LARGE => NoList::Answered(e),
+        e => NoList::Silent(e),
+    })?;
     if answer.status == 404 {
         return Err(NoList::NotThere);
     }
@@ -162,7 +172,8 @@ fn listed(base: &str, path: &str) -> Result<Vec<Channel>, NoList> {
     if body.trim_start().starts_with('<') {
         return Err(NoList::Answered(sdk::wrong_server("Channels DVR", base)));
     }
-    read_json(&body, &url).map_err(NoList::Answered)
+    // A list written as null is an empty one.
+    read_json::<Option<Vec<Channel>>>(&body, &url).map(Option::unwrap_or_default).map_err(NoList::Answered)
 }
 
 /// Most part-watched recordings kept for Continue watching.
