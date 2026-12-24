@@ -777,12 +777,20 @@ internal fun askTools(may: AskMay, hasTv: Boolean, tvControls: List<AskTvControl
 /** The English name of a language Lounge is written in, for telling the model which to answer in. */
 internal fun languageName(tag: String): String? = when (tag.lowercase()) {
     "en" -> "English"
+    "cs" -> "Czech"
     "de" -> "German"
     "es" -> "Spanish"
+    "fil" -> "Filipino"
     "fr" -> "French"
+    "hu" -> "Hungarian"
+    // Android writes Indonesian with the code from before 1989.
+    "id", "in" -> "Indonesian"
     "it" -> "Italian"
     "nl" -> "Dutch"
+    "pl" -> "Polish"
     "pt", "pt-br" -> "Brazilian Portuguese"
     "pt-pt" -> "European Portuguese"
+    "ro" -> "Romanian"
+    "tr" -> "Turkish"
     else -> null
 }

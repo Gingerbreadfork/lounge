@@ -633,6 +633,9 @@ class AskTest {
     fun aLanguageLoungeIsNotWrittenInFollowsThePerson() {
         assertNull(languageName("sv"))
         assertEquals("Brazilian Portuguese", languageName("pt-BR"))
+        // Every language Lounge is written in has a name for the model.
+        val written = listOf("en", "cs", "de", "es", "fil", "fr", "hu", "id", "in", "it", "nl", "pl", "pt-BR", "pt-PT", "ro", "tr")
+        assertEquals(emptyList<String>(), written.filter { languageName(it) == null })
         val told = askInstructions(null, ZonedDateTime.now(), "Nothing yet.", AskMay(), hasTv = false, tvControls = emptyList())
         assertTrue("Answer in the language the person used." in told)
     }
