@@ -214,7 +214,7 @@
       {/if}
       <input type="file" accept="application/json,.json" onchange={choose} hidden bind:this={picker} />
     </div>
-    {#if chosen}<p class="caption" role="status">{t("Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them.")}</p>{/if}
+    {#if chosen}<p class="caption" role="status" data-keep>{t("Restoring replaces the TV's rows, pins and hidden items with the ones in the file, and its theme, background and sounds where the file has them.")}</p>{/if}
     {#if kept.length > 0}
       <p class="caption">{t('The TV also keeps a backup of its own before each update.')}</p>
       <div class="list">
@@ -247,7 +247,7 @@
     <div class="section-head"><h3>{t('Pop-ups from your home')}</h3></div>
     <p class="caption">{t("Home Assistant, or anything in your home that can call an address, can put a pop-up on the TV: the camera's picture when someone rings the door, say. It needs a key made here, which lets it show pop-ups and nothing else.")}</p>
     {#if newKey}
-      <div class="card recipe">
+      <div class="card recipe" data-keep>
         <p class="caption">{t('This key is shown once. Put this in configuration.yaml in Home Assistant, then restart it.')}</p>
         <pre class="yaml">{recipe}</pre>
         <button class="btn small" onclick={() => copyRecipe(recipe)}>{t('Copy')}</button>

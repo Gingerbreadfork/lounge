@@ -1,6 +1,7 @@
 // Shared, reactive app state: the live snapshot, connection, the current route and toasts.
 import { api, contact, explain, liveState, setToken, token, type Live, type State } from './api';
 import { speak, t } from './lang.svelte';
+import { versionHeard } from './renew';
 import { SvelteMap } from 'svelte/reactivity';
 
 export const app = $state({
@@ -234,6 +235,8 @@ export async function connect() {
 function heard(s: State) {
   app.state = s;
   void speak(s.device.lang);
+  // A link waiting to be opened on the TV would be lost with the page.
+  versionHeard(s.device.version, () => app.connected && !app.share);
   if (!pressing.size || !s.snapshot) return;
   // A pressed tile that now looks different has shown its change and may be pressed again.
   for (const tile of [...s.snapshot.stage.strip, ...s.snapshot.rows.flatMap((row) => row.tiles)]) {

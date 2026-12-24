@@ -114,7 +114,7 @@
       <p class="caption">{t('The TV can call an address in your home whenever something happens on it: a film starts or is paused, the TV wakes or sleeps, an app is opened. Home Assistant, or anything else that takes a webhook, can then dim the lights for the film. Nothing is sent until you give an address, and it goes nowhere but there.')}</p>
       <div class="field">
         <label for="tell-address">{t('Address to call')}</label>
-        <input id="tell-address" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123/api/webhook/…" bind:value={typed} />
+        <input id="tell-address" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123/api/webhook/…" bind:value={typed} data-saved={tell.address ?? ''} />
       </div>
       <div class="actions">
         <button class="btn primary" disabled={busy || !typed.trim() || typed.trim() === tell.address} onclick={save}>{t('Save')}</button>

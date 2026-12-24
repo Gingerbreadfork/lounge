@@ -390,6 +390,7 @@
                 rows="4"
                 placeholder={st.defaultValue ?? ''}
                 value={drafts[st.key] ?? st.value ?? ''}
+                data-saved={st.value ?? ''}
                 oninput={(e) => (drafts[st.key] = (e.target as HTMLTextAreaElement).value)}
                 onblur={() => commit(current!, st.key)}
                 autocapitalize="off" spellcheck="false"
@@ -403,6 +404,7 @@
                 max={st.kind === 'number' ? (st.max ?? undefined) : undefined}
                 step={st.kind === 'number' ? 'any' : undefined}
                 value={drafts[st.key] ?? st.value ?? ''}
+                data-saved={st.value ?? ''}
                 oninput={(e) => (drafts[st.key] = (e.target as HTMLInputElement).value)}
                 onblur={() => commit(current!, st.key)}
                 onkeydown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}

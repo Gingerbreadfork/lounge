@@ -28,6 +28,11 @@ window.addEventListener('popstate', () => {
   stack.pop()?.onback();
 });
 
+/** Whether anything is open over the page. */
+export function layered(): boolean {
+  return stack.length > 0;
+}
+
 export type Opened = {
   /** Takes the layer away without Back being pressed. It does nothing once the layer has gone. */
   leave: () => void;

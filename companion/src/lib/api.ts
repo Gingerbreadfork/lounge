@@ -192,6 +192,12 @@ async function picture(path: string): Promise<Blob> {
   }
 }
 
+let calls = 0;
+/** How many requests are on their way to the TV. */
+export function inFlight(): number {
+  return calls;
+}
+
 async function call<T>(method: string, path: string, body?: unknown, raw?: BodyInit, wait = WAIT_MS): Promise<T> {
   const headers: Record<string, string> = {};
   const held = token();
@@ -199,6 +205,7 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), wait);
+  calls++;
   try {
     const res = await fetch(path, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined), signal: abort.signal });
     const text = await res.text();
@@ -217,6 +224,7 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
     throw new ApiError(0, abort.signal.aborted ? slow() : away());
   } finally {
     clearTimeout(timer);
+    calls--;
   }
 }
 
