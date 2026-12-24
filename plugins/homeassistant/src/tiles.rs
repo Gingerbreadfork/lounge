@@ -128,6 +128,8 @@ impl Home {
                 let mut row: Vec<Item> = self.things.iter().filter(|t| t.e.domain().tiled() && !t.extra).map(|t| self.tile(t, &t.name)).collect();
                 row.truncate(ROW_TILES - 1);
                 let (title, why) = match mode {
+                    // Translators: why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
+                    Mode::NoAdmin if self.by_phone => (t!("No rooms shown"), t!("Needs an admin user")),
                     Mode::NoAdmin => (t!("No rooms shown"), t!("Needs an admin token")),
                     // Translators: why a very large home is shown without its rooms.
                     Mode::TooMany => (t!("No rooms shown"), t!("Too many devices")),

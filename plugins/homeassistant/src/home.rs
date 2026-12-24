@@ -49,6 +49,8 @@ pub(crate) struct Home {
     pub(crate) hidden: Vec<String>,
     /// Whether the sensors were left out because the home has too many things.
     pub(crate) lean: bool,
+    /// Whether the sign-in was made on a phone, which has no access token to speak of.
+    pub(crate) by_phone: bool,
     pub(crate) things: Vec<Thing>,
     /// Each room's things as places in `things`, and after the last room those with no room.
     members: Vec<Vec<usize>>,
@@ -127,7 +129,7 @@ impl Home {
         for (n, t) in things.iter().enumerate() {
             members[t.room.unwrap_or(rooms.len())].push(n);
         }
-        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), lean: false, things, members }
+        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), lean: false, by_phone: false, things, members }
     }
 
     /// Gives the rooms of `chosen` rows of their own, in the order Home Assistant lists them.
@@ -149,6 +151,12 @@ impl Home {
     /// Takes note that the sensors were left out, which the home then says.
     pub(crate) fn without_sensors(mut self, lean: bool) -> Home {
         self.lean = lean;
+        self
+    }
+
+    /// Takes note of how the plugin signed in, for words that name a token or do not.
+    pub(crate) fn signed_in(mut self, auth: &Auth) -> Home {
+        self.by_phone = matches!(auth, Auth::Session(..));
         self
     }
 
@@ -216,7 +224,7 @@ impl Home {
         let rooms = match self.mode {
             Mode::Rooms => counted(self.rooms.len(), "room"),
             Mode::Flat => "No rooms".to_string(),
-            Mode::NoAdmin => "No rooms without an administrator's token".to_string(),
+            Mode::NoAdmin => "No rooms, which only an administrator may list".to_string(),
             Mode::TooMany => "No rooms, which hold more than Home Assistant lists in one answer".to_string(),
         };
         format!("{rooms}, {}, {} on", counted(devices, "device"), counted(on, "light"))

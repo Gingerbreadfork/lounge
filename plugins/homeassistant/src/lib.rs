@@ -278,7 +278,7 @@ impl sdk::Plugin for HomeAssistant {
             host::kv_delete(HERE_KEY);
         }
         let snap = before.renew(fresh, ctx.now_ms);
-        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows()).without_sensors(lean);
+        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows()).without_sensors(lean).signed_in(&server.auth);
         let mut items = home.items(&server.base);
         sdk::dedup_ids(&mut items);
         // The log says how the home stands when that changes, not on every refresh.

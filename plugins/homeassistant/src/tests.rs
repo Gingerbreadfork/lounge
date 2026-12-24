@@ -577,8 +577,19 @@ fn a_token_that_cannot_read_rooms_still_shows_the_home() {
     assert!(here.len() > 10 && row(&items, ROOMS).is_empty());
     // The row around the home needs no rooms.
     assert_eq!(row(&items, AROUND).iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["e:alarm_control_panel.house_alarm", "locks", "openings", "batteries", "people", "weather", "lights"]);
-    assert_eq!(home.log_line(), "No rooms without an administrator's token, 22 devices, 2 lights on");
+    assert_eq!(home.log_line(), "No rooms, which only an administrator may list, 22 devices, 2 lights on");
+    // Someone who signed in on a phone has no token, and is told what is true for them.
+    let by_phone = home.clone().signed_in(&Auth::Session("access".into(), "name".into()));
+    assert_eq!(by_phone.items(BASE).iter().find(|i| i.id == "norooms").and_then(|i| i.subtitle.as_deref()), Some("Needs an admin user"));
+    assert_eq!(home.clone().signed_in(&Auth::Token(TOKEN.into())).items(BASE).iter().find(|i| i.id == "norooms").and_then(|i| i.subtitle.as_deref()), Some("Needs an admin token"));
     assert_eq!(home_in(None).log_line(), "6 rooms, 21 devices, 2 lights on");
+    // A refresh says so of the sign-in it was made with.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).at(now());
+    tv.keep(SESSION_KEY, serde_json::to_vec(&Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "good".into(), expires_ms: now() + 60_000, refresh: "kept".into() }).unwrap());
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG);
+    tv.answer_with("POST", &format!("{BASE}/api/template"), HttpResponse { status: 401, body: "401: Unauthorized".into(), ..Default::default() });
+    assert_eq!(refresh_at(now()).iter().find(|i| i.id == "norooms").and_then(|i| i.subtitle.as_deref()), Some("Needs an admin user"));
 }
 
 #[test]
@@ -832,7 +843,7 @@ fn every_second_line_fits_a_compact_tile() {
         // A compact tile's second line fits about this much.
         assert!(words.chars().count() <= 20, "{words}");
     }
-    for fixed in ["See its lights here", "Areas show as rooms", "Needs an admin token", "Not responding"] {
+    for fixed in ["See its lights here", "Areas show as rooms", "Needs an admin token", "Needs an admin user", "Too many devices", "Not responding"] {
         assert!(fixed.chars().count() <= 20, "{fixed}");
     }
     // The sky is a word or two, and a condition without one says nothing.

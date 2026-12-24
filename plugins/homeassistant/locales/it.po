@@ -998,10 +998,16 @@ msgstr "Scegli questa stanza"
 msgid "See its lights here"
 msgstr "Vedi qui le sue luci"
 
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
 #. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Nessuna stanza mostrata"
+
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
+#: src/tiles.rs
+msgid "Needs an admin user"
+msgstr "Serve un admin"
 
 #: src/tiles.rs
 msgid "Needs an admin token"

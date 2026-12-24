@@ -1007,10 +1007,16 @@ msgstr "Vybrat tuto místnost"
 msgid "See its lights here"
 msgstr "Zde uvidíte její světla"
 
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
 #. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Žádné místnosti k zobrazení"
+
+#. why the rooms are not shown to someone who signed in on a phone with a user that is not an administrator.
+#: src/tiles.rs
+msgid "Needs an admin user"
+msgstr "Vyžaduje správce"
 
 #: src/tiles.rs
 msgid "Needs an admin token"
