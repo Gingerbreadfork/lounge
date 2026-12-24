@@ -1,4 +1,4 @@
-# feeds: pt-PT
+# Lounge, feeds: pt-PT
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Para uma TV com um navegador instalado. Cada artigo passa a ter uma linh
 #: src/lib.rs
 msgid "feed address"
 msgstr "endereço do feed"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Só os primeiros {most} endereços de feed são lidos. Os restantes ficam de fora."
 
 #: src/lib.rs
 msgid "Headline"

@@ -1,4 +1,4 @@
-# feeds: id
+# Lounge, feeds: id
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Untuk TV yang memiliki browser web. Setiap artikel lalu memiliki baris y
 #: src/lib.rs
 msgid "feed address"
 msgstr "alamat feed"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Hanya {most} alamat feed pertama yang dibaca. Sisanya dilewati."
 
 #: src/lib.rs
 msgid "Headline"

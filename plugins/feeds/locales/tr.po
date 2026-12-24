@@ -1,4 +1,4 @@
-# feeds: tr
+# Lounge, feeds: tr
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Web tarayıcısı yüklü bir TV için. Her makalede o zaman sayfasını
 #: src/lib.rs
 msgid "feed address"
 msgstr "akış adresi"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Yalnızca ilk {most} akış adresi okunur. Gerisi atlanır."
 
 #: src/lib.rs
 msgid "Headline"

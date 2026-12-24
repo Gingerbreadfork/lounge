@@ -1,4 +1,4 @@
-# feeds: ro
+# Lounge, feeds: ro
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Pentru un televizor cu un browser web instalat. Fiecare articol are atun
 #: src/lib.rs
 msgid "feed address"
 msgstr "adresa fluxului"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Sunt citite doar primele {most} adrese de flux. Restul sunt lăsate deoparte."
 
 #: src/lib.rs
 msgid "Headline"

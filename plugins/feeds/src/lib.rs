@@ -97,7 +97,9 @@ impl sdk::Plugin for Feeds {
             // Translators: names the setting inside "Add the {label} in the plugin's settings."
             return Err(sdk::not_set(&t!("feed address")));
         };
-        let links = links(&setting)?;
+        let mut links = links(&setting)?;
+        let more = links.len() > MOST_FEEDS;
+        links.truncate(MOST_FEEDS);
         let each = host::setting("rows").is_some_and(|rows| rows.trim() == "each");
         let mut sources: Vec<Kept> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
@@ -143,6 +145,9 @@ impl sdk::Plugin for Feeds {
             return Err(why.clone());
         }
         sdk::note_failures(failed.iter().map(String::as_str));
+        // Translators: {most} is always 12.
+        let too_many = more.then(|| t!("Only the first {most} feed addresses are read. The rest are left out.", most = MOST_FEEDS));
+        sdk::note(too_many.as_deref());
         let (shown, json) = fitting(if each { by_feed(&sources) } else { together(&sources) });
         sdk::info!("{} headlines from {} of {} feeds", shown.len(), sources.len(), links.len());
         host::kv_set(SHOWN_KEY, &json);
@@ -231,7 +236,7 @@ fn fitting(mut shown: Vec<Headline>) -> (Vec<Headline>, Vec<u8>) {
     }
 }
 
-/// The addresses in the setting, each once.
+/// The addresses in the setting, each once, however many there are.
 fn links(setting: &str) -> Result<Vec<String>, String> {
     let mut links: Vec<String> = Vec::new();
     // An address may hold a comma, so only one at an address's end is taken to part two.
@@ -245,7 +250,7 @@ fn links(setting: &str) -> Result<Vec<String>, String> {
             "http" => format!("http://{rest}"),
             _ => return Err(t!("One of the feed addresses is not a web address. A feed's address opens with https://.")),
         };
-        if !links.contains(&link) && links.len() < MOST_FEEDS {
+        if !links.contains(&link) {
             links.push(link);
         }
     }

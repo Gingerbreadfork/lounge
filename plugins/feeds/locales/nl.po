@@ -1,4 +1,4 @@
-# feeds: nl
+# Lounge, feeds: nl
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Voor een tv waarop een webbrowser is geïnstalleerd. Elk artikel krijgt 
 #: src/lib.rs
 msgid "feed address"
 msgstr "feedadres"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Alleen de eerste {most} feedadressen worden gelezen. De rest wordt overgeslagen."
 
 #: src/lib.rs
 msgid "Headline"

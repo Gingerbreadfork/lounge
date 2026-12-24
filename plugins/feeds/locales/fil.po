@@ -1,4 +1,4 @@
-# feeds: fil
+# Lounge, feeds: fil
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Para sa TV na may naka-install na web browser. Magkakaroon ang bawat art
 #: src/lib.rs
 msgid "feed address"
 msgstr "address ng feed"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Ang unang {most} address ng feed lang ang binabasa. Hindi isinasama ang iba."
 
 #: src/lib.rs
 msgid "Headline"

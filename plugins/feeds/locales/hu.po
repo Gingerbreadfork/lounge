@@ -1,4 +1,4 @@
-# feeds: hu
+# Lounge, feeds: hu
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Olyan tévéhez, amelyre webböngésző van telepítve. Minden cikknél 
 #: src/lib.rs
 msgid "feed address"
 msgstr "hírcsatorna címe"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Csak az első {most} hírcsatornacímet olvassa be. A többi kimarad."
 
 #: src/lib.rs
 msgid "Headline"

@@ -1,4 +1,4 @@
-# feeds: cs
+# Lounge, feeds: cs
 #
 msgid ""
 msgstr ""
@@ -52,6 +52,11 @@ msgstr "Pro televizi s nainstalovaným webovým prohlížečem. Každý článek
 #: src/lib.rs
 msgid "feed address"
 msgstr "adresa kanálu"
+
+#. {most} is always 12.
+#: src/lib.rs
+msgid "Only the first {most} feed addresses are read. The rest are left out."
+msgstr "Načítá se jen prvních {most} adres kanálů. Ostatní jsou vynechány."
 
 #: src/lib.rs
 msgid "Headline"

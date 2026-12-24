@@ -286,12 +286,17 @@ fn many_feeds_and_many_headlines_are_held_to_what_a_row_shows() {
     }
     let items = refresh(&tv).unwrap();
     assert_eq!((tv.requests().len(), items.len()), (MOST_FEEDS, MOST_TILES));
+    // The plugin's page says that the addresses past the twelfth were left out, for as long as they are.
+    assert_eq!(tv.kept(sdk::NOTE_KEY).as_deref(), Some(b"Only the first 12 feed addresses are read. The rest are left out.".as_slice()));
     // No feed takes more than its share of the one row.
     assert!((0..MOST_FEEDS).all(|n| items.iter().filter(|i| i.title.starts_with(&format!("Feed {n} "))).count() <= MOST_FROM_ONE));
     tv.set("rows", "each");
     let items = refresh(&tv).unwrap();
     assert_eq!(items.iter().filter(|i| i.kind == sdk::ItemKind::Row).count(), MOST_FEEDS);
     assert_eq!(items.iter().filter(|i| i.row.as_deref() == Some("feed:3")).count(), MOST_IN_A_ROW);
+    tv.set("feeds", &links[..MOST_FEEDS].join(" "));
+    refresh(&tv).unwrap();
+    assert_eq!(tv.kept(sdk::NOTE_KEY), None);
 }
 
 #[test]
