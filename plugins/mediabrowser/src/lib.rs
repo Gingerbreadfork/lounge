@@ -219,7 +219,9 @@ pub trait Api {
         match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<GenresResponse>(&path, answer)) {
             Ok(listed) => {
                 let names: Vec<String> = listed.items.into_iter().map(|genre| genre.name).filter(|name| !name.trim().is_empty()).take(KEPT_GENRES).collect();
-                let keep = KeptGenres { owner, at_ms: now, names, failed: false };
+                // A server still reading its library lists none, so an empty list is asked for again soon.
+                let at_ms = if names.is_empty() { now - GENRES_KEPT_MS + GENRES_RETRY_MS } else { now };
+                let keep = KeptGenres { owner, at_ms, names, failed: false };
                 host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
                 keep.names
             }

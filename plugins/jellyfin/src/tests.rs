@@ -701,6 +701,20 @@ fn a_genre_or_a_year_searched_for_brings_what_the_library_files_under_it() {
 }
 
 #[test]
+fn a_server_that_lists_no_genres_yet_is_asked_again_soon() {
+    let tv = signed_in();
+    let asked = || tv.requests().iter().filter(|r| r.url == genres_url()).count();
+    // A library still being read lists none, and later it lists them.
+    tv.at(1_000_000).answer(&genres_url(), r#"{"Items":[]}"#).answer(&genres_url(), GENRES);
+    tv.answer(&search_url("horror"), r#"{"Items":[]}"#).answer(&kind_url("Genres=Horror"), r#"{"Items":[{"Id":"m2","Name":"Carrion Bloom","Type":"Movie"}]}"#);
+    let found = || Jellyfin::search("horror", 5).unwrap().len();
+    assert_eq!((found(), found(), asked()), (0, 0, 1));
+    // Not a day later but a quarter of an hour, they are asked for again.
+    tv.at(1_000_000 + GENRES_RETRY_MS);
+    assert_eq!((found(), found(), asked()), (1, 1, 2));
+}
+
+#[test]
 fn genres_that_cannot_be_read_are_not_asked_for_at_every_search() {
     let tv = signed_in();
     let asked = || tv.requests().iter().filter(|r| r.url == genres_url()).count();
