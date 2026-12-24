@@ -197,6 +197,9 @@
   }
   async function removeSecret(p: Plugin, key: string) {
     const mine = drafts;
+    // An earlier save of this setting no longer says what the TV holds, so the same value typed
+    // again counts as unsaved.
+    landed.delete(`${p.id} ${key}`);
     // Translators: said once a saved password, key or address has been removed from the TV
     if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete mine[key];
     load();
