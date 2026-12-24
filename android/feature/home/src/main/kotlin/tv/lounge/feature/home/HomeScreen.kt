@@ -235,7 +235,7 @@ fun HomeScreen(
     val voice = overlay as? Overlay.Voice
     // A menu opened from a search result keeps Search open beneath it, and so does the listening panel.
     val searchOpen = overlay == Overlay.Search || menu?.under == Overlay.Search || voice?.under == Overlay.Search
-    val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps
+    val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps || Overlay.AllApps in state.sheetTrail
     val homeMenu = menu?.takeIf { it.under == Overlay.None }
     val saverShown = overlay == Overlay.Ambient || overlay == Overlay.AmbientPreview
     val opaqueOverlay = searchOpen || allAppsOpen || state.inSetup || saverShown

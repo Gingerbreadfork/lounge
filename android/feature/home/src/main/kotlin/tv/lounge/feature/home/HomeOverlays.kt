@@ -97,7 +97,7 @@ internal fun HomeOverlays(
     val voice = overlay as? Overlay.Voice
     // A menu opened from a search result keeps Search open beneath it, and so does the listening panel.
     val searchOpen = overlay == Overlay.Search || menu?.under == Overlay.Search || voice?.under == Overlay.Search
-    val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps
+    val allAppsOpen = overlay == Overlay.AllApps || menu?.under == Overlay.AllApps || Overlay.AllApps in state.sheetTrail
     val saverShown = overlay == Overlay.Ambient || overlay == Overlay.AmbientPreview
     // Search and All apps read the open menu through this, so opening one recomposes only its tile.
     val heldMenu: () -> Overlay.TileMenu? = { state.overlay as? Overlay.TileMenu }
@@ -158,6 +158,24 @@ internal fun HomeOverlays(
                 }
             },
         )
+    }
+
+    // Under the sheets, since one opened from an app's menu leaves All apps where it was.
+    Presence(if (allAppsOpen) Unit else null) { _, visibleState ->
+        CompositionLocalProvider(LocalPhoneText provides phoneText) {
+            AllAppsScreen(
+                apps = snapshot.allApps,
+                sort = uiPrefs.allAppsSort,
+                onSetSort = { s -> scope.launch { prefs.setAllAppsSort(s) } },
+                visibleState = visibleState,
+                covered = overlay != Overlay.AllApps,
+                underSheet = menu == null && overlay != Overlay.AllApps,
+                heldTileId = { heldMenu()?.tile?.id },
+                onTileClick = { home.perform(it) },
+                onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, "allapps", bounds, fr) },
+                onClose = { home.closeOverlay() },
+            )
+        }
     }
 
     // Overlays stay composed through their exit so each can animate out.
@@ -288,22 +306,6 @@ internal fun HomeOverlays(
         }
     }
 
-    Presence(if (allAppsOpen) Unit else null) { _, visibleState ->
-        CompositionLocalProvider(LocalPhoneText provides phoneText) {
-            AllAppsScreen(
-                apps = snapshot.allApps,
-                sort = uiPrefs.allAppsSort,
-                onSetSort = { s -> scope.launch { prefs.setAllAppsSort(s) } },
-                visibleState = visibleState,
-                covered = menu != null,
-                heldTileId = { heldMenu()?.tile?.id },
-                onTileClick = { home.perform(it) },
-                onTileLongPress = { tile, bounds, fr -> home.openMenu(tile, "allapps", bounds, fr) },
-                onClose = { home.closeOverlay() },
-            )
-        }
-    }
-
     // The listening panel draws over the home, or over Search when it opened from there.
     Presence(voice) { ov, visibleState ->
         if (ov.ask) {
@@ -403,6 +405,8 @@ internal fun HomeOverlays(
             scope.launch {
                 val from = state.bringBack(ov.returnFocus)
                 from.requestWhenReady(6)
+                // Something else may have opened meanwhile, such as Kids mode starting.
+                if (state.overlay != ov.under) return@launch
                 if (ov.under == Overlay.AllApps) {
                     home.openOverlay(sheet)
                     state.sheetTrail += ov.under

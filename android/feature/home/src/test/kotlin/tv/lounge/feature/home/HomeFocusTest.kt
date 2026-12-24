@@ -50,6 +50,46 @@ class HomeFocusTest {
         assertEquals(1, home.shown.performed.size)
     }
 
+    @Test
+    fun backFromASheetAnAppsMenuOpenedInAllAppsReturnsToThatApp() {
+        val apps = (1..9).map { testTile("app:tv.a$it", "App $it") }
+        val home = HomeRig(rule, testSnapshot(rows = listOf(row), allApps = apps, strip = stage))
+        rule.runOnUiThread { home.platform.control("allapps") }
+        home.settle()
+        home.press(Key.DirectionRight)
+        home.press(Key.DirectionRight)
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("App 3"))
+        home.press(Key.Menu)
+        repeat(12) { if (!home.focused().orEmpty().contains("Add to a group")) home.press(Key.DirectionDown) }
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("Add to a group"))
+        home.press(Key.DirectionCenter)
+        assertFalse("${home.focused()}", home.focused().orEmpty().contains("App "))
+        home.press(Key.Back)
+        // All apps is where it was left, on the app whose menu it was.
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("App 3"))
+        home.press(Key.DirectionRight)
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("App 4"))
+    }
+
+    @Test
+    fun backAfterRenamingAnAppFromThePhonesKeyboardReturnsToThatAppInAllApps() {
+        val apps = (1..9).map { testTile("app:tv.a$it", "App $it") }
+        val home = HomeRig(rule, testSnapshot(rows = listOf(row), allApps = apps, strip = stage))
+        rule.runOnUiThread { home.platform.control("allapps") }
+        home.settle()
+        home.press(Key.DirectionRight)
+        home.press(Key.DirectionRight)
+        home.press(Key.Menu)
+        repeat(12) { if (!home.focused().orEmpty().contains("Rename")) home.press(Key.DirectionDown) }
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("Rename"))
+        home.press(Key.DirectionCenter)
+        // Typed on the phone, the name goes into the row in focus and is saved as the row is left.
+        rule.runOnUiThread { home.platform.typeText("Films") }
+        home.settle()
+        home.press(Key.Back)
+        assertTrue("${home.focused()}", home.focused().orEmpty().contains("App 3"))
+    }
+
     /** The focused tile, without the name of its row. */
     private fun HomeRig.tile() = focused()?.substringAfterLast(" | ")
 

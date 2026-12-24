@@ -125,6 +125,8 @@ fun AllAppsScreen(
     onSetSort: (String) -> Unit,
     visibleState: MutableTransitionState<Boolean>,
     covered: Boolean,
+    /** Whether a sheet that an app's menu opened is over the screen. */
+    underSheet: Boolean = false,
     heldTileId: () -> String?,
     onTileClick: (Tile) -> Unit,
     onTileLongPress: (Tile, Rect, FocusRequester) -> Unit,
@@ -201,6 +203,17 @@ fun AllAppsScreen(
         // Named first, so the way back in is open to it.
         focusedTileId = shown.getOrNull(focusedIndex.coerceIn(0, (shown.size - 1).coerceAtLeast(0)))?.id
         focusApp(focusedIndex)
+    }
+
+    // Back from a sheet that an app's menu opened, focus returns to that app, wherever it now is.
+    val hidden = rememberUpdatedState(underSheet)
+    var wasUnderSheet by remember { mutableStateOf(underSheet) }
+    LaunchedEffect(underSheet) {
+        if (wasUnderSheet && !underSheet && !leaving) {
+            val index = shown.indexOfFirst { it.id == focusedTileId }.takeIf { it >= 0 } ?: focusedIndex.coerceAtLeast(0)
+            if (gridState.layoutInfo.visibleItemsInfo.any { it.index == index }) requester(index).requestWhenReady() else focusApp(index)
+        }
+        wasUnderSheet = underSheet
     }
 
     val rise = with(LocalDensity.current) { 10.dp.roundToPx() }
@@ -336,7 +349,8 @@ fun AllAppsScreen(
                                     rowName = allApps,
                                     focusRequester = requester(index),
                                     onFocused = { focused, _ ->
-                                        if (focused) {
+                                        // Under a sheet, Android can hand focus over for a moment as a row of the sheet goes.
+                                        if (focused && !hidden.value) {
                                             if (focusedIndex != index) sounds?.tick()
                                             focusedIndex = index
                                             focusedTileId = tile.id
