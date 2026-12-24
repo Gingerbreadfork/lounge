@@ -83,6 +83,9 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** The media sessions as they stand, for the home to be told when something plays, is paused or ends. */
     fun tellSessions(sessions: List<SessionRecord>) = core.tellSessions(sessions)
 
+    /** The TV has a network to use again, so plugins whose last refresh reached no server are tried now. */
+    fun networkBack() = core.networkBack()
+
     /** Tells the home that the button called [name] was pressed. */
     fun tellButton(name: String) = core.tellButton(name)
 

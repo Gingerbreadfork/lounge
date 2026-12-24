@@ -72,7 +72,7 @@ fn refusals_read_as_sentences_without_secrets() {
 
 #[test]
 fn a_refusal_is_found_as_the_sdk_passes_it_on() {
-    let refusal = Refusal { english: "Nothing answered at http://a/x: no route to http://me:pw@b/y?key=1.".into(), spoken: "Keine Antwort von http://a/x: no route to http://me:pw@b/y?key=1.".into() };
+    let refusal = Refusal { english: "Nothing answered at http://a/x: no route to http://me:pw@b/y?key=1.".into(), unreached: false, spoken: "Keine Antwort von http://a/x: no route to http://me:pw@b/y?key=1.".into() };
     assert_eq!(refusal.spoken_in("Kodi: Nothing answered at http://a/x: no route to http://me:pw@b/y?key=1."), "Kodi: Keine Antwort von http://a/x: no route to http://me:pw@b/y?key=1.");
     assert_eq!(refusal.spoken_in("Kodi: Nothing answered at http://a/x: no route to http://b/y?…"), "Kodi: Keine Antwort von http://a/x: no route to http://b/y?…");
     assert_eq!(refusal.spoken_in("Kodi didn't answer."), "Kodi didn't answer.");
@@ -199,7 +199,7 @@ impl Resolver for OnTheInternet {
 fn a_server_given_by_the_person_is_reached_on_the_internet_with_its_certificate_checked() {
     let lookups = OnTheInternet::default();
     let reach = Reach { self_signed: true, home: vec!["home.example.org".into()], ..Reach::default() };
-    let fetcher = Fetcher::with_resolver(GuardedResolver { inner: lookups.clone(), reach: reach.clone() }, reach);
+    let fetcher = Fetcher::with_resolver(GuardedResolver { inner: lookups.clone(), reach: reach.clone() }, reach, CONNECT_TIMEOUT);
     let url = "https://home.example.org/api/";
     let told = |err: PluginError| assert!(err.to_string().contains("couldn't be found"), "{err}");
     let seen = || std::mem::take(&mut *lookups.0.lock().unwrap());
@@ -516,6 +516,42 @@ fn a_compressed_body_is_capped_at_its_unpacked_size() {
     };
     assert!(err.to_string().contains("body is larger than"), "{err}");
     assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+/// A lookup that never answers within the time it is given.
+#[derive(Debug)]
+struct Hung;
+
+impl Resolver for Hung {
+    fn resolve(&self, _: &Uri, _: &Config, timeout: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
+        Err(ureq::Error::Timeout(timeout.reason))
+    }
+}
+
+#[test]
+fn only_a_server_that_was_never_reached_is_said_to_be_unreached() {
+    let fetcher = Fetcher::new();
+    let failed = |url: String, timeout_ms: u32| fetcher.fetch_worded(&HttpRequest { timeout_ms, ..HttpRequest::get(url) }, &|_| true).unwrap_err();
+    // Nothing listens at the address, or nothing knows its name.
+    let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    assert!(failed(format!("http://127.0.0.1:{closed}/x"), 2_000).unreached);
+    assert!(failed("http://nothing-here.invalid/x".into(), 15_000).unreached);
+
+    // A lookup that runs out of time has reached nothing, whichever of the request's times ended it.
+    let hung = Fetcher::with_resolver(Lookup(Hung), Reach::default(), CONNECT_TIMEOUT);
+    assert!(hung.fetch_worded(&HttpRequest { timeout_ms: 300, ..HttpRequest::get("http://slow-to-find.example/x") }, &|_| true).unwrap_err().unreached);
+
+    // A server that takes the request and is slow to answer has been reached.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut s in listener.incoming().flatten() {
+            let mut buf = [0u8; 2048];
+            let _ = s.read(&mut buf);
+            std::thread::sleep(Duration::from_millis(900));
+        }
+    });
+    assert!(!failed(format!("http://127.0.0.1:{port}/x"), 300).unreached);
 }
 
 #[test]

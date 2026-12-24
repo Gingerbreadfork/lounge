@@ -1547,9 +1547,17 @@ impl Core {
                 self.inner.plugins.refresh_soon(&plugin);
             }
             self.inner.plugins.refresh_asking();
+            plugins::home_back(&self.inner);
             self.inner.plugins.wake_schedule();
             self.enqueue(worker::Job::Tick);
         }
+    }
+
+    /// The TV has a network to use again. Plugins whose last refresh reached no server are tried
+    /// now, not when their wait is up.
+    pub fn network_back(&self) {
+        self.count();
+        plugins::network_back(&self.inner);
     }
 
     pub fn set_utc_offset_minutes(&self, minutes: i32) {

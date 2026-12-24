@@ -94,14 +94,14 @@ fn a_failed_refresh_is_tried_again_sooner() {
 #[test]
 fn a_refresh_that_keeps_failing_waits_longer_each_time() {
     let minute = 60_000;
-    let waits = |refused: bool, every: i64| -> Vec<i64> { (0..9).map(|again| due_in_ms(Some(0), Some(Failing { again, refused }), every * minute, 0) / minute).collect() };
+    let waits = |refused: bool, every: i64| -> Vec<i64> { (0..9).map(|again| due_in_ms(Some(0), Some(Failing { again, refused, unreached: false }), every * minute, 0) / minute).collect() };
     // A server that does not answer is never left longer than the plugin's own interval.
     assert_eq!(waits(false, 60), [5, 10, 20, 40, 60, 60, 60, 60, 60]);
     assert_eq!(waits(false, 1), [1; 9]);
     // One that refuses the sign-in is asked less and less.
     assert_eq!(waits(true, 15), [5, 10, 20, 40, 80, 160, 320, 360, 360]);
     assert_eq!(waits(true, 24 * 60)[8], 1280);
-    assert_eq!(due_in_ms(Some(0), Some(Failing { again: u32::MAX, refused: true }), 15 * minute, 0), 360 * minute);
+    assert_eq!(due_in_ms(Some(0), Some(Failing { again: u32::MAX, refused: true, unreached: false }), 15 * minute, 0), 360 * minute);
 }
 
 #[test]
@@ -351,6 +351,163 @@ fn an_open_page_keeps_the_watch_and_starts_one_that_lapsed() {
     plugins.keep_watching("nobody");
     assert!(plugins.asks.lock().get("q").is_some_and(|p| p.since_ms == 0) && !plugins.refreshes.lock().queued.contains("q"));
     assert_eq!(plugins.ask_pages.lock().keys().collect::<Vec<_>>(), ["p"]);
+}
+
+#[test]
+fn the_network_coming_back_brings_a_try_for_what_reached_no_server_and_for_nothing_else() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    crate::engine::wait_for_graph(inner);
+    let ids = ["offline", "refused", "erring", "off"];
+    // Refreshed a moment ago, so none is due by the schedule's own count.
+    let last = now_ms() - 1_000;
+    {
+        let mut state = inner.state.lock();
+        state.plugins = ids.iter().map(|id| PluginEntry { id: (*id).into(), manifest: Manifest::default(), enabled: *id != "off" }).collect();
+        for id in ids {
+            let row = lounge_store::PluginRow {
+                id: id.into(),
+                manifest_json: "{}".into(),
+                publisher: String::new(),
+                enabled: id != "off",
+                built_in: true,
+                installed_ms: 0,
+                last_refresh_ms: Some(last),
+                last_error: Some("Radio didn't answer.".into()),
+                last_success_ms: None,
+            };
+            state.store.plugin_upsert(&row).unwrap();
+        }
+    }
+    // Each has failed a few times: for want of an answer, on a refused sign-in, and on a server's own error.
+    let failing = |unreached: bool, refused: bool| Failing { again: 3, refused, unreached };
+    inner.plugins.failing.lock().extend([("offline".to_string(), failing(true, false)), ("refused".to_string(), failing(false, true)), ("erring".to_string(), failing(false, false)), ("off".to_string(), failing(true, false))]);
+    let refreshed = |id: &str| inner.state.lock().store.plugins().unwrap().into_iter().find(|r| r.id == id).and_then(|r| r.last_refresh_ms) != Some(last);
+
+    // With the home out of sight nothing is refreshed; it is done once the home is back.
+    inner.screen_on.store(false, Ordering::Relaxed);
+    core.network_back();
+    std::thread::sleep(Duration::from_millis(200));
+    assert!(ids.iter().all(|id| !refreshed(id)));
+    core.set_screen_state(true);
+    let waited = std::time::Instant::now();
+    while !refreshed("offline") {
+        assert!(waited.elapsed() < Duration::from_secs(10), "the plugin that reached no server was never tried");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    assert!(!refreshed("refused") && !refreshed("erring") && !refreshed("off"));
+    // The others keep the waits they have built up.
+    assert_eq!(inner.plugins.failing.lock().get("erring").map(|f| f.again), Some(3));
+}
+
+#[test]
+fn a_fetch_that_reaches_no_server_is_tried_when_the_network_returns_and_then_fails_as_a_first_time() {
+    use lounge_plugin_api::HttpRequest;
+    use lounge_plugins::host::Services;
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    crate::engine::wait_for_graph(inner);
+    let last = now_ms() - 1_000;
+    {
+        let mut state = inner.state.lock();
+        let manifest = Manifest { fetch_hosts: vec!["nothing-here.invalid".into()], ..Default::default() };
+        state.plugins = vec![PluginEntry { id: "p".into(), manifest, enabled: true }];
+        let row = lounge_store::PluginRow {
+            id: "p".into(),
+            manifest_json: "{}".into(),
+            publisher: String::new(),
+            enabled: true,
+            built_in: true,
+            installed_ms: 0,
+            last_refresh_ms: Some(last),
+            last_error: Some("Nothing answered.".into()),
+            last_success_ms: None,
+        };
+        state.store.plugin_upsert(&row).unwrap();
+    }
+    // Three refreshes in a row fail on a name that cannot be looked up.
+    for _ in 0..3 {
+        inner.plugins.forget_answers("p");
+        assert!(inner.plugins.services.fetch_worded("p", &HttpRequest::get("http://nothing-here.invalid/x")).unwrap_err().unreached);
+        inner.plugins.note_failure("p");
+    }
+    let failing = || inner.plugins.failing.lock().get("p").copied();
+    assert_eq!(failing().map(|f| (f.again, f.unreached)), Some((2, true)));
+
+    core.network_back();
+    let refreshed = || inner.state.lock().store.plugins().unwrap().into_iter().find(|r| r.id == "p").and_then(|r| r.last_refresh_ms) != Some(last);
+    let waited = Instant::now();
+    while !refreshed() || inner.plugins.refreshing().contains("p") {
+        assert!(waited.elapsed() < Duration::from_secs(10), "the plugin was never tried");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    // That try failed too, on something else, and waits no longer than a first failure does.
+    assert_eq!(failing().map(|f| (f.again, f.unreached)), Some((0, false)));
+}
+
+#[test]
+fn a_refused_sign_in_keeps_its_long_wait_through_a_time_with_no_network() {
+    let dir = tempfile::tempdir().unwrap();
+    let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+    plugins.failing.lock().insert("p".into(), Failing { again: 7, refused: true, unreached: false });
+    // A refresh with no network says nothing new of the sign-in.
+    plugins.forget_answers("p");
+    plugins.note_unreached("p");
+    plugins.note_failure("p");
+    assert_eq!(plugins.failing.lock().get("p").map(|f| (f.again, f.refused, f.unreached)), Some((8, true, true)));
+    // The network's return brings one try, and the count stands.
+    plugins.try_after_network_back("p", false);
+    assert!(plugins.refreshes.lock().queued.contains("p"));
+    assert_eq!(plugins.failing.lock().get("p").map(|f| (f.again, f.refused)), Some((8, true)));
+    // A sign-in refused in the same refresh as an address that was not reached counts as refused.
+    plugins.forget_answers("q");
+    plugins.note_unreached("q");
+    plugins.note_answer("q", Some(401));
+    plugins.note_failure("q");
+    assert_eq!(plugins.failing.lock().get("q").map(|f| (f.refused, f.unreached)), Some((true, false)));
+}
+
+#[test]
+fn a_refresh_that_fails_for_want_of_a_network_that_came_meanwhile_is_followed_by_one_more() {
+    let dir = tempfile::tempdir().unwrap();
+    let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
+    let started = Instant::now();
+    let running = Running::begin(&plugins, "p", false).unwrap();
+    plugins.note_unreached("p");
+    *plugins.network_back.lock() = (Some(Instant::now()), false);
+    plugins.note_failed_refresh("p", started);
+    drop(running);
+    assert!(plugins.refreshes.lock().queued.contains("p"));
+    // The one that follows began after the network came, so its failure brings no third.
+    let running = Running::from_queue(&plugins, "p").unwrap();
+    plugins.forget_answers("p");
+    plugins.note_unreached("p");
+    plugins.note_failed_refresh("p", Instant::now());
+    drop(running);
+    assert!(plugins.refreshing().is_empty());
+    assert_eq!(plugins.failing.lock().get("p").map(|f| f.again), Some(0));
+
+    // A refused sign-in that is running when the network comes is not followed by another.
+    plugins.failing.lock().insert("r".into(), Failing { again: 2, refused: true, unreached: true });
+    let running = Running::begin(&plugins, "r", false).unwrap();
+    plugins.try_after_network_back("r", false);
+    // Nor is it when that refresh was answered with a refusal.
+    plugins.forget_answers("r");
+    plugins.note_answer("r", Some(401));
+    plugins.note_failed_refresh("r", started);
+    drop(running);
+    assert!(plugins.refreshing().is_empty());
+    // One that reached nothing while the network came is followed, and keeps its count.
+    let running = Running::begin(&plugins, "r", false).unwrap();
+    plugins.forget_answers("r");
+    plugins.note_unreached("r");
+    plugins.note_failed_refresh("r", started);
+    drop(running);
+    assert!(plugins.refreshes.lock().queued.contains("r"));
+    assert_eq!(plugins.failing.lock().get("r").map(|f| (f.again, f.refused)), Some((4, true)));
 }
 
 #[test]

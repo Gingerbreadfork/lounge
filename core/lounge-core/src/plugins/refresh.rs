@@ -236,7 +236,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
         window_hours: WINDOW_HOURS,
     };
     let started = Instant::now();
-    inner.plugins.note_answer(id, None);
+    inner.plugins.forget_answers(id);
     // A panic while running the plugin or fetching its pictures is that refresh's error, so the
     // plugin waits its interval rather than failing again every minute.
     let outcome = crate::guarded("a plugin refresh", || inner.plugins.refresh(&entry, &ctx))
@@ -246,7 +246,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
     }
     // One that waits on the person is not failing: its code is watched at the usual pace.
     match outcome {
-        Err(Stopped::Failed(_)) => inner.plugins.note_failure(id),
+        Err(Stopped::Failed(_)) => inner.plugins.note_failed_refresh(id, started),
         _ => inner.plugins.forget_failures(id),
     }
     match outcome {
@@ -346,6 +346,14 @@ impl PluginManager {
     /// Queue a refresh. One requested while the plugin's refresh runs follows it.
     pub fn refresh_soon(&self, id: &str) {
         self.queue_refresh(id, false);
+    }
+
+    /// Queue a refresh unless the plugin's refresh is running or waiting already.
+    pub(super) fn refresh_if_idle(&self, id: &str) {
+        let mut refreshes = self.refreshes.lock();
+        if !refreshes.running.contains_key(id) && refreshes.queued.insert(id.to_string()) {
+            self.send_refresh(&refreshes, id);
+        }
     }
 
     /// Queues a refresh. One the person asked for goes ahead of the others, even when it already

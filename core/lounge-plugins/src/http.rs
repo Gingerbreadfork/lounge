@@ -51,17 +51,19 @@ pub struct Download {
 pub struct Refusal {
     pub english: String,
     pub spoken: String,
+    /// Whether the address asked last was never reached, so nothing of the request arrived there.
+    pub unreached: bool,
 }
 
 impl Refusal {
     /// `template` with `values` in its places, in English and as the language in use says it.
     pub(crate) fn new(template: &str, values: &[(&str, &dyn Display)]) -> Refusal {
-        Refusal { english: lounge_words::fill(template, values), spoken: lounge_words::fill(&lounge_words::tr(template), values) }
+        Refusal { english: lounge_words::fill(template, values), spoken: lounge_words::fill(&lounge_words::tr(template), values), unreached: false }
     }
 
     /// A failure that has English words alone.
     pub fn plain(english: String) -> Refusal {
-        Refusal { spoken: english.clone(), english }
+        Refusal { spoken: english.clone(), english, unreached: false }
     }
 
     /// `text` with this refusal in the language in use wherever a plugin passed its English on.
@@ -114,7 +116,12 @@ fn configured<Any>(request: ureq::RequestBuilder<Any>, timeout: Duration, own: b
 impl Fetcher {
     /// A fetcher that may connect anywhere, for addresses the person typed themselves.
     pub fn new() -> Fetcher {
-        Fetcher::with_resolver(DefaultResolver::default(), Reach::default())
+        Fetcher::connecting_within(CONNECT_TIMEOUT)
+    }
+
+    /// [`Fetcher::new`] with its own limit on connecting to a server.
+    pub fn connecting_within(connect: Duration) -> Fetcher {
+        Fetcher::with_resolver(Lookup(DefaultResolver::default()), Reach::default(), connect)
     }
 
     /// This fetcher keeping to the address it is given: an answer that points elsewhere is
@@ -127,13 +134,13 @@ impl Fetcher {
     /// A fetcher for a plugin: loopback, unspecified and this device's own addresses are refused
     /// whatever name leads to them, and home-network addresses too, except as `reach` allows.
     pub fn guarded(reach: Reach) -> Fetcher {
-        Fetcher::with_resolver(GuardedResolver { inner: DefaultResolver::default(), reach: reach.clone() }, reach)
+        Fetcher::with_resolver(GuardedResolver { inner: Lookup(DefaultResolver::default()), reach: reach.clone() }, reach, CONNECT_TIMEOUT)
     }
 
-    fn with_resolver(resolver: impl Resolver, reach: Reach) -> Fetcher {
+    fn with_resolver(resolver: impl Resolver, reach: Reach, connect: Duration) -> Fetcher {
         let config = ureq::Agent::config_builder()
             .timeout_global(Some(DEFAULT_TIMEOUT))
-            .timeout_connect(Some(CONNECT_TIMEOUT))
+            .timeout_connect(Some(connect))
             .max_redirects(0)
             .http_status_as_error(false)
             .user_agent(concat!("Lounge/", env!("CARGO_PKG_VERSION"), " (Android TV; plugin host)"))
@@ -386,7 +393,16 @@ fn fetch_error(e: ureq::Error, url: &str) -> Refusal {
     let too_slow = || Refusal::new(mark!("The server at {address} took too long to answer. Check that it is on, then try again."), &[("address", &at)]);
     // Translators: {address} is a web address and {reason} what was wrong with its certificate, in English.
     let untrusted = |why: &dyn Display| Refusal::new(mark!("Lounge couldn't trust the certificate of {address}: {reason}."), &[("address", &at), ("reason", why)]);
-    match e {
+    // A name that is not found and a connection that is not made leave nothing sent. One that
+    // breaks later may have delivered the request.
+    let unreached = match &e {
+        ureq::Error::HostNotFound | ureq::Error::ConnectionFailed | ureq::Error::Timeout(ureq::Timeout::Resolve | ureq::Timeout::Connect) => true,
+        ureq::Error::Io(io) => {
+            matches!(io.kind(), ErrorKind::ConnectionRefused | ErrorKind::HostUnreachable | ErrorKind::NetworkUnreachable | ErrorKind::AddrNotAvailable) || io.to_string().starts_with(LOOKUP_FAILED)
+        }
+        _ => false,
+    };
+    let refusal = match e {
         ureq::Error::Timeout(_) => too_slow(),
         // Translators: {address} is a web address.
         ureq::Error::HostNotFound => Refusal::new(mark!("The server at {address} couldn't be found. Check the address and the TV's internet connection."), &[("address", &at)]),
@@ -408,7 +424,8 @@ fn fetch_error(e: ureq::Error, url: &str) -> Refusal {
         tls @ (ureq::Error::Tls(_) | ureq::Error::Rustls(_)) => untrusted(&tls),
         // Translators: {address} is a web address and {reason} what went wrong, in English.
         other => Refusal::new(mark!("Nothing answered at {address}: {reason}."), &[("address", &at), ("reason", &other)]),
-    }
+    };
+    Refusal { unreached, ..refusal }
 }
 
 /// Why the guarded resolver turns a name away.
@@ -563,6 +580,20 @@ pub fn host_permitted(manifest: &Manifest, host: &str, setting: &dyn Fn(&str) ->
     let h = host.to_ascii_lowercase();
     let local = h == "localhost" || h == "0.0.0.0" || h == "::1" || h == "::" || h.starts_with("127.") || h.ends_with(".localhost");
     !local || manifest.fetch_hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&h))
+}
+
+/// How the standard library's error for a name that could not be looked up begins.
+const LOOKUP_FAILED: &str = "failed to lookup address information";
+
+/// A resolver whose lookup, when it runs out of time, says that the lookup did. The time that
+/// ran out is otherwise named after the whole request, as for a server slow to answer.
+#[derive(Debug)]
+struct Lookup<R = DefaultResolver>(R);
+
+impl<R: Resolver> Resolver for Lookup<R> {
+    fn resolve(&self, uri: &Uri, config: &Config, timeout: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
+        self.0.resolve(uri, config, timeout).map_err(|e| if matches!(e, ureq::Error::Timeout(_)) { ureq::Error::Timeout(ureq::Timeout::Resolve) } else { e })
+    }
 }
 
 /// Refuses addresses that lead back into the device, and into the home network for a name the

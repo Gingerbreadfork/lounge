@@ -264,6 +264,12 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
                 .debounce(HOLDS_AGAIN_MS)
                 .collect { holds.check() }
         }
+        // A TV often wakes before its network does, and what failed for want of one is tried again when it comes.
+        appScope.launch {
+            val opened = opening.await()
+            val networks = getSystemService(android.net.ConnectivityManager::class.java) ?: return@launch
+            runCatching { networks.registerDefaultNetworkCallback(NetworkBack(appScope) { runCatching { opened.networkBack() } }) }
+        }
         // The core is told when the TV wakes, sleeps or shows its screensaver, for the home to be told in turn.
         appScope.launch {
             val opened = opening.await()

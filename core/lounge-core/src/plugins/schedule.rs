@@ -54,8 +54,10 @@ const RETRY_REFUSED_MS: i64 = 6 * 60 * 60_000;
 pub(crate) struct Failing {
     /// How many failed after the first.
     pub again: u32,
-    /// Whether the last one ended on a sign-in the server refused.
+    /// Whether the last one a server answered ended on a sign-in it refused.
     pub refused: bool,
+    /// Whether the last one reached no server at some address, as with no network.
+    pub unreached: bool,
 }
 
 impl Failing {
@@ -158,6 +160,26 @@ pub(crate) fn refresh_due_soon(inner: &Inner) {
     }
 }
 
+/// The TV has a network again. Plugins whose last refresh reached no server are tried now and
+/// not when their wait is up. With the home out of sight that waits until it is back.
+pub(crate) fn network_back(inner: &Inner) {
+    *inner.plugins.network_back.lock() = (Some(std::time::Instant::now()), true);
+    if inner.screen_on.load(Ordering::Relaxed) {
+        home_back(inner);
+    }
+}
+
+/// Acts on a network that came back while the home was out of sight.
+pub(crate) fn home_back(inner: &Inner) {
+    if !std::mem::take(&mut inner.plugins.network_back.lock().1) {
+        return;
+    }
+    let unreached: Vec<String> = inner.plugins.failing.lock().iter().filter(|(_, f)| f.unreached).map(|(id, _)| id.clone()).collect();
+    for id in unreached {
+        inner.plugins.try_after_network_back(&id, false);
+    }
+}
+
 /// The plugins that are on and whose last refresh brought an error or an ask.
 pub(super) fn stopped_last_time(entries: &[PluginEntry], rows: &[lounge_store::PluginRow]) -> Vec<String> {
     entries.iter().filter(|p| p.enabled && rows.iter().any(|r| r.id == p.id && r.last_error.is_some())).map(|p| p.id.clone()).collect()
@@ -170,6 +192,12 @@ impl PluginManager {
         let _ = self.wake_tx.try_send(());
     }
 
+    /// Forgets what the plugin's last refresh was answered, as a new one begins.
+    pub(super) fn forget_answers(&self, id: &str) {
+        self.refused.lock().remove(id);
+        self.unreached.lock().remove(id);
+    }
+
     /// Notes what a server answered a plugin with: whether it was to refuse its sign-in.
     pub(super) fn note_answer(&self, id: &str, status: Option<u16>) {
         let mut refused = self.refused.lock();
@@ -180,12 +208,48 @@ impl PluginManager {
         }
     }
 
+    /// Notes that a plugin's fetch reached no server at all.
+    pub(super) fn note_unreached(&self, id: &str) {
+        self.unreached.lock().insert(id.to_string());
+    }
+
     /// Counts a refresh that failed, so the next try waits longer than the last.
     pub(super) fn note_failure(&self, id: &str) {
         let refused = self.refused.lock().contains(id);
+        let unreached = !refused && self.unreached.lock().contains(id);
         let mut failing = self.failing.lock();
         let again = failing.get(id).map_or(0, |f| f.again.saturating_add(1));
-        failing.insert(id.to_string(), Failing { again, refused });
+        // With an address not reached nothing new is known of a refused sign-in, so its long wait stands.
+        let refused = refused || (unreached && failing.get(id).is_some_and(|f| f.refused));
+        failing.insert(id.to_string(), Failing { again, refused, unreached });
+    }
+
+    /// Tries a plugin whose last refresh reached no server, since the network is back. Its next
+    /// failure counts as a first one, unless a sign-in was refused before the network went.
+    /// `ended` says the refresh that reached nothing has only just ended, so one may follow it.
+    pub(super) fn try_after_network_back(&self, id: &str, ended: bool) {
+        let refused = {
+            let mut failing = self.failing.lock();
+            match failing.get(id).copied() {
+                Some(f) if f.unreached && f.refused => true,
+                Some(f) if f.unreached => {
+                    failing.remove(id);
+                    false
+                }
+                _ => return,
+            }
+        };
+        // A refused sign-in gets the one try, and none straight after a refresh that may have asked.
+        if refused && !ended { self.refresh_if_idle(id) } else { self.refresh_soon(id) }
+    }
+
+    /// Counts a refresh that began at `started` and failed. Where the network came while it was
+    /// failing for want of it, it is tried once more.
+    pub(super) fn note_failed_refresh(&self, id: &str, started: std::time::Instant) {
+        self.note_failure(id);
+        if self.network_back.lock().0.is_some_and(|at| at > started) {
+            self.try_after_network_back(id, true);
+        }
     }
 
     /// Forgets how a plugin's refreshes failed: one worked, or the person has done something about it.

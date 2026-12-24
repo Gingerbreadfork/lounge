@@ -152,6 +152,10 @@ pub(crate) struct PluginManager {
     unrecorded_refresh: Mutex<HashMap<String, i64>>,
     /// How the refreshes of each plugin have failed since one last worked or the person asked for one.
     failing: Mutex<HashMap<String, Failing>>,
+    /// Plugins with a fetch that reached no server since their last refresh began.
+    unreached: Mutex<HashSet<String>>,
+    /// When the TV last got a network back, and whether that is still to be acted on once the home is in sight.
+    network_back: Mutex<(Option<std::time::Instant>, bool)>,
     /// The plugins whose latest request a server refused the sign-in of.
     refused: Mutex<HashSet<String>>,
     /// What each plugin has yet to be told of.
@@ -223,6 +227,8 @@ impl PluginManager {
             refreshes: Mutex::new(Refreshes::default()),
             unrecorded_refresh: Mutex::new(HashMap::new()),
             failing: Mutex::new(HashMap::new()),
+            unreached: Mutex::new(HashSet::new()),
+            network_back: Mutex::new((None, false)),
             refused: Mutex::new(HashSet::new()),
             untold: Mutex::new(HashMap::new()),
             telling: Mutex::new(HashSet::new()),

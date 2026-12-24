@@ -143,7 +143,10 @@ impl Services for CoreServices {
         let fetcher = self.fetchers.for_plugin(plugin, &manifest, &setting);
         let answer = fetcher.fetch_worded(request, &|host| host_permitted(&manifest, host, &setting));
         if let Some(inner) = inner {
-            inner.plugins.note_answer(plugin, answer.as_ref().ok().map(|r| r.status));
+            match &answer {
+                Err(refusal) if refusal.unreached => inner.plugins.note_unreached(plugin),
+                _ => inner.plugins.note_answer(plugin, answer.as_ref().ok().map(|r| r.status)),
+            }
         }
         answer
     }
