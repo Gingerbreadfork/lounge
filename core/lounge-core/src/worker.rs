@@ -239,7 +239,7 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                     wake = wake.min(now + until_change);
                 }
                 // Kids mode's time is looked at whether or not Lounge is on the screen.
-                let kids_look = crate::kids::look_at(&inner);
+                let kids_look = crate::guarded("timing Kids mode", || crate::kids::look_at(&inner)).flatten();
                 if let Some(at) = kids_look {
                     wake = wake.min(now + Duration::from_millis((at - now_ms()).max(0) as u64 + 250));
                 }
@@ -279,7 +279,7 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                 // restart does not let the apps go for a moment.
                 let mut persist = pending.iter().any(|job| !matches!(job, Job::Tick | Job::KidsWatched));
                 let mut only_art = !pending.is_empty() && pending.iter().all(art);
-                if kids_look.is_some_and(|at| now_ms() >= at) && crate::kids::look(&inner) {
+                if kids_look.is_some_and(|at| now_ms() >= at) && crate::guarded("looking at Kids mode", || crate::kids::look(&inner)).unwrap_or(false) {
                     dirty = true;
                     persist = true;
                     only_art = false;
