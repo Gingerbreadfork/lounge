@@ -721,6 +721,9 @@ pub struct Guide<'a> {
     /// Programmes read, and how many of them belong to a playlist channel.
     pub seen: usize,
     pub matched: usize,
+    /// What bytes over 127 stand for in text that is not UTF-8, or none for a guide that says
+    /// it is UTF-8.
+    upper: Option<Vec<char>>,
 }
 
 /// A programme whose element is still being read.
@@ -784,7 +787,7 @@ impl<'a> Guide<'a> {
         let repeats = repeats.into_iter().filter_map(|(i, how)| alike.get(&how).filter(|(_, _, several)| !several).map(|(first, _, _)| (i, *first))).collect();
         let programmes = vec![Vec::new(); buckets.len()];
         let own_id = vec![false; buckets.len()];
-        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0 }
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
@@ -847,7 +850,7 @@ impl<'a> Guide<'a> {
             }
         }
         let channel = channel?;
-        let channel = if channel.contains(&b'&') { Cow::Owned(decode(channel, MAX_FIELD_BYTES)) } else { String::from_utf8_lossy(channel) };
+        let channel = if channel.contains(&b'&') { Cow::Owned(decode(channel, MAX_FIELD_BYTES, self.upper.as_deref())) } else { text_of(channel, self.upper.as_deref()) };
         let (bucket, by_name) = match self.by_id.get(&*channel) {
             Some(&bucket) => (bucket, false),
             None => match self.aliases.get(&*channel) {
@@ -1021,16 +1024,17 @@ pub fn parse_xmltv<R: Read>(input: R, guide: &mut Guide) -> Result<(), String> {
                             _ => continue,
                         };
                         if slot.is_none() {
-                            *slot = Some(clean(&decode(content, MAX_FIELD_BYTES))).filter(|v| !v.is_empty());
+                            *slot = Some(clean(&decode(content, MAX_FIELD_BYTES, guide.upper.as_deref()))).filter(|v| !v.is_empty());
                         }
                     }
                     guide.add(p);
                 }
                 None if !is_programme => {
-                    let id = Attributes(&element[..tag_end]).find(|(name, _)| *name == b"id").map(|(_, v)| decode(v, MAX_FIELD_BYTES));
+                    let id = Attributes(&element[..tag_end]).find(|(name, _)| *name == b"id").map(|(_, v)| decode(v, MAX_FIELD_BYTES, guide.upper.as_deref()));
                     if let Some(id) = id {
                         for (_, content) in Children(element, tag_end + 1).filter(|(name, _)| *name == b"display-name") {
-                            guide.alias(&id, &clean(&decode(content, MAX_FIELD_BYTES)));
+                            let name = clean(&decode(content, MAX_FIELD_BYTES, guide.upper.as_deref()));
+                            guide.alias(&id, &name);
                         }
                     }
                 }
@@ -1038,10 +1042,52 @@ pub fn parse_xmltv<R: Read>(input: R, guide: &mut Guide) -> Result<(), String> {
             }
             s.pos += len;
         } else {
-            s.pos += s.tag_end()? + 1;
+            let declares = head.starts_with(b"<?xml");
+            let tag_end = s.tag_end()?;
+            if let Some((_, encoding)) = Attributes(&s.buf[s.pos..s.pos + tag_end]).find(|(name, _)| declares && *name == b"encoding") {
+                guide.upper = upper_half(&String::from_utf8_lossy(encoding));
+            }
+            s.pos += tag_end + 1;
         }
     }
     Ok(())
+}
+
+/// What the upper half of each older encoding stands for, byte by byte.
+const WINDOWS_1252: &str = "€\u{fffd}‚ƒ„…†‡ˆ‰Š‹Œ\u{fffd}Ž\u{fffd}\u{fffd}‘’“”•–—˜™š›œ\u{fffd}žŸ\u{a0}¡¢£¤¥¦§¨©ª«¬\u{ad}®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ";
+const WINDOWS_1250: &str = "€\u{fffd}‚\u{fffd}„…†‡\u{fffd}‰Š‹ŚŤŽŹ\u{fffd}‘’“”•–—\u{fffd}™š›śťžź\u{a0}ˇ˘Ł¤Ą¦§¨©Ş«¬\u{ad}®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+const LATIN_2: &str = "\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u{ad}ŽŻ°ą˛ł´ľśˇ¸šşťź˝žżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+
+/// The letters in which the Turkish encodings differ from Windows-1252, each by its byte.
+const TURKISH: [(u8, char); 6] = [(0xd0, 'Ğ'), (0xdd, 'İ'), (0xde, 'Ş'), (0xf0, 'ğ'), (0xfd, 'ı'), (0xfe, 'ş')];
+
+/// The upper half of the encoding a guide names, or none for UTF-8. A guide that says Latin-1,
+/// or names one not known here, is read as Windows-1252.
+fn upper_half(encoding: &str) -> Option<Vec<char>> {
+    let named = encoding.to_ascii_lowercase();
+    let upper = match named.as_str() {
+        e if e.contains("utf-8") || e.contains("utf8") => return None,
+        e if e.contains("8859-2") => LATIN_2,
+        e if e.contains("1250") => WINDOWS_1250,
+        _ => WINDOWS_1252,
+    };
+    let mut upper: Vec<char> = upper.chars().collect();
+    if named.contains("8859-9") || named.contains("1254") {
+        for (byte, letter) in TURKISH {
+            upper[usize::from(byte) - 0x80] = letter;
+        }
+    }
+    Some(upper)
+}
+
+/// `bytes` as text. Bytes that are not UTF-8 are read by `upper`, the upper half of an encoding
+/// of one byte a character, and without one become replacement characters.
+fn text_of<'a>(bytes: &'a [u8], upper: Option<&[char]>) -> Cow<'a, str> {
+    match (std::str::from_utf8(bytes), upper) {
+        (Ok(text), _) => Cow::Borrowed(text),
+        (Err(_), Some(upper)) => Cow::Owned(bytes.iter().map(|&byte| if byte < 0x80 { byte as char } else { upper[usize::from(byte) - 0x80] }).collect()),
+        (Err(_), None) => String::from_utf8_lossy(bytes),
+    }
 }
 
 const CHUNK: usize = 64 * 1024;
@@ -1249,8 +1295,8 @@ fn tag_close(head: &[u8]) -> Option<usize> {
 }
 
 /// Up to about `max` bytes of text content, with entities and CDATA sections decoded and any
-/// markup inside dropped. Bytes that are not UTF-8 become replacement characters.
-fn decode(raw: &[u8], max: usize) -> String {
+/// markup inside dropped. Bytes that are not UTF-8 are read as [`text_of`] reads them.
+fn decode(raw: &[u8], max: usize, upper: Option<&[char]>) -> String {
     let mut out = String::new();
     let mut i = 0;
     while i < raw.len() && out.len() < max {
@@ -1270,7 +1316,7 @@ fn decode(raw: &[u8], max: usize) -> String {
         } else {
             end
         };
-        out.push_str(&String::from_utf8_lossy(&raw[i..next]));
+        out.push_str(&text_of(&raw[i..next], upper));
         i = next;
         let rest = &raw[i.min(raw.len())..];
         if rest.starts_with(b"<![CDATA[") {
@@ -1281,7 +1327,7 @@ fn decode(raw: &[u8], max: usize) -> String {
             while cut > 0 && cut < text.len() && text[cut] & 0xC0 == 0x80 {
                 cut -= 1;
             }
-            out.push_str(&String::from_utf8_lossy(&text[..cut]));
+            out.push_str(&text_of(&text[..cut], upper));
             i += (end + 3).min(rest.len());
         } else if rest.starts_with(b"<") {
             i += tag_close(rest).map_or(rest.len(), |e| e + 1);

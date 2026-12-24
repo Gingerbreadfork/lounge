@@ -230,11 +230,64 @@ fn a_playlist_can_name_its_own_guide() {
 #[test]
 fn a_long_field_is_cut_between_characters() {
     let text = "é".repeat(10);
-    let out = decode(text.as_bytes(), 5);
+    let out = decode(text.as_bytes(), 5, None);
     assert_eq!(out, "éé");
-    assert!(!decode(&[0x80; 12], 5).is_empty());
-    assert_eq!(decode("<![CDATA[ééééé]]>ééé".as_bytes(), 5), "éé");
-    assert_eq!(decode("a<![CDATA[b<c]]>d".as_bytes(), 16), "ab<cd");
+    assert!(!decode(&[0x80; 12], 5, None).is_empty());
+    assert_eq!(decode("<![CDATA[ééééé]]>ééé".as_bytes(), 5, None), "éé");
+    assert_eq!(decode("a<![CDATA[b<c]]>d".as_bytes(), 16, None), "ab<cd");
+}
+
+/// A guide in `encoding` with one channel and one programme, both named by `name`.
+fn guide_in(declaration: &str, name: &[u8]) -> Vec<u8> {
+    let mut xml = format!("{declaration}<tv><channel id=\"7\"><display-name>").into_bytes();
+    xml.extend_from_slice(name);
+    xml.extend_from_slice(b"</display-name></channel><programme start=\"20261019000000 +0000\" stop=\"20261019003000 +0000\" channel=\"7\"><title>");
+    xml.extend_from_slice(name);
+    xml.extend_from_slice(b" &amp; <![CDATA[");
+    xml.extend_from_slice(name);
+    xml.extend_from_slice(b"]]></title></programme></tv>");
+    xml
+}
+
+#[test]
+fn a_guide_in_an_older_encoding_keeps_its_letters() {
+    for upper in [WINDOWS_1252, WINDOWS_1250, LATIN_2] {
+        assert_eq!(upper.chars().count(), 128);
+    }
+    let shown = |channel: &str, xml: &[u8]| -> Vec<String> {
+        let channels = titled(&[channel]);
+        let mut guide = Guide::new(&channels, (at("20261018230000"), at("20261019060000")), 100);
+        read_guide(xml, &mut guide, MAX_GUIDE_BYTES).unwrap();
+        guide.into_items().into_iter().map(|i| i.title).collect()
+    };
+    // Latin-1 is read as Windows-1252, which also has the quotes and the euro such guides use.
+    let western = [b'C', b'a', b'f', 0xe9, b' ', b'F', b'r', b'a', b'n', 0xe7, b'a', b'i', b's', b' ', 0x93, b'5', 0x80, 0x94];
+    let name = "Café Français “5€”";
+    let twice = format!("{name} & {name}");
+    // The channel is found by the name the guide gives it, so that is read right as well.
+    assert_eq!(shown(name, &guide_in("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>", &western)), [twice.as_str()]);
+    assert_eq!(shown(name, &guide_in("<?xml version='1.0' encoding='windows-1252' ?>\n", &western)), [twice.as_str()]);
+    // A guide that names no encoding and is not UTF-8 is read the same way.
+    assert_eq!(shown(name, &guide_in("", &western)), [twice.as_str()]);
+    let polish = [0xa3, 0xf3, b'd', 0xbc, b' ', b'T', b'V'];
+    assert_eq!(shown("Łódź TV", &guide_in("<?xml version=\"1.0\" encoding=\"iso-8859-2\"?>", &polish)), ["Łódź TV & Łódź TV"]);
+    // Turkish has six letters of its own where Windows-1252 has others.
+    let turkish = [b'I', 0xfe, 0xfd, b'k', b' ', 0xd0, 0xdd, 0xde, 0xf0, b' ', 0xfc];
+    for encoding in ["ISO-8859-9", "windows-1254"] {
+        assert_eq!(shown("Işık ĞİŞğ ü", &guide_in(&format!("<?xml version=\"1.0\" encoding=\"{encoding}\"?>"), &turkish)), ["Işık ĞİŞğ ü & Işık ĞİŞğ ü"]);
+    }
+    let central = [0xa3, 0xf3, b'd', 0x9f, b' ', b'T', b'V'];
+    assert_eq!(shown("Łódź TV", &guide_in("<?xml version=\"1.0\" encoding=\"Windows-1250\"?>", &central)), ["Łódź TV & Łódź TV"]);
+
+    // UTF-8 is read as it is, whatever the guide says it is, and what is wrong in it stays marked.
+    for declaration in ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>", ""] {
+        assert_eq!(shown(name, &guide_in(declaration, name.as_bytes())), [twice.as_str()], "{declaration}");
+    }
+    assert_eq!(shown("Caf\u{fffd}", &guide_in("<?xml version=\"1.0\" encoding=\"utf-8\"?>", &western[..4])), ["Caf\u{fffd} & Caf\u{fffd}"]);
+    // The same goes for a guide that is packed.
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    gz.write_all(&guide_in("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>", &western)).unwrap();
+    assert_eq!(shown(name, &gz.finish().unwrap()), [twice.as_str()]);
 }
 
 #[test]
