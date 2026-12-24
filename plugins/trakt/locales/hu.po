@@ -15,6 +15,11 @@ msgstr "A Trakt már nem fogadja el ezt a bejelentkezést; a következő frissí
 msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
 msgstr "A Trakt szünetet kér a kérések között. A bővítmény a következő frissítéskor újra próbálkozik."
 
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "A Trakt elutasította ezt a Client ID-t. Vesd össze az alkalmazásoddal a developer.trakt.tv/apps oldalon, és csatlakoztasd ott a GitHub-fiókodat: enélkül a Trakt elutasítja az alkalmazást."
+
 #: src/lib.rs
 msgid "Continue watching, up next and your watchlist from Trakt, across every service."
 msgstr "Nézd tovább, Következik és a figyelőlistád a Traktról, minden szolgáltatásból."
@@ -32,8 +37,8 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
-msgstr "A developer.trakt.tv/apps oldalon hozz létre egy alkalmazást (bármilyen névvel, átirányítás: urn:ietf:wg:oauth:2.0:oob), és másold ki a Client ID értékét."
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "A developer.trakt.tv/apps oldalon csatlakoztasd a GitHub-fiókodat, hozz létre egy alkalmazást (bármilyen névvel, átirányítás: urn:ietf:wg:oauth:2.0:oob), és másold ki a Client ID értékét."
 
 #: src/lib.rs
 msgid "Client secret"
@@ -76,10 +81,6 @@ msgstr "Client ID"
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "A bejelentkezést elutasították a trakt.tv oldalon. Új kódért nyomd meg a „Frissítés most” gombot."
-
-#: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
-msgstr "A Trakt nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a developer.trakt.tv/apps oldalon."
 
 #: src/lib.rs
 msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."

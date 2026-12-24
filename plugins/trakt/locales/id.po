@@ -15,6 +15,11 @@ msgstr "Trakt tidak lagi menerima login ini; login diperbarui saat dimuat ulang 
 msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
 msgstr "Trakt meminta jeda di antara permintaan. Plugin mencoba lagi saat dimuat ulang berikutnya."
 
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "Trakt menolak Client ID ini. Cocokkan dengan aplikasi Anda di developer.trakt.tv/apps, dan tautkan akun GitHub Anda di sana: Trakt menolak aplikasi yang tidak punya tautan itu."
+
 #: src/lib.rs
 msgid "Continue watching, up next and your watchlist from Trakt, across every service."
 msgstr "Lanjutkan menonton, Berikutnya, dan watchlist Anda dari Trakt, dari semua layanan."
@@ -32,8 +37,8 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
-msgstr "Di developer.trakt.tv/apps, buat aplikasi (nama apa saja, redirect urn:ietf:wg:oauth:2.0:oob) lalu salin Client ID-nya."
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "Di developer.trakt.tv/apps, tautkan akun GitHub Anda, buat aplikasi (nama apa saja, redirect urn:ietf:wg:oauth:2.0:oob) lalu salin Client ID-nya."
 
 #: src/lib.rs
 msgid "Client secret"
@@ -76,10 +81,6 @@ msgstr "client ID"
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Login ditolak di trakt.tv. Tekan “Muat ulang sekarang” untuk mendapatkan kode baru."
-
-#: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
-msgstr "Trakt tidak mengenal Client ID ini. Cocokkan dengan aplikasi Anda di developer.trakt.tv/apps."
 
 #: src/lib.rs
 msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."

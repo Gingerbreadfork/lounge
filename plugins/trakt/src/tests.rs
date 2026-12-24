@@ -68,6 +68,22 @@ fn the_sign_in_instruction_names_the_code() {
     assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
 }
 
+#[test]
+fn an_app_trakt_turns_away_is_told_to_check_its_id_and_its_github_link() {
+    let said = "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one.";
+    // A new sign-in is refused before any code is given.
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "id").at(1_000).answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(403, ""));
+    assert_eq!(<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap_err(), said);
+    drop(tv);
+    // An app that loses its approval is refused with the sign-in it has, which is kept.
+    let tv = signed_in();
+    tv.answer_with("GET", &format!("{API}/sync/playback?extended=full,images&limit=50"), answer(403, ""));
+    assert_eq!(<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap_err(), said);
+    assert!(tv.kept(TOKEN_KEY).is_some());
+    assert!(<Trakt as sdk::Plugin>::manifest().settings[0].help.as_deref().unwrap().starts_with("At developer.trakt.tv/apps link your GitHub account, create an app"));
+}
+
 /// A TV signed in to Trakt, with the settings filled in.
 fn signed_in() -> sdk::testing::Host {
     let tv = sdk::testing::Host::of::<Trakt>();

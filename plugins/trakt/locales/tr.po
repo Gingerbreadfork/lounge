@@ -15,6 +15,11 @@ msgstr "Trakt bu oturumu artık kabul etmiyor; bir sonraki yenilemede yenilenece
 msgid "Trakt is asking for a pause between requests. It tries again on the next refresh."
 msgstr "Trakt istekler arasında ara verilmesini istiyor. Bir sonraki yenilemede tekrar denenecek."
 
+#. developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+#: src/lib.rs
+msgid "Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one."
+msgstr "Trakt bu istemci kimliğini reddetti. developer.trakt.tv/apps adresindeki uygulamanızla karşılaştırın ve GitHub hesabınızı orada bağlayın: Trakt, hesabı bağlı olmayan uygulamayı reddeder."
+
 #: src/lib.rs
 msgid "Continue watching, up next and your watchlist from Trakt, across every service."
 msgstr "Tüm hizmetlerdeki izlemeye devam edecekleriniz, sıradakiler ve izleme listeniz, Trakt'tan."
@@ -32,8 +37,8 @@ msgid "Client ID"
 msgstr "İstemci kimliği"
 
 #: src/lib.rs
-msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
-msgstr "developer.trakt.tv/apps adresinde bir uygulama oluşturun (herhangi bir ad, yönlendirme urn:ietf:wg:oauth:2.0:oob) ve istemci kimliğini kopyalayın."
+msgid "At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "developer.trakt.tv/apps adresinde GitHub hesabınızı bağlayın, bir uygulama oluşturun (herhangi bir ad, yönlendirme urn:ietf:wg:oauth:2.0:oob) ve istemci kimliğini kopyalayın."
 
 #: src/lib.rs
 msgid "Client secret"
@@ -76,10 +81,6 @@ msgstr "istemci kimliği"
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Oturum açma trakt.tv'de reddedildi. Yeni bir kod için “Şimdi yenile” düğmesine basın."
-
-#: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
-msgstr "Trakt bu istemci kimliğini tanımıyor. developer.trakt.tv/apps adresindeki uygulamanızla karşılaştırın."
 
 #: src/lib.rs
 msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."

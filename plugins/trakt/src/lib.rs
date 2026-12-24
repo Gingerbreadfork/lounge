@@ -26,6 +26,8 @@ const CLEARED_KEPT: usize = 50;
 // Translators: "Refresh now" is the button on the plugin's page on the TV.
 const SIGNED_OUT: &str = mark!("Trakt no longer accepts this sign-in; it is renewed on the next refresh, or press Refresh now.");
 const PAUSE: &str = mark!("Trakt is asking for a pause between requests. It tries again on the next refresh.");
+// Translators: developer.trakt.tv/apps is where a Trakt app is made, and where its owner links a GitHub account.
+const APP_TURNED_AWAY: &str = mark!("Trakt refused this Client ID. Check it against your app at developer.trakt.tv/apps, and link your GitHub account there: Trakt refuses an app without one.");
 /// Most shows in Up next.
 const UP_NEXT_SHOWS: usize = 12;
 /// Shows looked at to fill Up next, so ones already caught up on do not leave it short; well
@@ -59,7 +61,7 @@ impl sdk::Plugin for Trakt {
                     label: t!("Client ID"),
                     kind: SettingKind::Text,
                     required: true,
-                    help: Some(t!("At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID.")),
+                    help: Some(t!("At developer.trakt.tv/apps link your GitHub account, create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID.")),
                     default: None,
                     ..Default::default()
                 },
@@ -427,6 +429,10 @@ impl Client {
                 expire_token();
                 return Err(sdk::tr(SIGNED_OUT));
             }
+            403 => {
+                sdk::warn!("HTTP 403 for {path}: Trakt does not know the Client ID or has not approved the app");
+                return Err(sdk::tr(APP_TURNED_AWAY));
+            }
             429 => return Err(sdk::tr(PAUSE)),
             s if !(200..300).contains(&s) => {
                 sdk::warn!("HTTP {s} for {path}");
@@ -517,8 +523,9 @@ fn device_step(client_id: &str, secret: Option<&str>, now_ms: i64) -> Result<Tok
         }
     }
     let (status, body) = post("/oauth/device/code", serde_json::json!({ "client_id": client_id }), client_id)?;
+    // Trakt answers so for a Client ID it does not know and for an app it has not approved.
     if status == 403 || status == 401 {
-        return Err(t!("Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."));
+        return Err(sdk::tr(APP_TURNED_AWAY));
     }
     if !(200..300).contains(&status) {
         sdk::warn!("HTTP {status} when asked for a sign-in code");
