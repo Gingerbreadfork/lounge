@@ -99,6 +99,18 @@ class MainActivity : ComponentActivity() {
 
     private val accessRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { pushPermissions() }
 
+    /** The languages the apps were last named in. */
+    private var namedIn: android.os.LocaleList? = null
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // An app is named in the TV's language when it is collected, so a new language names them again.
+        if (namedIn != null && newConfig.locales != namedIn) {
+            namedIn = newConfig.locales
+            collectAppsNow()
+        }
+    }
+
     override fun onDestroy() {
         if (isCurrent()) {
             leaveAlerts()
@@ -146,6 +158,8 @@ class MainActivity : ComponentActivity() {
         val t0 = android.os.SystemClock.uptimeMillis()
         activityStartedAt = t0
         super.onCreate(savedInstanceState)
+        // The TV's own languages, whatever Lounge itself is set to speak.
+        namedIn = baseContext.resources.configuration.locales
         takeOver()
         android.util.Log.i("Lounge", "startup: activity onCreate +${t0 - LoungeApplication.startedAt} ms after process start")
         window.decorView.post { android.util.Log.i("Lounge", "startup: first frame posted +${android.os.SystemClock.uptimeMillis() - t0} ms after activity start") }
