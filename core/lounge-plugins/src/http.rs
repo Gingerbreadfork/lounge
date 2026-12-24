@@ -506,7 +506,7 @@ pub fn redact(url: &str) -> String {
 }
 
 /// A URL with nothing after its server and port.
-fn server_alone(url: &str) -> String {
+pub fn server_alone(url: &str) -> String {
     let at = redact(url);
     let path = at.find("://").and_then(|i| at[i + 3..].find('/').map(|j| i + 3 + j));
     at[..path.unwrap_or(at.len())].to_string()

@@ -158,7 +158,7 @@ impl Shared {
         };
         let sent = Sent { event: event.into(), at_ms: now_ms(), ok: problem.is_none(), problem };
         if let Some(problem) = &sent.problem {
-            tracing::warn!("tell: {event} was not taken ({problem})");
+            tracing::warn!("tell: {event} was not taken ({})", for_the_log(problem, &request.url));
         }
         *self.last.lock() = Some(sent.clone());
         (sent, unreached)
@@ -380,9 +380,23 @@ impl Tell {
     }
 }
 
+/// What went wrong with a call to `url`, fit for the log: a webhook's path is its secret, so the
+/// address in it is cut down to its server.
+fn for_the_log(problem: &str, url: &str) -> String {
+    problem.replace(&lounge_plugins::http::redact(url), &lounge_plugins::http::server_alone(url))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_log_names_the_server_and_not_the_secret_path() {
+        let url = "http://homeassistant.local:8123/api/webhook/a-long-secret?x=1";
+        let said = format!("{} didn't answer. Check the address, then try again.", lounge_plugins::http::redact(url));
+        assert_eq!(for_the_log(&said, url), "http://homeassistant.local:8123 didn't answer. Check the address, then try again.");
+        assert_eq!(for_the_log("The address answered with error 404.", url), "The address answered with error 404.");
+    }
 
     #[test]
     fn only_a_web_address_with_a_host_can_be_called() {
