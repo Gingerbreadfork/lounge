@@ -234,7 +234,7 @@ WebAssembly will do: the interface is eight imports and ten exports with JSON in
   <img src="docs/readme/sandbox.svg" width="100%" alt="A plugin inside a sandbox. It has a store of its own, its settings and a log. Through one door it fetches from the hosts its manifest names, and what it fetches becomes tiles in rows of its own, spotlights on the Stage and channels in the guide. Android, the file system, sockets and other plugins are out of its reach: a try at them stops at the sandbox wall.">
 </p>
 
-Twenty-eight ship in the APK, written against the same SDK as anyone else's. Turn on the ones you
+Thirty-one ship in the APK, written against the same SDK as anyone else's. Turn on the ones you
 use from the phone or the TV's settings. One that needs a sign-in shows a QR code and a code on its
 page, and carries on by itself once you have signed in on your phone. If an app such as Plex or
 Jellyfin is on the TV and its plugin is off, the home offers to set it up until you do or dismiss
@@ -415,10 +415,10 @@ a UniFFI boundary: a graph of apps, programmes, channels and inputs with their u
 the Stage and the rows, a SQLite store, and an artwork pipeline that decodes each picture once and
 writes every size the screen needs. Plugins run in [wasmi](https://github.com/wasmi-labs/wasmi)
 inside that core. The companion is an [axum](https://github.com/tokio-rs/axum) server in the same
-process, with the Svelte 5 app embedded at build time, about 225 KB, or 75 KB gzipped, before its
-fonts.
+process, with the Svelte 5 app embedded at build time. A phone loads about 240 KB of it, and some
+35 KB more for a language other than English, before its fonts.
 
-The APK is 31 MB. On a Google TV Streamer the release build is on screen in about a second from a
+The APK is 37 MB. On a Google TV Streamer the release build is on screen in about a second from a
 cold start, sits a little over 100 MB, and keeps the main thread under 5 ms on nine frames out of
 ten while you move around. A TCL television with a Mali GPU runs the same build at about 75 MB and
 is bound by its GPU rather than its CPU. Both are measured with the scripts in `tools/`.
