@@ -83,7 +83,7 @@ impl sdk::Plugin for Arr {
             return Err(t!("Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."));
         }
         let days = host::setting("days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(7).clamp(1, 60);
-        let clock = Clock { now_ms: ctx.now_ms, utc_offset_minutes: ctx.utc_offset_minutes };
+        let clock = Clock { now_ms: ctx.now_ms, utc_offset_minutes: ctx.utc_offset_minutes, next_offset: host::next_utc_offset() };
         let window = Window::new(&clock, days);
         let tv_search = host::setting("tv_search").map(|v| v == "true").unwrap_or(false);
         let open = |title: &str| if tv_search { tv_search_action(title) } else { Action::search(title) };
@@ -436,16 +436,23 @@ pub fn picture(images: &[Image], cover_type: &str) -> Option<String> {
 pub struct Clock {
     pub now_ms: i64,
     pub utc_offset_minutes: i32,
+    /// When the TV's clock next changes for daylight saving, and its minutes from UTC from then on.
+    pub next_offset: Option<(i64, i32)>,
 }
 
 impl Clock {
-    fn offset_ms(&self) -> i64 {
-        self.utc_offset_minutes as i64 * 60_000
+    /// How far the TV's clock is from UTC at a moment, which after its next change is not as now.
+    fn offset_ms(&self, at_ms: i64) -> i64 {
+        let minutes = match self.next_offset {
+            Some((change_ms, then)) if at_ms >= change_ms => then,
+            _ => self.utc_offset_minutes,
+        };
+        minutes as i64 * 60_000
     }
 
     /// The TV's day a moment falls in, counted from 1970-01-01.
     pub fn day_of(&self, ms: i64) -> i64 {
-        (ms + self.offset_ms()).div_euclid(DAY_MS)
+        (ms + self.offset_ms(ms)).div_euclid(DAY_MS)
     }
 
     /// The day a calendar date stands for. Servers store a date as midnight, UTC or their own,
@@ -460,7 +467,7 @@ impl Clock {
 
     /// The first moment of a day, in the TV's time.
     fn start_of(&self, day: i64) -> i64 {
-        day * DAY_MS - self.offset_ms()
+        day * DAY_MS - self.offset_ms(day * DAY_MS - self.offset_ms(self.now_ms))
     }
 
     /// When a day falls, as a person would say it: Today, Tomorrow, a weekday within the week,

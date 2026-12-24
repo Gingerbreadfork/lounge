@@ -14,7 +14,7 @@ fn at(s: &str) -> i64 {
 
 /// A Monday evening in Sydney, which is still Monday morning in UTC.
 fn sydney() -> Clock {
-    Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 600 }
+    Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 600, next_offset: None }
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn calendar_episodes_become_tiles_with_the_day_first() {
                 {"id":13,"title":"Far","seasonNumber":1,"episodeNumber":3,"airDateUtc":"2026-12-01T01:00:00Z","series":{"title":"Later"}}]"#,
     )
     .unwrap();
-    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let window = Window::new(&clock, 7);
     let mut items = upcoming_episodes(episodes, &window, &clock, &|t| Action::search(t));
     items.sort_by_key(|(at, _)| *at);
@@ -90,7 +90,7 @@ fn a_films_home_release_in_the_window_is_the_one_named_on_the_right_day() {
     )
     .unwrap();
     // Monday evening in New York: Radarr's midnight-UTC dates must still read as their date.
-    let clock = Clock { now_ms: at("2026-11-10T01:00:00Z"), utc_offset_minutes: -300 };
+    let clock = Clock { now_ms: at("2026-11-10T01:00:00Z"), utc_offset_minutes: -300, next_offset: None };
     let window = Window::new(&clock, 7);
     let mut items = upcoming_movies(movies, &window, &clock, &|t| tv_search_action(t));
     items.sort_by_key(|(at, _)| *at);
@@ -165,7 +165,7 @@ fn a_shows_episodes_of_one_day_are_one_tile() {
                 {"id":6,"title":"Other","seasonNumber":1,"episodeNumber":5,"airDateUtc":"2026-11-10T09:00:00Z","series":{"id":6,"title":"Weekly"}}]"#,
     )
     .unwrap();
-    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let window = Window::new(&clock, 7);
     let mut items = upcoming_episodes(episodes, &window, &clock, &|t| Action::search(t));
     items.sort_by_key(|(at, it)| (*at, it.id.clone()));
@@ -174,6 +174,42 @@ fn a_shows_episodes_of_one_day_are_one_tile() {
     assert_eq!(items[0].0, at("2026-11-10T08:00:00Z"));
     assert_eq!(items[0].1.thumbnail.as_deref(), Some("https://a/f.jpg"));
     assert_eq!(items[0].1.action.search.as_deref(), Some("Binge"));
+}
+
+#[test]
+fn an_episode_after_the_clocks_change_falls_on_the_day_it_airs() {
+    let episodes = |json: &str| serde_json::from_str::<Vec<Episode>>(json).unwrap();
+    let said = |clock: &Clock, json: &str| -> Vec<String> {
+        let mut items = upcoming_episodes(episodes(json), &Window::new(clock, 7), clock, &|t| Action::search(t));
+        items.sort_by_key(|(at, _)| *at);
+        items.into_iter().map(|(_, it)| it.subtitle.unwrap_or_default()).collect()
+    };
+    // Friday noon in London, two days before the clocks go back an hour.
+    let london = Clock { now_ms: at("2026-10-23T11:00:00Z"), utc_offset_minutes: 60, next_offset: Some((at("2026-10-25T01:00:00Z"), 0)) };
+    let late = r#"[{"id":1,"title":"Before","seasonNumber":1,"episodeNumber":4,"airDateUtc":"2026-10-24T22:30:00Z","series":{"id":1,"title":"A"}},
+        {"id":2,"title":"After","seasonNumber":1,"episodeNumber":5,"airDateUtc":"2026-10-26T23:30:00Z","series":{"id":2,"title":"B"}}]"#;
+    // Half past eleven on Saturday night, and half past eleven on Monday night.
+    assert_eq!(said(&london, late), ["Tomorrow, Before", "Monday, After"]);
+    // Sunday evening in New York, a week before the clocks go forward an hour.
+    let new_york = Clock { now_ms: at("2027-03-08T00:00:00Z"), utc_offset_minutes: -300, next_offset: Some((at("2027-03-14T07:00:00Z"), -240)) };
+    let early = r#"[{"id":3,"title":"Past midnight","seasonNumber":1,"episodeNumber":6,"airDateUtc":"2027-03-14T04:30:00Z","series":{"id":3,"title":"C"}}]"#;
+    assert_eq!(said(&new_york, early), ["Saturday, Past midnight"]);
+    let early = r#"[{"id":3,"title":"Past midnight","seasonNumber":1,"episodeNumber":6,"airDateUtc":"2027-03-15T04:30:00Z","series":{"id":3,"title":"C"}}]"#;
+    assert_eq!(said(&Clock { now_ms: at("2027-03-10T00:00:00Z"), ..new_york }, early), ["Monday, Past midnight"]);
+    // The days asked for end at a midnight after the change.
+    assert_eq!(Window::new(&london, 7).end_ms, at("2026-10-31T00:00:00Z"));
+    assert_eq!(Window::new(&london, 1).end_ms, at("2026-10-24T23:00:00Z"));
+
+    // A refresh takes the change from the TV.
+    let tv = sdk::testing::Host::of::<Arr>();
+    tv.next_utc_offset(at("2026-10-25T01:00:00Z"), 0);
+    let window = Window::new(&london, 7);
+    tv.set("sonarr", "http://nas:8989").set("sonarr_key", "k").answer("http://nas:8989/api/v3/system/status", r#"{"appName":"Sonarr"}"#);
+    tv.answer(&format!("http://nas:8989/api/v3/calendar?start={}&end={}&includeSeries=true&includeEpisodeImages=true", iso_utc(window.start_ms), iso_utc(window.end_ms)), late);
+    tv.answer("http://nas:8989/api/v3/queue?page=1&pageSize=50&includeSeries=true&includeEpisode=true", r#"{"records":[]}"#);
+    tv.answer("http://nas:8989/api/v3/history?page=1&pageSize=60&sortKey=date&sortDirection=descending&eventType=3&includeSeries=true&includeEpisode=true", r#"{"records":[]}"#);
+    let items = refresh_at(&london).unwrap();
+    assert_eq!(items.iter().find(|it| it.id == "ep:2").and_then(|it| it.subtitle.as_deref()), Some("Monday, After"));
 }
 
 fn sonarr_only(tv: &sdk::testing::Host, clock: &Clock, days: i64) {
@@ -194,7 +230,7 @@ fn refresh_at(clock: &Clock) -> Result<Vec<Item>, String> {
 
 #[test]
 fn the_rows_are_named_for_the_one_server_set_up() {
-    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let tv = sdk::testing::Host::of::<Arr>();
     sonarr_only(&tv, &clock, 7);
     let items = refresh_at(&clock).unwrap();
@@ -205,7 +241,7 @@ fn the_rows_are_named_for_the_one_server_set_up() {
 
 #[test]
 fn a_server_that_refuses_its_key_is_logged_while_the_other_is_shown() {
-    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let tv = sdk::testing::Host::of::<Arr>();
     sonarr_only(&tv, &clock, 7);
     tv.set("radarr", "http://nas:7878").set("radarr_key", "wrong");
@@ -220,7 +256,7 @@ fn a_server_that_refuses_its_key_is_logged_while_the_other_is_shown() {
 fn days_past_the_bounds_are_read_as_the_bound() {
     let days = <Arr as sdk::Plugin>::manifest().settings.into_iter().find(|s| s.key == "days").unwrap();
     assert_eq!((days.min, days.max), (Some(1.0), Some(60.0)));
-    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0 };
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let tv = sdk::testing::Host::of::<Arr>();
     sonarr_only(&tv, &clock, 60);
     tv.set("days", "90");
