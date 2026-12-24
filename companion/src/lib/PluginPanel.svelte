@@ -103,9 +103,17 @@
     askTimer = setTimeout(() => (asking = null), ASK_FOR_MS);
   }
 
+  // A step tapped while a press is on its way follows that press. Only the last such tap is kept,
+  // with the panel it was made in, and a tap on any other row is dropped, so nothing that
+  // switches or asks runs twice.
+  let next: { of: string; row: string; which: 'down' | 'up' } | null = null;
+
   async function press(row: PanelRow, which: 'press' | 'down' | 'up') {
-    if (busy) return;
     tappedAt = Date.now();
+    if (busy) {
+      if (row.kind === 'step' && which !== 'press') next = { of: current, row: row.id, which };
+      return;
+    }
     if (row.kind === 'confirm' && !armed(row)) return ask(row);
     // A second tap that lands with the first is not a yes.
     if (row.kind === 'confirm' && Date.now() - askedAt < YES_AFTER_MS) return;
@@ -115,19 +123,30 @@
     busy = row.id;
     const pressed = await act('', () => (row.kind === 'confirm' ? api.panelPress(plugin, of, row.id, 'confirmed', row.mark) : api.panelPress(plugin, of, row.id, which)));
     busy = null;
+    const waited = next;
+    next = null;
     // An answer that comes after the panel was closed or left says its words and opens nothing.
-    if (closed || of !== current) {
-      if (pressed?.say) toast(pressed.say);
-      return;
+    const here = !closed && of === current;
+    if (!pressed) {
+      // A press the TV refused may mean the row has changed, so it is read again at once, and a
+      // step waiting in that panel is let go.
+      if (here) read(of);
+      if (waited?.of === of) return;
+    } else {
+      if (pressed.say) toast(pressed.say);
+      if (here) {
+        if (pressed.sheet && pressed.sheet.plugin === plugin) open(pressed.sheet.id);
+        else show(pressed);
+        // The thing answers a moment after it is told, and some answer late.
+        setTimeout(() => read(of), 400);
+        setTimeout(() => read(of), 2400);
+      }
     }
-    // A press the TV refused may mean the row has changed, so it is read again at once.
-    if (!pressed) return void read(of);
-    if (pressed.say) toast(pressed.say);
-    if (pressed.sheet && pressed.sheet.plugin === plugin) open(pressed.sheet.id);
-    else show(pressed);
-    // The thing answers a moment after it is told, and some answer late.
-    setTimeout(() => read(of), 400);
-    setTimeout(() => read(of), 2400);
+    // The step that waited is pressed as its panel has it now, if that panel is still the one
+    // showing and the step can still go that way.
+    if (closed || !waited || waited.of !== current) return;
+    const step = panel?.rows.find((r) => r.id === waited.row && r.kind === 'step' && r[waited.which]);
+    if (step) press(step, waited.which);
   }
 
   /** What a screen reader says for a row: its title, then how things stand. */
