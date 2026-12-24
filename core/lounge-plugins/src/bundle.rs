@@ -31,7 +31,7 @@ impl Bundle {
         let mut file = std::fs::File::open(path)?;
         // Opening a zip builds a record for every file its directory lists, so a small upload
         // listing hundreds of thousands is turned away first.
-        if declared_entries(&mut file)? > MAX_ENTRIES {
+        if lists_too_many(&mut file)? {
             // Translators: fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
             return Err(PluginError::Bundle(t!("it lists too many files")));
         }
@@ -146,20 +146,43 @@ fn key_bytes<const N: usize>(raw: &[u8], what: &str) -> Result<[u8; N]> {
     bytes.try_into().map_err(|_| PluginError::Bundle(t!("{file} has the wrong length", file = what)))
 }
 
-/// The file count a zip's end record declares. Zip64 archives, which count past 65,534, give
-/// `u16::MAX` and so are refused too.
-fn declared_entries(file: &mut std::fs::File) -> Result<u16> {
+/// How far back from the end of a file an end record is looked for, which is further than the
+/// zip reader itself looks.
+const TAIL: u64 = 128 * 1024;
+
+/// Whether a zip's end declares more files than a plugin may hold. Every record the reader
+/// could take for the end is looked at, so that a small count written beside the real one does
+/// not hide it. An archive in the zip64 form, which can count past any limit, is refused too.
+fn lists_too_many(file: &mut std::fs::File) -> Result<bool> {
     let len = file.metadata()?.len();
-    let tail = len.min(22 + 65_535);
+    let tail = len.min(TAIL);
     file.seek(SeekFrom::End(-(tail as i64)))?;
     let mut buf = vec![0u8; tail as usize];
     file.read_exact(&mut buf)?;
     file.seek(SeekFrom::Start(0))?;
-    // Translators: fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
-    let not_a_zip = || PluginError::Bundle(t!("it is not a zip file"));
-    let at = buf.windows(4).rposition(|w| w == [0x50, 0x4b, 0x05, 0x06]).ok_or_else(not_a_zip)?;
-    let count = buf.get(at + 10..at + 12).ok_or_else(not_a_zip)?;
-    Ok(u16::from_le_bytes([count[0], count[1]]))
+    let (mut ends, mut too_many) = (0, false);
+    for at in 0..buf.len().saturating_sub(21) {
+        if buf[at..at + 4] != [0x50, 0x4b, 0x05, 0x06] {
+            continue;
+        }
+        let short = |from: usize| u16::from_le_bytes([buf[at + from], buf[at + from + 1]]);
+        let long = |from: usize| u32::from_le_bytes([buf[at + from], buf[at + from + 1], buf[at + from + 2], buf[at + from + 3]]);
+        // The reader takes a record whose comment ends within the file, whatever follows it.
+        if at + 22 + usize::from(short(20)) > buf.len() {
+            continue;
+        }
+        ends += 1;
+        let files = short(8).max(short(10));
+        let zip64 = files == u16::MAX || long(12) == u32::MAX || long(16) == u32::MAX;
+        // A record that puts its directory after itself is one the reader passes over.
+        let placed = u64::from(long(16)) < len - tail + at as u64;
+        too_many |= zip64 || (files > MAX_ENTRIES && placed);
+    }
+    if ends == 0 {
+        // Translators: fills {reason} in "This file isn't a plugin Lounge can install: {reason}."
+        return Err(PluginError::Bundle(t!("it is not a zip file")));
+    }
+    Ok(too_many)
 }
 
 #[cfg(test)]
@@ -233,5 +256,38 @@ mod tests {
         }
         zip.finish().unwrap();
         assert!(matches!(Bundle::read(&path), Err(PluginError::Bundle(e)) if e.contains("too many")));
+
+        // A record listing one file does not hide it, written into the real one's comment or after it.
+        let many = std::fs::read(&path).unwrap();
+        let one_file = |directory_at: u32| {
+            let mut record = vec![0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0];
+            record.extend(directory_at.to_le_bytes());
+            record.extend([0, 0]);
+            record
+        };
+        let refused = |bytes: &[u8]| {
+            std::fs::write(&path, bytes).unwrap();
+            matches!(Bundle::read(&path), Err(PluginError::Bundle(e)) if e.contains("too many"))
+        };
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        for i in 0..MAX_ENTRIES + 4 {
+            zip.start_file(format!("f{i}"), zip::write::SimpleFileOptions::default()).unwrap();
+        }
+        zip.set_raw_comment(one_file(0).into_boxed_slice()).unwrap();
+        zip.finish().unwrap();
+        assert!(matches!(Bundle::read(&path), Err(PluginError::Bundle(e)) if e.contains("too many")));
+        assert!(refused(&[many.clone(), one_file(0xffff_fffe)].concat()));
+        // Nor does a long run of other bytes after the real record.
+        assert!(refused(&[many.clone(), vec![0; 66_000]].concat()));
+        // A record that leaves the count to the zip64 form is refused whatever it says itself.
+        assert!(refused(&[vec![0; 64], one_file(0xffff_ffff)].concat()));
+
+        // A sound bundle with a stray byte after its end is still read as far as its files.
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+        zip.start_file("manifest.json", zip::write::SimpleFileOptions::default()).unwrap();
+        zip.finish().unwrap();
+        let sound = std::fs::read(&path).unwrap();
+        std::fs::write(&path, [sound, vec![0]].concat()).unwrap();
+        assert!(matches!(Bundle::read(&path), Err(e) if !e.to_string().contains("too many") && !e.to_string().contains("not a zip")));
     }
 }
