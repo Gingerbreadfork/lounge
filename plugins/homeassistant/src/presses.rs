@@ -69,7 +69,7 @@ impl<'a> Press<'a> {
                 Press::Set { entity, what, value }
             }
             "cover" => {
-                let (entity, verb) = two(Domain::Cover, &["open", "close", "stop", "toggle"])?;
+                let (entity, verb) = two(Domain::Cover, &["open", "close", "stop", "toggle", "open_asked", "close_asked"])?;
                 Press::Cover { entity, verb }
             }
             "media" => {
@@ -162,6 +162,9 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
         Press::Unlock(id) => on(id, "lock/unlock"),
         Press::Step { entity, what, by } => match (e.domain(), what) {
             (Domain::Media, "volume") => with(entity, "media_player/volume_set", "volume_level", json!(((a.volume_level? * 100.0 + by).clamp(0.0, 100.0)).round() / 100.0)),
+            // A garage door or a gate has no row that steps it, and a cover that may be one is
+            // moved from shut only by a row that asks.
+            (Domain::Cover, _) if e.garage_like() || (e.may_let_in() && e.shut()) => return None,
             (Domain::Cover, "position") => with(entity, "cover/set_cover_position", "position", json!((a.current_position? + by).clamp(0.0, 100.0).round() as i64)),
             (Domain::Cover, "tilt") => with(entity, "cover/set_cover_tilt_position", "tilt_position", json!((a.current_tilt_position? + by).clamp(0.0, 100.0).round() as i64)),
             (Domain::Fan, "speed") => {
@@ -198,11 +201,20 @@ pub(crate) fn plan(press: &Press, fresh: Option<&Entity>) -> Option<Call> {
                 _ => return None,
             }
         }
-        Press::Cover { entity, verb } => match (verb, state) {
-            ("stop", _) | ("toggle", "opening" | "closing") => on(entity, "cover/stop_cover").saying(tc!("after a press", "{name} stopped", name = name)),
-            ("open", _) | ("toggle", "closed") => on(entity, "cover/open_cover").saying(tc!("after a press", "{name} opening", name = name)),
-            _ => on(entity, "cover/close_cover").saying(tc!("after a press", "{name} closing", name = name)),
-        },
+        Press::Cover { entity, verb } => {
+            // A cover that takes a position and no order to open or close is sent to its ends.
+            let to = |bit: u32, service: &str, end: i64| if e.supports(bit) || a.current_position.is_none() { on(entity, service) } else { with(entity, "cover/set_cover_position", "position", json!(end)) };
+            let asked = matches!(verb, "open_asked" | "close_asked");
+            match (verb, state) {
+                ("stop", _) => on(entity, "cover/stop_cover").saying(tc!("after a press", "{name} stopped", name = name)),
+                // A press drawn while the cover passed for a blind moves nothing once it may be a
+                // door or a gate, which only a row that asked moves.
+                _ if e.may_let_in() && !asked => return None,
+                ("toggle", "opening" | "closing") => on(entity, "cover/stop_cover").saying(tc!("after a press", "{name} stopped", name = name)),
+                ("open" | "open_asked", _) | ("toggle", "closed") => to(1, "cover/open_cover", 100).saying(tc!("after a press", "{name} opening", name = name)),
+                _ => to(2, "cover/close_cover", 0).saying(tc!("after a press", "{name} closing", name = name)),
+            }
+        }
         Press::Media { entity, verb } => match (verb, state) {
             ("on", _) | ("play_pause", "off" | "standby") => on(entity, "media_player/turn_on").saying(tc!("after a press", "{name} on", name = name)),
             ("off", _) => on(entity, "media_player/turn_off").saying(tc!("after a press", "{name} off", name = name)),

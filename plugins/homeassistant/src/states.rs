@@ -344,6 +344,11 @@ impl Entity {
         self.garage_like() || (self.class().is_empty() && self.a.current_tilt_position.is_none())
     }
 
+    /// Whether a cover cannot be told to stand open: it is closed, or does not say how it stands.
+    pub(crate) fn shut(&self) -> bool {
+        !self.is_on() || self.a.current_position.is_some_and(|position| position <= 0.0)
+    }
+
     /// Whether a lock or an alarm asks for a code, which a remote cannot give.
     pub(crate) fn needs_code(&self) -> bool {
         self.a.code_format.as_deref().is_some_and(|format| !format.is_empty() && format != "no_code")

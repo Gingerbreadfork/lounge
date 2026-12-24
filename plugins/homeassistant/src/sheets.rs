@@ -329,10 +329,31 @@ impl Home {
                 Domain::Cover if e.garage_like() => {
                     match state {
                         "opening" | "closing" => rows.push(press("stop", tc!("button", "Stop"), format!("cover:{id}:stop")).value(worded(state))),
-                        "closed" => rows.push(SheetRow::confirm("open", tc!("button", "Open"), t!("Yes, open {name}", name = brief(&name)), format!("cover:{id}:open"))),
-                        _ => rows.push(SheetRow::confirm("close", tc!("button", "Close"), t!("Yes, close {name}", name = brief(&name)), format!("cover:{id}:close"))),
+                        "closed" => rows.push(SheetRow::confirm("open", tc!("button", "Open"), t!("Yes, open {name}", name = brief(&name)), format!("cover:{id}:open_asked"))),
+                        _ => rows.push(SheetRow::confirm("close", tc!("button", "Close"), t!("Yes, close {name}", name = brief(&name)), format!("cover:{id}:close_asked"))),
                     }
                     // Translators: shown before a garage door or a gate is moved.
+                    footnote = Some(t!("Check that nothing is in its way first."));
+                }
+                // One that may be a door or a gate asks before it opens or closes, and while it
+                // is shut no row moves it without asking.
+                Domain::Cover if e.may_let_in() => {
+                    let positioned = a.current_position.is_some();
+                    if e.supports(1) || positioned {
+                        rows.push(SheetRow::confirm("open", tc!("button", "Open"), t!("Yes, open {name}", name = brief(&name)), format!("cover:{id}:open_asked")));
+                    }
+                    if e.supports(2) || positioned {
+                        rows.push(SheetRow::confirm("close", tc!("button", "Close"), t!("Yes, close {name}", name = brief(&name)), format!("cover:{id}:close_asked")));
+                    }
+                    if e.supports(8) {
+                        rows.push(press("stop", tc!("button", "Stop"), format!("cover:{id}:stop")));
+                    }
+                    if let Some(position) = a.current_position {
+                        // Translators: how far a blind is open.
+                        let title = t!("Position");
+                        let row = if e.shut() { SheetRow::text("position", title) } else { SheetRow::step("position", title, format!("step:{id}:position:-10"), format!("step:{id}:position:+10")) };
+                        rows.push(row.value(percent(position)).on(lit));
+                    }
                     footnote = Some(t!("Check that nothing is in its way first."));
                 }
                 Domain::Cover => {
@@ -340,8 +361,10 @@ impl Home {
                         // Translators: how far a blind is open.
                         rows.push(SheetRow::step("position", t!("Position"), format!("step:{id}:position:-10"), format!("step:{id}:position:+10")).pressing(format!("cover:{id}:toggle")).value(percent(position)).on(lit));
                     }
-                    if e.supports(1) && e.supports(2) {
+                    if e.supports(1) {
                         rows.push(press("open", tc!("button", "Open"), format!("cover:{id}:open")));
+                    }
+                    if e.supports(2) {
                         rows.push(press("close", tc!("button", "Close"), format!("cover:{id}:close")));
                     }
                     if e.supports(8) {

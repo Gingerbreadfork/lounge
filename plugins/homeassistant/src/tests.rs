@@ -1037,7 +1037,7 @@ fn each_press_is_one_service_call() {
     assert_eq!(call("set:media_player.living_room:source:HDMI 2: Xbox", "media_player.living_room"), made("media_player/select_source", json!({"entity_id": "media_player.living_room", "source": "HDMI 2: Xbox"})));
     assert_eq!(call("set:vacuum.robo:fan:max", "vacuum.robo"), made("vacuum/set_fan_speed", json!({"entity_id": "vacuum.robo", "fan_speed": "max"})));
     assert_eq!(call("cover:cover.living_room_window:toggle", "cover.living_room_window"), made("cover/close_cover", json!({"entity_id": "cover.living_room_window"})));
-    assert_eq!(call("cover:cover.garage_door:toggle", "cover.garage_door"), made("cover/open_cover", json!({"entity_id": "cover.garage_door"})));
+    assert_eq!(call("cover:cover.garage_door:open_asked", "cover.garage_door"), made("cover/open_cover", json!({"entity_id": "cover.garage_door"})));
     assert_eq!(call("cover:cover.living_room_window:stop", "cover.living_room_window"), made("cover/stop_cover", json!({"entity_id": "cover.living_room_window"})));
     assert_eq!(call("lock:lock.kitchen_door", "lock.kitchen_door"), made("lock/lock", json!({"entity_id": "lock.kitchen_door"})));
     assert_eq!(call("unlock:lock.front_door", "lock.front_door"), made("lock/unlock", json!({"entity_id": "lock.front_door"})));
@@ -1068,7 +1068,7 @@ fn each_press_is_one_service_call() {
     assert_eq!(other("set:water_heater.a:away:on", r#"{"entity_id":"water_heater.a","state":"eco"}"#), made("water_heater/set_away_mode", json!({"entity_id": "water_heater.a", "away_mode": true})));
     assert_eq!(other("media:media_player.a:play_pause", r#"{"entity_id":"media_player.a","state":"paused"}"#), made("media_player/media_play", json!({"entity_id": "media_player.a"})));
     assert_eq!(other("media:media_player.a:play_pause", r#"{"entity_id":"media_player.a","state":"off"}"#), made("media_player/turn_on", json!({"entity_id": "media_player.a"})));
-    assert_eq!(other("cover:cover.a:toggle", r#"{"entity_id":"cover.a","state":"opening"}"#), made("cover/stop_cover", json!({"entity_id": "cover.a"})));
+    assert_eq!(other("cover:cover.a:toggle", r#"{"entity_id":"cover.a","state":"opening","attributes":{"device_class":"blind"}}"#), made("cover/stop_cover", json!({"entity_id": "cover.a"})));
     // A level is kept inside what the thing can take.
     assert_eq!(other("step:media_player.a:volume:+5", r#"{"entity_id":"media_player.a","state":"playing","attributes":{"volume_level":0.98}}"#).1["volume_level"], json!(1.0));
     assert_eq!(other("step:cover.a:position:-10", r#"{"entity_id":"cover.a","state":"open","attributes":{"current_position":4}}"#).1["position"], json!(0));
@@ -1116,7 +1116,7 @@ fn a_press_says_what_it_did() {
     assert_eq!(said("scene:scene.movie_time", "scene.movie_time"), "Movie time set");
     assert_eq!(said("script:script.welcome_home", "script.welcome_home"), "Welcome home started");
     assert_eq!(said("cover:cover.living_room_window:toggle", "cover.living_room_window"), "Living Room Window closing");
-    assert_eq!(said("cover:cover.garage_door:open", "cover.garage_door"), "Garage Door opening");
+    assert_eq!(said("cover:cover.garage_door:open_asked", "cover.garage_door"), "Garage Door opening");
     assert_eq!(said("cover:cover.garage_door:stop", "cover.garage_door"), "Garage Door stopped");
     assert_eq!(said("media:media_player.living_room:play_pause", "media_player.living_room"), "Living Room paused");
     assert_eq!(said("media:media_player.living_room:off", "media_player.living_room"), "Living Room off");
@@ -1179,6 +1179,78 @@ fn a_cover_of_no_known_kind_never_moves_on_one_press() {
     // In its room's sheet it is a way in too, never a row that moves it.
     let home = Home::build(vec![cover("Tor", r#","current_position":0"#)], &Registry::default(), None, &Options::default(), now());
     assert_eq!(home.row(&home.things[0], "Tor").kind, SheetRow::open("a", "Tor", "dev:cover.a").kind);
+    // Its own sheet starts on a row that asks, and while it is shut its position is only read.
+    assert_eq!(
+        rows(&home.sheet("dev:cover.a").unwrap()),
+        [
+            "Confirm | Open |  | ok cover:cover.a:open_asked, asks Yes, open Tor",
+            "Confirm | Close |  | ok cover:cover.a:close_asked, asks Yes, close Tor",
+            "Press | Stop |  | ok cover:cover.a:stop",
+            "Text | Position | 0%",
+        ]
+    );
+    assert_eq!(home.sheet("dev:cover.a").unwrap().footnote.as_deref(), Some("Check that nothing is in its way first."));
+    // Once it stands ajar it is set as a blind is, since most such covers are blinds.
+    let tor = |state: &str, more: &str| one(&format!(r#"{{"entity_id":"cover.a","state":"{state}","attributes":{{"friendly_name":"Tor"{more}}}}}"#));
+    let sheet_of = |state: &str, more: &str| Home::build(vec![tor(state, more)], &Registry::default(), None, &Options::default(), now()).sheet("dev:cover.a").unwrap();
+    assert_eq!(rows(&sheet_of("open", r#","current_position":40"#))[3], "Step | Position | 40% | left step:cover.a:position:-10, right step:cover.a:position:+10");
+    // Shut is whatever cannot be told to be open: closed, at nothing, or not known. Home
+    // Assistant works out the state and the position apart, so one may say shut and the other not.
+    let shut = [("closed", ""), ("unknown", ""), ("closed", r#","current_position":0"#), ("closed", r#","current_position":30"#), ("unknown", r#","current_position":50"#), ("open", r#","current_position":0"#), ("opening", r#","current_position":0"#), ("closed", r#","current_position":0,"supported_features":4"#)];
+    let ajar = [("open", ""), ("open", r#","current_position":100,"supported_features":15"#), ("closing", r#","current_position":60"#)];
+    for (state, more) in shut.into_iter().chain(ajar) {
+        let sheet = sheet_of(state, more);
+        let is_shut = shut.contains(&(state, more));
+        let steps = !is_shut && more.contains("position");
+        let moves = |r: &&SheetRow| r.resolve.as_deref().is_some_and(|press| !press.ends_with(":stop"));
+        assert!(sheet.rows.iter().filter(moves).all(|r| r.kind == SheetRowKind::Confirm), "{state} {more}: {:?}", rows(&sheet));
+        assert_eq!(sheet.rows[0].kind, SheetRowKind::Confirm, "{state} {more}");
+        assert_eq!((sheet.rows.iter().any(|r| r.up.is_some()), sheet.rows.iter().any(|r| r.down.is_some())), (steps, steps), "{state} {more}: {:?}", rows(&sheet));
+        // A step either way that a sheet read a moment too early still sends is not made on one that is shut.
+        for by in ["+10", "-10"] {
+            let step = plan(&Press::parse(&format!("step:cover.a:position:{by}")).unwrap(), Some(&tor(state, more)));
+            assert_eq!(step.is_some(), steps, "{state} {more} {by}");
+        }
+        // Nor does a press drawn while it passed for a blind move it, whichever way: only one that asked.
+        for (verb, moved) in [("toggle", false), ("open", false), ("close", false), ("open_asked", true), ("close_asked", true), ("stop", true)] {
+            let call = plan(&Press::parse(&format!("cover:cover.a:{verb}")).unwrap(), Some(&tor(state, more)));
+            assert_eq!(call.is_some(), moved, "{state} {more} {verb}");
+        }
+    }
+    // A garage door or a gate that says what it is has no row that steps it, so a step drawn
+    // while it passed for a blind moves it neither way, nor its slats, open or shut.
+    for (state, more) in [("open", r#","current_position":10"#), ("open", r#","current_position":50,"current_tilt_position":50"#), ("closed", r#","current_position":0,"current_tilt_position":0"#)] {
+        for class in ["garage", "gate", "door"] {
+            let door = one(&format!(r#"{{"entity_id":"cover.a","state":"{state}","attributes":{{"device_class":"{class}"{more}}}}}"#));
+            for step in ["position:+10", "position:-10", "tilt:+10", "tilt:-10"] {
+                assert_eq!(plan(&Press::parse(&format!("step:cover.a:{step}")).unwrap(), Some(&door)), None, "{class} {state} {step}");
+            }
+        }
+    }
+    // A blind's slats step as its position does.
+    let slats = one(r#"{"entity_id":"cover.a","state":"closed","attributes":{"device_class":"blind","current_position":0,"current_tilt_position":40}}"#);
+    assert_eq!(plan(&Press::parse("step:cover.a:tilt:+10").unwrap(), Some(&slats)).map(|call| call.data), Some(json!({"entity_id": "cover.a", "tilt_position": 50})));
+    // The same holds for a garage door or a gate that says what it is.
+    let gate = one(r#"{"entity_id":"cover.a","state":"closed","attributes":{"device_class":"gate","current_position":0}}"#);
+    for verb in ["toggle", "open", "close"] {
+        assert_eq!(plan(&Press::parse(&format!("cover:cover.a:{verb}")).unwrap(), Some(&gate)), None, "{verb}");
+    }
+    assert_eq!(plan(&Press::parse("cover:cover.a:open_asked").unwrap(), Some(&gate)).map(|call| call.service).as_deref(), Some("cover/open_cover"));
+    // A blind steps and toggles from shut.
+    let blind = one(r#"{"entity_id":"cover.a","state":"closed","attributes":{"device_class":"blind","current_position":0}}"#);
+    assert_eq!(plan(&Press::parse("step:cover.a:position:+10").unwrap(), Some(&blind)).map(|call| call.data), Some(json!({"entity_id": "cover.a", "position": 10})));
+    assert_eq!(plan(&Press::parse("cover:cover.a:toggle").unwrap(), Some(&blind)).map(|call| call.service).as_deref(), Some("cover/open_cover"));
+    // One that takes a position and no order to open is opened, once asked, by its position.
+    let sheet = sheet_of("closed", r#","current_position":0,"supported_features":4"#);
+    assert_eq!(rows(&sheet)[..2], ["Confirm | Open |  | ok cover:cover.a:open_asked, asks Yes, open Tor", "Confirm | Close |  | ok cover:cover.a:close_asked, asks Yes, close Tor"]);
+    let only_position = tor("closed", r#","current_position":0,"supported_features":4"#);
+    let call = |verb: &str| plan(&Press::parse(&format!("cover:cover.a:{verb}")).unwrap(), Some(&only_position)).map(|call| (call.service, call.data["position"].as_i64()));
+    assert_eq!((call("open_asked"), call("close_asked")), (Some(("cover/set_cover_position".into(), Some(100))), Some(("cover/set_cover_position".into(), Some(0)))));
+    // One that takes only one of the two orders is offered that one, and a blind likewise.
+    assert_eq!(rows(&sheet_of("closed", r#","supported_features":1"#)), ["Confirm | Open |  | ok cover:cover.a:open_asked, asks Yes, open Tor"]);
+    assert_eq!(rows(&sheet_of("open", r#","supported_features":10"#)), ["Confirm | Close |  | ok cover:cover.a:close_asked, asks Yes, close Tor", "Press | Stop |  | ok cover:cover.a:stop"]);
+    assert_eq!(rows(&sheet_of("open", r#","device_class":"blind","supported_features":2"#)), ["Press | Close |  | ok cover:cover.a:close"]);
+    assert_eq!(rows(&sheet_of("closed", r#","device_class":"blind","supported_features":1"#)), ["Press | Open |  | ok cover:cover.a:open"]);
 }
 
 #[test]
@@ -1247,9 +1319,9 @@ fn a_garage_door_asks_before_it_moves() {
     assert_eq!((does(door).as_str(), door.glyph.as_deref(), door.on, door.subtitle.as_deref(), door.more.as_deref()), ("opens dev:cover.garage_door", Some("garage"), Some(false), Some("Closed"), None));
     let sheet = home.sheet("dev:cover.garage_door").unwrap();
     assert_eq!((sheet.title.as_str(), sheet.subtitle.as_deref()), ("Garage Door", Some("Garage, closed")));
-    assert_eq!(rows(&sheet), ["Confirm | Open |  | ok cover:cover.garage_door:open, asks Yes, open Garage Door"]);
+    assert_eq!(rows(&sheet), ["Confirm | Open |  | ok cover:cover.garage_door:open_asked, asks Yes, open Garage Door"]);
     let open = home_after(Some("garage"), &[("cover.garage_door", "open")]);
-    assert_eq!(rows(&open.sheet("dev:cover.garage_door").unwrap()), ["Confirm | Close |  | ok cover:cover.garage_door:close, asks Yes, close Garage Door"]);
+    assert_eq!(rows(&open.sheet("dev:cover.garage_door").unwrap()), ["Confirm | Close |  | ok cover:cover.garage_door:close_asked, asks Yes, close Garage Door"]);
     // While it moves the one thing to do is stop it, which needs no asking.
     let moving = home_after(Some("garage"), &[("cover.garage_door", "closing")]);
     assert_eq!(rows(&moving.sheet("dev:cover.garage_door").unwrap()), ["Press | Stop | Closing | ok cover:cover.garage_door:stop"]);
