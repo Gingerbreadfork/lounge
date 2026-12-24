@@ -505,7 +505,9 @@ ASCII, or when it is one of those that frame the request, such as `Host`, `Range
 `Content-Length`, which are the TV's own to send. Where two items name one picture, the first
 item's headers are the ones sent. A picture already downloaded is not asked for again whatever
 its headers are now, so an address that means another picture for another account, such as
-one ending in `/me/avatar`, wants something in it that tells the accounts apart. A Lounge that
+one ending in `/me/avatar`, wants something in it that tells the accounts apart. The same holds
+for a picture that changes on the server: the TV knows a picture by its address, so give a new
+picture a new address, such as a version or a date in its query. A Lounge that
 does not know `picture_headers` fetches without them.
 
 A picture that is the plugin's own, such as a symbol for each kind of weather, comes in the
@@ -933,8 +935,7 @@ many items it holds, and the items. A control's glyph, state and tint are printe
 with a note for a glyph the TV does not draw. Each run keeps what the TV would keep, the first item
 with each id and at most 2000 of them, or 12 search results, and prints the TV's notes about the
 rest. After the items come any pictures the TV would not show: one from a host outside
-`fetch_hosts`, or a tile's picture over 4 MB among the fixtures. `host::random` gives the same bytes
-on each run.
+`fetch_hosts`, or a tile's picture over 4 MB among the fixtures. With `--fixtures`, `host::random` gives the same bytes on each run; without, real chance.
 
 **Fixtures.** `--fixtures dir` answers a `fetch` from the file named `<sha256 of the URL>.body`
 in that directory. A request that is not a GET, or has a body, first looks for

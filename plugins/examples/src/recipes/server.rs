@@ -38,7 +38,7 @@ impl sdk::Plugin for Mine {
             return Err(format!("{SERVICE} at {} turned down the API key. Check it in the plugin's settings.", sdk::address(&server)));
         }
         if !answer.ok() {
-            sdk::warn!("HTTP {} for {}", answer.status, request.url);
+            sdk::warn!("HTTP {} for {}", answer.status, sdk::redact_url(&request.url));
             return Err(sdk::answered_error(SERVICE, &server, answer.status));
         }
         // Something else that answers on that address will not send this.
