@@ -354,7 +354,7 @@ in the manifest's `settings` has:
 | `key` | The name the plugin reads it by. It never opens with `$`, which Lounge keeps for keys of its own. |
 | `label` | The field's name on screen, calling a web address an address ("Server address"). The TV and the phone add "(optional)" to a field that is not `required`, except a toggle or a choice, which always have a value. |
 | `kind` | What the field holds; see the next table. Text when left out. |
-| `required` | `true` for a field the plugin cannot work without. `search` is not called until every required field is filled in. |
+| `required` | `true` for a field the plugin cannot work without. `search` is not called until every required field is filled in. A `default` does not fill one in: the plugin can be turned on only once a value is saved, so give a required field no `default`. |
 | `default` | What `setting` returns while nothing is set. The TV and the phone show it in the field. |
 | `help` | A line under the field, a toggle's included. The TV shows a help of up to 160 characters whole, and of a longer one only its first sentence, up to the first full stop and space. So a longer help opens with one sentence that stands alone, and the phone shows the rest. |
 | `options` | For a `choice`: what can be chosen. |
