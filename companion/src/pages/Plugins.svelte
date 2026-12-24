@@ -93,6 +93,11 @@
     const held = landed.get(`${p.id} ${key}`);
     return mine[key] !== undefined && !(held?.mine === mine && held.value === mine[key]);
   }
+  /** Whether the keyboard is in a setting's field, on the page these drafts belong to. */
+  function typing(key: string, mine: Drafts): boolean {
+    return !gone && mine === drafts && document.activeElement?.id === key;
+  }
+  const pause = (ms: number) => new Promise((later) => setTimeout(later, ms));
   /**
    * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
    * value is left unsaved. `mine` is the page's own drafts, since another plugin's page may be
@@ -125,11 +130,16 @@
   }
   async function send(p: Plugin, key: string, st: PluginSetting | undefined, value: string, mine: Drafts): Promise<string> {
     // A password waits for the addresses typed with it, or their save would make the TV forget
-    // it. One corrected during the wait is waited for as well.
+    // it. One corrected during the wait is waited for as well, and one the keyboard is still in
+    // is left to be finished, so it is never saved half-typed.
     if (st && secret(st) && !movesOrigin(p.fetchHosts, st)) {
       for (;;) {
         const first = p.settings.filter((s) => movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine));
         if (first.length === 0) break;
+        if (first.some((s) => typing(s.key, mine))) {
+          await pause(200);
+          continue;
+        }
         const why = (await Promise.all(first.map((s) => commit(p, s.key, mine)))).find(Boolean);
         if (why) return why;
       }
@@ -157,6 +167,8 @@
   async function turnOn(p: Plugin) {
     if (turning) return;
     turning = true;
+    // A tap can leave the keyboard in a field, and a password would then wait on it for ever.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     try {
       const why = (await Promise.all(Object.keys(drafts).map((key) => commit(p, key)))).find(Boolean);
       // The reason comes after every other save's word, so it is the one left to read.
