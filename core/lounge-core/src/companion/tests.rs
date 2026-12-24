@@ -738,7 +738,7 @@ fn a_plugin_waiting_on_the_person_shows_its_ask_not_an_error() {
     assert_eq!((info.last_error.as_deref(), info.ask), (Some(said), None));
 
     let ask = lounge_plugin_api::Ask { say: said.into(), link: Some("plex.tv/link".into()), code: Some("25Q4".into()), after: None, watch: true, code_key: Some("pin".into()) };
-    core.inner.plugins.asks.lock().insert(manifest.id.clone(), plugins::PendingAsk { ask, since_ms: 0, watch: None });
+    core.inner.plugins.asks.lock().insert(manifest.id.clone(), plugins::PendingAsk { ask, since_ms: 0, first_ms: now_ms(), watch: None });
     let info = core.plugins().remove(0);
     assert_eq!(info.last_error, None);
     let shown = info.ask.unwrap();

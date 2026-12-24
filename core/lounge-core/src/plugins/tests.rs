@@ -311,11 +311,40 @@ fn the_person_s_own_refresh_starts_the_watch_over() {
     let dir = tempfile::tempdir().unwrap();
     let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));
     let ask = Ask { say: "Sign in".into(), code: Some("25Q4".into()), watch: true, ..Default::default() };
-    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, watch: None });
+    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, first_ms: now_ms(), watch: None });
     assert!(!PendingAsk::carried_on(plugins.asks.lock().get("p"), &ask, now_ms()).1);
     plugins.refresh_asking();
     assert!(PendingAsk::carried_on(plugins.asks.lock().get("p"), &ask, now_ms()).1);
     assert!(plugins.refreshes.lock().queued.contains("p"));
+    // A return to the home does not make what the plugin asks next a new ask.
+    assert_eq!(plugins.ask_first.lock().get("p"), None);
+
+    // An ask left for more than a day is looked at once on a return, and not watched again.
+    let long_ago = now_ms() - WATCH_ON_RETURN_FOR_MS - 1;
+    plugins.asks.lock().insert("old".into(), PendingAsk { ask: ask.clone(), since_ms: 0, first_ms: long_ago, watch: None });
+    plugins.refresh_asking();
+    assert!(!PendingAsk::carried_on(plugins.asks.lock().get("old"), &ask, now_ms()).1);
+    assert!(plugins.refreshes.lock().queued.contains("old"));
+    assert_eq!(plugins.ask_first.lock().get("old"), None);
+    // The person's own refresh watches it again, and has what it asks next count as new.
+    plugins.refresh_now("old");
+    assert!(PendingAsk::carried_on(plugins.asks.lock().get("old"), &ask, now_ms()).1);
+    assert_eq!(plugins.ask_first.lock().get("old"), Some(&0));
+}
+
+#[test]
+fn when_a_plugin_first_asked_outlives_a_failed_refresh_and_a_restart() {
+    let (day, now) = (86_400_000, 10 * 86_400_000);
+    // Remembered through a refresh that failed, which took the ask itself away.
+    assert_eq!(first_asked(Some(now - 3 * day), None, None, now), now - 3 * day);
+    // After a restart the store has it, unless a full refresh has been made since.
+    assert_eq!(first_asked(None, Some(now - 3 * day), None, now), now - 3 * day);
+    assert_eq!(first_asked(None, Some(now - 3 * day), Some(now - 4 * day), now), now - 3 * day);
+    assert_eq!(first_asked(None, Some(now - 3 * day), Some(now - day), now), now);
+    // The person's own refresh makes it a new ask, and so does a time the clock cannot have given.
+    assert_eq!(first_asked(Some(0), Some(now - 3 * day), None, now), now);
+    assert_eq!(first_asked(None, Some(now + day), None, now), now);
+    assert_eq!(first_asked(None, None, None, now), now);
 }
 
 #[test]
@@ -325,16 +354,16 @@ fn an_open_page_keeps_the_watch_and_starts_one_that_lapsed() {
     let ask = Ask { say: "Sign in".into(), code: Some("25Q4".into()), watch: true, ..Default::default() };
     let watched = |plugins: &PluginManager| PendingAsk::carried_on(plugins.asks.lock().get("p"), &ask, now_ms()).1;
     // A watch still running is carried on with no refresh of the page's own.
-    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: now_ms() - ASK_AGAIN_FOR_MS + 60_000, watch: Some(1) });
+    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: now_ms() - ASK_AGAIN_FOR_MS + 60_000, first_ms: now_ms(), watch: Some(1) });
     plugins.keep_watching("p");
     assert!(plugins.asks.lock().get("p").is_some_and(|p| now_ms() - p.since_ms < 1_000));
     assert!(plugins.refreshes.lock().queued.is_empty());
     // One that lapsed while its last check still sleeps is carried on the same way.
-    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, watch: Some(1) });
+    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, first_ms: now_ms(), watch: Some(1) });
     plugins.keep_watching("p");
     assert!(watched(&plugins) && plugins.refreshes.lock().queued.is_empty());
     // One that lapsed with nothing sleeping starts again.
-    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, watch: None });
+    plugins.asks.lock().insert("p".into(), PendingAsk { ask: ask.clone(), since_ms: 0, first_ms: now_ms(), watch: None });
     assert!(!watched(&plugins));
     plugins.keep_watching("p");
     assert!(watched(&plugins) && plugins.refreshes.lock().queued.contains("p"));
@@ -355,7 +384,7 @@ fn an_open_page_keeps_the_watch_and_starts_one_that_lapsed() {
     assert!(watched(&plugins));
     // A step the person takes on the TV itself is not watched, page open or not.
     let typed = Ask { say: "Enter your server's address.".into(), ..Default::default() };
-    plugins.asks.lock().insert("q".into(), PendingAsk { ask: typed, since_ms: 0, watch: None });
+    plugins.asks.lock().insert("q".into(), PendingAsk { ask: typed, since_ms: 0, first_ms: now_ms(), watch: None });
     plugins.keep_watching("q");
     plugins.keep_watching("nobody");
     assert!(plugins.asks.lock().get("q").is_some_and(|p| p.since_ms == 0) && !plugins.refreshes.lock().queued.contains("q"));
@@ -619,7 +648,7 @@ fn a_wait_is_watched_from_its_first_ask_however_the_code_changes() {
     let ask = |code: &str, watch: bool| Ask { say: "Sign in".into(), code: Some(code.into()), watch, ..Default::default() };
     assert_eq!(PendingAsk::carried_on(None, &ask("A", true), 1_000), (1_000, true));
     assert_eq!(PendingAsk::carried_on(None, &ask("A", false), 1_000), (1_000, false));
-    let earlier = PendingAsk { ask: ask("A", true), since_ms: 1_000, watch: Some(7) };
+    let earlier = PendingAsk { ask: ask("A", true), since_ms: 1_000, first_ms: 1_000, watch: Some(7) };
     assert_eq!(PendingAsk::carried_on(Some(&earlier), &ask("B", true), 1_000 + ASK_AGAIN_FOR_MS - 1), (1_000, true));
     assert_eq!(PendingAsk::carried_on(Some(&earlier), &ask("B", true), 1_000 + ASK_AGAIN_FOR_MS), (1_000, false));
 }
@@ -1004,4 +1033,125 @@ fn a_press_nobody_waits_for_any_more_does_nothing() {
     assert!(press(Instant::now()).unwrap().is_err(), "a press in time is answered, if only to say no");
     let long_ago = Instant::now().checked_sub(Duration::from_secs(16)).unwrap();
     assert_eq!(press(long_ago).map(|_| ()), Err(crossbeam_channel::RecvTimeoutError::Disconnected));
+}
+
+/// A plugin that asks for a sign-in, fails or refreshes in full, as its store says.
+fn asking_bundle(dir: &Path) -> String {
+    use ed25519_dalek::{Signer, SigningKey};
+    let manifest = format!(r#"{{"id":"{BUILT_IN}","name":"Asker","version":"1","kinds":["content"],"fetch_hosts":[]}}"#);
+    let ok = format!(r#"{{"ok":{manifest}}}"#);
+    let (empty, ask, err) = (r#"{"ok":[]}"#, r#"{"ask":{"say":"Sign in","code":"25Q4"}}"#, r#"{"err":"The server is down."}"#);
+    let q = |s: &str| s.replace('"', "\\\"");
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "kv_get" (func $kv_get (param i32 i32) (result i64)))
+          (memory (export "memory") 2)
+          (global $heap (mut i32) (i32.const 32768))
+          (data (i32.const 1024) "{m}")
+          (data (i32.const 16384) "{e}")
+          (data (i32.const 17384) "{a}")
+          (data (i32.const 18384) "{f}")
+          (data (i32.const 19384) "af")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 1024) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64)
+            (if (result i64) (i64.ne (call $kv_get (i32.const 19384) (i32.const 1)) (i64.const 0))
+              (then (i64.or (i64.shl (i64.const 17384) (i64.const 32)) (i64.const {al})))
+              (else (if (result i64) (i64.ne (call $kv_get (i32.const 19385) (i32.const 1)) (i64.const 0))
+                (then (i64.or (i64.shl (i64.const 18384) (i64.const 32)) (i64.const {fl})))
+                (else (i64.or (i64.shl (i64.const 16384) (i64.const 32)) (i64.const {el}))))))))"#,
+        m = q(&ok), e = q(empty), a = q(ask), f = q(err), ml = ok.len(), el = empty.len(), al = ask.len(), fl = err.len(),
+    ))
+    .unwrap();
+    let key = SigningKey::from_bytes(&[7; 32]);
+    let sig = key.sign(&lounge_plugins::bundle::Bundle::signed_bytes(manifest.as_bytes(), &wasm));
+    let path = dir.join("asker.lgp");
+    lounge_plugins::bundle::Bundle::write(&path, manifest.as_bytes(), &wasm, &key.verifying_key().to_bytes(), &sig.to_bytes()).unwrap();
+    path.to_string_lossy().into_owned()
+}
+
+/// Has the asking plugin ask (`a`), fail (`f`) or refresh in full (nothing) from now on.
+fn asker_set_to(inner: &Arc<crate::Inner>, mode: &str) {
+    let state = inner.state.lock();
+    for k in ["a", "f"] {
+        state.store.plugin_kv_delete(BUILT_IN, k).unwrap();
+    }
+    if !mode.is_empty() {
+        state.store.plugin_kv_set(BUILT_IN, mode, b"1", 8).unwrap();
+    }
+}
+
+#[test]
+fn when_a_plugin_first_asked_is_kept_through_failures_restarts_and_no_further() {
+    let dir = tempfile::tempdir().unwrap();
+    let open = || crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let idle = |inner: &Arc<crate::Inner>| until("idle", || inner.plugins.refreshing().is_empty());
+    let first = |inner: &Arc<crate::Inner>| inner.plugins.asks.lock().get(BUILT_IN).map(|p| p.first_ms);
+    let stored = |inner: &Arc<crate::Inner>| inner.state.lock().store.meta(&first_asked_key(BUILT_IN)).unwrap();
+    let old = now_ms() - 3 * 86_400_000;
+    {
+        let core = open();
+        let inner = &core.inner;
+        inner.plugin_install(Path::new(&asking_bundle(dir.path())), true).unwrap();
+        asker_set_to(inner, "a");
+        inner.plugin_switch(BUILT_IN, true);
+        until("the ask", || first(inner).is_some());
+        idle(inner);
+        assert_eq!(stored(inner), first(inner).map(|f| f.to_string()));
+        // Make it three days old.
+        inner.plugins.ask_first.lock().insert(BUILT_IN.into(), old);
+        inner.state.lock().store.set_meta(&first_asked_key(BUILT_IN), &old.to_string()).unwrap();
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!(first(inner), Some(old));
+        asker_set_to(inner, "f");
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!((first(inner), inner.plugins.ask_first.lock().get(BUILT_IN).copied()), (None, Some(old)));
+        asker_set_to(inner, "a");
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!(first(inner), Some(old));
+    }
+    {
+        let core = open();
+        let inner = &core.inner;
+        crate::engine::wait_for_graph(inner);
+        idle(inner);
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!(first(inner), Some(old), "after a restart");
+        // The person's refresh fails, then Lounge restarts.
+        asker_set_to(inner, "f");
+        inner.plugins.refresh_now(BUILT_IN);
+        idle(inner);
+        assert_eq!(inner.plugins.ask_first.lock().get(BUILT_IN), Some(&0));
+    }
+    {
+        let core = open();
+        let inner = &core.inner;
+        crate::engine::wait_for_graph(inner);
+        idle(inner);
+        asker_set_to(inner, "a");
+        refresh::run_refresh(inner, BUILT_IN);
+        // Worked in full, then asks again.
+        asker_set_to(inner, "");
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!(inner.plugins.ask_first.lock().get(BUILT_IN), None);
+        std::thread::sleep(Duration::from_millis(5));
+        asker_set_to(inner, "a");
+        refresh::run_refresh(inner, BUILT_IN);
+        assert!(first(inner).unwrap() > now_ms() - 60_000);
+        // Off and on.
+        inner.plugins.ask_first.lock().insert(BUILT_IN.into(), old);
+        inner.state.lock().store.set_meta(&first_asked_key(BUILT_IN), &old.to_string()).unwrap();
+        refresh::run_refresh(inner, BUILT_IN);
+        assert_eq!(first(inner), Some(old));
+        inner.plugin_switch(BUILT_IN, false);
+        assert_eq!(first(inner), None);
+        inner.plugin_switch(BUILT_IN, true);
+        until("the ask", || first(inner).is_some());
+        assert!(first(inner).unwrap() > now_ms() - 60_000, "off and on");
+    }
 }

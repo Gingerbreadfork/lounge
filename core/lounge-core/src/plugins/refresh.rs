@@ -1,6 +1,6 @@
 //! Running a plugin's refresh and keeping what it brought.
 
-use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, prune_art_dir, push_log, with_artwork, with_carried};
+use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, first_asked, first_asked_key, prune_art_dir, push_log, with_artwork, with_carried};
 use crate::{now_ms, screensavers, worker, Inner};
 use lounge_plugin_api::{PublishedRow, Ask, ItemKind as ApiItemKind, RefreshContext};
 use lounge_plugins::host::{kept, rowless, Kept, WINDOW_HOURS};
@@ -244,6 +244,10 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
     if !matches!(outcome, Err(Stopped::Asks(_))) {
         inner.plugins.asks.lock().remove(id);
     }
+    // A refresh made in full ends the ask; one that failed leaves it to be made again.
+    if outcome.is_ok() {
+        inner.plugins.ask_first.lock().remove(id);
+    }
     // One that waits on the person is not failing: its code is watched at the usual pace.
     match outcome {
         Err(Stopped::Failed(_)) => inner.plugins.note_failed_refresh(id, started),
@@ -303,10 +307,24 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
                 let earlier = asks.get(id);
                 let changed = earlier.is_none_or(|p| p.ask != ask);
                 let (since_ms, watched) = PendingAsk::carried_on(earlier, &ask, now);
+                let first_ms = {
+                    let mut firsts = inner.plugins.ask_first.lock();
+                    let key = first_asked_key(id);
+                    let stored = || state.store.meta(&key).ok().flatten().and_then(|at| at.parse().ok());
+                    let remembered = firsts.get(id).copied();
+                    let first = first_asked(remembered, if remembered.is_none() { stored() } else { None }, since, now);
+                    if remembered != Some(first) {
+                        firsts.insert(id.to_string(), first);
+                        if let Err(e) = state.store.set_meta(&key, &first.to_string()) {
+                            tracing::warn!("plugin {id}: when it first asked was not kept ({e})");
+                        }
+                    }
+                    first
+                };
                 // One watch at a time: a new one starts only when none is sleeping.
                 let sleeping = earlier.and_then(|p| p.watch);
                 let started = (watched && sleeping.is_none()).then(|| inner.plugins.ask_watches.fetch_add(1, Ordering::Relaxed));
-                asks.insert(id.to_string(), PendingAsk { ask, since_ms, watch: if watched { sleeping.or(started) } else { None } });
+                asks.insert(id.to_string(), PendingAsk { ask, since_ms, first_ms, watch: if watched { sleeping.or(started) } else { None } });
                 (started, changed)
             };
             if let Some(watch) = watch {
@@ -332,8 +350,17 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
 
 impl PluginManager {
     /// A refresh that follows something the person did. A plugin that waits on them is watched
-    /// afresh.
+    /// afresh, and what it asks next counts as asked for the first time.
     pub fn refresh_now(&self, id: &str) {
+        self.ask_first.lock().insert(id.to_string(), 0);
+        if let Some(pending) = self.asks.lock().get_mut(id) {
+            pending.first_ms = now_ms();
+        }
+        self.watch_again(id);
+    }
+
+    /// Refreshes a plugin and starts the watch on what it asks over.
+    pub(super) fn watch_again(&self, id: &str) {
         if let Some(pending) = self.asks.lock().get_mut(id) {
             pending.since_ms = now_ms();
         }

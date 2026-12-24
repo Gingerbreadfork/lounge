@@ -168,6 +168,9 @@ pub(crate) struct PluginManager {
     pub(crate) asks: Mutex<HashMap<String, PendingAsk>>,
     /// Numbers the watches kept on plugins that ask, so each sleeping thread knows its own.
     ask_watches: AtomicU64,
+    /// When each plugin that waits on the person first asked, kept through a refresh that fails.
+    /// A time of 0 has the next ask count as a new one.
+    pub(super) ask_first: Mutex<HashMap<String, i64>>,
     /// When the page of each plugin that asks was first and last seen open, this time it is open.
     ask_pages: Mutex<HashMap<String, (i64, i64)>>,
     /// Where the QR pictures of asks are kept, a folder per plugin.
@@ -236,6 +239,7 @@ impl PluginManager {
             asks: Mutex::new(HashMap::new()),
             ask_watches: AtomicU64::new(0),
             ask_pages: Mutex::new(HashMap::new()),
+            ask_first: Mutex::new(HashMap::new()),
             ask_dir: cache_dir.join("plugin-asks"),
         });
         (manager, Receivers { refresh, asked, calls, chats, pressed, rows, wake }, services)

@@ -14,6 +14,8 @@ use std::time::Duration;
 pub(crate) struct PendingAsk {
     pub ask: Ask,
     pub since_ms: i64,
+    /// When the plugin first asked, which only the person's own refresh moves on.
+    pub first_ms: i64,
     pub watch: Option<u64>,
 }
 
@@ -27,11 +29,30 @@ impl PendingAsk {
     }
 }
 
+/// The store's name for when a plugin first asked, which outlives the process.
+pub(super) fn first_asked_key(id: &str) -> String {
+    format!("asked_first:{id}")
+}
+
+/// When the ask a plugin makes now was first made. It is what is remembered, or what the store
+/// holds from before a restart where no full refresh has been made since. The person's own
+/// refresh, noted as 0, makes it a new ask.
+pub(super) fn first_asked(remembered: Option<i64>, stored: Option<i64>, last_success_ms: Option<i64>, now: i64) -> i64 {
+    match remembered {
+        Some(0) => now,
+        Some(at) => at,
+        None => stored.filter(|&at| at > 0 && at <= now && last_success_ms.is_none_or(|done| at > done)).unwrap_or(now),
+    }
+}
+
 /// How often a plugin whose ask finishes elsewhere, such as a sign-in code, is refreshed to see
 /// whether it has, and for how long after the ask first showed or the person last refreshed it
 /// or had its page open. After that it waits like any failed refresh.
 const ASK_AGAIN_EVERY: Duration = Duration::from_secs(5);
 pub(super) const ASK_AGAIN_FOR_MS: i64 = 5 * 60_000;
+/// For how long after a plugin first asked a return to the home starts its watch again. An ask
+/// left for longer is looked at once on each return, and watched when its page is opened.
+pub(super) const WATCH_ON_RETURN_FOR_MS: i64 = 24 * 3_600_000;
 /// The longest an open page keeps a watch up, so one left open does not ask all night.
 pub(super) const ASK_AGAIN_WHILE_SHOWN_MS: i64 = 30 * 60_000;
 /// A page not heard from for this long has been closed.
@@ -152,17 +173,25 @@ impl PluginManager {
     }
 
     /// Asks again each plugin that waits on the person. They are back at the screen, and may
-    /// have done what it asked while the TV showed something else.
+    /// have done what it asked while the TV showed something else. An ask of the last day is
+    /// watched again as after the person's own refresh; an older one is looked at once.
     pub fn refresh_asking(&self) {
-        let asking: Vec<String> = self.asks.lock().keys().cloned().collect();
-        for id in asking {
-            self.refresh_now(&id);
+        let now = now_ms();
+        let asking: Vec<(String, bool)> = self.asks.lock().iter().map(|(id, pending)| (id.clone(), now - pending.first_ms < WATCH_ON_RETURN_FOR_MS)).collect();
+        for (id, lately) in asking {
+            if lately {
+                self.watch_again(&id);
+            } else {
+                self.forget_failures(&id);
+                self.refresh_soon(&id);
+            }
         }
     }
 
     /// Forgets what a plugin was asking, and the pictures drawn for it.
     pub(super) fn forget_ask(&self, id: &str) {
         self.asks.lock().remove(id);
+        self.ask_first.lock().insert(id.to_string(), 0);
         self.ask_pages.lock().remove(id);
         if let Some(dir) = single_component(&self.ask_dir, id) {
             let _ = std::fs::remove_dir_all(dir);
