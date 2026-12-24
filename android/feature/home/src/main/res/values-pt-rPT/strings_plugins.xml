@@ -73,4 +73,6 @@
     <string name="plugins_setting_not_set">Por definir</string>
     <string name="plugins_setting_saved">Guardado</string>
     <string name="plugins_setting_not_set_uses">Por definir, usa %1$s</string>
+    <string name="plugins_setting_remove_saved">Remover o que está guardado</string>
+    <string name="plugins_setting_remove_saved_yes">Sim, remover</string>
 </resources>

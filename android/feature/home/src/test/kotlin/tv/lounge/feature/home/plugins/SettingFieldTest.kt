@@ -1,6 +1,7 @@
 package tv.lounge.feature.home.plugins
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import tv.lounge.design.LoungeTheme
 import tv.lounge.feature.home.LocalPhoneText
 import tv.lounge.feature.home.PhoneText
 import tv.lounge.feature.home.sheets.RightSheet
+import tv.lounge.feature.home.sheets.SheetRow
 import tv.lounge.feature.home.tv.label
 
 /** A plugin's setting with a list to choose from, as a row of the plugin's sheet. */
@@ -120,7 +122,7 @@ class SettingFieldTest {
         val saved = mutableListOf<String?>()
         var unkept by mutableStateOf(0)
         val phone = MutableSharedFlow<String>(extraBufferCapacity = 4)
-        val password = PluginSettingInfo(key = "password", label = "Password", kind = "password", required = true, help = null, defaultValue = null, value = null, hasValue = true, options = emptyList())
+        var password by mutableStateOf(PluginSettingInfo(key = "password", label = "Password", kind = "password", required = true, help = null, defaultValue = null, value = null, hasValue = true, options = emptyList()))
         rule.setContent {
             LoungeTheme {
                 CompositionLocalProvider(LocalPhoneText provides PhoneText(phone)) {
@@ -157,5 +159,40 @@ class SettingFieldTest {
         rule.waitForIdle()
         leaveAndReturn()
         assertEquals(listOf<String?>("hunter2", "hunter2"), saved)
+        // Taken away, nothing typed is left in the field, and the same password is saved when typed again.
+        password = password.copy(hasValue = false)
+        rule.waitForIdle()
+        rule.onNodeWithText("Not set").assertExists()
+        phone.tryEmit("hunter2")
+        rule.waitForIdle()
+        leaveAndReturn()
+        assertEquals(listOf<String?>("hunter2", "hunter2", "hunter2"), saved)
+    }
+
+    @Test
+    fun aSavedPasswordIsRemovedOnlyAfterASecondPress() {
+        var removed = 0
+        val first = FocusRequester()
+        rule.setContent {
+            LoungeTheme {
+                Column {
+                    SheetRow(icon = null, title = "Above", onClick = {}, focusRequester = first)
+                    RemoveSaved { removed++ }
+                }
+            }
+        }
+        rule.runOnIdle { first.requestFocus() }
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+        rule.onNode(isFocused()).assert(hasText("Remove what is saved"))
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+        rule.onNode(isFocused()).assert(hasText("Yes, remove it"))
+        assertEquals(0, removed)
+        // Moving away takes the question back.
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+        rule.onNode(isFocused()).assert(hasText("Remove what is saved"))
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+        rule.runOnIdle { assertEquals(1, removed) }
     }
 }

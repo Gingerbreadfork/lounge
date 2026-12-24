@@ -73,4 +73,6 @@
     <string name="plugins_setting_not_set">Nesetat</string>
     <string name="plugins_setting_saved">Salvat</string>
     <string name="plugins_setting_not_set_uses">Nesetat, se folosește %1$s</string>
+    <string name="plugins_setting_remove_saved">Eliminați ce este salvat</string>
+    <string name="plugins_setting_remove_saved_yes">Da, eliminați</string>
 </resources>

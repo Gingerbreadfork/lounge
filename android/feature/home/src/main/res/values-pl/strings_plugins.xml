@@ -76,4 +76,6 @@
     <string name="plugins_setting_not_set">Nie ustawiono</string>
     <string name="plugins_setting_saved">Zapisano</string>
     <string name="plugins_setting_not_set_uses">Nie ustawiono, używane jest %1$s</string>
+    <string name="plugins_setting_remove_saved">Usuń zapisaną wartość</string>
+    <string name="plugins_setting_remove_saved_yes">Tak, usuń</string>
 </resources>

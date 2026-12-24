@@ -76,4 +76,6 @@
     <string name="plugins_setting_not_set">Nenastaveno</string>
     <string name="plugins_setting_saved">Uloženo</string>
     <string name="plugins_setting_not_set_uses">Nenastaveno, použije se %1$s</string>
+    <string name="plugins_setting_remove_saved">Odebrat uložený údaj</string>
+    <string name="plugins_setting_remove_saved_yes">Ano, odebrat</string>
 </resources>

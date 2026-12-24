@@ -80,4 +80,6 @@
     <string name="plugins_setting_not_set">Ayarlanmadı</string>
     <string name="plugins_setting_saved">Kayıtlı</string>
     <string name="plugins_setting_not_set_uses">Ayarlanmadı, %1$s kullanılır</string>
+    <string name="plugins_setting_remove_saved">Kayıtlı olanı kaldır</string>
+    <string name="plugins_setting_remove_saved_yes">Evet, kaldır</string>
 </resources>

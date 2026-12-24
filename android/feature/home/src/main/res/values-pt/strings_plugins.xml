@@ -73,4 +73,6 @@
     <string name="plugins_setting_not_set">Não definido</string>
     <string name="plugins_setting_saved">Salvo</string>
     <string name="plugins_setting_not_set_uses">Não definido, usa %1$s</string>
+    <string name="plugins_setting_remove_saved">Remover o que está salvo</string>
+    <string name="plugins_setting_remove_saved_yes">Sim, remover</string>
 </resources>

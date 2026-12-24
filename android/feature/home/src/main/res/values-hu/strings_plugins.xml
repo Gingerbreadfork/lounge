@@ -80,4 +80,6 @@
     <string name="plugins_setting_not_set">Nincs megadva</string>
     <string name="plugins_setting_saved">Mentve</string>
     <string name="plugins_setting_not_set_uses">Nincs megadva, helyette: %1$s</string>
+    <string name="plugins_setting_remove_saved">A mentett adat eltávolítása</string>
+    <string name="plugins_setting_remove_saved_yes">Igen, eltávolítás</string>
 </resources>

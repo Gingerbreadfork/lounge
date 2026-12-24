@@ -70,4 +70,6 @@
     <string name="plugins_setting_not_set">Hindi nakatakda</string>
     <string name="plugins_setting_saved">Naka-save</string>
     <string name="plugins_setting_not_set_uses">Hindi nakatakda, gumagamit ng %1$s</string>
+    <string name="plugins_setting_remove_saved">Alisin ang naka-save</string>
+    <string name="plugins_setting_remove_saved_yes">Oo, alisin ito</string>
 </resources>

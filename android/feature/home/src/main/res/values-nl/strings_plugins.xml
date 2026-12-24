@@ -70,4 +70,6 @@
     <string name="plugins_setting_not_set">Niet ingesteld</string>
     <string name="plugins_setting_saved">Opgeslagen</string>
     <string name="plugins_setting_not_set_uses">Niet ingesteld, gebruikt %1$s</string>
+    <string name="plugins_setting_remove_saved">Opgeslagen waarde verwijderen</string>
+    <string name="plugins_setting_remove_saved_yes">Ja, verwijderen</string>
 </resources>

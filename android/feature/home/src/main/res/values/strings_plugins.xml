@@ -112,4 +112,6 @@
     <!-- What a screen reader says of an empty field: its secret is kept, or what is used in its place. -->
     <string name="plugins_setting_saved">Saved</string>
     <string name="plugins_setting_not_set_uses">Not set, uses %1$s</string>
+    <string name="plugins_setting_remove_saved">Remove what is saved</string>
+    <string name="plugins_setting_remove_saved_yes">Yes, remove it</string>
 </resources>

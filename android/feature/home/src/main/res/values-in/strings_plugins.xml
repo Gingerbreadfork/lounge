@@ -67,4 +67,6 @@
     <string name="plugins_setting_not_set">Belum disetel</string>
     <string name="plugins_setting_saved">Disimpan</string>
     <string name="plugins_setting_not_set_uses">Belum disetel, menggunakan %1$s</string>
+    <string name="plugins_setting_remove_saved">Hapus yang tersimpan</string>
+    <string name="plugins_setting_remove_saved_yes">Ya, hapus</string>
 </resources>

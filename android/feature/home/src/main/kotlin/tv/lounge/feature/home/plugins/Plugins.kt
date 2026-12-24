@@ -248,6 +248,17 @@ internal fun PluginDetailSheet(
     val missing = p.settings.firstOrNull { it.required && !it.hasValue }
     val startAtField = !p.enabled && !held && !p.configured && missing != null
     /** Turns it on once every required setting is in; until then, takes focus to the one still empty. */
+    // Focus goes to the field first, since the row goes with what was saved, and the list is
+    // read again at once so the row does not stay to be pressed twice.
+    fun removeSaved(key: String) {
+        scope.launch {
+            focusOf(key).requestWhenReady()
+            writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(pluginId, key, null).map { core.plugins() } } }
+                .onSuccess(::show)
+                .onFailure { say(it.reason) }
+        }
+    }
+
     fun switch(on: Boolean) {
         scope.launch {
             val all = writes.withLock {
@@ -333,6 +344,8 @@ internal fun PluginDetailSheet(
                         }
                     },
                 )
+                // A field left empty keeps what is saved, so taking a password away has a row of its own.
+                if (s.hasValue && (s.kind == "password" || s.kind == "secret_url")) RemoveSaved { removeSaved(s.key) }
             }
             if (!p.enabled && !held) {
                 SheetRow(
@@ -556,6 +569,24 @@ internal fun keptNumber(setting: PluginSettingInfo, typed: String, held: String)
     return if (within == Math.floor(within) && Math.abs(within) < 1e15) within.toLong().toString() else within.toString()
 }
 
+/** Takes a saved password away. It asks once more first, and moving off the row takes the question back. */
+@Composable
+internal fun RemoveSaved(onRemove: () -> Unit) {
+    val colors = LoungeTheme.colors
+    var asking by remember { mutableStateOf(false) }
+    SheetRow(
+        icon = null,
+        title = stringResource(if (asking) R.string.plugins_setting_remove_saved_yes else R.string.plugins_setting_remove_saved),
+        titleColor = if (asking) colors.ember else colors.limelight,
+        height = 56.dp,
+        onClick = {
+            if (asking) onRemove()
+            asking = !asking
+        },
+        modifier = Modifier.onFocusChanged { if (!it.hasFocus) asking = false },
+    )
+}
+
 /**
  * A plugin setting as a row: a field with its label above, a toggle as a switch row, or a choice
  * as a row that steps through its options. OK opens the keyboard on a field, and Done, Back or
@@ -647,6 +678,13 @@ internal fun SettingField(
     LaunchedEffect(unkept) { if (unkept > 0) committed = setting.value ?: "" }
     var rowFocused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
+    // A secret taken away leaves nothing typed either, so the field says that none is set.
+    LaunchedEffect(setting.hasValue) {
+        if (!setting.hasValue && setting.value == null && committed.isNotEmpty() && !editing) {
+            field = TextFieldValue("")
+            committed = ""
+        }
+    }
     // Only a press that began on the row opens the keyboard, not the release of the one that opened the page.
     var pressed by remember { mutableStateOf(false) }
     val focused = rowFocused || editing
