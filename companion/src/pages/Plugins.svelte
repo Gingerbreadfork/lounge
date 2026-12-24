@@ -34,8 +34,15 @@
     return () => {
       const p = plugins.find((plugin) => plugin.id === leaving);
       if (!p) return;
-      // What the TV has already refused as it stands is not sent again on the way out.
-      for (const key of Object.keys(drafts)) if (refused.get(`${p.id} ${key}`) !== drafts[key]) commit(p, key);
+      // What the TV has already refused as it stands is not sent again on the way out, and
+      // neither is a password that would wait for a refused address.
+      const stuck = (key: string) => refused.get(`${p.id} ${key}`) === drafts[key];
+      const held = p.settings.some((s) => movesOrigin(p.fetchHosts, s) && drafts[s.key] !== undefined && stuck(s.key));
+      for (const key of Object.keys(drafts)) {
+        const st = p.settings.find((s) => s.key === key);
+        const waits = held && !!st && secret(st) && !movesOrigin(p.fetchHosts, st);
+        if (!stuck(key) && !waits) commit(p, key);
+      }
     };
   });
   let gone = false;
