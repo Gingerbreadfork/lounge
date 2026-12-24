@@ -360,7 +360,7 @@
       <div class="status-actions">
         <!-- Translators: buttons that turn a plugin off or on; "Allow" lets its update connect to what it asks for -->
         <button class="btn {current.enabled ? '' : 'primary'}" disabled={!current.enabled && (turning || !ready)} onclick={() => (current!.enabled ? command(current!, 'disable') : turnOn(current!))}>{current.enabled ? t('Turn off') : current.updateAsksToReach?.length ? t('Allow and turn on') : t('Turn on')}</button>
-        {#if current.enabled}<button class="btn" onclick={() => command(current!, 'refresh')}>{t('Refresh now')}</button>{/if}
+        {#if current.enabled}<button class="btn" disabled={current.refreshing} onclick={() => command(current!, 'refresh')}>{current.refreshing ? t('Refreshing…') : t('Refresh now')}</button>{/if}
         <!-- Translators: a button beside a sign-in code: has the plugin ask its service for another code -->
         {#if current.enabled && current.ask?.newCode}<button class="btn" onclick={() => command(current!, 'new-code')}>{t('Get a new code')}</button>{/if}
       </div>

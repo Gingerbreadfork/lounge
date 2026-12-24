@@ -106,6 +106,8 @@ export type Plugin = {
   lastRefreshMs?: number | null; lastError?: string | null; ask?: PluginAsk | null; items: number; settings: PluginSetting[];
   /** Something the plugin says of what it shows, though nothing failed. */
   note?: string | null;
+  /** Whether a refresh of the plugin is waiting or running. */
+  refreshing?: boolean;
   /** Where an update that turned the plugin off also asks to reach; empty otherwise. */
   updateAsksToReach?: string[];
 };
