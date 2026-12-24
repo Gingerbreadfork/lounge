@@ -143,7 +143,7 @@ sdk::export_plugin!(Iptv);
 /// its cause goes to the log.
 fn playlist(url: &str) -> Result<String, String> {
     let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
-        sdk::warn!("{e}");
+        sdk::warn!("{}", servers_only(&e, url));
         if e == host::TOO_LARGE {
             too_large_playlist()
         } else if host::is_untrusted(&e) {
@@ -174,6 +174,31 @@ fn playlist_error(url: &str, status: Option<u16>) -> String {
 /// The host and port of a playlist's address, since the rest of it holds the account.
 fn server_of(url: &str) -> String {
     sdk::address(url).split(['/', '?']).next().unwrap_or_default().to_string()
+}
+
+/// `text` with every address in it cut to its server. The rest of a provider's address can hold
+/// the account, and a redirect may have changed it from the one in the settings. The address
+/// `asked` for is cut first, since one typed with a space in it does not end where others do.
+fn servers_only(text: &str, asked: &str) -> String {
+    let asked = sdk::redact_url(asked.trim());
+    let asked = asked.strip_suffix("?…").unwrap_or(&asked);
+    let server = asked.find("://").map_or(asked.len(), |at| asked[at + 3..].find('/').map_or(asked.len(), |slash| at + 3 + slash));
+    let text = if server < asked.len() { text.replace(asked, &asked[..server]) } else { text.to_string() };
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(at) = rest.find("://") {
+        let after = &rest[at + 3..];
+        let word = &after[..after.find(char::is_whitespace).unwrap_or(after.len())];
+        // A sentence's own full stop or colon after the address stays.
+        let address = word.trim_end_matches(['.', ':', ',', ';', ')']);
+        let authority = &address[..address.find(['/', '?', '#']).unwrap_or(address.len())];
+        out.push_str(&rest[..at + 3]);
+        out.push_str(authority.rsplit('@').next().unwrap_or_default());
+        out.push_str(&word[address.len()..]);
+        rest = &after[word.len()..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// How many of a playlist's groups an error names.
@@ -207,11 +232,7 @@ struct GuideRead {
 
 /// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
 fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<GuideRead, String> {
-    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
-        // The rest of the address can hold the account, as the playlist's does.
-        let at = sdk::address(url);
-        e.replace(&at, at.split('/').next().unwrap_or_default())
-    })?;
+    let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| servers_only(&e, url))?;
     if !response.ok() {
         return Err(format!("the guide answered with error {}", response.status));
     }

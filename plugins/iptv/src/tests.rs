@@ -30,6 +30,32 @@ fn a_failed_playlist_names_only_its_server() {
 }
 
 #[test]
+fn a_guide_or_playlist_that_fails_is_logged_by_its_server_alone() {
+    assert_eq!(servers_only("Nothing answered at http://tv.example:8080/u1/p1/guide.xml. Check that it is on.", ""), "Nothing answered at http://tv.example:8080. Check that it is on.");
+    assert_eq!(servers_only("no trust in https://u1:p1@tv.example/epg?…: UnknownIssuer, see (http://help.example/a)", ""), "no trust in https://tv.example: UnknownIssuer, see (http://help.example)");
+    assert_eq!(servers_only("http://tv.example", "http://tv.example"), "http://tv.example");
+    assert_eq!(servers_only("no address here: a://", "a://"), "no address here: a://");
+    // An address typed with a space in it is cut whole, where the space would have ended it.
+    let spaced = "http://me:pw@tv.example.invalid user/secretpass/list.m3u?token=1";
+    assert_eq!(servers_only("Nothing answered at http://tv.example.invalid user/secretpass/list.m3u. Check that it is on.", spaced), "Nothing answered at http://tv.example.invalid user. Check that it is on.");
+
+    // The guide moved to another path of the same server, which the TV's error then names.
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let playlist = "http://tv.example:8080/get/u1/p1/list.m3u";
+    tv.set("playlist_url", playlist).answer(playlist, "#EXTM3U url-tvg=\"http://tv.example:8080/guide.xml\"\n#EXTINF:-1 tvg-id=\"one\",One\nhttp://s/1\n");
+    tv.fail("GET", "http://tv.example:8080/guide.xml", "The server at http://tv.example:8080/epg/u1/p1/guide.xml took too long to answer. Check that it is on, then try again.");
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap().len(), 1);
+    assert!(tv.logs().iter().any(|line| line.starts_with("warn: guide unavailable, showing the channels without it: The server at http://tv.example:8080 took too long")), "{:?}", tv.logs());
+    assert!(!tv.logs().iter().any(|line| line.contains("u1") || line.contains("p1")), "{:?}", tv.logs());
+    drop(tv);
+
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.set("playlist_url", playlist).fail("GET", playlist, "Nothing answered at http://tv.example:8080/moved/u1/p1/list.m3u. Check that it is on and reachable, then try again.");
+    assert!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap_err().contains("didn't answer at tv.example:8080."));
+    assert_eq!(tv.logs(), ["warn: Nothing answered at http://tv.example:8080. Check that it is on and reachable, then try again."]);
+}
+
+#[test]
 fn a_programme_without_a_stop_ends_where_the_next_one_starts() {
     let xml = r#"<tv>
 <programme start="20260101180000 +0000" channel="abc"><title>News</title></programme>
