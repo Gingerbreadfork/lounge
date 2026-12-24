@@ -169,10 +169,22 @@
     turning = true;
     // A tap can leave the keyboard in a field, and a password would then wait on it for ever.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    // The plugin's own drafts, since another plugin's page may be open before the saves are done.
+    const mine = drafts;
     try {
-      const why = (await Promise.all(Object.keys(drafts).map((key) => commit(p, key)))).find(Boolean);
-      // The reason comes after every other save's word, so it is the one left to read.
-      if (why) return toast(why);
+      // What is typed while the saves are out is saved too, so nothing is still on its way when
+      // the plugin is turned on. A field the keyboard is in is left to be finished first.
+      for (;;) {
+        const keys = Object.keys(mine).filter((key) => unsaved(p, key, mine));
+        if (keys.length === 0) break;
+        if (keys.some((key) => typing(key, mine))) {
+          await pause(200);
+          continue;
+        }
+        const why = (await Promise.all(keys.map((key) => commit(p, key, mine)))).find(Boolean);
+        // The reason comes after every other save's word, so it is the one left to read.
+        if (why) return toast(why);
+      }
       // Saving an address can take a password with it, so the TV is asked how the plugin stands.
       // It is asked whether or not the page is still in view, and a failure says its own reason.
       const list = await act('', () => api.plugins());
