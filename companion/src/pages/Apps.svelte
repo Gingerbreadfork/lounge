@@ -1,5 +1,6 @@
 <script lang="ts">
   // Every app on the TV, to open from the phone. The home shows only the pinned and the recent.
+  import { untrack } from 'svelte';
   import { api, art, type AppRef } from '../lib/api';
   import Icon from '../lib/Icon.svelte';
   import { language, t } from '../lib/lang.svelte';
@@ -11,10 +12,17 @@
   let query = $state('');
   let opening = $state<string | null>(null);
 
-  quiet(() => api.layout()).then((l) => {
-    if (l) apps = [...l.apps].sort((a, b) => a.title.localeCompare(b.title, language()));
-    else unread = true;
+  // Read once, then again with each snapshot, so an app installed since is listed and a TV that
+  // was not answering is asked again.
+  $effect(() => {
+    app.state?.snapshot?.revision;
+    untrack(() => read());
   });
+  async function read() {
+    const l = await quiet(() => api.layout());
+    if (l) apps = [...l.apps].sort((a, b) => a.title.localeCompare(b.title, language()));
+    else if (!apps) unread = true;
+  }
 
   const found = $derived.by(() => {
     const q = plain(query.trim());

@@ -49,18 +49,29 @@
   "package": "org.jellyfin.androidtv"
 }`);
 
+  // Counts the changes made here, so an answer asked for before one does not undo it on the page.
+  let changes = 0;
+
   async function read() {
+    const before = changes;
     const fresh = await quiet(() => api.tell());
+    if (before !== changes || busy) return;
     if (fresh) {
       if (!tell) typed = fresh.address ?? '';
       tell = fresh;
     } else if (!tell) unread = true;
   }
   read();
+  // How the last call went changes as the TV tells, and a TV that was not answering may answer now.
+  $effect(() => {
+    const again = setInterval(() => { if (!busy) read(); }, 5000);
+    return () => clearInterval(again);
+  });
 
   async function run(said: string, what: () => Promise<Tell | void>): Promise<boolean> {
     if (busy) return false;
     busy = true;
+    changes++;
     try {
       const fresh = await what();
       if (fresh) tell = fresh;

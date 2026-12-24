@@ -17,12 +17,22 @@
   let unread = $state(false);
   let runs = $state<Record<string, Run>>({});
 
+  let reading = false;
   async function read() {
+    if (reading) return;
+    reading = true;
     const fresh = await quiet(() => api.tv());
+    reading = false;
     if (fresh) tv = fresh;
     else if (!tv) unread = true;
   }
-  read();
+  // A TV that does not answer is asked again until it does. Listing the controls is work for
+  // the TV, so once it has answered it is asked only after a press.
+  $effect(() => {
+    read();
+    const again = setInterval(() => { if (!tv) read(); }, 5000);
+    return () => clearInterval(again);
+  });
 
   async function run(c: TvControl) {
     if (runs[c.id]?.state === 'sending') return;

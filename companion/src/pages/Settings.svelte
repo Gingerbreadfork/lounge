@@ -9,17 +9,35 @@
   let unread = $state(false);
   let saving = $state<string | null>(null);
 
+  // Counts the changes made here, so an answer asked for before one does not undo it on the page.
+  let changes = 0;
+
   async function read() {
+    const before = changes;
     const fresh = await quiet(() => api.settings());
+    if (before !== changes || saving) return;
     if (fresh) settings = fresh;
     else if (!settings) unread = true;
   }
   read();
+  // Settings on the TV changes these too. Listing them is work for the TV, so it is asked every
+  // few seconds only until it has answered, then now and then and when the page is back in view.
+  $effect(() => {
+    let ticks = 0;
+    const again = setInterval(() => { if (!saving && (!settings || ++ticks % 6 === 0)) read(); }, 5000);
+    const back = () => { if (!document.hidden && !saving) read(); };
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      clearInterval(again);
+      document.removeEventListener('visibilitychange', back);
+    };
+  });
 
   async function set(s: TvSetting, value: string) {
     if (saving || value === s.value) return;
     const before = s.value;
     saving = s.key;
+    changes++;
     // Shown at once, and put back if the TV says no.
     s.value = value;
     try {
