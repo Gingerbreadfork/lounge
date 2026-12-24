@@ -1122,7 +1122,16 @@ async fn static_file(uri: Uri) -> Response {
             let mime = mime_guess::from_path(served).first_or_octet_stream();
             let cache = if path.starts_with("assets/") || path.starts_with("fonts/") { "public, max-age=31536000, immutable" } else { "no-cache" };
             let data = if served == "index.html" { in_language(&file.data, &lounge_words::language()).into() } else { file.data };
-            ([(header::CONTENT_TYPE, mime.as_ref().to_string()), (header::CACHE_CONTROL, cache.to_string())], data).into_response()
+            // The page is never shown inside another, a file is taken for what it is said to be,
+            // and a link the page opens does not tell the other site the TV's address.
+            let guards = [
+                (header::CONTENT_TYPE, mime.as_ref().to_string()),
+                (header::CACHE_CONTROL, cache.to_string()),
+                (header::REFERRER_POLICY, "no-referrer".to_string()),
+                (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
+                (header::CONTENT_SECURITY_POLICY, "frame-ancestors 'none'".to_string()),
+            ];
+            (guards, data).into_response()
         }
         None => (StatusCode::NOT_FOUND, "not found").into_response(),
     }
@@ -1163,6 +1172,19 @@ mod tests {
         assert_eq!(status(Some("192.168.1.9")), StatusCode::OK);
         assert_eq!(status(Some("203.0.113.7")), StatusCode::FORBIDDEN);
         assert_eq!(status(None), StatusCode::FORBIDDEN);
+    }
+
+    #[test]
+    fn the_page_keeps_the_tv_s_address_to_itself_and_is_not_framed() {
+        let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+        for path in ["/", "/share", "/mark.png"] {
+            let answer = runtime.block_on(static_file(Uri::from_static(path)));
+            let said = |name: header::HeaderName| answer.headers().get(name).and_then(|v| v.to_str().ok()).map(str::to_string);
+            assert_eq!(answer.status(), StatusCode::OK, "{path}");
+            assert_eq!(said(header::REFERRER_POLICY).as_deref(), Some("no-referrer"), "{path}");
+            assert_eq!(said(header::X_CONTENT_TYPE_OPTIONS).as_deref(), Some("nosniff"), "{path}");
+            assert_eq!(said(header::CONTENT_SECURITY_POLICY).as_deref(), Some("frame-ancestors 'none'"), "{path}");
+        }
     }
 
     /// Sends each part, waiting `pause` seconds after it, then reads until the server closes the
