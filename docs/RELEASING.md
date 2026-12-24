@@ -4,6 +4,11 @@ Pushing a tag like `v0.2.0` builds the APK, runs the tests, and attaches the APK
 release as `Lounge-0.2.0.apk` with a `SHA256SUMS` file. TVs running Lounge pick it up within
 half a day.
 
+A TV never goes back a version, so a release that turns out bad is not withdrawn but followed:
+mark it a pre-release so that no more TVs take it (`gh release edit v0.2.0 --prerelease`),
+then release a higher version with the fix. A TV that had already found the release may still
+install it, until it next looks, which it does twice a day.
+
 Beside the APK go its baseline profiles: `Lounge-0.2.0.api28.dm` for Android 9 to 11 and
 `Lounge-0.2.0.api31.dm` for Android 12 and later, both listed in `SHA256SUMS`. A TV installs the
 one for its Android with the APK, and Android then compiles Lounge as part of the install instead
