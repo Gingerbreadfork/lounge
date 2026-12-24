@@ -467,3 +467,27 @@ fn undated_articles_kept_before_they_were_given_a_time_get_one() {
     let kept: Kept = serde_json::from_slice(&tv.kept(&kept_key(NEWS)).unwrap()).unwrap();
     assert_eq!(kept.articles[0].seen_ms, Some(NOON));
 }
+
+#[test]
+fn feeds_whose_servers_did_not_answer_are_asked_after_the_others() {
+    let tv = tv();
+    let links: Vec<String> = ["a", "b", "c", "d"].iter().map(|name| format!("https://{name}.example.com/feed")).collect();
+    let slow = |link: &str| format!("The server at {link} took too long to answer. Check it, then try again.");
+    tv.set("feeds", &links.join(" ")).set("rows", "each");
+    tv.fail("GET", &links[0], &slow(&links[0])).fail("GET", &links[0], &slow(&links[0])).answer(&links[0], &rss("A", &[item("a1", "From A", 1, "")]));
+    tv.answer(&links[1], &rss("B", &[item("b1", "From B", 2, "")]));
+    tv.answer(&links[2], &rss("C", &[item("c1", "From C", 3, "")])).fail("GET", &links[2], host::BUDGET_SPENT);
+    tv.fail("GET", &links[3], &slow(&links[3])).fail("GET", &links[3], host::BUDGET_SPENT).answer(&links[3], &rss("D", &[item("d1", "From D", 4, "")]));
+    let asked = |from: usize| tv.requests()[from..].iter().map(|r| r.url[8..9].to_string()).collect::<String>();
+    // Asked in the order they are named until two of their servers keep the TV waiting.
+    assert_eq!((rows(&refresh(&tv).unwrap()).len(), asked(0)), (2, "abcd".to_string()));
+    // Those two go last from then on, so the time they take is not the others' to lose.
+    assert_eq!((rows(&refresh(&tv).unwrap()), asked(4)), (vec![("feed:1", "B"), ("feed:2", "C")], "bcad".to_string()));
+    // One there was no time left to ask keeps the place it had: the last of them stays last,
+    // and the third is not taken for one that keeps the TV waiting.
+    assert_eq!((rows(&refresh(&tv).unwrap()), asked(8)), (vec![("feed:0", "A"), ("feed:1", "B"), ("feed:2", "C"), ("feed:3", "D")], "bcad".to_string()));
+    // Once they answer they take their places again, and the rows keep the order the feeds are named in.
+    assert_eq!(asked(12), "");
+    refresh(&tv).unwrap();
+    assert_eq!(asked(12), "abcd");
+}

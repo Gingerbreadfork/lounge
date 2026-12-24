@@ -37,6 +37,8 @@ const SHOWN_KEY: &str = "shown";
 const KEPT_KEYS: &str = "kept";
 /// Where the number of each feed's own row is kept, by the feed's key.
 const NUMBERS_KEY: &str = "numbers";
+/// Where the keys of the feeds whose servers did not answer at the last refresh are listed.
+const SILENT_KEY: &str = "silent";
 /// The most bytes one feed's articles may take when kept, which is under what one key may hold.
 const MOST_KEPT_BYTES: usize = 200 << 10;
 
@@ -91,6 +93,7 @@ impl sdk::Plugin for Feeds {
             // With the addresses gone, nothing their feeds held is kept.
             forget_others(&[]);
             host::kv_delete(SHOWN_KEY);
+            host::kv_delete(SILENT_KEY);
             // Translators: names the setting inside "Add the {label} in the plugin's settings."
             return Err(sdk::not_set(&t!("feed address")));
         };
@@ -99,18 +102,40 @@ impl sdk::Plugin for Feeds {
         let mut sources: Vec<Kept> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
         let mut bytes = 0;
-        for (link, row) in links.iter().zip(row_numbers(&links)) {
-            let host = sdk::host_of(link).unwrap_or_default();
+        let rows = row_numbers(&links);
+        // A server that does not answer uses up the time the refresh has for all of them, so the
+        // feeds that had one last time are asked after the others.
+        let silent: Vec<String> = host::kv_get(SILENT_KEY).and_then(|keys| serde_json::from_slice(&keys).ok()).unwrap_or_default();
+        let keys: Vec<String> = links.iter().map(|link| kept_key(link)).collect();
+        let mut order: Vec<usize> = (0..links.len()).collect();
+        order.sort_by_key(|&at| silent.contains(&keys[at]));
+        let mut still_silent: Vec<&String> = Vec::new();
+        let mut read: Vec<Option<Result<Kept, String>>> = links.iter().map(|_| None).collect();
+        for at in order {
+            let host = sdk::host_of(&links[at]).unwrap_or_default();
             if bytes > MOST_BYTES {
                 sdk::warn!("the feed at {host} was left for the next refresh, since those before it were as much as one reads");
                 continue;
             }
-            match latest(link, &host, ctx.now_ms, &mut bytes) {
-                Ok(kept) => sources.push(Kept { row: format!("feed:{row}"), ..kept }),
-                Err(why) => {
+            let mut server = Server::Answered;
+            read[at] = Some(latest(&links[at], &host, ctx.now_ms, &mut bytes, &mut server));
+            // One there was no time left to ask stays where it was in the order.
+            if server == Server::Silent || (server == Server::NotAsked && silent.contains(&keys[at])) {
+                still_silent.push(&keys[at]);
+            }
+        }
+        if still_silent.iter().map(|key| key.as_str()).ne(silent.iter().map(String::as_str)) {
+            host::kv_set(SILENT_KEY, &serde_json::to_vec(&still_silent).unwrap_or_default());
+        }
+        // The rows and what is said keep the order the feeds are named in.
+        for (result, row) in read.into_iter().zip(rows) {
+            match result {
+                Some(Ok(kept)) => sources.push(Kept { row: format!("feed:{row}"), ..kept }),
+                Some(Err(why)) => {
                     sdk::warn!("{why}");
                     failed.push(why);
                 }
+                None => {}
             }
         }
         forget_others(&links);
@@ -262,6 +287,15 @@ enum Trouble {
     Refused(String),
 }
 
+/// How a feed's server did when it was asked: it answered, it did not, or the refresh had no
+/// fetches or time left to ask it.
+#[derive(PartialEq)]
+enum Server {
+    Answered,
+    Silent,
+    NotAsked,
+}
+
 /// What a fetch brought: the body with what the server calls this version and whether it is
 /// only the feed's start, or word that the version asked about still stands.
 enum Fetched {
@@ -270,8 +304,9 @@ enum Fetched {
 }
 
 /// One feed's latest articles. The feed is fetched unless its server says the one kept still
-/// stands, and the one kept also serves for a day when the server cannot be reached.
-fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept, String> {
+/// stands, and the one kept also serves for a day when the server cannot be reached. `server`
+/// is told how the feed's server did.
+fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize, server: &mut Server) -> Result<Kept, String> {
     let key = kept_key(link);
     let kept = host::kv_get(&key).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok()).filter(|kept| kept.seen_ms <= now_ms);
     let mut address = kept.as_ref().map_or(link, |kept| kept.address.as_str()).to_string();
@@ -286,6 +321,11 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
             fetch(link, host, None)
         }
         other => other,
+    };
+    *server = match &fetched {
+        Err(Trouble::Unreachable(why)) if why == host::BUDGET_SPENT => Server::NotAsked,
+        Err(Trouble::Unreachable(_)) => Server::Silent,
+        _ => Server::Answered,
     };
     match (fetched, kept) {
         (Ok(Fetched::Unchanged), Some(mut kept)) => {
