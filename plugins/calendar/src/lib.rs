@@ -25,7 +25,8 @@ const MOST_BYTES: usize = 20 << 20;
 /// How many days ahead a calendar is worked out for when it is read, which is more than is
 /// shown, so that what was worked out still serves on later days when the file has not changed.
 const WORKED_OUT_DAYS: i64 = 45;
-/// How this plugin reads a file. Raising it has what was worked out before worked out again.
+/// How this plugin reads a file. Raising it has what was worked out before worked out again,
+/// though that still stands in while a calendar cannot be read.
 const READING: u32 = 2;
 /// The most of one calendar's events that are kept between refreshes, and the most bytes they
 /// may take, which is under what the TV lets one key hold.
@@ -270,7 +271,9 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         Ok(json) if kept.coming.len() <= MOST_KEPT && json.len() <= MOST_KEPT_BYTES => host::kv_set(&key, &json),
         _ => host::kv_delete(&key),
     };
-    let asked = kept.as_ref().filter(|kept| kept.etag.is_some() || kept.modified.is_some());
+    // Only what was worked out the way it is now is asked about, or taken for a file's answer.
+    let current = |kept: &&Kept| kept.reading == READING;
+    let asked = kept.as_ref().filter(current).filter(|kept| kept.etag.is_some() || kept.modified.is_some());
     match (file_at(link, host, asked), kept) {
         (Ok(Fetched::Unchanged), Some(kept)) => {
             seen(now_ms);
@@ -280,7 +283,7 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         (Ok(Fetched::File { bytes: file, etag, modified }), kept) => {
             let sum = Some(sum_of(&file));
             // Many servers name no version, so the same file comes at every refresh.
-            if let Some(mut kept) = kept.filter(|kept| kept.sum == sum) {
+            if let Some(mut kept) = kept.filter(|kept| current(&kept) && kept.sum == sum) {
                 seen(now_ms);
                 // A new name for the same file is the one to ask by from here on.
                 if kept.etag != etag || kept.modified != modified {
@@ -310,12 +313,13 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
     }
 }
 
-/// What is kept of a calendar, where it still serves. What was worked out in another way, on
-/// another clock, at a time still to come or not far enough ahead does not.
+/// What is kept of a calendar, where it can still be shown. What was worked out on another
+/// clock, at a time still to come or not far enough ahead cannot. What was worked out in an
+/// older way can, for a calendar that cannot be read.
 fn kept_for(link: &str, tv: &TvClock, now_ms: i64) -> Option<Kept> {
     let kept = host::kv_get(&format!("kept:{:016x}", hash(link))).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok());
     let today = tv.wall(now_ms).day;
-    kept.filter(|kept| kept.reading == READING && kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms)
+    kept.filter(|kept| kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms)
 }
 
 /// A number for a calendar's file that stays the same while the file says the same. A line that

@@ -221,6 +221,23 @@ fn what_was_kept_serves_on_later_days_and_not_on_another_clock() {
 }
 
 #[test]
+fn what_was_worked_out_too_long_ago_to_reach_far_enough_ahead_is_not_shown() {
+    let tv = tv();
+    let versioned = sdk::HttpResponse { status: 200, body: home(), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    tv.answer_with("GET", HOME, versioned).answer_with("GET", HOME, sdk::HttpResponse { status: 304, ..Default::default() }).fail("GET", HOME, "timed out");
+    refresh(&tv).unwrap();
+    // Fifteen days on it still reaches a month ahead, and the server is asked only whether it stands.
+    tv.at(that_afternoon() + 15 * DAY_MS);
+    refresh(&tv).unwrap();
+    assert!(tv.requests()[1].headers.contains_key("If-None-Match"));
+    // The day after it does not: the file is asked for whole, and with the server away half a
+    // day after it last answered, a copy that ends short of the month is not shown in its place.
+    tv.at(that_afternoon() + 15 * DAY_MS + DAY_MS / 2);
+    assert_eq!(refresh(&tv).unwrap_err(), "calendar.example.com didn't answer. Check the TV's internet connection, then try again.");
+    assert!(tv.requests()[2].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+}
+
+#[test]
 fn a_busy_calendar_is_kept_only_while_it_fits_and_cleared_links_leave_nothing() {
     let tv = tv();
     // Six meetings a day for weeks, each with long words, are more than one key may hold.
@@ -544,14 +561,26 @@ fn an_event_of_whole_days_ends_on_the_day_its_maker_meant() {
 fn what_an_older_plugin_worked_out_is_worked_out_again() {
     let tv = tv();
     let versioned = || sdk::HttpResponse { status: 200, body: home(), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
-    tv.answer_with("GET", HOME, versioned()).answer_with("GET", HOME, versioned());
-    refresh(&tv).unwrap();
+    tv.answer_with("GET", HOME, versioned()).answer_with("GET", HOME, versioned()).answer_with("GET", HOME, versioned()).fail("GET", HOME, "timed out");
+    let first = refresh(&tv).unwrap();
     let key = format!("kept:{:016x}", hash(HOME));
-    let mut kept: serde_json::Value = serde_json::from_slice(&tv.kept(&key).unwrap()).unwrap();
-    kept.as_object_mut().unwrap().remove("reading");
-    tv.keep(&key, &serde_json::to_vec(&kept).unwrap());
-    refresh(&tv).unwrap();
-    assert!(tv.requests()[1].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+    // What a plugin from before the count kept, and what the released one keeps.
+    let kept_by = |reading: Option<u32>| {
+        let mut kept: serde_json::Value = serde_json::from_slice(&tv.kept(&key).unwrap()).unwrap();
+        let fields = kept.as_object_mut().unwrap();
+        assert_eq!(fields.remove("reading"), Some(READING.into()));
+        fields.extend(reading.map(|reading| ("reading".to_string(), reading.into())));
+        tv.keep(&key, serde_json::to_vec(&kept).unwrap());
+    };
+    for (at, reading) in [None, Some(1)].into_iter().enumerate() {
+        kept_by(reading);
+        refresh(&tv).unwrap();
+        assert!(tv.requests()[at + 1].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")), "{reading:?}");
+    }
+    // It still shows while the calendar's server cannot be reached.
+    kept_by(Some(1));
+    assert_eq!(refresh(&tv).unwrap(), first);
+    assert!(tv.logs().iter().any(|line| line.contains("as it was read before")), "{:?}", tv.logs());
 }
 
 #[test]
@@ -591,7 +620,11 @@ fn calendars_past_what_one_refresh_reads_are_said_to_be_left_out() {
     // With the first two unchanged there is room for the third, and the page says no more.
     assert_eq!(refresh(&tv).unwrap().len(), 3);
     assert_eq!(note(), None);
-    // Once read, it shows as it was when there is no room to read it again.
+    // Once read, it shows as it was when there is no room to read it again, whichever plugin read it.
+    let key = format!("kept:{:016x}", hash(&links[2]));
+    let mut kept: serde_json::Value = serde_json::from_slice(&tv.kept(&key).unwrap()).unwrap();
+    kept["reading"] = 1.into();
+    tv.keep(&key, serde_json::to_vec(&kept).unwrap());
     assert_eq!(refresh(&tv).unwrap().len(), 3);
     assert_eq!((tv.requests().len(), note()), (7, None));
     assert!(tv.logs().iter().all(|line| !line.contains("secret")), "{:?}", tv.logs());
