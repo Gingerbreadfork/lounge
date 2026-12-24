@@ -4,6 +4,7 @@
   // way, and the new order is reported once, when the row is set down.
   import { onDestroy, tick, type Snippet } from 'svelte';
   import { flip } from 'svelte/animate';
+  import { prefersReducedMotion } from 'svelte/motion';
   import Icon from './Icon.svelte';
   import { t } from './lang.svelte';
 
@@ -178,7 +179,7 @@
       class:lifted={lifted === keyOf(item)}
       data-key={keyOf(item)}
       style:transform={lifted === keyOf(item) ? `translateY(${offset}px)` : undefined}
-      animate:flip={{ duration: lifted === keyOf(item) ? 0 : 180 }}
+      animate:flip={{ duration: lifted === keyOf(item) || prefersReducedMotion.current ? 0 : 180 }}
     >
       <button
         class="grip"
