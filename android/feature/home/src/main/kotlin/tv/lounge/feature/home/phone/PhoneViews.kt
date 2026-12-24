@@ -2,6 +2,8 @@ package tv.lounge.feature.home.phone
 
 import android.content.Context
 import androidx.annotation.StringRes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 import org.json.JSONArray
@@ -217,6 +219,7 @@ class PhoneNotifications(
     suspend fun dismiss(key: String?) {
         val keys = shown().filter { it.dismissible && (key == null || it.key == key) }.map { it.key }
         if (key != null && keys.isEmpty()) throw PlatformException.Failed(context.getString(R.string.phone_views_no_notification))
-        if (keys.isNotEmpty()) source.dismiss(keys)
+        // The source keeps its list on the main thread, and the phone's word comes on another.
+        if (keys.isNotEmpty()) withContext(Dispatchers.Main.immediate) { source.dismiss(keys) }
     }
 }

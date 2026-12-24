@@ -1,10 +1,12 @@
 package tv.lounge.feature.home.phone
 
+import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlin.concurrent.thread
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import tv.lounge.core.DeviceTier
 import tv.lounge.core.PlatformException
 import tv.lounge.platform.AppNotification
@@ -31,15 +34,32 @@ class PhoneViewsTest {
     private class Posted(list: List<AppNotification>) : NotificationSource {
         override val posted: StateFlow<List<AppNotification>> = MutableStateFlow(list)
         val dismissed = mutableListOf<String>()
+        var offTheMainThread = false
         override fun open(key: String) = false
         override fun press(key: String, action: Int) = false
         override fun dismiss(keys: Collection<String>) {
+            if (Looper.myLooper() != Looper.getMainLooper()) offTheMainThread = true
             dismissed += keys
         }
     }
 
     private fun notice(key: String, dismissible: Boolean = true) =
         AppNotification(key = key, packageName = "tv.example", app = "Example", title = "Update ready", text = "Version 2", postedAt = 1_000, dismissible = dismissible, opens = false)
+
+    @Test
+    fun aDismissFromThePhoneReachesTheListOnTheMainThread() {
+        runBlocking { prefs.setNotifications(true) }
+        val source = Posted(listOf(notice("a")))
+        val phone = PhoneNotifications(context, prefs, source, allowed = { true })
+        // The phone's word comes on a thread of the core's.
+        val asked = thread { runBlocking { phone.dismiss("a") } }
+        while (asked.isAlive) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        assertEquals(listOf("a"), source.dismissed)
+        assertFalse(source.offTheMainThread)
+    }
 
     @Test
     fun thePhoneReadsWhatTheTvShowsAndDismissesOnlyThat() = runBlocking {
