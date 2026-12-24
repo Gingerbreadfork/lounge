@@ -1260,6 +1260,8 @@ fn spotlight_for(graph: &Graph, index: &BuildIndex, it: &Item, now: i64, hour_lo
     // Translators: a button that switches the TV to an input, such as an HDMI port.
     let switch = || t!("Switch");
     let (category, primary_label) = match it.kind {
+        // With no length there is no place to go on from, and OK only opens the app.
+        ItemKind::MediaSession if it.duration_ms.is_none() => (t!("Continue watching"), open()),
         ItemKind::Resume | ItemKind::MediaSession => (t!("Continue watching"), go_on()),
         ItemKind::Channel => (t!("Live now"), watch()),
         ItemKind::Game => (t!("Games"), play()),

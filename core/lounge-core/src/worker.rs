@@ -1450,7 +1450,18 @@ fn is_song(s: &SessionRecord, cover: f32) -> bool {
     if s.audio_app {
         return s.duration_ms.is_none_or(|ms| ms <= SONG_MS);
     }
-    maybe_track(s) && (0.9..=1.1).contains(&cover)
+    maybe_track(s) && square(cover)
+}
+
+/// Whether a picture of this shape is square, as an album's cover is.
+fn square(aspect: f32) -> bool {
+    (0.9..=1.1).contains(&aspect)
+}
+
+/// Whether a session is one of many an app makes in a row, with no place to go back to. A live
+/// channel has no length. A track is short, with no picture or a square one.
+fn passing(it: &Item) -> bool {
+    it.duration_ms.is_none_or(|ms| ms <= SONG_MS && (it.art_aspect == 0.0 || square(it.art_aspect)))
 }
 
 /// Whether a session in an app that is not for music may be a track: short, and naming an album,
@@ -1547,7 +1558,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
         it.owner = Some(s.package.clone());
         it.subtitle = s.subtitle.clone().or_else(|| Some(s.app_label.clone()));
         it.progress = progress(s.position_ms, s.duration_ms);
-        it.duration_ms = s.duration_ms;
+        it.duration_ms = s.duration_ms.filter(|&ms| ms > 0);
         it.last_used_ms = Some(s.updated_ms);
         it.added_ms = Some(s.updated_ms);
         moving.push(s.status == PlaybackStatus::Playing);
@@ -1573,6 +1584,8 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     let (started, going_on): (Vec<_>, Vec<_>) = playing.into_iter().partition(|(pkg, _)| !state.playing.contains(pkg));
     state.playing = started.iter().chain(&going_on).map(|(pkg, _)| pkg.clone()).collect();
     let state = &mut *state;
+    keep_lengths(state, &mut items);
+    let last = last_passing(&mut items, &mut moving);
     let due = state.stored_sessions.due(&items, &moving, now);
     if !due.is_empty()
         && let Err(e) = state.store.upsert_items(&due, now)
@@ -1587,6 +1600,7 @@ fn ingest_sessions(inner: &Inner, sessions: Vec<SessionRecord>) -> Result<(), lo
     for it in items {
         state.graph.upsert(it);
     }
+    forget_earlier_passing(state, &last);
     // The history only grows when a row is written.
     if !due.is_empty() {
         match state.store.prune_source("sessions", SESSION_HISTORY, SESSIONS_KEPT_PER_APP) {
@@ -1616,11 +1630,54 @@ fn forget_songs(state: &mut State, songs: &[(&SessionRecord, String)], started: 
         };
         gone.extend(state.graph.items().filter(short).map(|it| it.id.clone()));
     }
+    forget_sessions(state, gone);
+}
+
+/// A report that comes without its length, as while a player buffers, keeps the length and the
+/// place its session had.
+fn keep_lengths(state: &State, items: &mut [Item]) {
+    for it in items.iter_mut().filter(|it| it.duration_ms.is_none()) {
+        if let Some(had) = state.graph.get(&it.id).filter(|had| had.duration_ms.is_some()) {
+            it.duration_ms = had.duration_ms;
+            it.progress = had.progress;
+        }
+    }
+}
+
+/// Of the passing sessions an app reports together, leaves the one that plays, or failing that
+/// the one used last, and names it for each such app.
+fn last_passing(items: &mut Vec<Item>, moving: &mut Vec<bool>) -> Vec<(String, String)> {
+    let mut last: Vec<(String, String, (bool, Option<i64>))> = Vec::new();
+    for (it, &moves) in items.iter().zip(moving.iter()).filter(|(it, _)| passing(it)) {
+        let Some(package) = it.owner.clone() else { continue };
+        let rank = (moves, it.last_used_ms);
+        match last.iter_mut().find(|(of, ..)| *of == package) {
+            Some(kept) if rank > kept.2 => *kept = (package, it.id.clone(), rank),
+            Some(_) => {}
+            None => last.push((package, it.id.clone(), rank)),
+        }
+    }
+    let stays = |it: &Item| !passing(it) || it.owner.as_ref().is_none_or(|package| last.iter().any(|(of, id, _)| of == package && *id == it.id));
+    (*items, *moving) = std::mem::take(items).into_iter().zip(std::mem::take(moving)).filter(|(it, _)| stays(it)).unzip();
+    last.into_iter().map(|(package, id, _)| (package, id)).collect()
+}
+
+/// Keeps one passing session for each app that just reported one: the one it reported. Each live
+/// channel or track would otherwise stay as something to continue. One pinned to the Stage stays.
+fn forget_earlier_passing(state: &mut State, last: &[(String, String)]) {
+    let pinned = &state.graph.layout.stage_pins;
+    let earlier = |it: &&Item| last.iter().any(|(package, id)| it.owner.as_deref() == Some(package) && *id != it.id);
+    let gone: Vec<String> = state.graph.items().filter(|it| it.kind == ItemKind::MediaSession && passing(it) && !pinned.contains(&it.id)).filter(earlier).map(|it| it.id.clone()).collect();
+    forget_sessions(state, gone);
+}
+
+/// Takes sessions out of the store, the graph and what is remembered of their rows.
+fn forget_sessions(state: &mut State, gone: Vec<String>) {
     if gone.is_empty() {
         return;
     }
     if let Err(e) = state.store.remove_items(&gone) {
-        tracing::error!("could not remove songs: {e}");
+        tracing::error!("could not remove sessions: {e}");
     }
     for id in gone {
         state.graph.remove(&id);

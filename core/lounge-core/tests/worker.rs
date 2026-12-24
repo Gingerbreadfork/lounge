@@ -1280,6 +1280,139 @@ fn a_track_is_known_by_its_album_and_an_audiobook_is_kept() {
 }
 
 #[test]
+fn of_the_tracks_played_in_a_player_that_names_no_album_only_the_last_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    core.ingest_sessions(vec![playing("film.app", now - 60_000)]);
+    let playing_now = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    wait_for("the film", || playing_now("A long film"));
+    // A player of films and music alike, which says no album, playing files that carry no cover.
+    for i in 0..25 {
+        core.ingest_sessions(vec![SessionRecord { audio_app: false, ..song("player.app", &format!("Track {i}"), now + i) }]);
+    }
+    wait_for("the last track", || playing_now("Track 24"));
+
+    let snapshot = latest.0.lock().clone().unwrap();
+    let mut stage: Vec<&str> = snapshot.stage.spotlights.iter().map(|s| s.title.as_str()).collect();
+    stage.sort();
+    assert_eq!(stage, ["A long film", "Track 24"]);
+    assert_eq!(stored_sessions(dir.path()), ["A long film", "Track 24"]);
+}
+
+#[test]
+fn of_the_live_channels_watched_in_a_player_only_the_last_is_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    // A film paused part way in the same player, and one in another app whose length never comes.
+    let film = SessionRecord { status: PlaybackStatus::Paused, ..playing("tv.app", now - 120_000) };
+    let other = SessionRecord { title: Some("Another film".into()), duration_ms: None, ..playing("other.app", now - 60_000) };
+    core.ingest_sessions(vec![film, other]);
+    let playing_now = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    wait_for("the films", || playing_now("Another film"));
+    // The player gives a channel no time of its own, so every channel reads as used at the same moment.
+    let channel = |i: i64| SessionRecord { title: Some(format!("Channel {i}")), duration_ms: None, position_ms: None, ..playing("tv.app", now) };
+    for i in 0..12 {
+        core.ingest_sessions(vec![channel(i)]);
+    }
+    wait_for("the last channel", || playing_now("Channel 11"));
+
+    let mut stored = stored_sessions(dir.path());
+    stored.sort();
+    assert_eq!(stored, ["A long film", "Another film", "Channel 11"]);
+    let snapshot = latest.0.lock().clone().unwrap();
+    let mut stage: Vec<(&str, &str)> = snapshot.stage.spotlights.iter().map(|s| (s.title.as_str(), s.primary.label.as_str())).collect();
+    stage.sort();
+    // What has no length has no place to go on from.
+    assert_eq!(stage, [("A long film", "Continue"), ("Another film", "Open"), ("Channel 11", "Open")]);
+}
+
+#[test]
+fn a_channel_pinned_to_the_stage_stays_and_a_film_keeps_its_length_through_a_report_without_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    let playing_now = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    let channel = |title: &str, at: i64| SessionRecord { title: Some(title.into()), duration_ms: None, position_ms: None, ..playing("tv.app", at) };
+    core.ingest_sessions(vec![playing("tv.app", now - 120_000)]);
+    wait_for("the film", || playing_now("A long film"));
+    // While it buffers the player reports the film with no length, and then a channel.
+    core.ingest_sessions(vec![SessionRecord { duration_ms: None, ..playing("tv.app", now - 100_000) }]);
+    core.ingest_sessions(vec![channel("The news", now - 50_000)]);
+    wait_for("the news", || playing_now("The news"));
+    core.command(LayoutCommand::PinToStage { id: "session:tv.app:the-news".into() });
+    core.ingest_sessions(vec![channel("The sport", now)]);
+    wait_for("the sport", || playing_now("The sport"));
+
+    let mut stored = stored_sessions(dir.path());
+    stored.sort();
+    assert_eq!(stored, ["A long film", "The news", "The sport"]);
+    let film = latest.0.lock().clone().unwrap().stage.spotlights.into_iter().find(|s| s.title == "A long film").unwrap();
+    assert_eq!(film.primary.label, "Continue");
+    assert!(film.progress.is_some_and(|at| at > 0.0));
+}
+
+#[test]
+fn short_things_with_a_still_all_stay_and_of_those_with_a_square_cover_one_does() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let picture = |name: &str, width: u32, height: u32| {
+        let path = dir.path().join(name);
+        image::RgbaImage::from_pixel(width, height, image::Rgba([40, 80, 120, 255])).save(&path).unwrap();
+        Some(path.to_string_lossy().into_owned())
+    };
+    let now = now_ms();
+    let playing_now = |title: &str| latest.0.lock().as_ref().and_then(|s| s.now_playing.clone()).is_some_and(|np| np.title == title);
+    let short = |package: &str, title: &str, art_path: Option<String>, at: i64| SessionRecord { title: Some(title.into()), duration_ms: Some(7 * 60_000), art_path, ..playing(package, at) };
+    // Two short episodes with a wide still, one after the other, and then two tracks with a square cover and no album.
+    core.ingest_sessions(vec![short("shows.app", "Episode one", picture("one.png", 640, 360), now)]);
+    core.ingest_sessions(vec![short("shows.app", "Episode two", picture("two.png", 640, 360), now + 1)]);
+    core.ingest_sessions(vec![short("player.app", "Track one", picture("a.png", 300, 300), now + 2)]);
+    core.ingest_sessions(vec![short("player.app", "Track two", picture("b.png", 300, 300), now + 3)]);
+    wait_for("the last track", || playing_now("Track two"));
+    let mut stored = stored_sessions(dir.path());
+    stored.sort();
+    assert_eq!(stored, ["Episode one", "Episode two", "Track two"]);
+}
+
+#[test]
+fn of_two_channels_an_app_reports_together_the_one_playing_is_kept_and_written_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    let channel = |title: &str, status: PlaybackStatus, at: i64| SessionRecord { title: Some(title.into()), duration_ms: None, position_ms: None, status, ..playing("tv.app", at) };
+    // The one left paused was touched last, and is not the one being watched.
+    let report = || vec![channel("Playing", PlaybackStatus::Playing, now), channel("Paused", PlaybackStatus::Paused, now + 5)];
+    core.ingest_sessions(report());
+    wait_for("the channel", || latest.0.lock().as_ref().is_some_and(|s| s.now_playing.as_ref().is_some_and(|np| np.title == "Playing")));
+    assert_eq!(stored_sessions(dir.path()), ["Playing"]);
+    let written = |dir: &Path| -> i64 {
+        let db = rusqlite::Connection::open(dir.join("data").join("lounge.db")).unwrap();
+        db.query_row("SELECT updated_ms FROM items WHERE source = 'sessions'", [], |r| r.get(0)).unwrap()
+    };
+    let first = written(dir.path());
+    for _ in 0..3 {
+        let revision = core.diagnostics().revision;
+        std::thread::sleep(Duration::from_millis(5));
+        core.ingest_sessions(report());
+        wait_for("a rebuild", || core.diagnostics().revision > revision);
+    }
+    assert_eq!(stored_sessions(dir.path()), ["Playing"]);
+    assert_eq!(written(dir.path()), first);
+}
+
+#[test]
 fn a_short_episode_whose_app_names_an_album_is_kept() {
     let dir = tempfile::tempdir().unwrap();
     let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
