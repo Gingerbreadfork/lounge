@@ -381,7 +381,7 @@ impl Server {
                 return Failure::TooLarge;
             }
             sdk::warn!("{e}");
-            if e.contains("took too long") { Failure::Slow } else { Failure::Away }
+            if host::is_slow(&e) { Failure::Slow } else { Failure::Away }
         })?;
         match response.status {
             401 => Err(Failure::Refused),

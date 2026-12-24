@@ -1867,6 +1867,16 @@ fn errors_say_the_cause_and_the_fix() {
 }
 
 #[test]
+fn a_call_that_takes_too_long_is_said_to_be_still_at_work() {
+    let tv = tv();
+    tv.answer(&format!("{BASE}/api/states/script.slow_fade"), r#"{"entity_id":"script.slow_fade","state":"off","attributes":{"friendly_name":"Slow fade"}}"#);
+    tv.fail("POST", &format!("{BASE}/api/services/script/turn_on"), "192.168.0.20 took too long to answer");
+    assert_eq!(press("script:script.slow_fade").err().as_deref(), Some("Home Assistant is still working on Slow fade. Look at its tile in a moment."));
+    tv.fail("GET", &format!("{BASE}/api/states"), "192.168.0.20 took too long to answer");
+    assert_eq!(Server::connect().unwrap().states(0).err().as_deref(), Some("Home Assistant didn't answer at 192.168.0.20:8123. Check the server, then try again."));
+}
+
+#[test]
 fn a_list_that_fails_is_read_by_template() {
     let server = Server::open(BASE, Some(TOKEN)).unwrap();
     // Only Home Assistant's own failure is read around, not a proxy's or another server's.
