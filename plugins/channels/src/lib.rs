@@ -118,16 +118,51 @@ impl sdk::Plugin for Channels {
 
 /// The server's channel lineup, or its older channel list when the lineup is not there.
 fn lineup(base: &str) -> Result<Vec<Channel>, String> {
-    let newer = format!("{base}/devices/ANY/channels");
-    let older = || get_json(&format!("{base}/api/channels"));
-    match host::get_text(&newer) {
-        // A server that answered and was not understood is said as that, where the older list is no help.
-        Ok(body) => read_json(&body, &newer).or_else(|unread| older().map_err(|_| unread)),
-        Err(e) => older().map_err(|_| {
+    let newer = match listed(base, "/devices/ANY/channels") {
+        Ok(channels) => return Ok(channels),
+        Err(why) => why,
+    };
+    let older = match listed(base, "/api/channels") {
+        Ok(channels) => return Ok(channels),
+        Err(why) => why,
+    };
+    Err(match (newer, older) {
+        // What a server said of itself is passed on before the fact that another list was not there.
+        (NoList::Answered(said), _) | (_, NoList::Answered(said)) => said,
+        (NoList::NotThere, NoList::NotThere) => sdk::wrong_server("Channels DVR", base),
+        (NoList::Silent(e), _) | (_, NoList::Silent(e)) => {
             sdk::warn!("{e}");
             t!("No Channels DVR answered at {address}. Check the server and its address, then try again.", address = sdk::address(base))
-        }),
+        }
+    })
+}
+
+/// Why one of the server's lists of channels could not be had.
+enum NoList {
+    /// Nothing answered at the address.
+    Silent(String),
+    /// The server answered that it has no such list.
+    NotThere,
+    /// The server answered something else, said as a sentence for the page.
+    Answered(String),
+}
+
+/// The list of channels at `path`, read or told apart by how it failed.
+fn listed(base: &str, path: &str) -> Result<Vec<Channel>, NoList> {
+    let url = format!("{base}{path}");
+    let answer = host::fetch(&sdk::HttpRequest::get(&url)).map_err(NoList::Silent)?;
+    if answer.status == 404 {
+        return Err(NoList::NotThere);
     }
+    if !answer.ok() {
+        return Err(NoList::Answered(sdk::answered_error("Channels DVR", base, answer.status)));
+    }
+    let body = if answer.body_base64.is_some() { String::from_utf8_lossy(&sdk::body_bytes(answer)).into_owned() } else { answer.body };
+    // A web page is some other server's answer.
+    if body.trim_start().starts_with('<') {
+        return Err(NoList::Answered(sdk::wrong_server("Channels DVR", base)));
+    }
+    read_json(&body, &url).map_err(NoList::Answered)
 }
 
 /// Most part-watched recordings kept for Continue watching.
@@ -161,9 +196,9 @@ sdk::export_plugin!(Channels);
 
 #[derive(Deserialize, Default, Clone, Debug)]
 pub struct Channel {
-    #[serde(rename = "GuideNumber", alias = "Number", default)]
+    #[serde(rename = "GuideNumber", alias = "Number", default, deserialize_with = "or_empty")]
     pub number: String,
-    #[serde(rename = "GuideName", alias = "Name", default)]
+    #[serde(rename = "GuideName", alias = "Name", default, deserialize_with = "or_empty")]
     pub name: String,
     #[serde(rename = "Logo", default)]
     pub logo: Option<String>,
@@ -173,6 +208,11 @@ pub struct Channel {
     pub hidden: bool,
     #[serde(rename = "HD", default, deserialize_with = "flag")]
     pub hd: bool,
+}
+
+/// A name or a list that the server may leave out or write as null, read then as empty.
+fn or_empty<'de, D: serde::Deserializer<'de>, T: Deserialize<'de> + Default>(from: D) -> Result<T, D::Error> {
+    Ok(Option::<T>::deserialize(from)?.unwrap_or_default())
 }
 
 /// A yes or no as the server writes it: true or false in the guide, 1 or 0 in the list of
@@ -203,7 +243,7 @@ impl Channel {
 pub struct GuideEntry {
     #[serde(rename = "Channel", default)]
     pub channel: Channel,
-    #[serde(rename = "Airings", default)]
+    #[serde(rename = "Airings", default, deserialize_with = "or_empty")]
     pub airings: Vec<Airing>,
 }
 
@@ -213,7 +253,7 @@ pub struct Airing {
     pub time: i64,
     #[serde(rename = "Duration", default)]
     pub duration: i64,
-    #[serde(rename = "Title", default)]
+    #[serde(rename = "Title", default, deserialize_with = "or_empty")]
     pub title: String,
     #[serde(rename = "EpisodeTitle")]
     pub episode_title: Option<String>,
@@ -225,9 +265,9 @@ pub struct Airing {
     pub season_number: Option<i64>,
     #[serde(rename = "EpisodeNumber")]
     pub episode_number: Option<i64>,
-    #[serde(rename = "Channel", default)]
+    #[serde(rename = "Channel", default, deserialize_with = "or_empty")]
     pub channel: String,
-    #[serde(rename = "Genres", default)]
+    #[serde(rename = "Genres", default, deserialize_with = "or_empty")]
     pub genres: Vec<String>,
 }
 
@@ -263,10 +303,6 @@ impl Recording {
         let position_ms = self.playback_time * 1000.0;
         !self.watched && position_ms > 60_000.0 && position_ms < self.duration * 1000.0 * 0.95
     }
-}
-
-fn get_json<T: serde::de::DeserializeOwned>(url: &str) -> Result<T, String> {
-    read_json(&host::get_text(url)?, url)
 }
 
 /// What the server at `url` answered, read as JSON.

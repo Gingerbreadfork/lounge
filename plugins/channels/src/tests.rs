@@ -61,18 +61,48 @@ fn channels_listed_with_numbers_for_flags_reach_the_home() {
     assert_eq!(channels, ["WESH"]);
 }
 
-#[test]
-fn a_server_that_answers_and_is_not_understood_is_not_said_to_be_silent() {
+/// What the page says when the newer and the older list of channels answer as given: a body,
+/// a status to fail with, or nothing at all.
+fn said_of(newer: Option<Result<&str, u16>>, older: Option<Result<&str, u16>>) -> Result<usize, String> {
     let tv = sdk::testing::Host::of::<Channels>();
-    tv.set("server", "http://dvr:8089").answer("http://dvr:8089/devices/ANY/channels", r#"{"channels": "moved"}"#);
-    let unread = <Channels as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap_err();
-    assert_eq!(unread, "Channels DVR at dvr:8089/devices/ANY/channels sent a reply this plugin can't read.");
-    drop(tv);
+    tv.set("server", "http://dvr:8089").answer("http://dvr:8089/dvr/files", "[]");
+    for (path, answer) in [("/devices/ANY/channels", newer), ("/api/channels", older)] {
+        match answer {
+            Some(Ok(body)) => tv.answer(&format!("http://dvr:8089{path}"), body),
+            Some(Err(status)) => tv.answer_with("GET", &format!("http://dvr:8089{path}"), sdk::HttpResponse { status, ..Default::default() }),
+            None => &tv,
+        };
+    }
+    let read = <Channels as sdk::Plugin>::refresh(&RefreshContext { now_ms: 1_765_000_800_000, window_hours: 12, ..Default::default() });
+    read.map(|items| items.iter().filter(|i| i.kind == ItemKind::Channel).count())
+}
+
+#[test]
+fn each_way_the_list_of_channels_can_fail_is_said_as_what_it_is() {
+    let one = r#"[{"GuideNumber": "2", "GuideName": "WESH"}]"#;
+    let silent = "No Channels DVR answered at dvr:8089. Check the server and its address, then try again.";
+    let unread = |path: &str| format!("Channels DVR at dvr:8089{path} sent a reply this plugin can't read.");
+    let other = "The server at dvr:8089 didn't answer like a Channels DVR server. Check the server address in the plugin's settings.";
+    // Either list will do, and the older one stands in when the newer cannot be read.
+    assert_eq!(said_of(Some(Ok(one)), None), Ok(1));
+    assert_eq!(said_of(Some(Err(404)), Some(Ok(one))), Ok(1));
+    assert_eq!(said_of(Some(Ok(r#"{"channels": "moved"}"#)), Some(Ok(one))), Ok(1));
+    // A server that answered and was not understood is not said to be silent.
+    assert_eq!(said_of(Some(Ok(r#"{"channels": "moved"}"#)), Some(Err(404))), Err(unread("/devices/ANY/channels")));
+    assert_eq!(said_of(Some(Err(404)), Some(Ok("[1, 2]"))), Err(unread("/api/channels")));
+    assert_eq!(said_of(Some(Err(500)), Some(Err(404))), Err("Channels DVR at dvr:8089 answered with error 500. Check the server, then try again.".to_string()));
+    // Another server at the address answers with a page, or knows neither list.
+    assert_eq!(said_of(Some(Ok("<!doctype html><title>Router</title>")), Some(Err(404))), Err(other.to_string()));
+    assert_eq!(said_of(Some(Err(404)), Some(Err(404))), Err(other.to_string()));
     // With no answer at all, the address is what to check.
-    let silent = sdk::testing::Host::of::<Channels>();
-    silent.set("server", "http://dvr:8089");
-    let none = <Channels as sdk::Plugin>::refresh(&RefreshContext::default()).unwrap_err();
-    assert_eq!(none, "No Channels DVR answered at dvr:8089. Check the server and its address, then try again.");
+    assert_eq!(said_of(None, None), Err(silent.to_string()));
+}
+
+#[test]
+fn a_name_or_a_list_written_as_null_reads_as_empty() {
+    let guide: Vec<GuideEntry> = serde_json::from_str(r#"[{"Channel": {"Number": "2", "Name": null}, "Airings": null}, {"Channel": {"Number": "3"}, "Airings": [{"Time": 1, "Duration": 60, "Title": null, "Genres": null}]}]"#).unwrap();
+    assert!(guide[0].airings.is_empty() && guide[0].channel.name.is_empty());
+    assert!(guide[1].airings[0].title.is_empty() && guide[1].airings[0].genres.is_empty());
 }
 
 #[test]
