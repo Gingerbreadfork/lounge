@@ -233,6 +233,10 @@ fn what_goes_wrong_names_the_host_alone_and_one_feed_s_trouble_leaves_the_rest()
     let own = "https://nas.example.com/feeds/key-0123abcd/own.rss";
     tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
     assert_eq!(refresh(&tv).unwrap_err(), sdk::untrusted("nas.example.com"));
+    // A feed that passes the TV on to a host the plugin may not open says so.
+    let moved = "https://moved.example.com/feed";
+    tv.set("feeds", moved).fail("GET", moved, &format!("This plugin may not reach elsewhere.example.net, which {}. Check the addresses in its settings.", sdk::OFF_THE_LIST));
+    assert_eq!(refresh(&tv).unwrap_err(), "moved.example.com passes the TV on to an address this plugin may not open. Use the address of the feed itself.");
     // With no feed read, the first one's trouble is what the person is told.
     let gone = "https://gone.example.com/feed";
     tv.set("feeds", gone).answer_with("GET", gone, sdk::HttpResponse { status: 404, ..Default::default() });

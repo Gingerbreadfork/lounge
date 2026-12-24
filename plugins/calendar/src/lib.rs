@@ -372,7 +372,7 @@ fn file_at(link: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Troub
             Trouble::Refused(t!("The calendar at {host} is larger than the 8 MB a plugin may read.", host = host))
         } else if why == host::BUDGET_SPENT {
             Trouble::Refused(why)
-        } else if why.contains("allow list") {
+        } else if host::is_off_the_list(&why) {
             Trouble::Refused(t!("{host} passes the TV on to another address, which this plugin may not open. Use the link the calendar's own service gives.", host = host))
         } else if host::is_untrusted(&why) {
             Trouble::Unreachable(sdk::untrusted(host))

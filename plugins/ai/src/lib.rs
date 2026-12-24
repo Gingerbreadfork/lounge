@@ -241,7 +241,7 @@ fn fetch(request: &HttpRequest, base: &str) -> Result<HttpResponse, String> {
     host::fetch(request).map_err(|why| {
         sdk::warn!("{why}");
         // A server that took the question and then kept quiet is most often still loading its model.
-        if why.contains("took too long") {
+        if host::is_slow(&why) {
             t!("The AI model's server at {address} took too long to answer. It may still be loading the model. Try again in a moment.", address = sdk::address(base))
         } else {
             t!("The AI model's server didn't answer at {address}. Check that it is running, then try again.", address = sdk::address(base))
@@ -618,6 +618,17 @@ mod tests {
         // Gone from the list, it gives way, and the plugin's page says which model answers.
         assert_eq!(ask().unwrap().model.as_deref(), Some("dear/model"));
         assert_eq!(tv.kept(sdk::NOTE_KEY).as_deref(), Some(b"Answers now come from dear/model instead of free/model. To use another model, choose it in the plugin's settings.".as_slice()));
+    }
+
+    #[test]
+    fn a_server_that_is_slow_is_told_from_one_that_is_off() {
+        let tv = sdk::testing::Host::of::<Ai>();
+        let chat = "http://nas:11434/v1/chat/completions";
+        tv.set("address", "http://nas:11434").set("model", "llama3");
+        tv.fail("POST", chat, &format!("The server at {chat} {}. Check it, then try again.", sdk::TOO_SLOW)).fail("POST", chat, &format!("Nothing answered at {chat}. Check that it is on and reachable, then try again."));
+        let ask = || <Ai as sdk::Plugin>::chat(&ChatRequest { messages: vec![ChatMessage { text: "Hi".into(), ..Default::default() }], ..Default::default() }).unwrap_err();
+        assert_eq!(ask(), "The AI model's server at nas:11434/v1 took too long to answer. It may still be loading the model. Try again in a moment.");
+        assert_eq!(ask(), "The AI model's server didn't answer at nas:11434/v1. Check that it is running, then try again.");
     }
 
     #[test]

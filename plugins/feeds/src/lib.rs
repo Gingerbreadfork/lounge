@@ -531,7 +531,7 @@ fn fetch(address: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Trou
         } else if why == host::BUDGET_SPENT {
             // What was read before still shows for a feed this refresh had no fetches left for.
             Trouble::Unreachable(why)
-        } else if why.contains("allow list") {
+        } else if host::is_off_the_list(&why) {
             Trouble::Refused(t!("{host} passes the TV on to an address this plugin may not open. Use the address of the feed itself.", host = host))
         } else if host::is_untrusted(&why) {
             Trouble::Unreachable(sdk::untrusted(host))
