@@ -29,6 +29,8 @@ export type PanelRow = {
   id: string; kind: 'press' | 'step' | 'open' | 'confirm' | 'group' | 'text'; title: string;
   glyph?: string | null; subtitle?: string | null; value?: string | null; on?: boolean | null;
   down?: boolean; up?: boolean; press?: boolean; sheet?: string; ask?: string;
+  /** What a row that asks first hands back with its yes: it stands for the question and what the yes does. */
+  mark?: string;
 };
 export type Panel = { title: string; subtitle?: string | null; footnote?: string | null; rows: PanelRow[] };
 /** One of the TV's power or input controls; `group` is the label it sits under, and `detail` says why it last failed. */
@@ -272,9 +274,12 @@ export const api = {
   /** Presses a tile for this phone: a panel or a live picture comes back to be shown here. */
   press: (action: string) => call<Pressed | undefined>('POST', '/api/open', { action, here: true }, undefined, PLUGIN_WAIT_MS),
   panel: (plugin: string, id: string) => call<Panel>('GET', `/api/plugins/${encodeURIComponent(plugin)}/sheet?id=${encodeURIComponent(id)}`, undefined, undefined, PLUGIN_WAIT_MS),
-  /** Presses a row of a panel this phone was given: its own press, or a step down or up. */
-  panelPress: (plugin: string, sheet: string, row: string, which: 'press' | 'down' | 'up') =>
-    call<Pressed>('POST', `/api/plugins/${encodeURIComponent(plugin)}/sheet`, { sheet, row, which }, undefined, PANEL_PRESS_WAIT_MS),
+  /**
+   * Presses a row of a panel this phone was given: its own press, or a step down or up. A row
+   * that asks first is pressed with `confirmed` and its mark, once its question has had a yes.
+   */
+  panelPress: (plugin: string, sheet: string, row: string, which: 'press' | 'down' | 'up' | 'confirmed', mark = '') =>
+    call<Pressed>('POST', `/api/plugins/${encodeURIComponent(plugin)}/sheet`, { sheet, row, which, mark }, undefined, PANEL_PRESS_WAIT_MS),
   livePicture: (live: Live) => picture(`/api/plugins/${encodeURIComponent(live.plugin)}/picture?url=${encodeURIComponent(live.url)}`),
   /** A new address for a live picture whose address has stopped answering. */
   liveAgain: (live: Live) => call<{ url: string }>('POST', `/api/plugins/${encodeURIComponent(live.plugin)}/live`, { url: live.url }, undefined, PLUGIN_WAIT_MS),

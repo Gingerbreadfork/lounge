@@ -68,8 +68,8 @@ impl CompanionActions for Fake {
     fn sheet_json(&self, plugin: &str, id: &str) -> Result<String, String> {
         Ok(serde_json::json!({ "title": format!("{plugin} {id}"), "rows": [] }).to_string())
     }
-    fn sheet_press(&self, _: &str, sheet: &str, row: &str, which: &str) -> Result<Pressed, String> {
-        Ok(Pressed { say: Some(format!("{sheet} {row} {which}")), ..Pressed::default() })
+    fn sheet_press(&self, _: &str, sheet: &str, row: &str, which: &str, mark: Option<&str>) -> Result<Pressed, String> {
+        Ok(Pressed { say: Some(format!("{sheet} {row} {which}{}", mark.map(|m| format!(" {m}")).unwrap_or_default())), ..Pressed::default() })
     }
     /// Only the picture at `shown` was handed out.
     fn live_picture(&self, _: &str, url: &str) -> Result<Vec<u8>, String> {
@@ -454,6 +454,9 @@ fn a_phone_is_handed_sheets_and_live_pictures_to_show_itself() {
     assert_eq!(json_body(&get("/api/plugins/lamps/sheet?id=room%3Aden", &token))["title"], "lamps room:den");
     let pressed = post("/api/plugins/lamps/sheet", serde_json::json!({ "sheet": "room", "row": "lamp", "which": "press" }));
     assert_eq!(json_body(&pressed), serde_json::json!({ "say": "room lamp press" }));
+    // A yes to a row that asks first carries the mark the row was shown with.
+    let yes = post("/api/plugins/lamps/sheet", serde_json::json!({ "sheet": "room", "row": "unlock", "which": "confirmed", "mark": "00ab" }));
+    assert_eq!(json_body(&yes), serde_json::json!({ "say": "room unlock confirmed 00ab" }));
 
     // The picture comes as a picture that nothing keeps, and only the one that was handed out.
     let frame = get("/api/plugins/lamps/picture?url=http%3A%2F%2Fcamera.local%2Fshown.jpg", &token);

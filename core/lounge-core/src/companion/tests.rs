@@ -1050,6 +1050,24 @@ fn the_phone_can_hide_a_row_and_sees_every_app() {
 }
 
 #[test]
+fn a_yes_runs_only_the_action_and_question_it_was_given_for() {
+    use crate::PluginSheetRowKind as Kind;
+    let sheet = |action: &str, ask: &str| crate::PluginSheet {
+        title: "Garage".into(),
+        subtitle: None,
+        footnote: None,
+        rows: vec![crate::PluginSheetRow { id: "door".into(), title: "Door".into(), glyph: None, subtitle: None, value: None, on: None, kind: Kind::Confirm { action: action.into(), ask: ask.into() } }],
+    };
+    let closing = sheet("close", "Are you sure?");
+    let mark = phone_sheet(&closing)["rows"][0]["mark"].as_str().unwrap().to_string();
+    assert_eq!(row_action(&closing, "door", "confirmed", Some(&mark)).as_deref(), Some("close"));
+    // The row comes to open the door with the same words, or to close it with other words.
+    assert_eq!(row_action(&sheet("open", "Are you sure?"), "door", "confirmed", Some(&mark)), None);
+    assert_eq!(row_action(&sheet("close", "Close it now?"), "door", "confirmed", Some(&mark)), None);
+    assert_eq!(row_action(&closing, "door", "press", Some(&mark)), None);
+}
+
+#[test]
 fn a_layout_that_cannot_be_saved_changes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let data_dir = dir.path().join("data");

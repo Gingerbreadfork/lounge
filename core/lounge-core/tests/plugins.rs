@@ -863,16 +863,28 @@ fn a_phone_shows_a_sheet_itself_and_presses_its_rows_by_name() {
     }
 
     // A row is pressed by its name, and the home follows.
-    let done = phone.sheet_press(LAMP_ID, "room", "lamp", "press").unwrap();
+    let done = phone.sheet_press(LAMP_ID, "room", "lamp", "press", None).unwrap();
     assert!(done.say.is_some_and(|say| say.starts_with("Lamp switched")));
     wait_for("the lamp to come on", || lamp(&core).is_some_and(|t| t.on == Some(true)));
-    assert!(phone.sheet_press(LAMP_ID, "room", "level", "up").is_ok());
+    assert!(phone.sheet_press(LAMP_ID, "room", "level", "up", None).is_ok());
 
     // A row that has no such press, or an action in place of a row, reaches no plugin.
     let changed = "That has changed since it was shown. Close this and open it again.";
-    assert_eq!(phone.sheet_press(LAMP_ID, "room", "level", "press").unwrap_err(), changed);
-    assert_eq!(phone.sheet_press(LAMP_ID, "room", "toggle", "press").unwrap_err(), changed);
-    assert_eq!(phone.sheet_press(LAMP_ID, "room", "dial", "press").unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "level", "press", None).unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "toggle", "press", None).unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "dial", "press", None).unwrap_err(), changed);
+    // A row that asks first is run only by a yes that hands back the mark it was shown with,
+    // which stands for its action and its question and gives neither away.
+    let mark = sheet["rows"][3]["mark"].as_str().unwrap().to_string();
+    assert!(mark.len() == 16 && !mark.contains("unlock"), "{mark}");
+    let reload = "This page is out of date. Reload it on this phone, then try again.";
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "unlock", "press", None).unwrap_err(), reload);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "unlock", "press", Some("")).unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "unlock", "confirmed", None).unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "unlock", "confirmed", Some("Unlock the door?")).unwrap_err(), changed);
+    assert_eq!(phone.sheet_press(LAMP_ID, "room", "lamp", "confirmed", Some(&mark)).unwrap_err(), changed);
+    let said_yes = phone.sheet_press(LAMP_ID, "room", "unlock", "confirmed", Some(&mark));
+    assert!(!matches!(said_yes.as_ref().map_err(String::as_str), Err(e) if e == changed || e == reload), "{said_yes:?}");
 
     // A picture no press handed out is not fetched, shown on the TV or asked about.
     assert!(phone.live_picture(LAMP_ID, "http://camera.local/1.jpg").is_err());

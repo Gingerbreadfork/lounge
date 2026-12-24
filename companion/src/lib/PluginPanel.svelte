@@ -16,6 +16,8 @@
   const SOON_FOR_MS = 60000;
   /** How long a confirm row keeps its question before it takes it back. */
   const ASK_FOR_MS = 8000;
+  /** A yes this soon after its question is the second half of a double tap. */
+  const YES_AFTER_MS = 500;
 
   // The panels opened one from another; the last is the one showing, and Back goes up one.
   let trail = $state<string[]>([]);
@@ -24,7 +26,11 @@
   let panel = $state<Panel | null>(null);
   let failed = $state(false);
   let busy = $state<string | null>(null);
+  // The row whose question is showing, the mark it had then and when it was put. A row that
+  // comes to ask or do something else is no longer armed.
   let asking = $state<string | null>(null);
+  let asked = $state<string | null>(null);
+  let askedAt = 0;
   let askTimer: ReturnType<typeof setTimeout> | undefined;
   let tappedAt = Date.now();
 
@@ -83,8 +89,14 @@
     up();
   }
 
+  function armed(row: PanelRow) {
+    return asking === row.id && asked === (row.mark ?? null);
+  }
+
   function ask(row: PanelRow) {
     asking = row.id;
+    asked = row.mark ?? null;
+    askedAt = Date.now();
     clearTimeout(askTimer);
     askTimer = setTimeout(() => (asking = null), ASK_FOR_MS);
   }
@@ -92,14 +104,17 @@
   async function press(row: PanelRow, which: 'press' | 'down' | 'up') {
     if (busy) return;
     tappedAt = Date.now();
-    if (row.kind === 'confirm' && asking !== row.id) return ask(row);
+    if (row.kind === 'confirm' && !armed(row)) return ask(row);
+    // A second tap that lands with the first is not a yes.
+    if (row.kind === 'confirm' && Date.now() - askedAt < YES_AFTER_MS) return;
     clearTimeout(askTimer);
     asking = null;
     const of = current;
     busy = row.id;
-    const pressed = await act('', () => api.panelPress(plugin, of, row.id, which));
+    const pressed = await act('', () => (row.kind === 'confirm' ? api.panelPress(plugin, of, row.id, 'confirmed', row.mark) : api.panelPress(plugin, of, row.id, which)));
     busy = null;
-    if (!pressed) return;
+    // A press the TV refused may mean the row has changed, so it is read again at once.
+    if (!pressed) return void read(of);
     if (pressed.say) toast(pressed.say);
     if (pressed.sheet && pressed.sheet.plugin === plugin) open(pressed.sheet.id);
     else show(pressed);
@@ -155,10 +170,10 @@
             <span class="more"><Icon name="chevron" size={20} /></span>
           </button>
         {:else if row.kind === 'press' || row.kind === 'confirm'}
-          <button class="list-row" class:busy={busy === row.id} class:asking={asking === row.id} onclick={() => press(row, 'press')} aria-label={asking === row.id ? row.ask : describe(row)}>
+          <button class="list-row" class:busy={busy === row.id} class:asking={armed(row)} onclick={() => press(row, 'press')} aria-label={armed(row) ? row.ask : describe(row)}>
             {@render glyph(row)}
-            {@render words(row, asking === row.id ? (row.ask ?? row.title) : row.title)}
-            {#if row.value && asking !== row.id}<span class="value">{row.value}</span>{/if}
+            {@render words(row, armed(row) ? (row.ask ?? row.title) : row.title)}
+            {#if row.value && !armed(row)}<span class="value">{row.value}</span>{/if}
           </button>
         {:else}
           <div class="list-row read">

@@ -298,8 +298,9 @@ pub trait CompanionActions: Send + Sync {
     fn perform_here(&self, action: &str) -> Result<Pressed, String>;
     /// A plugin's sheet as JSON, with what each row can do but not the actions behind it.
     fn sheet_json(&self, plugin: &str, id: &str) -> Result<String, String>;
-    /// Presses a row of a sheet this phone was given. `which` is press, down or up.
-    fn sheet_press(&self, plugin: &str, sheet: &str, row: &str, which: &str) -> Result<Pressed, String>;
+    /// Presses a row of a sheet this phone was given. `which` is press, down, up or, for a row
+    /// that asks first, confirmed with the `mark` the row was shown with.
+    fn sheet_press(&self, plugin: &str, sheet: &str, row: &str, which: &str, mark: Option<&str>) -> Result<Pressed, String>;
     /// A live picture a press handed to a phone, fetched now.
     fn live_picture(&self, plugin: &str, url: &str) -> Result<Vec<u8>, String>;
     /// A new address for a live picture whose address has stopped answering.

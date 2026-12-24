@@ -46,7 +46,7 @@ fn phone_sheet(sheet: &crate::PluginSheet) -> serde_json::Value {
                 Kind::Press { .. } => serde_json::json!({ "kind": "press" }),
                 Kind::Step { down, up, press } => serde_json::json!({ "kind": "step", "down": down.is_some(), "up": up.is_some(), "press": press.is_some() }),
                 Kind::Open { sheet } => serde_json::json!({ "kind": "open", "sheet": sheet }),
-                Kind::Confirm { ask, .. } => serde_json::json!({ "kind": "confirm", "ask": ask }),
+                Kind::Confirm { action, ask } => serde_json::json!({ "kind": "confirm", "ask": ask, "mark": asked_mark(action, ask) }),
             };
             if let (Some(row), Some(does)) = (row.as_object_mut(), does.as_object()) {
                 row.extend(does.clone());
@@ -57,11 +57,23 @@ fn phone_sheet(sheet: &crate::PluginSheet) -> serde_json::Value {
     serde_json::json!({ "title": sheet.title, "subtitle": sheet.subtitle, "footnote": sheet.footnote, "rows": rows })
 }
 
-/// The action behind one press of a sheet's row: `which` is press, down or up.
-fn row_action(sheet: &crate::PluginSheet, row: &str, which: &str) -> Option<String> {
+/// What a phone is given with a row that asks first and hands back with the yes: a number made
+/// of the row's action and its question, so the action itself never leaves the TV.
+fn asked_mark(action: &str, ask: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    (action, ask).hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
+/// The action behind one press of a sheet's row: `which` is press, down, up or confirmed. A row
+/// that asks first is run only by confirmed with the mark it was shown with, so a press or a
+/// yes meant for what stood in that row before runs nothing.
+fn row_action(sheet: &crate::PluginSheet, row: &str, which: &str, mark: Option<&str>) -> Option<String> {
     use crate::PluginSheetRowKind as Kind;
     match (&sheet.rows.iter().find(|r| r.id == row)?.kind, which) {
-        (Kind::Press { action } | Kind::Confirm { action, .. }, "press") => Some(action.clone()),
+        (Kind::Press { action }, "press") => Some(action.clone()),
+        (Kind::Confirm { action, ask }, "confirmed") if mark == Some(asked_mark(action, ask).as_str()) => Some(action.clone()),
         (Kind::Step { press, .. }, "press") => press.clone(),
         (Kind::Step { down, .. }, "down") => down.clone(),
         (Kind::Step { up, .. }, "up") => up.clone(),
@@ -296,14 +308,20 @@ impl CompanionActions for CoreActions {
         Ok(json)
     }
 
-    fn sheet_press(&self, plugin: &str, sheet: &str, row: &str, which: &str) -> Result<Pressed, String> {
+    fn sheet_press(&self, plugin: &str, sheet: &str, row: &str, which: &str, mark: Option<&str>) -> Result<Pressed, String> {
         let inner = self.inner()?;
         // The row is pressed as the phone was shown it; a TV that has since restarted reads it again.
         let shown = match inner.plugins.phone_sheet(plugin, sheet) {
             Some(shown) => shown,
             None => crate::PluginSheet::from(inner.plugins.read_sheet(plugin, sheet)?),
         };
-        let action = row_action(&shown, row, which).ok_or_else(|| t!("That has changed since it was shown. Close this and open it again."))?;
+        // A page opened before an update sends a plain press for its yes, with no mark at all.
+        // Only a reload cures that.
+        let asks = shown.rows.iter().any(|r| r.id == row && matches!(r.kind, crate::PluginSheetRowKind::Confirm { .. }));
+        if asks && which == "press" && mark.is_none() {
+            return Err(t!("This page is out of date. Reload it on this phone, then try again."));
+        }
+        let action = row_action(&shown, row, which, mark).ok_or_else(|| t!("That has changed since it was shown. Close this and open it again."))?;
         let link = lounge_graph::DeepLink::PluginResolve { plugin: plugin.to_string(), action };
         engine::dispatch_for(&inner, link, true).map(pressed).map_err(|e| failed_to(&inner, "press:", e))
     }

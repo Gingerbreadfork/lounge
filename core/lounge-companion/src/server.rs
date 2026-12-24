@@ -814,9 +814,12 @@ struct SheetPressBody {
     sheet: String,
     row: String,
     which: String,
+    /// The mark of the row as the page was shown it. An empty one comes with a plain press.
+    #[serde(default)]
+    mark: Option<String>,
 }
 async fn plugin_sheet_press(State(app): State<Shared>, AxPath(plugin): AxPath<String>, Json(b): Json<SheetPressBody>) -> Result<Response, ApiError> {
-    let pressed = on_core(&app, move |a| a.sheet_press(&plugin, &b.sheet, &b.row, &b.which)).await?.map_err(refused(mark!("The TV couldn't do that. Try again.")))?;
+    let pressed = on_core(&app, move |a| a.sheet_press(&plugin, &b.sheet, &b.row, &b.which, b.mark.as_deref())).await?.map_err(refused(mark!("The TV couldn't do that. Try again.")))?;
     Ok(Json(pressed).into_response())
 }
 
