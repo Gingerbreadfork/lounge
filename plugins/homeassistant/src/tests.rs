@@ -722,6 +722,32 @@ fn the_glance_row_puts_problems_first_and_keeps_its_order() {
 }
 
 #[test]
+fn a_door_whose_state_is_not_known_is_not_called_closed() {
+    let shut = ("binary_sensor.front_door", "off");
+    let openings = |changes: &[(&str, &str)]| {
+        let items = home_after(Some("living_room"), changes).items(BASE);
+        let tile = items.into_iter().find(|i| i.id == "openings").unwrap();
+        (tile.title, tile.subtitle.unwrap_or_default(), tile.on)
+    };
+    // A sensor that has not reported since Home Assistant started says neither open nor closed.
+    assert_eq!(openings(&[shut, ("binary_sensor.kitchen_window", "unknown")]), ("1 unknown".into(), "Kitchen Window".into(), Some(false)));
+    assert_eq!(openings(&[shut, ("binary_sensor.kitchen_window", "unknown"), ("cover.garage_door", "unknown")]), ("2 unknown".into(), "Garage Door and Kitchen Window".into(), Some(false)));
+    // Nor does one that does not answer, as with a flat battery, and the tile stays when none does.
+    assert_eq!(openings(&[shut, ("binary_sensor.kitchen_window", "unavailable")]), ("1 unknown".into(), "Kitchen Window".into(), Some(false)));
+    let none = [("binary_sensor.front_door", "unavailable"), ("binary_sensor.kitchen_window", "unavailable"), ("cover.garage_door", "unavailable")];
+    assert_eq!(openings(&none), ("3 unknown".into(), "Garage Door, Front door, Kitchen Window".into(), Some(false)));
+    // One that stands open is the first thing said.
+    assert_eq!(openings(&[("cover.garage_door", "unknown")]), ("Front door open".into(), "For 12 minutes".into(), Some(true)));
+    assert_eq!(openings(&[("cover.garage_door", "unavailable")]), ("Front door open".into(), "For 12 minutes".into(), Some(true)));
+    // The sheet lists them after the open ones, each as it stands.
+    let home = home_after(Some("living_room"), &[("cover.garage_door", "unknown")]);
+    assert_eq!(rows(&home.sheet("open").unwrap()), ["Text | Front door | Open", "Text | Garage Door | Unknown", "Text | Kitchen Window | Closed"]);
+    let home = home_after(Some("living_room"), &[("binary_sensor.kitchen_window", "unavailable")]);
+    assert_eq!(rows(&home.sheet("open").unwrap()), ["Text | Front door | Open", "Text | Kitchen Window | Not responding", "Text | Garage Door | Closed"]);
+    assert_eq!(home.sheet("open").unwrap().rows.iter().map(|r| r.on).collect::<Vec<_>>(), [Some(true), Some(false), Some(false)]);
+}
+
+#[test]
 fn a_phones_battery_is_nobodys_problem() {
     let home = home_in(None);
     let phone = home.find("sensor.ana_s_phone_battery_level").unwrap();

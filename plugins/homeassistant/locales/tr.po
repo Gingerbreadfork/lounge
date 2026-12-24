@@ -564,6 +564,10 @@ msgstr[1] "{spread} {n} ışık"
 msgid "Lights on"
 msgstr "Açık ışıklar"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Yanıt vermiyor"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -573,6 +577,11 @@ msgstr "Açık"
 msgctxt "state"
 msgid "Closed"
 msgstr "Kapalı"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Bilinmiyor"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -604,10 +613,6 @@ msgstr "Güç"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Mod"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Yanıt vermiyor"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1036,6 +1041,13 @@ msgid_plural "{n} doors and windows"
 msgstr[0] "{n} kapı veya pencere"
 msgstr[1] "{n} kapı ve pencere"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "{n} bilinmiyor"
+msgstr[1] "{n} bilinmiyor"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1180,11 +1192,6 @@ msgstr "kapalı"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "bilinmiyor"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Bilinmiyor"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

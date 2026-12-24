@@ -564,6 +564,10 @@ msgstr[1] "{n} lampen {spread}"
 msgid "Lights on"
 msgstr "Lampen aan"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Reageert niet"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -573,6 +577,11 @@ msgstr "Open"
 msgctxt "state"
 msgid "Closed"
 msgstr "Dicht"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Onbekend"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -604,10 +613,6 @@ msgstr "Aan/uit"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Modus"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Reageert niet"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1036,6 +1041,13 @@ msgid_plural "{n} doors and windows"
 msgstr[0] "{n} deur of raam"
 msgstr[1] "{n} deuren en ramen"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "{n} onbekend"
+msgstr[1] "{n} onbekend"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1180,11 +1192,6 @@ msgstr "uit"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "onbekend"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Onbekend"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

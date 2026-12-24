@@ -564,6 +564,10 @@ msgstr[1] "{n} luzes {spread}"
 msgid "Lights on"
 msgstr "Luzes acesas"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Sem resposta"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -573,6 +577,11 @@ msgstr "Aberto"
 msgctxt "state"
 msgid "Closed"
 msgstr "Fechado"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Desconhecido"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -604,10 +613,6 @@ msgstr "Ligar/Desligar"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Modo"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Sem resposta"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1036,6 +1041,13 @@ msgid_plural "{n} doors and windows"
 msgstr[0] "{n} porta ou janela"
 msgstr[1] "{n} portas e janelas"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "Estado desconhecido: {n}"
+msgstr[1] "Estado desconhecido: {n}"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1180,11 +1192,6 @@ msgstr "desligado"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "desconhecido"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Desconhecido"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

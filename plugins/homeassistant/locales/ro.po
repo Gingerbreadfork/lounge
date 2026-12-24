@@ -573,6 +573,10 @@ msgstr[2] "{n} de lumini {spread}"
 msgid "Lights on"
 msgstr "Lumini aprinse"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Nu răspunde"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -582,6 +586,11 @@ msgstr "Deschis"
 msgctxt "state"
 msgid "Closed"
 msgstr "Închis"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Necunoscut"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -613,10 +622,6 @@ msgstr "Pornire/oprire"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Mod"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Nu răspunde"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1048,6 +1053,14 @@ msgstr[0] "{n} ușă sau fereastră"
 msgstr[1] "{n} uși și ferestre"
 msgstr[2] "{n} de uși și ferestre"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "Stare necunoscută: {n}"
+msgstr[1] "Stare necunoscută: {n}"
+msgstr[2] "Stare necunoscută: {n}"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1199,11 +1212,6 @@ msgstr "oprit"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "necunoscut"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Necunoscut"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

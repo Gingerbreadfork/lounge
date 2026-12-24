@@ -207,7 +207,7 @@ impl Home {
 
     /// Doors and windows with a sensor on them, and the garage doors and gates themselves.
     pub(crate) fn openings(&self) -> Vec<&Thing> {
-        self.things.iter().filter(|t| (t.e.domain() == Domain::BinarySensor && OPENINGS.contains(&t.e.class())) || (t.e.domain() == Domain::Cover && t.e.garage_like())).filter(|t| !t.e.unavailable()).collect()
+        self.things.iter().filter(|t| (t.e.domain() == Domain::BinarySensor && OPENINGS.contains(&t.e.class())) || (t.e.domain() == Domain::Cover && t.e.garage_like())).collect()
     }
 
     /// The batteries that report a level, lowest first. A phone's is its owner's to mind.
@@ -259,13 +259,19 @@ impl Home {
         let openings = self.openings();
         if !openings.is_empty() {
             let open: Vec<&Thing> = openings.iter().copied().filter(|t| t.e.is_on()).collect();
-            let (title, words) = match open[..] {
+            let unsure: Vec<&Thing> = openings.iter().copied().filter(|t| !t.e.known()).collect();
+            let names = |things: &[&Thing]| listed(&things.iter().map(|t| t.e.name()).collect::<Vec<_>>());
+            // One that stands open is said first, then one that may be open for all anyone knows,
+            // which a sensor with a flat battery is.
+            let (title, words) = match (&open[..], &unsure[..]) {
                 // Translators: every door and window in the home is closed.
-                [] => (t!("All closed"), Some(tn!(openings.len(), "{n} door or window", "{n} doors and windows"))),
+                ([], []) => (t!("All closed"), Some(tn!(openings.len(), "{n} door or window", "{n} doors and windows"))),
+                // Translators: how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+                ([], _) => (tn!(unsure.len(), "{n} unknown", "{n} unknown"), Some(names(&unsure))),
                 // Translators: {name} is a door, a window or a lock that stands open.
-                [one] => (t!("{name} open", name = one.e.name()), self.how_long(one)),
+                ([one], _) => (t!("{name} open", name = one.e.name()), self.how_long(one)),
                 // Translators: how many doors and windows stand open.
-                _ => (tn!(open.len(), "{n} left open", "{n} left open"), Some(listed(&open.iter().map(|t| t.e.name()).collect::<Vec<_>>()))),
+                _ => (tn!(open.len(), "{n} left open", "{n} left open"), Some(names(&open))),
             };
             row.push(Item { on: Some(!open.is_empty()), action: Action::sheet("open"), ..tile("openings", title, words, "door") });
         }

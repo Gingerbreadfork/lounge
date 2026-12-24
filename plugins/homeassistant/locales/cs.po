@@ -573,6 +573,10 @@ msgstr[2] "{n} světel {spread}"
 msgid "Lights on"
 msgstr "Rozsvícená světla"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Nereaguje"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -582,6 +586,11 @@ msgstr "Otevřeno"
 msgctxt "state"
 msgid "Closed"
 msgstr "Zavřeno"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Neznámý"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -613,10 +622,6 @@ msgstr "Napájení"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Režim"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Nereaguje"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1048,6 +1053,14 @@ msgstr[0] "{n} dveře nebo okno"
 msgstr[1] "{n} dveře a okna"
 msgstr[2] "{n} dveří a oken"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "Neznámý stav: {n}"
+msgstr[1] "Neznámý stav: {n}"
+msgstr[2] "Neznámý stav: {n}"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1199,11 +1212,6 @@ msgstr "vypnuto"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "neznámý"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Neznámý"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

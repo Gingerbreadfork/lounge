@@ -555,6 +555,10 @@ msgstr[0] "{n} lampu {spread}"
 msgid "Lights on"
 msgstr "Lampu menyala"
 
+#: src/sheets.rs src/tiles.rs src/wording.rs
+msgid "Not responding"
+msgstr "Tidak merespons"
+
 #: src/sheets.rs src/wording.rs
 msgctxt "state"
 msgid "Open"
@@ -564,6 +568,11 @@ msgstr "Terbuka"
 msgctxt "state"
 msgid "Closed"
 msgstr "Tertutup"
+
+#: src/sheets.rs src/wording.rs
+msgctxt "state"
+msgid "Unknown"
+msgstr "Tidak diketahui"
 
 #: src/sheets.rs
 msgid "Doors and windows"
@@ -595,10 +604,6 @@ msgstr "Daya"
 #: src/sheets.rs
 msgid "Mode"
 msgstr "Mode"
-
-#: src/sheets.rs src/tiles.rs src/wording.rs
-msgid "Not responding"
-msgstr "Tidak merespons"
 
 #: src/sheets.rs
 msgid "Check its power and connection"
@@ -1024,6 +1029,12 @@ msgid "{n} door or window"
 msgid_plural "{n} doors and windows"
 msgstr[0] "{n} pintu atau jendela"
 
+#. how many doors and windows cannot be said to be open or closed, since their sensor has not reported or does not answer. Their names follow on the next line.
+#: src/tiles.rs
+msgid "{n} unknown"
+msgid_plural "{n} unknown"
+msgstr[0] "{n} tidak diketahui"
+
 #. {name} is a door, a window or a lock that stands open.
 #: src/tiles.rs
 msgid "{name} open"
@@ -1161,11 +1172,6 @@ msgstr "mati"
 msgctxt "state, after a comma"
 msgid "unknown"
 msgstr "tidak diketahui"
-
-#: src/wording.rs
-msgctxt "state"
-msgid "Unknown"
-msgstr "Tidak diketahui"
 
 #: src/wording.rs
 msgctxt "state, after a comma"

@@ -224,15 +224,25 @@ impl Home {
         Sheet { title: t!("Lights on"), subtitle: Some(subtitle), footnote: None, rows }
     }
 
-    /// Doors and windows, the open ones first with how long they have been.
+    /// Doors and windows: the open ones first with how long they have been, then those whose
+    /// state is not known.
     fn openings_sheet(&self) -> Sheet {
         let mut openings = self.openings();
-        openings.sort_by_key(|t| !t.e.is_on());
+        openings.sort_by_key(|t| (!t.e.is_on(), t.e.known()));
         let rows = openings
             .iter()
             .map(|t| {
                 let open = t.e.is_on();
-                let row = SheetRow::text(&t.e.id, t.e.name()).glyph(glyph(&t.e)).on(open).value(if open { tc!("state", "Open") } else { tc!("state", "Closed") });
+                let state = if t.e.unavailable() {
+                    t!("Not responding")
+                } else if open {
+                    tc!("state", "Open")
+                } else if t.e.known() {
+                    tc!("state", "Closed")
+                } else {
+                    tc!("state", "Unknown")
+                };
+                let row = SheetRow::text(&t.e.id, t.e.name()).glyph(glyph(&t.e)).on(open).value(state);
                 match self.how_long(t).filter(|_| open) {
                     Some(long) => row.subtitle(long),
                     None => row,
