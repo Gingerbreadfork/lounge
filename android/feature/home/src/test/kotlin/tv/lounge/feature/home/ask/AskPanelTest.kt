@@ -69,6 +69,7 @@ class AskPanelTest {
         override fun sleepOff() = "off"
         override fun ran(control: String) = control
         override fun alreadySo() = "Already as you asked"
+        override fun oneAtATime() = "One thing at a time. Ask again for the rest."
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
     }
@@ -375,6 +376,31 @@ class AskPanelTest {
         press(Key.DirectionCenter)
         assertEquals(1, closed)
         assertEquals(null, did)
+    }
+
+    @Test
+    fun okLetGoAsTheQuestionArrivesIsNotAYes() {
+        var ran = false
+        val tv = object : AskTv {
+            override suspend fun controls() = listOf(AskTvControl("sleep", "Everything off"))
+            override suspend fun run(id: String) { ran = true }
+            override fun sleep(minutes: Int) = Unit
+        }
+        val answer = CompletableDeferred<Unit>()
+        show(calls("tv", JSONObject().put("id", "sleep")), tv = tv, heard = "turn it all off", wait = answer)
+        // OK goes down on Cancel, and the question is on screen before it comes up.
+        rule.onNode(isFocused()).assert(hasText("Cancel"))
+        rule.onNode(isFocused()).performKeyInput { keyDown(Key.DirectionCenter) }
+        rule.runOnIdle { answer.complete(Unit) }
+        rule.waitForIdle()
+        rule.onNode(isFocused()).assert(hasText("Yes, go ahead"))
+        rule.onNode(isFocused()).performKeyInput { keyUp(Key.DirectionCenter) }
+        rule.waitForIdle()
+        assertEquals(false to null, ran to did)
+        rule.onNode(hasText("TV controls: Everything off?")).assertExists()
+        // A press of its own is a yes.
+        press(Key.DirectionCenter)
+        assertEquals(true, ran)
     }
 
     @Test

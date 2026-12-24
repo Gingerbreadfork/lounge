@@ -54,6 +54,10 @@
     <string name="ask_confirm_turn_off">Turn off %1$s?</string>
     <!-- For one thing that is neither on nor off, such as a scene. -->
     <string name="ask_confirm_run">Run %1$s?</string>
+    <!-- For something with a state of its own that is neither on nor off, such as a lock, a door or a speaker. Pressing it does what OK on its tile does. -->
+    <string name="ask_confirm_press">Press %1$s?</string>
+    <!-- Under the question, when the person asked for two things in one sentence and only the first is being asked about. -->
+    <string name="ask_confirm_one_at_a_time">One thing at a time. Ask again for the rest.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Set the sleep timer for %1$d minute?</item>
         <item quantity="other">Set the sleep timer for %1$d minutes?</item>

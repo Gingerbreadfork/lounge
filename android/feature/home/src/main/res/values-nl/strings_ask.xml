@@ -36,6 +36,8 @@
     <string name="ask_confirm_turn_on">%1$s aanzetten?</string>
     <string name="ask_confirm_turn_off">%1$s uitzetten?</string>
     <string name="ask_confirm_run">%1$s uitvoeren?</string>
+    <string name="ask_confirm_press">%1$s indrukken?</string>
+    <string name="ask_confirm_one_at_a_time">Eén ding tegelijk. Vraag de rest opnieuw.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Slaaptimer op %1$d minuut zetten?</item>
         <item quantity="other">Slaaptimer op %1$d minuten zetten?</item>

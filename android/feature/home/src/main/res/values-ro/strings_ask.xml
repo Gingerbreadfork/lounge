@@ -37,6 +37,8 @@
     <string name="ask_confirm_turn_on">Porniți %1$s?</string>
     <string name="ask_confirm_turn_off">Opriți %1$s?</string>
     <string name="ask_confirm_run">Rulați %1$s?</string>
+    <string name="ask_confirm_press">Apăsați %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Câte un lucru pe rând. Cereți din nou restul.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Setați temporizatorul de oprire la un minut?</item>
         <item quantity="few">Setați temporizatorul de oprire la %1$d minute?</item>

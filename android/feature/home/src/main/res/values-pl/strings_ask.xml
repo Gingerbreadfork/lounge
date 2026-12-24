@@ -38,6 +38,8 @@
     <string name="ask_confirm_turn_on">Włączyć: %1$s?</string>
     <string name="ask_confirm_turn_off">Wyłączyć: %1$s?</string>
     <string name="ask_confirm_run">Uruchomić: %1$s?</string>
+    <string name="ask_confirm_press">Nacisnąć: %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Jedna rzecz naraz. O resztę poproś ponownie.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Ustawić wyłącznik czasowy na %1$d minutę?</item>
         <item quantity="few">Ustawić wyłącznik czasowy na %1$d minuty?</item>

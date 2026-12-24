@@ -35,6 +35,8 @@
     <string name="ask_confirm_turn_on">Nyalakan %1$s?</string>
     <string name="ask_confirm_turn_off">Matikan %1$s?</string>
     <string name="ask_confirm_run">Jalankan %1$s?</string>
+    <string name="ask_confirm_press">Tekan %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Satu per satu. Minta lagi untuk sisanya.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="other">Setel timer tidur %1$d menit?</item>
     </plurals>

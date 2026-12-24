@@ -36,6 +36,8 @@
     <string name="ask_confirm_turn_on">%1$s einschalten?</string>
     <string name="ask_confirm_turn_off">%1$s ausschalten?</string>
     <string name="ask_confirm_run">%1$s ausführen?</string>
+    <string name="ask_confirm_press">%1$s drücken?</string>
+    <string name="ask_confirm_one_at_a_time">Eins nach dem anderen. Frag für den Rest noch einmal.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Ausschalttimer auf %1$d Minute stellen?</item>
         <item quantity="other">Ausschalttimer auf %1$d Minuten stellen?</item>

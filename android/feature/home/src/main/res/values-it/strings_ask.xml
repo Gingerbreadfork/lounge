@@ -37,6 +37,8 @@
     <string name="ask_confirm_turn_on">Accendere %1$s?</string>
     <string name="ask_confirm_turn_off">Spegnere %1$s?</string>
     <string name="ask_confirm_run">Avviare %1$s?</string>
+    <string name="ask_confirm_press">Premere %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Una cosa alla volta. Chiedi di nuovo il resto.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Impostare il timer di spegnimento su %1$d minuto?</item>
         <item quantity="many">Impostare il timer di spegnimento su %1$d minuti?</item>

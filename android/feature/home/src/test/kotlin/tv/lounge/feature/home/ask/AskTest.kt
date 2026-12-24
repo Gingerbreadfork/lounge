@@ -19,6 +19,7 @@ import tv.lounge.core.HomeSnapshot
 import tv.lounge.core.ItemFacts
 import tv.lounge.core.Row
 import tv.lounge.core.TileKind
+import tv.lounge.feature.home.R
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import tv.lounge.feature.home.screensaver.words
@@ -49,6 +50,7 @@ class AskTest {
         override fun sleepOff() = "sleep off"
         override fun ran(control: String) = "ran $control"
         override fun alreadySo() = "Already as you asked"
+        override fun oneAtATime() = "One thing at a time. Ask again for the rest."
         override fun pressed(key: String) = "pressed $key"
         override val guide = "TV guide"
     }
@@ -447,6 +449,54 @@ class AskTest {
 
         // A yes that comes after the permission has gone does nothing.
         assertEquals(AskAnswer.Failed(null), session(Model()).carryOut(asked))
+    }
+
+    @Test
+    fun aLockIsPressedAndNeitherTurnedOnNorOff() = runBlocking {
+        // Home Assistant's lock says "on" for unlocked, which is not something to turn off.
+        val lock = testTile("plugin:ha:door", title = "Front Door", subtitle = "Unlocked", kind = TileKind.COMPACT, glyph = "lock", on = true)
+        val over = home.copy(rows = home.rows + testRow("plugin:ha:locks", lock, title = "Locks", kind = TileKind.COMPACT))
+        val model = Model(says("ok"))
+        session(model, may = AskMay(switches = true), over = over).ask("what is at home")
+        val door = Regex("""\[(t\d+)] Front Door[^\n]*""").find(model.messages(0).getJSONObject(0).getString("text"))!!
+        // The model is told what the tile says, and nothing of on or off.
+        assertTrue(door.value, "Unlocked" in door.value && !door.value.contains(Regex("""\bon\b|\boff\b""")))
+
+        // Whatever the model says of on and off, the door is asked about as a press, and pressed on a yes.
+        val locking = Model(calls("open" to JSONObject().put("id", door.groupValues[1]).put("on", true)))
+        val session = session(locking, may = AskMay(switches = true), over = over)
+        val asked = (session.ask("lock the front door") as AskAnswer.Confirm).deed as AskDeed.Switch
+        assertEquals(null, asked.each.single().on)
+        assertEquals(R.string.ask_confirm_press, confirmWords(asked.each.single()))
+        // The question names the state the door is in, since the press may take it either way.
+        assertEquals("Front Door (Unlocked)", pressedName(asked.each.single(), R.string.ask_confirm_press))
+        assertEquals("Front Door", pressedName(asked.each.single(), R.string.ask_confirm_turn_on))
+        assertEquals(listOf("plugin:ha:door"), (session.carryOut(asked) as AskAnswer.Open).things.map { it.tile.id })
+        assertEquals(R.string.ask_confirm_turn_on, confirmWords(Switching(AskThing("t2", lamp, TileKind.COMPACT, "Home"), true)))
+    }
+
+    @Test
+    fun somethingElseAskedForInTheSameBreathIsSaidToBeLeftOut() = runBlocking {
+        val timer = object : AskTv {
+            override suspend fun controls(): List<AskTvControl> = emptyList()
+            override suspend fun run(id: String) {}
+            override fun sleep(minutes: Int) {}
+        }
+        // The lamp is asked about, and the timer that came with it is not set without a word.
+        val both = Model(calls("open" to JSONObject().put("id", "t2"), "sleep_timer" to JSONObject().put("minutes", 30)), says("ok"))
+        val asked = session(both, may = AskMay(switches = true, tv = true), tv = timer).ask("lamp off and sleep in half an hour") as AskAnswer.Confirm
+        assertTrue(asked.deed is AskDeed.Switch && asked.more)
+        // A lookup that trails the answer leaves nothing out, and neither does showing the lamp.
+        val trailing = Model(calls("open" to JSONObject().put("id", "t2"), "find" to JSONObject().put("query", "lamp")), says("ok"))
+        assertFalse((session(trailing, may = AskMay(switches = true)).ask("lamp") as AskAnswer.Confirm).more)
+        val shown = Model(calls("open" to JSONObject().put("id", "t2"), "show" to JSONObject().put("ids", JSONArray(listOf("t2")))), says("ok"))
+        assertFalse((session(shown, may = AskMay(switches = true)).ask("lamp") as AskAnswer.Confirm).more)
+        // Something done at once says so too when more was asked with it.
+        val louder = Model(calls("volume" to JSONObject().put("do", "up").put("steps", 1), "open" to JSONObject().put("id", "t2")), says("ok"))
+        val did = session(louder, may = AskMay(switches = true), remote = AskRemote { }).ask("louder, and lamp off") as AskAnswer.Did
+        assertTrue(did.words, did.words.endsWith("One thing at a time. Ask again for the rest."))
+        val alone = Model(calls("volume" to JSONObject().put("do", "up").put("steps", 1)), says("ok"))
+        assertFalse((session(alone, remote = AskRemote { }).ask("louder") as AskAnswer.Did).words.contains("One thing"))
     }
 
     @Test

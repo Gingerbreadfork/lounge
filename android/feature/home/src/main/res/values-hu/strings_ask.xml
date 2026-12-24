@@ -36,6 +36,8 @@
     <string name="ask_confirm_turn_on">Bekapcsolod: %1$s?</string>
     <string name="ask_confirm_turn_off">Kikapcsolod: %1$s?</string>
     <string name="ask_confirm_run">Elindítod: %1$s?</string>
+    <string name="ask_confirm_press">Megnyomod: %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Egyszerre egy dolog. A többit kérd újra.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Beállítod az elalváskapcsolót %1$d percre?</item>
         <item quantity="other">Beállítod az elalváskapcsolót %1$d percre?</item>

@@ -88,6 +88,7 @@ import tv.lounge.feature.home.search.rememberListener
 import tv.lounge.feature.home.spokenList
 import tv.lounge.feature.home.tilePress
 import tv.lounge.feature.home.tileSize
+import tv.lounge.feature.home.tv.SET_OFF
 import tv.lounge.feature.home.tv.label
 
 /** The widest the tiles of one answer may be together, so the card stays inside the screen. */
@@ -100,7 +101,7 @@ private sealed interface AskTurn {
     data class Thinking(override val said: String, val step: AskStep) : AskTurn
     data class Answered(override val said: String, val answer: AskAnswer, val spoken: Boolean) : AskTurn
     /** [doing] once the person has said yes and it is being done, when no further press counts. */
-    data class Confirming(override val said: String, val deed: AskDeed, val doing: Boolean = false) : AskTurn
+    data class Confirming(override val said: String, val deed: AskDeed, val doing: Boolean = false, val more: Boolean = false) : AskTurn
     /** No answer came, or with [undone] something the person said yes to could not be done. */
     data class Failed(override val said: String, val why: String?, val undone: Boolean = false) : AskTurn
 }
@@ -225,7 +226,7 @@ internal fun AskPanel(
                 is AskAnswer.Open -> opened.value(answer.things)
                 is AskAnswer.Did -> did.value(answer.words)
                 is AskAnswer.Failed -> turn = AskTurn.Failed(said, answer.why)
-                is AskAnswer.Confirm -> turn = AskTurn.Confirming(said, answer.deed)
+                is AskAnswer.Confirm -> turn = AskTurn.Confirming(said, answer.deed, more = answer.more)
                 is AskAnswer.Told, is AskAnswer.Here -> {
                     turn = AskTurn.Answered(said, answer, spoken)
                     val words = if (answer is AskAnswer.Told) answer.words else (answer as AskAnswer.Here).words
@@ -386,6 +387,10 @@ internal fun AskPanel(
                     color = colors.limelight,
                     modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite },
                 )
+                if (now.more && !now.doing) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(R.string.ask_confirm_one_at_a_time), style = LoungeTheme.typography.body, color = colors.dust)
+                }
                 Spacer(Modifier.height(32.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LoungeButton(stringResource(R.string.ask_confirm_yes), onClick = { carryOut(now) }, focusRequester = firstFocus)
@@ -432,18 +437,30 @@ private fun Byline(model: String?) {
     )
 }
 
+/** The question for one thing to switch: on or off for what is one or the other, run for a scene, press for the rest. */
+internal fun confirmWords(switching: Switching): Int = when (switching.on) {
+    true -> R.string.ask_confirm_turn_on
+    false -> R.string.ask_confirm_turn_off
+    null -> if (switching.thing.tile.glyph in SET_OFF) R.string.ask_confirm_run else R.string.ask_confirm_press
+}
+
+/**
+ * How a thing is named in [question]. One that is pressed, such as a lock, is named with the state
+ * it is in, since the press may take it either way.
+ */
+internal fun pressedName(switching: Switching, question: Int): String {
+    val tile = switching.thing.tile
+    val state = tile.subtitle?.takeIf { question == R.string.ask_confirm_press && it.isNotBlank() }
+    return if (state != null) "${tile.title} ($state)" else tile.title
+}
+
 /** What the person is asked before Ask AI does [deed]: things that go different ways get a line for each way. */
 @Composable
 private fun confirmQuestion(deed: AskDeed): String {
     val resources = LocalResources.current
     return when (deed) {
-        is AskDeed.Switch -> deed.each.groupBy { it.on }.map { (on, those) ->
-            val question = when (on) {
-                true -> R.string.ask_confirm_turn_on
-                false -> R.string.ask_confirm_turn_off
-                null -> R.string.ask_confirm_run
-            }
-            resources.getString(question, spokenList(resources, those.map { it.thing.tile.title }))
+        is AskDeed.Switch -> deed.each.groupBy { confirmWords(it) }.map { (question, those) ->
+            resources.getString(question, spokenList(resources, those.map { pressedName(it, question) }))
         }.joinToString("\n")
         is AskDeed.Sleep -> if (deed.minutes == 0) stringResource(R.string.ask_confirm_sleep_off) else pluralStringResource(R.plurals.ask_confirm_sleep, deed.minutes, deed.minutes)
         is AskDeed.Tv -> stringResource(R.string.ask_confirm_tv, deed.control.label)

@@ -94,6 +94,7 @@ private class ResourceAskWords(private val resources: Resources) : AskWords {
     override fun ran(control: String): String = resources.getString(R.string.ask_did_tv, control)
 
     override fun alreadySo(): String = resources.getString(R.string.ask_did_already)
+    override fun oneAtATime(): String = resources.getString(R.string.ask_confirm_one_at_a_time)
 
     override fun pressed(key: String): String = resources.getString(
         when (key) {

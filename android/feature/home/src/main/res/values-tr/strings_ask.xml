@@ -36,6 +36,8 @@
     <string name="ask_confirm_turn_on">%1$s açılsın mı?</string>
     <string name="ask_confirm_turn_off">%1$s kapatılsın mı?</string>
     <string name="ask_confirm_run">%1$s çalıştırılsın mı?</string>
+    <string name="ask_confirm_press">%1$s kutucuğuna basılsın mı?</string>
+    <string name="ask_confirm_one_at_a_time">Her seferinde tek şey. Gerisini yeniden isteyin.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Uyku zamanlayıcısı %1$d dakikaya ayarlansın mı?</item>
         <item quantity="other">Uyku zamanlayıcısı %1$d dakikaya ayarlansın mı?</item>

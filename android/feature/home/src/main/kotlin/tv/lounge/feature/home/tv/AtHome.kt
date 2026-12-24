@@ -35,10 +35,10 @@ import tv.lounge.feature.home.title
 internal const val MOST_SWITCHES = 8
 
 /** The glyphs of things a press only switches. */
-private val SWITCHED = setOf("light", "plug", "toggle", "fan", "humidity", "blind")
+internal val SWITCHED = setOf("light", "plug", "toggle", "fan", "humidity", "blind")
 
 /** The glyphs of things a press sets off, which are neither on nor off. */
-private val SET_OFF = setOf("scene", "script")
+internal val SET_OFF = setOf("scene", "script")
 
 /**
  * Whether a press of [tile] switches something at home and does no more. What the thing is has to

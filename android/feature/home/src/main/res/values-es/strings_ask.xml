@@ -37,6 +37,8 @@
     <string name="ask_confirm_turn_on">¿Encender %1$s?</string>
     <string name="ask_confirm_turn_off">¿Apagar %1$s?</string>
     <string name="ask_confirm_run">¿Ejecutar %1$s?</string>
+    <string name="ask_confirm_press">¿Pulsar %1$s?</string>
+    <string name="ask_confirm_one_at_a_time">Una cosa cada vez. Pide el resto de nuevo.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">¿Poner el temporizador de apagado en %1$d minuto?</item>
         <item quantity="many">¿Poner el temporizador de apagado en %1$d minutos?</item>

@@ -27,6 +27,7 @@ import tv.lounge.feature.home.search.mergedResults
 import tv.lounge.feature.home.search.search
 import tv.lounge.feature.home.search.searchWords
 import tv.lounge.feature.home.title
+import tv.lounge.feature.home.tv.SWITCHED
 import tv.lounge.feature.home.tv.label
 
 /** The plugin that reaches an AI model through the OpenAI chat API, which Ask AI turns on. */
@@ -45,6 +46,12 @@ internal const val ASSISTANT_KIND = "assistant"
 internal class AskThing(val ref: String, val tile: Tile, val kind: TileKind, val from: String, val facts: ItemFacts? = null) {
     /** Whether OK switches it where it sits, as a lamp's tile does. */
     val switches: Boolean get() = tile.glyph != null && !tile.action.startsWith("control:")
+
+    /**
+     * Whether it is on or off and nothing more, as a lamp is. A lock, a door or a speaker has a
+     * state of its own that on and off would misname.
+     */
+    val onOrOff: Boolean get() = switches && tile.on != null && tile.glyph in SWITCHED
 }
 
 /** How one question ended. */
@@ -57,8 +64,11 @@ internal sealed interface AskAnswer {
     data class Did(val words: String) : AskAnswer
     /** What to open, play or switch at once: one thing, or several when each of them switches. */
     data class Open(val things: List<AskThing>) : AskAnswer
-    /** Something that changes more than the screen, which the person is asked about before it is done. */
-    data class Confirm(val deed: AskDeed) : AskAnswer
+    /**
+     * Something that changes more than the screen, which the person is asked about before it is
+     * done. With [more], something else was asked for in the same breath and is not part of it.
+     */
+    data class Confirm(val deed: AskDeed, val more: Boolean = false) : AskAnswer
     /** No answer, with the reason as a sentence where there is one. */
     data class Failed(val why: String?) : AskAnswer
 }
@@ -133,6 +143,9 @@ internal interface AskWords {
 
     /** That everything asked to be switched was already on, or off, as asked. */
     fun alreadySo(): String
+
+    /** That only the first thing asked for was done. */
+    fun oneAtATime(): String
 
     /** The name of the TV guide, which channels found there are said to come from. */
     val guide: String
@@ -270,6 +283,7 @@ internal class AskSession(
             }
             messages += message("assistant", text).put("calls", calls)
             var ended: AskAnswer? = null
+            var leftOut = false
             for (i in 0 until calls.length()) {
                 val call = calls.getJSONObject(i)
                 val args = runCatching { JSONObject(call.optString("arguments").ifBlank { "{}" }) }.getOrElse { JSONObject() }
@@ -284,9 +298,13 @@ internal class AskSession(
                         ended = AskAnswer.Confirm(AskDeed.Switch((switching.each + also).distinctBy { it.thing.tile.id }))
                         note
                     } else {
+                        leftOut = true
                         "Not run: only things that switch can go together."
                     }
                 } else if (ended != null) {
+                    // A lookup after the answer changes nothing, nor does showing what was found.
+                    // Something to do is said to be left out.
+                    leftOut = leftOut || (name !in LOOKUPS && name != "show")
                     "Not run: the answer was already given."
                 } else {
                     when (name) {
@@ -313,7 +331,14 @@ internal class AskSession(
                 }
                 messages += message("tool", result).put("call_id", call.optString("id"))
             }
-            ended?.let { return it }
+            ended?.let {
+                return when {
+                    !leftOut -> it
+                    it is AskAnswer.Confirm -> it.copy(more = true)
+                    it is AskAnswer.Did -> AskAnswer.Did("${it.words}. ${words.oneAtATime()}")
+                    else -> it
+                }
+            }
         }
         return AskAnswer.Failed(null)
     }
@@ -442,8 +467,9 @@ internal class AskSession(
         if (thing.tile.action.isEmpty()) return null to "That is only there to read. It opens nothing."
         // What the model may not be told of it may not open either, however it came by the id.
         if (!may.tells(thing.tile, homePlugins(snapshot()))) return null to NOT_ALLOWED
-        // With no way said, a lamp goes the other way from how it is now. A scene has no way to go.
-        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(Switching(thing, thing.tile.on?.let { now -> on ?: !now })))) to ASKED
+        // With no way said, a lamp goes the other way from how it is now. A scene has no way to go,
+        // and neither has a lock or a door, whatever the model said of on and off.
+        if (thing.switches) return AskAnswer.Confirm(AskDeed.Switch(listOf(Switching(thing, thing.tile.on?.takeIf { thing.onOrOff }?.let { now -> on ?: !now })))) to ASKED
         return AskAnswer.Open(listOf(thing)) to "Done."
     }
 
@@ -617,7 +643,7 @@ internal fun AskThing.line(): String = buildString {
         tile.alsoCalled?.takeIf { it.isNotBlank() }?.let { "also called $it" },
         tile.subtitle?.takeIf { it.isNotBlank() },
         tile.timeLeft?.takeIf { it.isNotBlank() },
-        when (tile.on) {
+        when (tile.on.takeIf { onOrOff }) {
             true -> "on"
             false -> "off"
             null -> null

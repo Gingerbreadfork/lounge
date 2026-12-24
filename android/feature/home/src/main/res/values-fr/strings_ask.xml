@@ -37,6 +37,8 @@
     <string name="ask_confirm_turn_on">Allumer %1$s ?</string>
     <string name="ask_confirm_turn_off">Éteindre %1$s ?</string>
     <string name="ask_confirm_run">Lancer %1$s ?</string>
+    <string name="ask_confirm_press">Appuyer sur %1$s ?</string>
+    <string name="ask_confirm_one_at_a_time">Une chose à la fois. Redemandez pour le reste.</string>
     <plurals name="ask_confirm_sleep">
         <item quantity="one">Régler la minuterie de veille sur %1$d minute ?</item>
         <item quantity="many">Régler la minuterie de veille sur %1$d minutes ?</item>
