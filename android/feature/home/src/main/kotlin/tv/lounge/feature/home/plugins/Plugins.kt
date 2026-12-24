@@ -324,7 +324,14 @@ internal fun PluginDetailSheet(
                         }
                     },
                     unkept = unkept[s.key] ?: 0,
-                    onToggle = { on -> scope.launch { writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, if (on) "true" else "false") } }.onFailure { say(it.reason) } } },
+                    onToggle = { on ->
+                        scope.launch {
+                            writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, if (on) "true" else "false") } }.onFailure {
+                                say(it.reason)
+                                unkept[s.key] = (unkept[s.key] ?: 0) + 1
+                            }
+                        }
+                    },
                 )
             }
             if (!p.enabled && !held) {
@@ -573,7 +580,17 @@ internal fun SettingField(
     val resources = LocalResources.current
     val label = if (setting.required) setting.label else stringResource(R.string.plugins_setting_optional, setting.label)
     if (setting.kind == "toggle") {
-        val on = (setting.value ?: setting.defaultValue) == "true"
+        val held = (setting.value ?: setting.defaultValue) == "true"
+        // What was just pressed, shown until the TV's own list of settings holds it too, so a
+        // second press made in that time turns the switch back and not round again.
+        var pressed by remember(setting.key) { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(held, pressed) {
+            if (pressed != null && pressed != held) delay(CHOICE_HELD_MS)
+            pressed = null
+        }
+        // A press the TV could not keep is not shown as made.
+        LaunchedEffect(unkept) { if (unkept > 0) pressed = null }
+        val on = pressed ?: held
         SheetRow(
             icon = null,
             title = setting.label,
@@ -581,7 +598,10 @@ internal fun SettingField(
             subtitleLines = WHOLE,
             value = stringResource(if (on) DesignR.string.common_on else DesignR.string.common_off),
             accent = if (on) colors.signal else colors.dust,
-            onClick = { onToggle(!on) },
+            onClick = {
+                pressed = !on
+                onToggle(!on)
+            },
             focusRequester = focusRequester,
             modifier = also,
         )

@@ -84,6 +84,38 @@ class SettingFieldTest {
     }
 
     @Test
+    fun aSwitchShowsAPressBeforeTheTvHoldsIt() {
+        val pressed = mutableListOf<Boolean>()
+        val fahrenheit = PluginSettingInfo(key = "fahrenheit", label = "Fahrenheit", kind = "toggle", required = false, help = null, defaultValue = "false", value = null, hasValue = false, options = emptyList())
+        var held by mutableStateOf(fahrenheit)
+        rule.setContent {
+            LoungeTheme {
+                RightSheet(visibleState = MutableTransitionState(true), key = "sheet", depth = 0, onDismiss = {}) { first, _ ->
+                    SettingField(setting = held, focusRequester = first, alsoFocus = null, onCommit = {}, onToggle = { pressed += it })
+                }
+            }
+        }
+        rule.waitForIdle()
+        fun press() {
+            rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionCenter) }
+            rule.waitForIdle()
+        }
+        fun shows(value: String) = rule.onNode(isFocused()).assert(hasText(value))
+        shows("Off")
+        // The row turns at once, and a second press before the TV has answered turns it back.
+        press()
+        shows("On")
+        press()
+        shows("Off")
+        press()
+        assertEquals(listOf(true, false, true), pressed)
+        // The TV's own reading, when it comes, agrees and the row stays as it is.
+        held = fahrenheit.copy(value = "true", hasValue = true)
+        rule.waitForIdle()
+        shows("On")
+    }
+
+    @Test
     fun aPasswordFieldLeftBlankKeepsWhatIsSaved() {
         val saved = mutableListOf<String?>()
         var unkept by mutableStateOf(0)
