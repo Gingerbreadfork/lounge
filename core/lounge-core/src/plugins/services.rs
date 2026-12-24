@@ -66,6 +66,15 @@ impl CoreServices {
     }
 }
 
+impl CoreServices {
+    /// The name a plugin goes by on the screen.
+    pub(super) fn name_of(&self, plugin: &str) -> Option<String> {
+        let inner = self.inner.get()?.upgrade()?;
+        let state = inner.state.lock();
+        state.plugins.iter().find(|p| p.id == plugin).map(|p| p.manifest.name.clone())
+    }
+}
+
 impl Services for CoreServices {
     fn kv_get(&self, plugin: &str, key: &str) -> Option<Vec<u8>> {
         self.with_store(|s| s.plugin_kv_get(plugin, key).ok().flatten()).flatten()

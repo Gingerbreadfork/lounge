@@ -350,7 +350,7 @@ msgstr "Gambar tidak punya alamat lagi. Buka lagi."
 msgid "Type a question first."
 msgstr "Ketik pertanyaan dulu."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "Itu bukan bagian dari Mode anak."
 
@@ -910,6 +910,11 @@ msgstr "Model AI terlalu lama menjawab. Coba lagi sebentar lagi."
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Belum ada model AI yang disiapkan. Aktifkan Tanya AI di Setelan dan pilih model yang dipakai."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "{plugin} tidak menjawab tepat waktu. Coba lagi sebentar lagi."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"

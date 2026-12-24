@@ -350,7 +350,7 @@ msgstr "Imaginea nu mai are o adresă. Deschideți-o din nou."
 msgid "Type a question first."
 msgstr "Mai întâi scrieți o întrebare."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "Elementul nu face parte din Modul copii."
 
@@ -948,6 +948,11 @@ msgstr "Modelul AI a întârziat prea mult cu răspunsul. Încercați din nou pe
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Niciun model AI nu este configurat. Activați „Întrebați AI-ul” în Setări și alegeți modelul de folosit."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "{plugin} nu a răspuns la timp. Încercați din nou peste câteva momente."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"

@@ -215,14 +215,21 @@ impl PluginManager {
     pub fn press(&self, plugin: &str, action: &str) -> Result<Action, String> {
         let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
         self.call(PluginJob::Resolve { plugin: plugin.to_string(), action: action.to_string(), reply: reply_tx, asked: Instant::now() })?;
-        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| format!("{plugin} did not answer in time"))?
+        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| self.slow_to_answer(plugin))?
+    }
+
+    /// What is said of a plugin that took too long over a press or a sheet, on the TV and the phone alike.
+    fn slow_to_answer(&self, plugin: &str) -> String {
+        let name = self.services.name_of(plugin).unwrap_or_else(|| plugin.to_string());
+        // Translators: {plugin} is a plugin's name, such as Jellyfin.
+        lounge_words::t!("{plugin} didn't answer in time. Try again in a moment.", plugin = name)
     }
 
     /// The sheet a plugin describes under `id`. Blocks while the plugin answers.
     pub fn read_sheet(&self, plugin: &str, id: &str) -> Result<Sheet, String> {
         let (reply_tx, reply_rx) = crossbeam_channel::bounded(1);
         self.call(PluginJob::Sheet { plugin: plugin.to_string(), id: id.to_string(), reply: reply_tx, asked: Instant::now() })?;
-        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| format!("{plugin} did not answer in time"))?
+        reply_rx.recv_timeout(ANSWER_WAIT).map_err(|_| self.slow_to_answer(plugin))?
     }
 
     /// One turn with the model the assistant plugin speaks to. Blocks while it answers.

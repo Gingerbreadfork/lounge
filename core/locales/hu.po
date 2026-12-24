@@ -350,7 +350,7 @@ msgstr "A képnek most nincs címe. Nyisd meg újra."
 msgid "Type a question first."
 msgstr "Előbb írj be egy kérdést."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "Ez nem része a Gyerekmódnak."
 
@@ -929,6 +929,11 @@ msgstr "Az MI-modell túl sokáig nem válaszolt. Próbáld újra egy pillanat m
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Nincs beállítva MI-modell. Kapcsold be a Beállításokban a „Kérdezd az MI-t” funkciót, és add meg, melyik modellt használja."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "{plugin} nem válaszolt időben. Próbáld újra egy pillanat múlva."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"

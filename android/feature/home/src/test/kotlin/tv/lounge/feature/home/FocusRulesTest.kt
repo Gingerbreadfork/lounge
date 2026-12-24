@@ -217,7 +217,7 @@ class FocusRulesTest {
             assertEquals(written, friendlyReason(resources, CoreException.Plugin(written), written, "The Bear"))
         }
         // What is not a sentence is worded here.
-        val late = CoreException.Plugin("tv.lounge.kodi did not answer in time")
+        val late = CoreException.Plugin("the plugin did not answer")
         assertEquals("The Bear's source didn't answer. Check that it is running, then try again.", friendlyReason(resources, late, late.detail, "The Bear"))
         val gone = CoreException.Plugin("plugin thread is gone")
         assertEquals("Static Bloom's plugin stopped partway through. Try again in a moment.", friendlyReason(resources, gone, gone.detail, "Static Bloom"))

@@ -350,7 +350,7 @@ msgstr "Görüntünün artık bir adresi yok. Yeniden açın."
 msgid "Type a question first."
 msgstr "Önce bir soru yazın."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "Bu, Çocuk modunun bir parçası değil."
 
@@ -929,6 +929,11 @@ msgstr "Yapay zeka modelinin yanıtı çok uzun sürdü. Biraz sonra tekrar dene
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Kurulu bir yapay zeka modeli yok. Ayarlar'da “Yapay zekaya sor” özelliğini açın ve kullanılacak modeli seçin."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "{plugin} zamanında yanıt vermedi. Biraz sonra tekrar deneyin."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"

@@ -350,7 +350,7 @@ msgstr "Wala nang address ang larawan ngayon. Buksan ulit ito."
 msgid "Type a question first."
 msgstr "Mag-type muna ng tanong."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "Hindi iyan bahagi ng Kids mode."
 
@@ -929,6 +929,11 @@ msgstr "Masyadong natagalan sumagot ang AI model. Subukan ulit maya-maya."
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Walang naka-set up na AI model. I-on ang Magtanong sa AI sa Mga Setting at piliin ang model na gagamitin."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "Hindi nakasagot sa oras ang {plugin}. Subukan ulit maya-maya."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"

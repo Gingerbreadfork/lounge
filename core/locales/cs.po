@@ -350,7 +350,7 @@ msgstr "Obrázek teď nemá adresu. Otevřete ho znovu."
 msgid "Type a question first."
 msgstr "Nejdřív napište otázku."
 
-#: lounge-core/src/companion.rs lounge-core/src/engine.rs
+#: lounge-core/src/companion.rs lounge-core/src/engine.rs lounge-core/src/lib.rs
 msgid "That isn't part of Kids mode."
 msgstr "To do dětského režimu nepatří."
 
@@ -948,6 +948,11 @@ msgstr "Model AI odpovídal příliš dlouho. Za chvíli to zkuste znovu."
 #: lounge-core/src/plugins/jobs.rs
 msgid "No AI model is set up. Turn on Ask AI in Settings and say which model to use."
 msgstr "Není nastavený žádný model AI. V Nastavení zapněte Zeptat se AI a vyberte, který model se má použít."
+
+#. {plugin} is a plugin's name, such as Jellyfin.
+#: lounge-core/src/plugins/jobs.rs
+msgid "{plugin} didn't answer in time. Try again in a moment."
+msgstr "Plugin {plugin} neodpověděl včas. Za chvíli to zkuste znovu."
 
 #: lounge-core/src/plugins/refresh.rs
 msgid "the refresh stopped on an error inside Lounge"
