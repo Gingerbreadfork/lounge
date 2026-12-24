@@ -86,9 +86,15 @@ class ArtworkFetcher(
                 failures.values.removeAll { now - it >= RETRY_AFTER_MS }
                 failures[uri] = now
             }
-            Log.d(TAG, "artwork $uri: ${e.javaClass.simpleName} ${e.message}")
+            Log.d(TAG, "artwork ${forTheLog(uri)}: ${e.javaClass.simpleName} ${e.message?.takeUnless { "://" in it }.orEmpty()}")
             usable(file, allowStale = true)
         }
+    }
+
+    /** Where a picture comes from, for the log: an address may carry a key in its path or query. */
+    internal fun forTheLog(uri: String): String = uri.substringBefore('?').substringBefore('#').let { plain ->
+        val server = plain.substringAfter("://", "").substringBefore('/').substringAfterLast('@')
+        if (server.isEmpty()) plain.substringBefore(':') else plain.substringBefore("://") + "://" + server
     }
 
     /**
