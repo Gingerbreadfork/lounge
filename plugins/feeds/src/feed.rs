@@ -758,6 +758,12 @@ mod tests {
     }
 
     #[test]
+    fn letters_written_by_name_are_read_in_a_feed_s_own_text_and_in_its_escaped_text() {
+        let read = feed("<rss><channel><title>Le Caf&eacute;</title><item><title>L&rsquo;&eacute;t&eacute; &agrave; Paris</title><description><![CDATA[<p>&Uuml;ber &laquo;uns&raquo; &hellip;</p>]]></description><guid>1</guid></item></channel></rss>");
+        assert_eq!((read.title.as_str(), read.articles[0].title.as_str(), read.articles[0].summary.as_str()), ("Le Caf\u{e9}", "L\u{2019}\u{e9}t\u{e9} \u{e0} Paris", "\u{dc}ber \u{ab}uns\u{bb} \u{2026}"));
+    }
+
+    #[test]
     fn a_zone_is_read_by_its_name_wherever_it_is_from() {
         let at = |hour: u32, offset: i32| Some(sdk::epoch_ms(2026, 11, 9, hour, 0, 0, offset));
         assert_eq!(date("Mon, 09 Nov 2026 10:00:00 MESZ"), at(10, 120));

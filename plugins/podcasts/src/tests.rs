@@ -173,6 +173,11 @@ fn dates_and_durations_come_in_every_shape() {
 fn broken_entities_are_read_as_written() {
     assert_eq!(unescape_soft("Tom&nbsp;and Jerry &amp; friends &#8217; &#x2019; &unknown; Q&A"), "Tom and Jerry & friends \u{2019} \u{2019} &unknown; Q&A");
     assert_eq!(unescape_soft("plain &amp; simple"), "plain & simple");
+    assert_eq!(unescape_soft("Caf&eacute; &Ouml;l &ndash; &ldquo;&euro;5&rdquo; &hellip; &eacute"), "Caf\u{e9} \u{d6}l \u{2013} \u{201c}\u{20ac}5\u{201d} \u{2026} &eacute");
+    // In a feed's own text, in its escaped text and in an attribute alike.
+    let feed = r#"<rss><channel><title>Caf&eacute; du matin</title><item><title><![CDATA[L&rsquo;&eacute;t&eacute; &agrave; Paris]]></title><guid>1</guid><enclosure url="https://cdn.example/1.mp3?a=1&amp;b=2" type="audio/mpeg"/></item><item><title>&Uuml;ber &laquo;uns&raquo;</title><guid>2</guid><enclosure url="https://cdn.example/2.mp3" type="audio/mpeg"/></item></channel></rss>"#;
+    let show = parse_feed(feed, "https://feeds.example/cafe");
+    assert_eq!((show.title.as_str(), show.episodes.iter().map(|e| e.title.as_str()).collect::<Vec<_>>()), ("Caf\u{e9} du matin", vec!["L\u{2019}\u{e9}t\u{e9} \u{e0} Paris", "\u{dc}ber \u{ab}uns\u{bb}"]));
     assert_eq!(unescape_soft("https://x/?a=1&b=2"), "https://x/?a=1&b=2");
 }
 
