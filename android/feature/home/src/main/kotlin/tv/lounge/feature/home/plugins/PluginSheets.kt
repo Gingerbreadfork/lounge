@@ -212,8 +212,10 @@ fun PluginSheetContent(
     // Back takes a question back before it closes the sheet.
     val back = LocalSheetBack.current
     DisposableEffect(back, confirm) {
-        back.handler = { if (confirm.waiting) { confirm.disarm(); true } else false }
-        onDispose { back.handler = null }
+        val mine = { if (confirm.waiting) { confirm.disarm(); true } else false }
+        back.handler = mine
+        // A sheet that replaced this one has put its own there by now.
+        onDispose { if (back.handler === mine) back.handler = null }
     }
     LaunchedEffect(confirm.waiting) {
         if (confirm.waiting) {

@@ -82,8 +82,9 @@ fun RowsSheet(
     // While a row is picked up, Back sets it down rather than closing the sheet.
     val sheetBack = LocalSheetBack.current
     DisposableEffect(moving != null) {
-        if (moving != null) sheetBack.handler = { sounds?.close(); moving = null; true }
-        onDispose { sheetBack.handler = null }
+        val mine = { sounds?.close(); moving = null; true }
+        if (moving != null) sheetBack.handler = mine
+        onDispose { if (sheetBack.handler === mine) sheetBack.handler = null }
     }
 
     SheetHeading(stringResource(R.string.rows_sheet_title), stringResource(R.string.rows_sheet_subtitle))
