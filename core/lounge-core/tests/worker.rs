@@ -976,9 +976,14 @@ fn kids_mode_rests_once_the_day_is_used_and_a_grown_up_gives_more() {
 
 /// A stand-in for an address in the home: it takes each call and hands on what was said.
 fn listening() -> (String, std::sync::mpsc::Receiver<serde_json::Value>) {
-    use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = format!("http://{}/api/webhook/lounge", listener.local_addr().unwrap());
+    (address, heard_on(listener))
+}
+
+/// What is said to `listener`, call by call.
+fn heard_on(listener: std::net::TcpListener) -> std::sync::mpsc::Receiver<serde_json::Value> {
+    use std::io::{Read, Write};
     let (said, heard) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         for stream in listener.incoming() {
@@ -1006,7 +1011,74 @@ fn listening() -> (String, std::sync::mpsc::Receiver<serde_json::Value>) {
             }
         }
     });
-    (address, heard)
+    heard
+}
+
+#[test]
+fn an_event_whose_address_is_not_reached_yet_is_told_once_it_is() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    // An address nothing listens at yet, as while the TV's network is still coming up.
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    core.as_phone().set_tell(Some(format!("http://127.0.0.1:{port}/api/webhook/lounge"))).unwrap();
+    // A button pressed meanwhile is a command, which is not carried out late.
+    core.tell_button("Red".into());
+    core.set_device_state(false, false);
+    core.set_device_state(true, false);
+    std::thread::sleep(Duration::from_millis(500));
+    let heard = heard_on(std::net::TcpListener::bind(("127.0.0.1", port)).unwrap());
+    let told = heard.recv_timeout(Duration::from_secs(10)).expect("the TV waking was never told");
+    assert_eq!(told["event"], "awake");
+}
+
+#[test]
+fn a_button_pressed_while_an_event_waits_for_another_try_is_told_at_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    core.as_phone().set_tell(Some(format!("http://127.0.0.1:{port}/api/webhook/lounge"))).unwrap();
+    core.set_device_state(false, false);
+    core.set_device_state(true, false);
+    // The TV waking has failed twice by now, and waits some seconds for its third try.
+    std::thread::sleep(Duration::from_millis(2_600));
+    let heard = heard_on(std::net::TcpListener::bind(("127.0.0.1", port)).unwrap());
+    let pressed = Instant::now();
+    core.tell_button("Red".into());
+    let told = heard.recv_timeout(Duration::from_secs(2)).expect("the button was held up");
+    assert_eq!((told["event"].as_str(), told["button"].as_str()), (Some("button"), Some("Red")));
+    assert!(pressed.elapsed() < Duration::from_secs(1), "{:?}", pressed.elapsed());
+    // The event that waited is still told when its turn comes.
+    assert_eq!(heard.recv_timeout(Duration::from_secs(8)).expect("the TV waking was never told")["event"], "awake");
+}
+
+#[test]
+fn an_address_that_takes_the_call_and_answers_late_hears_it_once() {
+    use std::io::{Read, Write};
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    core.as_phone().set_tell(Some(format!("http://{}/api/webhook/lounge", listener.local_addr().unwrap()))).unwrap();
+    let calls = Arc::new(AtomicUsize::new(0));
+    let counted = calls.clone();
+    // It reads each call whole, and answers only after the TV has stopped waiting.
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { break };
+            let counted = counted.clone();
+            std::thread::spawn(move || {
+                let mut some = [0u8; 4096];
+                if stream.read(&mut some).is_ok_and(|n| n > 0) {
+                    counted.fetch_add(1, Ordering::SeqCst);
+                }
+                std::thread::sleep(Duration::from_secs(7));
+                let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            });
+        }
+    });
+    core.set_device_state(false, false);
+    core.set_device_state(true, false);
+    std::thread::sleep(Duration::from_secs(9));
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
 
 #[test]

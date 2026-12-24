@@ -8,6 +8,7 @@ use lounge_plugins::http::Fetcher;
 use lounge_words::t;
 use parking_lot::Mutex;
 use serde::Serialize;
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -19,9 +20,16 @@ const SEND_TIMEOUT_MS: u32 = 5_000;
 const WAITING: usize = 32;
 /// How long playback has to stay as it is before it is told, so a seek is not told as a pause.
 const SETTLE: Duration = Duration::from_millis(1500);
+/// How often the sender looks whether playback has settled.
+const LOOK_EVERY: Duration = Duration::from_millis(250);
 /// How old an event may be when its turn comes. One held up longer, as by a TV that slept
 /// first, is no longer news and is dropped.
 const STALE_MS: i64 = 30_000;
+/// How long connecting to the address may take. It ends before the whole call's time does, so
+/// a server that was never reached is told from one that is slow to answer.
+const CONNECT_WITHIN: Duration = Duration::from_secs(3);
+/// How long to wait before each further try of an event whose address was not reached.
+const AGAIN_AFTER: [Duration; 4] = [Duration::from_secs(2), Duration::from_secs(5), Duration::from_secs(10), Duration::from_secs(10)];
 
 /// Every event there is, in the order the phone lists them.
 pub const EVENTS: [&str; 13] =
@@ -58,6 +66,13 @@ pub struct Sent {
     pub ok: bool,
     /// Why it failed, as a sentence.
     pub problem: Option<String>,
+}
+
+/// An event in the sender's line, with how often it has been tried and when it is tried next.
+struct Waiting {
+    queued: Queued,
+    tries: usize,
+    next: Instant,
 }
 
 /// One event on its way to the address.
@@ -114,8 +129,14 @@ impl Shared {
 
     /// Calls the address with one event and keeps how it went.
     fn send(&self, event: &str, body: String) -> Sent {
+        self.try_send(event, body).0
+    }
+
+    /// Calls the address with one event and keeps how it went. Says too whether the address was
+    /// not reached at all, as while the TV's network is still coming up.
+    fn try_send(&self, event: &str, body: String) -> (Sent, bool) {
         let Some(address) = self.address.lock().clone() else {
-            return Sent { event: event.into(), at_ms: now_ms(), ok: false, problem: Some(t!("No address is set.")) };
+            return (Sent { event: event.into(), at_ms: now_ms(), ok: false, problem: Some(t!("No address is set.")) }, false);
         };
         let request = HttpRequest {
             method: "POST".into(),
@@ -125,7 +146,10 @@ impl Shared {
             timeout_ms: SEND_TIMEOUT_MS,
             ..Default::default()
         };
-        let problem = match self.fetcher.fetch_worded(&request, &|_| true) {
+        let answered = self.fetcher.fetch_worded(&request, &|_| true);
+        // Only a call that reached nothing is safe to make again: one that was cut off may have arrived.
+        let unreached = answered.as_ref().is_err_and(|refusal| refusal.unreached);
+        let problem = match answered {
             Ok(answer) if answer.status < 300 => None,
             // Following it would lose what was sent, so the person is told to give the new address.
             Ok(answer) if answer.status < 400 => Some(t!("The address has moved. Put in the one it moved to.")),
@@ -137,7 +161,26 @@ impl Shared {
             tracing::warn!("tell: {event} was not taken ({problem})");
         }
         *self.last.lock() = Some(sent.clone());
-        sent
+        (sent, unreached)
+    }
+
+    /// Tries an event whose turn has come, and says whether it is done with: sent, refused, too
+    /// old to be news, or out of tries. One that reaches nothing is left for another try a
+    /// little later, since a TV that has just woken may not have its network yet.
+    fn attempt(&self, waiting: &mut Waiting) -> bool {
+        let queued = &waiting.queued;
+        if queued.turn != self.turn.load(Ordering::Relaxed) || now_ms() - queued.at_ms > STALE_MS {
+            tracing::info!("tell: {} was left unsent, it had waited too long", queued.event);
+            return true;
+        }
+        if !self.try_send(&queued.event, queued.body.clone()).1 {
+            return true;
+        }
+        // No wait for a try that would come too late to be made.
+        let Some(wait) = AGAIN_AFTER.get(waiting.tries).filter(|wait| now_ms() - queued.at_ms + wait.as_millis() as i64 <= STALE_MS) else { return true };
+        waiting.tries += 1;
+        waiting.next = Instant::now() + *wait;
+        false
     }
 
     /// Playback that has stayed put long enough to be told, as the events it makes. Something
@@ -173,28 +216,38 @@ impl Tell {
             turn: AtomicU64::new(0),
             known: Mutex::default(),
             last: Mutex::default(),
-            fetcher: Fetcher::new().staying_put(),
+            fetcher: Fetcher::connecting_within(CONNECT_WITHIN).staying_put(),
         });
         let (queue, waiting) = crossbeam_channel::bounded::<Queued>(WAITING);
         let sender = shared.clone();
         // Sent from a thread of its own, so a slow address holds nothing else up.
-        let spawned = std::thread::Builder::new().name("lounge-tell".into()).spawn(crate::in_background(move || loop {
-            match waiting.recv_timeout(Duration::from_millis(250)) {
-                Ok(queued) => {
-                    if queued.turn == sender.turn.load(Ordering::Relaxed) && now_ms() - queued.at_ms <= STALE_MS {
-                        sender.send(&queued.event, queued.body);
-                    } else {
-                        tracing::info!("tell: {} was left unsent, it had waited too long", queued.event);
-                    }
-                }
-                Err(crossbeam_channel::RecvTimeoutError::Timeout) => {
-                    for (event, body) in sender.settled() {
-                        if sender.address.lock().is_some() {
-                            sender.send(event, body);
+        let spawned = std::thread::Builder::new().name("lounge-tell".into()).spawn(crate::in_background(move || {
+            // Events are told in the order they came. While the first waits for another try the
+            // rest wait behind it, and the thread goes on listening.
+            let mut line: VecDeque<Waiting> = VecDeque::new();
+            loop {
+                let pause = line.front().map_or(LOOK_EVERY, |first| first.next.saturating_duration_since(Instant::now()).min(LOOK_EVERY));
+                match waiting.recv_timeout(pause) {
+                    // A button press is a command and not a state: it is sent now or not at all.
+                    Ok(queued) if queued.event == "button" => {
+                        if queued.turn == sender.turn.load(Ordering::Relaxed) {
+                            sender.send(&queued.event, queued.body);
                         }
                     }
+                    Ok(queued) if line.len() < WAITING => line.push_back(Waiting { queued, tries: 0, next: Instant::now() }),
+                    Ok(queued) => tracing::warn!("tell: {} was dropped, the address is not keeping up", queued.event),
+                    Err(crossbeam_channel::RecvTimeoutError::Timeout) => {
+                        for (event, body) in sender.settled() {
+                            if sender.address.lock().is_some() {
+                                sender.send(event, body);
+                            }
+                        }
+                    }
+                    Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
                 }
-                Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
+                if line.front_mut().is_some_and(|first| first.next <= Instant::now() && sender.attempt(first)) {
+                    line.pop_front();
+                }
             }
         }));
         if let Err(e) = spawned {
