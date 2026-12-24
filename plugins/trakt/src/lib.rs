@@ -176,24 +176,35 @@ impl sdk::Plugin for Trakt {
 
         let mut up_next = 0;
         if host::setting("upnext").map(|v| v != "false").unwrap_or(true) {
-            let watched: Vec<Watched> = client.get_json("/sync/watched/shows?extended=noseasons,images")?;
-            let mut shows: Vec<&Watched> = watched.iter().filter(|w| w.show.ids.trakt > 0).collect();
-            shows.sort_by_key(|w| std::cmp::Reverse(w.last_watched_at.as_deref().and_then(parse_iso8601).unwrap_or(0)));
-            for (i, w) in shows.iter().take(UP_NEXT_LOOKUPS).enumerate() {
+            // Trakt's own list says what is next for every show in one answer. Where it does
+            // not come, each show watched lately is asked about in turn.
+            let listed = client.up_next()?;
+            let from_the_list = listed.is_some();
+            let mut shows: Vec<(Watched, Option<Episode>)> = match listed {
+                Some(listed) => listed.into_iter().map(|next| (Watched { last_watched_at: next.progress.last_watched_at, show: next.show }, next.progress.next_episode)).collect(),
+                None => client.get_json::<Vec<Watched>>("/sync/watched/shows?extended=noseasons,images")?.into_iter().map(|watched| (watched, None)).collect(),
+            };
+            shows.retain(|(w, _)| w.show.ids.trakt > 0);
+            shows.sort_by_key(|(w, _)| std::cmp::Reverse(w.last_watched_at.as_deref().and_then(parse_iso8601).unwrap_or(0)));
+            for (i, (w, next)) in shows.into_iter().take(UP_NEXT_LOOKUPS).enumerate() {
                 if up_next >= UP_NEXT_SHOWS {
                     break;
                 }
-                let progress: Progress = match client.get_json(&format!("/shows/{}/progress/watched?hidden=false&specials=false&count_specials=false", w.show.ids.trakt)) {
-                    Ok(p) => p,
-                    // Every request after one of these fails the same way.
-                    Err(e) if e == host::BUDGET_SPENT || e == sdk::tr(SIGNED_OUT) || e == sdk::tr(PAUSE) => break,
-                    Err(e) => {
-                        sdk::warn!("{}: {e}", w.show.title);
-                        continue;
+                let next = if from_the_list {
+                    next
+                } else {
+                    match client.get_json::<Progress>(&format!("/shows/{}/progress/watched?hidden=false&specials=false&count_specials=false", w.show.ids.trakt)) {
+                        Ok(progress) => progress.next_episode,
+                        // Every request after one of these fails the same way.
+                        Err(e) if e == host::BUDGET_SPENT || [SIGNED_OUT, PAUSE, APP_TURNED_AWAY].iter().any(|said| e == sdk::tr(said)) => break,
+                        Err(e) => {
+                            sdk::warn!("{}: {e}", w.show.title);
+                            continue;
+                        }
                     }
                 };
-                let next = progress.next_episode.as_ref().filter(|e| !paused_episodes.contains(&e.ids.trakt));
-                if let Some(item) = up_next_item(w, next, (UP_NEXT_LOOKUPS - i) as i32, &open) {
+                let next = next.as_ref().filter(|e| !paused_episodes.contains(&e.ids.trakt));
+                if let Some(item) = up_next_item(&w, next, (UP_NEXT_LOOKUPS - i) as i32, &open) {
                     items.push(item);
                     up_next += 1;
                 }
@@ -419,6 +430,32 @@ impl Client {
     fn send(&self, method: &str, path: &str, body: Option<serde_json::Value>) -> Result<sdk::HttpResponse, String> {
         let request = HttpRequest { method: method.into(), body: body.map(|body| body.to_string()), ..self.request(path) };
         sdk::fetch_online("Trakt", &request)
+    }
+
+    /// Trakt's list of what is up next, or nothing where it does not come or is not a list of
+    /// shows. A refusal here says nothing of the sign-in, which the requests around this one
+    /// have used.
+    fn up_next(&self) -> Result<Option<Vec<UpNext>>, String> {
+        let show_by_show = |why: String| {
+            sdk::warn!("no use of /sync/progress/up_next ({why}); asking show by show");
+            Ok(None)
+        };
+        let r = match sdk::fetch_online("Trakt", &self.request(&format!("/sync/progress/up_next?extended=images&page=1&limit={UP_NEXT_LOOKUPS}&sort_by=activity&sort_how=desc"))) {
+            Ok(r) => r,
+            Err(e) if e == host::BUDGET_SPENT => return Err(e),
+            Err(_) => return show_by_show("no answer".into()),
+        };
+        match r.status {
+            200 => match serde_json::from_str::<Vec<UpNext>>(&r.body) {
+                Ok(listed) if listed.iter().any(|next| next.show.ids.trakt == 0) => show_by_show("an entry names no show".into()),
+                // An empty list is taken at its word. Shows with not one next episode among them are not.
+                Ok(listed) if !listed.is_empty() && listed.iter().all(|next| next.progress.next_episode.is_none()) => show_by_show("no show has a next episode".into()),
+                Ok(listed) => Ok(Some(listed)),
+                Err(e) => show_by_show(format!("unexpected answer: {e}")),
+            },
+            429 => Err(sdk::tr(PAUSE)),
+            status => show_by_show(format!("HTTP {status}")),
+        }
     }
 
     fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
@@ -699,7 +736,18 @@ pub struct Watched {
 #[derive(Deserialize, Default, Clone, Debug)]
 pub struct Progress {
     #[serde(default)]
+    pub last_watched_at: Option<String>,
+    #[serde(default)]
     pub next_episode: Option<Episode>,
+}
+
+/// A show in Trakt's list of what is up next, with how far the person is through it.
+#[derive(Deserialize, Default)]
+struct UpNext {
+    #[serde(default)]
+    show: Media,
+    #[serde(default)]
+    progress: Progress,
 }
 
 #[derive(Deserialize, Default, Clone, Debug)]

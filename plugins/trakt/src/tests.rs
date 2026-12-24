@@ -84,6 +84,66 @@ fn an_app_trakt_turns_away_is_told_to_check_its_id_and_its_github_link() {
     assert!(<Trakt as sdk::Plugin>::manifest().settings[0].help.as_deref().unwrap().starts_with("At developer.trakt.tv/apps link your GitHub account, create an app"));
 }
 
+#[test]
+fn what_is_up_next_comes_in_one_request_and_show_by_show_where_trakt_will_not_list_it() {
+    let listed = format!("{API}/sync/progress/up_next?extended=images&page=1&limit=36&sort_by=activity&sort_how=desc");
+    let playback = format!("{API}/sync/playback?extended=full,images&limit=50");
+    let serve = |tv: &sdk::testing::Host| {
+        tv.set("watchlist", "false");
+        // The second episode of show 8 is paused part-way, so it is among the things to continue.
+        tv.answer(&playback, r#"[{"id":1,"progress":40.0,"paused_at":"2026-10-19T09:00:00.000Z","type":"episode","episode":{"season":1,"number":2,"title":"Paused","ids":{"trakt":82}},"show":{"title":"Half","ids":{"trakt":8}}}]"#);
+    };
+    let show = |id: u32, title: &str, at: &str| format!(r#"{{"title":"{title}","year":2022,"ids":{{"trakt":{id}}}}}, "last_watched_at":"{at}""#);
+    let next_of = |items: &[Item]| -> Vec<(String, String)> { items.iter().filter(|it| it.row.as_deref() == Some("upnext")).map(|it| (it.id.clone(), it.subtitle.clone().unwrap_or_default())).collect() };
+    let wanted = [("next:7".to_string(), "Who Is Alive?".to_string()), ("next:9".to_string(), "Later".to_string())];
+
+    let tv = signed_in();
+    serve(&tv);
+    tv.answer(
+        &listed,
+        r#"[{"show":{"title":"Older","year":2020,"ids":{"trakt":9}},"progress":{"aired":8,"completed":2,"last_watched_at":"2026-10-01T09:00:00.000Z","next_episode":{"season":1,"number":3,"title":"Later","ids":{"trakt":93}}}},
+            {"show":{"title":"Severance","year":2022,"ids":{"trakt":7}},"progress":{"aired":19,"completed":12,"last_watched_at":"2026-10-19T09:00:00.000Z","next_episode":{"season":2,"number":3,"title":"Who Is Alive?","ids":{"trakt":73}}}},
+            {"show":{"title":"Done","ids":{"trakt":6}},"progress":{"aired":8,"completed":8,"last_watched_at":"2026-10-20T09:00:00.000Z","next_episode":null}},
+            {"show":{"title":"Half","ids":{"trakt":8}},"progress":{"aired":8,"completed":1,"last_watched_at":"2026-10-21T09:00:00.000Z","next_episode":{"season":1,"number":2,"title":"Paused","ids":{"trakt":82}}}}]"#,
+    );
+    // The show watched last comes first, one that is finished has nothing next, and a paused episode is not shown twice.
+    assert_eq!(next_of(&<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap()), wanted);
+    assert_eq!(tv.requests().iter().map(|r| r.url.as_str()).collect::<Vec<_>>(), [playback.as_str(), listed.as_str()]);
+    drop(tv);
+
+    // Where Trakt refuses the list, the sign-in is kept and each show is asked about.
+    // So are they where it does not come in time, or is a list of something else.
+    for refusal in [Ok(answer(404, "")), Ok(answer(401, "")), Ok(answer(403, "")), Ok(answer(200, r#"{"not":"a list"}"#)), Ok(answer(200, r#"[{"movie":{"title":"Charade"}}]"#)), Ok(answer(200, r#"[{"show":{"title":"Severance","ids":{"trakt":7}},"progress":{"aired":19,"completed":12}},{"show":{"title":"Older","ids":{"trakt":9}}}]"#)), Err("The server at https://api.trakt.tv/sync/progress/up_next?… took too long to answer.")] {
+        let tv = signed_in();
+        serve(&tv);
+        match refusal {
+            Ok(refusal) => tv.answer_with("GET", &listed, refusal),
+            Err(failure) => tv.fail("GET", &listed, failure),
+        };
+        tv.answer(&format!("{API}/sync/watched/shows?extended=noseasons,images"), &format!(r#"[{{"show":{}}},{{"show":{}}},{{"show":{}}}]"#, show(9, "Older", "2026-10-01T09:00:00.000Z"), show(7, "Severance", "2026-10-19T09:00:00.000Z"), show(6, "Done", "2026-10-20T09:00:00.000Z")));
+        let progress = |id: u32| format!("{API}/shows/{id}/progress/watched?hidden=false&specials=false&count_specials=false");
+        tv.answer(&progress(6), r#"{"next_episode":null}"#).answer(&progress(7), r#"{"next_episode":{"season":2,"number":3,"title":"Who Is Alive?","ids":{"trakt":73}}}"#).answer(&progress(9), r#"{"next_episode":{"season":1,"number":3,"title":"Later","ids":{"trakt":93}}}"#);
+        assert_eq!(next_of(&<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap()), wanted);
+        assert_eq!(tv.requests().len(), 6);
+        assert!(tv.logs().iter().any(|line| line.ends_with("asking show by show")), "{:?}", tv.logs());
+        assert!(tv.kept(TOKEN_KEY).is_some_and(|token| String::from_utf8(token).unwrap().contains("9000000000000")));
+    }
+
+    // A list with nothing in it is taken at its word.
+    let tv = signed_in();
+    serve(&tv);
+    tv.answer(&listed, "[]");
+    assert!(next_of(&<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap()).is_empty());
+    assert_eq!(tv.requests().len(), 2);
+    drop(tv);
+
+    // A pause asked for at the list ends the refresh, as it does anywhere.
+    let tv = signed_in();
+    serve(&tv);
+    tv.answer_with("GET", &listed, answer(429, ""));
+    assert_eq!(<Trakt as sdk::Plugin>::refresh(&tv.context()).unwrap_err(), PAUSE);
+}
+
 /// A TV signed in to Trakt, with the settings filled in.
 fn signed_in() -> sdk::testing::Host {
     let tv = sdk::testing::Host::of::<Trakt>();
