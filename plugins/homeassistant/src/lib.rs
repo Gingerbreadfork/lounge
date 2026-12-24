@@ -346,11 +346,17 @@ impl sdk::Plugin for HomeAssistant {
         let told = changed.iter().find(|e| press.entity() == Some(e.id.as_str())).map(|e| e.state.clone());
         // With no word from it, a thing stands as it did, except that a jam may have been cleared.
         let state = told.clone().or_else(|| fresh.as_ref().map(|e| e.state.clone()).filter(|state| state != "jammed")).unwrap_or_default();
+        // A scene or a script answers that it ran, which is no word from the things it changed
+        // unless each of them is in the answer too.
+        let ran = matches!(press, Press::Scene(_) | Press::Script(_));
+        let members = fresh.as_ref().and_then(|e| e.a.entity_id.as_deref()).unwrap_or(&[]);
+        let read = |member: &&String| entity_id(member).is_some_and(|member| Domain::of(member).is_some());
+        let all_told = !members.is_empty() && members.iter().filter(read).all(|member| changed.iter().any(|e| e.id == *member));
         // A device that has not said what became of it is read again by the next sheet.
         let doubt = match (&told, press.entity()) {
-            (Some(_), _) => Doubt::Nothing,
-            (None, Some(entity)) => Doubt::One(entity),
-            (None, None) => Doubt::Many,
+            (Some(_), _) if !ran || all_told => Doubt::Nothing,
+            (_, Some(entity)) => Doubt::One(entity),
+            (_, None) => Doubt::Many,
         };
         before.add(fresh.into_iter().chain(changed).collect(), doubt, now_ms);
         let say = outcome(&call, name.as_deref().unwrap_or_default(), &state).or(call.say);
@@ -374,29 +380,46 @@ impl sdk::Plugin for HomeAssistant {
         let mut snap = Snap::load();
         // A list of one device's modes or sources names the device before what is chosen.
         let listed = id.strip_prefix("pick:").map(|rest| rest.split_once(':').map_or(rest, |(entity, _)| entity));
+        let whole = |before: Before| Ok::<Snap, String>(before.renew(server.states(SHEET_TIMEOUT_MS)?.entities, now_ms));
+        let singly = |ids: &[String]| ids.iter().map(|id| server.state(id)).collect::<Result<Vec<_>, _>>().map(|read| read.into_iter().flatten().collect::<Vec<Entity>>());
         match id.strip_prefix("dev:").or(listed) {
             // One device is always read again, since a lock or a door has to show the truth.
             Some(entity) => {
                 let entity = entity_id(entity).ok_or_else(unknown)?;
                 let known = snap.entities.iter().find(|e| e.id == entity).map(Entity::name).unwrap_or_else(|| name_from_id(entity));
-                let fresh = server.state(entity)?.ok_or_else(|| gone(&known))?;
-                snap.patch(vec![fresh]);
+                // A doubt about it is settled with what it stands for, which a group's sheet lists.
+                let asked: Vec<String> = snap.doubted.iter().filter(|doubted| *doubted == entity).cloned().collect();
+                match snap.to_settle(&asked) {
+                    Some(with) => {
+                        let before = (!asked.is_empty()).then(Before::note);
+                        let fresh = server.state(entity)?.ok_or_else(|| gone(&known))?;
+                        let others: Vec<String> = with.into_iter().filter(|id| id != entity).collect();
+                        let read: Vec<Entity> = std::iter::once(fresh).chain(singly(&others)?).collect();
+                        snap.patch(read.clone());
+                        if let Some(before) = before {
+                            before.settle(&asked, read, now_ms);
+                        }
+                    }
+                    // With too much in doubt for this sheet to read, the doubt is left to one
+                    // that shows the home.
+                    None => snap.patch(vec![server.state(entity)?.ok_or_else(|| gone(&known))?]),
+                }
             }
             // The list of rooms is the same whatever state things are in.
-            None if id != ROOMS && !(0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms)) => {
-                let before = Before::note();
-                snap = before.renew(server.states(SHEET_TIMEOUT_MS)?.entities, now_ms);
-            }
-            // What a press left in doubt is all that states read a moment ago may have wrong.
-            None if id != ROOMS && !snap.doubted.is_empty() => {
-                let before = Before::note();
+            None if id != ROOMS => {
+                let fresh = (0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms));
                 let asked = std::mem::take(&mut snap.doubted);
-                let mut read = Vec::new();
-                for entity in &asked {
-                    read.extend(server.state(entity)?);
+                let before = Before::note();
+                match snap.to_settle(&asked).filter(|_| fresh) {
+                    Some(ids) if ids.is_empty() => {}
+                    // What a press left in doubt is all that states read a moment ago may have wrong.
+                    Some(ids) => {
+                        let read = singly(&ids)?;
+                        snap.patch(read.clone());
+                        before.settle(&asked, read, now_ms);
+                    }
+                    None => snap = whole(before)?,
                 }
-                snap.patch(read.clone());
-                before.settle(&asked, read, now_ms);
             }
             None => {}
         }

@@ -1526,6 +1526,13 @@ fn a_press_with_no_word_back_has_only_its_own_thing_read_again() {
     let from = tv.requests().len();
     assert!(shown(&sheet_of("room:living_room")).starts_with("Step | Ceiling Lights | 90% |"));
     assert_eq!(since(from), [] as [&str; 0]);
+    // A press with no word back, then one that is answered before any sheet: nothing is in doubt.
+    Before::note().add(Vec::new(), Doubt::One("light.ceiling_lights"), now() + 2000);
+    assert_eq!(Recent::load().doubted, ["light.ceiling_lights"]);
+    Before::note().add(vec![one(&lamp(128))], Doubt::Nothing, now() + 2000);
+    let from = tv.requests().len();
+    assert!(shown(&sheet_of("room:living_room")).starts_with("Step | Ceiling Lights | 50% |"));
+    assert_eq!(since(from), [] as [&str; 0]);
     // A whole room's lights are too many to read one by one, and so are several lamps in doubt.
     tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_off"), ok("[]"));
     press("all_off:living_room").unwrap();
@@ -1548,6 +1555,116 @@ fn a_press_with_no_word_back_has_only_its_own_thing_read_again() {
     tv.keep(RECENT_KEY, format!(r#"{{"at_ms":{},"unsure":true,"entities":[]}}"#, now() + 31_000));
     sheet_of("room:living_room");
     assert_eq!(since(from), ["GET /api/states"]);
+}
+
+#[test]
+fn a_group_with_no_word_back_is_read_with_what_it_stands_for() {
+    let since = |tv: &sdk::testing::Host, from: usize| tv.requests()[from..].iter().map(|r| format!("{} {}", r.method, r.url.trim_start_matches(BASE))).collect::<Vec<_>>();
+    let off = |id: &str, more: &str| format!(r#"{{"entity_id":"{id}","state":"off","attributes":{{"supported_color_modes":["color_temp","hs"]{more}}},"last_updated":"2026-11-20T16:03:02+00:00"}}"#);
+    let group = r#","entity_id":["light.ceiling_lights","light.living_room_lamp"],"friendly_name":"Living Room""#;
+    let serve_lamps = |tv: &sdk::testing::Host| {
+        // The group as it stands before the press, then as it and its lamps stand after.
+        let on = off("light.living_room", group).replace(r#""state":"off""#, r#""state":"on""#);
+        tv.answer(&format!("{BASE}/api/states/light.living_room"), &on).answer(&format!("{BASE}/api/states/light.living_room"), &off("light.living_room", group));
+        tv.answer(&format!("{BASE}/api/states/light.ceiling_lights"), &off("light.ceiling_lights", r#","friendly_name":"Ceiling Lights""#));
+        tv.answer(&format!("{BASE}/api/states/light.living_room_lamp"), &off("light.living_room_lamp", r#","friendly_name":"Living Room Lamp""#));
+        tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_off"), ok("[]")).at(now() + 2000);
+    };
+    let lit = |sheet: &Sheet| sheet.rows.iter().filter(|r| r.on == Some(true)).map(|r| r.title.clone()).collect::<Vec<_>>();
+    // The room's sheet reads the group and its two lamps, and shows them all off.
+    let tv = tv();
+    tv.keep(HERE_KEY, "living_room");
+    serve(&tv, HOME);
+    refresh_at(now());
+    serve_lamps(&tv);
+    press("toggle:light.living_room").unwrap();
+    let from = tv.requests().len();
+    let sheet = sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), ["GET /api/states/light.living_room", "GET /api/states/light.ceiling_lights", "GET /api/states/light.living_room_lamp"]);
+    assert!(!lit(&sheet).iter().any(|title| ["All lights", "Lights", "Ceiling Lights", "Lamp"].contains(&title.as_str())), "{:?}", lit(&sheet));
+    assert_eq!(tv.requests().len(), { sheet_of("lights"); tv.requests().len() });
+    drop(tv);
+    // So does the group's own sheet, which lists its lamps.
+    let tv = self::tv();
+    serve(&tv, HOME);
+    refresh_at(now());
+    serve_lamps(&tv);
+    press("toggle:light.living_room").unwrap();
+    let from = tv.requests().len();
+    let sheet = sheet_of("dev:light.living_room");
+    assert_eq!(since(&tv, from), ["GET /api/states/light.living_room", "GET /api/states/light.ceiling_lights", "GET /api/states/light.living_room_lamp"]);
+    assert_eq!(lit(&sheet), [] as [&str; 0]);
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), [] as [&str; 0]);
+    drop(tv);
+    // A scene answers with its own state, which is no word from its lights. They are read
+    // with it, unless the answer holds them too.
+    let tv = self::tv();
+    serve(&tv, HOME);
+    refresh_at(now());
+    let ran = |id: &str| {
+        let sets = if id == "scene.movie_time" { r#""entity_id":["light.ceiling_lights","light.living_room_lamp","input_number.fade"],"# } else { "" };
+        format!(r#"{{"entity_id":"{id}","state":"2026-11-20T16:03:02.123456+00:00","attributes":{{{sets}"friendly_name":"Ran"}},"last_updated":"2026-11-20T16:03:02+00:00"}}"#)
+    };
+    // It also sets a helper, which the plugin does not read and so does not wait to hear from.
+    tv.answer(&format!("{BASE}/api/states/scene.movie_time"), r#"{"entity_id":"scene.movie_time","state":"unknown","attributes":{"entity_id":["light.ceiling_lights","light.living_room_lamp","input_number.fade"],"friendly_name":"Movie time"}}"#);
+    tv.answer(&format!("{BASE}/api/states/light.ceiling_lights"), &off("light.ceiling_lights", "")).answer(&format!("{BASE}/api/states/light.living_room_lamp"), &off("light.living_room_lamp", ""));
+    let scene = format!("{BASE}/api/services/scene/turn_on");
+    tv.answer_with("POST", &scene, ok(&format!("[{}]", ran("scene.movie_time"))));
+    tv.answer_with("POST", &scene, ok(&format!("[{},{},{}]", ran("scene.movie_time"), off("light.ceiling_lights", ""), off("light.living_room_lamp", ""))));
+    tv.answer_with("POST", &scene, ok(&format!("[{},{}]", ran("scene.movie_time"), off("light.ceiling_lights", ""))));
+    tv.answer_with("POST", &scene, ok(&format!("[{},{}]", ran("scene.living_room_relax"), off("light.ceiling_lights", ""))));
+    tv.at(now() + 2000);
+    press("scene:scene.movie_time").unwrap();
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), ["GET /api/states/scene.movie_time", "GET /api/states/light.ceiling_lights", "GET /api/states/light.living_room_lamp"]);
+    press("scene:scene.movie_time").unwrap();
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), [] as [&str; 0]);
+    // An answer that holds only some of its lights leaves it in doubt.
+    press("scene:scene.movie_time").unwrap();
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), ["GET /api/states/scene.movie_time", "GET /api/states/light.ceiling_lights", "GET /api/states/light.living_room_lamp"]);
+    // One that does not say what it sets, and any script, may have changed anything.
+    tv.answer(&format!("{BASE}/api/states/scene.living_room_relax"), r#"{"entity_id":"scene.living_room_relax","state":"unknown","attributes":{"friendly_name":"Living Room Relax"}}"#);
+    press("scene:scene.living_room_relax").unwrap();
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(&tv, from), ["GET /api/states"]);
+    tv.answer(&format!("{BASE}/api/states/script.welcome_home"), r#"{"entity_id":"script.welcome_home","state":"off","attributes":{"friendly_name":"Welcome home"}}"#);
+    tv.answer_with("POST", &format!("{BASE}/api/services/script/turn_on"), ok(&format!("[{},{}]", ran("script.welcome_home").replace("2026-11-20T16:03:02.123456+00:00", "on"), off("light.kitchen_lights", ""))));
+    press("script:script.welcome_home").unwrap();
+    let from = tv.requests().len();
+    sheet_of("lights");
+    assert_eq!(since(&tv, from), ["GET /api/states"]);
+    drop(tv);
+    // A group of more lamps than are read one at a time has the home read by a sheet that shows
+    // the home. Its own sheet reads the group alone, so dimming it there stays quick.
+    let tv = self::tv();
+    let lamp = |id: &str, more: &str| format!(r#"{{"entity_id":"{id}","state":"on","attributes":{{"supported_color_modes":["brightness"],"brightness":128{more}}}}}"#);
+    let all = lamp("light.all", r#","entity_id":["light.a","light.b","light.c"]"#);
+    serve(&tv, &format!("[{all},{},{},{}]", lamp("light.a", ""), lamp("light.b", ""), lamp("light.c", "")));
+    refresh_at(now());
+    tv.answer(&format!("{BASE}/api/states/light.all"), &all.replace(r#""brightness":128"#, r#""brightness":204"#)).answer_with("POST", &format!("{BASE}/api/services/light/turn_on"), ok("[]")).at(now() + 2000);
+    let from = tv.requests().len();
+    for _ in 0..5 {
+        press("step:light.all:brightness:+10").unwrap();
+        assert_eq!(sheet_of("dev:light.all").rows[0].value.as_deref(), Some("80%"));
+    }
+    assert_eq!(since(&tv, from), ["POST /api/services/light/turn_on", "GET /api/states/light.all"].repeat(5));
+    let from = tv.requests().len();
+    sheet_of("lights");
+    assert_eq!(since(&tv, from), ["GET /api/states"]);
+    let snap = |members: &str| Snap { entities: vec![one(&format!(r#"{{"entity_id":"light.all","state":"on","attributes":{{"entity_id":[{members}]}}}}"#))], ..Default::default() };
+    assert_eq!(snap(r#""light.a","light.b""#).to_settle(&["light.all".into()]), Some(vec!["light.all".into(), "light.a".into(), "light.b".into()]));
+    assert_eq!(snap(r#""light.a","light.b","light.c""#).to_settle(&["light.all".into()]), None);
+    assert_eq!(snap(r#""light.a","sun.sun","Not An Id""#).to_settle(&["light.all".into(), "light.a".into(), "switch.unknown".into()]), Some(vec!["light.all".into(), "light.a".into(), "switch.unknown".into()]));
+    let hue = Snap { entities: vec![one(r#"{"entity_id":"light.all","state":"on","attributes":{"is_hue_group":true}}"#)], ..Default::default() };
+    assert_eq!((hue.to_settle(&["light.all".into()]), hue.to_settle(&[])), (None, Some(Vec::new())));
 }
 
 // Sheets

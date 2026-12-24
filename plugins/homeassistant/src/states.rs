@@ -641,6 +641,31 @@ impl Snap {
         Snap { at_ms: now_ms, entities, ..Default::default() }
     }
 
+    /// The things to read one at a time to settle the doubt about `asked`: each of them, and
+    /// with a group or a scene the things it stands for. Nothing comes back when those cannot
+    /// be told, as with a script, or are more than is worth reading singly.
+    pub(crate) fn to_settle(&self, asked: &[String]) -> Option<Vec<String>> {
+        let mut ids: Vec<String> = Vec::new();
+        for id in asked {
+            let e = self.entities.iter().find(|e| e.id == *id);
+            let members = e.and_then(|e| e.a.entity_id.as_deref()).unwrap_or(&[]);
+            let untold = match Domain::of(id) {
+                Some(Domain::Script) => true,
+                Some(Domain::Scene) => members.is_empty(),
+                _ => members.is_empty() && e.is_some_and(Entity::is_group),
+            };
+            if untold {
+                return None;
+            }
+            for one in std::iter::once(id).chain(members.iter().filter(|member| entity_id(member).is_some_and(|member| Domain::of(member).is_some()))) {
+                if !ids.contains(one) {
+                    ids.push(one.clone());
+                }
+            }
+        }
+        (ids.len() <= DOUBTED_MOST).then_some(ids)
+    }
+
     /// Takes in states read after the ones kept.
     pub(crate) fn patch(&mut self, changed: Vec<Entity>) {
         take_in(&mut self.entities, changed);
