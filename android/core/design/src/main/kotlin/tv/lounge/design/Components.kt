@@ -426,11 +426,19 @@ class ToastController {
     internal var atLeastMs = 0L
         private set
 
-    fun show(text: String, atLeastMs: Long = 0L) {
+    /** When the toast on show was raised, by the clock that counts the TV's sleep. */
+    internal var raisedAt = 0L
+        private set
+
+    fun show(text: String, atLeastMs: Long = 0L, now: Long = android.os.SystemClock.elapsedRealtime()) {
         this.atLeastMs = atLeastMs
+        raisedAt = now
         current = text
         serial++
     }
+
+    /** How much of its [whole] time the toast on show has left at [now]. */
+    internal fun left(whole: Long, now: Long = android.os.SystemClock.elapsedRealtime()): Long = maxOf(whole, atLeastMs) - (now - raisedAt)
 
     /** Which toast is on show: a number that changes with each one. */
     val version: Int get() = serial
@@ -450,11 +458,13 @@ fun LoungeToastHost(toasts: ToastController, modifier: Modifier = Modifier) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
     val context = androidx.compose.ui.platform.LocalContext.current
-    val text = toasts.current
-    LaunchedEffect(text, toasts.version) {
-        if (text != null) {
+    // One raised while another app was in front is first drawn on the return, when its time
+    // may be up already. It is then not shown at all.
+    val text = toasts.current?.takeIf { toasts.left(toastMillis(context, it)) > 0 }
+    LaunchedEffect(toasts.current, toasts.version) {
+        toasts.current?.let { raised ->
             val v = toasts.version
-            delay(maxOf(toastMillis(context, text), toasts.atLeastMs))
+            delay(toasts.left(toastMillis(context, raised)).coerceAtLeast(0))
             toasts.clear(v)
         }
     }
