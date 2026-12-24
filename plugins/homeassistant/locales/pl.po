@@ -222,16 +222,6 @@ msgstr "{room} nie ma własnego rzędu"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "Zablokowano: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "Blokowanie: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "Wyłączono: {name}"
 
@@ -251,16 +241,6 @@ msgstr "Włączono: {name}"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "Uruchomiono: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "Odblokowano: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "Odblokowywanie: {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -303,13 +283,23 @@ msgstr "{name}: zamek się zaciął. Sprawdź go, a potem spróbuj ponownie."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "Uzbrojono: {name}"
+msgid "{name} locked"
+msgstr "Zablokowano: {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "Uzbrajanie: {name}"
+msgid "{name} locking"
+msgstr "Blokowanie: {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "Odblokowano: {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "Odblokowywanie: {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -320,6 +310,16 @@ msgstr "Rozbrojono: {name}"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "Rozbrajanie: {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "Uzbrojono: {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "Uzbrajanie: {name}"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

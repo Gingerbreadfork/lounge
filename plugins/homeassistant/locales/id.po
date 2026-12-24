@@ -216,16 +216,6 @@ msgstr "{room} tidak punya baris sendiri"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} terkunci"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name} mengunci"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} mati"
 
@@ -245,16 +235,6 @@ msgstr "{name} diterapkan"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name} dimulai"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} tidak terkunci"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "Membuka kunci {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -297,13 +277,23 @@ msgstr "{name} macet. Periksa kuncinya, lalu coba lagi."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} diaktifkan"
+msgid "{name} locked"
+msgstr "{name} terkunci"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "Mengaktifkan {name}"
+msgid "{name} locking"
+msgstr "{name} mengunci"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} tidak terkunci"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "Membuka kunci {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -314,6 +304,16 @@ msgstr "{name} dinonaktifkan"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "Menonaktifkan {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} diaktifkan"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "Mengaktifkan {name}"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

@@ -219,16 +219,6 @@ msgstr "{room} no tiene fila propia"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name}: bloqueado"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name}: bloqueando"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: apagado"
 
@@ -248,16 +238,6 @@ msgstr "Escena activada: {name}"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "Script iniciado: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name}: desbloqueado"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name}: desbloqueando"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name}: la cerradura está atascada. Compruébala y vuelve a intentarlo.
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name}: armada"
+msgid "{name} locked"
+msgstr "{name}: bloqueado"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name}: armando"
+msgid "{name} locking"
+msgstr "{name}: bloqueando"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name}: desbloqueado"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: desbloqueando"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name}: desarmada"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name}: desarmando"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name}: armada"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: armando"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

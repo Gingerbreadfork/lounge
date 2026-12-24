@@ -219,16 +219,6 @@ msgstr "{room} n’a plus sa propre rangée"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} : verrouillé"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name} : verrouillage"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} : éteint"
 
@@ -248,16 +238,6 @@ msgstr "{name} : scène activée"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name} : script lancé"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} : déverrouillé"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name} : déverrouillage"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name} : la serrure est bloquée. Vérifiez-la, puis réessayez."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} : alarme activée"
+msgid "{name} locked"
+msgstr "{name} : verrouillé"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name} : activation de l’alarme"
+msgid "{name} locking"
+msgstr "{name} : verrouillage"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} : déverrouillé"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} : déverrouillage"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name} : alarme désactivée"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name} : désactivation de l’alarme"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} : alarme activée"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} : activation de l’alarme"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

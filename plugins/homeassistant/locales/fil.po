@@ -219,16 +219,6 @@ msgstr "Walang sariling hilera ang {room}"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "Naka-lock ang {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "Nila-lock ang {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "Naka-off ang {name}"
 
@@ -248,16 +238,6 @@ msgstr "Na-set ang {name}"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "Sinimulan ang {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "Naka-unlock ang {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "Ina-unlock ang {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "Na-jam ang {name}. Tingnan ang lock, pagkatapos ay subukan ulit."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "Naka-arm ang {name}"
+msgid "{name} locked"
+msgstr "Naka-lock ang {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "Ina-arm ang {name}"
+msgid "{name} locking"
+msgstr "Nila-lock ang {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "Naka-unlock ang {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "Ina-unlock ang {name}"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "Naka-disarm ang {name}"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "Dini-disarm ang {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "Naka-arm ang {name}"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "Ina-arm ang {name}"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

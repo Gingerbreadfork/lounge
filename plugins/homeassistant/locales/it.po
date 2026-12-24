@@ -219,16 +219,6 @@ msgstr "{room} non ha una riga propria"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name}: bloccato"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name}: blocco in corso"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: spento"
 
@@ -248,16 +238,6 @@ msgstr "{name}: scena attivata"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name}: script avviato"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name}: sbloccato"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name}: sblocco in corso"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name}: la serratura è inceppata. Controllala, poi riprova."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name}: attivo"
+msgid "{name} locked"
+msgstr "{name}: bloccato"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name}: in attivazione"
+msgid "{name} locking"
+msgstr "{name}: blocco in corso"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name}: sbloccato"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: sblocco in corso"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name}: disattivo"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name}: in disattivazione"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name}: attivo"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: in attivazione"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

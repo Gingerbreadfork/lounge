@@ -219,16 +219,6 @@ msgstr "{room} não tem linha própria"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name}: trancado"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name}: a trancar"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name}: desligado"
 
@@ -248,16 +238,6 @@ msgstr "Cenário ativado: {name}"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "Script iniciado: {name}"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name}: destrancado"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name}: a destrancar"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name}: a fechadura está encravada. Verifique-a e tente novamente."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name}: armado"
+msgid "{name} locked"
+msgstr "{name}: trancado"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name}: a armar"
+msgid "{name} locking"
+msgstr "{name}: a trancar"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name}: destrancado"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name}: a destrancar"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name}: desarmado"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name}: a desarmar"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name}: armado"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name}: a armar"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

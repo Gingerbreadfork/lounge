@@ -219,16 +219,6 @@ msgstr "{room} heeft geen eigen rij"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} vergrendeld"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name} wordt vergrendeld"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} uit"
 
@@ -248,16 +238,6 @@ msgstr "{name} ingesteld"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name} gestart"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} ontgrendeld"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name} wordt ontgrendeld"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name} is vastgelopen. Controleer het slot en probeer het dan opnieuw."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} ingeschakeld"
+msgid "{name} locked"
+msgstr "{name} vergrendeld"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name} schakelt in"
+msgid "{name} locking"
+msgstr "{name} wordt vergrendeld"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} ontgrendeld"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} wordt ontgrendeld"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name} uitgeschakeld"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name} schakelt uit"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} ingeschakeld"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} schakelt in"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

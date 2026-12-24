@@ -219,16 +219,6 @@ msgstr "{room} nem kap saját sort"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} bezárva"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name} záródik"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} kikapcsolva"
 
@@ -248,16 +238,6 @@ msgstr "{name} aktiválva"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name} elindítva"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} feloldva"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name} zárja nyílik"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name}: a zár elakadt. Ellenőrizd, majd próbáld újra."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} élesítve"
+msgid "{name} locked"
+msgstr "{name} bezárva"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name} élesítése folyamatban"
+msgid "{name} locking"
+msgstr "{name} záródik"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} feloldva"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} zárja nyílik"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name} hatástalanítva"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name} hatástalanítása folyamatban"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} élesítve"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} élesítése folyamatban"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs

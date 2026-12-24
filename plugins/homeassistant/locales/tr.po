@@ -219,16 +219,6 @@ msgstr "{room} odasının kendi sırası yok"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} locked"
-msgstr "{name} kilitlendi"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} locking"
-msgstr "{name} kilitleniyor"
-
-#: src/presses.rs
-msgctxt "after a press"
 msgid "{name} off"
 msgstr "{name} kapatıldı"
 
@@ -248,16 +238,6 @@ msgstr "{name} etkinleştirildi"
 msgctxt "after a press"
 msgid "{name} started"
 msgstr "{name} başlatıldı"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocked"
-msgstr "{name} kilidi açıldı"
-
-#: src/presses.rs
-msgctxt "after a press"
-msgid "{name} unlocking"
-msgstr "{name} kilidi açılıyor"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -300,13 +280,23 @@ msgstr "{name} sıkışmış. Kilidi kontrol edin, sonra tekrar deneyin."
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} armed"
-msgstr "{name} etkinleştirildi"
+msgid "{name} locked"
+msgstr "{name} kilitlendi"
 
 #: src/presses.rs
 msgctxt "after a press"
-msgid "{name} arming"
-msgstr "{name} etkinleştiriliyor"
+msgid "{name} locking"
+msgstr "{name} kilitleniyor"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocked"
+msgstr "{name} kilidi açıldı"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} unlocking"
+msgstr "{name} kilidi açılıyor"
 
 #: src/presses.rs
 msgctxt "after a press"
@@ -317,6 +307,16 @@ msgstr "{name} devre dışı bırakıldı"
 msgctxt "after a press"
 msgid "{name} disarming"
 msgstr "{name} devre dışı bırakılıyor"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} armed"
+msgstr "{name} etkinleştirildi"
+
+#: src/presses.rs
+msgctxt "after a press"
+msgid "{name} arming"
+msgstr "{name} etkinleştiriliyor"
 
 #. said once a room's lights have been turned on. {room} is the room's name.
 #: src/presses.rs
