@@ -189,21 +189,27 @@ class AndroidPlatform(private val context: Context) : Platform {
         start(intentFor(channelUri), null)
     }
 
+    /** Hands the home screen something to open, or says that no home screen is there to open it. */
+    private fun toHome(command: UiCommand) {
+        if (_commands.subscriptionCount.value == 0) throw PlatformException.Failed(context.getString(R.string.android_platform_not_in_front))
+        _commands.tryEmit(command)
+    }
+
     override fun control(command: String) {
         when {
-            command == "tv:open" -> _commands.tryEmit(UiCommand.OpenTvControls)
-            command == "update" -> _commands.tryEmit(UiCommand.InstallUpdate)
-            command == "updates" -> _commands.tryEmit(UiCommand.OpenUpdates)
-            command == "whatsnew" -> _commands.tryEmit(UiCommand.OpenWhatsNew)
-            command == "allapps" -> _commands.tryEmit(UiCommand.OpenAllApps)
+            command == "tv:open" -> toHome(UiCommand.OpenTvControls)
+            command == "update" -> toHome(UiCommand.InstallUpdate)
+            command == "updates" -> toHome(UiCommand.OpenUpdates)
+            command == "whatsnew" -> toHome(UiCommand.OpenWhatsNew)
+            command == "allapps" -> toHome(UiCommand.OpenAllApps)
             // Something chosen on the home that the core could not save.
             command == "unsaved" -> _commands.tryEmit(UiCommand.Toast(context.getString(R.string.android_platform_settings_not_saved)))
-            command == "plugins" -> _commands.tryEmit(UiCommand.OpenPlugins)
-            command == "access" -> _commands.tryEmit(UiCommand.OpenAccess)
+            command == "plugins" -> toHome(UiCommand.OpenPlugins)
+            command == "access" -> toHome(UiCommand.OpenAccess)
             command == LiteOffer.ACTION.removePrefix("control:") -> takeLiteOffer()
-            command.startsWith("plugin:") -> _commands.tryEmit(UiCommand.OpenPlugin(command.removePrefix("plugin:")))
-            command.startsWith("search:") -> _commands.tryEmit(UiCommand.Search(command.removePrefix("search:")))
-            command.startsWith("ask:") -> _commands.tryEmit(UiCommand.Ask(command.removePrefix("ask:")))
+            command.startsWith("plugin:") -> toHome(UiCommand.OpenPlugin(command.removePrefix("plugin:")))
+            command.startsWith("search:") -> toHome(UiCommand.Search(command.removePrefix("search:")))
+            command.startsWith("ask:") -> toHome(UiCommand.Ask(command.removePrefix("ask:")))
             command.startsWith("setting:") || command.startsWith("notification:") -> phoneCommand(command)
             command.startsWith("alert:") -> {
                 val said = runCatching { org.json.JSONObject(command.removePrefix("alert:")) }.getOrNull() ?: throw PlatformException.Failed("Unknown control: alert")
@@ -237,11 +243,11 @@ class AndroidPlatform(private val context: Context) : Platform {
     /** Set by the shell: shows a pop-up, or throws a sentence saying why it cannot. */
     @Volatile var showAlert: (HomeAlert) -> Unit = { throw PlatformException.Failed("Unknown control: alert") }
 
-    /** Set by the shell: whether Lounge's own window is in front. */
-    @Volatile var inFront: () -> Boolean = { true }
+    /** Set by the home screen: whether Lounge's own window is in front. */
+    @Volatile var inFront: () -> Boolean = { false }
 
-    /** Set by the shell: whether Lounge's window is on the screen, in front or under a dialog. */
-    @Volatile var onScreen: () -> Boolean = { true }
+    /** Set by the home screen: whether Lounge's window is on the screen, in front or under a dialog. */
+    @Volatile var onScreen: () -> Boolean = { false }
 
     /**
      * Whether Android will let Lounge bring another app forward now. From behind another app it
@@ -264,6 +270,9 @@ class AndroidPlatform(private val context: Context) : Platform {
 
     /** Set by the shell: whether Power Setup can press keys for another app in front. */
     @Volatile var keysForOtherApps: () -> Boolean = { false }
+
+    /** Set by the shell: presses a key for the app in front through Power Setup. */
+    @Volatile var pressForOtherApps: (Int) -> Unit = {}
 
     /** Set by the shell: the TV's power and input controls, as the phone lists them. */
     @Volatile var listTvControls: () -> TvControls = { TvControls(note = null, controls = emptyList()) }
@@ -325,10 +334,11 @@ class AndroidPlatform(private val context: Context) : Platform {
                     "menu" -> android.view.KeyEvent.KEYCODE_MENU
                     else -> throw PlatformException.Failed(context.getString(R.string.android_platform_unknown_key))
                 }
-                if (!inFront() && !keysForOtherApps()) {
-                    throw PlatformException.Failed(context.getString(R.string.android_platform_keys_need_power_setup))
+                when {
+                    inFront() -> if (!_commands.tryEmit(UiCommand.Key(code))) throw PlatformException.Failed(context.getString(R.string.android_platform_busy))
+                    keysForOtherApps() -> pressForOtherApps(code)
+                    else -> throw PlatformException.Failed(context.getString(R.string.android_platform_keys_need_power_setup))
                 }
-                if (!_commands.tryEmit(UiCommand.Key(code))) throw PlatformException.Failed(context.getString(R.string.android_platform_busy))
             }
         }
     }
@@ -346,7 +356,7 @@ class AndroidPlatform(private val context: Context) : Platform {
     }
 
     override fun requestPermission(name: String) {
-        if (!_commands.tryEmit(UiCommand.RequestPermission(name))) throw PlatformException.Failed("busy")
+        toHome(UiCommand.RequestPermission(name))
     }
 
     override fun playStream(url: String, title: String, startMs: Long?, headers: Map<String, String>, audio: Boolean) {

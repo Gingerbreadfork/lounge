@@ -59,6 +59,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
     val alerts: tv.lounge.feature.home.notifications.AlertPopups by lazy {
         tv.lounge.feature.home.notifications.AlertPopups(this, sounds = { sounds }, colors = ::themeColors)
     }
+    /** What a paired phone needs of the TV, from the start of the process. */
+    internal val phone: PhoneLink by lazy { PhoneLink(this, platform, prefs, power) { lastMinute } }
     /** The card that says the sleep timer is about to turn the TV off. */
     val lastMinute: tv.lounge.feature.home.notifications.LastMinuteCard by lazy {
         tv.lounge.feature.home.notifications.LastMinuteCard(this, alerts, ::themeColors) { power.sleepTimer.set(MORE_MINUTES) }
@@ -191,6 +193,9 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         }, "lounge-warmup").start()
         // Power Setup's state is unknown until checked, and updates and the phone's remote both use it.
         appScope.launch { runCatching { power.refresh() } }
+        // A paired phone is answered whichever app is in front, and when no home screen has been drawn.
+        phone.start(appScope)
+        appScope.launch { phone.serve(opening.await()) }
         // A daylight-saving change sends no broadcast, so the offset is looked at again now and then.
         appScope.launch {
             var sent = utcOffsetMinutes()
@@ -306,6 +311,8 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
         appScope.launch {
             val opened = opening.await()
             val media = tv.lounge.collector.media.MediaSessionsCollector(this@LoungeApplication)
+            // The phone's play and pause for one app work with no home screen drawn.
+            platform.mediaSender = media::send
             var following: kotlinx.coroutines.Job? = null
             var allowed = false
             // Notification access can be given or taken at any time, and the watch starts over with it.

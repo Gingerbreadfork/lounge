@@ -49,6 +49,5 @@ object CoreModule {
 
     @Provides
     @Singleton
-    fun mediaSessions(@ApplicationContext context: Context, platform: AndroidPlatform): MediaSessionsCollector =
-        MediaSessionsCollector(context).also { platform.mediaSender = it::send }
+    fun mediaSessions(@ApplicationContext context: Context): MediaSessionsCollector = MediaSessionsCollector(context)
 }

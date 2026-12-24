@@ -40,13 +40,14 @@ class OpenFromBehindTest {
 
     @Test
     fun onScreenEverythingOpens() {
+        platform.onScreen = { true }
         openEachWay()
         assertEquals(3, tv.opened.size)
     }
 
     @Test
     fun fromBehindAnotherAppThePhoneIsToldWhyNothingOpened() {
-        platform.onScreen = { false }
+        // No home screen has been drawn, which is how the platform starts.
         for (open in listOf<() -> Unit>(
             { platform.viewUri("https://example.org/watch") },
             { platform.playStream("http://radio/live", "A station", null, emptyMap(), audio = true) },

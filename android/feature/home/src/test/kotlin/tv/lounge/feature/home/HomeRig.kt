@@ -110,7 +110,11 @@ internal class HomeRig(
 
     /** The settings the home is given. A test changes them as a sheet or the key service would. */
     var prefs by mutableStateOf(prefs)
-    val platform = AndroidPlatform(RuntimeEnvironment.getApplication())
+    val platform = AndroidPlatform(RuntimeEnvironment.getApplication()).also {
+        // As the home screen sets them once it is drawn and in front.
+        it.inFront = { true }
+        it.onScreen = { true }
+    }
 
     init {
         val app = RuntimeEnvironment.getApplication()

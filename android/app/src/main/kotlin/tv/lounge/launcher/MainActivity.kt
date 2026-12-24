@@ -102,6 +102,8 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (isCurrent()) {
             leaveAlerts()
+            platform.inFront = { false }
+            platform.onScreen = { false }
             current = null
         }
         uiSounds?.release()
@@ -234,10 +236,6 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             apps.packageChanges().collectLatest { collectAppsNow() }
         }
-        // Notifications are read only while the setting is on, and let go of when it is turned off.
-        lifecycleScope.launch {
-            prefs.notifications.map { it.shown }.distinctUntilChanged().collect { NotificationFeed.reading = it }
-        }
         // Phone apps come and go as soon as the setting changes, on the TV or from a restored backup.
         lifecycleScope.launch {
             prefs.showMobileApps.distinctUntilChanged().drop(1).collect { collectAppsNow() }
@@ -268,72 +266,28 @@ class MainActivity : ComponentActivity() {
         platform.onScreen = { started }
         // Without leave to draw over other apps, a pop-up from the home shows in this window while it is on screen.
         (application as LoungeApplication).alerts.homeWindow = homeWindow
-        platform.keysForOtherApps = { power.status.value is tv.lounge.power.PowerStatus.Ready }
-        // The phone's TV controls are the TV controls sheet's own rows.
-        val phoneTv = tv.lounge.feature.home.tv.PhoneTvControls(power, applicationContext)
-        platform.listTvControls = { kotlinx.coroutines.runBlocking { phoneTv.list() } }
-        platform.pressTvControl = { id -> kotlinx.coroutines.runBlocking { phoneTv.run(id) } }
-        // Its settings and notifications too, in the TV's own words.
-        val phoneSettings = tv.lounge.feature.home.phone.PhoneSettings(applicationContext, prefs, core) { power.hasTvControls }
-        val phoneNotices = tv.lounge.feature.home.phone.PhoneNotifications(applicationContext, prefs, NotificationFeed)
-        platform.phoneViews = { what ->
-            kotlinx.coroutines.runBlocking {
-                when (what) {
-                    "settings" -> phoneSettings.json()
-                    "notifications" -> phoneNotices.json()
-                    else -> throw tv.lounge.core.PlatformException.Failed("Unknown view: $what")
-                }
-            }
-        }
-        platform.phoneCommand = { command ->
-            kotlinx.coroutines.runBlocking {
-                when {
-                    command.startsWith("setting:") -> command.removePrefix("setting:").let { phoneSettings.set(it.substringBefore('='), it.substringAfter('=', "")) }
-                    command == "notification:dismiss_all" -> phoneNotices.dismiss(null)
-                    command.startsWith("notification:dismiss:") -> phoneNotices.dismiss(command.removePrefix("notification:dismiss:"))
-                    else -> throw tv.lounge.core.PlatformException.Failed("Unknown control: $command")
-                }
-            }
-        }
         lifecycleScope.launch {
             platform.commands.collect { cmd ->
                 when (cmd) {
                     is UiCommand.RequestPermission -> requestAccess(cmd.name)
-                    // Phone keys reach Lounge's own window while it is in front, and whatever app is
-                    // in front through Power Setup; text goes to the focused field through the home screen.
+                    // Phone keys reach Lounge's own window while it is in front. One that arrives as
+                    // Lounge is left goes to the app in front, as the platform sends the rest.
                     is UiCommand.Key -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         val now = android.os.SystemClock.uptimeMillis()
                         dispatchKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_DOWN, cmd.keyCode, 0))
                         dispatchKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_UP, cmd.keyCode, 0))
-                    } else if (!askedMoreTime(cmd.keyCode)) {
-                        power.inputKey(cmd.keyCode)?.let { remoteKeys.trySend(it) }
+                    } else {
+                        platform.pressForOtherApps(cmd.keyCode)
                     }
                     UiCommand.InstallUpdate -> updates.interact(this@MainActivity, lifecycleScope)
                     else -> Unit
                 }
             }
         }
-        lifecycleScope.launch(Dispatchers.IO) {
-            for (action in remoteKeys) {
-                runCatching { power.run(action) }.onFailure {
-                    android.util.Log.w("Lounge", "key through Power Setup: ${it.message}")
-                    // A connection that has gone is found out now, so the next key is refused with the reason.
-                    runCatching { power.refresh() }
-                }
-            }
-        }
         lifecycleScope.launch {
             updates.confirmRequests.collect { intent -> runCatching { startActivity(intent) } }
         }
-        lifecycleScope.launch {
-            val on = prefs.companionEnabled.first()
-            android.util.Log.i("Lounge", "companion: enabled=$on at start")
-            if (on) {
-                withContext(Dispatchers.IO) { core.startCompanion(COMPANION_PORT) }
-                    .onSuccess { android.util.Log.i("Lounge", "companion: ${it.url}") }
-                    .onFailure { android.util.Log.w("Lounge", "companion: ${it.message}") }
-            }
-        }
+        lifecycleScope.launch { app.phone.open(core) }
         lifecycleScope.launch {
             var before: Permissions? = null
             permissions.filterNotNull().collect { now ->
@@ -546,8 +500,6 @@ class MainActivity : ComponentActivity() {
     private val tvChanges = MutableStateFlow(0L)
     private var tvChangeRead = -1L
     private var tvReadAt = 0L
-    /** Phone keys for the app in front, sent one at a time so they arrive in the order pressed. */
-    private val remoteKeys = Channel<tv.lounge.power.PowerAction>(capacity = 16, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
     private val appCollects = Channel<Unit>(Channel.CONFLATED)
 
     /** Whether the window is on the screen. The core's threads read it. */
@@ -571,7 +523,6 @@ class MainActivity : ComponentActivity() {
         val homeInFront: Boolean get() = current?.get()?.let { it.homeDrawn && it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) } == true
         /** When the current activity instance started; the home screen logs its first composition against it. */
         @Volatile var activityStartedAt: Long = 0L
-        const val COMPANION_PORT = CoreClient.COMPANION_PORT
         /** Sent by a remote button given to Ask AI: come to the front and listen. */
         const val ACTION_LISTEN = "tv.lounge.action.LISTEN"
         /** With less free space than this, the recovery screen says the storage is full. */
@@ -601,14 +552,6 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         liteOffer?.away()
-    }
-
-    /** Whether a key from the phone went to the sleep timer's card, as one from the remote does, and not to the app in front. */
-    private fun askedMoreTime(keyCode: Int): Boolean {
-        val card = (application as LoungeApplication).lastMinute
-        val taken = card.onKey(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keyCode))
-        card.onKey(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keyCode))
-        return taken
     }
 
     private fun resumeHome() {
