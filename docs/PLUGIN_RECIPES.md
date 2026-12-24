@@ -795,8 +795,8 @@ it, after the end of `impl sdk::Plugin for Mine`:
 
 <!-- from: recipes/sign_in.rs -->
 ```rust
-    fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let token = signed_in()?;
+    fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
+        let token = signed_in(ctx.now_ms)?;
         let answer = sdk::fetch_online(SERVICE, &HttpRequest::get(format!("{API}/watchlist")).header("Authorization", &format!("Bearer {token}")))?;
         if answer.status == 401 {
             // The service ended the sign-in, so the next refresh asks for a new code.
@@ -812,34 +812,48 @@ it, after the end of `impl sdk::Plugin for Mine`:
 }
 
 /// The token of a sign-in that is done, or the error that shows the person a code to enter.
-fn signed_in() -> Result<String, String> {
+fn signed_in(now_ms: i64) -> Result<String, String> {
     if let Some(token) = host::kv_get_string("token") {
         return Ok(token);
     }
-    // A code from an earlier refresh: ask whether it has been entered yet.
-    if let Some(code) = host::kv_get_string("device").and_then(|text| serde_json::from_str::<Value>(&text).ok()) {
-        let answer = post("/device/token", json!({ "device_code": code["device_code"] }))?;
-        match answer.status {
-            200 => {
-                let reply: Value = serde_json::from_str(&answer.body).map_err(|_| sdk::unreadable(SERVICE, API))?;
-                let token = reply["access_token"].as_str().ok_or_else(|| sdk::unreadable(SERVICE, API))?;
-                host::kv_set("token", token.as_bytes());
-                host::kv_delete("device");
-                return Ok(token.to_string());
-            }
-            // Not entered yet.
-            400 => return Err(show(&code)),
-            // Used or run out: forget it and ask for another below.
-            _ => host::kv_delete("device"),
+    // A code from an earlier refresh that has not run out: ask whether it has been entered yet.
+    let kept = host::kv_get_string("device").and_then(|text| serde_json::from_str::<Value>(&text).ok());
+    if let Some(code) = kept.filter(|code| code["expires_ms"].as_i64().is_some_and(|ends| ends > now_ms)) {
+        // A poll that fails may pass, and the person may be typing the code in: the same code again.
+        let Ok(answer) = post("/device/token", json!({ "device_code": code["device_code"] })) else { return Err(show(&code)) };
+        if answer.status == 200 {
+            let reply: Value = serde_json::from_str(&answer.body).map_err(|_| sdk::unreadable(SERVICE, API))?;
+            let token = reply["access_token"].as_str().ok_or_else(|| sdk::unreadable(SERVICE, API))?;
+            host::kv_set("token", token.as_bytes());
+            host::kv_delete("device");
+            return Ok(token.to_string());
         }
+        // Only an answer that says the code was used, has run out or was turned down ends it.
+        // Anything else means not entered yet, or a fault at the service that may pass.
+        let ended = matches!(answer.status, 404 | 409 | 410 | 418) || error_in(&answer.body).is_some_and(|error| ["expired_token", "access_denied", "invalid_grant"].contains(&error.as_str()));
+        if !ended {
+            return Err(show(&code));
+        }
+        // Forget it and ask for another below.
+        host::kv_delete("device");
     }
     let answer = post("/device/code", json!({}))?;
     if !answer.ok() {
         return Err(sdk::online_error(SERVICE, answer.status));
     }
-    let code: Value = serde_json::from_str(&answer.body).map_err(|_| sdk::unreadable(SERVICE, API))?;
+    let mut code: Value = serde_json::from_str(&answer.body).map_err(|_| sdk::unreadable(SERVICE, API))?;
+    if !code["device_code"].is_string() || !code["user_code"].is_string() {
+        return Err(sdk::unreadable(SERVICE, API));
+    }
+    // The service says how long the code lasts. After that nothing more is asked about it.
+    code["expires_ms"] = json!(now_ms + code["expires_in"].as_i64().filter(|seconds| *seconds > 0).unwrap_or(600) * 1000);
     host::kv_set("device", code.to_string().as_bytes());
     Err(show(&code))
+}
+
+/// The error a failed answer names, as most services send it.
+fn error_in(body: &str) -> Option<String> {
+    serde_json::from_str::<Value>(body).ok()?["error"].as_str().map(str::to_string)
 }
 
 /// The sentence that puts the link and the code on the plugin's page, with a QR code.
@@ -874,9 +888,15 @@ The last line is why the code is kept under a key named in `sign_in_kept`. The p
 offers a new code, which deletes that key and refreshes, and the plugin, finding no code, asks
 for another.
 
+A code that has run out, or that the service says was used, refused or expired, is dropped and
+a new one asked for. Anything else shows the same code again, a poll that got no answer too,
+since the person may be typing the code in at that moment.
+
 What depends on the service, so check its own documentation: the two addresses, the names of
-the fields (`device_code`, `user_code`, `verification_uri`, `access_token`), which answer means
-"not entered yet", and whether it also wants an id for your app. Many services also give a
+the fields (`device_code`, `user_code`, `verification_uri`, `expires_in`, `access_token`), how
+it says that a code has ended, and whether it also wants an id for your app. Some services say
+"not entered yet" in an answer with status 200, which this recipe would take for a token it
+cannot read. Many services also give a
 second token that renews the first after a while; `plugins/trakt` shows that.
 
 Good to know:
