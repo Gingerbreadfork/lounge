@@ -52,6 +52,11 @@ fn cycle(id: &str, title: &str, entity: &str, what: &str, choices: &[String], cu
     })
 }
 
+/// `value` kept between two bounds, whichever of them is the lower.
+fn between(value: f64, one: f64, other: f64) -> f64 {
+    value.max(one.min(other)).min(one.max(other))
+}
+
 fn on_off(on: bool) -> String {
     if on { tc!("state", "On") } else { tc!("state", "Off") }
 }
@@ -296,7 +301,7 @@ impl Home {
                     rows.push(if e.dimmable() { SheetRow { id: "brightness".into(), title: t!("Brightness"), ..self.row(t, "") } } else { press("power", power(), format!("toggle:{id}")).value(on_off(lit)).on(lit) });
                     if e.takes_warmth() {
                         let (low, high) = (a.min_color_temp_kelvin.unwrap_or(2000.0), a.max_color_temp_kelvin.unwrap_or(6500.0));
-                        let reach = |n: usize| WARMTHS[n].1.clamp(low, high).round() as i64;
+                        let reach = |n: usize| between(WARMTHS[n].1, low, high).round() as i64;
                         let at = a.color_temp_kelvin.map(|kelvin| nearest(WARMTHS.len(), |n| (WARMTHS[n].1 - kelvin).abs()));
                         let (down, up) = at.map_or((1, 3), |at| (at.saturating_sub(1), (at + 1).min(WARMTHS.len() - 1)));
                         // Translators: how warm a lamp's white light is.
@@ -388,7 +393,7 @@ impl Home {
                     let step = a.target_temp_step.filter(|step| *step > 0.0).unwrap_or(if self.fahrenheit { 1.0 } else { 0.5 });
                     let (low, high) = (a.min_temp.unwrap_or(f64::MIN), a.max_temp.unwrap_or(f64::MAX));
                     let stepper = |row: &str, title: String, what: &str, at: f64| {
-                        let to = |target: f64| format!("set:{id}:{what}:{:.1}", target.clamp(low, high));
+                        let to = |target: f64| format!("set:{id}:{what}:{:.1}", between(target, low, high));
                         SheetRow::step(row, title, to(at - step), to(at + step)).value(degrees(at, self.fahrenheit))
                     };
                     if let Some(now) = a.current_temperature {
@@ -431,7 +436,7 @@ impl Home {
                     let toggle = format!("toggle:{id}");
                     rows.push(match a.humidity {
                         Some(target) => {
-                            let to = |humidity: f64| format!("set:{id}:humidity:{}", humidity.clamp(low, high).round() as i64);
+                            let to = |humidity: f64| format!("set:{id}:humidity:{}", between(humidity, low, high).round() as i64);
                             SheetRow::step("humidity", t!("Humidity"), to(target - 5.0), to(target + 5.0)).pressing(toggle).value(if lit { percent(target) } else { on_off(false) }).on(lit)
                         }
                         None => press("power", power(), toggle).value(on_off(lit)).on(lit),

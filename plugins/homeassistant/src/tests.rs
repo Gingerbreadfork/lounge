@@ -1606,6 +1606,21 @@ fn a_thermostat_steps_by_its_own_step() {
 }
 
 #[test]
+fn bounds_given_the_wrong_way_round_still_open_the_sheet() {
+    let sheet_of = |state: &str| {
+        let e = one(state);
+        let id = format!("dev:{}", e.id);
+        rows(&Home::build(vec![e], &Registry::default(), None, &Options::default(), now()).sheet(&id).unwrap())
+    };
+    let lamp = sheet_of(r#"{"entity_id":"light.a","state":"on","attributes":{"supported_color_modes":["color_temp"],"brightness":255,"color_temp_kelvin":2700,"min_color_temp_kelvin":6500,"max_color_temp_kelvin":2700}}"#);
+    assert_eq!(lamp[1], "Step | Warmth | Warm | left set:light.a:kelvin:2700, right set:light.a:kelvin:4000");
+    let heating = sheet_of(r#"{"entity_id":"climate.a","state":"heat","attributes":{"temperature":34.8,"min_temp":35,"max_temp":7}}"#);
+    assert_eq!(heating[0], "Step | Temperature | 34.8° | left set:climate.a:temperature:34.3, right set:climate.a:temperature:35.0");
+    let damp = sheet_of(r#"{"entity_id":"humidifier.a","state":"on","attributes":{"humidity":33,"min_humidity":80,"max_humidity":30}}"#);
+    assert_eq!(damp[0], "Step | Humidity | 33% | ok toggle:humidifier.a, left set:humidifier.a:humidity:30, right set:humidifier.a:humidity:38");
+}
+
+#[test]
 fn a_light_sheet_offers_only_what_the_light_can_do() {
     let home = home_in(Some("living_room"));
     // Warm white now: its warmth is named, and its colour is not one of the wheel's.
