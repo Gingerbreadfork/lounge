@@ -43,6 +43,8 @@ impl sdk::Plugin for HdHomeRun {
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
         let base = match host::setting("device").filter(|d| !d.trim().is_empty()) {
+            // A tuner answers over plain http whatever it is called.
+            Some(d) if !d.contains("://") => format!("http://{}", d.trim().trim_end_matches('/')),
             Some(d) => sdk::server_address(&d),
             None => discover()?,
         };

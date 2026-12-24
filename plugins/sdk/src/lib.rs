@@ -765,11 +765,41 @@ mod iso_tests {
     }
 }
 
-/// A server address as people type it, ready to put paths after: trimmed, with `http://` when no
-/// scheme was given and without a trailing slash, so "192.168.0.10:8096" works.
+/// A server address as people type it, ready to put paths after: trimmed, with a scheme when
+/// none was given and without a trailing slash, so "192.168.0.10:8096" works. A name out on the
+/// internet gets `https://`, so a key or token is not sent to it in the clear; anything else
+/// gets `http://`, as home servers answer.
 pub fn server_address(value: &str) -> String {
     let address = value.trim().trim_end_matches('/');
-    if address.contains("://") { address.to_string() } else { format!("http://{address}") }
+    if address.contains("://") {
+        address.to_string()
+    } else if out_on_the_internet(address) {
+        format!("https://{address}")
+    } else {
+        format!("http://{address}")
+    }
+}
+
+/// Endings of names on the internet, beside the two-letter ones of countries. A name made up
+/// for a home network ends otherwise and keeps `http://`.
+const PUBLIC_ENDINGS: [&str; 30] = [
+    "com", "org", "net", "info", "xyz", "dev", "app", "cloud", "casa", "tech", "online", "site", "live", "link", "pro", "network", "family", "house", "media", "zone", "space", "world",
+    "top", "one", "page", "systems", "biz", "name", "club", "fun",
+];
+
+/// Whether an address typed with no scheme is a server out on the internet that answers over
+/// https: port 443 whatever the name, or a name with a public ending and no port. A name with
+/// another port keeps `http://`, since a home server reached by its own name is often plain.
+fn out_on_the_internet(address: &str) -> bool {
+    let host = address.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = host.rsplit('@').next().unwrap_or_default().to_ascii_lowercase();
+    if host.ends_with(":443") {
+        return true;
+    }
+    let host = host.trim_end_matches('.');
+    let Some((_, ending)) = host.rsplit_once('.') else { return false };
+    let country = ending.len() == 2 && ending.bytes().all(|b| b.is_ascii_lowercase());
+    !host.contains(':') && (country || PUBLIC_ENDINGS.contains(&ending))
 }
 
 const GUIDE_SHOWN_KEY: &str = "sdk:guide_shown";

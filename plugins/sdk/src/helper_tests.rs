@@ -24,6 +24,44 @@ fn server_addresses_are_tidied() {
 }
 
 #[test]
+fn a_name_out_on_the_internet_typed_with_no_scheme_is_reached_over_https() {
+    for public in ["api.openai.com", " ha.example.org/ ", "API.OpenAI.com/v1", "openrouter.ai/api/v1", "user@plex.example.net", "abc123.ui.nabu.casa", "home.example.de", "example.org.", "user:p.w@example.org", "example.org/a:b"] {
+        let address = server_address(public);
+        assert!(address.starts_with("https://"), "{address}");
+    }
+    assert_eq!(server_address("ha.example.org/"), "https://ha.example.org");
+    // Port 443 only speaks https, whatever the name.
+    assert_eq!(server_address("ha.example.org:443/lovelace"), "https://ha.example.org:443/lovelace");
+    assert_eq!(server_address("192.168.0.10:443"), "https://192.168.0.10:443");
+    // What the person wrote is kept, and so is every address that a home server may have.
+    assert_eq!(server_address("http://api.example.com"), "http://api.example.com");
+    for home in [
+        "192.168.0.10",
+        "192.168.0.10:8123",
+        "8.8.8.8",
+        "nas",
+        "nas:8096",
+        "localhost:11434",
+        "kodi.lan",
+        "homeassistant.local:8123",
+        "server.fritz.box",
+        "fritz.box",
+        "media.home.arpa",
+        "jellyfin.homelab",
+        "plex.nas",
+        "x.internal",
+        "jf.example.org:8096",
+        "[fd00::1]:8096",
+        "10.0.0.5/jellyfin",
+        "",
+        "/",
+    ] {
+        let address = server_address(home);
+        assert!(address.starts_with("http://"), "{address}");
+    }
+}
+
+#[test]
 fn text_is_encoded_for_an_address() {
     assert_eq!(url_encode("AZaz09-_.~"), "AZaz09-_.~");
     assert_eq!(url_encode("the bear & co"), "the%20bear%20%26%20co");
