@@ -73,6 +73,15 @@ class StartGuard(
         crashing = true
     }
 
+    /**
+     * The person had a held build start after all. It is no longer held: an early end that is no
+     * crash is not counted, and a crash leaves it one more start before it is held again.
+     */
+    @Synchronized
+    fun triedAgain() {
+        runCatching { file.writeText("$build $boot ${limit - 1} ${now()}") }
+    }
+
     /** Lounge has run long enough to count as started, so the next start counts from nothing. */
     @Synchronized
     fun settled() {

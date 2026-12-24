@@ -112,6 +112,27 @@ class StartGuardTest {
     }
 
     @Test
+    fun aHeldBuildTriedAgainIsNotHeldForAnEndThatWasNoCrash() {
+        repeat(3) { start() }
+        assertFalse(start())
+        StartGuard(file, 1, 7, now = { clock }).triedAgain()
+        // Android ended it out of sight, or the TV restarted, before it had run for long.
+        assertTrue(start(crashed = false))
+        settle()
+        repeat(3) { start() }
+        StartGuard(file, 1, 7, now = { clock }).triedAgain()
+        assertTrue(start(boot = 8))
+    }
+
+    @Test
+    fun aHeldBuildTriedAgainThatCrashesIsHeldAfterOneMoreStart() {
+        repeat(3) { start() }
+        StartGuard(file, 1, 7, now = { clock }).triedAgain()
+        assertTrue(start())
+        assertFalse(start())
+    }
+
+    @Test
     fun aHeldStartAsksNothingAndLeavesTheFileAlone() {
         repeat(3) { start() }
         asked.clear()

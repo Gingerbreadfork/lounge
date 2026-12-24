@@ -407,6 +407,7 @@ class LoungeApplication : Application(), SingletonImageLoader.Factory, tv.lounge
             coreError = null
             if (heldBack) {
                 heldBack = false
+                startGuard.triedAgain()
                 settleSoon()
             }
             noteWorking()
