@@ -41,12 +41,15 @@
   // last move. When that save fails, the page reads the TV again.
   let queue: Promise<void> = Promise.resolve();
   let waiting = 0;
-  function save(patch: LayoutPatch, message = t('Saved to the TV')) {
+  function save(patch: LayoutPatch | (() => Promise<LayoutPatch | null>), message = t('Saved to the TV')) {
     edits++;
     busy = true;
     waiting++;
     queue = queue.then(async () => {
-      const l = await act(message, () => api.setLayout(patch));
+      // A change that depends on what the TV holds is worked out when its turn comes, and
+      // nothing is sent when the TV did not say what it holds.
+      const sent = typeof patch === 'function' ? await patch() : patch;
+      const l = sent ? await act(message, () => api.setLayout(sent)) : undefined;
       waiting--;
       if (waiting > 0) return;
       if (l) {
@@ -126,17 +129,34 @@
     edits++;
     layout = { ...layout, pinnedApps: pins };
   }
+  /** The phone's order of a list the TV has changed meanwhile: what the TV still holds, in the phone's order, then what the TV added. */
+  function reordered(mine: string[], theirs: string[]): string[] {
+    return [...mine.filter((p) => theirs.includes(p)), ...theirs.filter((p) => !mine.includes(p))];
+  }
+  // The whole list of pinned apps is sent, so each change is made to what the TV holds when
+  // its turn comes, and an app pinned or unpinned there meanwhile stays so. A TV that does not
+  // say what it holds is sent nothing.
+  function savePins(changed: (theirs: string[]) => string[], message: string) {
+    save(async () => {
+      const theirs = (await act('', () => api.layout()))?.pinnedApps;
+      return theirs ? { pinnedApps: changed(theirs) } : null;
+    }, message);
+  }
   function savePinned() {
+    if (!layout) return;
+    const mine = layout.pinnedApps;
     // Translators: "Your apps" is the row's name: its pinned apps are in a new order
-    if (layout) save({ pinnedApps: layout.pinnedApps }, t('Your apps reordered'));
+    savePins((theirs) => reordered(mine, theirs), t('Your apps reordered'));
   }
   function pinApp(a: AppRef) {
     if (!layout) return;
-    change({ pinnedApps: [...layout.pinnedApps, a.package] }, t('{app} pinned to the front of Your apps', { app: a.title }));
+    layout = { ...layout, pinnedApps: [...layout.pinnedApps, a.package] };
+    savePins((theirs) => (theirs.includes(a.package) ? theirs : [...theirs, a.package]), t('{app} pinned to the front of Your apps', { app: a.title }));
   }
   function unpinApp(a: AppRef) {
     if (!layout) return;
-    change({ pinnedApps: layout.pinnedApps.filter((p) => p !== a.package) }, t('{app} unpinned from Your apps', { app: a.title }));
+    layout = { ...layout, pinnedApps: layout.pinnedApps.filter((p) => p !== a.package) };
+    savePins((theirs) => theirs.filter((p) => p !== a.package), t('{app} unpinned from Your apps', { app: a.title }));
   }
 
   function setRecent(n: number) {
