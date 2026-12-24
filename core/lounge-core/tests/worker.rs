@@ -798,6 +798,13 @@ fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
     assert!(core.perform("open:app:kids.app".into()).is_ok());
     assert!(core.perform("open:app:grown.app".into()).unwrap_err().to_string().contains("Kids mode"));
     assert!(core.perform("control:allapps".into()).is_err());
+    // Nor is what only the full home offers: a plugin's sheet, a press in one, a live picture or Ask AI.
+    let refused = |said: String| assert!(said.contains("Kids mode"), "{said}");
+    refused(core.plugin_sheet("p".into(), "s".into()).unwrap_err().to_string());
+    refused(core.plugin_sheet_press("p".into(), "a".into()).unwrap_err().to_string());
+    refused(core.plugin_live("p".into(), "http://cam/1.jpg".into()).unwrap_err().to_string());
+    refused(core.plugin_picture("p".into(), "http://cam/1.jpg".into()).unwrap_err().to_string());
+    refused(core.chat("{}".into()).unwrap_err().to_string());
     // A phone is not offered Ask AI, and a question from one is refused with the reason.
     let phone = core.as_phone();
     assert!(!phone.device_info().ask);

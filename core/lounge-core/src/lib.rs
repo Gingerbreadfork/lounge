@@ -1475,9 +1475,19 @@ impl Core {
         Ok(QrCode { size, dark })
     }
 
+    /// Refuses what only the full home offers while Kids mode is on. No screen of Kids mode
+    /// asks for these, and this keeps one that forgets from getting them.
+    fn outside_kids_mode(&self) -> Result<(), CoreError> {
+        if self.inner.state.lock().kids.on {
+            return Err(CoreError::Kids { detail: lounge_words::t!("That isn't part of Kids mode.") });
+        }
+        Ok(())
+    }
+
     /// The sheet a plugin describes under `id`. Blocks while the plugin answers.
     pub fn plugin_sheet(&self, plugin: String, id: String) -> Result<PluginSheet, CoreError> {
         self.count();
+        self.outside_kids_mode()?;
         self.inner.plugins.read_sheet(&plugin, &id).map(PluginSheet::from).map_err(|detail| CoreError::Plugin { detail })
     }
 
@@ -1485,6 +1495,7 @@ impl Core {
     /// names a row of a sheet it was given, so it cannot send a plugin an action of its own.
     pub fn plugin_sheet_press(&self, plugin: String, action: String) -> Result<Performed, CoreError> {
         self.count();
+        self.outside_kids_mode()?;
         engine::dispatch(&self.inner, lounge_graph::DeepLink::PluginResolve { plugin, action })
     }
 
@@ -1492,12 +1503,14 @@ impl Core {
     /// picture a tile or a sheet opened can be asked about, with the action that opened it.
     pub fn plugin_live(&self, plugin: String, url: String) -> Result<String, CoreError> {
         self.count();
+        self.outside_kids_mode()?;
         engine::live_again(&self.inner, &plugin, &url)
     }
 
     /// Fetches a picture for a plugin's live view, by the rules the plugin itself fetches under.
     pub fn plugin_picture(&self, plugin: String, url: String) -> Result<Vec<u8>, CoreError> {
         self.count();
+        self.outside_kids_mode()?;
         self.inner.plugins.picture(&plugin, &url).map_err(|detail| CoreError::Plugin { detail })
     }
 
@@ -1879,6 +1892,7 @@ impl Core {
     /// the screen.
     pub fn chat(&self, request_json: String) -> Result<String, CoreError> {
         self.count();
+        self.outside_kids_mode()?;
         let request: lounge_plugin_api::ChatRequest = serde_json::from_str(&request_json).map_err(|e| CoreError::Plugin { detail: format!("bad chat request: {e}") })?;
         let reply = self.inner.plugins.ask_model(request).map_err(|detail| CoreError::Plugin { detail })?;
         serde_json::to_string(&reply).map_err(|e| CoreError::Plugin { detail: e.to_string() })
