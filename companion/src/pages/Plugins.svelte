@@ -166,8 +166,9 @@
       const why = explain(e);
       if (e?.status === 401) unpair();
       else toast(why);
-      // An answer with a status is the TV's refusal, and no answer at all is worth another try.
-      if (e?.status) refused.set(at, value);
+      // The TV refuses a value with a status in the four hundreds. No answer at all, or a fault
+      // of the TV's own, is worth another try.
+      if (e?.status >= 400 && e.status < 500) refused.set(at, value);
       return why;
     }
   }
