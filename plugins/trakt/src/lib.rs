@@ -1,7 +1,7 @@
 //! Trakt: what you paused, the next episode of every show you are watching and your watchlist,
 //! whichever service they live on. Trakt knows the title, not the app, so selecting an item
 //! searches for it: Lounge's own search, or the TV's. Sign-in is Trakt's device code, shown on
-//! the plugin's page until it has been entered at trakt.tv/activate. Something marked as
+//! the plugin's page until it has been entered at auth.trakt.tv/activate. Something marked as
 //! watched in Lounge is added to the history at Trakt, so the next episode comes up.
 use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use std::collections::BTreeMap;
@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 pub struct Trakt;
 
 const API: &str = "https://api.trakt.tv";
+/// Where Trakt takes every sign-in request; the rest of the API stays at [API].
+const AUTH: &str = "https://auth.trakt.tv";
 const TOKEN_KEY: &str = "token";
 const DEVICE_KEY: &str = "device";
 /// Each paused item's id with the numbers Trakt knows its pauses by. Only a refresh writes it.
@@ -57,11 +59,19 @@ impl sdk::Plugin for Trakt {
                     label: t!("Client ID"),
                     kind: SettingKind::Text,
                     required: true,
-                    help: Some(t!("At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret.")),
+                    help: Some(t!("At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID.")),
                     default: None,
                     ..Default::default()
                 },
-                SettingSpec { key: "client_secret".into(), label: t!("Client secret"), kind: SettingKind::Password, required: true, help: None, default: None, ..Default::default() },
+                SettingSpec {
+                    key: "client_secret".into(),
+                    label: t!("Client secret"),
+                    kind: SettingKind::Password,
+                    required: false,
+                    help: Some(t!("Only for an older Trakt app that has one. Leave it empty for a new app.")),
+                    default: None,
+                    ..Default::default()
+                },
                 SettingSpec { key: "upnext".into(), label: t!("Up next row"), kind: SettingKind::Toggle, required: false, help: Some(t!("The next episode of each show you are part-way through.")), default: Some("true".into()), ..Default::default() },
                 SettingSpec { key: "watchlist".into(), label: t!("Watchlist row"), kind: SettingKind::Toggle, required: false, help: None, default: Some("true".into()), ..Default::default() },
                 SettingSpec {
@@ -314,6 +324,22 @@ struct Device {
     user_code: String,
     verification_url: String,
     expires_ms: i64,
+    /// How long Trakt wants between two polls, and when it was last asked.
+    #[serde(default)]
+    interval_ms: i64,
+    #[serde(default)]
+    asked_ms: i64,
+}
+
+impl Device {
+    /// Whether Trakt was asked so recently that another poll would be too soon.
+    fn too_soon(&self, now_ms: i64) -> bool {
+        (0..self.interval_ms).contains(&(now_ms - self.asked_ms))
+    }
+
+    fn save(&self) {
+        host::kv_set(DEVICE_KEY, serde_json::to_string(self).unwrap_or_default().as_bytes());
+    }
 }
 
 #[derive(Deserialize)]
@@ -322,6 +348,8 @@ struct DeviceAnswer {
     user_code: String,
     verification_url: String,
     expires_in: i64,
+    #[serde(default)]
+    interval: i64,
 }
 
 #[derive(Deserialize)]
@@ -341,23 +369,23 @@ impl Client {
     fn connect(now_ms: i64) -> Result<Client, String> {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let client_id = host::required_setting("client_id", &t!("client ID"))?.trim().to_string();
-        // Translators: names the setting inside "Add the {label} in the plugin's settings."
-        let secret = host::secret("client_secret").map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).ok_or_else(|| sdk::not_set(&t!("client secret")))?;
+        let secret = host::secret("client_secret").map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
+        let secret = secret.as_deref();
         let saved: Option<Token> = host::kv_get(TOKEN_KEY).and_then(|v| serde_json::from_slice(&v).ok());
         let token = match saved {
             Some(t) if !t.due(now_ms) => t,
             Some(t) => {
-                let outcome = renew(&client_id, &secret, &t, now_ms);
+                let outcome = renew(&client_id, secret, &t, now_ms);
                 match after_renewal(t, outcome, now_ms) {
                     Renewed::Use(t) => t,
                     Renewed::SignInAgain => {
                         host::kv_delete(TOKEN_KEY);
-                        device_step(&client_id, &secret, now_ms)?
+                        device_step(&client_id, secret, now_ms)?
                     }
                     Renewed::TryLater(e) => return Err(e),
                 }
             }
-            None => device_step(&client_id, &secret, now_ms)?,
+            None => device_step(&client_id, secret, now_ms)?,
         };
         Ok(Client { client_id, token: token.access })
     }
@@ -407,10 +435,11 @@ impl Client {
     }
 }
 
+/// A post to one of Trakt's sign-in endpoints.
 fn post(path: &str, body: serde_json::Value, client_id: &str) -> Result<(u16, String), String> {
     let req = HttpRequest {
         method: "POST".into(),
-        url: format!("{API}{path}"),
+        url: format!("{AUTH}{path}"),
         headers: [("Content-Type".to_string(), "application/json".to_string()), ("trakt-api-version".to_string(), "2".to_string()), ("trakt-api-key".to_string(), client_id.to_string())].into_iter().collect(),
         body: Some(body.to_string()),
         timeout_ms: 0,
@@ -423,16 +452,29 @@ fn post(path: &str, body: serde_json::Value, client_id: &str) -> Result<(u16, St
 /// The error for a sign-in answer that cannot be read; the cause goes to the log.
 fn unreadable_sign_in(e: serde_json::Error) -> String {
     sdk::warn!("unexpected sign-in answer: {e}");
-    sdk::unreadable("Trakt", API)
+    sdk::unreadable("Trakt", AUTH)
+}
+
+/// `body` with the app's client secret, for an app that was given one.
+fn with_secret(mut body: serde_json::Value, secret: Option<&str>) -> serde_json::Value {
+    if let Some(secret) = secret {
+        body["client_secret"] = secret.into();
+    }
+    body
 }
 
 /// The token once the sign-in has gone through, so the refresh goes on with it, or else the
-/// sentence the plugin's page shows meanwhile. One poll per refresh is all the host's rhythm
-/// allows.
-fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, String> {
+/// sentence the plugin's page shows meanwhile. An open page refreshes more often than Trakt
+/// lets a code be polled, so a refresh that comes too soon only shows the code again.
+fn device_step(client_id: &str, secret: Option<&str>, now_ms: i64) -> Result<Token, String> {
     let pending: Option<Device> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms);
-    if let Some(d) = pending {
-        let (status, body) = post("/oauth/device/token", serde_json::json!({ "code": d.device_code, "client_id": client_id, "client_secret": secret }), client_id)?;
+    if let Some(mut d) = pending {
+        if d.too_soon(now_ms) {
+            return Err(instruction(&d));
+        }
+        d.asked_ms = now_ms;
+        d.save();
+        let (status, body) = post("/oauth/device/token", with_secret(serde_json::json!({ "code": d.device_code, "client_id": client_id }), secret), client_id)?;
         match status {
             200 => {
                 let t: TokenAnswer = serde_json::from_str(&body).map_err(unreadable_sign_in)?;
@@ -448,20 +490,30 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64) -> Result<Token, Stri
             // Trakt no longer knows the code, or it was used or ran out, so another is asked for.
             404 | 409 | 410 => host::kv_delete(DEVICE_KEY),
             // Anything else may pass, and the person may be typing the code in.
-            _ => return Err(instruction(&d)),
+            _ => {
+                sdk::warn!("HTTP {status} while waiting for the sign-in; keeping the code");
+                return Err(instruction(&d));
+            }
         }
     }
     let (status, body) = post("/oauth/device/code", serde_json::json!({ "client_id": client_id }), client_id)?;
     if status == 403 || status == 401 {
-        return Err(t!("Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."));
+        return Err(t!("Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."));
     }
     if !(200..300).contains(&status) {
         sdk::warn!("HTTP {status} when asked for a sign-in code");
         return Err(sdk::online_error("Trakt", status));
     }
     let a: DeviceAnswer = serde_json::from_str(&body).map_err(unreadable_sign_in)?;
-    let d = Device { device_code: a.device_code, user_code: a.user_code, verification_url: a.verification_url, expires_ms: now_ms + a.expires_in * 1000 };
-    host::kv_set(DEVICE_KEY, serde_json::to_string(&d).unwrap_or_default().as_bytes());
+    let d = Device {
+        device_code: a.device_code,
+        user_code: a.user_code,
+        verification_url: a.verification_url,
+        expires_ms: now_ms + a.expires_in * 1000,
+        interval_ms: a.interval * 1000,
+        asked_ms: now_ms,
+    };
+    d.save();
     Err(instruction(&d))
 }
 
@@ -469,10 +521,10 @@ fn instruction(d: &Device) -> String {
     sdk::sign_in_kept(&d.verification_url, &d.user_code, DEVICE_KEY)
 }
 
-fn renew(client_id: &str, secret: &str, old: &Token, now_ms: i64) -> Result<Token, RenewError> {
+fn renew(client_id: &str, secret: Option<&str>, old: &Token, now_ms: i64) -> Result<Token, RenewError> {
     let (status, body) = post(
         "/oauth/token",
-        serde_json::json!({ "refresh_token": old.refresh, "client_id": client_id, "client_secret": secret, "redirect_uri": "urn:ietf:wg:oauth:2.0:oob", "grant_type": "refresh_token" }),
+        with_secret(serde_json::json!({ "refresh_token": old.refresh, "client_id": client_id, "redirect_uri": "urn:ietf:wg:oauth:2.0:oob", "grant_type": "refresh_token" }), secret),
         client_id,
     )
     .map_err(RenewError::Failed)?;

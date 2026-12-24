@@ -62,8 +62,8 @@ fn the_next_episode_and_the_watchlist_fill_their_rows() {
 
 #[test]
 fn the_sign_in_instruction_names_the_code() {
-    let d = Device { device_code: "x".into(), user_code: "5055CC52".into(), verification_url: "https://trakt.tv/activate".into(), expires_ms: 0 };
-    assert_eq!(instruction(&d), "Sign in: on your phone open trakt.tv/activate and enter 5055CC52, then press Refresh now here.");
+    let d = Device { device_code: "x".into(), user_code: "5055CC52".into(), verification_url: "https://auth.trakt.tv/activate".into(), expires_ms: 0, interval_ms: 0, asked_ms: 0 };
+    assert_eq!(instruction(&d), "Sign in: on your phone open auth.trakt.tv/activate and enter 5055CC52, then press Refresh now here.");
     // Off the TV no setting is filled in, so the first one asked for is named.
     assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
 }
@@ -236,9 +236,9 @@ fn a_mark_before_any_refresh_has_listed_the_pauses_says_its_pause_stays() {
 fn a_sign_in_code_outlives_a_bad_answer_from_trakt() {
     let tv = sdk::testing::Host::of::<Trakt>();
     tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
-    tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://trakt.tv/activate","expires_ms":600000}"#);
+    tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://auth.trakt.tv/activate","expires_ms":600000}"#);
     // A fault at Trakt while the code is being typed in leaves the same code on the page.
-    tv.answer_with("POST", &format!("{API}/oauth/device/token"), answer(502, ""));
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/token"), answer(502, ""));
     let said = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err();
     assert!(said.contains("5055CC52"), "{said}");
     assert!(tv.kept(DEVICE_KEY).is_some());
@@ -248,11 +248,68 @@ fn a_sign_in_code_outlives_a_bad_answer_from_trakt() {
     // A code that has run out at Trakt is let go, and a new one asked for.
     let tv = sdk::testing::Host::of::<Trakt>();
     tv.set("client_id", "id").set("client_secret", "secret").at(1_000);
-    tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://trakt.tv/activate","expires_ms":600000}"#);
-    tv.answer_with("POST", &format!("{API}/oauth/device/token"), answer(410, ""));
-    tv.answer_with("POST", &format!("{API}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://trakt.tv/activate","expires_in":600,"interval":5}"#));
+    tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://auth.trakt.tv/activate","expires_ms":600000}"#);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/token"), answer(410, ""));
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://auth.trakt.tv/activate","expires_in":600,"interval":5}"#));
     let said = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err();
     assert!(said.contains("A1B2C3D4") && !said.contains("5055CC52"), "{said}");
+}
+
+/// The body of the last request to the sign-in endpoint at `path`.
+fn sent_to(tv: &sdk::testing::Host, path: &str) -> serde_json::Value {
+    let request = tv.requests().into_iter().rfind(|r| r.url == format!("{AUTH}{path}")).unwrap();
+    serde_json::from_str(request.body.as_deref().unwrap()).unwrap()
+}
+
+const SIGNED_IN: &str = r#"{"access_token":"new","token_type":"bearer","expires_in":604800,"refresh_token":"r2","scope":"public","created_at":1}"#;
+
+#[test]
+fn an_app_without_a_client_secret_signs_in_and_renews() {
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "id").set("upnext", "false").set("watchlist", "false").at(1_000);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(200, r#"{"device_code":"dev","user_code":"A1B2C3D4","verification_url":"https://auth.trakt.tv/activate","expires_in":600,"interval":6}"#));
+    let refresh = |now_ms: i64| Trakt::refresh(&RefreshContext { now_ms, ..Default::default() });
+    assert!(refresh(1_000).unwrap_err().contains("A1B2C3D4"));
+    assert_eq!(sent_to(&tv, "/oauth/device/code"), serde_json::json!({ "client_id": "id" }));
+
+    // The page refreshes sooner than Trakt lets the code be polled, so that one asks nothing.
+    assert!(refresh(6_000).unwrap_err().contains("A1B2C3D4"));
+    assert_eq!(tv.requests().len(), 1);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/token"), answer(400, ""));
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/token"), answer(200, SIGNED_IN));
+    assert!(refresh(11_000).unwrap_err().contains("A1B2C3D4"));
+    assert!(refresh(16_000).unwrap_err().contains("A1B2C3D4"));
+    assert_eq!(tv.requests().len(), 2);
+
+    tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), "[]");
+    assert_eq!(refresh(21_000).map(|items| items.len()), Ok(0));
+    assert_eq!(sent_to(&tv, "/oauth/device/token"), serde_json::json!({ "code": "dev", "client_id": "id" }));
+    assert_eq!(tv.kept(DEVICE_KEY), None);
+
+    // A week on the sign-in is renewed, still with no secret.
+    tv.answer_with("POST", &format!("{AUTH}/oauth/token"), answer(200, SIGNED_IN));
+    refresh(21_000 + WEEK_MS).unwrap();
+    let sent = sent_to(&tv, "/oauth/token");
+    assert_eq!((sent["refresh_token"].as_str(), sent["client_id"].as_str(), sent.get("client_secret")), (Some("r2"), Some("id"), None));
+}
+
+#[test]
+fn an_older_app_still_sends_its_client_secret() {
+    let tv = signed_in();
+    tv.set("upnext", "false").set("watchlist", "false");
+    tv.keep(TOKEN_KEY, r#"{"access":"tok","refresh":"r","expires_ms":0,"lifetime_ms":100}"#);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/token"), answer(200, SIGNED_IN));
+    tv.answer_with("POST", &format!("{AUTH}/oauth/token"), answer(400, r#"{"error":"invalid_grant","error_description":"session not found"}"#));
+    tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), "[]");
+    Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap();
+    assert_eq!(sent_to(&tv, "/oauth/token")["client_secret"], "secret");
+
+    // A refused renewal goes on to a new code, and the poll for it carries the secret too.
+    tv.keep(TOKEN_KEY, r#"{"access":"tok","refresh":"r","expires_ms":0,"lifetime_ms":100}"#);
+    tv.keep(DEVICE_KEY, r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://auth.trakt.tv/activate","expires_ms":600000}"#);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/token"), answer(400, ""));
+    assert!(Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err().contains("5055CC52"));
+    assert_eq!(sent_to(&tv, "/oauth/device/token"), serde_json::json!({ "code": "dev", "client_id": "id", "client_secret": "secret" }));
 }
 
 fn token(expires_ms: i64, lifetime_ms: i64) -> Token {

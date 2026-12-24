@@ -32,12 +32,16 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "A trakt.tv/oauth/applications oldalon hozz létre egy alkalmazást (bármilyen névvel, átirányítás: urn:ietf:wg:oauth:2.0:oob), és másold ki a Client ID és a Client Secret értékét."
+msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "A developer.trakt.tv/apps oldalon hozz létre egy alkalmazást (bármilyen névvel, átirányítás: urn:ietf:wg:oauth:2.0:oob), és másold ki a Client ID értékét."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Csak olyan régebbi Trakt-alkalmazáshoz kell, amelyhez tartozik ilyen. Új alkalmazásnál hagyd üresen."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +72,11 @@ msgstr "Nem sikerült megújítani a Trakt-bejelentkezést. A bővítmény a kö
 msgid "client ID"
 msgstr "Client ID"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "Client secret"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "A bejelentkezést elutasították a trakt.tv oldalon. Új kódért nyomd meg a „Frissítés most” gombot."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "A Trakt nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a trakt.tv/oauth/applications oldalon."
+msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
+msgstr "A Trakt nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a developer.trakt.tv/apps oldalon."

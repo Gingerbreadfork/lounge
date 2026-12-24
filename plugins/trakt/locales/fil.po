@@ -32,12 +32,16 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "Sa trakt.tv/oauth/applications, gumawa ng app (kahit anong pangalan, redirect urn:ietf:wg:oauth:2.0:oob) at kopyahin ang Client ID at Client Secret nito."
+msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "Sa developer.trakt.tv/apps, gumawa ng app (kahit anong pangalan, redirect urn:ietf:wg:oauth:2.0:oob) at kopyahin ang Client ID nito."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Para lang sa mas lumang Trakt app na mayroon nito. Iwanang blangko para sa bagong app."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +72,11 @@ msgstr "Hindi ma-renew ang pag-sign in sa Trakt. Susubukan ulit ito sa susunod n
 msgid "client ID"
 msgstr "client ID"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "client secret"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Tinanggihan ang pag-sign in sa trakt.tv. Pindutin ang I-refresh ngayon para sa bagong code."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "Hindi kilala ng Trakt ang Client ID na ito. Ihambing ito sa iyong app sa trakt.tv/oauth/applications."
+msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
+msgstr "Hindi kilala ng Trakt ang Client ID na ito. Ihambing ito sa iyong app sa developer.trakt.tv/apps."

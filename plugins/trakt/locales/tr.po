@@ -32,12 +32,16 @@ msgid "Client ID"
 msgstr "İstemci kimliği"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "trakt.tv/oauth/applications adresinde bir uygulama oluşturun (herhangi bir ad, yönlendirme urn:ietf:wg:oauth:2.0:oob) ve istemci kimliğini ve istemci gizli anahtarını kopyalayın."
+msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "developer.trakt.tv/apps adresinde bir uygulama oluşturun (herhangi bir ad, yönlendirme urn:ietf:wg:oauth:2.0:oob) ve istemci kimliğini kopyalayın."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "İstemci gizli anahtarı"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Yalnızca gizli anahtarı olan eski bir Trakt uygulaması için. Yeni bir uygulamada boş bırakın."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +72,11 @@ msgstr "Trakt oturumu yenilenemedi. Bir sonraki yenilemede tekrar denenecek."
 msgid "client ID"
 msgstr "istemci kimliği"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "istemci gizli anahtarı"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Oturum açma trakt.tv'de reddedildi. Yeni bir kod için “Şimdi yenile” düğmesine basın."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "Trakt bu istemci kimliğini tanımıyor. trakt.tv/oauth/applications adresindeki uygulamanızla karşılaştırın."
+msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
+msgstr "Trakt bu istemci kimliğini tanımıyor. developer.trakt.tv/apps adresindeki uygulamanızla karşılaştırın."

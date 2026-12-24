@@ -32,12 +32,16 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "Di trakt.tv/oauth/applications, buat aplikasi (nama apa saja, redirect urn:ietf:wg:oauth:2.0:oob) lalu salin Client ID dan Client Secret-nya."
+msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "Di developer.trakt.tv/apps, buat aplikasi (nama apa saja, redirect urn:ietf:wg:oauth:2.0:oob) lalu salin Client ID-nya."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "Client secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Hanya untuk aplikasi Trakt lama yang memilikinya. Untuk aplikasi baru, biarkan kosong."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +72,11 @@ msgstr "Tidak bisa memperbarui login Trakt. Plugin mencoba lagi saat dimuat ulan
 msgid "client ID"
 msgstr "client ID"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "client secret"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "Login ditolak di trakt.tv. Tekan “Muat ulang sekarang” untuk mendapatkan kode baru."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "Trakt tidak mengenal Client ID ini. Cocokkan dengan aplikasi Anda di trakt.tv/oauth/applications."
+msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
+msgstr "Trakt tidak mengenal Client ID ini. Cocokkan dengan aplikasi Anda di developer.trakt.tv/apps."

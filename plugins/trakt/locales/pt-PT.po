@@ -32,12 +32,16 @@ msgid "Client ID"
 msgstr "Client ID"
 
 #: src/lib.rs
-msgid "At trakt.tv/oauth/applications create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID and Client Secret."
-msgstr "Em trakt.tv/oauth/applications, crie uma app (um nome qualquer, redirect urn:ietf:wg:oauth:2.0:oob) e copie o Client ID e o Client Secret dela."
+msgid "At developer.trakt.tv/apps create an app (any name, redirect urn:ietf:wg:oauth:2.0:oob) and copy its Client ID."
+msgstr "Em developer.trakt.tv/apps, crie uma app (um nome qualquer, redirect urn:ietf:wg:oauth:2.0:oob) e copie o Client ID dela."
 
 #: src/lib.rs
 msgid "Client secret"
 msgstr "Client Secret"
+
+#: src/lib.rs
+msgid "Only for an older Trakt app that has one. Leave it empty for a new app."
+msgstr "Só para uma app mais antiga do Trakt que tenha um. Para uma app nova, deixe em branco."
 
 #: src/lib.rs
 msgid "Up next row"
@@ -68,16 +72,11 @@ msgstr "Não foi possível renovar o início de sessão no Trakt. Volta a tentar
 msgid "client ID"
 msgstr "Client ID"
 
-#. names the setting inside "Add the {label} in the plugin's settings."
-#: src/lib.rs
-msgid "client secret"
-msgstr "Client Secret"
-
 #. "Refresh now" is the button on the plugin's page on the TV.
 #: src/lib.rs
 msgid "The sign-in was declined on trakt.tv. Press Refresh now for a new code."
 msgstr "O início de sessão foi recusado em trakt.tv. Prima Atualizar agora para obter um novo código."
 
 #: src/lib.rs
-msgid "Trakt does not know this Client ID. Check it against your app at trakt.tv/oauth/applications."
-msgstr "O Trakt não reconhece este Client ID. Compare-o com o da sua app em trakt.tv/oauth/applications."
+msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
+msgstr "O Trakt não reconhece este Client ID. Compare-o com o da sua app em developer.trakt.tv/apps."
