@@ -19,7 +19,8 @@ const ROW: &str = "coming";
 /// The most calendars read, and the most tiles shown.
 const MOST_CALENDARS: usize = 8;
 const MOST_TILES: usize = 24;
-/// Once this much has been read in one refresh, the calendars still to come are left out.
+/// Once this much has been read in one refresh, the calendars still to come show as they were
+/// read before, or are left out.
 const MOST_BYTES: usize = 20 << 20;
 /// How many days ahead a calendar is worked out for when it is read, which is more than is
 /// shown, so that what was worked out still serves on later days when the file has not changed.
@@ -89,7 +90,9 @@ impl sdk::Plugin for Calendars {
             // Translators: names the setting inside "Add the {label} in the plugin's settings."
             return Err(sdk::not_set(&t!("calendar link")));
         };
-        let links = links(&setting)?;
+        let mut links = links(&setting)?;
+        let more = links.len() > MOST_CALENDARS;
+        links.truncate(MOST_CALENDARS);
         let tv = TvClock { offset: ctx.utc_offset_minutes, next: host::next_utc_offset() };
         let (ahead, whole_days) = (ahead(), host::setting("all_day").is_none_or(|on| on.trim() != "false"));
         let mut coming: Vec<Happening> = Vec::new();
@@ -98,7 +101,18 @@ impl sdk::Plugin for Calendars {
         for link in &links {
             let host = sdk::host_of(link).unwrap_or_default();
             if bytes > MOST_BYTES {
-                sdk::warn!("the calendar at {host} was left out, since those before it were as much as one refresh reads");
+                // What was worked out before still shows for a calendar there is no room to read.
+                match kept_for(link, &tv, ctx.now_ms) {
+                    Some(kept) => {
+                        sdk::warn!("the calendar at {host} is shown as it was read before, since those before it were as much as one refresh reads");
+                        read += 1;
+                        coming.extend(kept.coming);
+                    }
+                    None => {
+                        sdk::warn!("the calendar at {host} was left out, since those before it were as much as one refresh reads");
+                        failed.push(t!("The calendar at {host} was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others.", host = host));
+                    }
+                }
                 continue;
             }
             match worked_out(link, &host, &tv, ctx.now_ms, &mut bytes) {
@@ -117,6 +131,9 @@ impl sdk::Plugin for Calendars {
             return Err(why.clone());
         }
         sdk::note_failures(failed.iter().map(String::as_str));
+        // Translators: {most} is always 8.
+        let too_many = more.then(|| t!("Only the first {most} calendar links are read. The rest are left out.", most = MOST_CALENDARS));
+        sdk::note(too_many.as_deref());
         let today = tv.wall(ctx.now_ms).day;
         coming.retain(|happening| happening.within(&tv, ctx.now_ms, ahead) && (whole_days || matches!(happening.span, Span::Times { .. })));
         coming.sort_by_key(|happening| happening.order(&tv, today, ctx.now_ms));
@@ -160,8 +177,9 @@ fn ahead() -> i64 {
     chosen.filter(|days| AHEAD.contains(days)).unwrap_or(AHEAD[1])
 }
 
-/// The links in the setting, each once, as addresses to fetch. A calendar's own kind of
-/// address, which opens with webcal, is fetched as the web address it stands for.
+/// The links in the setting, each once, as addresses to fetch, however many there are. A
+/// calendar's own kind of address, which opens with webcal, is fetched as the web address it
+/// stands for.
 fn links(setting: &str) -> Result<Vec<String>, String> {
     let mut links: Vec<String> = Vec::new();
     for part in setting.split([' ', ',', ';', '\n', '\t']).map(str::trim).filter(|part| !part.is_empty()) {
@@ -171,7 +189,7 @@ fn links(setting: &str) -> Result<Vec<String>, String> {
             "http" => format!("http://{rest}"),
             _ => return Err(t!("One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings.")),
         };
-        if !links.contains(&link) && links.len() < MOST_CALENDARS {
+        if !links.contains(&link) {
             links.push(link);
         }
     }
@@ -217,10 +235,7 @@ enum Fetched {
 fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usize) -> Result<Vec<Happening>, String> {
     let (key, seen_key) = (format!("kept:{:016x}", hash(link)), format!("seen:{:016x}", hash(link)));
     let today = tv.wall(now_ms).day;
-    let kept = host::kv_get(&key).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok());
-    // What was worked out in another way, on another clock, at a time still to come or not far
-    // enough ahead is worked out again.
-    let kept = kept.filter(|kept| kept.reading == READING && kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms);
+    let kept = kept_for(link, tv, now_ms);
     let seen = |now_ms: i64| host::kv_set(&seen_key, now_ms.to_string().as_bytes());
     let asked = kept.as_ref().filter(|kept| kept.etag.is_some() || kept.modified.is_some());
     match (file_at(link, host, asked), kept) {
@@ -260,6 +275,14 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         }
         (Err(Trouble::Unreachable(why) | Trouble::Refused(why)), _) => Err(why),
     }
+}
+
+/// What is kept of a calendar, where it still serves. What was worked out in another way, on
+/// another clock, at a time still to come or not far enough ahead does not.
+fn kept_for(link: &str, tv: &TvClock, now_ms: i64) -> Option<Kept> {
+    let kept = host::kv_get(&format!("kept:{:016x}", hash(link))).and_then(|kept| serde_json::from_slice::<Kept>(&kept).ok());
+    let today = tv.wall(now_ms).day;
+    kept.filter(|kept| kept.reading == READING && kept.tv == *tv && kept.until_day >= today + AHEAD[2] && kept.at_ms <= now_ms)
 }
 
 /// Drops what is kept of calendars whose links are no longer in the setting.

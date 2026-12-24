@@ -509,18 +509,43 @@ fn a_lounge_that_says_nothing_of_its_clock_gets_a_24_hour_one() {
 }
 
 #[test]
-fn calendars_past_what_one_refresh_reads_are_left_for_the_log() {
+fn calendars_past_what_one_refresh_reads_are_said_to_be_left_out() {
     let tv = tv();
     let links: Vec<String> = (1..=3).map(|n| format!("https://big{n}.example.com/secret/basic.ics")).collect();
     tv.set("calendars", &links.join(" "));
     // A calendar is mostly lines the plugin passes over, which is what makes one large.
     let padded = |title: &str| format!("BEGIN:VCALENDAR\r\nX-PAD:{}\r\n{}END:VCALENDAR\r\n", "a".repeat(11 << 20), event(&format!("UID:{title}\nSUMMARY:{title}\nDTSTART:20261218T223000Z")));
-    for (link, title) in links.iter().zip(["One", "Two", "Three"]) {
-        tv.answer(link, &padded(title));
-    }
+    let versioned = |title: &str| sdk::HttpResponse { status: 200, body: padded(title), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    let unchanged = || sdk::HttpResponse { status: 304, ..Default::default() };
+    tv.answer_with("GET", &links[0], versioned("One")).answer_with("GET", &links[0], unchanged()).answer_with("GET", &links[0], versioned("One"));
+    tv.answer_with("GET", &links[1], versioned("Two")).answer_with("GET", &links[1], unchanged()).answer_with("GET", &links[1], versioned("Two"));
+    tv.answer(&links[2], &padded("Three"));
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
     assert_eq!(lines(&refresh(&tv).unwrap()), [("One", "Saturday, 09:30"), ("Two", "Saturday, 09:30")]);
     assert_eq!(tv.requests().len(), 2);
-    assert!(tv.logs().iter().any(|line| line.contains("the calendar at big3.example.com was left out")), "{:?}", tv.logs());
+    assert_eq!(note().as_deref(), Some("The calendar at big3.example.com was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others."));
+    // With the first two unchanged there is room for the third, and the page says no more.
+    assert_eq!(refresh(&tv).unwrap().len(), 3);
+    assert_eq!(note(), None);
+    // Once read, it shows as it was when there is no room to read it again.
+    assert_eq!(refresh(&tv).unwrap().len(), 3);
+    assert_eq!((tv.requests().len(), note()), (7, None));
+    assert!(tv.logs().iter().all(|line| !line.contains("secret")), "{:?}", tv.logs());
+}
+
+#[test]
+fn links_past_the_most_that_are_read_are_said_to_be_left_out() {
+    let tv = tv();
+    let links: Vec<String> = (1..=MOST_CALENDARS + 1).map(|n| format!("https://c{n}.example.com/secret/basic.ics")).collect();
+    tv.set("calendars", &links.join(" "));
+    for (n, link) in links.iter().enumerate() {
+        tv.answer(link, &calendar(&[event(&format!("UID:{n}\nSUMMARY:Event {n}\nDTSTART:20261218T223000Z"))]));
+    }
+    assert_eq!(refresh(&tv).unwrap().len(), MOST_CALENDARS);
+    assert_eq!(tv.kept(sdk::NOTE_KEY).as_deref(), Some(b"Only the first 8 calendar links are read. The rest are left out.".as_slice()));
+    tv.set("calendars", &links[1..].join(" "));
+    assert_eq!(refresh(&tv).unwrap().len(), MOST_CALENDARS);
+    assert_eq!(tv.kept(sdk::NOTE_KEY), None);
 }
 
 #[test]
@@ -528,7 +553,7 @@ fn links_are_read_forgivingly() {
     assert_eq!(links("webcal://p01.example.com/published/2/abc").unwrap(), ["https://p01.example.com/published/2/abc"]);
     assert_eq!(links(" HTTPS://a.example/x.ics, http://nas.local/cal.ics;WEBCALS://b.example/y ").unwrap(), ["https://a.example/x.ics", "http://nas.local/cal.ics", "https://b.example/y"]);
     let many: Vec<String> = (0..12).map(|n| format!("https://c{n}.example/cal.ics")).collect();
-    assert_eq!(links(&many.join(" ")).unwrap().len(), MOST_CALENDARS);
+    assert_eq!(links(&many.join(" ")).unwrap().len(), 12);
     assert!(links("ftp://a.example/x.ics").is_err() && links("basic.ics").is_err());
     let tv = Host::of::<Calendars>();
     assert_eq!(ahead(), 14);

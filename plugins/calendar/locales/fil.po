@@ -1,4 +1,4 @@
-# calendar: fil
+# Lounge, calendar: fil
 #
 msgid ""
 msgstr ""
@@ -81,6 +81,15 @@ msgstr "Mga event na buong araw"
 #: src/lib.rs
 msgid "calendar link"
 msgstr "link ng kalendaryo"
+
+#: src/lib.rs
+msgid "The calendar at {host} was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others."
+msgstr "Hindi isinama ang kalendaryo sa {host} ngayon, dahil ang mga nauna rito ay kasindami na ng nababasa ng TV nang isang beses. Ilagay sa unahan ang link nito para mabasa ito bago ang iba."
+
+#. {most} is always 8.
+#: src/lib.rs
+msgid "Only the first {most} calendar links are read. The rest are left out."
+msgstr "Ang unang {most} link ng kalendaryo lang ang binabasa. Hindi isinasama ang iba."
 
 #: src/lib.rs
 msgid "That event has passed or left the calendar."

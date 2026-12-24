@@ -1,4 +1,4 @@
-# calendar: pl
+# Lounge, calendar: pl
 #
 msgid ""
 msgstr ""
@@ -81,6 +81,15 @@ msgstr "Wydarzenia całodniowe"
 #: src/lib.rs
 msgid "calendar link"
 msgstr "link do kalendarza"
+
+#: src/lib.rs
+msgid "The calendar at {host} was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others."
+msgstr "Kalendarz na {host} został tym razem pominięty, bo te przed nim zajęły tyle, ile telewizor odczytuje naraz. Umieść jego link jako pierwszy, aby został odczytany przed pozostałymi."
+
+#. {most} is always 8.
+#: src/lib.rs
+msgid "Only the first {most} calendar links are read. The rest are left out."
+msgstr "Odczytywanych jest tylko pierwszych {most} linków do kalendarzy. Pozostałe są pomijane."
 
 #: src/lib.rs
 msgid "That event has passed or left the calendar."

@@ -1,4 +1,4 @@
-# calendar: hu
+# Lounge, calendar: hu
 #
 msgid ""
 msgstr ""
@@ -81,6 +81,15 @@ msgstr "Egész napos események"
 #: src/lib.rs
 msgid "calendar link"
 msgstr "naptárhivatkozás"
+
+#: src/lib.rs
+msgid "The calendar at {host} was left out this time, since the ones before it were as much as the TV reads at once. Put its link first to have it read before the others."
+msgstr "{host}: a naptár ezúttal kimaradt, mert az előtte lévők már annyit tettek ki, amennyit a tévé egyszerre beolvas. Tedd a hivatkozását az első helyre, hogy a többi előtt olvassa be."
+
+#. {most} is always 8.
+#: src/lib.rs
+msgid "Only the first {most} calendar links are read. The rest are left out."
+msgstr "Csak az első {most} naptárhivatkozást olvassa be. A többi kimarad."
 
 #: src/lib.rs
 msgid "That event has passed or left the calendar."
