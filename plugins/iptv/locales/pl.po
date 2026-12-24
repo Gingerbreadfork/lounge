@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adres programu TV (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Zostaw puste, aby użyć programu TV wskazanego w playliście albo programu dostawcy Xtream. Działa XMLTV zwykły i spakowany .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Zostaw puste, aby użyć programu TV wskazanego w playliście albo programu dostawcy Xtream. Zwykły program XMLTV może mieć do 8 MB, a spakowany do pliku .gz może być większy."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "Program TV nie dotarł, więc kanały są pokazywane bez niego."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Playlista jest większa niż 8 MB, które może odczytać wtyczka. Poproś dostawcę o mniejszą, na przykład tylko z kanałami na żywo."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Program TV jest większy niż 8 MB, które może odczytać wtyczka, więc kanały są pokazywane bez niego. Poproś dostawcę o mniejszy program, na przykład na mniej dni."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Program TV jest większy niż 8 MB, które może odczytać wtyczka, więc kanały są pokazywane bez niego. Program spakowany do pliku .gz może być większy: jeśli dostawca taki udostępnia, wpisz jego adres w ustawieniach wtyczki."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

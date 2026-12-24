@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Endereço do guia (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Deixe vazio para usar o guia indicado pela playlist ou o do próprio fornecedor Xtream. Funciona com XMLTV simples ou .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Deixe vazio para usar o guia indicado pela playlist ou o do próprio fornecedor Xtream. Um guia XMLTV simples pode ter até 8 MB, e um comprimido num ficheiro .gz pode ser maior."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "O guia não chegou, por isso os canais aparecem sem ele."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "A playlist é maior do que os 8 MB que um plugin pode ler. Peça ao seu fornecedor uma mais pequena, por exemplo só com canais em direto."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "O guia é maior do que os 8 MB que um plugin pode ler, por isso os canais aparecem sem ele. Peça ao seu fornecedor um guia mais pequeno, por exemplo com menos dias."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "O guia é maior do que os 8 MB que um plugin pode ler, por isso os canais aparecem sem ele. Um guia comprimido num ficheiro .gz pode ser maior: se o seu fornecedor tiver um, introduza o endereço dele nas definições do plugin."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

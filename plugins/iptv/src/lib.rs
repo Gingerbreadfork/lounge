@@ -43,7 +43,7 @@ impl sdk::Plugin for Iptv {
             rows: Vec::new(),
             settings: vec![
                 SettingSpec { key: "playlist_url".into(), label: t!("Playlist address (M3U)"), kind: SettingKind::SecretUrl, required: true, help: Some(t!("The .m3u or .m3u8 playlist your provider gave you.")), default: None, ..Default::default() },
-                SettingSpec { key: "epg_url".into(), label: t!("Guide address (XMLTV)"), kind: SettingKind::SecretUrl, required: false, help: Some(t!("Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work.")), default: None, ..Default::default() },
+                SettingSpec { key: "epg_url".into(), label: t!("Guide address (XMLTV)"), kind: SettingKind::SecretUrl, required: false, help: Some(t!("Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger.")), default: None, ..Default::default() },
                 SettingSpec { key: "group".into(), label: t!("Only this group"), kind: SettingKind::Text, required: false, help: Some(t!("Shows only the channels in this group, for very large playlists.")), default: None, ..Default::default() },
             ],
             homepage: None,
@@ -120,6 +120,12 @@ impl sdk::Plugin for Iptv {
                         note = Some(t!("The guide names none of the playlist's channels, so they show without it."));
                     }
                 }
+                // A guide too large stays so, and keeping the last one would hold the channels back with it.
+                Err(e) if e == host::TOO_LARGE => {
+                    sdk::warn!("the guide is too large to read, showing the channels without it");
+                    sdk::no_guide_shown();
+                    note = Some(too_large_guide(&epg_url));
+                }
                 Err(e) if sdk::last_guide_still_showing_from(ctx, &from) => {
                     sdk::warn!("guide unavailable: {e}");
                     return Err(sdk::GUIDE_KEPT.into());
@@ -160,6 +166,16 @@ fn playlist(url: &str) -> Result<String, String> {
 
 fn too_large_playlist() -> String {
     t!("The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only.")
+}
+
+/// What the plugin's page says of a guide at `url` that is too large to read. Only a guide that
+/// is not packed can be asked for as a .gz file instead.
+fn too_large_guide(url: &str) -> String {
+    if url.split(['?', '#']).next().unwrap_or_default().to_ascii_lowercase().ends_with(".gz") {
+        t!("The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days.")
+    } else {
+        t!("The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings.")
+    }
 }
 
 /// The error for a playlist that did not arrive, with the server's HTTP `status` if it answered.

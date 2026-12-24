@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Alamat panduan (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Biarkan kosong untuk memakai panduan yang disebut playlist, atau panduan milik penyedia Xtream. XMLTV biasa maupun .gz bisa dipakai."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Biarkan kosong untuk memakai panduan yang disebut playlist, atau panduan milik penyedia Xtream. Panduan XMLTV biasa boleh sampai 8 MB, dan yang dikemas sebagai file .gz boleh lebih besar."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "Panduan tidak masuk, jadi saluran tampil tanpa panduan."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Playlist lebih besar dari 8 MB, batas yang boleh dibaca plugin. Minta playlist yang lebih kecil ke penyedia Anda, misalnya hanya saluran live."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Panduan lebih besar dari 8 MB, batas yang boleh dibaca plugin, jadi saluran tampil tanpa panduan. Minta panduan yang lebih kecil ke penyedia Anda, misalnya untuk lebih sedikit hari."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Panduan lebih besar dari 8 MB, batas yang boleh dibaca plugin, jadi saluran tampil tanpa panduan. Panduan yang dikemas sebagai file .gz boleh lebih besar: jika penyedia Anda punya, masukkan alamatnya di setelan plugin."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

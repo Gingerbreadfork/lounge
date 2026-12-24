@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adresa ghidului (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Lăsați gol pentru a folosi ghidul indicat de playlist sau pe cel al unui furnizor Xtream. Merge XMLTV simplu sau .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Lăsați gol pentru a folosi ghidul indicat de playlist sau pe cel al unui furnizor Xtream. Un ghid XMLTV simplu poate avea cel mult 8 MB, iar unul împachetat ca fișier .gz poate fi mai mare."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "Ghidul nu a sosit, așa că canalele apar fără el."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Playlistul depășește cei 8 MB pe care îi poate citi un plugin. Cereți furnizorului unul mai mic, de exemplu doar cu canale în direct."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Ghidul depășește cei 8 MB pe care îi poate citi un plugin, așa că canalele apar fără el. Cereți furnizorului un ghid mai mic, de exemplu pentru mai puține zile."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Ghidul depășește cei 8 MB pe care îi poate citi un plugin, așa că canalele apar fără el. Un ghid împachetat ca fișier .gz poate fi mai mare: dacă furnizorul are unul, introduceți adresa lui în setările pluginului."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

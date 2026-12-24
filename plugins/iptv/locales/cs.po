@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adresa TV programu (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Pokud pole necháte prázdné, použije se TV program uvedený v playlistu nebo vlastní program poskytovatele Xtream. Funguje XMLTV běžné i .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Pokud pole necháte prázdné, použije se TV program uvedený v playlistu nebo vlastní program poskytovatele Xtream. Běžný XMLTV může mít nejvýše 8 MB, zabalený jako soubor .gz může být větší."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "TV program nedorazil, proto se kanály zobrazují bez něj."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Playlist je větší než 8 MB, které plugin smí přečíst. Požádejte poskytovatele o menší, například jen s živými kanály."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "TV program je větší než 8 MB, které plugin smí přečíst, proto se kanály zobrazují bez něj. Požádejte poskytovatele o menší TV program, například na méně dní."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "TV program je větší než 8 MB, které plugin smí přečíst, proto se kanály zobrazují bez něj. TV program zabalený jako soubor .gz může být větší: pokud ho váš poskytovatel nabízí, zadejte jeho adresu v nastavení pluginu."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

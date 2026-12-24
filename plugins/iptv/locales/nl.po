@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adres van de gids (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Laat dit leeg om de gids te gebruiken die de playlist noemt, of die van een Xtream-aanbieder zelf. Gewone XMLTV en .gz werken allebei."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Laat dit leeg om de gids te gebruiken die de playlist noemt, of die van een Xtream-aanbieder zelf. Een gewone XMLTV-gids mag tot 8 MB groot zijn, en een gids die als .gz-bestand is ingepakt mag groter zijn."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "De gids is niet aangekomen, dus de zenders worden zonder gids getoond."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "De playlist is groter dan de 8 MB die een plug-in mag lezen. Vraag je aanbieder om een kleinere, bijvoorbeeld met alleen livezenders."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "De gids is groter dan de 8 MB die een plug-in mag lezen, dus de zenders worden zonder gids getoond. Vraag je aanbieder om een kleinere gids, bijvoorbeeld voor minder dagen."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "De gids is groter dan de 8 MB die een plug-in mag lezen, dus de zenders worden zonder gids getoond. Een gids die als .gz-bestand is ingepakt mag groter zijn: heeft je aanbieder er een, vul dan het adres ervan in bij de instellingen van de plug-in."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

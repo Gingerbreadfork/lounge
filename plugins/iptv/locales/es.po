@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Dirección de la guía (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Déjalo vacío para usar la guía que indica la lista, o la propia de un proveedor Xtream. Sirve XMLTV sin comprimir o en .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Déjalo vacío para usar la guía que indica la lista, o la propia de un proveedor Xtream. Una guía XMLTV sin comprimir puede ocupar hasta 8 MB, y una comprimida en un archivo .gz puede ser mayor."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "La guía no ha llegado, así que los canales se muestran sin ella."
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "La lista supera los 8 MB que un plugin puede leer. Pide a tu proveedor una más pequeña, por ejemplo, solo con los canales en directo."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "La guía supera los 8 MB que un plugin puede leer, así que los canales se muestran sin ella. Pide a tu proveedor una guía más pequeña, por ejemplo, de menos días."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "La guía supera los 8 MB que un plugin puede leer, así que los canales se muestran sin ella. Una guía comprimida en un archivo .gz puede ser mayor: si tu proveedor tiene una, pon su dirección en los ajustes del plugin."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

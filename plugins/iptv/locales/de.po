@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adresse des TV-Programms (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Lass das Feld leer, dann gilt das TV-Programm, das die Playlist nennt, oder das eines Xtream-Anbieters. XMLTV geht unkomprimiert oder als .gz."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Lass das Feld leer, dann gilt das TV-Programm, das die Playlist nennt, oder das eines Xtream-Anbieters. Unkomprimiertes XMLTV darf bis zu 8 MB groß sein, als .gz-Datei gepackt auch größer."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "Das TV-Programm ist nicht angekommen, daher erscheinen die Sender ohne P
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Die Playlist ist größer als die 8 MB, die ein Plugin lesen darf. Frage deinen Anbieter nach einer kleineren, etwa nur mit Live-Sendern."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Das TV-Programm ist größer als die 8 MB, die ein Plugin lesen darf, daher erscheinen die Sender ohne Programm. Frage deinen Anbieter nach einem kleineren, etwa für weniger Tage."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Das TV-Programm ist größer als die 8 MB, die ein Plugin lesen darf, daher erscheinen die Sender ohne Programm. Als .gz-Datei gepackt darf es größer sein: Hat dein Anbieter eine, trage ihre Adresse in den Plugin-Einstellungen ein."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

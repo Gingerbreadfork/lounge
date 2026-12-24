@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Address ng gabay (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. Plain or .gz XMLTV both work."
-msgstr "Iwanang blangko para gamitin ang gabay na nakasaad sa playlist, o ang sariling gabay ng Xtream provider. Gumagana ang plain o .gz na XMLTV."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
+msgstr "Iwanang blangko para gamitin ang gabay na nakasaad sa playlist, o ang sariling gabay ng Xtream provider. Hanggang 8 MB ang plain na XMLTV na gabay, at puwedeng mas malaki ang naka-pack bilang .gz file."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -78,6 +78,14 @@ msgstr "Hindi dumating ang gabay, kaya ipinapakita ang mga channel nang wala nit
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
 msgstr "Mas malaki ang playlist kaysa sa 8 MB na kayang basahin ng plugin. Humingi sa iyong provider ng mas maliit, gaya ng mga live channel lang."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Mas malaki ang gabay kaysa sa 8 MB na kayang basahin ng plugin, kaya ipinapakita ang mga channel nang wala nito. Humingi sa iyong provider ng mas maliit na gabay, gaya ng para sa mas kaunting araw."
+
+#: src/lib.rs
+msgid "The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings."
+msgstr "Mas malaki ang gabay kaysa sa 8 MB na kayang basahin ng plugin, kaya ipinapakita ang mga channel nang wala nito. Puwedeng mas malaki ang gabay na naka-pack bilang .gz file: kung mayroon nito ang iyong provider, ilagay ang address nito sa mga setting ng plugin."
 
 #: src/lib.rs
 msgid "The playlist server at {host} answered with error {status}. Check the playlist address, then try again."

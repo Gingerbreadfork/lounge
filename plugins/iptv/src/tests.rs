@@ -599,6 +599,30 @@ fn a_guide_that_does_not_come_or_names_other_channels_is_said_on_the_plugin_s_pa
 }
 
 #[test]
+fn a_guide_too_large_to_read_says_so_and_what_to_do() {
+    let m3u = "#EXTINF:-1 tvg-id=\"c0\",Channel 0\nhttp://s/0\n";
+    let too_large = "The server at http://s/guide sent too much: the body is larger than 8 MB.";
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml").answer("http://s/list.m3u", m3u);
+    // The guide comes once and has grown too large by the next refresh.
+    tv.answer("http://s/guide.xml", &big_guide(1, 8)).fail("GET", "http://s/guide.xml", too_large);
+    let refresh = || <Iptv as sdk::Plugin>::refresh(&tv.context()).map(|items| items.len());
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    assert_eq!((refresh(), note()), (Ok(9), None));
+    // The channels go on without it, and the page says why and what would work.
+    assert_eq!(refresh(), Ok(1));
+    assert_eq!(
+        note().as_deref(),
+        Some("The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings.")
+    );
+    // A guide that is packed already has no such way out.
+    tv.set("epg_url", "http://s/guide.xml.GZ?token=1").fail("GET", "http://s/guide.xml.GZ?token=1", too_large);
+    assert_eq!(refresh(), Ok(1));
+    assert_eq!(note().as_deref(), Some("The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."));
+    assert!(<Iptv as sdk::Plugin>::manifest().settings[1].help.as_deref().unwrap().ends_with("A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."));
+}
+
+#[test]
 fn a_group_is_found_by_part_of_its_name_and_one_that_is_not_there_names_the_largest() {
     let m3u = "#EXTINF:-1 group-title=\"UK | Sports HD\",Sport One\nhttp://s/1\n#EXTINF:-1 group-title=\"UK | Sports HD\",Sport Two\nhttp://s/2\n#EXTINF:-1 group-title=\"UK | News\",News\nhttp://s/3\n#EXTINF:-1 group-title=\"Sports extra\",Extra\nhttp://s/4\n#EXTINF:-1 group-title=\"UK | News\",News two\nhttp://s/5\n#EXTINF:-1 group-title=\" News\",Only news\nhttp://s/6\n";
     let refreshed = |group: &str| {
