@@ -587,7 +587,7 @@ internal fun AskLine(text: String, modifier: Modifier = Modifier, icon: ImageVec
             .clip(RoundedCornerShape(12.dp))
             .focusRim(colors, { lift.value }, 12.dp)
             .onFocusChanged { focused = it.isFocused }
-            .tilePress(onClick, onClick)
+            .tilePress(onClick, null)
             .focusable()
             .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = 20.dp, vertical = 10.dp),

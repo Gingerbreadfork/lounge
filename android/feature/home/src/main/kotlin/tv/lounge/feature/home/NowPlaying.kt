@@ -206,7 +206,7 @@ private fun TransportButton(
             .focusRim(colors, { rim.value }, 28.dp, color = if (primary) tint else colors.limelight)
             .alpha(if (enabled) 1f else 0.4f)
             .onFocusChanged { focused = it.isFocused }
-            .then(if (enabled) Modifier.tilePress(onClick, onClick) else Modifier)
+            .then(if (enabled) Modifier.tilePress(onClick, null) else Modifier)
             .focusable()
             .semantics { role = Role.Button; contentDescription = label; if (!enabled) disabled() }
             .size(56.dp),

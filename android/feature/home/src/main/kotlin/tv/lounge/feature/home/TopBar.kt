@@ -393,7 +393,7 @@ private fun TopBarButton(
                 focused = it.isFocused
                 if (it.isFocused) focus.took(requester)
             }
-            .tilePress(onClick, onClick)
+            .tilePress(onClick, null)
             .focusProperties { canFocus = takesFocus() }
             .focusable()
             // Named here and not by its label, which is not drawn once the button has given way.
@@ -510,7 +510,7 @@ private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFoc
                 focused = it.isFocused
                 if (it.isFocused) focus.took(focus.nowPlaying)
             }
-            .tilePress(onClick, onClick)
+            .tilePress(onClick, null)
             .focusable()
             .semantics { role = Role.Button; contentDescription = spoken }
             .height(48.dp)

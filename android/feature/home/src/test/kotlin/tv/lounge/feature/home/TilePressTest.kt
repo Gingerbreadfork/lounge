@@ -124,9 +124,23 @@ class TilePressTest {
 
     @Test
     fun aHoldOnATileWithNoMenuIsAPress() {
+        holdTimeMs = 300L
+        try {
+            show(testTile("control:allapps", "All apps", action = "control:allapps"))
+            rule.onNode(isFocused()).performKeyInput { keyDown(Key.DirectionCenter) }
+            rule.mainClock.advanceTimeBy(350)
+            rule.onNode(isFocused()).performKeyInput { keyUp(Key.DirectionCenter) }
+            rule.runOnIdle { assertEquals(1 to 0, presses to menus) }
+        } finally {
+            holdTimeMs = null
+        }
+    }
+
+    @Test
+    fun theMenuKeyDoesNothingOnATileWithNoMenu() {
         show(testTile("control:allapps", "All apps", action = "control:allapps"))
         hold()
-        rule.runOnIdle { assertEquals(1 to 0, presses to menus) }
+        rule.runOnIdle { assertEquals(0 to 0, presses to menus) }
     }
 
     @Test

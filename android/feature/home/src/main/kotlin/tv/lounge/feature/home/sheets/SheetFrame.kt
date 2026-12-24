@@ -356,7 +356,7 @@ fun SheetRow(
                     Modifier
                 },
             )
-            .tilePress({ direction = 1; onClick() }, onLongClick ?: onClick)
+            .tilePress({ direction = 1; onClick() }, onLongClick)
             .focusable()
             // One item with the row's words as its name, so TalkBack reads it.
             .semantics(mergeDescendants = true) { role = Role.Button }

@@ -220,7 +220,7 @@ fun TileView(
             // Held on a tile with no menu, OK is a press like any other.
             .tilePress(
                 onClick,
-                { if (menu) onLongPress(bounds()) else onClick() },
+                if (menu) ({ onLongPress(bounds()) }) else null,
                 clickLabel = stringResource(if (tile.glyph != null) R.string.tiles_press else DesignR.string.common_open),
                 longPressLabel = if (menu) stringResource(R.string.tiles_options) else null,
                 opens = tile.action.isNotEmpty(),

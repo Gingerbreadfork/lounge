@@ -212,16 +212,16 @@ private val backKeys = setOf(Key.Back, Key.Escape, Key.ButtonB)
 
 /**
  * D-pad centre for tiles: a short press selects, and holding it, or the Menu or controller Y key,
- * is the hold. It reads the repeated KeyDowns in a node, so a recomposition mid-press keeps the
- * press, and one the system cancels does nothing. Accessibility services are offered the press as
- * [clickLabel] unless the tile [opens] nothing, and the hold only when [longPressLabel] names it.
+ * is the hold. With no [onLongPress] a held OK is a press and the Menu key is left alone. A
+ * press the system cancels does nothing, and a screen reader is offered the press as [clickLabel]
+ * unless the tile [opens] nothing, and the hold only when [longPressLabel] names it.
  */
-fun Modifier.tilePress(onClick: () -> Unit, onLongPress: () -> Unit, clickLabel: String? = null, longPressLabel: String? = null, opens: Boolean = true): Modifier =
+fun Modifier.tilePress(onClick: () -> Unit, onLongPress: (() -> Unit)?, clickLabel: String? = null, longPressLabel: String? = null, opens: Boolean = true): Modifier =
     this then TilePressElement(onClick, onLongPress, clickLabel, longPressLabel, opens)
 
 private class TilePressElement(
     val onClick: () -> Unit,
-    val onLongPress: () -> Unit,
+    val onLongPress: (() -> Unit)?,
     val clickLabel: String?,
     val longPressLabel: String?,
     val opens: Boolean,
@@ -230,7 +230,7 @@ private class TilePressElement(
 
     override fun update(node: TilePressNode) {
         node.press = onClick
-        node.hold = onLongPress
+        node.held = onLongPress
         if (node.clickLabel != clickLabel || node.longPressLabel != longPressLabel || node.opens != opens) {
             node.clickLabel = clickLabel
             node.longPressLabel = longPressLabel
@@ -251,11 +251,13 @@ private class TilePressElement(
 
 private class TilePressNode(
     var press: () -> Unit,
-    var hold: () -> Unit,
+    var held: (() -> Unit)?,
     var clickLabel: String?,
     var longPressLabel: String?,
     var opens: Boolean,
 ) : Modifier.Node(), KeyInputModifierNode, FocusEventModifierNode, SemanticsModifierNode {
+    private fun hold() = (held ?: press)()
+
     override fun SemanticsPropertyReceiver.applySemantics() {
         if (opens) onClick(label = clickLabel) { press(); true }
         longPressLabel?.let { label -> onLongClick(label = label) { hold(); true } }
@@ -280,7 +282,8 @@ private class TilePressNode(
 
     override fun onPreKeyEvent(event: KeyEvent): Boolean {
         val isSelect = event.key in selectKeys
-        val isMenu = event.key in menuKeys
+        // The Menu key means something only where a hold does.
+        val isMenu = event.key in menuKeys && held != null
         return when {
             isMenu && event.type == KeyEventType.KeyUp -> {
                 if (!event.isCancelled()) hold()

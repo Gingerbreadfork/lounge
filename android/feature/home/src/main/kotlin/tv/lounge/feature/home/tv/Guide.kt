@@ -377,7 +377,7 @@ private fun ProgrammeCell(p: GuideProgramme, ch: GuideChannel, g: Guide, gridWid
                 focused = it.isFocused
                 if (it.isFocused) onFocused(p, spoken)
             }
-            .tilePress(onClick, onClick, clickLabel = watch)
+            .tilePress(onClick, null, clickLabel = watch)
             .focusable()
             .semantics { role = Role.Button; contentDescription = spoken }
             .padding(horizontal = 14.dp, vertical = 6.dp),

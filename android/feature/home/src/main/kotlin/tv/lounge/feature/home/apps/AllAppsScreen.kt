@@ -440,7 +440,7 @@ private fun SortPill(sort: String, onSetSort: (String) -> Unit) {
             .background(if (focused) colors.curtainEdge else colors.curtain)
             .focusRim(colors, { if (focused) 1f else 0f }, 24.dp)
             .onFocusChanged { focused = it.isFocused }
-            .tilePress(next, next, clickLabel = stringResource(R.string.all_apps_screen_change_order))
+            .tilePress(next, null, clickLabel = stringResource(R.string.all_apps_screen_change_order))
             .focusable()
             .semantics { role = Role.Button; contentDescription = spoken }
             .height(48.dp)
