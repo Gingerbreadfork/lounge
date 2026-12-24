@@ -70,28 +70,53 @@ impl Episode {
 #[derive(Serialize, Deserialize, Default)]
 pub(crate) struct FeedCache {
     pub(crate) shows: BTreeMap<String, Show>,
+    /// How many keys the shows are spread over. A cache kept before there were parts does not say.
+    #[serde(default)]
+    parts: usize,
+}
+
+/// The key the shows past the first key's are kept under, part by part.
+fn part_key(part: usize) -> String {
+    format!("{FEEDS_KEY}:{part}")
 }
 
 impl FeedCache {
     pub(crate) fn load() -> FeedCache {
-        host::kv_get(FEEDS_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default()
+        let read = |key: &str| host::kv_get(key).and_then(|v| serde_json::from_slice::<FeedCache>(&v).ok());
+        let mut cache = read(FEEDS_KEY).unwrap_or_default();
+        for part in 1..cache.parts.min(CACHE_KEYS) {
+            cache.shows.extend(read(&part_key(part)).unwrap_or_default().shows);
+        }
+        cache
     }
 
-    pub(crate) fn save(&self) {
-        let mut trimmed = FeedCache { shows: self.shows.clone() };
-        for per_show in [STORED_PER_FEED, 5, 3, 1] {
-            for s in trimmed.shows.values_mut() {
-                s.episodes.truncate(per_show);
-            }
-            if let Ok(json) = serde_json::to_vec(&trimmed)
-                && json.len() <= CACHE_BYTES
-            {
-                host::kv_set(FEEDS_KEY, &json);
-                return;
-            }
-        }
-        sdk::warn!("too many podcasts to remember between refreshes; starting over");
+    /// Forgets every show kept.
+    pub(crate) fn forget() {
+        let parts = FeedCache::load().parts;
+        (1..parts.min(CACHE_KEYS)).for_each(|part| host::kv_delete(&part_key(part)));
         host::kv_delete(FEEDS_KEY);
+    }
+
+    /// Keeps the shows over as many keys as they need, each with as many episodes as leaves
+    /// room for every show. Where even one episode a show is too much, the shows asked for
+    /// longest ago are left out and read again in their turn.
+    pub(crate) fn save(&self) {
+        let all: Vec<(&String, &Show)> = self.shows.iter().collect();
+        let fitting = |per_show: usize| Some(packed(&all, per_show)).filter(|(parts, whole)| *whole && parts.len() <= CACHE_KEYS).map(|(parts, _)| parts);
+        let parts = [STORED_PER_FEED, 5, 3, 1].into_iter().find_map(fitting).unwrap_or_else(|| {
+            sdk::warn!("too many podcasts to remember them all between refreshes; the ones read longest ago are read again");
+            let mut latest = all.clone();
+            latest.sort_by_key(|(_, show)| std::cmp::Reverse(show.attempted_ms));
+            let (mut parts, _) = packed(&latest, 1);
+            parts.truncate(CACHE_KEYS);
+            parts
+        });
+        let count = parts.len();
+        for (part, shows) in parts.into_iter().enumerate() {
+            let json = format!("{{\"shows\":{{{shows}}},\"parts\":{count}}}");
+            host::kv_set(&if part == 0 { FEEDS_KEY.to_string() } else { part_key(part) }, json.as_bytes());
+        }
+        (count..self.parts.min(CACHE_KEYS)).for_each(|part| host::kv_delete(&part_key(part)));
     }
 
     /// Reads the feeds not asked for longest, as many as fit, and forgets ones no longer
@@ -185,4 +210,31 @@ pub(crate) fn read_for_press(url: &str) -> Result<Show, String> {
         Ok(Fetched::Unchanged) => Err(sdk::tr(OUT_OF_DATE)),
         Err(e) => Err(Named::of(url, &about(url, &FeedCache::load()).0).say(&e, Added::Pressed)),
     }
+}
+
+/// The shows as the insides of JSON maps, each small enough for one key, with at most
+/// `per_show` episodes a show. A show too large for a key of its own is left out, and the
+/// second value says whether none was.
+fn packed(shows: &[(&String, &Show)], per_show: usize) -> (Vec<String>, bool) {
+    let (mut parts, mut whole) = (vec![String::new()], true);
+    for (url, show) in shows {
+        let mut kept = (*show).clone();
+        kept.episodes.truncate(per_show);
+        let entry = match (serde_json::to_string(url), serde_json::to_string(&kept)) {
+            (Ok(url), Ok(kept)) if url.len() + kept.len() < PART_BYTES => format!("{url}:{kept}"),
+            _ => {
+                whole = false;
+                continue;
+            }
+        };
+        match parts.last_mut() {
+            Some(part) if part.is_empty() => *part = entry,
+            Some(part) if part.len() + 1 + entry.len() <= PART_BYTES => {
+                part.push(',');
+                part.push_str(&entry);
+            }
+            _ => parts.push(entry),
+        }
+    }
+    (parts, whole)
 }

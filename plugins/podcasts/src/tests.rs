@@ -740,3 +740,54 @@ fn a_feed_is_named_by_its_title_or_its_host_and_never_by_its_path() {
     assert!(tv.logs().iter().all(|l| !l.contains("key-")), "{:?}", tv.logs());
     assert!(tv.logs().iter().any(|l| l == "warn: members.example took too long to answer"), "{:?}", tv.logs());
 }
+
+#[test]
+fn hundreds_of_podcasts_are_all_kept_between_refreshes() {
+    let tv = sdk::testing::Host::of::<Podcasts>();
+    let listed: Vec<String> = (0..400).map(|i| format!("https://feeds.example/a-podcast-with-a-rather-long-address-as-many-have/{i}/feed.xml")).collect();
+    tv.at(NOW).set("feeds", &listed.join("\n"));
+    for (i, url) in listed.iter().enumerate() {
+        tv.answer_with("GET", url, HttpResponse { status: 200, body: feed_with(&format!("Show{i}"), 12), headers: [("etag".to_string(), format!("\"v{i}\""))].into(), ..Default::default() });
+    }
+    // Forty are read a refresh, and none read before is lost on the way to all of them.
+    for round in 0..10 {
+        refresh_at(NOW + round * 1_800_000).unwrap();
+        assert_eq!(FeedCache::load().shows.values().filter(|s| !s.episodes.is_empty()).count(), 40 * (round as usize + 1));
+    }
+    let items = refresh_at(NOW + 10 * 1_800_000).unwrap();
+    assert_eq!(items.iter().filter(|i| i.row.as_deref() == Some("shows")).count(), 400);
+    assert!(tv.requests().iter().skip(400).all(|r| r.headers.contains_key("If-None-Match")), "a feed kept is asked only whether it changed");
+    assert!((0..CACHE_KEYS).all(|part| tv.kept(&if part == 0 { FEEDS_KEY.to_string() } else { format!("{FEEDS_KEY}:{part}") }).is_none_or(|v| v.len() <= PART_BYTES)));
+    assert!(tv.kept("feeds:1").is_some());
+    // Fewer podcasts need fewer keys, and none is left behind.
+    tv.set("feeds", &listed[..3].join("\n"));
+    refresh_at(NOW + 11 * 1_800_000).unwrap();
+    assert_eq!((FeedCache::load().shows.len(), tv.kept("feeds:1")), (3, None));
+    // A show too large for a key even with one episode gives way and leaves the others kept.
+    let mut cache = FeedCache::load();
+    cache.shows.insert("https://feeds.example/vast".into(), Show { url: "https://feeds.example/vast".into(), title: "x".repeat(PART_BYTES), ..Default::default() });
+    cache.save();
+    assert_eq!(FeedCache::load().shows.len(), 3);
+    // More shows than every key holds: the ones asked for longest ago give way, and each key keeps to its size.
+    let mut crowded = FeedCache::default();
+    for n in 0..2_400i64 {
+        let url = format!("https://feeds.example/crowd/{:04}", (n * 7) % 2_400);
+        crowded.shows.insert(url.clone(), Show { url, title: "t".repeat(900), attempted_ms: n, episodes: vec![Episode::default(); 3], ..Default::default() });
+    }
+    crowded.save();
+    let kept = FeedCache::load();
+    let oldest_kept = kept.shows.values().map(|show| show.attempted_ms).min().unwrap();
+    assert!(kept.shows.len() > 1_000 && kept.shows.len() < 2_400, "{}", kept.shows.len());
+    assert_eq!(kept.shows.len() as i64, 2_400 - oldest_kept, "none asked for before the oldest one kept is kept");
+    assert!(kept.shows.values().all(|show| show.episodes.len() == 1));
+    assert!((1..CACHE_KEYS).all(|part| tv.kept(&format!("{FEEDS_KEY}:{part}")).is_some_and(|v| v.len() <= PART_BYTES)) && tv.kept(&format!("{FEEDS_KEY}:{CACHE_KEYS}")).is_none());
+    assert!(tv.logs().iter().any(|line| line.contains("too many podcasts to remember them all")));
+    // With the last podcast let go, every key of the cache goes.
+    tv.set("feeds", "").keep(FOLLOWED_KEY, "[]");
+    assert_eq!(refresh_at(NOW + 12 * 1_800_000).unwrap(), Vec::new());
+    assert!((0..CACHE_KEYS).all(|part| tv.kept(&if part == 0 { FEEDS_KEY.to_string() } else { format!("{FEEDS_KEY}:{part}") }).is_none()));
+    // A cache kept before it had parts still reads.
+    let old = serde_json::json!({ "shows": { RADIOLAB: parse_feed(FEED, RADIOLAB) } });
+    tv.keep(FEEDS_KEY, old.to_string());
+    assert_eq!(FeedCache::load().shows[RADIOLAB].episodes.len(), 4);
+}

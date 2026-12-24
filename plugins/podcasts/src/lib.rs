@@ -47,8 +47,10 @@ const PARTIAL_BYTES: usize = 3 << 20;
 /// Episodes kept per show between refreshes.
 const STORED_PER_FEED: usize = 10;
 const MOST_EPISODES: usize = 200;
-/// The key-value store takes 256 KB a key; the cache stays well under it.
-const CACHE_BYTES: usize = 200 * 1024;
+/// The key-value store takes 256 KB a key; each part of the cache stays well under it.
+const PART_BYTES: usize = 200 * 1024;
+/// The most keys the cache is spread over.
+const CACHE_KEYS: usize = 8;
 const DAY_MS: i64 = 86_400_000;
 const MOST_DAYS: i64 = 3_650;
 const FEED_TIMEOUT_MS: u32 = 10_000;
@@ -148,7 +150,7 @@ impl sdk::Plugin for Podcasts {
             // The last show followed from the TV is let go: its tiles go too, which a failed
             // refresh would leave standing.
             if host::kv_get(FOLLOWED_KEY).is_some() && host::kv_get(FEEDS_KEY).is_some() {
-                host::kv_delete(FEEDS_KEY);
+                FeedCache::forget();
                 return Ok(Vec::new());
             }
             return Err(t!("No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."));
