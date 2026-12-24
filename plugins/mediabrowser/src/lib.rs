@@ -111,14 +111,15 @@ pub trait Api {
         self.read_json(path, r)
     }
 
-    /// The server's answer to `path`, read as JSON.
-    fn read_json<T: serde::de::DeserializeOwned>(&self, path: &str, r: HttpResponse) -> Result<T, String> {
+    /// The server's answer read as JSON. `what` names the request in the log, so it is the
+    /// path only where the path holds nothing the person typed.
+    fn read_json<T: serde::de::DeserializeOwned>(&self, what: &str, r: HttpResponse) -> Result<T, String> {
         if !r.ok() {
-            sdk::warn!("HTTP {} for {path}", r.status);
+            sdk::warn!("HTTP {} for {what}", r.status);
             return Err(sdk::answered_error(Self::SERVICE, self.server(), r.status));
         }
         serde_json::from_str(&r.body).map_err(|e| {
-            sdk::warn!("unexpected response for {path}: {e}");
+            sdk::warn!("unexpected response for {what}: {e}");
             sdk::unreadable(Self::SERVICE, self.server())
         })
     }
@@ -231,7 +232,7 @@ pub trait Api {
             sdk::warn!("the kept sign-in was refused at search; the next refresh signs in again");
             return Ok(Vec::new());
         }
-        let mut found: ItemsResponse = self.read_json(&path, answer)?;
+        let mut found: ItemsResponse = self.read_json("a search by name", answer)?;
         // What a genre or a year brings comes after what is so named, best rated first. A slow
         // server is asked no more.
         let room = found.items.len() < limit && host::now_ms() - started < NAMES_SLOW_MS;
@@ -241,7 +242,7 @@ pub trait Api {
                 self.user(),
             );
             let request = HttpRequest { timeout_ms: KIND_WAIT_MS, ..self.request(&path) };
-            match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<ItemsResponse>(&path, answer)) {
+            match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<ItemsResponse>("a search by genre and year", answer)) {
                 Ok(of_kind) => {
                     for it in of_kind.items {
                         if found.items.len() < limit && !found.items.iter().any(|named| named.id == it.id) {

@@ -195,6 +195,18 @@ fn a_search_finds_films_and_shows_that_open_a_sheet() {
 }
 
 #[test]
+fn what_was_searched_for_stays_out_of_the_log() {
+    let tv = tv();
+    let search = |query: &str| format!("http://seerr:5055/api/v1/search?query={query}&page=1");
+    tv.answer_with("GET", &search("nosferatu"), HttpResponse { status: 500, ..Default::default() });
+    tv.answer(&search("caligari"), "not what was asked for");
+    assert!(Seerr::search("nosferatu", 12).is_err() && Seerr::search("caligari", 12).is_err());
+    assert_eq!(tv.logs()[0], "warn: HTTP 500 for /api/v1/search");
+    assert!(tv.logs()[1].starts_with("warn: unexpected answer for /api/v1/search: "), "{:?}", tv.logs());
+    assert!(!tv.logs().iter().any(|line| line.contains("nosferatu") || line.contains("caligari")), "{:?}", tv.logs());
+}
+
+#[test]
 fn a_search_asks_in_the_language_in_use_and_escapes_the_query() {
     assert_eq!(sdk::url_encode("Amélie (2001)! & co"), "Am%C3%A9lie%20%282001%29%21%20%26%20co");
     let tv = tv();

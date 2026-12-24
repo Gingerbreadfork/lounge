@@ -104,6 +104,18 @@ fn search_at(query: &str) -> String {
 }
 
 #[test]
+fn what_was_searched_for_stays_out_of_the_log() {
+    use sdk::Plugin;
+    let tv = with_token();
+    tv.answer_with("GET", &search_at("nosferatu"), sdk::HttpResponse { status: 500, ..Default::default() });
+    tv.answer(&search_at("caligari"), "not what was asked for");
+    assert!(Plex::search("nosferatu", 10).is_err() && Plex::search("caligari", 10).is_err());
+    assert_eq!(tv.logs()[0], "warn: HTTP 500 for /hubs/search");
+    assert!(tv.logs()[1].starts_with("warn: unexpected answer for /hubs/search: "), "{:?}", tv.logs());
+    assert!(!tv.logs().iter().any(|line| line.contains("nosferatu") || line.contains("caligari")), "{:?}", tv.logs());
+}
+
+#[test]
 fn a_search_is_one_request_with_the_kept_sign_in() {
     use sdk::Plugin;
     let tv = with_token();

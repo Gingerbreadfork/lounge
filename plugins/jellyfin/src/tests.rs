@@ -725,6 +725,25 @@ fn a_search_with_a_refused_sign_in_finds_nothing_and_leaves_the_sign_in_to_the_r
 }
 
 #[test]
+fn what_was_searched_for_stays_out_of_the_log() {
+    let tv = signed_in();
+    tv.at(1_000_000).answer(&genres_url(), GENRES);
+    tv.answer_with("GET", &search_url("bloom"), answer(503, ""));
+    assert!(Jellyfin::search("bloom", 5).is_err());
+    tv.answer(&search_url("horror+1987"), "not what was asked for");
+    assert!(Jellyfin::search("horror 1987", 5).is_err());
+    tv.answer(&search_url("comedy+1994"), r#"{"Items":[]}"#);
+    tv.answer_with("GET", &kind_url("Genres=Comedy&Years=1994"), answer(503, ""));
+    assert!(Jellyfin::search("comedy 1994", 5).unwrap().is_empty());
+    let logs = tv.logs();
+    assert_eq!(logs.iter().filter(|line| line.starts_with("warn: HTTP 503 for a search by")).count(), 2, "{logs:?}");
+    assert!(logs.iter().any(|line| line.starts_with("warn: unexpected response for a search by name")), "{logs:?}");
+    for word in ["bloom", "horror", "1987", "omedy", "1994"] {
+        assert!(!logs.iter().any(|line| line.contains(word)), "{word} in {logs:?}");
+    }
+}
+
+#[test]
 fn an_item_has_no_picture_where_the_server_has_none() {
     let s = Session { server: JF.into(), token: "t".into(), user_id: "u".into(), device_id: "tv-1".into(), latest_excludes: Vec::new(), app: App::Jellyfin };
     let bare_film: MediaItem = serde_json::from_str(r#"{"Id":"m1","Name":"Bare","Type":"Movie","ImageTags":{}}"#).unwrap();

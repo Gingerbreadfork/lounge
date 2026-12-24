@@ -13,6 +13,16 @@ fn the_title_asked_for_comes_first() {
 }
 
 #[test]
+fn what_was_searched_for_stays_out_of_the_log() {
+    let tv = sdk::testing::Host::of::<Stremio>();
+    // The words are in the address itself, which the TV's own sentence for a failure names.
+    let films = format!("{CINEMETA}/catalog/movie/top/search=nosferatu.json");
+    tv.fail("GET", &films, &format!("Nothing answered at {films}. Check that it is on and reachable, then try again."));
+    assert_eq!(<Stremio as sdk::Plugin>::search("nosferatu", 6).unwrap_err(), "Cinemeta didn't answer. Check the TV's internet connection, then try again.");
+    assert_eq!(tv.logs(), ["warn: a search for movie got no answer from Cinemeta"]);
+}
+
+#[test]
 fn a_show_that_matches_as_well_as_the_films_is_not_cut_off() {
     let tv = sdk::testing::Host::of::<Stremio>();
     let films: Vec<String> = (1..=8).map(|n| format!(r#"{{"id":"tt10{n}","type":"movie","name":"Mother Bear {n}"}}"#)).collect();

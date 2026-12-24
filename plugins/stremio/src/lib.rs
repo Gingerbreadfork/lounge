@@ -947,7 +947,14 @@ pub fn cinemeta_search(query: &str, limit: usize, open: &dyn Fn(&CatalogMeta) ->
     for kind in ["movie", "series"] {
         let mut items = Vec::new();
         let url = format!("{CINEMETA}/catalog/{kind}/top/search={}.json", encode_component(query));
-        let r = sdk::fetch_online("Cinemeta", &HttpRequest::get(&url))?;
+        // The address holds the words searched for, so a failure is logged without it.
+        let r = host::fetch(&HttpRequest::get(&url)).map_err(|e| {
+            if [host::TOO_LARGE, host::BUDGET_SPENT].contains(&e.as_str()) {
+                return e;
+            }
+            sdk::warn!("a search for {kind} got no answer from Cinemeta");
+            sdk::offline("Cinemeta")
+        })?;
         if !r.ok() {
             sdk::warn!("HTTP {} searching {kind}", r.status);
             continue;

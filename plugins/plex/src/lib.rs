@@ -781,11 +781,11 @@ impl Server {
     fn get_json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
         let r = sdk::fetch_from("Plex", &self.base, &self.request(path))?;
         if !r.ok() {
-            sdk::warn!("HTTP {} for {path}", r.status);
+            sdk::warn!("HTTP {} for {}", r.status, logged(path));
             return Err(sdk::answered_error("Plex", &self.base, r.status));
         }
         serde_json::from_str(&r.body).map_err(|e| {
-            sdk::warn!("unexpected answer for {path}: {e}");
+            sdk::warn!("unexpected answer for {}: {e}", logged(path));
             sdk::unreadable("Plex", &self.base)
         })
     }
@@ -876,6 +876,11 @@ impl Server {
             ..Default::default()
         }))
     }
+}
+
+/// A path as the log names it: without its query, which may hold what someone searched for.
+fn logged(path: &str) -> &str {
+    path.split('?').next().unwrap_or(path)
 }
 
 /// The machine identifier and friendly name from the server's root.

@@ -292,13 +292,13 @@ impl Session {
             401 | 403 => return Err(sdk::tr(KEY_REFUSED)),
             404 => return Err(sdk::wrong_server(SERVICE, &self.server)),
             _ if !r.ok() => {
-                sdk::warn!("HTTP {} for {path}", r.status);
+                sdk::warn!("HTTP {} for {}", r.status, logged(path));
                 return Err(sdk::answered_error(SERVICE, &self.server, r.status));
             }
             _ => {}
         }
         serde_json::from_str(&r.body).map_err(|e| {
-            sdk::warn!("unexpected answer for {path}: {e}");
+            sdk::warn!("unexpected answer for {}: {e}", logged(path));
             sdk::unreadable(SERVICE, &self.server)
         })
     }
@@ -528,6 +528,11 @@ fn title_sheet(f: &Found, requests: bool) -> Sheet {
         });
     }
     Sheet { title: f.name.clone(), subtitle: f.year.clone(), footnote, rows }
+}
+
+/// A path as the log names it: without its query, which may hold what someone searched for.
+fn logged(path: &str) -> &str {
+    path.split('?').next().unwrap_or(path)
 }
 
 /// The query that asks for a title in the language in use, after `lead`. Unasked, Seerr
