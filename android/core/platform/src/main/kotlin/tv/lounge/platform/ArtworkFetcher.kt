@@ -57,10 +57,12 @@ class ArtworkFetcher(
         usable(file, allowStale = false)?.let { return@withContext it }
         val failedAt = synchronized(failures) { failures[uri] }
         if (failedAt != null && System.currentTimeMillis() - failedAt < RETRY_AFTER_MS) return@withContext usable(file, allowStale = true)
-        dir.mkdirs()
-        val tmp = File.createTempFile(file.name + ".", ".tmp", dir)
+        var made: File? = null
         val started = System.currentTimeMillis()
         try {
+            // A full disk refuses the file, which is one more way to end with no picture.
+            dir.mkdirs()
+            val tmp = File.createTempFile(file.name + ".", ".tmp", dir).also { made = it }
             open(Uri.parse(uri)).use { input -> copyBounded(input, tmp, started) }
             if (tmp.length() == 0L) throw IllegalStateException("empty")
             // Some providers answer a logo request with the logo's URL as text; follow it once.
@@ -75,10 +77,10 @@ class ArtworkFetcher(
             }
             file.absolutePath
         } catch (e: CancellationException) {
-            tmp.delete()
+            made?.delete()
             throw e
         } catch (e: Exception) {
-            tmp.delete()
+            made?.delete()
             val now = System.currentTimeMillis()
             synchronized(failures) {
                 failures.values.removeAll { now - it >= RETRY_AFTER_MS }
