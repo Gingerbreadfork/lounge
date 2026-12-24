@@ -154,6 +154,7 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
             value = stringResource(modeName(mode)),
             accent = if (mode == UpdateMode.Off) colors.dust else colors.signal,
             onClick = { updates.setMode(UpdateMode.entries[(mode.ordinal + 1) % UpdateMode.entries.size]) },
+            onCycle = { step -> updates.setMode(UpdateMode.entries[(mode.ordinal + step).mod(UpdateMode.entries.size)]) },
         )
         // One row whose words change with each step, so it keeps focus from the download to the install.
         nextStep(state)?.let { step ->
