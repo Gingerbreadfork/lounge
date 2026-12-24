@@ -50,6 +50,8 @@ fn a_new_plugin_builds_runs_bundles_and_installs() {
     let (made, said) = tool(dir.path(), &["new", "first-plugin", "--name", "First \"plugin\"", "--sdk", &sdk.to_string_lossy()]);
     assert!(made, "{said}");
     assert!(said.contains("local.first-plugin"), "{said}");
+    // A store kept beside the plugin can hold a sign-in's tokens, so git is told to leave it.
+    assert!(std::fs::read_to_string(dir.path().join("first-plugin/.gitignore")).unwrap().lines().any(|line| line == "*state.json"));
 
     let output = Command::new(env!("CARGO_BIN_EXE_lgp-tool"))
         .args(["run", "first-plugin", "--json"])

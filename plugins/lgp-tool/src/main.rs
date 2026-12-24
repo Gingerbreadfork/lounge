@@ -290,12 +290,15 @@ fn run(args: &[String]) -> Result<(), String> {
         let mut settings = services.settings.lock();
         for spec in &manifest.settings {
             let Some(given) = settings.get(&spec.key).cloned() else { continue };
-            match spec.kept(given.trim()) {
+            // A password is kept exactly as typed, since spaces at its ends can be part of it.
+            let typed = if spec.kind == lounge_plugin_api::SettingKind::Password { given.as_str() } else { given.trim() };
+            match spec.kept(typed) {
                 Some(kept) => drop(settings.insert(spec.key.clone(), kept)),
                 None => return Err(format!("--set {}={given}: the setting can't take that value, so the TV would not keep it", spec.key)),
             }
         }
     }
+    secrets_from_settings(&manifest, &mut services.settings.lock(), &mut services.secrets.lock());
     let _ = services.manifest.set(manifest.clone());
     let plugin = host.load(&manifest.id.clone(), manifest, &wasm).map_err(explained)?;
     let fuel_used = Arc::new(Mutex::new(None));
@@ -724,7 +727,39 @@ fn save_state(file: &Path, kv: &HashMap<String, Vec<u8>>) -> Result<(), String> 
             },
         );
     }
-    std::fs::write(file, serde_json::to_string_pretty(&map).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", file.display()))
+    let text = serde_json::to_string_pretty(&map).map_err(|e| e.to_string())?;
+    write_private(file, text.as_bytes()).map_err(|e| format!("{}: {e}", file.display()))
+}
+
+/// Writes a file only its owner may read, since a plugin's store can hold a sign-in's tokens.
+fn write_private(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        options.mode(0o600);
+        // A file from an earlier run keeps the mode it was made with until it is set here.
+        if let Ok(kept) = std::fs::metadata(file) {
+            let mut mode = kept.permissions();
+            mode.set_mode(0o600);
+            if let Err(e) = std::fs::set_permissions(file, mode) {
+                eprintln!("{}: others can still read this file ({e})", file.display());
+            }
+        }
+    }
+    options.open(file)?.write_all(bytes)
+}
+
+/// Moves what `--set` gave for a secret setting to the secrets, where the plugin reads it, as
+/// one typed on the TV is. What `--secret` gave for the same key stands.
+fn secrets_from_settings(manifest: &Manifest, settings: &mut HashMap<String, String>, secrets: &mut HashMap<String, String>) {
+    for spec in manifest.settings.iter().filter(|spec| spec.kind.is_secret()) {
+        if let Some(given) = settings.remove(&spec.key) {
+            secrets.entry(spec.key.clone()).or_insert(given);
+        }
+    }
 }
 
 /// What each command takes: the flags followed by a value, the flags that stand alone, and the
@@ -1014,6 +1049,37 @@ mod tests {
             let taken: Vec<&str> = valued.iter().chain(bare).copied().collect();
             assert!(shown.iter().all(|flag| taken.contains(flag)) && taken.iter().all(|flag| shown.contains(flag)), "{command}: {shown:?} against {taken:?}");
         }
+    }
+
+    #[test]
+    fn a_secret_given_as_a_setting_is_handed_over_as_a_secret() {
+        use lounge_plugin_api::{SettingKind, SettingSpec};
+        let spec = |key: &str, kind| SettingSpec { key: key.into(), label: key.into(), kind, ..Default::default() };
+        let manifest = Manifest { settings: vec![spec("server", SettingKind::Text), spec("password", SettingKind::Password), spec("token", SettingKind::Password)], ..Default::default() };
+        let pairs = |given: &[(&str, &str)]| given.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect::<HashMap<_, _>>();
+        let mut settings = pairs(&[("server", "http://nas"), ("password", " spaced "), ("token", "from --set")]);
+        let mut secrets = pairs(&[("token", "from --secret")]);
+        secrets_from_settings(&manifest, &mut settings, &mut secrets);
+        assert_eq!(settings, pairs(&[("server", "http://nas")]));
+        assert_eq!(secrets, pairs(&[("password", " spaced "), ("token", "from --secret")]));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_kept_store_is_readable_by_its_owner_alone() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = dir("state");
+        let file = d.join("state.json");
+        // One left open to others by an earlier run is closed as it is written again.
+        std::fs::write(&file, "{}").unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let kept: HashMap<String, Vec<u8>> = [("token".to_string(), b"s3cret".to_vec())].into_iter().collect();
+        save_state(&file, &kept).unwrap();
+        assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(load_state(&file).unwrap(), kept);
+        let fresh = d.join("fresh.json");
+        save_state(&fresh, &kept).unwrap();
+        assert_eq!(std::fs::metadata(&fresh).unwrap().permissions().mode() & 0o777, 0o600);
     }
 
     #[test]

@@ -130,7 +130,8 @@ pub fn new(args: &[String]) -> Result<(), String> {
     let tested = flag(args, "--sdk").is_some() || has_test_host(env!("CARGO_PKG_VERSION"));
     let lib_rs = LIB_RS.replace("@ID@", &format!("{id:?}")).replace("@NAME@", &format!("{name:?}")).replace("@ROW_TITLE@", &format!("{:?}", format!("From {name}")));
     write("src/lib.rs", if tested { lib_rs + LIB_TEST } else { lib_rs })?;
-    write(".gitignore", "target/\n*.lgp\n".into())?;
+    // A store kept with `run --state` can hold the tokens of a sign-in, so it stays out of git.
+    write(".gitignore", "target/\n*.lgp\n*state.json\n".into())?;
     println!("Made {name} in {}, with the id {id}. The id names the plugin on a TV for good, so choose your own in src/lib.rs before you share it.", folder.display());
     println!("\n  cd {}\n  lgp-tool run        build it and print what it would put on the TV\n  lgp-tool install    build it, sign it and send it to your TV", folder.display());
     if tested {

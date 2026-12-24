@@ -729,8 +729,8 @@ Each row has an id, a title and what a press hands to `resolve`:
 Look at the tile and the sheet as the TV would draw them, then press a row:
 
 ```sh
-lgp-tool run --state lamp.json
-lgp-tool run --state lamp.json --sheet lamp
+lgp-tool run --state lamp.state.json
+lgp-tool run --state lamp.state.json --sheet lamp
 ```
 
 ```
@@ -744,8 +744,8 @@ sheet in 1 ms: Sofa lamp — Off
 ```
 
 ```sh
-lgp-tool run --state lamp.json --resolve toggle
-lgp-tool run --state lamp.json --resolve reset
+lgp-tool run --state lamp.state.json --resolve toggle
+lgp-tool run --state lamp.state.json --resolve reset
 ```
 
 ```

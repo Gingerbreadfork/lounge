@@ -500,6 +500,9 @@ lgp-tool run --state state.json
 lgp-tool run --state state.json
 ```
 
+After a sign-in the file holds its tokens. It is written so that only you can read it, and a
+plugin made with `lgp-tool new` keeps any file ending in `state.json` out of git.
+
 The second run prints `log: info: 8 paintings kept from the last time` and finishes in a few
 milliseconds, because it asked the museum nothing.
 
