@@ -77,6 +77,9 @@ fn credentials_in_a_url_become_a_decoded_basic_header() {
 fn refusals_read_as_sentences_without_secrets() {
     let err = Fetcher::new().fetch(&HttpRequest::get("https://evil.example/x?token=1"), &|_| false).unwrap_err();
     assert_eq!(err.to_string(), "This plugin may not reach evil.example, which isn't on its allow list. Check the addresses in its settings.");
+    // Plugins tell these two refusals by the words the interface names.
+    assert!(err.to_string().contains(crate::api::OFF_THE_LIST));
+    assert!(fetch_error(ureq::Error::Timeout(ureq::Timeout::Global), "http://a.tv/x").english.contains(crate::api::TOO_SLOW));
     assert_eq!(too_large("http://me:pw@iptv.example/get.php?password=pw", 8 << 20), "The server at http://iptv.example/get.php sent too much: the body is larger than 8 MB.");
     assert_eq!(too_large("http://a.tv/p.jpg", 1024), "The server at http://a.tv/p.jpg sent too much: the body is larger than 1 KB.");
 }

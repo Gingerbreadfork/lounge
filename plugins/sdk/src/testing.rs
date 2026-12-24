@@ -117,7 +117,8 @@ impl State {
         let host = host_of(&request.url).unwrap_or_default();
         let settings = &self.settings;
         if !self.manifest.allows_host_with(&host, &|key| settings.get(key).cloned()) {
-            return Err(format!("{host} is not among the plugin's fetch_hosts, so the TV would refuse this fetch"));
+            // In the TV's own words for it, which `host::is_off_the_list` knows.
+            return Err(format!("This plugin may not reach {host}, which {}: it is not among the plugin's fetch_hosts, so the TV would refuse this fetch", lounge_plugin_api::OFF_THE_LIST));
         }
         let method = if request.method.is_empty() { "GET" } else { &request.method };
         let meant = |answer: &(String, String, Answer)| answer.0.eq_ignore_ascii_case(method) && answer.1 == request.url;

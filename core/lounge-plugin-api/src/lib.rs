@@ -1451,6 +1451,12 @@ pub const RANDOM_SETTING: &str = "$random";
 /// `["org.jellyfin.androidtv"]`. Nothing is said of any other app. Nothing on Lounge 1.0.3 and older.
 pub const APPS_SETTING: &str = "$apps";
 
+/// What a fetch's error says, in English, when the server took too long. A plugin may look for it.
+pub const TOO_SLOW: &str = "took too long to answer";
+
+/// What a fetch's error says, in English, of a host the manifest does not let the plugin reach.
+pub const OFF_THE_LIST: &str = "isn't on its allow list";
+
 /// The key the query of that landing page is kept under, for the plugin to read and delete.
 pub const CALLBACK_KEY: &str = "callback";
 

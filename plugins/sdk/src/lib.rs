@@ -411,6 +411,17 @@ pub mod host {
         error.contains(lounge_plugin_api::UNTRUSTED_CERTIFICATE)
     }
 
+    /// Whether an error `fetch` returned says that the server took too long to answer.
+    pub fn is_slow(error: &str) -> bool {
+        error.contains(lounge_plugin_api::TOO_SLOW)
+    }
+
+    /// Whether an error `fetch` returned says that the manifest does not let the plugin reach
+    /// that host, as when an address in a setting names another server.
+    pub fn is_off_the_list(error: &str) -> bool {
+        error.contains(lounge_plugin_api::OFF_THE_LIST)
+    }
+
     /// The error `fetch` returns when a request is bigger than the host lets a plugin send.
     pub const REQUEST_TOO_LARGE: &str = mark!("The request is larger than the 1 MB a plugin may send.");
 
