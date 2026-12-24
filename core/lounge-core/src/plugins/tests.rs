@@ -1045,7 +1045,7 @@ fn asking_bundle(dir: &Path) -> String {
     use ed25519_dalek::{Signer, SigningKey};
     let manifest = format!(r#"{{"id":"{BUILT_IN}","name":"Asker","version":"1","kinds":["content"],"fetch_hosts":[]}}"#);
     let ok = format!(r#"{{"ok":{manifest}}}"#);
-    let (empty, ask, err) = (r#"{"ok":[]}"#, r#"{"ask":{"say":"Sign in","code":"25Q4"}}"#, r#"{"err":"The server is down."}"#);
+    let (empty, ask, err) = (r#"{"ok":[]}"#, r#"{"ask":{"say":"Sign in","code":"25Q4","watch":true}}"#, r#"{"err":"The server is down."}"#);
     let q = |s: &str| s.replace('"', "\\\"");
     let wasm = wat::parse_str(format!(
         r#"(module
