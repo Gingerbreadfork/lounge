@@ -127,6 +127,10 @@
       // What was typed stays until the TV's own list holds it, so the field and Turn on never
       // fall back to the older value in between. A save that failed keeps it to be tried again.
       if (!why) {
+        // A save this one takes the place of was made from an earlier visit to the page. Its
+        // typed value goes, or that visit would count it unsaved and send it over this one.
+        const held = landed.get(at);
+        if (held && held.mine !== mine && held.mine[key] === held.value) delete held.mine[key];
         landed.set(at, { mine, key, value, after: reads });
         load();
       }
