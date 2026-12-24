@@ -465,11 +465,13 @@ fun RemoteButtonsSheet(
                     else -> stringResource(R.string.remote_buttons_access_about)
                 },
                 subtitleLines = WHOLE,
+                // Turning it on can take a while, and the row says that it is at it.
                 value = stringResource(
-                    when (state) {
-                        ButtonPressesState.Running -> DesignR.string.common_on
-                        ButtonPressesState.Stalled -> R.string.holds_value_stopped
-                        ButtonPressesState.Off -> R.string.sheets_not_allowed
+                    when {
+                        asking && state != ButtonPressesState.Running -> R.string.onboarding_home_working
+                        state == ButtonPressesState.Running -> DesignR.string.common_on
+                        state == ButtonPressesState.Stalled -> R.string.holds_value_stopped
+                        else -> R.string.sheets_not_allowed
                     },
                 ),
                 accent = when (state) {
