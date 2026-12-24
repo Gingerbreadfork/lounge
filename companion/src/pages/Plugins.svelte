@@ -203,12 +203,15 @@
     }
   }
   async function removeSecret(p: Plugin, key: string) {
-    const mine = drafts;
+    // What is typed for the setting goes with what is saved, and at once, so nothing puts it
+    // back while the TV is asked and what is typed during that wait is kept.
+    delete drafts[key];
     // An earlier save of this setting no longer says what the TV holds, so the same value typed
-    // again counts as unsaved.
+    // again counts as unsaved. One that lands during the wait is forgotten as well.
     landed.delete(`${p.id} ${key}`);
     // Translators: said once a saved password, key or address has been removed from the TV
-    if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete mine[key];
+    await done(t('Removed'), () => api.pluginSetting(p.id, key, null));
+    landed.delete(`${p.id} ${key}`);
     load();
   }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
