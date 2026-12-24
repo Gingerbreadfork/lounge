@@ -522,12 +522,16 @@ impl Recent {
         self.entities.iter().filter(|e| !before.contains(e)).cloned().collect()
     }
 
-    /// Clears `taken`, which the stored home has taken in, and leaves what a press has added since.
-    pub(crate) fn forget(taken: &Recent) {
+    /// Clears `taken`, which the stored home has taken in, and leaves what a press has added
+    /// since. With `doubt_stands` the doubt in `taken` is kept, for a home that was read while
+    /// a press was being stored and may not show what the press did.
+    pub(crate) fn forget(taken: &Recent, doubt_stands: bool) {
         let recent = Recent::load();
         if recent != *taken {
             let left = Recent { entities: recent.since(&taken.entities), ..recent };
             host::kv_set(RECENT_KEY, &left.kept());
+        } else if doubt_stands && (recent.unsure || !recent.doubted.is_empty()) {
+            host::kv_set(RECENT_KEY, &Recent { entities: Vec::new(), ..recent }.kept());
         } else if recent != Recent::default() {
             host::kv_delete(RECENT_KEY);
         }
@@ -539,11 +543,14 @@ impl Recent {
 pub(crate) struct Before {
     snap: Option<Vec<u8>>,
     recent: Vec<Entity>,
+    /// When a press or a single reading last stored what it found.
+    recent_at_ms: i64,
 }
 
 impl Before {
     pub(crate) fn note() -> Before {
-        Before { snap: host::kv_get(SNAP_KEY), recent: Recent::load().entities }
+        let recent = Recent::load();
+        Before { snap: host::kv_get(SNAP_KEY), recent: recent.entities, recent_at_ms: recent.at_ms }
     }
 
     /// `found` without the states that a reading stored in the meantime has a later one of.
@@ -561,9 +568,14 @@ impl Before {
     }
 
     /// Keeps what a sheet read of the things in `asked`, which puts them out of doubt. One
-    /// that has gone from Home Assistant is not among `read`.
+    /// that has gone from Home Assistant is not among `read`. A press that stored its own
+    /// finding while the sheet was reading is the later word, and its doubt stands.
     pub(crate) fn settle(&self, asked: &[String], read: Vec<Entity>, now_ms: i64) {
-        let mut recent = Recent::load().with(self.later(read), Doubt::Nothing, now_ms);
+        let kept = Recent::load();
+        if kept.at_ms != self.recent_at_ms {
+            return;
+        }
+        let mut recent = kept.with(self.later(read), Doubt::Nothing, now_ms);
         recent.doubted.retain(|id| !asked.contains(id));
         host::kv_set(RECENT_KEY, &recent.kept());
     }
@@ -576,7 +588,7 @@ impl Before {
         meanwhile.extend(recent.since(&self.recent));
         let snap = Snap { parts: Kept::load().map_or(0, |kept| kept.parts), ..Snap::renewed(fresh, meanwhile, now_ms) };
         snap.save();
-        Recent::forget(&recent);
+        Recent::forget(&recent, recent.at_ms != self.recent_at_ms);
         snap
     }
 }

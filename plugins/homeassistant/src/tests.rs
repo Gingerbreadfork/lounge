@@ -1480,7 +1480,7 @@ fn a_press_that_came_while_the_home_was_being_read_is_kept() {
     // A reading takes in what came before it was stored, and leaves what a press adds later.
     let early = Recent::load();
     Before::note().add(vec![lock("unlocked", "16:03:00")], Doubt::Nothing, now() + 180_000);
-    Recent::forget(&early);
+    Recent::forget(&early, false);
     assert_eq!((kept_lock().as_str(), Recent::load().entities.len()), ("unlocked", 1));
     // Two readings at once keep the later state of each thing, whichever is stored last.
     let slow = Before::note();
@@ -1566,6 +1566,44 @@ fn a_press_with_no_word_back_has_only_its_own_thing_read_again() {
     tv.keep(RECENT_KEY, format!(r#"{{"at_ms":{},"unsure":true,"entities":[]}}"#, now() + 31_000));
     sheet_of("room:living_room");
     assert_eq!(since(from), ["GET /api/states"]);
+}
+
+#[test]
+fn a_press_that_lands_while_a_sheet_is_reading_keeps_its_doubt() {
+    let tv = tv();
+    serve(&tv, HOME);
+    refresh_at(now());
+    tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_on"), ok("[]")).at(now() + 2000);
+    press("step:light.ceiling_lights:brightness:+10").unwrap();
+    // The sheet begins its reading, and a second press is stored before the sheet has stored.
+    let asked = Snap::load().doubted;
+    let reading = Before::note();
+    let read = vec![one(r#"{"entity_id":"light.ceiling_lights","state":"on","attributes":{"brightness":100},"last_updated":"2026-11-20T16:03:02+00:00"}"#)];
+    tv.at(now() + 2100);
+    press("step:light.ceiling_lights:brightness:+10").unwrap();
+    reading.settle(&asked, read.clone(), now() + 2100);
+    assert_eq!((Snap::load().doubted, Recent::load().entities.len()), (vec!["light.ceiling_lights".to_string()], 0));
+    // With no press in between, the reading settles it.
+    let reading = Before::note();
+    reading.settle(&asked, read, now() + 2200);
+    assert_eq!((Snap::load().doubted, Recent::load().entities.len()), (Vec::new(), 1));
+    // The same goes for a reading of the whole home: a press stored while it was on its way
+    // keeps its doubt, and the reading after that one ends it.
+    let reading = Before::note();
+    tv.at(now() + 2300);
+    press("step:light.ceiling_lights:brightness:+10").unwrap();
+    reading.renew(states(), now() + 2300);
+    assert_eq!(Snap::load().doubted, ["light.ceiling_lights"]);
+    Before::note().renew(states(), now() + 2400);
+    assert_eq!((Snap::load().doubted, tv.kept(RECENT_KEY)), (Vec::new(), None));
+    // So does a press on a whole room's lights, whose doubt names no one thing.
+    let reading = Before::note();
+    tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_off"), ok("[]")).at(now() + 2500);
+    press("all_off:living_room").unwrap();
+    reading.renew(states(), now() + 2500);
+    assert!(Recent::load().unsure && Snap::load().at_ms == 0);
+    Before::note().renew(states(), now() + 2600);
+    assert_eq!((Snap::load().at_ms, tv.kept(RECENT_KEY)), (now() + 2600, None));
 }
 
 #[test]
