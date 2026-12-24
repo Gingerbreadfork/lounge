@@ -1,5 +1,5 @@
 use super::*;
-use lounge_mediabrowser::{kind_filter, not_started, GENRES_KEPT_MS, LIBRARIES_KEY, NEXT_LIBRARY_KEY};
+use lounge_mediabrowser::{kind_filter, not_started, GENRES_KEPT_MS, GENRES_RETRY_MS, LIBRARIES_KEY, NEXT_LIBRARY_KEY};
 use sdk::Plugin;
 
 #[test]
@@ -698,6 +698,34 @@ fn a_genre_or_a_year_searched_for_brings_what_the_library_files_under_it() {
     tv.answer(&search_url("comedy"), r#"{"Items":[]}"#);
     tv.answer(&kind_url("Genres=Comedy"), r#"{"Items":[{"Id":"m5","Name":"Cinder Saints","Type":"Movie"}]}"#);
     assert_eq!(Jellyfin::search("comedy", 5).unwrap().len(), 1);
+}
+
+#[test]
+fn genres_that_cannot_be_read_are_not_asked_for_at_every_search() {
+    let tv = signed_in();
+    let asked = || tv.requests().iter().filter(|r| r.url == genres_url()).count();
+    // The server fails three times, then lists them, then fails again.
+    tv.at(1_000_000);
+    for _ in 0..3 {
+        tv.answer_with("GET", &genres_url(), answer(503, ""));
+    }
+    tv.answer(&genres_url(), GENRES).answer_with("GET", &genres_url(), answer(503, ""));
+    tv.answer(&search_url("horror"), r#"{"Items":[]}"#).answer(&kind_url("Genres=Horror"), r#"{"Items":[{"Id":"m2","Name":"Carrion Bloom","Type":"Movie"}]}"#);
+    let found = || Jellyfin::search("horror", 5).unwrap().len();
+    // One failure may pass, so the next search asks again. After the second they are let be.
+    assert_eq!((found(), asked()), (0, 1));
+    assert_eq!((found(), found(), asked()), (0, 0, 2));
+    // A quarter of an hour on they are asked for once more, and then again until the server answers.
+    tv.at(1_000_000 + GENRES_RETRY_MS);
+    assert_eq!((found(), found(), asked()), (0, 0, 3));
+    tv.at(1_000_000 + 2 * GENRES_RETRY_MS);
+    assert_eq!((found(), found(), asked()), (1, 1, 4));
+    // A day later the read fails twice, and the names kept go on serving between tries.
+    tv.at(1_000_000 + 2 * GENRES_RETRY_MS + GENRES_KEPT_MS);
+    assert_eq!((found(), asked()), (1, 5));
+    assert_eq!((found(), found(), asked()), (1, 1, 6));
+    tv.at(1_000_000 + 3 * GENRES_RETRY_MS + GENRES_KEPT_MS);
+    assert_eq!((found(), found(), asked()), (1, 1, 7));
 }
 
 #[test]

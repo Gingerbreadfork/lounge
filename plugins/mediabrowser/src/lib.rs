@@ -205,7 +205,8 @@ pub trait Api {
     }
 
     /// The names of the server's genres, read again once a day. A read that fails leaves the
-    /// names kept before, or none.
+    /// names kept before, or none. After two failures in a row the next try waits a while, so
+    /// a server that will not list them does not hold up every search.
     fn genres(&self) -> Vec<String> {
         let owner = format!("{}\n{}", self.server(), self.user());
         let kept: Option<KeptGenres> = host::kv_get(GENRES_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|kept: &KeptGenres| kept.owner == owner);
@@ -218,11 +219,19 @@ pub trait Api {
         match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<GenresResponse>(&path, answer)) {
             Ok(listed) => {
                 let names: Vec<String> = listed.items.into_iter().map(|genre| genre.name).filter(|name| !name.trim().is_empty()).take(KEPT_GENRES).collect();
-                let keep = KeptGenres { owner, at_ms: now, names };
+                let keep = KeptGenres { owner, at_ms: now, names, failed: false };
                 host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
                 keep.names
             }
-            Err(_) => kept.map(|kept| kept.names).unwrap_or_default(),
+            Err(_) => {
+                // One failure may be a server waking up, so the next search asks again. After a
+                // second the names are dated to serve until the next try is due.
+                let wait = if kept.as_ref().is_some_and(|kept| kept.failed) { GENRES_RETRY_MS } else { 0 };
+                let names = kept.map(|kept| kept.names).unwrap_or_default();
+                let keep = KeptGenres { owner, at_ms: now - GENRES_KEPT_MS + wait, names, failed: true };
+                host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
+                keep.names
+            }
         }
     }
 

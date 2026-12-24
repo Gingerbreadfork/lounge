@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 /// Where the server's genre names are kept, with when they were read and for whom.
 pub const GENRES_KEY: &str = "genres";
 pub const GENRES_KEPT_MS: i64 = 24 * 60 * 60 * 1000;
+/// How long after two reads of the genres in a row have failed the next one is made.
+pub const GENRES_RETRY_MS: i64 = 15 * 60 * 1000;
 pub const KEPT_GENRES: usize = 200;
 /// How long the list of genres and a search by kind may each take, and how long a search by
 /// name may have taken for them still to be asked. Together they stay inside a search's time.
@@ -31,6 +33,9 @@ pub struct KeptGenres {
     pub owner: String,
     pub at_ms: i64,
     pub names: Vec<String>,
+    /// Whether the last read of them failed.
+    #[serde(default)]
+    pub failed: bool,
 }
 
 /// The filter for what a search names as a kind of thing: its years and decades, and the
