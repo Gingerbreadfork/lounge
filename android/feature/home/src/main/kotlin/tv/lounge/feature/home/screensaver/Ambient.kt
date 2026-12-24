@@ -558,13 +558,16 @@ fun Screensaver(core: CoreClient, prefs: Prefs, preview: Boolean = false) {
 @Composable
 fun AmbientPreviewKeys(onClose: () -> Unit) {
     val focus = remember { FocusRequester() }
+    // The release of the press that opened the preview is not a key of its own, nor are its repeats.
+    var pressed by remember { mutableStateOf(false) }
     Box(
         Modifier
             .fillMaxSize()
             .onPreviewKeyEvent { e ->
                 when {
                     e.key == Key.VolumeUp || e.key == Key.VolumeDown || e.key == Key.VolumeMute -> false
-                    e.type == KeyEventType.KeyUp -> { onClose(); true }
+                    e.type == KeyEventType.KeyDown -> { if (e.nativeKeyEvent.repeatCount == 0) pressed = true; true }
+                    e.type == KeyEventType.KeyUp && pressed -> { onClose(); true }
                     else -> true
                 }
             }
