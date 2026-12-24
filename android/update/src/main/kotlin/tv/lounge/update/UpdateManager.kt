@@ -751,11 +751,20 @@ class UpdateManager(
         }
     }.getOrDefault(false)
 
-    /** The release's APK when it is already here and still matches its hash. Reads the whole file. */
+    /**
+     * The release's APK when it is already here and matches its hash. The whole file is read for
+     * that once and not again while it looks untouched, since an install reads it before trusting it.
+     */
     private fun readyIfDownloaded(release: Release): UpdateState.Ready? {
         val file = fileFor(release)
         val hash = release.sha256 ?: savedHash(KEY_APK_HASH, release.apkName) ?: return null
-        return if (file.exists() && file.length() == release.apkSize && sha256(file) == hash) UpdateState.Ready(release, file, hash, currentPath()) else null
+        if (!file.exists() || file.length() != release.apkSize) return null
+        val seen = "${file.name} ${file.length()} ${file.lastModified()} $hash"
+        if (prefs.getString(KEY_APK_SEEN, null) != seen) {
+            if (sha256(file) != hash) return null
+            prefs.edit().putString(KEY_APK_SEEN, seen).apply()
+        }
+        return UpdateState.Ready(release, file, hash, currentPath())
     }
 
     /** The hash the download [name] was checked against, kept under [key] for releases that list it only in SHA256SUMS. */
@@ -1186,6 +1195,7 @@ class UpdateManager(
         private const val KEY_RELEASE_JSON = "release_json"
         private const val KEY_SILENT_BLOCKED_AT = "silent_blocked_at"
         private const val KEY_APK_HASH = "apk_hash"
+        private const val KEY_APK_SEEN = "apk_seen"
         private const val KEY_PROFILE_HASH = "profile_hash"
         /** The release being installed again without its profile, to learn whether the profile was why it failed. */
         private const val KEY_PROFILE_SUSPECT = "profile_suspect"
