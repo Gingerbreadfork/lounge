@@ -105,7 +105,16 @@ fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
             sdk::warn!("HTTP {} for /auth/token: {}", response.status, said(&response.body));
             Grant::Ended
         }
-        403 => Grant::Failed(sdk::tr(BLOCKED)),
+        403 if banned(&response) => Grant::Failed(sdk::tr(BLOCKED)),
+        // The user has been switched off, or may only sign in from the home's own network.
+        403 if response.body.contains("access_denied") => {
+            sdk::warn!("HTTP 403 for /auth/token: {}", said(&response.body));
+            Grant::Failed(sdk::tr(NOT_LET_IN))
+        }
+        403 => {
+            sdk::warn!("HTTP 403 for /auth/token, not in Home Assistant's own words");
+            Grant::Failed(turned_away(base))
+        }
         404 => Grant::Failed(sdk::wrong_server(SERVICE, base)),
         status => Grant::Failed(sdk::answered_error(SERVICE, base, status)),
     }
@@ -219,6 +228,8 @@ pub(crate) enum Failure {
     Refused,
     /// This TV's address is banned.
     Blocked,
+    /// A 403 that is not Home Assistant's own, as a proxy in front of it gives.
+    TurnedAway,
     /// One of the host's own limits, in its words.
     Limit(String),
 }
@@ -288,7 +299,11 @@ impl Server {
         })?;
         match response.status {
             401 => Err(Failure::Refused),
-            403 => Err(Failure::Blocked),
+            403 if banned(&response) => Err(Failure::Blocked),
+            403 => {
+                sdk::warn!("HTTP 403, not in Home Assistant's own words");
+                Err(Failure::TurnedAway)
+            }
             _ => Ok(response),
         }
     }
@@ -307,6 +322,7 @@ impl Server {
                 sdk::tr(REFUSED)
             }
             Failure::Blocked => sdk::tr(BLOCKED),
+            Failure::TurnedAway => turned_away(&self.base),
             Failure::Limit(why) => why,
         }
     }
@@ -483,6 +499,11 @@ impl Server {
             }
         }
     }
+}
+
+/// Whether a 403 is the one Home Assistant gives an address it has banned.
+pub(crate) fn banned(response: &HttpResponse) -> bool {
+    response.status == 403 && response.body.trim() == BANNED
 }
 
 /// Whether Home Assistant itself answered that it could not finish the request.

@@ -51,6 +51,8 @@ const PAGE: usize = 200;
 const PAGES: usize = 40;
 /// How Home Assistant's web server words an answer of 500 for a request it could not finish.
 const IN_TROUBLE: &str = "Server got itself in trouble";
+/// How Home Assistant's web server words the 403 it gives an address it has banned.
+const BANNED: &str = "403: Forbidden";
 
 const HERE_KEY: &str = "here";
 /// The rooms given a row of their own, which only a press writes.
@@ -109,6 +111,7 @@ const SIGN_IN: &str = mark!("Sign in to Home Assistant on your phone: scan the c
 const SIGN_IN_AFTER: &str = mark!("Sign in there as you do in Home Assistant. This TV carries on by itself.");
 const NO_COMPANION: &str = mark!("To sign in on your phone, turn on Phone companion in Lounge's settings. Or paste an access token in this plugin's settings.");
 const BLOCKED: &str = mark!("Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant.");
+const NOT_LET_IN: &str = mark!("Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network.");
 const NOT_ALLOWED: &str = mark!("Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings.");
 const TOO_LARGE: &str = mark!("Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet.");
 const NO_LABELS: &str = mark!("Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant.");
@@ -122,6 +125,10 @@ fn no_label(label: &str) -> String {
 
 fn cannot_list(base: &str) -> String {
     t!("Home Assistant at {address} can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it.", address = sdk::address(base))
+}
+
+fn turned_away(base: &str) -> String {
+    t!("Home Assistant at {address} turned this TV away with error 403. If a proxy or a firewall stands in front of it, check that it lets this TV through.", address = sdk::address(base))
 }
 
 fn still_starting(base: &str) -> String {

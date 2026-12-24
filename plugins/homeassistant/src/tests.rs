@@ -1708,9 +1708,10 @@ fn a_light_sheet_offers_only_what_the_light_can_do() {
 #[test]
 fn errors_say_the_cause_and_the_fix() {
     let odd_names = ["Kitchen Lights", "iPad dock", "3D printer", "客厅灯", "\"Quoted\"", &"A very long name that someone typed without ever stopping to think ".repeat(8)];
-    let mut sentences: Vec<String> = [REFUSED, SIGNED_OUT, SIGN_IN, NO_COMPANION, BLOCKED, NOT_ALLOWED, TOO_LARGE, NO_LABELS, LABELS_NEED_ADMIN, OUT_OF_DATE].iter().map(|s| s.to_string()).collect();
+    let mut sentences: Vec<String> = [REFUSED, SIGNED_OUT, SIGN_IN, NO_COMPANION, BLOCKED, NOT_LET_IN, NOT_ALLOWED, TOO_LARGE, NO_LABELS, LABELS_NEED_ADMIN, OUT_OF_DATE].iter().map(|s| s.to_string()).collect();
     sentences.push(still_starting("http://192.168.0.20:8123"));
     sentences.push(cannot_list("http://192.168.0.20:8123"));
+    sentences.push(turned_away("http://192.168.0.20:8123"));
     for name in odd_names {
         sentences.extend([no_label(name), gone(name), not_responding(name), turned_down(name), could_not(name), still_working(name)]);
     }
@@ -1805,6 +1806,46 @@ fn a_refused_token_is_not_tried_again() {
     // so its reads go on and its presses are turned away here.
     assert!(server.barred(Some(&refused)) && !server.barred(None) && !Server::open(BASE, Some("a.new.token"), None).unwrap().barred(Some(&refused)));
     assert_ne!((NOT_ALLOWED, NO_CALLS_KEY), (REFUSED, REFUSED_KEY));
+}
+
+#[test]
+fn a_403_is_a_ban_only_when_home_assistant_words_it_as_one() {
+    let refused = |body: &str| HttpResponse { status: 403, body: body.into(), ..Default::default() };
+    let away = "Home Assistant at 192.168.0.20:8123 turned this TV away with error 403. If a proxy or a firewall stands in front of it, check that it lets this TV through.";
+    assert!(reads_as_sentence(away) && reads_as_sentence(NOT_LET_IN));
+    // Home Assistant's own answer to an address it has banned.
+    let tv = tv();
+    tv.answer_with("GET", &format!("{BASE}/api/states"), refused("403: Forbidden"));
+    assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(BLOCKED));
+    drop(tv);
+    // A proxy in front of it has words of its own, and the list of banned addresses is no help.
+    for body in ["<html><head><title>403 Forbidden</title></head><body>nginx</body></html>", "", "error code: 1020", r#"{"message":"Forbidden"}"#] {
+        let tv = self::tv();
+        tv.answer_with("GET", &format!("{BASE}/api/states"), refused(body));
+        assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(away), "{body}");
+        assert!(tv.kept(REFUSED_KEY).is_none());
+    }
+    // A press and a question are told the same.
+    let tv = self::tv();
+    tv.answer_with("GET", &format!("{BASE}/api/states/light.kitchen_lights"), refused("Access denied"));
+    assert_eq!(press("toggle:light.kitchen_lights").err().as_deref(), Some(away));
+    drop(tv);
+
+    // A sign-in made on a phone is renewed at another address, which refuses a user and not this TV.
+    let renewing = |answer: HttpResponse| {
+        let tv = sdk::testing::Host::of::<HomeAssistant>();
+        tv.set("server", BASE).at(now());
+        tv.keep(SESSION_KEY, serde_json::to_vec(&Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "old".into(), expires_ms: 0, refresh: "kept".into() }).unwrap());
+        tv.answer_with("POST", &format!("{BASE}/auth/token"), answer);
+        let said = Server::connect().err();
+        // The sign-in is kept, since the user may be let in again.
+        assert!(tv.kept(SESSION_KEY).is_some());
+        said
+    };
+    assert_eq!(renewing(refused(r#"{"error":"access_denied","error_description":"User is not active"}"#)).as_deref(), Some(NOT_LET_IN));
+    assert_eq!(renewing(refused(r#"{"error": "access_denied", "error_description": "User cannot authenticate remotely"}"#)).as_deref(), Some(NOT_LET_IN));
+    assert_eq!(renewing(refused("403: Forbidden")).as_deref(), Some(BLOCKED));
+    assert_eq!(renewing(refused("<html>403 Forbidden</html>")).as_deref(), Some(away));
 }
 
 #[test]
