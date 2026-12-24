@@ -1,8 +1,9 @@
 <script lang="ts">
   import { api } from '../lib/api';
+  import ConnectionPill from '../lib/ConnectionPill.svelte';
   import Icon from '../lib/Icon.svelte';
   import { t, tc } from '../lib/lang.svelte';
-  import { app, connectionLabel, done, toast } from '../lib/state.svelte';
+  import { app, done, toast } from '../lib/state.svelte';
 
 
   let text = $state('');
@@ -126,7 +127,7 @@
   <header class="page-head">
     <div><p class="meta">{app.state?.device.name ?? t('Your TV')}</p><h1>{t('Remote')}</h1></div>
     <div class="head-end">
-      <span class="pill" class:on={app.connected}>{connectionLabel()}</span>
+      <ConnectionPill />
       <button class="power" onclick={() => (app.tvControls = true)} aria-label={t('TV power and input')}><Icon name="power" size={24} /></button>
     </div>
   </header>
@@ -188,7 +189,9 @@
 
 <style>
   .remote { gap: 26px; }
-  .head-end { display: flex; align-items: center; gap: 12px; }
+  /* The pill's words are long in some languages, so the end of the header takes a line of its own when it has to. */
+  .page-head { flex-wrap: wrap; }
+  .head-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .power { width: 48px; height: 48px; border-radius: 50%; background: var(--curtain); color: var(--limelight); display: grid; place-items: center; flex: none; box-shadow: inset 0 0 0 1px var(--curtain-edge); transition: transform 90ms ease-out, background 90ms ease-out; }
   .power:active { transform: scale(0.95); background: var(--curtain-edge); }
   .dpad { display: grid; grid-template-areas: '. up .' 'left ok right' '. down .'; grid-template-columns: 1fr 1fr 1fr; gap: 10px; width: min(78vw, 300px); margin: 4px auto 0; }

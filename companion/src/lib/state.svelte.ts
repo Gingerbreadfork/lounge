@@ -242,9 +242,14 @@ function heard(s: State) {
   }
 }
 
+/** Everything the connection pill can say: connected, coming back, and coming for the first time. */
+export function connectionLabels(): [string, string, string] {
+  return [t('Connected'), t('Reconnecting…'), t('Connecting…')];
+}
+
 /** What the connection pill says: connected, or honest about which way it is heading. */
 export function connectionLabel(): string {
-  return app.connected ? t('Connected') : app.everConnected ? t('Reconnecting…') : t('Connecting…');
+  return connectionLabels()[app.connected ? 0 : app.everConnected ? 1 : 2];
 }
 
 /** Lets go of this phone's token and shows the Pair page, saying why when `note` is given. */

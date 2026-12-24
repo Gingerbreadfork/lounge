@@ -1,10 +1,11 @@
 <script lang="ts">
   import { api, art, light, lit, tag, type Tile } from '../lib/api';
+  import ConnectionPill from '../lib/ConnectionPill.svelte';
   import { hold } from '../lib/hold';
   import Icon, { drawn } from '../lib/Icon.svelte';
   import { t, tn } from '../lib/lang.svelte';
   import Notifications from '../lib/Notifications.svelte';
-  import { act, app, connectionLabel, dismissShare, go, openShare, press, pressing, quiet } from '../lib/state.svelte';
+  import { act, app, dismissShare, go, openShare, press, pressing, quiet } from '../lib/state.svelte';
   import TileSheet from '../lib/TileSheet.svelte';
 
   let snapshot = $derived(app.state?.snapshot ?? null);
@@ -91,7 +92,7 @@
       <h1>{t("What's on")}</h1>
     </div>
     <div class="head-end">
-      <span class="pill" class:on={app.connected}>{connectionLabel()}</span>
+      <ConnectionPill />
       <button class="bell" onclick={() => (noticesOpen = true)} aria-label={noticeCount ? tn(noticeCount, '{n} notification on the TV', '{n} notifications on the TV') : t('Notifications on the TV')}>
         <Icon name="bell" size={24} />
         {#if noticeCount}<span class="count" aria-hidden="true">{noticeCount}</span>{/if}
@@ -232,7 +233,9 @@
 {/if}
 
 <style>
-  .head-end { display: flex; align-items: center; gap: 12px; }
+  /* The pill's words are long in some languages, so the end of the header takes a line of its own when it has to. */
+  .page-head { flex-wrap: wrap; }
+  .head-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .bell { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--curtain); color: var(--limelight); display: grid; place-items: center; flex: none; box-shadow: inset 0 0 0 1px var(--curtain-edge); }
   .bell:active { transform: scale(0.95); background: var(--curtain-edge); }
   .count { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--light); color: var(--on-light); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
