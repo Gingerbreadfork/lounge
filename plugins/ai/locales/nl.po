@@ -130,3 +130,7 @@ msgstr "De server van het AI-model op {address} antwoordde met fout {status}. Co
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "De server op {address} vermeldt geen modellen. Voeg de naam van het model toe in de instellingen van de plug-in."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "De antwoorden komen nu van {new} in plaats van {old}. Wil je een ander model gebruiken, kies het dan in de instellingen van de plug-in."

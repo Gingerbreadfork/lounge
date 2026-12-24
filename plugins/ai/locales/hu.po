@@ -130,3 +130,7 @@ msgstr "Az MI-modell szervere {status} hibakóddal válaszolt ({address}). Ellen
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "A szerver nem listáz modelleket ({address}). Add meg a modell nevét a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "A válaszokat mostantól ez a modell adja: {new} (eddig: {old}). Ha másik modellt használnál, válaszd ki a bővítmény beállításaiban."

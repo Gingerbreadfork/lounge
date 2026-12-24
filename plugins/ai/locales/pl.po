@@ -130,3 +130,7 @@ msgstr "Serwer modelu AI pod adresem {address} odpowiedział błędem {status}. 
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Serwer pod adresem {address} nie podaje żadnych modeli. Wpisz nazwę modelu w ustawieniach wtyczki."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Odpowiedzi daje teraz {new} zamiast {old}. Aby użyć innego modelu, wybierz go w ustawieniach wtyczki."

@@ -130,3 +130,7 @@ msgstr "Le serveur du modèle d’IA à l’adresse {address} a répondu avec l�
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Le serveur à l’adresse {address} ne liste aucun modèle. Ajoutez le nom du modèle dans les paramètres du plugin."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Les réponses viennent maintenant de {new} au lieu de {old}. Pour utiliser un autre modèle, choisissez-le dans les paramètres du plugin."

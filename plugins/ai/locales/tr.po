@@ -130,3 +130,7 @@ msgstr "{address} adresindeki yapay zeka sunucusu {status} hata koduyla yanıt v
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "{address} adresindeki sunucuda hiç model listelenmiyor. Eklenti ayarlarına modelin adını ekleyin."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Yanıtları artık {old} yerine {new} veriyor. Başka bir model kullanmak için eklenti ayarlarından seçin."

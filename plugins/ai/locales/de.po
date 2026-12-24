@@ -130,3 +130,7 @@ msgstr "Der Server des KI-Modells unter {address} hat mit Fehler {status} geantw
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Der Server unter {address} listet keine Modelle auf. Trage den Namen des Modells in den Einstellungen des Plugins ein."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Die Antworten kommen jetzt von {new} statt von {old}. Wenn du ein anderes Modell verwenden möchtest, wähle es in den Einstellungen des Plugins."

@@ -130,3 +130,7 @@ msgstr "Server model AI di {address} menjawab dengan error {status}. Periksa ser
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Server di {address} tidak mencantumkan model apa pun. Tambahkan nama model di setelan plugin."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Jawaban sekarang berasal dari {new}, bukan lagi {old}. Untuk memakai model lain, pilih di setelan plugin."

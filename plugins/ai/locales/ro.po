@@ -130,3 +130,7 @@ msgstr "Serverul modelului AI de la {address} a răspuns cu eroarea {status}. Ve
 #: src/lib.rs
 msgid "The server at {address} lists no models. Add the model's name in the plugin's settings."
 msgstr "Serverul de la {address} nu listează niciun model. Adăugați numele modelului în setările pluginului."
+
+#: src/lib.rs
+msgid "Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings."
+msgstr "Răspunsurile vin acum de la {new} în loc de {old}. Pentru a folosi alt model, alegeți-l în setările pluginului."

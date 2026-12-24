@@ -131,13 +131,17 @@ impl sdk::Plugin for Ai {
         if let Some(name) = action.strip_prefix("pick:") {
             host::kv_set(PICKED_KEY, name.as_bytes());
             host::kv_set(MODEL_KEY, name.as_bytes());
+            sdk::note(None);
             return Ok(Action::default());
         }
         if action != "test" {
             return Err(t!("This plugin can't open that."));
         }
         let base = base()?;
-        let model = current_model().ok_or_else(|| t!("The server lists no models."))?;
+        let model = match current_model() {
+            Some(model) => model,
+            None => choose_model(&base)?,
+        };
         // It carries a tool, since a model that cannot call one cannot answer Ask AI.
         let question = ChatRequest {
             messages: vec![ChatMessage { text: "Reply with the one word: ready".into(), ..Default::default() }],
@@ -273,8 +277,18 @@ fn lacks_tools(status: u16, body: &str) -> bool {
     matches!(status, 400 | 404) && body.contains("tool") && (body.contains("support") || body.contains("not available") || body.contains("unsupported"))
 }
 
+/// Whether a name is plainly not a model that chats, such as one that embeds or transcribes.
+/// It goes by the words of the name, so a maker's name that only holds such a word is passed.
+fn not_for_chat(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    let kind = |word: &str| ["tts", "dall"].contains(&word) || ["embed", "rerank", "whisper", "moderation"].iter().any(|kind| word.starts_with(kind));
+    name.split(|c: char| !c.is_ascii_alphanumeric()).any(kind)
+}
+
 /// The model that answers: the one named in the settings, else the one picked from the server's
-/// list while the server still has it, else the first it lists.
+/// list, else the one settled on before, each while the server still lists it, else the first
+/// it lists that chats. The plugin's page says when the model changes with nobody choosing. A
+/// name from the settings is not settled on, so clearing it leads back to the list.
 fn choose_model(base: &str) -> Result<String, String> {
     let url = format!("{base}/models");
     let response = fetch(&authorized(HttpRequest { timeout_ms: LIST_MS, ..HttpRequest::get(url) }), base)?;
@@ -286,20 +300,31 @@ fn choose_model(base: &str) -> Result<String, String> {
             if !listed.is_empty() && !listed.contains(&named) {
                 sdk::warn!("the server does not list {named}; it lists {}", listed.join(", "));
             }
+            sdk::note(None);
+            host::kv_delete(MODEL_KEY);
             named
         }
         None => {
             answered(&response, base)?;
             let picked = host::kv_get_string(PICKED_KEY).filter(|picked| listed.contains(picked));
-            match picked {
-                Some(picked) => picked,
-                None => listed.first().cloned().ok_or_else(|| t!("The server at {address} lists no models. Add the model's name in the plugin's settings.", address = sdk::address(base)))?,
+            let own = picked.is_some();
+            let before = host::kv_get_string(MODEL_KEY);
+            let settled = before.clone().filter(|settled| listed.contains(settled) && !not_for_chat(settled));
+            let first = || listed.iter().find(|name| !not_for_chat(name)).or(listed.first()).cloned();
+            let model = picked.or(settled).or_else(first).ok_or_else(|| t!("The server at {address} lists no models. Add the model's name in the plugin's settings.", address = sdk::address(base)))?;
+            if own {
+                // The person's own pick answering needs no word, whatever answered meanwhile.
+                sdk::note(None);
+            } else if let Some(before) = before.filter(|before| *before != model) {
+                sdk::warn!("answers came from {before} and now come from {model}");
+                sdk::note(Some(&t!("Answers now come from {new} instead of {old}. To use another model, choose it in the plugin's settings.", new = model, old = before)));
             }
+            host::kv_set(MODEL_KEY, model.as_bytes());
+            model
         }
     };
     let shown: Vec<&String> = listed.iter().take(MODELS_SHOWN).collect();
     host::kv_set(MODELS_KEY, serde_json::to_string(&shown).unwrap_or_default().as_bytes());
-    host::kv_set(MODEL_KEY, model.as_bytes());
     Ok(model)
 }
 
@@ -499,6 +524,77 @@ mod tests {
         tv.answer_with("POST", chat, not_found("<html><body>Not Found</body></html>"));
         let no_tools = "The model llama3 can't use the tools Ask AI needs. Choose another model in the plugin's settings.";
         assert_eq!([ask(), ask(), ask(), ask(), ask(), ask()], [missing, missing, missing, no_tools, wrong, wrong]);
+    }
+
+    const MODELS: &str = "http://nas:11434/v1/models";
+
+    fn listing(names: &[&str]) -> String {
+        json!({ "object": "list", "data": names.iter().map(|name| json!({ "id": name })).collect::<Vec<_>>() }).to_string()
+    }
+
+    #[test]
+    fn the_model_settled_on_stays_while_the_server_lists_it() {
+        let tv = sdk::testing::Host::of::<Ai>();
+        tv.set("address", "http://nas:11434");
+        let lists: [&[&str]; 11] = [
+            &["nomic-embed-text", "llama3", "qwen3"],
+            &["gemma3", "nomic-embed-text", "llama3", "qwen3"],
+            &["bge-reranker", "gemma3", "qwen3"],
+            &["bge-reranker", "gemma3", "qwen3"],
+            &["bge-reranker", "gemma3", "qwen3"],
+            &["gemma3"],
+            &["gemma3", "qwen3"],
+            &["gemma3"],
+            &["gemma3"],
+            &["llama3", "gemma3"],
+            &["llama3", "gemma3"],
+        ];
+        for names in lists {
+            tv.answer(MODELS, &listing(names));
+        }
+        let refresh = || <Ai as sdk::Plugin>::refresh(&RefreshContext::default()).map(|_| current_model().unwrap());
+        let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+        // The first that chats is settled on, and a model pulled since does not take its place.
+        assert_eq!((refresh().as_deref(), note()), (Ok("llama3"), None));
+        assert_eq!((refresh().as_deref(), note()), (Ok("llama3"), None));
+        // Once the server drops it another answers, and the plugin's page says so until one is chosen.
+        assert_eq!(refresh().as_deref(), Ok("gemma3"));
+        assert_eq!(note().as_deref(), Some("Answers now come from gemma3 instead of llama3. To use another model, choose it in the plugin's settings."));
+        assert_eq!((refresh().as_deref(), note().is_some()), (Ok("gemma3"), true));
+        <Ai as sdk::Plugin>::resolve("pick:qwen3").unwrap();
+        assert_eq!((refresh().as_deref(), note()), (Ok("qwen3"), None));
+        // A pick that leaves the server and comes back answers again, with nothing left to say.
+        let instead = "Answers now come from gemma3 instead of qwen3. To use another model, choose it in the plugin's settings.";
+        assert_eq!((refresh().as_deref(), note().as_deref()), (Ok("gemma3"), Some(instead)));
+        assert_eq!((refresh().as_deref(), note()), (Ok("qwen3"), None));
+        // A model named in the settings is the person's choice too, and is not what is settled on.
+        assert_eq!((refresh().as_deref(), note().as_deref()), (Ok("gemma3"), Some(instead)));
+        tv.set("model", "mistral");
+        assert_eq!((refresh().as_deref(), note(), tv.kept(MODEL_KEY)), (Ok("mistral"), None, None));
+        // With the name cleared, the first model listed answers, as the setting's help says, and
+        // a test question asked before any refresh finds it too.
+        tv.set("model", "").answer_with("POST", "http://nas:11434/v1/chat/completions", sdk::HttpResponse { status: 200, body: json!({ "choices": [{ "message": { "content": "ready" } }] }).to_string(), ..Default::default() });
+        assert!(<Ai as sdk::Plugin>::resolve("test").unwrap().say.unwrap().starts_with("llama3 answered in"));
+        assert_eq!((refresh().as_deref(), note()), (Ok("llama3"), None));
+    }
+
+    #[test]
+    fn a_model_that_does_not_chat_is_passed_over_and_left_behind() {
+        let tv = sdk::testing::Host::of::<Ai>();
+        tv.set("address", "http://nas:11434").keep(MODEL_KEY, "nomic-embed-text").answer(MODELS, &listing(&["nomic-embed-text", "llama3"])).answer(MODELS, &listing(&["whisper-1", "text-embedding-3-small"]));
+        let refresh = || <Ai as sdk::Plugin>::refresh(&RefreshContext::default()).map(|_| current_model().unwrap());
+        assert_eq!(refresh().as_deref(), Ok("llama3"));
+        // With nothing else listed, the first is still what there is.
+        assert_eq!(refresh().as_deref(), Ok("whisper-1"));
+        for name in ["nomic-embed-text", "text-embedding-3-small", "snowflake-arctic-embed2:latest", "bge-reranker-v2-m3", "whisper-1", "gpt-4o-mini-tts", "tts-1-hd", "omni-moderation-latest", "dall-e-3"] {
+            assert!(not_for_chat(name), "{name}");
+        }
+        for name in ["llama3.1:8b", "mattshumer/reflection-70b", "gpt-4o", "qwen3:14b", "openai/gpt-oss-20b"] {
+            assert!(!not_for_chat(name), "{name}");
+        }
+        // One the person picks is theirs to pick.
+        <Ai as sdk::Plugin>::resolve("pick:text-embedding-3-small").unwrap();
+        assert_eq!(refresh().as_deref(), Ok("text-embedding-3-small"));
     }
 
     #[test]
