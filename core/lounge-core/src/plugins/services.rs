@@ -43,6 +43,8 @@ pub(crate) struct CoreServices {
     pub(super) inner: OnceLock<Weak<Inner>>,
     pub(super) fetchers: Arc<Fetchers>,
     pub(super) logs: Arc<Logs>,
+    /// The plugins whose last write to their store was not taken, each told of it once.
+    pub(super) unkept: parking_lot::Mutex<std::collections::HashSet<String>>,
 }
 
 impl CoreServices {
@@ -69,7 +71,22 @@ impl Services for CoreServices {
         self.with_store(|s| s.plugin_kv_get(plugin, key).ok().flatten()).flatten()
     }
     fn kv_set(&self, plugin: &str, key: &str, value: &[u8], max_keys: usize) -> bool {
-        !matches!(self.with_store(|s| s.plugin_kv_set(plugin, key, value, max_keys)), Some(Ok(false)))
+        match self.with_store(|s| s.plugin_kv_set(plugin, key, value, max_keys)) {
+            Some(Ok(kept)) => {
+                self.unkept.lock().remove(plugin);
+                kept
+            }
+            // The plugin's log says so once, until a write is taken again. It is where someone
+            // looks when a sign-in keeps being asked for.
+            Some(Err(e)) => {
+                if self.unkept.lock().insert(plugin.to_string()) {
+                    tracing::warn!("plugin {plugin}: a value was not kept ({e})");
+                    push_log(&self.logs, plugin, 2, "The TV could not keep something this plugin stored. Its storage may be full.");
+                }
+                true
+            }
+            None => true,
+        }
     }
     fn kv_delete(&self, plugin: &str, key: &str) {
         self.with_store(|s| s.plugin_kv_delete(plugin, key).ok());
