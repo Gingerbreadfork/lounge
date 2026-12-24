@@ -9,6 +9,15 @@ fn new_means_this_week() {
 }
 
 #[test]
+fn a_panic_is_one_line_that_names_its_file_from_the_crate_on() {
+    assert_eq!(panic_line(Some(("src/lib.rs", 31, 52)), "index out of bounds: the len is 0\nbut the index is 3"), "panicked at src/lib.rs:31:52: index out of bounds: the len is 0 but the index is 3");
+    let elsewhere = "/home/someone/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.157/src/value/index.rs";
+    assert_eq!(panic_line(Some((elsewhere, 102, 18)), "cannot access key"), "panicked at serde_json-1.0.157/src/value/index.rs:102:18: cannot access key");
+    assert_eq!(panic_line(Some(("/rustc/abc/library/core/src/option.rs", 2, 5)), ""), "panicked at core/src/option.rs:2:5: ");
+    assert_eq!(panic_line(None, "no place"), "panicked: no place");
+}
+
+#[test]
 fn the_last_guide_counts_while_it_reaches_into_the_window() {
     let ctx = RefreshContext { now_ms: 100 * 3_600_000, window_hours: 12, ..Default::default() };
     assert!(guide_reaches(Some(95 * 3_600_000), &ctx));

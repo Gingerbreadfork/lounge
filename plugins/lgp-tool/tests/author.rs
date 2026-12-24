@@ -18,6 +18,31 @@ fn tool(dir: &Path, args: &[&str]) -> (bool, String) {
 }
 
 #[test]
+fn a_plugin_that_panics_says_where() {
+    let dir = tempfile::tempdir().unwrap();
+    let sdk = Path::new(env!("CARGO_MANIFEST_DIR")).join("../sdk");
+    let (made, said) = tool(dir.path(), &["new", "second-plugin", "--sdk", &sdk.to_string_lossy()]);
+    assert!(made, "{said}");
+    assert!(tool(dir.path(), &["keygen", "publisher.key"]).0);
+    let source = dir.path().join("second-plugin/src/lib.rs");
+    let written = std::fs::read_to_string(&source).unwrap();
+    let panicking = |function: &str| {
+        let opens = written.find(function).map(|at| at + written[at..].find('{').unwrap() + 1).unwrap();
+        format!("{}\n        let none: Vec<u8> = Vec::new();\n        let _ = none[none.len() + 1];{}", &written[..opens], &written[opens..])
+    };
+
+    // In a refresh the place is in the plugin's log.
+    std::fs::write(&source, panicking("fn refresh(")).unwrap();
+    let (ran, said) = tool(dir.path(), &["run", "second-plugin"]);
+    assert!(!ran && said.contains("error: panicked at src/lib.rs:") && said.contains("index out of bounds: the len is 0 but the index is 1"), "{said}");
+
+    // In the manifest, which is read before the plugin has a log, it is in the reason given.
+    std::fs::write(&source, panicking("fn manifest(")).unwrap();
+    let (built, said) = tool(dir.path(), &["build", "second-plugin"]);
+    assert!(!built && said.contains("panicked at src/lib.rs:"), "{said}");
+}
+
+#[test]
 fn a_new_plugin_builds_runs_bundles_and_installs() {
     // Outside this workspace, as a plugin of someone else's is.
     let dir = tempfile::tempdir().unwrap();

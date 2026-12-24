@@ -42,8 +42,12 @@ pub trait Services: Send + Sync {
 /// its next slice of fuel.
 pub type Stop = Arc<dyn Fn() -> bool + Send + Sync>;
 
-/// The services `lg_manifest` gets: nothing to read and nowhere to write or fetch.
-struct Silent;
+/// The services `lg_manifest` gets: nothing to read and nowhere to write or fetch. The last
+/// error it logs is kept, which is where a panic says what it was.
+#[derive(Default)]
+struct Silent {
+    said: parking_lot::Mutex<Option<String>>,
+}
 
 impl Services for Silent {
     fn kv_get(&self, _: &str, _: &str) -> Option<Vec<u8>> {
@@ -59,7 +63,11 @@ impl Services for Silent {
     fn setting(&self, _: &str, _: &str) -> Option<String> {
         None
     }
-    fn log(&self, _: &str, _: i32, _: &str) {}
+    fn log(&self, _: &str, level: i32, message: &str) {
+        if level >= 3 {
+            *self.said.lock() = Some(message.chars().take(300).collect());
+        }
+    }
     fn fetch(&self, _: &str, _: &HttpRequest) -> std::result::Result<HttpResponse, String> {
         Err("nothing may be fetched while the manifest is read".into())
     }
@@ -236,12 +244,17 @@ impl Host {
     }
 
     fn manifest_as<O: DeserializeOwned>(&self, plugin: &LoadedPlugin) -> Result<O> {
-        let silent: Arc<dyn Services> = Arc::new(Silent);
-        self.call_json_with(&silent, plugin, exports::MANIFEST, None::<&()>, self.limits.call_time, self.limits.call_result_bytes, None).map(|o| match o {
-            Outcome::Ok(m) => Ok(m),
-            Outcome::Err(e) => Err(PluginError::Failed(e)),
-            Outcome::Ask(ask) => Err(PluginError::Failed(ask.say)),
-        })?
+        let heard = Arc::new(Silent::default());
+        let silent: Arc<dyn Services> = heard.clone();
+        let called = self.call_json_with(&silent, plugin, exports::MANIFEST, None::<&()>, self.limits.call_time, self.limits.call_result_bytes, None);
+        match called {
+            Ok(Outcome::Ok(m)) => Ok(m),
+            Ok(Outcome::Err(e)) => Err(PluginError::Failed(e)),
+            Ok(Outcome::Ask(ask)) => Err(PluginError::Failed(ask.say)),
+            // A call that stopped has said why in the error it logged, when it logged one.
+            Err(PluginError::Trap { said, cause }) => Err(PluginError::Trap { said, cause: heard.said.lock().take().map_or(cause.clone(), |logged| format!("{cause}: {logged}")) }),
+            Err(e) => Err(e),
+        }
     }
 
     pub fn refresh(&self, plugin: &LoadedPlugin, ctx: &RefreshContext) -> Result<Vec<Item>> {

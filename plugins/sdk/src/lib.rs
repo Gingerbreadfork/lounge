@@ -178,8 +178,37 @@ pub fn __return_json<T: serde::Serialize>(value: &T) -> i64 {
     __return_bytes(bytes)
 }
 
+/// Has a panic write where it happened to the plugin's log, which otherwise says only that the
+/// call stopped.
+fn log_panics() {
+    #[cfg(target_arch = "wasm32")]
+    {
+        static SET: std::sync::Once = std::sync::Once::new();
+        SET.call_once(|| {
+            std::panic::set_hook(Box::new(|panic| {
+                let at = panic.location().map(|at| (at.file(), at.line(), at.column()));
+                host::log(LOG_ERROR, &panic_line(at, panic.payload_as_str().unwrap_or_default()));
+            }))
+        });
+    }
+}
+
+/// A panic as one line of the log: where it was and what it said. A file is named from its
+/// crate's folder on, without where that folder was on the machine that built the plugin.
+#[cfg(any(target_arch = "wasm32", test))]
+fn panic_line(at: Option<(&str, u32, u32)>, said: &str) -> String {
+    let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
+    let Some((file, line, column)) = at else { return format!("panicked: {said}") };
+    let file = match file.rfind("/src/").filter(|_| file.starts_with('/')) {
+        Some(src) => &file[file[..src].rfind('/').map_or(0, |slash| slash + 1)..],
+        None => file,
+    };
+    format!("panicked at {file}:{line}:{column}: {said}")
+}
+
 #[doc(hidden)]
 pub fn __call<I: serde::de::DeserializeOwned, O: serde::Serialize>(ptr: i32, len: i32, f: impl FnOnce(I) -> Result<O, String>) -> i64 {
+    log_panics();
     let input = __take(ptr, len);
     ASKED.with(|a| a.borrow_mut().take());
     let outcome: Outcome<O> = match serde_json::from_slice::<I>(&input) {
@@ -209,6 +238,7 @@ fn asked_or_failed<O>(error: String, asked: Option<Ask>) -> Outcome<O> {
 /// Puts the language Lounge is shown in into use for the call that follows.
 #[doc(hidden)]
 pub fn __speak<P: Plugin>() {
+    log_panics();
     let wanted = host::setting(LOCALE_SETTING).unwrap_or_else(|| words::SOURCE.to_string());
     words::speak(&wanted, &[P::locales(), LOCALES]);
 }
@@ -216,6 +246,7 @@ pub fn __speak<P: Plugin>() {
 /// The manifest in English, with what each language the plugin ships says for its text.
 #[doc(hidden)]
 pub fn __manifest<P: Plugin>() -> Manifest {
+    log_panics();
     let shipped = [P::locales(), LOCALES];
     let mut manifest = words::in_language(words::SOURCE, &[], P::manifest);
     for (tag, _) in P::locales() {
