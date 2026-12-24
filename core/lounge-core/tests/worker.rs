@@ -585,7 +585,7 @@ fn a_channel_opened_leads_live_now_from_then_on_without_a_rebuild() {
     assert_eq!(last(&core).as_deref(), Some("chan:90"));
 
     // Kids mode opens what a parent allowed and keeps no note of it.
-    core.set_kids_apps(vec!["tv.tuner".into()]);
+    core.set_kids_apps(vec!["tv.tuner".into()]).unwrap();
     core.set_kids_code("UULR".into()).unwrap();
     core.start_kids().unwrap();
     assert_eq!(last(&core), None);
@@ -780,7 +780,7 @@ fn kids_mode_shows_only_what_opens_in_an_allowed_app() {
     assert!(core.set_kids_code("UP".into()).is_err());
     core.set_kids_code("UULR".into()).unwrap();
     assert!(core.start_kids().unwrap_err().to_string().contains("at least one app"));
-    core.set_kids_apps(vec!["kids.app".into(), "gone.app".into(), "kids.app".into()]);
+    core.set_kids_apps(vec!["kids.app".into(), "gone.app".into(), "kids.app".into()]).unwrap();
     assert_eq!(core.kids_status().apps, ["kids.app", "gone.app"]);
     core.start_kids().unwrap();
     wait_for("the kids home", || core.snapshot().kids);
@@ -820,7 +820,7 @@ fn kids_mode_is_left_by_its_code_and_a_forgotten_code_clears_itself_in_a_day() {
         let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
         core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
         wait_for("the apps", || core.snapshot().all_apps.len() == 2);
-        core.set_kids_apps(vec!["kids.app".into()]);
+        core.set_kids_apps(vec!["kids.app".into()]).unwrap();
         core.set_kids_code("UULR".into()).unwrap();
         core.start_kids().unwrap();
         wait_for("the kids home", || core.snapshot().kids);
@@ -919,7 +919,7 @@ fn kids_mode_rests_once_the_day_is_used_and_a_grown_up_gives_more() {
         let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
         core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
         wait_for("the apps", || core.snapshot().all_apps.len() == 2);
-        core.set_kids_apps(vec!["kids.app".into()]);
+        core.set_kids_apps(vec!["kids.app".into()]).unwrap();
         core.set_kids_code("UULR".into()).unwrap();
         assert!(core.set_kids_daily(Some(5000)).is_err());
         core.set_kids_daily(Some(30)).unwrap();
@@ -1177,7 +1177,7 @@ fn the_home_is_told_what_happens_once_it_has_an_address() {
     core.set_device_state(true, false);
     quiet("a waking already told");
 
-    core.set_kids_apps(vec!["films.app".into()]);
+    core.set_kids_apps(vec!["films.app".into()]).unwrap();
     core.set_kids_code("UULR".into()).unwrap();
     core.start_kids().unwrap();
     let kids = next("Kids mode");
@@ -1527,7 +1527,7 @@ fn the_kids_stage_is_filled_from_what_children_may_open() {
     core.ingest_apps(vec![app("kids.app"), app("grown.app")]);
     core.ingest_programs((0..8).map(|i| watching(&format!("wn:grown{i}"), "grown.app")).collect());
     wait_for("the grown-ups' Stage", || core.snapshot().stage.spotlights.iter().filter(|s| s.id.starts_with("wn:grown")).count() >= 6);
-    core.set_kids_apps(vec!["kids.app".into()]);
+    core.set_kids_apps(vec!["kids.app".into()]).unwrap();
     core.set_kids_code("UULR".into()).unwrap();
     core.start_kids().unwrap();
     wait_for("the kids home", || core.snapshot().kids);

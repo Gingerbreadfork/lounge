@@ -39,7 +39,9 @@ class BackToRowTest {
     /** A core that keeps the apps and the code Kids mode is given. */
     private class KidsCore(first: HomeSnapshot, private var apps: List<String>, private var code: Boolean) : ShownCore(first) {
         override fun kidsStatus() = KidsStatus(false, code, apps, null, null)
-        override fun setKidsApps(packages: List<String>) { apps = packages }
+        override fun allowKidsApp(`package`: String, allowed: Boolean) {
+            apps = (apps - `package`).let { if (allowed) it + `package` else it }
+        }
         override fun setKidsCode(code: String) { this.code = true }
     }
 

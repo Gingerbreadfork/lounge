@@ -17,6 +17,7 @@ val Throwable.reason: String
         is CoreException.Platform -> detail
         is CoreException.Plugin -> detail
         is CoreException.Companion -> detail
+        is CoreException.Kids -> detail
         is CoreException.UnknownAction -> "no such item or action: $action"
         is CoreException.DiskFull -> "The TV's storage is full, or would not read or write"
         is PlatformException.Failed -> detail
@@ -157,8 +158,8 @@ class CoreClient(val core: Core) : SnapshotListener {
     /** Kids mode as it stands: on or off, whether a code is set, the apps allowed. */
     fun kidsStatus(): KidsStatus = runCatching { core.kidsStatus() }.getOrDefault(KidsStatus(false, false, emptyList(), null, null))
 
-    /** Chooses the apps children may open, by package. */
-    fun setKidsApps(packages: List<String>) = core.setKidsApps(packages)
+    /** Lets children open one app, or no longer, leaving the rest of the list as the TV holds it. */
+    fun allowKidsApp(packageName: String, allowed: Boolean): Result<Unit> = runCatching { core.allowKidsApp(packageName, allowed) }
 
     /** Sets the code that leaves Kids mode: four arrow presses, each written U, D, L or R. */
     fun setKidsCode(code: String): Result<Unit> = runCatching { core.setKidsCode(code) }

@@ -380,7 +380,7 @@ internal fun SheetContent(
             firstFocus = first,
             cameFrom = cameFrom,
         )
-        is Overlay.KidsApps -> KidsAppsSheet(core = core, apps = core.snapshots.collectAsStateWithLifecycle().value.allApps, firstFocus = first)
+        is Overlay.KidsApps -> KidsAppsSheet(core = core, apps = core.snapshots.collectAsStateWithLifecycle().value.allApps, say = say, firstFocus = first)
         is Overlay.WhatsNew -> WhatsNewSheet(
             version = overlay.version,
             updates = updates,

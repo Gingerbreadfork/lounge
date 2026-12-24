@@ -1077,6 +1077,36 @@ fn a_layout_that_cannot_be_saved_changes_nothing() {
 }
 
 #[test]
+fn the_apps_of_kids_mode_are_changed_one_at_a_time_and_not_at_all_when_they_cannot_be_kept() {
+    let dir = tempfile::tempdir().unwrap();
+    let data_dir = dir.path().join("data");
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    core.set_kids_apps(vec!["tv.a".into()]).unwrap();
+    // One app goes in and comes out of the list as it stands, whatever else changed it meanwhile.
+    core.allow_kids_app("tv.b".into(), true).unwrap();
+    core.set_kids_apps(vec!["tv.a".into(), "tv.b".into(), "tv.phone".into()]).unwrap();
+    core.allow_kids_app("tv.a".into(), false).unwrap();
+    core.allow_kids_app("tv.b".into(), true).unwrap();
+    assert_eq!(core.kids_status().apps, ["tv.phone", "tv.b"]);
+
+    let db = rusqlite::Connection::open(data_dir.join(crate::DB_FILE)).unwrap();
+    db.busy_timeout(std::time::Duration::from_secs(5)).unwrap();
+    db.execute_batch(
+        "CREATE TRIGGER refuse_insert BEFORE INSERT ON layout BEGIN SELECT RAISE(FAIL, 'refused'); END;
+             CREATE TRIGGER refuse_update BEFORE UPDATE ON layout BEGIN SELECT RAISE(FAIL, 'refused'); END;",
+    )
+    .unwrap();
+    // A list the TV cannot keep is said so, by each way of changing it, and the one it holds stays.
+    let not_saved = "The TV couldn't save that. Check it has free space, then try again.";
+    assert!(core.allow_kids_app("tv.c".into(), true).unwrap_err().to_string().contains(not_saved));
+    assert!(core.set_kids_apps(vec!["tv.c".into()]).unwrap_err().to_string().contains(not_saved));
+    let change: lounge_companion::KidsChange = serde_json::from_str(r#"{"apps":["tv.c"]}"#).unwrap();
+    assert_eq!(actions.set_kids(change).unwrap_err(), not_saved);
+    assert_eq!(core.kids_status().apps, ["tv.phone", "tv.b"]);
+}
+
+#[test]
 fn a_restore_leaves_a_plugin_off_while_its_update_asks_for_more() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();

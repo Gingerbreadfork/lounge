@@ -69,7 +69,7 @@ fn row_action(sheet: &crate::PluginSheet, row: &str, which: &str) -> Option<Stri
     }
 }
 
-const NOT_SAVED: &str = mark!("The TV couldn't save that. Check it has free space, then try again.");
+pub(crate) const NOT_SAVED: &str = mark!("The TV couldn't save that. Check it has free space, then try again.");
 /// How long a search or a question from the phone waits for Lounge to come to the front.
 const FRONT_WAIT: std::time::Duration = std::time::Duration::from_secs(3);
 /// The longest question the phone may send to Ask AI.
@@ -420,21 +420,11 @@ impl CompanionActions for CoreActions {
     fn set_kids(&self, change: lounge_companion::KidsChange) -> Result<String, String> {
         let inner = self.inner()?;
         let clock = crate::kids::Clock::of(&inner);
-        {
+        // A change refused part of the way has still made its first steps, so the TV is drawn again either way.
+        let changed = (|| -> Result<(), String> {
             let mut state = inner.state.lock();
             if let Some(apps) = change.apps {
-                let mut kept: Vec<String> = Vec::new();
-                for package in apps {
-                    if !package.is_empty() && package.len() <= 255 && !kept.contains(&package) {
-                        kept.push(package);
-                    }
-                }
-                state.graph.layout.kids_apps = kept;
-                let layout = state.graph.layout.clone();
-                state.store.save_layout(&layout).map_err(|e| {
-                    tracing::warn!("companion: the apps of Kids mode were not kept ({e})");
-                    tr(NOT_SAVED)
-                })?;
+                crate::kids::keep_apps(&mut state, |_| apps)?;
             }
             if let Some(code) = change.code.as_deref() {
                 crate::kids::set_code(&mut state, code)?;
@@ -457,8 +447,10 @@ impl CompanionActions for CoreActions {
             if let Some(minutes) = change.more_minutes {
                 crate::kids::more_time(&mut state, minutes, &clock)?;
             }
-        }
+            Ok(())
+        })();
         inner.enqueue_job(worker::Job::Rebuild);
+        changed?;
         Ok(self.kids())
     }
 

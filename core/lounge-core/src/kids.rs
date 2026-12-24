@@ -257,6 +257,25 @@ pub struct KidsStatus {
     pub clock_after_start: bool,
 }
 
+/// Changes the apps children may open to what `change` makes of the list held, and keeps
+/// them. A list the store does not take leaves the one held as it was, and the error says so.
+pub(crate) fn keep_apps(state: &mut crate::State, change: impl FnOnce(Vec<String>) -> Vec<String>) -> Result<(), String> {
+    let mut kept: Vec<String> = Vec::new();
+    for package in change(state.graph.layout.kids_apps.clone()) {
+        if !package.is_empty() && package.len() <= 255 && !kept.contains(&package) {
+            kept.push(package);
+        }
+    }
+    let mut layout = state.graph.layout.clone();
+    layout.kids_apps = kept;
+    state.store.save_layout(&layout).map_err(|e| {
+        tracing::warn!("the apps of Kids mode were not kept ({e})");
+        lounge_words::tr(crate::companion::NOT_SAVED)
+    })?;
+    state.graph.layout = layout;
+    Ok(())
+}
+
 /// The TV's clock: the time now, its offset from UTC and its next daylight-saving change.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Clock {

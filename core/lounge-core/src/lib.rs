@@ -1728,24 +1728,30 @@ impl Core {
         kids::status(&state, &clock)
     }
 
-    /// Chooses the apps children may open, by package.
-    pub fn set_kids_apps(&self, packages: Vec<String>) {
+    /// Chooses the apps children may open, by package. An error says that the choice was not
+    /// kept, as a sentence for the screen.
+    pub fn set_kids_apps(&self, packages: Vec<String>) -> Result<(), CoreError> {
         self.count();
-        {
-            let mut state = self.inner.state.lock();
-            let mut kept: Vec<String> = Vec::new();
-            for package in packages {
-                if !package.is_empty() && package.len() <= 255 && !kept.contains(&package) {
-                    kept.push(package);
-                }
-            }
-            state.graph.layout.kids_apps = kept;
-            let layout = state.graph.layout.clone();
-            if let Err(e) = state.store.save_layout(&layout) {
-                tracing::warn!("could not keep the apps of Kids mode ({e})");
-            }
-        }
+        kids::keep_apps(&mut self.inner.state.lock(), |_| packages).map_err(|detail| CoreError::Kids { detail })?;
         self.enqueue(worker::Job::Rebuild);
+        Ok(())
+    }
+
+    /// Adds one app to those children may open, or takes it out, leaving the rest of the list
+    /// as the TV holds it then. An error says that the choice was not kept, as a sentence for
+    /// the screen.
+    pub fn allow_kids_app(&self, package: String, allowed: bool) -> Result<(), CoreError> {
+        self.count();
+        let changed = |mut apps: Vec<String>| {
+            apps.retain(|held| *held != package);
+            if allowed {
+                apps.push(package);
+            }
+            apps
+        };
+        kids::keep_apps(&mut self.inner.state.lock(), changed).map_err(|detail| CoreError::Kids { detail })?;
+        self.enqueue(worker::Job::Rebuild);
+        Ok(())
     }
 
     /// Sets the code that leaves Kids mode: four arrow presses, each written U, D, L or R.

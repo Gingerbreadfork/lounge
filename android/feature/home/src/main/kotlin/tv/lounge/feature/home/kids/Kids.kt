@@ -63,6 +63,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -1035,7 +1037,8 @@ private fun KidsTimeRows(s: KidsStatus, core: CoreClient, say: (String) -> Unit)
     var bedtime by remember(s.bedtime) { mutableStateOf(s.bedtime) }
     fun keep(write: () -> Result<Unit>) {
         sounds?.tick()
-        scope.launch { writes.withLock { withContext(Dispatchers.IO) { write() } }.onFailure { say(it.reason) } }
+        // Begun at once and seen through, so a step is kept though the sheet is left straight after it.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { withContext(NonCancellable) { writes.withLock { withContext(Dispatchers.IO) { write() } }.onFailure { say(it.reason) } } }
     }
     fun stepDaily(by: Int) {
         val next = kidsStep(KIDS_DAILY_MINUTES, daily, by, off = true)
@@ -1112,14 +1115,26 @@ internal fun lockStatement(locked: Boolean, isHome: Boolean, homeTaken: Boolean 
     else -> R.string.kids_lock_soft
 }
 
-/** Every app on the TV as a row that allows it in Kids mode or takes it out again. */
+/**
+ * Every app on the TV as a row that allows it in Kids mode or takes it out again. A press shows
+ * at once and is kept by the core in the order the presses were made.
+ */
 @Composable
-internal fun KidsAppsSheet(core: CoreClient, apps: List<Tile>, firstFocus: FocusRequester) {
+internal fun KidsAppsSheet(core: CoreClient, apps: List<Tile>, say: (String) -> Unit, firstFocus: FocusRequester) {
     val colors = LoungeTheme.colors
     val scope = rememberCoroutineScope()
     val sounds = LoungeTheme.sounds
+    val writes = remember { Mutex() }
+    // What is shown follows each press at once. What the TV is known to hold changes only when a
+    // save is kept, and an app is shown by that again once none of its presses is still waiting.
     var allowed by remember { mutableStateOf<List<String>?>(null) }
-    LaunchedEffect(Unit) { allowed = withContext(Dispatchers.IO) { core.kidsStatus().apps } }
+    val held = remember { HashSet<String>() }
+    val waiting = remember { HashMap<String, Int>() }
+    LaunchedEffect(Unit) {
+        val apps = withContext(Dispatchers.IO) { core.kidsStatus().apps }
+        held += apps
+        allowed = apps
+    }
     SheetHeading(stringResource(R.string.kids_apps_sheet_title), stringResource(R.string.kids_apps_sheet_subtitle))
     val now = allowed ?: return
     val yes = stringResource(R.string.kids_app_allowed)
@@ -1135,9 +1150,27 @@ internal fun KidsAppsSheet(core: CoreClient, apps: List<Tile>, firstFocus: Focus
                 accent = if (on) colors.signal else colors.dust,
                 onClick = {
                     sounds?.tick()
-                    val next = if (on) now - pkg else now + pkg
-                    allowed = next
-                    scope.launch { withContext(Dispatchers.IO) { core.setKidsApps(next) } }
+                    // By the list as it is at the press, which a quick second press finds changed.
+                    val shown = allowed.orEmpty()
+                    val allow = pkg !in shown
+                    allowed = if (allow) shown + pkg else shown - pkg
+                    waiting[pkg] = (waiting[pkg] ?: 0) + 1
+                    // Begun at once and seen through, so a press is kept though the sheet is left
+                    // straight after it. The core changes the one app in the list it holds.
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        withContext(NonCancellable) {
+                            writes.withLock { withContext(Dispatchers.IO) { core.allowKidsApp(pkg, allow) } }
+                                .onSuccess { if (allow) held += pkg else held -= pkg }
+                                .onFailure { say(it.reason) }
+                            val left = (waiting[pkg] ?: 1) - 1
+                            if (left > 0) {
+                                waiting[pkg] = left
+                            } else {
+                                waiting -= pkg
+                                allowed = allowed.orEmpty().let { last -> if (pkg in held) (last - pkg) + pkg else last - pkg }
+                            }
+                        }
+                    }
                 },
                 focusRequester = firstFocus.takeIf { i == 0 },
             )
