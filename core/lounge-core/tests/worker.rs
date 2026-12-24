@@ -382,6 +382,43 @@ fn playback_that_moves_on_as_expected_is_not_published() {
     assert_eq!(latest.1.load(Ordering::SeqCst), published + 1);
 }
 
+/// A three minute video in a player, `at_ms` into it.
+fn short_video(updated_ms: i64, at_ms: i64) -> SessionRecord {
+    SessionRecord { title: Some("A short video".into()), duration_ms: Some(180_000), position_ms: Some(at_ms), ..playing("video.app", updated_ms) }
+}
+
+/// Reports the video as it plays on, five seconds at a time, and returns once each report has been taken up.
+fn play_on(core: &Core, now: i64, steps: std::ops::RangeInclusive<i64>) {
+    for step in steps {
+        let revision = core.diagnostics().revision;
+        core.ingest_sessions(vec![short_video(now + step * 5_000, 30_000 + step * 5_000)]);
+        wait_for("a rebuild", || core.diagnostics().revision > revision);
+    }
+}
+
+#[test]
+fn a_bar_that_moves_on_in_sight_is_drawn_and_not_stored() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let latest = Arc::new(Latest::default());
+    core.add_listener(latest.clone());
+    let now = now_ms();
+    core.ingest_sessions(vec![short_video(now, 30_000)]);
+    let bar = |s: &HomeSnapshot| s.stage.strip.iter().find(|t| t.title == "A short video").and_then(|t| t.progress);
+    wait_for("the video on the Stage", || latest.0.lock().as_ref().is_some_and(|s| bar(s).is_some()));
+    let stored = stored_revision(dir.path());
+
+    play_on(&core, now, 1..=3);
+    wait_for("the bar moved on", || latest.0.lock().as_ref().is_some_and(|s| bar(s).is_some_and(|p| p > 0.24)));
+    assert_eq!(stored_revision(dir.path()), stored);
+
+    // A pause is news of another kind, and is stored.
+    let mut paused = short_video(now + 20_000, 50_000);
+    paused.status = PlaybackStatus::Paused;
+    core.ingest_sessions(vec![paused]);
+    wait_for("the pause stored", || stored_revision(dir.path()) > stored);
+}
+
 /// Adds another listener from inside its first snapshot.
 struct Reentrant {
     core: Mutex<Option<Arc<Core>>>,

@@ -24,10 +24,10 @@ const SESSION_HISTORY: usize = 20;
 const SESSIONS_KEPT_PER_APP: usize = 3;
 /// The longest something can be and still be taken for a song.
 const SONG_MS: i64 = 15 * 60_000;
-/// The longest the snapshot goes without a rebuild while the screen is on, so relative times
-/// such as "23 minutes left" and what is airing stay true.
 /// How long a session that only plays on goes between writes to the database.
 const SESSION_WRITE_EVERY_MS: i64 = 60_000;
+/// The longest the snapshot goes without a rebuild while the screen is on, so relative times
+/// such as "23 minutes left" and what is airing stay true.
 const TICK: Duration = Duration::from_secs(60);
 const HOUSEKEEPING_EVERY: Duration = Duration::from_secs(6 * 3600);
 const FIRST_HOUSEKEEPING: Duration = Duration::from_secs(180);
@@ -1818,15 +1818,24 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
         .store(started.elapsed().as_micros() as u64, Ordering::Relaxed);
     // A rebuild that changed nothing the screen shows costs nothing further: no persist, no
     // listener, no recomposition. Revision and time stamp are not part of "what the screen shows".
-    let unchanged = {
+    let news = {
         let prev = inner.snapshot.read();
-        prev.revision > 0 && same_on_screen(&prev, &snapshot)
+        if prev.revision == 0 {
+            News::Other
+        } else if same_on_screen(&prev, &snapshot) {
+            News::None
+        } else if same_but_bars(&prev, &snapshot) {
+            News::Bars
+        } else {
+            News::Other
+        }
     };
-    if unchanged {
+    if news == News::None {
         return next_change;
     }
     // Kept whole, pictures included, since a screensaver started with the app reads it first.
-    if persist {
+    // The stored copy is only the first frame after a restart, so bars alone are not written.
+    if persist && news == News::Other {
         match serde_json::to_string(&snapshot) {
             Ok(json) => {
                 if let Err(e) = inner.state.lock().store.save_snapshot(snapshot.revision, &json) {
@@ -1850,20 +1859,45 @@ fn rebuild(inner: &Inner, utc_offset_minutes: i32, persist: bool) -> Option<i64>
     next_change
 }
 
+/// What a rebuild changed of what the screen shows.
+#[derive(PartialEq)]
+enum News {
+    None,
+    /// Only how far progress bars have got.
+    Bars,
+    Other,
+}
+
 /// Whether two snapshots show the same, allowing for playback that moved on as expected: the shell
 /// reports a session at every change while it plays, and the chip already runs the position on
 /// from its time stamp, so only a jump, a pause or a change of what plays is news.
 fn same_on_screen(prev: &HomeSnapshot, next: &HomeSnapshot) -> bool {
+    same_with(prev, next, false)
+}
+
+/// Whether two snapshots show the same but for how far their progress bars have got and the
+/// time left that is written beside them.
+fn same_but_bars(prev: &HomeSnapshot, next: &HomeSnapshot) -> bool {
+    same_with(prev, next, true)
+}
+
+/// With `any_bar`, two bars are the same wherever they have got to.
+fn same_with(prev: &HomeSnapshot, next: &HomeSnapshot, any_bar: bool) -> bool {
     prev.kids == next.kids
         && prev.kids_rest == next.kids_rest
         && same_ending(prev.kids_ending.as_ref(), next.kids_ending.as_ref())
-        && same_tiles(&prev.stage.strip, &next.stage.strip)
+        && same_tiles(&prev.stage.strip, &next.stage.strip, any_bar)
         && same_by(&prev.stage.spotlights, &next.stage.spotlights, |a, b| {
-            near(a.progress, b.progress) && StageSpotlight { progress: b.progress, ..a.clone() } == *b
+            // Under a title with a bar, the last line says how much is left of it.
+            let lines = match (a.lines.split_last(), b.lines.split_last()) {
+                (Some((_, was)), Some((_, is))) if any_bar && a.progress.is_some() && was == is => b.lines.clone(),
+                _ => a.lines.clone(),
+            };
+            same_bar(a.progress, b.progress, any_bar) && StageSpotlight { progress: b.progress, lines, ..a.clone() } == *b
         })
-        && same_by(&prev.rows, &next.rows, same_row)
-        && same_by(&prev.hidden_rows, &next.hidden_rows, same_row)
-        && same_tiles(&prev.all_apps, &next.all_apps)
+        && same_by(&prev.rows, &next.rows, |a, b| same_row(a, b, any_bar))
+        && same_by(&prev.hidden_rows, &next.hidden_rows, |a, b| same_row(a, b, any_bar))
+        && same_tiles(&prev.all_apps, &next.all_apps, any_bar)
         && same_playing(prev.now_playing.as_ref(), next.now_playing.as_ref())
         && prev.wallpapers == next.wallpapers
 }
@@ -1876,21 +1910,23 @@ fn same_ending(a: Option<&crate::KidsEnding>, b: Option<&crate::KidsEnding>) -> 
     }
 }
 
-fn same_row(a: &Row, b: &Row) -> bool {
-    Row { tiles: Vec::new(), ..a.clone() } == Row { tiles: Vec::new(), ..b.clone() } && same_tiles(&a.tiles, &b.tiles)
+fn same_row(a: &Row, b: &Row, any_bar: bool) -> bool {
+    Row { tiles: Vec::new(), ..a.clone() } == Row { tiles: Vec::new(), ..b.clone() } && same_tiles(&a.tiles, &b.tiles, any_bar)
 }
 
 fn same_by<T>(a: &[T], b: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
     a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b))
 }
 
-fn same_tiles(a: &[Tile], b: &[Tile]) -> bool {
+fn same_tiles(a: &[Tile], b: &[Tile], any_bar: bool) -> bool {
     same_by(a, b, |a, b| {
-        near(a.progress, b.progress)
+        // A subtitle that is the time left moves on with the bar.
+        let left = |t: &Tile| t.progress.is_some() && t.time_left.is_some() && t.subtitle == t.time_left;
+        same_bar(a.progress, b.progress, any_bar)
             && a.id == b.id
             && a.kind == b.kind
             && a.title == b.title
-            && a.subtitle == b.subtitle
+            && (a.subtitle == b.subtitle || (any_bar && left(a) && left(b)))
             && a.artwork_path == b.artwork_path
             && a.icon_path == b.icon_path
             && a.light_argb == b.light_argb
@@ -1910,6 +1946,12 @@ fn same_tiles(a: &[Tile], b: &[Tile]) -> bool {
             && a.more == b.more
             && a.wrap_title == b.wrap_title
     })
+}
+
+/// Whether two bars count as the same: wherever they have got to with `any_bar`, and otherwise
+/// when they would draw the same.
+fn same_bar(a: Option<f32>, b: Option<f32>, any_bar: bool) -> bool {
+    if any_bar { a.is_some() == b.is_some() } else { near(a, b) }
 }
 
 /// Progress bars within a hundredth of each other draw the same.
