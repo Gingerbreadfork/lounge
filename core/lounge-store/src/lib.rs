@@ -289,7 +289,11 @@ impl Store {
 
     /// As `replace_damaged`, for the open database, which goes on with what was saved.
     pub fn rebuild_in_place(&mut self) -> Result<bool> {
-        self.conn = Connection::open_in_memory()?;
+        // Until the file opens again the store is one in memory, with every table in it and
+        // closed to writes: what follows a failed repair reads nothing, and a save says it failed.
+        let empty = Store::open_in_memory()?.conn;
+        empty.execute_batch("PRAGMA query_only = ON")?;
+        self.conn = empty;
         let lost = Store::replace_damaged(&self.path);
         self.conn = Store::open(&self.path)?.conn;
         lost
@@ -1065,6 +1069,23 @@ mod tests {
         std::fs::create_dir(rebuilt(&path)).unwrap();
         assert!(Store::rebuild(&path).unwrap_err().is_disk_full());
         assert!(path.exists() && !dir.path().join("lounge.db.broken").exists());
+    }
+
+    #[test]
+    fn a_store_that_could_not_be_mended_refuses_what_it_cannot_keep() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = damaged(dir.path(), "items");
+        let mut s = Store::open(&path).unwrap();
+        // The file has become one that will not open, and there is no room to copy it.
+        std::fs::write(&path, vec![0x5a; 8192]).unwrap();
+        for suffix in ["-wal", "-shm"] {
+            let _ = std::fs::remove_file(with(&path, suffix));
+        }
+        std::fs::create_dir(rebuilt(&path)).unwrap();
+        assert!(s.rebuild_in_place().is_err());
+        assert_eq!(s.meta("kids_code").unwrap(), None);
+        assert!(s.set_meta("after", "1").is_err());
+        assert!(s.plugin_setting_set("jellyfin", "server", Some("http://other")).is_err());
     }
 
     #[test]
