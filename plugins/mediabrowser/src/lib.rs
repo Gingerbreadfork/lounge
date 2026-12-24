@@ -136,7 +136,7 @@ pub trait Api {
     /// What the user has started and not finished.
     fn resume(&self) -> Result<Vec<MediaItem>, String> {
         let resume: ItemsResponse = self.get_json(&format!(
-            "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb",
+            "/Users/{}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false",
             self.user()
         ))?;
         Ok(resume.items)
@@ -144,14 +144,14 @@ pub trait Api {
 
     /// The next episode of each show the user watches, leaving out any already started.
     fn next_up(&self) -> Result<Vec<MediaItem>, String> {
-        let next_up: ItemsResponse = self.get_json(&format!("/Shows/NextUp?UserId={}&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb", self.user()))?;
+        let next_up: ItemsResponse = self.get_json(&format!("/Shows/NextUp?UserId={}&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false", self.user()))?;
         Ok(not_started(next_up.items))
     }
 
     /// When the user last finished an episode of each show, from their latest plays.
     fn finished(&self) -> Result<Finished, String> {
         let played: ItemsResponse = self.get_json(&format!(
-            "/Users/{}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false",
+            "/Users/{}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false&EnableTotalRecordCount=false",
             self.user()
         ))?;
         Ok(Finished::from_plays(&played.items))
@@ -233,7 +233,7 @@ pub trait Api {
         let limit = limit.clamp(1, 50) as usize;
         let started = host::now_ms();
         let path = format!(
-            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
+            "/Users/{}/Items?searchTerm={}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit={limit}&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false",
             self.user(),
             sdk::url_encode_plus(query),
         );
@@ -248,7 +248,7 @@ pub trait Api {
         let room = found.items.len() < limit && host::now_ms() - started < NAMES_SLOW_MS;
         if let Some(kind) = room.then(|| kind_filter(query, || self.genres())).flatten() {
             let path = format!(
-                "/Users/{}/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit={limit}&Fields=Overview,Genres,SeriesInfo",
+                "/Users/{}/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit={limit}&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false",
                 self.user(),
             );
             let request = HttpRequest { timeout_ms: KIND_WAIT_MS, ..self.request(&path) };

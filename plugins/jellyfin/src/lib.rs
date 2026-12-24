@@ -435,7 +435,7 @@ impl Session {
         if ids.is_empty() {
             return ShowYears::default();
         }
-        let path = format!("/Users/{}/Items?Ids={}&EnableImages=false&EnableUserData=false", self.user_id, ids.iter().map(|id| sdk::url_encode_plus(id)).collect::<Vec<_>>().join(","));
+        let path = format!("/Users/{}/Items?Ids={}&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false", self.user_id, ids.iter().map(|id| sdk::url_encode_plus(id)).collect::<Vec<_>>().join(","));
         match self.get_json::<ItemsResponse>(&path) {
             Ok(shows) => ShowYears(shows.items.into_iter().filter_map(|s| Some((s.id, i32::try_from(s.year?).ok()?))).collect()),
             Err(_) => ShowYears::default(),

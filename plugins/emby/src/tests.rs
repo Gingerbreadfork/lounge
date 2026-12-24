@@ -33,9 +33,9 @@ const LATEST: &str = "http://emby:8096/emby/Users/u/Items/Latest?Limit=20&Includ
 fn server_holds(tv: &sdk::testing::Host, resume: &str, next_up: &str) {
     let user = "http://emby:8096/emby/Users/u";
     tv.answer(user, "{}");
-    tv.answer(&format!("{user}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb"), resume);
-    tv.answer("http://emby:8096/emby/Shows/NextUp?UserId=u&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb", next_up);
-    tv.answer(&format!("{user}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false"), r#"{"Items":[]}"#);
+    tv.answer(&format!("{user}/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false"), resume);
+    tv.answer("http://emby:8096/emby/Shows/NextUp?UserId=u&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false", next_up);
+    tv.answer(&format!("{user}/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false&EnableTotalRecordCount=false"), r#"{"Items":[]}"#);
     tv.answer(&format!("{user}/Items?Recursive=true&IsFavorite=true&IncludeItemTypes=Movie,Series&SortBy=SortName&Limit=60&Fields=Overview,Genres,DateCreated&EnableImageTypes=Primary,Backdrop"), r#"{"Items":[]}"#);
 }
 
@@ -369,7 +369,7 @@ fn the_token_goes_with_the_pictures_and_not_in_their_addresses() {
 }
 
 fn search_url(term: &str) -> String {
-    format!("http://emby:8096/emby/Users/u/Items?searchTerm={term}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    format!("http://emby:8096/emby/Users/u/Items?searchTerm={term}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false")
 }
 
 #[test]
@@ -387,7 +387,7 @@ fn search_results_carry_the_token_for_their_pictures() {
 }
 
 fn kind_url(kind: &str) -> String {
-    format!("http://emby:8096/emby/Users/u/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    format!("http://emby:8096/emby/Users/u/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false")
 }
 
 fn genres_url() -> String {

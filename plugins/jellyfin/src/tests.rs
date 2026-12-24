@@ -264,13 +264,13 @@ fn word(what: Deed, item: &str) -> Told {
 fn serve_refresh(tv: &sdk::testing::Host, resume: &str, next_up: &str) {
     tv.answer(&format!("{JF}/Users/u1"), "{}")
         .answer(
-            &format!("{JF}/Users/u1/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb"),
+            &format!("{JF}/Users/u1/Items/Resume?Limit=24&Recursive=true&MediaTypes=Video&Fields=Overview,Genres,ParentId,SeriesInfo,RunTimeTicks&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false"),
             &format!(r#"{{"Items":[{resume}]}}"#),
         )
-        .answer(&format!("{JF}/Shows/NextUp?UserId=u1&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb"), &format!(r#"{{"Items":[{next_up}]}}"#))
-        .answer(&format!("{JF}/Users/u1/Items?Ids=s1&EnableImages=false&EnableUserData=false"), r#"{"Items":[{"Id":"s1","Name":"The Bear","Type":"Series","ProductionYear":2022}]}"#)
+        .answer(&format!("{JF}/Shows/NextUp?UserId=u1&Limit=24&EnableResumable=false&EnableImageTypes=Primary,Backdrop,Thumb&EnableTotalRecordCount=false"), &format!(r#"{{"Items":[{next_up}]}}"#))
+        .answer(&format!("{JF}/Users/u1/Items?Ids=s1&EnableImages=false&EnableUserData=false&EnableTotalRecordCount=false"), r#"{"Items":[{"Id":"s1","Name":"The Bear","Type":"Series","ProductionYear":2022}]}"#)
         .answer(
-            &format!("{JF}/Users/u1/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false"),
+            &format!("{JF}/Users/u1/Items?Recursive=true&IncludeItemTypes=Episode&IsPlayed=true&SortBy=DatePlayed&SortOrder=Descending&Limit=200&EnableImages=false&EnableTotalRecordCount=false"),
             r#"{"Items":[]}"#,
         )
         .answer(
@@ -635,7 +635,7 @@ fn a_library_heading_fits_the_line_in_every_language() {
 }
 
 fn search_url(term: &str) -> String {
-    format!("{JF}/Users/u1/Items?searchTerm={term}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    format!("{JF}/Users/u1/Items?searchTerm={term}&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false")
 }
 
 #[test]
@@ -650,7 +650,7 @@ fn a_search_by_name_uses_the_kept_sign_in() {
 }
 
 fn kind_url(kind: &str) -> String {
-    format!("{JF}/Users/u1/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo")
+    format!("{JF}/Users/u1/Items?{kind}&Recursive=true&IncludeItemTypes=Movie,Series&SortBy=CommunityRating,SortName&SortOrder=Descending&Limit=5&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false")
 }
 
 fn genres_url() -> String {
@@ -819,7 +819,7 @@ fn a_device_id_comes_from_the_tvs_chance_and_one_kept_stays() {
 fn an_episode_found_by_search_has_no_year_of_its_own() {
     let tv = signed_in();
     tv.answer(
-        &format!("{JF}/Users/u1/Items?searchTerm=bear&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo"),
+        &format!("{JF}/Users/u1/Items?searchTerm=bear&Recursive=true&IncludeItemTypes=Movie,Series,Episode&Limit=5&Fields=Overview,Genres,SeriesInfo&EnableTotalRecordCount=false"),
         &format!(r#"{{"Items":[{FIFTH},{{"Id":"s1","Name":"The Bear","Type":"Series","ProductionYear":2022}}]}}"#),
     );
     let found = Jellyfin::search("bear", 5).unwrap();
