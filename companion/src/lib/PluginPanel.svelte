@@ -68,7 +68,9 @@
     };
   });
 
+  let closed = false;
   $effect(() => () => {
+    closed = true;
     clearTimeout(askTimer);
     steps.forEach((s) => s.leave());
   });
@@ -113,6 +115,11 @@
     busy = row.id;
     const pressed = await act('', () => (row.kind === 'confirm' ? api.panelPress(plugin, of, row.id, 'confirmed', row.mark) : api.panelPress(plugin, of, row.id, which)));
     busy = null;
+    // An answer that comes after the panel was closed or left says its words and opens nothing.
+    if (closed || of !== current) {
+      if (pressed?.say) toast(pressed.say);
+      return;
+    }
     // A press the TV refused may mean the row has changed, so it is read again at once.
     if (!pressed) return void read(of);
     if (pressed.say) toast(pressed.say);
