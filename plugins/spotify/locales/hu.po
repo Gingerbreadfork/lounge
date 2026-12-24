@@ -11,6 +11,14 @@ msgid "Spotify is asking for a pause between requests. It tries again on the nex
 msgstr "A Spotify szünetet kér a kérések között. A bővítmény a következő frissítéskor újra próbálkozik."
 
 #: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again within the hour."
+msgstr "A Spotify szünetet kér a kérések között. A bővítmény egy órán belül újra próbálkozik."
+
+#: src/lib.rs
+msgid "Spotify is asking for a long pause between requests. It tries again when the pause is over, which can take up to a day."
+msgstr "A Spotify hosszú szünetet kér a kérések között. A bővítmény a szünet végén újra próbálkozik, ami akár egy napig is eltarthat."
+
+#: src/lib.rs
 msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
 msgstr "Elfogyott az alkalmazás napi Spotify-kerete. Holnap újra lesz."
 

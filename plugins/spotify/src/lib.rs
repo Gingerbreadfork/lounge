@@ -37,6 +37,10 @@ const VERIFIER_FOR_MS: i64 = 86_400_000;
 const MINUTE_MS: i64 = 60_000;
 const DAY_MS: i64 = 86_400_000;
 const PAUSE: &str = mark!("Spotify is asking for a pause between requests. It tries again on the next refresh.");
+const PAUSE_OF_AN_HOUR: &str = mark!("Spotify is asking for a pause between requests. It tries again within the hour.");
+const LONG_PAUSE: &str = mark!("Spotify is asking for a long pause between requests. It tries again when the pause is over, which can take up to a day.");
+/// How often the plugin is refreshed, which is how long after a pause it may be before it asks again.
+const REFRESH_MINUTES: u32 = 15;
 const QUOTA: &str = mark!("Spotify's daily allowance for this app is used up. It comes back tomorrow.");
 // Translators: "Refresh now" is the button on the plugin's page on the TV.
 const SIGNED_OUT: &str = mark!("Spotify no longer accepts this sign-in. Press Refresh now to sign in again.");
@@ -55,7 +59,7 @@ impl sdk::Plugin for Spotify {
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content],
             fetch_hosts: vec!["api.spotify.com".into(), "accounts.spotify.com".into(), "open.spotify.com".into(), "*.scdn.co".into(), "*.spotifycdn.com".into()],
-            refresh_minutes: 15,
+            refresh_minutes: REFRESH_MINUTES,
             refresh_seconds: 0,
             rows: vec![
                 RowSpec { id: "recent".into(), title: t!("Recently played on Spotify"), style: RowStyle::Landscape },
@@ -342,13 +346,29 @@ struct Client {
 /// sentence to show meanwhile as the error.
 struct Account;
 
+/// When the pause Spotify last asked for is over.
+fn paused_until() -> Option<i64> {
+    host::kv_get_string(PAUSE_KEY).and_then(|v| v.parse().ok())
+}
+
+/// What to say of a pause with `left_ms` to go: when the plugin asks again, as near as holds
+/// whenever in that time the next refresh falls.
+fn pause_of(left_ms: i64) -> &'static str {
+    let refresh = i64::from(REFRESH_MINUTES);
+    match left_ms / 60_000 {
+        left if left < refresh => PAUSE,
+        left if left < 60 - refresh => PAUSE_OF_AN_HOUR,
+        _ => LONG_PAUSE,
+    }
+}
+
 impl Account {
     fn connect(now_ms: i64) -> Result<Option<Client>, String> {
         let Some(client_id) = host::setting("client_id").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()) else {
             return Ok(None);
         };
-        if host::kv_get_string(PAUSE_KEY).and_then(|v| v.parse::<i64>().ok()).is_some_and(|until| until > now_ms) {
-            return Err(sdk::tr(PAUSE));
+        if let Some(until) = paused_until().filter(|until| *until > now_ms) {
+            return Err(sdk::tr(pause_of(until - now_ms)));
         }
         let pasted = pasted_code(&host::setting("code").unwrap_or_default());
         let used = host::kv_get_string(USED_CODE_KEY);
@@ -492,7 +512,7 @@ impl Client {
     /// for a pause stops everything else this refresh.
     fn get(&mut self, path: &str) -> Result<HttpResponse, String> {
         if self.paused {
-            return Err(sdk::tr(PAUSE));
+            return Err(sdk::tr(pause_of(paused_until().map_or(0, |until| until - self.now_ms))));
         }
         for attempt in 0..2 {
             let r = sdk::fetch_online("Spotify", &HttpRequest::get(format!("{API}{path}")).header("Authorization", &format!("Bearer {}", self.token.access)).header("Accept", "application/json"))?;
@@ -510,8 +530,9 @@ impl Client {
                 429 => {
                     self.paused = true;
                     let wait_s = r.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case("retry-after")).and_then(|(_, v)| v.trim().parse::<i64>().ok()).unwrap_or(60);
-                    host::kv_set(PAUSE_KEY, (self.now_ms + wait_s.clamp(1, 86_400) * 1000).to_string().as_bytes());
-                    return Err(sdk::tr(if r.body.to_uppercase().contains("QUOTA") { QUOTA } else { PAUSE }));
+                    let wait_ms = wait_s.clamp(1, 86_400) * 1000;
+                    host::kv_set(PAUSE_KEY, (self.now_ms + wait_ms).to_string().as_bytes());
+                    return Err(sdk::tr(if r.body.to_uppercase().contains("QUOTA") { QUOTA } else { pause_of(wait_ms) }));
                 }
                 _ => return Ok(r),
             }

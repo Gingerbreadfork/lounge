@@ -137,6 +137,34 @@ fn pasted_links_become_uris_in_order() {
 }
 
 #[test]
+fn a_pause_says_how_long_it_may_be_before_the_plugin_asks_again() {
+    let minutes = |n: i64| n * 60_000;
+    assert_eq!((pause_of(0), pause_of(minutes(14))), (PAUSE, PAUSE));
+    assert_eq!((pause_of(minutes(15)), pause_of(minutes(44))), (PAUSE_OF_AN_HOUR, PAUSE_OF_AN_HOUR));
+    assert_eq!((pause_of(minutes(45)), pause_of(minutes(24 * 60))), (LONG_PAUSE, LONG_PAUSE));
+
+    // Spotify asks for six hours, and the refreshes after that say how the wait stands.
+    let tv = sdk::testing::Host::of::<Spotify>();
+    let now = 1_767_225_600_000;
+    let token = Token { access: "t".into(), refresh: "r".into(), expires_ms: i64::MAX, client_id: "c".into(), signed_in_ms: now };
+    tv.at(now).set("client_id", "c").keep(TOKEN_KEY, serde_json::to_string(&token).unwrap());
+    let wait = sdk::HttpResponse { status: 429, headers: [("Retry-After".to_string(), (6 * 3600).to_string())].into(), ..Default::default() };
+    tv.answer_with("GET", &format!("{API}/me/playlists?limit=50"), wait);
+    let refresh = || <Spotify as sdk::Plugin>::refresh(&tv.context()).unwrap_err();
+    assert_eq!(refresh(), LONG_PAUSE);
+    assert_eq!(tv.requests().len(), 1);
+    tv.at(now + minutes(5 * 60 + 30));
+    assert_eq!(refresh(), PAUSE_OF_AN_HOUR);
+    tv.at(now + minutes(5 * 60 + 50));
+    assert_eq!(refresh(), PAUSE);
+    // Nothing is asked of Spotify while the pause lasts.
+    assert_eq!(tv.requests().len(), 1);
+    tv.at(now + minutes(6 * 60));
+    assert_eq!(refresh(), LONG_PAUSE);
+    assert_eq!(tv.requests().len(), 2);
+}
+
+#[test]
 fn errors_say_what_to_do() {
     // Off the TV there is no host, so a fetch fails as an unreachable service would.
     let mut client = Client { client_id: "c".into(), token: Token { access: "t".into(), refresh: "r".into(), expires_ms: i64::MAX, client_id: "c".into(), signed_in_ms: 0 }, now_ms: 0, paused: false };

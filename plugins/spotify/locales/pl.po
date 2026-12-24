@@ -11,6 +11,14 @@ msgid "Spotify is asking for a pause between requests. It tries again on the nex
 msgstr "Spotify prosi o przerwę między zapytaniami. Wtyczka spróbuje ponownie przy następnym odświeżeniu."
 
 #: src/lib.rs
+msgid "Spotify is asking for a pause between requests. It tries again within the hour."
+msgstr "Spotify prosi o przerwę między zapytaniami. Wtyczka spróbuje ponownie w ciągu godziny."
+
+#: src/lib.rs
+msgid "Spotify is asking for a long pause between requests. It tries again when the pause is over, which can take up to a day."
+msgstr "Spotify prosi o długą przerwę między zapytaniami. Wtyczka spróbuje ponownie po przerwie, która może potrwać nawet dobę."
+
+#: src/lib.rs
 msgid "Spotify's daily allowance for this app is used up. It comes back tomorrow."
 msgstr "Dzienny limit Spotify dla tej aplikacji został wyczerpany. Odnowi się jutro."
 
