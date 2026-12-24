@@ -1,6 +1,7 @@
 package tv.lounge.feature.home
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
@@ -25,6 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import tv.lounge.core.RowInfo
 import tv.lounge.design.LoungeTheme
+import tv.lounge.feature.home.sheets.RightSheet
 
 /** A row picked up in the row editor stays in sight as it is moved past the end of what shows. */
 @OptIn(ExperimentalTestApi::class)
@@ -64,6 +67,47 @@ class RowsSheetTest {
     }
 
     private fun moved() = rule.onNode(hasText("Row 0"), useUnmergedTree = true)
+
+    @Test
+    fun backSetsAPickedUpRowDownAndOnlyTheNextBackClosesTheSheet() {
+        var closed = 0
+        rule.setContent {
+            LoungeTheme {
+                RightSheet(MutableTransitionState(true), "rows", 0, { closed++ }) { first, _ ->
+                    RowsSheet(
+                        rows = rows.value,
+                        hidden = emptyList(),
+                        sources = emptyList(),
+                        onToggle = {},
+                        onMove = { row, to -> rows.value = (rows.value.filter { it.id != row.id }.toMutableList()).apply { add(to, row) } },
+                        onResetOrder = {},
+                        onShowItem = {},
+                        onToggleSource = {},
+                        firstFocus = first,
+                    )
+                }
+            }
+        }
+        rule.waitForIdle()
+        fun focused() = rule.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes().single().words()
+        // A press lasts some frames, as one on a remote does.
+        fun press(key: Key) {
+            rule.onRoot().performKeyInput { pressKey(key, 80) }
+            rule.waitForIdle()
+        }
+        press(Key.Menu)
+        press(Key.DirectionDown)
+        assertEquals("row0", rows.value[1].id)
+        press(Key.Back)
+        assertEquals(0, closed)
+        assertEquals("Row 0", focused().substringBefore(" |"))
+        // Set down: an arrow moves focus and not the row.
+        press(Key.DirectionDown)
+        assertEquals("row0", rows.value[1].id)
+        assertEquals("Row 2", focused().substringBefore(" |"))
+        press(Key.Back)
+        assertEquals(1, closed)
+    }
 
     @Test
     fun aRowMovedDownPastTheFootOfTheSheetIsFollowed() {

@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.KeyEventType
@@ -144,7 +145,13 @@ fun <K : Any> RightSheet(
                                 false
                             }
                         }
-                        .focusProperties { canFocus = !leaving }
+                        // Back's key down, left alone, moves focus off the row before the key comes up.
+                        .onKeyEvent { e -> e.isBack() && e.type == KeyEventType.KeyDown }
+                        .focusProperties {
+                            canFocus = !leaving
+                            // A row may ask for focus as its sheet closes, which would go with the sheet.
+                            onEnter = { if (leaving) cancelFocusChange() }
+                        }
                         .trapFocus(leaving)
                         .focusGroup()
                         // Half the side padding sits outside the scroll, so a focused row's glow has room.
