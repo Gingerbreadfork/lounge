@@ -1381,6 +1381,10 @@ msgid "A home screen for your TV, laid out around what you're watching. Free and
 msgstr "Kezdőképernyő a tévédhez, amelynek középpontjában az áll, amit nézel. Ingyenes és nyílt forráskódú, MIT-licenc alatt."
 
 #: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Nyílt forráskódú licencek"
+
+#: src/pages/More.svelte
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Minden, amit ezek az oldalak mutatnak, a saját hálózatodon jut el a telefon és a tévé között. Az alábbi hivatkozások és az adományozási lehetőségek az interneten nyílnak meg."
 

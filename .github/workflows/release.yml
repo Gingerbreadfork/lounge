@@ -134,10 +134,12 @@ jobs:
           fi
           sha256sum "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm > SHA256SUMS
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      # What the APK holds of others' work, each with its licence.
+      - run: tools/notices.py NOTICES.txt
       # The written notes come first, without the line that dates them for the app, and GitHub
       # adds its link to the list of commits under them.
       - run: |
           sed '/^<!-- released /d' "android/app/src/main/assets/whatsnew/$VERSION.md" > notes.md
-          gh release create "$GITHUB_REF_NAME" "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm SHA256SUMS --title "Lounge $VERSION" --notes-file notes.md --generate-notes
+          gh release create "$GITHUB_REF_NAME" "Lounge-$VERSION.apk" "Lounge-$VERSION".api*.dm SHA256SUMS NOTICES.txt --title "Lounge $VERSION" --notes-file notes.md --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

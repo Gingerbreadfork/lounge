@@ -1381,6 +1381,10 @@ msgid "A home screen for your TV, laid out around what you're watching. Free and
 msgstr "Ein Startbildschirm für deinen Fernseher, der sich nach dem richtet, was du schaust. Kostenlos und quelloffen unter der MIT-Lizenz."
 
 #: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Open-Source-Lizenzen"
+
+#: src/pages/More.svelte
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Alles, was diese Seiten zeigen, läuft zwischen diesem Handy und dem Fernseher über dein eigenes Netz. Die Links unten und die Wege zu unterstützen öffnen sich im Internet."
 

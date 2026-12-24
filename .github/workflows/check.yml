@@ -110,6 +110,8 @@ jobs:
       - run: tools/plugins/build.sh
       - run: ./gradlew testDebugUnitTest :app:assembleRelease
         working-directory: android
+      # The notices a release carries are written here too, so a fault in them shows before a tag.
+      - run: tools/notices.py "$RUNNER_TEMP/NOTICES.txt"
       - uses: actions/upload-artifact@v7
         with:
           name: lounge-apk-debug-signed

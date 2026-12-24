@@ -19,6 +19,10 @@ with Android 13 or later. The script installs the profile build, `tv.lounge.laun
 which is an app of its own with its own data: go through its setup steps on the device once
 before recording, or the recording is of the setup steps and not of the home screen.
 
+The release also carries `NOTICES.txt`: the crates, the Android libraries and the phone page's
+packages that are built into the APK, each with its licence, and the licence texts.
+`tools/notices.py` writes it from what the build resolved, and the phone's More page links to it.
+
 Every release has its notes in `android/app/src/main/assets/whatsnew/<version>.md`, written
 before the version is raised. The app carries the file, and Settings, What's new shows it on the
 TV; the release's page on GitHub is published from the same file. Its first line dates it, as

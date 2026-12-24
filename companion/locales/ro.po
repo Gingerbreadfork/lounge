@@ -1395,6 +1395,10 @@ msgid "A home screen for your TV, laid out around what you're watching. Free and
 msgstr "Un ecran de pornire pentru televizor, organizat în jurul a ce vizionați. Gratuit și open source, sub licența MIT."
 
 #: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Licențe open source"
+
+#: src/pages/More.svelte
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Tot ce afișează aceste pagini circulă între acest telefon și televizor prin propria dvs. rețea. Linkurile de mai jos și opțiunile de donație se deschid pe internet."
 

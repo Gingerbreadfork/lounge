@@ -322,6 +322,12 @@
           <span class="grow"><span class="title">{tr(link.name)}</span><span class="caption">{link.shown}</span></span>
         </a>
       {/each}
+      {#if app.state?.device.version}
+        <!-- The licences of what this version is built with, which its release carries as a file. -->
+        <a class="list-row" href={`https://github.com/Gingerbreadfork/lounge/releases/download/v${app.state.device.version}/NOTICES.txt`} target="_blank" rel="noopener">
+          <span class="grow"><span class="title">{t('Open-source licences')}</span><span class="caption">NOTICES.txt</span></span>
+        </a>
+      {/if}
     </div>
     <!-- Translators: a label above the name of the person who makes Lounge -->
     <div class="maker"><img src="/maker.png" alt="" width="32" height="32" /><span><span class="caption">{t('Made by')}</span><span class="title">Gingerbreadfork</span></span></div>

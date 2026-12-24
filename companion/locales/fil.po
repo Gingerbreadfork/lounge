@@ -1381,6 +1381,10 @@ msgid "A home screen for your TV, laid out around what you're watching. Free and
 msgstr "Isang home screen para sa iyong TV, inayos batay sa pinapanood mo. Libre at open source sa ilalim ng MIT licence."
 
 #: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Mga lisensya ng open source"
+
+#: src/pages/More.svelte
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Lahat ng ipinapakita ng mga page na ito ay dumadaan sa pagitan ng teleponong ito at ng TV sa sarili mong network. Bumubukas sa internet ang mga link sa ibaba at ang mga paraan ng pagbibigay."
 

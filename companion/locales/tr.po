@@ -1381,6 +1381,10 @@ msgid "A home screen for your TV, laid out around what you're watching. Free and
 msgstr "İzlediğiniz şeyler etrafında düzenlenen, TV'niz için bir ana ekran. MIT lisansı altında ücretsiz ve açık kaynak."
 
 #: src/pages/More.svelte
+msgid "Open-source licences"
+msgstr "Açık kaynak lisansları"
+
+#: src/pages/More.svelte
 msgid "Everything these pages show goes between this phone and the TV over your own network. The links below and the ways to give open on the internet."
 msgstr "Bu sayfaların gösterdiği her şey, kendi ağınız üzerinden bu telefon ile TV arasında gider. Aşağıdaki bağlantılar ve bağış yolları internette açılır."
 
