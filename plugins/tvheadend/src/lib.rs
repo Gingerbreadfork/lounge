@@ -124,6 +124,13 @@ impl sdk::Plugin for Tvheadend {
         let schedule = schedule.finish();
         sdk::info!("{} channels, {} programmes, {recordings} recordings", channels.len(), schedule.len());
         items.extend(schedule);
+        // The TV fetches streams and pictures itself, and only the token lets it in as this user.
+        // A server that asked the plugin for no password asks the TV for none either.
+        let no_token = (s.login.is_some() && s.url_auth.is_empty() && s.auth.borrow().is_some()).then(|| {
+            // Translators: shown on the plugin's page. The persistent auth token is one of this plugin's settings; name it as its label does.
+            t!("Without a persistent auth token, Tvheadend may refuse the streams and pictures the TV asks for. Add the token in the plugin's settings.")
+        });
+        sdk::note(no_token.as_deref());
         Ok(items)
     }
 
@@ -399,14 +406,7 @@ impl Server {
         let username = host::setting("username").map(|u| u.trim().to_string()).filter(|u| !u.is_empty());
         let password = host::secret("password").unwrap_or_default();
         let token = host::secret("token").map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
-        let url_auth = match (&token, &username) {
-            (Some(t), _) => format!("auth={t}"),
-            (None, Some(_)) => {
-                sdk::warn!("no persistent auth token: streams and pictures may be refused by the server");
-                String::new()
-            }
-            (None, None) => String::new(),
-        };
+        let url_auth = token.map(|token| format!("auth={token}")).unwrap_or_default();
         let profile = host::setting("profile").map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).unwrap_or_else(|| "pass".into());
         let tag = host::setting("tag").map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
         Ok(Server { base, login: username.map(|u| (u, password)), auth: RefCell::new(None), url_auth, profile, tag })

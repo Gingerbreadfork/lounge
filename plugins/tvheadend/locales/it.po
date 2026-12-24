@@ -75,6 +75,11 @@ msgstr "Le più recenti."
 msgid "Tvheadend has no enabled channels. Map some services to channels in Tvheadend first."
 msgstr "Tvheadend non ha canali abilitati. Prima mappa alcuni servizi sui canali in Tvheadend."
 
+#. shown on the plugin's page. The persistent auth token is one of this plugin's settings; name it as its label does.
+#: src/lib.rs
+msgid "Without a persistent auth token, Tvheadend may refuse the streams and pictures the TV asks for. Add the token in the plugin's settings."
+msgstr "Senza un token persistente, Tvheadend può rifiutare gli stream e le immagini che la TV richiede. Inserisci il token nelle impostazioni del plugin."
+
 #. {algorithm} is a technical name as the server sent it, such as SHA-256.
 #: src/lib.rs
 msgid "Tvheadend asks for Digest sign-in with {algorithm}, which the plugin cannot answer. In Tvheadend's general settings, set the digest hash type to MD5."

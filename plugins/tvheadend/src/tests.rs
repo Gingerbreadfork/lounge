@@ -220,6 +220,41 @@ fn a_guide_that_fails_keeps_the_last_one_but_does_not_hold_back_a_changed_settin
 }
 
 #[test]
+fn a_username_without_a_token_is_said_on_the_plugin_s_page() {
+    let channels = format!("{BASE}/api/channel/grid?limit=2000&sort=number&dir=asc");
+    // A server that asks who is there when `locked`, and one that lets anyone in.
+    let server = |locked: bool| {
+        let tv = sdk::testing::Host::of::<Tvheadend>();
+        tv.set("server", BASE).set("username", "me").set("password", "pw");
+        if locked {
+            tv.answer_with("GET", &channels, sdk::HttpResponse { status: 401, headers: [("WWW-Authenticate".to_string(), "Basic realm=\"tvheadend\"".to_string())].into(), ..Default::default() });
+        }
+        tv.answer(&channels, r#"{"entries": [{"uuid": "u1", "name": "BBC One"}]}"#).answer(&format!("{BASE}{GUIDE}"), r#"{"entries": []}"#);
+        tv
+    };
+    let refresh = || <Tvheadend as sdk::Plugin>::refresh(&RefreshContext { window_hours: 12, ..Default::default() }).map(|items| items.len());
+    let note = |tv: &sdk::testing::Host| tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+
+    let tv = server(true);
+    assert_eq!(refresh(), Ok(1));
+    assert_eq!(note(&tv).as_deref(), Some("Without a persistent auth token, Tvheadend may refuse the streams and pictures the TV asks for. Add the token in the plugin's settings."));
+    // A search says nothing of it in the log.
+    let _ = <Tvheadend as sdk::Plugin>::search("News", 10);
+    assert!(!tv.logs().iter().any(|line| line.contains("token")), "{:?}", tv.logs());
+    drop(tv);
+
+    // The token takes the note away.
+    let tv = server(true);
+    tv.keep(sdk::NOTE_KEY, "Without a persistent auth token").set("token", "tok");
+    assert_eq!((refresh(), note(&tv)), (Ok(1), None));
+    drop(tv);
+
+    // A server that asks for no password lets the TV in as well, so there is nothing to say.
+    let tv = server(false);
+    assert_eq!((refresh(), note(&tv)), (Ok(1), None));
+}
+
+#[test]
 fn the_recordings_shown_follow_the_setting() {
     let tv = tagged();
     let recordings = |n: &str| format!("{BASE}/api/dvr/entry/grid_finished?limit={n}&sort=start&dir=desc");
