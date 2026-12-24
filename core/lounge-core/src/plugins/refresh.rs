@@ -306,7 +306,6 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
                 let mut asks = inner.plugins.asks.lock();
                 let earlier = asks.get(id);
                 let changed = earlier.is_none_or(|p| p.ask != ask);
-                let (since_ms, watched) = PendingAsk::carried_on(earlier, &ask, now);
                 let first_ms = {
                     let mut firsts = inner.plugins.ask_first.lock();
                     let key = first_asked_key(id);
@@ -321,6 +320,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
                     }
                     first
                 };
+                let (since_ms, watched) = PendingAsk::begun(earlier, &ask, first_ms, now);
                 // One watch at a time: a new one starts only when none is sleeping.
                 let sleeping = earlier.and_then(|p| p.watch);
                 let started = (watched && sleeping.is_none()).then(|| inner.plugins.ask_watches.fetch_add(1, Ordering::Relaxed));

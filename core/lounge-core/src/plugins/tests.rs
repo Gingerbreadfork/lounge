@@ -648,6 +648,11 @@ fn a_wait_is_watched_from_its_first_ask_however_the_code_changes() {
     let ask = |code: &str, watch: bool| Ask { say: "Sign in".into(), code: Some(code.into()), watch, ..Default::default() };
     assert_eq!(PendingAsk::carried_on(None, &ask("A", true), 1_000), (1_000, true));
     assert_eq!(PendingAsk::carried_on(None, &ask("A", false), 1_000), (1_000, false));
+    // An ask made again with none before it is watched while it is young, and not once it is old.
+    let day = WATCH_ON_RETURN_FOR_MS;
+    assert_eq!(PendingAsk::begun(None, &ask("A", true), 5 * day, 5 * day), (5 * day, true));
+    assert_eq!(PendingAsk::begun(None, &ask("A", true), 5 * day, 6 * day - 1), (6 * day - 1, true));
+    assert_eq!(PendingAsk::begun(None, &ask("A", true), 5 * day, 6 * day), (5 * day, false));
     let earlier = PendingAsk { ask: ask("A", true), since_ms: 1_000, first_ms: 1_000, watch: Some(7) };
     assert_eq!(PendingAsk::carried_on(Some(&earlier), &ask("B", true), 1_000 + ASK_AGAIN_FOR_MS - 1), (1_000, true));
     assert_eq!(PendingAsk::carried_on(Some(&earlier), &ask("B", true), 1_000 + ASK_AGAIN_FOR_MS), (1_000, false));
@@ -1114,6 +1119,8 @@ fn when_a_plugin_first_asked_is_kept_through_failures_restarts_and_no_further() 
         asker_set_to(inner, "a");
         refresh::run_refresh(inner, BUILT_IN);
         assert_eq!(first(inner), Some(old));
+        // Made again after the failure, an ask this old starts no watch.
+        assert_eq!(inner.plugins.asks.lock().get(BUILT_IN).map(|p| p.watch), Some(None));
     }
     {
         let core = open();
@@ -1122,6 +1129,7 @@ fn when_a_plugin_first_asked_is_kept_through_failures_restarts_and_no_further() 
         idle(inner);
         refresh::run_refresh(inner, BUILT_IN);
         assert_eq!(first(inner), Some(old), "after a restart");
+        assert_eq!(inner.plugins.asks.lock().get(BUILT_IN).map(|p| p.watch), Some(None));
         // The person's refresh fails, then Lounge restarts.
         asker_set_to(inner, "f");
         inner.plugins.refresh_now(BUILT_IN);
@@ -1135,6 +1143,8 @@ fn when_a_plugin_first_asked_is_kept_through_failures_restarts_and_no_further() 
         idle(inner);
         asker_set_to(inner, "a");
         refresh::run_refresh(inner, BUILT_IN);
+        // The person's refresh was noted in memory alone, so after the restart the ask is the old one.
+        assert_eq!(first(inner), Some(old));
         // Worked in full, then asks again.
         asker_set_to(inner, "");
         refresh::run_refresh(inner, BUILT_IN);

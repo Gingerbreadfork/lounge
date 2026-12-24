@@ -27,6 +27,16 @@ impl PendingAsk {
         let since_ms = earlier.map_or(now_ms, |p| p.since_ms);
         (since_ms, ask.watch && now_ms - since_ms < ASK_AGAIN_FOR_MS)
     }
+
+    /// As `carried_on`, for an ask first made at `first_ms`. One made again with none before it,
+    /// as after a refresh that failed or a restart, starts no watch when it was first made too
+    /// long ago for a return to the home to start one.
+    pub(super) fn begun(earlier: Option<&PendingAsk>, ask: &Ask, first_ms: i64, now_ms: i64) -> (i64, bool) {
+        if earlier.is_none() && now_ms - first_ms >= WATCH_ON_RETURN_FOR_MS {
+            return (first_ms, false);
+        }
+        PendingAsk::carried_on(earlier, ask, now_ms)
+    }
 }
 
 /// The store's name for when a plugin first asked, which outlives the process.
