@@ -361,23 +361,58 @@ impl Entity {
 }
 
 pub(crate) fn read_states(body: &str) -> Result<Vec<Entity>, String> {
-    let mut entities = Vec::new();
-    read_into(body, &mut entities, &mut Vec::new())?;
-    Ok(entities)
+    let mut found = Found::default();
+    found.take(body)?;
+    Ok(found.entities)
 }
 
-/// Adds the states in `body` that the plugin keeps to `entities` and the conversation agents
-/// among them to `agents`, and says how many states it held.
-pub(crate) fn read_into(body: &str, entities: &mut Vec<Entity>, agents: &mut Vec<Agent>) -> Result<usize, String> {
-    let mut held = 0;
-    sdk::for_each_in_array::<Raw>(body, |raw| {
-        held += 1;
-        match Agent::read(&raw) {
-            Some(agent) => agents.push(agent),
-            None => entities.extend(Entity::read(raw)),
+/// The states read so far that the plugin keeps, and the conversation agents among them. A
+/// home with more things than [THINGS_MOST] is read without its sensors.
+#[derive(Debug, Default)]
+pub(crate) struct Found {
+    pub(crate) entities: Vec<Entity>,
+    pub(crate) agents: Vec<Agent>,
+    /// Whether the sensors are left out to make room for the rest.
+    pub(crate) lean: bool,
+    /// Whether there were more things than can be held even without the sensors.
+    pub(crate) over: bool,
+}
+
+impl Found {
+    /// Takes in the states in `body`, and says how many states it held.
+    pub(crate) fn take(&mut self, body: &str) -> Result<usize, String> {
+        let mut held = 0;
+        sdk::for_each_in_array::<Raw>(body, |raw| {
+            held += 1;
+            match Agent::read(&raw) {
+                Some(agent) => self.agents.push(agent),
+                None if self.over || (self.lean && Domain::of(&raw.entity_id) == Some(Domain::Sensor)) => {}
+                None => {
+                    if let Some(entity) = Entity::read(raw) {
+                        self.keep(entity);
+                    }
+                }
+            }
+        })?;
+        Ok(held)
+    }
+
+    /// Holds `entity`. With too many things the sensors are let go, and past that nothing more
+    /// is held.
+    fn keep(&mut self, entity: Entity) {
+        if self.entities.len() >= THINGS_MOST && !self.lean {
+            self.lean = true;
+            self.entities.retain(|e| e.domain() != Domain::Sensor);
+            if entity.domain() == Domain::Sensor {
+                return;
+            }
         }
-    })?;
-    Ok(held)
+        if self.entities.len() >= THINGS_MOST {
+            self.over = true;
+            return;
+        }
+        self.entities.push(entity);
+    }
 }
 
 /// What the plugin last read, kept so sheets and search need no request. A large home's states

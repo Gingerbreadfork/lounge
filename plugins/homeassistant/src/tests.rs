@@ -20,8 +20,9 @@ fn the_agents_are_found_among_the_states_with_home_assistant_s_own_first() {
             {"entity_id":"conversation.home_assistant","state":"unknown","attributes":{"friendly_name":"Home Assistant","supported_features":1}},
             {"entity_id":"conversation.local_model","state":"unknown","attributes":{}}
         ]"#;
-    let (mut things, mut found) = (Vec::new(), Vec::new());
-    assert_eq!(read_into(states, &mut things, &mut found), Ok(4));
+    let mut read = Found::default();
+    assert_eq!(read.take(states), Ok(4));
+    let (things, found) = (read.entities, read.agents);
     assert_eq!(things.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["light.kitchen"]);
     let _tv = sdk::testing::Host::of::<HomeAssistant>();
     Agents::keep(found);
@@ -1780,7 +1781,7 @@ fn a_light_sheet_offers_only_what_the_light_can_do() {
 #[test]
 fn errors_say_the_cause_and_the_fix() {
     let odd_names = ["Kitchen Lights", "iPad dock", "3D printer", "客厅灯", "\"Quoted\"", &"A very long name that someone typed without ever stopping to think ".repeat(8)];
-    let mut sentences: Vec<String> = [REFUSED, SIGNED_OUT, SIGN_IN, NO_COMPANION, BLOCKED, NOT_LET_IN, NOT_ALLOWED, TOO_LARGE, NO_LABELS, LABELS_NEED_ADMIN, OUT_OF_DATE].iter().map(|s| s.to_string()).collect();
+    let mut sentences: Vec<String> = [REFUSED, SIGNED_OUT, SIGN_IN, NO_COMPANION, BLOCKED, NOT_LET_IN, NOT_ALLOWED, TOO_LARGE, TOO_MANY, TOO_MANY_FOR_LABEL, NO_LABELS, LABELS_NEED_ADMIN, OUT_OF_DATE].iter().map(|s| s.to_string()).collect();
     sentences.push(still_starting("http://192.168.0.20:8123"));
     sentences.push(cannot_list("http://192.168.0.20:8123"));
     sentences.push(turned_away("http://192.168.0.20:8123"));
@@ -1826,7 +1827,7 @@ fn a_list_that_fails_is_read_by_template() {
     assert!(in_trouble(&answer(500, "500 Internal Server Error\n\nServer got itself in trouble")));
     assert!(!in_trouble(&answer(500, "<html>500 Internal Server Error</html>")) && !in_trouble(&answer(502, IN_TROUBLE)) && !in_trouble(&answer(200, "[]")));
     // The template is asked for one page at a time, with the sheet's or the refresh's timeout.
-    let request = server.states_request(400, SHEET_TIMEOUT_MS);
+    let request = server.states_request(400, SHEET_TIMEOUT_MS, false);
     assert_eq!((request.method.as_str(), request.url.as_str(), request.timeout_ms), ("POST", "http://192.168.0.20:8123/api/template", 8_000));
     let sent: Value = serde_json::from_str(request.body.as_deref().unwrap()).unwrap();
     assert_eq!(sent["template"], STATES_TEMPLATE);
@@ -1835,8 +1836,11 @@ fn a_list_that_fails_is_read_by_template() {
     // It is told the attributes the plugin keeps, the kinds it reads whole and the sensors by class.
     let kept = serde_json::to_value(Attributes { friendly_name: Some("Bed".into()), brightness: Some(180.0), temperature_unit: Some("°C".into()), ..Default::default() }).unwrap();
     assert!(kept.as_object().unwrap().keys().all(|key| asked["keys"].as_array().unwrap().contains(&json!(key))));
-    assert_eq!(asked["sensors"], json!(["battery", "temperature", "humidity"]));
+    assert_eq!((&asked["dom"], &asked["sensors"]), (&json!(WHOLE_KINDS), &json!([])));
     assert_eq!(asked["binary"], json!(["smoke", "gas", "carbon_monoxide", "door", "window", "garage_door", "opening", "moisture"]));
+    // The sensors are asked for apart, with a pattern that fits no other thing.
+    let sensors: Value = serde_json::from_str(server.states_request(0, 0, true).body.as_deref().unwrap()).unwrap();
+    assert_eq!(sensors["variables"], json!({"dom": "^$", "sensors": ["battery", "temperature", "humidity"], "binary": [], "keys": asked["keys"], "skip": 0, "take": 200}));
     // The conversation agents come too, which no row shows.
     let kinds: Vec<&str> = WHOLE_KINDS.trim_start_matches('(').trim_end_matches(")[.]").split('|').collect();
     assert!(kinds.iter().filter(|kind| **kind != "conversation").all(|kind| Domain::of(&format!("{kind}.x")).is_some_and(|domain| !matches!(domain, Domain::Sensor | Domain::BinarySensor))), "{kinds:?}");
@@ -1844,17 +1848,181 @@ fn a_list_that_fails_is_read_by_template() {
     assert!(states().iter().all(|e| matches!(e.domain(), Domain::Sensor | Domain::BinarySensor) || kinds.contains(&e.id.split_once('.').unwrap().0)));
     // A page reads as the list does, and says how many states it held so a full one is followed by another.
     let page = r#"[{"entity_id":"light.ceiling_lights","state":"on","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T15:00:00+00:00","attributes":{"min_color_temp_kelvin":2000,"max_color_temp_kelvin":6535,"supported_color_modes":["color_temp","hs"],"brightness":180,"color_temp_kelvin":2631,"rgb_color":[255,164,82],"friendly_name":"Ceiling Lights","supported_features":0}},{"entity_id":"light.ghost_lamp","state":"unavailable","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"restored":true,"friendly_name":"Ghost Lamp"}}]"#;
-    let mut found = Vec::new();
-    assert_eq!(read_into(page, &mut found, &mut Vec::new()), Ok(2));
-    assert_eq!(found, [states().into_iter().find(|e| e.id == "light.ceiling_lights").unwrap()]);
-    assert!(read_into(r#"{"message":"Error rendering template"}"#, &mut found, &mut Vec::new()).is_err());
+    let mut found = Found::default();
+    assert_eq!(found.take(page), Ok(2));
+    assert_eq!(found.entities, [states().into_iter().find(|e| e.id == "light.ceiling_lights").unwrap()]);
+    assert!(found.take(r#"{"message":"Error rendering template"}"#).is_err());
     // The list is left alone for an hour after it failed for this server and sign-in.
     let failed = format!("{} {}", now(), server.mark());
-    assert!(server.list_fails(Some(&failed), now()) && server.list_fails(Some(&failed), now() + 59 * 60_000));
-    assert!(!server.list_fails(Some(&failed), now() + 60 * 60_000) && !server.list_fails(Some(&failed), now() - 1));
+    assert!(server.noted(Some(&failed), now()) && server.noted(Some(&failed), now() + 59 * 60_000));
+    assert!(!server.noted(Some(&failed), now() + 60 * 60_000) && !server.noted(Some(&failed), now() - 1));
     let other = Server::open(BASE, Some("another.long.lived"), None).unwrap();
-    assert!(!other.list_fails(Some(&failed), now()) && !server.list_fails(None, now()) && !server.list_fails(Some("not a mark"), now()));
+    assert!(!other.noted(Some(&failed), now()) && !server.noted(None, now()) && !server.noted(Some("not a mark"), now()));
     assert_eq!(cannot_list(BASE), "Home Assistant at 192.168.0.20:8123 can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it.");
+}
+
+/// What Home Assistant answers a template whose answer came out longer than it allows.
+fn too_long_answer() -> HttpResponse {
+    HttpResponse { status: 400, body: r#"{"message":"Error rendering template: Template output exceeded maximum size of 262144 characters"}"#.into(), ..Default::default() }
+}
+
+/// The variables each request to the template address was sent with.
+fn asked_of_the_template(tv: &sdk::testing::Host) -> Vec<Value> {
+    let sent = tv.requests().into_iter().filter(|r| r.url.ends_with("/api/template"));
+    sent.map(|r| serde_json::from_str::<Value>(r.body.as_deref().unwrap()).unwrap()["variables"].clone()).collect()
+}
+
+#[test]
+fn rooms_too_many_to_list_are_asked_for_without_the_sensors_nobody_reads() {
+    let template = format!("{BASE}/api/template");
+    let norooms = |items: &[Item]| items.iter().find(|i| i.id == "norooms").map(|i| (i.title.clone(), i.subtitle.clone().unwrap_or_default()));
+    // The second asking names the sensors by class, and its answer is the home's rooms.
+    let tv = tv();
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG);
+    tv.answer_with("POST", &template, too_long_answer()).answer_with("POST", &template, ok(ROOMS_ANSWER));
+    let items = refresh_at(now());
+    assert!(norooms(&items).is_none() && items.iter().any(|i| i.id == "room:kitchen"));
+    let asked = asked_of_the_template(&tv);
+    assert_eq!(asked.len(), 2);
+    assert_eq!((&asked[0]["dom"], &asked[0]["sensors"]), (&json!(KINDS), &Value::Null));
+    assert_eq!(asked[1], json!({"dom": KINDS_BUT_SENSORS, "label": "", "sensors": ["battery", "temperature", "humidity"], "binary": ["smoke", "gas", "carbon_monoxide", "door", "window", "garage_door", "opening", "moisture"]}));
+    assert_eq!(KINDS_BUT_SENSORS, KINDS.replace("|binary_sensor|sensor", ""));
+    drop(tv);
+    // Still too many, the home is shown without rooms, and the tile says why.
+    let tv = self::tv();
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG).answer_with("POST", &template, too_long_answer());
+    let items = refresh_at(now());
+    assert_eq!(norooms(&items), Some(("No rooms shown".into(), "Too many devices".into())));
+    assert_eq!((asked_of_the_template(&tv).len(), Registry::load().unwrap().mode), (2, Mode::TooMany));
+    assert!(tv.logs().iter().any(|line| line.contains("No rooms, which hold more than Home Assistant lists in one answer")), "{:?}", tv.logs());
+    // A label cannot be kept to without them, which is said and not passed over.
+    drop(tv);
+    let tv = self::tv();
+    tv.set("label", "tv");
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG).answer_with("POST", &template, too_long_answer());
+    assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(TOO_MANY_FOR_LABEL));
+    drop(tv);
+    // A Home Assistant too old for the template is asked the plain one.
+    let tv = self::tv();
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG);
+    let old = HttpResponse { status: 400, body: r#"{"message":"Error rendering template: UndefinedError: 'area_devices' is undefined"}"#.into(), ..Default::default() };
+    tv.answer_with("POST", &template, old).answer_with("POST", &template, ok(r#"{"areas":[{"id":"kitchen","name":"Kitchen","e":["light.kitchen_lights"]}]}"#));
+    let items = refresh_at(now());
+    assert!(items.iter().any(|i| i.id == "room:kitchen"));
+    let asked: Vec<String> = tv.requests().into_iter().filter(|r| r.url == template).map(|r| serde_json::from_str::<Value>(r.body.as_deref().unwrap()).unwrap()["template"].as_str().unwrap().to_string()).collect();
+    assert_eq!(asked, [TEMPLATE, PLAIN_TEMPLATE]);
+}
+
+#[test]
+fn a_list_too_large_to_read_whole_is_read_in_parts() {
+    let page = |n: usize| ok(&format!("[{}]", (0..n).map(|i| format!(r#"{{"entity_id":"light.l{i}","state":"on","attributes":{{}}}}"#)).collect::<Vec<_>>().join(",")));
+    let states = format!("{BASE}/api/states");
+    let template = format!("{BASE}/api/template");
+    // An administrator's sign-in reads the states a page at a time, and leaves the list alone for a while.
+    let tv = tv();
+    tv.fail("GET", &states, host::TOO_LARGE);
+    let battery = r#"[{"entity_id":"sensor.b","state":"50","attributes":{"device_class":"battery"}}]"#;
+    tv.answer_with("POST", &template, page(200)).answer_with("POST", &template, page(3)).answer_with("POST", &template, ok(battery));
+    let server = Server::connect().unwrap();
+    assert_eq!(server.states(0).map(|found| (found.entities.len(), found.lean)), Ok((201, false)));
+    assert!(server.noted(tv.kept(LIST_FAILS_KEY).and_then(|kept| String::from_utf8(kept).ok()).as_deref(), now()));
+    // Everything but the sensors first, then the sensors.
+    assert_eq!(asked_of_the_template(&tv).iter().map(|asked| (asked["skip"].as_u64(), asked["dom"] == "^$")).collect::<Vec<_>>(), [(Some(0), false), (Some(200), false), (Some(0), true)]);
+    drop(tv);
+    // A sign-in that has been refused the template is not sent there for a list that failed
+    // a while ago, which would be refused once more. It asks for the list.
+    let tv = self::tv();
+    tv.keep(LIST_FAILS_KEY, format!("{} {}", now(), server.mark())).keep(NO_ADMIN_KEY, server.mark()).answer(&states, HOME);
+    assert_eq!(server.states(0).map(|found| found.entities.len()), Ok(self::states().len()));
+    assert_eq!(tv.requests().iter().map(|r| r.method.as_str()).collect::<Vec<_>>(), ["GET"]);
+    drop(tv);
+    // Any other sign-in is told what would let the plugin read it, once and without asking again.
+    let tv = self::tv();
+    tv.fail("GET", &states, host::TOO_LARGE);
+    tv.answer_with("POST", &template, HttpResponse { status: 401, body: "401: Unauthorized".into(), ..Default::default() });
+    let said = "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts.";
+    assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(said));
+    assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(said));
+    assert_eq!((asked_of_the_template(&tv).len(), tv.kept(REFUSED_KEY)), (1, None));
+}
+
+#[test]
+fn a_home_with_too_many_things_loses_its_sensors_before_anything_else() {
+    let light = |n: usize| format!(r#"{{"entity_id":"light.l{n}","state":"on","attributes":{{}}}}"#);
+    let battery = |n: usize| format!(r#"{{"entity_id":"sensor.b{n}","state":"50","attributes":{{"device_class":"battery"}}}}"#);
+    let door = r#"{"entity_id":"binary_sensor.door","state":"off","attributes":{"device_class":"door"}}"#.to_string();
+    let list = |things: Vec<String>| format!("[{}]", things.join(","));
+    let count = |found: &Found, domain: Domain| found.entities.iter().filter(|e| e.domain() == domain).count();
+    // Up to the most it holds, everything is kept.
+    let mut found = Found::default();
+    found.take(&list((0..THINGS_MOST - 500).map(light).chain((0..500).map(battery)).collect())).unwrap();
+    assert_eq!((found.entities.len(), found.lean, found.over), (THINGS_MOST, false, false));
+    // One more, and the sensors go to make room for the rest, wherever they come in the list.
+    let mut found = Found::default();
+    found.take(&list((0..300).map(battery).chain((0..THINGS_MOST - 500).map(light)).chain((300..500).map(battery)).chain([door.clone()]).chain((0..9).map(battery)).collect())).unwrap();
+    assert_eq!((count(&found, Domain::Light), count(&found, Domain::Sensor), count(&found, Domain::BinarySensor), found.lean, found.over), (THINGS_MOST - 500, 0, 1, true, false));
+    // More than that without the sensors is more than it holds at all.
+    let mut found = Found::default();
+    found.take(&list((0..THINGS_MOST + 1).map(light).chain((0..10).map(battery)).collect())).unwrap();
+    assert_eq!((found.entities.len(), found.lean, found.over), (THINGS_MOST, true, true));
+    let tv = tv();
+    tv.answer(&format!("{BASE}/api/states"), &list((0..THINGS_MOST + 1).map(light).collect()));
+    let said = "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet.";
+    assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(said));
+    drop(tv);
+    // Read by template, everything but the sensors comes first, so one reading tells a home
+    // that is too large with its sensors from one that is too large without them.
+    let template = format!("{BASE}/api/template");
+    let page = |kind: &dyn Fn(usize) -> String, from: usize, count: usize| ok(&list((from..from + count).map(kind).collect()));
+    let read = |answers: Vec<HttpResponse>| {
+        let tv = self::tv();
+        tv.fail("GET", &format!("{BASE}/api/states"), host::TOO_LARGE);
+        for answer in answers {
+            tv.answer_with("POST", &template, answer);
+        }
+        tv
+    };
+    let rest = |things: usize| (0..=things / PAGE).map(|n| page(&light, n * PAGE, PAGE.min(things - n * PAGE))).collect::<Vec<_>>();
+    // Exactly the most it holds is not too many, and with no sensor nothing is left out.
+    let tv = read(rest(THINGS_MOST).into_iter().chain([ok("[]")]).collect());
+    let server = Server::connect().unwrap();
+    assert_eq!(server.states(0).map(|found| (found.entities.len(), found.lean)), Ok((THINGS_MOST, false)));
+    assert_eq!(asked_of_the_template(&tv).len(), PAGES + 2);
+    drop(tv);
+    // One sensor more is one thing too many, and the sensors go.
+    let tv = read(rest(THINGS_MOST).into_iter().chain([page(&battery, 0, 1)]).collect());
+    assert_eq!(server.states(0).map(|found| (found.entities.len(), found.lean)), Ok((THINGS_MOST, true)));
+    assert!(tv.kept(LEAN_KEY).is_some() && tv.logs().iter().any(|line| line.contains("its sensors are left out")));
+    drop(tv);
+    // One more of anything else is more than it holds.
+    let tv = read(rest(THINGS_MOST + 1));
+    assert_eq!(server.states(0).err().as_deref(), Some(said));
+    drop(tv);
+    // With room for some sensors and not for all, none is kept, and they are not asked for
+    // again for a while.
+    let mut answers = rest(THINGS_MOST - 50);
+    answers.push(page(&battery, 0, PAGE));
+    answers.extend(rest(THINGS_MOST - 50));
+    answers.push(ok("[]"));
+    let tv = read(answers);
+    let found = server.states(0).unwrap();
+    assert_eq!((count(&found, Domain::Light), count(&found, Domain::Sensor), found.lean), (THINGS_MOST - 50, 0, true));
+    assert_eq!(asked_of_the_template(&tv).len(), PAGES + 1);
+    let found = server.states(0).unwrap();
+    assert_eq!((found.entities.len(), found.lean), (THINGS_MOST - 50, true));
+    let asked = asked_of_the_template(&tv);
+    assert_eq!((asked.len(), asked.iter().filter(|asked| asked["dom"] == "^$").count()), (2 * PAGES + 1, 1));
+    // After that while they are asked for once more.
+    tv.at(now() + LIST_FAILS_LAST_MS);
+    tv.fail("GET", &format!("{BASE}/api/states"), host::TOO_LARGE);
+    assert_eq!(server.states(0).map(|found| found.lean), Ok(false));
+    assert_eq!(asked_of_the_template(&tv).last().map(|asked| asked["dom"] == "^$"), Some(true));
+    drop(tv);
+    // More than it holds without any sensor is said, within the requests one refresh may make.
+    let tv = read(vec![page(&light, 0, PAGE)]);
+    assert_eq!(server.states(0).err().as_deref(), Some(said));
+    assert_eq!(asked_of_the_template(&tv).len(), PAGES + 1);
+    assert!(PAGES + 2 + 6 <= 64);
 }
 
 #[test]
@@ -2199,9 +2367,10 @@ fn the_assistant_sheet_lists_the_agents_the_refresh_found() {
 fn agents_are_found_when_the_list_of_states_fails() {
     let tv = tv();
     tv.answer_with("GET", &format!("{BASE}/api/states"), HttpResponse { status: 500, body: format!("500 Internal Server Error\n\n{IN_TROUBLE}"), ..Default::default() });
-    // The states come a page at a time from the template, then the rooms from theirs.
+    // The states come a page at a time from the template, the sensors last, then the rooms from theirs.
     let page = r#"[{"entity_id":"light.kitchen_lights","state":"off","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Kitchen Lights"}},{"entity_id":"conversation.home_assistant","state":"unknown","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{"friendly_name":"Home Assistant"}},{"entity_id":"conversation.local_model","state":"unknown","last_changed":"2026-11-20T12:00:00+00:00","last_updated":"2026-11-20T12:00:00+00:00","attributes":{}}]"#;
-    tv.answer_with("POST", &format!("{BASE}/api/template"), ok(page)).answer_with("POST", &format!("{BASE}/api/template"), ok(ROOMS_ANSWER)).answer(&format!("{BASE}/api/config"), CONFIG);
+    let template = format!("{BASE}/api/template");
+    tv.answer_with("POST", &template, ok(page)).answer_with("POST", &template, ok("[]")).answer_with("POST", &template, ok(ROOMS_ANSWER)).answer(&format!("{BASE}/api/config"), CONFIG);
     refresh_at(now());
     let asked: Value = serde_json::from_str(tv.requests()[1].body.as_deref().unwrap()).unwrap();
     assert_eq!(asked["variables"]["dom"], WHOLE_KINDS);

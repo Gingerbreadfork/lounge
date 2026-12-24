@@ -230,6 +230,8 @@ pub(crate) enum Failure {
     Blocked,
     /// A 403 that is not Home Assistant's own, as a proxy in front of it gives.
     TurnedAway,
+    /// The answer was larger than the TV lets a plugin read.
+    TooLarge,
     /// One of the host's own limits, in its words.
     Limit(String),
 }
@@ -292,7 +294,7 @@ impl Server {
                 return Failure::Limit(e);
             }
             if e == host::TOO_LARGE {
-                return Failure::Limit(sdk::tr(TOO_LARGE));
+                return Failure::TooLarge;
             }
             sdk::warn!("{e}");
             if e.contains("took too long") { Failure::Slow } else { Failure::Away }
@@ -323,6 +325,7 @@ impl Server {
             }
             Failure::Blocked => sdk::tr(BLOCKED),
             Failure::TurnedAway => turned_away(&self.base),
+            Failure::TooLarge => sdk::tr(TOO_LARGE),
             Failure::Limit(why) => why,
         }
     }
@@ -333,97 +336,145 @@ impl Server {
         if status == 404 { sdk::wrong_server(SERVICE, &self.base) } else { sdk::answered_error(SERVICE, &self.base, status) }
     }
 
-    /// Whether `kept` says this server's list of states failed a short while before `now_ms`.
-    pub(crate) fn list_fails(&self, kept: Option<&str>, now_ms: i64) -> bool {
+    /// Whether `kept` is a note of this server and sign-in, left a short while before `now_ms`:
+    /// that its list of states failed, or that it has too many things to read with their sensors.
+    pub(crate) fn noted(&self, kept: Option<&str>, now_ms: i64) -> bool {
         let Some((at, mark)) = kept.and_then(|kept| kept.split_once(' ')) else { return false };
         mark == self.mark() && at.parse::<i64>().is_ok_and(|at| (0..LIST_FAILS_LAST_MS).contains(&(now_ms - at)))
     }
 
     /// Every state of a kind this plugin shows, and the conversation agents, read one at a time
     /// so the list is never held whole.
-    pub(crate) fn states(&self, timeout_ms: u32) -> Result<(Vec<Entity>, Vec<Agent>), String> {
+    pub(crate) fn states(&self, timeout_ms: u32) -> Result<Found, String> {
         let path = "/api/states";
         let now_ms = host::now_ms();
-        if self.list_fails(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) {
-            return self.states_around(timeout_ms, now_ms, false);
+        // A sign-in that may not ask the template is left to ask for the list.
+        if self.noted(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) && !self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
+            return self.states_around(timeout_ms, now_ms, None);
         }
-        let response = self.send(&self.request("GET", path, None, timeout_ms)).map_err(|f| self.explain(f))?;
+        let response = match self.send(&self.request("GET", path, None, timeout_ms)) {
+            Ok(response) => response,
+            Err(Failure::TooLarge) => {
+                sdk::warn!("the list of states is larger than a plugin may read, so it is read in parts");
+                return self.states_around(timeout_ms, now_ms, Some(sdk::tr(TOO_LARGE)));
+            }
+            Err(other) => return Err(self.explain(other)),
+        };
         // The whole list fails when one state has an attribute Home Assistant cannot write as JSON.
         if in_trouble(&response) {
             sdk::warn!("HTTP 500 for {path}, which Home Assistant answers when it cannot write one of the states as JSON");
-            return self.states_around(timeout_ms, now_ms, true);
+            return self.states_around(timeout_ms, now_ms, Some(cannot_list(&self.base)));
         }
         if response.status != 200 {
             return Err(self.wrong_status(response.status, path));
         }
-        let (mut entities, mut agents) = (Vec::new(), Vec::new());
-        read_into(&response.body, &mut entities, &mut agents).map_err(|e| {
+        let mut found = Found::default();
+        found.take(&response.body).map_err(|e| {
             sdk::warn!("unexpected answer for {path}: {e}");
             if response.body.trim_start().starts_with('<') { sdk::wrong_server(SERVICE, &self.base) } else { sdk::unreadable(SERVICE, &self.base) }
         })?;
-        Ok((entities, agents))
+        if found.over {
+            sdk::warn!("the home has more than {THINGS_MOST} things besides its sensors, which is more than the plugin holds");
+            return Err(sdk::tr(TOO_MANY));
+        }
+        if found.lean {
+            sdk::warn!("the home has more than {THINGS_MOST} things, so its sensors are left out");
+        }
+        Ok(found)
     }
 
-    /// The states as a template gives them, without the attributes Home Assistant cannot send.
-    /// Only an administrator may ask, and a sign-in that may not is not made to ask twice.
-    /// `listed` says the list was asked for a moment ago, so a refusal here is of the template alone.
-    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: bool) -> Result<(Vec<Entity>, Vec<Agent>), String> {
-        if self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
-            return Err(cannot_list(&self.base));
+    /// The states as a template gives them, a page at a time and without the attributes Home
+    /// Assistant cannot send. Only an administrator may ask, and a sign-in that may not is not
+    /// made to ask twice. `listed` is given when the list was asked for a moment ago and could
+    /// not be read: it is what to say to a sign-in that may not ask, whose refusal here is then
+    /// of the template alone.
+    fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: Option<String>) -> Result<Found, String> {
+        if let Some(why) = listed.as_ref().filter(|_| self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref())) {
+            return Err(why.clone());
         }
-        let (mut found, mut agents) = (Vec::new(), Vec::new());
-        let mut full = true;
-        for page in 0..PAGES {
-            let response = match self.send(&self.states_request(page * PAGE, timeout_ms)) {
-                Ok(response) => response,
-                Err(Failure::Refused) if listed && page == 0 => {
+        let mut found = Found::default();
+        // Both readings share these pages, which keeps one refresh within the requests it may make.
+        let mut pages = PAGES + 2;
+        if !self.pages(&mut found, false, &mut pages, timeout_ms, listed.as_deref())? {
+            sdk::warn!("the home has more than {THINGS_MOST} things besides its sensors, which is more than the plugin holds");
+            return Err(sdk::tr(TOO_MANY));
+        }
+        // The sensors are asked for after the rest, so a home with too many things loses them
+        // and nothing else. Once they did not fit they are not asked for again for a while.
+        let rest = found.entities.len();
+        if self.noted(host::kv_get_string(LEAN_KEY).as_deref(), now_ms) {
+            found.lean = true;
+        } else if !self.pages(&mut found, true, &mut pages, timeout_ms, listed.as_deref())? {
+            sdk::warn!("the home has more than {THINGS_MOST} things, so its sensors are left out");
+            host::kv_set(LEAN_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
+            found.entities.truncate(rest);
+            found.lean = true;
+        }
+        // A thing added or removed between two pages can put another on both.
+        let mut seen = HashSet::new();
+        found.entities.retain(|entity| seen.insert(entity.id.clone()));
+        found.agents.retain(|agent| seen.insert(agent.id.clone()));
+        if listed.is_some() {
+            host::kv_set(LIST_FAILS_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
+        }
+        Ok(found)
+    }
+
+    /// Reads into `found` the pages of the states template, the sensors or everything else,
+    /// and says whether it reached their end, which it does not with more things than `found`
+    /// holds or more pages than are `left`. `listed` is as [Server::states_around] takes it.
+    fn pages(&self, found: &mut Found, sensors: bool, left: &mut usize, timeout_ms: u32, listed: Option<&str>) -> Result<bool, String> {
+        let mut page = 0;
+        while *left > 0 {
+            *left -= 1;
+            let response = match (self.send(&self.states_request(page * PAGE, timeout_ms, sensors)), listed) {
+                (Ok(response), _) => response,
+                (Err(Failure::Refused), Some(why)) if page == 0 && !sensors => {
                     sdk::warn!("the sign-in is not an administrator's, so Home Assistant will not render the states");
                     host::kv_set(NO_ADMIN_KEY, self.mark().as_bytes());
-                    return Err(cannot_list(&self.base));
+                    return Err(why.to_string());
                 }
                 // The list is asked for next time, which tells a sign-in that has ended from one
                 // that may no longer render templates.
-                Err(Failure::Refused) => {
+                (Err(Failure::Refused), _) => {
                     host::kv_delete(LIST_FAILS_KEY);
                     return Err(match self.auth {
                         Auth::Session(..) => self.explain(Failure::Refused),
                         Auth::Token(_) => sdk::tr(REFUSED),
                     });
                 }
-                Err(other) => return Err(self.explain(other)),
+                (Err(other), _) => return Err(self.explain(other)),
             };
             if response.status != 200 {
                 sdk::warn!("HTTP {} for the states template: {}", response.status, said(&response.body));
                 host::kv_delete(LIST_FAILS_KEY);
                 return Err(sdk::answered_error(SERVICE, &self.base, 500));
             }
-            let held = read_into(&response.body, &mut found, &mut agents).map_err(|e| {
+            let held = found.take(&response.body).map_err(|e| {
                 sdk::warn!("unexpected answer for the states template: {e}");
                 host::kv_delete(LIST_FAILS_KEY);
                 sdk::unreadable(SERVICE, &self.base)
             })?;
-            if held < PAGE {
-                full = false;
-                break;
+            if found.over || found.lean {
+                return Ok(false);
             }
+            if held < PAGE {
+                return Ok(true);
+            }
+            page += 1;
         }
-        if full {
-            sdk::warn!("the home has more than {} things to read by template, so the rest are left out", PAGES * PAGE);
-        }
-        // A thing added or removed between two pages can put another on both.
-        let mut seen = HashSet::new();
-        found.retain(|entity| seen.insert(entity.id.clone()));
-        agents.retain(|agent| seen.insert(agent.id.clone()));
-        if listed {
-            host::kv_set(LIST_FAILS_KEY, format!("{now_ms} {}", self.mark()).as_bytes());
-        }
-        Ok((found, agents))
+        Ok(false)
     }
 
-    /// Asks the states template for the page that starts after `skip` states.
-    pub(crate) fn states_request(&self, skip: usize, timeout_ms: u32) -> HttpRequest {
+    /// Asks the states template for the page that starts after `skip` states: of the sensors
+    /// the plugin reads, or of everything else.
+    pub(crate) fn states_request(&self, skip: usize, timeout_ms: u32, sensors: bool) -> HttpRequest {
         let binary: Vec<&str> = SMOKE.iter().chain(&OPENINGS).copied().chain(["moisture"]).collect();
-        let variables = json!({"dom": WHOLE_KINDS, "sensors": READ_OF_SENSORS, "binary": binary, "keys": ATTRIBUTES, "skip": skip, "take": PAGE});
+        let variables = if sensors {
+            json!({"dom": NO_KIND, "sensors": READ_OF_SENSORS, "binary": [], "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
+        } else {
+            json!({"dom": WHOLE_KINDS, "sensors": [], "binary": binary, "keys": ATTRIBUTES, "skip": skip, "take": PAGE})
+        };
         self.request("POST", "/api/template", Some(json!({"template": STATES_TEMPLATE, "variables": variables}).to_string()), timeout_ms)
     }
 
@@ -453,10 +504,16 @@ impl Server {
         self.config().is_none_or(|config| config.state == "RUNNING")
     }
 
-    /// Renders `template` on the server, which only an administrator's token may ask for.
-    pub(crate) fn render(&self, template: &str, label: &str) -> Result<HttpResponse, Failure> {
-        let body = json!({"template": template, "variables": {"dom": KINDS, "label": label}}).to_string();
-        self.send(&self.request("POST", "/api/template", Some(body), 0))
+    /// Renders `template` on the server, which only an administrator's token may ask for. With
+    /// `slim` it is asked for the sensors of the classes the plugin reads and no others.
+    pub(crate) fn render(&self, template: &str, label: &str, slim: bool) -> Result<HttpResponse, Failure> {
+        let variables = if slim {
+            let binary: Vec<&str> = SMOKE.iter().chain(&OPENINGS).copied().chain(["moisture"]).collect();
+            json!({"dom": KINDS_BUT_SENSORS, "label": label, "sensors": READ_OF_SENSORS, "binary": binary})
+        } else {
+            json!({"dom": KINDS, "label": label})
+        };
+        self.send(&self.request("POST", "/api/template", Some(json!({"template": template, "variables": variables}).to_string()), 0))
     }
 
     /// Makes the call and returns the states Home Assistant says it changed. `name` is the thing

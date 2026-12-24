@@ -62,8 +62,16 @@ msgid "Home Assistant lets this access token read the home but not control it. U
 msgstr "Home Assistant permite acestui token de acces să citească locuința, dar nu s-o controleze. Folosiți tokenul unui administrator în setările pluginului."
 
 #: src/lib.rs
-msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
-msgstr "Lista de dispozitive din Home Assistant depășește cei 8 MB pe care îi poate citi un plugin, așa că acest plugin nu poate afișa încă o locuință atât de mare."
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts."
+msgstr "Lista de dispozitive din Home Assistant depășește cei 8 MB pe care îi poate citi un plugin dintr-odată. Conectați-vă ca administrator și acest plugin o citește pe părți."
+
+#: src/lib.rs
+msgid "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet."
+msgstr "Home Assistant are mai multe lumini, comutatoare și alte dispozitive decât poate ține acest plugin, așa că nu poate afișa încă o locuință atât de mare."
+
+#: src/lib.rs
+msgid "Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms."
+msgstr "Home Assistant are prea multe dispozitive în zonele sale ca să se poată spune care au o etichetă. Ștergeți eticheta din setările pluginului ca să vedeți locuința fără camere."
 
 #: src/lib.rs
 msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
@@ -995,6 +1003,7 @@ msgstr "Alegeți această cameră"
 msgid "See its lights here"
 msgstr "Luminile ei apar aici"
 
+#. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Nicio cameră afișată"
@@ -1002,6 +1011,11 @@ msgstr "Nicio cameră afișată"
 #: src/tiles.rs
 msgid "Needs an admin token"
 msgstr "Necesită un token de administrator"
+
+#. why a very large home is shown without its rooms.
+#: src/tiles.rs
+msgid "Too many devices"
+msgstr "Prea multe dispozitive"
 
 #: src/tiles.rs
 msgid "No rooms yet"

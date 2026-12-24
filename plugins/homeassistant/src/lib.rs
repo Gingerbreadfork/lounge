@@ -40,15 +40,26 @@ const PLAIN_TEMPLATE: &str = "{%- set ns = namespace(areas=[]) -%}{%- for a in a
 const TEMPLATE_VERSION: u32 = 1;
 /// The kinds of thing the rooms are asked about, as the template matches their ids.
 const KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|binary_sensor|sensor)[.]";
+/// The kinds the rooms are asked about when the sensors are asked for by their class.
+const KINDS_BUT_SENSORS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera)[.]";
+/// How Home Assistant words its refusal of a template whose answer is longer than it allows.
+const TOO_LONG: &str = "exceeded maximum size";
 /// Asks for a page of the states one attribute at a time, for a Home Assistant whose own list fails.
 const STATES_TEMPLATE: &str = include_str!("states.jinja");
 /// The kinds of thing the states template gives whole, the conversation agents among them. It is
 /// told the sensors to give by their class.
 const WHOLE_KINDS: &str = "(light|switch|input_boolean|fan|cover|lock|climate|media_player|vacuum|scene|script|humidifier|water_heater|alarm_control_panel|camera|person|weather|conversation)[.]";
+/// Matches no entity id, for a page of the states template that is to give sensors alone.
+const NO_KIND: &str = "^$";
 /// The states in one page, few enough to stay under the size Home Assistant lets a template render.
 const PAGE: usize = 200;
-/// Most pages one read asks for.
+/// The pages that bring the most things the plugin holds. One read asks for two more at most,
+/// which with the rest of a refresh stays under the 64 requests one call may make.
 const PAGES: usize = 40;
+/// Most things the plugin holds at once. Its list of them doubles in size past 8,192, and the
+/// memory a plugin is given does not hold that.
+const THINGS_MOST: usize = PAGES * PAGE;
+const _: () = assert!(THINGS_MOST <= 8_192);
 /// How Home Assistant's web server words an answer of 500 for a request it could not finish.
 const IN_TROUBLE: &str = "Server got itself in trouble";
 /// How Home Assistant's web server words the 403 it gives an address it has banned.
@@ -64,6 +75,7 @@ const REFUSED_KEY: &str = "refused";
 const NO_ADMIN_KEY: &str = "no_admin";
 const NO_CALLS_KEY: &str = "no_calls";
 const LIST_FAILS_KEY: &str = "list_fails";
+const LEAN_KEY: &str = "lean";
 const SESSION_KEY: &str = "session";
 const SAID_KEY: &str = "said";
 const SIGN_IN_KEY: &str = "sign_in";
@@ -74,7 +86,8 @@ const SNAP_PARTS: usize = 8;
 
 /// How long the rooms are kept before Home Assistant is asked for them again.
 const ROOMS_LAST_MS: i64 = 5 * 60_000;
-/// How long a server whose list of states failed is read by the template before the list is tried again.
+/// How long a server whose list of states failed is read by the template before the list is
+/// tried again, and how long a home with too many things is read without its sensors.
 const LIST_FAILS_LAST_MS: i64 = 60 * 60_000;
 /// How long the kept states serve a sheet before they are read again.
 const STATES_LAST_MS: i64 = 45_000;
@@ -115,7 +128,9 @@ const NO_COMPANION: &str = mark!("To sign in on your phone, turn on Phone compan
 const BLOCKED: &str = mark!("Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant.");
 const NOT_LET_IN: &str = mark!("Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network.");
 const NOT_ALLOWED: &str = mark!("Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings.");
-const TOO_LARGE: &str = mark!("Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet.");
+const TOO_LARGE: &str = mark!("Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts.");
+const TOO_MANY: &str = mark!("Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet.");
+const TOO_MANY_FOR_LABEL: &str = mark!("Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms.");
 const NO_LABELS: &str = mark!("Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant.");
 const LABELS_NEED_ADMIN: &str = mark!("Home Assistant lets only an administrator's access token read labels. Clear the label in the plugin's settings, or use an administrator's token.");
 /// The error for a tile whose action this version of the plugin does not know.
@@ -237,7 +252,7 @@ impl sdk::Plugin for HomeAssistant {
         let server = Server::connect()?;
         let options = Options::read();
         let before = Before::note();
-        let (fresh, agents) = server.states(0)?;
+        let Found { entities: fresh, agents, .. } = server.states(0)?;
         // A Home Assistant that has just restarted lists only some of its things at first.
         if fresh.len() * 2 < Snap::stored().entities.len() && !server.running() {
             return Err(still_starting(&server.base));
@@ -356,7 +371,7 @@ impl sdk::Plugin for HomeAssistant {
             // The list of rooms is the same whatever state things are in.
             None if id != ROOMS && !(0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms)) => {
                 let before = Before::note();
-                snap = before.renew(server.states(SHEET_TIMEOUT_MS)?.0, now_ms);
+                snap = before.renew(server.states(SHEET_TIMEOUT_MS)?.entities, now_ms);
             }
             // What a press left in doubt is all that states read a moment ago may have wrong.
             None if id != ROOMS && !snap.doubted.is_empty() => {

@@ -49,6 +49,8 @@ pub(crate) enum Mode {
     Flat,
     /// No rooms, because the token is not an administrator's.
     NoAdmin,
+    /// No rooms, because they hold more than Home Assistant will list in one answer.
+    TooMany,
 }
 
 /// The home's layout as last read, kept for a few minutes.
@@ -71,6 +73,11 @@ pub(crate) struct Registry {
     pub(crate) label: Vec<String>,
     #[serde(default)]
     pub(crate) phones: Vec<String>,
+}
+
+/// Whether Home Assistant turned a template down because its answer came out too long.
+fn too_long(response: &HttpResponse) -> bool {
+    response.status == 400 && response.body.contains(TOO_LONG)
 }
 
 impl Registry {
@@ -105,11 +112,17 @@ impl Registry {
         };
         // A token that may not ask for the rooms is not made to ask twice.
         let no_admin = server.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref());
-        let rendered = if no_admin { Err(Failure::Refused) } else { server.render(TEMPLATE, label) };
+        let rendered = if no_admin { Err(Failure::Refused) } else { server.render(TEMPLATE, label, false) };
+        let long = matches!(&rendered, Ok(response) if too_long(response));
         let rendered = match rendered {
+            // Most of a long answer is sensors of classes the plugin does not read.
+            Ok(_) if long => {
+                sdk::warn!("the rooms are more than Home Assistant lists in one answer, so they are asked for without the sensors the plugin does not read");
+                server.render(TEMPLATE, label, true)
+            }
             Ok(response) if response.status == 400 => {
                 sdk::warn!("the rooms template was turned down: {}", said(&response.body));
-                server.render(PLAIN_TEMPLATE, label)
+                server.render(PLAIN_TEMPLATE, label, false)
             }
             other => other,
         };
@@ -125,6 +138,13 @@ impl Registry {
                     return as_before(registry);
                 }
             },
+            Ok(response) if response.status == 400 && (long || too_long(&response)) => {
+                sdk::warn!("the rooms are more than Home Assistant lists in one answer, so the home is shown without them: {}", said(&response.body));
+                if !label.is_empty() {
+                    return Err(sdk::tr(TOO_MANY_FOR_LABEL));
+                }
+                registry.mode = Mode::TooMany;
+            }
             // A Home Assistant too old for either template still shows the home, without rooms.
             Ok(response) if response.status == 400 => {
                 sdk::warn!("the plain rooms template was turned down: {}", said(&response.body));

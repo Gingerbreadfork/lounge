@@ -60,8 +60,16 @@ msgid "Home Assistant lets this access token read the home but not control it. U
 msgstr "Mit diesem Zugriffstoken darf man in Home Assistant das Zuhause nur ansehen, nicht steuern. Verwende in den Plugin-Einstellungen das Token eines Administrators."
 
 #: src/lib.rs
-msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
-msgstr "Die Geräteliste von Home Assistant ist größer als die 8 MB, die ein Plugin lesen darf. Ein so großes Zuhause kann dieses Plugin noch nicht zeigen."
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts."
+msgstr "Die Geräteliste von Home Assistant ist größer als die 8 MB, die ein Plugin auf einmal lesen darf. Verbinde dich als Administrator, dann liest dieses Plugin sie in Teilen."
+
+#: src/lib.rs
+msgid "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet."
+msgstr "Home Assistant hat mehr Lichter, Schalter und andere Geräte, als dieses Plugin fassen kann. Ein so großes Zuhause kann es noch nicht zeigen."
+
+#: src/lib.rs
+msgid "Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms."
+msgstr "Home Assistant hat in seinen Bereichen zu viele Geräte, um zu sagen, welche ein Label tragen. Leere das Feld „Label“ in den Plugin-Einstellungen, um das Zuhause ohne Räume zu sehen."
 
 #: src/lib.rs
 msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
@@ -986,6 +994,7 @@ msgstr "Raum auswählen"
 msgid "See its lights here"
 msgstr "Seine Lichter erscheinen hier"
 
+#. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Keine Räume zu sehen"
@@ -993,6 +1002,11 @@ msgstr "Keine Räume zu sehen"
 #: src/tiles.rs
 msgid "Needs an admin token"
 msgstr "Braucht ein Admin-Token"
+
+#. why a very large home is shown without its rooms.
+#: src/tiles.rs
+msgid "Too many devices"
+msgstr "Zu viele Geräte"
 
 #: src/tiles.rs
 msgid "No rooms yet"

@@ -1,15 +1,16 @@
-{#- Rooms and what is in them. `dom` matches the ids of the kinds to list, and `label` is the label to keep to, or empty. -#}
+{#- Rooms and what is in them. `dom` matches the ids of the kinds to list, and `label` is the label to keep to, or empty. With `sensors` and `binary` given, the sensors of those classes are listed too, which `dom` then leaves out. -#}
 {%- set ns = namespace(areas=[], hidden=[], label=[], phones=[]) -%}
+{%- set read = ((states.sensor | selectattr('attributes.device_class', 'in', sensors) | map(attribute='entity_id') | list) + (states.binary_sensor | selectattr('attributes.device_class', 'in', binary) | map(attribute='entity_id') | list)) if sensors is defined else [] -%}
 {%- for a in areas() -%}
   {%- set g = namespace(d=[]) -%}
   {%- for d in area_devices(a) -%}
-    {%- set es = device_entities(d) | select('match', dom) | list -%}
+    {%- set es = (device_entities(d) | select('match', dom) | list) + (device_entities(d) | select('in', read) | list) -%}
     {%- if es | count > 1 -%}{%- set g.d = g.d + [es] -%}{%- endif -%}
   {%- endfor -%}
-  {%- set ns.areas = ns.areas + [{'id': a, 'name': area_name(a), 'e': area_entities(a) | select('match', dom) | list, 'd': g.d}] -%}
+  {%- set ns.areas = ns.areas + [{'id': a, 'name': area_name(a), 'e': (area_entities(a) | select('match', dom) | list) + (area_entities(a) | select('in', read) | list), 'd': g.d}] -%}
 {%- endfor -%}
 {%- if is_hidden_entity is defined -%}
-  {%- set ns.hidden = states | map(attribute='entity_id') | select('match', dom) | select('is_hidden_entity') | list -%}
+  {%- set ns.hidden = (states | map(attribute='entity_id') | select('match', dom) | select('is_hidden_entity') | list) + (read | select('is_hidden_entity') | list) -%}
 {%- endif -%}
 {%- if label and label_entities is defined -%}
   {%- set ns.label = label_entities(label) | list -%}
@@ -22,5 +23,5 @@
 {{ {'areas': ns.areas, 'hidden': ns.hidden,
     'labels': (label_entities is defined),
     'label_found': ((label_id(label) is not none) if (label and label_id is defined) else false),
-    'label': ns.label | select('match', dom) | unique | list,
+    'label': ((ns.label | select('match', dom) | list) + (ns.label | select('in', read) | list)) | unique | list,
     'phones': ns.phones} | tojson }}

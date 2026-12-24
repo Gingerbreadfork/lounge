@@ -60,8 +60,16 @@ msgid "Home Assistant lets this access token read the home but not control it. U
 msgstr "A Home Assistant ezzel a hozzáférési tokennel csak olvasni engedi az otthont, vezérelni nem. Használd egy rendszergazda tokenjét a bővítmény beállításaiban."
 
 #: src/lib.rs
-msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
-msgstr "A Home Assistant eszközlistája nagyobb, mint a 8 MB, amennyit egy bővítmény beolvashat, ezért ez a bővítmény még nem tud ekkora otthont megjeleníteni."
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts."
+msgstr "A Home Assistant eszközlistája nagyobb, mint a 8 MB, amennyit egy bővítmény egyszerre beolvashat. Csatlakozz rendszergazdaként, és ez a bővítmény részletekben olvassa be."
+
+#: src/lib.rs
+msgid "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet."
+msgstr "A Home Assistantban több lámpa, kapcsoló és egyéb eszköz van, mint amennyit ez a bővítmény kezelni tud, ezért még nem tud ekkora otthont megjeleníteni."
+
+#: src/lib.rs
+msgid "Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms."
+msgstr "A Home Assistant területein túl sok eszköz van ahhoz, hogy kiderüljön, melyiken van címke. Töröld a címkét a bővítmény beállításaiban, és az otthon szobák nélkül jelenik meg."
 
 #: src/lib.rs
 msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
@@ -986,6 +994,7 @@ msgstr "Szoba kiválasztása"
 msgid "See its lights here"
 msgstr "A lámpái itt jelennek meg"
 
+#. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Nincs megjelenített szoba"
@@ -993,6 +1002,11 @@ msgstr "Nincs megjelenített szoba"
 #: src/tiles.rs
 msgid "Needs an admin token"
 msgstr "Rendszergazdai token kell"
+
+#. why a very large home is shown without its rooms.
+#: src/tiles.rs
+msgid "Too many devices"
+msgstr "Túl sok eszköz"
 
 #: src/tiles.rs
 msgid "No rooms yet"

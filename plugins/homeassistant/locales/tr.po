@@ -60,8 +60,16 @@ msgid "Home Assistant lets this access token read the home but not control it. U
 msgstr "Home Assistant bu erişim belirtecinin evi görmesine izin veriyor ama kontrol etmesine izin vermiyor. Eklenti ayarlarında bir yöneticinin belirtecini kullanın."
 
 #: src/lib.rs
-msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read, so this plugin can't show a home that large yet."
-msgstr "Home Assistant'ın cihaz listesi, bir eklentinin okuyabileceği 8 MB sınırından büyük; bu eklenti bu kadar büyük bir evi henüz gösteremiyor."
+msgid "Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts."
+msgstr "Home Assistant'ın cihaz listesi, bir eklentinin tek seferde okuyabileceği 8 MB sınırından büyük. Yönetici olarak bağlanın, bu eklenti listeyi parça parça okur."
+
+#: src/lib.rs
+msgid "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet."
+msgstr "Home Assistant'ta bu eklentinin tutabileceğinden fazla ışık, anahtar ve başka cihaz var; bu kadar büyük bir evi henüz gösteremiyor."
+
+#: src/lib.rs
+msgid "Home Assistant has too many devices in its areas to say which carry a label. Clear the label in the plugin's settings to see the home without rooms."
+msgstr "Home Assistant'ın alanlarında, hangilerinin etiket taşıdığı belirlenemeyecek kadar çok cihaz var. Evi odalar olmadan görmek için eklenti ayarlarındaki etiketi silin."
 
 #: src/lib.rs
 msgid "Labels need Home Assistant 2024.4 or newer. Clear the label in the plugin's settings, or update Home Assistant."
@@ -986,6 +994,7 @@ msgstr "Bu odayı seç"
 msgid "See its lights here"
 msgstr "Işıklarını burada görün"
 
+#. why a very large home is shown without its rooms.
 #: src/tiles.rs
 msgid "No rooms shown"
 msgstr "Gösterilen oda yok"
@@ -993,6 +1002,11 @@ msgstr "Gösterilen oda yok"
 #: src/tiles.rs
 msgid "Needs an admin token"
 msgstr "Yönetici belirteci gerekiyor"
+
+#. why a very large home is shown without its rooms.
+#: src/tiles.rs
+msgid "Too many devices"
+msgstr "Çok fazla cihaz"
 
 #: src/tiles.rs
 msgid "No rooms yet"

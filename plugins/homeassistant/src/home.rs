@@ -209,6 +209,7 @@ impl Home {
             Mode::Rooms => counted(self.rooms.len(), "room"),
             Mode::Flat => "No rooms".to_string(),
             Mode::NoAdmin => "No rooms without an administrator's token".to_string(),
+            Mode::TooMany => "No rooms, which hold more than Home Assistant lists in one answer".to_string(),
         };
         format!("{rooms}, {}, {} on", counted(devices, "device"), counted(on, "light"))
     }
