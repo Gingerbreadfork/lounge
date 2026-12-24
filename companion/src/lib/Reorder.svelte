@@ -2,7 +2,7 @@
   // A list whose rows can be dragged into a new order by their handle, or moved with the arrow
   // keys when the handle has focus. The row follows the finger, the others slide out of its
   // way, and the new order is reported once, when the row is set down.
-  import { tick, type Snippet } from 'svelte';
+  import { onDestroy, tick, type Snippet } from 'svelte';
   import { flip } from 'svelte/animate';
   import Icon from './Icon.svelte';
   import { t } from './lang.svelte';
@@ -13,6 +13,7 @@
     nameOf,
     onmove,
     ondone,
+    onhold,
     children,
   }: {
     items: T[];
@@ -22,6 +23,8 @@
     onmove: (from: number, to: number) => void;
     /** The order has settled and is worth saving. */
     ondone: () => void;
+    /** A row was lifted, or set down again. While one is held the caller leaves `items` as they are. */
+    onhold?: (held: boolean) => void;
     children: Snippet<[T, number]>;
   } = $props();
 
@@ -35,7 +38,10 @@
   let scroller: number | undefined;
   let moved = false;
 
-  $effect(() => () => window.clearInterval(scroller));
+  onDestroy(() => {
+    window.clearInterval(scroller);
+    if (lifted !== null) onhold?.(false);
+  });
 
   function indexOf(key: string): number {
     return items.findIndex((it) => keyOf(it) === key);
@@ -61,6 +67,7 @@
     startFinger = fingerY = inList(e.clientY);
     startTop = rowAt(i)?.offsetTop ?? 0;
     offset = 0;
+    onhold?.(true);
     navigator.vibrate?.(8);
     scroller = window.setInterval(edgeScroll, 16);
   }
@@ -101,6 +108,7 @@
       if (i >= 0) announcement = placed(i);
       ondone();
     }
+    onhold?.(false);
   }
 
   /** What a screen reader hears once the row now at `i` has been moved there. */

@@ -23,11 +23,19 @@
   // A read that began before a change was made here is thrown away, so it cannot put the
   // older layout back on screen.
   let edits = 0;
+  // While a row is held for a drag the page keeps its own order, so the row stays under the finger.
+  let held = false;
+  const settled = () => waiting === 0 && !held;
   async function load() {
-    if (waiting > 0) return;
+    if (!settled()) return;
     const began = edits;
     const l = await quiet(() => api.layout());
-    if (l && waiting === 0 && edits === began) layout = l;
+    if (l && settled() && edits === began) layout = l;
+  }
+  function hold(now: boolean) {
+    held = now;
+    // What the TV changed during the drag is read once the row is set down.
+    if (!now) load();
   }
   // Saves run in order and only the last answer is shown, so the TV and the page end on the
   // last move. When that save fails, the page reads the TV again.
@@ -41,11 +49,12 @@
       const l = await act(message, () => api.setLayout(patch));
       waiting--;
       if (waiting > 0) return;
-      if (l) layout = l;
-      else {
+      if (l) {
+        if (!held) layout = l;
+      } else {
         const began = edits;
         const fresh = await quiet(() => api.layout());
-        if (fresh && waiting === 0 && edits === began) layout = fresh;
+        if (fresh && settled() && edits === began) layout = fresh;
       }
       if (waiting === 0) busy = false;
     });
@@ -261,7 +270,7 @@
       <!-- Translators: the heading over the home screen's rows, and beside it how many of them are hidden -->
       <div class="section-head"><h3>{t('Rows, top to bottom')}</h3><span class="caption">{hiddenRows ? tn(hiddenRows, '{n} hidden', '{n} hidden') : t('All shown')}</span></div>
       <p class="caption">{t('Drag the dots to reorder. A row with nothing in it stays off the screen until it has something to show.')}</p>
-      <Reorder items={rows} keyOf={(r) => r.id} nameOf={(r) => r.title} onmove={moveRow} ondone={saveRows}>
+      <Reorder items={rows} keyOf={(r) => r.id} nameOf={(r) => r.title} onmove={moveRow} ondone={saveRows} onhold={hold}>
         {#snippet children(row)}
           <div class="grow" class:dim={!row.shown || row.count === 0}>
             <div class="title">{row.title}</div>
@@ -307,7 +316,7 @@
         {/each}
       </div>
       {#if pinnedApps.length}
-        <Reorder items={pinnedApps} keyOf={(a) => a.package} nameOf={(a) => a.title} onmove={movePinned} ondone={savePinned}>
+        <Reorder items={pinnedApps} keyOf={(a) => a.package} nameOf={(a) => a.title} onmove={movePinned} ondone={savePinned} onhold={hold}>
           {#snippet children(a)}
             {#if a.iconPath}<img class="row-icon" src={art(a.iconPath)} alt="" />{/if}
             <!-- Translators: under the name of an app that is pinned to the front of Your apps -->
@@ -359,7 +368,7 @@
                   <input id="group-name" maxlength="40" autocomplete="off" bind:value={renamed} onblur={() => renameGroup(group)} />
                 </form>
                 {#if groupApps.inside.length}
-                  <Reorder items={groupApps.inside} keyOf={(a) => a.package} nameOf={(a) => a.title} onmove={(from, to) => moveInGroup(group, from, to)} ondone={() => saveGroup(group.id)}>
+                  <Reorder items={groupApps.inside} keyOf={(a) => a.package} nameOf={(a) => a.title} onmove={(from, to) => moveInGroup(group, from, to)} ondone={() => saveGroup(group.id)} onhold={hold}>
                     {#snippet children(a)}
                       {#if a.iconPath}<img class="row-icon" src={art(a.iconPath)} alt="" />{/if}
                       <div class="grow title">{a.title}</div>
