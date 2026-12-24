@@ -295,6 +295,28 @@ impl Store {
         lost
     }
 
+    /// Looks for damage among the prepared pictures and their index, and starts them afresh
+    /// where there is some. Says whether it did. Nothing else in the store is touched.
+    pub fn mend_artwork(&self) -> Result<bool> {
+        match self.check(&["artwork"]) {
+            Err(e) if e.is_corrupt() => self.reset_artwork().map(|()| true),
+            _ => Ok(false),
+        }
+    }
+
+    /// Empties the table of prepared pictures by making it anew, which a damaged page in it or
+    /// in its index needs. The pictures are prepared again as they are wanted.
+    fn reset_artwork(&self) -> Result<()> {
+        // Dropping the table would free every page its damaged tree points to, and one of those
+        // may belong to another table. Its entry is taken from the list of tables instead, and
+        // its pages are left unused in the file.
+        let removed = self.conn.execute_batch("PRAGMA writable_schema = ON; DELETE FROM sqlite_master WHERE tbl_name = 'artwork';");
+        self.conn.execute_batch("PRAGMA writable_schema = RESET")?;
+        removed?;
+        self.conn.execute_batch(SCHEMA)?;
+        Ok(())
+    }
+
     /// Copies the rows of `table` that `old` can still read, and says whether that was all of them.
     /// Only a failure to write is an error.
     fn copy_table(&self, old: &Connection, table: &str) -> Result<bool> {
@@ -858,22 +880,34 @@ mod tests {
     use super::*;
     use lounge_graph::Item;
 
+    /// A database with some of everything in it.
+    fn filled(dir: &Path) -> PathBuf {
+        let path = dir.join("lounge.db");
+        let mut s = Store::open(&path).unwrap();
+        let mut l = Layout::default();
+        l.pinned_apps.push("com.netflix.ninja".into());
+        s.save_layout(&l).unwrap();
+        s.set_meta("kids_code", "1234").unwrap();
+        s.plugin_setting_set("jellyfin", "server", Some("http://nas:8096")).unwrap();
+        let items: Vec<EncodedItem> = (0..400).map(|i| EncodedItem { id: format!("i{i:03}"), kind: "Movie".into(), json: "x".repeat(300) }).collect();
+        s.replace_items_encoded("a", &items, 1).unwrap();
+        s.save_snapshot(7, &"y".repeat(20_000)).unwrap();
+        let pictures: Vec<_> = (0..400).map(|i| (format!("/data/pictures/p{i:03}.png#wide"), 100, 1, "z".repeat(200))).collect();
+        s.artwork_put_many(&pictures).unwrap();
+        s.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(())).unwrap();
+        path
+    }
+
+    /// The page a table or an index starts on, counted from nothing.
+    fn first_page(path: &Path, name: &str) -> usize {
+        let db = Connection::open(path).unwrap();
+        db.query_row("SELECT rootpage FROM sqlite_master WHERE name = ?1", [name], |r| r.get::<_, i64>(0)).unwrap() as usize - 1
+    }
+
     /// A database with some of everything, and the page a table starts on spoilt.
     fn damaged(dir: &Path, table: &str) -> PathBuf {
-        let path = dir.join("lounge.db");
-        let root: usize = {
-            let mut s = Store::open(&path).unwrap();
-            let mut l = Layout::default();
-            l.pinned_apps.push("com.netflix.ninja".into());
-            s.save_layout(&l).unwrap();
-            s.set_meta("kids_code", "1234").unwrap();
-            s.plugin_setting_set("jellyfin", "server", Some("http://nas:8096")).unwrap();
-            let items: Vec<EncodedItem> = (0..400).map(|i| EncodedItem { id: format!("i{i:03}"), kind: "Movie".into(), json: "x".repeat(300) }).collect();
-            s.replace_items_encoded("a", &items, 1).unwrap();
-            s.save_snapshot(7, &"y".repeat(20_000)).unwrap();
-            s.conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(())).unwrap();
-            s.conn.query_row("SELECT rootpage FROM sqlite_master WHERE name = ?1", [table], |r| r.get::<_, i64>(0)).unwrap() as usize - 1
-        };
+        let path = filled(dir);
+        let root = first_page(&path, table);
         let mut bytes = std::fs::read(&path).unwrap();
         let size = u16::from_be_bytes([bytes[16], bytes[17]]) as usize;
         // The items fill many pages, so one that holds some of their rows is spoilt.
@@ -909,6 +943,59 @@ mod tests {
             assert!(s.conn.query_row("SELECT 1 FROM items WHERE id = 'i399'", [], |_| Ok(())).is_ok());
             assert!(dir.path().join("lounge.db.broken").exists() && !dir.path().join("lounge.rebuilt").exists());
         }
+    }
+
+    #[test]
+    fn damaged_pictures_start_afresh_with_the_rest_as_it_was() {
+        for part in ["artwork", "sqlite_autoindex_artwork_1"] {
+            let dir = tempfile::tempdir().unwrap();
+            let s = Store::open(&damaged(dir.path(), part)).unwrap();
+            assert!(s.check(&["artwork"]).is_err_and(|e| e.is_corrupt()), "{part}");
+            assert!(s.mend_artwork().unwrap(), "{part}");
+            s.check(&["artwork", "meta", "layout", "items"]).unwrap();
+            assert!(s.artwork_rows().unwrap().is_empty(), "{part}");
+            s.artwork_put_many(&[("x.png".to_string(), 100, 1, "[]".to_string())]).unwrap();
+            assert_eq!(s.artwork_cached_json("x.png", 100, 1).unwrap().as_deref(), Some("[]"), "{part}");
+            assert_eq!(s.meta("kids_code").unwrap().as_deref(), Some("1234"), "{part}");
+            assert_eq!(s.conn.query_row("SELECT COUNT(*) FROM items", [], |r| r.get::<_, i64>(0)).unwrap(), 400, "{part}");
+        }
+    }
+
+    #[test]
+    fn sound_pictures_are_left_as_they_are() {
+        let dir = tempfile::tempdir().unwrap();
+        // Damage elsewhere is not the pictures' to mend.
+        for path in [filled(&dir.path().join("sound")), damaged(&dir.path().join("items"), "items")] {
+            let s = Store::open(&path).unwrap();
+            assert!(!s.mend_artwork().unwrap());
+            assert_eq!(s.artwork_rows().unwrap().len(), 400);
+        }
+    }
+
+    #[test]
+    fn damaged_pictures_that_point_into_another_table_leave_it_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = filled(dir.path());
+        let (pictures, settings) = (first_page(&path, "artwork"), first_page(&path, "plugin_settings"));
+        // The last branch of the pictures' tree is made to lead to the page that holds the settings.
+        let mut bytes = std::fs::read(&path).unwrap();
+        let size = u16::from_be_bytes([bytes[16], bytes[17]]) as usize;
+        let top = pictures * size;
+        assert_eq!(bytes[top], 5, "the pictures fill more than one page");
+        bytes[top + 8..top + 12].copy_from_slice(&(settings as u32 + 1).to_be_bytes());
+        std::fs::write(&path, bytes).unwrap();
+
+        let s = Store::open(&path).unwrap();
+        assert!(s.check(&["artwork"]).is_err_and(|e| e.is_corrupt()));
+        s.check(&["plugin_settings"]).unwrap();
+        assert!(s.mend_artwork().unwrap());
+        let again: Vec<_> = (0..400).map(|i| (format!("/data/pictures/q{i:03}.png#wide"), 100, 1, "z".repeat(200))).collect();
+        s.artwork_put_many(&again).unwrap();
+        drop(s);
+        let s = Store::open(&path).unwrap();
+        s.check(&["artwork", "plugin_settings", "meta", "layout", "items"]).unwrap();
+        assert_eq!(s.plugin_setting("jellyfin", "server").unwrap().as_deref(), Some("http://nas:8096"));
+        assert_eq!(s.artwork_rows().unwrap().len(), 400);
     }
 
     #[test]

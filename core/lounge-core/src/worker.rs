@@ -2062,7 +2062,17 @@ fn housekeeping(inner: &Inner) {
             }
         }
     }
-    let rows = inner.state.lock().store.artwork_rows().unwrap_or_default();
+    // A damaged page among the stored pictures, or in their index, would have them prepared
+    // again at every pass. They are a cache, so they start afresh.
+    let rows = {
+        let state = inner.state.lock();
+        match state.store.mend_artwork() {
+            Ok(true) => tracing::error!("the stored pictures were damaged and start afresh"),
+            Ok(false) => {}
+            Err(e) => tracing::warn!("the stored pictures are damaged and could not be started afresh ({e})"),
+        }
+        state.store.artwork_rows().unwrap_or_default()
+    };
     let forget: Vec<String> = rows
         .into_iter()
         .filter(|(key, json)| {
