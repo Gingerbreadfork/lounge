@@ -71,8 +71,14 @@ impl sdk::Plugin for Iptv {
                 None => t!("The playlist has no channels. Check the playlist address in the plugin's settings."),
             });
         }
+        // At most one of the notes below can apply to a refresh.
+        let mut note = None;
         if total > channels.len() {
             sdk::warn!("the playlist has {total} channels and the TV shows the first {}; choose a group in the settings to see others", channels.len());
+            // With a group chosen the count is the group's, and the note about room says what to do.
+            if group.is_none() {
+                note = Some(t!("The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others.", total = total, shown = channels.len()));
+            }
         }
         sdk::info!("{} channels in playlist", channels.len());
 
@@ -82,18 +88,22 @@ impl sdk::Plugin for Iptv {
         drop(text);
         // What the guide is made from, to tell whether one kept from before still belongs.
         let from = format!("{playlist_url}\n{}\n{}", group.as_deref().unwrap_or_default(), epg_url.as_deref().unwrap_or_default());
-        let mut note = None;
         match epg_url {
             Some(_) if budget == 0 => {
                 sdk::warn!("the channels fill all {} places the TV keeps, so the guide is left out", sdk::MAX_ITEMS);
                 sdk::no_guide_shown();
-                note = Some(t!("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."));
+                // A playlist cut short has said already that a group is the way out.
+                note = note.or_else(|| Some(t!("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings.")));
             }
             Some(epg_url) => match guide(&epg_url, &channels, ctx, budget) {
-                Ok((schedule, cut_short)) => {
+                Ok(read) => {
                     sdk::guide_shown_from(ctx, &from);
-                    items.extend(schedule);
-                    note = cut_short.then(|| t!("So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."));
+                    items.extend(read.schedule);
+                    if read.cut_short {
+                        note = Some(t!("So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."));
+                    } else if read.matched_none {
+                        note = Some(t!("The guide names none of the playlist's channels, so they show without it."));
+                    }
                 }
                 Err(e) if sdk::last_guide_still_showing_from(ctx, &from) => {
                     sdk::warn!("guide unavailable: {e}");
@@ -102,6 +112,7 @@ impl sdk::Plugin for Iptv {
                 Err(e) => {
                     sdk::warn!("guide unavailable, showing the channels without it: {e}");
                     sdk::no_guide_shown();
+                    note = Some(t!("The guide didn't come through, so the channels show without it."));
                 }
             },
             None => sdk::no_guide_shown(),
@@ -150,9 +161,16 @@ fn server_of(url: &str) -> String {
     sdk::address(url).split(['/', '?']).next().unwrap_or_default().to_string()
 }
 
-/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items. Also
-/// says whether that leaves much of the guide empty.
-fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<(Vec<Item>, bool), String> {
+/// A guide as read: what fits of it, whether that leaves much of it empty, and whether it had
+/// programmes and none of them for a channel of the playlist.
+struct GuideRead {
+    schedule: Vec<Item>,
+    cut_short: bool,
+    matched_none: bool,
+}
+
+/// Fetches the guide and reads it as it unpacks, keeping only what fits in `budget` items.
+fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -> Result<GuideRead, String> {
     let response = host::fetch(&HttpRequest { timeout_ms: GUIDE_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
         // The rest of the address can hold the account, as the playlist's does.
         let at = sdk::address(url);
@@ -173,7 +191,8 @@ fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -
         }
         sdk::warn!("the guide stopped early ({e}); keeping what came before");
     }
-    if guide.seen > 0 && guide.matched == 0 {
+    let matched_none = guide.seen > 0 && guide.matched == 0;
+    if matched_none {
         sdk::warn!("no guide channel ids match the playlist's tvg-id values or names");
     }
     let (seen, aliases) = (guide.seen, guide.aliases.len());
@@ -181,7 +200,7 @@ fn guide(url: &str, channels: &[Channel], ctx: &RefreshContext, budget: usize) -
     let shown: HashSet<&str> = schedule.iter().filter_map(|it| it.channel_id.as_deref()).collect();
     let cut_short = schedule.len() >= budget && schedule.len() < FEW_PROGRAMMES * shown.len();
     sdk::info!("{} of {seen} guide programmes fit, for {} channels ({aliases} guide channels matched by name)", schedule.len(), channels.len());
-    Ok((schedule, cut_short))
+    Ok(GuideRead { schedule, cut_short, matched_none })
 }
 
 /// Reads a plain or gzipped XMLTV document into `guide`, unpacking at most `cap` bytes.

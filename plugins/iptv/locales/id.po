@@ -52,12 +52,24 @@ msgid "The playlist has no channels. Check the playlist address in the plugin's 
 msgstr "Playlist tidak punya saluran. Periksa alamat playlist di setelan plugin."
 
 #: src/lib.rs
+msgid "The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others."
+msgstr "Playlist punya {total} saluran dan TV menampilkan {shown} yang pertama. Pilih grup di setelan plugin untuk melihat yang lain."
+
+#: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Saluran sebanyak ini tidak menyisakan tempat untuk panduan. Pilih grup dengan saluran lebih sedikit di setelan plugin."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Saluran sebanyak ini hanya menyisakan tempat untuk sebagian panduan. Pilih grup dengan saluran lebih sedikit di setelan plugin."
+
+#: src/lib.rs
+msgid "The guide names none of the playlist's channels, so they show without it."
+msgstr "Panduan tidak menyebut satu pun saluran di playlist, jadi saluran tampil tanpa panduan."
+
+#: src/lib.rs
+msgid "The guide didn't come through, so the channels show without it."
+msgstr "Panduan tidak masuk, jadi saluran tampil tanpa panduan."
 
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."

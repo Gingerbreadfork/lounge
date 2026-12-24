@@ -536,9 +536,13 @@ fn a_guide_that_fails_keeps_the_last_one_but_does_not_hold_back_a_changed_settin
 
 #[test]
 fn channels_that_leave_no_room_for_the_guide_are_said_on_the_plugin_s_page() {
-    let (on, note) = refreshed(2_100, 100);
+    let (on, note) = refreshed(2_000, 100);
     assert!(on.is_empty());
     assert_eq!(note.as_deref(), Some("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."));
+    // A playlist with more channels than the TV shows says that, which names the same way out.
+    let (on, note) = refreshed(2_100, 100);
+    assert!(on.is_empty());
+    assert_eq!(note.as_deref(), Some("The playlist has 2100 channels and the TV shows the first 2000. Choose a group in the plugin's settings to see others."));
     // With room for some of it, the channels the playlist lists first have what is on now.
     let (on, note) = refreshed(1_500, 1_500);
     assert_eq!((on.len(), on[0].as_str(), on[499].as_str()), (500, "c0", "c499"));
@@ -548,6 +552,24 @@ fn channels_that_leave_no_room_for_the_guide_are_said_on_the_plugin_s_page() {
     for (channels, known) in [(300, 300), (500, 500), (1_500, 60), (1_990, 0)] {
         assert_eq!(refreshed(channels, known).1, None, "{channels} channels");
     }
+}
+
+#[test]
+fn a_guide_that_does_not_come_or_names_other_channels_is_said_on_the_plugin_s_page() {
+    let m3u = "#EXTINF:-1 tvg-id=\"one\",One\nhttp://s/1\n";
+    let said = |guide: Option<&str>| {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml").answer("http://s/list.m3u", m3u);
+        match guide {
+            Some(xml) => tv.answer("http://s/guide.xml", xml),
+            None => tv.fail("GET", "http://s/guide.xml", "Nothing answered at http://s/guide.xml."),
+        };
+        let channels = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap().len();
+        (channels, tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap()))
+    };
+    assert_eq!(said(None), (1, Some("The guide didn't come through, so the channels show without it.".into())));
+    // Channels c0 and c1 are not in the playlist.
+    assert_eq!(said(Some(&big_guide(2, 8))), (1, Some("The guide names none of the playlist's channels, so they show without it.".into())));
 }
 
 #[test]

@@ -52,12 +52,24 @@ msgid "The playlist has no channels. Check the playlist address in the plugin's 
 msgstr "Playlist nemá žádné kanály. Zkontrolujte adresu playlistu v nastavení pluginu."
 
 #: src/lib.rs
+msgid "The playlist has {total} channels and the TV shows the first {shown}. Choose a group in the plugin's settings to see others."
+msgstr "Playlist má {total} kanálů a televize zobrazuje prvních {shown}. Chcete-li vidět další, vyberte v nastavení pluginu skupinu."
+
+#: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Při takovém počtu kanálů nezbývá místo pro TV program. V nastavení pluginu vyberte skupinu s menším počtem kanálů."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Při takovém počtu kanálů zbývá místo jen pro část TV programu. V nastavení pluginu vyberte skupinu s menším počtem kanálů."
+
+#: src/lib.rs
+msgid "The guide names none of the playlist's channels, so they show without it."
+msgstr "TV program neuvádí žádný z kanálů playlistu, proto se zobrazují bez něj."
+
+#: src/lib.rs
+msgid "The guide didn't come through, so the channels show without it."
+msgstr "TV program nedorazil, proto se kanály zobrazují bez něj."
 
 #: src/lib.rs
 msgid "The playlist is larger than the 8 MB a plugin may read. Ask your provider for a smaller one, such as live channels only."
