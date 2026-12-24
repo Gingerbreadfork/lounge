@@ -62,7 +62,7 @@ impl sdk::Plugin for Iptv {
         // Provider links often carry the account's user name and password, so both are secrets.
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let playlist_url = host::secret("playlist_url").filter(|v| !v.trim().is_empty()).ok_or_else(|| sdk::not_set(&t!("playlist address")))?;
-        let group = host::setting("group");
+        let group = host::setting("group").map(|typed| typed.trim().to_string()).filter(|typed| !typed.is_empty());
         let text = playlist(&playlist_url)?;
         let (channels, total) = parse_m3u(&text, group.as_deref(), sdk::MAX_ITEMS);
         if channels.is_empty() {
@@ -80,25 +80,31 @@ impl sdk::Plugin for Iptv {
         let budget = sdk::MAX_ITEMS - items.len();
         let epg_url = host::secret("epg_url").filter(|v| !v.trim().is_empty()).or_else(|| guide_in_header(&text)).or_else(|| xtream_guide(&playlist_url));
         drop(text);
+        // What the guide is made from, to tell whether one kept from before still belongs.
+        let from = format!("{playlist_url}\n{}\n{}", group.as_deref().unwrap_or_default(), epg_url.as_deref().unwrap_or_default());
         let mut note = None;
         match epg_url {
             Some(_) if budget == 0 => {
                 sdk::warn!("the channels fill all {} places the TV keeps, so the guide is left out", sdk::MAX_ITEMS);
+                sdk::no_guide_shown();
                 note = Some(t!("So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."));
             }
             Some(epg_url) => match guide(&epg_url, &channels, ctx, budget) {
                 Ok((schedule, cut_short)) => {
-                    sdk::guide_shown(ctx);
+                    sdk::guide_shown_from(ctx, &from);
                     items.extend(schedule);
                     note = cut_short.then(|| t!("So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."));
                 }
-                Err(e) if sdk::last_guide_still_showing(ctx) => {
+                Err(e) if sdk::last_guide_still_showing_from(ctx, &from) => {
                     sdk::warn!("guide unavailable: {e}");
                     return Err(sdk::GUIDE_KEPT.into());
                 }
-                Err(e) => sdk::warn!("guide unavailable, showing the channels without it: {e}"),
+                Err(e) => {
+                    sdk::warn!("guide unavailable, showing the channels without it: {e}");
+                    sdk::no_guide_shown();
+                }
             },
-            None => {}
+            None => sdk::no_guide_shown(),
         }
         sdk::note(note.as_deref());
         Ok(items)

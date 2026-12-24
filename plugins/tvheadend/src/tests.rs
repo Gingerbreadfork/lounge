@@ -199,6 +199,27 @@ fn search_matches_what_was_typed_literally() {
 }
 
 #[test]
+fn a_guide_that_fails_keeps_the_last_one_but_does_not_hold_back_a_changed_setting() {
+    let tv = sdk::testing::Host::of::<Tvheadend>();
+    let hour = 3_600_000;
+    // The guide comes once, and then fails while the channels still come.
+    tv.set("server", BASE)
+        .answer(&format!("{BASE}/api/channel/grid?limit=2000&sort=number&dir=asc"), r#"{"entries": [{"uuid": "u1", "name": "BBC One"}]}"#)
+        .answer(&format!("{BASE}{GUIDE}"), r#"{"entries": []}"#)
+        .fail("GET", &format!("{BASE}{GUIDE}"), "Nothing answered.");
+    let refresh = || <Tvheadend as sdk::Plugin>::refresh(&RefreshContext { now_ms: 100 * hour, window_hours: 12, ..Default::default() });
+    let plays = || refresh().map(|items| format!("{:?}", items[0].action));
+    assert!(plays().unwrap().contains("profile=pass"));
+    assert_eq!(refresh().err().as_deref(), Some(sdk::GUIDE_KEPT));
+    // A stream profile chosen meanwhile reaches the channels all the same.
+    tv.set("profile", "webtv-h264");
+    assert!(plays().unwrap().contains("profile=webtv-h264"));
+    // And so does going back, since the kept guide is on show no longer.
+    tv.set("profile", "");
+    assert!(plays().unwrap().contains("profile=pass"));
+}
+
+#[test]
 fn the_recordings_shown_follow_the_setting() {
     let tv = tagged();
     let recordings = |n: &str| format!("{BASE}/api/dvr/entry/grid_finished?limit={n}&sort=start&dir=desc");

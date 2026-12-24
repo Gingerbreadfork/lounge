@@ -57,6 +57,8 @@ impl sdk::Plugin for HdHomeRun {
             t!("The HDHomeRun at {address} didn't send its channels. Check the tuner, then try again.", address = sdk::address(&base))
         })?;
         let skip_drm = host::setting("skip_drm").map(|v| v != "false").unwrap_or(true);
+        // What the guide is made from, to tell whether one kept from before still belongs.
+        let from = format!("{base} {skip_drm}");
         let mut numbers = HashSet::new();
         let mut channels: Vec<&LineupEntry> = lineup.iter().filter(|c| (!skip_drm || c.drm != Some(1)) && !c.url.is_empty() && numbers.insert(c.guide_number.as_str())).collect();
         if channels.is_empty() {
@@ -95,14 +97,17 @@ impl sdk::Plugin for HdHomeRun {
                 })
             });
             match read {
-                Ok(()) => sdk::guide_shown(ctx),
+                Ok(()) => sdk::guide_shown_from(ctx, &from),
                 Err(e) => {
                     sdk::warn!("guide unavailable: {e}");
-                    if sdk::last_guide_still_showing(ctx) {
+                    if sdk::last_guide_still_showing_from(ctx, &from) {
                         return Err(sdk::GUIDE_KEPT.into());
                     }
+                    sdk::no_guide_shown();
                 }
             }
+        } else {
+            sdk::no_guide_shown();
         }
         let mut items: Vec<Item> = channels.iter().map(|c| channel_item(c, logos.get(&c.guide_number).cloned())).collect();
         let schedule = schedule.finish();

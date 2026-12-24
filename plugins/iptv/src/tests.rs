@@ -515,6 +515,26 @@ fn refreshed(channels: usize, known: usize) -> (Vec<String>, Option<String>) {
 }
 
 #[test]
+fn a_guide_that_fails_keeps_the_last_one_but_does_not_hold_back_a_changed_setting() {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let m3u = "#EXTINF:-1 tvg-id=\"c0\" group-title=\"News\",Channel 0\nhttp://s/0\n#EXTINF:-1 tvg-id=\"c1\" group-title=\"Sport\",Channel 1\nhttp://s/1\n";
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml");
+    // The guide comes once, and then its server goes away for a while.
+    tv.answer("http://s/list.m3u", m3u).answer("http://s/guide.xml", &big_guide(2, 8)).fail("GET", "http://s/guide.xml", "Nothing answered at http://s/guide.xml.");
+    let refresh = || <Iptv as sdk::Plugin>::refresh(&tv.context());
+    assert!(refresh().is_ok());
+    // The TV keeps the guide it has.
+    assert_eq!(refresh().err().as_deref(), Some(sdk::GUIDE_KEPT));
+    // A group chosen meanwhile is shown all the same, without the guide.
+    tv.set("group", "Sport");
+    let channels = || -> Vec<String> { refresh().unwrap().into_iter().filter(|it| it.kind == ItemKind::Channel).map(|it| it.title).collect() };
+    assert_eq!(channels(), ["Channel 1"]);
+    // The guide that was kept is on show no longer, so going back is not held up by it either.
+    tv.set("group", "");
+    assert_eq!(channels(), ["Channel 0", "Channel 1"]);
+}
+
+#[test]
 fn channels_that_leave_no_room_for_the_guide_are_said_on_the_plugin_s_page() {
     let (on, note) = refreshed(2_100, 100);
     assert!(on.is_empty());

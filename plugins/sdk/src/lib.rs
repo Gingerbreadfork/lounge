@@ -816,6 +816,36 @@ pub fn last_guide_still_showing(ctx: &RefreshContext) -> bool {
     guide_reaches(host::kv_get_string(GUIDE_SHOWN_KEY).and_then(|v| v.parse().ok()), ctx)
 }
 
+const GUIDE_FROM_KEY: &str = "sdk:guide_from";
+
+/// Notes that this refresh published a guide, and the settings it was made `from`, which
+/// [`last_guide_still_showing_from`] looks for. Only a sum of them is kept.
+pub fn guide_shown_from(ctx: &RefreshContext, from: &str) {
+    guide_shown(ctx);
+    host::kv_set(GUIDE_FROM_KEY, sum(from).as_bytes());
+}
+
+/// Whether a guide published earlier from these same settings still reaches into the window.
+/// After a setting has changed, a refresh whose guide failed goes ahead without one, so the
+/// change is not held back by a guide made before it.
+pub fn last_guide_still_showing_from(ctx: &RefreshContext, from: &str) -> bool {
+    // A guide noted before the settings were summed counts as made from these.
+    last_guide_still_showing(ctx) && host::kv_get_string(GUIDE_FROM_KEY).is_none_or(|kept| kept == sum(from))
+}
+
+/// Notes that this refresh goes on without a guide, so a later one does not hold on to a guide
+/// that is no longer on show.
+pub fn no_guide_shown() {
+    host::kv_delete(GUIDE_SHOWN_KEY);
+    host::kv_delete(GUIDE_FROM_KEY);
+}
+
+/// A short sum of `text`, to tell whether it has changed without keeping it.
+fn sum(text: &str) -> String {
+    let hash = text.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3));
+    format!("{hash:016x}")
+}
+
 fn guide_reaches(shown_ms: Option<i64>, ctx: &RefreshContext) -> bool {
     shown_ms.is_some_and(|t| ctx.now_ms - t < i64::from(ctx.window_hours.max(1)) * 3_600_000)
 }

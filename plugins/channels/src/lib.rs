@@ -45,6 +45,8 @@ impl sdk::Plugin for Channels {
         let base = host::server_setting("server", &t!("server address"))?;
         let favorites_only = host::setting("favorites_only").map(|v| v == "true").unwrap_or(false);
         let max_recordings = host::setting("recordings").and_then(|v| v.trim().parse::<f64>().ok()).filter(|n| n.is_finite()).map_or(30, |n| n.trunc().clamp(1.0, 100.0) as usize);
+        // What the refresh is made from, to tell whether a guide kept from before still belongs.
+        let from = format!("{base} {favorites_only} {max_recordings}");
         let mut numbers = HashSet::new();
         let mut channels: Vec<Channel> = lineup(&base)
             .map_err(|e| {
@@ -102,12 +104,13 @@ impl sdk::Plugin for Channels {
             })
         });
         match read {
-            Ok(_) => sdk::guide_shown(ctx),
+            Ok(_) => sdk::guide_shown_from(ctx, &from),
             Err(e) => {
                 sdk::warn!("guide unavailable: {e}");
-                if sdk::last_guide_still_showing(ctx) {
+                if sdk::last_guide_still_showing_from(ctx, &from) {
                     return Err(sdk::GUIDE_KEPT.into());
                 }
+                sdk::no_guide_shown();
             }
         }
         let schedule = schedule.finish();

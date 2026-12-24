@@ -531,8 +531,12 @@ no `action`: selecting it plays its channel. One with a `start_ms` and no `end_m
 start until something else is known, which is what a live stream is; its `subtitle` joins the
 Stage's lines while it is on. The guide window the host wants is in `RefreshContext.window_hours`.
 A refresh replaces everything the plugin published before, so note each guide you publish with
-`sdk::guide_shown(ctx)`, and when only the guide fails, return `sdk::GUIDE_KEPT` as the error while
-`sdk::last_guide_still_showing(ctx)` holds: the TV keeps the last guide and tries again in 5 minutes.
+`sdk::guide_shown_from(ctx, from)`, and when only the guide fails, return `sdk::GUIDE_KEPT` as the
+error while `sdk::last_guide_still_showing_from(ctx, from)` holds: the TV keeps the last guide and
+tries again in 5 minutes. `from` is every setting the refresh uses, written as one string, so that
+a refresh after one of them has changed is not held back by a guide made before it. Only a sum of
+it is kept. Where the check does not hold, publish without the guide and call
+`sdk::no_guide_shown()`.
 
 ## Actions
 

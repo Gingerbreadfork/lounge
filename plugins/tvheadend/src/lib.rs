@@ -86,20 +86,24 @@ impl sdk::Plugin for Tvheadend {
         let uuids: std::collections::HashSet<&str> = channels.iter().map(|c| c.uuid.as_str()).collect();
         let window_end = ctx.now_ms + i64::from(ctx.window_hours.max(1)) * 3_600_000;
         let mut schedule = sdk::ScheduleBudget::new(sdk::MAX_ITEMS - items.len());
+        let from = s.made_from(max_recordings);
         // The tag narrows the guide on the server, so its pages reach further ahead.
         let tag = tag_uuid.as_deref().map(|t| format!("&channelTag={}", sdk::url_encode(t))).unwrap_or_default();
         'pages: for page in 0..MAX_PAGES {
             let grid: Grid<Event> = match s.get_json(&format!("/api/epg/events/grid?start={}&limit={PAGE}&sort=start&dir=ASC{tag}", page * PAGE)) {
                 Ok(grid) => {
                     if page == 0 {
-                        sdk::guide_shown(ctx);
+                        sdk::guide_shown_from(ctx, &from);
                     }
                     grid
                 }
                 Err(e) => {
                     sdk::warn!("guide unavailable: {e}");
-                    if page == 0 && sdk::last_guide_still_showing(ctx) {
-                        return Err(sdk::GUIDE_KEPT.into());
+                    if page == 0 {
+                        if sdk::last_guide_still_showing_from(ctx, &from) {
+                            return Err(sdk::GUIDE_KEPT.into());
+                        }
+                        sdk::no_guide_shown();
                     }
                     break;
                 }
@@ -406,6 +410,12 @@ impl Server {
         let profile = host::setting("profile").map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).unwrap_or_else(|| "pass".into());
         let tag = host::setting("tag").map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
         Ok(Server { base, login: username.map(|u| (u, password)), auth: RefCell::new(None), url_auth, profile, tag })
+    }
+
+    /// Every setting a refresh is made from, as one string, to tell whether any has changed.
+    fn made_from(&self, max_recordings: usize) -> String {
+        let (user, password) = self.login.clone().unwrap_or_default();
+        [&self.base, &user, &password, &self.url_auth, &self.profile, self.tag.as_deref().unwrap_or_default(), &max_recordings.to_string()].join("\n")
     }
 
     fn request(&self, url: &str) -> HttpRequest {
