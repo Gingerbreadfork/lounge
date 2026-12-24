@@ -108,9 +108,10 @@ impl FeedCache {
             }
             let entry = self.shows.entry(f.url.clone()).or_insert_with(|| Show { url: f.url.clone(), ..Default::default() });
             let cover = f.art.clone().or_else(|| entry.cover.clone());
-            let to = if f.from_tv { &mut *tv_failures } else { &mut *failures };
+            let (to, added) = if f.from_tv { (&mut *tv_failures, Added::OnTheTv) } else { (&mut *failures, Added::InSettings) };
+            let named = Named::of(&f.url, if entry.title.is_empty() { &f.name } else { &entry.title });
             if entry.oversized_ms > 0 && now_ms - entry.oversized_ms < DAY_MS {
-                to.push(too_large(&f.url));
+                to.push(named.too_large());
                 continue;
             }
             budget.fetches += 1;
@@ -130,7 +131,7 @@ impl FeedCache {
                     if show.episodes.is_empty() {
                         if show.title.is_empty() {
                             entry.gone_ms = now_ms;
-                            to.push(if f.from_tv { gone_from_tv(&f.url) } else { t!("The link {address} is not a podcast feed. Check it in the plugin's settings.", address = sdk::address(&f.url)) });
+                            to.push(if f.from_tv || !named.title.is_empty() { named.gone(added) } else { t!("The link {address} is not a podcast feed. Check it in the plugin's settings.", address = named.host) });
                             if let Some(id) = &f.apple_id {
                                 gone.push(id.clone());
                             }
@@ -153,33 +154,28 @@ impl FeedCache {
                     }
                     *entry = show;
                 }
-                Err(FeedError::Gone(e)) => {
-                    entry.gone_ms = now_ms;
-                    to.push(if f.from_tv { gone_from_tv(&f.url) } else { e });
-                    if let Some(id) = &f.apple_id {
-                        gone.push(id.clone());
-                    }
-                }
-                Err(FeedError::TooLarge(e)) => {
-                    to.push(e);
-                    entry.oversized_ms = now_ms;
-                }
                 Err(FeedError::Budget) => {
                     budget.spent = true;
                     break;
                 }
                 // A feed that did not come keeps last time's episodes.
-                Err(FeedError::Unanswered(_)) if f.from_tv => to.push(t!("The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home.", address = sdk::address(&f.url))),
-                Err(FeedError::Unanswered(e) | FeedError::Other(e)) => to.push(e),
+                Err(e) => {
+                    to.push(named.say(&e, added));
+                    match e {
+                        FeedError::Gone => {
+                            entry.gone_ms = now_ms;
+                            if let Some(id) = &f.apple_id {
+                                gone.push(id.clone());
+                            }
+                        }
+                        FeedError::TooLarge => entry.oversized_ms = now_ms,
+                        _ => {}
+                    }
+                }
             }
         }
         gone
     }
-}
-
-/// What a refresh says of a show followed from the TV whose feed is gone.
-fn gone_from_tv(url: &str) -> String {
-    t!("There is no podcast feed at {address} any more. Stop following it from its tile on the home.", address = sdk::address(url))
 }
 
 /// The feed at `url` read whole for a press, its failure said as a sentence.
@@ -187,9 +183,6 @@ pub(crate) fn read_for_press(url: &str) -> Result<Show, String> {
     match fetch_feed(url, None, RESOLVE_TIMEOUT_MS) {
         Ok(Fetched::Body(body)) => Ok(parse_feed(&body.text, url)),
         Ok(Fetched::Unchanged) => Err(sdk::tr(OUT_OF_DATE)),
-        Err(FeedError::Budget) => Err(host::BUDGET_SPENT.into()),
-        // The show may have no link in the settings to check.
-        Err(FeedError::Gone(_)) => Err(t!("There is no feed at {address} any more.", address = sdk::address(url))),
-        Err(FeedError::TooLarge(e) | FeedError::Unanswered(e) | FeedError::Other(e)) => Err(e),
+        Err(e) => Err(Named::of(url, &about(url, &FeedCache::load()).0).say(&e, Added::Pressed)),
     }
 }

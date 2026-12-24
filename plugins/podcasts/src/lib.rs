@@ -199,7 +199,7 @@ impl sdk::Plugin for Podcasts {
             if show.is_none_or(|s| s.latest().is_none()) {
                 let name = followed.iter().find(|k| same_feed(&k.feed, &f.url)).map(|k| k.name.clone()).filter(|n| !n.is_empty());
                 let read = show.is_some_and(|s| s.attempted_ms > 0);
-                items.push(unread_item(&f.url, name.or_else(|| show.map(|s| s.title.clone())).unwrap_or_else(|| sdk::address(&f.url)), f.art.clone(), read, if shows_row { "shows" } else { "new" }));
+                items.push(unread_item(&f.url, name.or_else(|| show.map(|s| s.title.clone()).filter(|t| !t.is_empty())).unwrap_or_else(|| host_name(&f.url)), f.art.clone(), read, if shows_row { "shows" } else { "new" }));
             }
         }
         sdk::dedup_ids(&mut items);

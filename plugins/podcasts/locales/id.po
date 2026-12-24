@@ -15,33 +15,68 @@ msgstr "Link {address} bukan feed podcast. Periksa link itu di setelan plugin."
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} tidak punya episode dengan file yang bisa diputar."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "Feed di {address} tidak menjawab. Periksa koneksi TV, atau berhenti mengikuti podcast ini dari kartunya di layar utama."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "Feed podcast di {address} sudah tidak ada. Berhenti mengikutinya dari kartunya di layar utama."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "Feed di {address} sudah tidak ada."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "Feed di {address} terlalu besar untuk dibaca, bahkan sebagian. Hanya episode terbarunya yang diperlukan; link lain dari penerbitnya mungkin memberi feed yang lebih kecil."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "Feed di {address} tidak menjawab. Periksa link di setelan plugin dan koneksi TV."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Feed {title} terlalu besar untuk dibaca, bahkan sebagian. Hanya episode terbarunya yang diperlukan; link lain dari penerbitnya mungkin memberi feed yang lebih kecil."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "Feed di {address} sudah tidak ada. Periksa link di setelan plugin."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Feed {title} sudah tidak ada. Periksa link di setelan plugin."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Feed podcast di {address} sudah tidak ada. Berhenti mengikutinya dari kartunya di layar utama."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Feed {title} sudah tidak ada. Berhenti mengikutinya dari kartunya di layar utama."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "Feed di {address} sudah tidak ada."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Feed {title} sudah tidak ada."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Feed di {address} tidak menjawab. Periksa koneksi TV, atau berhenti mengikuti podcast ini dari kartunya di layar utama."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Feed {title} tidak menjawab. Periksa koneksi TV, atau berhenti mengikuti podcast ini dari kartunya di layar utama."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Feed di {address} tidak menjawab. Periksa link di setelan plugin dan koneksi TV."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Feed {title} tidak menjawab. Periksa link di setelan plugin dan koneksi TV."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "Feed di {address} menjawab dengan error {status}. Coba lagi nanti."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "Feed {title} menjawab dengan error {status}. Coba lagi nanti."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} belum punya episode untuk diputar."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "“{piece}” adalah link Apple tanpa ID podcast. Buka halaman podcast itu sendiri dan salin link-nya."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "“{piece}” bukan link yang bisa diambil Lounge. Periksa podcast di setelan plugin."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "“{piece}” bukan link feed atau link Apple Podcasts. Periksa podcast di setelan plugin."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Salah satu podcast bukan link feed atau link Apple Podcasts. Periksa podcast di setelan plugin."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."

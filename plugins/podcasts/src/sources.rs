@@ -62,14 +62,17 @@ fn links_into(raw: &str, out: &mut Vec<Source>, storefront: &mut Option<String>)
             // Translators: {piece} is a link typed into the plugin's settings.
             return Err(t!("\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link.", piece = piece));
         } else {
-            let url = match lower.find("://") {
+            // What stands before "://" is a scheme only where it is written as one. Otherwise
+            // the piece is an address without one that carries another address.
+            let scheme = lower.find("://").filter(|&i| lower[..i].bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'.' | b'-')));
+            let url = match scheme {
                 Some(i) if ["http", "https"].contains(&&lower[..i]) => format!("{}{}", &lower[..i + 3], &piece[i + 3..]),
                 Some(i) if ["feed", "itpc", "pcast", "podcast"].contains(&&lower[..i]) => format!("https://{}", &piece[i + 3..]),
-                // Translators: {piece} is a link typed into the plugin's settings.
-                Some(_) => return Err(t!("\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings.", piece = piece)),
+                // What follows the host may be a key of the person's, so only the start is said.
+                // Translators: {piece} is the start of a link typed into the plugin's settings.
+                Some(i) => return Err(t!("\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings.", piece = format!("{}{}", &piece[..i + 3], host_name(piece)))),
                 None if piece.contains('.') => format!("https://{piece}"),
-                // Translators: {piece} is what was typed into the plugin's settings.
-                None => return Err(t!("\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings.", piece = piece)),
+                None => return Err(t!("One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings.")),
             };
             if lower.contains(".opml") || lower.contains("/opml") || lower.contains("format=opml") { Source::Opml(url) } else { Source::Feed(url) }
         };
@@ -185,6 +188,8 @@ pub struct FeedRef {
     pub art: Option<String>,
     /// Followed from the TV alone, so the settings hold no link to check.
     pub from_tv: bool,
+    /// The podcast's name where it is known before its feed is read.
+    pub name: String,
 }
 
 pub(crate) fn apple_known() -> BTreeMap<String, AppleKnown> {
@@ -228,15 +233,16 @@ pub(crate) fn resolve_sources(sources: Vec<Source>, budget: &mut Budget, failure
     let mut feeds: Vec<FeedRef> = Vec::new();
     for source in sources {
         match source {
-            Source::Feed(url) => push_unique(&mut feeds, FeedRef { url, apple_id: None, art: None, from_tv: false }),
+            Source::Feed(url) => push_unique(&mut feeds, FeedRef { url, apple_id: None, art: None, from_tv: false, name: String::new() }),
             Source::Apple(id) => {
                 if let Some(k) = known.get(&id) {
-                    let feed = FeedRef { url: k.feed.clone(), apple_id: Some(id), art: k.art.clone(), from_tv: false };
+                    let feed = FeedRef { url: k.feed.clone(), apple_id: Some(id), art: k.art.clone(), from_tv: false, name: k.name.clone() };
                     // The same show listed by its feed as well is read once, with Apple's cover.
                     match feeds.iter_mut().find(|f| f.url == feed.url) {
                         Some(f) => {
                             f.apple_id = feed.apple_id;
                             f.art = feed.art;
+                            f.name = feed.name;
                         }
                         None => feeds.push(feed),
                     }
@@ -248,7 +254,7 @@ pub(crate) fn resolve_sources(sources: Vec<Source>, budget: &mut Budget, failure
                     Ok(Fetched::Body(body)) => {
                         let listed = opml_feeds(&body.text);
                         if listed.is_empty() {
-                            failures.push(t!("The list at {address} holds no podcast feeds. Check the link in the plugin's settings.", address = sdk::address(&url)));
+                            failures.push(t!("The list at {address} holds no podcast feeds. Check the link in the plugin's settings.", address = host_name(&url)));
                         } else {
                             opml_known.insert(url.clone(), listed.clone());
                             host::kv_set(OPML_KEY, serde_json::to_string(&opml_known).unwrap_or_default().as_bytes());
@@ -260,13 +266,13 @@ pub(crate) fn resolve_sources(sources: Vec<Source>, budget: &mut Budget, failure
                         budget.spent = true;
                         opml_known.get(&url).cloned().unwrap_or_default()
                     }
-                    Err(FeedError::Gone(e) | FeedError::TooLarge(e) | FeedError::Unanswered(e) | FeedError::Other(e)) => {
-                        failures.push(e);
+                    Err(e) => {
+                        failures.push(Named::of(&url, "").say(&e, Added::InSettings));
                         opml_known.get(&url).cloned().unwrap_or_default()
                     }
                 };
                 for feed in listed {
-                    push_unique(&mut feeds, FeedRef { url: feed, apple_id: None, art: None, from_tv: false });
+                    push_unique(&mut feeds, FeedRef { url: feed, apple_id: None, art: None, from_tv: false, name: String::new() });
                 }
             }
         }

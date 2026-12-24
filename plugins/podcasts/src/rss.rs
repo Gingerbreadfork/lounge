@@ -70,7 +70,7 @@ pub fn parse_feed(xml: &str, url: &str) -> Show {
             }
             Ok(Event::Eof) => break,
             Err(e) => {
-                sdk::warn!("{}: the feed could not be read past where it stands: {e}", sdk::address(url));
+                sdk::warn!("{}: the feed could not be read past where it stands: {e}", host_name(url));
                 break;
             }
             _ => {}

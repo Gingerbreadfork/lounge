@@ -184,6 +184,10 @@ fn sources_are_feeds_apple_links_or_opml() {
     assert_eq!(parse_sources("https://feeds.example/show?tags=a,b;c").unwrap(), vec![Source::Feed("https://feeds.example/show?tags=a,b;c".into())]);
     assert_eq!(parse_sources("feeds.example/a,feeds.example/b;").unwrap(), vec![Source::Feed("https://feeds.example/a".into()), Source::Feed("https://feeds.example/b".into())]);
     assert!(parse_sources("ftp://x.example/feed").unwrap_err().contains("not a link Lounge can fetch"));
+    // A link that cannot be read is named by its start alone, and a word that is no link not at all.
+    assert_eq!(parse_sources("rss://user:pass@Members.example.com:8443/rss/SECRETKEY?t=1").unwrap_err(), "\"rss://Members.example.com:8443\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings.");
+    assert_eq!(parse_sources("nas.example.com/rss/SECRETKEY?url=https://a.example.com/x").unwrap(), vec![Source::Feed("https://nas.example.com/rss/SECRETKEY?url=https://a.example.com/x".into())]);
+    assert_eq!(parse_sources("https://members.example.com/rss/ SECRETKEY").unwrap_err(), "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings.");
     assert_eq!(apple_id("https://podcasts.apple.com/gb/podcast/id152249110"), Some("152249110".into()));
     assert_eq!(apple_id("https://itunes.apple.com/lookup?id=152249110"), Some("152249110".into()));
     assert_eq!(apple_storefront("https://podcasts.apple.com/au/podcast/x/id1"), Some("au".into()));
@@ -201,7 +205,7 @@ fn feeds_are_asked_for_longest_ago_first_and_kept_when_they_fail() {
     cache.shows.insert("https://feeds.example/kept".into(), Show { fetched_ms: 500, attempted_ms: 500, ..kept });
     cache.shows.insert("https://feeds.example/gone".into(), Show { fetched_ms: 900, ..Default::default() });
     cache.shows.insert("https://feeds.example/huge".into(), Show { oversized_ms: 950, attempted_ms: 950, ..Default::default() });
-    let feeds: Vec<FeedRef> = ["https://feeds.example/kept", "https://feeds.example/new", "https://feeds.example/huge"].iter().map(|u| FeedRef { url: u.to_string(), apple_id: None, art: None, from_tv: false }).collect();
+    let feeds: Vec<FeedRef> = ["https://feeds.example/kept", "https://feeds.example/new", "https://feeds.example/huge"].iter().map(|u| FeedRef { url: u.to_string(), apple_id: None, art: None, from_tv: false, name: String::new() }).collect();
     let mut budget = Budget { fetches: FEEDS_PER_REFRESH - 1, ..Default::default() };
     let mut failures = Vec::new();
     // One fetch left: the never-asked feed goes first and, off the TV, fails; the kept one stays.
@@ -209,7 +213,7 @@ fn feeds_are_asked_for_longest_ago_first_and_kept_when_they_fail() {
     assert!(gone.is_empty());
     assert_eq!(budget.fetches, FEEDS_PER_REFRESH);
     assert_eq!(failures.len(), 1);
-    assert!(failures[0].starts_with("The feed at feeds.example/new didn't answer."), "{}", failures[0]);
+    assert!(failures[0].starts_with("The feed at feeds.example didn't answer."), "{}", failures[0]);
     assert!(!cache.shows.contains_key("https://feeds.example/gone"));
     assert_eq!(cache.shows["https://feeds.example/kept"].episodes.len(), 4);
     assert_eq!(cache.shows["https://feeds.example/kept"].fetched_ms, 500);
@@ -219,7 +223,7 @@ fn feeds_are_asked_for_longest_ago_first_and_kept_when_they_fail() {
     failures.clear();
     cache.refresh(&feeds[2..], 1_000 + DAY_MS / 2, &mut budget, &mut failures, &mut Vec::new());
     assert_eq!(budget.fetches, 0);
-    assert_eq!(failures, [too_large("https://feeds.example/huge")]);
+    assert_eq!(failures, [Named::of("https://feeds.example/huge", "").too_large()]);
 }
 
 /// A feed of `n` episodes a day apart, the newest on 9 November 2026, up to 31 of them.
@@ -346,7 +350,7 @@ fn a_sheet_whose_feed_fails_still_follows_and_tries_again_a_minute_later() {
     assert_eq!(failed.title, "Radiolab", "the name comes from the search");
     assert_eq!(failed.rows.len(), 2);
     assert_eq!(failed.rows[1].subtitle.as_deref(), Some("Its episodes can't be shown, but it can be followed all the same."));
-    assert!(tv.logs().iter().any(|l| l.starts_with("warn: The feed at feeds.example/radiolab didn't answer.")));
+    assert!(tv.logs().iter().any(|l| l.starts_with("warn: The feed of Radiolab didn't answer.")));
     // Read again within the minute, it does not wait on the feed again.
     let asked = tv.requests().len();
     assert_eq!(sheet(&id), failed);
@@ -430,7 +434,7 @@ fn a_followed_show_whose_feed_dies_keeps_a_tile_to_be_let_go_from() {
     assert_eq!(items.len(), 1);
     let tile = &items[0];
     assert_eq!((tile.title.as_str(), tile.subtitle.as_deref(), tile.action.sheet.as_deref(), tile.more.as_deref()), ("Radiolab", Some("No episodes to show"), Some(id.as_str()), Some(id.as_str())));
-    assert!(tv.logs().contains(&"warn: There is no podcast feed at feeds.example/radiolab any more. Stop following it from its tile on the home.".to_string()), "{:?}", tv.logs());
+    assert!(tv.logs().contains(&"warn: The feed of Radiolab is gone. Stop following it from its tile on the home.".to_string()), "{:?}", tv.logs());
     tv.at(NOW + PEEK_KEPT_MS);
     let dead = sheet(&id);
     assert_eq!((dead.rows[0].title.as_str(), dead.rows[1].subtitle.as_deref()), ("Stop following", Some("There is no podcast feed at its address any more.")));
@@ -458,8 +462,8 @@ fn a_followed_show_whose_feed_dies_keeps_a_tile_to_be_let_go_from() {
 #[test]
 fn a_refresh_fails_only_when_no_show_from_either_place_has_episodes() {
     const DEAD: &str = "https://feeds.example/dead";
-    const SETTINGS_SAY: &str = "There is no feed at feeds.example/dead any more. Check the link in the plugin's settings.";
-    let tv_says = |url: &str| format!("warn: There is no podcast feed at {} any more. Stop following it from its tile on the home.", sdk::address(url));
+    const SETTINGS_SAY: &str = "There is no feed at feeds.example any more. Check the link in the plugin's settings.";
+    let tv_says = |name: &str| format!("warn: The feed of {name} is gone. Stop following it from its tile on the home.");
     let gone = HttpResponse { status: 404, ..Default::default() };
     let tiles = |items: &[Item]| items.iter().filter(|i| i.row.as_deref() == Some("shows")).map(|i| (i.title.clone(), i.subtitle.clone().unwrap_or_default())).collect::<Vec<_>>();
     let follow = |tv: &sdk::testing::Host, url: &str, name: &str| {
@@ -484,7 +488,7 @@ fn a_refresh_fails_only_when_no_show_from_either_place_has_episodes() {
     let items = refresh_at(NOW).unwrap();
     assert_eq!(tiles(&items).len(), 2);
     assert!(tiles(&items).contains(&("Dead".to_string(), "No episodes to show".to_string())));
-    assert!(tv.logs().contains(&tv_says(DEAD)));
+    assert!(tv.logs().contains(&tv_says("Dead")));
     drop(tv);
 
     // Both dead: the settings' own sentence, as ever.
@@ -500,7 +504,7 @@ fn a_refresh_fails_only_when_no_show_from_either_place_has_episodes() {
     follow(&tv, DEAD, "Dead");
     let items = refresh_at(NOW).unwrap();
     assert_eq!(tiles(&items), [("Dead".to_string(), "No episodes to show".to_string())]);
-    assert!(tv.logs().contains(&tv_says(DEAD)));
+    assert!(tv.logs().contains(&tv_says("Dead")));
 }
 
 #[test]
@@ -695,16 +699,44 @@ fn every_text_a_sheet_shows_fits_its_field_in_every_language() {
 
 #[test]
 fn errors_say_what_to_check() {
-    assert_eq!(<Podcasts as sdk::Plugin>::resolve("latest:https://feeds.example/x").err().as_deref(), Some("The feed at feeds.example/x didn't answer. Check the link in the plugin's settings and the TV's connection."));
+    assert_eq!(<Podcasts as sdk::Plugin>::resolve("latest:https://feeds.example/x").err().as_deref(), Some("The feed at feeds.example didn't answer. Check the link in the plugin's settings and the TV's connection."));
     assert_eq!(<Podcasts as sdk::Plugin>::resolve("other").err().as_deref(), Some(OUT_OF_DATE));
     assert_eq!(<Podcasts as sdk::Plugin>::search("  ", 12).unwrap().len(), 0);
     let tv = sdk::testing::Host::of::<Podcasts>();
     let own = "https://nas.example/own.xml";
     tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
-    assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("latest:{own}")).err(), Some(sdk::untrusted("nas.example/own.xml")));
+    assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("latest:{own}")).err(), Some(sdk::untrusted("nas.example")));
     assert!(<Podcasts as sdk::Plugin>::manifest().settings.iter().all(|s| !s.required));
     assert_eq!(zone_offset("PDT"), Some(-420));
     assert_eq!(zone_offset("+0530"), Some(330));
     assert_eq!(zone_offset("-03"), Some(-180));
     assert_eq!(zone_offset("nope"), None);
+}
+
+#[test]
+fn a_feed_is_named_by_its_title_or_its_host_and_never_by_its_path() {
+    const PRIVATE: &str = "https://members.example/feeds/key-0123abcd/show.rss";
+    const PAID: &str = "https://paid.example/private/key-4567efab";
+    let tv = sdk::testing::Host::of::<Podcasts>();
+    let slow = |url: &str| format!("The server at {url} took too long to answer. Check it, then try again.");
+    tv.at(NOW).set("feeds", &format!("{PRIVATE} {RADIOLAB}")).answer(RADIOLAB, FEED);
+    tv.answer(PRIVATE, &feed_with("Members", 2)).fail("GET", PRIVATE, &slow(PRIVATE)).answer_with("GET", PRIVATE, HttpResponse { status: 404, ..Default::default() }).answer_with("GET", PRIVATE, HttpResponse { status: 503, ..Default::default() });
+    tv.keep(FOLLOWED_KEY, format!(r#"[{{"feed":"{PAID}","name":""}}]"#)).fail("GET", PAID, &slow(PAID));
+    let note = || String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap_or_default()).unwrap();
+    // Read once, the feed has a title to go by; one never read has only its host.
+    let items = refresh_at(NOW).unwrap();
+    assert_eq!(note(), "The feed at paid.example didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home.");
+    assert_eq!(items.iter().find(|i| i.subtitle.as_deref() == Some("No episodes to show")).map(|i| i.title.as_str()), Some("paid.example"));
+    refresh_at(NOW + DAY_MS).unwrap();
+    assert!(note().starts_with("The feed of Members didn't answer. Check the link in the plugin's settings and the TV's connection."), "{}", note());
+    refresh_at(NOW + 2 * DAY_MS).unwrap();
+    assert!(note().starts_with("The feed of Members is gone. Check the link in the plugin's settings."), "{}", note());
+    refresh_at(NOW + 3 * DAY_MS).unwrap();
+    assert!(note().starts_with("The feed of Members answered with error 503. Try again later."), "{}", note());
+    // A press and a sheet say no more than the refresh does.
+    assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("latest:{PRIVATE}")).unwrap_err(), "The feed of Members answered with error 503. Try again later.");
+    sheet(&show_sheet_id(PAID));
+    <Podcasts as sdk::Plugin>::resolve(&format!("unfollow:{}", fnv(PAID))).unwrap();
+    assert!(tv.logs().iter().all(|l| !l.contains("key-")), "{:?}", tv.logs());
+    assert!(tv.logs().iter().any(|l| l == "warn: members.example took too long to answer"), "{:?}", tv.logs());
 }

@@ -15,33 +15,68 @@ msgstr "Le lien {address} n’est pas un flux de podcast. Vérifiez-le dans les 
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} n’a aucun épisode avec un fichier à lire."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "Le flux à l’adresse {address} n’a pas répondu. Vérifiez la connexion de la TV, ou arrêtez de suivre le podcast depuis sa vignette sur l’accueil."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "Il n’y a plus de flux de podcast à l’adresse {address}. Arrêtez de le suivre depuis sa vignette sur l’accueil."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "Il n’y a plus de flux à l’adresse {address}."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "Le flux à l’adresse {address} est trop gros pour être lu, même en partie. Seuls ses épisodes les plus récents sont nécessaires ; les autres liens de l’éditeur donnent peut-être un flux plus petit."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "Le flux à l’adresse {address} n’a pas répondu. Vérifiez le lien dans les paramètres du plugin et la connexion de la TV."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Le flux de {title} est trop gros pour être lu, même en partie. Seuls ses épisodes les plus récents sont nécessaires ; les autres liens de l’éditeur donnent peut-être un flux plus petit."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "Il n’y a plus de flux à l’adresse {address}. Vérifiez le lien dans les paramètres du plugin."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Le flux de {title} n’existe plus. Vérifiez le lien dans les paramètres du plugin."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Il n’y a plus de flux de podcast à l’adresse {address}. Arrêtez de le suivre depuis sa vignette sur l’accueil."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Le flux de {title} n’existe plus. Arrêtez de le suivre depuis sa vignette sur l’accueil."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "Il n’y a plus de flux à l’adresse {address}."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Le flux de {title} n’existe plus."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Le flux à l’adresse {address} n’a pas répondu. Vérifiez la connexion de la TV, ou arrêtez de suivre le podcast depuis sa vignette sur l’accueil."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Le flux de {title} n’a pas répondu. Vérifiez la connexion de la TV, ou arrêtez de suivre le podcast depuis sa vignette sur l’accueil."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Le flux à l’adresse {address} n’a pas répondu. Vérifiez le lien dans les paramètres du plugin et la connexion de la TV."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Le flux de {title} n’a pas répondu. Vérifiez le lien dans les paramètres du plugin et la connexion de la TV."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "Le flux à l’adresse {address} a répondu avec l’erreur {status}. Réessayez plus tard."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "Le flux de {title} a répondu avec l’erreur {status}. Réessayez plus tard."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} n’a pas encore d’épisode à lire."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "« {piece} » est un lien Apple sans identifiant de podcast. Ouvrez la page du podcast lui-même et copiez ce lien-là."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "« {piece} » n’est pas un lien que Lounge peut lire. Vérifiez les podcasts dans les paramètres du plugin."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "« {piece} » n’est ni un lien de flux ni un lien Apple Podcasts. Vérifiez les podcasts dans les paramètres du plugin."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "L’un des podcasts n’est ni un lien de flux ni un lien Apple Podcasts. Vérifiez les podcasts dans les paramètres du plugin."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."

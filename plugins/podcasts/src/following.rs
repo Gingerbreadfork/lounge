@@ -82,7 +82,7 @@ pub(crate) fn add_followed(feeds: &mut Vec<FeedRef>, followed: &[Followed]) {
     for f in followed {
         match feeds.iter_mut().find(|r| same_feed(&r.url, &f.feed)) {
             Some(r) => r.art = r.art.take().or_else(|| f.art.clone()),
-            None => feeds.push(FeedRef { url: f.feed.clone(), apple_id: None, art: f.art.clone(), from_tv: true }),
+            None => feeds.push(FeedRef { url: f.feed.clone(), apple_id: None, art: f.art.clone(), from_tv: true, name: f.name.clone() }),
         }
     }
     let found: Vec<Found> = kept(FOUND_KEY);
@@ -165,7 +165,7 @@ pub(crate) fn peek(feed: &str, name: &str, art: &Option<String>) -> Peeked {
         Ok(Fetched::Body(body)) => {
             let show = parse_feed(&body.text, feed);
             if show.title.is_empty() && show.episodes.is_empty() {
-                sdk::warn!("{} is not a podcast feed", sdk::address(feed));
+                sdk::warn!("{} gave no podcast feed", host_name(feed));
                 (peeked.failed, peeked.gone) = (true, true);
             }
             if peeked.name.is_empty() {
@@ -174,13 +174,9 @@ pub(crate) fn peek(feed: &str, name: &str, art: &Option<String>) -> Peeked {
             peeked.episodes = show.episodes.into_iter().filter(|e| !e.trailer).take(SHEET_EPISODES).collect();
         }
         Ok(Fetched::Unchanged) | Err(FeedError::Budget) => peeked.failed = true,
-        Err(FeedError::Gone(e)) => {
-            sdk::warn!("{e}");
-            (peeked.failed, peeked.gone) = (true, true);
-        }
-        Err(FeedError::TooLarge(e) | FeedError::Unanswered(e) | FeedError::Other(e)) => {
-            sdk::warn!("{e}");
-            peeked.failed = true;
+        Err(e) => {
+            sdk::warn!("{}", Named::of(feed, name).say(&e, Added::Pressed));
+            (peeked.failed, peeked.gone) = (true, matches!(e, FeedError::Gone));
         }
     }
     remember_peek(&mut all, peeked.clone());
@@ -282,7 +278,7 @@ pub(crate) fn follow(feed: &str) -> Result<Action, String> {
     let (name, art, _) = about(feed, &FeedCache::load());
     list.push(Followed { feed: feed.to_string(), name, art });
     keep(FOLLOWED_KEY, &list);
-    sdk::info!("followed {}", sdk::address(feed));
+    sdk::info!("followed a podcast at {}", host_name(feed));
     Ok(Action::default())
 }
 
@@ -306,7 +302,7 @@ pub(crate) fn unfollow(feed: &str) -> Result<Action, String> {
         let dead = show.gone_ms > 0;
         remember_peek(&mut kept(PEEK_KEY), Peeked { feed: feed.to_string(), name, art: gone.art, read_ms: host::now_ms(), episodes, failed: dead, gone: dead });
     }
-    sdk::info!("stopped following {}", sdk::address(feed));
+    sdk::info!("stopped following a podcast at {}", host_name(feed));
     Ok(Action::default())
 }
 

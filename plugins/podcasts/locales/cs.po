@@ -15,33 +15,68 @@ msgstr "Odkaz {address} není kanál podcastu. Zkontrolujte ho v nastavení plug
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} nemá žádné díly se souborem k přehrání."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte připojení televize, nebo podcast přestaňte sledovat z jeho dlaždice na domovské obrazovce."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "Na adrese {address} už žádný kanál podcastu není. Přestaňte ho sledovat z jeho dlaždice na domovské obrazovce."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "Na adrese {address} už žádný kanál není."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "Kanál na adrese {address} je příliš velký na přečtení, i po částech. Stačí jen jeho nejnovější díly. Jiné odkazy vydavatele možná vedou na menší kanál."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte odkaz v nastavení pluginu a připojení televize."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Kanál podcastu {title} je příliš velký na přečtení, i po částech. Stačí jen jeho nejnovější díly. Jiné odkazy vydavatele možná vedou na menší kanál."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "Na adrese {address} už žádný kanál není. Zkontrolujte odkaz v nastavení pluginu."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Kanál podcastu {title} už neexistuje. Zkontrolujte odkaz v nastavení pluginu."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Na adrese {address} už žádný kanál podcastu není. Přestaňte ho sledovat z jeho dlaždice na domovské obrazovce."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Kanál podcastu {title} už neexistuje. Přestaňte ho sledovat z jeho dlaždice na domovské obrazovce."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "Na adrese {address} už žádný kanál není."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Kanál podcastu {title} už neexistuje."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte připojení televize, nebo podcast přestaňte sledovat z jeho dlaždice na domovské obrazovce."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Kanál podcastu {title} neodpověděl. Zkontrolujte připojení televize, nebo podcast přestaňte sledovat z jeho dlaždice na domovské obrazovce."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Kanál na adrese {address} neodpověděl. Zkontrolujte odkaz v nastavení pluginu a připojení televize."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Kanál podcastu {title} neodpověděl. Zkontrolujte odkaz v nastavení pluginu a připojení televize."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "Kanál na adrese {address} odpověděl chybou {status}. Zkuste to později."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "Kanál podcastu {title} odpověděl chybou {status}. Zkuste to později."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} zatím nemá žádné díly k přehrání."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "„{piece}“ je odkaz na Apple bez ID podcastu. Otevřete vlastní stránku podcastu a zkopírujte její odkaz."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "„{piece}“ není odkaz, který Lounge dokáže načíst. Zkontrolujte podcasty v nastavení pluginu."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "„{piece}“ není odkaz na kanál ani na Apple Podcasts. Zkontrolujte podcasty v nastavení pluginu."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Jeden z podcastů není odkaz na kanál ani na Apple Podcasts. Zkontrolujte podcasty v nastavení pluginu."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."

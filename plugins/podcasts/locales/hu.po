@@ -15,33 +15,68 @@ msgstr "Ez a link nem podcast-hírcsatorna: {address}. Ellenőrizd a bővítmén
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} podcastnak nincs lejátszható fájllal rendelkező része."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "A hírcsatorna nem válaszolt ({address}). Ellenőrizd a tévé kapcsolatát, vagy szüntesd meg a podcast követését a kártyájáról a kezdőképernyőn."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "Ezen a címen már nincs podcast-hírcsatorna: {address}. Szüntesd meg a követését a kártyájáról a kezdőképernyőn."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "Ezen a címen már nincs hírcsatorna: {address}."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "A hírcsatorna túl nagy ahhoz, hogy beolvasható legyen, még részben is ({address}). Csak a legújabb részekre van szükség; a kiadó más linkjei kisebb hírcsatornát adhatnak."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "A hírcsatorna nem válaszolt ({address}). Ellenőrizd a linket a bővítmény beállításaiban és a tévé kapcsolatát."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "A hírcsatorna túl nagy ahhoz, hogy beolvasható legyen, még részben is ({title}). Csak a legújabb részekre van szükség; a kiadó más linkjei kisebb hírcsatornát adhatnak."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "Ezen a címen már nincs hírcsatorna: {address}. Ellenőrizd a linket a bővítmény beállításaiban."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Ez a hírcsatorna már nem létezik: {title}. Ellenőrizd a linket a bővítmény beállításaiban."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Ezen a címen már nincs podcast-hírcsatorna: {address}. Szüntesd meg a követését a kártyájáról a kezdőképernyőn."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Ez a hírcsatorna már nem létezik: {title}. Szüntesd meg a követését a kártyájáról a kezdőképernyőn."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "Ezen a címen már nincs hírcsatorna: {address}."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Ez a hírcsatorna már nem létezik: {title}."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "A hírcsatorna nem válaszolt ({address}). Ellenőrizd a tévé kapcsolatát, vagy szüntesd meg a podcast követését a kártyájáról a kezdőképernyőn."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "A hírcsatorna nem válaszolt ({title}). Ellenőrizd a tévé kapcsolatát, vagy szüntesd meg a podcast követését a kártyájáról a kezdőképernyőn."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "A hírcsatorna nem válaszolt ({address}). Ellenőrizd a linket a bővítmény beállításaiban és a tévé kapcsolatát."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "A hírcsatorna nem válaszolt ({title}). Ellenőrizd a linket a bővítmény beállításaiban és a tévé kapcsolatát."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "A hírcsatorna {status} hibakóddal válaszolt ({address}). Próbáld újra később."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "A hírcsatorna {status} hibakóddal válaszolt ({title}). Próbáld újra később."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} podcastnak még nincs lejátszható része."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "„{piece}” egy podcastazonosító nélküli Apple-link. Nyisd meg a podcast saját oldalát, és azt a linket másold ki."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "„{piece}” nem olyan link, amelyet a Lounge le tud tölteni. Ellenőrizd a podcastokat a bővítmény beállításaiban."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "„{piece}” nem hírcsatorna-link és nem Apple Podcasts-link. Ellenőrizd a podcastokat a bővítmény beállításaiban."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Az egyik podcast nem hírcsatorna-link és nem Apple Podcasts-link. Ellenőrizd a podcastokat a bővítmény beállításaiban."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."

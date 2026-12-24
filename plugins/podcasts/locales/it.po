@@ -15,33 +15,68 @@ msgstr "Il link {address} non è il feed di un podcast. Controllalo nelle impost
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} non ha episodi con un file da riprodurre."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "Il feed all'indirizzo {address} non ha risposto. Controlla la connessione della TV, oppure smetti di seguire il podcast dal suo riquadro nella schermata Home."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "Non c'è più nessun feed di podcast all'indirizzo {address}. Smetti di seguirlo dal suo riquadro nella schermata Home."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "Non c'è più nessun feed all'indirizzo {address}."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "Il feed all'indirizzo {address} è troppo grande da leggere, anche solo in parte. Servono solo gli episodi più recenti; tra gli altri link dell'editore potrebbe esserci un feed più piccolo."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "Il feed all'indirizzo {address} non ha risposto. Controlla il link nelle impostazioni del plugin e la connessione della TV."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "Il feed di {title} è troppo grande da leggere, anche solo in parte. Servono solo gli episodi più recenti; tra gli altri link dell'editore potrebbe esserci un feed più piccolo."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "Non c'è più nessun feed all'indirizzo {address}. Controlla il link nelle impostazioni del plugin."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "Il feed di {title} non esiste più. Controlla il link nelle impostazioni del plugin."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "Non c'è più nessun feed di podcast all'indirizzo {address}. Smetti di seguirlo dal suo riquadro nella schermata Home."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "Il feed di {title} non esiste più. Smetti di seguirlo dal suo riquadro nella schermata Home."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "Non c'è più nessun feed all'indirizzo {address}."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "Il feed di {title} non esiste più."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Il feed all'indirizzo {address} non ha risposto. Controlla la connessione della TV, oppure smetti di seguire il podcast dal suo riquadro nella schermata Home."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "Il feed di {title} non ha risposto. Controlla la connessione della TV, oppure smetti di seguire il podcast dal suo riquadro nella schermata Home."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Il feed all'indirizzo {address} non ha risposto. Controlla il link nelle impostazioni del plugin e la connessione della TV."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "Il feed di {title} non ha risposto. Controlla il link nelle impostazioni del plugin e la connessione della TV."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "Il feed all'indirizzo {address} ha risposto con l'errore {status}. Riprova più tardi."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "Il feed di {title} ha risposto con l'errore {status}. Riprova più tardi."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} non ha ancora episodi da riprodurre."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "\"{piece}\" è un link Apple senza l'ID di un podcast. Apri la pagina del podcast e copia quel link."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "\"{piece}\" non è un link che Lounge può aprire. Controlla i podcast nelle impostazioni del plugin."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "\"{piece}\" non è il link di un feed né un link di Apple Podcasts. Controlla i podcast nelle impostazioni del plugin."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Uno dei podcast non è il link di un feed né un link di Apple Podcasts. Controlla i podcast nelle impostazioni del plugin."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."

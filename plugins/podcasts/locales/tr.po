@@ -15,33 +15,68 @@ msgstr "{address} bağlantısı bir podcast akışı değil. Eklenti ayarlarınd
 msgid "{title} has no episodes with a file to play."
 msgstr "{title} için oynatılacak dosyası olan bölüm yok."
 
-#: src/cache.rs
-msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
-msgstr "{address} adresindeki akış yanıt vermedi. TV'nin bağlantısını kontrol edin ya da ana ekrandaki kutucuğundan podcast'i takip etmeyi bırakın."
-
-#: src/cache.rs
-msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
-msgstr "{address} adresinde artık bir podcast akışı yok. Ana ekrandaki kutucuğundan takip etmeyi bırakın."
-
-#: src/cache.rs
-msgid "There is no feed at {address} any more."
-msgstr "{address} adresinde artık bir akış yok."
-
 #: src/fetch.rs
 msgid "The feed at {address} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
 msgstr "{address} adresindeki akış, bir kısmı bile okunamayacak kadar büyük. Yalnızca en yeni bölümleri gerekiyor; yayıncının diğer bağlantıları daha küçük bir akış verebilir."
 
+#. {title} is a podcast's name.
 #: src/fetch.rs
-msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
-msgstr "{address} adresindeki akış yanıt vermedi. Eklenti ayarlarındaki bağlantıyı ve TV'nin bağlantısını kontrol edin."
+msgid "The feed of {title} is too big to read, even in part. Only its newest episodes are needed; the publisher's other links may give a smaller feed."
+msgstr "{title} podcast'inin akışı, bir kısmı bile okunamayacak kadar büyük. Yalnızca en yeni bölümleri gerekiyor; yayıncının diğer bağlantıları daha küçük bir akış verebilir."
 
 #: src/fetch.rs
 msgid "There is no feed at {address} any more. Check the link in the plugin's settings."
 msgstr "{address} adresinde artık bir akış yok. Eklenti ayarlarındaki bağlantıyı kontrol edin."
 
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Check the link in the plugin's settings."
+msgstr "{title} podcast'inin akışı artık yok. Eklenti ayarlarındaki bağlantıyı kontrol edin."
+
+#: src/fetch.rs
+msgid "There is no podcast feed at {address} any more. Stop following it from its tile on the home."
+msgstr "{address} adresinde artık bir podcast akışı yok. Ana ekrandaki kutucuğundan takip etmeyi bırakın."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone. Stop following it from its tile on the home."
+msgstr "{title} podcast'inin akışı artık yok. Ana ekrandaki kutucuğundan takip etmeyi bırakın."
+
+#: src/fetch.rs
+msgid "There is no feed at {address} any more."
+msgstr "{address} adresinde artık bir akış yok."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} is gone."
+msgstr "{title} podcast'inin akışı artık yok."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "{address} adresindeki akış yanıt vermedi. TV'nin bağlantısını kontrol edin ya da ana ekrandaki kutucuğundan podcast'i takip etmeyi bırakın."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the TV's connection, or stop following the podcast from its tile on the home."
+msgstr "{title} podcast'inin akışı yanıt vermedi. TV'nin bağlantısını kontrol edin ya da ana ekrandaki kutucuğundan podcast'i takip etmeyi bırakın."
+
+#: src/fetch.rs
+msgid "The feed at {address} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "{address} adresindeki akış yanıt vermedi. Eklenti ayarlarındaki bağlantıyı ve TV'nin bağlantısını kontrol edin."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} didn't answer. Check the link in the plugin's settings and the TV's connection."
+msgstr "{title} podcast'inin akışı yanıt vermedi. Eklenti ayarlarındaki bağlantıyı ve TV'nin bağlantısını kontrol edin."
+
 #: src/fetch.rs
 msgid "The feed at {address} answered with error {status}. Try again later."
 msgstr "{address} adresindeki akış {status} hata koduyla yanıt verdi. Daha sonra tekrar deneyin."
+
+#. {title} is a podcast's name.
+#: src/fetch.rs
+msgid "The feed of {title} answered with error {status}. Try again later."
+msgstr "{title} podcast'inin akışı {status} hata koduyla yanıt verdi. Daha sonra tekrar deneyin."
 
 #: src/following.rs
 msgid "There is no podcast feed at this podcast's address, so it can't be followed."
@@ -184,15 +219,14 @@ msgstr "{title} için henüz oynatılacak bölüm yok."
 msgid "\"{piece}\" is an Apple link without a podcast id. Open the podcast's own page and copy that link."
 msgstr "“{piece}”, podcast kimliği olmayan bir Apple bağlantısı. Podcast'in kendi sayfasını açıp o bağlantıyı kopyalayın."
 
-#. {piece} is a link typed into the plugin's settings.
+#. {piece} is the start of a link typed into the plugin's settings.
 #: src/sources.rs
 msgid "\"{piece}\" is not a link Lounge can fetch. Check the podcasts in the plugin's settings."
 msgstr "“{piece}”, Lounge'un alabileceği bir bağlantı değil. Eklenti ayarlarındaki podcast'leri kontrol edin."
 
-#. {piece} is what was typed into the plugin's settings.
 #: src/sources.rs
-msgid "\"{piece}\" is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
-msgstr "“{piece}” bir akış bağlantısı ya da Apple Podcasts bağlantısı değil. Eklenti ayarlarındaki podcast'leri kontrol edin."
+msgid "One of the podcasts is not a feed link or an Apple Podcasts link. Check the podcasts in the plugin's settings."
+msgstr "Podcast'lerden biri bir akış bağlantısı ya da Apple Podcasts bağlantısı değil. Eklenti ayarlarındaki podcast'leri kontrol edin."
 
 #: src/sources.rs
 msgid "A podcast you listed is only on Apple Podcasts, with no feed to read."
