@@ -173,6 +173,9 @@ struct Headline {
     image: Option<String>,
     #[serde(default)]
     published_ms: Option<i64>,
+    /// Its place among the others: when it was published, or first read where its feed does not say.
+    #[serde(skip)]
+    at_ms: i64,
 }
 
 /// The headline a tile or a sheet's row names, from the row as it was last shown.
@@ -284,7 +287,7 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
     match (fetched, kept) {
         (Ok(Fetched::Unchanged), Some(mut kept)) => {
             // The time is written again at most once an hour, to spare the TV's storage.
-            if now_ms - kept.seen_ms >= 60 * MINUTE_MS {
+            if first_seen(&mut kept.articles, None, now_ms) || now_ms - kept.seen_ms >= 60 * MINUTE_MS {
                 kept.seen_ms = now_ms;
                 keep(&kept);
             }
@@ -303,7 +306,8 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
             };
             let title = source_name(&read.title, host);
             let heading = if read.title.is_empty() { title.clone() } else { read.title };
-            let fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles, row: String::new() };
+            let mut fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles, row: String::new() };
+            first_seen(&mut fresh.articles, before.as_ref(), now_ms);
             // A feed that says what it did before is not written again within the hour.
             let same = before.as_ref().is_some_and(|before| before.articles == fresh.articles && before.etag == fresh.etag && before.modified == fresh.modified && before.address == fresh.address && now_ms - before.seen_ms < 60 * MINUTE_MS);
             if !same {
@@ -317,6 +321,18 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
         }
         (Err(trouble), _) => Err(told(trouble)),
     }
+}
+
+/// Gives each article with no date the time it was first read: the one `before` kept for it, or
+/// now. Says whether any was given one.
+fn first_seen(articles: &mut [Article], before: Option<&Kept>, now_ms: i64) -> bool {
+    let mut any = false;
+    for article in articles.iter_mut().filter(|article| article.published_ms.is_none() && article.seen_ms.is_none()) {
+        let kept = before.and_then(|before| before.articles.iter().find(|kept| kept.key == article.key)).and_then(|kept| kept.seen_ms);
+        article.seen_ms = Some(kept.unwrap_or(now_ms));
+        any = true;
+    }
+    any
 }
 
 /// The feed at an address, where it holds one, with what its server calls this version.
@@ -520,7 +536,7 @@ fn feed_text(response: sdk::HttpResponse, named: Option<&str>) -> String {
 /// One row for all the feeds: the newest first, no feed taking more than its share.
 fn together(sources: &[Kept]) -> Vec<Headline> {
     let mut all: Vec<Headline> = sources.iter().enumerate().flat_map(|(feed, source)| headlines(source, feed, ROW).into_iter().take(MOST_FROM_ONE)).collect();
-    all.sort_by_key(|headline| std::cmp::Reverse(headline.published_ms.unwrap_or(0)));
+    all.sort_by_key(|headline| std::cmp::Reverse(headline.at_ms));
     once(&mut all);
     all.truncate(MOST_TILES);
     all
@@ -558,6 +574,7 @@ fn headlines(source: &Kept, feed: usize, row: &str) -> Vec<Headline> {
         link: article.link.filter(|link| link.len() <= MOST_LINK_BYTES),
         image: article.image,
         published_ms: article.published_ms,
+        at_ms: article.published_ms.or(article.seen_ms).unwrap_or(0),
     };
     articles.into_iter().map(headline).collect()
 }

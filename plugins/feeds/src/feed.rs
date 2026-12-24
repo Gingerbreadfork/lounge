@@ -24,6 +24,9 @@ pub struct Article {
     pub image: Option<String>,
     #[serde(default)]
     pub published_ms: Option<i64>,
+    /// When an article its feed gives no date was first read, which is its place among the others.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seen_ms: Option<i64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -127,7 +130,7 @@ impl Draft {
         let published_ms = date(&self.published).or_else(|| date(&self.updated));
         // A summary that only says the headline again adds nothing.
         let summary = if summary == title { String::new() } else { cut(&summary, MOST_SUMMARY) };
-        Some(Article { key, title: if title.is_empty() { cut(&summary, 80) } else { title }, link, summary, image, published_ms })
+        Some(Article { key, title: if title.is_empty() { cut(&summary, 80) } else { title }, link, summary, image, published_ms, seen_ms: None })
     }
 }
 

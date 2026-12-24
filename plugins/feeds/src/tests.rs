@@ -409,3 +409,36 @@ fn what_is_kept_for_the_sheets_fits_however_much_the_feeds_say() {
     assert!(tiles.iter().all(|i| Feeds::sheet(&i.id).is_ok()));
     assert!(tiles.len() < 12 * MOST_IN_A_ROW);
 }
+
+#[test]
+fn a_feed_that_gives_no_dates_has_its_place_in_the_one_row() {
+    let tv = tv();
+    let dated: Vec<String> = (0..4).map(|n| format!("https://d{n}.example.com/feed")).collect();
+    let undated = "https://undated.example.com/feed";
+    let plain = |n: usize| format!("<item><title>Undated {n}</title><guid>u{n}</guid></item>");
+    tv.set("feeds", &format!("{} {undated}", dated.join(" ")));
+    for (n, link) in dated.iter().enumerate() {
+        let items: Vec<String> = (0..12).map(|i| item(&format!("d{n}-{i}"), &format!("Dated {n}.{i}"), i + 1, "")).collect();
+        tv.answer(link, &rss(&format!("Dated {n}"), &items));
+    }
+    tv.answer(undated, &rss("Undated", &[plain(1), plain(0)])).answer(undated, &rss("Undated", &[plain(2), plain(1), plain(0)]));
+    // Read for the first time, its articles are as new as the read, in the feed's own order.
+    let first = refresh(&tv).unwrap();
+    assert_eq!(lines(&first)[..3], [("Undated 1", "Undated"), ("Undated 0", "Undated"), ("Dated 0.0", "Dated 0, 1 hour ago")]);
+    assert_eq!((first.len(), first[0].added_ms), (MOST_TILES, None));
+    // One that comes later goes before them, and they keep the place they had.
+    tv.at(NOON + 30 * MINUTE_MS);
+    let later = refresh(&tv).unwrap();
+    assert_eq!(lines(&later).iter().map(|(title, _)| *title).filter(|title| title.starts_with("Undated")).collect::<Vec<_>>(), ["Undated 2", "Undated 1", "Undated 0"]);
+    assert_eq!(first[0].id, later[1].id);
+}
+
+#[test]
+fn undated_articles_kept_before_they_were_given_a_time_get_one() {
+    let tv = tv();
+    let old = Kept { address: NEWS.into(), etag: Some("\"v1\"".into()), seen_ms: NOON - 5 * MINUTE_MS, title: "Old".into(), articles: vec![Article { key: "1".into(), title: "Kept undated".into(), ..Default::default() }], ..Default::default() };
+    tv.set("feeds", NEWS).keep(&kept_key(NEWS), serde_json::to_vec(&old).unwrap()).answer_with("GET", NEWS, sdk::HttpResponse { status: 304, ..Default::default() });
+    refresh(&tv).unwrap();
+    let kept: Kept = serde_json::from_slice(&tv.kept(&kept_key(NEWS)).unwrap()).unwrap();
+    assert_eq!(kept.articles[0].seen_ms, Some(NOON));
+}
