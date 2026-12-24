@@ -855,7 +855,7 @@ impl Graph {
             .collect();
         // Apps with a banner first among those never opened, so a bare system app does not fill a
         // new TV's row ahead of the streaming apps.
-        rest.sort_by_cached_key(|it| (std::cmp::Reverse(it.last_used_ms), !it.flags.has_banner, it.title.to_lowercase()));
+        rest.sort_by_cached_key(|it| (std::cmp::Reverse(it.last_used_ms), !it.flags.has_banner, it.title.to_lowercase(), it.id.clone()));
         out.extend(rest.into_iter().take(self.layout.recent_apps as usize));
         out
     }
@@ -872,7 +872,7 @@ impl Graph {
             .filter(|it| it.kind == ItemKind::App)
             .filter(|it| !self.is_hidden(&it.id))
             .collect();
-        v.sort_by_cached_key(|it| it.title.to_lowercase());
+        v.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
         v
     }
 
@@ -880,7 +880,7 @@ impl Graph {
     /// an app is never lost by hiding it from the rows.
     pub fn every_app(&self) -> Vec<&Item> {
         let mut v: Vec<&Item> = self.items().filter(|it| it.kind == ItemKind::App).collect();
-        v.sort_by_cached_key(|it| it.title.to_lowercase());
+        v.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
         v
     }
 
@@ -930,6 +930,7 @@ impl Graph {
                 (None, None) => std::cmp::Ordering::Equal,
             }
             .then_with(|| a.title.cmp(&b.title))
+            .then_with(|| a.id.cmp(&b.id))
         });
         v
     }
@@ -991,7 +992,7 @@ impl Graph {
             }
         }
         for v in out.values_mut() {
-            v.sort_by_key(|it| it.airing_start_ms);
+            v.sort_by(|a, b| a.airing_start_ms.cmp(&b.airing_start_ms).then_with(|| a.id.cmp(&b.id)));
         }
         out
     }
@@ -1032,7 +1033,7 @@ impl Graph {
     pub fn plugin_row(&self, plugin: &str, row: &str) -> Vec<&Item> {
         let source = format!("plugin:{plugin}");
         let mut v: Vec<&Item> = self.items().filter(|it| it.source == source && it.row.as_deref() == Some(row) && !self.is_hidden(&it.id)).collect();
-        v.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| b.added_ms.cmp(&a.added_ms)).then_with(|| a.title.cmp(&b.title)));
+        v.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| b.added_ms.cmp(&a.added_ms)).then_with(|| a.title.cmp(&b.title)).then_with(|| a.id.cmp(&b.id)));
         v
     }
 
@@ -1073,7 +1074,7 @@ impl Graph {
         let mut out: Vec<(i64, String, Vec<&Item>)> = by_channel
             .into_iter()
             .map(|(id, (name, mut items))| {
-                items.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| b.added_ms.cmp(&a.added_ms)).then_with(|| a.title.cmp(&b.title)));
+                items.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| b.added_ms.cmp(&a.added_ms)).then_with(|| a.title.cmp(&b.title)).then_with(|| a.id.cmp(&b.id)));
                 (id, name, items)
             })
             .collect();
@@ -1086,7 +1087,7 @@ impl Graph {
         let mut v: Vec<&Item> = self.items()
             .filter(|it| matches!(it.kind, ItemKind::Input | ItemKind::Device) && !self.is_hidden(&it.id))
             .collect();
-        v.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| a.title.cmp(&b.title)));
+        v.sort_by(|a, b| b.weight.cmp(&a.weight).then_with(|| a.title.cmp(&b.title)).then_with(|| a.id.cmp(&b.id)));
         v
     }
 
@@ -1153,7 +1154,7 @@ impl Graph {
         if out.len() < cap {
             let mut fallback: Vec<&Item> = self.your_apps();
             let mut named: Vec<&Item> = self.items().filter(|it| it.kind == ItemKind::App && it.flags.has_banner && !it.flags.is_game && !self.is_hidden(&it.id)).collect();
-            named.sort_by_cached_key(|it| it.title.to_lowercase());
+            named.sort_by_cached_key(|it| (it.title.to_lowercase(), it.id.clone()));
             fallback.extend(named);
             for it in fallback.into_iter().filter(|it| may(it)) {
                 if out.len() >= cap {

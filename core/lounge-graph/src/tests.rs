@@ -68,6 +68,37 @@ fn a_row_choice_is_remembered() {
 }
 
 #[test]
+fn things_of_one_name_keep_their_places_from_one_start_to_the_next() {
+    // The items are held in no order of their own, so only the sort can give namesakes one.
+    let mut g = Graph::default();
+    let apps: Vec<Item> = (0..40).map(|n| app(&format!("player.{n:02}"), "Player", None)).collect();
+    g.replace_source("apps", apps);
+    let in_order = |shown: Vec<&Item>| shown.len() == 40 && shown.windows(2).all(|pair| pair[0].id < pair[1].id);
+    assert!(in_order(g.all_apps()));
+    assert!(in_order(g.every_app()));
+
+    // The same holds for channels of one number and name, and for what a plugin puts in a row.
+    let channels: Vec<Item> = (0..40)
+        .map(|n| {
+            let mut it = Item::content(&format!("chan:{n:02}"), ItemKind::Channel, "tvprovider", "News", DeepLink::Tune("t".into()));
+            it.subtitle = Some("7".into());
+            it
+        })
+        .collect();
+    g.replace_source("tvprovider", channels);
+    assert!(in_order(g.channels()));
+    let tiles: Vec<Item> = (0..40)
+        .map(|n| {
+            let mut it = Item::content(&format!("plugin:h:{n:02}"), ItemKind::Program, "plugin:h", "Lamp", DeepLink::None);
+            it.row = Some("here".into());
+            it
+        })
+        .collect();
+    g.replace_source("plugin:h", tiles);
+    assert!(in_order(g.plugin_row("h", "here")));
+}
+
+#[test]
 fn pinned_apps_come_first_then_recency() {
     let mut g = Graph::default();
     g.replace_source(

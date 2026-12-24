@@ -306,7 +306,7 @@ fn gone_ref(graph: &Graph, id: &str) -> ItemRef {
 /// The items the user hid from every row, by title.
 pub(crate) fn hidden_items(state: &State) -> Vec<ItemRef> {
     let mut v: Vec<ItemRef> = state.graph.layout.hidden.iter().map(|id| item_ref(&state.graph, id)).collect();
-    v.sort_by_key(|r| r.title.to_lowercase());
+    v.sort_by_cached_key(|r| (r.title.to_lowercase(), r.id.clone()));
     v
 }
 
