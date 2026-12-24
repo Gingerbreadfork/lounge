@@ -513,7 +513,8 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
         let mut times: Vec<When> = match &rule {
             Some((_, Some(rule))) => rule.days(start.wall().day, today - reach - 1, end_day + 2).into_iter().map(|day| start.on(day)).collect(),
             Some((written, None)) => {
-                sdk::warn!("\"{}\" repeats by a rule this plugin does not work out ({written}), so only its first time is shown", event.summary);
+                // An event's title is the person's own, so the log names only the rule.
+                sdk::warn!("an event repeats by a rule this plugin does not work out ({}), so only its first time is shown", written.chars().take(120).collect::<String>());
                 vec![start.clone()]
             }
             None => vec![start.clone()],

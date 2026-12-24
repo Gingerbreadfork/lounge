@@ -430,6 +430,8 @@ fn events_are_read_as_they_are_meant() {
     assert_eq!(shown(&[event("UID:a\nSUMMARY:Market\nDTSTART;VALUE=DATE:20261205\nRRULE:FREQ=MONTHLY;BYDAY=1SA\nRDATE;VALUE=DATE:20261219")]), ["Market: Saturday"]);
     assert_eq!(shown(&[event("UID:a\nSUMMARY:Pills\nDTSTART;TZID=Australia/Sydney:20261218T080000\nRRULE:FREQ=HOURLY;INTERVAL=8")]), ["Pills: Tomorrow, 08:00"]);
     assert!(tv.logs().iter().any(|line| line.contains("does not work out (FREQ=HOURLY;INTERVAL=8)")), "{:?}", tv.logs());
+    // No event's title is written to the log.
+    assert!(tv.logs().iter().all(|line| !["Pills", "Market", "Course"].iter().any(|title| line.contains(title))), "{:?}", tv.logs());
     // An event with no title still has a tile, and one with no identifier is told apart by its title.
     assert_eq!(shown(&[event("UID:a\nDTSTART:20261218T000000Z"), event("SUMMARY:One\nDTSTART:20261218T010000Z"), event("SUMMARY:Two\nDTSTART:20261218T010000Z")]), ["No title: Tomorrow, 11:00", "One: Tomorrow, 12:00", "Two: Tomorrow, 12:00"]);
     // A moved meeting that was then called off leaves nothing behind.
