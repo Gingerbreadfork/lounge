@@ -5,6 +5,7 @@
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast } from '../lib/state.svelte';
   import { ago, around, list } from '../lib/words';
+  import { onDestroy } from 'svelte';
 
   let { id }: { id?: string } = $props();
   let plugins = $state<Plugin[]>([]);
@@ -22,13 +23,22 @@
   // Translators: {ending} is where the file ending .lgp goes
   const bundle = $derived(around(t('A signed {ending} bundle, from a file on this phone or a link.'), 'ending'));
 
-  // What was typed or read on one plugin's page does not follow to another's.
+  // What was typed or read on one plugin's page does not follow to another's. Back takes a page
+  // away before its field loses focus, so what was still being typed is saved as the page goes.
   $effect.pre(() => {
-    id;
+    const leaving = id;
     drafts = {};
     log = [];
     showLog = false;
+    return () => {
+      const p = plugins.find((plugin) => plugin.id === leaving);
+      if (!p) return;
+      // What the TV has already refused as it stands is not sent again on the way out.
+      for (const key of Object.keys(drafts)) if (refused.get(`${p.id} ${key}`) !== drafts[key]) commit(p, key);
+    };
   });
+  let gone = false;
+  onDestroy(() => (gone = true));
   $effect(() => {
     load();
     timer = setInterval(load, 3000);
@@ -36,6 +46,7 @@
   });
 
   async function load() {
+    if (gone) return;
     const p = await quiet(() => api.plugins());
     if (p) {
       plugins = p;
@@ -50,28 +61,53 @@
   async function command(p: Plugin, cmd: 'enable' | 'disable' | 'refresh' | 'new-code' | 'remove') {
     const labels = { enable: t('{plugin} is on', { plugin: p.name }), disable: t('{plugin} is off', { plugin: p.name }), refresh: t('Refreshing…'), 'new-code': t('Asking for a new code…'), remove: t('{plugin} removed', { plugin: p.name }) };
     const worked = await done(labels[cmd], () => api.pluginCommand(p.id, cmd));
-    if (worked && cmd === 'remove') goBack('plugins');
+    if (worked && cmd === 'remove') {
+      // Nothing typed is saved for a plugin that is gone.
+      drafts = {};
+      goBack('plugins');
+    }
     load();
   }
+  /** The values on their way to the TV, so one is not sent twice while the first is still going. */
+  const sending = new Map<string, string>();
+  /** The value of each setting the TV last answered with a refusal. */
+  const refused = new Map<string, string>();
   async function commit(p: Plugin, key: string) {
-    const value = drafts[key];
-    if (value === undefined) return;
+    // The page's own drafts, since another plugin's page may be open by the time the TV answers.
+    const mine = drafts;
+    const value = mine[key];
+    if (value === undefined || sending.get(`${p.id} ${key}`) === value) return;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
     if (st && secret(st) && !value.trim()) {
-      delete drafts[key];
+      delete mine[key];
       return;
     }
     // A password is sent as typed; spaces at its ends can be part of it.
     const typed = st?.kind === 'password' ? value : value.trim();
-    const saved = await act(t('Saved'), () => api.pluginSetting(p.id, key, typed ? typed : null).then(() => true));
+    const at = `${p.id} ${key}`;
+    sending.set(at, value);
+    refused.delete(at);
+    const save = () =>
+      api.pluginSetting(p.id, key, typed ? typed : null).then(
+        () => true,
+        (e) => {
+          // An answer with a status is the TV's refusal, and no answer at all is worth another try.
+          if (e?.status) refused.set(at, value);
+          throw e;
+        },
+      );
+    const saved = await act(t('Saved'), save).finally(() => {
+      if (sending.get(at) === value) sending.delete(at);
+    });
     // A save that failed keeps what was typed, so it can be tried again.
-    if (saved) delete drafts[key];
+    if (saved && mine[key] === value) delete mine[key];
     load();
   }
   async function removeSecret(p: Plugin, key: string) {
     // Translators: said once a saved password, key or address has been removed from the TV
-    if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete drafts[key];
+    const mine = drafts;
+    if (await done(t('Removed'), () => api.pluginSetting(p.id, key, null))) delete mine[key];
     load();
   }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
