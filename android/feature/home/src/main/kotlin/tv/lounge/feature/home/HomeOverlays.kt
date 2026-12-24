@@ -238,6 +238,7 @@ internal fun HomeOverlays(
                     pluginSheetRow = { state.pluginSheetRows[it] },
                     onPluginSheetRow = { sheet, row -> state.pluginSheetRows[sheet] = row },
                     memory = state.sheetMemory,
+                    scope = scope,
                 )
             }
         }

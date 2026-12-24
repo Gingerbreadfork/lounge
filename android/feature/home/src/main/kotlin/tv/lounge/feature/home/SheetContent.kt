@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -18,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -128,9 +128,10 @@ internal fun SheetContent(
     pluginSheetRow: (Overlay.PluginSheet) -> String?,
     onPluginSheetRow: (Overlay.PluginSheet, String) -> Unit,
     memory: SheetMemory,
+    /** Outlives the sheet, so a choice made as it closes is still saved. */
+    scope: CoroutineScope,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val updateState by updates.state.collectAsStateWithLifecycle()
     val updateMode by updates.mode.collectAsStateWithLifecycle()
     when (overlay) {
