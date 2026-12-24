@@ -301,6 +301,25 @@ fn ages_are_said_in_words_in_every_language() {
 }
 
 #[test]
+fn a_date_still_to_come_counts_as_no_date() {
+    let tv = tv();
+    // Eight in the evening in Fiji, which is eight in the morning on UTC, under a name not known.
+    let ahead = "<item><title>From Fiji</title><guid>fj</guid><pubDate>Wed, 16 Dec 2026 20:00:00 FJT</pubDate></item>".to_string();
+    tv.set("feeds", NEWS).answer(NEWS, &rss("Example News", &[ahead.clone(), item("old", "Earlier", 3, "")])).answer(NEWS, &rss("Example News", &[ahead, item("new", "Later", -5, ""), item("old", "Earlier", 3, "")]));
+    // It says no age it cannot know, and has the place of the time it was first read.
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("From Fiji", "Example News"), ("Earlier", "Example News, 3 hours ago")]);
+    tv.at(NOON + 6 * 60 * MINUTE_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Later", "Example News, 1 hour ago"), ("From Fiji", "Example News"), ("Earlier", "Example News, 9 hours ago")]);
+    // A few minutes ahead is a server's clock and the TV's not agreeing, and the date stands.
+    let soon = |minutes: i64| format!("<item><title>In {minutes}</title><guid>{minutes}</guid><pubDate>Wed, 16 Dec 2026 12:{minutes:02}:00 GMT</pubDate></item>");
+    tv.at(NOON).set("feeds", BLOG).answer(BLOG, &rss("Blog", &[soon(16), soon(15)]));
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("In 15", "Blog, just now"), ("In 16", "Blog")]);
+    // Read again once its time has come, the other has its date too.
+    tv.at(NOON + 20 * MINUTE_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("In 16", "Blog, 4 minutes ago"), ("In 15", "Blog, 5 minutes ago")]);
+}
+
+#[test]
 fn the_manifest_is_sound() {
     let manifest = Feeds::manifest();
     manifest.validate().unwrap();

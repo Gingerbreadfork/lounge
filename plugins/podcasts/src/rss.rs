@@ -276,59 +276,117 @@ pub fn parse_rfc2822(s: &str) -> Option<i64> {
     let month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].iter().position(|m| month_name.starts_with(m))? as u32 + 1;
     let year: i64 = parts.next()?.parse().ok()?;
     let year = if year < 100 { year + 2000 } else { year };
-    let mut clock = parts.next().unwrap_or("00:00:00").split(':').map(|p| p.parse::<u32>().unwrap_or(0));
+    // A clock of twelve hours says which half of the day, after the time or joined to it.
+    let written = parts.next().unwrap_or("00:00:00").to_ascii_uppercase();
+    let half = |text: &str| ["AM", "PM"].iter().position(|half| text.eq_ignore_ascii_case(half));
+    let joined = written.len().checked_sub(2).filter(|at| written.is_char_boundary(*at)).and_then(|at| half(&written[at..]));
+    let (written, afternoon) = match (joined, parts.peek().and_then(|next| half(next))) {
+        (Some(joined), _) => (&written[..written.len() - 2], Some(joined == 1)),
+        (_, Some(after)) => {
+            parts.next();
+            (written.as_str(), Some(after == 1))
+        }
+        _ => (written.as_str(), None),
+    };
+    let mut clock = written.split(':').map(|p| p.parse::<u32>().unwrap_or(0));
     let (hour, minute, second) = (clock.next().unwrap_or(0), clock.next().unwrap_or(0), clock.next().unwrap_or(0));
-    let zone = parts.next().unwrap_or("+0000");
-    let offset_minutes = zone_offset(zone)?;
+    // An hour past twelve, or none, is on a clock of twenty-four whatever follows it.
+    let hour = match afternoon {
+        Some(afternoon) if (1..=12).contains(&hour) => hour % 12 + if afternoon { 12 } else { 0 },
+        _ => hour,
+    };
     if !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 60 {
         return None;
     }
+    let offset_minutes = zone_offset(parts.next().unwrap_or("+0000"), (year, month, day))?;
     Some(sdk::epoch_ms(year, month, day, hour, minute, second.min(59), offset_minutes))
 }
 
-/// A zone as feeds write it: `+0000`, `+05:30`, `GMT+1000`, or a name.
-pub(crate) fn zone_offset(zone: &str) -> Option<i32> {
-    let zone = zone.trim().trim_start_matches("GMT").trim_start_matches("UTC");
+/// A zone as feeds write it: `+0000`, `+05:30`, `GMT+1` or a name, in minutes from UTC.
+/// `day` is the day the time is on, for a name that stands for both of a zone's clocks.
+pub(crate) fn zone_offset(zone: &str, day: (i64, u32, u32)) -> Option<i32> {
+    let zone = zone.trim().to_ascii_uppercase();
+    let zone = zone.trim_start_matches("GMT").trim_start_matches("UTC");
+    let either = |standard: i32| Some(standard + if daylight(zone, day) { 60 } else { 0 });
     let named = match zone {
-        "" | "UT" | "Z" => Some(0),
-        "BST" | "IST" | "CET" | "WEST" | "WAT" => Some(60),
-        "CEST" | "EET" | "SAST" | "CAT" => Some(120),
-        "EEST" | "MSK" | "EAT" => Some(180),
+        "" | "UT" | "Z" | "WET" => Some(0),
+        "BST" | "CET" | "MEZ" | "MET" | "WEST" | "WAT" => Some(60),
+        "CEST" | "MESZ" | "MEST" | "EET" | "SAST" | "CAT" => Some(120),
+        "EEST" | "MSK" | "EAT" | "TRT" => Some(180),
+        "GST" => Some(240),
+        "PKT" => Some(300),
+        "NPT" => Some(345),
+        // India's, where most feeds that write IST are from.
+        "IST" => Some(330),
+        "ICT" | "WIB" => Some(420),
+        "HKT" | "SGT" | "AWST" | "MYT" | "PHT" | "WITA" => Some(480),
+        "JST" | "KST" | "WIT" => Some(540),
+        "ACST" => Some(570),
         "AEST" => Some(600),
+        "ACDT" => Some(630),
         "AEDT" => Some(660),
         "NZST" => Some(720),
         "NZDT" => Some(780),
-        "JST" | "KST" => Some(540),
-        "HKT" | "SGT" | "AWST" => Some(480),
-        "AST" => Some(-240),
-        "EST" => Some(-300),
-        "EDT" => Some(-240),
-        "CST" => Some(-360),
-        "CDT" => Some(-300),
-        "MST" => Some(-420),
-        "MDT" => Some(-360),
-        "PST" => Some(-480),
-        "PDT" => Some(-420),
+        "NDT" => Some(-150),
+        "ADT" | "BRT" | "ART" => Some(-180),
+        "NST" => Some(-210),
+        "AST" | "EDT" => Some(-240),
+        "EST" | "CDT" => Some(-300),
+        "CST" | "MDT" => Some(-360),
+        "MST" | "PDT" => Some(-420),
+        "PST" | "AKDT" => Some(-480),
         "AKST" => Some(-540),
-        "AKDT" => Some(-480),
         "HST" => Some(-600),
+        // A name for both of a zone's clocks, with no word on which is kept.
+        "ET" => either(-300),
+        "CT" => either(-360),
+        "MT" => either(-420),
+        "PT" => either(-480),
+        "AET" => either(600),
+        "NZT" => either(720),
         _ => None,
     };
-    if let Some(minutes) = named {
-        return Some(minutes);
+    if named.is_some() {
+        return named;
     }
     let (sign, rest) = match zone.as_bytes().first()? {
         b'+' => (1, &zone[1..]),
         b'-' => (-1, &zone[1..]),
-        _ => return None,
+        // A name that is not known is read as UTC, which is nearer than no time at all.
+        _ => return zone.bytes().all(|b| b.is_ascii_alphabetic()).then_some(0),
     };
     let digits: String = rest.chars().filter(|c| c.is_ascii_digit()).collect();
     let n: i32 = match digits.len() {
-        4 => digits.parse().ok()?,
-        2 => digits.parse::<i32>().ok()? * 100,
+        3 | 4 => digits.parse().ok()?,
+        1 | 2 => digits.parse::<i32>().ok()? * 100,
         _ => return None,
     };
     Some(sign * (n / 100 * 60 + n % 100))
+}
+
+/// Whether a place that has one name for both its clocks keeps daylight time on a day. The
+/// United States does from the second Sunday of March until the first of November, eastern
+/// Australia from the first Sunday of October until the first of April, and New Zealand from
+/// the last Sunday of September until the first of April.
+fn daylight(zone: &str, (year, month, day): (i64, u32, u32)) -> bool {
+    // The day of the month of a month's first Sunday. The first day of 1970 was a Thursday.
+    let first_sunday = |month: u32| {
+        let weekday = (sdk::epoch_ms(year, month, 1, 0, 0, 0, 0).div_euclid(86_400_000) + 4).rem_euclid(7) as u32;
+        1 + (7 - weekday) % 7
+    };
+    // South of the equator it starts in the month `from`, on the day `first`, and ends in April.
+    let southern = |from: u32, first: u32| match month {
+        4 => day < first_sunday(4),
+        month if month == from => day >= first,
+        month => month < 4 || month > from,
+    };
+    match (zone, month) {
+        ("AET", _) => southern(10, first_sunday(10)),
+        ("NZT", _) => southern(9, first_sunday(9) + (30 - first_sunday(9)) / 7 * 7),
+        (_, 3) => day >= first_sunday(3) + 7,
+        (_, 11) => day < first_sunday(11),
+        (_, month) => (4..=10).contains(&month),
+    }
 }
 
 /// A duration as feeds give it: seconds, `MM:SS` or `HH:MM:SS`.

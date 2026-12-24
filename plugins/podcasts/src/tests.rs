@@ -141,7 +141,23 @@ fn dates_and_durations_come_in_every_shape() {
     assert_eq!(parse_date("2026-11-09T10:00+00:00"), Some(expect));
     assert_eq!(parse_date("2026-11-09"), sdk::parse_iso8601("2026-11-09T00:00:00Z"));
     assert_eq!(parse_date("Mon, 32 Nov 2026 10:00:00 +0000"), None);
-    assert_eq!(parse_date("Mon, 09 Nov 2026 10:00:00 XYZ"), None);
+    // A zone by a name nobody knows is read as UTC.
+    assert_eq!(parse_date("Mon, 09 Nov 2026 10:00:00 XYZ"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 10:00:00 WET"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 12:00:00 MESZ"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 11:00:00 GMT+1"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 15:30:00 IST"), Some(expect));
+    // A name for both of a zone's clocks goes by the day.
+    assert_eq!(parse_date("Mon, 09 Nov 2026 02:00:00 PT"), Some(expect));
+    assert_eq!(parse_date("Thu, 09 Jul 2026 03:00:00 PT"), sdk::parse_iso8601("2026-07-09T10:00:00Z"));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 21:00:00 AET"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 18:00:00 WITA"), Some(expect));
+    // A clock of twelve hours is read as one, and its half of the day is never taken for a zone.
+    assert_eq!(parse_date("Mon, 09 Nov 2026 5:00 AM EST"), Some(expect));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 10:00:00PM NZT"), sdk::parse_iso8601("2026-11-09T09:00:00Z"));
+    assert_eq!((parse_date("Mon, 09 Nov 2026 12:00 AM GMT"), parse_date("Mon, 09 Nov 2026 10:00 AM GMT")), (sdk::parse_iso8601("2026-11-09T00:00:00Z"), Some(expect)));
+    assert_eq!((parse_date("Mon, 09 Nov 2026 22:00 PM NZT"), parse_date("Mon, 09 Nov 2026 00:00 AM GMT"), parse_date("Mon, 09 Nov 2026 25:00 PM GMT")), (sdk::parse_iso8601("2026-11-09T09:00:00Z"), sdk::parse_iso8601("2026-11-09T00:00:00Z"), None));
+    assert_eq!(parse_date("Mon, 09 Nov 2026 10:00:00 +12345"), None);
     assert_eq!(parse_date(""), None);
     // Text that is no date is refused wherever its letters fall.
     assert_eq!(parse_date("aaaaaaaaaaTaaaa\u{e9}"), None);
@@ -707,10 +723,11 @@ fn errors_say_what_to_check() {
     tv.set("feeds", own).fail("GET", own, &format!("Lounge couldn't trust the certificate of {own}: invalid peer certificate: UnknownIssuer."));
     assert_eq!(<Podcasts as sdk::Plugin>::resolve(&format!("latest:{own}")).err(), Some(sdk::untrusted("nas.example")));
     assert!(<Podcasts as sdk::Plugin>::manifest().settings.iter().all(|s| !s.required));
-    assert_eq!(zone_offset("PDT"), Some(-420));
-    assert_eq!(zone_offset("+0530"), Some(330));
-    assert_eq!(zone_offset("-03"), Some(-180));
-    assert_eq!(zone_offset("nope"), None);
+    let day = (2026, 11, 9);
+    assert_eq!(zone_offset("PDT", day), Some(-420));
+    assert_eq!(zone_offset("+0530", day), Some(330));
+    assert_eq!(zone_offset("-03", day), Some(-180));
+    assert_eq!((zone_offset("nope", day), zone_offset("no-pe", day)), (Some(0), None));
 }
 
 #[test]
