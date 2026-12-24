@@ -173,7 +173,8 @@ struct State {
     host_call_fuel: u64,
     log_lines: u32,
     fetches_left: u32,
-    fetch_deadline: Instant,
+    /// How long the call may still spend waiting on its fetches.
+    fetch_left: Duration,
     deadline: Instant,
     /// Fuel not yet handed to the call.
     fuel_reserve: u64,
@@ -404,7 +405,7 @@ impl Host {
             host_call_fuel: self.limits.host_call_fuel,
             log_lines: 0,
             fetches_left: self.limits.max_fetches,
-            fetch_deadline: (started + self.limits.fetch_budget).min(deadline),
+            fetch_left: self.limits.fetch_budget,
             deadline,
             fuel_reserve: self.limits.fuel - first_slice,
             in_alloc: false,
@@ -862,14 +863,15 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             let host = crate::http::host_of(&request.url).unwrap_or_default();
             let budget = {
                 let st = caller.data_mut();
-                let now = Instant::now();
-                if st.fetches_left == 0 || now > st.fetch_deadline {
+                // Only the waiting counts, so the plugin's own work between fetches costs none of it.
+                let left = st.fetch_left.min(st.deadline.saturating_duration_since(Instant::now()));
+                if st.fetches_left == 0 || left.is_zero() {
                     // Translators: a plugin is told this once it has made every request one call may make. The budget is that limit.
                     Err(Refusal::new(mark!("fetch budget for this call is used up"), &[]))
                 } else {
                     st.fetches_left -= 1;
                     // A request never outlives the call's own budget.
-                    let left = st.fetch_deadline.saturating_duration_since(now).as_millis().max(1) as u32;
+                    let left = left.as_millis().max(1) as u32;
                     // One that names no time of its own keeps the usual one.
                     let usual = crate::http::DEFAULT_TIMEOUT.as_millis() as u32;
                     request.timeout_ms = if request.timeout_ms == 0 { left.min(usual) } else { request.timeout_ms.min(left) };
@@ -881,7 +883,11 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             } else if !caller.data().manifest.allows_host_with(&host, &|key| caller.data().services.setting(&caller.data().plugin, key)) {
                 Err(crate::http::host_refused(&host))
             } else {
-                caller.data().services.fetch_worded(&caller.data().plugin, &request)
+                let asked = Instant::now();
+                let answer = caller.data().services.fetch_worded(&caller.data().plugin, &request);
+                let st = caller.data_mut();
+                st.fetch_left = st.fetch_left.saturating_sub(asked.elapsed());
+                answer
             };
             // The plugin is told in English, which it may look for; the other wording is kept.
             let response: Outcome<HttpResponse> = match answer {

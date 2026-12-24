@@ -416,6 +416,51 @@ fn an_answer_costing_more_than_a_slice_of_fuel_is_handed_back() {
 }
 
 #[test]
+fn only_the_time_spent_waiting_on_fetches_counts_against_their_budget() {
+    /// Answers each fetch after a wait, noting the time the request was given, and stands for
+    /// the plugin's own work with a log line that takes a while.
+    struct Slow(Mutex<Vec<u32>>, u64);
+    impl Services for Slow {
+        fn kv_get(&self, _: &str, _: &str) -> Option<Vec<u8>> { None }
+        fn kv_set(&self, _: &str, _: &str, _: &[u8], _: usize) -> bool { true }
+        fn kv_delete(&self, _: &str, _: &str) {}
+        fn secret(&self, _: &str, _: &str) -> Option<String> { None }
+        fn setting(&self, _: &str, _: &str) -> Option<String> { None }
+        fn log(&self, _: &str, _: i32, _: &str) {
+            std::thread::sleep(Duration::from_millis(1_200));
+        }
+        fn fetch(&self, _: &str, request: &HttpRequest) -> std::result::Result<HttpResponse, String> {
+            self.0.lock().push(request.timeout_ms);
+            std::thread::sleep(Duration::from_millis(self.1));
+            Ok(HttpResponse { status: 200, headers: Default::default(), body: "ok".into(), body_base64: None })
+        }
+    }
+    let fetch = format!("(drop (call $fetch (i32.const 1200) (i32.const {})))", REQUEST_JSON.len());
+    let work = "(call $log (i32.const 1) (i32.const 1200) (i32.const 1))";
+    let run = |body: String, each_ms: u64| {
+        let wasm = module(
+            r#"(import "lounge" "fetch" (func $fetch (param i32 i32) (result i64))) (import "lounge" "log" (func $log (param i32 i32 i32)))"#,
+            &format!(r#"(data (i32.const 1200) "{}")"#, REQUEST_JSON.replace('"', "\\\"")),
+            "(i32.shl (memory.grow (i32.add (i32.shr_u (local.get $len) (i32.const 16)) (i32.const 1))) (i32.const 16))",
+            &format!("{body} (i64.const 0)"),
+        );
+        let services = Arc::new(Slow(Mutex::new(Vec::new()), each_ms));
+        let h = Host::new(services.clone(), Limits { fetch_budget: Duration::from_millis(1_000), ..Limits::default() });
+        let plugin = h.load("x", Manifest { fetch_hosts: vec!["*".into()], ..Default::default() }, &wasm).unwrap();
+        let _ = h.refresh(&plugin, &RefreshContext::default());
+        let asked = services.0.lock().clone();
+        asked
+    };
+    // Work that takes longer than the budget, between two short fetches, costs none of it.
+    let asked = run(format!("{fetch} {work} {fetch}"), 30);
+    assert_eq!(asked.len(), 2, "{asked:?}");
+    assert!(asked[0] <= 1_000 && asked[1] <= 970, "{asked:?}");
+    // Waiting does: once the fetches have used it up, the next is refused unasked.
+    let asked = run(format!("{fetch} {fetch} {fetch} {fetch}"), 400);
+    assert_eq!(asked.len(), 3, "{asked:?}");
+}
+
+#[test]
 fn items_past_the_cap_are_counted_but_not_built() {
     let entries: Vec<String> = (0..ITEMS_READ + 5).map(|i| format!(r#"{{"id":"{i}","title":"t"}}"#)).collect();
     let json = format!(r#"{{"ok":[{}]}}"#, entries.join(","));
