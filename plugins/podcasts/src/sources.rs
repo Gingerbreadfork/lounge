@@ -52,6 +52,11 @@ fn opml_span(raw: &str) -> Option<(usize, usize)> {
 /// The links in `raw`, added to `out` once each.
 fn links_into(raw: &str, out: &mut Vec<Source>, storefront: &mut Option<String>) -> Result<(), String> {
     for piece in raw.split_whitespace().flat_map(links_in) {
+        // Some apps hand a feed out as "feed:" set before its web address.
+        let piece = match piece.get(..5) {
+            Some(head) if head.eq_ignore_ascii_case("feed:") && piece[5..].to_ascii_lowercase().starts_with("http") => &piece[5..],
+            _ => piece,
+        };
         let lower = piece.to_ascii_lowercase();
         let source = if let Some(id) = apple_id(piece) {
             if let Some(code) = apple_storefront(piece) {

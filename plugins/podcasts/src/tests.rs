@@ -182,6 +182,12 @@ fn broken_entities_are_read_as_written() {
 }
 
 #[test]
+fn a_feed_link_with_feed_set_before_its_address_is_read() {
+    let s = parse_sources("feed:https://feeds.example/a Feed:http://feeds.example/b feed://feeds.example/c").unwrap();
+    assert_eq!(s, vec![Source::Feed("https://feeds.example/a".into()), Source::Feed("http://feeds.example/b".into()), Source::Feed("https://feeds.example/c".into())]);
+}
+
+#[test]
 fn sources_are_feeds_apple_links_or_opml() {
     let s = parse_sources("https://feeds.example/a\nhttps://podcasts.apple.com/au/podcast/radiolab/id152249110?uo=4, feed://feeds.example/b\nfeeds.example/c https://feeds.example/a HTTPS://Feeds.Example/D pcast://feeds.example/e https://overcast.fm/itunes394775318/99-invisible https://pod.link/152249110 https://files.example/subs.opml").unwrap();
     assert_eq!(
