@@ -2,6 +2,7 @@ package tv.lounge.feature.home.screensaver
 
 import android.content.Context
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,6 +30,26 @@ class SceneMemoryTest {
         memory.prune(again = true)
         assertEquals(setOf(live, saver), prefs.all.keys)
         assertEquals(SceneRecord(1), memory.read(live))
+        assertEquals(SceneRecord.HEAVY, memory.problem(style))
+    }
+
+    @Test
+    fun aSceneTooHeavyOnceIsTriedAgainAfterItsStartsAreCounted() {
+        val context = RuntimeEnvironment.getApplication()
+        val memory = SceneMemory(context)
+        val ladder = SceneLadder.saver(1920, 1080, PanelSize(1920, 1080), fine = false)
+        val key = memory.key(ladder, style)
+        // Too heavy after two failed tries, so four starts go by before the next.
+        memory.write(key, SceneRecord(ladder.rungs.size, fails = 2, problem = SceneRecord.HEAVY))
+        repeat(3) { assertTrue("start ${it + 1}", memory.stepsFor(key, ladder, counted = true).unusable) }
+        val again = memory.stepsFor(key, ladder, counted = true)
+        assertTrue(again.trying && !again.unusable)
+        // A look for a preview counts nothing.
+        memory.write(key, SceneRecord(ladder.rungs.size, fails = 2, problem = SceneRecord.HEAVY))
+        repeat(8) { assertTrue(memory.stepsFor(key, ladder, counted = false).unusable) }
+
+        // The mix passes it over the same number of times, then lets it back for its try.
+        assertEquals(listOf(false, false, false, true), List(4) { memory.passedOver(style) })
         assertEquals(SceneRecord.HEAVY, memory.problem(style))
     }
 

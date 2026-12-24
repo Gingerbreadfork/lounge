@@ -417,6 +417,31 @@ internal class SceneMemory(context: Context) {
         if (stale.isNotEmpty()) prefs.edit().apply { stale.forEach { remove(it) } }.apply()
     }
 
+    /**
+     * The steps a scene starts with, from what is remembered under [key]. A scene that waits out
+     * its time as too heavy has this start [counted], which is what brings its next try.
+     */
+    fun stepsFor(key: String, ladder: SceneLadder, counted: Boolean): SceneSteps {
+        val steps = SceneSteps(ladder, read(key))
+        if (counted && steps.unusable && steps.record.problem == SceneRecord.HEAVY) write(key, steps.record)
+        return steps
+    }
+
+    /**
+     * Counts a start for [style] where the screensaver passes it over as too heavy, and says
+     * whether the wait is over, so that it is shown again for a try.
+     */
+    fun passedOver(style: ShaderStyle): Boolean {
+        val prefix = prefix("saver", style)
+        var due = false
+        for ((key, kept) in runCatching { prefs.all }.getOrNull().orEmpty()) {
+            val record = SceneRecord.decode(kept as? String)?.takeIf { key.startsWith(prefix) && it.problem == SceneRecord.HEAVY } ?: continue
+            if (record.starts + 1 >= (1 shl record.fails.coerceIn(0, MAX_FAILS))) due = true else write(key, record.copy(starts = record.starts + 1))
+        }
+        if (due) seen.remove(style.id)
+        return due
+    }
+
     /** Why the screensaver cannot show [style], as [SceneRecord.HEAVY] or [SceneRecord.BROKEN], or null when it can. */
     fun problem(style: ShaderStyle): String? {
         seen[style.id]?.let { return it }
@@ -700,7 +725,7 @@ internal class SceneRenderer(
         direct = ladder.direct
         memoryKey = memory.key(ladder, style)
         if (!preview) memory.prune()
-        val s = SceneSteps(ladder, memory.read(memoryKey))
+        val s = memory.stepsFor(memoryKey, ladder, counted = !preview)
         steps = s
         if (s.unusable) {
             giveUp(if (s.record.problem == SceneRecord.BROKEN) "it could not be drawn before" else "it was too heavy for this TV before")

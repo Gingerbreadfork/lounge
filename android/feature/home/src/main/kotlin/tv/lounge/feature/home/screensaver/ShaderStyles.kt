@@ -178,7 +178,14 @@ object ShaderStyles {
      */
     fun nextInMix(context: Context, core: CoreClient, advance: Boolean, after: String? = null): ShaderStyle? {
         val memory = SceneMemory(context)
-        val scenes = all(context, core).filter { memory.problem(it) == null }
+        // One that was too heavy is left out for a number of turns and then tried again.
+        val scenes = all(context, core).filter { scene ->
+            when (memory.problem(scene)) {
+                null -> true
+                SceneRecord.HEAVY -> advance && memory.passedOver(scene)
+                else -> false
+            }
+        }
         val prefs = context.getSharedPreferences(SceneMemory.FILE, Context.MODE_PRIVATE)
         val shown = prefs.getString(SHOWN_IN_MIX, null)?.split('\n').orEmpty().filter { it.isNotEmpty() }
         val (id, now) = drawFromMix(scenes.map { it.id }, if (after == null || after in shown) shown else shown + after, kotlin.random.Random.Default) ?: return null
