@@ -35,6 +35,22 @@ fn search_keeps_each_programmes_first_airing_and_says_when() {
     assert_eq!(airs(3 * 86_400_000, 0), "Starts in 3 days");
     let item = server().search_item(&ev("News", "c1", 0), 0);
     assert_eq!(item.subtitle.as_deref(), Some("On now, BBC One"));
+    assert_eq!(item.action.title.as_deref(), Some("News"));
+}
+
+#[test]
+fn a_result_for_a_later_programme_says_that_a_press_opens_the_channel_now() {
+    let ev = |channel: Option<&str>| -> Event { serde_json::from_value(serde_json::json!({"channelUuid": "c1", "channelName": channel, "title": "Quiz", "start": 1200, "stop": 3000})).unwrap() };
+    let item = server().search_item(&ev(Some("BBC One")), 0);
+    assert_eq!(item.subtitle.as_deref(), Some("Starts in 20 minutes, BBC One. Opens the channel now."));
+    // What plays is the channel, so the player is told its name.
+    assert_eq!((item.title.as_str(), item.action.title.as_deref()), ("Quiz", Some("BBC One")));
+    assert_eq!(item.action.play.as_deref(), Some("http://tvh:9981/stream/channel/c1?profile=pass&auth=tok"));
+    let unnamed = server().search_item(&ev(None), 0);
+    assert_eq!((unnamed.subtitle.as_deref(), unnamed.action.title.as_deref()), (Some("Starts in 20 minutes. Opens the channel now."), Some("Quiz")));
+    // Once it has started, a press opens the programme itself.
+    let started = server().search_item(&ev(Some("BBC One")), 1_200_000);
+    assert_eq!((started.subtitle.as_deref(), started.action.title.as_deref()), (Some("On now, BBC One"), Some("Quiz")));
 }
 
 fn server() -> Server {

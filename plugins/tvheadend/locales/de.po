@@ -115,6 +115,16 @@ msgstr "Tvheadend hat kein Sender-Tag namens „{name}“. Prüfe den Namen des 
 msgid "{when}, {channel}"
 msgstr "{when}, {channel}"
 
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes", and {channel} is a channel's name. The last sentence says what a press on the result does: it plays that channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}, {channel}. Opens the channel now."
+msgstr "{when}, {channel}. Öffnet jetzt den Sender."
+
+#. a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes". The last sentence says what a press on the result does: it plays the channel at once, with whatever is on it now.
+#: src/lib.rs
+msgid "{when}. Opens the channel now."
+msgstr "{when}. Öffnet jetzt den Sender."
+
 #. said of a programme that is being broadcast at this moment.
 #: src/lib.rs
 msgid "On now"

@@ -533,15 +533,25 @@ impl Server {
     }
 
     /// A search result. Choosing it tunes the channel to whatever is on now, so it says which
-    /// channel and when the programme airs.
+    /// channel and when the programme airs. For one still to come it also says that, and the
+    /// player is given the channel's name, not the programme's.
     fn search_item(&self, e: &Event, now_ms: i64) -> Item {
         let mut item = self.event_item(e, Some(ItemKind::Program));
         let when = airs(e.start * 1000, now_ms);
-        item.subtitle = Some(match e.channel_name.as_deref().filter(|c| !c.is_empty()) {
+        let channel = e.channel_name.as_deref().filter(|c| !c.is_empty());
+        let later = e.start * 1000 > now_ms;
+        item.subtitle = Some(match (channel, later) {
             // Translators: {when} is a phrase such as "On now" or "Starts in 20 minutes", and {channel} is a channel's name.
-            Some(c) => t!("{when}, {channel}", when = when, channel = c),
-            None => when,
+            (Some(c), false) => t!("{when}, {channel}", when = when, channel = c),
+            // Translators: a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes", and {channel} is a channel's name. The last sentence says what a press on the result does: it plays that channel at once, with whatever is on it now.
+            (Some(c), true) => t!("{when}, {channel}. Opens the channel now.", when = when, channel = c),
+            (None, false) => when,
+            // Translators: a search result for a programme still to come. {when} is a phrase such as "Starts in 20 minutes". The last sentence says what a press on the result does: it plays the channel at once, with whatever is on it now.
+            (None, true) => t!("{when}. Opens the channel now.", when = when),
         });
+        if let Some(channel) = channel.filter(|_| later) {
+            item.action.title = Some(channel.to_string());
+        }
         item
     }
 
