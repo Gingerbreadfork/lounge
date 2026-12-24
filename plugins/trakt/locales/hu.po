@@ -80,3 +80,11 @@ msgstr "A bejelentkezést elutasították a trakt.tv oldalon. Új kódért nyomd
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "A Trakt nem ismeri ezt a Client ID-t. Vesd össze az alkalmazásoddal a developer.trakt.tv/apps oldalon."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "A Trakt elutasította a Client secretet. Vesd össze az alkalmazásoddal a developer.trakt.tv/apps oldalon, vagy töröld, ha az alkalmazáshoz nem tartozik ilyen."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "A Trakt elutasította a Trakt-alkalmazásod bejelentkezését. Ha az alkalmazáshoz a developer.trakt.tv/apps oldalon tartozik Client secret, add meg a bővítmény beállításaiban."

@@ -62,7 +62,7 @@ fn the_next_episode_and_the_watchlist_fill_their_rows() {
 
 #[test]
 fn the_sign_in_instruction_names_the_code() {
-    let d = Device { device_code: "x".into(), user_code: "5055CC52".into(), verification_url: "https://auth.trakt.tv/activate".into(), expires_ms: 0, interval_ms: 0, asked_ms: 0 };
+    let d = Device { device_code: "x".into(), user_code: "5055CC52".into(), verification_url: "https://auth.trakt.tv/activate".into(), expires_ms: 0, interval_ms: 0, asked_ms: 0, client_id: String::new(), refused: None };
     assert_eq!(instruction(&d), "Sign in: on your phone open auth.trakt.tv/activate and enter 5055CC52, then press Refresh now here.");
     // Off the TV no setting is filled in, so the first one asked for is named.
     assert_eq!(Client::connect(0).err().as_deref(), Some("Add the client ID in the plugin's settings."));
@@ -253,6 +253,64 @@ fn a_sign_in_code_outlives_a_bad_answer_from_trakt() {
     tv.answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://auth.trakt.tv/activate","expires_in":600,"interval":5}"#));
     let said = Trakt::refresh(&RefreshContext { now_ms: 1_000, ..Default::default() }).unwrap_err();
     assert!(said.contains("A1B2C3D4") && !said.contains("5055CC52"), "{said}");
+}
+
+#[test]
+fn a_client_secret_trakt_refuses_is_said_and_the_code_still_works_once_it_is_right() {
+    const CODE: &str = r#"{"device_code":"dev","user_code":"5055CC52","verification_url":"https://auth.trakt.tv/activate","expires_ms":600000,"interval_ms":6000,"client_id":"id"}"#;
+    const REFUSED: &str = r#"{"error":"invalid_client","error_description":"client not found"}"#;
+    let poll = format!("{AUTH}/oauth/device/token");
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "id").set("client_secret", "wrong").set("upnext", "false").set("watchlist", "false").at(10_000);
+    tv.keep(DEVICE_KEY, CODE);
+    let refresh = |now_ms: i64| Trakt::refresh(&RefreshContext { now_ms, ..Default::default() });
+    tv.answer_with("POST", &poll, answer(401, REFUSED));
+    tv.answer_with("POST", &poll, answer(200, SIGNED_IN));
+    let said = refresh(10_000).unwrap_err();
+    assert!(said.contains("refused the client secret") && !said.contains("5055CC52"), "{said}");
+    // A refresh too soon for another poll says the same, and asks Trakt nothing.
+    assert_eq!(refresh(12_000).unwrap_err(), said);
+    assert_eq!(tv.requests().len(), 1);
+
+    // A secret put right has not been refused, so the code shows until it can be tried.
+    tv.set("client_secret", "right");
+    assert!(refresh(13_000).unwrap_err().contains("5055CC52"));
+    assert_eq!(tv.requests().len(), 1);
+    // Then the code the person has already entered signs the TV in.
+    tv.answer(&format!("{API}/sync/playback?extended=full,images&limit=50"), "[]");
+    assert_eq!(refresh(17_000).map(|items| items.len()), Ok(0));
+    assert_eq!(sent_to(&tv, "/oauth/device/token")["code"], "dev");
+    assert!(tv.requests().iter().all(|r| !r.url.ends_with("/oauth/device/code")));
+    drop(tv);
+
+    // An app with no secret typed is told that it may have one.
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "id").at(10_000);
+    tv.keep(DEVICE_KEY, CODE);
+    tv.answer_with("POST", &poll, answer(403, REFUSED));
+    tv.answer_with("POST", &poll, answer(400, ""));
+    assert!(refresh(10_000).unwrap_err().contains("has a client secret"));
+    // Once Trakt takes the poll again the code is back on the page, and stays there.
+    assert!(refresh(17_000).unwrap_err().contains("5055CC52"));
+    assert!(refresh(19_000).unwrap_err().contains("5055CC52"));
+    drop(tv);
+
+    // A 403 that is not Trakt's own, as from a firewall in front of it, leaves the code on the page.
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "id").set("client_secret", "right").at(10_000);
+    tv.keep(DEVICE_KEY, CODE);
+    tv.answer_with("POST", &poll, answer(403, "<html>Access denied</html>"));
+    assert!(refresh(10_000).unwrap_err().contains("5055CC52"));
+    assert!(refresh(12_000).unwrap_err().contains("5055CC52"));
+    drop(tv);
+
+    // A code asked for with another Client ID is let go, and a new one asked for.
+    let tv = sdk::testing::Host::of::<Trakt>();
+    tv.set("client_id", "other").at(10_000);
+    tv.keep(DEVICE_KEY, CODE);
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://auth.trakt.tv/activate","expires_in":600,"interval":5}"#));
+    assert!(refresh(10_000).unwrap_err().contains("A1B2C3D4"));
+    assert!(tv.requests().iter().all(|r| !r.url.ends_with("/oauth/device/token")));
 }
 
 /// The body of the last request to the sign-in endpoint at `path`.

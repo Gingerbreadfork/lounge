@@ -80,3 +80,11 @@ msgstr "Conectarea a fost refuzată pe trakt.tv. Apăsați „Actualizați acum�
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt nu recunoaște acest ID al clientului. Comparați-l cu aplicația dvs. de pe developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt a refuzat secretul clientului. Comparați-l cu aplicația dvs. de pe developer.trakt.tv/apps sau ștergeți-l dacă aplicația nu are unul."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt a refuzat conectarea pentru aplicația dvs. Trakt. Dacă aplicația de pe developer.trakt.tv/apps are un secret al clientului, introduceți-l în setările pluginului."

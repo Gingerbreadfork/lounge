@@ -80,3 +80,11 @@ msgstr "Login ditolak di trakt.tv. Tekan “Muat ulang sekarang” untuk mendapa
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt tidak mengenal Client ID ini. Cocokkan dengan aplikasi Anda di developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt menolak Client secret. Cocokkan dengan aplikasi Anda di developer.trakt.tv/apps, atau hapus jika aplikasi tidak memilikinya."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt menolak login untuk aplikasi Trakt Anda. Jika aplikasi di developer.trakt.tv/apps memiliki Client secret, masukkan di setelan plugin."

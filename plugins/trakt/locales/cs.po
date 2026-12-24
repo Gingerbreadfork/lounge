@@ -80,3 +80,11 @@ msgstr "Přihlášení bylo na trakt.tv odmítnuto. Pro nový kód stiskněte Ob
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt toto Client ID nezná. Porovnejte ho se svou aplikací na developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt odmítl Client Secret. Porovnejte ho se svou aplikací na developer.trakt.tv/apps, nebo ho smažte, pokud aplikace žádný nemá."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt odmítl přihlášení vaší aplikace Trakt. Pokud má aplikace na developer.trakt.tv/apps Client Secret, zadejte ho v nastavení pluginu."

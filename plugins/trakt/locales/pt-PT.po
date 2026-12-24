@@ -80,3 +80,11 @@ msgstr "O início de sessão foi recusado em trakt.tv. Prima Atualizar agora par
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "O Trakt não reconhece este Client ID. Compare-o com o da sua app em developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "O Trakt recusou o Client Secret. Compare-o com o da sua app em developer.trakt.tv/apps ou apague-o se a app não tiver um."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "O Trakt recusou o início de sessão da sua app do Trakt. Se a app em developer.trakt.tv/apps tiver um Client Secret, introduza-o nas definições do plugin."

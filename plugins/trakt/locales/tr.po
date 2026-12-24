@@ -80,3 +80,11 @@ msgstr "Oturum açma trakt.tv'de reddedildi. Yeni bir kod için “Şimdi yenile
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt bu istemci kimliğini tanımıyor. developer.trakt.tv/apps adresindeki uygulamanızla karşılaştırın."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt istemci gizli anahtarını reddetti. developer.trakt.tv/apps adresindeki uygulamanızla karşılaştırın veya uygulamanın gizli anahtarı yoksa silin."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt, Trakt uygulamanızın oturum açmasını reddetti. developer.trakt.tv/apps adresindeki uygulamanın istemci gizli anahtarı varsa eklenti ayarlarına girin."

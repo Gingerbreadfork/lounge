@@ -80,3 +80,11 @@ msgstr "Tinanggihan ang pag-sign in sa trakt.tv. Pindutin ang I-refresh ngayon p
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Hindi kilala ng Trakt ang Client ID na ito. Ihambing ito sa iyong app sa developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Tinanggihan ng Trakt ang Client secret. Ihambing ito sa iyong app sa developer.trakt.tv/apps, o burahin ito kung wala nito ang app."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Tinanggihan ng Trakt ang pag-sign in para sa iyong Trakt app. Kung may Client secret ang app sa developer.trakt.tv/apps, ilagay ito sa mga setting ng plugin."

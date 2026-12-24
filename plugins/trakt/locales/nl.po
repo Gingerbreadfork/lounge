@@ -80,3 +80,11 @@ msgstr "Het inloggen is op trakt.tv geweigerd. Druk op Nu vernieuwen voor een ni
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt kent deze Client-ID niet. Vergelijk hem met je app op developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt heeft de Client secret geweigerd. Vergelijk hem met je app op developer.trakt.tv/apps, of wis hem als de app er geen heeft."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt heeft het inloggen voor je Trakt-app geweigerd. Als de app op developer.trakt.tv/apps een Client secret heeft, vul die dan in bij de instellingen van de plug-in."

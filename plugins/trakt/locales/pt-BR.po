@@ -80,3 +80,11 @@ msgstr "O login foi recusado em trakt.tv. Pressione Atualizar agora para receber
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "O Trakt não reconhece este Client ID. Compare-o com o do seu app em developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "O Trakt recusou o Client Secret. Compare-o com o do seu app em developer.trakt.tv/apps ou apague-o se o app não tiver um."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "O Trakt recusou o login do seu app do Trakt. Se o app em developer.trakt.tv/apps tiver um Client Secret, digite-o nas configurações do plugin."

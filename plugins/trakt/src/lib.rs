@@ -329,6 +329,12 @@ struct Device {
     interval_ms: i64,
     #[serde(default)]
     asked_ms: i64,
+    /// The Client ID the code was asked for with, when that is known.
+    #[serde(default)]
+    client_id: String,
+    /// A sum of the app's details Trakt turned the last poll away for.
+    #[serde(default)]
+    refused: Option<String>,
 }
 
 impl Device {
@@ -465,14 +471,19 @@ fn with_secret(mut body: serde_json::Value, secret: Option<&str>) -> serde_json:
 
 /// The token once the sign-in has gone through, so the refresh goes on with it, or else the
 /// sentence the plugin's page shows meanwhile. An open page refreshes more often than Trakt
-/// lets a code be polled, so a refresh that comes too soon only shows the code again.
+/// lets a code be polled, so a refresh that comes too soon only repeats what the last one said.
 fn device_step(client_id: &str, secret: Option<&str>, now_ms: i64) -> Result<Token, String> {
-    let pending: Option<Device> = host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms);
+    // A code belongs to the app that asked for it, so one from another Client ID is let go.
+    let pending: Option<Device> =
+        host::kv_get(DEVICE_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|d: &Device| d.expires_ms > now_ms && (d.client_id.is_empty() || d.client_id == client_id));
+    let details = sdk::sum(&format!("{client_id}\n{}", secret.unwrap_or_default()));
     if let Some(mut d) = pending {
         if d.too_soon(now_ms) {
-            return Err(instruction(&d));
+            // Details changed since they were refused have not been tried yet, so the code shows.
+            return Err(if d.refused.as_deref() == Some(&details) { app_refused(secret) } else { instruction(&d) });
         }
         d.asked_ms = now_ms;
+        d.refused = None;
         d.save();
         let (status, body) = post("/oauth/device/token", with_secret(serde_json::json!({ "code": d.device_code, "client_id": client_id }), secret), client_id)?;
         match status {
@@ -482,6 +493,15 @@ fn device_step(client_id: &str, secret: Option<&str>, now_ms: i64) -> Result<Tok
                 return Ok(save_token(&t, now_ms));
             }
             400 | 429 => return Err(instruction(&d)),
+            // The code needs no secret and the poll does, so a wrong one shows here. The code is
+            // kept, since it still works once the secret is put right. A 403 with no error of
+            // Trakt's own in it comes from something in front of Trakt and may pass.
+            401 | 403 if status == 401 || names_an_error(&body) => {
+                sdk::warn!("HTTP {status} while waiting for the sign-in: Trakt refused the app's details");
+                d.refused = Some(details);
+                d.save();
+                return Err(app_refused(secret));
+            }
             418 => {
                 host::kv_delete(DEVICE_KEY);
                 // Translators: "Refresh now" is the button on the plugin's page on the TV.
@@ -512,9 +532,24 @@ fn device_step(client_id: &str, secret: Option<&str>, now_ms: i64) -> Result<Tok
         expires_ms: now_ms + a.expires_in * 1000,
         interval_ms: a.interval * 1000,
         asked_ms: now_ms,
+        client_id: client_id.to_string(),
+        refused: None,
     };
     d.save();
     Err(instruction(&d))
+}
+
+/// Whether `body` is an answer of Trakt's own that names an error.
+fn names_an_error(body: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(body).is_ok_and(|answer| answer.get("error").is_some())
+}
+
+/// What the page says when Trakt turns the app away while a code waits.
+fn app_refused(secret: Option<&str>) -> String {
+    match secret {
+        Some(_) => t!("Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."),
+        None => t!("Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."),
+    }
 }
 
 fn instruction(d: &Device) -> String {

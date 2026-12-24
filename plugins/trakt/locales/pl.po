@@ -80,3 +80,11 @@ msgstr "Logowanie zostało odrzucone na trakt.tv. Wybierz „Odśwież teraz”,
 #: src/lib.rs
 msgid "Trakt does not know this Client ID. Check it against your app at developer.trakt.tv/apps."
 msgstr "Trakt nie zna tego identyfikatora klienta. Porównaj go z aplikacją na developer.trakt.tv/apps."
+
+#: src/lib.rs
+msgid "Trakt refused the client secret. Check it against your app at developer.trakt.tv/apps, or clear it if the app has none."
+msgstr "Trakt odrzucił tajny klucz klienta. Porównaj go z aplikacją na developer.trakt.tv/apps albo usuń go, jeśli aplikacja go nie ma."
+
+#: src/lib.rs
+msgid "Trakt refused the sign-in for your Trakt app. If the app at developer.trakt.tv/apps has a client secret, enter it in the plugin's settings."
+msgstr "Trakt odrzucił logowanie twojej aplikacji Trakt. Jeśli aplikacja na developer.trakt.tv/apps ma tajny klucz klienta, wpisz go w ustawieniach wtyczki."
