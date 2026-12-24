@@ -445,9 +445,15 @@ fn events_are_read_as_they_are_meant() {
 /// The days of the month a daily event of whole days from the 18th is shown on, as a TV
 /// `offset` minutes ahead of UTC shows it on the 17th.
 fn days_shown(offset: i32, rule: &str) -> Vec<String> {
+    days_of(offset, &[event(&format!("UID:a\nSUMMARY:Away\nDTSTART;VALUE=DATE:20261218\nRRULE:{rule}"))])
+}
+
+/// The days of the month a calendar's events are shown on, as a TV `offset` minutes ahead of
+/// UTC shows them on the 17th.
+fn days_of(offset: i32, events: &[String]) -> Vec<String> {
     let tv = Host::of::<Calendars>();
     tv.set("calendars", HOME).utc_offset(offset).at(at(2026, 12, 17, 14, 0).at_offset(offset));
-    tv.answer(HOME, &calendar(&[event(&format!("UID:a\nSUMMARY:Away\nDTSTART;VALUE=DATE:20261218\nRRULE:{rule}"))]));
+    tv.answer(HOME, &calendar(events));
     leaves(&refresh(&tv).unwrap()).into_iter().map(str::to_string).collect()
 }
 
@@ -466,6 +472,44 @@ fn an_event_of_whole_days_keeps_its_last_day_on_every_clock() {
         for rule in ["FREQ=DAILY;UNTIL=20261220T000000Z", "FREQ=DAILY;UNTIL=20261220T235959Z", "FREQ=DAILY;UNTIL=20261220T235900Z"] {
             assert_eq!(days_shown(tv, rule), last, "{rule} at {tv}");
         }
+    }
+}
+
+#[test]
+fn a_day_called_off_as_a_moment_on_utc_is_left_out_of_an_event_of_whole_days() {
+    let midnight = |day: u32, offset: i32| {
+        let utc = Wall::of(at(2026, 12, day, 0, 0).at_offset(offset), 0);
+        let (year, month, day) = time::civil_from_days(utc.day);
+        format!("{year}{month:02}{day:02}T{:02}{:02}00Z", utc.secs / 3600, utc.secs / 60 % 60)
+    };
+    // The 19th, written as its midnight where the calendar was made, in a line of its own or as a
+    // meeting moved away from that day.
+    for (tv, maker) in [(SUMMER, SUMMER), (60, 60), (0, 0), (-300, -300), (330, 330), (-300, SUMMER), (SUMMER, -300), (60, 540), (0, 120)] {
+        assert_eq!(days_shown(tv, &format!("FREQ=DAILY;COUNT=4\nEXDATE:{}", midnight(19, maker))), ["18", "20", "21"], "made at {maker}, shown at {tv}");
+    }
+    for (tv, maker) in [(SUMMER, SUMMER), (60, 60), (-300, SUMMER), (SUMMER, -300)] {
+        let series = event("UID:a\nSUMMARY:Away\nDTSTART;VALUE=DATE:20261218\nRRULE:FREQ=DAILY;COUNT=4");
+        let moved = event(&format!("UID:a\nSUMMARY:Away\nRECURRENCE-ID:{}\nDTSTART;VALUE=DATE:20261223", midnight(19, maker)));
+        assert_eq!(days_of(tv, &[series, moved]), ["18", "20", "21", "23"], "made at {maker}, shown at {tv}");
+    }
+    // A day added the same way falls on the day meant, and one the rule gives already is not added twice.
+    for (tv, maker) in [(SUMMER, SUMMER), (60, 60), (-300, -300), (-300, SUMMER), (SUMMER, -300)] {
+        assert_eq!(days_shown(tv, &format!("FREQ=DAILY;COUNT=2\nRDATE:{},{}", midnight(19, maker), midnight(22, maker))), ["18", "19", "22"], "made at {maker}, shown at {tv}");
+    }
+    // A day called off as a day still is.
+    assert_eq!(days_shown(SUMMER, "FREQ=DAILY;COUNT=4\nEXDATE;VALUE=DATE:20261220"), ["18", "19", "21"]);
+}
+
+#[test]
+fn a_day_called_off_for_a_meeting_with_a_time_is_the_day_the_meeting_is_written_on() {
+    // Seven in the evening on a TV an hour ahead of UTC, written on UTC and on a clock of its own.
+    for start in ["DTSTART:20261218T180000Z", "DTSTART;TZID=Australia/Sydney:20261218T220000"] {
+        let shown = |more: &str, also: &str| days_of(60, &[event(&format!("UID:a\nSUMMARY:Class\n{start}\nRRULE:FREQ=DAILY;COUNT=4{more}")), also.to_string()]);
+        assert_eq!(shown("", ""), ["18", "19", "20", "21"], "{start}");
+        assert_eq!(shown("\nEXDATE;VALUE=DATE:20261220", ""), ["18", "19", "21"], "{start}");
+        // A meeting moved away from a day named as a day leaves that day, and shows where it went.
+        let moved = event("UID:a\nSUMMARY:Class\nRECURRENCE-ID;VALUE=DATE:20261220\nDTSTART:20261223T180000Z");
+        assert_eq!(shown("", &moved), ["18", "19", "21", "23"], "{start}");
     }
 }
 

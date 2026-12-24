@@ -495,11 +495,22 @@ impl Clocks<'_> {
         }
     }
 
-    /// Whether two times are the same meeting. A time given as a day stands for any time that day.
-    fn same(&self, a: &When, b: &When) -> bool {
-        match (a, b) {
-            (When::Date(_), _) | (_, When::Date(_)) => a.wall().day == b.wall().day,
-            _ => self.moment(a) == self.moment(b),
+    /// Whether `other` names the meeting at `time`. A day named for a meeting with a time stands
+    /// for any time on that day as the meeting is written.
+    fn same(&self, time: &When, other: &When) -> bool {
+        match (time, other) {
+            (When::Date(day), other) => *day == self.day_of(other),
+            (time, When::Date(day)) => time.wall().day == *day,
+            _ => self.moment(time) == self.moment(other),
+        }
+    }
+
+    /// The day a time stands for beside an event of whole days. One written on UTC is a day's
+    /// midnight where the calendar was made, and is read as a rule's last day is.
+    fn day_of(&self, when: &When) -> i64 {
+        match when {
+            When::Utc(wall) => Until::Moment(wall.at_offset(0)).last_day(self.tv),
+            other => other.wall().day,
         }
     }
 }
@@ -563,7 +574,7 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
         }
         for time in times {
             let (span, at) = if whole_days {
-                let first = time.wall().day;
+                let first = clocks.day_of(&time);
                 (Span::Days { first, last: first + length - 1 }, first)
             } else {
                 let start_ms = clocks.moment(&time);
