@@ -139,6 +139,64 @@ impl SubsCache {
     }
 }
 
+/// The videos last read from each feed at the head of the channels setting, kept so that a feed
+/// which does not come one time still has its videos in the row. When each was read is kept
+/// apart, so a read that brings nothing new writes only that.
+#[derive(Default)]
+pub(crate) struct ListedKept {
+    videos: BTreeMap<String, Vec<Video>>,
+    read_ms: BTreeMap<String, i64>,
+    /// Whether the videos, and the times, differ from what the store holds.
+    changed: (bool, bool),
+}
+
+impl ListedKept {
+    pub(crate) fn load() -> ListedKept {
+        let videos = host::kv_get(LISTED_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        let read_ms = host::kv_get(LISTED_READ_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default();
+        ListedKept { videos, read_ms, changed: (false, false) }
+    }
+
+    /// A feed's videos as last read, where that was within the day.
+    pub(crate) fn of(&self, source: &Source, now_ms: i64) -> Option<Vec<Video>> {
+        let key = Followed::listed(source)?.key;
+        let read_ms = *self.read_ms.get(&key)?;
+        (0..DAY_MS).contains(&(now_ms - read_ms)).then(|| self.videos.get(&key).cloned().unwrap_or_default())
+    }
+
+    pub(crate) fn keep(&mut self, source: &Source, videos: &[Video], now_ms: i64) {
+        let Some(key) = Followed::listed(source).map(|f| f.key) else { return };
+        if self.videos.get(&key).map(Vec::as_slice) != Some(videos) {
+            self.videos.insert(key.clone(), videos.to_vec());
+            self.changed.0 = true;
+        }
+        self.read_ms.insert(key, now_ms);
+        self.changed.1 = true;
+    }
+
+    /// Writes what has changed of `sources` and forgets the rest. Feeds give up their older
+    /// videos where all of them are more than one key holds.
+    pub(crate) fn save(&mut self, sources: &[Source]) {
+        let listed: Vec<String> = sources.iter().filter_map(Followed::listed).map(|f| f.key).collect();
+        let before = (self.videos.len(), self.read_ms.len());
+        self.videos.retain(|key, _| listed.contains(key));
+        self.read_ms.retain(|key, _| listed.contains(key));
+        if self.changed.1 || self.read_ms.len() != before.1 {
+            host::kv_set(LISTED_READ_KEY, &serde_json::to_vec(&self.read_ms).unwrap_or_default());
+        }
+        if !self.changed.0 && self.videos.len() == before.0 {
+            return;
+        }
+        for most in [FEED_SIZE, STORED_PER_CHANNEL, 2] {
+            self.videos.values_mut().for_each(|videos| videos.truncate(most));
+            if let Some(json) = serde_json::to_vec(&self.videos).ok().filter(|json| json.len() <= CACHE_BYTES) {
+                return host::kv_set(LISTED_KEY, &json);
+            }
+        }
+        host::kv_delete(LISTED_KEY);
+    }
+}
+
 /// A channel or a playlist, as the user wrote it. A channel named by its handle or an old-style
 /// link is looked up on its page before its feed can be read.
 #[derive(Debug, PartialEq, Eq)]

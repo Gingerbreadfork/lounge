@@ -1043,3 +1043,31 @@ fn the_rows_help_fits_the_tv_whole_in_every_language() {
         assert!(text.contains(&label), "{text} does not name {label}");
     }
 }
+
+#[test]
+fn a_listed_channel_whose_feed_does_not_come_keeps_its_videos_for_a_day() {
+    let at = |n: i64| <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + n * 3_600_000, ..Default::default() });
+    let gone = || sdk::HttpResponse { status: 404, ..Default::default() };
+    let tv = sdk::testing::Host::of::<YouTube>();
+    let (mkbhd, other) = (Source::Channel("UCBJycsmduvYEL83R_U4JriQ".into()).feed_url(), Source::Channel("UCHnyfMqiRRG1u-2MsSQLbXA".into()).feed_url());
+    tv.set("channels", "UCBJycsmduvYEL83R_U4JriQ\nUCHnyfMqiRRG1u-2MsSQLbXA").set("days", "0").at(START_MS);
+    tv.answer(&mkbhd, FEED).answer_with("GET", &mkbhd, gone());
+    tv.answer(&other, &FEED.replace("scwlR0QHGOk", "otherVideo1").replace("abc123DEF45", "otherVideo2"));
+    let first = tiles_of(&at(0).unwrap(), "new");
+    assert_eq!(first.len(), 4);
+    // With no feed an hour later its videos stay, and the plugin's page has nothing to say.
+    assert_eq!(tiles_of(&at(1).unwrap(), "new"), first);
+    assert_eq!(noted(&tv), None);
+    assert!(tv.logs().iter().any(|line| line.contains("Showing what was read before")), "{:?}", tv.logs());
+    // Nothing is written again while nothing has changed.
+    let written = tv.kept(LISTED_KEY).unwrap();
+    assert_eq!(tiles_of(&at(2).unwrap(), "new"), first);
+    assert_eq!(tv.kept(LISTED_KEY).unwrap(), written);
+    // Gone for more than a day, it is told of and leaves the row.
+    assert_eq!(tiles_of(&at(25).unwrap(), "new").len(), 2);
+    assert_eq!(noted(&tv).as_deref(), Some("YouTube gave no feed for channel UCBJycsmduvYEL83R_U4JriQ. If the id is right, it comes with a later refresh."));
+    // A channel taken out of the setting is forgotten.
+    tv.set("channels", "UCHnyfMqiRRG1u-2MsSQLbXA");
+    at(26).unwrap();
+    assert!(!String::from_utf8(tv.kept(LISTED_KEY).unwrap()).unwrap().contains("UCBJycsmduvYEL83R_U4JriQ"));
+}

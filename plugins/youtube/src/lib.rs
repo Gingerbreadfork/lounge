@@ -35,6 +35,8 @@ const TOKEN_KEY: &str = "token";
 const DEVICE_KEY: &str = "device";
 const SUBS_KEY: &str = "subscriptions";
 const SUBS_LIST_KEY: &str = "subscribed";
+const LISTED_KEY: &str = "listed";
+const LISTED_READ_KEY: &str = "listed_read";
 const DETAILS_KEY: &str = "details";
 const QUEUE_KEY: &str = "queue";
 const ART_KEY: &str = "hd_art";
@@ -73,6 +75,7 @@ const MOST_ITEMS: usize = 200;
 /// The key-value store takes 256 KB a key; the cache stays well under it.
 const CACHE_BYTES: usize = 200 * 1024;
 const MINUTE_MS: i64 = 60_000;
+const DAY_MS: i64 = 24 * 60 * MINUTE_MS;
 // Translators: "Refresh now" is the button on the plugin's page on the TV.
 const SIGNED_OUT: &str = mark!("Google no longer accepts this sign-in. Press Refresh now to sign in again.");
 const QUOTA: &str = mark!("YouTube's daily allowance for this app is used up. It comes back at midnight, Pacific time.");
@@ -236,9 +239,19 @@ impl sdk::Plugin for YouTube {
         let sources = resolve_named(sources, reserve, &mut budget, &mut failures);
         let (first, rest) = sources.split_at(sources.len().min(MAX_FEEDS));
         let mut unread = 0;
+        let mut kept = ListedKept::load();
+        // A feed's videos take their place in the row, read this time or kept from the last.
+        let mut take = |mut parsed: Vec<Video>| {
+            parsed.retain(wanted);
+            waiting.extend(parsed.iter().filter(|v| upcoming(v)).map(|v| v.id.clone()));
+            parsed.retain(|v| !upcoming(v));
+            parsed.truncate(per_source);
+            videos.extend(parsed);
+        };
         for (i, source) in first.iter().enumerate() {
             if budget.left() <= reserve || !budget.spend() {
                 unread += 1;
+                take(kept.of(source, ctx.now_ms).unwrap_or_default());
                 continue;
             }
             // The feeds still to come and the account's lists keep their fetches.
@@ -246,14 +259,21 @@ impl sdk::Plugin for YouTube {
             match source_videos(source, per_source, shorts, &upcoming, keep_back, &mut budget) {
                 Ok(mut parsed) => {
                     parsed.retain(wanted);
-                    waiting.extend(parsed.iter().filter(|v| upcoming(v)).map(|v| v.id.clone()));
-                    parsed.retain(|v| !upcoming(v));
-                    parsed.truncate(per_source);
-                    videos.extend(parsed);
+                    kept.keep(source, &parsed[..parsed.len().min(2 * per_source).min(FEED_SIZE)], ctx.now_ms);
+                    take(parsed);
                 }
-                Err(e) => failures.push((source.label(), e)),
+                // YouTube now and then has no feed for a channel it knows, so what was read
+                // within the day stands in, and only a feed gone for longer is told of.
+                Err(e) => match kept.of(source, ctx.now_ms) {
+                    Some(before) => {
+                        sdk::warn!("{}: {e} Showing what was read before.", source.label());
+                        take(before);
+                    }
+                    None => failures.push((source.label(), e)),
+                },
             }
         }
+        kept.save(first);
         if unread > 0 {
             failures.push((format!("{unread} feeds left unread"), host::BUDGET_SPENT.to_string()));
         }
