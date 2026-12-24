@@ -487,7 +487,8 @@ private fun NowPlayingChip(np: NowPlaying, onClick: () -> Unit, focus: TopBarFoc
     val phase = remember { mutableFloatStateOf(0f) }
     // Idle is read here, so the room going quiet recomposes this chip and nothing around it.
     val animate = barsMove(playing, LoungeTheme.lightState.idle, motion.reducedMotion, visuals)
-    LaunchedEffect(animate) {
+    // Only while the home is on screen: behind a film nothing here is drawn.
+    WhileStarted(animate) {
         while (animate) {
             delay(125)
             phase.floatValue = (phase.floatValue + 0.14f) % 1f
