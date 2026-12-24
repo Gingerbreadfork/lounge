@@ -34,7 +34,7 @@ msgstr "Mais"
 msgid "Sections"
 msgstr "Seções"
 
-#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
 msgid "Close"
 msgstr "Fechar"
 
@@ -338,6 +338,10 @@ msgstr "Conectando…"
 msgid "The TV has forgotten this phone. Pair it again to carry on."
 msgstr "A TV esqueceu este celular. Pareie de novo para continuar."
 
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Este navegador esqueceu o pareamento com a TV. Pareie de novo para continuar."
+
 #. {title} is the name of an app, a film or anything else on the home screen
 #: src/lib/state.svelte.ts
 msgid "Opening {title} on the TV"
@@ -552,6 +556,11 @@ msgstr[1] "{n} notificações na TV"
 #: src/pages/Home.svelte
 msgid "Notifications on the TV"
 msgstr "Notificações da TV"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "O Safari pode esquecer este pareamento depois de uma semana sem visitas. Para mantê-lo, adicione esta página à Tela de Início do celular e pareie por lá."
 
 #. above a link another app shared with Lounge, which can then be opened on the TV
 #: src/pages/Home.svelte

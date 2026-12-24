@@ -123,6 +123,19 @@ export function setToken(held: string | null) {
   try { if (held) localStorage.setItem(TOKEN_KEY, held); else localStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
 }
 
+/**
+ * Whether the TV still takes this browser's session cookie. Only what loads by URL takes the
+ * cookie, so a picture is asked for with no token and no path: the TV says "not found" to a
+ * cookie it knows and refuses any other.
+ */
+export async function cookieKnown(): Promise<boolean> {
+  try {
+    return (await fetch('/api/art?path=', { cache: 'no-store' })).status === 404;
+  } catch {
+    return false;
+  }
+}
+
 /** A request that failed, with a sentence to show for it. `status` is 0 when the TV did not answer. */
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

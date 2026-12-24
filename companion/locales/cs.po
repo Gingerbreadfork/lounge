@@ -34,7 +34,7 @@ msgstr "Další"
 msgid "Sections"
 msgstr "Sekce"
 
-#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
 msgid "Close"
 msgstr "Zavřít"
 
@@ -338,6 +338,10 @@ msgstr "Připojování…"
 msgid "The TV has forgotten this phone. Pair it again to carry on."
 msgstr "Televize tento telefon zapomněla. Pokračujte tak, že ho znovu spárujete."
 
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Tento prohlížeč zapomněl spárování s televizí. Pokračujte tak, že ho znovu spárujete."
+
 #. {title} is the name of an app, a film or anything else on the home screen
 #: src/lib/state.svelte.ts
 msgid "Opening {title} on the TV"
@@ -560,6 +564,11 @@ msgstr[2] "{n} oznámení na televizi"
 #: src/pages/Home.svelte
 msgid "Notifications on the TV"
 msgstr "Oznámení na televizi"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "Safari může toto spárování po týdnu bez návštěvy zapomenout. Aby vydrželo, přidejte tuto stránku na plochu telefonu a spárujte ho tam."
 
 #. above a link another app shared with Lounge, which can then be opened on the TV
 #: src/pages/Home.svelte

@@ -34,7 +34,7 @@ msgstr "Mai multe"
 msgid "Sections"
 msgstr "Secțiuni"
 
-#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
 msgid "Close"
 msgstr "Închideți"
 
@@ -338,6 +338,10 @@ msgstr "Se conectează…"
 msgid "The TV has forgotten this phone. Pair it again to carry on."
 msgstr "Televizorul a uitat acest telefon. Asociați-l din nou pentru a continua."
 
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Acest browser a uitat asocierea cu televizorul. Asociați-l din nou pentru a continua."
+
 #. {title} is the name of an app, a film or anything else on the home screen
 #: src/lib/state.svelte.ts
 msgid "Opening {title} on the TV"
@@ -560,6 +564,11 @@ msgstr[2] "{n} de notificări pe televizor"
 #: src/pages/Home.svelte
 msgid "Notifications on the TV"
 msgstr "Notificări pe televizor"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "Safari poate uita această asociere după o săptămână fără vizite. Pentru a o păstra, adăugați această pagină la ecranul principal al telefonului și asociați-l de acolo."
 
 #. above a link another app shared with Lounge, which can then be opened on the TV
 #: src/pages/Home.svelte

@@ -34,7 +34,7 @@ msgstr "Diğer"
 msgid "Sections"
 msgstr "Bölümler"
 
-#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte
+#: src/lib/BottomSheet.svelte src/lib/LiveView.svelte src/pages/Home.svelte
 msgid "Close"
 msgstr "Kapat"
 
@@ -338,6 +338,10 @@ msgstr "Bağlanıyor…"
 msgid "The TV has forgotten this phone. Pair it again to carry on."
 msgstr "TV bu telefonu unuttu. Devam etmek için yeniden eşleyin."
 
+#: src/lib/state.svelte.ts
+msgid "This browser has forgotten its pairing with the TV. Pair it again to carry on."
+msgstr "Bu tarayıcı TV ile eşlemesini unuttu. Devam etmek için yeniden eşleyin."
+
 #. {title} is the name of an app, a film or anything else on the home screen
 #: src/lib/state.svelte.ts
 msgid "Opening {title} on the TV"
@@ -552,6 +556,11 @@ msgstr[1] "TV'de {n} bildirim"
 #: src/pages/Home.svelte
 msgid "Notifications on the TV"
 msgstr "TV'deki bildirimler"
+
+#. shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it
+#: src/pages/Home.svelte
+msgid "Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there."
+msgstr "Sayfa bir hafta açılmazsa Safari bu eşlemeyi unutabilir. Korumak için bu sayfayı telefonun ana ekranına ekleyin ve oradan eşleyin."
 
 #. above a link another app shared with Lounge, which can then be opened on the TV
 #: src/pages/Home.svelte

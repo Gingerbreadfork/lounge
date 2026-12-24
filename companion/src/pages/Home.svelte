@@ -1,5 +1,6 @@
 <script lang="ts">
   import { api, art, light, lit, tag, type Tile } from '../lib/api';
+  import { safari, standalone } from '../lib/browser';
   import ConnectionPill from '../lib/ConnectionPill.svelte';
   import { hold } from '../lib/hold';
   import Icon, { drawn } from '../lib/Icon.svelte';
@@ -31,8 +32,16 @@
   // The hint goes once a tile has been held; the gesture is then known.
   let hintSeen = $state(read('lounge.heldTile'));
 
+  // Safari empties what a page keeps when the page goes unvisited, and the pairing with it. A
+  // page on the Home Screen is spared, so Safari's tab says so until the note is closed.
+  let keepHint = $state(safari() && !standalone() && !read('lounge.keepHint'));
+
   function read(key: string) {
     try { return localStorage.getItem(key) === '1'; } catch { return false; }
+  }
+  function closeKeepHint() {
+    keepHint = false;
+    try { localStorage.setItem('lounge.keepHint', '1'); } catch { /* private mode */ }
   }
   function open(tile: Tile) {
     // A tile to read opens nothing on the TV, so a tap is not passed on.
@@ -104,6 +113,14 @@
 
   {#if app.error && !app.away}
     <p class="empty">{app.error}</p>
+  {/if}
+
+  {#if keepHint}
+    <section class="card keep">
+      <!-- Translators: shown once in Safari on an iPhone or iPad. "Home Screen" is where the iPhone keeps its apps, named as Safari's own "Add to Home Screen" names it -->
+      <p>{t('Safari can forget this pairing after a week without a visit. To keep it, add this page to the Home Screen and pair there.')}</p>
+      <button class="icon-btn quiet" onclick={closeKeepHint} aria-label={t('Close')}><Icon name="close" size={22} /></button>
+    </section>
   {/if}
 
   {#if app.share}
@@ -242,6 +259,8 @@
   .all { display: inline-flex; align-items: center; gap: 2px; color: var(--dust); font-size: 14px; font-weight: 600; min-height: 32px; margin-left: auto; }
   .list-row .grow { display: flex; flex-direction: column; gap: 1px; }
   .list-row { color: var(--limelight); }
+  .keep { display: flex; align-items: flex-start; gap: 8px; padding-right: 8px; }
+  .keep p { flex: 1; }
   .share { display: flex; flex-direction: column; gap: 10px; }
   .share-link { overflow-wrap: anywhere; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .share-actions { display: flex; gap: 10px; flex-wrap: wrap; }

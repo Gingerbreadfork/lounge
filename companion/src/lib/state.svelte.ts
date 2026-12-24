@@ -1,5 +1,6 @@
 // Shared, reactive app state: the live snapshot, connection, the current route and toasts.
-import { api, contact, explain, liveState, setToken, token, type Live, type State } from './api';
+import { api, contact, cookieKnown, explain, liveState, setToken, token, type Live, type State } from './api';
+import { standalone } from './browser';
 import { speak, t } from './lang.svelte';
 import { versionHeard } from './renew';
 import { SvelteMap } from 'svelte/reactivity';
@@ -152,6 +153,7 @@ export function start() {
   }
   if (!app.paired) {
     app.route = { page: 'pair' };
+    void noteForgotten();
     return;
   }
   connect();
@@ -271,6 +273,16 @@ export function unpair(note: string | null = t('The TV has forgotten this phone.
   app.pairNote = note;
   app.route = { page: 'pair' };
   history.replaceState(null, '', '#/pair');
+}
+
+/**
+ * Says on the Pair page that this browser lost its pairing, when the TV still knows its cookie.
+ * A page opened from the Home Screen has storage of its own and starts unpaired, so it is not
+ * told it forgot anything.
+ */
+async function noteForgotten() {
+  if (standalone() || !(await cookieKnown())) return;
+  if (!app.paired && app.pairNote === null) app.pairNote = t('This browser has forgotten its pairing with the TV. Pair it again to carry on.');
 }
 
 /** A background read: a failure is not worth a toast every few seconds, and nothing is read
