@@ -3,6 +3,7 @@
 //! has (`play` action).
 
 use lounge_plugin_sdk::{self as sdk, epoch_ms, host, t, Action, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, SettingKind, SettingSpec};
+use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::BuildHasherDefault;
@@ -63,29 +64,46 @@ impl sdk::Plugin for Iptv {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let playlist_url = host::secret("playlist_url").filter(|v| !v.trim().is_empty()).ok_or_else(|| sdk::not_set(&t!("playlist address")))?;
         let group = host::setting("group").map(|typed| typed.trim().to_string()).filter(|typed| !typed.is_empty());
-        let text = playlist(&playlist_url)?;
-        // The groups are counted only when one was typed, to find the one meant.
-        let mut sizes = group.as_ref().map(|_| GroupSizes::default());
-        let (mut channels, mut total) = read_m3u(&text, group.as_deref(), sdk::MAX_ITEMS, sizes.as_mut());
-        let largest = sizes.map(GroupSizes::largest_first).unwrap_or_default();
-        if let Some(typed) = group.as_deref().filter(|_| channels.is_empty()) {
-            // A group whose name holds what was typed is taken for the one meant, the largest first.
-            if let Some((meant, _)) = largest.iter().find(|(name, _)| name.to_lowercase().contains(&typed.to_lowercase())) {
-                sdk::info!("no group is named as typed, so the largest that holds it is shown: {meant}");
-                (channels, total) = parse_m3u(&text, Some(meant), sdk::MAX_ITEMS);
+        // What the channels are read from, the language of a channel with no name included.
+        let read_from = sdk::sum(&[playlist_url.as_str(), group.as_deref().unwrap_or_default(), &sdk::words::language(), env!("CARGO_PKG_VERSION")].join("\n"));
+        let kept = KeptPlaylist::load(&read_from);
+        // Once a day the playlist is asked for whole, so a server that wrongly says nothing has
+        // changed is not believed for longer.
+        let lately = kept.as_ref().map(|(kept, _)| kept).filter(|kept| (0..WHOLE_EVERY_MS).contains(&(ctx.now_ms - kept.read_ms)));
+        let (channels, total, named_guide) = match (playlist(&playlist_url, lately)?, kept) {
+            (Fetched::Unchanged, Some((kept, channels))) => {
+                sdk::info!("the playlist has not changed, so the channels read before are shown");
+                (channels, kept.total, kept.guide)
             }
-        }
-        if channels.is_empty() {
-            return Err(match group {
-                Some(g) => {
-                    let no_such = t!("The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings.", group = g);
-                    let names: Vec<&str> = largest.iter().take(GROUPS_NAMED).map(|(name, _)| name.as_str()).collect();
-                    if names.is_empty() { no_such } else { format!("{no_such} {}", t!("The playlist's groups with the most channels are: {groups}.", groups = names.join(", "))) }
+            (Fetched::Read { text, etag, modified }, kept) => {
+                // The groups are counted only when one was typed, to find the one meant.
+                let mut sizes = group.as_ref().map(|_| GroupSizes::default());
+                let (mut channels, mut total) = read_m3u(&text, group.as_deref(), sdk::MAX_ITEMS, sizes.as_mut());
+                let largest = sizes.map(GroupSizes::largest_first).unwrap_or_default();
+                if let Some(typed) = group.as_deref().filter(|_| channels.is_empty()) {
+                    // A group whose name holds what was typed is taken for the one meant, the largest first.
+                    if let Some((meant, _)) = largest.iter().find(|(name, _)| name.to_lowercase().contains(&typed.to_lowercase())) {
+                        sdk::info!("no group is named as typed, so the largest that holds it is shown: {meant}");
+                        (channels, total) = parse_m3u(&text, Some(meant), sdk::MAX_ITEMS);
+                    }
                 }
-                None => t!("The playlist has no channels. Check the playlist address in the plugin's settings."),
-            });
-        }
-        drop(largest);
+                if channels.is_empty() {
+                    return Err(match group {
+                        Some(g) => {
+                            let no_such = t!("The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings.", group = g);
+                            let names: Vec<&str> = largest.iter().take(GROUPS_NAMED).map(|(name, _)| name.as_str()).collect();
+                            if names.is_empty() { no_such } else { format!("{no_such} {}", t!("The playlist's groups with the most channels are: {groups}.", groups = names.join(", "))) }
+                        }
+                        None => t!("The playlist has no channels. Check the playlist address in the plugin's settings."),
+                    });
+                }
+                let guide = guide_in_header(&text);
+                KeptPlaylist { from: read_from, etag, modified, read_ms: ctx.now_ms, total, guide: guide.clone(), parts: 0, sum: String::new() }.keep(&channels, kept.map(|(kept, _)| kept.sum));
+                (channels, total, guide)
+            }
+            // The server was asked nothing that it could answer so.
+            (Fetched::Unchanged, None) => return Err(playlist_error(&playlist_url, Some(304))),
+        };
         // At most one of the notes below can apply to a refresh.
         let mut note = None;
         if total > channels.len() {
@@ -99,8 +117,7 @@ impl sdk::Plugin for Iptv {
 
         let mut items: Vec<Item> = channels.iter().map(Channel::to_item).collect();
         let budget = sdk::MAX_ITEMS - items.len();
-        let epg_url = host::secret("epg_url").filter(|v| !v.trim().is_empty()).or_else(|| guide_in_header(&text)).or_else(|| xtream_guide(&playlist_url));
-        drop(text);
+        let epg_url = host::secret("epg_url").filter(|v| !v.trim().is_empty()).or(named_guide).or_else(|| xtream_guide(&playlist_url));
         // What the guide is made from, to tell whether one kept from before still belongs.
         let from = format!("{playlist_url}\n{}\n{}", group.as_deref().unwrap_or_default(), epg_url.as_deref().unwrap_or_default());
         match epg_url {
@@ -145,10 +162,97 @@ impl sdk::Plugin for Iptv {
 
 sdk::export_plugin!(Iptv);
 
-/// Downloads the playlist as text. A failure names the playlist's server and what to check, and
-/// its cause goes to the log.
-fn playlist(url: &str) -> Result<String, String> {
-    let r = host::fetch(&HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) }).map_err(|e| {
+/// What asking for the playlist brought: its text, with what its server calls this version of
+/// it, or word that it is the version kept.
+enum Fetched {
+    Read { text: String, etag: Option<String>, modified: Option<String> },
+    Unchanged,
+}
+
+/// The longest name of a version that is kept and sent back.
+const VERSION_CHARS: usize = 512;
+
+/// Where the playlist last read is kept, and its channels in as many parts as they need.
+const PLAYLIST_KEY: &str = "playlist";
+const CHANNELS_KEY: &str = "playlist_channels";
+const PART_BYTES: usize = 250_000;
+const MOST_PARTS: usize = 8;
+/// How long a server is believed that the playlist has not changed.
+const WHOLE_EVERY_MS: i64 = 24 * 3_600_000;
+
+/// The playlist as it was last read, kept when its server names a version of it, so that the
+/// next refresh can ask only whether it has changed.
+#[derive(Serialize, Deserialize)]
+struct KeptPlaylist {
+    /// A sum of the address, group, language and plugin version the channels were read with.
+    from: String,
+    etag: Option<String>,
+    modified: Option<String>,
+    /// When the playlist was last read whole.
+    #[serde(default)]
+    read_ms: i64,
+    /// How many channels the group has, and the guide the playlist's header names.
+    total: usize,
+    guide: Option<String>,
+    /// How many keys the channels are under, and a sum of them as they were written.
+    parts: usize,
+    sum: String,
+}
+
+impl KeptPlaylist {
+    fn stored() -> Option<KeptPlaylist> {
+        host::kv_get(PLAYLIST_KEY).and_then(|v| serde_json::from_slice(&v).ok())
+    }
+
+    /// The playlist kept for what `from` sums, with its channels, when both are whole.
+    fn load(from: &str) -> Option<(KeptPlaylist, Vec<Channel>)> {
+        let kept = KeptPlaylist::stored().filter(|kept| kept.from == from && kept.parts <= MOST_PARTS)?;
+        let mut json = Vec::new();
+        for n in 0..kept.parts {
+            json.extend_from_slice(&host::kv_get(&format!("{CHANNELS_KEY}_{n}"))?);
+        }
+        let json = String::from_utf8(json).ok().filter(|json| sdk::sum(json) == kept.sum)?;
+        let channels: Vec<Channel> = serde_json::from_str(&json).ok()?;
+        Some((kept, channels))
+    }
+
+    /// Keeps this with `channels`, or keeps nothing when the server named no version or the
+    /// channels are more than the store should hold. Channels with the sum of those `whole` in
+    /// the store are not written again. They are written before this, so a write that is cut
+    /// off leaves a sum that does not fit.
+    fn keep(mut self, channels: &[Channel], whole: Option<String>) {
+        let before = KeptPlaylist::stored().map_or(0, |kept| kept.parts.min(MOST_PARTS));
+        let json = serde_json::to_string(channels).unwrap_or_default();
+        let fits = !json.is_empty() && json.len() <= PART_BYTES * MOST_PARTS;
+        let parts: Vec<&[u8]> = if fits && (self.etag.is_some() || self.modified.is_some()) { json.as_bytes().chunks(PART_BYTES).collect() } else { Vec::new() };
+        (self.parts, self.sum) = (parts.len(), sdk::sum(&json));
+        if parts.is_empty() || whole.as_deref() != Some(self.sum.as_str()) {
+            for (n, part) in parts.iter().enumerate() {
+                host::kv_set(&format!("{CHANNELS_KEY}_{n}"), part);
+            }
+            for n in parts.len()..before {
+                host::kv_delete(&format!("{CHANNELS_KEY}_{n}"));
+            }
+        }
+        if parts.is_empty() {
+            host::kv_delete(PLAYLIST_KEY);
+            return;
+        }
+        host::kv_set(PLAYLIST_KEY, serde_json::to_string(&self).unwrap_or_default().as_bytes());
+    }
+}
+
+/// Downloads the playlist as text, or learns that it is still the one `kept`. A failure names
+/// the playlist's server and what to check, and its cause goes to the log.
+fn playlist(url: &str, kept: Option<&KeptPlaylist>) -> Result<Fetched, String> {
+    let mut request = HttpRequest { timeout_ms: PLAYLIST_FETCH_MS, ..HttpRequest::get(url) };
+    if let Some(etag) = kept.and_then(|kept| kept.etag.as_deref()) {
+        request = request.header("If-None-Match", etag);
+    }
+    if let Some(modified) = kept.and_then(|kept| kept.modified.as_deref()) {
+        request = request.header("If-Modified-Since", modified);
+    }
+    let r = host::fetch(&request).map_err(|e| {
         sdk::warn!("{}", servers_only(&e, url));
         if e == host::TOO_LARGE {
             too_large_playlist()
@@ -158,10 +262,16 @@ fn playlist(url: &str) -> Result<String, String> {
             playlist_error(url, None)
         }
     })?;
+    if r.status == 304 && kept.is_some() {
+        return Ok(Fetched::Unchanged);
+    }
     if !r.ok() {
         return Err(playlist_error(url, Some(r.status)));
     }
-    Ok(if r.body_base64.is_some() { String::from_utf8_lossy(&sdk::body_bytes(r)).into_owned() } else { r.body })
+    let version = |name: &str| r.header(name).map(str::trim).filter(|v| !v.is_empty() && v.len() <= VERSION_CHARS).map(str::to_string);
+    let (etag, modified) = (version("etag"), version("last-modified"));
+    let text = if r.body_base64.is_some() { String::from_utf8_lossy(&sdk::body_bytes(r)).into_owned() } else { r.body };
+    Ok(Fetched::Read { text, etag, modified })
 }
 
 fn too_large_playlist() -> String {
@@ -311,7 +421,7 @@ impl<R: Read> Read for Capped<R> {
 /// One playlist entry. `id` is unique in the playlist and stays the same between refreshes:
 /// the tvg-id, else the name as a slug, else a hash of the stream address, with "~2", "~3" and
 /// so on added when one repeats.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Channel {
     pub id: String,
     /// The tvg-id as written, which guide programmes refer to; repeats share it.

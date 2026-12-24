@@ -22,11 +22,11 @@ fn a_failed_playlist_names_only_its_server() {
     let url = "http://me:secret@iptv.example.com:8080/get.php?username=me&password=secret";
     assert_eq!(playlist_error(url, Some(403)), "The playlist server at iptv.example.com:8080 answered with error 403. Check the playlist address, then try again.");
     assert_eq!(playlist_error("https://lists.example.org/me.m3u", None), "The playlist server didn't answer at lists.example.org. Check the playlist address, then try again.");
-    assert_eq!(playlist(url).err().as_deref(), Some("The playlist server didn't answer at iptv.example.com:8080. Check the playlist address, then try again."));
+    assert_eq!(playlist(url, None).err().as_deref(), Some("The playlist server didn't answer at iptv.example.com:8080. Check the playlist address, then try again."));
     let tv = sdk::testing::Host::of::<Iptv>();
     let own = "https://nas.example.com:8443/get.php?password=secret";
     tv.set("playlist_url", own).fail("GET", own, "Lounge couldn't trust the certificate of https://nas.example.com:8443/get.php?…: invalid peer certificate: UnknownIssuer.");
-    assert_eq!(playlist(own).err(), Some(sdk::untrusted("nas.example.com:8443")));
+    assert_eq!(playlist(own, None).err(), Some(sdk::untrusted("nas.example.com:8443")));
 }
 
 #[test]
@@ -817,6 +817,170 @@ fn a_guide_too_large_to_read_says_so_and_what_to_do() {
     assert_eq!(refresh(), Ok(1));
     assert_eq!(note().as_deref(), Some("The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."));
     assert!(<Iptv as sdk::Plugin>::manifest().settings[1].help.as_deref().unwrap().ends_with("A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."));
+}
+
+/// An answer with the playlist and what its server calls this version of it.
+fn versioned(m3u: &str, headers: &[(&str, &str)]) -> sdk::HttpResponse {
+    sdk::HttpResponse { status: 200, body: m3u.into(), headers: headers.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect(), ..Default::default() }
+}
+
+fn unchanged() -> sdk::HttpResponse {
+    sdk::HttpResponse { status: 304, ..Default::default() }
+}
+
+fn channel_titles(tv: &sdk::testing::Host) -> Result<Vec<String>, String> {
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).map(|items| items.into_iter().filter(|it| it.kind == ItemKind::Channel).map(|it| it.title).collect())
+}
+
+#[test]
+fn a_playlist_that_has_not_changed_is_not_downloaded_again() {
+    let list = "http://s/list.m3u";
+    let first = "#EXTM3U url-tvg=\"http://s/guide.xml\"\n#EXTINF:-1 tvg-id=\"c0\" group-title=\"News\",Channel 0\nhttp://s/0|User-Agent=Player\n#EXTINF:-1 tvg-id=\"c1\" group-title=\"Sport\",Channel 1\nhttp://s/1\n";
+    let second = "#EXTM3U\n#EXTINF:-1 group-title=\"News\",Only one\nhttp://s/9\n";
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(at("20261019000000")).set("playlist_url", list).answer("http://s/guide.xml", &big_guide(2, 8));
+    // The server names a version, says that it still has it, sends it again unasked, and then has another.
+    tv.answer_with("GET", list, versioned(first, &[("ETag", "\"v1\""), ("Last-Modified", "Mon, 19 Oct 2026 00:00:00 GMT")])).answer_with("GET", list, unchanged()).answer_with("GET", list, versioned(first, &[])).answer_with("GET", list, versioned(second, &[("ETag", "\"v2\"")]));
+    let asked = |n: usize| -> (Option<String>, Option<String>) {
+        let sent: Vec<HttpRequest> = tv.requests().into_iter().filter(|r| r.url == list).collect();
+        (sent[n].headers.get("If-None-Match").cloned(), sent[n].headers.get("If-Modified-Since").cloned())
+    };
+    let whole = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert_eq!(asked(0), (None, None));
+    // What the kept channels give is what the playlist gave, with the guide its header names.
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap(), whole);
+    assert_eq!(asked(1), (Some("\"v1\"".into()), Some("Mon, 19 Oct 2026 00:00:00 GMT".into())));
+    assert_eq!(whole.iter().filter(|it| it.kind == ItemKind::Schedule).count(), 16);
+    assert_eq!(whole[0].action.headers.get("User-Agent").map(String::as_str), Some("Player"));
+    assert_eq!(tv.requests().iter().filter(|r| r.url == "http://s/guide.xml").count(), 2);
+
+    // A group chosen meanwhile is read from the playlist itself, so the server is asked for all of it.
+    tv.set("group", "Sport").answer_with("GET", "http://s/sport.m3u", versioned(first, &[]));
+    tv.set("playlist_url", "http://s/sport.m3u");
+    assert_eq!(channel_titles(&tv).unwrap(), ["Channel 1"]);
+    assert!(tv.requests().iter().find(|r| r.url == "http://s/sport.m3u").unwrap().headers.is_empty());
+    // That server named no version, so nothing is kept, and the first playlist is asked for whole.
+    assert_eq!(tv.kept(PLAYLIST_KEY), None);
+    tv.set("group", "").set("playlist_url", list);
+    assert_eq!(channel_titles(&tv).unwrap(), ["Channel 0", "Channel 1"]);
+    assert_eq!(asked(2), (None, None));
+    // This time it named none either, so the next refresh asks for it whole again.
+    assert_eq!(channel_titles(&tv).unwrap(), ["Only one"]);
+    assert_eq!(asked(3), (None, None));
+    // And that one has a version to ask after.
+    channel_titles(&tv).unwrap();
+    assert_eq!(asked(4), (Some("\"v2\"".into()), None));
+}
+
+/// A TV whose playlist names a version, read once, and whose server then says each time that
+/// nothing has changed.
+fn read_once(m3u: &str) -> sdk::testing::Host {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u");
+    tv.answer_with("GET", "http://s/list.m3u", versioned(m3u, &[("ETag", "v1")])).answer_with("GET", "http://s/list.m3u", unchanged());
+    channel_titles(&tv).unwrap();
+    tv
+}
+
+/// Whether the last request asked only if the playlist had changed.
+fn asked_whether_changed(tv: &sdk::testing::Host) -> bool {
+    tv.requests().last().unwrap().headers.contains_key("If-None-Match")
+}
+
+#[test]
+fn each_thing_the_kept_channels_were_read_with_has_them_read_afresh() {
+    let m3u = "#EXTINF:-1 group-title=\"News\",One\nhttp://s/1\n#EXTINF:-1 group-title=\"Sport\",\nhttp://s/2\n";
+    // With nothing changed the server is only asked whether the playlist has.
+    let tv = read_once(m3u);
+    assert_eq!(channel_titles(&tv).unwrap(), ["One", "Channel 2"]);
+    assert!(asked_whether_changed(&tv));
+    drop(tv);
+
+    // A group chosen for the same address needs the playlist itself, which the stand-in has no more to give.
+    let tv = read_once(m3u);
+    tv.set("group", "Sport");
+    assert!(channel_titles(&tv).unwrap_err().contains("answered with error 304"));
+    assert!(!asked_whether_changed(&tv));
+    drop(tv);
+
+    // So does another language, in which a channel with no name is called otherwise.
+    let tv = read_once(m3u);
+    let shipped = [<Iptv as sdk::Plugin>::locales()];
+    assert!(sdk::words::in_language("de", &shipped, || channel_titles(&tv)).unwrap_err().contains("304"));
+    assert!(!asked_whether_changed(&tv));
+    drop(tv);
+
+    // Channels that are not the ones written with the rest count for nothing, though as long.
+    let tv = read_once(m3u);
+    let part = tv.kept(&format!("{CHANNELS_KEY}_0")).unwrap();
+    tv.keep(&format!("{CHANNELS_KEY}_0"), String::from_utf8(part).unwrap().replace("One", "Two"));
+    assert!(channel_titles(&tv).is_err());
+    assert!(!asked_whether_changed(&tv));
+}
+
+#[test]
+fn a_kept_playlist_keeps_how_many_channels_it_had() {
+    let m3u: String = (0..2_001).map(|c| format!("#EXTINF:-1,Channel {c}\nhttp://s/{c}\n")).collect();
+    let tv = read_once(&m3u);
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    let said = note().unwrap();
+    assert!(said.starts_with("The playlist has 2001 channels and the TV shows the first 2000."), "{said}");
+    host::kv_delete(sdk::NOTE_KEY);
+    assert_eq!(channel_titles(&tv).unwrap().len(), 2_000);
+    assert!(asked_whether_changed(&tv));
+    assert_eq!(note(), Some(said));
+}
+
+#[test]
+fn a_server_is_not_believed_for_more_than_a_day_that_nothing_has_changed() {
+    let first = "#EXTINF:-1,One\nhttp://s/1\n";
+    let second = "#EXTINF:-1,Two\nhttp://s/2\n";
+    let tv = sdk::testing::Host::of::<Iptv>();
+    let start = at("20261019000000");
+    // The server keeps saying that nothing has changed, and when asked for the whole has another playlist.
+    tv.at(start).set("playlist_url", "http://s/list.m3u");
+    tv.answer_with("GET", "http://s/list.m3u", versioned(first, &[("ETag", "v1")])).answer_with("GET", "http://s/list.m3u", unchanged()).answer_with("GET", "http://s/list.m3u", unchanged()).answer_with("GET", "http://s/list.m3u", versioned(second, &[("ETag", "v1")]));
+    assert_eq!(channel_titles(&tv).unwrap(), ["One"]);
+    tv.at(start + HOUR);
+    assert_eq!(channel_titles(&tv).unwrap(), ["One"]);
+    tv.at(start + 23 * HOUR);
+    assert_eq!(channel_titles(&tv).unwrap(), ["One"]);
+    assert!(asked_whether_changed(&tv));
+    tv.at(start + 24 * HOUR);
+    assert_eq!(channel_titles(&tv).unwrap(), ["Two"]);
+    assert!(!asked_whether_changed(&tv));
+    // The day starts again at the whole read.
+    let kept: KeptPlaylist = serde_json::from_slice(&tv.kept(PLAYLIST_KEY).unwrap()).unwrap();
+    assert_eq!(kept.read_ms, start + 24 * HOUR);
+    tv.at(start + 25 * HOUR);
+    channel_titles(&tv).unwrap();
+    assert!(asked_whether_changed(&tv));
+}
+
+#[test]
+fn kept_channels_are_used_only_when_all_of_them_are_there() {
+    let list = "http://s/list.m3u";
+    let m3u: String = (0..1_500).map(|c| format!("#EXTINF:-1 tvg-id=\"c{c}\" tvg-logo=\"https://logos.example/a/long/path/to/the/logo/of/channel/{c}.png\" group-title=\"Some group\",Channel {c} é\nhttp://provider.example:8080/live/user/password/{c}.ts?token=0123456789abcdef0123456789abcdef\n")).collect();
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.set("playlist_url", list).answer_with("GET", list, versioned(&m3u, &[("etag", "v1")])).answer_with("GET", list, unchanged()).answer_with("GET", list, versioned(&m3u, &[("etag", "v1")])).answer_with("GET", list, unchanged());
+    let whole = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let kept: KeptPlaylist = serde_json::from_slice(&tv.kept(PLAYLIST_KEY).unwrap()).unwrap();
+    assert!(kept.parts > 1 && kept.total == 1_500, "{}", kept.parts);
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap(), whole);
+    // With a part gone the playlist is asked for whole, and kept again.
+    host::kv_delete(&format!("{CHANNELS_KEY}_1"));
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap(), whole);
+    let sent = tv.requests();
+    assert_eq!(sent.iter().map(|r| r.headers.contains_key("If-None-Match")).collect::<Vec<_>>(), [false, true, false]);
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap(), whole);
+
+    // A playlist with more channels than the store should hold is not kept.
+    let long: String = (0..2_000).map(|c| format!("#EXTINF:-1 tvg-logo=\"https://logos.example/{}/{c}.png\",Channel {c}\nhttp://provider.example/{}/{c}.ts\n", "l".repeat(500), "s".repeat(500))).collect();
+    tv.set("playlist_url", "http://s/long.m3u").answer_with("GET", "http://s/long.m3u", versioned(&long, &[("etag", "v1")]));
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap().len(), 2_000);
+    assert_eq!((tv.kept(PLAYLIST_KEY), tv.kept(&format!("{CHANNELS_KEY}_0"))), (None, None));
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert!(tv.requests().last().unwrap().headers.is_empty());
 }
 
 #[test]
