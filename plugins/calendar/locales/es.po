@@ -107,6 +107,11 @@ msgstr "Dónde"
 msgid "Notes"
 msgstr "Notas"
 
+#. {zone} is the name of a time zone as the calendar writes it, such as America/New_York, or a few of them with commas between.
+#: src/lib.rs
+msgid "The calendar at {host} names a time zone without describing it ({zone}), so those times are shown as if on the TV's own clock. They are right only if the TV is in that time zone."
+msgstr "El calendario de {host} nombra una zona horaria sin describirla ({zone}), así que esas horas se muestran como si fueran del reloj de la TV. Solo son correctas si la TV está en esa zona horaria."
+
 #: src/lib.rs
 msgid "One of the calendar links does not open with https:// or webcal://. Copy each link whole from the calendar's sharing settings."
 msgstr "Uno de los enlaces de calendario no empieza por https:// o webcal://. Copia cada enlace completo desde los ajustes de uso compartido del calendario."

@@ -333,8 +333,26 @@ fn a_calendar_from_outlook_names_its_zones_its_own_way() {
         ]
     );
     assert!(tv.logs().iter().any(|line| line.contains("does not describe Customized Time Zone")), "{:?}", tv.logs());
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    assert_eq!(note().as_deref(), Some("The calendar at outlook.example.com names a time zone without describing it (Customized Time Zone), so those times are shown as if on the TV's own clock. They are right only if the TV is in that time zone."));
+    // Once that meeting has passed, no time shown is in doubt and the page says no more.
+    tv.at(at(2026, 12, 22, 12, 30).at_offset(SUMMER));
+    refresh(&tv).unwrap();
+    assert_eq!(note(), None);
+    tv.at(that_afternoon());
     tv.set("ahead", "30");
     assert_eq!(lines(&refresh(&tv).unwrap())[4], ("Pay day", "Thursday"));
+}
+
+#[test]
+fn each_calendar_is_told_of_the_zone_it_does_not_describe() {
+    let tv = tv();
+    let in_zone = |title: &str, zone: &str, day: u32| calendar(&[event(&format!("UID:{title}\nSUMMARY:{title}\nDTSTART;TZID={zone}:202612{day}T110000"))]);
+    tv.set("calendars", &format!("{HOME} {WORK}")).answer(HOME, &in_zone("Call", "America/New_York", 18)).answer(WORK, &in_zone("Visit", "Asia/Tokyo", 19));
+    assert_eq!(refresh(&tv).unwrap().len(), 2);
+    let note = String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap()).unwrap();
+    let said: Vec<&str> = note.lines().map(|line| line.split(", so").next().unwrap()).collect();
+    assert_eq!(said, ["The calendar at calendar.example.com names a time zone without describing it (America/New_York)", "The calendar at outlook.example.com names a time zone without describing it (Asia/Tokyo)"]);
 }
 
 #[test]

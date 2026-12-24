@@ -26,13 +26,16 @@ const MOST_BYTES: usize = 20 << 20;
 /// shown, so that what was worked out still serves on later days when the file has not changed.
 const WORKED_OUT_DAYS: i64 = 45;
 /// How this plugin reads a file. Raising it has what was worked out before worked out again.
-const READING: u32 = 1;
+const READING: u32 = 2;
 /// The most of one calendar's events that are kept between refreshes, and the most bytes they
 /// may take, which is under what the TV lets one key hold.
 const MOST_KEPT: usize = 300;
 const MOST_KEPT_BYTES: usize = 200 << 10;
 /// The most characters kept of a title, a place or a calendar's name.
 const MOST_WORDS: usize = 200;
+/// The most time zones named in one sentence, and the most characters kept of a zone's name.
+const MOST_ZONES: usize = 3;
+const MOST_ZONE_CHARS: usize = 40;
 /// Where the row as last shown is kept, for the sheet a tile opens.
 const SHOWN_KEY: &str = "shown";
 /// Where the keys of the calendars kept are listed, so one whose link has gone can be dropped.
@@ -98,15 +101,16 @@ impl sdk::Plugin for Calendars {
         let mut coming: Vec<Happening> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
         let (mut read, mut bytes) = (0, 0);
-        for link in &links {
+        for (from, link) in links.iter().enumerate() {
             let host = sdk::host_of(link).unwrap_or_default();
+            let from_here = |happening: Happening| Happening { from, ..happening };
             if bytes > MOST_BYTES {
                 // What was worked out before still shows for a calendar there is no room to read.
                 match kept_for(link, &tv, ctx.now_ms) {
                     Some(kept) => {
                         sdk::warn!("the calendar at {host} is shown as it was read before, since those before it were as much as one refresh reads");
                         read += 1;
-                        coming.extend(kept.coming);
+                        coming.extend(kept.coming.into_iter().map(from_here));
                     }
                     None => {
                         sdk::warn!("the calendar at {host} was left out, since those before it were as much as one refresh reads");
@@ -118,7 +122,7 @@ impl sdk::Plugin for Calendars {
             match worked_out(link, &host, &tv, ctx.now_ms, &mut bytes) {
                 Ok(found) => {
                     read += 1;
-                    coming.extend(found);
+                    coming.extend(found.into_iter().map(from_here));
                 }
                 Err(why) => {
                     sdk::warn!("{why}");
@@ -131,15 +135,16 @@ impl sdk::Plugin for Calendars {
             return Err(why.clone());
         }
         sdk::note_failures(failed.iter().map(String::as_str));
-        // Translators: {most} is always 8.
-        let too_many = more.then(|| t!("Only the first {most} calendar links are read. The rest are left out.", most = MOST_CALENDARS));
-        sdk::note(too_many.as_deref());
         let today = tv.wall(ctx.now_ms).day;
         coming.retain(|happening| happening.within(&tv, ctx.now_ms, ahead) && (whole_days || matches!(happening.span, Span::Times { .. })));
         coming.sort_by_key(|happening| happening.order(&tv, today, ctx.now_ms));
         coming.dedup_by(|later, earlier| later.key == earlier.key);
         sdk::info!("{} coming up in {} days, from {read} of {} calendars", coming.len(), ahead, links.len());
         coming.truncate(MOST_TILES);
+        // Translators: {most} is always 8.
+        let too_many = more.then(|| t!("Only the first {most} calendar links are read. The rest are left out.", most = MOST_CALENDARS));
+        let notes: Vec<String> = too_many.into_iter().chain(on_the_tv_s_clock(&coming, &links)).take(3).collect();
+        sdk::note(Some(notes.join("\n").as_str()));
         let shown = Shown { tv, clock_24h: host::clock_24h().unwrap_or(true), coming };
         if let Ok(json) = serde_json::to_vec(&shown) {
             host::kv_set(SHOWN_KEY, &json);
@@ -170,6 +175,26 @@ impl sdk::Plugin for Calendars {
 }
 
 sdk::export_plugin!(Calendars);
+
+/// What the plugin's page says of each calendar with a time in the row whose zone its file does
+/// not describe.
+fn on_the_tv_s_clock(coming: &[Happening], links: &[String]) -> Vec<String> {
+    let mut said = Vec::new();
+    for (from, link) in links.iter().enumerate() {
+        let mut zones: Vec<&str> = Vec::new();
+        for happening in coming.iter().filter(|happening| happening.from == from && !happening.zone.is_empty()) {
+            if !zones.contains(&happening.zone.as_str()) && zones.len() < MOST_ZONES {
+                zones.push(&happening.zone);
+            }
+        }
+        if !zones.is_empty() {
+            let host = sdk::host_of(link).unwrap_or_default();
+            // Translators: {zone} is the name of a time zone as the calendar writes it, such as America/New_York, or a few of them with commas between.
+            said.push(t!("The calendar at {host} names a time zone without describing it ({zone}), so those times are shown as if on the TV's own clock. They are right only if the TV is in that time zone.", host = host, zone = zones.join(", ")));
+        }
+    }
+    said
+}
 
 /// How many days ahead are shown. A choice the plugin does not know is read as the usual one.
 fn ahead() -> i64 {
@@ -357,6 +382,13 @@ struct Happening {
     notes: String,
     #[serde(default)]
     calendar: String,
+    /// The zone its time is written in, where the file does not describe that zone and the time
+    /// was read on the TV's clock.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    zone: String,
+    /// Which of the links it came from, by its place among them.
+    #[serde(skip)]
+    from: usize,
 }
 
 /// The row as it was last shown, with the clock its times were written on.
@@ -460,12 +492,10 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
     let mut coming = Vec::new();
     for event in &calendar.events {
         let Some(start) = event.start.as_ref().filter(|_| !event.cancelled) else { continue };
-        if let When::Zoned(_, zone) = start
-            && !calendar.zones.contains_key(zone)
-            && !unknown_zones.contains(&zone.as_str())
-        {
-            unknown_zones.push(zone);
-        }
+        let undescribed = match start {
+            When::Zoned(_, zone) if !calendar.zones.contains_key(zone) => zone.as_str(),
+            _ => "",
+        };
         let whole_days = matches!(start, When::Date(_));
         // How long it lasts: in days for an event of whole days, else in milliseconds.
         let length = match (&event.end, event.duration_secs) {
@@ -511,9 +541,13 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
             };
             let named = if event.uid.is_empty() { &event.summary } else { &event.uid };
             let short = |words: &str| words.chars().take(MOST_WORDS).collect::<String>();
-            let happening = Happening { key: format!("{:016x}|{at}", hash(named)), title: short(&event.summary), span, place: short(&event.place), notes: event.notes.clone(), calendar: short(&calendar.name) };
+            let zone = undescribed.chars().take(MOST_ZONE_CHARS).collect();
+            let happening = Happening { key: format!("{:016x}|{at}", hash(named)), title: short(&event.summary), span, place: short(&event.place), notes: event.notes.clone(), calendar: short(&calendar.name), zone, from: 0 };
             if happening.within(tv, now_ms, ahead) {
                 coming.push(happening);
+                if !undescribed.is_empty() && !unknown_zones.contains(&undescribed) {
+                    unknown_zones.push(undescribed);
+                }
             }
         }
     }
