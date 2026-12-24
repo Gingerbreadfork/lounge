@@ -573,6 +573,25 @@ fn a_guide_that_does_not_come_or_names_other_channels_is_said_on_the_plugin_s_pa
 }
 
 #[test]
+fn a_group_is_found_by_part_of_its_name_and_one_that_is_not_there_names_the_largest() {
+    let m3u = "#EXTINF:-1 group-title=\"UK | Sports HD\",Sport One\nhttp://s/1\n#EXTINF:-1 group-title=\"UK | Sports HD\",Sport Two\nhttp://s/2\n#EXTINF:-1 group-title=\"UK | News\",News\nhttp://s/3\n#EXTINF:-1 group-title=\"Sports extra\",Extra\nhttp://s/4\n#EXTINF:-1 group-title=\"UK | News\",News two\nhttp://s/5\n#EXTINF:-1 group-title=\" News\",Only news\nhttp://s/6\n";
+    let refreshed = |group: &str| {
+        let tv = sdk::testing::Host::of::<Iptv>();
+        tv.set("playlist_url", "http://s/list.m3u").set("group", group).answer("http://s/list.m3u", m3u);
+        <Iptv as sdk::Plugin>::refresh(&tv.context()).map(|items| items.into_iter().map(|it| it.title).collect::<Vec<_>>())
+    };
+    // The whole name still wins, and part of one finds the largest group that holds it.
+    assert_eq!(refreshed("uk | news").unwrap(), ["News", "News two"]);
+    assert_eq!(refreshed(" sports ").unwrap(), ["Sport One", "Sport Two"]);
+    // Spaces around a name, typed or in the playlist, do not send it to a larger group that holds it.
+    assert_eq!(refreshed(" News ").unwrap(), ["Only news"]);
+    assert_eq!(
+        refreshed("Films").unwrap_err(),
+        "The playlist has no channels in the group \"Films\". Check the group's name in the plugin's settings. The playlist's groups with the most channels are: UK | News, UK | Sports HD, News, Sports extra."
+    );
+}
+
+#[test]
 fn the_note_goes_once_the_guide_fits() {
     let tv = sdk::testing::Host::of::<Iptv>();
     tv.keep(sdk::NOTE_KEY, "So many channels").set("playlist_url", "http://s/list.m3u").answer("http://s/list.m3u", "#EXTINF:-1,One\nhttp://s/1\n");

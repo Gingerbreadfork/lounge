@@ -48,6 +48,10 @@ msgid "The playlist has no channels in the group \"{group}\". Check the group's 
 msgstr "Playlist tidak punya saluran di grup “{group}”. Periksa nama grup di setelan plugin."
 
 #: src/lib.rs
+msgid "The playlist's groups with the most channels are: {groups}."
+msgstr "Grup di playlist dengan saluran terbanyak: {groups}."
+
+#: src/lib.rs
 msgid "The playlist has no channels. Check the playlist address in the plugin's settings."
 msgstr "Playlist tidak punya saluran. Periksa alamat playlist di setelan plugin."
 

@@ -64,13 +64,28 @@ impl sdk::Plugin for Iptv {
         let playlist_url = host::secret("playlist_url").filter(|v| !v.trim().is_empty()).ok_or_else(|| sdk::not_set(&t!("playlist address")))?;
         let group = host::setting("group").map(|typed| typed.trim().to_string()).filter(|typed| !typed.is_empty());
         let text = playlist(&playlist_url)?;
-        let (channels, total) = parse_m3u(&text, group.as_deref(), sdk::MAX_ITEMS);
+        // The groups are counted only when one was typed, to find the one meant.
+        let mut sizes = group.as_ref().map(|_| GroupSizes::default());
+        let (mut channels, mut total) = read_m3u(&text, group.as_deref(), sdk::MAX_ITEMS, sizes.as_mut());
+        let largest = sizes.map(GroupSizes::largest_first).unwrap_or_default();
+        if let Some(typed) = group.as_deref().filter(|_| channels.is_empty()) {
+            // A group whose name holds what was typed is taken for the one meant, the largest first.
+            if let Some((meant, _)) = largest.iter().find(|(name, _)| name.to_lowercase().contains(&typed.to_lowercase())) {
+                sdk::info!("no group is named as typed, so the largest that holds it is shown: {meant}");
+                (channels, total) = parse_m3u(&text, Some(meant), sdk::MAX_ITEMS);
+            }
+        }
         if channels.is_empty() {
             return Err(match group {
-                Some(g) => t!("The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings.", group = g),
+                Some(g) => {
+                    let no_such = t!("The playlist has no channels in the group \"{group}\". Check the group's name in the plugin's settings.", group = g);
+                    let names: Vec<&str> = largest.iter().take(GROUPS_NAMED).map(|(name, _)| name.as_str()).collect();
+                    if names.is_empty() { no_such } else { format!("{no_such} {}", t!("The playlist's groups with the most channels are: {groups}.", groups = names.join(", "))) }
+                }
                 None => t!("The playlist has no channels. Check the playlist address in the plugin's settings."),
             });
         }
+        drop(largest);
         // At most one of the notes below can apply to a refresh.
         let mut note = None;
         if total > channels.len() {
@@ -159,6 +174,27 @@ fn playlist_error(url: &str, status: Option<u16>) -> String {
 /// The host and port of a playlist's address, since the rest of it holds the account.
 fn server_of(url: &str) -> String {
     sdk::address(url).split(['/', '?']).next().unwrap_or_default().to_string()
+}
+
+/// How many of a playlist's groups an error names.
+const GROUPS_NAMED: usize = 5;
+
+/// How many channels each of a playlist's groups has. Names that differ only in case are one
+/// group, under the name seen first.
+#[derive(Default)]
+pub struct GroupSizes(HashMap<String, (String, usize)>);
+
+impl GroupSizes {
+    fn count(&mut self, group: &str) {
+        self.0.entry(group.to_lowercase()).or_insert_with(|| (group.to_string(), 0)).1 += 1;
+    }
+
+    /// The groups and their sizes, the largest first.
+    pub fn largest_first(self) -> Vec<(String, usize)> {
+        let mut groups: Vec<(String, usize)> = self.0.into_values().collect();
+        groups.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+        groups
+    }
 }
 
 /// A guide as read: what fits of it, whether that leaves much of it empty, and whether it had
@@ -360,6 +396,11 @@ fn percent_decoded(text: &str) -> String {
 /// line names the group of every entry after it that has no `group-title`. Headers for the
 /// player come from `#EXTVLCOPT:` lines under the entry and from a `|` tail on its address.
 pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Channel>, usize) {
+    read_m3u(text, only_group, limit, None)
+}
+
+/// [`parse_m3u`], which also counts every group's channels into `sizes` when given.
+fn read_m3u(text: &str, only_group: Option<&str>, limit: usize, mut sizes: Option<&mut GroupSizes>) -> (Vec<Channel>, usize) {
     let mut out = Vec::new();
     let mut used = HashSet::new();
     let mut next = HashMap::new();
@@ -368,7 +409,7 @@ pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Cha
     let mut options: BTreeMap<String, String> = BTreeMap::new();
     let mut index = 0usize;
     let mut extgrp: Option<String> = None;
-    let only_group = only_group.map(str::to_lowercase);
+    let only_group = only_group.map(|group| group.trim().to_lowercase());
     for raw in text.lines() {
         // A byte order mark can open the file even where #EXTM3U is missing.
         let line = raw.trim_start_matches('\u{feff}').trim();
@@ -407,7 +448,10 @@ pub fn parse_m3u(text: &str, only_group: Option<&str>, limit: usize) -> (Vec<Cha
             // Translators: the name shown for a playlist channel that has none. {number} is its place in the playlist.
             let name = given.unwrap_or_else(|| t!("Channel {number}", number = index));
             let id = unique_id(&mut used, &mut next, base);
-            let group = attrs.get("group-title").cloned().filter(|g| !g.is_empty()).or_else(|| extgrp.clone());
+            let group = attrs.get("group-title").map(|g| g.trim().to_string()).filter(|g| !g.is_empty()).or_else(|| extgrp.clone());
+            if let (Some(sizes), Some(group)) = (sizes.as_deref_mut(), group.as_deref()) {
+                sizes.count(group);
+            }
             if only_group.as_deref().is_some_and(|want| !group.as_deref().is_some_and(|g| g.to_lowercase() == want)) {
                 continue;
             }
