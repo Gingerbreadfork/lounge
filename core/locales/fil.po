@@ -339,6 +339,10 @@ msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
 msgstr "Hindi nakakonekta sa network ang TV. Ikonekta ito sa iyong Wi-Fi, pagkatapos ay subukan ulit."
 
 #: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Luma na ang page na ito. I-reload ito sa teleponong ito, pagkatapos ay subukan ulit."
+
+#: lounge-core/src/companion.rs
 msgid "That has changed since it was shown. Close this and open it again."
 msgstr "Nagbago na iyon mula nang ipakita ito. Isara ito at buksan ulit."
 
@@ -367,8 +371,8 @@ msgid "The search is open in Lounge, but another app is still in front on the TV
 msgstr "Bukas na ang paghahanap sa Lounge, pero may ibang app pa sa harap sa TV. Pindutin ang Home para makita ito."
 
 #: lounge-core/src/companion.rs
-msgid "This page is out of date. Reload it on this phone, then try again."
-msgstr "Luma na ang page na ito. I-reload ito sa teleponong ito, pagkatapos ay subukan ulit."
+msgid "Fill in the settings, then turn it on."
+msgstr "Punan ang mga setting, pagkatapos ay i-on ito."
 
 #: lounge-core/src/companion.rs
 msgid "That plugin isn't installed any more."

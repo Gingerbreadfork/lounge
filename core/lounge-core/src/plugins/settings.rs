@@ -101,7 +101,7 @@ pub(super) fn still_held(before: &[String], added: &[String], manifest: &Manifes
     out
 }
 
-pub(super) fn configured(manifest: &Manifest, settings: &[(String, String)]) -> bool {
+pub(crate) fn configured(manifest: &Manifest, settings: &[(String, String)]) -> bool {
     manifest.settings.iter().filter(|s| s.required).all(|s| settings.iter().any(|(k, v)| k == &s.key && !v.is_empty()))
 }
 

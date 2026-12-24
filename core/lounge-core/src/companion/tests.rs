@@ -1050,6 +1050,38 @@ fn the_phone_can_hide_a_row_and_sees_every_app() {
 }
 
 #[test]
+fn a_plugin_with_a_setting_still_to_fill_in_is_not_turned_on_from_the_phone() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    let mut manifest = lounge_plugin_api::Manifest { id: "tv.example.media".into(), name: "Media".into(), version: "1".into(), ..Default::default() };
+    manifest.settings.push(lounge_plugin_api::SettingSpec { key: "server".into(), label: "Server".into(), kind: lounge_plugin_api::SettingKind::Url, required: true, ..Default::default() });
+    {
+        let mut state = core.inner.state.lock();
+        let row = lounge_store::PluginRow {
+            id: manifest.id.clone(),
+            manifest_json: serde_json::to_string(&manifest).unwrap(),
+            publisher: String::new(),
+            enabled: false,
+            built_in: true,
+            installed_ms: 0,
+            last_refresh_ms: None,
+            last_error: None,
+            last_success_ms: None,
+        };
+        state.store.plugin_upsert(&row).unwrap();
+        let rows = state.store.plugins().unwrap();
+        state.plugins = plugins::entries_from_rows(&rows);
+    }
+    let on = |core: &crate::Core| core.plugins().iter().any(|p| p.id == "tv.example.media" && p.enabled);
+    assert_eq!(actions.plugin_command("tv.example.media", "enable").unwrap_err(), "Fill in the settings, then turn it on.");
+    assert!(!on(&core));
+    actions.set_plugin_setting("tv.example.media", "server", Some("http://192.168.0.10:8096".into())).unwrap();
+    actions.plugin_command("tv.example.media", "enable").unwrap();
+    assert!(on(&core));
+}
+
+#[test]
 fn a_yes_runs_only_the_action_and_question_it_was_given_for() {
     use crate::PluginSheetRowKind as Kind;
     let sheet = |action: &str, ask: &str| crate::PluginSheet {

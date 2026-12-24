@@ -339,6 +339,10 @@ msgid "The TV isn't on a network. Connect it to your Wi-Fi, then try again."
 msgstr "A TV não está em nenhuma rede. Conecte-a ao seu Wi-Fi e tente novamente."
 
 #: lounge-core/src/companion.rs
+msgid "This page is out of date. Reload it on this phone, then try again."
+msgstr "Esta página está desatualizada. Recarregue-a neste celular e tente novamente."
+
+#: lounge-core/src/companion.rs
 msgid "That has changed since it was shown. Close this and open it again."
 msgstr "Isso mudou desde que foi mostrado. Feche e abra de novo."
 
@@ -367,8 +371,8 @@ msgid "The search is open in Lounge, but another app is still in front on the TV
 msgstr "A pesquisa está aberta no Lounge, mas outro app continua na frente na TV. Pressione Início para ver."
 
 #: lounge-core/src/companion.rs
-msgid "This page is out of date. Reload it on this phone, then try again."
-msgstr "Esta página está desatualizada. Recarregue-a neste celular e tente novamente."
+msgid "Fill in the settings, then turn it on."
+msgstr "Preencha as configurações e depois ative o plugin."
 
 #: lounge-core/src/companion.rs
 msgid "That plugin isn't installed any more."

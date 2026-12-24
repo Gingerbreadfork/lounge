@@ -593,7 +593,17 @@ impl CompanionActions for CoreActions {
     fn plugin_command(&self, id: &str, command: &str) -> Result<(), String> {
         let inner = self.inner()?;
         match command {
-            "enable" => inner.plugin_switch(id, true),
+            "enable" => {
+                // One with a setting still to fill in would be on with nothing to fetch from.
+                let unset = {
+                    let state = inner.state.lock();
+                    state.plugins.iter().any(|p| p.id == id && !plugins::configured(&p.manifest, &state.store.plugin_settings(id).unwrap_or_default()))
+                };
+                if unset {
+                    return Err(t!("Fill in the settings, then turn it on."));
+                }
+                inner.plugin_switch(id, true)
+            }
             "disable" => inner.plugin_switch(id, false),
             "refresh" => {
                 if !inner.state.lock().plugins.iter().any(|p| p.id == id) {
