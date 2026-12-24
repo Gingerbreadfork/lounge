@@ -245,8 +245,9 @@ every refresh that works. An error or an ask is shown in its place while there i
 and older show nothing of it.
 
 A plugin that reads several feeds, channels or servers does well to show what came when one of them
-fails, and to say which did not. `sdk::note_failures(failures)` makes the note from the sentences the
-refresh would fail with, the first three of them, and takes it away when there are none.
+fails, and to say which did not. `sdk::note_failures(failures)` shows the sentences the refresh
+would fail with, the first three of them, and none when there are none. They stand under what
+`sdk::note` says and are kept apart from it, so each is changed and taken away by its own call.
 
 A sign-in that ends in a browser needs no code. `host::callback()` gives the address of a page
 on the TV, such as `http://192.168.0.20:8787/signin/tv.example.mine/Hq3…`, for the service to

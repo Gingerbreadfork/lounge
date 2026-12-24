@@ -83,19 +83,35 @@ pub fn ask(ask: Ask) -> String {
 
 /// Shows `text` on the plugin's page beside what the refresh brought, for something the person
 /// can do better though nothing failed, or takes it away with `None`. It stays until the plugin
-/// says otherwise, so say one or the other in every refresh that works.
+/// says otherwise, so say one or the other in every refresh that works. What
+/// [`note_failures`] says is kept apart and shown under it.
 pub fn note(text: Option<&str>) {
+    write_note(OWN_NOTE_KEY, text);
+}
+
+/// Where the note and the failures are each kept, so that one does not take the other's place.
+const OWN_NOTE_KEY: &str = "sdk:note";
+const FAILURES_KEY: &str = "sdk:note_failures";
+
+/// Keeps one of the two under its own key, and both together for the page, the note first.
+fn write_note(key: &str, text: Option<&str>) {
+    let text = text.filter(|text| !text.is_empty());
+    let other = host::kv_get_string(if key == OWN_NOTE_KEY { FAILURES_KEY } else { OWN_NOTE_KEY });
+    let (note, failures) = if key == OWN_NOTE_KEY { (text.map(str::to_string), other) } else { (other, text.map(str::to_string)) };
+    let said = [note, failures].into_iter().flatten().collect::<Vec<_>>().join("\n");
+    // What the page reads is written first, so a store with one place left keeps that.
+    if said.is_empty() { host::kv_delete(NOTE_KEY) } else { host::kv_set(NOTE_KEY, said.as_bytes()) }
     match text {
-        Some(text) => host::kv_set(NOTE_KEY, text.as_bytes()),
-        None => host::kv_delete(NOTE_KEY),
+        Some(text) => host::kv_set(key, text.as_bytes()),
+        None => host::kv_delete(key),
     }
 }
 
 /// The most failures [`note_failures`] shows at once. The plugin's log has them all.
 const MOST_NOTED: usize = 3;
 
-/// [`note`] for a refresh that worked though some of its sources brought nothing: shows why, a
-/// line each, or takes the note away when nothing failed. Give it the sentences a refresh would
+/// For a refresh that worked though some of its sources brought nothing: shows why on the
+/// plugin's page, a line each under what [`note`] says, or shows none when nothing failed. Give it the sentences a refresh would
 /// fail with. [`host::BUDGET_SPENT`] is left out, since what was put off comes with a later refresh.
 pub fn note_failures<'a>(failures: impl IntoIterator<Item = &'a str>) {
     let mut lines: Vec<String> = Vec::new();
@@ -105,7 +121,7 @@ pub fn note_failures<'a>(failures: impl IntoIterator<Item = &'a str>) {
             lines.push(line);
         }
     }
-    note(Some(lines.join("\n")).filter(|text| !text.is_empty()).as_deref());
+    write_note(FAILURES_KEY, Some(lines.join("\n").as_str()));
 }
 
 /// [`ask`] for a sign-in with a code: the person opens `link` on their phone and enters `code`.
