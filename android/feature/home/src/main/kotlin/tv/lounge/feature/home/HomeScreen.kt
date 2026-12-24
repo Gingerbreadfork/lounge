@@ -204,7 +204,7 @@ fun HomeScreen(
         }
     }
     // Coming back from another app counts as input; the Home key that brings Lounge back never reaches Compose.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { state.touched() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { state.backInFront() }
     // The core writes times as the TV's clock shows them; the setting may have changed while away.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
@@ -592,16 +592,20 @@ fun HomeScreen(
                     if (state.askReady && !state.inSetup) {
                         clearOverlays()
                         state.overlay = Overlay.Voice(Overlay.None, state.topBar.voice, ask = true, heard = cmd.question, typed = true)
+                        state.openedFromPhone(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
                     }
                 }
                 is UiCommand.Search -> {
                     state.pendingSearch = cmd.query
                     if (state.overlay != Overlay.Search) openOverlay(Overlay.Search)
+                    state.openedFromPhone(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
                 }
                 // Home from another app: the rows are already home when the window appears. After
                 // a while away the Stage opens on its first tile again (DESIGN.md 6.4).
                 UiCommand.GoHome -> {
                     state.touched()
+                    // What the phone opened behind another app is what this press comes to see.
+                    if (state.homeComesToSee()) return@collect
                     if (!state.homeKeepsPlace()) {
                         state.stageTileId = null
                         state.stageIndex = 0
@@ -811,6 +815,7 @@ fun HomeScreen(
                 if (e.type == KeyEventType.KeyDown) {
                     state.touched()
                     state.lastKeyAt = System.currentTimeMillis()
+                    state.behindAt = 0L
                     uiSounds?.repeating = e.nativeKeyEvent.repeatCount > 0
                 } else if (e.type == KeyEventType.KeyUp) {
                     uiSounds?.repeating = false

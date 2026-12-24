@@ -173,6 +173,9 @@ class TopBarFocus(val covered: () -> Boolean = { false }) {
     val nudge = Animatable(0f)
 }
 
+/** A Home press this soon after Lounge came to the front is taken for what brought it there. */
+internal const val HOME_BRINGS_BACK_MS = 1_500L
+
 /** Home within this long of the last key pressed in Lounge keeps the place; later it starts over. */
 internal const val HOME_KEEPS_PLACE_MS = 10 * 60_000L
 
@@ -298,6 +301,37 @@ class HomeState(tierA: Boolean = true) : RowPlaces({ LazyListState(LazyLayoutCac
     var lastInputAt by mutableStateOf(System.currentTimeMillis())
     /** When a key was last pressed in Lounge, Home among them; not read by composition. */
     var lastKeyAt: Long = System.currentTimeMillis()
+
+    /** When a question or a search from the phone was opened with another app in front, or 0 once it has been seen. */
+    var behindAt = 0L
+
+    /** When Lounge last came to the front. */
+    private var frontAt = 0L
+
+    /** Notes a question or a search opened from the phone, [inFront] or behind another app. */
+    fun openedFromPhone(inFront: Boolean, now: Long = System.currentTimeMillis()) {
+        behindAt = if (inFront) 0L else now
+    }
+
+    /** Lounge is in front again, which counts as input. What the phone opened behind has been seen if Lounge was in front before. */
+    fun backInFront(now: Long = System.currentTimeMillis()) {
+        if (behindAt != 0L && frontAt >= behindAt && now - frontAt >= HOME_BRINGS_BACK_MS) behindAt = 0L
+        frontAt = now
+        touched()
+    }
+
+    /**
+     * Whether a Home press comes to see what the phone opened behind another app, which it then
+     * leaves open. It does while Lounge has not been in front since or has only just come there,
+     * since one press can be heard twice. Notes the press.
+     */
+    fun homeComesToSee(now: Long = System.currentTimeMillis()): Boolean {
+        val opened = behindAt
+        val open = overlay is Overlay.Voice || overlay == Overlay.Search
+        val waiting = opened != 0L && open && now - opened < HOME_KEEPS_PLACE_MS && (frontAt < opened || now - frontAt < HOME_BRINGS_BACK_MS)
+        if (waiting) lastKeyAt = now else behindAt = 0L
+        return waiting
+    }
 
     /** Notes a Home press, and says whether Lounge was in use lately enough for its place to be kept. */
     fun homeKeepsPlace(now: Long = System.currentTimeMillis()): Boolean = (now - lastKeyAt <= HOME_KEEPS_PLACE_MS).also { lastKeyAt = now }

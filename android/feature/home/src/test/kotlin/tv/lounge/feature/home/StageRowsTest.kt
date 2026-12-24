@@ -85,6 +85,49 @@ class StageRowsTest {
     }
 
     @Test
+    fun homePressedToSeeWhatThePhoneAskedLeavesItOpen() {
+        // Asked while another app was in front, and Home pressed to see it: Lounge comes forward with the press.
+        state.overlay = Overlay.Search
+        state.openedFromPhone(inFront = false, now = 10_000)
+        state.backInFront(now = 60_000)
+        assertTrue(state.homeComesToSee(now = 60_200))
+        // Home pressed on the phone is heard twice, once from the phone and once from Android.
+        assertTrue(state.homeComesToSee(now = 60_400))
+        // Once it has been seen, Home closes it as Home always does.
+        assertFalse(state.homeComesToSee(now = 70_000))
+        assertFalse(state.homeComesToSee(now = 70_100))
+        // The press may also be heard before Lounge is in front, and again as it comes there.
+        state.openedFromPhone(inFront = false, now = 80_000)
+        assertTrue(state.homeComesToSee(now = 90_000))
+        state.backInFront(now = 90_300)
+        assertTrue(state.homeComesToSee(now = 90_400))
+        // Seen once, left for another app without a key pressed, and come back to: Home closes it.
+        state.openedFromPhone(inFront = false, now = 91_000)
+        state.backInFront(now = 91_200)
+        assertTrue(state.homeComesToSee(now = 91_300))
+        state.backInFront(now = 95_000)
+        assertFalse(state.homeComesToSee(now = 95_100))
+        // Left unseen for too long, it is no longer what Home comes for.
+        state.openedFromPhone(inFront = false, now = 100_000)
+        assertFalse(state.homeComesToSee(now = 100_000 + HOME_KEEPS_PLACE_MS))
+    }
+
+    @Test
+    fun homeClosesWhatThePhoneAskedOnceItHasBeenSeen() {
+        // Lounge came forward by itself with the search, and Home is pressed later to leave it.
+        state.overlay = Overlay.Search
+        state.openedFromPhone(inFront = false, now = 10_000)
+        state.backInFront(now = 10_300)
+        assertFalse(state.homeComesToSee(now = 15_000))
+        // Asked while Lounge was in front, or with nothing open, Home closes as ever.
+        state.openedFromPhone(inFront = true, now = 20_000)
+        assertFalse(state.homeComesToSee(now = 20_100))
+        state.overlay = Overlay.None
+        state.openedFromPhone(inFront = false, now = 30_000)
+        assertFalse(state.homeComesToSee(now = 30_100))
+    }
+
+    @Test
     fun theRowsRiseAsTheStageLowersAndAgainAsItsBandShuts() {
         state.region = FocusRegion.Stage
         show()
