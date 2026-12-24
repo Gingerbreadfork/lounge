@@ -114,7 +114,7 @@ private fun nextStep(state: UpdateState): NextStep? = when (state) {
 
 /** Updates, from Settings: where Lounge stands against its releases and what, if anything, needs a press. */
 @Composable
-fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: FocusRequester, fromNotes: Boolean = false) {
+fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: FocusRequester, fromNotes: Boolean = false, onPowerSetup: (() -> Unit)? = null) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -208,6 +208,11 @@ fun UpdatesSheet(updates: UpdateManager, onNotes: (String) -> Unit, firstFocus: 
         if (path == InstallPath.NeedsPermission) {
             Spacer(Modifier.height(8.dp))
             SheetRow(icon = LoungeIcons.Settings, title = stringResource(R.string.updates_allow_install), subtitle = installHint, onClick = { activity?.let { updates.askForInstallPermission(it, scope) } })
+            // The other way the words above name.
+            onPowerSetup?.let {
+                Spacer(Modifier.height(8.dp))
+                SheetRow(icon = LoungeIcons.Power, title = stringResource(DesignR.string.common_power_setup), onClick = it)
+            }
         }
     }
 }

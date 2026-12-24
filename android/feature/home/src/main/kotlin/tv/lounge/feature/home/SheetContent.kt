@@ -367,7 +367,7 @@ internal fun SheetContent(
                 firstFocus = first,
             )
         }
-        Overlay.Updates -> UpdatesSheet(updates = updates, onNotes = { version -> open(Overlay.WhatsNew(version)) }, firstFocus = first, fromNotes = cameFrom is Overlay.WhatsNew)
+        Overlay.Updates -> UpdatesSheet(updates = updates, onNotes = { version -> open(Overlay.WhatsNew(version)) }, firstFocus = first, fromNotes = cameFrom is Overlay.WhatsNew, onPowerSetup = { open(Overlay.PowerSetup) })
         Overlay.Kids -> KidsSheet(
             core = core,
             power = power,
