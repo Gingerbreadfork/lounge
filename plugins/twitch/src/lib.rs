@@ -15,8 +15,13 @@ const DEVICE_KEY: &str = "device";
 const USER_KEY: &str = "user";
 const AVATARS_KEY: &str = "avatars";
 const DEFAULT_APP: &str = "tv.twitch.android.app";
-/// Previews change every few minutes; the address changes with them so the TV fetches a new one.
-const PREVIEW_MS: i64 = 10 * 60_000;
+/// How long the TV shows one preview of a stream before it fetches the next. Its address
+/// changes then, and when the stream goes on to another game, and not before.
+const PREVIEW_MS: i64 = 30 * 60_000;
+/// A stream's first previews are replaced sooner. Twitch's picture is a frame of the last five
+/// minutes, which a stream just begun may not have.
+const EARLY_PREVIEW_MS: i64 = 5 * 60_000;
+const EARLY_PREVIEWS: i64 = 2;
 
 impl sdk::Plugin for Twitch {
     sdk::locales!();
@@ -417,7 +422,10 @@ pub fn stream_items(s: &Stream, avatar: Option<&str>, app: &str, now_ms: i64) ->
         return Vec::new();
     }
     let name = if s.user_name.trim().is_empty() { s.user_login.clone() } else { s.user_name.clone() };
-    let preview = (!s.thumbnail_url.is_empty()).then(|| format!("{}?r={}", s.thumbnail_url.replace("{width}", "1280").replace("{height}", "720"), now_ms / PREVIEW_MS));
+    let started_ms = parse_iso8601(&s.started_at);
+    // A number for the game, so that a picture of the last one is not kept for this one.
+    let game = s.game_name.bytes().fold(0u16, |sum, byte| sum.wrapping_mul(31).wrapping_add(u16::from(byte)));
+    let preview = (!s.thumbnail_url.is_empty()).then(|| format!("{}?r={}.{game}", s.thumbnail_url.replace("{width}", "1280").replace("{height}", "720"), preview_since(started_ms, now_ms) / 60_000));
     let action = Action { view: Some(stream_link(&s.user_login, app)), fallback_launch: Some(app.to_string()), title: Some(name.clone()), ..Default::default() };
     let channel = Item {
         id: format!("ch:{}", s.user_login),
@@ -441,12 +449,23 @@ pub fn stream_items(s: &Stream, avatar: Option<&str>, app: &str, now_ms: i64) ->
         subtitle: Some(facts),
         channel_id: Some(s.user_login.clone()),
         channel_name: Some(name),
-        start_ms: Some(parse_iso8601(&s.started_at).unwrap_or(now_ms)),
+        start_ms: Some(started_ms.unwrap_or(now_ms)),
         thumbnail: preview,
         action,
         ..Default::default()
     };
     vec![channel, live]
+}
+
+/// When the preview now shown was first due, counted from the stream's start, or by the clock
+/// for a stream that does not say when it started.
+fn preview_since(started_ms: Option<i64>, now_ms: i64) -> i64 {
+    let early = EARLY_PREVIEWS * EARLY_PREVIEW_MS;
+    match started_ms.map(|start| (start, now_ms - start)) {
+        Some((start, age)) if (0..early).contains(&age) => start + age / EARLY_PREVIEW_MS * EARLY_PREVIEW_MS,
+        Some((start, age)) if age >= early => start + early + (age - early) / PREVIEW_MS * PREVIEW_MS,
+        _ => now_ms / PREVIEW_MS * PREVIEW_MS,
+    }
 }
 
 /// The link that opens a channel's stream. With the setting as it comes, Twitch's own link goes
@@ -539,6 +558,30 @@ mod tests {
         // Both tiles of a stream open the same way.
         let items = stream_items(&live, None, "com.github.andreyasadchy.xtra", 0);
         assert_eq!(items[0].action, items[1].action);
+    }
+
+    #[test]
+    fn a_stream_s_preview_is_fetched_again_now_and_then_and_sooner_at_its_start() {
+        let start = parse_iso8601("2026-10-21T19:00:00Z").unwrap();
+        let live = Stream { user_login: "x".into(), started_at: "2026-10-21T19:00:00Z".into(), thumbnail_url: "https://static-cdn.jtvnw.net/previews-ttv/live_user_x-{width}x{height}.jpg".into(), ..Default::default() };
+        let preview = |minutes: i64| stream_items(&live, None, DEFAULT_APP, start + minutes * 60_000)[0].thumbnail.clone().unwrap();
+        // Twice in its first ten minutes, then every half hour.
+        assert!(preview(3) != preview(6) && preview(6) != preview(12));
+        assert_eq!((preview(12), preview(25)), (preview(39), preview(39)));
+        assert_ne!(preview(39), preview(41));
+        let mut seen: Vec<String> = (0..180).step_by(5).map(preview).collect();
+        seen.dedup();
+        assert_eq!(seen.len(), 8);
+        // A stream that goes on to another game has a new picture at once.
+        let other_game = Stream { game_name: "Chess".into(), ..live.clone() };
+        assert_ne!(stream_items(&other_game, None, DEFAULT_APP, start + 12 * 60_000)[0].thumbnail, Some(preview(12)));
+        // Another stream of the same channel never has the address of this one's pictures.
+        let later = Stream { started_at: "2026-10-22T19:00:00Z".into(), ..live.clone() };
+        assert_ne!(stream_items(&later, None, DEFAULT_APP, start + 86_400_000)[0].thumbnail, Some(preview(0)));
+        // One that does not say when it started goes by the clock.
+        let undated = Stream { started_at: String::new(), ..live.clone() };
+        let by_clock = |ms: i64| stream_items(&undated, None, DEFAULT_APP, ms)[0].thumbnail.clone();
+        assert!(by_clock(0) == by_clock(PREVIEW_MS - 1) && by_clock(0) != by_clock(PREVIEW_MS));
     }
 
     #[test]
