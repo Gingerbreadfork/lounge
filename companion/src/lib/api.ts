@@ -163,6 +163,8 @@ const LIVE_WAIT_MS = 10000;
 
 /** Told whenever the TV answers, or fails to, so the page can say when it is away. */
 export const contact = { heard: () => {}, missed: () => {} };
+/** Told when the TV answers a request, so a live socket waiting to try again tries now. */
+let answered = () => {};
 
 /** Whether the TV's text already reads as a sentence for a person rather than for a developer. */
 function written(text: string): boolean {
@@ -223,6 +225,7 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
     const res = await fetch(path, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined), signal: abort.signal });
     const text = await res.text();
     contact.heard();
+    answered();
     if (!res.ok) {
       let message = text;
       try { message = JSON.parse(text).error ?? text; } catch { /* plain text */ }
@@ -417,6 +420,8 @@ export function liveState(onState: (s: State) => void, onStatus: (connected: boo
   let watchdog: ReturnType<typeof setTimeout> | undefined;
   let lastHeard = 0;
   let drop: (() => void) | null = null;
+  /** Whether an answer from the TV has already brought this wait's try forward. */
+  let early = false;
   const unpaired = () => {
     if (closed) return;
     closed = true;
@@ -439,7 +444,7 @@ export function liveState(onState: (s: State) => void, onStatus: (connected: boo
       // A refused socket looks the same as an unreachable TV. A new session tells a forgotten
       // phone apart, and renews the cookie if that was what failed.
       if (!opened) api.session().catch((err) => { if (err?.status === 401) unpaired(); });
-      timer = setTimeout(connect, delay);
+      timer = setTimeout(() => { early = false; connect(); }, delay);
       delay = Math.min(delay * 2, 15000);
     };
     // A connection the TV stopped answering on can take minutes to close by itself, so it is let go at once.
@@ -454,7 +459,7 @@ export function liveState(onState: (s: State) => void, onStatus: (connected: boo
       watchdog = setTimeout(() => drop?.(), SILENCE_MS);
     };
     listen();
-    socket.onopen = () => { opened = true; delay = 1000; listen(); onStatus(true); };
+    socket.onopen = () => { opened = true; delay = 1000; early = false; listen(); onStatus(true); };
     socket.onmessage = (e) => {
       listen();
       contact.heard();
@@ -473,11 +478,19 @@ export function liveState(onState: (s: State) => void, onStatus: (connected: boo
     delay = 1000;
     connect();
   };
+  // A request the TV answers shows it is there, so the wait is cut short, once for each wait.
+  answered = () => {
+    if (closed || ws || early || document.hidden) return;
+    early = true;
+    clearTimeout(timer);
+    connect();
+  };
   document.addEventListener('visibilitychange', retry);
   window.addEventListener('online', retry);
   connect();
   return () => {
     closed = true;
+    answered = () => {};
     clearTimeout(timer);
     clearTimeout(watchdog);
     document.removeEventListener('visibilitychange', retry);
