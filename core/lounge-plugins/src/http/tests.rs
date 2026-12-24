@@ -1,6 +1,17 @@
 use super::*;
 
 #[test]
+fn a_header_sent_more_than_once_reaches_the_plugin_whole() {
+    let mut headers = std::collections::BTreeMap::new();
+    for (name, value) in [("WWW-Authenticate", "Digest realm=\"tv\""), ("www-authenticate", "Basic realm=\"tv\""), ("Set-Cookie", "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT"), ("Set-Cookie", "b=2"), ("ETag", "v1")] {
+        join_header(&mut headers, name, value);
+    }
+    assert_eq!(headers["www-authenticate"], "Digest realm=\"tv\", Basic realm=\"tv\"");
+    assert_eq!(headers["set-cookie"], "b=2");
+    assert_eq!(headers["etag"], "v1");
+}
+
+#[test]
 fn hosts_and_redirects() {
     assert_eq!(host_of("https://user:pw@API.Example.com:8096/path?q=1").as_deref(), Some("api.example.com"));
     assert_eq!(host_of("nonsense"), None);

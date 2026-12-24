@@ -1383,6 +1383,12 @@ impl HttpResponse {
         (200..300).contains(&self.status)
     }
 
+    /// The value of a response header, whatever case its name is written in. The TV hands
+    /// header names over in lower case, and one sent more than once with its values joined.
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers.iter().find(|(known, _)| known.eq_ignore_ascii_case(name)).map(|(_, value)| value.as_str())
+    }
+
     pub fn bytes(&self) -> Vec<u8> {
         match &self.body_base64 {
             Some(b64) => base64_decode(b64),

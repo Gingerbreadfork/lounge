@@ -249,10 +249,10 @@ impl Fetcher {
                 url = next;
                 continue;
             }
-            let mut out_headers = std::collections::BTreeMap::new();
+            let mut out_headers = std::collections::BTreeMap::<String, String>::new();
             for (k, v) in response.headers() {
                 if let Ok(v) = v.to_str() {
-                    out_headers.insert(k.as_str().to_ascii_lowercase(), v.to_string());
+                    join_header(&mut out_headers, k.as_str(), v);
                 }
             }
             // ureq's limit counts bytes before they are unpacked, so the unpacked body is capped too.
@@ -580,6 +580,17 @@ pub fn host_permitted(manifest: &Manifest, host: &str, setting: &dyn Fn(&str) ->
     let h = host.to_ascii_lowercase();
     let local = h == "localhost" || h == "0.0.0.0" || h == "::1" || h == "::" || h.starts_with("127.") || h.ends_with(".localhost");
     !local || manifest.fetch_hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&h))
+}
+
+/// Adds a response header to what a plugin is handed. One sent more than once reaches it as
+/// one, its values joined as HTTP joins them. A cookie's value can hold a comma of its own, so
+/// of several cookies the last is kept.
+fn join_header(headers: &mut std::collections::BTreeMap<String, String>, name: &str, value: &str) {
+    let name = name.to_ascii_lowercase();
+    match headers.get_mut(&name) {
+        Some(held) if name != "set-cookie" => *held = format!("{held}, {value}"),
+        _ => drop(headers.insert(name, value.to_string())),
+    }
 }
 
 /// How the standard library's error for a name that could not be looked up begins.
