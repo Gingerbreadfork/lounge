@@ -151,13 +151,24 @@ class ArtworkFetcher(
         else -> throw IllegalArgumentException("unsupported scheme")
     }
 
-    /** Delete cached files older than [maxAgeMs] that are not in [keep], and downloads abandoned an hour ago. */
-    fun prune(keep: Collection<String>) {
+    /**
+     * Delete cached files older than [maxAgeMs] that are not in [keep], and downloads abandoned an
+     * hour ago. Of the rest that are not in [keep], the oldest go until no more than [mostBytes]
+     * are left, but for those just fetched, which a row may be about to name.
+     */
+    fun prune(keep: Collection<String>, mostBytes: Long = MOST_KEPT_BYTES) {
         val keepNames = keep.map { File(it).name }.toHashSet()
         val now = System.currentTimeMillis()
+        val left = ArrayList<File>()
         dir.listFiles()?.forEach { f ->
             val stale = if (f.name.endsWith(".tmp")) f.lastModified() < now - 3_600_000L else f.lastModified() < now - maxAgeMs
-            if (f.name !in keepNames && stale) f.delete()
+            if (f.name !in keepNames && stale) f.delete() else left += f
+        }
+        var bytes = left.sumOf { it.length() }
+        for (f in left.filter { it.name !in keepNames && !it.name.endsWith(".tmp") && it.lastModified() < now - JUST_FETCHED_MS }.sortedBy { it.lastModified() }) {
+            if (bytes <= mostBytes) break
+            val freed = f.length()
+            if (f.delete()) bytes -= freed
         }
     }
 
@@ -173,6 +184,9 @@ class ArtworkFetcher(
 
     private companion object {
         const val TAG = "LoungeArt"
+        /** Android clears an app's cache when it grows too large, the home's own pictures included, so this folder keeps within bounds. */
+        const val MOST_KEPT_BYTES = 150L * 1024 * 1024
+        const val JUST_FETCHED_MS = 5 * 60_000L
         const val HEX = "0123456789abcdef"
         /** The most the artwork pipeline will decode. */
         const val MAX_BYTES = 12L * 1024 * 1024
