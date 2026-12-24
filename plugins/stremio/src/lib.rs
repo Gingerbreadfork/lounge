@@ -5,7 +5,8 @@
 
 use lounge_plugin_sdk::{self as sdk, host, mark, parse_iso8601, t, Action, Deed, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingSpec, Told};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap};
+use serde_json::value::RawValue;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 pub struct Stremio;
 
@@ -22,6 +23,17 @@ const NEW_EPISODES_KEY: &str = "new_episodes";
 const NEW_SHOWN_KEY: &str = "new_shown";
 /// The episode each show was marked as watched through in Lounge. Only `told` writes it.
 const NEW_SEEN_KEY: &str = "new_seen";
+/// The parts of the library the home shows, as they were last read.
+const LIBRARY_KEY: &str = "library_kept";
+/// Marks of the library items already read, eight bytes each, over as many keys as they need.
+const SEEN_KEY: &str = "library_seen";
+/// Most marks under one key, and most keys of them.
+const SEEN_IN_A_KEY: usize = 32_000;
+const SEEN_KEYS: usize = 8;
+/// How many library items are asked for at once, and the most such requests in one refresh.
+/// What is left of a longer library is read by the refreshes after it.
+const READ_AT_ONCE: usize = 1_000;
+const MOST_READS: usize = 30;
 const RESUME_ITEMS: usize = 24;
 const LIBRARY_ITEMS: usize = 60;
 /// Most shows asked about for new episodes, Stremio's own number.
@@ -127,12 +139,11 @@ impl sdk::Plugin for Stremio {
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let library = fetch_library(ctx.now_ms)?;
+        let (library, total) = read_library(ctx.now_ms)?;
         let mut meta = MetaCache::load();
         let mut items = Vec::new();
 
-        let mut watching: Vec<&LibraryItem> = library.iter().filter(|it| it.in_continue_watching()).collect();
-        watching.sort_by_key(|it| std::cmp::Reverse(it.last_used_ms()));
+        let mut watching = library.leading(List::Watching);
         watching.truncate(RESUME_ITEMS);
         let mut lookups = 0;
         for it in &watching {
@@ -147,8 +158,7 @@ impl sdk::Plugin for Stremio {
 
         let mut fresh = 0;
         if host::setting("new_episodes").map(|v| v != "false").unwrap_or(true) {
-            let mut shows: Vec<&LibraryItem> = library.iter().filter(|it| it.wants_new_episodes() && !watching.iter().any(|w| w.id == it.id)).collect();
-            shows.sort_by_key(|it| std::cmp::Reverse(it.modified_ms()));
+            let mut shows: Vec<&LibraryItem> = library.leading(List::Shows).into_iter().filter(|it| !watching.iter().any(|w| w.id == it.id)).collect();
             shows.truncate(NEW_EPISODE_SHOWS);
             let seen: BTreeMap<String, Seen> = kv_json(NEW_SEEN_KEY).unwrap_or_default();
             match NewEpisodes::for_shows(&shows, &seen, ctx.now_ms) {
@@ -170,8 +180,7 @@ impl sdk::Plugin for Stremio {
 
         let mut listed = 0;
         if host::setting("library").map(|v| v != "false").unwrap_or(true) {
-            let mut saved: Vec<&LibraryItem> = library.iter().filter(|it| it.in_library()).collect();
-            saved.sort_by_key(|it| std::cmp::Reverse(it.last_used_ms().or_else(|| it.added_ms())));
+            let mut saved = library.leading(List::Saved);
             saved.truncate(LIBRARY_ITEMS);
             let count = saved.len() as i32;
             for (i, it) in saved.iter().enumerate() {
@@ -180,7 +189,7 @@ impl sdk::Plugin for Stremio {
             }
         }
         sdk::dedup_ids(&mut items);
-        sdk::info!("{} items in the library, {} to continue, {fresh} with a new episode, {listed} listed", library.len(), watching.len());
+        sdk::info!("{total} items in the library, {} to continue, {fresh} with a new episode, {listed} listed", watching.len());
         Ok(items)
     }
 
@@ -192,7 +201,7 @@ impl sdk::Plugin for Stremio {
 sdk::export_plugin!(Stremio);
 
 // ---------------------------------------------------------------------------
-// Stremio's API: one sign-in, then the library in one call
+// Stremio's API: one sign-in, then the library items that changed
 // ---------------------------------------------------------------------------
 
 #[derive(Deserialize)]
@@ -226,7 +235,7 @@ struct PendingLink {
     expires_ms: i64,
 }
 
-#[derive(Deserialize, Default, Clone, Debug)]
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
 pub struct LibraryItem {
     #[serde(rename = "_id", default)]
     pub id: String,
@@ -250,7 +259,7 @@ pub struct LibraryItem {
     pub hints: Hints,
 }
 
-#[derive(Deserialize, Default, Clone, Debug)]
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
 pub struct State {
     #[serde(rename = "lastWatched", default)]
     pub last_watched: Option<String>,
@@ -264,7 +273,7 @@ pub struct State {
     pub no_notif: bool,
 }
 
-#[derive(Deserialize, Default, Clone, Debug)]
+#[derive(Serialize, Deserialize, Default, Clone, Debug)]
 pub struct Hints {
     #[serde(rename = "isLive", default)]
     pub is_live: bool,
@@ -463,14 +472,177 @@ fn instruction(code: &str) -> String {
     })
 }
 
-/// Every item of the account's library. A sign-in Stremio has forgotten is made again once.
-fn fetch_library(now_ms: i64) -> Result<Vec<LibraryItem>, String> {
+/// Stremio's envelope around a list, with each entry left as it was written.
+#[derive(Deserialize)]
+struct Entries<'a> {
+    #[serde(borrow, default)]
+    result: Option<Vec<&'a RawValue>>,
+    #[serde(default)]
+    error: Option<ApiError>,
+}
+
+/// One of the three lists the home is made from, each cut from the library by its own rule
+/// and in its own order.
+#[derive(Clone, Copy)]
+enum List {
+    Watching,
+    Shows,
+    Saved,
+}
+
+impl List {
+    const ALL: [List; 3] = [List::Watching, List::Shows, List::Saved];
+
+    /// How many of the list a refresh may use. A show being watched is left out of the shows,
+    /// so that list has as many to spare.
+    fn used(self) -> usize {
+        match self {
+            List::Watching => RESUME_ITEMS,
+            List::Shows => NEW_EPISODE_SHOWS + RESUME_ITEMS,
+            List::Saved => LIBRARY_ITEMS,
+        }
+    }
+
+    /// How many are kept between refreshes. The spare ones let items leave the list before the
+    /// whole library has to be read again.
+    fn kept(self) -> usize {
+        self.used() * 3 / 2
+    }
+
+    fn holds(self, it: &LibraryItem) -> bool {
+        match self {
+            List::Watching => it.in_continue_watching(),
+            List::Shows => it.wants_new_episodes(),
+            List::Saved => it.in_library(),
+        }
+    }
+
+    /// Where an item comes in the list: the highest first, and by id among equals.
+    fn place(self, it: &LibraryItem) -> i64 {
+        match self {
+            List::Watching => it.last_used_ms(),
+            List::Shows => it.modified_ms(),
+            List::Saved => it.last_used_ms().or_else(|| it.added_ms()),
+        }
+        .unwrap_or(i64::MIN)
+    }
+}
+
+/// The head of each list, kept between refreshes. Every library item that has been read and
+/// comes before a list's `floor` is among `items`, so the lists can be told from these alone.
+#[derive(Serialize, Deserialize, Default)]
+struct KeptLibrary {
+    /// A sum of the sign-in the library was read with.
+    of: String,
+    /// The last item kept of each list that has more than are kept, by place and id.
+    floors: [Option<(i64, String)>; 3],
+    items: Vec<LibraryItem>,
+    /// How many keys the marks of the items read are under, and a sum of those marks.
+    seen_keys: usize,
+    seen_sum: u64,
+}
+
+impl KeptLibrary {
+    /// Whether an item of `list` with this place and id comes at or before the last one kept.
+    fn within(&self, list: List, place: i64, id: &str) -> bool {
+        match &self.floors[list as usize] {
+            Some((last, last_id)) => (std::cmp::Reverse(place), id) <= (std::cmp::Reverse(*last), last_id.as_str()),
+            None => true,
+        }
+    }
+
+    /// The head of `list`, in its order.
+    fn leading(&self, list: List) -> Vec<&LibraryItem> {
+        let mut items: Vec<(i64, &LibraryItem)> = self.items.iter().filter(|it| list.holds(it)).map(|it| (list.place(it), it)).filter(|(place, it)| self.within(list, *place, &it.id)).collect();
+        items.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.id.cmp(&b.1.id)));
+        items.into_iter().map(|(_, it)| it).collect()
+    }
+
+    /// Takes in the items `read`, in place of what was kept of the ids that `came`, and cuts
+    /// every list back to what is kept.
+    fn take(&mut self, came: &HashSet<&str>, read: Vec<LibraryItem>) {
+        self.items.retain(|it| !came.contains(it.id.as_str()));
+        self.items.extend(read);
+        for list in List::ALL {
+            let leading = self.leading(list);
+            if leading.len() > list.kept() {
+                let last = leading[list.kept() - 1];
+                self.floors[list as usize] = Some((list.place(last), last.id.clone()));
+            }
+        }
+        let leads: Vec<bool> = self.items.iter().map(|it| List::ALL.into_iter().any(|list| list.holds(it) && self.within(list, list.place(it), &it.id))).collect();
+        let mut leads = leads.into_iter();
+        self.items.retain(|_| leads.next().unwrap_or(false));
+    }
+
+    /// Whether each list still has all a refresh may use of it, or is whole.
+    fn enough(&self) -> bool {
+        List::ALL.iter().all(|list| self.floors[*list as usize].is_none() || self.leading(*list).len() >= list.used())
+    }
+
+    /// What was kept for the sign-in summed as `of`, with the marks of the items read, in
+    /// order. Without both as they were written together there is nothing.
+    fn load(of: &str) -> (KeptLibrary, Vec<u64>) {
+        // The keys the marks were under are passed on, so the next save clears those it leaves.
+        let nothing = |seen_keys| (KeptLibrary { of: of.to_string(), seen_keys, ..Default::default() }, Vec::new());
+        let Some(kept) = kv_json::<KeptLibrary>(LIBRARY_KEY).filter(|kept| kept.seen_keys <= SEEN_KEYS) else { return nothing(0) };
+        let mut seen: Vec<u64> = Vec::new();
+        for n in 0..kept.seen_keys {
+            seen.extend(host::kv_get(&seen_key(n)).unwrap_or_default().as_chunks::<8>().0.iter().map(|mark| u64::from_le_bytes(*mark)));
+        }
+        if kept.of != of || sum_of(&seen) != kept.seen_sum {
+            return nothing(kept.seen_keys);
+        }
+        (kept, seen)
+    }
+
+    /// Keeps this with the marks of the items read. The marks are written first, so a write
+    /// that is cut off leaves a sum that does not fit and the library is read from nothing.
+    fn save(&mut self, seen: &[u64]) {
+        if seen.len() > SEEN_KEYS * SEEN_IN_A_KEY {
+            sdk::warn!("the library has more items than are remembered as read; the rest are read at every refresh");
+        }
+        let seen = &seen[..seen.len().min(SEEN_KEYS * SEEN_IN_A_KEY)];
+        let keys = seen.len().div_ceil(SEEN_IN_A_KEY);
+        for (n, part) in seen.chunks(SEEN_IN_A_KEY).enumerate() {
+            let mut bytes = Vec::with_capacity(part.len() * 8);
+            for mark in part {
+                bytes.extend_from_slice(&mark.to_le_bytes());
+            }
+            if host::kv_get(&seen_key(n)).as_deref() != Some(bytes.as_slice()) {
+                host::kv_set(&seen_key(n), &bytes);
+            }
+        }
+        for n in keys..self.seen_keys.min(SEEN_KEYS) {
+            host::kv_delete(&seen_key(n));
+        }
+        (self.seen_keys, self.seen_sum) = (keys, sum_of(seen));
+        save_within_limit(LIBRARY_KEY, self);
+    }
+}
+
+fn seen_key(n: usize) -> String {
+    format!("{SEEN_KEY}_{n}")
+}
+
+/// The mark of a library item as it was at `changed_ms`. One that changes gets another mark.
+fn mark_of(id: &str, changed_ms: i64) -> u64 {
+    (fnv(id) ^ changed_ms as u64).wrapping_mul(FNV_PRIME)
+}
+
+/// A sum of marks that tells one list of them from another.
+fn sum_of(marks: &[u64]) -> u64 {
+    marks.iter().fold(marks.len() as u64, |sum, mark| (sum ^ mark).wrapping_mul(FNV_PRIME))
+}
+
+/// The parts of the account's library the home shows, with how many items the library has. A
+/// sign-in Stremio has forgotten is made again once.
+fn read_library(now_ms: i64) -> Result<(KeptLibrary, usize), String> {
     let method = sign_in_method();
     let mut key = auth_key(&method, now_ms)?;
     for attempt in 0..2 {
-        let body = post("datastoreGet", serde_json::json!({ "authKey": key, "collection": "libraryItem", "ids": [], "all": true }))?;
-        match answer::<Vec<serde_json::Value>>(&body, "datastoreGet")? {
-            Ok(values) => return Ok(parse_items(values)),
+        match up_to_date(&key)? {
+            Ok(library) => return Ok(library),
             // Code 1 is a session Stremio has forgotten; anything else is not mended by signing in.
             Err(e) if e.code == 1 && attempt == 0 => {
                 sdk::warn!("the saved sign-in is no longer valid; signing in again");
@@ -480,7 +652,7 @@ fn fetch_library(now_ms: i64) -> Result<Vec<LibraryItem>, String> {
             }
             Err(e) if e.code == 1 => return Err(sdk::tr(SIGNED_OUT)),
             Err(e) => {
-                sdk::warn!("datastoreGet refused: {} (code {})", e.message, e.code);
+                sdk::warn!("the library was refused: {} (code {})", e.message, e.code);
                 return Err(sdk::online_error("Stremio", 400));
             }
         }
@@ -488,14 +660,158 @@ fn fetch_library(now_ms: i64) -> Result<Vec<LibraryItem>, String> {
     Err(sdk::tr(SIGNED_OUT))
 }
 
-/// Items one at a time, so one entry this plugin cannot read costs only itself.
-fn parse_items(values: Vec<serde_json::Value>) -> Vec<LibraryItem> {
-    let total = values.len();
-    let items: Vec<LibraryItem> = values.into_iter().filter_map(|v| serde_json::from_value::<LibraryItem>(v).ok()).filter(|it| !it.id.is_empty()).collect();
-    if items.len() < total {
-        sdk::warn!("{} library entries could not be read", total - items.len());
+/// What is kept of the library, brought up to date. Stremio lists every item with when it last
+/// changed, and only those not yet read as they are now are asked for. What was read is kept
+/// even when a later request fails, so a long library is read over several refreshes.
+fn up_to_date(key: &str) -> Result<Result<(KeptLibrary, usize), ApiError>, String> {
+    let asked = post("datastoreMeta", serde_json::json!({ "authKey": key, "collection": "libraryItem" })).and_then(|body| answer::<Vec<(String, f64)>>(&body, "datastoreMeta"));
+    let listed = match asked {
+        Ok(Ok(listed)) => listed,
+        // A forgotten session, no connection and a refresh out of fetches end any other request too.
+        Ok(Err(e)) if e.code == 1 => return Ok(Err(e)),
+        Err(e) if e == host::BUDGET_SPENT || e == sdk::offline("Stremio") => return Err(e),
+        Ok(Err(e)) => {
+            sdk::warn!("Stremio would not list the library ({}, code {}); reading it whole", e.message, e.code);
+            return whole_library(key);
+        }
+        Err(e) => {
+            sdk::warn!("Stremio's list of the library did not come ({e}); reading it whole");
+            return whole_library(key);
+        }
+    };
+    let marks: Vec<u64> = listed.iter().map(|(id, changed)| mark_of(id, *changed as i64)).collect();
+    let (mut kept, mut seen) = KeptLibrary::load(&sdk::sum(key));
+    let mut from_the_start = false;
+    loop {
+        let unread: Vec<usize> = (0..listed.len()).filter(|n| seen.binary_search(&marks[*n]).is_err()).collect();
+        let mut read: Vec<u64> = marks.iter().copied().filter(|mark| seen.binary_search(mark).is_ok()).collect();
+        read.sort_unstable();
+        read.dedup();
+        if unread.is_empty() && read.len() == seen.len() && !from_the_start {
+            return Ok(Ok((kept, listed.len())));
+        }
+        if read.len() != seen.len() {
+            // Something read before is no longer listed, or is listed as changed.
+            let ids: HashSet<&str> = listed.iter().map(|(id, _)| id.as_str()).collect();
+            kept.items.retain(|it| ids.contains(it.id.as_str()));
+        }
+        let outcome = read_items(key, &listed, &marks, &unread, &mut kept, &mut read);
+        read.sort_unstable();
+        read.dedup();
+        if matches!(outcome, Ok(Ok(()))) && !kept.enough() && !from_the_start {
+            // A list has lost items and what would follow them was never kept.
+            sdk::info!("a list ran short of what is kept; reading the library from the start");
+            (kept, seen) = (KeptLibrary { of: std::mem::take(&mut kept.of), seen_keys: kept.seen_keys, ..Default::default() }, Vec::new());
+            from_the_start = true;
+            continue;
+        }
+        kept.save(&read);
+        return match outcome {
+            Ok(Ok(())) => Ok(Ok((kept, listed.len()))),
+            Ok(Err(e)) => Ok(Err(e)),
+            Err(e) => Err(e),
+        };
     }
-    items
+}
+
+/// Reads the `unread` of the `listed` items into `kept`, a request at a time, and adds the
+/// mark of each one read to `read`. An answer too large to take is asked for again in halves.
+/// After the most requests of one refresh it stops as a refresh out of fetches does.
+fn read_items(key: &str, listed: &[(String, f64)], marks: &[u64], unread: &[usize], kept: &mut KeptLibrary, read: &mut Vec<u64>) -> Result<Result<(), ApiError>, String> {
+    let mut at_once = READ_AT_ONCE;
+    let (mut at, mut unreadable, mut missing, mut requests) = (0, 0, 0, 0);
+    while at < unread.len() {
+        if requests == MOST_READS {
+            sdk::info!("{} of the library's items are still to read; the next refresh goes on", unread.len() - at);
+            return Err(host::BUDGET_SPENT.into());
+        }
+        requests += 1;
+        let asked = &unread[at..unread.len().min(at + at_once)];
+        let ids: Vec<&str> = asked.iter().map(|n| listed[*n].0.as_str()).collect();
+        let body = match post("datastoreGet", serde_json::json!({ "authKey": key, "collection": "libraryItem", "ids": ids, "all": false })) {
+            Ok(body) => body,
+            Err(e) if e == host::TOO_LARGE && asked.len() > 1 => {
+                at_once = asked.len().div_ceil(2);
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
+        let entries = match entries_in(&body)? {
+            Ok(entries) => entries,
+            Err(e) => return Ok(Err(e)),
+        };
+        // Only an item the answer holds counts as read, so one it leaves out is asked for again
+        // and what is kept of it stays. One that was not asked for, or came twice, is passed over.
+        let ids: HashSet<&str> = ids.into_iter().collect();
+        let mut came: HashSet<&str> = HashSet::new();
+        let mut items = Vec::new();
+        for entry in entries {
+            let item = serde_json::from_str::<LibraryItem>(entry.get()).ok();
+            let id = item.as_ref().map(|item| item.id.clone()).or_else(|| serde_json::from_str::<Named>(entry.get()).ok().map(|named| named.id));
+            if id.and_then(|id| ids.get(id.as_str()).copied()).is_none_or(|id| !came.insert(id)) {
+                continue;
+            }
+            match item {
+                Some(item) => items.push(item),
+                None => unreadable += 1,
+            }
+        }
+        missing += asked.len() - came.len();
+        kept.take(&came, items);
+        read.extend(asked.iter().filter(|n| came.contains(listed[**n].0.as_str())).map(|n| marks[*n]));
+        at += asked.len();
+    }
+    if unreadable + missing > 0 {
+        sdk::warn!("{unreadable} library entries could not be read, and {missing} that were asked for did not come and are asked for again");
+    }
+    Ok(Ok(()))
+}
+
+/// A library entry by its id alone, for one that cannot be read otherwise.
+#[derive(Deserialize)]
+struct Named {
+    #[serde(rename = "_id")]
+    id: String,
+}
+
+/// The entries in Stremio's answer to a request for library items, each as it was written.
+fn entries_in(body: &str) -> Result<Result<Vec<&RawValue>, ApiError>, String> {
+    let entries: Entries = serde_json::from_str(body).map_err(|e| {
+        sdk::warn!("unexpected answer for datastoreGet: {e}");
+        sdk::unreadable("Stremio", API)
+    })?;
+    match (entries.result, entries.error) {
+        (Some(entries), _) => Ok(Ok(entries)),
+        (None, Some(e)) => Ok(Err(e)),
+        (None, None) => {
+            sdk::warn!("neither a result nor an error for datastoreGet");
+            Err(sdk::unreadable("Stremio", API))
+        }
+    }
+}
+
+/// The lists from the whole library in one answer, for when Stremio will not say what has
+/// changed. Nothing of it is kept, so the next refresh asks what has changed again.
+fn whole_library(key: &str) -> Result<Result<(KeptLibrary, usize), ApiError>, String> {
+    let body = post("datastoreGet", serde_json::json!({ "authKey": key, "collection": "libraryItem", "ids": [], "all": true }))?;
+    let entries = match entries_in(&body)? {
+        Ok(entries) => entries,
+        Err(e) => return Ok(Err(e)),
+    };
+    let mut ids = HashSet::new();
+    let mut items = parse_items(&entries);
+    if items.len() < entries.len() {
+        sdk::warn!("{} library entries could not be read", entries.len() - items.len());
+    }
+    items.retain(|item| ids.insert(item.id.clone()));
+    let mut library = KeptLibrary::default();
+    library.take(&HashSet::new(), items);
+    Ok(Ok((library, entries.len())))
+}
+
+/// Items one at a time, so one entry this plugin cannot read costs only itself.
+fn parse_items(entries: &[&RawValue]) -> Vec<LibraryItem> {
+    entries.iter().filter_map(|entry| serde_json::from_str::<LibraryItem>(entry.get()).ok()).filter(|it| !it.id.is_empty()).collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -745,9 +1061,11 @@ impl MetaCache {
     }
 }
 
+const FNV_PRIME: u64 = 0x0100_0000_01b3;
+
 /// FNV-1a, a short stable hash.
 fn fnv(text: &str) -> u64 {
-    text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
+    text.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(FNV_PRIME))
 }
 
 fn kv_json<T: serde::de::DeserializeOwned>(key: &str) -> Option<T> {

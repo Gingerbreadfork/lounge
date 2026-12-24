@@ -1,7 +1,297 @@
 use super::*;
 
 fn library(json: &str) -> Vec<LibraryItem> {
-    parse_items(serde_json::from_str(json).unwrap())
+    parse_items(&serde_json::from_str::<Vec<&RawValue>>(json).unwrap())
+}
+
+fn ok(body: String) -> sdk::HttpResponse {
+    sdk::HttpResponse { status: 200, body, ..Default::default() }
+}
+
+/// Stremio's list of these library entries, each with when it last changed.
+fn listing(entries: &[String]) -> sdk::HttpResponse {
+    let listed: Vec<String> = library(&format!("[{}]", entries.join(","))).iter().map(|it| format!(r#"["{}",{}]"#, it.id, it.modified_ms().unwrap_or(0))).collect();
+    ok(format!(r#"{{"result":[{}]}}"#, listed.join(",")))
+}
+
+fn handed_over(entries: &[String]) -> sdk::HttpResponse {
+    ok(format!(r#"{{"result":[{}]}}"#, entries.join(",")))
+}
+
+/// Has Stremio list `entries` as the library and hand over all of them whatever is asked for.
+fn serve(tv: &sdk::testing::Host, entries: &[String]) {
+    tv.answer_with("POST", &format!("{API}/datastoreMeta"), listing(entries)).answer_with("POST", &format!("{API}/datastoreGet"), handed_over(entries));
+}
+
+/// The ids each request for library items asked for, in the order the requests were made.
+fn asked_for(tv: &sdk::testing::Host) -> Vec<Vec<String>> {
+    let ids = |r: &HttpRequest| serde_json::from_str::<serde_json::Value>(r.body.as_deref().unwrap()).unwrap()["ids"].as_array().unwrap().iter().map(|id| id.as_str().unwrap().to_string()).collect();
+    tv.requests().iter().filter(|r| r.url.ends_with("/datastoreGet")).map(ids).collect()
+}
+
+fn signed_in() -> sdk::testing::Host {
+    let tv = sdk::testing::Host::of::<Stremio>();
+    tv.at(parse_iso8601("2026-10-20T00:00:00Z").unwrap()).set("new_episodes", "false");
+    tv.keep(OWNER_KEY, LINKED).keep(KEY_KEY, "k");
+    tv
+}
+
+fn refreshed() -> Vec<Item> {
+    <Stremio as sdk::Plugin>::refresh(&RefreshContext { now_ms: host::now_ms(), ..Default::default() }).unwrap()
+}
+
+/// A film in the library, last changed `minutes` after midnight on 1 October, and paused when `paused`.
+fn film(n: usize, minutes: usize, paused: bool) -> String {
+    let at = format!("2026-10-01T{:02}:{:02}:00Z", minutes / 60, minutes % 60);
+    format!(r#"{{"_id":"tt{n}","name":"Film {n}","type":"movie","removed":false,"temp":false,"_ctime":"2026-01-01T00:00:00Z","_mtime":"{at}","state":{{"timeOffset":{},"duration":6000000}}}}"#, if paused { 600_000 } else { 0 })
+}
+
+fn ids(items: &[Item], prefix: &str) -> Vec<String> {
+    items.iter().filter_map(|it| it.id.strip_prefix(prefix)).map(str::to_string).collect()
+}
+
+#[test]
+fn a_library_that_has_not_changed_is_not_read_again() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..5).map(|n| film(n, n, n % 2 == 0)).collect();
+    serve(&tv, &entries);
+    let first = refreshed();
+    assert_eq!((ids(&first, "resume:"), ids(&first, "lib:")), (vec!["tt4", "tt2", "tt0"].into_iter().map(String::from).collect(), vec!["tt4", "tt3", "tt2", "tt1", "tt0"].into_iter().map(String::from).collect::<Vec<_>>()));
+    assert_eq!(asked_for(&tv), [["tt0", "tt1", "tt2", "tt3", "tt4"]]);
+    // The next refresh asks what has changed, and nothing has.
+    assert_eq!(refreshed(), first);
+    let of_stremio: Vec<String> = tv.requests().iter().filter_map(|r| r.url.strip_prefix(API).map(str::to_string)).collect();
+    assert_eq!(of_stremio, ["/datastoreMeta", "/datastoreGet", "/datastoreMeta"]);
+    assert!(tv.logs().iter().any(|line| line == "info: 5 items in the library, 3 to continue, 0 with a new episode, 5 listed"), "{:?}", tv.logs());
+}
+
+#[test]
+fn only_what_changed_in_the_library_is_asked_for() {
+    let tv = signed_in();
+    let mut entries: Vec<String> = (0..5).map(|n| film(n, n, n % 2 == 0)).collect();
+    let before = entries.clone();
+    // Film 1 is paused later that day, and film 4 is finished.
+    entries[1] = film(1, 600, true);
+    entries[4] = film(4, 601, false);
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&before)).answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&before)).answer_with("POST", &api("datastoreGet"), handed_over(&[entries[1].clone(), entries[4].clone()]));
+    refreshed();
+    let second = refreshed();
+    assert_eq!(asked_for(&tv)[1], ["tt1", "tt4"]);
+    assert_eq!(ids(&second, "resume:"), ["tt1", "tt2", "tt0"]);
+    assert_eq!(ids(&second, "lib:"), ["tt4", "tt1", "tt3", "tt2", "tt0"]);
+}
+
+/// The library's lists as they are when every item is read at once.
+fn lists_of(entries: &[String]) -> (Vec<String>, Vec<String>) {
+    let items = library(&format!("[{}]", entries.join(",")));
+    let list = |list: List, most: usize| {
+        let mut of: Vec<&LibraryItem> = items.iter().filter(|it| list.holds(it)).collect();
+        of.sort_by(|a, b| list.place(b).cmp(&list.place(a)).then_with(|| a.id.cmp(&b.id)));
+        of.iter().take(most).map(|it| it.id.clone()).collect::<Vec<_>>()
+    };
+    (list(List::Watching, RESUME_ITEMS), list(List::Saved, LIBRARY_ITEMS))
+}
+
+#[test]
+fn a_long_library_is_read_in_parts_and_little_of_it_is_kept() {
+    let tv = signed_in();
+    // Most of it arrived at one moment, as an import leaves it, and every seventh film is paused.
+    let entries: Vec<String> = (0..2_500).map(|n| film(n, if n % 3 == 0 { n % 1_440 } else { 7 }, n % 7 == 0)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    for part in entries.chunks(READ_AT_ONCE) {
+        tv.answer_with("POST", &api("datastoreGet"), handed_over(part));
+    }
+    let items = refreshed();
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [1_000, 1_000, 500]);
+    assert_eq!((ids(&items, "resume:"), ids(&items, "lib:")), lists_of(&entries));
+    let kept: KeptLibrary = serde_json::from_slice(&tv.kept(LIBRARY_KEY).unwrap()).unwrap();
+    assert!(kept.items.len() <= List::ALL.into_iter().map(List::kept).sum::<usize>(), "{}", kept.items.len());
+    assert_eq!(tv.kept(&seen_key(0)).unwrap().len(), 2_500 * 8);
+    // Nothing has changed, so nothing is read again.
+    assert_eq!(refreshed(), items);
+    assert_eq!(asked_for(&tv).len(), 3);
+}
+
+#[test]
+fn a_list_that_runs_short_has_the_library_read_from_the_start() {
+    let tv = signed_in();
+    tv.set("library", "false");
+    // Forty films are paused, more than are kept of them.
+    let mut entries: Vec<String> = (0..40).map(|n| film(n, n, true)).collect();
+    let before = entries.clone();
+    // The fourteen paused last are finished, which leaves fewer of those kept than the home shows.
+    for n in 26..40 {
+        entries[n] = film(n, 700 + n, false);
+    }
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&before)).answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&before)).answer_with("POST", &api("datastoreGet"), handed_over(&entries[26..])).answer_with("POST", &api("datastoreGet"), handed_over(&entries));
+    assert_eq!(ids(&refreshed(), "resume:"), lists_of(&before).0);
+    let second = refreshed();
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [40, 14, 40]);
+    assert_eq!(ids(&second, "resume:"), lists_of(&entries).0);
+    assert_eq!(ids(&second, "resume:").len(), 24);
+}
+
+#[test]
+fn a_library_emptied_or_handed_over_oddly_is_still_read_right() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..40).map(|n| film(n, n, true)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&entries)).answer_with("POST", &api("datastoreMeta"), listing(&entries[..2])).answer_with("POST", &api("datastoreMeta"), listing(&[]));
+    // The first answer holds an item twice, and the second one that was not asked for.
+    let twice: Vec<String> = entries.iter().chain(&entries[..1]).cloned().collect();
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&twice)).answer_with("POST", &api("datastoreGet"), handed_over(&entries[..3]));
+    assert_eq!(ids(&refreshed(), "lib:").len(), 40);
+    // All but two have gone from the library, so it is read from the start.
+    assert_eq!(ids(&refreshed(), "lib:"), ["tt1", "tt0"]);
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [40, 2]);
+    assert!(refreshed().is_empty());
+    assert_eq!(tv.kept(&seen_key(0)), None);
+    assert!(refreshed().is_empty());
+    assert_eq!(tv.logs().iter().filter(|line| line.contains("from the start")).count(), 1, "{:?}", tv.logs());
+}
+
+#[test]
+fn a_very_long_library_is_read_over_more_than_one_refresh() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..MOST_READS * READ_AT_ONCE + 500).map(|n| film(n, n % 1_440, n % 97 == 0)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    for part in entries.chunks(READ_AT_ONCE) {
+        tv.answer_with("POST", &api("datastoreGet"), handed_over(part));
+    }
+    let refresh = || <Stremio as sdk::Plugin>::refresh(&RefreshContext { now_ms: host::now_ms(), ..Default::default() });
+    assert_eq!(refresh().unwrap_err(), host::BUDGET_SPENT);
+    assert_eq!(asked_for(&tv).len(), MOST_READS);
+    let items = refresh().unwrap();
+    assert_eq!(asked_for(&tv).last().unwrap().len(), 500);
+    assert_eq!((ids(&items, "resume:"), ids(&items, "lib:")), lists_of(&entries));
+}
+
+#[test]
+fn an_item_an_answer_leaves_out_is_asked_for_again_and_what_was_kept_of_it_stays() {
+    let tv = signed_in();
+    let mut entries: Vec<String> = (0..3).map(|n| film(n, n, true)).collect();
+    let before = entries.clone();
+    entries[0] = film(0, 600, true);
+    entries[1] = film(1, 601, true);
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&before)).answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    // The second answer is empty, and the third holds one of the two and an entry that cannot be read.
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&before))
+        .answer_with("POST", &api("datastoreGet"), handed_over(&[]))
+        .answer_with("POST", &api("datastoreGet"), handed_over(&[entries[1].clone(), r#"{"_id":"tt0","name":7}"#.to_string()]));
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1", "tt0"]);
+    // Nothing came, so the rows stay as they were and both are asked for again.
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1", "tt0"]);
+    // An entry that came and cannot be read is left out, and is not asked for at every refresh.
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt1", "tt2"]);
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt1", "tt2"]);
+    assert_eq!(asked_for(&tv), [vec!["tt0", "tt1", "tt2"], vec!["tt0", "tt1"], vec!["tt0", "tt1"]]);
+    assert!(tv.logs().iter().any(|line| line == "warn: 0 library entries could not be read, and 2 that were asked for did not come and are asked for again"), "{:?}", tv.logs());
+}
+
+#[test]
+fn the_library_is_read_whole_where_stremio_will_not_list_it() {
+    let entries: Vec<String> = (0..5).map(|n| film(n, n, n % 2 == 0)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    for refusal in [sdk::HttpResponse { status: 500, ..Default::default() }, ok(r#"{"error":{"code":7,"message":"no such method"}}"#.into()), ok("not what was asked for".into())] {
+        let tv = signed_in();
+        tv.answer_with("POST", &api("datastoreMeta"), refusal).answer_with("POST", &api("datastoreGet"), handed_over(&entries));
+        let items = refreshed();
+        assert_eq!((ids(&items, "resume:"), ids(&items, "lib:")), lists_of(&entries));
+        let whole: serde_json::Value = serde_json::from_str(tv.requests().iter().find(|r| r.url.ends_with("/datastoreGet")).unwrap().body.as_deref().unwrap()).unwrap();
+        assert_eq!((&whole["all"], whole["ids"].as_array().map(Vec::len)), (&serde_json::json!(true), Some(0)));
+        // Nothing of it is kept, so the next refresh asks for the list again.
+        assert_eq!(tv.kept(LIBRARY_KEY), None);
+        assert!(tv.logs().iter().any(|line| line.contains("reading it whole")), "{:?}", tv.logs());
+    }
+    // With no connection the one request would fare no better.
+    let tv = signed_in();
+    tv.fail("POST", &api("datastoreMeta"), "Nothing answered at https://api.strem.io/api/datastoreMeta.");
+    assert_eq!(<Stremio as sdk::Plugin>::refresh(&tv.context()).unwrap_err(), "Stremio didn't answer. Check the TV's internet connection, then try again.");
+    assert_eq!(tv.requests().len(), 1);
+}
+
+#[test]
+fn a_read_that_stops_part_way_goes_on_from_there() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..1_200).map(|n| film(n, n, n % 7 == 0)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&entries[..1_000])).fail("POST", &api("datastoreGet"), "Nothing answered at https://api.strem.io/api/datastoreGet.").answer_with("POST", &api("datastoreGet"), handed_over(&entries[1_000..]));
+    let refresh = || <Stremio as sdk::Plugin>::refresh(&RefreshContext { now_ms: host::now_ms(), ..Default::default() });
+    assert_eq!(refresh().unwrap_err(), "Stremio didn't answer. Check the TV's internet connection, then try again.");
+    let items = refresh().unwrap();
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [1_000, 200, 200]);
+    assert_eq!((ids(&items, "resume:"), ids(&items, "lib:")), lists_of(&entries));
+}
+
+#[test]
+fn an_answer_too_large_is_asked_for_in_halves() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..4).map(|n| film(n, n, true)).collect();
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    tv.fail("POST", &api("datastoreGet"), "The server at https://api.strem.io/api/datastoreGet sent too much: the body is larger than 8 MB.").answer_with("POST", &api("datastoreGet"), handed_over(&entries[..2])).answer_with("POST", &api("datastoreGet"), handed_over(&entries[2..]));
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt3", "tt2", "tt1", "tt0"]);
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [4, 2, 2]);
+}
+
+#[test]
+fn another_sign_in_reads_its_own_library_and_a_forgotten_one_is_made_again() {
+    let tv = signed_in();
+    tv.set("email", "a@b.c").set("password", "pw").keep(OWNER_KEY, "a@b.c");
+    let (mine, theirs) = ([film(1, 1, true)], [film(2, 1, true)]);
+    let api = |path: &str| format!("{API}/{path}");
+    // Stremio has forgotten the sign-in by the second refresh, and takes the new one.
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&mine)).answer_with("POST", &api("datastoreMeta"), ok(r#"{"error":{"code":1,"message":"Session does not exist"}}"#.into())).answer_with("POST", &api("datastoreMeta"), listing(&theirs));
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&mine)).answer_with("POST", &api("datastoreGet"), handed_over(&theirs));
+    tv.answer_with("POST", &api("login"), ok(r#"{"result":{"authKey":"k2"}}"#.into()));
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt1"]);
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2"]);
+    assert_eq!(tv.kept(KEY_KEY).as_deref(), Some(b"k2".as_slice()));
+    // What was kept of the first library is gone with its sign-in.
+    let kept: KeptLibrary = serde_json::from_slice(&tv.kept(LIBRARY_KEY).unwrap()).unwrap();
+    assert_eq!(kept.items.iter().map(|it| it.id.as_str()).collect::<Vec<_>>(), ["tt2"]);
+}
+
+#[test]
+fn marks_written_without_the_items_they_stand_for_are_not_believed() {
+    let tv = signed_in();
+    let before: Vec<String> = (0..3).map(|n| film(n, n, true)).collect();
+    let mut entries = before.clone();
+    entries[0] = film(0, 600, false);
+    let api = |path: &str| format!("{API}/{path}");
+    tv.answer_with("POST", &api("datastoreMeta"), listing(&before)).answer_with("POST", &api("datastoreMeta"), listing(&entries));
+    tv.answer_with("POST", &api("datastoreGet"), handed_over(&before)).answer_with("POST", &api("datastoreGet"), handed_over(&entries[..1])).answer_with("POST", &api("datastoreGet"), handed_over(&entries));
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1", "tt0"]);
+    let first_read = tv.kept(LIBRARY_KEY).unwrap();
+    // The first film is finished, and the write of what was read is cut off after the marks.
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1"]);
+    tv.keep(LIBRARY_KEY, first_read);
+    // The marks say that every item was read as it is now, and the items kept are the old ones.
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1"]);
+    assert_eq!(asked_for(&tv).iter().map(Vec::len).collect::<Vec<_>>(), [3, 1, 3]);
+}
+
+#[test]
+fn what_is_kept_of_the_library_must_fit_the_marks_kept_with_it() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..3).map(|n| film(n, n, true)).collect();
+    serve(&tv, &entries);
+    refreshed();
+    // The marks say every item was read, and what was read is gone.
+    host::kv_delete(LIBRARY_KEY);
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1", "tt0"]);
+    // Marks that are not the ones written with the rest count for nothing.
+    host::kv_set(&seen_key(0), &[0u8; 24]);
+    assert_eq!(ids(&refreshed(), "resume:"), ["tt2", "tt1", "tt0"]);
+    assert_eq!(asked_for(&tv).len(), 3);
 }
 
 #[test]
@@ -224,8 +514,7 @@ fn one_show(videos: &str) -> sdk::testing::Host {
     let tv = sdk::testing::Host::of::<Stremio>();
     tv.at(parse_iso8601("2026-10-20T00:00:00Z").unwrap()).set("library", "false");
     tv.keep(OWNER_KEY, LINKED).keep(KEY_KEY, "k");
-    let library = r#"{"result":[{"_id":"tt1","name":"Show","type":"series","removed":false,"temp":false,"_mtime":"2026-10-10T00:00:00Z","state":{"lastWatched":"2026-10-10T00:00:00Z"}}]}"#;
-    tv.answer_with("POST", &format!("{API}/datastoreGet"), sdk::HttpResponse { status: 200, body: library.into(), ..Default::default() });
+    serve(&tv, &[r#"{"_id":"tt1","name":"Show","type":"series","removed":false,"temp":false,"_mtime":"2026-10-10T00:00:00Z","state":{"lastWatched":"2026-10-10T00:00:00Z"}}"#.to_string()]);
     tv.answer(&format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds=tt1.json"), &format!(r#"{{"metasDetailed":[{{"id":"tt1","videos":{videos}}}]}}"#));
     tv
 }
@@ -256,7 +545,7 @@ fn a_new_episode_marked_as_watched_gives_way_to_the_next() {
     marked();
     assert!(tile().is_none());
     // Only the episodes' list was asked for; nothing was sent to Stremio.
-    assert!(tv.requests().iter().all(|r| r.url.ends_with("/datastoreGet") || r.url.contains("last-videos")));
+    assert!(tv.requests().iter().all(|r| r.url.ends_with("/datastoreMeta") || r.url.ends_with("/datastoreGet") || r.url.contains("last-videos")));
 }
 
 #[test]
@@ -283,8 +572,7 @@ fn a_refetch_after_a_mark_that_fails_keeps_the_other_shows() {
     tv.at(parse_iso8601("2026-10-20T00:00:00Z").unwrap()).set("library", "false");
     tv.keep(OWNER_KEY, LINKED).keep(KEY_KEY, "k");
     let show = |id: &str| format!(r#"{{"_id":"{id}","name":"Show {id}","type":"series","removed":false,"temp":false,"_mtime":"2026-10-10T00:00:00Z","state":{{"lastWatched":"2026-10-10T00:00:00Z"}}}}"#);
-    let library = format!(r#"{{"result":[{},{}]}}"#, show("tt1"), show("tt2"));
-    tv.answer_with("POST", &format!("{API}/datastoreGet"), sdk::HttpResponse { status: 200, body: library, ..Default::default() });
+    serve(&tv, &[show("tt1"), show("tt2")]);
     let six: Vec<String> = (1..=6).map(|n| format!(r#"{{"id":"tt1:1:{n}","name":"E{n}","season":1,"episode":{n},"released":"2026-10-1{n}T00:00:00Z"}}"#)).collect();
     let url = format!("{CINEMETA}/catalog/series/last-videos/lastVideosIds=tt1,tt2.json");
     // The first answer is good; every one after it fails.
