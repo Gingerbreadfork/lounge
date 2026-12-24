@@ -28,15 +28,19 @@
 <main class="page pair">
   <img class="mark" src="/mark.png" alt="" aria-hidden="true" />
   <h1>{t('Pair with your TV')}</h1>
-  {#if app.pairNote}<p class="note" role="status">{app.pairNote}</p>{/if}
-  <p class="dust">{how[0]}<b>{t('Phone companion')}</b>{how[1]}</p>
-  <form class="field" onsubmit={(e) => { e.preventDefault(); pair(); }}>
-    <label for="code">{t('Pairing code')}</label>
-    <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="000 000" bind:value={code} />
-    <!-- Translators: the button that pairs this phone with the TV, and what it says while it does -->
-    <button class="btn primary" type="submit" disabled={busy || code.replace(/\D/g, '').length < 6}>{busy ? t('Pairing…') : t('Pair')}</button>
-  </form>
-  <p class="caption">{t('Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here.')}</p>
+  {#if app.linking}
+    <p class="dust" role="status">{t('Pairing…')}</p>
+  {:else}
+    {#if app.pairNote}<p class="note" role="status">{app.pairNote}</p>{/if}
+    <p class="dust">{how[0]}<b>{t('Phone companion')}</b>{how[1]}</p>
+    <form class="field" onsubmit={(e) => { e.preventDefault(); pair(); }}>
+      <label for="code">{t('Pairing code')}</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="000 000" bind:value={code} />
+      <!-- Translators: the button that pairs this phone with the TV, and what it says while it does -->
+      <button class="btn primary" type="submit" disabled={busy || code.replace(/\D/g, '').length < 6}>{busy ? t('Pairing…') : t('Pair')}</button>
+    </form>
+    <p class="caption">{t('Everything stays on your network. The TV remembers this phone until you forget it, from the TV or from More here.')}</p>
+  {/if}
 </main>
 
 <style>

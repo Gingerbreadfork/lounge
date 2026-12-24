@@ -19,6 +19,8 @@ export const app = $state({
   away: false,
   /** Why the phone is on the Pair page when it did not choose to be. */
   pairNote: null as string | null,
+  /** Whether a scanned link is being taken to the TV, so the Pair page asks for no code meanwhile. */
+  linking: false,
   /** A plugin's panel open on the phone: a room, a thermostat, a light's own settings. */
   panel: null as { plugin: string; id: string } | null,
   /** A plugin's live picture open on the phone, such as a camera. */
@@ -180,6 +182,7 @@ async function pairByLink(link: string) {
     setToken(null);
     app.paired = false;
   }
+  app.linking = true;
   try {
     const r = await api.pairLink(link);
     setToken(r.token);
@@ -188,6 +191,8 @@ async function pairByLink(link: string) {
     toast(explain(e));
     history.replaceState(null, '', '#/pair');
     app.route = { page: 'pair' };
+  } finally {
+    app.linking = false;
   }
 }
 
