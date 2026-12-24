@@ -151,17 +151,23 @@ fn library_title(name: &str) -> String {
     t!("Recently added in {library} on Emby", library = name)
 }
 
+/// Whether the saved session is for this server and user. A session saved with the spaces
+/// typed around the username is the same user's.
+fn session_is_for(server: &str, username: &str) -> bool {
+    host::kv_get_string("session_for").is_some_and(|kept| kept.split_once('\n').is_some_and(|(kept_server, kept_user)| kept_server == server && kept_user.trim() == username))
+}
+
 impl Session {
     /// Reuse the cached token; sign in again when there is none or the server rejects it.
     fn connect() -> Result<Session, String> {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let server = host::server_setting("server", &t!("server address"))?;
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
-        let username = host::required_setting("username", &t!("username"))?;
+        let username = host::required_setting("username", &t!("username"))?.trim().to_string();
         let device_id = device_id();
         // The saved session belongs to one server and user; another of either signs in afresh.
         let owner = format!("{server}\n{username}");
-        if host::kv_get_string("session_for").as_deref() == Some(owner.as_str())
+        if session_is_for(&server, &username)
             && let (Some(token), Some(user_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"))
         {
             let mut s = Session { server: server.clone(), token, user_id, device_id: device_id.clone(), latest_excludes: Vec::new() };
@@ -179,9 +185,9 @@ impl Session {
     /// alongside a refresh.
     fn kept() -> Result<Session, String> {
         let server = host::setting("server").map(|s| sdk::server_address(&s)).ok_or("the server address is not set")?;
-        let username = host::setting("username").ok_or("the username is not set")?;
+        let username = host::setting("username").map(|u| u.trim().to_string()).ok_or("the username is not set")?;
         let none = "there is no sign-in in use; the next refresh makes one";
-        if host::kv_get_string("session_for") != Some(format!("{server}\n{username}")) {
+        if !session_is_for(&server, &username) {
             return Err(none.into());
         }
         let (Some(token), Some(user_id), Some(device_id)) = (host::kv_get_string("token"), host::kv_get_string("user_id"), host::kv_get_string("device_id")) else {

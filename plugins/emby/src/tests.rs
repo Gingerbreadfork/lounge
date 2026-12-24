@@ -307,6 +307,30 @@ fn a_library_left_out_of_the_newest_on_the_server_gets_no_row() {
 }
 
 #[test]
+fn spaces_typed_around_the_username_are_left_out() {
+    // An older Lounge kept the username as it was typed.
+    let tv = sdk::testing::Host::of::<Emby>();
+    tv.set("server", "http://emby:8096").set_as_typed("username", " ann ").set("password", "pw");
+    tv.answer_with("POST", "http://emby:8096/emby/Users/AuthenticateByName", sdk::HttpResponse { status: 200, body: r#"{"AccessToken":"fresh","User":{"Id":"u"}}"#.into(), ..Default::default() });
+    assert_eq!(Session::connect().unwrap().token, "fresh");
+    let sent: serde_json::Value = serde_json::from_str(tv.requests()[0].body.as_deref().unwrap()).unwrap();
+    assert_eq!(sent["Username"], "ann");
+    assert_eq!(tv.kept("session_for").as_deref(), Some(b"http://emby:8096\nann".as_slice()));
+    assert_eq!(Session::kept().unwrap().token, "fresh");
+    drop(tv);
+
+    // A sign-in made with the spaces is still this user's, for a refresh and for a search.
+    let tv = signed_in_before();
+    tv.set_as_typed("username", " ann ").keep("session_for", "http://emby:8096\n ann ").keep("device_id", "tv-1").answer("http://emby:8096/emby/Users/u", "{}");
+    assert_eq!(Session::connect().unwrap().token, "kept");
+    assert_eq!(Session::kept().unwrap().token, "kept");
+    assert!(!signed_in_anew(&tv));
+    // Another user's is not.
+    tv.keep("session_for", "http://emby:8096\nanna");
+    assert!(Session::kept().is_err());
+}
+
+#[test]
 fn a_server_having_a_bad_moment_keeps_the_token() {
     let tv = signed_in_before();
     tv.answer_with("GET", "http://emby:8096/emby/Users/u", sdk::HttpResponse { status: 503, ..Default::default() });
