@@ -115,6 +115,20 @@ fn a_server_that_is_there_and_not_understood_or_slow_is_not_called_silent() {
     tv.answer_with("GET", "http://dvr:8089/api/channels", sdk::HttpResponse { status: 404, ..Default::default() });
     assert_eq!(refresh().unwrap_err(), "Channels DVR didn't answer at dvr:8089. Check the server, then try again.");
     drop(tv);
+    // The same holds with the two the other way round.
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089").fail("GET", "http://dvr:8089/api/channels", sdk::TOO_SLOW);
+    tv.answer_with("GET", "http://dvr:8089/devices/ANY/channels", sdk::HttpResponse { status: 404, ..Default::default() });
+    assert_eq!(refresh().unwrap_err(), "Channels DVR didn't answer at dvr:8089. Check the server, then try again.");
+    drop(tv);
+    // An answer too large to read is said as that.
+    let tv = sdk::testing::Host::of::<Channels>();
+    tv.set("server", "http://dvr:8089");
+    for path in ["/devices/ANY/channels", "/api/channels"] {
+        tv.fail("GET", &format!("http://dvr:8089{path}"), sdk::host::TOO_LARGE);
+    }
+    assert_eq!(refresh().unwrap_err(), sdk::host::TOO_LARGE);
+    drop(tv);
     // A list written as null is an empty one.
     let tv = sdk::testing::Host::of::<Channels>();
     tv.set("server", "http://dvr:8089").answer("http://dvr:8089/devices/ANY/channels", "null");

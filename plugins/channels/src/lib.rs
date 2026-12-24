@@ -130,7 +130,7 @@ fn lineup(base: &str) -> Result<Vec<Channel>, String> {
         // What a server said of itself is passed on before the fact that another list was not there.
         (NoList::Answered(said), _) | (_, NoList::Answered(said)) => said,
         (NoList::NotThere, NoList::NotThere) => sdk::wrong_server("Channels DVR", base),
-        // One list was not there and the other was not waited out: a server is there, and slow.
+        // One list was not there and the other gave no answer: a server is there, and not answering well.
         (NoList::Silent(e), NoList::NotThere) | (NoList::NotThere, NoList::Silent(e)) => {
             sdk::warn!("{e}");
             sdk::didnt_answer("Channels DVR", base)
