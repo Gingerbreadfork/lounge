@@ -215,7 +215,7 @@ pub fn prepare_many(src: &Path, out_dir: &Path, styles: &[Style]) -> Vec<Result<
         }
         let (tw, th) = target_for(style, sw, sh);
         let out_path = out_dir.join(format!("{}-{}.{}", &hash[..20], style.slug(), if opaque { "jpg" } else { "png" }));
-        if !out_path.exists() {
+        if !is_made(&out_path) {
             let mut scaled = cut(tw, th)?;
             if let Some(sigma) = style.blur_sigma() {
                 scaled = image::imageops::blur(&scaled, sigma);
@@ -841,6 +841,12 @@ fn halve(img: &RgbaImage) -> RgbaImage {
         }
     }
     RgbaImage::from_raw(w, h, out).expect("halved buffer fits")
+}
+
+/// Whether a prepared picture is at `path` with something in it. A power cut can leave the file
+/// in place and empty, which is one to make again.
+pub fn is_made(path: &Path) -> bool {
+    path.metadata().is_ok_and(|file| file.len() > 0)
 }
 
 /// k-means over a 48×48 thumbnail: dominant = largest cluster, vibrant = most saturated

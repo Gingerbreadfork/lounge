@@ -38,6 +38,19 @@ fn prepare_writes_exact_size_and_is_idempotent() {
 }
 
 #[test]
+fn a_picture_left_empty_by_a_power_cut_is_made_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("src.png");
+    synthetic(640, 360).save(&src).unwrap();
+    let out = dir.path().join("art");
+    let made = prepare(&src, &out, Style::AppBanner).unwrap();
+    std::fs::write(&made.path, b"").unwrap();
+    let again = prepare(&src, &out, Style::AppBanner).unwrap();
+    assert_eq!(again.path, made.path);
+    assert!(image::open(&again.path).is_ok());
+}
+
+#[test]
 fn backdrop_is_blurred() {
     let dir = tempfile::tempdir().unwrap();
     let src = dir.path().join("banner.png");

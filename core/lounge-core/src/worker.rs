@@ -559,7 +559,7 @@ impl ArtPlan {
                     missed.push(false);
                 }
                 Some(j) => match serde_json::from_str::<Prepared>(j) {
-                    Ok(p) if Path::new(&p.path).exists() => {
+                    Ok(p) if lounge_artwork::is_made(Path::new(&p.path)) => {
                         prepared.push(Some(p));
                         missed.push(false);
                     }
@@ -2077,7 +2077,7 @@ fn housekeeping(inner: &Inner) {
         .into_iter()
         .filter(|(key, json)| {
             let source_gone = key.rsplit_once('#').is_none_or(|(src, _)| !Path::new(src).exists());
-            let output_gone = serde_json::from_str::<Prepared>(json).is_ok_and(|p| !Path::new(&p.path).exists());
+            let output_gone = serde_json::from_str::<Prepared>(json).is_ok_and(|p| !lounge_artwork::is_made(Path::new(&p.path)));
             source_gone || output_gone
         })
         .map(|(key, _)| key)

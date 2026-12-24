@@ -190,6 +190,26 @@ fn settle(core: &Core, revision: u64) {
 }
 
 #[test]
+fn a_prepared_picture_left_empty_by_a_power_cut_is_made_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let icon = dir.path().join("icon.png");
+    image::RgbaImage::from_pixel(64, 64, image::Rgba([40, 80, 120, 255])).save(&icon).unwrap();
+    let apps = vec![AppRecord { icon_path: Some(icon.to_string_lossy().into_owned()), ..app("films.tv") }];
+    let core = Core::open(config(dir.path()), Arc::new(Quiet)).unwrap();
+    let prepared = |core: &Core| core.snapshot().all_apps.first().and_then(|t| t.icon_path.clone());
+    core.ingest_apps(apps.clone());
+    wait_for("the icon", || prepared(&core).is_some());
+    let made = prepared(&core).unwrap();
+    assert!(std::fs::metadata(&made).unwrap().len() > 0);
+
+    // The file is there and empty, and the store still names it.
+    std::fs::write(&made, b"").unwrap();
+    core.ingest_apps(apps);
+    wait_for("the icon to be made again", || std::fs::metadata(&made).is_ok_and(|file| file.len() > 0));
+    assert_eq!(prepared(&core).as_deref(), Some(made.as_str()));
+}
+
+#[test]
 fn pictures_left_for_later_passes_end_as_a_full_ingest_would() {
     let dir = tempfile::tempdir().unwrap();
     let config = CoreConfig {

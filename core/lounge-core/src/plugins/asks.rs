@@ -94,7 +94,7 @@ fn ask_qr(id: &str, link: &str, ask_dir: &Path) -> Option<String> {
     link.hash(&mut hasher);
     let dir = single_component(ask_dir, id)?;
     let png = dir.join(format!("{:016x}.png", hasher.finish()));
-    if !png.exists() {
+    if !lounge_artwork::is_made(&png) {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).ok()?;
         lounge_companion::qr_png(link, &png, 10).ok()?;
