@@ -2043,7 +2043,15 @@ fn a_home_with_too_many_things_loses_its_sensors_before_anything_else() {
     let mut found = Found::default();
     found.take(&list((0..THINGS_MOST + 1).map(light).chain((0..10).map(battery)).collect())).unwrap();
     assert_eq!((found.entities.len(), found.lean, found.over), (THINGS_MOST, true, true));
+    // The home says that its batteries are not shown, since no tile for them would read as all well.
     let tv = tv();
+    serve(&tv, &list((0..THINGS_MOST - 2).map(light).chain((0..3).map(battery)).collect()));
+    tv.answer(&format!("{BASE}/api/states"), &list((0..THINGS_MOST - 3).map(light).chain((0..3).map(battery)).collect()));
+    let items = refresh_at(now());
+    assert_eq!(lines(&row(&items, AROUND).iter().map(|i| (*i).clone()).collect::<Vec<_>>())[0], ("nosensors", "Batteries not shown", "Too many devices"));
+    assert!(!refresh_at(now() + 30_000).iter().any(|i| i.id == "nosensors"));
+    drop(tv);
+    let tv = self::tv();
     tv.answer(&format!("{BASE}/api/states"), &list((0..THINGS_MOST + 1).map(light).collect()));
     let said = "Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet.";
     assert_eq!(<HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err().as_deref(), Some(said));

@@ -1008,6 +1008,7 @@ msgid "Needs an admin token"
 msgstr "Yönetici belirteci gerekiyor"
 
 #. why a very large home is shown without its rooms.
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
 #: src/tiles.rs
 msgid "Too many devices"
 msgstr "Çok fazla cihaz"
@@ -1107,6 +1108,11 @@ msgid "{n} battery low"
 msgid_plural "{n} batteries low"
 msgstr[0] "{n} pil zayıf"
 msgstr[1] "{n} pil zayıf"
+
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+#: src/tiles.rs
+msgid "Batteries not shown"
+msgstr "Piller gösterilmiyor"
 
 #. {name} is a person who is out.
 #: src/tiles.rs

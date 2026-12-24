@@ -298,6 +298,12 @@ impl Home {
             row.push(Item { on: Some(true), action: Action::sheet("batteries"), ..tile("batteries", title, Some(words), "battery") });
         }
 
+        // With no sensors read there is no battery to find low, which is said and not passed over.
+        if self.lean {
+            // Translators: a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+            row.push(tile("nosensors", t!("Batteries not shown"), Some(t!("Too many devices")), "battery"));
+        }
+
         let people: Vec<&Thing> = self.of(Domain::Person).filter(|t| t.e.known()).collect();
         if !people.is_empty() {
             let names = |home: bool| people.iter().filter(|t| t.e.is_on() == home).map(|t| t.e.name()).collect::<Vec<_>>();

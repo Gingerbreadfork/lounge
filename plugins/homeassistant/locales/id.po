@@ -999,6 +999,7 @@ msgid "Needs an admin token"
 msgstr "Perlu token admin"
 
 #. why a very large home is shown without its rooms.
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
 #: src/tiles.rs
 msgid "Too many devices"
 msgstr "Terlalu banyak perangkat"
@@ -1091,6 +1092,11 @@ msgstr "Baterai lemah"
 msgid "{n} battery low"
 msgid_plural "{n} batteries low"
 msgstr[0] "{n} baterai lemah"
+
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+#: src/tiles.rs
+msgid "Batteries not shown"
+msgstr "Baterai tidak ditampilkan"
 
 #. {name} is a person who is out.
 #: src/tiles.rs

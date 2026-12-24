@@ -1008,6 +1008,7 @@ msgid "Needs an admin token"
 msgstr "Jeton admin requis"
 
 #. why a very large home is shown without its rooms.
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
 #: src/tiles.rs
 msgid "Too many devices"
 msgstr "Trop d’appareils"
@@ -1107,6 +1108,11 @@ msgid "{n} battery low"
 msgid_plural "{n} batteries low"
 msgstr[0] "{n} batterie faible"
 msgstr[1] "{n} batteries faibles"
+
+#. a tile that says battery levels are not shown, in a home with too many devices to read its sensors.
+#: src/tiles.rs
+msgid "Batteries not shown"
+msgstr "Batteries non affichées"
 
 #. {name} is a person who is out.
 #: src/tiles.rs

@@ -264,7 +264,7 @@ impl sdk::Plugin for HomeAssistant {
         options.ask_again_when_changed();
         let server = Server::connect()?;
         let before = Before::note();
-        let Found { entities: fresh, agents, .. } = server.states(0)?;
+        let Found { entities: fresh, agents, lean, .. } = server.states(0)?;
         // A Home Assistant that has just restarted lists only some of its things at first.
         if fresh.len() * 2 < Snap::stored().entities.len() && !server.running() {
             return Err(still_starting(&server.base));
@@ -278,7 +278,7 @@ impl sdk::Plugin for HomeAssistant {
             host::kv_delete(HERE_KEY);
         }
         let snap = before.renew(fresh, ctx.now_ms);
-        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows());
+        let home = Home::build(snap.entities, &registry, here.as_deref(), &options, ctx.now_ms).with_rows(&own_rows(), &registry).hiding(host::hidden_rows()).without_sensors(lean);
         let mut items = home.items(&server.base);
         sdk::dedup_ids(&mut items);
         // The log says how the home stands when that changes, not on every refresh.

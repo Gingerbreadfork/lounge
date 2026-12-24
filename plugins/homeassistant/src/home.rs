@@ -47,6 +47,8 @@ pub(crate) struct Home {
     pub(crate) own: Vec<usize>,
     /// The ids of this plugin's rows the person has hidden in Lounge.
     pub(crate) hidden: Vec<String>,
+    /// Whether the sensors were left out because the home has too many things.
+    pub(crate) lean: bool,
     pub(crate) things: Vec<Thing>,
     /// Each room's things as places in `things`, and after the last room those with no room.
     members: Vec<Vec<usize>>,
@@ -125,7 +127,7 @@ impl Home {
         for (n, t) in things.iter().enumerate() {
             members[t.room.unwrap_or(rooms.len())].push(n);
         }
-        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), things, members }
+        Home { now_ms, mode: registry.mode, fahrenheit: registry.fahrenheit, home_name: registry.home_name.clone(), rooms, here, own: Vec::new(), hidden: Vec::new(), lean: false, things, members }
     }
 
     /// Gives the rooms of `chosen` rows of their own, in the order Home Assistant lists them.
@@ -141,6 +143,12 @@ impl Home {
     /// Takes note of the rows the person has hidden, whose scenes then stay in the scenes row.
     pub(crate) fn hiding(mut self, hidden: Vec<String>) -> Home {
         self.hidden = hidden;
+        self
+    }
+
+    /// Takes note that the sensors were left out, which the home then says.
+    pub(crate) fn without_sensors(mut self, lean: bool) -> Home {
+        self.lean = lean;
         self
     }
 
