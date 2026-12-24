@@ -1,6 +1,7 @@
 // Shared, reactive app state: the live snapshot, connection, the current route and toasts.
 import { api, contact, explain, liveState, setToken, token, type Live, type State } from './api';
 import { speak, t } from './lang.svelte';
+import { SvelteMap } from 'svelte/reactivity';
 
 export const app = $state({
   route: parseRoute(location.hash),
@@ -233,6 +234,12 @@ export async function connect() {
 function heard(s: State) {
   app.state = s;
   void speak(s.device.lang);
+  if (!pressing.size || !s.snapshot) return;
+  // A pressed tile that now looks different has shown its change and may be pressed again.
+  for (const tile of [...s.snapshot.stage.strip, ...s.snapshot.rows.flatMap((row) => row.tiles)]) {
+    const held = pressing.get(tile.id);
+    if (held && held.look !== look(tile)) pressing.delete(tile.id);
+  }
 }
 
 /** What the connection pill says: connected, or honest about which way it is heading. */
@@ -302,14 +309,30 @@ export function panelOf(more: string | null | undefined): { plugin: string; id: 
   return more && at > 0 ? { plugin: more.slice(0, at), id: more.slice(at + 1) } : null;
 }
 
+type Pressed = { id: string; title: string; action: string; glyph?: string | null; on?: boolean | null; subtitle?: string | null };
+/** The tiles whose press is on its way to the TV or not yet shown by it, each with how it looked when pressed. */
+export const pressing = new SvelteMap<string, { look: string; turn: number }>();
+let presses = 0;
+/** How long the TV is given to show what a press on a switch did. */
+const SHOWN_WITHIN_MS = 2000;
+const look = (tile: { on?: boolean | null; subtitle?: string | null }) => `${tile.on} ${tile.subtitle ?? ''}`;
+
 /**
  * Presses a tile. A panel or a live picture opens here on the phone. Otherwise what the press
  * says is shown; a control that says nothing shows the change on its own tile, and anything
  * else is said to be opening on the TV.
  */
-export async function press(tile: { title: string; action: string; glyph?: string | null }) {
+export async function press(tile: Pressed) {
+  // A second tap before the first has shown would switch a lamp on and off again.
+  if (pressing.has(tile.id)) return;
+  const turn = ++presses;
+  const release = () => { if (pressing.get(tile.id)?.turn === turn) pressing.delete(tile.id); };
+  pressing.set(tile.id, { look: look(tile), turn });
   let failed = false;
   const pressed = await act('', () => api.press(tile.action).catch((e) => { failed = true; throw e; }));
+  // A switch is held until the TV shows the change, which comes a moment after its answer.
+  if (failed || tile.on == null) release();
+  else setTimeout(release, SHOWN_WITHIN_MS);
   if (failed) return;
   const shown = show(pressed);
   const words = pressed?.say ?? (shown || isControl(tile) ? '' : openingOnTv(tile.title));

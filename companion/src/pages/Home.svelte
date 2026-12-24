@@ -4,7 +4,7 @@
   import Icon, { drawn } from '../lib/Icon.svelte';
   import { t, tn } from '../lib/lang.svelte';
   import Notifications from '../lib/Notifications.svelte';
-  import { act, app, connectionLabel, dismissShare, go, openShare, press, quiet } from '../lib/state.svelte';
+  import { act, app, connectionLabel, dismissShare, go, openShare, press, pressing, quiet } from '../lib/state.svelte';
   import TileSheet from '../lib/TileSheet.svelte';
 
   let snapshot = $derived(app.state?.snapshot ?? null);
@@ -56,9 +56,14 @@
     const all = [...snapshot.stage.strip, ...snapshot.rows.flatMap((r) => r.tiles)];
     if (!all.some((tile) => tile.id === sheet!.tile.id)) sheet = null;
   });
+  let toggling = false;
   function media(cmd: string) {
-    if (!np) return;
-    act('', () => api.open(`media:${np!.package}:${cmd}`));
+    // A second tap on play or pause while the first is on its way would undo it.
+    if (!np || (cmd === 'play-pause' && toggling)) return;
+    const sent = act('', () => api.open(`media:${np!.package}:${cmd}`));
+    if (cmd !== 'play-pause') return;
+    toggling = true;
+    Promise.race([sent, new Promise((later) => setTimeout(later, 2000))]).finally(() => (toggling = false));
   }
   /** What a screen reader says for a tile: the title, then what the eye would see on it. */
   function describe(tile: Tile) {
@@ -163,7 +168,7 @@
         <div class="section-head"><h3>{t('Stage')}</h3></div>
         <div class="row-scroller">
           {#each strip as tile (tile.id)}
-            <button class="tile landscape" class:borrowed={tile.borrowedArt} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={() => menu(tile, null, null)}>
+            <button class="tile landscape" class:borrowed={tile.borrowedArt} class:pressing={pressing.has(tile.id)} aria-disabled={pressing.has(tile.id) || undefined} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={() => menu(tile, null, null)}>
               {#if tile.artworkPath}<img src={art(tile.artworkPath)} alt="" loading="lazy" />{/if}
               {#if tag(tile.kind) !== 'APP_BANNER' || !tile.artworkPath}<div class="scrim"><div class="t">{tile.title}</div>{#if tile.subtitle}<div class="s">{tile.subtitle}</div>{/if}</div>{/if}
               {#if tile.stagePinned}<span class="pinmark" aria-hidden="true"><Icon name="pin" size={13} /></span>{/if}
@@ -184,7 +189,7 @@
         {#if row.note}<p class="caption dust">{row.note}</p>{/if}
         <div class="row-scroller">
           {#each row.tiles.filter((tile) => !tile.id.startsWith('control:')) as tile (tile.id)}
-            <button class="tile {tag(row.kind).toLowerCase()}" class:borrowed={tile.borrowedArt} class:named={tag(row.kind) === 'POSTER' && !!tile.artworkPath} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={tile.id.startsWith('control:') ? null : () => menu(tile, row.id, row.title)}>
+            <button class="tile {tag(row.kind).toLowerCase()}" class:borrowed={tile.borrowedArt} class:named={tag(row.kind) === 'POSTER' && !!tile.artworkPath} class:pressing={pressing.has(tile.id)} aria-disabled={pressing.has(tile.id) || undefined} style={lit(tile.lightArgb)} aria-label={describe(tile)} onclick={() => open(tile)} use:hold={tile.id.startsWith('control:') ? null : () => menu(tile, row.id, row.title)}>
               {#if tag(row.kind) === 'COMPACT'}
                 {#if drawn(tile.glyph) || (tile.glyph && !tile.iconPath)}
                   <span class="glyph" class:on={tile.on === true} class:off={tile.on === false} aria-hidden="true"><Icon name={drawn(tile.glyph) ? tile.glyph : 'thing'} size={26} /></span>
@@ -256,6 +261,8 @@
   .source { color: var(--dust); }
   .round:disabled { opacity: 0.35; }
   .tile .fill { position: absolute; inset: 0; }
+  /* A tile whose press the TV has not shown yet waits for it. */
+  .tile.pressing { opacity: 0.6; }
   /* A poster's picture says its name too small to read here, so the name goes under it. */
   .tile .art { display: contents; }
   .tile.named { aspect-ratio: auto; background: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 6px; }

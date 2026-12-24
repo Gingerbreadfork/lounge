@@ -65,10 +65,17 @@
     };
   }
   // What was typed stays in the field until the TV has it, so a failure loses nothing.
+  // A second tap while the first is on its way would type the same words twice.
+  let sendingText = $state(false);
   async function sendText(label: string, f: (typed: string) => Promise<unknown>) {
     const typed = text;
-    if (!typed.trim()) return;
-    if ((await done(label, () => f(typed))) && text === typed) text = '';
+    if (!typed.trim() || sendingText) return;
+    sendingText = true;
+    try {
+      if ((await done(label, () => f(typed))) && text === typed) text = '';
+    } finally {
+      sendingText = false;
+    }
   }
   function send() {
     sendText(t('Sent to Lounge on the TV'), (typed) => api.text(typed));
@@ -156,13 +163,13 @@
     <div class="type-actions">
       {#if link}
         <!-- Translators: a button that types the text into the field open on the TV -->
-        <button class="btn" onclick={send}>{t('Type')}</button>
-        <button class="btn primary" onclick={openLink}>{t('Open on the TV')}</button>
+        <button class="btn" onclick={send} disabled={sendingText}>{t('Type')}</button>
+        <button class="btn primary" onclick={openLink} disabled={sendingText}>{t('Open on the TV')}</button>
       {:else}
         <!-- Translators: a button that types the text into the field open on the TV -->
-        <button class="btn" onclick={send} disabled={!text.trim()}>{t('Type')}</button>
-        {#if askAi}<button class="btn" onclick={ask} disabled={!text.trim()}>{t('Ask AI')}</button>{/if}
-        <button class="btn primary" onclick={search} disabled={!text.trim()}>{t('Search the TV')}</button>
+        <button class="btn" onclick={send} disabled={!text.trim() || sendingText}>{t('Type')}</button>
+        {#if askAi}<button class="btn" onclick={ask} disabled={!text.trim() || sendingText}>{t('Ask AI')}</button>{/if}
+        <button class="btn primary" onclick={search} disabled={!text.trim() || sendingText}>{t('Search the TV')}</button>
       {/if}
     </div>
     <p class="caption">{askAi ? t('Paste a link to open it on the TV, or type a question for Ask AI to answer there.') : t('Paste a link to open it on the TV.')}</p>
