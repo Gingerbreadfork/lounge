@@ -248,6 +248,9 @@ struct Kept {
     #[serde(default)]
     image: Option<String>,
     articles: Vec<Article>,
+    /// The feed is too large to read whole, so only its start is asked for.
+    #[serde(default)]
+    partial: bool,
     /// The id of the feed's own row.
     #[serde(skip)]
     row: String,
@@ -259,10 +262,10 @@ enum Trouble {
     Refused(String),
 }
 
-/// What a fetch brought: the body with what the server calls this version, or word that the
-/// version asked about still stands.
+/// What a fetch brought: the body with what the server calls this version and whether it is
+/// only the feed's start, or word that the version asked about still stands.
 enum Fetched {
-    Body { text: String, etag: Option<String>, modified: Option<String> },
+    Body { text: String, etag: Option<String>, modified: Option<String>, partial: bool },
     Unchanged,
 }
 
@@ -294,11 +297,11 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
             Ok(kept)
         }
         (Ok(Fetched::Unchanged), None) => Err(sdk::online_error(host, 304)),
-        (Ok(Fetched::Body { text, etag, modified }), before) => {
+        (Ok(Fetched::Body { text, etag, modified, partial }), before) => {
             *bytes += text.len();
             // A site's own address leads to its feed, which is fetched in its place from then on.
-            let (address, read, etag, modified) = match feed::read(&text, &address) {
-                Read::Feed(read) => (address, read, etag, modified),
+            let Found { address, read, etag, modified, partial } = match feed::read(&text, &address) {
+                Read::Feed(read) => Found { address, read, etag, modified, partial },
                 Read::Page(named) => feed_at(&named, host, bytes).ok_or_else(|| no_feed(host))?,
                 // A page that names no feed may still keep one where most sites do.
                 Read::Silent => USUAL_PLACES.iter().filter_map(|place| feed::absolute(place, &address)).find_map(|guess| feed_at(&guess, host, bytes)).ok_or_else(|| no_feed(host))?,
@@ -306,10 +309,10 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize) -> Result<Kept
             };
             let title = source_name(&read.title, host);
             let heading = if read.title.is_empty() { title.clone() } else { read.title };
-            let mut fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles, row: String::new() };
+            let mut fresh = Kept { address, etag, modified, seen_ms: now_ms, title, heading, image: read.image, articles: read.articles, partial, row: String::new() };
             first_seen(&mut fresh.articles, before.as_ref(), now_ms);
             // A feed that says what it did before is not written again within the hour.
-            let same = before.as_ref().is_some_and(|before| before.articles == fresh.articles && before.etag == fresh.etag && before.modified == fresh.modified && before.address == fresh.address && now_ms - before.seen_ms < 60 * MINUTE_MS);
+            let same = before.as_ref().is_some_and(|before| before.articles == fresh.articles && before.etag == fresh.etag && before.modified == fresh.modified && before.address == fresh.address && before.partial == fresh.partial && now_ms - before.seen_ms < 60 * MINUTE_MS);
             if !same {
                 keep(&fresh);
             }
@@ -342,12 +345,22 @@ fn first_seen(articles: &mut [Article], before: Option<&Kept>, now_ms: i64) -> b
     any
 }
 
-/// The feed at an address, where it holds one, with what its server calls this version.
-fn feed_at(address: &str, host: &str, bytes: &mut usize) -> Option<(String, feed::Feed, Option<String>, Option<String>)> {
-    let Ok(Fetched::Body { text, etag, modified }) = fetch(address, host, None) else { return None };
+/// A feed as it was read, with where it is, what its server calls this version and whether
+/// only its start was read.
+struct Found {
+    address: String,
+    read: feed::Feed,
+    etag: Option<String>,
+    modified: Option<String>,
+    partial: bool,
+}
+
+/// The feed at an address, where it holds one.
+fn feed_at(address: &str, host: &str, bytes: &mut usize) -> Option<Found> {
+    let Ok(Fetched::Body { text, etag, modified, partial }) = fetch(address, host, None) else { return None };
     *bytes += text.len();
     match feed::read(&text, address) {
-        Read::Feed(read) => Some((address.to_string(), read, etag, modified)),
+        Read::Feed(read) => Some(Found { address: address.to_string(), read, etag, modified, partial }),
         _ => None,
     }
 }
@@ -444,13 +457,14 @@ fn forget_others(links: &[String]) {
 }
 
 /// Fetches a feed, asking only whether it has changed when `kept` says what the server called
-/// it last time. What goes wrong is said with the host alone: the TV's own words for a failed
-/// fetch name the whole address, so they are neither passed on nor logged.
+/// it last time. A feed known to be too large to read whole is asked for by its start from the
+/// first. What goes wrong is said with the host alone: the TV's own words for a failed fetch
+/// name the whole address, so they are neither passed on nor logged.
 fn fetch(address: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Trouble> {
     let request = |whole: bool| {
         let mut request = HttpRequest::get(address).header("Accept", "application/rss+xml, application/atom+xml, application/feed+json, application/xml, text/xml, */*");
         if !whole {
-            return request.header("Range", &format!("bytes=0-{}", START_BYTES - 1)).header("Accept-Encoding", "identity");
+            request = request.header("Range", &format!("bytes=0-{}", START_BYTES - 1)).header("Accept-Encoding", "identity");
         }
         if let Some(etag) = kept.and_then(|kept| kept.etag.as_deref()) {
             request = request.header("If-None-Match", etag);
@@ -460,9 +474,10 @@ fn fetch(address: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Trou
         }
         request
     };
-    let answer = match host::fetch(&request(true)) {
+    let whole = !kept.is_some_and(|kept| kept.partial);
+    let answer = match host::fetch(&request(whole)) {
         // A feed too large to read whole is asked for again by its start alone.
-        Err(why) if why == host::TOO_LARGE => host::fetch(&request(false)),
+        Err(why) if whole && why == host::TOO_LARGE => host::fetch(&request(false)),
         other => other,
     };
     let mut response = answer.map_err(|why| {
@@ -493,12 +508,12 @@ fn fetch(address: &str, host: &str, kept: Option<&Kept>) -> Result<Fetched, Trou
         let trouble = if response.status >= 500 || [408, 429].contains(&response.status) { Trouble::Unreachable } else { Trouble::Refused };
         return Err(trouble(sdk::online_error(host, response.status)));
     }
-    let said = |name: &str| response.headers.iter().find(|(header, _)| header.eq_ignore_ascii_case(name)).map(|(_, value)| value.trim().to_string()).filter(|value| !value.is_empty() && value.len() <= 200);
-    // The start of a feed is not the version its server names, so it is never asked about.
-    let (etag, modified) = if response.status == 206 { (None, None) } else { (said("etag"), said("last-modified")) };
+    let said = |name: &str| response.header(name).map(|value| value.trim().to_string()).filter(|value| !value.is_empty() && value.len() <= 200);
+    // A server names the whole feed's version when it sends only its start.
+    let (etag, modified, partial) = (said("etag"), said("last-modified"), response.status == 206);
     let named = said("content-type").map(|kind| kind.to_ascii_lowercase());
     response.headers.clear();
-    Ok(Fetched::Body { text: feed_text(response, named.as_deref()), etag, modified })
+    Ok(Fetched::Body { text: feed_text(response, named.as_deref()), etag, modified, partial })
 }
 
 /// The most of a feed in an older encoding that is read, since it costs more than UTF-8 does

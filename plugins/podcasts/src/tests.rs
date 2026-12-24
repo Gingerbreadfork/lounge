@@ -827,3 +827,17 @@ fn hundreds_of_podcasts_are_all_kept_between_refreshes() {
     tv.keep(FEEDS_KEY, old.to_string());
     assert_eq!(FeedCache::load().shows[RADIOLAB].episodes.len(), 4);
 }
+
+#[test]
+fn a_feed_too_big_to_read_whole_is_asked_only_whether_it_changed() {
+    let tv = sdk::testing::Host::of::<Podcasts>();
+    let start = HttpResponse { status: 206, body: feed_with("Huge", 3), headers: [("etag".to_string(), "\"h1\"".to_string()), ("last-modified".to_string(), "Mon, 09 Nov 2026 10:00:00 GMT".to_string())].into(), ..Default::default() };
+    tv.at(NOW).set("feeds", RADIOLAB).fail("GET", RADIOLAB, host::TOO_LARGE).answer_with("GET", RADIOLAB, start).answer_with("GET", RADIOLAB, HttpResponse { status: 304, ..Default::default() });
+    let first = refresh_at(NOW).unwrap();
+    // The next refresh asks for the start again, and only if it is not the one kept.
+    assert_eq!(refresh_at(NOW + 1_800_000).unwrap(), first);
+    let asked = tv.requests().last().cloned().unwrap();
+    let sent = |name: &str| asked.headers.get(name).map(String::as_str);
+    assert_eq!((sent("Range"), sent("If-None-Match"), sent("If-Modified-Since")), (Some("bytes=0-3145727"), Some("\"h1\""), Some("Mon, 09 Nov 2026 10:00:00 GMT")));
+    assert_eq!(tv.requests().len(), 3);
+}

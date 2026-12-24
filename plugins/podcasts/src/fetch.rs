@@ -110,7 +110,8 @@ pub(crate) struct FeedBody {
 }
 
 /// The feed at `url`. With what was kept from last time, the server is asked only for what
-/// changed; a feed the host finds too big is asked for again from its start.
+/// changed, whether the feed is read whole or from its start; a feed the host finds too big is
+/// asked for again from its start.
 pub(crate) fn fetch_feed(url: &str, cached: Option<&Show>, timeout_ms: u32) -> Result<Fetched, FeedError> {
     let partial = cached.is_some_and(|s| s.partial);
     match fetch_feed_once(url, cached, partial.then_some(PARTIAL_BYTES), timeout_ms) {
@@ -125,7 +126,8 @@ pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Opt
     req.timeout_ms = timeout_ms;
     if let Some(bytes) = first_bytes {
         req = req.header("Range", &format!("bytes=0-{}", bytes - 1)).header("Accept-Encoding", "identity");
-    } else if let Some(c) = cached {
+    }
+    if let Some(c) = cached {
         if let Some(etag) = &c.etag {
             req = req.header("If-None-Match", etag);
         }
@@ -152,7 +154,7 @@ pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Opt
         404 | 410 => Err(FeedError::Gone),
         s if !(200..300).contains(&s) => Err(FeedError::Status(s)),
         s => {
-            let header = |name: &str| r.headers.iter().find(|(k, _)| k.eq_ignore_ascii_case(name)).map(|(_, v)| v.trim().to_string()).filter(|v| !v.is_empty());
+            let header = |name: &str| r.header(name).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
             let etag = header("etag");
             let last_modified = header("last-modified");
             let (text, weight) = feed_text(r);

@@ -261,12 +261,18 @@ fn clearing_the_addresses_leaves_nothing_kept() {
 fn a_feed_too_large_to_read_whole_is_read_by_its_start() {
     let tv = tv();
     tv.set("feeds", NEWS);
-    tv.fail("GET", NEWS, host::TOO_LARGE).answer_with("GET", NEWS, sdk::HttpResponse { status: 206, body: news(), headers: [("etag".to_string(), "\"part\"".to_string())].into(), ..Default::default() }).answer(NEWS, &news());
+    let start = |etag: &str| sdk::HttpResponse { status: 206, body: news(), headers: [("etag".to_string(), etag.to_string())].into(), ..Default::default() };
+    tv.fail("GET", NEWS, host::TOO_LARGE).answer_with("GET", NEWS, start("\"part\"")).answer_with("GET", NEWS, sdk::HttpResponse { status: 304, ..Default::default() }).answer(NEWS, &news());
     assert_eq!(refresh(&tv).unwrap().len(), 3);
     assert_eq!(tv.requests()[1].headers["Range"], format!("bytes=0-{}", START_BYTES - 1));
-    // The start of a feed is not the version its server names, so it is not asked about next time.
+    // From then on only its start is asked for, and only if it is not the version kept.
+    assert_eq!(refresh(&tv).unwrap().len(), 3);
+    let sent = |at: usize, name: &str| tv.requests()[at].headers.get(name).cloned();
+    assert_eq!((tv.requests().len(), sent(2, "Range"), sent(2, "If-None-Match")), (3, Some(format!("bytes=0-{}", START_BYTES - 1)), Some("\"part\"".to_string())));
+    // A server that sends the feed whole after all has it read whole again.
+    assert_eq!(refresh(&tv).unwrap().len(), 3);
     refresh(&tv).unwrap();
-    assert!(tv.requests()[2].headers.keys().all(|name| !name.eq_ignore_ascii_case("If-None-Match")));
+    assert_eq!((tv.requests().len(), sent(4, "Range")), (5, None));
 }
 
 #[test]
