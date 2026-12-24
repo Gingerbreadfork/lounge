@@ -15,6 +15,8 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 private const val TAG = "Lounge"
+/** How far a scene's clock runs before it begins again, in seconds. */
+private const val WRAPS_AFTER_S = 14_400.0
 /** The tallest buffer a scene is drawn into; the compositor scales it to a larger window. */
 private const val TALLEST = 1080
 /** Frames whose cost is looked at together, those left out while the app warms up, and those left out after a pause. */
@@ -85,8 +87,9 @@ internal class FlatRenderer(
     private var scene: FlatScene? = null
     private var width = 0
     private var height = 0
-    // Seconds into the scene. It starts by the clock, so a change of theme does not send it back.
-    private var at = (SystemClock.uptimeMillis() % 3_600_000L) / 1000f * speed
+    // Seconds into the scene. It starts by the clock, so a change of theme does not send it back,
+    // and begins again every few hours: a scene takes a number too small to hold more.
+    private var at = (SystemClock.uptimeMillis() % 3_600_000L) / 1000.0 * speed
     private var lastNs = 0L
     private var running = false
     private var failed = false
@@ -143,7 +146,7 @@ internal class FlatRenderer(
             Choreographer.getInstance().postFrameCallback(tick)
             return
         }
-        if (lastNs != 0L) at += ((now - lastNs) / 1_000_000_000f).coerceAtMost(0.1f) * speed
+        if (lastNs != 0L) at = (at + ((now - lastNs) / 1_000_000_000.0).coerceAtMost(0.1) * speed) % WRAPS_AFTER_S
         lastNs = now
         val t0 = System.nanoTime()
         if (draw()) {
@@ -166,7 +169,7 @@ internal class FlatRenderer(
                 scene = FlatScenes.make(id, colors, width, height) ?: throw IllegalStateException("no such scene")
             }
             canvas.save()
-            scene?.draw(canvas, at)
+            scene?.draw(canvas, at.toFloat())
             canvas.restore()
             light(canvas, width, height)
             blank = false
