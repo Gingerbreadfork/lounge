@@ -177,6 +177,12 @@ internal class FlatRenderer(
             Log.w(TAG, "scene: flat $id cannot be drawn: $e")
             failed = true
             main.post { onFailed("it does not draw: $e") }
+        } catch (e: OutOfMemoryError) {
+            // A scene may keep a picture the size of the window, which a TV short of memory cannot give.
+            Log.w(TAG, "scene: flat $id has no memory to draw in")
+            scene = null
+            failed = true
+            main.post { onFailed("this TV has no memory for it") }
         } finally {
             h.unlockCanvasAndPost(canvas)
         }
