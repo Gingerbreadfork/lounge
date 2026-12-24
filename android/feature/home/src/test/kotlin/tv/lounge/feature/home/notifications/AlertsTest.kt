@@ -67,6 +67,26 @@ class AlertsTest {
     }
 
     @Test
+    fun withTheKeyServiceRunningItIsDrawnOverWhateverIsOnScreenAndGoesWithTheService() {
+        ShadowSettings.setCanDrawOverlays(false)
+        popups.homeWindow = { home }
+        popups.service = android.content.ContextWrapper(context)
+        popups.show(ring)
+        settle()
+        val card = overApps().single()
+        assertEquals(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, (card.layoutParams as WindowManager.LayoutParams).type)
+        assertEquals(listOf("Someone is at the door", "Front door"), words(card))
+        assertEquals(0, home.childCount)
+        popups.service = null
+        settle()
+        assertTrue(overApps().isEmpty())
+        // With the service gone and no leave, the next one is back in the home's window.
+        popups.show(ring)
+        settle()
+        assertEquals(1, home.childCount)
+    }
+
+    @Test
     fun withLeaveItIsDrawnOverWhateverIsOnScreenAndTakesNoFocus() {
         ShadowSettings.setCanDrawOverlays(true)
         popups.homeWindow = { home }

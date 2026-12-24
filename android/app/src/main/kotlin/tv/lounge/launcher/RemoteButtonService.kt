@@ -50,7 +50,7 @@ import tv.lounge.platform.ScreensaverButton
  * Lets a remote button do something other than what it was made for, and the Home button open
  * Lounge on a TV where it cannot be the home screen. Android hands this service each key before
  * the app in front, and only while the person allows it under Accessibility. It draws the TV
- * controls and the sleep timer's card over that app, asks for no events and reads nothing on the screen.
+ * controls, the sleep timer's card and pop-ups over that app, asks for no events and reads nothing on the screen.
  */
 class RemoteButtonService : AccessibilityService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -118,6 +118,7 @@ class RemoteButtonService : AccessibilityService() {
         }
         RemoteButtonKeys.serviceOn(::disableSelf)
         app.lastMinute.service = this
+        app.alerts.service = this
         scope.launch { openAtStart(app, startedAfterBoot) }
     }
 
@@ -307,6 +308,7 @@ class RemoteButtonService : AccessibilityService() {
         watching?.cancel()
         controls.closeNow()
         (application as LoungeApplication).lastMinute.service = null
+        (application as LoungeApplication).alerts.service = null
         homePresses.stop()
         RemoteButtonKeys.serviceOn(null)
         // Turned off by the person, here or in Lounge, the service has already left Android's
@@ -325,6 +327,7 @@ class RemoteButtonService : AccessibilityService() {
         homePresses.stop()
         controls.closeNow()
         (application as LoungeApplication).lastMinute.let { if (it.service === this) it.service = null }
+        (application as LoungeApplication).alerts.let { if (it.service === this) it.service = null }
         scope.cancel()
         super.onDestroy()
     }

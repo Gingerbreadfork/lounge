@@ -49,8 +49,8 @@ import tv.lounge.feature.home.screensaver.words
 /**
  * Pop-ups from the home, such as a ring at the door: a card in the bottom corner with a picture
  * that is fetched again while it is up. It is drawn over whatever is on screen where the TV
- * lets Lounge draw over other apps, and in Lounge's own window otherwise. The remote cannot
- * reach it, and a pointer's click takes it down. A chime its sender asks for plays where its switch allows.
+ * lets Lounge draw over other apps or its key service runs, and in Lounge's own window otherwise.
+ * The remote cannot reach it, a pointer's click takes it down, and a chime plays where asked for and allowed.
  */
 class AlertPopups(
     private val context: Context,
@@ -73,7 +73,15 @@ class AlertPopups(
     /** Set by the home on the main thread: its window's content while it is on screen, or null. */
     @Volatile var homeWindow: () -> ViewGroup? = { null }
 
-    private class Up(val card: View, val inHome: Boolean, val remove: () -> Unit) {
+    /** The key service while it runs, which may draw over other apps. A pop-up it drew goes when it does. */
+    @Volatile var service: Context? = null
+        set(value) {
+            if (field === value) return
+            field = value
+            if (value == null) main.post { up?.takeIf { it.byService }?.let(::take) }
+        }
+
+    private class Up(val card: View, val inHome: Boolean, val byService: Boolean = false, val remove: () -> Unit) {
         @Volatile var gone = false
         var timeUp: Runnable? = null
         var picture: Thread? = null
@@ -81,6 +89,9 @@ class AlertPopups(
 
     /** Whether the TV lets Lounge draw over other apps. */
     fun overApps(): Boolean = Settings.canDrawOverlays(context)
+
+    /** Whether a pop-up can show over another app, by that leave or through the key service. */
+    fun reachesOtherApps(): Boolean = overApps() || service != null
 
     /**
      * Shows [alert] in place of any pop-up still up, and returns once it is on screen. Throws a
@@ -100,7 +111,7 @@ class AlertPopups(
             done.await(SHOW_WAIT_MS, TimeUnit.MILLISECONDS)
         }
         if (shown != false) return
-        throw PlatformException.Failed(if (overApps()) "alert: no window took the pop-up" else context.getString(R.string.alerts_not_over_apps))
+        throw PlatformException.Failed(if (reachesOtherApps()) "alert: no window took the pop-up" else context.getString(R.string.alerts_not_over_apps))
     }
 
     /** Takes down a pop-up drawn in the home's window, as when that window goes away. */
@@ -120,9 +131,11 @@ class AlertPopups(
     /** Puts the card up, and says whether anything took it. */
     private fun present(alert: HomeAlert): Boolean {
         take(up, replaced = true)
-        val corner = Corner(context)
-        val (card, picture) = popUpCard(context, colors(), alert, corner)
-        val shown = overOtherApps(card, corner) ?: inHome(card, corner)
+        // A window of the key service's is drawn in the service's own context.
+        val host = service?.takeIf { !overApps() } ?: context
+        val corner = Corner(host)
+        val (card, picture) = popUpCard(host, colors(), alert, corner)
+        val shown = overOtherApps(card, corner) ?: byService(host, card, corner) ?: inHome(card, corner)
         showingNow.value = shown != null
         if (shown == null) return false
         up = shown
@@ -152,6 +165,14 @@ class AlertPopups(
         val place = corner.window(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         if (runCatching { windows.addView(card, place) }.isFailure) return null
         return Up(card, inHome = false) { windows.removeView(card) }
+    }
+
+    private fun byService(host: Context, card: View, corner: Corner): Up? {
+        if (host !== service) return null
+        val windows = host.getSystemService(WindowManager::class.java) ?: return null
+        val place = corner.window(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        if (runCatching { windows.addView(card, place) }.isFailure) return null
+        return Up(card, inHome = false, byService = true) { windows.removeView(card) }
     }
 
     private fun inHome(card: View, corner: Corner): Up? {
