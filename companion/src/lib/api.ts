@@ -222,7 +222,9 @@ async function call<T>(method: string, path: string, body?: unknown, raw?: BodyI
   const timer = setTimeout(() => abort.abort(), wait);
   calls++;
   try {
-    const res = await fetch(path, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined), signal: abort.signal });
+    // Every answer says how the TV stands now, so none is kept. A browser that keeps answers
+    // makes two reads of one address wait for each other, and a slow one then holds up the rest.
+    const res = await fetch(path, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined), signal: abort.signal, cache: 'no-store' });
     const text = await res.text();
     contact.heard();
     answered();
