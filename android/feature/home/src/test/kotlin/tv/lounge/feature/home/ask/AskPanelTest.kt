@@ -93,6 +93,7 @@ class AskPanelTest {
         over: HomeSnapshot = home,
         may: AskMay = AskMay(tv = tv != null),
         wait: CompletableDeferred<Unit>? = null,
+        listens: Boolean = true,
     ) {
         val left = ArrayDeque(replies.toList())
         val session = AskSession(
@@ -117,8 +118,8 @@ class AskPanelTest {
                         visibleState = MutableTransitionState(true),
                         session = session,
                         heard = heard,
-                        heardSpoken = true,
-                        listensHere = true,
+                        heardSpoken = listens,
+                        listensHere = listens,
                         examples = examples,
                         aloud = false,
                         quiet = { true },
@@ -145,6 +146,14 @@ class AskPanelTest {
     private fun press(key: Key) {
         rule.onNode(isFocused()).performKeyInput { pressKey(key) }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun askAgainOnATvThatHearsNothingGoesToSearchForTheNextQuestion() {
+        show(says("It is a film about moths."), heard = "what is neon vigil", listens = false)
+        rule.onNode(isFocused()).assert(hasText("Ask again"))
+        press(Key.DirectionCenter)
+        assertEquals("" to 0, searched to closed)
     }
 
     @Test

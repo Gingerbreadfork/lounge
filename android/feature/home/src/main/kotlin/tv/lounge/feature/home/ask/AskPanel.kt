@@ -281,12 +281,13 @@ internal fun AskPanel(
     fun askAgain() {
         voice.stop()
         job?.cancel()
-        // The panel listens again where it can. Without the microphone the TV's own screen does.
+        // The panel listens again where it can. Without the microphone the TV's own screen does,
+        // and on a TV that hears nothing the next question is typed in Search.
         if (listensHere && (listener.allowed || onTvScreen == null)) {
             turn = null
             listener.again()
         } else {
-            onTvScreen?.invoke() ?: onDismiss()
+            onTvScreen?.invoke() ?: onSearch("")
         }
     }
 
