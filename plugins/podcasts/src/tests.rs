@@ -630,6 +630,20 @@ fn the_start_of_a_feed_cut_inside_a_character_weighs_what_it_holds() {
 }
 
 #[test]
+fn feeds_in_older_encodings_keep_their_letters() {
+    let answer = |bytes: &[u8], kind: &str| HttpResponse { status: 200, headers: [("content-type".to_string(), kind.to_string())].into(), body_base64: HttpRequest::get("").with_bytes(bytes).body_base64, ..Default::default() };
+    let feed = |declared: &str, title: &[u8]| [format!("<?xml version=\"1.0\"{declared}?><rss><channel><title>").as_bytes(), title, b"</title></channel></rss>"].concat();
+    let title = |bytes: &[u8], kind: &str| parse_feed(&feed_text(answer(bytes, kind)).0, RADIOLAB).title;
+    // Windows-1252, which a feed that says Latin-1 or nothing almost always is.
+    assert_eq!(title(&feed(" encoding=\"ISO-8859-1\"", &[b'C', b'a', b'f', 0xe9, b' ', 0x93, b'5', 0x80, 0x94, b' ', 0x96, b' ', b'd', b'o', b'n', 0x92, b't']), "text/xml"), "Caf\u{e9} \u{201c}5\u{20ac}\u{201d} \u{2013} don\u{2019}t");
+    // The same bytes mean other letters in central Europe, by the feed's word or its server's.
+    let polish = [0xa3, 0xf3, b'd', 0xbc, b':', b' ', 0xbf, 0xf3, 0xb3, 0xe6];
+    assert_eq!(title(&feed(" encoding='iso-8859-2'", &polish), "text/xml"), "\u{141}\u{f3}d\u{17a}: \u{17c}\u{f3}\u{142}\u{107}");
+    assert_eq!(title(&feed("", &[0xa3, 0xf3, b'd', 0x9f]), "text/xml; charset=windows-1250"), "\u{141}\u{f3}d\u{17a}");
+    assert_eq!(title(&feed(" encoding=\"windows-1250\"", &[0x8a, 0x9d, 0xe8]), "text/xml; charset=utf-8"), "\u{160}\u{165}\u{10d}");
+}
+
+#[test]
 fn a_country_search_cannot_use_is_said_on_the_plugins_page() {
     let tv = sdk::testing::Host::of::<Podcasts>();
     tv.at(NOW).set("feeds", RADIOLAB).set("country", "Australia").answer(RADIOLAB, FEED);

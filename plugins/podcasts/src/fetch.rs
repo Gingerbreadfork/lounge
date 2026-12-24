@@ -161,8 +161,13 @@ pub(crate) fn fetch_feed_once(url: &str, cached: Option<&Show>, first_bytes: Opt
     }
 }
 
-/// A feed's text from the answer. Text that is not UTF-8 is read as Latin-1, which is what a
-/// feed that says so, or says nothing, almost always is; it costs the host several times the
+/// What the upper half of each older encoding stands for, byte by byte.
+const WINDOWS_1252: &str = "€\u{fffd}‚ƒ„…†‡ˆ‰Š‹Œ\u{fffd}Ž\u{fffd}\u{fffd}‘’“”•–—˜™š›œ\u{fffd}žŸ\u{a0}¡¢£¤¥¦§¨©ª«¬\u{ad}®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ";
+const WINDOWS_1250: &str = "€\u{fffd}‚\u{fffd}„…†‡\u{fffd}‰Š‹ŚŤŽŹ\u{fffd}‘’“”•–—\u{fffd}™š›śťžź\u{a0}ˇ˘Ł¤Ą¦§¨©Ş«¬\u{ad}®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+const LATIN_2: &str = "\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{fffd}\u{a0}Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u{ad}ŽŻ°ą˛ł´ľśˇ¸šşťź˝žżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+
+/// A feed's text from the answer. Text that is not UTF-8 is read in the encoding the feed names,
+/// or its server, or as Windows-1252 where neither does; it costs the host several times the
 /// fuel, and weighs accordingly. UTF-8 cut off inside its last character, as the start of a
 /// feed often is, is read as UTF-8 without that character.
 pub(crate) fn feed_text(r: HttpResponse) -> (String, usize) {
@@ -170,6 +175,7 @@ pub(crate) fn feed_text(r: HttpResponse) -> (String, usize) {
         let weight = r.body.len();
         return (r.body, weight);
     }
+    let named = r.header("content-type").map(str::to_ascii_lowercase);
     let mut bytes = sdk::body_bytes(r);
     if let Err(e) = std::str::from_utf8(&bytes)
         && e.error_len().is_none()
@@ -180,10 +186,13 @@ pub(crate) fn feed_text(r: HttpResponse) -> (String, usize) {
     }
     let weight = bytes.len() * 6;
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(200)]).to_ascii_lowercase();
-    let text = if head.contains("iso-8859-1") || head.contains("windows-1252") || head.contains("latin1") || !head.contains("utf-8") {
-        bytes.iter().map(|&b| b as char).collect()
-    } else {
-        String::from_utf8_lossy(&bytes).into_owned()
+    let declared = head.split_once("encoding=").map(|(_, value)| value.trim_start_matches(['"', '\'']).split(['"', '\'', ' ', '?']).next().unwrap_or("").to_string());
+    let upper = match declared.as_deref().or(named.as_deref()).unwrap_or("") {
+        e if e.contains("utf-8") || e.contains("utf8") => return (String::from_utf8_lossy(&bytes).into_owned(), weight),
+        e if e.contains("8859-2") => LATIN_2,
+        e if e.contains("1250") => WINDOWS_1250,
+        _ => WINDOWS_1252,
     };
-    (text, weight)
+    let upper: Vec<char> = upper.chars().collect();
+    (bytes.iter().map(|&byte| if byte < 0x80 { byte as char } else { upper[usize::from(byte) - 0x80] }).collect(), weight)
 }
