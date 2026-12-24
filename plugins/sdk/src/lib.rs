@@ -466,9 +466,12 @@ pub mod host {
         take(unsafe { raw::kv_get(p, l) })
     }
 
+    /// An empty value reads as none, as on the TV, which also stops a call that names a key
+    /// over its limit.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn kv_get(key: &str) -> Option<Vec<u8>> {
-        crate::testing::with(|host| host.kv.get(key).cloned()).flatten()
+        assert!(key.len() <= KV_KEY_BYTES, "kv key too long: {} bytes", key.len());
+        crate::testing::with(|host| host.kv.get(key).cloned()).flatten().filter(|value| !value.is_empty())
     }
 
     pub fn kv_get_string(key: &str) -> Option<String> {
@@ -482,11 +485,35 @@ pub mod host {
         unsafe { raw::kv_set(kp, kl, vp, vl) }
     }
 
-    /// The TV stops a call that stores a value over its limit, so the stand-in panics.
+    /// The TV stops a call that stores a value or names a key over its limit, so the stand-in
+    /// panics. Like the TV it keeps no new key once the store holds [`KV_KEYS`].
     #[cfg(not(target_arch = "wasm32"))]
     pub fn kv_set(key: &str, value: &[u8]) {
-        assert!(value.len() <= crate::testing::KV_VALUE_BYTES, "kv value too large: {key} is {} bytes", value.len());
-        crate::testing::with(|host| host.kv.insert(key.to_string(), value.to_vec()));
+        assert!(value.len() <= KV_VALUE_BYTES, "kv value too large: {key} is {} bytes", value.len());
+        assert!(key.len() <= KV_KEY_BYTES, "kv key too long: {} bytes", key.len());
+        crate::testing::with(|host| {
+            if host.kv.len() < KV_KEYS || host.kv.contains_key(key) {
+                host.kv.insert(key.to_string(), value.to_vec());
+            }
+        });
+    }
+
+    /// The longest value the store keeps, in bytes. A call that stores a longer one is stopped.
+    pub const KV_VALUE_BYTES: usize = 256 * 1024;
+    /// The longest key the store takes, in bytes. Any call that names a longer one is stopped.
+    pub const KV_KEY_BYTES: usize = 256;
+    /// How many keys a plugin's store holds. A new key past that is not kept.
+    pub const KV_KEYS: usize = 256;
+
+    /// [`kv_set`] for a value that may be too large to keep: says false and stores nothing
+    /// where `kv_set` would have the TV stop the call. True says only that the key and the
+    /// value are within their sizes, since a new key in a full store is still not kept.
+    pub fn kv_try_set(key: &str, value: &[u8]) -> bool {
+        let fits = key.len() <= KV_KEY_BYTES && value.len() <= KV_VALUE_BYTES;
+        if fits {
+            kv_set(key, value);
+        }
+        fits
     }
 
     #[cfg(target_arch = "wasm32")]
@@ -497,6 +524,7 @@ pub mod host {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub fn kv_delete(key: &str) {
+        assert!(key.len() <= KV_KEY_BYTES, "kv key too long: {} bytes", key.len());
         crate::testing::with(|host| host.kv.remove(key));
     }
 

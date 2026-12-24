@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 /// The most bytes the TV keeps under one key of a plugin's store.
-pub const KV_VALUE_BYTES: usize = 256 * 1024;
+pub use crate::host::KV_VALUE_BYTES;
 
 /// How many hours of guide the TV asks a refresh for.
 const GUIDE_HOURS: u32 = 12;
@@ -177,6 +177,26 @@ impl Host {
 
     /// Fills in a setting, a password included, as the person would.
     pub fn set(&self, key: &str, value: &str) -> &Host {
+        self.change(|host| {
+            // Kept as the TV keeps it: trimmed unless a password, gone when empty, a choice one of
+            // its options and a number within its bounds.
+            let spec = host.manifest.settings.iter().find(|s| s.key == key);
+            let tidy = if spec.is_some_and(|s| s.kind == lounge_plugin_api::SettingKind::Password) { value } else { value.trim() };
+            let kept = match (spec, tidy.is_empty()) {
+                (_, true) => None,
+                (Some(spec), false) => Some(spec.kept(tidy).unwrap_or_else(|| panic!("a TV would refuse {tidy:?} for the setting {key:?}"))),
+                (None, false) => Some(tidy.to_string()),
+            };
+            match kept {
+                Some(kept) => drop(host.settings.insert(key.to_string(), kept)),
+                None => drop(host.settings.remove(key)),
+            }
+        })
+    }
+
+    /// Sets a setting to `value` just as given, as a Lounge from before settings had options and
+    /// bounds kept whatever was typed. For testing that a plugin copes with such a value.
+    pub fn set_as_typed(&self, key: &str, value: &str) -> &Host {
         self.change(|host| drop(host.settings.insert(key.to_string(), value.to_string())))
     }
 
@@ -197,7 +217,9 @@ impl Host {
     }
 
     /// Answers a request of `method` to `url` with `response`.
-    pub fn answer_with(&self, method: &str, url: &str, response: HttpResponse) -> &Host {
+    pub fn answer_with(&self, method: &str, url: &str, mut response: HttpResponse) -> &Host {
+        // The TV hands header names over in lower case.
+        response.headers = std::mem::take(&mut response.headers).into_iter().map(|(name, value)| (name.to_ascii_lowercase(), value)).collect();
         self.change(|host| host.answers.push((method.to_string(), url.to_string(), Ok(response))))
     }
 

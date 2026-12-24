@@ -219,7 +219,10 @@ fn the_number_on_the_wall_is_read_whole_and_bounded() {
         tv.set("max", max).fail("GET", &format!("https://openaccess-api.clevelandart.org/api/artworks/?type=Painting&has_image=1&cc0=1&limit={CMA_PAGE}&skip=0&fields=id,title,creators,creation_date,images"), "no network");
         Art::refresh(&RefreshContext::default()).unwrap().len()
     };
-    assert_eq!((shown("80.5"), shown("500"), shown("1"), shown("words")), (80, 200, 4, 60));
+    assert_eq!((shown("80.5"), shown("500"), shown("1")), (80, 200, 4));
+    // An older Lounge keeps whatever was typed, and the plugin still shows a sound number.
+    tv.set_as_typed("max", "words");
+    assert_eq!(Art::refresh(&RefreshContext::default()).unwrap().len(), 60);
 }
 
 #[test]

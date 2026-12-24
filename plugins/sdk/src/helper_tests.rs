@@ -8,6 +8,77 @@ fn new_means_this_week() {
     assert!(!new_this_week(None, now));
 }
 
+/// A plugin with a number that has bounds and a password, for the stand-in to keep.
+struct Limited;
+
+impl Plugin for Limited {
+    fn manifest() -> Manifest {
+        use lounge_plugin_api::{SettingKind, SettingSpec};
+        Manifest {
+            id: "local.limited".into(),
+            name: "Limited".into(),
+            version: "1".into(),
+            fetch_hosts: vec!["a.test".into()],
+            settings: vec![
+                SettingSpec { key: "most".into(), label: "Most".into(), kind: SettingKind::Number, min: Some(1.0), max: Some(10.0), ..Default::default() },
+                SettingSpec { key: "password".into(), label: "Password".into(), kind: SettingKind::Password, ..Default::default() },
+            ],
+            ..Default::default()
+        }
+    }
+    fn refresh(_: &RefreshContext) -> Result<Vec<Item>, String> {
+        Ok(Vec::new())
+    }
+}
+
+#[test]
+fn a_note_and_the_failures_of_sources_stand_together_on_the_page() {
+    let tv = testing::Host::of::<Limited>();
+    let page = || tv.kept(NOTE_KEY).map(|said| String::from_utf8(said).unwrap());
+    note(Some("Choose a group to see more."));
+    note_failures(["One feed didn't answer."]);
+    assert_eq!(page().as_deref(), Some("Choose a group to see more.\nOne feed didn't answer."));
+    // Each is changed and taken away by its own call alone.
+    note(None);
+    assert_eq!(page().as_deref(), Some("One feed didn't answer."));
+    note(Some("Another note."));
+    note_failures([]);
+    assert_eq!(page().as_deref(), Some("Another note."));
+    note(None);
+    assert_eq!(page(), None);
+}
+
+#[test]
+fn the_stand_in_keeps_settings_and_the_store_as_the_tv_does() {
+    let tv = testing::Host::of::<Limited>();
+    // A number stays within its bounds, a value is trimmed and an empty one is none; a password is kept as typed.
+    tv.set("most", " 50 ").set("password", " spaced ");
+    assert_eq!(host::setting("most").as_deref(), Some("10"));
+    assert_eq!(host::secret("password").as_deref(), Some(" spaced "));
+    tv.set("most", "  ");
+    assert_eq!(host::setting("most"), None);
+    // An empty value is the same as none, and the store takes no key past the most it holds.
+    host::kv_set("flag", b"");
+    assert_eq!(host::kv_get("flag"), None);
+    for n in 0..host::KV_KEYS + 20 {
+        host::kv_set(&format!("key{n}"), b"x");
+    }
+    assert_eq!(host::kv_get("key3").as_deref(), Some(b"x".as_slice()));
+    assert_eq!(host::kv_get(&format!("key{}", host::KV_KEYS + 5)), None);
+    // A value too large to keep is turned away by the careful call and not by a stopped refresh.
+    assert!(!host::kv_try_set("key3", &vec![0; host::KV_VALUE_BYTES + 1]));
+    assert!(host::kv_try_set("key3", b"y"));
+    // Header names come in lower case, and are found whatever case they are asked in.
+    tv.answer_with("GET", "http://a.test/x", HttpResponse { status: 200, headers: [("ETag".to_string(), "v1".to_string())].into_iter().collect(), ..Default::default() });
+    let answer = host::fetch(&HttpRequest::get("http://a.test/x")).unwrap();
+    assert_eq!((answer.headers.get("etag").map(String::as_str), answer.header("ETag")), (Some("v1"), Some("v1")));
+    // A host the manifest does not name is refused in words the plugin can tell, as a slow one is.
+    let refused = host::fetch(&HttpRequest::get("http://elsewhere.test/x")).unwrap_err();
+    assert!(host::is_off_the_list(&refused) && !host::is_slow(&refused), "{refused}");
+    assert!(host::is_slow("The server at http://a.test took too long to answer. Check that it is on, then try again."));
+    assert_eq!(redact("rtsp://user:pass@cam.lan/stream?key=1 and Http://me:pw@nas/x?token=2 at 10://"), "rtsp://cam.lan/stream?… and Http://nas/x?… at 10://");
+}
+
 #[test]
 fn a_panic_is_one_line_that_names_its_file_from_the_crate_on() {
     assert_eq!(panic_line(Some(("src/lib.rs", 31, 52)), "index out of bounds: the len is 0\nbut the index is 3"), "panicked at src/lib.rs:31:52: index out of bounds: the len is 0 but the index is 3");

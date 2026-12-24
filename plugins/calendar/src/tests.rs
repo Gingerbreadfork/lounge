@@ -275,7 +275,7 @@ fn how_far_ahead_is_the_person_s_choice() {
     assert_eq!(titles(&refresh(&tv).unwrap()), ["School holidays", "Lunch", "Book club at Jo's", "Dentist", "Sam's birthday"]);
     tv.set("ahead", "30");
     assert_eq!(titles(&refresh(&tv).unwrap())[5..], ["Swimming", "Swimming", "Swimming", "Far off"]);
-    tv.set("ahead", "400");
+    tv.set_as_typed("ahead", "400");
     assert_eq!(refresh(&tv).unwrap().len(), 6);
 }
 

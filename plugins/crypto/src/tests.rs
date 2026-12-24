@@ -288,9 +288,9 @@ fn the_settings_are_read_forgivingly() {
     assert_eq!(joined(&["Shiba Inu", "a&b=c", "Æther+"]), "shiba%20inu,a%26b%3Dc,%C3%A6ther%2B");
     let tv = Host::of::<Crypto>();
     assert_eq!(currency().code, "usd");
-    tv.set("currency", " eur ");
+    tv.set_as_typed("currency", " eur ");
     assert_eq!(currency().code, "eur");
-    tv.set("currency", "doubloons");
+    tv.set_as_typed("currency", "doubloons");
     assert_eq!(currency().code, "usd");
 }
 
