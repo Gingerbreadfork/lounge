@@ -1681,10 +1681,10 @@ impl Core {
     }
 
     /// Set (or clear with None) one setting; an enabled plugin refreshes with the new value.
-    pub fn set_plugin_setting(&self, id: String, key: String, value: Option<String>) {
+    pub fn set_plugin_setting(&self, id: String, key: String, value: Option<String>) -> Result<(), CoreError> {
         self.count();
-        // A value the setting cannot take is left unsaved, and the field shows what is held.
-        let _ = self.inner.plugin_set_setting(&id, &key, value);
+        // A value the setting cannot take, or the TV could not keep, is left unsaved and said.
+        self.inner.plugin_set_setting(&id, &key, value).map_err(|detail| CoreError::Plugin { detail })
     }
 
     /// The TV controls opened over another app: what plugins say of the things at home is

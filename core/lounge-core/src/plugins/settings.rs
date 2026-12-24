@@ -6,10 +6,20 @@ use lounge_plugin_api::Manifest;
 use lounge_words::{mark, t, tr};
 use std::collections::HashMap;
 
+/// How a setting's save went.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Kept {
+    Saved,
+    /// The setting cannot take the value.
+    Refused,
+    /// The value was sound and the store did not take it, as on a full TV.
+    NotSaved,
+}
+
 /// Stores one of a plugin's settings. Moving an address setting to another host forgets the
 /// plugin's passwords, so a password only ever goes to the server it was entered for, whoever
 /// changes the address. A secret that is itself an address is kept, as it goes only to its own.
-pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id: &str, key: &str, value: Option<&str>) -> bool {
+pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id: &str, key: &str, value: Option<&str>) -> Kept {
     let spec = manifest.settings.iter().find(|s| s.key == key);
     // A password is kept exactly as typed, since spaces at its ends can be part of it.
     let password = spec.is_some_and(|s| s.kind == lounge_plugin_api::SettingKind::Password);
@@ -18,7 +28,7 @@ pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id
     let kept = match (spec, value) {
         (Some(spec), Some(value)) => match spec.kept(value) {
             Some(kept) => Some(kept),
-            None => return false,
+            None => return Kept::Refused,
         },
         (None, value) => value.map(str::to_string),
         (Some(_), None) => None,
@@ -40,8 +50,13 @@ pub(crate) fn store_setting(store: &lounge_store::Store, manifest: &Manifest, id
             }
         }
     }
-    let _ = store.plugin_setting_set(id, key, value);
-    true
+    match store.plugin_setting_set(id, key, value) {
+        Ok(()) => Kept::Saved,
+        Err(e) => {
+            tracing::warn!("plugin {id}: a setting was not kept ({e})");
+            Kept::NotSaved
+        }
+    }
 }
 
 /// How an update that newly accepts home servers' own certificates is named among the hosts it asks to reach.
@@ -107,10 +122,14 @@ impl Inner {
         let enabled = {
             let state = self.state.lock();
             let Some(entry) = state.plugins.iter().find(|p| p.id == id) else { return Ok(()) };
-            if !store_setting(&state.store, &entry.manifest, id, key, value.as_deref()) {
-                let label = entry.manifest.settings.iter().find(|s| s.key == key).map_or(key, |s| s.label.as_str());
-                // Translators: {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
-                return Err(t!("{setting} can't take that value.", setting = label));
+            match store_setting(&state.store, &entry.manifest, id, key, value.as_deref()) {
+                Kept::Saved => {}
+                Kept::Refused => {
+                    let label = entry.manifest.settings.iter().find(|s| s.key == key).map_or(key, |s| s.label.as_str());
+                    // Translators: {setting} is the label of one of a plugin's settings, such as "Units" or "Days ahead".
+                    return Err(t!("{setting} can't take that value.", setting = label));
+                }
+                Kept::NotSaved => return Err(lounge_words::tr(crate::companion::NOT_SAVED)),
             }
             entry.enabled
         };

@@ -1159,21 +1159,31 @@ fn a_choice_keeps_one_of_its_options_and_a_number_stays_within_its_bounds() {
     assert_eq!(units.options.iter().map(|o| (o.value.as_str(), o.label.as_str())).collect::<Vec<_>>(), [("c", "Celsius"), ("f", "Fahrenheit")]);
     assert_eq!((setting("days").min, setting("days").max), (Some(1.0), Some(14.0)));
 
-    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into()));
+    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into())).unwrap();
     assert_eq!(setting("units").value.as_deref(), Some("f"));
-    // What is not one of the options is left unsaved, and what was chosen stays.
-    core.set_plugin_setting(ID.into(), "units".into(), Some("kelvin".into()));
+    // What is not one of the options is left unsaved and said, and what was chosen stays.
+    assert!(core.set_plugin_setting(ID.into(), "units".into(), Some("kelvin".into())).unwrap_err().to_string().contains("can't take that value"));
     assert_eq!(setting("units").value.as_deref(), Some("f"));
-    core.set_plugin_setting(ID.into(), "units".into(), None);
+    core.set_plugin_setting(ID.into(), "units".into(), None).unwrap();
     assert_eq!(setting("units").value, None);
 
     for (typed, kept) in [("10", "10"), ("99", "14"), ("0", "1"), ("soon", "1"), ("7.0", "7")] {
-        core.set_plugin_setting(ID.into(), "days".into(), Some(typed.into()));
+        // A number that is none at all is the one thing the setting does not take.
+        assert_eq!(core.set_plugin_setting(ID.into(), "days".into(), Some(typed.into())).is_ok(), typed != "soon", "{typed}");
         assert_eq!(setting("days").value.as_deref(), Some(kept), "{typed}");
     }
 
+    // A sound value that the TV cannot keep is said too, and what was chosen stays.
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    db.busy_timeout(Duration::from_secs(5)).unwrap();
+    db.execute_batch("CREATE TRIGGER full BEFORE INSERT ON plugin_settings BEGIN SELECT RAISE(FAIL, 'full'); END;").unwrap();
+    let not_kept = core.set_plugin_setting(ID.into(), "units".into(), Some("c".into())).unwrap_err().to_string();
+    assert!(not_kept.contains("The TV couldn't save that. Check it has free space, then try again."), "{not_kept}");
+    assert_eq!(setting("units").value, None);
+    db.execute_batch("DROP TRIGGER full").unwrap();
+
     // An update that drops an option or tightens a bound leaves no value on show that it would not keep.
-    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into()));
+    core.set_plugin_setting(ID.into(), "units".into(), Some("f".into())).unwrap();
     let narrower = manifest.replace(r#""version":"1""#, r#""version":"2""#).replace(r#"{"value":"f","label":"Fahrenheit"}"#, r#"{"value":"k","label":"Kelvin"}"#).replace(r#""max":14"#, r#""max":5"#).replace(r#""default":"7""#, r#""default":"3""#);
     core.install_plugin(signed(dir.path(), &narrower, &module(&narrower, "[]", "[]")).to_string_lossy().into_owned(), false).unwrap();
     assert_eq!((setting("units").value, setting("days").value.as_deref()), (None, Some("5")));

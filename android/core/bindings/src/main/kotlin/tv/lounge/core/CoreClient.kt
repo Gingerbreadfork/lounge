@@ -122,7 +122,8 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun setPluginEnabled(id: String, enabled: Boolean) = core.setPluginEnabled(id, enabled)
 
-    fun setPluginSetting(id: String, key: String, value: String?) = core.setPluginSetting(id, key, value)
+    /** Saves one of a plugin's settings. A failure's reason is a sentence saying why it was not kept. */
+    fun setPluginSetting(id: String, key: String, value: String?): Result<Unit> = runCatching { core.setPluginSetting(id, key, value) }
 
     fun refreshPlugin(id: String) = core.refreshPlugin(id)
 

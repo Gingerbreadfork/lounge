@@ -86,13 +86,14 @@ class SettingFieldTest {
     @Test
     fun aPasswordFieldLeftBlankKeepsWhatIsSaved() {
         val saved = mutableListOf<String?>()
+        var unkept by mutableStateOf(0)
         val phone = MutableSharedFlow<String>(extraBufferCapacity = 4)
         val password = PluginSettingInfo(key = "password", label = "Password", kind = "password", required = true, help = null, defaultValue = null, value = null, hasValue = true, options = emptyList())
         rule.setContent {
             LoungeTheme {
                 CompositionLocalProvider(LocalPhoneText provides PhoneText(phone)) {
                     RightSheet(visibleState = MutableTransitionState(true), key = "sheet", depth = 0, onDismiss = {}) { first, _ ->
-                        SettingField(setting = password, focusRequester = first, alsoFocus = null, onCommit = { saved += it }, onToggle = {})
+                        SettingField(setting = password, focusRequester = first, alsoFocus = null, onCommit = { saved += it }, onToggle = {}, unkept = unkept)
                         SettingField(setting = units, focusRequester = remember { FocusRequester() }, alsoFocus = null, onCommit = {}, onToggle = {})
                     }
                 }
@@ -117,5 +118,12 @@ class SettingFieldTest {
         rule.waitForIdle()
         leaveAndReturn()
         assertEquals(listOf<String?>("hunter2"), saved)
+        // Once kept it is not saved again, and one the TV could not keep is.
+        leaveAndReturn()
+        assertEquals(listOf<String?>("hunter2"), saved)
+        unkept = 1
+        rule.waitForIdle()
+        leaveAndReturn()
+        assertEquals(listOf<String?>("hunter2", "hunter2"), saved)
     }
 }

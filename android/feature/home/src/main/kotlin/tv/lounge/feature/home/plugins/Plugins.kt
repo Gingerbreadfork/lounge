@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
@@ -74,6 +75,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import tv.lounge.core.CoreClient
+import tv.lounge.core.reason
 import tv.lounge.core.PluginAsk
 import tv.lounge.core.PluginInfo
 import tv.lounge.core.PluginSettingInfo
@@ -214,6 +216,8 @@ internal fun PluginDetailSheet(
     // A switch waits for any setting still being written, so it sees what was just typed.
     val writes = remember { Mutex() }
     val fieldFocus = remember(pluginId) { HashMap<String, FocusRequester>() }
+    // How often each setting's save has failed, so its field takes the same words again.
+    val unkept = remember(pluginId) { mutableStateMapOf<String, Int>() }
     fun focusOf(key: String) = fieldFocus.getOrPut(key) { FocusRequester() }
     WhileStarted(pluginId) {
         while (true) {
@@ -310,8 +314,17 @@ internal fun PluginDetailSheet(
                     focusRequester = focusOf(s.key),
                     // The page opens on the first field still to fill in.
                     alsoFocus = firstFocus.takeIf { startAtField && s.key == missing?.key },
-                    onCommit = { value -> scope.launch { writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, value) } } } },
-                    onToggle = { on -> scope.launch { writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, if (on) "true" else "false") } } } },
+                    // A value that was not kept is said, as the phone says it.
+                    onCommit = { value ->
+                        scope.launch {
+                            writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, value) } }.onFailure {
+                                say(it.reason)
+                                unkept[s.key] = (unkept[s.key] ?: 0) + 1
+                            }
+                        }
+                    },
+                    unkept = unkept[s.key] ?: 0,
+                    onToggle = { on -> scope.launch { writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(p.id, s.key, if (on) "true" else "false") } }.onFailure { say(it.reason) } } },
                 )
             }
             if (!p.enabled && !held) {
@@ -551,6 +564,8 @@ internal fun SettingField(
     onCommit: (String?) -> Unit,
     onToggle: (Boolean) -> Unit,
     hint: String? = null,
+    /** Goes up each time a save of this setting fails. */
+    unkept: Int = 0,
 ) {
     val colors = LoungeTheme.colors
     val visuals = LoungeTheme.visuals
@@ -608,6 +623,8 @@ internal fun SettingField(
     val onOneLine = remember { VisualTransformation { text -> TransformedText(AnnotatedString(text.text.replace('\n', ' ')), OffsetMapping.Identity) } }
     var field by remember(setting.key) { mutableStateOf(TextFieldValue(setting.value ?: "")) }
     var committed by remember(setting.key) { mutableStateOf(setting.value ?: "") }
+    // What was typed is not held after a save that failed, so typing it again saves it again.
+    LaunchedEffect(unkept) { if (unkept > 0) committed = setting.value ?: "" }
     var rowFocused by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     // Only a press that began on the row opens the keyboard, not the release of the one that opened the page.
