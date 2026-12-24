@@ -388,6 +388,8 @@ pub(crate) struct Snap {
     pub(crate) entities: Vec<Entity>,
     /// How many lists the states were read from, so a shorter save leaves none behind.
     pub(crate) parts: usize,
+    /// The things a press changed that have not said how they stand, which is never stored here.
+    pub(crate) doubted: Vec<String>,
 }
 
 /// What is stored under the snapshot's own key: when it was read, and how many lists hold it.
@@ -425,14 +427,26 @@ fn take_in(entities: &mut Vec<Entity>, found: Vec<Entity>) {
     }
 }
 
+/// What a press changed without hearing from Home Assistant how it stands now.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Doubt<'a> {
+    Nothing,
+    One(&'a str),
+    /// More than is worth reading one at a time.
+    Many,
+}
+
 /// What presses and single readings have found since the last refresh. It is kept apart from
 /// the rest, so a press never has to store the whole home again.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub(crate) struct Recent {
     pub(crate) at_ms: i64,
-    /// Whether something was changed that these states do not show yet.
+    /// Whether things were changed that these states do not show yet, too many to name.
     #[serde(default)]
     pub(crate) unsure: bool,
+    /// The few things that were changed and have not said how they stand.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) doubted: Vec<String>,
     #[serde(default)]
     pub(crate) entities: Vec<Entity>,
 }
@@ -442,17 +456,30 @@ impl Recent {
         host::kv_get(RECENT_KEY).and_then(|v| serde_json::from_slice(&v).ok()).unwrap_or_default()
     }
 
-    /// These with `found` taken in, as of now. What was found a while ago has been refreshed since.
-    pub(crate) fn with(self, found: Vec<Entity>, unsure: bool, now_ms: i64) -> Recent {
+    /// These with `found` taken in and `doubt` noted, as of now. What was found a while ago has
+    /// been refreshed since. A thing among `found` is out of doubt unless `doubt` names it.
+    pub(crate) fn with(self, found: Vec<Entity>, doubt: Doubt, now_ms: i64) -> Recent {
         let mut recent = if (0..RECENT_LASTS_MS).contains(&(now_ms - self.at_ms)) { self } else { Recent::default() };
+        recent.doubted.retain(|id| !found.iter().any(|e| e.id == *id));
         take_in(&mut recent.entities, found);
-        Recent { at_ms: now_ms, unsure: recent.unsure || unsure, entities: recent.entities }
+        match doubt {
+            Doubt::Nothing => {}
+            Doubt::One(id) if recent.doubted.iter().any(|doubted| doubted == id) => {}
+            Doubt::One(id) => recent.doubted.push(id.to_string()),
+            Doubt::Many => recent.unsure = true,
+        }
+        // Past a few, one reading of the whole home is the quicker.
+        if recent.unsure || recent.doubted.len() > DOUBTED_MOST {
+            recent.unsure = true;
+            recent.doubted.clear();
+        }
+        Recent { at_ms: now_ms, ..recent }
     }
 
     /// As stored. Too many states to hold are left for the next reading to find.
     pub(crate) fn kept(&self) -> Vec<u8> {
         let whole = serde_json::to_vec(self).unwrap_or_default();
-        if whole.len() <= KV_ROOM { whole } else { serde_json::to_vec(&Recent { at_ms: self.at_ms, unsure: true, entities: Vec::new() }).unwrap_or_default() }
+        if whole.len() <= KV_ROOM { whole } else { serde_json::to_vec(&Recent { at_ms: self.at_ms, unsure: true, ..Default::default() }).unwrap_or_default() }
     }
 
     /// What was found that `before` does not hold.
@@ -484,13 +511,26 @@ impl Before {
         Before { snap: host::kv_get(SNAP_KEY), recent: Recent::load().entities }
     }
 
-    /// Keeps what a press found, except where a reading stored in the meantime is the later one.
-    pub(crate) fn add(&self, mut found: Vec<Entity>, unsure: bool, now_ms: i64) {
+    /// `found` without the states that a reading stored in the meantime has a later one of.
+    fn later(&self, mut found: Vec<Entity>) -> Vec<Entity> {
         if host::kv_get(SNAP_KEY) != self.snap {
             let read = Snap::stored().entities;
             found.retain(|new| !read.iter().any(|e| e.id == new.id && e.updated_ms > new.updated_ms));
         }
-        host::kv_set(RECENT_KEY, &Recent::load().with(found, unsure, now_ms).kept());
+        found
+    }
+
+    /// Keeps what a press found, except where a reading stored in the meantime is the later one.
+    pub(crate) fn add(&self, found: Vec<Entity>, doubt: Doubt, now_ms: i64) {
+        host::kv_set(RECENT_KEY, &Recent::load().with(self.later(found), doubt, now_ms).kept());
+    }
+
+    /// Keeps what a sheet read of the things in `asked`, which puts them out of doubt. One
+    /// that has gone from Home Assistant is not among `read`.
+    pub(crate) fn settle(&self, asked: &[String], read: Vec<Entity>, now_ms: i64) {
+        let mut recent = Recent::load().with(self.later(read), Doubt::Nothing, now_ms);
+        recent.doubted.retain(|id| !asked.contains(id));
+        host::kv_set(RECENT_KEY, &recent.kept());
     }
 
     /// Stores the home as just read and returns it, with what a press or another reading has
@@ -518,12 +558,14 @@ impl Snap {
     }
 
     /// These states with what presses have found since they were read. A press whose outcome
-    /// is not known yet makes them count as old, so a sheet reads them again.
+    /// is not known yet leaves its thing in doubt, for a sheet to read again. With too many in
+    /// doubt the states count as old, so a sheet reads them all.
     pub(crate) fn with(mut self, recent: Recent) -> Snap {
         take_in(&mut self.entities, recent.entities);
         if recent.unsure {
             self.at_ms = 0;
         }
+        self.doubted = recent.doubted;
         self
     }
 
@@ -556,7 +598,7 @@ impl Snap {
             .collect();
         // The kinds a home shows first come first, so a home too large to keep whole loses its sensors.
         entities.sort_by(|a, b| (a.domain(), &a.id).cmp(&(b.domain(), &b.id)));
-        Snap { at_ms: now_ms, entities, parts: 0 }
+        Snap { at_ms: now_ms, entities, ..Default::default() }
     }
 
     /// Takes in states read after the ones kept.

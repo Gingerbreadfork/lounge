@@ -80,6 +80,8 @@ const LIST_FAILS_LAST_MS: i64 = 60 * 60_000;
 const STATES_LAST_MS: i64 = 45_000;
 /// How long what a press found is kept for a refresh to take in.
 const RECENT_LASTS_MS: i64 = 2 * 60_000;
+/// Most things a sheet reads one at a time because a press left them in doubt.
+const DOUBTED_MOST: usize = 3;
 /// How long the kept states are fresh enough for a search result to say them.
 const SAID_IN_SEARCH_MS: i64 = 60_000;
 const READ_TIMEOUT_MS: u32 = 2_500;
@@ -314,11 +316,16 @@ impl sdk::Plugin for HomeAssistant {
         .ok_or_else(unknown)?;
         let name = fresh.as_ref().map(Entity::name).or_else(|| press.entity().map(name_from_id));
         let changed = server.call(&call, name.as_deref(), fresh.is_some())?;
-        // A device that has not said what became of it is read again by the next sheet.
         let told = changed.iter().find(|e| press.entity() == Some(e.id.as_str())).map(|e| e.state.clone());
         // With no word from it, a thing stands as it did, except that a jam may have been cleared.
         let state = told.clone().or_else(|| fresh.as_ref().map(|e| e.state.clone()).filter(|state| state != "jammed")).unwrap_or_default();
-        before.add(fresh.into_iter().chain(changed).collect(), told.is_none(), now_ms);
+        // A device that has not said what became of it is read again by the next sheet.
+        let doubt = match (&told, press.entity()) {
+            (Some(_), _) => Doubt::Nothing,
+            (None, Some(entity)) => Doubt::One(entity),
+            (None, None) => Doubt::Many,
+        };
+        before.add(fresh.into_iter().chain(changed).collect(), doubt, now_ms);
         let say = outcome(&call, name.as_deref().unwrap_or_default(), &state).or(call.say);
         Ok(match say {
             Some(words) => Action::default().said(words),
@@ -350,6 +357,17 @@ impl sdk::Plugin for HomeAssistant {
             None if id != ROOMS && !(0..STATES_LAST_MS).contains(&(now_ms - snap.at_ms)) => {
                 let before = Before::note();
                 snap = before.renew(server.states(SHEET_TIMEOUT_MS)?.0, now_ms);
+            }
+            // What a press left in doubt is all that states read a moment ago may have wrong.
+            None if id != ROOMS && !snap.doubted.is_empty() => {
+                let before = Before::note();
+                let asked = std::mem::take(&mut snap.doubted);
+                let mut read = Vec::new();
+                for entity in &asked {
+                    read.extend(server.state(entity)?);
+                }
+                snap.patch(read.clone());
+                before.settle(&asked, read, now_ms);
             }
             None => {}
         }

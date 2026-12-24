@@ -375,7 +375,7 @@ fn what_is_kept_comes_back_as_it_went() {
     assert_eq!((back.entities[0].id.as_str(), back.entities[40].id.as_str()), ("scene.good_night", "sensor.outside_temperature_battery"));
     // A home too large for one stored value is kept as several, and comes back whole and in order.
     let thing = |n: usize| Entity { id: format!("light.thing_{n:05}"), state: "on".into(), a: Attributes { friendly_name: Some(format!("A thing with a long name, number {n}")), ..Default::default() }, ..Default::default() };
-    let large = Snap { at_ms: 1, entities: (0..5000).map(thing).collect(), parts: 0 };
+    let large = Snap { at_ms: 1, entities: (0..5000).map(thing).collect(), ..Default::default() };
     let lists = large.lists();
     assert!(lists.len() > 1 && lists.iter().all(|list| list.len() <= KV_ROOM), "{} lists", lists.len());
     let back = Snap::read(1, lists.clone().into_iter());
@@ -384,7 +384,7 @@ fn what_is_kept_comes_back_as_it_went() {
     let torn = Snap::read(1, [lists[0].clone(), Vec::new()].into_iter());
     assert_eq!(torn, Snap::default());
     // There is an end to it: the front of an enormous home is kept, and the rest left out.
-    let enormous = Snap { at_ms: 1, entities: (0..30_000).map(thing).collect(), parts: 0 };
+    let enormous = Snap { at_ms: 1, entities: (0..30_000).map(thing).collect(), ..Default::default() };
     let lists = enormous.lists();
     let back = Snap::read(1, lists.clone().into_iter());
     assert_eq!(lists.len(), SNAP_PARTS);
@@ -1369,20 +1369,20 @@ fn changed_states_from_a_press_update_what_is_kept() {
     // A press writes down only what it found, and the kept home takes that in when it is read.
     let kept = Snap::renewed(states(), Vec::new(), now());
     let off = one(r#"{"entity_id":"light.ceiling_lights","state":"off","last_updated":"2026-11-20T16:03:05+00:00"}"#);
-    let found = Recent::default().with(vec![off.clone()], false, now() + 5000);
+    let found = Recent::default().with(vec![off.clone()], Doubt::Nothing, now() + 5000);
     assert_eq!((found.at_ms, found.unsure, found.entities.len()), (now() + 5000, false, 1));
     let read = kept.clone().with(found.clone());
     assert_eq!((at(&read, "light.ceiling_lights").map(|s| s.0), read.at_ms, read.entities.len()), (Some("off".to_string()), now(), 41));
     // A device that has not said what became of it makes the kept home count as old.
-    let unsure = found.clone().with(vec![thing("light.kitchen_lights")], true, now() + 6000);
+    let unsure = found.clone().with(vec![thing("light.kitchen_lights")], Doubt::Many, now() + 6000);
     assert_eq!((unsure.entities.len(), unsure.unsure, kept.clone().with(unsure.clone()).at_ms), (2, true, 0));
     // What was found long ago is dropped when the next press writes, and it comes back as it went.
-    let again = unsure.clone().with(vec![off], false, now() + 10 * 60_000);
+    let again = unsure.clone().with(vec![off], Doubt::Nothing, now() + 10 * 60_000);
     assert_eq!((again.entities.len(), again.unsure), (1, false));
     assert_eq!(serde_json::from_slice::<Recent>(&unsure.kept()).unwrap(), unsure);
     // More than one stored value holds is not kept, and the next sheet reads the home again.
-    let flood = Recent::default().with((0..3000).map(|n| one(&format!(r#"{{"entity_id":"light.l{n}","state":"off","attributes":{{"friendly_name":"A light with quite a long name, number {n}"}}}}"#))).collect(), false, 9);
-    assert_eq!(serde_json::from_slice::<Recent>(&flood.kept()).unwrap(), Recent { at_ms: 9, unsure: true, entities: Vec::new() });
+    let flood = Recent::default().with((0..3000).map(|n| one(&format!(r#"{{"entity_id":"light.l{n}","state":"off","attributes":{{"friendly_name":"A light with quite a long name, number {n}"}}}}"#))).collect(), Doubt::Nothing, 9);
+    assert_eq!(serde_json::from_slice::<Recent>(&flood.kept()).unwrap(), Recent { at_ms: 9, unsure: true, ..Default::default() });
 }
 
 /// The home above with the front door's lock in `state`, which Home Assistant dates `at`.
@@ -1432,22 +1432,22 @@ fn a_press_that_came_while_the_home_was_being_read_is_kept() {
     Before::note().renew(home("unlocked", "16:00:00"), now());
     // The states were read just before the press, and arrive just after it.
     let reading = Before::note();
-    Before::note().add(vec![lock("locked", "16:00:05")], false, now() + 5000);
+    Before::note().add(vec![lock("locked", "16:00:05")], Doubt::Nothing, now() + 5000);
     reading.renew(home("unlocked", "16:00:00"), now() + 4000);
     assert_eq!((kept_lock().as_str(), tv.kept(RECENT_KEY)), ("locked", None));
     // Or they were read just after it, and say what has happened since.
     let reading = Before::note();
-    Before::note().add(vec![lock("unlocking", "16:01:00")], false, now() + 60_000);
+    Before::note().add(vec![lock("unlocking", "16:01:00")], Doubt::Nothing, now() + 60_000);
     reading.renew(home("unlocked", "16:01:02"), now() + 60_000);
     assert_eq!(kept_lock(), "unlocked");
     // A press that took so long that the home was read during it does not undo that reading.
     let press = Before::note();
     Before::note().renew(home("locked", "16:02:05"), now() + 125_000);
-    press.add(vec![lock("locking", "16:02:00"), one(r#"{"entity_id":"light.hall","state":"on"}"#)], false, now() + 120_000);
+    press.add(vec![lock("locking", "16:02:00"), one(r#"{"entity_id":"light.hall","state":"on"}"#)], Doubt::Nothing, now() + 120_000);
     assert_eq!((kept_lock().as_str(), Recent::load().entities.len()), ("locked", 1));
     // A reading takes in what came before it was stored, and leaves what a press adds later.
     let early = Recent::load();
-    Before::note().add(vec![lock("unlocked", "16:03:00")], false, now() + 180_000);
+    Before::note().add(vec![lock("unlocked", "16:03:00")], Doubt::Nothing, now() + 180_000);
     Recent::forget(&early);
     assert_eq!((kept_lock().as_str(), Recent::load().entities.len()), ("unlocked", 1));
     // Two readings at once keep the later state of each thing, whichever is stored last.
@@ -1455,6 +1455,78 @@ fn a_press_that_came_while_the_home_was_being_read_is_kept() {
     Before::note().renew(home("locked", "16:04:00"), now() + 240_000);
     slow.renew(home("unlocked", "16:03:00"), now() + 239_000);
     assert_eq!(kept_lock(), "locked");
+}
+
+#[test]
+fn a_press_with_no_word_back_has_only_its_own_thing_read_again() {
+    let tv = tv();
+    tv.keep(HERE_KEY, "living_room");
+    serve(&tv, HOME);
+    refresh_at(now());
+    let since = |from: usize| tv.requests()[from..].iter().map(|r| format!("{} {}", r.method, r.url.trim_start_matches(BASE))).collect::<Vec<_>>();
+    let lamp = |brightness: u32| format!(r#"{{"entity_id":"light.ceiling_lights","state":"on","attributes":{{"supported_color_modes":["color_temp","hs"],"brightness":{brightness},"friendly_name":"Ceiling Lights"}},"last_updated":"2026-11-20T16:03:02+00:00"}}"#);
+    let shown = |sheet: &Sheet| rows(sheet).into_iter().find(|row| row.contains("| Ceiling Lights |")).unwrap_or_default();
+    let turn_on = format!("{BASE}/api/services/light/turn_on");
+    // Each call ends before the lamp has told Home Assistant how it stands, but for the eighth,
+    // which answers with its state.
+    for answer in ["[]", "[]", "[]", "[]", "[]", "[]", "[]", &format!("[{}]", lamp(230)), "[]"] {
+        tv.answer_with("POST", &turn_on, ok(answer));
+    }
+    tv.answer(&format!("{BASE}/api/states/light.ceiling_lights"), &lamp(205)).at(now() + 2000);
+    let from = tv.requests().len();
+    press("step:light.ceiling_lights:brightness:+10").unwrap();
+    let sheet = sheet_of("room:living_room");
+    assert_eq!(since(from), ["POST /api/services/light/turn_on", "GET /api/states/light.ceiling_lights"]);
+    assert!(shown(&sheet).starts_with("Step | Ceiling Lights | 80% |"), "{}", shown(&sheet));
+    // One reading settles it, and the sheets that follow show what it found.
+    let from = tv.requests().len();
+    assert!(shown(&sheet_of("lights")).starts_with("Step | Ceiling Lights | 80% |"));
+    sheet_of("room:living_room");
+    assert_eq!(since(from), [] as [&str; 0]);
+    // The list of rooms shows no states, so it leaves a thing in doubt for a sheet that does.
+    // However many presses left it so, it is one thing to read.
+    for _ in 0..5 {
+        press("step:light.ceiling_lights:brightness:+10").unwrap();
+    }
+    let from = tv.requests().len();
+    sheet_of(ROOMS);
+    assert_eq!(since(from), [] as [&str; 0]);
+    sheet_of("lights");
+    assert_eq!(since(from), ["GET /api/states/light.ceiling_lights"]);
+    // A thing that has gone from Home Assistant is asked after once.
+    tv.answer_with("GET", &format!("{BASE}/api/states/light.attic"), HttpResponse { status: 404, body: r#"{"message":"Entity not found."}"#.into(), ..Default::default() });
+    press("step:light.attic:brightness:+10").unwrap();
+    let from = tv.requests().len();
+    sheet_of("lights");
+    sheet_of("lights");
+    assert_eq!(since(from), ["GET /api/states/light.attic"]);
+    // Once a call answers with the lamp's state there is nothing left to read.
+    press("step:light.ceiling_lights:brightness:+10").unwrap();
+    let from = tv.requests().len();
+    assert!(shown(&sheet_of("room:living_room")).starts_with("Step | Ceiling Lights | 90% |"));
+    assert_eq!(since(from), [] as [&str; 0]);
+    // A whole room's lights are too many to read one by one, and so are several lamps in doubt.
+    tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_off"), ok("[]"));
+    press("all_off:living_room").unwrap();
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(from), ["GET /api/states"]);
+    for light in ["light.ceiling_lights", "light.living_room_lamp", "light.living_room", "light.kitchen_lights"] {
+        press(&format!("step:{light}:brightness:+10")).unwrap();
+    }
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(from), ["GET /api/states"]);
+    // A refresh reads everything, which settles what was in doubt.
+    refresh_at(now() + 30_000);
+    tv.at(now() + 31_000);
+    let from = tv.requests().len();
+    sheet_of("room:living_room");
+    assert_eq!(since(from), [] as [&str; 0]);
+    // A doubt kept by an older version of the plugin names nothing, and the home is read whole.
+    tv.keep(RECENT_KEY, format!(r#"{{"at_ms":{},"unsure":true,"entities":[]}}"#, now() + 31_000));
+    sheet_of("room:living_room");
+    assert_eq!(since(from), ["GET /api/states"]);
 }
 
 // Sheets
