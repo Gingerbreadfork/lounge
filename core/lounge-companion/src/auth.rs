@@ -28,6 +28,15 @@ pub enum RedeemError {
     NotSaved(String),
 }
 
+/// Writes a file and has it reach the disk, so that renaming it over the one before cannot
+/// leave an empty file after a power cut.
+fn write_whole(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut file = std::fs::File::create(path)?;
+    file.write_all(bytes)?;
+    file.sync_all()
+}
+
 #[derive(Default)]
 struct Guesses {
     wrong: u32,
@@ -126,7 +135,7 @@ impl TokenStore {
     fn save(&self, devices: &[Device]) -> Result<(), String> {
         let result = serde_json::to_string_pretty(devices).map_err(|e| e.to_string()).and_then(|json| {
             let tmp = self.path.with_extension("json.tmp");
-            std::fs::write(&tmp, json).and_then(|_| std::fs::rename(&tmp, &self.path)).map_err(|e| {
+            write_whole(&tmp, json.as_bytes()).and_then(|_| std::fs::rename(&tmp, &self.path)).map_err(|e| {
                 let _ = std::fs::remove_file(&tmp);
                 e.to_string()
             })
@@ -154,7 +163,7 @@ impl TokenStore {
         // Written under the lock and in one step, so the file and the key in use never differ.
         let mut kept = self.alert_key.lock();
         let tmp = self.alert_path.with_extension("tmp");
-        std::fs::write(&tmp, &hashed).and_then(|_| std::fs::rename(&tmp, &self.alert_path)).map_err(|e| {
+        write_whole(&tmp, hashed.as_bytes()).and_then(|_| std::fs::rename(&tmp, &self.alert_path)).map_err(|e| {
             let _ = std::fs::remove_file(&tmp);
             e.to_string()
         })?;
