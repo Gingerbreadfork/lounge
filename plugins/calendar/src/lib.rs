@@ -260,8 +260,8 @@ enum Fetched {
 
 /// What one calendar holds for the days ahead. The file is fetched unless its server says the
 /// one worked out before still stands, and worked out unless it says what that one said. What
-/// was worked out before also serves for a day after the server last answered when it cannot be
-/// reached. `bytes` counts the files worked out.
+/// was worked out before also serves for a day when the server cannot be reached, and `bytes`
+/// counts the files worked out.
 fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usize) -> Result<Vec<Happening>, String> {
     let (key, seen_key) = (format!("kept:{:016x}", hash(link)), format!("seen:{:016x}", hash(link)));
     let today = tv.wall(now_ms).day;
