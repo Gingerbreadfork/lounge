@@ -428,6 +428,150 @@ fn channels_sharing_a_tvg_id_both_get_the_guide() {
     assert_eq!(items[0].title, "News");
 }
 
+/// What each of these playlist entries shows when the guide names its channels by `guide`, each
+/// with one programme titled after its id.
+fn shown_for(m3u: &str, guide: &[(&str, &str)]) -> Vec<(String, String)> {
+    let (channels, _) = parse_m3u(m3u, None, 20);
+    let mut xml = String::from("<tv>");
+    for (id, name) in guide.iter().filter(|(_, name)| !name.is_empty()) {
+        xml.push_str(&format!("<channel id=\"{id}\"><display-name>{name}</display-name></channel>"));
+    }
+    // Each starts an hour after the one before, so that no two are taken for one.
+    for (hour, (id, _)) in guide.iter().enumerate() {
+        xml.push_str(&format!("<programme start=\"202610190{hour}0000 +0000\" stop=\"202610190{hour}3000 +0000\" channel=\"{id}\"><title>{id}</title></programme>"));
+    }
+    xml.push_str("</tv>");
+    let mut shown: Vec<(String, String)> = read(&xml, &channels, (at("20261018230000"), at("20261019060000")), 100).into_iter().map(|i| (i.channel_name.unwrap(), i.title)).collect();
+    shown.sort();
+    shown
+}
+
+/// A playlist of these names, each with the group given after a bar, and no tvg-id.
+fn entries(names: &[&str]) -> String {
+    names.iter().enumerate().map(|(n, entry)| match entry.split_once('|') {
+        Some((name, group)) => format!("#EXTINF:-1 group-title=\"{group}\",{name}\nhttp://s/{n}\n"),
+        None => format!("#EXTINF:-1,{entry}\nhttp://s/{n}\n"),
+    }).collect()
+}
+
+#[test]
+fn an_entry_written_as_an_earlier_one_with_no_tvg_id_gets_its_guide() {
+    let both = |name: &str| pairs(&[(name, "g"), (name, "g")]);
+    // The same name twice, with no group or in one group, and however it is cased.
+    assert_eq!(shown_for(&entries(&["News", "News"]), &[("g", "News")]), both("News"));
+    assert_eq!(shown_for(&entries(&["News|UK", "News|UK"]), &[("g", "News")]), both("News"));
+    assert_eq!(shown_for(&entries(&["News|UK", " NEWS |uk"]), &[("g", "News")]), pairs(&[("NEWS", "g"), ("News", "g")]));
+    assert_eq!(shown_for(&entries(&["[UK] Gold", "[UK] Gold", "[US] Gold"]), &[("g", "Gold (UK)")]), both("[UK] Gold"));
+    // The first has a tvg-id the guide knows, and the second none.
+    let with_id = "#EXTINF:-1 tvg-id=\"one.uk\" group-title=\"UK\",One\nhttp://s/1\n#EXTINF:-1 group-title=\"UK\",One\nhttp://s/2\n";
+    assert_eq!(shown_for(with_id, &[("one.uk", "")]), pairs(&[("One", "one.uk"), ("One", "one.uk")]));
+    // Both say the same tvg-name.
+    let named = "#EXTINF:-1 tvg-name=\"CC UK\",Comedy Central\nhttp://s/1\n#EXTINF:-1 tvg-name=\"CC UK\",Comedy Central\nhttp://s/2\n";
+    assert_eq!(shown_for(named, &[("g", "CC UK")]), both("Comedy Central"));
+    // A guide that has the second entry by the id made from its name gives each its own.
+    assert_eq!(shown_for(&entries(&["News", "News"]), &[("news", ""), ("news~2", "")]), pairs(&[("News", "news"), ("News", "news~2")]));
+    assert_eq!(shown_for(&entries(&["News", "News"]), &[("news~2", "")]), pairs(&[("News", "news~2")]));
+    assert_eq!(shown_for(&entries(&["News", "News"]), &[("news", "")]), pairs(&[("News", "news"), ("News", "news")]));
+}
+
+#[test]
+fn entries_that_are_not_written_the_same_do_not_share_a_guide() {
+    // The guide names the first of each pair, and the second shows nothing.
+    for (first, second) in [
+        ("Channel 5", "Channel 5 (+1)"),
+        ("BBC One (London)", "BBC One (Scotland)"),
+        ("Antena 3 (Romania)", "Antena 3 (Spain)"),
+        ("Gold (UK)", "Gold (US)"),
+        ("Canal", "Canal+"),
+        ("BBC One", "BBC One HD"),
+        ("BBC One", "BBC One (backup)"),
+        ("ESPN", "ESPN (2)"),
+        ("Gold", "[HD] Gold"),
+        ("Comedy Central|UK", "Comedy Central|US"),
+        ("Comedy Central|UK", "Comedy Central|UK Sports"),
+        ("Comedy Central|UK", "Comedy Central"),
+        ("Comedy Central", "Comedy Central|UK"),
+        ("News|UK", "News|Backup"),
+        ("News", "News|4K"),
+        ("News|HD", "News"),
+    ] {
+        let name = |entry: &str| entry.split('|').next().unwrap().to_string();
+        let found = shown_for(&entries(&[first, second]), &[("g", &name(first))]);
+        assert_eq!(found, [(name(first), "g".to_string())], "{first} and {second}");
+    }
+    // A numbered copy is not taken for the channel of that number.
+    for copy in ["ESPN Backup 2", "ESPN (2)", "ESPN HD 2", "ESPN (Backup 2)", "ESPN [Backup] 2"] {
+        let found = shown_for(&entries(&["ESPN", "ESPN 2", copy]), &[("e", "ESPN"), ("e2", "ESPN 2")]);
+        assert_eq!(found, pairs(&[("ESPN", "e"), ("ESPN 2", "e2")]), "{copy}");
+    }
+    // Where one name is in two groups, an entry in neither goes with neither, in any order.
+    for list in [["Comedy Central|UK", "Comedy Central|US", "Comedy Central"], ["Comedy Central", "Comedy Central|US", "Comedy Central|UK"], ["Comedy Central|US", "Comedy Central", "Comedy Central|UK"]] {
+        assert_eq!(shown_for(&entries(&list), &[("g", "Comedy Central")]).len(), 1, "{list:?}");
+    }
+    // Two entries of one name that say different tvg-names are different channels.
+    let named = "#EXTINF:-1 tvg-name=\"CC UK\",Comedy Central\nhttp://s/1\n#EXTINF:-1 tvg-name=\"CC US\",Comedy Central\nhttp://s/2\n#EXTINF:-1,Comedy Central\nhttp://s/3\n";
+    assert_eq!(shown_for(named, &[("g", "CC UK")]), pairs(&[("Comedy Central", "g")]));
+    // An entry with a tvg-id of its own that the guide does not have shows nothing.
+    let own_id = "#EXTINF:-1,News\nhttp://s/1\n#EXTINF:-1 tvg-id=\"news.other\",News\nhttp://s/2\n";
+    assert_eq!(shown_for(own_id, &[("g", "News")]), pairs(&[("News", "g")]));
+    // Each keeps its own where the guide has both by the ids made from their names, in either order.
+    let each = pairs(&[("Channel 5", "channel-5"), ("Channel 5 (+1)", "channel-5-1")]);
+    assert_eq!(shown_for(&entries(&["Channel 5", "Channel 5 (+1)"]), &[("channel-5", ""), ("channel-5-1", "")]), each);
+    assert_eq!(shown_for(&entries(&["Channel 5", "Channel 5 (+1)"]), &[("channel-5-1", ""), ("channel-5", "")]), each);
+}
+
+#[test]
+fn a_name_that_carries_two_tvg_ids_is_not_one_channel() {
+    let regions = |first: &str, second: &str| format!("#EXTINF:-1 tvg-id=\"{first}\" group-title=\"UK\",BBC One\nhttp://s/1\n#EXTINF:-1 tvg-id=\"{second}\" group-title=\"UK\",BBC One\nhttp://s/2\n");
+    let plain = "#EXTINF:-1 group-title=\"UK\",BBC One\nhttp://s/3\n";
+    let guide = [("bbc1.london", ""), ("bbc1.scotland", "")];
+    let two = pairs(&[("BBC One", "bbc1.london"), ("BBC One", "bbc1.scotland")]);
+    // The entry with no id shows neither region's programmes, wherever it stands in the list.
+    assert_eq!(shown_for(&format!("{}{plain}", regions("bbc1.london", "bbc1.scotland")), &guide), two);
+    assert_eq!(shown_for(&format!("{}{plain}", regions("bbc1.scotland", "bbc1.london")), &guide), two);
+    let between = format!("#EXTINF:-1 tvg-id=\"bbc1.london\" group-title=\"UK\",BBC One\nhttp://s/1\n{plain}#EXTINF:-1 tvg-id=\"bbc1.scotland\" group-title=\"UK\",BBC One\nhttp://s/2\n");
+    assert_eq!(shown_for(&between, &guide), two);
+    // One id written in two ways is one channel, so the entry with no id goes with the first.
+    assert_eq!(shown_for(&format!("{}{plain}", regions("bbc1.london", "BBC1.London")), &guide[..1]), pairs(&[("BBC One", "bbc1.london"), ("BBC One", "bbc1.london")]));
+}
+
+#[test]
+fn a_tvg_name_is_part_of_how_an_entry_is_written() {
+    // An entry with no tvg-name says its own name by it, so it goes with one that says the same.
+    let said = "#EXTINF:-1 tvg-name=\"cc\",CC\nhttp://s/1\n#EXTINF:-1,CC\nhttp://s/2\n";
+    assert_eq!(shown_for(said, &[("g", "CC")]), pairs(&[("CC", "g"), ("CC", "g")]));
+    // And not with one that says another.
+    let other = "#EXTINF:-1 tvg-name=\"Comedy Central\",CC\nhttp://s/1\n#EXTINF:-1,CC\nhttp://s/2\n";
+    assert_eq!(shown_for(other, &[("g", "Comedy Central")]), pairs(&[("CC", "g")]));
+    // Two names with one tvg-name are two entries, of which the guide finds the first.
+    let shared = "#EXTINF:-1 tvg-name=\"Comedy Central\",CC\nhttp://s/1\n#EXTINF:-1 tvg-name=\"Comedy Central\",Comedy\nhttp://s/2\n";
+    assert_eq!(shown_for(shared, &[("g", "Comedy Central")]), pairs(&[("CC", "g")]));
+}
+
+#[test]
+fn repeated_entries_take_no_place_from_a_channel_with_programmes_of_its_own() {
+    // Four channels, the first of them listed three times, and a guide with one programme for each.
+    let names = ["A", "A", "A", "B", "C", "D"];
+    let guide = [("a", ""), ("b", ""), ("c", ""), ("d", "")];
+    let (channels, _) = parse_m3u(&entries(&names), None, 20);
+    let xml: String = guide.iter().map(|(id, _)| format!("<programme start=\"20261019000000 +0000\" stop=\"20261019003000 +0000\" channel=\"{id}\"><title>{id}</title></programme>")).collect();
+    let shown = |places: usize| -> Vec<String> { read(&format!("<tv>{xml}</tv>"), &channels, (at("20261018230000"), at("20261019060000")), places).into_iter().map(|i| i.channel_id.unwrap()).collect() };
+    // With four places every channel has its programme, and the repeats wait.
+    assert_eq!(shown(4), ["a", "b", "c", "d"]);
+    assert_eq!(shown(5), ["a", "b", "c", "d", "a~2"]);
+    assert_eq!(shown(6), ["a", "b", "c", "d", "a~2", "a~3"]);
+}
+
+#[test]
+fn an_entry_the_guide_finds_by_its_own_name_keeps_that_guide() {
+    // The guide has only the HD channel, which is the second entry and no other.
+    assert_eq!(shown_for(&entries(&["BBC One", "BBC One HD", "[UK] BBC One HD"]), &[("g", "BBC One HD")]), pairs(&[("BBC One HD", "g")]));
+    // A repeated entry goes with the first only where the first has something to show.
+    assert_eq!(shown_for(&entries(&["BBC One", "BBC One", "BBC One HD"]), &[("g", "BBC One HD")]), pairs(&[("BBC One HD", "g")]));
+    // The first of a name found through its country takes its repeat along.
+    assert_eq!(shown_for(&entries(&["Gold", "Gold", "[UK] Gold"]), &[("Gold.uk", "Gold")]), pairs(&[("Gold", "Gold.uk"), ("Gold", "Gold.uk"), ("[UK] Gold", "Gold.uk")]));
+}
+
 /// What each channel shows when the guide has these channels, by id and name, each with one
 /// programme titled after its id.
 fn matched(channels: &[Channel], guide: &[(&str, &str)]) -> Vec<(String, String)> {

@@ -703,6 +703,9 @@ pub struct Guide<'a> {
     /// Buckets that show another's programmes when they get none themselves: the channel written
     /// without a place, and the one with the place the guide gives it.
     followers: Vec<(usize, usize)>,
+    /// Playlist entries with no tvg-id that are written as an earlier entry is, each with that
+    /// earlier entry, as indices into `channels`.
+    repeats: Vec<(usize, usize)>,
     /// Programme channel ids found to match no playlist channel.
     unmatched: FastSet<String>,
     /// Indices into `channels` for each bucket; several when a tvg-id repeats.
@@ -739,12 +742,27 @@ impl<'a> Guide<'a> {
         let mut by_name = FastMap::default();
         let mut by_place: FastMap<String, Vec<(String, usize)>> = FastMap::default();
         let mut buckets: Vec<Vec<usize>> = Vec::new();
+        // The entries written alike but for case, by name, group and tvg-name: which came first,
+        // the tvg-id seen among them, and whether they carry more than one.
+        let mut alike: FastMap<[String; 3], (usize, Option<String>, bool)> = FastMap::default();
+        let mut repeats: Vec<(usize, [String; 3])> = Vec::new();
+        let written = |text: &str| text.trim().to_lowercase();
         for (i, c) in channels.iter().enumerate() {
             let bucket = *by_id.entry(c.guide_id()).or_insert_with(|| {
                 buckets.push(Vec::new());
                 buckets.len() - 1
             });
             buckets[bucket].push(i);
+            // An entry with no tvg-id that is written just as an earlier one is taken for the
+            // same channel. One with no tvg-name says its own name by it.
+            let how = [written(&c.name), written(c.group.as_deref().unwrap_or_default()), written(c.tvg_name.as_deref().unwrap_or(&c.name))];
+            let (first, id, several) = alike.entry(how.clone()).or_insert((i, None, false));
+            match (c.tvg_id.as_deref().map(str::to_lowercase), id.as_deref()) {
+                (Some(own), Some(seen)) => *several |= own != seen,
+                (Some(own), None) => *id = Some(own),
+                (None, _) if *first != i => repeats.push((i, how)),
+                (None, _) => {}
+            }
             by_folded_id.entry(c.guide_id().to_lowercase()).or_insert(bucket);
             for (name, place) in std::iter::once(&c.name).chain(&c.tvg_name).map(|n| split_place(n)) {
                 let name = normalise(name);
@@ -762,9 +780,11 @@ impl<'a> Guide<'a> {
                 }
             }
         }
+        // Entries that carry two tvg-ids between them are not one channel, so none of them follows.
+        let repeats = repeats.into_iter().filter_map(|(i, how)| alike.get(&how).filter(|(_, _, several)| !several).map(|(first, _, _)| (i, *first))).collect();
         let programmes = vec![Vec::new(); buckets.len()];
         let own_id = vec![false; buckets.len()];
-        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0 }
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0 }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
@@ -928,6 +948,18 @@ impl<'a> Guide<'a> {
                 self.buckets[bucket].extend(channels);
             }
         }
+        // A repeated entry with nothing of its own shows what the entry it repeats shows,
+        // wherever that one has programmes. What the guide itself matched stands.
+        let mut home = vec![0; self.channels.len()];
+        for (bucket, entries) in self.buckets.iter().enumerate() {
+            entries.iter().for_each(|entry| home[*entry] = bucket);
+        }
+        let repeats: Vec<(usize, usize)> = std::mem::take(&mut self.repeats)
+            .into_iter()
+            .map(|(repeat, first)| (repeat, home[repeat], home[first]))
+            .filter(|(_, from, to)| from != to && self.programmes[*from].is_empty() && !self.programmes[*to].is_empty())
+            .map(|(repeat, _, to)| (repeat, to))
+            .collect();
         self.trim();
         // A last programme with no stop has no known end, so it is left out.
         for list in &mut self.programmes {
@@ -938,6 +970,11 @@ impl<'a> Guide<'a> {
             for &t in twins {
                 items.extend(list.iter().map(|p| p.to_item(&self.channels[t])));
             }
+        }
+        // The repeats come after every other channel, so with fewer places than channels, each
+        // channel with programmes of its own gets one first.
+        for (repeat, bucket) in repeats {
+            items.extend(self.programmes[bucket].iter().map(|p| p.to_item(&self.channels[repeat])));
         }
         sdk::fit_schedule(items, self.budget)
     }
