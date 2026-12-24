@@ -69,7 +69,8 @@ const FEED_SIZE: usize = 15;
 const WITHOUT_SHORTS: [&str; 2] = ["UULF", "UULV"];
 /// Videos asked about in one call for their lengths.
 const DETAILS_PER_CALL: usize = 50;
-/// Videos kept per subscribed channel between refreshes.
+/// Videos kept per subscribed channel between refreshes, where Videos per channel asks for no
+/// more.
 const STORED_PER_CHANNEL: usize = 5;
 const MOST_ITEMS: usize = 200;
 /// The key-value store takes 256 KB a key; the cache stays well under it.
@@ -302,7 +303,7 @@ impl sdk::Plugin for YouTube {
         let mut seen: std::collections::HashSet<String> = first.iter().filter_map(Followed::listed).map(|f| f.key).collect();
         followed.retain(|f| seen.insert(f.key.clone()));
         if !followed.is_empty() || !cache.channels.is_empty() {
-            cache.refresh(&followed, ctx.now_ms, shorts, &upcoming, reserve, &mut budget);
+            cache.refresh(&followed, ctx.now_ms, Asked { shorts, per_channel: per_source }, &upcoming, reserve, &mut budget);
             cache.save(ctx.now_ms);
         }
         for channel in cache.channels.values() {

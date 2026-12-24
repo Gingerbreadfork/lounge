@@ -44,6 +44,13 @@ impl Followed {
     }
 }
 
+/// What the settings ask of each feed: whether Shorts are wanted, and how many videos.
+#[derive(Clone, Copy)]
+pub(crate) struct Asked {
+    pub(crate) shorts: bool,
+    pub(crate) per_channel: usize,
+}
+
 /// The newest videos of each followed feed, from the public feeds. A refresh reads the feeds
 /// not asked for longest, as many as the budget allows, and keeps the rest from last time, so
 /// a long list still fits the host's fetches.
@@ -73,7 +80,7 @@ impl SubsCache {
     pub(crate) fn fitted(&self, now_ms: i64) -> Option<Vec<u8>> {
         let mut trimmed = SubsCache { channels: self.channels.clone() };
         let fits = |cache: &SubsCache| serde_json::to_vec(cache).ok().filter(|json| json.len() <= CACHE_BYTES);
-        for per_channel in [STORED_PER_CHANNEL, 3, 2, 1] {
+        for per_channel in [FEED_SIZE, 10, 7, STORED_PER_CHANNEL, 3, 2, 1] {
             for c in trimmed.channels.values_mut() {
                 c.videos.truncate(per_channel);
             }
@@ -108,9 +115,14 @@ impl SubsCache {
     }
 
     /// Reads the feeds due, those not asked for longest first, keeping `reserve` fetches back,
-    /// and forgets feeds no longer followed. What is kept of a feed follows `shorts`, so after
-    /// that setting changes each channel catches up when its turn comes.
-    pub(crate) fn refresh(&mut self, followed: &[Followed], now_ms: i64, shorts: bool, upcoming: &dyn Fn(&Video) -> bool, reserve: usize, budget: &mut Budget) {
+    /// and forgets feeds no longer followed. What is kept of a feed follows `asked`, so after
+    /// those settings change each channel catches up when its turn comes.
+    pub(crate) fn refresh(&mut self, followed: &[Followed], now_ms: i64, asked: Asked, upcoming: &dyn Fn(&Video) -> bool, reserve: usize, budget: &mut Budget) {
+        let most = asked.per_channel.max(STORED_PER_CHANNEL);
+        // A channel's other feeds are read to make up a higher count only while every feed
+        // followed could have its own read in one refresh, so a long list takes its turns as fast.
+        let roomy = followed.len() * (1 + WITHOUT_SHORTS.len()) <= budget.left().saturating_sub(reserve);
+        let want = if roomy { most } else { STORED_PER_CHANNEL };
         self.channels.retain(|key, _| followed.iter().any(|f| &f.key == key));
         let mut due: Vec<&Followed> = followed.iter().collect();
         // A time noted while the clock was ahead counts as never read.
@@ -125,9 +137,9 @@ impl SubsCache {
             let entry = self.channels.entry(s.key.clone()).or_default();
             entry.title = s.title.clone();
             entry.attempted_ms = now_ms;
-            match source_videos(&s.source(), STORED_PER_CHANNEL, shorts, upcoming, reserve, budget) {
+            match source_videos(&s.source(), want, asked.shorts, upcoming, reserve, budget) {
                 Ok(mut videos) => {
-                    keep_ready(&mut videos, STORED_PER_CHANNEL, upcoming);
+                    keep_ready(&mut videos, most, upcoming);
                     entry.videos = videos;
                     entry.fetched_ms = now_ms;
                 }

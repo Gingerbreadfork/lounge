@@ -230,7 +230,7 @@ fn subscriptions_are_read_longest_ago_first_within_the_budget() {
     cache.channels.insert("UCgone".into(), CachedChannel { title: "Unsubscribed".into(), fetched_ms: 900, ..Default::default() });
     // Two fetches above the reserve: the three never-read channels come before the two read ones.
     let mut budget = Budget::new(ART_RESERVE + 2);
-    cache.refresh(&subs, 1_000, false, &|_| false, ART_RESERVE, &mut budget);
+    cache.refresh(&subs, 1_000, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
     assert_eq!(budget.left(), ART_RESERVE);
     assert!(!cache.channels.contains_key("UCgone"));
     // Off the TV the feeds fail, so the entries exist with their titles but no read time.
@@ -240,7 +240,7 @@ fn subscriptions_are_read_longest_ago_first_within_the_budget() {
     assert_eq!(cache.channels["UC2"].fetched_ms, 100);
     // A feed that did not come waits its turn: next the channel never asked, then the oldest read.
     let mut budget = Budget::new(ART_RESERVE + 2);
-    cache.refresh(&subs, 2_000, false, &|_| false, ART_RESERVE, &mut budget);
+    cache.refresh(&subs, 2_000, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
     assert_eq!(cache.channels.values().filter(|c| c.attempted_ms == 1_000).count(), 2);
     assert_eq!(cache.channels["UC2"].attempted_ms, 2_000);
     assert_eq!(cache.channels["UC1"].attempted_ms, 0);
@@ -262,7 +262,7 @@ fn a_long_list_s_later_entries_take_turns_like_subscriptions() {
 
     // A feed dropped from both lists is forgotten.
     let mut budget = Budget::new(ART_RESERVE);
-    cache.refresh(&listed, 1_000, false, &|_| false, ART_RESERVE, &mut budget);
+    cache.refresh(&listed, 1_000, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
     assert_eq!(cache.channels.keys().map(String::as_str).collect::<Vec<_>>(), ["UCa"]);
 }
 
@@ -804,7 +804,7 @@ fn a_clock_put_back_still_reads_every_feed_in_turn() {
     }
     for now in [1_000, 2_000] {
         let mut budget = Budget::new(ART_RESERVE + 2);
-        cache.refresh(&subs, now, false, &|_| false, ART_RESERVE, &mut budget);
+        cache.refresh(&subs, now, Asked { shorts: false, per_channel: 4 }, &|_| false, ART_RESERVE, &mut budget);
     }
     assert_eq!(cache.channels.values().map(|c| c.attempted_ms).collect::<Vec<_>>(), [1_000, 1_000, 2_000, 2_000]);
 }
@@ -1070,4 +1070,40 @@ fn a_listed_channel_whose_feed_does_not_come_keeps_its_videos_for_a_day() {
     tv.set("channels", "UCHnyfMqiRRG1u-2MsSQLbXA");
     at(26).unwrap();
     assert!(!String::from_utf8(tv.kept(LISTED_KEY).unwrap()).unwrap().contains("UCBJycsmduvYEL83R_U4JriQ"));
+}
+
+#[test]
+fn a_high_count_of_videos_does_not_slow_a_long_list_s_turns() {
+    let tv = sdk::testing::Host::of::<YouTube>();
+    // Every channel's feed is full and holds one Short, so a full count needs its other feeds.
+    let entries: String = (0..FEED_SIZE).map(|n| format!("<entry><yt:videoId>video{n:06}</yt:videoId><title>Video {n}</title><link rel=\"alternate\" href=\"https://www.youtube.com/{}\"/><published>2026-10-{:02}T10:00:00+00:00</published></entry>", if n == 0 { "shorts/x" } else { "watch?v=x" }, 28 - n)).collect();
+    let subs: Vec<Followed> = (0..100).map(|n| Followed::subscribed(Subscribed { channel_id: format!("UC{n:03}"), title: format!("Channel {n}") })).collect();
+    for sub in &subs {
+        tv.answer(&sub.source().feed_url(), &format!("<feed xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\">{entries}</feed>"));
+    }
+    let read = |followed: &[Followed]| {
+        let before = tv.requests().len();
+        SubsCache::default().refresh(followed, 1_000, Asked { shorts: false, per_channel: FEED_SIZE }, &|_| false, ART_RESERVE, &mut Budget::new(FETCH_BUDGET));
+        let asked: Vec<String> = tv.requests()[before..].iter().map(|r| r.url.clone()).collect();
+        (asked.iter().filter(|url| url.contains("channel_id=")).count(), asked.iter().filter(|url| url.contains("playlist_id=")).count())
+    };
+    // A hundred channels are read as many a refresh as there are fetches for.
+    assert_eq!(read(&subs), (FETCH_BUDGET - ART_RESERVE, 0));
+    // A few have their other feeds read as well, for the count asked for.
+    assert_eq!(read(&subs[..3]), (3, 3 * WITHOUT_SHORTS.len()));
+}
+
+#[test]
+fn a_subscribed_channel_keeps_as_many_videos_as_are_asked_for() {
+    let tv = sdk::testing::Host::of::<YouTube>();
+    let entries: String = (0..12).map(|n| format!("<entry><yt:videoId>video{n:06}</yt:videoId><title>Video {n}</title><published>2026-10-{:02}T10:00:00+00:00</published></entry>", 28 - n)).collect();
+    tv.answer(&Source::Channel("UC1".into()).feed_url(), &format!("<feed xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\"><author><name>One</name></author>{entries}</feed>"));
+    let subs = [Followed::subscribed(Subscribed { channel_id: "UC1".into(), title: "One".into() })];
+    let kept = |per_channel: usize, now_ms: i64| {
+        let mut cache = SubsCache::load();
+        cache.refresh(&subs, now_ms, Asked { shorts: false, per_channel }, &|_| false, 0, &mut Budget::new(4));
+        cache.save(now_ms);
+        SubsCache::load().channels["UC1"].videos.len()
+    };
+    assert_eq!((kept(4, 1_000), kept(10, 2_000), kept(15, 3_000)), (STORED_PER_CHANNEL, 10, 12));
 }
