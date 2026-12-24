@@ -592,6 +592,11 @@ impl Snap {
         Snap::read(kept.at_ms, (0..kept.parts.min(SNAP_PARTS)).map(|part| host::kv_get(&part_key(part)).unwrap_or_default()))
     }
 
+    /// The latest date Home Assistant put on any of these states.
+    pub(crate) fn latest_ms(&self) -> Option<i64> {
+        self.entities.iter().filter_map(|e| e.updated_ms.max(e.changed_ms)).max()
+    }
+
     /// These states with what presses have found since they were read. A press whose outcome
     /// is not known yet leaves its thing in doubt, for a sheet to read again. With too many in
     /// doubt the states count as old, so a sheet reads them all.

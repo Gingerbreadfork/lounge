@@ -99,7 +99,10 @@ impl Registry {
         let label = options.label.as_deref().unwrap_or("");
         let sig = fnv(&format!("{}\n{label}\n{TEMPLATE_VERSION}", server.mark()));
         let kept = Registry::load();
-        if let Some(registry) = kept.as_ref().filter(|r| r.stands(&sig, now_ms)) {
+        // A token that may not ask for the rooms is not made to ask twice.
+        let no_admin = server.barred(NO_ADMIN_KEY);
+        // A layout without rooms for want of an administrator stands only while that refusal does.
+        if let Some(registry) = kept.as_ref().filter(|r| r.stands(&sig, now_ms) && (r.mode != Mode::NoAdmin || no_admin)) {
             return Ok((registry.clone(), false));
         }
         let config = server.config();
@@ -110,8 +113,6 @@ impl Registry {
             home_name: config.and_then(|c| c.location_name),
             ..Default::default()
         };
-        // A token that may not ask for the rooms is not made to ask twice.
-        let no_admin = server.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref());
         let rendered = if no_admin { Err(Failure::Refused) } else { server.render(TEMPLATE, label, false) };
         let long = matches!(&rendered, Ok(response) if too_long(response));
         let rendered = match rendered {
@@ -160,7 +161,7 @@ impl Registry {
             Err(Failure::Refused) => {
                 if !no_admin {
                     sdk::warn!("the access token is not an administrator's, so Home Assistant will not list the rooms");
-                    host::kv_set(NO_ADMIN_KEY, server.mark().as_bytes());
+                    server.bar(NO_ADMIN_KEY);
                 }
                 if !label.is_empty() {
                     return Err(sdk::tr(LABELS_NEED_ADMIN));

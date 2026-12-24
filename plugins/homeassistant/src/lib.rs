@@ -76,9 +76,13 @@ const NO_ADMIN_KEY: &str = "no_admin";
 const NO_CALLS_KEY: &str = "no_calls";
 const LIST_FAILS_KEY: &str = "list_fails";
 const LEAN_KEY: &str = "lean";
+/// A sum of the settings as the last refresh found them.
+const SETTINGS_KEY: &str = "settings";
 const SESSION_KEY: &str = "session";
 const SAID_KEY: &str = "said";
 const SIGN_IN_KEY: &str = "sign_in";
+/// A sign-in whose user Home Assistant would not let in when its token was last renewed.
+const DENIED_KEY: &str = "denied";
 /// Room for one stored value, under the 256 KB a key may hold.
 const KV_ROOM: usize = 200 * 1024;
 /// Most stored values the kept states may take between them.
@@ -89,6 +93,12 @@ const ROOMS_LAST_MS: i64 = 5 * 60_000;
 /// How long a server whose list of states failed is read by the template before the list is
 /// tried again, and how long a home with too many things is read without its sensors.
 const LIST_FAILS_LAST_MS: i64 = 60 * 60_000;
+/// How long a refusal is remembered before Home Assistant is asked once more. Every refusal
+/// counts towards a ban of this TV where Home Assistant is set to ban, so this is long.
+const REFUSAL_LASTS_MS: i64 = 30 * 24 * 60 * 60_000;
+/// How long a sign-in whose user was not let in waits before its first asking again, which is
+/// for a user switched off by mistake. Refused again, it waits as long as any other refusal.
+const DENIED_LASTS_MS: i64 = 60 * 60_000;
 /// How long the kept states serve a sheet before they are read again.
 const STATES_LAST_MS: i64 = 45_000;
 /// How long what a press found is kept for a refresh to take in.
@@ -126,7 +136,8 @@ const SIGN_IN: &str = mark!("Sign in to Home Assistant on your phone: scan the c
 const SIGN_IN_AFTER: &str = mark!("Sign in there as you do in Home Assistant. This TV carries on by itself.");
 const NO_COMPANION: &str = mark!("To sign in on your phone, turn on Phone companion in Lounge's settings. Or paste an access token in this plugin's settings.");
 const BLOCKED: &str = mark!("Home Assistant has blocked this TV after too many refused sign-ins. Remove the TV's address from ip_bans.yaml there, then restart Home Assistant.");
-const NOT_LET_IN: &str = mark!("Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network.");
+const NOT_LET_IN: &str = mark!("Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone.");
+const NOT_LET_IN_NO_COMPANION: &str = mark!("Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone.");
 const NOT_ALLOWED: &str = mark!("Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings.");
 const TOO_LARGE: &str = mark!("Home Assistant's list of devices is larger than the 8 MB a plugin may read at once. Connect as an administrator and this plugin reads it in parts.");
 const TOO_MANY: &str = mark!("Home Assistant has more lights, switches and other devices than this plugin can hold, so it can't show a home that large yet.");
@@ -249,8 +260,9 @@ impl sdk::Plugin for HomeAssistant {
     }
 
     fn refresh(ctx: &RefreshContext) -> Result<Vec<Item>, String> {
-        let server = Server::connect()?;
         let options = Options::read();
+        options.ask_again_when_changed();
+        let server = Server::connect()?;
         let before = Before::note();
         let Found { entities: fresh, agents, .. } = server.states(0)?;
         // A Home Assistant that has just restarted lists only some of its things at first.
@@ -305,7 +317,7 @@ impl sdk::Plugin for HomeAssistant {
         }
         let server = Server::connect()?;
         let before = Before::note();
-        if !matches!(press, Press::Camera(_)) && server.barred(host::kv_get_string(NO_CALLS_KEY).as_deref()) {
+        if !matches!(press, Press::Camera(_)) && server.barred(NO_CALLS_KEY) {
             return Err(sdk::tr(NOT_ALLOWED));
         }
         let fresh = match press.entity().filter(|_| press.reads_first()) {
@@ -650,6 +662,23 @@ struct Options {
 impl Options {
     fn read() -> Options {
         Options { label: host::setting("label").map(|l| l.trim().to_string()).filter(|l| !l.is_empty()), scripts: host::setting("scripts").is_some_and(|v| v == "true") }
+    }
+
+    /// Forgets what Home Assistant refused when one of these has changed since the last
+    /// refresh, so that changing a setting asks it once more. A refusal is noted for the
+    /// address and token it was given to, so of those only whether there is a token counts,
+    /// which lets clearing one and pasting it back ask again.
+    fn ask_again_when_changed(&self) {
+        let token = host::secret("token").is_some_and(|token| !tidy_token(&token).is_empty());
+        let now = fnv(&format!("{}\n{}\n{token}", self.label.as_deref().unwrap_or_default(), self.scripts));
+        let before = host::kv_get_string(SETTINGS_KEY);
+        if before.as_deref() == Some(now.as_str()) {
+            return;
+        }
+        if before.is_some() {
+            [REFUSED_KEY, NO_ADMIN_KEY, NO_CALLS_KEY, DENIED_KEY].into_iter().for_each(host::kv_delete);
+        }
+        host::kv_set(SETTINGS_KEY, now.as_bytes());
     }
 }
 

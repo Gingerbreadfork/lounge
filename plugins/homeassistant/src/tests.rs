@@ -356,7 +356,7 @@ fn a_changed_setting_or_an_old_answer_asks_for_the_rooms_again() {
     assert!(!registry.stands("s", now() - 1));
     assert!(!registry.stands("another server, token or label", now()));
     // The mark of a server and token changes with either, and gives neither away.
-    let server = |address: &str, token: &str| Server::open(address, Some(token), None).unwrap();
+    let server = |address: &str, token: &str| Server::open(address, Some(token)).unwrap();
     let mark = server(BASE, TOKEN).mark();
     assert_eq!(mark.len(), 16);
     assert!(mark != server("http://192.168.0.21:8123", TOKEN).mark() && mark != server(BASE, "another.token").mark());
@@ -634,7 +634,7 @@ fn a_camera_tile_carries_a_snapshot_and_never_the_token() {
     let many = (0..30).map(|n| one(&format!(r#"{{"entity_id":"camera.c{n}","state":"idle","attributes":{{"access_token":"t{n}"}}}}"#))).collect();
     assert_eq!(row(&Home::build(many, &Registry::default(), None, &Options::default(), now()).items(BASE), CAMERAS).len(), 20);
     // The access token is in the request's header and in nothing the TV is handed.
-    let server = Server::open(BASE, Some(TOKEN), None).unwrap();
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
     assert_eq!(server.request("GET", "/api/states", None, 0).headers.get("Authorization").map(String::as_str), Some("Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.long.lived"));
     let written = serde_json::to_string(&home.items(&server.base)).unwrap();
     assert!(!written.contains(TOKEN) && !written.contains("Bearer") && written.contains("token=0123abcd"));
@@ -1085,7 +1085,7 @@ fn each_press_is_one_service_call() {
     assert_eq!(Press::parse("all_off:kitchen").map(|p| p.entity()), Some(None));
     assert_eq!(dim("toggle:light.bed_light"), None);
     // The call goes to the server's own service address, as JSON with the token in its header.
-    let server = Server::open(BASE, Some(TOKEN), None).unwrap();
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
     let request = server.request("POST", "/api/services/light/turn_on", Some(json!({"entity_id": "light.bed_light"}).to_string()), PRESS_TIMEOUT_MS);
     assert_eq!((request.method.as_str(), request.url.as_str(), request.timeout_ms), ("POST", "http://192.168.0.20:8123/api/services/light/turn_on", 9_000));
     assert_eq!(request.headers.get("Content-Type").map(String::as_str), Some("application/json"));
@@ -1800,10 +1800,10 @@ fn errors_say_the_cause_and_the_fix() {
     assert_eq!(no_label("TV"), "Home Assistant has no label called TV. Check the label in the plugin's settings.");
     assert_eq!(still_starting("http://192.168.0.20:8123"), "Home Assistant at 192.168.0.20:8123 is still starting. The tiles come back by themselves in a minute.");
     // With no token yet, the settings are where to add one.
-    assert_eq!(Server::open(BASE, None, None).err().as_deref(), Some("Add the access token in the plugin's settings."));
-    assert_eq!(Server::open(BASE, Some("  "), None).err().as_deref(), Some("Add the access token in the plugin's settings."));
+    assert_eq!(Server::open(BASE, None).err().as_deref(), Some("Add the access token in the plugin's settings."));
+    assert_eq!(Server::open(BASE, Some("  ")).err().as_deref(), Some("Add the access token in the plugin's settings."));
     // Off the TV nothing answers, which reads as a server that is away.
-    let server = Server::open(BASE, Some(TOKEN), None).unwrap();
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
     assert_eq!(server.states(0).err().as_deref(), Some("Home Assistant didn't answer at 192.168.0.20:8123. Check the server, then try again."));
     assert_eq!(server.explain(Failure::Slow), "Home Assistant didn't answer at 192.168.0.20:8123. Check the server, then try again.");
     assert_eq!((server.explain(Failure::Refused).as_str(), server.explain(Failure::Blocked).as_str()), (REFUSED, BLOCKED));
@@ -1821,7 +1821,7 @@ fn errors_say_the_cause_and_the_fix() {
 
 #[test]
 fn a_list_that_fails_is_read_by_template() {
-    let server = Server::open(BASE, Some(TOKEN), None).unwrap();
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
     // Only Home Assistant's own failure is read around, not a proxy's or another server's.
     let answer = |status: u16, body: &str| HttpResponse { status, headers: Default::default(), body: body.into(), body_base64: None };
     assert!(in_trouble(&answer(500, "500 Internal Server Error\n\nServer got itself in trouble")));
@@ -1856,7 +1856,7 @@ fn a_list_that_fails_is_read_by_template() {
     let failed = format!("{} {}", now(), server.mark());
     assert!(server.noted(Some(&failed), now()) && server.noted(Some(&failed), now() + 59 * 60_000));
     assert!(!server.noted(Some(&failed), now() + 60 * 60_000) && !server.noted(Some(&failed), now() - 1));
-    let other = Server::open(BASE, Some("another.long.lived"), None).unwrap();
+    let other = Server::open(BASE, Some("another.long.lived")).unwrap();
     assert!(!other.noted(Some(&failed), now()) && !server.noted(None, now()) && !server.noted(Some("not a mark"), now()));
     assert_eq!(cannot_list(BASE), "Home Assistant at 192.168.0.20:8123 can't list its devices while one of them reports something it can't send. Find that device in Home Assistant's log, or connect as an administrator to read around it.");
 }
@@ -1932,7 +1932,8 @@ fn a_list_too_large_to_read_whole_is_read_in_parts() {
     // A sign-in that has been refused the template is not sent there for a list that failed
     // a while ago, which would be refused once more. It asks for the list.
     let tv = self::tv();
-    tv.keep(LIST_FAILS_KEY, format!("{} {}", now(), server.mark())).keep(NO_ADMIN_KEY, server.mark()).answer(&states, HOME);
+    let noted = format!("{} {}", now(), server.mark());
+    tv.keep(LIST_FAILS_KEY, &noted).keep(NO_ADMIN_KEY, &noted).answer(&states, HOME);
     assert_eq!(server.states(0).map(|found| found.entities.len()), Ok(self::states().len()));
     assert_eq!(tv.requests().iter().map(|r| r.method.as_str()).collect::<Vec<_>>(), ["GET"]);
     drop(tv);
@@ -2027,25 +2028,108 @@ fn a_home_with_too_many_things_loses_its_sensors_before_anything_else() {
 
 #[test]
 fn a_refused_token_is_not_tried_again() {
-    let server = Server::open(BASE, Some(TOKEN), None).unwrap();
-    let refused = server.mark();
-    // The same server and token are turned away here, before any request is made.
-    assert_eq!(Server::open(BASE, Some(TOKEN), Some(&refused)).err().as_deref(), Some("Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."));
-    assert_eq!(Server::open("192.168.0.20:8123/", Some(&format!("Bearer {TOKEN}\n")), Some(&refused)).err().as_deref(), Some(REFUSED));
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
+    let refused = format!("{} {}", now(), server.mark());
+    // The same server and token are turned away, before any request is made.
+    assert!(server.refused(Some(&refused), now()) && server.refused(Some(&refused), now() + 86_400_000));
+    assert!(Server::open("192.168.0.20:8123/", Some(&format!("Bearer {TOKEN}\n"))).unwrap().refused(Some(&refused), now()));
+    let tv = tv();
+    tv.keep(REFUSED_KEY, &refused);
+    assert_eq!(Server::connect().err().as_deref(), Some("Home Assistant didn't accept the access token. Check it in the plugin's settings, or make a new one."));
+    assert!(tv.requests().is_empty());
     // A new token, or the same one for another server, is given its chance.
-    assert!(Server::open(BASE, Some("a.new.token"), Some(&refused)).is_ok());
-    assert!(Server::open("http://192.168.0.21:8123", Some(TOKEN), Some(&refused)).is_ok());
-    assert!(Server::open(BASE, Some(TOKEN), Some("")).is_ok());
+    tv.set("token", "a.new.token");
+    assert!(Server::connect().is_ok());
+    tv.set("token", TOKEN).set("server", "http://192.168.0.21:8123");
+    assert!(Server::connect().is_ok());
+    drop(tv);
+    assert!(!server.refused(Some(""), now()) && !server.refused(None, now()));
     // The address is cut to the server, and the token to itself.
     assert_eq!(origin("http://192.168.0.20:8123/lovelace/0?edit=1"), "http://192.168.0.20:8123");
     assert_eq!(origin("https://ha.example.org"), "https://ha.example.org");
     assert_eq!(origin("http://[fd00::5]:8123/"), "http://[fd00::5]:8123");
     assert_eq!((tidy_token(" Bearer abc.def \n"), tidy_token("bearer abc"), tidy_token("abc.\ndef"), tidy_token("bearer")), ("abc.def".into(), "abc".into(), "abc.def".into(), "bearer".into()));
     assert_eq!(server.auth.header(), format!("Bearer {TOKEN}"));
-    // A token that reads but may not control is marked the same way, under a key of its own,
+    // A token that reads but may not control is noted the same way, under a key of its own,
     // so its reads go on and its presses are turned away here.
-    assert!(server.barred(Some(&refused)) && !server.barred(None) && !Server::open(BASE, Some("a.new.token"), None).unwrap().barred(Some(&refused)));
     assert_ne!((NOT_ALLOWED, NO_CALLS_KEY), (REFUSED, REFUSED_KEY));
+}
+
+#[test]
+fn a_refusal_is_remembered_for_a_month_and_until_a_setting_changes() {
+    const DAY: i64 = 86_400_000;
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
+    let noted = format!("{} {}", now(), server.mark());
+    assert!(server.refused(Some(&noted), now() + 29 * DAY) && !server.refused(Some(&noted), now() + 30 * DAY));
+    // A TV whose clock has gone back does not take that for the month having passed.
+    assert!(server.refused(Some(&noted), now() - 400 * DAY));
+    // A note an older version left has no date, and is asked about once more.
+    assert!(!server.refused(Some(&server.mark()), now()));
+
+    // An account that is not an administrator's is refused the rooms once.
+    let template = format!("{BASE}/api/template");
+    let tv = tv();
+    tv.answer(&format!("{BASE}/api/states"), HOME).answer(&format!("{BASE}/api/config"), CONFIG);
+    let unauthorized = HttpResponse { status: 401, body: "401: Unauthorized".into(), ..Default::default() };
+    tv.answer_with("POST", &template, unauthorized.clone()).answer_with("POST", &template, unauthorized.clone()).answer_with("POST", &template, ok(ROOMS_ANSWER));
+    let norooms = |items: &[Item]| items.iter().find(|i| i.id == "norooms").and_then(|i| i.subtitle.clone());
+    let asked = || tv.requests().iter().filter(|r| r.url == template).count();
+    let refresh = |at: i64| {
+        tv.at(at);
+        <HomeAssistant as sdk::Plugin>::refresh(&RefreshContext { now_ms: at, ..Default::default() }).unwrap()
+    };
+    assert_eq!((norooms(&refresh(now())).as_deref(), asked()), (Some("Needs an admin token"), 1));
+    assert_eq!(tv.kept(NO_ADMIN_KEY), Some(noted.clone().into_bytes()));
+    // It is not asked again that day or that week, however often the home is read.
+    assert_eq!((norooms(&refresh(now() + 6 * 60_000)).as_deref(), asked()), (Some("Needs an admin token"), 1));
+    assert_eq!((norooms(&refresh(now() + 7 * DAY)).as_deref(), asked()), (Some("Needs an admin token"), 1));
+    // After a month it is asked once more, and the answer is remembered for another.
+    assert_eq!((norooms(&refresh(now() + 30 * DAY)).as_deref(), asked()), (Some("Needs an admin token"), 2));
+    assert_eq!((norooms(&refresh(now() + 45 * DAY)).as_deref(), asked()), (Some("Needs an admin token"), 2));
+    // A changed setting asks at once, which is how an account made an administrator gets its rooms.
+    tv.set("scripts", "true");
+    let items = refresh(now() + 45 * DAY + 60_000);
+    assert_eq!((norooms(&items), asked(), tv.kept(NO_ADMIN_KEY)), (None, 3, None));
+    assert!(items.iter().any(|i| i.id == "room:kitchen"));
+    drop(tv);
+
+    // A token Home Assistant refused outright is tried again on the same terms.
+    let tv = self::tv();
+    let states = format!("{BASE}/api/states");
+    tv.answer_with("GET", &states, unauthorized.clone());
+    let refresh = |at: i64| {
+        tv.at(at);
+        <HomeAssistant as sdk::Plugin>::refresh(&RefreshContext { now_ms: at, ..Default::default() }).err()
+    };
+    let asked = || tv.requests().len();
+    assert_eq!((refresh(now()).as_deref(), asked()), (Some(REFUSED), 1));
+    assert_eq!((refresh(now() + 29 * DAY).as_deref(), asked()), (Some(REFUSED), 1));
+    assert_eq!((refresh(now() + 30 * DAY).as_deref(), asked()), (Some(REFUSED), 2));
+    tv.set("label", "tv");
+    assert_eq!((refresh(now() + 31 * DAY).as_deref(), asked()), (Some(REFUSED), 3));
+    assert_eq!((refresh(now() + 32 * DAY).as_deref(), asked()), (Some(REFUSED), 3));
+    // So is the same token, cleared and pasted back.
+    tv.set("token", "").callback("http://192.168.0.30:8787/signin/tv.lounge.homeassistant");
+    assert!(refresh(now() + 32 * DAY + 1000).is_some_and(|ask| ask != REFUSED));
+    tv.set("token", TOKEN);
+    assert_eq!((refresh(now() + 32 * DAY + 2000).as_deref(), asked()), (Some(REFUSED), 4));
+    drop(tv);
+
+    // So is one that may read the home and not control it.
+    let tv = self::tv();
+    tv.answer(&format!("{BASE}/api/states/light.kitchen_lights"), r#"{"entity_id":"light.kitchen_lights","state":"off","attributes":{}}"#);
+    tv.answer_with("POST", &format!("{BASE}/api/services/light/turn_on"), unauthorized);
+    let calls = || tv.requests().iter().filter(|r| r.method == "POST").count();
+    assert_eq!((press("toggle:light.kitchen_lights").err().as_deref(), calls()), (Some(NOT_ALLOWED), 1));
+    assert_eq!((press("toggle:light.kitchen_lights").err().as_deref(), calls()), (Some(NOT_ALLOWED), 1));
+    tv.at(now() + 30 * DAY);
+    assert_eq!((press("toggle:light.kitchen_lights").err().as_deref(), calls()), (Some(NOT_ALLOWED), 2));
+    // A changed setting has it asked again too.
+    Options::read().ask_again_when_changed();
+    assert_eq!((press("toggle:light.kitchen_lights").err().as_deref(), calls()), (Some(NOT_ALLOWED), 2));
+    tv.set("label", "tv");
+    Options::read().ask_again_when_changed();
+    assert_eq!((tv.kept(NO_CALLS_KEY), press("toggle:light.kitchen_lights").err().as_deref(), calls()), (None, Some(NOT_ALLOWED), 3));
 }
 
 #[test]
@@ -2082,10 +2166,153 @@ fn a_403_is_a_ban_only_when_home_assistant_words_it_as_one() {
         assert!(tv.kept(SESSION_KEY).is_some());
         said
     };
-    assert_eq!(renewing(refused(r#"{"error":"access_denied","error_description":"User is not active"}"#)).as_deref(), Some(NOT_LET_IN));
-    assert_eq!(renewing(refused(r#"{"error": "access_denied", "error_description": "User cannot authenticate remotely"}"#)).as_deref(), Some(NOT_LET_IN));
+    assert_eq!(renewing(refused(r#"{"error":"access_denied","error_description":"User is not active"}"#)).as_deref(), Some(NOT_LET_IN_NO_COMPANION));
+    assert_eq!(renewing(refused(r#"{"error": "access_denied", "error_description": "User cannot authenticate remotely"}"#)).as_deref(), Some(NOT_LET_IN_NO_COMPANION));
     assert_eq!(renewing(refused("403: Forbidden")).as_deref(), Some(BLOCKED));
     assert_eq!(renewing(refused("<html>403 Forbidden</html>")).as_deref(), Some(away));
+}
+
+#[test]
+fn a_user_switched_off_is_asked_about_once_and_then_seldom() {
+    const HOUR: i64 = 60 * 60_000;
+    let landing = "http://192.168.0.30:8787/signin/tv.lounge.homeassistant";
+    let token = format!("{BASE}/auth/token");
+    let session = Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "old".into(), expires_ms: 0, refresh: "kept".into() };
+    let denied = HttpResponse { status: 403, body: r#"{"error":"access_denied","error_description":"User is not active"}"#.into(), ..Default::default() };
+    let given = |access: &str| ok(&format!(r#"{{"access_token":"{access}","expires_in":1800,"token_type":"Bearer","refresh_token":"another"}}"#));
+    let signed_in = |answers: Vec<HttpResponse>| {
+        let tv = sdk::testing::Host::of::<HomeAssistant>();
+        tv.set("server", BASE).callback(landing).at(now());
+        tv.keep(SESSION_KEY, serde_json::to_vec(&session).unwrap());
+        for answer in answers {
+            tv.answer_with("POST", &token, answer);
+        }
+        tv
+    };
+    let refresh = |tv: &sdk::testing::Host, at: i64| {
+        tv.at(at);
+        <HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err()
+    };
+    let said = "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone.";
+    assert!(NOT_LET_IN == said && reads_as_sentence(said));
+
+    // Every asking counts towards a ban, so refreshes, sheets and presses ask once between them.
+    let tv = signed_in(vec![denied.clone(), denied.clone(), denied.clone(), given("new")]);
+    let asked = || tv.requests().len();
+    for n in 0..10 {
+        assert_eq!(refresh(&tv, now() + n * 30_000).as_deref(), Some(said));
+    }
+    assert_eq!(<HomeAssistant as sdk::Plugin>::sheet("room:").err().as_deref(), Some(said));
+    assert_eq!(press("toggle:light.kitchen_lights").err().as_deref(), Some(said));
+    assert_eq!(asked(), 1);
+    // The sign-in is kept and offered again on the phone, which sends Home Assistant nothing.
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    assert!(tv.kept(SESSION_KEY).is_some() && offered.link().starts_with(&format!("{BASE}/auth/authorize?")));
+    // After an hour it is asked once more, for a user switched off by mistake and back on.
+    assert_eq!((refresh(&tv, now() + HOUR - 1).as_deref(), asked()), (Some(said), 1));
+    assert_eq!((refresh(&tv, now() + HOUR).as_deref(), asked()), (Some(said), 2));
+    // Refused again, it is left for as long as any other refusal, whichever way the clock goes.
+    assert_eq!((refresh(&tv, now() + 3 * HOUR).as_deref(), asked()), (Some(said), 2));
+    assert_eq!((refresh(&tv, now() + 29 * 24 * HOUR).as_deref(), asked()), (Some(said), 2));
+    assert_eq!((refresh(&tv, now() - 400 * 24 * HOUR).as_deref(), asked()), (Some(said), 2));
+    assert_eq!((refresh(&tv, now() + 31 * 24 * HOUR).as_deref(), asked()), (Some(said), 3));
+    // A changed setting asks at once.
+    tv.set("scripts", "true").at(now() + 31 * 24 * HOUR + 60_000);
+    Options::read().ask_again_when_changed();
+    assert_eq!((tv.kept(DENIED_KEY), Server::connect().map(|server| server.auth.header()), asked()), (None, Ok("Bearer new".into()), 4));
+    drop(tv);
+
+    // A user let in again at the hour leaves nothing noted.
+    let tv = signed_in(vec![denied.clone(), given("new")]);
+    assert_eq!(refresh(&tv, now()).as_deref(), Some(said));
+    assert!(tv.kept(DENIED_KEY).is_some());
+    tv.at(now() + HOUR);
+    assert_eq!((Server::connect().map(|server| server.auth.header()), tv.kept(DENIED_KEY)), (Ok("Bearer new".into()), None));
+    drop(tv);
+
+    // Signing in on the phone, as that user put right or as another, is taken at once.
+    let tv = signed_in(vec![denied.clone(), given("fresh")]);
+    assert_eq!((refresh(&tv, now()).as_deref(), tv.requests().len()), (Some(said), 1));
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    tv.keep(sdk::CALLBACK_KEY, format!("code=abc&state={}", offered.state)).at(now() + 60_000);
+    assert_eq!(Server::connect().map(|server| server.auth.header()), Ok("Bearer fresh".into()));
+    let sent = tv.requests().last().and_then(|request| request.body.clone()).unwrap_or_default();
+    assert!(sent.contains("grant_type=authorization_code") && sent.contains("code=abc"), "{sent}");
+    let kept: Session = serde_json::from_slice(&tv.kept(SESSION_KEY).unwrap()).unwrap();
+    assert_eq!((kept.refresh.as_str(), tv.kept(DENIED_KEY), tv.kept(SIGN_IN_KEY)), ("another", None, None));
+    drop(tv);
+
+    // A note of another sign-in says nothing of this one.
+    let tv = signed_in(vec![given("new")]);
+    tv.keep(DENIED_KEY, format!("{} {} 2", now(), "0123456789abcdef"));
+    assert_eq!((Server::connect().map(|server| server.auth.header()), tv.requests().len()), (Ok("Bearer new".into()), 1));
+    drop(tv);
+
+    // A user who is not let in at the sign-in itself is told so, and offered it again.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).callback(landing).at(now());
+    assert_eq!(refresh(&tv, now()).as_deref(), Some(SIGN_IN));
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    tv.keep(sdk::CALLBACK_KEY, format!("code=abc&state={}", offered.state)).answer_with("POST", &token, denied.clone()).answer_with("POST", &token, given("fresh"));
+    assert_eq!((refresh(&tv, now() + 1000).as_deref(), tv.requests().len()), (Some(said), 1));
+    // The offer goes on saying why, at no cost of a request, until a sign-in is taken.
+    assert_eq!((refresh(&tv, now() + 2000).as_deref(), tv.requests().len(), tv.kept(SESSION_KEY)), (Some(said), 1, None));
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    tv.keep(sdk::CALLBACK_KEY, format!("code=def&state={}", offered.state));
+    assert_eq!((Server::connect().map(|server| server.auth.header()), tv.kept(SIGN_IN_KEY)), (Ok("Bearer fresh".into()), None));
+    drop(tv);
+
+    // With the phone companion off there is no sign-in to offer, so the sentence says to turn
+    // it on as well.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).at(now());
+    tv.keep(SESSION_KEY, serde_json::to_vec(&Session { expires_ms: now() - 1000, ..session.clone() }).unwrap()).answer_with("POST", &token, denied);
+    let alone = "Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone.";
+    assert_eq!((refresh(&tv, now()).as_deref(), tv.kept(SIGN_IN_KEY)), (Some(alone), None));
+    assert!(NOT_LET_IN_NO_COMPANION == alone && reads_as_sentence(alone));
+    // The token it had is not sent again, though the clock may go back.
+    let kept: Session = serde_json::from_slice(&tv.kept(SESSION_KEY).unwrap()).unwrap();
+    assert_eq!((kept.expires_ms, refresh(&tv, now() - 86_400_000).as_deref(), tv.requests().len()), (0, Some(alone), 1));
+}
+
+#[test]
+fn a_refusal_dated_by_a_clock_that_ran_ahead_is_dated_again() {
+    const DAY: i64 = 86_400_000;
+    let server = Server::open(BASE, Some(TOKEN)).unwrap();
+    let ahead = format!("{} {}", now() + 365 * DAY, server.mark());
+    let dated = |tv: &sdk::testing::Host| String::from_utf8(tv.kept(NO_ADMIN_KEY).unwrap()).unwrap();
+    // With nothing read from Home Assistant yet there is no telling which clock was wrong.
+    let tv = tv();
+    tv.keep(NO_ADMIN_KEY, &ahead);
+    assert!(server.barred(NO_ADMIN_KEY) && dated(&tv) == ahead);
+    // Home Assistant's own dates lie behind this TV's clock, so the note is from a clock that
+    // ran ahead, and its month starts over.
+    Before::note().renew(states(), now());
+    assert!(server.barred(NO_ADMIN_KEY));
+    assert_eq!(dated(&tv), format!("{} {}", now(), server.mark()));
+    tv.at(now() + 29 * DAY);
+    assert!(server.barred(NO_ADMIN_KEY));
+    tv.at(now() + 30 * DAY);
+    assert!(!server.barred(NO_ADMIN_KEY));
+    // A clock behind the latest of Home Assistant's dates is behind, though some are older.
+    let latest = sdk::epoch_ms(2026, 11, 20, 15, 50, 30, 0) + 123;
+    assert_eq!(Snap::stored().latest_ms(), Some(latest));
+    tv.keep(NO_ADMIN_KEY, &ahead).at(latest - 60_000);
+    assert!(server.barred(NO_ADMIN_KEY) && dated(&tv) == ahead);
+    // A TV that has just started, with its clock behind what Home Assistant last dated, leaves
+    // the note as it is, since dating it then would end it once the clock is set.
+    tv.keep(NO_ADMIN_KEY, format!("{} {}", now(), server.mark())).at(now() - 10 * 365 * DAY);
+    assert!(server.barred(NO_ADMIN_KEY));
+    assert_eq!(dated(&tv), format!("{} {}", now(), server.mark()));
+    drop(tv);
+    // The note of a user who was not let in goes by the same rule.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).at(now());
+    let session = Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "old".into(), expires_ms: 0, refresh: "kept".into() };
+    tv.keep(SESSION_KEY, serde_json::to_vec(&session).unwrap()).keep(DENIED_KEY, format!("{} {} 2", now() + 365 * DAY, session.name()));
+    Before::note().renew(states(), now());
+    assert_eq!((Server::connect().err().as_deref(), tv.requests().len()), (Some(NOT_LET_IN_NO_COMPANION), 0));
+    assert_eq!(tv.kept(DENIED_KEY), Some(format!("{} {} 2", now(), session.name()).into_bytes()));
 }
 
 #[test]

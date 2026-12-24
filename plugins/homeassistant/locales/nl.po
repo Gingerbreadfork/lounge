@@ -52,8 +52,12 @@ msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remov
 msgstr "Home Assistant heeft deze tv geblokkeerd na te veel geweigerde inlogpogingen. Verwijder daar het adres van de tv uit ip_bans.yaml en start Home Assistant daarna opnieuw op."
 
 #: src/lib.rs
-msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network."
-msgstr "Home Assistant laat de gebruiker van deze tv niet inloggen. Controleer daar onder Instellingen, Personen of de gebruiker actief is en mag inloggen vanaf het netwerk van deze tv."
+msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone."
+msgstr "Home Assistant laat de gebruiker van deze tv niet inloggen. Controleer daar onder Instellingen, Personen of de gebruiker actief is en mag inloggen vanaf het netwerk van deze tv, en log daarna opnieuw in op je telefoon."
+
+#: src/lib.rs
+msgid "Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone."
+msgstr "Home Assistant laat de gebruiker van deze tv niet inloggen. Controleer de gebruiker daar onder Instellingen, Personen, zet daarna Lounge op je telefoon aan in de instellingen van Lounge en log opnieuw in op je telefoon."
 
 #: src/lib.rs
 msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."

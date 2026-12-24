@@ -54,8 +54,12 @@ msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remov
 msgstr "Home Assistant a blocat acest televizor după prea multe conectări refuzate. Eliminați adresa televizorului din ip_bans.yaml acolo, apoi reporniți Home Assistant."
 
 #: src/lib.rs
-msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network."
-msgstr "Home Assistant nu îl lasă pe utilizatorul acestui televizor să se conecteze. Verificați acolo, la „Setări”, „Persoane”, că utilizatorul este activ și se poate conecta din rețeaua acestui televizor."
+msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone."
+msgstr "Home Assistant nu îl lasă pe utilizatorul acestui televizor să se conecteze. Verificați acolo, la „Setări”, „Persoane”, că utilizatorul este activ și se poate conecta din rețeaua acestui televizor, apoi conectați-vă din nou de pe telefon."
+
+#: src/lib.rs
+msgid "Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone."
+msgstr "Home Assistant nu îl lasă pe utilizatorul acestui televizor să se conecteze. Verificați utilizatorul acolo, la „Setări”, „Persoane”, apoi activați Lounge pe telefon în setările Lounge și conectați-vă din nou de pe telefon."
 
 #: src/lib.rs
 msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."

@@ -42,6 +42,9 @@ pub(crate) struct Started {
     landing: String,
     /// Sent with the link and checked when it comes back, so only this sign-in can finish it.
     pub(crate) state: String,
+    /// Whether Home Assistant last answered it that the user is not let in.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    refused: bool,
 }
 
 impl Started {
@@ -50,7 +53,7 @@ impl Started {
     pub(crate) fn offer(kept: Option<Started>, base: &str, landing: &str, now_ms: i64) -> Started {
         match kept {
             Some(kept) if kept.base == base && kept.landing == landing => kept,
-            _ => Started { base: base.into(), client: format!("{}/", origin(landing)), landing: landing.into(), state: fnv(&format!("{now_ms}\n{base}\n{landing}")) },
+            _ => Started { base: base.into(), client: format!("{}/", origin(landing)), landing: landing.into(), state: fnv(&format!("{now_ms}\n{base}\n{landing}")), refused: false },
         }
     }
 
@@ -81,6 +84,8 @@ enum Grant {
     Given(Granted),
     /// It will not give one for this code or this sign-in again.
     Ended,
+    /// It will give none while the user is switched off or kept to another network.
+    Denied,
     Failed(String),
 }
 
@@ -106,10 +111,9 @@ fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
             Grant::Ended
         }
         403 if banned(&response) => Grant::Failed(sdk::tr(BLOCKED)),
-        // The user has been switched off, or may only sign in from the home's own network.
         403 if response.body.contains("access_denied") => {
             sdk::warn!("HTTP 403 for /auth/token: {}", said(&response.body));
-            Grant::Failed(sdk::tr(NOT_LET_IN))
+            Grant::Denied
         }
         403 => {
             sdk::warn!("HTTP 403 for /auth/token, not in Home Assistant's own words");
@@ -117,6 +121,41 @@ fn grant(base: &str, form: &[(&str, &str)]) -> Grant {
         }
         404 => Grant::Failed(sdk::wrong_server(SERVICE, base)),
         status => Grant::Failed(sdk::answered_error(SERVICE, base, status)),
+    }
+}
+
+/// A note that Home Assistant would not renew a sign-in for its user: when, which sign-in, and
+/// how many times running. Every such answer counts towards a ban of this TV.
+struct Denied {
+    at_ms: i64,
+    sign_in: String,
+    times: u32,
+}
+
+impl Denied {
+    /// The note kept, when it is of `session`. One that a clock running ahead dated is dated
+    /// again, at `now_ms`.
+    fn of(session: &Session, now_ms: i64) -> Option<Denied> {
+        let kept = host::kv_get_string(DENIED_KEY)?;
+        let mut parts = kept.split(' ');
+        let mut denied = Denied { at_ms: parts.next()?.parse().ok()?, sign_in: parts.next()?.to_string(), times: parts.next()?.parse().ok()? };
+        if denied.sign_in != session.name() {
+            return None;
+        }
+        if dated_ahead(denied.at_ms, now_ms) {
+            denied.at_ms = now_ms;
+            denied.keep();
+        }
+        Some(denied)
+    }
+
+    /// Whether Home Assistant is left unasked at `now_ms`. A clock that has gone back ends nothing.
+    fn stands(&self, now_ms: i64) -> bool {
+        now_ms - self.at_ms < if self.times > 1 { REFUSAL_LASTS_MS } else { DENIED_LASTS_MS }
+    }
+
+    fn keep(&self) {
+        host::kv_set(DENIED_KEY, format!("{} {} {}", self.at_ms, self.sign_in, self.times).as_bytes());
     }
 }
 
@@ -150,20 +189,38 @@ impl Session {
     /// The sign-in for `base` with a token that is good now: the one kept, renewed when it has
     /// run out, or the one a phone has just finished. With none, the error asks for one.
     fn current(base: &str, now_ms: i64) -> Result<Session, String> {
+        // Whether Home Assistant would not let the user in, which the offer of a sign-in then says.
+        let mut denied = false;
         if let Some(mut session) = Session::load(base) {
             if now_ms < session.expires_ms {
                 return Ok(session);
             }
-            match grant(base, &[("grant_type", "refresh_token"), ("refresh_token", &session.refresh), ("client_id", &session.client)]) {
-                Grant::Given(granted) => {
-                    session.access = granted.access_token;
-                    session.expires_ms = Session::expiry(now_ms, granted.expires_in);
-                    session.save();
-                    return Ok(session);
+            let note = Denied::of(&session, now_ms);
+            if note.as_ref().is_some_and(|note| note.stands(now_ms)) {
+                denied = true;
+            } else {
+                match grant(base, &[("grant_type", "refresh_token"), ("refresh_token", &session.refresh), ("client_id", &session.client)]) {
+                    Grant::Given(granted) => {
+                        session.access = granted.access_token;
+                        session.expires_ms = Session::expiry(now_ms, granted.expires_in);
+                        session.save();
+                        if note.is_some() {
+                            host::kv_delete(DENIED_KEY);
+                        }
+                        return Ok(session);
+                    }
+                    // The sign-in is kept, since the user may be let in again.
+                    Grant::Denied => {
+                        Denied { at_ms: now_ms, sign_in: session.name(), times: note.map_or(1, |note| note.times + 1) }.keep();
+                        // A clock that goes back must not make the old token look good again.
+                        session.expires_ms = 0;
+                        session.save();
+                        denied = true;
+                    }
+                    Grant::Failed(why) => return Err(why),
+                    // Signed out in Home Assistant, or left unused for too long.
+                    Grant::Ended => host::kv_delete(SESSION_KEY),
                 }
-                Grant::Failed(why) => return Err(why),
-                // Signed out in Home Assistant, or left unused for too long.
-                Grant::Ended => host::kv_delete(SESSION_KEY),
             }
         }
         let kept = host::kv_get_string(SIGN_IN_KEY).and_then(|kept| serde_json::from_str::<Started>(&kept).ok());
@@ -173,19 +230,26 @@ impl Session {
                     let session = Session { base: base.into(), client: started.client.clone(), access: access_token, expires_ms: Session::expiry(now_ms, expires_in), refresh };
                     session.save();
                     host::kv_delete(SIGN_IN_KEY);
+                    host::kv_delete(DENIED_KEY);
                     return Ok(session);
                 }
                 Some(Grant::Failed(why)) => return Err(why),
+                Some(Grant::Denied) => denied = true,
                 // A sign-in that was not this one, or a code that has run out: it is offered again.
                 _ => sdk::warn!("the sign-in that came back was not finished"),
             }
         }
         let Some(landing) = host::callback() else {
-            return Err(sdk::ask(Ask { say: sdk::tr(NO_COMPANION), ..Default::default() }));
+            return Err(if denied { sdk::tr(NOT_LET_IN_NO_COMPANION) } else { sdk::ask(Ask { say: sdk::tr(NO_COMPANION), ..Default::default() }) });
         };
-        let started = Started::offer(kept, base, &landing, now_ms);
+        // A user who was not let in is offered the sign-in again, which asks Home Assistant
+        // nothing until someone signs in, as that user put right or as another. The offer goes
+        // on saying why until then.
+        let mut started = Started::offer(kept, base, &landing, now_ms);
+        started.refused |= denied;
+        let say = sdk::tr(if started.refused { NOT_LET_IN } else { SIGN_IN });
         host::kv_set(SIGN_IN_KEY, serde_json::to_string(&started).unwrap_or_default().as_bytes());
-        Err(sdk::ask(Ask { say: sdk::tr(SIGN_IN), link: Some(started.link()), code: None, after: Some(sdk::tr(SIGN_IN_AFTER)), watch: true, code_key: None }))
+        Err(sdk::ask(Ask { say, link: Some(started.link()), code: None, after: Some(sdk::tr(SIGN_IN_AFTER)), watch: true, code_key: None }))
     }
 }
 
@@ -244,7 +308,9 @@ impl Server {
         let address = host::server_setting("server", &tc!("in a sentence", "Home Assistant address"))?;
         let token = host::secret("token").filter(|token| !tidy_token(token).is_empty());
         if token.is_some() {
-            return Server::open(&address, token.as_deref(), host::kv_get_string(REFUSED_KEY).as_deref());
+            let server = Server::open(&address, token.as_deref())?;
+            // Every refusal counts towards a ban of this TV, so a refused token is not sent again.
+            return if server.barred(REFUSED_KEY) { Err(sdk::tr(REFUSED)) } else { Ok(server) };
         }
         let base = origin(&address);
         let session = Session::current(&base, host::now_ms())?;
@@ -252,16 +318,11 @@ impl Server {
         Ok(Server { base, auth: Auth::Session(session.access, sign_in) })
     }
 
-    /// The server at `address` with the token as pasted. A sign-in Home Assistant has already
-    /// refused is not sent again, since every refusal counts towards a ban of this TV.
-    pub(crate) fn open(address: &str, token: Option<&str>, refused: Option<&str>) -> Result<Server, String> {
+    /// The server at `address` with the token as pasted.
+    pub(crate) fn open(address: &str, token: Option<&str>) -> Result<Server, String> {
         // Translators: names the setting inside "Add the {label} in the plugin's settings."
         let token = token.map(tidy_token).filter(|t| !t.is_empty()).ok_or_else(|| sdk::not_set(&t!("access token")))?;
-        let server = Server { base: origin(address), auth: Auth::Token(token) };
-        if server.barred(refused) {
-            return Err(sdk::tr(REFUSED));
-        }
-        Ok(server)
+        Ok(Server { base: origin(address), auth: Auth::Token(token) })
     }
 
     /// Stands for this server and sign-in without holding either. A sign-in made on a phone
@@ -273,9 +334,32 @@ impl Server {
         }
     }
 
-    /// Whether `kept` is the mark of this server and sign-in, left by something it was refused.
-    pub(crate) fn barred(&self, kept: Option<&str>) -> bool {
-        kept == Some(self.mark().as_str())
+    /// Whether the note under `key` says this server and sign-in was refused there, and still
+    /// stands.
+    pub(crate) fn barred(&self, key: &str) -> bool {
+        let (kept, now_ms) = (host::kv_get_string(key), host::now_ms());
+        if !self.refused(kept.as_deref(), now_ms) {
+            return false;
+        }
+        // One that a clock running ahead dated would outlast its time, so it is dated again.
+        let at_ms = kept.as_deref().and_then(|kept| kept.split_once(' ')).and_then(|(at, _)| at.parse::<i64>().ok());
+        if at_ms.is_some_and(|at_ms| dated_ahead(at_ms, now_ms)) {
+            self.bar(key);
+        }
+        true
+    }
+
+    /// Whether `kept` notes a refusal of this server and sign-in that still stands at `now_ms`.
+    /// A clock that has gone back does not end one, and a note with no time on it has ended.
+    pub(crate) fn refused(&self, kept: Option<&str>, now_ms: i64) -> bool {
+        let Some((at, mark)) = kept.and_then(|kept| kept.split_once(' ')) else { return false };
+        mark == self.mark() && at.parse::<i64>().is_ok_and(|at| now_ms - at < REFUSAL_LASTS_MS)
+    }
+
+    /// Notes under `key` that this server and sign-in was refused, so it is not asked again
+    /// for a while.
+    pub(crate) fn bar(&self, key: &str) {
+        host::kv_set(key, format!("{} {}", host::now_ms(), self.mark()).as_bytes());
     }
 
     pub(crate) fn request(&self, method: &str, path: &str, body: Option<String>, timeout_ms: u32) -> HttpRequest {
@@ -320,7 +404,7 @@ impl Server {
                 sdk::tr(SIGNED_OUT)
             }
             Failure::Refused => {
-                host::kv_set(REFUSED_KEY, self.mark().as_bytes());
+                self.bar(REFUSED_KEY);
                 sdk::tr(REFUSED)
             }
             Failure::Blocked => sdk::tr(BLOCKED),
@@ -349,7 +433,7 @@ impl Server {
         let path = "/api/states";
         let now_ms = host::now_ms();
         // A sign-in that may not ask the template is left to ask for the list.
-        if self.noted(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) && !self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref()) {
+        if self.noted(host::kv_get_string(LIST_FAILS_KEY).as_deref(), now_ms) && !self.barred(NO_ADMIN_KEY) {
             return self.states_around(timeout_ms, now_ms, None);
         }
         let response = match self.send(&self.request("GET", path, None, timeout_ms)) {
@@ -389,7 +473,7 @@ impl Server {
     /// not be read: it is what to say to a sign-in that may not ask, whose refusal here is then
     /// of the template alone.
     fn states_around(&self, timeout_ms: u32, now_ms: i64, listed: Option<String>) -> Result<Found, String> {
-        if let Some(why) = listed.as_ref().filter(|_| self.barred(host::kv_get_string(NO_ADMIN_KEY).as_deref())) {
+        if let Some(why) = listed.as_ref().filter(|_| self.barred(NO_ADMIN_KEY)) {
             return Err(why.clone());
         }
         let mut found = Found::default();
@@ -431,7 +515,7 @@ impl Server {
                 (Ok(response), _) => response,
                 (Err(Failure::Refused), Some(why)) if page == 0 && !sensors => {
                     sdk::warn!("the sign-in is not an administrator's, so Home Assistant will not render the states");
-                    host::kv_set(NO_ADMIN_KEY, self.mark().as_bytes());
+                    self.bar(NO_ADMIN_KEY);
                     return Err(why.to_string());
                 }
                 // The list is asked for next time, which tells a sign-in that has ended from one
@@ -532,7 +616,7 @@ impl Server {
             Failure::Refused => match (!just_read).then(|| self.send(&self.request("GET", "/api/config", None, READ_TIMEOUT_MS))) {
                 Some(Err(Failure::Refused)) => self.explain(Failure::Refused),
                 _ => {
-                    host::kv_set(NO_CALLS_KEY, self.mark().as_bytes());
+                    self.bar(NO_CALLS_KEY);
                     sdk::tr(NOT_ALLOWED)
                 }
             },
@@ -556,6 +640,13 @@ impl Server {
             }
         }
     }
+}
+
+/// Whether a note dated `at_ms` was dated by a clock that ran ahead. It lies after `now_ms`,
+/// and `now_ms` is not itself behind the latest date Home Assistant gave, as the clock of a TV
+/// that has just started can be.
+fn dated_ahead(at_ms: i64, now_ms: i64) -> bool {
+    at_ms > now_ms && Snap::stored().latest_ms().is_some_and(|latest| latest <= now_ms)
 }
 
 /// Whether a 403 is the one Home Assistant gives an address it has banned.

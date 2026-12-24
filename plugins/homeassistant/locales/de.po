@@ -52,8 +52,12 @@ msgid "Home Assistant has blocked this TV after too many refused sign-ins. Remov
 msgstr "Home Assistant hat diesen Fernseher nach zu vielen abgelehnten Anmeldungen gesperrt. Entferne dort die Adresse des Fernsehers aus ip_bans.yaml und starte Home Assistant dann neu."
 
 #: src/lib.rs
-msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network."
-msgstr "Home Assistant lässt die Anmeldung des Benutzers dieses Fernsehers nicht zu. Prüfe dort unter Einstellungen, Personen, ob der Benutzer aktiv ist und sich aus dem Netzwerk dieses Fernsehers anmelden darf."
+msgid "Home Assistant doesn't let this TV's user sign in. Check there, under Settings, People, that the user is active and may sign in from this TV's network, then sign in again on your phone."
+msgstr "Home Assistant lässt die Anmeldung des Benutzers dieses Fernsehers nicht zu. Prüfe dort unter Einstellungen, Personen, ob der Benutzer aktiv ist und sich aus dem Netzwerk dieses Fernsehers anmelden darf, und melde dich dann am Handy erneut an."
+
+#: src/lib.rs
+msgid "Home Assistant doesn't let this TV's user sign in. Check the user there, under Settings, People, then turn on Phone companion in Lounge's settings and sign in again on your phone."
+msgstr "Home Assistant lässt die Anmeldung des Benutzers dieses Fernsehers nicht zu. Prüfe den Benutzer dort unter Einstellungen, Personen, schalte dann in den Einstellungen von Lounge „Lounge fürs Handy“ ein und melde dich am Handy erneut an."
 
 #: src/lib.rs
 msgid "Home Assistant lets this access token read the home but not control it. Use an administrator's token in the plugin's settings."
