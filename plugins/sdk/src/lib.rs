@@ -958,15 +958,18 @@ pub fn redact_url(url: &str) -> String {
     format!("{scheme}{host}{path}{}", if cut.is_some() { "?…" } else { "" })
 }
 
-/// `text` with every http or https address in it passed through [`redact_url`].
+/// `text` with every address in it passed through [`redact_url`], whatever its scheme and
+/// however the scheme is written.
 pub fn redact(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
-    while let Some(i) = [rest.find("http://"), rest.find("https://")].into_iter().flatten().min() {
-        out.push_str(&rest[..i]);
-        let tail = &rest[i..];
-        let end = tail.find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | ')')).unwrap_or(tail.len());
-        out.push_str(&redact_url(&tail[..end]));
+    while let Some(at) = rest.find("://") {
+        // An address starts at its scheme, the letters just before the colon.
+        let scheme = rest[..at].bytes().rev().take_while(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'.' | b'-')).count();
+        let tail = &rest[at - scheme..];
+        let end = if scheme == 0 { 3 } else { tail.find(|c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | ')')).unwrap_or(tail.len()) };
+        out.push_str(&rest[..at - scheme]);
+        if scheme == 0 { out.push_str(&tail[..end]) } else { out.push_str(&redact_url(&tail[..end])) }
         rest = &tail[end..];
     }
     out.push_str(rest);
