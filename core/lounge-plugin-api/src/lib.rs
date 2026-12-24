@@ -759,6 +759,9 @@ pub enum ChatRole {
     Assistant,
     /// The answer to a call the model made.
     Tool,
+    /// A role from a later Lounge that this build does not know. Treat it as the user's.
+    #[serde(other)]
+    Other,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -936,8 +939,15 @@ pub enum ItemKind {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Shader {
     pub source: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "known_uniforms")]
     pub uniforms: BTreeMap<String, Uniform>,
+}
+
+/// The uniforms whose values are of a kind this build knows. One that is not is left out, so
+/// the scene draws with that uniform at rest instead of the whole answer being refused.
+fn known_uniforms<'de, D: serde::Deserializer<'de>>(from: D) -> Result<BTreeMap<String, Uniform>, D::Error> {
+    let given = BTreeMap::<String, serde_json::Value>::deserialize(from)?;
+    Ok(given.into_iter().filter_map(|(name, value)| Some((name, serde_json::from_value(value).ok()?))).collect())
 }
 
 /// A uniform's value: a number, up to sixteen numbers, or a colour such as "#FFA86B".
@@ -1547,6 +1557,17 @@ pub fn base64_decode(s: &str) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_later_lounge_sends_is_read_and_not_refused() {
+        // A role this build has no name for, and a uniform of a kind it does not know.
+        let message: ChatMessage = serde_json::from_str(r#"{"role":"developer","text":"Be brief."}"#).unwrap();
+        assert_eq!(message.role, ChatRole::Other);
+        let shader: Shader = serde_json::from_str(r##"{"source":"half4 main(float2 p){return half4(0);}","uniforms":{"speed":1.5,"on":true,"tint":"#FFA86B","at":[1,2]}}"##).unwrap();
+        assert_eq!(shader.uniforms.keys().collect::<Vec<_>>(), ["at", "speed", "tint"]);
+        let answer = HttpResponse { status: 200, headers: [("etag".to_string(), "v1".to_string())].into_iter().collect(), ..Default::default() };
+        assert_eq!((answer.header("ETag"), answer.header("Etag"), answer.header("age")), (Some("v1"), Some("v1"), None));
+    }
 
     #[test]
     fn allow_list_entries_must_be_hosts() {

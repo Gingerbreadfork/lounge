@@ -335,7 +335,7 @@ fn body_for(model: &str, request: &ChatRequest) -> Value {
 fn message(m: &ChatMessage) -> Value {
     match m.role {
         ChatRole::System => json!({ "role": "system", "content": m.text }),
-        ChatRole::User => json!({ "role": "user", "content": m.text }),
+        ChatRole::User | ChatRole::Other => json!({ "role": "user", "content": m.text }),
         ChatRole::Tool => json!({ "role": "tool", "tool_call_id": m.call_id.as_deref().unwrap_or_default(), "content": m.text }),
         ChatRole::Assistant => {
             let mut said = json!({ "role": "assistant", "content": if m.text.is_empty() { Value::Null } else { Value::String(m.text.clone()) } });

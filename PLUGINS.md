@@ -689,7 +689,8 @@ fn chat(request: &ChatRequest) -> Result<ChatReply, String> {
 
 A `ChatRequest` holds `messages`, oldest first, `tools`, and the `language` on screen as a tag
 such as `de` or `pt-BR`, for a service that asks for one. A message has a `role` (`system`
-for Lounge's instructions, `user`, `assistant`, or `tool` for the answer to a call), its `text`,
+for Lounge's instructions, `user`, `assistant`, `tool` for the answer to a call, or `other` for
+one a later Lounge adds, best sent on as the user's), its `text`,
 the `calls` an assistant message made and, on a `tool` message, the `call_id` it answers. A
 tool has a `name`, a `description` and `parameters`, a JSON Schema object. A `ChatReply` is the
 model's `text`, the `calls` it wants run, each with an `id`, a `name` and its `arguments` as
