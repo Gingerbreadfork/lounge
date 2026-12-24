@@ -648,6 +648,11 @@ fn an_address_kept_as_a_secret_is_only_ever_told_by_its_server() {
     assert_eq!(cut("the server at tv.example.com:8080 is away"), "the server at tv.example.com:8080 is away");
     assert_eq!(cut("https://other.example/path é"), "https://other.example/path é");
     assert_eq!(logs.cut("other", "http://tv.example.com/path"), "http://tv.example.com/path");
+    // A secret that is no address is left out wherever a plugin, or a panic in it, repeats it.
+    logs.note_secret("tv", " S3CR3Tkey ");
+    logs.note_secret("tv", "1234");
+    assert_eq!(cut("panicked at src/lib.rs:9:5: bad S3CR3Tkey at 1234"), "panicked at src/lib.rs:9:5: bad … at 1234");
+    assert_eq!(logs.cut("other", "bad S3CR3Tkey"), "bad S3CR3Tkey");
     logs.note_secret("cal", "https://one.example/private-a/basic.ics\nhttps://two.example/private-b/basic.ics, three.example/private-c");
     let said = logs.cut("cal", "https://two.example/private-b/basic.ics and https://three.example/private-c and https://one.example/private-a/x");
     assert_eq!(said, "https://two.example and https://three.example and https://one.example");

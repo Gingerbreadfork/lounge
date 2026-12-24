@@ -82,12 +82,17 @@ pub(super) fn server_of(value: &str) -> Option<String> {
 }
 
 /// Every plugin's log, and the servers its secret settings lead to. An address given as a secret
-/// often has the account in its path, so what is kept or shown names no more than its server.
+/// often has the account in its path, so what is kept or shown names no more than its server. A
+/// secret that is no address, such as a password, is left out of what is kept altogether.
 #[derive(Default)]
 pub(crate) struct Logs {
     pub(super) lines: Mutex<HashMap<String, VecDeque<String>>>,
     secret_servers: Mutex<HashMap<String, BTreeSet<String>>>,
+    secret_words: Mutex<HashMap<String, BTreeSet<String>>>,
 }
+
+/// The shortest secret that is cut from a log. A shorter one is too likely to be part of other words.
+const SHORTEST_CUT: usize = 6;
 
 impl Logs {
     /// Notes where a secret handed to a plugin leads. One setting may hold several addresses.
@@ -95,17 +100,25 @@ impl Logs {
         let servers: Vec<String> = value.split(|c: char| c.is_whitespace() || c == ',').filter_map(server_of).collect();
         if !servers.is_empty() {
             self.secret_servers.lock().entry(plugin.to_string()).or_default().extend(servers);
+        } else if value.trim().len() >= SHORTEST_CUT {
+            self.secret_words.lock().entry(plugin.to_string()).or_default().insert(value.trim().to_string());
         }
     }
 
     pub(super) fn forget(&self, plugin: &str) {
         self.lines.lock().remove(plugin);
         self.secret_servers.lock().remove(plugin);
+        self.secret_words.lock().remove(plugin);
     }
 
     /// A plugin's words as they may be kept and shown.
     pub(super) fn cut(&self, plugin: &str, text: &str) -> String {
-        let text = redact_urls(text);
+        let mut text = redact_urls(text);
+        if let Some(words) = self.secret_words.lock().get(plugin) {
+            for word in words {
+                text = text.replace(word.as_str(), "…");
+            }
+        }
         match self.secret_servers.lock().get(plugin) {
             Some(servers) => cut_to_server(&text, servers),
             None => text,
