@@ -43,7 +43,8 @@ int lounge_png_decode(const uint8_t *data, size_t len, uint8_t *out, uint32_t w,
         png_destroy_read_struct(&png, NULL, NULL);
         return -1;
     }
-    png_bytep *rows = NULL;
+    // Set after setjmp and read after a jump back, so its value must live in memory.
+    png_bytep *volatile rows = NULL;
     if (setjmp(png_jmpbuf(png))) {
         free(rows);
         png_destroy_read_struct(&png, &info, NULL);
