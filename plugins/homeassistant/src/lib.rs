@@ -255,6 +255,8 @@ impl sdk::Plugin for HomeAssistant {
             answers_alone: true,
             min_lounge: None,
             icon: None,
+            // Only a sign-in made on a phone is kept here. An access token is a setting.
+            sign_in_keys: vec![SESSION_KEY.into()],
             ..Default::default()
         }
     }
@@ -290,8 +292,12 @@ impl sdk::Plugin for HomeAssistant {
         Ok(items)
     }
 
-    /// Rooms, scenes and devices by name, from what the last refresh read.
+    /// Rooms, scenes and devices by name, from what the last refresh read. With no one signed
+    /// in it finds nothing, though the home as it was last read is still kept.
     fn search(query: &str, limit: u32) -> Result<Vec<Item>, String> {
+        if !Server::signed_in() {
+            return Ok(Vec::new());
+        }
         let now_ms = host::now_ms();
         let snap = Snap::load();
         let fresh = (0..SAID_IN_SEARCH_MS).contains(&(now_ms - snap.at_ms));

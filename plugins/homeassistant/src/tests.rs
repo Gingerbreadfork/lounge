@@ -2946,3 +2946,78 @@ fn a_hidden_row_for_this_tv_s_room_leaves_its_scenes_in_the_scenes_row() {
     tv.show_row(HERE).hide_row(CAMERAS);
     assert_eq!(scenes(&refresh_at(now() + 60_000)), ["Good night"]);
 }
+
+#[test]
+fn signed_out_the_phone_sign_in_is_gone_and_offered_afresh() {
+    const HOUR: i64 = 60 * 60_000;
+    let landing = "http://192.168.0.30:8787/signin/tv.lounge.homeassistant";
+    let token = format!("{BASE}/auth/token");
+    let session = Session { base: BASE.into(), client: "http://192.168.0.30:8787/".into(), access: "good".into(), expires_ms: now() + 60_000, refresh: "kept".into() };
+    let denied = || HttpResponse { status: 403, body: r#"{"error":"access_denied","error_description":"User is not active"}"#.into(), ..Default::default() };
+    let given = |access: &str| ok(&format!(r#"{{"access_token":"{access}","expires_in":1800,"token_type":"Bearer","refresh_token":"another"}}"#));
+    let refresh = |tv: &sdk::testing::Host| <HomeAssistant as sdk::Plugin>::refresh(&tv.context()).err();
+    let found = || <HomeAssistant as sdk::Plugin>::search("l", 12).unwrap().len();
+
+    // An access token is a setting, so with one there is nothing kept to sign out of.
+    let tv = self::tv();
+    serve(&tv, HOME);
+    assert_eq!(refresh(&tv), None);
+    assert!(!tv.sign_out() && found() > 0);
+    drop(tv);
+
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).callback(landing).at(now());
+    tv.keep(SESSION_KEY, serde_json::to_vec(&session).unwrap());
+    serve(&tv, HOME);
+    assert_eq!(refresh(&tv), None);
+    assert!(found() > 0);
+    let old = Server::connect().unwrap();
+    assert_eq!(old.auth.header(), "Bearer good");
+    // What the old sign-in was refused is noted for it alone.
+    old.bar(NO_ADMIN_KEY);
+    let asked = tv.requests().len();
+    assert!(tv.sign_out());
+    assert_eq!(tv.kept(SESSION_KEY), None);
+    // The home as it was last read is still kept, and a search shows none of it.
+    assert!(tv.kept(SNAP_KEY).is_some());
+    assert_eq!(found(), 0);
+    // The refresh offers the sign-in and sends Home Assistant nothing, the old token least of all.
+    assert_eq!(refresh(&tv).as_deref(), Some(SIGN_IN));
+    assert_eq!(tv.requests().len(), asked);
+    // Whoever signs in next is asked everything anew.
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    tv.keep(sdk::CALLBACK_KEY, format!("code=abc&state={}", offered.state));
+    tv.answer_with("POST", &token, given("new"));
+    let new = Server::connect().unwrap();
+    assert_eq!(new.auth.header(), "Bearer new");
+    assert!(!new.barred(NO_ADMIN_KEY) && found() > 0);
+    drop(tv);
+
+    // A user who was not let in, by the kept sign-in and then on the phone too, and is let in
+    // again later. Signed out after that, the offer says nothing of it.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).callback(landing).at(now());
+    tv.keep(SESSION_KEY, serde_json::to_vec(&Session { expires_ms: 0, ..session.clone() }).unwrap());
+    tv.answer_with("POST", &token, denied()).answer_with("POST", &token, denied()).answer_with("POST", &token, given("back"));
+    assert_eq!(refresh(&tv).as_deref(), Some(NOT_LET_IN));
+    let offered: Started = serde_json::from_slice(&tv.kept(SIGN_IN_KEY).unwrap()).unwrap();
+    tv.keep(sdk::CALLBACK_KEY, format!("code=abc&state={}", offered.state)).at(now() + 1000);
+    assert_eq!((refresh(&tv).as_deref(), tv.requests().len()), (Some(NOT_LET_IN), 2));
+    tv.at(now() + HOUR);
+    assert_eq!(Server::connect().map(|server| server.auth.header()), Ok("Bearer back".into()));
+    assert_eq!((tv.kept(SIGN_IN_KEY), tv.kept(DENIED_KEY)), (None, None));
+    assert!(tv.sign_out());
+    assert_eq!((refresh(&tv).as_deref(), tv.requests().len()), (Some(SIGN_IN), 3));
+    drop(tv);
+
+    // While its user is not let in, the page shows the offer and no Sign out. The plugin can
+    // still be signed out once it is turned off, and the offer it makes when it is on again is plain.
+    let tv = sdk::testing::Host::of::<HomeAssistant>();
+    tv.set("server", BASE).callback(landing).at(now());
+    tv.keep(SESSION_KEY, serde_json::to_vec(&Session { expires_ms: 0, ..session }).unwrap());
+    tv.answer_with("POST", &token, denied());
+    assert_eq!(refresh(&tv).as_deref(), Some(NOT_LET_IN));
+    assert_eq!(refresh(&tv).as_deref(), Some(NOT_LET_IN));
+    assert!(tv.sign_out());
+    assert_eq!((refresh(&tv).as_deref(), tv.requests().len()), (Some(SIGN_IN), 1));
+}

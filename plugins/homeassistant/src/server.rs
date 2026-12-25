@@ -189,8 +189,9 @@ impl Session {
     /// The sign-in for `base` with a token that is good now: the one kept, renewed when it has
     /// run out, or the one a phone has just finished. With none, the error asks for one.
     fn current(base: &str, now_ms: i64) -> Result<Session, String> {
-        // Whether Home Assistant would not let the user in, which the offer of a sign-in then says.
-        let mut denied = false;
+        // Whether Home Assistant would not let the user in, which the offer of a sign-in then
+        // says, and whether it said so of a sign-in just made on a phone.
+        let (mut denied, mut turned_away) = (false, false);
         if let Some(mut session) = Session::load(base) {
             if now_ms < session.expires_ms {
                 return Ok(session);
@@ -206,6 +207,10 @@ impl Session {
                         session.save();
                         if note.is_some() {
                             host::kv_delete(DENIED_KEY);
+                        }
+                        // An offer made while the user was not let in is over, with what it noted.
+                        if host::kv_get(SIGN_IN_KEY).is_some() {
+                            host::kv_delete(SIGN_IN_KEY);
                         }
                         return Ok(session);
                     }
@@ -234,7 +239,7 @@ impl Session {
                     return Ok(session);
                 }
                 Some(Grant::Failed(why)) => return Err(why),
-                Some(Grant::Denied) => denied = true,
+                Some(Grant::Denied) => (denied, turned_away) = (true, true),
                 // A sign-in that was not this one, or a code that has run out: it is offered again.
                 _ => sdk::warn!("the sign-in that came back was not finished"),
             }
@@ -242,12 +247,11 @@ impl Session {
         let Some(landing) = host::callback() else {
             return Err(if denied { sdk::tr(NOT_LET_IN_NO_COMPANION) } else { sdk::ask(Ask { say: sdk::tr(NO_COMPANION), ..Default::default() }) });
         };
-        // A user who was not let in is offered the sign-in again, which asks Home Assistant
-        // nothing until someone signs in, as that user put right or as another. The offer goes
-        // on saying why until then.
+        // Offering asks Home Assistant nothing. The offer notes a sign-in turned away on the
+        // phone until one is taken, and a kept sign-in that is denied says so by itself.
         let mut started = Started::offer(kept, base, &landing, now_ms);
-        started.refused |= denied;
-        let say = sdk::tr(if started.refused { NOT_LET_IN } else { SIGN_IN });
+        started.refused |= turned_away;
+        let say = sdk::tr(if denied || started.refused { NOT_LET_IN } else { SIGN_IN });
         host::kv_set(SIGN_IN_KEY, serde_json::to_string(&started).unwrap_or_default().as_bytes());
         Err(sdk::ask(Ask { say, link: Some(started.link()), code: None, after: Some(sdk::tr(SIGN_IN_AFTER)), watch: true, code_key: None }))
     }
@@ -316,6 +320,15 @@ impl Server {
         let session = Session::current(&base, host::now_ms())?;
         let sign_in = session.name();
         Ok(Server { base, auth: Auth::Session(session.access, sign_in) })
+    }
+
+    /// Whether the settings hold an access token or a sign-in is kept for the server, without
+    /// asking Home Assistant. With neither, nothing of the home is shown.
+    pub(crate) fn signed_in() -> bool {
+        if host::secret("token").is_some_and(|token| !tidy_token(&token).is_empty()) {
+            return true;
+        }
+        host::server_setting("server", "").is_ok_and(|address| Session::load(&origin(&address)).is_some())
     }
 
     /// The server at `address` with the token as pasted.
