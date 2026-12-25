@@ -1,3 +1,15 @@
+<script module lang="ts">
+  // What every visit to a plugin's page shares, so one that was left and one opened since know
+  // of each other's saves.
+  type Drafts = Record<string, string>;
+  /** The saves on their way to the TV, so a value is not sent twice while the first is still going. */
+  const sending = new Map<string, { value: string; turn: number; saved: Promise<string> }>();
+  /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
+  const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
+  /** How many times the TV has been asked for its list of plugins. */
+  let reads = 0;
+</script>
+
 <script lang="ts">
   import { api, art, explain, type Plugin, type PluginSetting } from '../lib/api';
   import Confirm from '../lib/Confirm.svelte';
@@ -5,8 +17,9 @@
   import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
+  import { goingOut, inTurn, newest, take, visit } from '../lib/turns';
   import { ago, around, list } from '../lib/words';
-  import { onDestroy } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
 
   let { id }: { id?: string } = $props();
   let plugins = $state<Plugin[]>([]);
@@ -29,6 +42,7 @@
   $effect.pre(() => {
     const leaving = id;
     drafts = {};
+    untrack(() => visit(drafts));
     log = [];
     showLog = false;
     return () => {
@@ -55,7 +69,6 @@
 
   // Reads are counted as they are asked for. An answer older than the one showing changes
   // nothing, so a late one cannot put an older list back.
-  let reads = 0;
   let shown = 0;
   async function load() {
     if (gone) return;
@@ -88,11 +101,6 @@
     }
     load();
   }
-  type Drafts = Record<string, string>;
-  /** The saves on their way to the TV, so a value is not sent twice while the first is still going. */
-  const sending = new Map<string, { value: string; saved: Promise<string> }>();
-  /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
-  const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
   /** The value of each setting the TV last answered with a refusal. */
   const refused = new Map<string, string>();
   /** Whether what is typed for a setting is still to be saved. */
@@ -107,7 +115,7 @@
   const pause = (ms: number) => new Promise((later) => setTimeout(later, ms));
   /**
    * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
-   * value is left unsaved. `mine` is the page's own drafts, since another plugin's page may be
+   * value is left to save. `mine` is the page's own drafts, since another plugin's page may be
    * open by the time the TV answers.
    */
   function commit(p: Plugin, key: string, mine: Drafts = drafts): Promise<string> {
@@ -115,62 +123,72 @@
     const value = mine[key];
     const at = `${p.id} ${key}`;
     const going = sending.get(at);
-    if (going?.value === value) return going.saved;
+    if (going?.value === value && newest(at, going.turn)) return going.saved;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
     if (st && secret(st) && !value.trim()) {
       delete mine[key];
       return Promise.resolve('');
     }
-    const saved = send(p, key, st, value, mine).then((why) => {
-      if (sending.get(at)?.value === value) sending.delete(at);
+    const turn = take(at, mine);
+    // A later visit has changed the setting, so what this one typed for it is dropped unsent.
+    if (turn === null) {
+      delete mine[key];
+      return Promise.resolve('');
+    }
+    const saved = send(p, key, st, value, mine, turn).then((why) => {
+      if (sending.get(at)?.turn === turn) sending.delete(at);
       // What was typed stays until the TV's own list holds it, so the field and Turn on never
       // fall back to the older value in between. A save that failed keeps it to be tried again.
-      if (!why) {
-        // A save this one takes the place of was made from an earlier visit to the page. Its
-        // typed value goes, or that visit would count it unsaved and send it over this one.
-        const held = landed.get(at);
-        if (held && held.mine !== mine && held.mine[key] === held.value) delete held.mine[key];
-        landed.set(at, { mine, key, value, after: reads });
+      if (why === '') {
+        if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
         load();
       }
-      return why;
+      return why ?? '';
     });
-    sending.set(at, { value, saved });
+    sending.set(at, { value, turn, saved });
     return saved;
   }
-  async function send(p: Plugin, key: string, st: PluginSetting | undefined, value: string, mine: Drafts): Promise<string> {
-    // A password waits for the addresses typed with it, or their save would make the TV forget
-    // it. One corrected during the wait is waited for as well, and one the keyboard is still in
-    // is left to be finished, so it is never saved half-typed.
+  /** Sends one save in its turn. It answers with why it failed, nothing when the TV took it, or null when it was given up for a newer change. */
+  async function send(p: Plugin, key: string, st: PluginSetting | undefined, value: string, mine: Drafts, turn: number): Promise<string | null> {
+    // A password follows the addresses typed with it and any address still going out, or their
+    // save would make the TV forget it. An address the keyboard is in is left to be finished.
     if (st && secret(st) && !movesOrigin(p.fetchHosts, st)) {
+      const addresses = p.settings.filter((s) => movesOrigin(p.fetchHosts, s));
+      const toSave = () => addresses.filter((s) => unsaved(p, s.key, mine));
       for (;;) {
-        const first = p.settings.filter((s) => movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine));
-        if (first.length === 0) break;
+        const first = toSave();
         if (first.some((s) => typing(s.key, mine))) {
           await pause(200);
           continue;
         }
-        const why = (await Promise.all(first.map((s) => commit(p, s.key, mine)))).find(Boolean);
-        if (why) return why;
+        if (first.length > 0) {
+          const why = (await Promise.all(first.map((s) => commit(p, s.key, mine)))).find(Boolean);
+          if (why) return why;
+          continue;
+        }
+        await Promise.all(addresses.map((s) => goingOut(`${p.id} ${s.key}`)));
+        if (toSave().length === 0) break;
       }
     }
     const at = `${p.id} ${key}`;
     const typed = sent(st, value);
-    refused.delete(at);
-    try {
-      await api.pluginSetting(p.id, key, typed ? typed : null);
-      toast(t('Saved'));
-      return '';
-    } catch (e: any) {
-      const why = explain(e);
-      if (e?.status === 401) unpair();
-      else toast(why);
-      // The TV refuses a value with a status in the four hundreds. No answer at all, or a fault
-      // of the TV's own, is worth another try.
-      if (e?.status >= 400 && e.status < 500) refused.set(at, value);
-      return why;
-    }
+    return inTurn(at, turn, async () => {
+      refused.delete(at);
+      try {
+        await api.pluginSetting(p.id, key, typed ? typed : null);
+        toast(t('Saved'));
+        return '';
+      } catch (e: any) {
+        const why = explain(e);
+        if (e?.status === 401) unpair();
+        else toast(why);
+        // The TV refuses a value with a status in the four hundreds. No answer at all, or a fault
+        // of the TV's own, is worth another try.
+        if (e?.status >= 400 && e.status < 500) refused.set(at, value);
+        return why;
+      }
+    });
   }
   /** Whether Turn on can be pressed: every setting the plugin needs is saved or typed. */
   let ready = $derived(!!current && complete(current.settings, drafts));
@@ -185,9 +203,8 @@
     const mine = drafts;
     const pending = () => Object.keys(mine).filter((key) => unsaved(p, key, mine));
     try {
-      // What is typed while the saves are out, or while the TV is asked for its list, is saved
-      // too, so nothing is still on its way when the plugin is turned on. A field the keyboard
-      // is in is left to be finished first.
+      // What is typed while the saves are out or the list is read is saved too, so nothing is
+      // on its way when the plugin is turned on. A field the keyboard is in is finished first.
       let list: Plugin[] | undefined;
       for (;;) {
         const keys = pending();
@@ -214,15 +231,15 @@
     }
   }
   async function removeSecret(p: Plugin, key: string) {
-    // What is typed for the setting goes with what is saved, and at once, so nothing puts it
-    // back while the TV is asked and what is typed during that wait is kept.
+    const at = `${p.id} ${key}`;
+    // What is typed for the setting goes with what is saved, and at once. What the TV was known
+    // to hold is forgotten, so the same value typed again counts as unsaved.
     delete drafts[key];
-    // An earlier save of this setting no longer says what the TV holds, so the same value typed
-    // again counts as unsaved. One that lands during the wait is forgotten as well.
-    landed.delete(`${p.id} ${key}`);
+    landed.delete(at);
+    const turn = take(at, drafts);
+    if (turn === null) return;
     // Translators: said once a saved password, key or address has been removed from the TV
-    await done(t('Removed'), () => api.pluginSetting(p.id, key, null));
-    landed.delete(`${p.id} ${key}`);
+    await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)));
     load();
   }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
