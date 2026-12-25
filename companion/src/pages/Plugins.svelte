@@ -164,8 +164,16 @@
       // fall back to the older value in between. A save that failed keeps it to be tried again.
       if (why === '') {
         taken++;
-        if (st && movesOrigin(p.fetchHosts, st)) tookAddress(at, st, sent(st, value) || null, mine);
         if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
+        if (st && movesOrigin(p.fetchHosts, st)) {
+          tookAddress(at, st, sent(st, value) || null, mine);
+          // A password held back while the address failed is sent, unless the keyboard is in it
+          // or the TV has refused it as it stands.
+          for (const s of p.settings) {
+            const waits = secret(s) && !movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine);
+            if (waits && !typing(s.key, mine) && refused.get(`${p.id} ${s.key}`) !== mine[s.key]) commit(p, s.key, mine);
+          }
+        }
         load();
       }
       return why ?? '';
