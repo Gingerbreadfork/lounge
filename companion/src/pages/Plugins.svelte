@@ -2,8 +2,8 @@
   // What every visit to a plugin's page shares, so one that was left and one opened since know
   // of each other's saves.
   type Drafts = Record<string, string>;
-  /** The saves on their way to the TV, so a value is not sent twice while the first is still going. */
-  const sending = new Map<string, { value: string; turn: number; saved: Promise<string> }>();
+  /** The saves on their way to the TV, so a visit does not send a value twice while the first is still going. */
+  const sending = new Map<string, { mine: Drafts; value: string; turn: number; saved: Promise<string> }>();
   /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
   const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
   /** How many times the TV has been asked for its list of plugins. */
@@ -130,7 +130,8 @@
     const value = mine[key];
     const at = `${p.id} ${key}`;
     const going = sending.get(at);
-    if (going?.value === value && newest(at, going.turn)) return going.saved;
+    // Another visit's save of the same value is not borrowed, as it can be dropped for reasons of its own.
+    if (going?.mine === mine && going.value === value && newest(at, going.turn)) return going.saved;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is saved.
     if (st && secret(st) && !value.trim()) {
@@ -155,7 +156,7 @@
       }
       return why ?? '';
     });
-    sending.set(at, { value, turn, saved });
+    sending.set(at, { mine, value, turn, saved });
     return saved;
   }
   /** Sends one save in its turn. It answers with why it failed, nothing when the TV took it, or null when it was given up for a newer change. */
