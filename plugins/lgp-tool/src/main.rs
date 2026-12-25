@@ -35,7 +35,7 @@ use lounge_plugin_api::{HttpRequest, HttpResponse, Item, ItemKind, Manifest, Ref
 use lounge_plugins::bundle::Bundle;
 use lounge_plugins::PluginError;
 use lounge_plugins::host::{kept, kept_results, kept_sheet, rowless, Host, Kept, Limits, Services, MAX_ARTWORK_BYTES, SEARCH_LIMIT, WINDOW_HOURS};
-use lounge_plugins::http::{host_of, host_permitted, reach, redact, too_large, Fetcher};
+use lounge_plugins::http::{host_of, host_permitted, reach, redact, too_large, Fetcher, Opened, Refusal};
 use parking_lot::Mutex;
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -83,7 +83,8 @@ A request that is not a GET, or carries a body, first looks for <sha256 of \"MET
 each call of a sign-in or JSON-RPC flow can have its own answer; a missing fixture's error names both files.
 A body sent as bytes is hashed as those bytes.
 The body may be binary, such as a gzip file: as on the TV, it reaches the plugin as text when it is UTF-8 and
-as body_base64 otherwise, and a body over the TV's 8 MB limit fails the fetch. An optional <sha256>.head
+as body_base64 otherwise, and a body over the TV's 8 MB limit fails the fetch unless the plugin asks to read
+the answer in pieces. An optional <sha256>.head
 beside it gives the status on its first line (\"404\" or \"HTTP/1.1 404 Not Found\") and headers on the
 lines after it (\"WWW-Authenticate: Digest realm=...\"). Without one the answer is 200 with no headers.";
 
@@ -979,6 +980,28 @@ impl Services for RunServices {
         let setting = |key: &str| self.value(key);
         Fetcher::guarded(reach(manifest, &setting)).fetch(request, &|host| host_permitted(manifest, host, &setting)).map_err(|e| e.to_string())
     }
+    fn fetch_open(&self, _p: &str, request: &HttpRequest, until: std::time::Instant, most: u64) -> Option<Result<Opened, Refusal>> {
+        if let Some(dir) = &self.fixtures {
+            return Some(fixture_open(dir, request).map_err(Refusal::plain));
+        }
+        let Some(manifest) = self.manifest.get() else { return Some(Err(Refusal::plain("nothing may be fetched while the manifest is read".into()))) };
+        let setting = |key: &str| self.value(key);
+        Some(Fetcher::guarded(reach(manifest, &setting)).open(request, until, most, &|host| host_permitted(manifest, host, &setting)))
+    }
+}
+
+/// The recorded answer for `request` with its body still to read from the file, whatever its size.
+fn fixture_open(dir: &Path, request: &HttpRequest) -> Result<Opened, String> {
+    let names = fixture_names(request);
+    let Some((name, body)) = names.iter().find_map(|n| std::fs::File::open(dir.join(format!("{n}.body"))).ok().map(|file| (n.clone(), file))) else {
+        let files: Vec<String> = names.iter().map(|n| format!("{n}.body")).collect();
+        return Err(format!("no fixture for {} {} ({})", request.method, request.url, files.join(", or for any request to this URL ")));
+    };
+    let (status, headers) = match std::fs::read_to_string(dir.join(format!("{name}.head"))) {
+        Ok(head) => parse_head(&head).map_err(|e| format!("{name}.head: {e}"))?,
+        Err(_) => (200, Default::default()),
+    };
+    Ok(Opened { status, headers, named: redact(&request.url), body: Box::new(body) })
 }
 
 /// The recorded answer for `request`, shaped the way the TV's host shapes a live one.
@@ -1315,6 +1338,12 @@ mod tests {
         assert!(fixture(&d, &get("http://a/missing")).unwrap_err().contains("no fixture"));
         std::fs::write(file_for(&d, "http://a/huge", "body"), vec![b'x'; Fetcher::new().max_body + 1]).unwrap();
         assert_eq!(fixture(&d, &get("http://a/huge")).unwrap_err(), "The server at http://a/huge sent too much: the body is larger than 8 MB.");
+        // Asked for in pieces, the same answer is there to read whole, with its status and headers.
+        let mut huge = fixture_open(&d, &get("http://a/huge")).ok().unwrap();
+        assert_eq!(std::io::copy(&mut huge.body, &mut std::io::sink()).unwrap(), 8 * 1024 * 1024 + 1);
+        let locked = fixture_open(&d, &get("http://a/locked")).ok().unwrap();
+        assert_eq!((locked.status, locked.headers["www-authenticate"].as_str()), (401, "Digest realm=\"tvheadend\", nonce=\"n\""));
+        assert!(fixture_open(&d, &get("http://a/missing")).err().unwrap().contains("no fixture"));
         assert_eq!(parse_head("404").unwrap().0, 404);
         assert!(parse_head("teapot").is_err());
         let _ = std::fs::remove_dir_all(&d);
