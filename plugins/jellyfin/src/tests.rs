@@ -704,14 +704,19 @@ fn a_genre_or_a_year_searched_for_brings_what_the_library_files_under_it() {
 fn a_server_that_lists_no_genres_yet_is_asked_again_soon() {
     let tv = signed_in();
     let asked = || tv.requests().iter().filter(|r| r.url == genres_url()).count();
-    // A library still being read lists none, and later it lists them.
-    tv.at(1_000_000).answer(&genres_url(), r#"{"Items":[]}"#).answer(&genres_url(), GENRES);
+    // A library still being read lists none, later it lists them, and a day on it lists none again.
+    tv.at(1_000_000).answer(&genres_url(), r#"{"Items":[]}"#).answer(&genres_url(), GENRES).answer(&genres_url(), r#"{"Items":[]}"#);
     tv.answer(&search_url("horror"), r#"{"Items":[]}"#).answer(&kind_url("Genres=Horror"), r#"{"Items":[{"Id":"m2","Name":"Carrion Bloom","Type":"Movie"}]}"#);
     let found = || Jellyfin::search("horror", 5).unwrap().len();
     assert_eq!((found(), found(), asked()), (0, 0, 1));
     // Not a day later but a quarter of an hour, they are asked for again.
     tv.at(1_000_000 + GENRES_RETRY_MS);
     assert_eq!((found(), found(), asked()), (1, 1, 2));
+    // The names kept before still serve, and the server is asked again soon.
+    tv.at(1_000_000 + GENRES_RETRY_MS + GENRES_KEPT_MS);
+    assert_eq!((found(), found(), asked()), (1, 1, 3));
+    tv.at(1_000_000 + 2 * GENRES_RETRY_MS + GENRES_KEPT_MS);
+    assert_eq!((found(), asked()), (1, 4));
 }
 
 #[test]

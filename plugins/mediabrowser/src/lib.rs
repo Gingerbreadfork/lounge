@@ -204,8 +204,8 @@ pub trait Api {
         }
     }
 
-    /// The names of the server's genres, read again once a day. A read that fails leaves the
-    /// names kept before, or none. After two failures in a row the next try waits a while, so
+    /// The names of the server's genres, read again once a day. A read that fails or lists none
+    /// leaves the names kept before, or none. After two failures in a row the next try waits a while, so
     /// a server that will not list them does not hold up every search.
     fn genres(&self) -> Vec<String> {
         let owner = format!("{}\n{}", self.server(), self.user());
@@ -219,8 +219,10 @@ pub trait Api {
         match sdk::fetch_from(Self::SERVICE, self.server(), &request).and_then(|answer| self.read_json::<GenresResponse>(&path, answer)) {
             Ok(listed) => {
                 let names: Vec<String> = listed.items.into_iter().map(|genre| genre.name).filter(|name| !name.trim().is_empty()).take(KEPT_GENRES).collect();
-                // A server still reading its library lists none, so an empty list is asked for again soon.
+                // A server still reading its library lists none, so an empty list is asked for again
+                // soon, and the names kept before serve until then.
                 let at_ms = if names.is_empty() { now - GENRES_KEPT_MS + GENRES_RETRY_MS } else { now };
+                let names = if names.is_empty() { kept.map(|kept| kept.names).unwrap_or_default() } else { names };
                 let keep = KeptGenres { owner, at_ms, names, failed: false };
                 host::kv_set(GENRES_KEY, serde_json::to_string(&keep).unwrap_or_default().as_bytes());
                 keep.names
