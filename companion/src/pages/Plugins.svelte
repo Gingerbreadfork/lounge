@@ -4,7 +4,7 @@
   type Drafts = Record<string, string>;
   /** The saves on their way to the TV, so a visit does not send a value twice while the first is still going. */
   const sending = new Map<string, { mine: Drafts; value: string; turn: number; saved: Promise<string> }>();
-  /** The saves the TV has taken whose typed value still shows, each with the count of reads asked for by then. */
+  /** The saves the TV has answered whose typed or picked value still shows, each with the count of reads asked for by then. */
   const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
   /** What the TV last took for each address, as far as the page knows. */
   const held = new Map<string, string | null>();
@@ -87,7 +87,7 @@
       shown = turn;
       plugins = p;
       loaded = true;
-      // What was typed gives way to the TV's value once a list asked for after its save shows.
+      // What was typed or picked gives way to the TV's value once a list asked for after its save shows.
       for (const [at, held] of landed) {
         if (turn <= held.after) continue;
         if (held.mine[held.key] === held.value) delete held.mine[held.key];
@@ -348,7 +348,7 @@
   }
   /**
    * Saves a switch or a choice in its turn. What was picked shows until the TV has answered and
-   * its list has been asked for, so a slow or refused save leaves no older value on screen.
+   * a list asked for after that is shown, so a slow or refused save leaves no older value on screen.
    */
   async function set(p: Plugin, key: string, value: string) {
     const at = `${p.id} ${key}`;
@@ -357,9 +357,9 @@
     if (turn === null) return;
     mine[key] = value;
     if (await inTurn(at, turn, () => act(t('Saved'), () => api.pluginSetting(p.id, key, value).then(() => true)))) taken++;
-    await load();
     // A newer pick is still on its way when this is not the newest, and goes on showing.
-    if (newest(at, turn)) delete mine[key];
+    if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
+    load();
   }
   // One install at a time, from a file or a link, and both end the same way: on the plugin's page.
   async function installWith(f: () => Promise<Plugin>): Promise<boolean> {
