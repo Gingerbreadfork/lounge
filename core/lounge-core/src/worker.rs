@@ -1944,14 +1944,7 @@ fn same_with(prev: &HomeSnapshot, next: &HomeSnapshot, any_bar: bool) -> bool {
         && prev.kids_rest == next.kids_rest
         && same_ending(prev.kids_ending.as_ref(), next.kids_ending.as_ref())
         && same_tiles(&prev.stage.strip, &next.stage.strip, any_bar)
-        && same_by(&prev.stage.spotlights, &next.stage.spotlights, |a, b| {
-            // Under a title with a bar, the last line says how much is left of it.
-            let lines = match (a.lines.split_last(), b.lines.split_last()) {
-                (Some((_, was)), Some((_, is))) if any_bar && a.progress.is_some() && was == is => b.lines.clone(),
-                _ => a.lines.clone(),
-            };
-            same_bar(a.progress, b.progress, any_bar) && StageSpotlight { progress: b.progress, lines, ..a.clone() } == *b
-        })
+        && same_by(&prev.stage.spotlights, &next.stage.spotlights, |a, b| same_spotlight(a, b, any_bar))
         && same_by(&prev.rows, &next.rows, |a, b| same_row(a, b, any_bar))
         && same_by(&prev.hidden_rows, &next.hidden_rows, |a, b| same_row(a, b, any_bar))
         && same_tiles(&prev.all_apps, &next.all_apps, any_bar)
@@ -1967,8 +1960,58 @@ fn same_ending(a: Option<&crate::KidsEnding>, b: Option<&crate::KidsEnding>) -> 
     }
 }
 
+/// Every field is named, so one added later has to be weighed here.
+fn same_spotlight(a: &StageSpotlight, b: &StageSpotlight, any_bar: bool) -> bool {
+    let StageSpotlight {
+        id,
+        kind,
+        category,
+        title,
+        lines,
+        progress,
+        artwork_path,
+        backdrop_path,
+        icon_path,
+        light_argb,
+        primary,
+        secondary,
+        explanation,
+        framed,
+        art_aspect,
+        glow_argb,
+        focal_y,
+        source,
+        source_icon_path,
+    } = a;
+    // Under a title with a bar, the last line says how much is left of it.
+    let same_lines = match (lines.split_last(), b.lines.split_last()) {
+        (Some((_, was)), Some((_, is))) if any_bar && progress.is_some() => was == is,
+        _ => *lines == b.lines,
+    };
+    same_bar(*progress, b.progress, any_bar)
+        && same_lines
+        && *id == b.id
+        && *kind == b.kind
+        && *category == b.category
+        && *title == b.title
+        && *artwork_path == b.artwork_path
+        && *backdrop_path == b.backdrop_path
+        && *icon_path == b.icon_path
+        && *light_argb == b.light_argb
+        && *primary == b.primary
+        && *secondary == b.secondary
+        && *explanation == b.explanation
+        && *framed == b.framed
+        && *art_aspect == b.art_aspect
+        && *glow_argb == b.glow_argb
+        && *focal_y == b.focal_y
+        && *source == b.source
+        && *source_icon_path == b.source_icon_path
+}
+
 fn same_row(a: &Row, b: &Row, any_bar: bool) -> bool {
-    Row { tiles: Vec::new(), ..a.clone() } == Row { tiles: Vec::new(), ..b.clone() } && same_tiles(&a.tiles, &b.tiles, any_bar)
+    let Row { id, title, kind, size, badge, tiles, note } = a;
+    *id == b.id && *title == b.title && *kind == b.kind && *size == b.size && *badge == b.badge && *note == b.note && same_tiles(tiles, &b.tiles, any_bar)
 }
 
 fn same_by<T>(a: &[T], b: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
@@ -2024,13 +2067,25 @@ fn near(a: Option<f32>, b: Option<f32>) -> bool {
 /// by now.
 fn same_playing(prev: Option<&NowPlaying>, next: Option<&NowPlaying>) -> bool {
     let (Some(a), Some(b)) = (prev, next) else { return prev.is_none() && next.is_none() };
-    let moved_on = NowPlaying { position_ms: b.position_ms, updated_ms: b.updated_ms, ..a.clone() };
-    if moved_on != *b {
+    let NowPlaying { package, app_label, title, subtitle, art_path, light_argb, duration_ms, position_ms, status, can_pause, can_play, can_skip_next, can_skip_previous, updated_ms } = a;
+    let same_but_place = *package == b.package
+        && *app_label == b.app_label
+        && *title == b.title
+        && *subtitle == b.subtitle
+        && *art_path == b.art_path
+        && *light_argb == b.light_argb
+        && *duration_ms == b.duration_ms
+        && *status == b.status
+        && *can_pause == b.can_pause
+        && *can_play == b.can_play
+        && *can_skip_next == b.can_skip_next
+        && *can_skip_previous == b.can_skip_previous;
+    if !same_but_place {
         return false;
     }
-    match (a.position_ms, b.position_ms) {
+    match (*position_ms, b.position_ms) {
         (Some(pa), Some(pb)) => {
-            let expected = if a.status == PlaybackStatus::Playing { pa + (b.updated_ms - a.updated_ms) } else { pa };
+            let expected = if *status == PlaybackStatus::Playing { pa + (b.updated_ms - updated_ms) } else { pa };
             (pb - expected).abs() <= 2_000
         }
         (None, None) => true,
@@ -2434,6 +2489,95 @@ mod tests {
             .collect();
         core.ingest_apps(apps);
         core.ingest_programs(programs);
+    }
+
+    /// A home with a row of apps, things to continue on the Stage and something playing.
+    fn busy_home() -> HomeSnapshot {
+        let mut graph = lounge_graph::Graph::default();
+        graph.replace_source("apps", (0..40).map(|n| Item::app(&format!("app{n}.tv"), "Main", &format!("App {n}"))).collect());
+        let films = (0..8).map(|n| {
+            let mut it = Item::content(&format!("film{n}"), ItemKind::Resume, "tvprovider", &format!("Film {n}"), DeepLink::ViewUri(format!("app://film{n}")));
+            it.owner = Some("app0.tv".into());
+            it.last_used_ms = Some(now_ms() - 60_000 * (n + 1));
+            it.progress = Some(0.1);
+            it.subtitle = Some(format!("Part {n}"));
+            it
+        });
+        graph.replace_source("tvprovider", films.collect());
+        let mut state = engine::tests::state(graph, Vec::new());
+        state.now_playing = Some(NowPlaying {
+            package: "music.app".into(),
+            app_label: "Music".into(),
+            title: "Heat".into(),
+            subtitle: Some("Ember".into()),
+            art_path: None,
+            light_argb: 0,
+            duration_ms: Some(200_000),
+            position_ms: Some(10_000),
+            status: PlaybackStatus::Playing,
+            can_pause: true,
+            can_play: true,
+            can_skip_next: false,
+            can_skip_previous: false,
+            updated_ms: 1_000,
+        });
+        let config = crate::CoreConfig { data_dir: String::new(), cache_dir: String::new(), tier: crate::DeviceTier::B, utc_offset_minutes: 0, has_tv_controls: false, device_name: "TV".into(), screen_width: 1920, screen_height: 1080 };
+        engine::build_with(&state, &config, 0, &|_| None)
+    }
+
+    #[test]
+    fn two_homes_are_compared_without_copying_either() {
+        let prev = busy_home();
+        assert!(!prev.rows.is_empty() && !prev.stage.spotlights.is_empty() && !prev.all_apps.is_empty());
+        let next = prev.clone();
+        let (same, times, _) = crate::counted::taken(|| same_on_screen(&prev, &next));
+        assert!(same);
+        assert_eq!(times, 0, "comparing took memory");
+        // A home that differs only at its end is read to that end, and that copies nothing either.
+        let mut renamed = prev.clone();
+        renamed.all_apps.last_mut().unwrap().title.push('!');
+        let (same, times, _) = crate::counted::taken(|| same_on_screen(&prev, &renamed) || same_but_bars(&prev, &renamed));
+        assert!(!same);
+        assert_eq!(times, 0, "comparing took memory");
+    }
+
+    #[test]
+    fn what_differs_between_two_homes_is_news_and_a_bar_that_moved_on_is_not() {
+        let prev = busy_home();
+        let changed = |change: &dyn Fn(&mut HomeSnapshot)| {
+            let mut next = prev.clone();
+            change(&mut next);
+            (same_on_screen(&prev, &next), same_but_bars(&prev, &next))
+        };
+        assert_eq!(changed(&|_| ()), (true, true));
+        assert_eq!(changed(&|s| s.rows[0].title.push('!')), (false, false));
+        assert_eq!(changed(&|s| s.rows[0].note = Some("Offline".into())), (false, false));
+        assert_eq!(changed(&|s| s.rows[0].tiles[0].title.push('!')), (false, false));
+        assert_eq!(changed(&|s| s.stage.spotlights[0].title.push('!')), (false, false));
+        assert_eq!(changed(&|s| s.stage.spotlights[0].explanation = Some("Because".into())), (false, false));
+        assert_eq!(changed(&|s| s.stage.spotlights[0].secondary = Some(crate::StageAction { label: "More".into(), action: "more".into() })), (false, false));
+        assert_eq!(changed(&|s| s.stage.spotlights[0].glow_argb.push(1)), (false, false));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().title.push('!')), (false, false));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().can_skip_next = true), (false, false));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().can_play = false), (false, false));
+        // Playback an expected second further on is the same picture.
+        let moved_on = |s: &mut HomeSnapshot| {
+            let playing = s.now_playing.as_mut().unwrap();
+            (playing.position_ms, playing.updated_ms) = (Some(11_000), 2_000);
+        };
+        assert_eq!(changed(&moved_on), (true, true));
+        assert_eq!(changed(&|s| s.now_playing.as_mut().unwrap().position_ms = Some(90_000)), (false, false));
+        // A bar that has moved is news of bars alone, with the line that says how much is left.
+        let spot = prev.stage.spotlights.iter().position(|s| s.progress.is_some() && !s.lines.is_empty()).expect("a spotlight with a bar");
+        let bar = |s: &mut HomeSnapshot| {
+            s.stage.spotlights[spot].progress = Some(0.5);
+            *s.stage.spotlights[spot].lines.last_mut().unwrap() = "50 min left".into();
+        };
+        assert_eq!(changed(&bar), (false, true));
+        // Any line above it is news of its own.
+        if prev.stage.spotlights[spot].lines.len() > 1 {
+            assert_eq!(changed(&|s| s.stage.spotlights[spot].lines[0].push('!')), (false, false));
+        }
     }
 
     /// Hands each snapshot the worker publishes to the test and holds the worker until the test

@@ -9,6 +9,8 @@
 
 mod backups;
 mod companion;
+#[cfg(test)]
+mod counted;
 mod engine;
 mod kids;
 pub use kids::{KidsBedtime, KidsEnding, KidsLeave, KidsRest, KidsStatus};
