@@ -205,7 +205,7 @@ impl sdk::Plugin for YouTube {
             min_lounge: None,
             icon: None,
             // The sign-in, and the account's subscriptions and playlists as they were last read.
-            // The feeds kept hold channels from the settings too, and go at the next sign-in.
+            // The feeds kept hold channels from the settings too, and follow the next list read.
             sign_in_keys: vec![TOKEN_KEY.into(), SUBS_LIST_KEY.into(), OWN_ROWS_KEY.into()],
             ..Default::default()
         }
@@ -300,9 +300,10 @@ impl sdk::Plugin for YouTube {
                     subscribed = subs.len();
                     followed.extend(subs.into_iter().map(Followed::subscribed));
                 }
-                // The channels read last time stand in until the list can be read again.
+                // The channels read last time stand in until the list can be read again. With
+                // no list kept they were another sign-in's, and none of them is shown.
                 Err(e) => {
-                    let kept = cache.others(&followed);
+                    let kept = if host::kv_get(SUBS_LIST_KEY).is_some() { cache.others(&followed) } else { Vec::new() };
                     subscribed = kept.len();
                     followed.extend(kept);
                     failures.push(("subscriptions".into(), e));

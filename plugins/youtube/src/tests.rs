@@ -650,15 +650,56 @@ fn a_sign_out_or_a_new_sign_in_forgets_the_rows() {
     let tv = sdk::testing::Host::of::<YouTube>();
     tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("subscriptions", "false").set("playlist_rows", "true");
     tv.keep(DEVICE_KEY, r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
-    tv.keep(OWN_ROWS_KEY, kept_row("PL1")).keep(SUBS_LIST_KEY, r#"{"fetched_ms":0,"channels":[]}"#).keep(SUBS_KEY, r#"{"channels":{"UCold":{}}}"#);
+    tv.keep(OWN_ROWS_KEY, kept_row("PL1"));
     tv.answer_with("POST", TOKEN_URL, sdk::HttpResponse { status: 200, body: r#"{"access_token":"b","expires_in":3600,"refresh_token":"r2"}"#.into(), ..Default::default() });
     // With the list of playlists unread, rows kept from before would be shown.
     tv.fail("GET", LISTING, "no answer");
     let _ = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() });
     assert!(tv.requests().iter().any(|r| r.url == LISTING));
     assert_eq!(tv.kept(OWN_ROWS_KEY), None);
-    // The feeds of the channels the account before was subscribed to are gone too.
-    assert!(!tv.kept(SUBS_KEY).is_some_and(|kept| String::from_utf8_lossy(&kept).contains("UCold")));
+}
+
+#[test]
+fn a_new_sign_in_keeps_the_feeds_still_followed_and_shows_none_of_another_account_s() {
+    const SUBSCRIPTIONS: &str = "https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=50&order=alphabetical";
+    let video = |channel: &str| Video { id: format!("v-{channel}"), title: format!("A video of {channel}"), channel: channel.into(), published_ms: START_MS, short: false };
+    // A code has just been entered. The sign-in before followed two channels, whose feeds were read a moment ago.
+    let entered = || {
+        let tv = sdk::testing::Host::of::<YouTube>();
+        tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("playlists", "false").set("days", "0").at(START_MS);
+        tv.keep(DEVICE_KEY, r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
+        tv.keep(SUBS_LIST_KEY, serde_json::json!({ "fetched_ms": START_MS, "channels": [{ "channel_id": "UCsame", "title": "Same" }, { "channel_id": "UCold", "title": "Old" }] }).to_string());
+        let kept = |channel: &str| serde_json::json!({ "title": channel, "fetched_ms": START_MS, "attempted_ms": START_MS, "videos": [video(channel)] });
+        tv.keep(SUBS_KEY, serde_json::json!({ "channels": { "UCsame": kept("UCsame"), "UCold": kept("UCold") }, "asked": "4 false", "asked_ms": 0 }).to_string());
+        tv.answer_with("POST", TOKEN_URL, sdk::HttpResponse { status: 200, body: r#"{"access_token":"b","expires_in":3600,"refresh_token":"r2"}"#.into(), ..Default::default() });
+        tv
+    };
+    let shown = || tiles_of(&<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS + MINUTE_MS, ..Default::default() }).unwrap_or_default(), "new");
+    let feeds_asked = |tv: &sdk::testing::Host| tv.requests().iter().filter(|r| r.url.contains("/feeds/videos.xml")).count();
+
+    // The same account, signed in again: what it still follows is shown from what was kept.
+    let tv = entered();
+    tv.answer(SUBSCRIPTIONS, r#"{"items":[{"snippet":{"title":"Same","resourceId":{"channelId":"UCsame"}}}]}"#);
+    assert_eq!(shown(), ["video:v-UCsame"]);
+    assert_eq!(feeds_asked(&tv), 0);
+    assert_eq!(SubsCache::load().channels.keys().collect::<Vec<_>>(), ["UCsame"]);
+    drop(tv);
+
+    // Another account whose list cannot be read yet is shown nothing of the one before.
+    let tv = entered();
+    tv.fail("GET", SUBSCRIPTIONS, "no answer");
+    assert!(shown().is_empty());
+    assert_eq!((feeds_asked(&tv), tv.kept(SUBS_LIST_KEY)), (0, None));
+    drop(tv);
+
+    // With no new sign-in, a list that has grown old and cannot be read leaves its channels standing in.
+    let tv = entered();
+    tv.keep(DEVICE_KEY, "").keep(TOKEN_KEY, r#"{"access":"a","refresh":"r","expires_ms":9000000000000}"#);
+    tv.keep(SUBS_LIST_KEY, serde_json::json!({ "fetched_ms": 0, "channels": [{ "channel_id": "UCsame", "title": "Same" }, { "channel_id": "UCold", "title": "Old" }] }).to_string());
+    tv.fail("GET", SUBSCRIPTIONS, "no answer");
+    let mut still = shown();
+    still.sort();
+    assert_eq!(still, ["video:v-UCold", "video:v-UCsame"]);
 }
 
 #[test]
