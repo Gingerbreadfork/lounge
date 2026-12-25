@@ -1291,3 +1291,196 @@ fn what_a_call_from_before_a_sign_out_brings_is_not_taken() {
     note_live(inner, signed, "http://cam/door", "open", [("X-Key".to_string(), "new".to_string())].into(), after);
     assert_eq!(plugins.live_headers(signed, "http://cam/door").get("X-Key").map(String::as_str), Some("new"));
 }
+
+/// A server on this machine that hands each request to the test, to answer when it chooses.
+fn held_server() -> (u16, crossbeam_channel::Receiver<std::net::TcpStream>) {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (asked, requests) = crossbeam_channel::unbounded();
+    std::thread::spawn(move || {
+        for mut request in listener.incoming().flatten() {
+            let mut read = [0u8; 4096];
+            let _ = std::io::Read::read(&mut request, &mut read);
+            if asked.send(request).is_err() {
+                break;
+            }
+        }
+    });
+    (port, requests)
+}
+
+fn let_go(mut request: std::net::TcpStream) {
+    std::io::Write::write_all(&mut request, b"HTTP/1.1 200 OK\r\ncontent-length: 9\r\nconnection: close\r\n\r\na picture").unwrap();
+}
+
+const KEEPER: &str = "tv.example.keeper";
+
+/// What a keeper's refresh does once it has found its token, before it answers.
+#[derive(Clone, Copy, PartialEq)]
+enum First {
+    Nothing,
+    /// Asks the server at this port.
+    Fetch(u16),
+    /// Asks that server, then deletes its token and another key of its own.
+    FetchThenDelete(u16),
+}
+
+/// Turns on a plugin in `core` that names `token` as the key of its sign-in and holds one. With
+/// the token its refresh does `first` and answers `answer`, and without it asks for a sign-in.
+/// No refresh of it is made but those a test runs itself, for as long as what this answers lives.
+fn keeper<'a>(core: &'a Arc<crate::Core>, refresh_seconds: u32, first: First, answer: &str) -> Running<'a> {
+    let plugins = &core.inner.plugins;
+    let held = Running::begin(plugins, KEEPER, false).unwrap();
+    let manifest = Manifest { id: KEEPER.into(), name: "Keeper".into(), version: "1".into(), fetch_hosts: vec!["127.0.0.1".into()], refresh_seconds, sign_in_keys: vec!["token".into()], ..Default::default() };
+    let own = format!(r#"{{"ok":{}}}"#, serde_json::to_string(&manifest).unwrap());
+    let ask = r#"{"ask":{"say":"Sign in","code":"25Q4"}}"#;
+    let port = match first {
+        First::Fetch(port) | First::FetchThenDelete(port) => port,
+        First::Nothing => 0,
+    };
+    let request = format!(r#"{{"method":"GET","url":"http://127.0.0.1:{port}/library","headers":{{}}}}"#);
+    let fetch = if first == First::Nothing { String::new() } else { format!("(drop (call $fetch (i32.const 120000) (i32.const {})))", request.len()) };
+    let delete = if matches!(first, First::FetchThenDelete(_)) { "(call $kv_delete (i32.const 60000) (i32.const 5)) (call $kv_delete (i32.const 60010) (i32.const 5))" } else { "" };
+    let q = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "kv_get" (func $kv_get (param i32 i32) (result i64)))
+          (import "lounge" "kv_delete" (func $kv_delete (param i32 i32)))
+          (import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const 60000) "token")
+          (data (i32.const 60010) "other")
+          (data (i32.const 65536) "{m}")
+          (data (i32.const 80000) "{a}")
+          (data (i32.const 90000) "{w}")
+          (data (i32.const 120000) "{r}")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64)
+            (if (result i64) (i64.eqz (call $kv_get (i32.const 60000) (i32.const 5)))
+              (then (i64.or (i64.shl (i64.const 80000) (i64.const 32)) (i64.const {al})))
+              (else {fetch} {delete} (i64.or (i64.shl (i64.const 90000) (i64.const 32)) (i64.const {wl}))))))"#,
+        m = q(&own),
+        a = q(ask),
+        w = q(answer),
+        r = q(&request),
+        ml = own.len(),
+        al = ask.len(),
+        wl = answer.len(),
+    ))
+    .unwrap();
+    assert!(answer.len() < 30_000);
+    std::fs::create_dir_all(plugins.plugin_dir(KEEPER).unwrap()).unwrap();
+    std::fs::write(plugins.plugin_dir(KEEPER).unwrap().join("plugin.wasm"), wasm).unwrap();
+    crate::engine::wait_for_graph(&core.inner);
+    let mut state = core.inner.state.lock();
+    state.plugins.push(PluginEntry { id: KEEPER.into(), manifest, enabled: true });
+    state.store.plugin_kv_set(KEEPER, "token", b"theirs", 8).unwrap();
+    state.store.plugin_kv_set(KEEPER, "other", b"1", 8).unwrap();
+    // Left by a refresh that failed. It goes once a refresh has been looked at and is to be kept.
+    plugins.failing.lock().insert(KEEPER.into(), Failing::default());
+    held
+}
+
+fn open_core(dir: &Path) -> Arc<crate::Core> {
+    crate::Core::open(crate::companion::tests::test_config(dir), Arc::new(crate::companion::tests::Quiet)).unwrap()
+}
+
+/// Runs the keeper's refresh on a thread of its own.
+fn refresh_keeper(core: &Arc<crate::Core>) -> std::thread::JoinHandle<()> {
+    let inner = Arc::clone(&core.inner);
+    std::thread::spawn(move || refresh::run_refresh(&inner, KEEPER))
+}
+
+#[test]
+fn an_ask_is_not_kept_when_the_sign_out_comes_as_it_is_written_down() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let (inner, plugins) = (&core.inner, &core.inner.plugins);
+    // Its service has ended the sign-in, so with its token it asks for another.
+    let _held = keeper(&core, 0, First::Fetch(port), r#"{"ask":{"say":"Sign in again","code":"9XKP"}}"#);
+    let refreshing = refresh_keeper(&core);
+    let request = requests.recv_timeout(Duration::from_secs(10)).expect("the refresh asked its server");
+    // With the state held the refresh stops where it would write the ask down.
+    let state = inner.state.lock();
+    let_go(request);
+    until("the refresh to be looked at and kept", || !plugins.failing.lock().contains_key(KEEPER));
+    plugins.services.signed_out.lock().insert(KEEPER.into(), (Instant::now(), vec!["token".into()]));
+    drop(state);
+    refreshing.join().unwrap();
+    assert!(!plugins.asks.lock().contains_key(KEEPER));
+    assert_eq!(inner.plugins_info().iter().find(|p| p.id == KEEPER).and_then(|p| p.ask.clone()), None);
+}
+
+#[test]
+fn what_a_refresh_brought_is_not_kept_when_the_sign_out_comes_as_it_is_written_down() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let (inner, plugins) = (&core.inner, &core.inner.plugins);
+    let scene = ApiItem { id: "rain".into(), kind: ApiItemKind::Screensaver, title: "Rain".into(), shader: Some(lounge_plugin_api::Shader { source: "half4 main(float2 at) { return half4(0); }".into(), uniforms: Default::default() }), ..Default::default() };
+    let camera = ApiItem { id: "cam".into(), title: "Camera".into(), action: lounge_plugin_api::Action::live("http://cam/yard", "Camera").header("X-Key", "theirs"), ..Default::default() };
+    let answer = format!(r#"{{"ok":{}}}"#, serde_json::to_string(&[scene, camera]).unwrap());
+    // A plugin that refreshes by the second looks at its log's last line before it writes anything down.
+    let _held = keeper(&core, 1, First::Nothing, &answer);
+    let quiet = plugins.quiet_log.lock();
+    let refreshing = refresh_keeper(&core);
+    until("the refresh to be looked at and kept", || !plugins.failing.lock().contains_key(KEEPER));
+    inner.plugin_sign_out(KEEPER).unwrap();
+    drop(quiet);
+    refreshing.join().unwrap();
+    assert!(crate::screensavers::load(&inner.state.lock().store, KEEPER).is_empty());
+    assert!(!plugins.plugin_dir(KEEPER).unwrap().join(TILE_LIVE_FILE).exists());
+    assert!(plugins.live_headers(KEEPER, "http://cam/yard").is_empty());
+    assert_eq!(inner.state.lock().graph.count_source(&format!("plugin:{KEEPER}")), 0);
+}
+
+#[test]
+fn a_call_from_before_a_sign_out_cannot_delete_the_sign_in_made_since() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let inner = &core.inner;
+    // Its service turns the old token down, so the refresh forgets it, and tidies a key of its own.
+    let _held = keeper(&core, 0, First::FetchThenDelete(port), r#"{"ok":[]}"#);
+    let kept = |key: &str| inner.state.lock().store.plugin_kv_get(KEEPER, key).unwrap();
+    let refreshing = refresh_keeper(&core);
+    let request = requests.recv_timeout(Duration::from_secs(10)).expect("the refresh asked its server");
+    inner.plugin_sign_out(KEEPER).unwrap();
+    assert_eq!(kept("token"), None);
+    // Someone else signs in while that refresh is still waiting on the server.
+    inner.state.lock().store.plugin_kv_set(KEEPER, "token", b"new", 8).unwrap();
+    let_go(request);
+    refreshing.join().unwrap();
+    assert_eq!((kept("token"), kept("other")), (Some(b"new".to_vec()), None));
+}
+
+#[test]
+fn the_pictures_of_a_refresh_stop_coming_once_its_plugin_is_signed_out() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let (inner, plugins) = (&core.inner, &core.inner.plugins);
+    let films: Vec<ApiItem> = (0..12).map(|n| ApiItem { poster: Some(format!("http://127.0.0.1:{port}/poster{n}.jpg")), ..film(&format!("f{n}")).item }).collect();
+    let _held = keeper(&core, 0, First::Nothing, &format!(r#"{{"ok":{}}}"#, serde_json::to_string(&films).unwrap()));
+    let art = plugins.plugin_art_dir(KEEPER).unwrap();
+    let refreshing = refresh_keeper(&core);
+    // As many pictures as are fetched at once are on their way.
+    let on_their_way: Vec<_> = (0..4).map(|_| requests.recv_timeout(Duration::from_secs(10)).expect("a picture was asked for")).collect();
+    assert!(requests.recv_timeout(Duration::from_millis(300)).is_err());
+    inner.plugin_sign_out(KEEPER).unwrap();
+    on_their_way.into_iter().for_each(let_go);
+    // The eight still to come are not asked for, and the refresh ends without waiting for them.
+    assert!(requests.recv_timeout(Duration::from_millis(700)).is_err(), "a picture was asked for after the sign-out");
+    refreshing.join().unwrap();
+    assert!(requests.try_recv().is_err());
+    let left: Vec<_> = std::fs::read_dir(&art).into_iter().flatten().flatten().map(|file| file.file_name()).collect();
+    assert!(left.is_empty(), "{left:?}");
+    assert_eq!(inner.state.lock().graph.count_source(&format!("plugin:{KEEPER}")), 0);
+}
