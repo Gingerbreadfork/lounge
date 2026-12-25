@@ -1,9 +1,9 @@
 /* The launcher's design tokens (DESIGN.md §3) on a phone. The room is dark; the content is the light. */
-@font-face { font-family: 'Bricolage Display'; src: url('/fonts/bricolage-display.ttf') format('truetype'); font-weight: 650; font-display: swap; }
-@font-face { font-family: 'Bricolage Headline'; src: url('/fonts/bricolage-headline.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-semibold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Bricolage Display'; src: url('/fonts/bricolage-display.woff2') format('woff2'); font-weight: 650; font-display: swap; }
+@font-face { font-family: 'Bricolage Headline'; src: url('/fonts/bricolage-headline.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree-semibold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
 :root {
   --velvet: #120e27;

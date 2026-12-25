@@ -1098,8 +1098,8 @@ fn landing_page(title: &str, words: &str) -> String {
     format!(
         "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
          <title>{title}</title><style>\
-         @font-face{{font-family:'Bricolage Headline';src:url('/fonts/bricolage-headline.ttf') format('truetype');font-weight:600;font-display:swap}}\
-         @font-face{{font-family:'Figtree';src:url('/fonts/figtree-regular.ttf') format('truetype');font-weight:400;font-display:swap}}\
+         @font-face{{font-family:'Bricolage Headline';src:url('/fonts/bricolage-headline.woff2') format('woff2');font-weight:600;font-display:swap}}\
+         @font-face{{font-family:'Figtree';src:url('/fonts/figtree-regular.woff2') format('woff2');font-weight:400;font-display:swap}}\
          html{{color-scheme:dark}}body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#120e27;color:#f6efe7;font-family:'Figtree',system-ui,sans-serif}}\
          main{{padding:32px;max-width:26em}}h1{{font-family:'Bricolage Headline',system-ui,sans-serif;font-weight:600;font-size:28px;margin:0 0 12px}}\
          p{{margin:0;color:#a8a0c2;font-size:17px;line-height:1.45}}\
@@ -1115,7 +1115,17 @@ fn in_language(page: &[u8], lang: &str) -> Vec<u8> {
     String::from_utf8_lossy(page).replacen("<html lang=\"en\">", &format!("<html lang=\"{lang}\">"), 1).into_bytes()
 }
 
-async fn static_file(uri: Uri) -> Response {
+/// Whether a browser takes a gzipped answer, by what its `Accept-Encoding` lists and does not rule out.
+fn takes_gzip(headers: &HeaderMap) -> bool {
+    let listed = headers.get_all(header::ACCEPT_ENCODING).iter().filter_map(|v| v.to_str().ok()).flat_map(|v| v.split(','));
+    listed.into_iter().any(|coding| {
+        let mut parts = coding.split(';').map(str::trim);
+        let named = parts.next().is_some_and(|name| name.eq_ignore_ascii_case("gzip"));
+        named && !parts.any(|p| p.strip_prefix("q=").and_then(|q| q.trim().parse::<f32>().ok()) == Some(0.0))
+    })
+}
+
+async fn static_file(uri: Uri, headers: HeaderMap) -> Response {
     let path = uri.path().trim_start_matches('/');
     let path = if path.is_empty() { "index.html" } else { path };
     // App routes without a dot ("/share") are the single page itself.
@@ -1124,6 +1134,13 @@ async fn static_file(uri: Uri) -> Response {
         Some(file) => {
             let mime = mime_guess::from_path(served).first_or_octet_stream();
             let cache = if path.starts_with("assets/") || path.starts_with("fonts/") { "public, max-age=31536000, immutable" } else { "no-cache" };
+            // The page's build writes a gzipped copy beside each script and style sheet. A browser
+            // that takes gzip is sent that copy as it is, so the TV compresses nothing itself.
+            let gzipped = Assets::get(&format!("{served}.gz"));
+            let varies = gzipped.is_some();
+            let packed = gzipped.filter(|_| takes_gzip(&headers));
+            let encoded = packed.is_some();
+            let file = packed.unwrap_or(file);
             let data = if served == "index.html" { in_language(&file.data, &lounge_words::language()).into() } else { file.data };
             // The page is never shown inside another, a file is taken for what it is said to be,
             // and a link the page opens does not tell the other site the TV's address.
@@ -1134,7 +1151,14 @@ async fn static_file(uri: Uri) -> Response {
                 (header::X_CONTENT_TYPE_OPTIONS, "nosniff".to_string()),
                 (header::CONTENT_SECURITY_POLICY, "frame-ancestors 'none'".to_string()),
             ];
-            (guards, data).into_response()
+            let mut response = (guards, data).into_response();
+            if varies {
+                response.headers_mut().insert(header::VARY, header::HeaderValue::from_static("accept-encoding"));
+            }
+            if encoded {
+                response.headers_mut().insert(header::CONTENT_ENCODING, header::HeaderValue::from_static("gzip"));
+            }
+            response
         }
         None => (StatusCode::NOT_FOUND, "not found").into_response(),
     }
@@ -1143,6 +1167,22 @@ async fn static_file(uri: Uri) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gzip_is_sent_only_where_it_is_taken() {
+        let asked = |value: &str| {
+            let mut h = HeaderMap::new();
+            h.insert(header::ACCEPT_ENCODING, value.parse().unwrap());
+            takes_gzip(&h)
+        };
+        for yes in ["gzip", "gzip, deflate", "deflate, GZIP;q=0.8", "br;q=1.0, gzip;q=0.001"] {
+            assert!(asked(yes), "{yes}");
+        }
+        for no in ["", "identity", "br, deflate", "gzip;q=0", "gzip; q=0.0, deflate", "x-gzip-like"] {
+            assert!(!asked(no), "{no}");
+        }
+        assert!(!takes_gzip(&HeaderMap::new()));
+    }
 
     #[test]
     fn only_local_names_are_answered() {
@@ -1181,7 +1221,7 @@ mod tests {
     fn the_page_keeps_the_tv_s_address_to_itself_and_is_not_framed() {
         let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
         for path in ["/", "/share", "/mark.png"] {
-            let answer = runtime.block_on(static_file(Uri::from_static(path)));
+            let answer = runtime.block_on(static_file(Uri::from_static(path), HeaderMap::new()));
             let said = |name: header::HeaderName| answer.headers().get(name).and_then(|v| v.to_str().ok()).map(str::to_string);
             assert_eq!(answer.status(), StatusCode::OK, "{path}");
             assert_eq!(said(header::REFERRER_POLICY).as_deref(), Some("no-referrer"), "{path}");

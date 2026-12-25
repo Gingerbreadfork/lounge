@@ -210,6 +210,29 @@ fn exchange(port: u16, request: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Send a request that asks to close the connection, and return the head, lower-cased, and the body as bytes.
+fn fetch(port: u16, request: &str) -> (String, Vec<u8>) {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    s.write_all(request.as_bytes()).unwrap();
+    let mut out = Vec::new();
+    let _ = s.read_to_end(&mut out);
+    let end = out.windows(4).position(|w| w == b"\r\n\r\n").unwrap_or_else(|| panic!("no head in {} bytes", out.len()));
+    (String::from_utf8_lossy(&out[..end]).to_ascii_lowercase(), out[end + 4..].to_vec())
+}
+
+/// The page's build as it lies on disk, which the server embeds.
+fn dist() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../companion/dist")
+}
+
+/// A file of the page's build under `folder` whose name ends in `ending`.
+fn built(folder: &str, ending: &str) -> String {
+    let names = std::fs::read_dir(dist().join(folder)).unwrap().filter_map(|f| f.ok()?.file_name().into_string().ok());
+    let name = names.filter(|n| n.ends_with(ending)).min().unwrap_or_else(|| panic!("the page's build has no {ending} under {folder}"));
+    format!("{folder}/{name}")
+}
+
 fn status(response: &str) -> u16 {
     response.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0)
 }
@@ -307,6 +330,49 @@ fn the_server_checks_before_it_listens() {
     let big = "x".repeat(100 * 1024);
     let (status, _) = send(port, &format!("POST /api/text HTTP/1.1\r\nHost: {host}\r\nAuthorization: Bearer {token}\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{big}", big.len()));
     assert_eq!(status, 413);
+}
+
+#[test]
+fn a_script_goes_gzipped_to_a_browser_that_takes_it_and_plain_to_one_that_does_not() {
+    let dir = tempfile::tempdir().unwrap();
+    let companion = Companion::start(0, dir.path(), Arc::new(Fake)).unwrap();
+    let port = companion.port;
+    let host = format!("127.0.0.1:{port}");
+    let get = |path: &str, accepts: &str| fetch(port, &format!("GET /{path} HTTP/1.1\r\nHost: {host}\r\n{accepts}Connection: close\r\n\r\n"));
+
+    for (ending, kind) in [(".js", "text/javascript"), (".css", "text/css")] {
+        let file = built("assets", ending);
+        let plain = std::fs::read(dist().join(&file)).unwrap();
+        let packed = std::fs::read(dist().join(format!("{file}.gz"))).unwrap();
+        assert!(packed.starts_with(&[0x1f, 0x8b]) && packed.len() < plain.len(), "{file}");
+
+        // The gzipped copy goes out as it was built, named for what it is and kept as long.
+        let (head, body) = get(&file, "Accept-Encoding: gzip, deflate\r\n");
+        assert!(head.starts_with("http/1.1 200"), "{head}");
+        assert!(head.contains("content-encoding: gzip") && head.contains("vary: accept-encoding"), "{head}");
+        assert!(head.contains(&format!("content-type: {kind}")) && head.contains("max-age=31536000, immutable"), "{head}");
+        assert!(head.contains(&format!("content-length: {}", packed.len())), "{head}");
+        assert_eq!(body, packed, "{file}");
+
+        // A browser that does not ask for gzip, or rules it out, is sent the file itself.
+        for accepts in ["", "Accept-Encoding: identity\r\n", "Accept-Encoding: br, gzip;q=0\r\n"] {
+            let (head, body) = get(&file, accepts);
+            assert!(!head.contains("content-encoding") && head.contains("vary: accept-encoding"), "{accepts}: {head}");
+            assert!(head.contains(&format!("content-type: {kind}")), "{head}");
+            assert_eq!(body, plain, "{file} {accepts}");
+        }
+    }
+
+    // A font is packed already, and goes out whole whatever the browser takes.
+    let font = built("fonts", ".woff2");
+    let (head, body) = get(&font, "Accept-Encoding: gzip\r\n");
+    assert!(head.contains("content-type: font/woff2") && !head.contains("content-encoding") && !head.contains("vary:"), "{head}");
+    assert_eq!(body, std::fs::read(dist().join(&font)).unwrap());
+
+    // The page itself is written out for the TV's language, so it is never the built copy.
+    let (head, body) = get("", "Accept-Encoding: gzip\r\n");
+    assert!(head.contains("content-type: text/html") && !head.contains("content-encoding"), "{head}");
+    assert!(String::from_utf8_lossy(&body).contains("<html lang=\""), "{head}");
 }
 
 #[test]
