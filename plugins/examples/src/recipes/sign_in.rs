@@ -21,6 +21,8 @@ impl sdk::Plugin for Mine {
             fetch_hosts: vec!["example.com".into()],
             refresh_minutes: 60,
             rows: vec![RowSpec { id: ROW.into(), title: "Watchlist on Example".into(), style: RowStyle::Poster }],
+            // With the token's key named here, the plugin's page offers Sign out.
+            sign_in_keys: vec!["token".into()],
             ..Default::default()
         }
     }
@@ -153,6 +155,19 @@ mod tests {
         assert_eq!(tv.kept("device"), None);
         assert_eq!(tv.requests()[2].headers.get("Authorization").map(String::as_str), Some("Bearer t0k"));
         assert_eq!(tv.requests()[1].body.as_deref(), Some(r#"{"device_code":"d-123"}"#));
+    }
+
+    #[test]
+    fn signed_out_it_asks_for_a_code_again() {
+        let tv = sdk::testing::Host::of::<Mine>();
+        // A code that is still waiting is not a sign-in, so there is nothing to sign out of yet.
+        tv.keep("device", KEPT);
+        assert!(!tv.sign_out());
+        tv.keep("token", "t0k").keep("device", "").answer_with("POST", "https://example.com/api/device/code", answer(200, CODE));
+        assert!(tv.sign_out());
+        assert_eq!(tv.kept("token"), None);
+        assert_eq!(refreshed().unwrap_err(), ASKS);
+        assert!(!tv.requests()[0].headers.contains_key("Authorization"));
     }
 
     #[test]

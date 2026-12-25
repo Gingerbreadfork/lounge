@@ -903,6 +903,9 @@ Good to know:
 
 - Keep under the code's key only what should go when the person starts again.
 - When the service turns the token down later, delete it, so the next refresh asks for a new code.
+- The manifest names the token's key, `sign_in_keys: vec!["token".into()]`, so the plugin's page
+  offers Sign out: the TV deletes the key and refreshes, and the plugin asks for a code again.
+  `sdk::testing::Host::sign_out` does the same in a test.
 - A sign-in that ends in the phone's browser, with no code to type, uses `host::callback()`.
 
 More in [How a plugin is run](../PLUGINS.md#how-a-plugin-is-run).

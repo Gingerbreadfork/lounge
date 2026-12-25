@@ -222,6 +222,21 @@ A plugin that keeps its code between refreshes says under which key of its store
 the TV deletes that key and refreshes, and the plugin, finding no code, asks its service for
 another. Keep under that key only what should go when the person starts again.
 
+A plugin that keeps a sign-in in its store names the keys that hold it in the manifest's
+`sign_in_keys`: the token, and whatever was read with it that would be wrong for someone else,
+such as the account's id or its list of servers. While one of them holds a value and no sign-in
+step is showing, the plugin's page on the TV and on the phone offers "Sign out", which asks once
+more first. The TV then deletes those keys and a `callback` not yet read, takes the plugin's tiles
+off the home and refreshes it, and the plugin, finding no token, asks for the sign-in again. A
+plugin that is off is signed out the same way and not refreshed. A call that was running when the
+person signed out can neither write those keys nor delete them, and what a refresh brings is
+dropped; a search, a press or a sheet that was running still answers. Settings stay as they are,
+so a plugin that signs in with a password from its settings signs in again at that refresh.
+Leave out of the list this TV's own device id, a code that is still waiting, a wait the service
+asked for and anything kept of public things. Write a listed key only once someone is signed
+in: an empty list or `{}` saved before that is a value, and makes the page offer Sign out with
+no one to sign out. An empty value is the same as none. Lounge 1.1.1 and older offer no Sign out.
+
 Two plugins refresh at a time, and a plugin never has two refreshes running: one asked for while
 it refreshes follows it. `search` and `resolve` each run on a thread of their own for
 each plugin, so pressing a tile never waits for a refresh, a search or another plugin. A press is
@@ -313,6 +328,7 @@ already downloaded cost nothing. Downloads a refresh no longer names are deleted
 | `locales` | The manifest's own text in other languages: `{"de": {"Weather": "Wetter", "Town or city": "Ort"}}` gives, for each language tag, the English of a name, description, row title, label or help and how that language says it. The SDK fills it from the plugin's catalogs. A text it does not list is shown in English, and the installer refuses a manifest that translates text it does not contain. |
 | `answers_alone` | For an `assistant` that is a whole service of its own, such as a home's voice assistant: `true` has the TV give `chat` only what the person and the assistant said. See [Answering Ask AI](#answering-ask-ai). |
 | `told` | `true` for a plugin that passes on to its service, or notes for itself, what the person marks as watched or hides among its items. Without it the plugin is told nothing. Its page says so to the person. See [What the person did](#what-the-person-did). |
+| `sign_in_keys` | The keys of the store that hold the plugin's sign-in and what was read with it, such as `["token", "servers"]`: at most 32, each of up to 256 bytes. While one of them holds a value the plugin's page offers Sign out, which deletes them all and refreshes the plugin. Leave it out for a plugin that keeps no sign-in. Lounge 1.1.1 and older read past it. See [How a plugin is run](#how-a-plugin-is-run). |
 | `min_lounge` | The oldest Lounge the plugin runs on, such as `"1.2"`. A TV with an older one refuses the install and says which version is needed. Leave it out for a plugin that runs on any. See [Older and newer Lounges](#older-and-newer-lounges). |
 | `assets` | The pictures the bundle carries, each file's name with the SHA-256 of its bytes. `lgp-tool` fills it in from the `assets` folder, so leave it out of `Plugin::manifest()`. See [Items](#items). |
 | `icon` | The plugin's own icon, shown beside its name in the TV's list of plugins, in the phone's, and where the plugin is named as a source of Continue watching: a square PNG from 64 to 512 pixels a side and at most 64 KB, as base64. `icon: sdk::icon!("icon.png")` reads the file beside `Cargo.toml`. Without one it is shown with the icon of an app in `for_apps` that is on the TV, or a glyph. |
@@ -918,6 +934,7 @@ would allow them, so a host refused here is refused on the TV too.
 | `--set key=value` | Fills in a setting, as the person would. A value the setting cannot take stops the run as the TV would refuse it, and no key may open with `$`. |
 | `--secret key=value` | Fills in a `password` or `secret_url` setting. |
 | `--state file` | Keeps the key-value store in a JSON file between runs, as the TV keeps it between refreshes, so a sign-in that takes a refresh or two can be walked through. Without it each run starts with an empty store. |
+| `--sign-out` | With `--state`, first deletes from the kept store what the manifest's `sign_in_keys` name, as Sign out on the plugin's page does, and then runs as usual, so the sign-in can be seen to start again. |
 | `--search words` | Runs `search` instead of `refresh`. |
 | `--resolve action` | Runs `resolve` for one action and prints what came back. |
 | `--sheet id` | Prints a sheet as the TV would keep it, row by row. |
@@ -964,7 +981,8 @@ fn a_shelf_becomes_tiles() {
 ```
 
 `set` fills in a setting or a password, `at` sets the clock, `keep` puts a value in the store
-and `kept` reads one back. `context()` is the `RefreshContext` the TV would hand `refresh` at
+and `kept` reads one back. `sign_out` deletes what the manifest's `sign_in_keys` name, as Sign
+out on the plugin's page does, and says whether anything was kept under them. `context()` is the `RefreshContext` the TV would hand `refresh` at
 that clock, offset and tier, so `refresh(&tv.context())` and `host::now_ms()` tell one time. `answer` answers a GET with a body, `answer_with` any request with a
 whole response and `fail` with an error; several answers for one address are given in turn. It
 keeps the TV's rules that catch the usual mistakes: a host outside `fetch_hosts` is refused, a
@@ -1072,6 +1090,8 @@ one definition the host and the SDK share.
 - `fetch_hosts` lists only what the plugin needs: `$key` for a server the user names, `*` only for
   pictures and pages that may come from anywhere.
 - Passwords are `password` settings read through `secret`, never logged.
+- A plugin that keeps a sign-in names its keys in `sign_in_keys`, and a test signs it out with
+  `sdk::testing::Host::sign_out` and sees the next refresh ask again.
 - `lgp-tool run --artwork` shows the items you expect and no pictures the TV would not show,
   and the log says what happened in a sentence a user could read on the TV.
 - An error shows on the TV and the phone exactly as the plugin writes it, so a refresh or
@@ -1114,6 +1134,7 @@ and the recipes' code.
 | Sign in with a code shown on the TV | `plugins/trakt`, `plugins/simkl`, `plugins/stremio`, `plugins/youtube`, `plugins/twitch` |
 | Sign in through the phone's browser | `plugins/homeassistant`, `plugins/spotify` |
 | Keep a token and renew it | `plugins/audiobookshelf`, `plugins/simkl`, `plugins/nuvio` |
+| Say what Sign out forgets | `plugins/plex`, `plugins/stremio`, `plugins/simkl` |
 | Put things in Continue watching | `plugins/jellyfin`, `plugins/plex`, `plugins/trakt`, `plugins/channels` |
 | Pass a mark as watched on to the service | `plugins/trakt`, `plugins/jellyfin`, `plugins/plex`, `plugins/kodi` |
 | Show channels and a guide | `plugins/iptv`, `plugins/hdhomerun`, `plugins/tvheadend`, `plugins/nextpvr` |

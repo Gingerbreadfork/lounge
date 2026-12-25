@@ -432,8 +432,11 @@ When the strip focus moves: the outgoing artwork fades to 0 while sliding 12 px 
   to choose from as a row showing `‹ value ›`, which OK and Right move to the next option and Left
   to the one before, each saved as it is shown,
   Refresh now ("Refreshing…" while it runs), "Get a new code" while a sign-in code the plugin can
-  replace is showing, Log, Remove (never for built-in, and it asks again). A sign-in the TV checks
-  on by itself says so under the code. A plugin still to set up opens on its first empty required
+  replace is showing, "Sign out" while the plugin keeps a sign-in and shows no sign-in step, Log,
+  Remove (never for built-in, and it asks again). Sign out asks again too, as "Yes, sign out" in
+  `ember` over a line saying the settings stay, and then the TV forgets the sign-in, takes the
+  plugin's tiles off the home and says "Signed out of Plex" in a toast, with focus on Log. A
+  sign-in the TV checks on by itself says so under the code. A plugin still to set up opens on its first empty required
   field, and "Turn on" follows the last field. A field is a row: OK opens the keyboard on it, and
   Done or Back returns to the row. A help of up to about three lines shows whole; a longer one shows
   its first sentence and "Your phone shows the full steps." A plugin its update turned off names the
