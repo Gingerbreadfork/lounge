@@ -23,7 +23,7 @@
   import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
-  import { goingOut, inTurn, later, newest, take, visit } from '../lib/turns';
+  import { callBack, goingOut, inTurn, later, newest, take, visit } from '../lib/turns';
   import { ago, around, list } from '../lib/words';
   import { onDestroy, untrack } from 'svelte';
 
@@ -156,10 +156,12 @@
     if (going?.mine === mine && going.value === value && newest(at, going.turn)) return going.saved;
     const st = p.settings.find((s) => s.key === key);
     // A saved secret is not shown, so its field starts empty. Left empty, it goes back to what is
-    // saved. A value typed before and still waiting is called back by taking a number over it.
+    // saved: what this visit typed for it and is still waiting is called back. A removal that
+    // gave up its turn to that is sent after all.
     if (st && secret(st) && !value.trim()) {
-      if (going && newest(at, going.turn)) take(at, mine);
+      const removed = going?.mine === mine && newest(at, going.turn) && callBack(at, going.turn);
       delete mine[key];
+      if (removed) removeSecret(p, key);
       return Promise.resolve('');
     }
     const turn = orphaned(p, st, mine) ? null : take(at, mine);
@@ -336,7 +338,7 @@
     // to hold is forgotten, so the same value typed again counts as unsaved.
     delete mine[key];
     landed.delete(at);
-    const turn = take(at, mine);
+    const turn = take(at, mine, true);
     if (turn === null) return;
     // Translators: said once a saved password, key or address has been removed from the TV
     if (await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)))) {
