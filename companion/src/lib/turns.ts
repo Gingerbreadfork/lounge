@@ -6,7 +6,7 @@ let visits = 0;
 /** The visit to a plugin's page that each set of drafts belongs to, later visits higher. */
 const visitOf = new WeakMap<object, number>();
 /** A change to a setting: its number, the visit it was made in, and the change it was made over while that one waits. */
-type Change = { turn: number; visit: number; before?: Change; removal: boolean; gaveUp?: boolean };
+type Change = { turn: number; visit: number; before?: Change; removal: boolean; gaveUp?: boolean; sent?: boolean };
 /** The newest change to each setting. */
 const latest = new Map<string, Change>();
 /** The last change to each setting to go out, which the next one waits for. */
@@ -36,14 +36,14 @@ export function take(at: string, drafts: object, removal = false): number | null
 
 /**
  * Takes back the newest change to a setting, and with it every save the same visit made before
- * it, down to a removal or an earlier visit's change, which is then the newest again. It answers
- * true when that is a removal which gave up its turn, for the caller to send again.
+ * it that has not gone out, down to one that has, a removal or an earlier visit's change, which
+ * is then the newest again. It answers true when that is a removal which gave up its turn.
  */
 export function callBack(at: string, turn: number): boolean {
   const now = latest.get(at);
   if (now?.turn !== turn) return false;
   let back = now.before;
-  while (back && back.visit === now.visit && !back.removal) back = back.before;
+  while (back && back.visit === now.visit && !back.removal && !back.sent) back = back.before;
   if (back) latest.set(at, back);
   else latest.delete(at);
   return !!back?.removal && !!back.gaveUp;
@@ -69,6 +69,7 @@ export function inTurn<T>(at: string, turn: number, send: () => Promise<T>): Pro
     }
     // Once the newest goes out, nothing made before it can become the newest again.
     now.before = undefined;
+    now.sent = true;
     return send();
   })();
   const kept = done.catch(() => null).finally(() => {
