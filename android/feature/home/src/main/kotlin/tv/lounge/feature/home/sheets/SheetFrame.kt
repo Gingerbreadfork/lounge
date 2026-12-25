@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -171,7 +172,19 @@ fun <K : Any> RightSheet(
                     Swap(key, rise = 0.dp, shiftX = if (forward) 8.dp else (-8).dp, durationMs = 180) { shown ->
                         val firstFocus = remember { FocusRequester() }
                         val live = LocalSwapSlotActive.current.value
+                        val stillLive by rememberUpdatedState(live)
                         val scope = rememberCoroutineScope()
+                        // Rows still being read come later, so the first one is looked for again for
+                        // as long as nothing in the sheet but the anchor has focus.
+                        suspend fun lightFirst() {
+                            if (firstFocus.requestWhenReady()) return
+                            var looks = 0
+                            while (true) {
+                                delay(if (looks++ < QUICK_LOOKS) LATE_ROWS_MS else LATE_ROWS_SLOW_MS)
+                                if (!anchorHasFocus || !stillLive || !visibleState.targetState) return
+                                if (runCatching { firstFocus.requestFocus() }.getOrDefault(false)) return
+                            }
+                        }
                         Column(
                             Modifier.onFocusChanged {
                                 contentHasFocus = it.hasFocus
@@ -185,7 +198,7 @@ fun <K : Any> RightSheet(
                                         anchor.requestWhenReady()
                                         // The focused row is gone for good unless the sheet has given another one focus by now.
                                         repeat(FOCUS_SETTLES_FRAMES) { withFrameNanos { } }
-                                        if (anchorHasFocus) firstFocus.requestWhenReady()
+                                        if (anchorHasFocus) lightFirst()
                                     }
                                 }
                             },
@@ -194,7 +207,7 @@ fun <K : Any> RightSheet(
                         LaunchedEffect(live) {
                             if (live) {
                                 anchor.requestWhenReady()
-                                firstFocus.requestWhenReady()
+                                lightFirst()
                             }
                         }
                     }
@@ -206,6 +219,13 @@ fun <K : Any> RightSheet(
 
 /** How long a sheet that replaces the focused row has to focus the next one itself. */
 private const val FOCUS_SETTLES_FRAMES = 4
+
+/** How often a sheet with no row to light yet looks for its first one, and how many times at that pace. */
+private const val LATE_ROWS_MS = 100L
+private const val QUICK_LOOKS = 30
+
+/** The pace after that, for a sheet that may never have a row. */
+private const val LATE_ROWS_SLOW_MS = 1_000L
 
 /** Lets what a sheet shows take Back for itself, such as a row being moved; the sheet closes otherwise. */
 class SheetBack {

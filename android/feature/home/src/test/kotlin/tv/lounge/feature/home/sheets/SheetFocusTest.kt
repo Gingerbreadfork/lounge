@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,6 +87,43 @@ class SheetFocusTest {
             open.targetState = false
         }
         assertEquals("opener", focused())
+    }
+
+    @Test
+    fun rowsThatComeLateStillOpenWithOneLit() {
+        var read by mutableStateOf(false)
+        show { first -> if (read) SheetRow(LoungeIcons.Phone, "Late row", {}, focusRequester = first) }
+        // Longer than the sheet asks for its first row frame by frame.
+        repeat(4) { focused() }
+        read = true
+        assertTrue(focused(), focused().startsWith("Late row"))
+    }
+
+    @Test
+    fun aLateRowThatTakesFocusItselfKeepsIt() {
+        var read by mutableStateOf(false)
+        val own = FocusRequester()
+        show { first ->
+            if (read) {
+                SheetRow(LoungeIcons.Phone, "First row", {}, focusRequester = first)
+                SheetRow(LoungeIcons.Phone, "Chosen row", {}, focusRequester = own)
+                LaunchedEffect(Unit) { own.requestFocus() }
+            }
+        }
+        repeat(4) { focused() }
+        read = true
+        repeat(3) { assertTrue(focused(), focused().startsWith("Chosen row")) }
+    }
+
+    @Test
+    fun rowsThatGoAndComeBackLateAreLitAgain() {
+        var read by mutableStateOf(true)
+        show { first -> if (read) SheetRow(LoungeIcons.Phone, "Only row", {}, focusRequester = first) }
+        assertTrue(focused(), focused().startsWith("Only row"))
+        read = false
+        repeat(4) { focused() }
+        read = true
+        assertTrue(focused(), focused().startsWith("Only row"))
     }
 
     @Test
