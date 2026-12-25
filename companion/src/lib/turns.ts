@@ -41,11 +41,14 @@ export function inTurn<T>(at: string, turn: number, send: () => Promise<T>): Pro
     await before;
     return newest(at, turn) ? send() : null;
   })();
-  out.set(at, done.catch(() => null));
+  const kept = done.catch(() => null).finally(() => {
+    if (out.get(at) === kept) out.delete(at);
+  });
+  out.set(at, kept);
   return done;
 }
 
-/** What is still going out for a setting, for a change to another setting that must follow it. */
+/** What is still going out for a setting, if anything, for whatever must follow it. */
 export function goingOut(at: string): Promise<unknown> | undefined {
   return out.get(at);
 }

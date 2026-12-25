@@ -8,6 +8,8 @@
   const landed = new Map<string, { mine: Drafts; key: string; value: string; after: number }>();
   /** How many times the TV has been asked for its list of plugins. */
   let reads = 0;
+  /** How many saves and removals the TV has taken. */
+  let taken = 0;
 </script>
 
 <script lang="ts">
@@ -141,6 +143,7 @@
       // What was typed stays until the TV's own list holds it, so the field and Turn on never
       // fall back to the older value in between. A save that failed keeps it to be tried again.
       if (why === '') {
+        taken++;
         if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
         load();
       }
@@ -202,6 +205,8 @@
     // The plugin's own drafts, since another plugin's page may be open before the saves are done.
     const mine = drafts;
     const pending = () => Object.keys(mine).filter((key) => unsaved(p, key, mine));
+    // The changes to the plugin's settings still going out, from this visit or another.
+    const out = () => p.settings.flatMap((s) => goingOut(`${p.id} ${s.key}`) ?? []);
     try {
       // What is typed while the saves are out or the list is read is saved too, so nothing is
       // on its way when the plugin is turned on. A field the keyboard is in is finished first.
@@ -218,11 +223,17 @@
           if (why) return toast(why);
           continue;
         }
+        if (out().length > 0) {
+          await Promise.all(out());
+          continue;
+        }
         // Saving an address can take a password with it, so the TV is asked how the plugin stands.
         // It is asked whether or not the page is still in view, and a failure says its own reason.
+        const before = taken;
         list = await act('', () => api.plugins());
         if (!list) return;
-        if (pending().length === 0) break;
+        // A change the TV took during the read may not be in the list, which is then read again.
+        if (pending().length === 0 && out().length === 0 && taken === before) break;
       }
       if (list.find((plugin) => plugin.id === p.id)?.configured) await command(p, 'enable');
       else toast(t('Fill in the settings, then turn it on.'));
@@ -239,7 +250,7 @@
     const turn = take(at, drafts);
     if (turn === null) return;
     // Translators: said once a saved password, key or address has been removed from the TV
-    await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)));
+    if (await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)))) taken++;
     load();
   }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
