@@ -18,9 +18,13 @@ pub const HOST_MODULE: &str = "lounge";
 /// tuner: it may reach home-network IP literals and `.local` names it was not given.
 pub const LOCAL_NETWORK: &str = "local-network";
 
-/// The host of a URL, lowercased, without user name, port or brackets.
+/// The host of a URL, lowercased, without user name, port or brackets. The scheme is what
+/// stands before the first `://`, so a link carried in another's path or query is not read.
 pub fn host_of(url: &str) -> Option<String> {
-    let rest = url.split("://").nth(1)?;
+    let (scheme, rest) = url.split_once("://")?;
+    if scheme.contains(['/', '?', '#']) {
+        return None;
+    }
     let authority = rest.split(['/', '?', '#']).next()?;
     let host = authority.rsplit('@').next()?;
     // An IPv6 literal keeps its brackets' contents whole; anything else stops at the port.
@@ -1626,6 +1630,11 @@ mod tests {
         let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into(), "*.cdn.net".into(), "api.example.com".into(), "nas.local".into(), "10.0.0.9".into()], ..Default::default() };
         let setting = |k: &str| (k == "server").then(|| "http://jf.example.org:8096/".to_string());
         assert!(m.allows_host_with("jf.example.org", &setting));
+        // A link pasted without its scheme is read by its own host, not by one further along.
+        for carried in ["provider.example/list?u=http://127.0.0.1/", "provider.example/a/http://127.0.0.1/", "provider.example#http://127.0.0.1/"] {
+            assert_eq!(host_in_setting(carried).as_deref(), Some("provider.example"), "{carried}");
+        }
+        assert_eq!(host_of("HTTP://User:p@[::1]:8096/a?b=http://x/"), Some("::1".into()));
         // A key is looked up as it is written, capitals and all.
         let cased = Manifest { fetch_hosts: vec!["$plexServer".into()], ..Default::default() };
         assert!(cased.allows_host_with("NAS.lan", &|k| (k == "plexServer").then(|| "http://nas.lan:32400".to_string())));

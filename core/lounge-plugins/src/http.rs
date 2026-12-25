@@ -594,7 +594,8 @@ fn given_local_hosts(manifest: &Manifest, setting: &dyn Fn(&str) -> Option<Strin
 fn typed_addresses(value: &str) -> Vec<String> {
     let address = |piece: &str| crate::api::host_in_setting(piece).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase()).filter(|h| spells_an_address(h));
     let mut found = Vec::new();
-    for entry in value.split_whitespace() {
+    // Split as the allow list splits a setting, so no other kind of space parts a link in two.
+    for entry in value.split([' ', '\n', '\t', '\r']).filter(|entry| !entry.is_empty()) {
         // A name and password, a query or a fragment may hold commas of their own.
         if entry.contains(['@', '?', '#']) {
             found.extend(address(entry));

@@ -113,7 +113,7 @@ fn an_address_a_person_typed_may_be_the_tv_itself_and_a_name_may_not() {
         assert!(host_permitted(&m, host, &typed(value)), "{value}");
     }
     // Whatever follows a link's host is the link's own, however it is written.
-    for link in ["http://provider.example/get?a=1,127.0.0.1", "http://provider.example/get?a=1,http://127.0.0.1/", "http://127.0.0.1;x@provider.example/list", "http://provider.example/a,http://127.0.0.1/", "http://provider.example/#,localhost"] {
+    for link in ["http://provider.example/get?a=1,127.0.0.1", "http://provider.example/get?a=1,http://127.0.0.1/", "http://127.0.0.1;x@provider.example/list", "http://provider.example/a,http://127.0.0.1/", "http://provider.example/#,localhost", "http://provider.example?a=1,127.0.0.1", "http://provider.example#,localhost", "http://provider.example/a\u{a0}127.0.0.1", "http://provider.example/a\u{2028}127.0.0.1"] {
         assert!(reach(&m, &typed(link)).this_device.is_empty(), "{link}");
     }
     assert_eq!(reach(&m, &typed("192.168.1.5:8096,127.0.0.1;localhost http://[::1]:8920/emby")).this_device, vec!["127.0.0.1", "192.168.1.5", "::1", "localhost"]);

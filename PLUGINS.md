@@ -334,7 +334,7 @@ one of these:
 | `api.example.com`, `192.168.0.20` | That host: a name or an IP address, with no scheme, port or path. |
 | `*.example.com` | The subdomains of that name. A wildcard needs at least two labels under it. |
 | `*` | Any host on the public internet. |
-| `$key` | Whatever host the person enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons. This is how a plugin reaches the servers a person names, at home or not. |
+| `$key` | Whatever host the person enters in the setting `key`, or every host when they enter several separated by spaces, commas or semicolons. A space or a new line is the sure separator: what follows a comma in a link with a path, a query or a sign-in is read as part of that link. This is how a plugin reaches the servers a person names, at home or not. |
 | `local-network` | Any home-network IP address or local name, for a plugin that finds devices itself, such as a tuner. A local name is one label, or one under `.local`, `.lan`, `.home.arpa` or `.internal`. |
 
 The TV checks the address every name resolves to, and two rules follow from that:
