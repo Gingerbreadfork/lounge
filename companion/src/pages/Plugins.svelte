@@ -135,12 +135,16 @@
     if (!st || !secret(st) || movesOrigin(p.fetchHosts, st)) return false;
     return p.settings.some((s) => movesOrigin(p.fetchHosts, s) && later(moved.get(`${p.id} ${s.key}`), mine));
   }
-  /** Notes an address the TV has taken from a visit, and whether that moved it to another host. `st` is the setting as the page last had it. */
-  function tookAddress(at: string, st: PluginSetting, value: string | null, mine: Drafts) {
+  /**
+   * Notes an address the TV has taken from a visit, and whether that moved it to another host.
+   * A save that got no answer may have been taken, so it counts for the move it would make.
+   * `st` is the setting as the page last had it.
+   */
+  function tookAddress(at: string, st: PluginSetting, value: string | null, mine: Drafts, answered = true) {
     // A saved address that is kept out of sight cannot be compared, so it counts as moved.
     const unknown = !held.has(at) && secret(st) && st.hasValue;
     if (unknown || forgets(held.has(at) ? held.get(at)! : (st.value ?? null), value)) moved.set(at, mine);
-    held.set(at, value);
+    if (answered) held.set(at, value);
   }
   /**
    * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
@@ -244,6 +248,7 @@
         // The TV refuses a value with a status in the four hundreds. No answer at all, or a fault
         // of the TV's own, is worth another try.
         if (e?.status >= 400 && e.status < 500) refused.set(at, value);
+        if (!e?.status && st && movesOrigin(p.fetchHosts, st)) tookAddress(at, st, typed || null, mine, false);
         return why;
       }
     });
