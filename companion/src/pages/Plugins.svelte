@@ -37,6 +37,8 @@
   let showLog = $state(false);
   let url = $state('');
   let drafts = $state<Record<string, string>>({});
+  /** What was picked for a switch or a choice, shown while its save is on its way. */
+  let picked = $state<Record<string, string>>({});
   let installing = $state(false);
   let picker = $state<HTMLInputElement>();
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -49,6 +51,7 @@
     const leaving = id;
     drafts = {};
     untrack(() => visit(drafts));
+    picked = {};
     log = [];
     showLog = false;
     return () => {
@@ -298,19 +301,20 @@
     }
     load();
   }
-  /** Saves a switch or a choice in its turn. It answers whether the TV took it, or null when a newer change took its place. */
-  async function set(p: Plugin, key: string, value: string): Promise<boolean | null> {
+  /**
+   * Saves a switch or a choice in its turn. What was picked shows until the TV has answered and
+   * its list has been asked for, so a slow or refused save leaves no older value on screen.
+   */
+  async function set(p: Plugin, key: string, value: string) {
     const at = `${p.id} ${key}`;
+    const mine = picked;
     const turn = take(at, drafts);
-    if (turn === null) return null;
-    const saved = await inTurn(at, turn, () => act(t('Saved'), () => api.pluginSetting(p.id, key, value).then(() => true)));
-    if (saved) taken++;
-    return saved === null ? null : !!saved;
-  }
-  // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
-  async function choose(p: Plugin, st: PluginSetting, list: HTMLSelectElement) {
-    if ((await set(p, st.key, list.value)) === false) list.value = st.value ?? st.defaultValue ?? '';
-    load();
+    if (turn === null) return;
+    mine[key] = value;
+    if (await inTurn(at, turn, () => act(t('Saved'), () => api.pluginSetting(p.id, key, value).then(() => true)))) taken++;
+    await load();
+    // A newer pick is still on its way when this is not the newest, and goes on showing.
+    if (newest(at, turn)) delete mine[key];
   }
   // One install at a time, from a file or a link, and both end the same way: on the plugin's page.
   async function installWith(f: () => Promise<Plugin>): Promise<boolean> {
@@ -503,12 +507,12 @@
             <!-- Translators: {label} is the label of a setting that may be left empty -->
             <label for={st.key}>{st.required || st.kind === 'toggle' || st.kind === 'choice' ? st.label : t('{label} (optional)', { label: st.label })}</label>
             {#if st.kind === 'toggle'}
-              {@const on = (st.value ?? st.defaultValue) === 'true'}
-              <button id={st.key} class="list-row" role="switch" aria-checked={on} aria-label={st.label} onclick={() => set(current!, st.key, on ? 'false' : 'true').then(load)}>
+              {@const on = (picked[st.key] ?? st.value ?? st.defaultValue) === 'true'}
+              <button id={st.key} class="list-row" role="switch" aria-checked={on} aria-label={st.label} onclick={() => set(current!, st.key, on ? 'false' : 'true')}>
                 <span class="grow title" aria-hidden="true">{on ? t('On') : t('Off')}</span><span class="toggle" class:on></span>
               </button>
             {:else if st.kind === 'choice'}
-              <select id={st.key} value={st.value ?? st.defaultValue ?? ''} onchange={(e) => choose(current!, st, e.target as HTMLSelectElement)}>
+              <select id={st.key} value={picked[st.key] ?? st.value ?? st.defaultValue ?? ''} onchange={(e) => set(current!, st.key, e.currentTarget.value)}>
                 {#each st.options ?? [] as option (option.value)}
                   <option value={option.value}>{option.label}</option>
                 {/each}
