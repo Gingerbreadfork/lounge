@@ -5,13 +5,17 @@
 mod ics;
 mod recur;
 mod time;
+mod zones;
 
 use ics::{Calendar, When, Zone};
-use lounge_plugin_sdk::{self as sdk, host, mark, t, tc, Action, HttpRequest, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingOption, SettingSpec, Sheet, SheetRow};
+use lounge_plugin_sdk::{self as sdk, host, mark, t, tc, Action, HttpRequest, Item, Kind, Manifest, RefreshContext, RowSpec, RowStyle, SettingKind, SettingOption, SettingSpec, Sheet, SheetRow, ZoneClock};
 use recur::{Rule, Until};
 use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 use time::{civil_from_days, weekday, TvClock, Wall, DAY_MS, DAY_SECS};
+use zones::Zones;
 
 pub struct Calendars;
 
@@ -27,7 +31,7 @@ const MOST_BYTES: usize = 20 << 20;
 const WORKED_OUT_DAYS: i64 = 45;
 /// How this plugin reads a file. Raising it has what was worked out before worked out again,
 /// though that still stands in while a calendar cannot be read.
-const READING: u32 = 2;
+const READING: u32 = 3;
 /// The most of one calendar's events that are kept between refreshes, and the most bytes they
 /// may take, which is under what the TV lets one key hold.
 const MOST_KEPT: usize = 300;
@@ -37,6 +41,8 @@ const MOST_WORDS: usize = 200;
 /// The most time zones named in one sentence, and the most characters kept of a zone's name.
 const MOST_ZONES: usize = 3;
 const MOST_ZONE_CHARS: usize = 40;
+/// The most zones one calendar names without describing that the TV is asked for.
+const MOST_ZONES_ASKED: usize = 16;
 /// Where the row as last shown is kept, for the sheet a tile opens.
 const SHOWN_KEY: &str = "shown";
 /// Where the keys of the calendars kept are listed, so one whose link has gone can be dropped.
@@ -102,6 +108,7 @@ impl sdk::Plugin for Calendars {
         let mut coming: Vec<Happening> = Vec::new();
         let mut failed: Vec<String> = Vec::new();
         let (mut read, mut bytes) = (0, 0);
+        let zones = Zones::default();
         for (from, link) in links.iter().enumerate() {
             let host = sdk::host_of(link).unwrap_or_default();
             let from_here = |happening: Happening| Happening { from, ..happening };
@@ -120,7 +127,7 @@ impl sdk::Plugin for Calendars {
                 }
                 continue;
             }
-            match worked_out(link, &host, &tv, ctx.now_ms, &mut bytes) {
+            match worked_out(link, &host, &tv, &zones, ctx.now_ms, &mut bytes) {
                 Ok(found) => {
                     read += 1;
                     coming.extend(found.into_iter().map(from_here));
@@ -177,8 +184,8 @@ impl sdk::Plugin for Calendars {
 
 sdk::export_plugin!(Calendars);
 
-/// What the plugin's page says of each calendar with a time in the row whose zone its file does
-/// not describe.
+/// What the plugin's page says of each calendar with a time in the row whose zone neither its
+/// file describes nor the TV knows.
 fn on_the_tv_s_clock(coming: &[Happening], links: &[String]) -> Vec<String> {
     let mut said = Vec::new();
     for (from, link) in links.iter().enumerate() {
@@ -243,6 +250,23 @@ struct Kept {
     /// The [sum_of] the file, to tell whether one fetched again says anything new.
     #[serde(default)]
     sum: Option<u64>,
+    /// The zones the file names without describing that the TV was asked for, each with the
+    /// [zones::sum] of what it said, or nothing where it knew none.
+    #[serde(default)]
+    zones: Vec<(String, Option<u64>)>,
+}
+
+impl Kept {
+    /// The last moment a zone's clock had to be right for what is kept.
+    fn zones_until(until_day: i64) -> i64 {
+        (until_day + 2) * DAY_MS
+    }
+
+    /// Whether the TV says of each zone what it said when this was worked out.
+    fn zones_stand(&self, zones: &Zones) -> bool {
+        let until_ms = Kept::zones_until(self.until_day);
+        self.zones.iter().all(|(zone, sum)| zones.clock(zone).map(|clock| zones::sum(&clock, until_ms)) == *sum)
+    }
 }
 
 /// Why a calendar's file did not come: its server could not be reached, or it would not give it.
@@ -262,7 +286,7 @@ enum Fetched {
 /// The file is fetched unless its server says the one worked out before still stands, and
 /// worked out unless it says what that one said. What was worked out before also serves, for
 /// a day after the server last answered, when it cannot be reached.
-fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usize) -> Result<Vec<Happening>, String> {
+fn worked_out(link: &str, host: &str, tv: &TvClock, zones: &Zones, now_ms: i64, bytes: &mut usize) -> Result<Vec<Happening>, String> {
     let (key, seen_key) = (format!("kept:{:016x}", hash(link)), format!("seen:{:016x}", hash(link)));
     let today = tv.wall(now_ms).day;
     let kept = kept_for(link, tv, now_ms);
@@ -271,9 +295,10 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         Ok(json) if kept.coming.len() <= MOST_KEPT && json.len() <= MOST_KEPT_BYTES => host::kv_set(&key, &json),
         _ => host::kv_delete(&key),
     };
-    // Only what was worked out the way it is now is asked about, or taken for a file's answer.
-    let current = |kept: &&Kept| kept.reading == READING;
-    let asked = kept.as_ref().filter(current).filter(|kept| kept.etag.is_some() || kept.modified.is_some());
+    // Only what was worked out the way it is now, on the clocks the TV still tells for its
+    // zones, is asked about or taken for a file's answer.
+    let current = kept.as_ref().is_some_and(|kept| kept.reading == READING && kept.zones_stand(zones));
+    let asked = kept.as_ref().filter(|kept| current && (kept.etag.is_some() || kept.modified.is_some()));
     match (file_at(link, host, asked), kept) {
         (Ok(Fetched::Unchanged), Some(kept)) => {
             seen(now_ms);
@@ -283,7 +308,7 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
         (Ok(Fetched::File { bytes: file, etag, modified }), kept) => {
             let sum = Some(sum_of(&file));
             // Many servers name no version, so the same file comes at every refresh.
-            if let Some(mut kept) = kept.filter(|kept| current(&kept) && kept.sum == sum) {
+            if let Some(mut kept) = kept.filter(|kept| current && kept.sum == sum) {
                 seen(now_ms);
                 // A new name for the same file is the one to ask by from here on.
                 if kept.etag != etag || kept.modified != modified {
@@ -294,9 +319,11 @@ fn worked_out(link: &str, host: &str, tv: &TvClock, now_ms: i64, bytes: &mut usi
             }
             *bytes += file.len();
             let calendar = ics::parse(&file).ok_or_else(|| t!("{host} sent something that is not a calendar. Use the calendar's iCal link, which often ends in .ics.", host = host))?;
-            let coming = upcoming(&calendar, tv, now_ms, WORKED_OUT_DAYS);
+            let until_day = today + WORKED_OUT_DAYS;
+            let (coming, asked) = upcoming(&calendar, tv, zones, now_ms, WORKED_OUT_DAYS);
+            let zones = asked.into_iter().map(|(zone, clock)| (zone, clock.map(|clock| zones::sum(&clock, Kept::zones_until(until_day))))).collect();
             seen(now_ms);
-            let fresh = Kept { etag, modified, at_ms: now_ms, reading: READING, until_day: today + WORKED_OUT_DAYS, tv: *tv, coming, sum };
+            let fresh = Kept { etag, modified, at_ms: now_ms, reading: READING, until_day, tv: *tv, coming, sum, zones };
             keep(&fresh);
             Ok(fresh.coming)
         }
@@ -415,8 +442,8 @@ struct Happening {
     notes: String,
     #[serde(default)]
     calendar: String,
-    /// The zone its time is written in, where the file does not describe that zone and the time
-    /// was read on the TV's clock.
+    /// The zone its time is written in, where neither the file describes that zone nor the TV
+    /// knows it, and the time was read on the TV's clock.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     zone: String,
     /// Which of the links it came from, by its place among them.
@@ -484,10 +511,14 @@ impl Happening {
 }
 
 /// Turns a time as an event gives it into a moment, on the TV's clock where the event names no
-/// other, and on the TV's too for a zone the file does not describe.
+/// other. A zone the file does not describe is read on the clock the TV tells for it, and on
+/// the TV's own where it knows none.
 struct Clocks<'a> {
     tv: &'a TvClock,
     zones: &'a HashMap<String, Zone>,
+    told: &'a Zones,
+    /// What the TV said of each zone it was asked for, by the name the file gives the zone.
+    asked: RefCell<Asked>,
 }
 
 impl Clocks<'_> {
@@ -495,8 +526,25 @@ impl Clocks<'_> {
         match when {
             When::Date(_) | When::Floating(_) => self.tv.moment(when.wall()),
             When::Utc(wall) => wall.at_offset(0),
-            When::Zoned(wall, zone) => self.zones.get(zone).and_then(|zone| zone.moment(*wall)).unwrap_or_else(|| self.tv.moment(*wall)),
+            When::Zoned(wall, zone) => match self.zones.get(zone).and_then(|zone| zone.moment(*wall)) {
+                Some(moment) => moment,
+                None => self.told(zone).map_or_else(|| self.tv.moment(*wall), |clock| clock.moment(wall.at_offset(0))),
+            },
         }
+    }
+
+    /// The clock the TV tells for a zone the file does not describe, where it knows one. Only
+    /// so many of a file's zones are asked after.
+    fn told(&self, zone: &str) -> Option<Rc<ZoneClock>> {
+        if let Some((_, clock)) = self.asked.borrow().iter().find(|(asked, _)| asked == zone) {
+            return clock.clone();
+        }
+        if self.asked.borrow().len() >= MOST_ZONES_ASKED || zone.len() > zones::MOST_NAME {
+            return None;
+        }
+        let clock = self.told.clock(zone);
+        self.asked.borrow_mut().push((zone.to_string(), clock.clone()));
+        clock
     }
 
     /// Whether `other` names the meeting at `time`. A day named for a meeting with a time stands
@@ -519,10 +567,14 @@ impl Clocks<'_> {
     }
 }
 
+/// The zones a calendar's times were read by that its file does not describe, by the name the
+/// file gives each, with the clock the TV told for it or nothing where it knew none.
+type Asked = Vec<(String, Option<Rc<ZoneClock>>)>;
+
 /// What a calendar holds from now until `ahead` days on, each time a repeating event falls in
-/// that span as one of its own.
-fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<Happening> {
-    let clocks = Clocks { tv, zones: &calendar.zones };
+/// that span as one of its own, with the zones the TV was asked for.
+fn upcoming(calendar: &Calendar, tv: &TvClock, told: &Zones, now_ms: i64, ahead: i64) -> (Vec<Happening>, Asked) {
+    let clocks = Clocks { tv, zones: &calendar.zones, told, asked: RefCell::default() };
     let today = tv.wall(now_ms).day;
     let end_day = today + ahead;
     // The meetings of a repeating event that were moved or called off, which stand in its place.
@@ -537,7 +589,7 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
     for event in &calendar.events {
         let Some(start) = event.start.as_ref().filter(|_| !event.cancelled) else { continue };
         let undescribed = match start {
-            When::Zoned(_, zone) if !calendar.zones.contains_key(zone) => zone.as_str(),
+            When::Zoned(_, zone) if !calendar.zones.contains_key(zone) && clocks.told(zone).is_none() => zone.as_str(),
             _ => "",
         };
         let whole_days = matches!(start, When::Date(_));
@@ -600,9 +652,9 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
         }
     }
     if !unknown_zones.is_empty() {
-        sdk::warn!("the calendar does not describe {}, so times there are read on the TV's own clock", unknown_zones.join(", "));
+        sdk::warn!("the calendar does not describe {}, which the TV does not know either, so times there are read on the TV's own clock", unknown_zones.join(", "));
     }
-    coming
+    (coming, clocks.asked.into_inner())
 }
 
 /// The row: a tile for each thing coming up, soonest first, or one that says there is nothing.

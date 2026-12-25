@@ -372,6 +372,144 @@ fn each_calendar_is_told_of_the_zone_it_does_not_describe() {
     assert_eq!(said, ["The calendar at calendar.example.com names a time zone without describing it (America/New_York)", "The calendar at outlook.example.com names a time zone without describing it (Asia/Tokyo)"]);
 }
 
+/// New York's clock as a TV tells it: five hours behind UTC, and four in summer.
+fn new_york(tv: &Host) {
+    let utc = |month: u32, day: u32, hour: i64| at(if month < 12 { 2027 } else { 2026 }, month, day, hour, 0).at_offset(0);
+    tv.zone("America/New_York", -300, &[(at(2026, 3, 8, 7, 0).at_offset(0), -240), (at(2026, 11, 1, 6, 0).at_offset(0), -300), (utc(3, 14, 7), -240), (utc(11, 7, 6), -300)]);
+}
+
+#[test]
+fn a_zone_the_file_does_not_describe_is_read_on_the_clock_the_tv_tells_for_it() {
+    let tv = tv();
+    // Nine in the morning in New York, and a rule that is logged each time the file is worked out.
+    let file = calendar(&[
+        event("UID:call@x\nSUMMARY:Call\nDTSTART;TZID=America/New_York:20261218T090000\nDTEND;TZID=America/New_York:20261218T100000"),
+        event("UID:pills@x\nSUMMARY:Tablets\nDTSTART:20270301T000000Z\nRRULE:FREQ=HOURLY;INTERVAL=8"),
+    ]);
+    let whole = || sdk::HttpResponse { status: 200, body: file.clone(), headers: [("etag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    let unchanged = || sdk::HttpResponse { status: 304, ..Default::default() };
+    tv.answer_with("GET", HOME, whole()).answer_with("GET", HOME, whole()).answer_with("GET", HOME, unchanged()).answer_with("GET", HOME, unchanged()).answer_with("GET", HOME, whole());
+    let worked_out = || tv.logs().iter().filter(|line| line.contains("does not work out")).count();
+    let asked_whether_changed = || tv.requests().last().unwrap().headers.keys().any(|name| name.eq_ignore_ascii_case("If-None-Match"));
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    let mut minutes = 0;
+    let mut later = || {
+        minutes += 15;
+        tv.at(that_afternoon() + minutes * 60_000);
+        refresh(&tv).unwrap()
+    };
+    // A Lounge that tells no zones reads the time on its own clock, and the page says so.
+    assert_eq!(lines(&later()), [("Call", "Tomorrow, 09:00")]);
+    assert!(note().unwrap().contains("(America/New_York)"));
+    // Once the TV tells the zone, the file is read again without asking whether it changed:
+    // nine in New York is one the next morning in Sydney, and there is nothing left to say.
+    new_york(&tv);
+    assert_eq!(lines(&later()), [("Call", "Saturday, 01:00")]);
+    assert_eq!((worked_out(), asked_whether_changed(), note()), (2, false, None));
+    assert_eq!(tv.logs().iter().filter(|line| line.contains("the TV does not know")).count(), 1, "{:?}", tv.logs());
+    // That happens once: from then on the file is only asked about.
+    assert_eq!(lines(&later()), [("Call", "Saturday, 01:00")]);
+    assert_eq!((worked_out(), asked_whether_changed()), (2, true));
+    // What the TV tells reaches further as time passes, and a change past what was read is none.
+    tv.zone("America/New_York", -300, &[(at(2026, 3, 8, 7, 0).at_offset(0), -240), (at(2026, 11, 1, 6, 0).at_offset(0), -300), (at(2027, 3, 14, 7, 0).at_offset(0), -240), (at(2027, 11, 7, 6, 0).at_offset(0), -300), (at(2028, 3, 12, 7, 0).at_offset(0), -240)]);
+    assert_eq!(lines(&later()), [("Call", "Saturday, 01:00")]);
+    assert_eq!((worked_out(), asked_whether_changed()), (2, true));
+    // A change to the clock the times were read on has them read again.
+    tv.zone("America/New_York", -300, &[(at(2026, 3, 8, 7, 0).at_offset(0), -240)]);
+    assert_eq!(lines(&later()), [("Call", "Saturday, 00:00")]);
+    assert_eq!((worked_out(), asked_whether_changed()), (3, false));
+}
+
+#[test]
+fn a_moved_meeting_of_a_series_in_such_a_zone_shows_once() {
+    let tv = tv();
+    let file = calendar(&[
+        event("UID:sync@x\nSUMMARY:Sync\nDTSTART;TZID=America/New_York:20261204T090000\nDTEND;TZID=America/New_York:20261204T093000\nRRULE:FREQ=WEEKLY;BYDAY=FR"),
+        // The one that moved says when it would have been as a moment on UTC.
+        event("UID:sync@x\nSUMMARY:Sync, later\nRECURRENCE-ID:20261218T140000Z\nDTSTART;TZID=America/New_York:20261218T110000\nDTEND;TZID=America/New_York:20261218T113000"),
+    ]);
+    tv.answer(HOME, &file);
+    // Read on the TV's own clock, the meeting that moved is not found among the series.
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Sync", "Tomorrow, 09:00"), ("Sync, later", "Tomorrow, 11:00"), ("Sync", "Friday, 09:00")]);
+    new_york(&tv);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Sync, later", "Saturday, 03:00"), ("Sync", "Saturday, 01:00")]);
+}
+
+#[test]
+fn a_zone_is_known_by_the_names_calendars_give_it() {
+    let tv = tv();
+    new_york(&tv);
+    // The TV knows Kyiv by its older name alone, and has a clock for the letters EST.
+    tv.zone("Europe/Berlin", 60, &[]).zone("Europe/Kiev", 120, &[]).zone("EST", -300, &[]).zone("Japan", 540, &[]);
+    let on = |title: &str, zone: &str, hour: u32| event(&format!("UID:{title}\nSUMMARY:{title}\nDTSTART;TZID={zone}:20261218T{hour:02}0000"));
+    let file = calendar(&[
+        on("Windows", "Eastern Standard Time", 9),
+        on("Prefixed", "/freeassociation.sourceforge.net/Europe/Berlin", 10),
+        on("After a slash", "/Europe/Berlin", 8),
+        on("A place", "Japan", 17),
+        on("Renamed", "Europe/Kyiv", 12),
+        on("Outlook's UTC", "\"tzone://Microsoft/Utc\"", 11),
+        // A name on a screen and an abbreviation could each be more than one zone's.
+        on("On a screen", "\"(UTC-05:00) Eastern Time (US & Canada)\"", 13),
+        on("Abbreviated", "EST", 14),
+        on("Too long", &format!("Europe/{}", "x".repeat(300)), 15),
+    ]);
+    tv.answer(HOME, &file);
+    assert_eq!(
+        lines(&refresh(&tv).unwrap()),
+        [("On a screen", "Tomorrow, 13:00"), ("Abbreviated", "Tomorrow, 14:00"), ("Too long", "Tomorrow, 15:00"), ("After a slash", "Tomorrow, 18:00"), ("A place", "Tomorrow, 19:00"), ("Prefixed", "Tomorrow, 20:00"), ("Renamed", "Tomorrow, 21:00"), ("Outlook's UTC", "Tomorrow, 22:00"), ("Windows", "Saturday, 01:00")]
+    );
+    let note = String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap()).unwrap();
+    assert!(note.contains(&format!("((UTC-05:00) Eastern Time (US & Canada), EST, Europe/{})", "x".repeat(33))), "{note}");
+}
+
+#[test]
+fn a_zone_described_with_no_clock_in_it_is_taken_as_not_described() {
+    let tv = tv();
+    let call = event("UID:call@x\nSUMMARY:Call\nDTSTART;TZID=America/New_York:20261218T090000");
+    tv.answer(HOME, &format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTIMEZONE\r\nTZID:America/New_York\r\nEND:VTIMEZONE\r\n{call}END:VCALENDAR\r\n"));
+    let note = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    // Where the TV does not know the zone either, the page says whose clock the time is on.
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Call", "Tomorrow, 09:00")]);
+    assert!(note().unwrap().contains("(America/New_York)"));
+    new_york(&tv);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Call", "Saturday, 01:00")]);
+    assert_eq!(note(), None);
+}
+
+#[test]
+fn the_file_s_own_account_of_a_zone_is_taken_before_the_tv_s() {
+    let usual = {
+        let tv = tv();
+        tv.answer(HOME, &home());
+        refresh(&tv).unwrap()
+    };
+    // A TV that takes Sydney for a place on UTC changes nothing a file says of Sydney itself.
+    let tv = tv();
+    tv.zone("Australia/Sydney", 0, &[]).answer(HOME, &home());
+    assert_eq!(refresh(&tv).unwrap(), usual);
+    assert!(usual.len() > 3);
+}
+
+#[test]
+fn only_so_many_of_a_calendar_s_zones_are_asked_after() {
+    let tv = tv();
+    let events: Vec<String> = (0..MOST_ZONES_ASKED + 4)
+        .map(|n| {
+            tv.zone(&format!("Made/Up_{n}"), 0, &[]);
+            event(&format!("UID:{n}\nSUMMARY:Meeting {n}\nDTSTART;TZID=Made/Up_{n}:20261218T090000"))
+        })
+        .collect();
+    tv.answer(HOME, &calendar(&events));
+    let shown = refresh(&tv).unwrap();
+    let at_hour = |hour: &str| shown.iter().filter(|item| item.subtitle.as_deref() == Some(hour)).count();
+    // Nine on UTC is eight in the evening in Sydney, and the rest are left on the TV's clock.
+    assert_eq!((at_hour("Tomorrow, 20:00"), at_hour("Tomorrow, 09:00")), (MOST_ZONES_ASKED, 4));
+    let note = String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap()).unwrap();
+    let named: Vec<&str> = note.split(['(', ')']).nth(1).unwrap().split(", ").collect();
+    assert!(named.len() == MOST_ZONES && named.iter().all(|zone| ["Made/Up_16", "Made/Up_17", "Made/Up_18", "Made/Up_19"].contains(zone)), "{note}");
+}
+
 #[test]
 fn several_calendars_share_the_row_and_one_that_fails_leaves_the_rest() {
     let tv = tv();

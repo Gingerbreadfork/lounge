@@ -500,7 +500,8 @@ writing a plugin, with a [tutorial](docs/PLUGIN_TUTORIAL.md) to start from, and
 
 [MIT](LICENSE). The bundled fonts are under the SIL Open Font License; see `design/fonts/`.
 The Weather plugin's sky symbols are Yr's, under the MIT license; see
-`plugins/weather/SYMBOLS-LICENSE`. The Radio plugin's names of countries are from the Unicode
-CLDR, under the Unicode License; see `plugins/radio/COUNTRIES-LICENSE`. Each release carries
+`plugins/weather/SYMBOLS-LICENSE`. The Radio plugin's names of countries and the Calendar
+plugin's names of Windows time zones are from the Unicode CLDR, under the Unicode License; see
+`plugins/radio/COUNTRIES-LICENSE` and `plugins/calendar/ZONES-LICENSE`. Each release carries
 `NOTICES.txt`, which lists the libraries built into the APK with their licences;
 `tools/notices.py` writes it.

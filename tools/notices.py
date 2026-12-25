@@ -188,6 +188,7 @@ def main():
         "fonts": [texts.add(read(path)) for path in sorted(glob.glob(os.path.join(ROOT, "design", "fonts", "OFL-*.txt")))],
         "symbols": [texts.add(read(os.path.join(ROOT, "plugins", "weather", "SYMBOLS-LICENSE")))],
         "countries": [texts.add(read(os.path.join(ROOT, "plugins", "radio", "COUNTRIES-LICENSE")))],
+        "zones": [texts.add(read(os.path.join(ROOT, "plugins", "calendar", "ZONES-LICENSE")))],
     }
     # A first pass gathers the crates' texts, to find the one a crate with none is pointed to.
     crates("core", ANDROID_TARGETS, texts, {})
@@ -210,7 +211,8 @@ def main():
         "",
         f"The fonts are under the SIL Open Font License ({numbered(own['fonts'])}). The Weather plugin's sky",
         f"symbols are Yr's, under the MIT licence ({numbered(own['symbols'])}). The Radio plugin's names of",
-        f"countries are from the Unicode CLDR, under the Unicode License ({numbered(own['countries'])}).",
+        f"countries are from the Unicode CLDR, under the Unicode License ({numbered(own['countries'])}), and so",
+        f"are the Calendar plugin's names of Windows time zones ({numbered(own['zones'])}).",
         "",
         "Some of the crates below carry libraries written in C, which are built into the core:",
         "libjpeg-turbo in turbojpeg-sys, libwebp in libwebp-sys and SQLite, which is in the public",

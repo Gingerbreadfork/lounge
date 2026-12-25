@@ -1241,7 +1241,11 @@ and the recipes' code.
   across a change of daylight saving, a picture for each day of the month carried in the
   bundle, one tile that says so when there is nothing to show, a sheet of text rows that a
   tile opens, answered from what the refresh kept, and a file asked for again only when its
-  server says it has changed.
+  server says it has changed. A time zone the file names without describing is asked of the TV
+  with `host::zone`, by its name in the time zone database or the zone its Windows name stands
+  for, and what was worked out is worked out again when the TV's answer changes.
+  A display name such as `(UTC-05:00) Eastern Time (US & Canada)` and a bare abbreviation such
+  as `EST` are not looked up: those times stay on the TV's own clock, as the plugin's page says.
 - `plugins/crypto`: one request to a public API each refresh, names typed as tickers or as
   names looked up once and kept by id, a second list asked for once a day to leave some
   entries out, pictures the service hosts as each tile's `logo`, a `choice` setting of

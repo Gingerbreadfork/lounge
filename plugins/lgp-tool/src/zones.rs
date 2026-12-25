@@ -62,6 +62,20 @@ mod tests {
         assert!(earlier.changes.len() < new_york.changes.len() && new_york.changes.starts_with(&earlier.changes));
     }
 
+    #[test]
+    fn the_calendar_plugin_s_windows_names_stand_for_zones_the_database_has() {
+        let rows = include_str!("../../calendar/src/windows_zones.txt").lines().filter(|line| !line.starts_with('#'));
+        let unknown: Vec<&str> = rows.filter(|row| row.split_once(';').is_none_or(|(_, zone)| clock(zone, NOW).is_none())).collect();
+        assert!(unknown.is_empty(), "{unknown:?}");
+    }
+
+    #[test]
+    fn the_calendar_plugin_s_plain_names_are_zones_the_database_has() {
+        let names = include_str!("../../calendar/src/plain_zones.txt").lines().filter(|line| !line.starts_with('#'));
+        let unknown: Vec<&str> = names.filter(|name| clock(name, NOW).is_none()).collect();
+        assert!(unknown.is_empty(), "{unknown:?}");
+    }
+
     /// What the database itself says `zone`'s clock reads at `ms`, as minutes from UTC, or
     /// nothing where its offset is not of whole minutes.
     fn said(zone: &TimeZone, ms: i64) -> Option<i32> {

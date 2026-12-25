@@ -296,7 +296,7 @@ fn when(line: &Line, value: &str) -> Option<When> {
     let wall = Wall { day: days, secs: hour * 3600 + minute * 60 + second.min(59) };
     Some(match line.param("TZID") {
         _ if utc => When::Utc(wall),
-        Some(zone) if ["UTC", "ETC/UTC", "GMT", "ETC/GMT", "Z"].contains(&zone.to_ascii_uppercase().as_str()) => When::Utc(wall),
+        Some(zone) if ["UTC", "ETC/UTC", "GMT", "ETC/GMT", "Z", "TZONE://MICROSOFT/UTC"].contains(&zone.to_ascii_uppercase().as_str()) => When::Utc(wall),
         Some(zone) => When::Zoned(wall, zone.to_string()),
         None => When::Floating(wall),
     })
@@ -478,7 +478,8 @@ pub fn parse(file: &[u8]) -> Option<Calendar> {
                         }
                         calendar.events.push(event);
                     }
-                    "VTIMEZONE" if !zone_name.is_empty() => {
+                    // A zone described with no clock in it is not described.
+                    "VTIMEZONE" if !zone_name.is_empty() && !zone.observances.is_empty() => {
                         calendar.zones.insert(std::mem::take(&mut zone_name), std::mem::take(&mut zone));
                     }
                     "STANDARD" | "DAYLIGHT" => zone.observances.extend(clock.take()),
