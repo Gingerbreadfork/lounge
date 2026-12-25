@@ -445,6 +445,8 @@ fn events_are_read_as_they_are_meant() {
     assert_eq!(shown(&[event("UID:a\nSUMMARY:Course\nDTSTART;VALUE=DATE:20261203\nRRULE:FREQ=WEEKLY;COUNT=4")]), ["Course: Today", "Course: Thursday"]);
     // A day added beside the rule's, and a rule this does not work out, which shows its first time.
     assert_eq!(shown(&[event("UID:a\nSUMMARY:Market\nDTSTART;VALUE=DATE:20261205\nRRULE:FREQ=MONTHLY;BYDAY=1SA\nRDATE;VALUE=DATE:20261219")]), ["Market: Saturday"]);
+    // A time added to a meeting with a time keeps its time.
+    assert_eq!(shown(&[event("UID:a\nSUMMARY:Class\nDTSTART:20261201T070000Z\nRRULE:FREQ=WEEKLY;COUNT=2\nRDATE:20261218T203000Z")]), ["Class: Saturday, 07:30"]);
     assert_eq!(shown(&[event("UID:a\nSUMMARY:Pills\nDTSTART;TZID=Australia/Sydney:20261218T080000\nRRULE:FREQ=HOURLY;INTERVAL=8")]), ["Pills: Tomorrow, 08:00"]);
     assert!(tv.logs().iter().any(|line| line.contains("does not work out (FREQ=HOURLY;INTERVAL=8)")), "{:?}", tv.logs());
     // No event's title is written to the log.
