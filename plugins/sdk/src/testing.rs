@@ -282,6 +282,19 @@ impl Host {
         self.change(|host| host.callback = Some(address.to_string()))
     }
 
+    /// Signs the plugin out, as Sign out on its page does: the TV deletes what the store holds
+    /// under the manifest's `sign_in_keys`, and a sign-in that landed and was not yet read.
+    /// False when none of those keys held a value, which leaves the page without the row. An
+    /// empty value is the same as none.
+    pub fn sign_out(&self) -> bool {
+        with(|host| {
+            let held = host.manifest.sign_in_keys.iter().filter(|key| host.kv.remove(key.as_str()).is_some_and(|value| !value.is_empty())).count();
+            host.kv.remove(crate::CALLBACK_KEY);
+            held > 0
+        })
+        .unwrap_or(false)
+    }
+
     /// What the TV hands `refresh`: this stand-in's clock, UTC offset and tier, the 12 hours of
     /// guide the TV asks for, and no earlier refresh.
     pub fn context(&self) -> RefreshContext {
@@ -331,6 +344,7 @@ mod tests {
                     SettingSpec { key: "password".into(), label: "Password".into(), kind: SettingKind::Password, ..Default::default() },
                     SettingSpec { key: "shelf".into(), label: "Shelf".into(), default: Some("all".into()), ..Default::default() },
                 ],
+                sign_in_keys: vec!["token".into(), "account".into()],
                 ..Default::default()
             }
         }
@@ -469,6 +483,19 @@ mod tests {
         // A setting that is not a password is never a secret.
         tv.set("shelf", "films");
         assert!(host::required_secret("shelf", "shelf").is_err());
+    }
+
+    #[test]
+    fn signing_out_deletes_the_keys_the_manifest_names_and_no_other() {
+        let tv = Host::of::<Shelf>();
+        // With nothing kept under them there is nothing to sign out of.
+        tv.keep("seen", "1").keep("account", "");
+        assert!(!tv.sign_out());
+        tv.keep("token", "abc").keep(crate::CALLBACK_KEY, "code=1").set("shelf", "films");
+        assert!(tv.sign_out());
+        assert_eq!((tv.kept("token"), tv.kept(crate::CALLBACK_KEY), tv.kept("seen")), (None, None, Some(b"1".to_vec())));
+        assert_eq!(host::setting("shelf").as_deref(), Some("films"));
+        assert!(!tv.sign_out());
     }
 
     #[test]
