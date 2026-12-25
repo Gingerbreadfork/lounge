@@ -272,18 +272,25 @@
       await Promise.all(out);
     }
   }
+  /** Every change to a plugin's settings that is on its way to the TV: typed, picked or removed. */
+  function onTheirWay(p: Plugin): Promise<unknown>[] {
+    const typed = [...sending].filter(([at]) => at.startsWith(`${p.id} `)).map(([, save]) => save.saved);
+    return [...typed, ...p.settings.flatMap((s) => goingOut(`${p.id} ${s.key}`) ?? [])];
+  }
   let signingOut = $state(false);
   /**
-   * Signs a plugin out once its settings are with the TV, so the refresh that follows does not
-   * sign in again with a password that is on its way out. One sign-out at a time.
+   * Signs a plugin out once what is on its way for its settings is with the TV, so the refresh
+   * that follows does not sign in again with a password that is being taken away. A value the
+   * TV refuses says so itself and does not stand in the way. One sign-out at a time.
    */
   async function signOut(p: Plugin) {
     if (signingOut) return;
     signingOut = true;
-    // A tap can leave the keyboard in a field, which would then be waited on for ever.
+    // A tap can leave the keyboard in a field, whose save then sets out with the others.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     try {
-      if (await settled(p, drafts)) await command(p, 'sign-out');
+      for (let out = onTheirWay(p); out.length > 0; out = onTheirWay(p)) await Promise.allSettled(out);
+      await command(p, 'sign-out');
     } finally {
       signingOut = false;
     }
