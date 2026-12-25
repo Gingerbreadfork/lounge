@@ -711,3 +711,33 @@ fn errors_say_what_to_check() {
     assert!(matches!(sign_in_method(), SignIn::Code));
     assert_eq!(sign_in_with_password("a@b.c").err().as_deref(), Some("Add the password in the plugin's settings. To sign in with a code instead, leave the email empty too."));
 }
+
+#[test]
+fn signed_out_it_asks_for_a_sign_in_again_and_keeps_nothing_of_the_library() {
+    let tv = signed_in();
+    let entries: Vec<String> = (0..3).map(|n| film(n, n, true)).collect();
+    serve(&tv, &entries);
+    assert_eq!(ids(&refreshed(), "resume:").len(), 3);
+    tv.keep(NEW_SHOWN_KEY, "{}").keep(NEW_SEEN_KEY, "{}").keep(NEW_EPISODES_KEY, "{}").keep(META_KEY, "{}");
+    // A longer library keeps its marks under more keys than this one needs.
+    for n in 1..SEEN_KEYS {
+        tv.keep(&seen_key(n), [0u8; 8]);
+    }
+    assert!(tv.kept(LIBRARY_KEY).is_some() && tv.kept(&seen_key(0)).is_some());
+    let asked = tv.requests().len();
+
+    assert!(tv.sign_out());
+    for key in [KEY_KEY, OWNER_KEY, LIBRARY_KEY, NEW_EPISODES_KEY, NEW_SHOWN_KEY, NEW_SEEN_KEY].into_iter().map(String::from).chain((0..SEEN_KEYS).map(seen_key)) {
+        assert_eq!(tv.kept(&key), None, "{key}");
+    }
+    // What is known of titles is not the account's, and stays.
+    assert!(tv.kept(META_KEY).is_some());
+    // With no email in the settings the refresh asks for a sign-in by code, with nothing of the old one.
+    tv.answer(&format!("{LINK_API}/create?type=Create"), r#"{"result":{"code":"AbC123"}}"#);
+    let said = <Stremio as sdk::Plugin>::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("link.stremio.com/AbC123"), "{said}");
+    let since: Vec<HttpRequest> = tv.requests().split_off(asked);
+    assert_eq!(since.len(), 1);
+    assert!(!since[0].url.contains("authKey") && since[0].body.is_none());
+    assert!(tv.kept(LINK_KEY).is_some() && tv.kept(KEY_KEY).is_none());
+}

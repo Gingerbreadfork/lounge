@@ -59,6 +59,7 @@ impl sdk::Plugin for Twitch {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            sign_in_keys: vec![TOKEN_KEY.into(), USER_KEY.into()],
             ..Default::default()
         }
     }
@@ -647,6 +648,25 @@ mod tests {
         let kept: Device = serde_json::from_slice(&tv.kept(DEVICE_KEY).unwrap()).unwrap();
         assert_eq!(kept.client_id.as_deref(), Some("abc"));
         assert_eq!(tv.requests().iter().filter(|r| r.url.ends_with("/token")).count(), 2);
+    }
+
+    #[test]
+    fn signed_out_it_asks_for_a_code_again_and_forgets_who_was_signed_in() {
+        let tv = sdk::testing::Host::of::<Twitch>();
+        tv.set("client_id", "abc").at(1000);
+        assert!(!tv.sign_out());
+        tv.keep(TOKEN_KEY, r#"{"access":"tok","refresh":"r","expires_ms":9000000000000}"#).keep(USER_KEY, "1234").keep(AVATARS_KEY, "{}");
+        assert!(tv.sign_out());
+        assert_eq!((tv.kept(TOKEN_KEY), tv.kept(USER_KEY)), (None, None));
+        // Pictures of channels are not the account's, and stay.
+        assert!(tv.kept(AVATARS_KEY).is_some());
+        // The refresh asks for a code with the Client ID, which is a setting and stays.
+        tv.answer_with("POST", &format!("{ID}/device"), HttpResponse { status: 200, body: r#"{"device_code":"new","user_code":"NEWCODE2","verification_uri":"https://www.twitch.tv/activate?device-code=NEWCODE2","expires_in":1800}"#.into(), ..Default::default() });
+        let said = <Twitch as sdk::Plugin>::refresh(&tv.context()).unwrap_err();
+        assert!(said.contains("NEWCODE2"), "{said}");
+        assert_eq!(tv.requests().len(), 1);
+        assert!(!tv.requests()[0].headers.contains_key("Authorization"));
+        assert!(tv.kept(DEVICE_KEY).is_some() && tv.kept(TOKEN_KEY).is_none());
     }
 
     #[test]

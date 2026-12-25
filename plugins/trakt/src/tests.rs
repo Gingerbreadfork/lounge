@@ -471,3 +471,21 @@ fn only_a_refused_renewal_asks_for_a_new_sign_in() {
     assert!(matches!(after_renewal(token(10, 10), Err(RenewError::Failed("timed out".into())), 20), Renewed::TryLater(e) if e == "Could not renew the Trakt sign-in. It tries again on the next refresh."));
     assert!(matches!(after_renewal(token(10, 10), Ok(token(99, 99)), 0), Renewed::Use(t) if t.expires_ms == 99));
 }
+
+#[test]
+fn signed_out_it_asks_for_a_code_again_and_keeps_nothing_of_the_old_account() {
+    let tv = signed_in();
+    tv.keep(PAUSES_KEY, r#"{"resume:movie:100":[7]}"#).keep(CLEARED_KEY, "[7]").keep(TRIED_KEY, "7");
+    assert!(tv.sign_out());
+    assert_eq!((tv.kept(TOKEN_KEY), tv.kept(PAUSES_KEY), tv.kept(CLEARED_KEY), tv.kept(TRIED_KEY)), (None, None, None, None));
+    // A mark finds no sign-in and asks nothing.
+    assert!(Trakt::told(&[word(Deed::Watched, "resume:movie:100")]).unwrap_err().contains("no sign-in in use"));
+    assert!(tv.requests().is_empty());
+    // The refresh asks for a code with the app's details, which are settings and stay.
+    tv.answer_with("POST", &format!("{AUTH}/oauth/device/code"), answer(200, r#"{"device_code":"new","user_code":"A1B2C3D4","verification_url":"https://auth.trakt.tv/activate","expires_in":600,"interval":5}"#));
+    let said = Trakt::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("A1B2C3D4"), "{said}");
+    assert_eq!(tv.requests().len(), 1);
+    assert!(!tv.requests()[0].headers.contains_key("Authorization"));
+    assert!(tv.kept(DEVICE_KEY).is_some() && tv.kept(TOKEN_KEY).is_none());
+}

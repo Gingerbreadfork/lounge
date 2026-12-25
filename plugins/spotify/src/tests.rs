@@ -177,3 +177,33 @@ fn errors_say_what_to_do() {
     assert!(manifest.settings.iter().all(|s| !s.required));
     assert!(manifest.fetch_hosts.iter().any(|h| h == "open.spotify.com"));
 }
+
+#[test]
+fn signed_out_it_offers_the_sign_in_link_and_does_not_try_the_address_pasted_before() {
+    let tv = sdk::testing::Host::of::<Spotify>();
+    let now = 1_767_225_600_000;
+    tv.at(now).set("client_id", "c").set("code", "http://127.0.0.1:8888/callback?code=AQB-old");
+    assert!(!tv.sign_out());
+    let token = Token { access: "t".into(), refresh: "r".into(), expires_ms: i64::MAX, client_id: "c".into(), signed_in_ms: now };
+    tv.keep(TOKEN_KEY, serde_json::to_string(&token).unwrap()).keep(USED_CODE_KEY, "AQB-old").keep(PICKS_KEY, "{}");
+    assert!(tv.sign_out());
+    assert_eq!(tv.kept(TOKEN_KEY), None);
+    assert!(tv.kept(USED_CODE_KEY).is_some() && tv.kept(PICKS_KEY).is_some());
+    // The code that made the old sign-in is spent, so nothing is asked of Spotify with it.
+    let said = <Spotify as sdk::Plugin>::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("accounts.spotify.com/authorize") && !said.contains("six months"), "{said}");
+    assert!(tv.requests().is_empty());
+    // A pause Spotify asked for does not hide the link, which asks it nothing. It still holds
+    // back the new code, which does.
+    tv.keep(PAUSE_KEY, (now + 3_600_000).to_string());
+    assert!(<Spotify as sdk::Plugin>::refresh(&tv.context()).unwrap_err().contains("accounts.spotify.com/authorize"));
+    tv.set("code", "http://127.0.0.1:8888/callback?code=AQB-new");
+    assert_eq!(<Spotify as sdk::Plugin>::refresh(&tv.context()).unwrap_err(), pause_of(3_600_000));
+    assert!(tv.requests().is_empty());
+    tv.keep(PAUSE_KEY, "0");
+    // An address pasted after signing in again is a new code, and is taken.
+    tv.set("code", "http://127.0.0.1:8888/callback?code=AQB-new");
+    tv.answer_with("POST", &format!("{ACCOUNTS}/api/token"), sdk::HttpResponse { status: 200, body: r#"{"access_token":"t2","refresh_token":"r2","expires_in":3600}"#.into(), ..Default::default() });
+    let client = Account::connect(now).unwrap().unwrap();
+    assert_eq!((client.token.access.as_str(), tv.kept(USED_CODE_KEY).as_deref()), ("t2", Some(&b"AQB-new"[..])));
+}

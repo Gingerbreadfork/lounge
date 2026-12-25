@@ -73,6 +73,7 @@ impl sdk::Plugin for Plex {
             min_lounge: None,
             icon: None,
             told: true,
+            sign_in_keys: vec![ACCOUNT_KEY.into(), SERVERS_KEY.into()],
             ..Default::default()
         }
     }

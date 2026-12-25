@@ -70,6 +70,7 @@ impl sdk::Plugin for Audiobookshelf {
             min_lounge: None,
             icon: None,
             told: true,
+            sign_in_keys: vec!["access".into(), "refresh".into(), "session_for".into(), ACCESS_AT_KEY.into()],
             ..Default::default()
         }
     }

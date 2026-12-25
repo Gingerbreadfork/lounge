@@ -281,6 +281,33 @@ fn a_sign_in_code_is_shown_until_it_is_entered() {
 }
 
 #[test]
+fn signed_out_it_asks_for_a_code_again_and_uses_nothing_of_the_old_account() {
+    use sdk::Plugin;
+    let tv = sdk::testing::Host::of::<Plex>();
+    let servers = servers_in(RESOURCES).unwrap();
+    tv.set("server", "http://192.168.0.10:32400").at(1_760_900_000_000);
+    // Nothing is kept before anyone has signed in, so there is nothing to sign out of.
+    assert!(!tv.sign_out());
+    tv.keep(ACCOUNT_KEY, "account-token").keep(SERVERS_KEY, serde_json::to_vec(&servers).unwrap()).keep(CLIENT_KEY, "lounge-1").keep(TILES_FROM_KEY, "http://192.168.0.10:32400");
+    assert_eq!(Access::known().map(|access| access.token).as_deref(), Some("nas-token"));
+
+    assert!(tv.sign_out());
+    assert_eq!((tv.kept(ACCOUNT_KEY), tv.kept(SERVERS_KEY)), (None, None));
+    // A search and a mark find no sign-in and ask no server.
+    assert!(Plex::search("alien", 10).unwrap().is_empty());
+    assert!(Plex::told(&[Told { what: Deed::Watched, item: "resume:/library/metadata/1".into() }]).is_err());
+    assert!(tv.requests().is_empty());
+    // The refresh asks plex.tv for a code under the name this TV already had.
+    tv.answer_with("POST", "https://plex.tv/api/v2/pins", sdk::HttpResponse { status: 201, body: r#"{"id": 7, "code": "9XKP", "expiresIn": 900}"#.into(), ..Default::default() });
+    let said = Plex::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("plex.tv/link") && said.contains("9XKP"), "{said}");
+    let asked = tv.requests();
+    assert_eq!(asked.len(), 1);
+    assert_eq!((asked[0].headers.get("X-Plex-Client-Identifier").map(String::as_str), asked[0].headers.get("X-Plex-Token")), (Some("lounge-1"), None));
+    assert!(tv.kept(PIN_KEY).is_some());
+}
+
+#[test]
 fn the_account_s_servers_say_which_address_to_enter() {
     let servers = servers_in(RESOURCES).unwrap();
     // The account's own server first; the player is no server.

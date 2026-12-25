@@ -907,3 +907,38 @@ fn the_newest_stand_in_the_servers_order_and_a_show_is_as_new_as_its_newest_epis
     assert_eq!(shown.iter().map(|it| (it.title.as_str(), it.is_new)).collect::<Vec<_>>(), [("Slow Horses", true), ("Arrival", true), ("Brazil", false)]);
     assert!(shown.is_sorted_by(|a, b| a.weight > b.weight), "{:?}", shown.iter().map(|it| it.weight).collect::<Vec<_>>());
 }
+
+#[test]
+fn signed_out_it_asks_for_a_quick_connect_code_and_sends_the_old_token_nowhere() {
+    let tv = signed_in();
+    tv.keep(LIBRARIES_KEY, r#"{"owner":"http://jf:8096\nu1","libraries":[]}"#).keep(NEXT_LIBRARY_KEY, "l2").keep(lounge_mediabrowser::GENRES_KEY, "{}");
+    assert!(Session::kept().is_ok());
+    assert!(tv.sign_out());
+    for key in ["token", "user_id", "session_for", LIBRARIES_KEY, NEXT_LIBRARY_KEY, lounge_mediabrowser::GENRES_KEY] {
+        assert_eq!(tv.kept(key), None, "{key}");
+    }
+    // This TV keeps the name the server knows it by.
+    assert_eq!(tv.kept("device_id").as_deref(), Some(&b"tv-1"[..]));
+    // A mark and a search find no sign-in and ask nothing.
+    assert!(Jellyfin::told(&[word(Deed::Watched, "resume:e4")]).unwrap_err().contains("no sign-in in use"));
+    assert!(Jellyfin::search("alien", 10).unwrap().is_empty());
+    assert!(tv.requests().is_empty());
+    // With no username in the settings the refresh starts Quick Connect over.
+    tv.answer_with("POST", &format!("{JF}/QuickConnect/Initiate"), answer(200, r#"{"Authenticated":false,"Secret":"0123abcd","Code":"482913"}"#));
+    let said = Jellyfin::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("482913"), "{said}");
+    assert_eq!(tv.requests().len(), 1);
+    assert!(!tv.requests()[0].headers.values().any(|value| value.contains("tok")));
+    assert!(tv.kept(QUICK_KEY).is_some() && tv.kept("token").is_none());
+}
+
+#[test]
+fn signed_out_with_a_username_and_password_in_the_settings_it_signs_in_with_them_again() {
+    let tv = sdk::testing::Host::of::<Jellyfin>();
+    tv.set("server", JF).set("username", "ann").set("password", "pw").keep("session_for", format!("{JF}\nann")).keep("token", "tok").keep("user_id", "u1").keep("device_id", "tv-1");
+    assert!(tv.sign_out());
+    tv.answer_with("POST", &format!("{JF}/Users/AuthenticateByName"), answer(200, r#"{"User":{"Name":"ann","Id":"u1"},"AccessToken":"fresh","ServerId":"s1"}"#));
+    let session = Session::connect(true).unwrap().unwrap();
+    assert_eq!((session.token.as_str(), tv.kept("token").as_deref(), tv.requests().len()), ("fresh", Some(&b"fresh"[..]), 1));
+    assert_eq!(tv.kept("session_for"), Some(format!("{JF}\nann").into_bytes()));
+}

@@ -204,6 +204,9 @@ impl sdk::Plugin for YouTube {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            // The sign-in, and the account's subscriptions and playlists as they were last read.
+            // The feeds kept hold channels from the settings too, and go at the next sign-in.
+            sign_in_keys: vec![TOKEN_KEY.into(), SUBS_LIST_KEY.into(), OWN_ROWS_KEY.into()],
             ..Default::default()
         }
     }

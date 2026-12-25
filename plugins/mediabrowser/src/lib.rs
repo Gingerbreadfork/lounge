@@ -30,6 +30,10 @@ pub fn device_id() -> String {
     })
 }
 
+/// The keys of the store that hold a sign-in and what was read of the server with it, for a
+/// manifest's `sign_in_keys`. The device id is this TV's own and stays.
+pub const SIGN_IN_KEYS: [&str; 6] = ["token", "user_id", "session_for", LIBRARIES_KEY, NEXT_LIBRARY_KEY, GENRES_KEY];
+
 /// Keeps a sign-in for the server and user it was made for.
 pub fn remember(auth: &AuthResponse, owner: &str) {
     host::kv_set("token", auth.access_token.as_bytes());

@@ -202,3 +202,31 @@ fn search_results_and_sign_in_words() {
     }
     assert_eq!(episode_title(Some("Episode One")).as_deref(), Some("Episode One"));
 }
+
+#[test]
+fn signed_out_it_asks_for_a_code_again_and_keeps_nothing_of_the_old_account() {
+    let tv = sdk::testing::Host::of::<Simkl>();
+    tv.set("client_id", "cid").at(1_000);
+    assert!(!tv.sign_out());
+    let token = Token { access: "tok".into(), refresh: "r".into(), expires_ms: 30 * DAY_MS, client_id: "cid".into() };
+    tv.keep(TOKEN_KEY, serde_json::to_vec(&token).unwrap()).keep(ACTIVITIES_KEY, "{}").keep(PLAYBACK_KEY, "[]").keep(PAUSE_KEY, "5000").keep(ART_KEY, "{}");
+    for bucket in Bucket::ALL {
+        tv.keep(&bucket.key(), "[]");
+    }
+    assert!(Client::signed_in().is_some());
+
+    assert!(tv.sign_out());
+    assert_eq!((tv.kept(TOKEN_KEY), tv.kept(ACTIVITIES_KEY), tv.kept(PLAYBACK_KEY)), (None, None, None));
+    assert!(Bucket::ALL.into_iter().all(|bucket| tv.kept(&bucket.key()).is_none()));
+    // The wait Simkl asked for and the pictures of titles are not the account's, and stay.
+    assert!(tv.kept(PAUSE_KEY).is_some() && tv.kept(ART_KEY).is_some());
+    assert!(Client::signed_in().is_none());
+    // The refresh asks for a code with the Client ID, which is a setting and stays.
+    let device = format!("{API}/oauth2/device?{}", app_query("cid"));
+    tv.answer_with("POST", &device, sdk::HttpResponse { status: 200, body: r#"{"device_code":"new","user_code":"BDWP-HQPK","verification_uri":"https://simkl.com/pin","expires_in":900}"#.into(), ..Default::default() });
+    let said = <Simkl as sdk::Plugin>::refresh(&tv.context()).unwrap_err();
+    assert!(said.contains("BDWP-HQPK"), "{said}");
+    assert_eq!(tv.requests().len(), 1);
+    assert!(!tv.requests()[0].headers.contains_key("Authorization"));
+    assert!(tv.kept(DEVICE_KEY).is_some() && tv.kept(TOKEN_KEY).is_none());
+}

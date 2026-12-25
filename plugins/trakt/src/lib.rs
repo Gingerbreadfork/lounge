@@ -95,6 +95,7 @@ impl sdk::Plugin for Trakt {
             min_lounge: None,
             icon: None,
             told: true,
+            sign_in_keys: vec![TOKEN_KEY.into(), PAUSES_KEY.into(), CLEARED_KEY.into(), TRIED_KEY.into()],
             ..Default::default()
         }
     }

@@ -396,3 +396,23 @@ fn lengths_read_as_words() {
     assert_eq!(length_text(6_102_000), "1 hour 42 minutes");
     assert_eq!(sdk::url_encode("the bear & co"), "the%20bear%20%26%20co");
 }
+
+#[test]
+fn signed_out_the_kept_tokens_are_gone_and_only_the_settings_sign_in_again() {
+    let tv = signed_in();
+    tv.keep("device_id", "lounge-1");
+    assert!(Session::kept().is_ok());
+    assert!(tv.sign_out());
+    assert_eq!(["access", "refresh", "session_for", ACCESS_AT_KEY].map(|key| tv.kept(key)), [None, None, None, None]);
+    assert_eq!(tv.kept("device_id").as_deref(), Some(&b"lounge-1"[..]));
+    // A mark and a search find no sign-in and ask nothing.
+    assert_eq!(Audiobookshelf::told(&[word(Deed::Watched, "resume:book:b1")]).unwrap_err(), "there is no sign-in in use; the next refresh makes one");
+    assert!(matches!(Session::connect(false), Ok(None)));
+    assert!(tv.requests().is_empty());
+    // A refresh signs in with the username and password, which are settings and stay.
+    tv.answer_with("POST", &format!("{SERVER}/login"), answer(200, r#"{"user":{"accessToken":"acc-2","refreshToken":"ref-2"}}"#));
+    let session = Session::connect(true).unwrap().unwrap();
+    assert_eq!((session.bearer.as_str(), tv.kept("access").as_deref(), tv.kept("refresh").as_deref()), ("acc-2", Some(&b"acc-2"[..]), Some(&b"ref-2"[..])));
+    assert_eq!(tv.requests().len(), 1);
+    assert!(!tv.requests()[0].headers.values().any(|value| value.contains("acc-1") || value.contains("ref-1")));
+}

@@ -155,6 +155,7 @@ fn device_step(client_id: &str, secret: &str, now_ms: i64, budget: &mut Budget) 
             host::kv_delete(DEVICE_KEY);
             // Another account may have signed in, with other subscriptions and playlists.
             host::kv_delete(SUBS_LIST_KEY);
+            host::kv_delete(SUBS_KEY);
             host::kv_delete(OWN_ROWS_KEY);
             return Ok(save_token(t, "", now_ms));
         }

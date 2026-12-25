@@ -114,6 +114,8 @@ impl sdk::Plugin for Spotify {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            // The address pasted for the sign-in is a setting, and the note that it was used stays with it.
+            sign_in_keys: vec![TOKEN_KEY.into()],
             ..Default::default()
         }
     }
@@ -367,9 +369,6 @@ impl Account {
         let Some(client_id) = host::setting("client_id").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()) else {
             return Ok(None);
         };
-        if let Some(until) = paused_until().filter(|until| *until > now_ms) {
-            return Err(sdk::tr(pause_of(until - now_ms)));
-        }
         let pasted = pasted_code(&host::setting("code").unwrap_or_default());
         let used = host::kv_get_string(USED_CODE_KEY);
         let fresh_code = match &pasted {
@@ -377,6 +376,12 @@ impl Account {
             _ => None,
         };
         let saved: Option<Token> = host::kv_get(TOKEN_KEY).and_then(|v| serde_json::from_slice(&v).ok()).filter(|t: &Token| t.client_id == client_id);
+        // With no one signed in and no code to take, the link is offered. That asks Spotify
+        // nothing, so a pause does not stand in its way.
+        let offers_link = saved.is_none() && fresh_code.is_none();
+        if let Some(until) = paused_until().filter(|until| *until > now_ms && !offers_link) {
+            return Err(sdk::tr(pause_of(until - now_ms)));
+        }
         let token = if let Some(code) = fresh_code {
             exchange_code(&client_id, &code, now_ms)?
         } else {

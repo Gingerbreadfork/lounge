@@ -112,6 +112,8 @@ impl sdk::Plugin for Simkl {
             answers_alone: false,
             min_lounge: None,
             icon: None,
+            // The sign-in and the account's own lists. The pause Simkl asked for stays.
+            sign_in_keys: [TOKEN_KEY, ACTIVITIES_KEY, PLAYBACK_KEY].into_iter().map(String::from).chain(Bucket::ALL.into_iter().map(Bucket::key)).collect(),
             ..Default::default()
         }
     }

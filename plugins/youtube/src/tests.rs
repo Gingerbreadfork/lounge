@@ -650,13 +650,15 @@ fn a_sign_out_or_a_new_sign_in_forgets_the_rows() {
     let tv = sdk::testing::Host::of::<YouTube>();
     tv.set("client_id", "id.apps.googleusercontent.com").set("client_secret", "secret").set("subscriptions", "false").set("playlist_rows", "true");
     tv.keep(DEVICE_KEY, r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_ms":9000000000000}"#);
-    tv.keep(OWN_ROWS_KEY, kept_row("PL1"));
+    tv.keep(OWN_ROWS_KEY, kept_row("PL1")).keep(SUBS_LIST_KEY, r#"{"fetched_ms":0,"channels":[]}"#).keep(SUBS_KEY, r#"{"channels":{"UCold":{}}}"#);
     tv.answer_with("POST", TOKEN_URL, sdk::HttpResponse { status: 200, body: r#"{"access_token":"b","expires_in":3600,"refresh_token":"r2"}"#.into(), ..Default::default() });
     // With the list of playlists unread, rows kept from before would be shown.
     tv.fail("GET", LISTING, "no answer");
     let _ = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() });
     assert!(tv.requests().iter().any(|r| r.url == LISTING));
     assert_eq!(tv.kept(OWN_ROWS_KEY), None);
+    // The feeds of the channels the account before was subscribed to are gone too.
+    assert!(!tv.kept(SUBS_KEY).is_some_and(|kept| String::from_utf8_lossy(&kept).contains("UCold")));
 }
 
 #[test]
@@ -1171,4 +1173,28 @@ fn a_listed_feed_read_a_short_while_ago_is_not_read_again() {
     }
     tv.set("shorts", "false").set("per_source", "4").set("days", "0");
     assert_eq!(tiles_of(&at(4), "new"), first);
+}
+
+#[test]
+fn signed_out_it_asks_for_a_code_again_and_keeps_nothing_of_the_old_account() {
+    let tv = signed_in();
+    tv.keep(SUBS_LIST_KEY, r#"{"fetched_ms":0,"channels":[]}"#).keep(SUBS_KEY, "{}").keep(OWN_ROWS_KEY, kept_row("PL1")).keep(DETAILS_KEY, "{}").keep(HANDLES_KEY, "{}");
+    assert!(tv.sign_out());
+    assert_eq!((tv.kept(TOKEN_KEY), tv.kept(SUBS_LIST_KEY), tv.kept(OWN_ROWS_KEY)), (None, None, None));
+    // What is known of videos and channels is not the account's, and stays. So do the feeds
+    // kept, which hold channels from the settings too.
+    assert!(tv.kept(DETAILS_KEY).is_some() && tv.kept(HANDLES_KEY).is_some() && tv.kept(SUBS_KEY).is_some());
+    // The refresh asks Google for a code with the app's details, which are settings and stay.
+    tv.answer_with("POST", DEVICE_CODE_URL, sdk::HttpResponse { status: 200, body: r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_url":"https://www.google.com/device","expires_in":1800}"#.into(), ..Default::default() });
+    let said = <YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).unwrap_err();
+    assert!(said.contains("ABCD-EFGH"), "{said}");
+    assert_eq!(tv.requests().len(), 1);
+    assert!(!tv.requests()[0].headers.contains_key("Authorization") && !tv.requests()[0].body.as_deref().unwrap_or_default().contains("refresh_token"));
+    assert!(tv.kept(DEVICE_KEY).is_some() && tv.kept(TOKEN_KEY).is_none());
+    drop(tv);
+
+    // Feeds kept for a long list of channels, with no account, are nothing to sign out of.
+    let tv = sdk::testing::Host::of::<YouTube>();
+    tv.keep(SUBS_KEY, "{}").keep(LISTED_KEY, "{}");
+    assert!(!tv.sign_out());
 }

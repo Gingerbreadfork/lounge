@@ -590,3 +590,35 @@ fn the_newest_stand_in_the_servers_order() {
     let (first, second) = (s.newest_item(&show, 0, now), s.newest_item(&film, 1, now));
     assert!(first.is_new && second.is_new && first.weight > second.weight);
 }
+
+#[test]
+fn signed_out_the_kept_token_is_gone_and_only_the_settings_sign_in_again() {
+    use sdk::Plugin;
+    let tv = signed_in_before();
+    tv.keep("device_id", "tv-1").keep(LIBRARIES_KEY, r#"{"owner":"http://emby:8096\nu","libraries":[]}"#).keep(NEXT_LIBRARY_KEY, "l2").keep(lounge_mediabrowser::GENRES_KEY, "{}");
+    assert!(Session::kept().is_ok());
+    assert!(tv.sign_out());
+    for key in ["token", "user_id", "session_for", LIBRARIES_KEY, NEXT_LIBRARY_KEY, lounge_mediabrowser::GENRES_KEY] {
+        assert_eq!(tv.kept(key), None, "{key}");
+    }
+    assert_eq!(tv.kept("device_id").as_deref(), Some(&b"tv-1"[..]));
+    // A mark finds no sign-in and asks nothing.
+    assert!(Emby::told(&[word(Deed::Watched, "resume:e4")]).unwrap_err().contains("no sign-in in use"));
+    assert!(tv.requests().is_empty());
+    // With the password taken out of the settings too, the server turns the sign-in down and the old token is sent nowhere.
+    tv.set("password", "");
+    let sign_in = "http://emby:8096/emby/Users/AuthenticateByName";
+    tv.answer_with("POST", sign_in, sdk::HttpResponse { status: 401, ..Default::default() });
+    assert_eq!(Session::connect().err().as_deref(), Some("Emby rejected the username or password. Check them in the plugin's settings."));
+    assert!(tv.requests().iter().all(|r| !r.headers.values().any(|value| value.contains("kept"))));
+    assert_eq!(tv.kept("token"), None);
+    drop(tv);
+
+    // With the password still there, the next refresh signs in with it.
+    let tv = signed_in_before();
+    assert!(tv.sign_out());
+    tv.answer_with("POST", sign_in, sdk::HttpResponse { status: 200, body: r#"{"User":{"Name":"ann","Id":"u"},"AccessToken":"fresh","ServerId":"s1"}"#.into(), ..Default::default() });
+    assert_eq!(Session::connect().map(|session| session.token).as_deref(), Ok("fresh"));
+    assert!(signed_in_anew(&tv));
+    assert_eq!(tv.kept("token").as_deref(), Some(&b"fresh"[..]));
+}

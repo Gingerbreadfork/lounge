@@ -432,3 +432,20 @@ fn the_discovery_document_and_tokens_are_read_as_nuvio_sends_them() {
     let profiles: Vec<Profile> = serde_json::from_str(r#"[{"id":"x","user_id":"u","profile_index":2,"name":"Kids","avatar_color_hex":"fff"}]"#).unwrap();
     assert_eq!((profiles[0].profile_index, profiles[0].name.as_str()), (2, "Kids"));
 }
+
+#[test]
+fn signed_out_the_kept_session_is_gone_and_only_the_settings_sign_in_again() {
+    let tv = signed_in(&[]);
+    assert!(tv.sign_out());
+    assert_eq!(tv.kept(SESSION_KEY), None);
+    // Which server it is was not learned from the account, and stays.
+    assert!(tv.kept(BACKEND_KEY).is_some());
+    // A refresh signs in with the email and password, which are settings and stay.
+    let token = format!("{OFFICIAL}/auth/v1/token?grant_type=password");
+    tv.answer_with("POST", &token, sdk::HttpResponse { status: 200, body: r#"{"access_token":"a2","refresh_token":"r2","expires_in":3600}"#.into(), ..Default::default() });
+    let client = Client::connect(NOW).unwrap();
+    assert_eq!((client.session.access.as_str(), tv.requests().len()), ("a2", 1));
+    assert!(!tv.requests()[0].body.as_deref().unwrap_or_default().contains("refresh_token"));
+    let kept: Session = serde_json::from_slice(&tv.kept(SESSION_KEY).unwrap()).unwrap();
+    assert_eq!(kept.refresh, "r2");
+}

@@ -102,6 +102,8 @@ impl sdk::Plugin for Stremio {
             min_lounge: None,
             icon: None,
             told: true,
+            // The sign-in, the library read with it, and the new episodes found and marked under it.
+            sign_in_keys: [KEY_KEY, OWNER_KEY, LIBRARY_KEY, NEW_EPISODES_KEY, NEW_SHOWN_KEY, NEW_SEEN_KEY].into_iter().map(String::from).chain((0..SEEN_KEYS).map(seen_key)).collect(),
             ..Default::default()
         }
     }

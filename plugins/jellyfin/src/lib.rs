@@ -122,6 +122,7 @@ impl sdk::Plugin for Jellyfin {
             min_lounge: None,
             icon: None,
             told: true,
+            sign_in_keys: lounge_mediabrowser::SIGN_IN_KEYS.map(String::from).to_vec(),
             ..Default::default()
         }
     }
