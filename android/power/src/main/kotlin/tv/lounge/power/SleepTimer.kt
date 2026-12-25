@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,13 +23,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Turns everything off at a time the person chose. The time is kept on disk, so a timer outlives
- * the process: an alarm brings it back, though Android may deliver that one late. Turning the
- * screen off by hand ends the timer.
+ * Turns everything off at a time the person chose, unless the screen is turned off by hand first.
+ * The time is kept on disk, so a timer outlives the process: an alarm brings it back, though
+ * Android may deliver that one late. A timer set in this process runs by time passed, so setting
+ * the TV's clock neither shortens nor lengthens it, and one picked up from disk goes by the clock.
  */
 class SleepTimer(
     private val context: Context,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Milliseconds since the TV started, which setting the clock does not move. */
+    private val elapsed: () -> Long = SystemClock::elapsedRealtime,
     private val screenOn: () -> Boolean = { context.getSystemService(PowerManager::class.java)?.isInteractive != false },
     /** Turns everything off, and says whether the command for it ran. */
     private val turnOff: suspend () -> Boolean,
@@ -36,9 +40,15 @@ class SleepTimer(
     private val store by lazy { context.getSharedPreferences("sleep_timer", Context.MODE_PRIVATE) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var waiting: Job? = null
-    private var watchingScreen = false
-    private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent?) = cancel()
+    /** When the timer this process armed ends, by [elapsed]. Null with no timer. */
+    private var endsElapsed: Long? = null
+    /** Whether the timer was picked up from disk, where only the clock says how long it has left. */
+    private var restored = false
+    private var watching = false
+    private val watcher = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_TIME_CHANGED) followClock() else cancel()
+        }
     }
     private val _endsAt = MutableStateFlow<Long?>(null)
 
@@ -54,23 +64,27 @@ class SleepTimer(
     val failed: StateFlow<Boolean> = _failed.asStateFlow()
 
     /** Picks up a timer set before the process last ended, unless its time passed while the TV was off. */
+    @Synchronized
     fun restore() {
         _failed.value = store.getBoolean(FAILED, false)
         val at = store.getLong(KEY, 0L)
         when {
             at == 0L -> Unit
             at < clock() - LATE_MS -> cancel()
-            else -> arm(at, at - LAST_MINUTE_MS)
+            else -> arm(at, at - LAST_MINUTE_MS, fromDisk = true)
         }
     }
 
+    fun set(minutes: Int) = setIn(minutes * 60_000L)
+
+    /** Sets the timer to end in [ms]. */
     @Synchronized
-    fun set(minutes: Int) {
+    internal fun setIn(ms: Long) {
         val now = clock()
-        val at = now + minutes * 60_000L
+        val at = now + ms
         store.edit().putLong(KEY, at).remove(FAILED).apply()
         _failed.value = false
-        arm(at, lastMinuteFrom(now, at))
+        arm(at, lastMinuteFrom(now, at), fromDisk = false)
     }
 
     @Synchronized
@@ -81,35 +95,61 @@ class SleepTimer(
     }
 
     @Synchronized
-    private fun arm(at: Long, tellAt: Long?) {
+    private fun arm(at: Long, tellAt: Long?, fromDisk: Boolean) {
         disarm()
+        val ends = elapsed() + at - clock()
+        endsElapsed = ends
+        restored = fromDisk
         _endsAt.value = at
         waiting = scope.launch {
             if (tellAt != null) {
-                delay((tellAt - clock()).coerceAtLeast(0L))
-                tell(at)
+                delay((ends - (at - tellAt) - elapsed()).coerceAtLeast(0L))
+                tell(ends)
             }
-            delay((at - clock()).coerceAtLeast(0L))
+            delay((ends - elapsed()).coerceAtLeast(0L))
             withContext(NonCancellable) { fireIfDue() }
         }
+        setAlarm(at)
+        watch(true)
+    }
+
+    private fun setAlarm(at: Long) {
         runCatching { alarms()?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, alarm()) }
-        watchScreen(true)
     }
 
-    /** Notes that the timer ending [at] is in its last minute, unless it has been set again or taken back since. */
+    /** Notes that the timer which [ends] then is in its last minute, unless it has been set again or taken back since. */
     @Synchronized
-    private fun tell(at: Long) {
-        if (_endsAt.value == at) _lastMinute.value = true
+    private fun tell(ends: Long) {
+        if (endsElapsed == ends) _lastMinute.value = true
     }
 
-    private fun watchScreen(watch: Boolean) {
-        if (watch == watchingScreen) return
-        watchingScreen = watch
+    /**
+     * Moves the time the timer shows, keeps and has its alarm at to where its end now falls by
+     * the clock. Called when the clock has been set, which leaves the time still to run as it was.
+     * A timer picked up from disk is read from there again, since its time to run came from the clock.
+     */
+    @Synchronized
+    private fun followClock() {
+        val ends = endsElapsed ?: return
+        val was = _endsAt.value ?: return
+        val at = clock() + ends - elapsed()
+        if (kotlin.math.abs(at - was) <= EARLY_MS) return
+        if (restored) return restore()
+        store.edit().putLong(KEY, at).apply()
+        _endsAt.value = at
+        setAlarm(at)
+    }
+
+    /** Listens, while a timer runs, for the screen going off and for the clock being set. */
+    private fun watch(on: Boolean) {
+        if (on == watching) return
+        watching = on
         runCatching {
-            if (watch) {
-                ContextCompat.registerReceiver(context, screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+            if (on) {
+                val heard = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_TIME_CHANGED) }
+                ContextCompat.registerReceiver(context, watcher, heard, ContextCompat.RECEIVER_NOT_EXPORTED)
             } else {
-                context.unregisterReceiver(screenOff)
+                context.unregisterReceiver(watcher)
             }
         }
     }
@@ -118,29 +158,38 @@ class SleepTimer(
     private fun disarm() {
         waiting?.cancel()
         waiting = null
+        endsElapsed = null
         _endsAt.value = null
         _lastMinute.value = false
         runCatching { alarms()?.cancel(alarm()) }
-        watchScreen(false)
+        watch(false)
     }
 
     /**
      * Turns everything off if the timer has run out and has not already done so. A timer found
-     * long past its time, or with the screen already off, is dropped and turns nothing off.
+     * long past its time, or with the screen already off, is dropped and turns nothing off. One
+     * set in this process is judged by time passed, and any other by the clock.
      */
     suspend fun fireIfDue() {
         val due = synchronized(this) {
             val at = store.getLong(KEY, 0L)
-            if (at == 0L || at > clock() + EARLY_MS) {
+            // How long the timer still has, which is negative once it has run out.
+            val left = endsElapsed?.takeUnless { restored }?.let { it - elapsed() } ?: (at - clock())
+            if (at == 0L) {
+                false
+            } else if (left > EARLY_MS) {
+                // An alarm or a wait timed by a clock that has since been set comes early, and is set again.
+                followClock()
                 false
             } else {
                 store.edit().remove(KEY).apply()
+                endsElapsed = null
                 _endsAt.value = null
                 _lastMinute.value = false
                 waiting = null
                 runCatching { alarms()?.cancel(alarm()) }
-                watchScreen(false)
-                at >= clock() - LATE_MS && screenOn()
+                watch(false)
+                left >= -LATE_MS && screenOn()
             }
         }
         if (!due) return
