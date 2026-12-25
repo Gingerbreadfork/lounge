@@ -1031,6 +1031,266 @@ fn a_guide_is_not_kept_where_two_programmes_start_together_and_the_longer_is_let
     }
 }
 
+/// Whether a guide read a day ahead at midnight may be kept, with the titles it gives `later`
+/// for the twelve hours from then, channel by channel, and those a guide read then gives.
+fn kept_and_read_again(xml: &str, channels: &[Channel], later: i64) -> (bool, Vec<String>, Vec<String>) {
+    let midnight = at("20261019000000");
+    let window = (midnight + later, midnight + later + 12 * HOUR);
+    let mut guide = Guide::new(channels, (midnight, midnight + 24 * HOUR), MOST_KEPT_PROGRAMMES);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    let (lists, same) = guide.into_lists(12 * HOUR);
+    let titles = |items: Vec<Item>| items.into_iter().map(|it| format!("{}: {}", it.channel_name.unwrap(), it.title)).collect::<Vec<_>>();
+    (same, titles(fitted(&lists, channels, window, 100).0), titles(read(xml, channels, window, 100)))
+}
+
+/// A programme of one hour on `channel` of the guide, `hour` hours after midnight.
+fn hour_on(channel: &str, hour: usize) -> String {
+    format!("<programme start=\"202610{:02}{:02}0000 +0000\" stop=\"202610{:02}{:02}0000 +0000\" channel=\"{channel}\"><title>{channel} {hour}</title></programme>\n", 19 + hour / 24, hour % 24, 19 + (hour + 1) / 24, (hour + 1) % 24)
+}
+
+#[test]
+fn a_guide_is_not_kept_where_a_channel_would_borrow_programmes_in_some_hours_and_not_in_others() {
+    // A channel written with no place follows the one from the place the guide names, while it has nothing of its own.
+    let m3u = "#EXTINF:-1 tvg-id=\"plain\",Gold\nhttp://s/0\n#EXTINF:-1,[UK] Gold\nhttp://s/1\n";
+    let followed = parse_m3u(m3u, None, 100).0;
+    let guide = |own: &[usize]| {
+        let uk: String = (0..24).map(|hour| hour_on("Gold.uk", hour)).collect();
+        let own: String = own.iter().map(|hour| hour_on("plain", *hour)).collect();
+        format!("<tv><channel id=\"Gold.uk\"><display-name>Gold</display-name></channel>\n{uk}{own}</tv>")
+    };
+    // With nothing of its own it borrows at every hour, and with its own all day it never does.
+    for own in [vec![], (0..24).collect::<Vec<_>>()] {
+        let (same, kept, again) = kept_and_read_again(&guide(&own), &followed, 2 * HOUR);
+        assert!(same && kept == again && kept.iter().any(|title| title.starts_with("Gold: ")), "{own:?}: {kept:?}");
+    }
+    // With its own from two in the afternoon, a guide read at midnight for twelve hours has it borrow.
+    let (same, kept, again) = kept_and_read_again(&guide(&(14..24).collect::<Vec<_>>()), &followed, 0);
+    assert!(!same && kept != again && again.contains(&"Gold: Gold.uk 0".to_string()), "{kept:?} {again:?}");
+
+    // An entry with no tvg-id written as an earlier one shows that one's programmes while it has none of its own.
+    let m3u = "#EXTINF:-1 tvg-id=\"news\",News\nhttp://s/0\n#EXTINF:-1,News\nhttp://s/1\n";
+    let repeated = parse_m3u(m3u, None, 100).0;
+    let second = repeated[1].id.clone();
+    let guide = |own: &[usize]| {
+        let first: String = (0..24).map(|hour| hour_on("news", hour)).collect();
+        let own: String = own.iter().map(|hour| hour_on(&second, *hour)).collect();
+        format!("<tv>{first}{own}</tv>")
+    };
+    for own in [vec![], (0..24).collect::<Vec<_>>()] {
+        let (same, kept, again) = kept_and_read_again(&guide(&own), &repeated, 2 * HOUR);
+        assert!(same && kept == again && kept.len() == 24, "{own:?}: {kept:?}");
+    }
+    let (same, kept, again) = kept_and_read_again(&guide(&(14..24).collect::<Vec<_>>()), &repeated, 0);
+    assert!(!same && kept != again && again.len() == 24, "{kept:?} {again:?}");
+}
+
+#[test]
+fn a_later_programme_turned_away_marks_the_list_as_cut() {
+    let midnight = at("20261019000000");
+    // So many programmes that their number is settled while the last channel is being read:
+    // its list then fills to that number, and its later programmes are not taken in at all.
+    let mut day: Vec<(usize, i64, i64, usize)> = (0..149).map(|c| (c, 0, 17, 83)).collect();
+    day.push((149, 0, 16, 90));
+    let xml = guide_by(&day, true, "About it.");
+    let channels: Vec<Channel> = (0..150).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let lists = kept_lists(&xml, &channels, midnight);
+    let last = lists.iter().find(|list| list.channel == 149).unwrap();
+    assert!(last.more && last.programmes.len() < 90, "{} programmes", last.programmes.len());
+    // Once its list has run out, what is kept does not pass for the whole guide.
+    assert!(!fitted(&lists, &channels, (midnight + 11 * HOUR, midnight + 23 * HOUR), sdk::MAX_ITEMS - 150).1);
+}
+
+#[test]
+fn a_kept_guide_is_let_go_when_the_channels_leave_no_room_for_a_guide() {
+    let tv = tv_with_guide(2);
+    tv.answer_with("GET", "http://s/guide.xml", guide_named(2, "v1"));
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert!(tv.kept(GUIDE_KEY).is_some() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some());
+    drop(tv);
+    let tv = tv_with_guide(sdk::MAX_ITEMS);
+    let kept = KeptGuide { from: "other".into(), etag: Some("v1".into()), modified: None, read_ms: 0, until_ms: 0, matched_none: false, changed: 0, alone_until_ms: 0, parts: 1, sum: String::new() };
+    tv.keep(GUIDE_KEY, serde_json::to_string(&kept).unwrap()).keep(&format!("{PROGRAMMES_KEY}_0"), "[]");
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    assert!(tv.kept(GUIDE_KEY).is_none() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
+    assert!(!tv.requests().iter().any(|r| r.url.contains("guide")));
+}
+
+/// The same run of numbers for the same seed.
+struct Dice(u64);
+
+impl Dice {
+    fn roll(&mut self, sides: u64) -> u64 {
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        (self.0 >> 11) % sides
+    }
+
+    fn one_in(&mut self, sides: u64) -> bool {
+        self.roll(sides) == 0
+    }
+
+    fn of<T: Copy>(&mut self, choices: &[T]) -> T {
+        choices[self.roll(choices.len() as u64) as usize]
+    }
+}
+
+/// A playlist and a guide for it made by chance from `seed`: channels with ids of their own
+/// and without, written twice, sharing an id, with and without a place, and a guide that has
+/// them under their ids, their names, a place or the name of a channel abroad, with and
+/// without stops, with hours left empty and programmes that start together. One in twelve is
+/// a long playlist with a plain guide of more programmes than are kept, so that lists are cut.
+fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
+    let mut dice = Dice(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
+    let many = dice.one_in(12);
+    let stations = if many { 100 + dice.roll(41) } else { 2 + dice.roll(10) } as usize;
+    let (mut m3u, mut named) = (String::new(), Vec::new());
+    let entry = |m3u: &mut String, id: Option<String>, name: String| {
+        let id = id.map(|id| format!(" tvg-id=\"{id}\"")).unwrap_or_default();
+        m3u.push_str(&format!("#EXTINF:-1{id},{name}\nhttp://s/{}\n", m3u.len()));
+    };
+    for k in 0..stations {
+        let name = format!("Station {k}");
+        let own = if dice.one_in(5) { format!("ID{k}") } else { format!("id{k}") };
+        match if many { dice.roll(6) } else { dice.roll(10) } {
+            0..=4 => {
+                entry(&mut m3u, Some(format!("id{k}")), name.clone());
+                named.push((own, name.clone()));
+            }
+            5 => {
+                entry(&mut m3u, None, name.clone());
+                named.push((format!("g.{k}"), name.clone()));
+                if !many && dice.one_in(3) {
+                    named.push((format!("h.{k}"), name.clone()));
+                }
+            }
+            6 => {
+                let plain = dice.one_in(2).then(|| format!("plain{k}"));
+                entry(&mut m3u, plain.clone(), name.clone());
+                entry(&mut m3u, None, format!("[UK] {name}"));
+                named.push((format!("Station{k}.uk"), name.clone()));
+                named.extend(plain.map(|id| (id, name.clone())));
+            }
+            7 => {
+                entry(&mut m3u, Some(format!("id{k}")), name.clone());
+                entry(&mut m3u, None, name.clone());
+                named.push((own, name.clone()));
+            }
+            8 => {
+                entry(&mut m3u, Some(format!("id{k}")), name.clone());
+                entry(&mut m3u, Some(format!("id{k}")), format!("{name} HD"));
+                named.push((own, name.clone()));
+            }
+            _ => {
+                entry(&mut m3u, None, name.clone());
+                entry(&mut m3u, None, name.clone());
+                named.push((format!("g.{k}"), name.clone()));
+            }
+        }
+        // A channel abroad with the same name.
+        if !many && dice.one_in(4) {
+            named.push((format!("Station{k}.us"), name));
+        }
+    }
+    let channels = parse_m3u(&m3u, None, sdk::MAX_ITEMS).0;
+    // An entry written twice may have programmes under its own id as well.
+    for c in channels.iter().filter(|c| c.tvg_id.is_none()) {
+        if !many && dice.one_in(6) {
+            named.push((c.id.clone(), c.name.clone()));
+        }
+    }
+    let stops = if many { dice.of(&[Some(true), Some(false)]) } else { dice.of(&[Some(true), Some(true), Some(false), None]) };
+    let stamp = |minute: i64| format!("202610{:02}{:02}{:02}00 +0000", 19 + minute.div_euclid(1440), minute.rem_euclid(1440) / 60, minute.rem_euclid(60));
+    let mut programmes: Vec<(i64, String)> = Vec::new();
+    let mut all_stop = true;
+    for (id, _) in &named {
+        let stop = stops.unwrap_or_else(|| dice.one_in(2));
+        all_stop &= stop;
+        let minutes = if many { dice.of(&[10, 15, 30, 30]) } else { dice.of(&[10, 15, 30, 45, 60, 120, 180]) };
+        let mut start = if many { dice.of(&[-45, 0, 0, 30]) } else { dice.of(&[-180, -45, 0, 0, 0, 0, 30, 14 * 60, 20 * 60]) };
+        let count = if many { dice.of(&[48, 60, 100, 144]) } else { dice.of(&[0, 2, 5, 20, 48, 100]) };
+        // Half a day and more with nothing on, part of the way through.
+        let hole = (!many && dice.one_in(6)).then(|| dice.roll(count.max(1)));
+        for n in 0..count {
+            if start >= 34 * 60 {
+                break;
+            }
+            let length = if !many && dice.one_in(40) { minutes / 2 } else { minutes };
+            let ends = if stop { format!(" stop=\"{}\"", stamp(start + length)) } else { String::new() };
+            programmes.push((start, format!("<programme start=\"{}\"{ends} channel=\"{id}\"><title>{id} {n}</title></programme>\n", stamp(start))));
+            // Now and then the next one starts with this one.
+            if many || !dice.one_in(40) {
+                start += minutes;
+            }
+            if hole == Some(n) {
+                start += 13 * 60;
+            }
+        }
+    }
+    if dice.one_in(4) {
+        programmes.sort_by_key(|(start, _)| *start);
+    }
+    let mut xml = String::from("<tv>\n");
+    if !dice.one_in(6) {
+        named.iter().for_each(|(id, name)| xml.push_str(&format!("<channel id=\"{id}\"><display-name>{name}</display-name></channel>\n")));
+    }
+    programmes.iter().for_each(|(_, line)| xml.push_str(line));
+    (channels, xml + "</tv>\n", all_stop)
+}
+
+/// The channels for which a guide made from `seed`, read a day ahead at midnight and kept,
+/// shows something else at some later moment than the guide read again then, and whether the
+/// guide could be kept at all. Where every programme has a stop the whole schedule is
+/// compared, and otherwise what is on now and the two programmes after it, since only a
+/// guide read further ahead knows when a channel's last programme in the window ends.
+fn kept_differs(seed: u64) -> (bool, Vec<String>) {
+    let midnight = at("20261019000000");
+    let (channels, xml, all_stop) = chanced(seed);
+    let mut guide = Guide::new(&channels, (midnight, midnight + 12 * HOUR + GUIDE_KEPT_FOR_MS), MOST_KEPT_PROGRAMMES);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    let (lists, same) = guide.into_lists(12 * HOUR);
+    if !same {
+        return (false, Vec::new());
+    }
+    let budget = sdk::MAX_ITEMS - channels.len();
+    let shown = |items: &[Item], channel: &Channel| -> Vec<(i64, i64, String)> {
+        let of_it = items.iter().filter(|it| it.channel_id.as_deref() == Some(channel.id.as_str()));
+        of_it.map(|it| (it.start_ms.unwrap(), it.end_ms.unwrap(), it.title.clone())).take(if all_stop { usize::MAX } else { 3 }).collect()
+    };
+    let mut differs = Vec::new();
+    for later in [0, HOUR, 3 * HOUR + 10 * 60_000, 5 * HOUR + HOUR / 2, 8 * HOUR, 12 * HOUR - 60_000] {
+        let window = (midnight + later, midnight + later + 12 * HOUR);
+        let (kept, whole) = fitted(&lists, &channels, window, budget);
+        if !whole {
+            continue;
+        }
+        let again = read(&xml, &channels, window, budget);
+        for channel in &channels {
+            let (kept, again) = (shown(&kept, channel), shown(&again, channel));
+            // The end of the last programme read is all a kept guide may know more of.
+            let one_more = !all_stop && kept.len() == again.len() + 1 && kept.starts_with(&again);
+            if kept != again && !one_more {
+                differs.push(format!("seed {seed}, {} ({}) at {} minutes: kept {kept:?}, read again {again:?}", channel.name, channel.id, later / 60_000));
+            }
+        }
+    }
+    (true, differs)
+}
+
+#[test]
+fn guides_made_by_chance_show_the_same_kept_as_read_again() {
+    // A seed named in a failure can be run alone with `kept_differs(seed)`.
+    let (mut kept, mut differs) = (0, Vec::new());
+    for seed in 0..240 {
+        let (was_kept, differing) = kept_differs(seed);
+        kept += usize::from(was_kept);
+        differs.extend(differing);
+    }
+    assert!(differs.is_empty(), "{} channels differ, the first of them:\n{}", differs.len(), differs[..differs.len().min(8)].join("\n"));
+    // Most guides can be kept, so the comparison is of something.
+    assert!(kept > 100, "{kept} of 240 guides could be kept");
+}
+
 #[test]
 fn a_guide_is_not_kept_where_a_channel_has_programmes_with_a_stop_and_without() {
     let midnight = at("20261019000000");
@@ -1114,8 +1374,6 @@ fn a_kept_guide_goes_with_the_address_it_was_read_from() {
     <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
     assert!(tv.kept(GUIDE_KEY).is_none() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
 }
-
-
 
 #[test]
 fn a_kept_guide_shows_what_reading_it_again_would() {
