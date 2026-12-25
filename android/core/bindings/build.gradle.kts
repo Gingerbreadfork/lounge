@@ -126,7 +126,7 @@ val rustSources = files(
 val buildCompanionSpa = tasks.register<Exec>("buildCompanionSpa") {
     group = "rust"
     description = "Build the Svelte companion app (pnpm build) for embedding in the core"
-    inputs.files(fileTree(companionRoot.dir("src")), companionRoot.file("package.json"), companionRoot.file("vite.config.ts"), companionRoot.file("index.html"), fileTree(companionRoot.dir("public")), fileTree(companionRoot.dir("locales")), companionRoot.file("po.ts"), companionRoot.file("svelte.config.js"), companionRoot.file("tsconfig.json"), companionRoot.file("pnpm-lock.yaml"))
+    inputs.files(fileTree(companionRoot.dir("src")), companionRoot.file("package.json"), companionRoot.file("vite.config.ts"), companionRoot.file("index.html"), fileTree(companionRoot.dir("public")), fileTree(companionRoot.dir("locales")), companionRoot.file("po.ts"), companionRoot.file("gz.ts"), companionRoot.file("svelte.config.js"), companionRoot.file("tsconfig.json"), companionRoot.file("pnpm-lock.yaml"))
     outputs.dir(companionRoot.dir("dist"))
     workingDir(companionRoot.asFile)
     val pnpm = providers.gradleProperty("lounge.pnpm").getOrElse("pnpm")
