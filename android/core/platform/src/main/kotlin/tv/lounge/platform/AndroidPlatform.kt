@@ -18,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import tv.lounge.core.Platform
 import tv.lounge.core.PlatformException
 import tv.lounge.core.TvControls
+import tv.lounge.core.ZoneClock
 
 /** A pop-up the home asked for, such as a ring at the door, with a picture to show by its address and whether to chime. */
 data class HomeAlert(val title: String, val message: String?, val image: String?, val seconds: Int, val sound: Boolean = false)
@@ -239,6 +240,10 @@ class AndroidPlatform(private val context: Context) : Platform {
     @Volatile var phoneCommand: (String) -> Unit = { throw PlatformException.Failed("Unknown control: $it") }
 
     override fun phoneView(what: String): String = phoneViews(what)
+
+    /** A zone's name is a plugin's own text, so a failure is said without it. */
+    override fun zoneClock(zone: String, fromMs: Long, untilMs: Long): ZoneClock? =
+        runCatching { zoneClockOf(zone, fromMs, untilMs) }.getOrElse { throw PlatformException.Failed("The time zone could not be read.") }
 
     /** Set by the shell: shows a pop-up, or throws a sentence saying why it cannot. */
     @Volatile var showAlert: (HomeAlert) -> Unit = { throw PlatformException.Failed("Unknown control: alert") }

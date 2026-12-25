@@ -9,6 +9,22 @@ use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, OnceLock, Weak};
+use std::time::{Duration, Instant};
+
+/// How long what the TV said of a time zone is taken as said, and how many zones are remembered.
+const ZONE_STANDS: Duration = Duration::from_secs(24 * 3600);
+const ZONES_REMEMBERED: usize = 64;
+/// How far short of the span wanted now an answer may end and still stand, in milliseconds. One
+/// asked while the TV's clock was far behind ends too soon once the clock is put right.
+const ZONE_SHORT_MS: i64 = 2 * 24 * 3600 * 1000;
+
+/// What the TV said of a time zone: when, the end of the span it answered for in epoch
+/// milliseconds, and the clock, or nothing for a zone it does not know.
+pub(super) struct ZoneSaid {
+    at: Instant,
+    until_ms: i64,
+    clock: Option<lounge_plugin_api::ZoneClock>,
+}
 
 /// A plugin's fetcher and where it was built to reach.
 type Guarded = (Reach, Arc<Fetcher>);
@@ -47,6 +63,8 @@ pub(crate) struct CoreServices {
     pub(super) unkept: parking_lot::Mutex<std::collections::HashSet<String>>,
     /// When each plugin was last signed out, and the keys that held its sign-in then.
     pub(super) signed_out: Mutex<HashMap<String, (std::time::Instant, Vec<String>)>>,
+    /// What the TV last said of each time zone asked after.
+    pub(super) zones: Mutex<HashMap<String, ZoneSaid>>,
 }
 
 impl CoreServices {
@@ -162,6 +180,29 @@ impl Services for CoreServices {
         }
         self.with_store(|s| s.plugin_setting(plugin, key).ok().flatten()).flatten()
     }
+    fn zone_clock(&self, _plugin: &str, zone: &str) -> Option<lounge_plugin_api::ZoneClock> {
+        let (from_ms, until_ms) = lounge_plugin_api::zone_span(crate::now_ms());
+        if let Some(said) = self.zones.lock().get(zone)
+            && said.at.elapsed() < ZONE_STANDS
+            && until_ms - said.until_ms <= ZONE_SHORT_MS
+        {
+            return said.clock.clone();
+        }
+        let inner = self.inner.get()?.upgrade()?;
+        // Asked with nothing locked. A zone's name is the plugin's own text, so neither it nor
+        // what the TV says went wrong, which may name it, is logged.
+        let Ok(told) = inner.platform.zone_clock(zone.to_string(), from_ms, until_ms) else {
+            tracing::warn!("the TV could not say how a time zone's clock runs");
+            return None;
+        };
+        let clock = told.map(|told| lounge_plugin_api::ZoneClock { first: told.first_offset_minutes, changes: told.changes.iter().map(|change| (change.at_ms, change.offset_minutes)).collect() }).filter(lounge_plugin_api::ZoneClock::sound);
+        let mut zones = self.zones.lock();
+        if zones.len() >= ZONES_REMEMBERED && !zones.contains_key(zone) {
+            zones.clear();
+        }
+        zones.insert(zone.to_string(), ZoneSaid { at: Instant::now(), until_ms, clock: clock.clone() });
+        clock
+    }
     fn log(&self, plugin: &str, level: i32, message: &str) {
         let message = self.logs.cut(plugin, message);
         push_log(&self.logs, plugin, level, &message);
@@ -263,5 +304,27 @@ impl PluginManager {
     #[cfg(test)]
     pub(crate) fn answered(&self, plugin: &str, key: &str) -> Option<String> {
         self.services.setting(plugin, key)
+    }
+
+    /// What a plugin that asks after the time zone `zone` is answered with.
+    #[cfg(test)]
+    pub(crate) fn zone_answered(&self, zone: &str) -> Option<lounge_plugin_api::ZoneClock> {
+        self.services.zone_clock("tv.example.any", zone)
+    }
+
+    /// How many time zones the TV's answers are remembered for.
+    #[cfg(test)]
+    pub(crate) fn zones_remembered(&self) -> usize {
+        self.services.zones.lock().len()
+    }
+
+    /// Takes what the TV said of every time zone as said `ago` earlier than it was, for a span
+    /// that ended `short_ms` sooner.
+    #[cfg(test)]
+    pub(crate) fn age_zones(&self, ago: Duration, short_ms: i64) {
+        for said in self.services.zones.lock().values_mut() {
+            said.at = said.at.checked_sub(ago).unwrap_or(said.at);
+            said.until_ms -= short_ms;
+        }
     }
 }

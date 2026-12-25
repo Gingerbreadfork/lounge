@@ -63,6 +63,7 @@ impl Platform for Recorder {
     fn tv_controls(&self) -> Result<lounge_core::TvControls, PlatformError> { Ok(lounge_core::TvControls::default()) }
     fn run_tv_control(&self, _: String) -> Result<(), PlatformError> { Ok(()) }
     fn phone_view(&self, _: String) -> Result<String, PlatformError> { Ok("{}".into()) }
+    fn zone_clock(&self, _: String, _: i64, _: i64) -> Result<Option<lounge_core::ZoneClock>, PlatformError> { Ok(None) }
 }
 
 struct Snapshots(Mutex<Option<HomeSnapshot>>);

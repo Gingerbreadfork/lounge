@@ -2484,6 +2484,7 @@ mod tests {
         fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
         fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
         fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+        fn zone_clock(&self, _: String, _: i64, _: i64) -> Result<Option<crate::ZoneClock>, crate::PlatformError> { Ok(None) }
     }
 
     fn open(dir: &Path) -> Arc<crate::Core> {

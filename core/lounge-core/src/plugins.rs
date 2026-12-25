@@ -194,7 +194,7 @@ impl PluginManager {
     pub fn new(data_dir: &Path, cache_dir: &Path) -> (Arc<PluginManager>, Receivers, Arc<CoreServices>) {
         let logs = Arc::new(Logs::default());
         let fetchers = Arc::new(Fetchers::default());
-        let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs), unkept: Default::default(), signed_out: Default::default() });
+        let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs), unkept: Default::default(), signed_out: Default::default(), zones: Default::default() });
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();
         let (asked_tx, asked) = crossbeam_channel::unbounded();
         let (calls_tx, calls) = crossbeam_channel::unbounded();

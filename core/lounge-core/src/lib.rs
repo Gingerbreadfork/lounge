@@ -606,6 +606,22 @@ pub struct QrCode {
     pub dark: Vec<bool>,
 }
 
+/// How a time zone's clock runs over a span: how far it is from UTC as the span opens, and
+/// each change within it, in order.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct ZoneClock {
+    pub first_offset_minutes: i32,
+    pub changes: Vec<ZoneChange>,
+}
+
+/// One change of a zone's clock: its moment in epoch milliseconds, and the minutes from UTC
+/// from then on.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct ZoneChange {
+    pub at_ms: i64,
+    pub offset_minutes: i32,
+}
+
 /// The TV's power and input controls, as the phone lists them.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, uniffi::Record)]
 pub struct TvControls {
@@ -1010,6 +1026,9 @@ pub trait Platform: Send + Sync {
     fn run_tv_control(&self, id: String) -> Result<(), PlatformError>;
     /// What only the shell knows, as JSON for the phone to show: "settings" or "notifications".
     fn phone_view(&self, what: String) -> Result<String, PlatformError>;
+    /// How the clock of the time zone named `zone` in the time zone database runs from
+    /// `from_ms` to `until_ms`, both in epoch milliseconds. Nothing for a zone the TV does not know.
+    fn zone_clock(&self, zone: String, from_ms: i64, until_ms: i64) -> Result<Option<ZoneClock>, PlatformError>;
 }
 
 #[uniffi::export(with_foreign)]

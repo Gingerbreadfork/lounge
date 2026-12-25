@@ -47,6 +47,7 @@ impl crate::Platform for Quiet {
     fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
     fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
     fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+    fn zone_clock(&self, _: String, _: i64, _: i64) -> Result<Option<crate::ZoneClock>, crate::PlatformError> { Ok(None) }
 }
 
 /// Remembers the keys and controls it is sent, in order.
@@ -76,6 +77,51 @@ impl crate::Platform for Recorder {
     fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
     fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
     fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+    fn zone_clock(&self, zone: String, from_ms: i64, until_ms: i64) -> Result<Option<crate::ZoneClock>, crate::PlatformError> {
+        self.0.lock().push(format!("zone {zone} from {from_ms} for {} days", (until_ms - crate::now_ms() + 3_600_000) / 86_400_000));
+        let change = |at_ms: i64, offset_minutes: i32| crate::ZoneChange { at_ms, offset_minutes };
+        match zone.as_str() {
+            "America/New_York" => Ok(Some(crate::ZoneClock { first_offset_minutes: -300, changes: vec![change(1_805_007_600_000, -240), change(1_825_567_200_000, -300)] })),
+            "Out/Of_Order" => Ok(Some(crate::ZoneClock { first_offset_minutes: 0, changes: vec![change(9, 60), change(5, 0)] })),
+            "Broken/Zone" => Err(crate::PlatformError::Failed { detail: format!("no rules for {zone}") }),
+            _ => Ok(None),
+        }
+    }
+}
+
+#[test]
+fn a_plugin_that_asks_is_told_how_a_time_zone_s_clock_runs() {
+    let dir = tempfile::tempdir().unwrap();
+    let tv = Arc::new(Recorder::default());
+    let core = crate::Core::open(test_config(dir.path()), tv.clone()).unwrap();
+    let told = |zone: &str| core.inner.plugins.zone_answered(zone);
+    let asked = || std::mem::take(&mut *tv.0.lock());
+    let new_york = lounge_plugin_api::ZoneClock { first: -300, changes: vec![(1_805_007_600_000, -240), (1_825_567_200_000, -300)] };
+    // The TV is asked once for the span from 1970 to ten years on, and its answer is remembered.
+    assert_eq!((told("America/New_York"), told("America/New_York")), (Some(new_york.clone()), Some(new_york.clone())));
+    assert_eq!(asked(), ["zone America/New_York from 0 for 3652 days"]);
+    // So is a zone it does not know, and an answer that makes no sense is taken as none.
+    assert_eq!((told("Nowhere/Known"), told("Nowhere/Known"), told("Out/Of_Order"), told("Out/Of_Order")), (None, None, None, None));
+    assert_eq!(asked().len(), 2);
+    // A zone the TV failed to answer for is asked after again.
+    assert_eq!((told("Broken/Zone"), told("Broken/Zone")), (None, None));
+    assert_eq!(asked().len(), 2);
+    // After a day the TV is asked again.
+    core.inner.plugins.age_zones(std::time::Duration::from_secs(25 * 3600), 0);
+    assert_eq!(told("America/New_York"), Some(new_york.clone()));
+    assert_eq!(asked().len(), 1);
+    // An answer from when the TV's clock was a day behind still reaches far enough, and one
+    // from when it was a month behind does not, so the TV is asked again.
+    core.inner.plugins.age_zones(std::time::Duration::ZERO, 24 * 3_600_000);
+    assert_eq!((told("America/New_York"), asked().len()), (Some(new_york.clone()), 0));
+    core.inner.plugins.age_zones(std::time::Duration::ZERO, 30 * 24 * 3_600_000);
+    assert_eq!((told("America/New_York"), told("America/New_York"), asked().len()), (Some(new_york.clone()), Some(new_york.clone()), 1));
+    // Only so many zones are remembered, so a plugin cannot fill the memory with names.
+    for n in 0..200 {
+        told(&format!("Made/Up_{n}"));
+    }
+    assert!(core.inner.plugins.zones_remembered() <= 64);
+    assert_eq!(told("America/New_York"), Some(new_york));
 }
 
 #[test]
@@ -396,6 +442,7 @@ impl crate::Platform for Settings {
     fn tv_controls(&self) -> Result<crate::TvControls, crate::PlatformError> { Ok(crate::TvControls::default()) }
     fn run_tv_control(&self, _: String) -> Result<(), crate::PlatformError> { Ok(()) }
     fn phone_view(&self, _: String) -> Result<String, crate::PlatformError> { Ok("{}".into()) }
+    fn zone_clock(&self, _: String, _: i64, _: i64) -> Result<Option<crate::ZoneClock>, crate::PlatformError> { Ok(None) }
 }
 
 #[test]
