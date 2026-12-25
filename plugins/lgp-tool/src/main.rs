@@ -12,7 +12,7 @@
 //! lgp-tool inspect <bundle.lgp>                    print the manifest and verify the signature
 //! lgp-tool words sync [folder] [--add tag]...      write the crate's translation catalogs from the text in its source
 //! lgp-tool words check [folder]                    say what is missing or wrong in the catalogs
-//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--language tag] [--json]
+//! lgp-tool run [folder|plugin.wasm|bundle.lgp] [--set key=value]... [--secret key=value]... [--fixtures dir] [--now ms] [--artwork] [--state file] [--search query] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id]... [--app package]... [--language tag] [--sign-out] [--json]
 //! ```
 //! `new`, `build`, `install`, `set`, `log` and `remove` are in [`author`] and `words` in [`words`]; `--sdk` takes the SDK from a folder on this
 //! computer instead of the repository. `run` with a folder, or with no file at all, builds the
@@ -21,7 +21,8 @@
 //! the flags, and fetches live unless `--fixtures` points at a directory of fixtures; [`FIXTURES`]
 //! describes them. `--now` fixes the clock a refresh is given, `--lang` the language the
 //! plugin answers in, each `--hidden-row` one of its rows the person hid, and each `--app` one
-//! of the manifest's `for_apps` that is on the TV. It prints the
+//! of the manifest's `for_apps` that is on the TV. `--sign-out` first deletes from the `--state`
+//! file what the manifest's `sign_in_keys` name, as Sign out on the plugin's page does. It prints the
 //! log, the fuel used and the items, or with `--json` every item as JSON and the log on stderr,
 //! then any pictures the TV would not show; `--artwork` downloads each one as the TV would to
 //! find out. `--resolve` prints each field of the action that came back on a line of its own, or
@@ -72,7 +73,7 @@ fn main() {
     }
 }
 
-const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] [--code digits] | log [folder|lgp|id] [--tv address] [--code digits] | remove [folder|lgp|id] [--yes] [--tv address] [--code digits] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--app package] [--language tag] [--json]";
+const USAGE: &str = "usage: lgp-tool new <folder> [--id com.you.thing] [--name \"My plugin\"] [--sdk folder] | build [folder] [--key key] | install [folder|lgp] [--tv address] [--code digits] [--on] [--key key] | set [folder|lgp|id] key=value... [--ask key] [--tv address] [--code digits] | log [folder|lgp|id] [--tv address] [--code digits] | remove [folder|lgp|id] [--yes] [--tv address] [--code digits] | keygen <key> | bundle <wasm> <key> <out.lgp> [--manifest m.json] [--assets folder] | inspect <lgp> | words sync [folder] [--add tag] | words check [folder] | run [folder|wasm|lgp] [--set k=v] [--secret k=v] [--fixtures dir] [--now ms] [--artwork] [--state file] [--search q] [--resolve action] [--sheet id] [--told what=item] [--chat words|request.json] [--lang tag] [--utc-offset minutes] [--next-utc-offset ms,minutes] [--clock 12|24] [--tier a|b|c] [--hidden-row id] [--app package] [--language tag] [--sign-out] [--json]";
 
 const FIXTURES: &str = "fixtures: --fixtures dir answers each fetch from <sha256 of the url, hex>.body in dir.
 A request that is not a GET, or carries a body, first looks for <sha256 of \"METHOD url\\nbody\">.body, so
@@ -299,6 +300,13 @@ fn run(args: &[String]) -> Result<(), String> {
         }
     }
     secrets_from_settings(&manifest, &mut services.settings.lock(), &mut services.secrets.lock());
+    if args.iter().any(|a| a == "--sign-out") {
+        if state.is_none() {
+            return Err("--sign-out forgets what --state keeps between runs, so give the --state file with it".into());
+        }
+        let said = sign_out(&manifest, &mut services.kv.lock())?;
+        services.logs.lock().push(format!("tv: {said}"));
+    }
     let _ = services.manifest.set(manifest.clone());
     let plugin = host.load(&manifest.id.clone(), manifest, &wasm).map_err(explained)?;
     let fuel_used = Arc::new(Mutex::new(None));
@@ -653,6 +661,23 @@ fn amount(n: u64) -> String {
     if n >= 1_000_000_000 { format!("{:.2} billion", n as f64 / 1e9) } else { format!("{:.1} million", n as f64 / 1e6) }
 }
 
+/// Signs the plugin out of what the store holds, as Sign out on its page does: what is kept
+/// under the manifest's `sign_in_keys` goes, with a sign-in that landed and was not yet read.
+/// It answers with a line for the log, or with why the TV would have no Sign out to offer.
+fn sign_out(manifest: &Manifest, kv: &mut HashMap<String, Vec<u8>>) -> Result<String, String> {
+    if manifest.sign_in_keys.is_empty() {
+        return Err("the manifest names no sign_in_keys, so the plugin's page on the TV has no Sign out".into());
+    }
+    // An empty value is the same as none, on the TV as here.
+    let gone: Vec<&str> = manifest.sign_in_keys.iter().filter(|key| kv.remove(key.as_str()).is_some_and(|value| !value.is_empty())).map(String::as_str).collect();
+    kv.remove(lounge_plugin_api::CALLBACK_KEY);
+    Ok(if gone.is_empty() {
+        "nothing is kept under the manifest's sign_in_keys, so the plugin's page would not offer Sign out".into()
+    } else {
+        format!("signed out: deleted {}", gone.join(", "))
+    })
+}
+
 fn print_logs(services: &RunServices) {
     for line in services.logs.lock().iter() {
         println!("  log: {line}");
@@ -782,7 +807,7 @@ const TAKES: [Takes; 11] = [
             "--set", "--secret", "--fixtures", "--now", "--state", "--search", "--resolve", "--sheet", "--told", "--chat", "--lang", "--language", "--utc-offset", "--next-utc-offset", "--clock",
             "--tier", "--hidden-row", "--app",
         ],
-        &["--artwork", "--json"],
+        &["--artwork", "--json", "--sign-out"],
         (0, 1),
     ),
     ("words", &["--add"], &[], (1, 2)),
@@ -1192,6 +1217,19 @@ mod tests {
         let missing = fixture(&d, &elsewhere).map(|_| ()).unwrap_err();
         assert!(missing.contains("no fixture for post http://a/none") && missing.contains("or for any request to this URL"));
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_sign_out_deletes_what_the_manifest_names_and_says_so() {
+        let manifest = Manifest { sign_in_keys: vec!["token".into(), "servers".into()], ..Default::default() };
+        let mut kv: HashMap<String, Vec<u8>> = [("token", "t"), ("servers", ""), ("device", "d"), (lounge_plugin_api::CALLBACK_KEY, "code=1")].into_iter().map(|(key, value)| (key.to_string(), value.as_bytes().to_vec())).collect();
+        assert_eq!(sign_out(&manifest, &mut kv).as_deref(), Ok("signed out: deleted token"));
+        assert_eq!(kv.keys().collect::<Vec<_>>(), ["device"]);
+        assert!(sign_out(&manifest, &mut kv).unwrap().starts_with("nothing is kept"));
+        assert!(sign_out(&Manifest::default(), &mut kv).unwrap_err().contains("names no sign_in_keys"));
+        // The flag takes no value.
+        let args = |given: &[&str]| arguments("run", &given.iter().map(|a| a.to_string()).collect::<Vec<_>>());
+        assert!(args(&["--sign-out", "--state", "kept.json"]).is_ok());
     }
 
     #[test]
