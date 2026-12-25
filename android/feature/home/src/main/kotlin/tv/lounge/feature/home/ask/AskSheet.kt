@@ -1,5 +1,6 @@
 package tv.lounge.feature.home.ask
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,7 +66,18 @@ private val lastChoice = HashMap<String, PluginSheet>()
  * each.
  */
 @Composable
-internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel: (String) -> Unit, onChoose: (String) -> Unit, firstFocus: FocusRequester, cameFrom: Overlay?, memory: SheetMemory = remember { SheetMemory() }) {
+internal fun AskSheet(
+    core: CoreClient,
+    prefs: Prefs,
+    ui: Prefs.UiPrefs,
+    onModel: (String) -> Unit,
+    onChoose: (String) -> Unit,
+    firstFocus: FocusRequester,
+    cameFrom: Overlay?,
+    memory: SheetMemory = remember { SheetMemory() },
+    /** Whether the TV can read aloud in a language, or null where it cannot be known. */
+    voiceFor: suspend (Context, Locale) -> Boolean? = ::hasVoice,
+) {
     val colors = LoungeTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -215,7 +228,12 @@ internal fun AskSheet(core: CoreClient, prefs: Prefs, ui: Prefs.UiPrefs, onModel
             switch(SettingsGlyphs.Scene, R.string.ask_switches_title, R.string.ask_switches_about, ui.askSwitches) { setAskSwitches(it) }
             switch(LoungeIcons.Tv, R.string.ask_tv_title, R.string.ask_tv_about, ui.askTv) { setAskTv(it) }
         }
-        switch(LoungeIcons.Volume, R.string.ask_aloud_title, R.string.ask_aloud_about, ui.askAloud) { setAskAloud(it) }
+        // Asked of the TV once the switch is on, so a TV that will stay silent says why.
+        val locale = remember(ui.language) { ui.language?.let(Locale::forLanguageTag) ?: context.resources.configuration.locales[0] }
+        val silent by produceState(false, ui.askAloud, locale) {
+            value = ui.askAloud && voiceFor(context, locale) == false
+        }
+        switch(LoungeIcons.Volume, R.string.ask_aloud_title, if (silent) R.string.ask_aloud_no_voice else R.string.ask_aloud_about, ui.askAloud) { setAskAloud(it) }
         if (p.answersAlone) Text(stringResource(R.string.ask_alone_about, p.name), style = LoungeTheme.typography.meta, color = colors.dust)
     }
     SheetFootnote(

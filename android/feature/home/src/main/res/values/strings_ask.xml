@@ -99,6 +99,8 @@
     <string name="ask_tv_about">The sleep timer and the TV\'s power and inputs. All of them need Power Setup.</string>
     <string name="ask_aloud_title">Read answers aloud</string>
     <string name="ask_aloud_about">Only when you asked by voice and nothing is playing</string>
+    <!-- In place of the line above while the switch is on and the TV's speech engine has no voice for the language Lounge is shown in. -->
+    <string name="ask_aloud_no_voice">This TV has no voice for Lounge\'s language, so answers are not read aloud.</string>
     <!-- In place of the switches above when a service such as Home Assistant answers. %1$s is its name. -->
     <string name="ask_alone_about">%1$s answers by itself. It is sent your words and nothing of this TV, so it cannot find or open things here. What it switches, it switches by its own rules, without asking on this TV first.</string>
     <string name="ask_footnote_off">Ask AI is off unless you turn it on here. While it is off, nothing new leaves this TV.</string>

@@ -69,6 +69,7 @@
     <string name="ask_tv_about">De slaaptimer, en de voeding en ingangen van de tv. Voor alles is Geavanceerde configuratie nodig.</string>
     <string name="ask_aloud_title">Antwoorden voorlezen</string>
     <string name="ask_aloud_about">Alleen als je met je stem vroeg en er niets speelt</string>
+    <string name="ask_aloud_no_voice">Deze tv heeft geen stem voor de taal van Lounge, dus antwoorden worden niet voorgelezen.</string>
     <string name="ask_alone_about">%1$s antwoordt zelf. Het krijgt je woorden en niets van deze tv, dus het kan hier niets vinden of openen. Wat het schakelt, schakelt het volgens eigen regels, zonder het eerst op deze tv te vragen.</string>
     <string name="ask_footnote_off">“AI vragen” staat uit totdat je het hier aanzet. Zolang het uit staat, verlaat niets nieuws deze tv.</string>
     <string name="ask_footnote_sent">Staat het aan, dan gaat wat je vraagt naar het AI-model dat je hebt gekozen, samen met wat het startscherm van deze tv toont en wat daarover bekend is: de namen van apps en titels, wat er op hun tegels staat en van een titel het jaar, de genres, de lengte en waar het over gaat. Het gaat nergens anders heen.</string>

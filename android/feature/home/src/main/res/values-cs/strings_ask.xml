@@ -73,6 +73,7 @@
     <string name="ask_tv_about">Časovač vypnutí, napájení a vstupy televize. Vše vyžaduje Pokročilé nastavení.</string>
     <string name="ask_aloud_title">Předčítat odpovědi</string>
     <string name="ask_aloud_about">Jen když jste se ptali hlasem a nic nehraje</string>
+    <string name="ask_aloud_no_voice">Tato televize nemá hlas pro jazyk aplikace Lounge, takže se odpovědi nepředčítají.</string>
     <string name="ask_alone_about">%1$s odpovídá sám. Dostane vaše slova a nic o této televizi, takže tu nemůže nic najít ani otevřít. Co přepíná, přepíná podle vlastních pravidel, aniž by se nejdřív zeptal na této televizi.</string>
     <string name="ask_footnote_off">Zeptat se AI je vypnuté, dokud ho tu nezapnete. Dokud je vypnuté, z této televize neodchází nic nového.</string>
     <string name="ask_footnote_sent">Po zapnutí jde to, na co se zeptáte, k modelu AI, který jste zvolili, spolu s tím, co ukazuje domovská obrazovka této televize a co se o tom ví: názvy aplikací a titulů, co říkají jejich dlaždice a u titulu jeho rok, žánry, délka a o čem je. Nikam jinam to nejde.</string>

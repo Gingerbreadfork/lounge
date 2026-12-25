@@ -69,6 +69,7 @@
     <string name="ask_tv_about">Ang sleep timer at ang power at mga input ng TV. Kailangan ng lahat ng ito ang Advanced na setup.</string>
     <string name="ask_aloud_title">Basahin nang malakas ang mga sagot</string>
     <string name="ask_aloud_about">Kapag nagtanong ka lang gamit ang boses at walang nagpe-play</string>
+    <string name="ask_aloud_no_voice">Walang boses ang TV na ito para sa wika ng Lounge, kaya hindi binabasa nang malakas ang mga sagot.</string>
     <string name="ask_alone_about">Ang %1$s mismo ang sumasagot. Ang mga salita mo lang ang ipinapadala rito at wala tungkol sa TV na ito, kaya hindi ito makakahanap o makakapagbukas ng mga bagay dito. Ang pinapalitan nito, pinapalitan nito ayon sa sarili nitong patakaran, nang hindi muna nagtatanong sa TV na ito.</string>
     <string name="ask_footnote_off">Naka-off ang Magtanong sa AI maliban kung i-on mo ito dito. Habang naka-off ito, walang bagong lumalabas sa TV na ito.</string>
     <string name="ask_footnote_sent">Kapag naka-on, mapupunta ang tanong mo sa AI model na pinili mo, kasama ang ipinapakita ng home screen ng TV na ito at ang alam tungkol dito: ang mga pangalan ng app at pamagat, ang sinasabi ng mga tile nito, at para sa isang pamagat ang taon, genre, haba at tungkol saan ito. Wala na itong ibang pinupuntahan.</string>

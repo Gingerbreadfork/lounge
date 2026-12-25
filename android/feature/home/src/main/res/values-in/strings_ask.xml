@@ -67,6 +67,7 @@
     <string name="ask_tv_about">Timer tidur serta daya dan input TV. Semuanya memerlukan Penyiapan lanjutan.</string>
     <string name="ask_aloud_title">Bacakan jawaban</string>
     <string name="ask_aloud_about">Hanya jika Anda bertanya dengan suara dan tidak ada yang sedang diputar</string>
+    <string name="ask_aloud_no_voice">TV ini tidak punya suara untuk bahasa Lounge, jadi jawaban tidak dibacakan.</string>
     <string name="ask_alone_about">%1$s menjawab sendiri. Yang dikirim hanya kata-kata Anda, tanpa apa pun dari TV ini, jadi layanan itu tidak dapat mencari atau membuka apa pun di sini. Yang dikendalikannya, dikendalikan menurut aturannya sendiri, tanpa bertanya dulu di TV ini.</string>
     <string name="ask_footnote_off">Tanya AI nonaktif kecuali Anda mengaktifkannya di sini. Selama nonaktif, tidak ada data baru yang keluar dari TV ini.</string>
     <string name="ask_footnote_sent">Jika diaktifkan, pertanyaan Anda dikirim ke model AI pilihan Anda, bersama isi layar utama TV ini dan yang diketahui tentangnya: nama aplikasi dan judul, isi kartunya, serta untuk judul, tahun, genre, durasi, dan sinopsisnya. Tidak dikirim ke tempat lain.</string>

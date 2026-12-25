@@ -73,6 +73,7 @@
     <string name="ask_tv_about">Wyłącznik czasowy oraz zasilanie i wejścia telewizora. Wszystko to wymaga Konfiguracji zaawansowanej.</string>
     <string name="ask_aloud_title">Czytaj odpowiedzi na głos</string>
     <string name="ask_aloud_about">Tylko gdy pytasz głosowo i nic nie jest odtwarzane</string>
+    <string name="ask_aloud_no_voice">Ten telewizor nie ma głosu dla języka aplikacji Lounge, więc odpowiedzi nie są czytane na głos.</string>
     <string name="ask_alone_about">%1$s odpowiada samodzielnie. Dostaje tylko twoje słowa i nic o tym telewizorze, więc nie może tu niczego znaleźć ani otworzyć. To, co przełącza, przełącza według własnych reguł, bez pytania na tym telewizorze.</string>
     <string name="ask_footnote_off">Funkcja Zapytaj AI jest wyłączona, dopóki jej tu nie włączysz. Gdy jest wyłączona, nic nowego nie opuszcza tego telewizora.</string>
     <string name="ask_footnote_sent">Po włączeniu pytania trafiają do wybranego modelu AI wraz z tym, co pokazuje ekran główny telewizora i co o tym wiadomo: nazwami aplikacji i tytułów, tekstem kafelków, a dla tytułu jego rokiem, gatunkami, długością i opisem. Nie trafiają nigdzie indziej.</string>

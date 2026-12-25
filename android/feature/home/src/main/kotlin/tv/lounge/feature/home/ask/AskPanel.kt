@@ -59,8 +59,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.lounge.core.RowSize
 import tv.lounge.core.TileKind
 import tv.lounge.design.ButtonKind
@@ -168,6 +171,28 @@ internal class AskVoice(private val context: Context) {
         runCatching { engine?.shutdown() }
         engine = null
         ready = false
+    }
+}
+
+/** How long the TV's speech engine is given to say what it has. */
+private const val VOICE_ANSWERS_MS = 5_000L
+
+/**
+ * Whether the TV's speech engine has a voice for [locale], which is what [AskVoice] needs to read
+ * an answer out. False where the TV has no engine, and null where it did not say in time.
+ */
+internal suspend fun hasVoice(context: Context, locale: Locale): Boolean? = withTimeoutOrNull(VOICE_ANSWERS_MS) {
+    suspendCancellableCoroutine { answer ->
+        var engine: TextToSpeech? = null
+        engine = runCatching {
+            TextToSpeech(context.applicationContext) { status ->
+                val fits = if (status == TextToSpeech.SUCCESS) runCatching { engine?.isLanguageAvailable(locale) }.getOrNull() else TextToSpeech.LANG_NOT_SUPPORTED
+                runCatching { engine?.shutdown() }
+                if (answer.isActive) answer.resume(fits?.let { it != TextToSpeech.LANG_MISSING_DATA && it != TextToSpeech.LANG_NOT_SUPPORTED })
+            }
+        }.getOrNull()
+        if (engine == null && answer.isActive) answer.resume(false)
+        answer.invokeOnCancellation { runCatching { engine?.shutdown() } }
     }
 }
 

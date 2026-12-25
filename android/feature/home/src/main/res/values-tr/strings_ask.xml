@@ -70,6 +70,7 @@
     <string name="ask_tv_about">Uyku zamanlayıcısı, TV\'nin gücü ve girişleri. Hepsi için Gelişmiş kurulum gerekir.</string>
     <string name="ask_aloud_title">Yanıtları sesli oku</string>
     <string name="ask_aloud_about">Yalnızca sesle sorduğunuzda ve hiçbir şey oynatılmıyorken</string>
+    <string name="ask_aloud_no_voice">Bu TV\'de Lounge\'un dili için bir ses yok, bu yüzden yanıtlar sesli okunmuyor.</string>
     <string name="ask_alone_about">%1$s kendi başına yanıt verir. Ona yalnızca sözleriniz gönderilir, bu TV\'den hiçbir şey gönderilmez; bu yüzden burada bir şey bulamaz veya açamaz. Açıp kapattıklarını kendi kurallarına göre yapar, önce bu TV\'de sormaz.</string>
     <string name="ask_footnote_off">Yapay zekaya sor, burada açmadığınız sürece kapalıdır. Kapalıyken bu TV\'den yeni hiçbir şey çıkmaz.</string>
     <string name="ask_footnote_sent">Açıkken sorduklarınız seçtiğiniz yapay zeka modeline gider. Bunlarla birlikte bu TV\'nin ana ekranında görünenler ve bunlar hakkında bilinenler de gider: uygulama ve içerik adları, kutucuklarda yazanlar, bir içeriğin yılı, türleri, süresi ve konusu. Başka hiçbir yere gitmez.</string>

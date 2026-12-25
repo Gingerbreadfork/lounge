@@ -70,6 +70,7 @@
     <string name="ask_tv_about">Az elalváskapcsoló, valamint a tévé be- és kikapcsolása és bemenetei. Mindegyikhez Haladó beállítás kell.</string>
     <string name="ask_aloud_title">Válaszok felolvasása</string>
     <string name="ask_aloud_about">Csak ha hanggal kérdeztél, és semmi sem megy</string>
+    <string name="ask_aloud_no_voice">Ennek a tévének nincs hangja a Lounge nyelvéhez, ezért a válaszokat nem olvassa fel.</string>
     <string name="ask_alone_about">%1$s önállóan válaszol. Csak a szavaidat kapja meg, a tévéről semmit, így itt nem tud megkeresni vagy megnyitni semmit. Amit kapcsol, a saját szabályai szerint kapcsolja, anélkül hogy előbb rákérdezne a tévén.</string>
     <string name="ask_footnote_off">A Kérdezd az MI-t ki van kapcsolva, amíg itt be nem kapcsolod. Kikapcsolva semmi új nem hagyja el a tévét.</string>
     <string name="ask_footnote_sent">Bekapcsolva a kérdésed az általad választott MI-modellhez kerül, azzal együtt, amit a tévé kezdőképernyője mutat, és amit tudni lehet róla: az alkalmazások és címek neve, a kártyák szövege, egy címnél pedig az éve, a műfajai, a hossza és a tartalma. Máshová nem kerül.</string>

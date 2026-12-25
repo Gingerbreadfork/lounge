@@ -69,6 +69,7 @@
     <string name="ask_tv_about">Der Ausschalttimer sowie An/Aus und Eingänge des Fernsehers. Für alles ist die Erweiterte Einrichtung nötig.</string>
     <string name="ask_aloud_title">Antworten vorlesen</string>
     <string name="ask_aloud_about">Nur wenn du per Sprache gefragt hast und nichts läuft</string>
+    <string name="ask_aloud_no_voice">Dieser Fernseher hat keine Stimme für die Sprache von Lounge, daher werden Antworten nicht vorgelesen.</string>
     <string name="ask_alone_about">%1$s antwortet selbst. Es erhält deine Worte und nichts von diesem Fernseher, kann hier also nichts finden oder öffnen. Was es schaltet, schaltet es nach eigenen Regeln, ohne vorher auf diesem Fernseher zu fragen.</string>
     <string name="ask_footnote_off">„KI fragen“ ist aus, bis du es hier einschaltest. Solange es aus ist, verlässt nichts Neues diesen Fernseher.</string>
     <string name="ask_footnote_sent">Eingeschaltet gehen deine Fragen an das KI-Modell, das du gewählt hast, zusammen mit dem, was der Startbildschirm dieses Fernsehers zeigt und was darüber bekannt ist: die Namen von Apps und Titeln, was auf ihren Kacheln steht und zu einem Titel Jahr, Genres, Länge und Inhalt. Sonst geht es nirgendwohin.</string>
