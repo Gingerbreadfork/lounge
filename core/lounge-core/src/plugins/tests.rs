@@ -276,6 +276,10 @@ fn an_ask_is_shown_with_its_link_whole_and_a_picture_of_it() {
     assert!(std::fs::metadata(&png).unwrap().len() > 0);
     // The same link keeps its picture; another link's takes its place.
     assert_eq!(shown_ask("tv.lounge.plex", &ask, dir.path()).qr_png_path.as_deref(), Some(png.as_str()));
+    // One left empty by a power cut is drawn again.
+    std::fs::write(&png, b"").unwrap();
+    assert_eq!(shown_ask("tv.lounge.plex", &ask, dir.path()).qr_png_path.as_deref(), Some(png.as_str()));
+    assert!(std::fs::metadata(&png).unwrap().len() > 0);
     let long = Ask { link: Some(format!("https://accounts.spotify.com/authorize?client_id={}", "a".repeat(60))), code: None, ..ask.clone() };
     let shown = shown_ask("tv.lounge.plex", &long, dir.path());
     assert_eq!(shown.link_text, None);

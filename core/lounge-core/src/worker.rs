@@ -2075,11 +2075,7 @@ fn housekeeping(inner: &Inner) {
     };
     let forget: Vec<String> = rows
         .into_iter()
-        .filter(|(key, json)| {
-            let source_gone = key.rsplit_once('#').is_none_or(|(src, _)| !Path::new(src).exists());
-            let output_gone = serde_json::from_str::<Prepared>(json).is_ok_and(|p| !lounge_artwork::is_made(Path::new(&p.path)));
-            source_gone || output_gone
-        })
+        .filter(|(key, json)| lost(key, json))
         .map(|(key, _)| key)
         .collect();
     if !forget.is_empty()
@@ -2095,9 +2091,36 @@ fn artwork_paths(a: &Artwork) -> impl Iterator<Item = &String> {
     [&a.poster, &a.landscape, &a.hero, &a.backdrop, &a.logo, &a.wallpaper].into_iter().flatten()
 }
 
+/// Whether a stored picture's record has lost the file it was made from or the picture made.
+fn lost(key: &str, json: &str) -> bool {
+    let source_gone = key.rsplit_once('#').is_none_or(|(src, _)| !Path::new(src).exists());
+    let output_gone = serde_json::from_str::<Prepared>(json).is_ok_and(|p| !lounge_artwork::is_made(Path::new(&p.path)));
+    source_gone || output_gone
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_record_is_lost_with_its_source_or_with_the_picture_made() {
+        let dir = tempfile::tempdir().unwrap();
+        let (source, made) = (dir.path().join("cover.jpg"), dir.path().join("made.jpg"));
+        std::fs::write(&source, b"source").unwrap();
+        std::fs::write(&made, b"made").unwrap();
+        let key = format!("{}#poster", source.display());
+        let json = serde_json::json!({ "path": made, "width": 2, "height": 3, "palette": { "dominant": 0, "vibrant": null, "muted": null } }).to_string();
+        assert!(serde_json::from_str::<Prepared>(&json).is_ok());
+        assert!(!lost(&key, &json));
+        // A picture left empty by a power cut is as good as gone.
+        std::fs::write(&made, b"").unwrap();
+        assert!(lost(&key, &json));
+        std::fs::remove_file(&made).unwrap();
+        assert!(lost(&key, &json));
+        std::fs::write(&made, b"made").unwrap();
+        std::fs::remove_file(&source).unwrap();
+        assert!(lost(&key, &json));
+    }
 
     #[test]
     fn slug_is_stable_and_safe() {
