@@ -41,7 +41,6 @@
   let picked = $state<Record<string, string>>({});
   let installing = $state(false);
   let picker = $state<HTMLInputElement>();
-  let timer: ReturnType<typeof setInterval> | undefined;
   // Translators: {ending} is where the file ending .lgp goes
   const bundle = $derived(around(t('A signed {ending} bundle, from a file on this phone or a link.'), 'ending'));
 
@@ -70,10 +69,44 @@
   });
   let gone = false;
   onDestroy(() => (gone = true));
+
+  /** How often the list is read: often while something on screen is about to change, then now and then. */
+  const SOON_MS = 3000;
+  const LATER_MS = 15000;
+  const SOON_FOR_MS = 60000;
+  let tappedAt = Date.now();
+  /** When the list was last asked for, and whether the clock's own read is still out. */
+  let readAt = 0;
+  let reading = false;
+  /** Whether what is on screen may change at any moment: a tap just made, a sign-in, a refresh, a first fetch, the log, or a save the list has yet to show. */
+  function lively(): boolean {
+    if (!loaded || showLog || landed.size > 0 || Date.now() - tappedAt < SOON_FOR_MS) return true;
+    const waits = (p: Plugin) => p.enabled && (!!p.ask || !!p.refreshing || (!p.lastRefreshMs && !p.lastError));
+    return id ? !!current && waits(current) : plugins.some(waits);
+  }
+  // One clock looks every few seconds whether the list is due, so a tap brings the quick reads
+  // back at its next look. It reads one list at a time, and nothing while the page is out of sight.
   $effect(() => {
-    load();
-    timer = setInterval(load, 3000);
-    return () => clearInterval(timer);
+    const look = async () => {
+      if (reading || document.hidden) return;
+      if (!lively() && Date.now() - readAt < LATER_MS) return;
+      reading = true;
+      await load();
+      reading = false;
+    };
+    // Coming back into view counts as a tap, and the list is read at once.
+    const back = () => {
+      if (document.hidden) return;
+      tappedAt = Date.now();
+      look();
+    };
+    look();
+    const clock = setInterval(look, SOON_MS);
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      clearInterval(clock);
+      document.removeEventListener('visibilitychange', back);
+    };
   });
 
   // Reads are counted as they are asked for. An answer older than the one showing changes
@@ -82,6 +115,7 @@
   async function load() {
     if (gone) return;
     const turn = ++reads;
+    readAt = Date.now();
     const p = await quiet(() => api.plugins());
     if (p && turn > shown) {
       shown = turn;
@@ -490,7 +524,7 @@
 
 {#snippet words(text: string)}{#each linked(text, true) as part, i (i)}{#if part.href}<a href={part.href} target="_blank" rel="noopener">{part.text}</a>{:else}{part.text}{/if}{/each}{/snippet}
 
-<main class="page">
+<main class="page" onpointerdowncapture={() => (tappedAt = Date.now())} onkeydowncapture={() => (tappedAt = Date.now())}>
   {#if id && !current}
     <button class="btn ghost back" onclick={() => goBack('plugins')}>← {t('Plugins')}</button>
     <p class="empty">{loaded ? t("That plugin isn't installed on the TV any more.") : app.away ? t("The TV isn't answering, so this plugin can't be shown yet.") : t('Reading the plugin from the TV…')}</p>
