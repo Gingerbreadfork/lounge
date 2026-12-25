@@ -113,7 +113,13 @@ private val RowHeight = 72.dp
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<Boolean>, onTune: (String) -> Unit, onDismiss: () -> Unit) {
+fun GuideSheet(
+    loadGuide: (Long) -> Guide,
+    visibleState: MutableTransitionState<Boolean>,
+    onTune: (String) -> Unit,
+    onDismiss: () -> Unit,
+    now: () -> Long = System::currentTimeMillis,
+) {
     val colors = LoungeTheme.colors
     val motion = LoungeTheme.motion
     val firstFocus = remember { FocusRequester() }
@@ -125,10 +131,10 @@ fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<
     var from by remember { mutableLongStateOf(0L) }
     WhileStarted {
         while (true) {
-            val now = System.currentTimeMillis()
-            if (from == 0L || now > from + WINDOW_MS - HALF_HOUR_MS) from = (now - HALF_HOUR_MS / 2) / HALF_HOUR_MS * HALF_HOUR_MS
+            val at = now()
+            if (from == 0L || at > from + WINDOW_MS - HALF_HOUR_MS) from = (at - HALF_HOUR_MS / 2) / HALF_HOUR_MS * HALF_HOUR_MS
             guide = withContext(Dispatchers.IO) { loadGuide(from) }
-            delay(60_000L - now % 60_000L)
+            delay(60_000L - at % 60_000L)
         }
     }
     val hasChannels = guide?.channels?.isNotEmpty() == true
@@ -164,13 +170,19 @@ fun GuideSheet(loadGuide: (Long) -> Guide, visibleState: MutableTransitionState<
                 GuideHeader(g, headingFocus, holdsFocus = !hasChannels || !landed, focusedProgramme = focusedProgramme.takeIf { hasChannels })
                 if (g != null && hasChannels) {
                     TimeRuler(g)
-                    GuideGrid(g, firstFocus, onTune) { focusedProgramme = it }
+                    GuideGrid(g, firstFocus, leaving, onTune) { focusedProgramme = it }
                 }
             }
         }
     }
-    LaunchedEffect(Unit) { headingFocus.requestWhenReady() }
-    LaunchedEffect(hasChannels) { if (hasChannels) landed = firstFocus.requestWhenReady() }
+    LaunchedEffect(hasChannels) {
+        if (hasChannels) {
+            landed = firstFocus.requestWhenReady()
+        } else {
+            landed = false
+            headingFocus.requestWhenReady()
+        }
+    }
 }
 
 /**
@@ -242,7 +254,7 @@ private class GuidePlace(val channel: String, val atMs: Long, val focus: FocusRe
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
+private fun GuideGrid(g: Guide, firstFocus: FocusRequester, leaving: Boolean, onTune: (String) -> Unit, onFocused: (String) -> Unit) {
     val colors = LoungeTheme.colors
     val gridWidth = 1920.dp - Dimens.safeX * 2 - ChannelColumn
     val nowX = gridWidth * ((g.nowMs - g.fromMs).toFloat() / WINDOW_MS).coerceIn(0f, 1f)
@@ -257,7 +269,20 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
     // The channel in focus and the time last chosen on it, which paging keeps.
     var focusedChannel by remember { mutableStateOf(place.channel) }
     var focusedAt by remember { mutableLongStateOf(0L) }
+    var focusedId by remember { mutableStateOf<String?>(null) }
     var paging by remember { mutableStateOf<Job?>(null) }
+    // A read may leave out the programme in focus, as when the window has moved past it. Focus then
+    // goes to what its channel has at that time, or to what is on now if that is later.
+    LaunchedEffect(g) {
+        val had = focusedId ?: return@LaunchedEffect
+        if (leaving || paging?.isActive == true) return@LaunchedEffect
+        val channel = g.channels.firstOrNull { it.id == focusedChannel }
+        if (channel != null && had in shownIds(channel, g)) return@LaunchedEffect
+        val next = GuidePlace((channel ?: g.channels[list.firstVisibleItemIndex.coerceIn(g.channels.indices)]).id, focusedAt, FocusRequester())
+        place = next
+        focusedChannel = next.channel
+        next.focus.requestWhenReady()
+    }
     fun page(by: Int, held: Boolean) {
         // A held key turns the next page once this one has focus, as fast as the TV can.
         if (held && paging?.isActive == true) return
@@ -289,6 +314,7 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
                 items(g.channels, key = { it.id }) { ch ->
                     ChannelRow(ch, g, gridWidth, rowHeight, place.takeIf { it.channel == ch.id }, onTune) { p, spoken ->
                         focusedChannel = ch.id
+                        focusedId = p.id
                         if (focusedAt !in p.startMs until p.endMs) focusedAt = p.startMs
                         onFocused(spoken)
                     }
@@ -306,6 +332,14 @@ private fun GuideGrid(g: Guide, firstFocus: FocusRequester, onTune: (String) -> 
     }
 }
 
+/** The programmes of [ch] that fall in the window of [g]. */
+private fun shown(ch: GuideChannel, g: Guide): List<GuideProgramme> = ch.programmes.filter { it.endMs > g.fromMs && it.startMs < g.fromMs + WINDOW_MS }
+
+/** The ids of the cells [ch] has in [g]: its programmes in the window, or the one cell that says there are none. */
+private fun shownIds(ch: GuideChannel, g: Guide): List<String> = shown(ch, g).map { it.id }.ifEmpty { listOf(noProgrammeId(ch)) }
+
+private fun noProgrammeId(ch: GuideChannel) = "${ch.id}:none"
+
 @Composable
 private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp, place: GuidePlace?, onTune: (String) -> Unit, onFocused: (GuideProgramme, String) -> Unit) {
     val colors = LoungeTheme.colors
@@ -320,10 +354,10 @@ private fun ChannelRow(ch: GuideChannel, g: Guide, gridWidth: Dp, rowHeight: Dp,
             }
         }
         Box(Modifier.width(gridWidth).fillMaxHeight()) {
-            val visible = ch.programmes.filter { it.endMs > g.fromMs && it.startMs < g.fromMs + WINDOW_MS }
+            val visible = shown(ch, g)
             if (visible.isEmpty()) {
                 ProgrammeCell(
-                    GuideProgramme(id = "${ch.id}:none", title = stringResource(R.string.guide_no_programme), subtitle = null, startMs = g.fromMs, endMs = g.fromMs + WINDOW_MS, isNow = false),
+                    GuideProgramme(id = noProgrammeId(ch), title = stringResource(R.string.guide_no_programme), subtitle = null, startMs = g.fromMs, endMs = g.fromMs + WINDOW_MS, isNow = false),
                     ch, g, gridWidth, place?.focus, onFocused,
                 ) { onTune(ch.action) }
             } else {

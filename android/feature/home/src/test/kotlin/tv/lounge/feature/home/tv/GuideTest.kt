@@ -99,6 +99,76 @@ class GuideTest {
         assertTrue(focused(), focused().startsWith("Channel 30, Now on 30"))
     }
 
+    /** A guide of [channels] read at [clock], which the test moves on. Each channel is given as its programmes' names with start and end in minutes. */
+    private fun openAt(clock: () -> Long, channels: () -> List<List<Triple<String, Long, Long>>>) {
+        val minute = 60_000L
+        rule.setContent {
+            LoungeTheme {
+                Box(Modifier.requiredSize(1920.dp, 1080.dp)) {
+                    GuideSheet(
+                        loadGuide = { from ->
+                            val now = clock()
+                            val list = channels().mapIndexed { i, programmes ->
+                                val n = i + 1
+                                GuideChannel(
+                                    id = "chan:$n", name = "Channel $n", number = "$n", logoPath = null, lightArgb = 0xFFF2B263u, action = "open:chan:$n",
+                                    programmes = programmes.map { (what, start, end) ->
+                                        GuideProgramme(id = "$what:$n", title = "$what on $n", subtitle = null, startMs = start * minute, endMs = end * minute, isNow = now in start * minute until end * minute)
+                                    },
+                                )
+                            }
+                            Guide(fromMs = from, toMs = from + 180 * minute, nowMs = now, channels = list, lastChannel = null)
+                        },
+                        visibleState = MutableTransitionState(true),
+                        onTune = { tuned = it },
+                        onDismiss = {},
+                        now = clock,
+                    )
+                }
+            }
+        }
+        rule.waitUntil(5_000) { "on" in focused() }
+    }
+
+    /** What has focus says of itself: nothing for the heading, and null when nothing has focus. */
+    private fun inFocus(): String? =
+        rule.onAllNodes(isFocused()).fetchSemanticsNodes().firstOrNull()?.let { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString().orEmpty() }
+
+    /** Runs the guide's clock on to its next read and waits until focus is on what [starts] names. */
+    private fun nextRead(starts: String) {
+        rule.mainClock.advanceTimeBy(60_000)
+        rule.waitUntil(5_000) { inFocus()?.let { if (starts.isEmpty()) it.isEmpty() else it.startsWith(starts) } == true }
+    }
+
+    @Test
+    fun aProgrammeThatLeavesTheWindowHandsFocusToTheOneOnNow() {
+        // Twenty minutes past a half hour, so the window opens on that half hour.
+        val opened = 1_000_000L * 30 + 20
+        var minutes = opened
+        val line = listOf(Triple("Short", opened - 1, opened + 10), Triple("Next", opened + 10, opened + 100), Triple("Late", opened + 100, opened + 200))
+        openAt({ minutes * 60_000L }) { listOf(line, line) }
+        press(Key.DirectionDown)
+        assertTrue(focused(), focused().startsWith("Channel 2, Short on 2"))
+        // An hour and three quarters on the window has moved past the programme that had focus.
+        minutes = opened + 105
+        nextRead("Channel 2, Late on 2")
+        press(Key.DirectionCenter)
+        assertEquals("open:chan:2", tuned)
+    }
+
+    @Test
+    fun channelsThatGoAndComeBackLeaveFocusInTheGuide() {
+        val opened = 1_000_000L * 30 + 20
+        var there = true
+        val line = listOf(Triple("Short", opened - 1, opened + 10), Triple("Next", opened + 10, opened + 100))
+        openAt({ opened * 60_000L }) { if (there) listOf(line) else emptyList() }
+        there = false
+        // The heading takes focus, so Back still closes the guide.
+        nextRead("")
+        there = true
+        nextRead("Channel 1, Short on 1")
+    }
+
     @Test
     fun theChannelKeysMoveAScreenfulAndKeepTheTime() {
         open(30, last = null)
