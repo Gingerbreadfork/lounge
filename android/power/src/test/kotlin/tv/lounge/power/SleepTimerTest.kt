@@ -250,6 +250,20 @@ class SleepTimerTest {
     }
 
     @Test
+    fun aTimerPickedUpGoesByTheClockWhenItHasGoneBackUnannounced() = runBlocking {
+        val ends = now + 30 * 60_000L
+        leftOnDisk(ends)
+        val timer = timer()
+        timer.restore()
+        // The clock goes back an hour with no word of it, and the half hour passes.
+        now -= 60 * 60_000L
+        pass(30 * 60_000L)
+        timer.fireIfDue()
+        assertEquals(0, turnedOff)
+        assertEquals(ends, timer.endsAt.value)
+    }
+
+    @Test
     fun aTimerPickedUpIsReadAgainWhenItsAlarmComesBeforeWordOfTheClock() = runBlocking {
         val ends = now + 109 * 60_000L
         leftOnDisk(ends)
