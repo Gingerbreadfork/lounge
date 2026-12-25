@@ -212,7 +212,10 @@
       const toSave = () => addresses.filter((s) => unsaved(p, s.key, mine));
       for (;;) {
         const first = toSave();
-        if (first.some((s) => typing(s.key, mine))) {
+        // The page says so while Turn on waits here, as it does for its own wait.
+        const inUse = first.some((s) => typing(s.key, mine));
+        if (mine === drafts) waitingOnField = inUse;
+        if (inUse) {
           await pause(200);
           continue;
         }
@@ -253,6 +256,8 @@
       }
     });
   }
+  /** Whether Turn on is waiting for a field the keyboard is still in, which the page then says. */
+  let waitingOnField = $state(false);
   /**
    * Saves what is typed for a plugin's settings and waits for every change to them that is still
    * going out. It answers false, having said why, when a save failed. A field the keyboard is in
@@ -261,7 +266,8 @@
   async function settled(p: Plugin, mine: Drafts): Promise<boolean> {
     for (;;) {
       const keys = Object.keys(mine).filter((key) => unsaved(p, key, mine));
-      if (keys.some((key) => typing(key, mine))) {
+      waitingOnField = keys.some((key) => typing(key, mine));
+      if (waitingOnField) {
         await pause(200);
         continue;
       }
@@ -552,6 +558,8 @@
           <!-- Translators: a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own -->
           <Confirm label={t('Sign out')} confirm={t('Yes, sign out')} note={t('The settings stay as they are. A password saved there signs in again.')} disabled={signingOut} onconfirm={() => signOut(current!)} />
         {/if}
+        <!-- Translators: under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin -->
+        {#if turning && waitingOnField}<p class="caption wait" role="status">{t('Finish typing and leave the field, and it turns on.')}</p>{/if}
       </div>
     </section>
 
@@ -678,6 +686,7 @@
   .remove { align-self: flex-start; margin-left: -8px; }
   .status { display: flex; flex-direction: column; gap: 12px; }
   .status-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .wait { flex-basis: 100%; }
   .log { margin: 0; padding: 12px; border-radius: var(--radius); background: var(--velvet); border: 1px solid var(--curtain-edge); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dust); white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; }
   .install { display: flex; flex-direction: column; gap: 12px; }
   .url-row { display: flex; gap: 8px; }

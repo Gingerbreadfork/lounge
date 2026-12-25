@@ -1685,6 +1685,11 @@ msgstr "Tak, wyloguj"
 msgid "The settings stay as they are. A password saved there signs in again."
 msgstr "Ustawienia zostają bez zmian. Zapisane w nich hasło zaloguje ponownie."
 
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Dokończ pisanie i opuść pole, a wtyczka się włączy."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Ustawienia"

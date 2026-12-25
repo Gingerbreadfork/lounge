@@ -1668,6 +1668,11 @@ msgstr "Oui, se déconnecter"
 msgid "The settings stay as they are. A password saved there signs in again."
 msgstr "Les paramètres restent tels quels. Un mot de passe qui y est enregistré reconnecte."
 
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Terminez la saisie et quittez le champ, le plugin s’activera ensuite."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Paramètres"

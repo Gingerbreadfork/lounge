@@ -1668,6 +1668,11 @@ msgstr "Igen, kijelentkezés"
 msgid "The settings stay as they are. A password saved there signs in again."
 msgstr "A beállítások megmaradnak. Az ott mentett jelszó újra bejelentkeztet."
 
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Fejezd be a gépelést, és lépj ki a mezőből, akkor a bővítmény bekapcsol."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Beállítások"

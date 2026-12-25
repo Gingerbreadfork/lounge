@@ -1668,6 +1668,11 @@ msgstr "Sim, terminar sessão"
 msgid "The settings stay as they are. A password saved there signs in again."
 msgstr "As definições ficam como estão. Uma palavra-passe guardada nelas volta a iniciar sessão."
 
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Termine de escrever e saia do campo para que o plugin seja ativado."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Definições"

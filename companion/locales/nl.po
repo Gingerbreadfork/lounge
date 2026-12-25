@@ -1668,6 +1668,11 @@ msgstr "Ja, uitloggen"
 msgid "The settings stay as they are. A password saved there signs in again."
 msgstr "De instellingen blijven zoals ze zijn. Een wachtwoord dat daar is opgeslagen logt opnieuw in."
 
+#. under the Turn on button while it waits for a setting that is still being typed; "it" is the plugin
+#: src/pages/Plugins.svelte
+msgid "Finish typing and leave the field, and it turns on."
+msgstr "Typ je invoer af en verlaat het veld, dan gaat de plug-in aan."
+
 #: src/pages/Plugins.svelte
 msgid "Settings"
 msgstr "Instellingen"
