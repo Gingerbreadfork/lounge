@@ -634,7 +634,7 @@ impl<R: Resolver> Resolver for GuardedResolver<R> {
         let mut kept_out_of_home = false;
         let mut kept_off_the_internet = false;
         for addr in addrs.iter() {
-            if is_own_address(addr.ip()) {
+            if is_own(addr) {
                 continue;
             }
             let home = named || (self.reach.whole_home && !is_link_local(addr.ip()));
@@ -674,6 +674,15 @@ pub fn is_own_address(ip: IpAddr) -> bool {
     }
     // Binding succeeds only to an address the device itself holds.
     std::net::UdpSocket::bind(SocketAddr::new(ip, 0)).is_ok()
+}
+
+/// Whether an address as it was looked up is this device's. A link-local address is told apart
+/// by the interface it was found on, which the address alone does not carry.
+fn is_own(addr: &SocketAddr) -> bool {
+    match addr {
+        SocketAddr::V6(v6) if v6.scope_id() != 0 => is_own_address(addr.ip()) || std::net::UdpSocket::bind(SocketAddr::V6(std::net::SocketAddrV6::new(*v6.ip(), 0, 0, v6.scope_id()))).is_ok(),
+        _ => is_own_address(addr.ip()),
+    }
 }
 
 fn is_link_local(ip: IpAddr) -> bool {

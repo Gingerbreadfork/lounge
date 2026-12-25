@@ -59,6 +59,20 @@ fn own_addresses_are_recognised() {
 }
 
 #[test]
+fn a_link_local_address_of_this_device_is_known_by_its_interface() {
+    // Each line holds an address of this machine as 32 hex digits, then its interface's number in hex.
+    let Ok(held) = std::fs::read_to_string("/proc/net/if_inet6") else { return };
+    for line in held.lines().filter(|line| line.starts_with("fe80")) {
+        let mut fields = line.split_whitespace();
+        let (Some(digits), Some(interface)) = (fields.next(), fields.next()) else { continue };
+        let ip = std::net::Ipv6Addr::from(u128::from_str_radix(digits, 16).unwrap());
+        let scope = u32::from_str_radix(interface, 16).unwrap();
+        assert!(is_own(&SocketAddr::V6(std::net::SocketAddrV6::new(ip, 80, 0, scope))), "{line}");
+    }
+    assert!(!is_own(&"[fe80::203:1]:80".parse().unwrap()));
+}
+
+#[test]
 fn only_literal_local_names_may_reach_the_tv() {
     let m = Manifest { fetch_hosts: vec!["*".into(), "localhost".into(), "[::1]".into(), "192.168.1.5".into(), "evil.example".into(), "*.local".into()], ..Default::default() };
     assert_eq!(local_hosts(&m), vec!["192.168.1.5", "::1", "localhost"]);
