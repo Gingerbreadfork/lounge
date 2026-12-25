@@ -296,6 +296,18 @@ const SEARCH: &str = "https://itunes.apple.com/search?media=podcast&entity=podca
 const RADIOLAB: &str = "https://feeds.example/radiolab";
 const FOUND_RADIO: &str = r#"{"resultCount":2,"results":[{"collectionId":152249110,"collectionName":"Radiolab","artistName":"WNYC Studios","feedUrl":"https://feeds.example/radiolab","artworkUrl600":"https://is1-ssl.mzstatic.com/radiolab/600x600bb.jpg"},{"collectionId":7,"collectionName":"Radio Nowhere","artistName":"","feedUrl":"","artworkUrl600":"https://is1-ssl.mzstatic.com/x.jpg"}]}"#;
 
+#[test]
+fn with_its_last_feed_taken_away_nothing_is_left_on_show() {
+    let tv = settings_only_tv();
+    let noted = || String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap_or_default()).unwrap();
+    assert!(!refresh_at(NOW).unwrap().is_empty());
+    assert_eq!(noted(), "");
+    // An error here would leave the episodes on the home.
+    tv.set("feeds", "");
+    assert_eq!(refresh_at(NOW + 60_000), Ok(Vec::new()));
+    assert!(noted().starts_with("No podcasts yet."), "{}", noted());
+}
+
 fn refresh_at(now_ms: i64) -> Result<Vec<Item>, String> {
     <Podcasts as sdk::Plugin>::refresh(&RefreshContext { now_ms, ..Default::default() })
 }
@@ -316,7 +328,9 @@ fn row<'a>(sheet: &'a Sheet, id: &str) -> &'a SheetRow {
 fn a_show_found_in_search_is_followed_from_its_sheet_and_let_go_from_its_tile() {
     let tv = sdk::testing::Host::of::<Podcasts>();
     tv.at(NOW).answer(SEARCH, FOUND_RADIO).answer(RADIOLAB, FEED);
-    assert!(refresh_at(NOW).unwrap_err().starts_with("No podcasts yet."));
+    let noted = || String::from_utf8(tv.kept(sdk::NOTE_KEY).unwrap_or_default()).unwrap();
+    assert_eq!(refresh_at(NOW), Ok(Vec::new()));
+    assert!(noted().starts_with("No podcasts yet."));
 
     // A result opens the show's sheet; one without a feed is left out.
     let found = <Podcasts as sdk::Plugin>::search("radio", 12).unwrap();
@@ -361,8 +375,9 @@ fn a_show_found_in_search_is_followed_from_its_sheet_and_let_go_from_its_tile() 
     assert!(press(stop).unwrap().did_the_work());
 
     // Let go, the show leaves the home and its sheet stays drawn, ready to follow again.
-    assert_eq!(refresh_at(NOW + 60_000).unwrap(), Vec::new());
-    assert!(refresh_at(NOW + 120_000).unwrap_err().starts_with("No podcasts yet."));
+    assert_eq!(refresh_at(NOW + 60_000), Ok(Vec::new()));
+    assert!(noted().starts_with("No podcasts yet."));
+    assert_eq!(refresh_at(NOW + 120_000), Ok(Vec::new()));
     let after = sheet(&id);
     assert_eq!((after.title.as_str(), after.rows[0].title.as_str(), after.rows.len()), ("Radiolab", "Follow", 5));
     assert_eq!(tv.requests().len(), asked, "the sheet kept the episodes it showed");

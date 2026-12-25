@@ -124,8 +124,9 @@ impl sdk::Plugin for Spotify {
         let links = parse_links(&host::setting("links").unwrap_or_default());
         let account = Account::connect(ctx.now_ms)?;
         if account.is_none() && links.is_empty() {
-            return Err(t!("Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."));
+            return sdk::nothing_yet(&t!("Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."));
         }
+        sdk::note(None);
         let mut items = Vec::new();
         let mut failures = Vec::new();
 

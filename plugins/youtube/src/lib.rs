@@ -227,8 +227,9 @@ impl sdk::Plugin for YouTube {
             host::kv_delete(OWN_ROWS_KEY);
         }
         if sources.is_empty() && account.is_none() && queue.is_none() {
-            return Err(t!("Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."));
+            return sdk::nothing_yet(&t!("Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."));
         }
+        sdk::note(None);
         let per_source = number_setting("per_source", 4).clamp(1, 15) as usize;
         let days = number_setting("days", 30).clamp(0, 3_650);
         let since = if days == 0 { 0 } else { ctx.now_ms - days * 86_400_000 };

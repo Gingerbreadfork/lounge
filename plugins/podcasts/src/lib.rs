@@ -149,14 +149,13 @@ impl sdk::Plugin for Podcasts {
         }
         let followed = followed();
         if sources.is_empty() && followed.is_empty() {
-            // The last show followed from the TV is let go: its tiles go too, which a failed
-            // refresh would leave standing.
+            // The shows kept for the last one followed from the TV go with it.
             if host::kv_get(FOLLOWED_KEY).is_some() && host::kv_get(FEEDS_KEY).is_some() {
                 FeedCache::forget();
-                return Ok(Vec::new());
             }
-            return Err(t!("No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."));
+            return sdk::nothing_yet(&t!("No podcasts yet. Follow one from Lounge's search, or add a feed link, an Apple Podcasts link or an OPML export in the plugin's settings."));
         }
+        sdk::note(None);
         let per_feed = number_setting("per_feed", 3).clamp(1, STORED_PER_FEED as i64) as usize;
         let days = number_setting("days", 30).clamp(0, MOST_DAYS);
         let since = if days == 0 { 0 } else { ctx.now_ms - days * DAY_MS };

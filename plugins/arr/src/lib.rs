@@ -80,8 +80,9 @@ impl sdk::Plugin for Arr {
             set_up.push(name);
         }
         if servers.is_empty() && failures.is_empty() {
-            return Err(t!("Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."));
+            return sdk::nothing_yet(&t!("Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings."));
         }
+        sdk::note(None);
         let days = host::setting("days").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(7).clamp(1, 60);
         let clock = Clock { now_ms: ctx.now_ms, utc_offset_minutes: ctx.utc_offset_minutes, next_offset: host::next_utc_offset() };
         let window = Window::new(&clock, days);

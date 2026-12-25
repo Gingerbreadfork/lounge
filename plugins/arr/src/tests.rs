@@ -240,6 +240,21 @@ fn the_rows_are_named_for_the_one_server_set_up() {
 }
 
 #[test]
+fn with_both_addresses_taken_away_nothing_is_left_on_show() {
+    const NOTHING: &str = "Nothing to show yet. Add a Sonarr or Radarr address and API key in the plugin's settings.";
+    let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
+    let tv = sdk::testing::Host::of::<Arr>();
+    let noted = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    assert_eq!((refresh_at(&clock), noted().as_deref()), (Ok(Vec::new()), Some(NOTHING)));
+    sonarr_only(&tv, &clock, 7);
+    assert!(refresh_at(&clock).unwrap().iter().any(|it| it.id == "ep:12"));
+    assert_eq!(noted(), None);
+    // An error here would leave the episodes on the home.
+    tv.set("sonarr", "").set("sonarr_key", "");
+    assert_eq!((refresh_at(&clock), noted().as_deref()), (Ok(Vec::new()), Some(NOTHING)));
+}
+
+#[test]
 fn a_server_that_refuses_its_key_is_logged_while_the_other_is_shown() {
     let clock = Clock { now_ms: at("2026-11-09T09:00:00Z"), utc_offset_minutes: 0, next_offset: None };
     let tv = sdk::testing::Host::of::<Arr>();

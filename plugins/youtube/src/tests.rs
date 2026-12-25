@@ -93,6 +93,21 @@ fn a_handle_youtube_does_not_know_leaves_the_other_channels() {
     assert_eq!(noted(&tv).as_deref(), Some("YouTube has no channel @日本語. Check the channels in the plugin's settings."));
 }
 
+#[test]
+fn with_its_last_channel_taken_away_nothing_is_left_on_show() {
+    const NOTHING: &str = "Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings.";
+    let tv = sdk::testing::Host::of::<YouTube>();
+    tv.at(START_MS).set("days", "0");
+    let refresh = || <YouTube as sdk::Plugin>::refresh(&tv.context());
+    assert_eq!((refresh(), noted(&tv).as_deref()), (Ok(Vec::new()), Some(NOTHING)));
+    tv.set("channels", "UCBJycsmduvYEL83R_U4JriQ").answer("https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ", FEED);
+    assert!(!refresh().unwrap().is_empty());
+    assert_eq!(noted(&tv), None);
+    // An error here would leave the channel's videos on the home.
+    tv.set("channels", "");
+    assert_eq!((refresh(), noted(&tv).as_deref()), (Ok(Vec::new()), Some(NOTHING)));
+}
+
 /// What the plugin's page says beside the rows.
 fn noted(tv: &sdk::testing::Host) -> Option<String> {
     tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap())
@@ -313,7 +328,7 @@ fn without_a_client_id_there_is_no_account() {
     let mut budget = Budget::new(FETCH_BUDGET);
     assert!(Account::connect(0, &mut budget).unwrap().is_none());
     assert_eq!(budget.left(), FETCH_BUDGET);
-    assert_eq!(<YouTube as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Nothing to show yet. Add a channel link or id, or a Google Client ID, in the plugin's settings."));
+    assert_eq!(<YouTube as sdk::Plugin>::refresh(&RefreshContext::default()), Ok(Vec::new()));
     assert!(<YouTube as sdk::Plugin>::manifest().settings.iter().all(|s| !s.required));
 }
 
@@ -643,7 +658,7 @@ fn a_sign_out_or_a_new_sign_in_forgets_the_rows() {
         refresh_at(0);
         assert!(tv.kept(OWN_ROWS_KEY).is_some());
         tv.set("client_id", "");
-        assert!(<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }).is_err());
+        assert_eq!(<YouTube as sdk::Plugin>::refresh(&RefreshContext { now_ms: START_MS, ..Default::default() }), Ok(Vec::new()));
         assert_eq!(tv.kept(OWN_ROWS_KEY), None);
     }
     // A code entered on the phone signs in an account that may not be the one before.

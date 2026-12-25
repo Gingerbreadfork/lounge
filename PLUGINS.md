@@ -197,7 +197,9 @@ password does not get the account locked. Refresh now, a changed setting or a re
 tries at once and starts the count over. What the last good refresh brought stays on the home
 meanwhile, except when a `required` setting with no `default` is empty: then a refresh that
 fails or asks takes the plugin's items and rows away, since they were read with a setting that
-is gone.
+is gone. A plugin with no single setting it needs says the same itself: with nothing set up to
+read, return `sdk::nothing_yet("Nothing to show yet. Add ...")`, which shows the sentence on the
+plugin's page and brings no items, where an error would leave the old ones standing.
 
 An error the plugin returns is shown on the TV and the phone exactly as the plugin wrote it: on
 the plugin's page for a refresh, and as a message on the TV when a `resolve` fails. Write it as a

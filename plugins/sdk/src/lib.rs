@@ -89,6 +89,14 @@ pub fn note(text: Option<&str>) {
     write_note(OWN_NOTE_KEY, text);
 }
 
+/// For a refresh with nothing set up to read: shows `say` on the plugin's page and brings no
+/// items, so nothing read before is left on show. An error would leave it there. Call [`note`]
+/// with `None` once there is something to read.
+pub fn nothing_yet(say: &str) -> Result<Vec<Item>, String> {
+    note(Some(say));
+    Ok(Vec::new())
+}
+
 /// Where the note and the failures are each kept, so that one does not take the other's place.
 const OWN_NOTE_KEY: &str = "sdk:note";
 const FAILURES_KEY: &str = "sdk:note_failures";

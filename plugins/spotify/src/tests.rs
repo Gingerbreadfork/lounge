@@ -172,10 +172,22 @@ fn errors_say_what_to_do() {
     client.paused = true;
     assert_eq!(client.get_json::<Page<Playlist>>("/me/playlists").err().as_deref(), Some(PAUSE));
     assert!(Account::connect(0).unwrap().is_none());
-    assert_eq!(<Spotify as sdk::Plugin>::refresh(&RefreshContext::default()).err().as_deref(), Some("Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."));
+    assert_eq!(<Spotify as sdk::Plugin>::refresh(&RefreshContext::default()), Ok(Vec::new()));
     let manifest = <Spotify as sdk::Plugin>::manifest();
     assert!(manifest.settings.iter().all(|s| !s.required));
     assert!(manifest.fetch_hosts.iter().any(|h| h == "open.spotify.com"));
+}
+
+#[test]
+fn with_nothing_pasted_and_no_account_nothing_is_left_on_show() {
+    let tv = sdk::testing::Host::of::<Spotify>();
+    let noted = || tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap());
+    // An error here would leave what the links brought on the home.
+    assert_eq!(<Spotify as sdk::Plugin>::refresh(&tv.context()), Ok(Vec::new()));
+    assert_eq!(noted().as_deref(), Some("Nothing to show yet. Paste some Spotify links, or a Client ID for your account, in the plugin's settings."));
+    tv.set("links", "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy");
+    let _ = <Spotify as sdk::Plugin>::refresh(&tv.context());
+    assert_eq!(noted(), None);
 }
 
 #[test]
