@@ -308,15 +308,23 @@ fn the_token_goes_with_pictures_in_a_header_once_the_server_has_taken_it_so() {
     assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.41.0".as_slice()));
     drop(tv);
 
-    // An answer that does not come then decides nothing: the pictures keep the addresses they had.
-    let tv = with_one_on_deck();
-    tv.keep(HEADER_ART_KEY, "header abc 1.40.0").keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
-    tv.fail("GET", POSTER, sdk::TOO_SLOW);
-    let items = Plex::refresh(&ctx).unwrap();
-    assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(POSTER), 1));
-    assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.40.0".as_slice()));
-    assert!(tv.logs().iter().any(|line| line.starts_with("info: the server was not heard on how it takes the token for pictures")), "{:?}", tv.logs());
-    drop(tv);
+    // An answer that does not come then decides nothing, to the first request or to the second,
+    // and neither does a picture that is missing or a server in trouble: the pictures keep the
+    // addresses they had.
+    for second in [None, Some(Err(sdk::TOO_SLOW)), Some(Ok(404)), Some(Ok(500)), Some(Ok(503))] {
+        let tv = with_one_on_deck();
+        tv.keep(HEADER_ART_KEY, "header abc 1.40.0").keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
+        match second {
+            None => drop(tv.fail("GET", POSTER, sdk::TOO_SLOW)),
+            Some(Err(why)) => drop(tv.answer_with("GET", POSTER, picture(401, "text/html")).fail("GET", POSTER, why)),
+            Some(Ok(status)) => drop(tv.answer_with("GET", POSTER, picture(401, "text/html")).answer_with("GET", POSTER, picture(status, "text/html"))),
+        }
+        let items = Plex::refresh(&ctx).unwrap();
+        assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(POSTER), 1), "{second:?}");
+        assert_eq!(poster_asked(&tv).0, if second.is_none() { 1 } else { 2 });
+        assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.40.0".as_slice()), "{second:?}");
+        assert!(tv.logs().iter().any(|line| line.starts_with("info: the server was not heard on how it takes the token for pictures")), "{:?}", tv.logs());
+    }
 
     // A version that refuses the header is believed, by the refresh and by a search after it.
     let tv = with_one_on_deck();
@@ -336,10 +344,13 @@ fn the_token_stays_in_picture_addresses_where_a_header_brings_no_picture() {
     use sdk::Plugin;
     let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
     let as_before = format!("{POSTER}&X-Plex-Token=tok");
-    // The server refuses the header, or answers it with a page, or does not answer at all.
+    // The server refuses the header, which is remembered, or has no picture to give, answers
+    // with a page or does not answer at all, which is not.
     for (answers, kept, said) in [
-        (vec![picture(401, "text/html")], Some("address abc 1.41.0"), "info: the server gave no picture to a request with the token in a header (it answered with error 401)"),
-        (vec![picture(401, "text/html"), picture(200, "text/html")], Some("address abc 1.41.0"), "info: the server gave no picture to a request with the token in a header (it answered with something that is no picture)"),
+        (vec![picture(401, "text/html")], Some("address abc 1.41.0"), "info: the server refused a request for a picture with the token in a header (error 401)"),
+        (vec![picture(401, "text/html"), picture(403, "text/html")], Some("address abc 1.41.0"), "info: the server refused a request for a picture with the token in a header (error 403)"),
+        (vec![picture(404, "text/html")], None, "info: the server was not heard on how it takes the token for pictures (it answered with error 404)"),
+        (vec![picture(401, "text/html"), picture(200, "text/html")], None, "info: the server was not heard on how it takes the token for pictures (it answered with something that is no picture)"),
         (vec![], None, "info: the server was not heard on how it takes the token for pictures"),
     ] {
         let tv = with_one_on_deck();

@@ -824,7 +824,7 @@ impl Server {
     /// Whether the TV can send the token with this server's pictures in a header. The server is
     /// asked for one of the pictures with no token and then with the token in a header, once
     /// and again after it changes version, and only a picture that the header alone brings
-    /// counts. An answer that does not come decides nothing.
+    /// counts. Any answer but that picture or a refusal of the sign-in decides nothing.
     fn gives_pictures_by_header(&self, items: &[Item]) -> bool {
         if self.machine.is_empty() || !host::lounge_at_least(PICTURE_HEADERS_SINCE) {
             return false;
@@ -857,12 +857,15 @@ impl Server {
                 host::kv_set(HEADER_ART_KEY, found(BY_HEADER).as_bytes());
                 true
             }
-            Ok(r) => {
-                let why = if r.ok() { "it answered with something that is no picture".to_string() } else { format!("it answered with error {}", r.status) };
-                sdk::info!("the server gave no picture to a request with the token in a header ({why}), so the token stays in the picture addresses");
+            // Only a refusal of the sign-in says the header is not read. A picture that is
+            // missing or a server in trouble says nothing of it.
+            Ok(r) if matches!(r.status, 401 | 403) => {
+                sdk::info!("the server refused a request for a picture with the token in a header (error {}), so the token stays in the picture addresses", r.status);
                 host::kv_set(HEADER_ART_KEY, found(BY_ADDRESS).as_bytes());
                 false
             }
+            Ok(r) if r.ok() => undecided("it answered with something that is no picture".to_string()),
+            Ok(r) => undecided(format!("it answered with error {}", r.status)),
             Err(why) => undecided(why),
         }
     }
