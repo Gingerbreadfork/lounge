@@ -335,6 +335,20 @@ fn a_date_still_to_come_counts_as_no_date() {
 }
 
 #[test]
+fn a_date_read_while_the_clock_was_behind_stands_once_the_clock_is_right() {
+    let tv = tv();
+    let versioned = |body: &str| sdk::HttpResponse { status: 200, body: body.into(), headers: [("ETag".to_string(), "\"v1\"".to_string())].into(), ..Default::default() };
+    tv.set("feeds", NEWS);
+    tv.answer_with("GET", NEWS, versioned(&rss("Example News", &[item("new", "Later", 1, ""), item("old", "Earlier", 3, "")]))).answer_with("GET", NEWS, sdk::HttpResponse { status: 304, ..Default::default() });
+    // The TV's clock is two hours behind, so the newer article's date is still to come.
+    tv.at(NOON - 2 * 60 * MINUTE_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Later", "Example News"), ("Earlier", "Example News, 1 hour ago")]);
+    // With the clock right the server says nothing has changed, and the date stands all the same.
+    tv.at(NOON);
+    assert_eq!(lines(&refresh(&tv).unwrap()), [("Later", "Example News, 1 hour ago"), ("Earlier", "Example News, 3 hours ago")]);
+}
+
+#[test]
 fn the_manifest_is_sound() {
     let manifest = Feeds::manifest();
     manifest.validate().unwrap();

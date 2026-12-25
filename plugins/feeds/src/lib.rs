@@ -372,14 +372,20 @@ fn latest(link: &str, host: &str, now_ms: i64, bytes: &mut usize, server: &mut S
 }
 
 /// Gives each article with no date the time it was first read: the one `before` kept for it, or
-/// now. A date well ahead of the TV's clock is no date: it is most often a time in a zone whose
-/// name is not known, and would hold the head of the row. Says whether any article was changed.
+/// now. A date well ahead of the TV's clock is set aside until it has come: it is most often a
+/// time in a zone whose name is not known, and would hold the head of the row. Says whether any
+/// article was changed.
 fn first_seen(articles: &mut [Article], before: Option<&Kept>, now_ms: i64) -> bool {
     // A server's clock and the TV's may differ by a few minutes.
     const AHEAD_MS: i64 = 15 * MINUTE_MS;
     let mut any = false;
+    // A date set aside stands again once it has come, as it would on reading the feed afresh.
+    for article in articles.iter_mut().filter(|article| article.published_ms.is_none() && article.said_ms.is_some_and(|at| at <= now_ms + AHEAD_MS)) {
+        (article.published_ms, article.seen_ms) = (article.said_ms.take(), None);
+        any = true;
+    }
     for article in articles.iter_mut().filter(|article| article.published_ms.is_some_and(|at| at > now_ms + AHEAD_MS)) {
-        article.published_ms = None;
+        article.said_ms = article.published_ms.take();
         any = true;
     }
     for article in articles.iter_mut().filter(|article| article.published_ms.is_none() && article.seen_ms.is_none()) {
