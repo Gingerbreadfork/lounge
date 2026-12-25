@@ -473,12 +473,12 @@ impl Manifest {
     pub fn allows_host_with(&self, host: &str, setting: &dyn Fn(&str) -> Option<String>) -> bool {
         let host = host.to_ascii_lowercase();
         self.fetch_hosts.iter().any(|h| {
-            let h = h.to_ascii_lowercase();
-            match h.strip_prefix('$') {
-                Some(key) => setting(key).is_some_and(|v| hosts_in_setting(&v).contains(&host)),
-                None if h == LOCAL_NETWORK => is_home_name(&host),
-                None => h == "*" || h == host || (h.starts_with("*.") && host.ends_with(&h[1..])),
+            // A setting's key is looked up as it is written, and a host in any case.
+            if let Some(key) = h.strip_prefix('$') {
+                return setting(key).is_some_and(|v| hosts_in_setting(&v).contains(&host));
             }
+            let h = h.to_ascii_lowercase();
+            if h == LOCAL_NETWORK { is_home_name(&host) } else { h == "*" || h == host || (h.starts_with("*.") && host.ends_with(&h[1..])) }
         })
     }
 
@@ -1626,6 +1626,9 @@ mod tests {
         let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into(), "*.cdn.net".into(), "api.example.com".into(), "nas.local".into(), "10.0.0.9".into()], ..Default::default() };
         let setting = |k: &str| (k == "server").then(|| "http://jf.example.org:8096/".to_string());
         assert!(m.allows_host_with("jf.example.org", &setting));
+        // A key is looked up as it is written, capitals and all.
+        let cased = Manifest { fetch_hosts: vec!["$plexServer".into()], ..Default::default() };
+        assert!(cased.allows_host_with("NAS.lan", &|k| (k == "plexServer").then(|| "http://nas.lan:32400".to_string())));
         // The server the person gave may be anywhere; of the plugin's own names, only local ones.
         assert_eq!(m.home_hosts(&setting), vec!["10.0.0.9", "jf.example.org", "nas.local"]);
         // A server typed without its scheme names its host all the same.
