@@ -882,6 +882,7 @@ Everything a plugin can do, as the SDK exposes it under `host`:
 |---|---|
 | `fetch(request)` | An HTTP request to a host in `fetch_hosts`. Its errors are sentences that name the address. `host::is_untrusted` tells whether one says that Lounge does not trust the server's certificate, on any version of Lounge, and `sdk::untrusted` tells the person what to do about it; `host::is_slow` tells whether the server took too long, and `host::is_off_the_list` whether the host is not one the manifest lets the plugin reach. Use these and not the sentences' own words, which may change. A response's header names come in lower case, and a header sent more than once comes as one with its values joined by a comma and a space, except `set-cookie`, of which the last is kept; Lounge 1.1.1 and older hand over only the last value of any repeated header. `response.header("ETag")` finds one whatever its case. A request's body is text in `body`, or bytes as base64 in `body_base64`, which `HttpRequest::with_bytes` fills in and which is sent when both are given. The whole request is at most 1 MB as the plugin hands it over, where bytes count a third more as base64, and a larger one fails with `host::REQUEST_TOO_LARGE`. Lounge 0.9.8 and older cannot send bytes, and there `fetch` fails with `host::BYTES_NEED_NEWER` and sends nothing. Bodies that come back are capped at 8 MB once unpacked, and a larger one fails with `host::TOO_LARGE`; a response body is text when it is valid UTF-8, otherwise base64 in `body_base64`, which `sdk::body_bytes` turns into bytes. Redirects are followed only to allowed hosts, and your headers and body go only to the origin you addressed: a redirect to another host, port or scheme drops them. `timeout_ms` sets how long one request may take, up to 60 s for a server that is slow by nature; without it a request has 20 s. Either way redirects are included, and a server has 8 s to take the connection. At most 64 calls per invocation, sharing a 60 s budget; past that, a fetch fails with `host::BUDGET_SPENT`. |
 | `get_text(url)` | `fetch` for a GET that must return text, failing on anything but 2xx. Its errors name the address without its query string or password, so they are safe to log; `sdk::redact` does the same for your own messages. |
+| `fetch_in_pieces(request)` | `fetch` for an answer too large to hold whole, such as a programme guide. It returns the status and headers with the body still to read: the answer is a `std::io::Read`, and the TV hands it the body up to 64 KB at a time, a gzip file unpacked, so a plugin holds one piece and what it keeps of it. A piece may end anywhere, even inside a character. One call reads one answer at a time and up to 128 MB so; past that reading fails with `host::PIECES_TOO_LARGE`, and with `host::BUDGET_SPENT` once the call has waited on its fetches all it may. Asking for another answer in pieces, even one that fails, ends the reading of the one before, which then fails with `host::PIECES_LET_GO`: read an answer to where you need it before asking for the next. While four answers a call let go of are still arriving, the next it asks for in pieces is refused with `host::BUDGET_SPENT` too. `stopped()` says which, `bytes_read()` how far it got. A gzip file that is damaged hands over what unpacked of it and then fails with an error that `host::is_not_unpacked` knows, and what follows a gzip file and is not one is passed over. The request goes the way any `fetch` does and counts as one. Lounge 1.1.1 and older return the whole body from the same call, a gzip file still packed, and fail with `host::TOO_LARGE` over 8 MB; `in_pieces()` tells which it was. See [Read an answer too large for one fetch](docs/PLUGIN_RECIPES.md#read-an-answer-too-large-for-one-fetch). |
 | `kv_get`, `kv_get_string`, `kv_set`, `kv_delete` | A private store: 256 keys of up to 256 bytes, each with a value of up to 256 KB (`host::KV_KEYS`, `host::KV_KEY_BYTES`, `host::KV_VALUE_BYTES`). Any call that names a longer key, and a `kv_set` of a larger value, stops the whole call, so where a value may grow use `kv_try_set`, which stores nothing and says `false` instead; its `true` says only that the sizes fit. Once all 256 keys are in use, a `kv_set` of a new key stores nothing and says so in the plugin's log. An empty value is the same as none: `kv_get` reads nothing back. Survives restarts and updates; cleared when the plugin is removed. Cache tokens and the last refresh's result here. Some keys are the TV's own: `$note` is what `sdk::note` keeps for the plugin's page, `callback` is where a sign-in page's answer waits for `host::take_callback`, and keys that begin `sdk:` are the SDK's. |
 | `setting(key)` | A setting's value, or its manifest default. Nothing for a `password`. |
 | `required_setting(key, label)` | The same, or the error "Add the {label} in the plugin's settings.", so `label` is the field's name as it reads inside a sentence, such as "server address". `required_secret` does the same for a secret. |
@@ -964,7 +965,8 @@ in that directory. A request that is not a GET, or has a body, first looks for
 `<sha256 of "METHOD url\nbody">.body`, with a body of bytes hashed as those bytes, so each step
 of a sign-in or each JSON-RPC call can have its own answer. When a fixture is missing, the error
 names both files. A binary body reaches the plugin as `body_base64`, as on the TV, and one over
-8 MB fails the same way. An optional `<sha256>.head` beside it gives the status on its first
+8 MB fails the same way, unless the plugin reads it with `fetch_in_pieces`, which takes a
+fixture of any size. An optional `<sha256>.head` beside it gives the status on its first
 line and headers on the lines after; without one the answer is 200 with no headers.
 
 For `cargo test`, `sdk::testing::Host` stands in for the TV. While one is alive on the test's
@@ -993,7 +995,7 @@ as the TV keeps it (trimmed, a number within its bounds, and a value that is not
 choice's options fails the test), header names come in lower case, an empty value in the store
 reads as none, a 257th key is not kept, a key or a value too big for the store fails the test,
 and a manifest a TV would refuse fails it too. `set_as_typed` sets a value just as given, as
-a Lounge from before settings had bounds kept it. It does not count a call's 64 fetches. `utc_offset` and `tier` say where its clock stands and which
+a Lounge from before settings had bounds kept it. It does not count a call's 64 fetches. For `fetch_in_pieces`, `pieces_of` sets how many bytes a piece holds, to cut a body wherever a test likes, `stop_pieces_after` stops the next body short with the TV's words for it (`testing::SPENT`, `testing::TOO_MUCH`, or a server's failure), and `whole_answers` makes it a Lounge that sends no pieces, as `lounge(None)` does too. `utc_offset` and `tier` say where its clock stands and which
 tier it is, `clock_24h` and `next_utc_offset` which clock it shows and when it next changes, `zone` gives it a time zone it knows, of which it knows none until then, `hide_row` and `show_row` hide one of the plugin's rows and show it again, and `apps` says which apps are on the TV, of which the plugin is told those its manifest is for. `lounge(None)` makes it a Lounge too old to say its version, its clock, its tier, the hidden rows or its apps, or to
 give chance, and chance is otherwise the same bytes on every run. A thread has one `Host` at a
 time. It does not count fuel,
@@ -1034,6 +1036,7 @@ no longer asks for it.
 | Host calls | 10,000 fuel each, plus one per byte they move |
 | Time | 3 minutes for a refresh, 75 s for `chat`, 12 s for `search`, `resolve`, `sheet`, `told` and the manifest |
 | Fetches | 64 per call, 60 s of waiting in total, a request of 1 MB with its body as the plugin encodes it, an answer of 8 MB and 16 MB once encoded for the plugin; 20 s each, or up to 60 s where the request asks, with 8 s to connect |
+| Pieces | one answer at a time, in pieces of up to 64 KB, 128 MB per call once unpacked, four answers still arriving at once; the time a request asks for covers the answer's head, and waiting for a piece counts against the 60 s |
 | Result | 8 MB of JSON from a refresh, 256 KB from `search`, `resolve`, `sheet`, `chat`, `told` and the manifest |
 | Told | 100 things done waiting for one plugin, one for an item's mark and one for its hiding |
 | Sheets | 60 rows, each id once; a title of 80 characters, a second line of 200, a value of 24, a question of 80 and a footnote of 300; an action of up to 1 KB |
@@ -1085,6 +1088,17 @@ Memory the host hands to the plugin (fetch responses, settings) is allocated wit
 `lg_free`. `lg_alloc` must not call host functions: the call fails if it does. Keys longer
 than 256 bytes are an error, not cut short. The JSON shapes are the structs in `core/lounge-plugin-api/src/lib.rs`, which is the
 one definition the host and the SDK share.
+
+A request's JSON may carry two more fields, `"in_pieces": true` and `"unpacked": true`. The
+answer then comes as `{"ok": {"status": 200, "headers": {…}, "in_pieces": true}}` with no body, and
+each call of `setting` with the key `$piece` returns the next part of the body as raw bytes: a
+first byte `+` and up to 64 KB of the body, `.` alone at its end, or `!` and why it stopped, in
+English. With `unpacked`, a body that begins as a gzip file is unpacked first. A new request in
+pieces lets go of the answer before it, whether or not it gets an answer of its own, so `$piece`
+always belongs to the request made last, and the end of the call lets go of the last. A call may
+have four answers still arriving from their servers at once. Lounge 1.1.1 and older read past
+both fields and answer with the whole body, so a module asks for `$piece` only after an answer
+that says `in_pieces`.
 
 ## Checklist before you share it
 
@@ -1154,6 +1168,7 @@ and the recipes' code.
 | Draw a screensaver on the TV | `plugins/sample` |
 | Answer Ask AI | `plugins/ai`, `plugins/homeassistant` |
 | Read a very large feed within the limits | `plugins/iptv`, `plugins/podcasts`, `plugins/simkl` |
+| Read an answer larger than 8 MB | `plugins/iptv` |
 | Spread work over several refreshes | `plugins/nextpvr`, `plugins/youtube`, `plugins/art` |
 | Translate a plugin | `plugins/weather`, or any other with a `locales` folder |
 
@@ -1163,7 +1178,8 @@ and the recipes' code.
   a screensaver drawn on the TV's GPU. No settings, no network beyond the pictures. The best one
   to copy from.
 - `plugins/iptv`: an M3U playlist becomes channels, an XMLTV feed fills the guide. Settings,
-  a gzipped guide read in chunks within a memory and time budget, the 2,000 places shared
+  a guide of tens of megabytes read in pieces as it arrives with `fetch_in_pieces`, on an older
+  Lounge a gzipped one unpacked within a memory and time budget, the 2,000 places shared
   fairly between channels, a playlist and a guide kept in the key-value store and asked for
   again only once their server says they have changed, and the headers a playlist names for
   a stream handed on to the player.

@@ -28,6 +28,7 @@ first lines of the recipe's file in `plugins/examples/src/recipes` show the whol
 14. [Hear when something is marked as watched or hidden](#hear-when-something-is-marked-as-watched-or-hidden)
 15. [Test what is hard to arrange for real](#test-what-is-hard-to-arrange-for-real)
 16. [Show channels and what is on them](#show-channels-and-what-is-on-them)
+17. [Read an answer too large for one fetch](#read-an-answer-too-large-for-one-fetch)
 
 ## Open an app, a web page or a place in an app
 
@@ -457,7 +458,9 @@ Good to know:
   a `title` fails the whole answer, so make anything the service may leave out an `Option`.
 - serde's own message, such as "missing field `title`", goes to the log with `sdk::warn!`, and
   the person reads the plain sentence from `sdk::unreadable`.
-- An answer may be up to 8 MB. For a long list, `sdk::for_each_in_array` reads one entry at a time.
+- An answer may be up to 8 MB. For a long list, `sdk::for_each_in_array` reads one entry at a time,
+  and [Read an answer too large for one fetch](#read-an-answer-too-large-for-one-fetch) reads a
+  larger one.
 
 More in [The host](../PLUGINS.md#the-host).
 
@@ -1262,3 +1265,67 @@ Good to know:
   [Items](../PLUGINS.md#items) says how.
 
 More in [Items](../PLUGINS.md#items). `plugins/hdhomerun` is a whole plugin for a tuner at home.
+
+## Read an answer too large for one fetch
+
+`host::fetch` returns an answer of up to 8 MB, held whole in the plugin's memory. A guide, a
+catalogue or a long list can be larger than that. `host::fetch_in_pieces` makes the same request
+and hands back the status and the headers at once, with the body still to read. The answer is a
+`std::io::Read`, and the TV gives it the body up to 64 KB at a time, so the plugin never holds
+more than the piece it is reading and whatever it chooses to keep.
+
+The first lines of the file bring in the reader:
+
+<!-- from: recipes/pieces.rs -->
+```rust
+use lounge_plugin_sdk::{self as sdk, host, HttpRequest, Item, ItemKind, Kind, Manifest, RefreshContext, RowSpec, RowStyle};
+use std::io::{BufRead, BufReader};
+```
+
+This list has a film on each line, tens of megabytes of them, and the row wants this year's:
+
+<!-- from: recipes/pieces.rs -->
+```rust
+    fn refresh(_ctx: &RefreshContext) -> Result<Vec<Item>, String> {
+        let answer = host::fetch_in_pieces(&HttpRequest::get(LIST))?;
+        if !answer.ok() {
+            return Err(format!("Example answered with error {}. Try again later.", answer.status));
+        }
+        let mut items = Vec::new();
+        // Each line is a film: its year, a tab and its title.
+        for line in BufReader::new(answer).lines() {
+            // A list that stops short says why in a sentence.
+            let line = line.map_err(|e| e.to_string())?;
+            let Some((year, title)) = line.split_once('\t') else { continue };
+            if year == YEAR {
+                items.push(tile(items.len(), title));
+            }
+            // The rest of the list is never asked for.
+            if items.len() == MOST {
+                break;
+            }
+        }
+        Ok(items)
+    }
+```
+
+Good to know:
+
+- A reader such as `BufReader`, or `serde_json::Deserializer::from_reader`, puts lines or values
+  back together when a piece ends in the middle of one. Reading bytes yourself, expect a piece to
+  end anywhere, even inside a character.
+- One call may read up to 128 MB in pieces and one answer at a time. Past that, reading fails
+  with `host::PIECES_TOO_LARGE`. Asking for a second answer ends the reading of the first, which
+  then fails with `host::PIECES_LET_GO`, so read each to where you need it before the next. Time
+  spent waiting for a piece counts against the 60 s a call may wait on its fetches, and reading
+  fails with `host::BUDGET_SPENT` when that runs out. A refresh still has its 3 minutes and its
+  fuel, and each byte read costs a little of the fuel.
+- A body that is a gzip file arrives unpacked.
+- Lounge 1.1.1 and older know nothing of pieces. There the same call returns the whole body,
+  a gzip file still packed, and fails with `host::TOO_LARGE` over 8 MB. `answer.in_pieces()`
+  tells which it was.
+- In a test, `tv.pieces_of(7)` cuts the body into pieces of seven bytes, `tv.whole_answers()`
+  makes the stand-in an older Lounge, and `tv.stop_pieces_after(500, sdk::testing::SPENT)` stops
+  the body short.
+
+More in [The host](../PLUGINS.md#the-host). `plugins/iptv` reads a programme guide this way.

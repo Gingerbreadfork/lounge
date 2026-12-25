@@ -11,6 +11,7 @@ pub mod recipes {
     pub mod continue_watching;
     pub mod open_app;
     pub mod own_types;
+    pub mod pieces;
     pub mod play_stream;
     pub mod resolve;
     pub mod rows;
