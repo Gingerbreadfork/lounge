@@ -589,19 +589,22 @@ fn given_local_hosts(manifest: &Manifest, setting: &dyn Fn(&str) -> Option<Strin
     given.flat_map(|value| typed_addresses(&value)).collect()
 }
 
-/// The loopback names and address literals among the addresses in a setting's value. What
-/// follows a comma inside a link is that link's own, unless it is written as a link itself.
+/// The loopback names and address literals among the addresses in a setting's value. Several
+/// may be set side by side with commas, and whatever follows a link's host is that link's own.
 fn typed_addresses(value: &str) -> Vec<String> {
+    let address = |piece: &str| crate::api::host_in_setting(piece).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase()).filter(|h| spells_an_address(h));
     let mut found = Vec::new();
     for entry in value.split_whitespace() {
-        let mut inside_a_link = false;
+        // A name and password, a query or a fragment may hold commas of their own.
+        if entry.contains(['@', '?', '#']) {
+            found.extend(address(entry));
+            continue;
+        }
         for piece in entry.split([',', ';']).filter(|piece| !piece.is_empty()) {
-            let after_scheme = piece.split_once("://").map_or(piece, |(_, rest)| rest);
-            if !inside_a_link || piece.contains("://") {
-                let host = crate::api::host_in_setting(piece).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase());
-                found.extend(host.filter(|h| spells_an_address(h)));
+            found.extend(address(piece));
+            if piece.split_once("://").map_or(piece, |(_, rest)| rest).contains('/') {
+                break;
             }
-            inside_a_link |= after_scheme.contains(['/', '?', '#']);
         }
     }
     found

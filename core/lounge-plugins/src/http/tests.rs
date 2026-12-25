@@ -112,9 +112,17 @@ fn an_address_a_person_typed_may_be_the_tv_itself_and_a_name_may_not() {
         assert_eq!(reach(&m, &typed(value)).this_device, vec![host], "{value}");
         assert!(host_permitted(&m, host, &typed(value)), "{value}");
     }
-    // What follows a comma inside a link is the link's own, and a second link beside it counts.
-    assert!(reach(&m, &typed("http://provider.example/get?a=1,127.0.0.1")).this_device.is_empty());
-    assert_eq!(reach(&m, &typed("http://192.168.1.5:8096/emby,http://127.0.0.1:8920; localhost")).this_device, vec!["127.0.0.1", "192.168.1.5", "localhost"]);
+    // Whatever follows a link's host is the link's own, however it is written.
+    for link in ["http://provider.example/get?a=1,127.0.0.1", "http://provider.example/get?a=1,http://127.0.0.1/", "http://127.0.0.1;x@provider.example/list", "http://provider.example/a,http://127.0.0.1/", "http://provider.example/#,localhost"] {
+        assert!(reach(&m, &typed(link)).this_device.is_empty(), "{link}");
+    }
+    assert_eq!(reach(&m, &typed("192.168.1.5:8096,127.0.0.1;localhost http://[::1]:8920/emby")).this_device, vec!["127.0.0.1", "192.168.1.5", "::1", "localhost"]);
+    assert_eq!(reach(&m, &typed("http://user:p,ss@127.0.0.1:8080")).this_device, vec!["127.0.0.1"]);
+    // Every kind a person types into counts, and none whose values are the plugin's own or a number.
+    for (kind, counts) in [(SettingKind::Text, true), (SettingKind::Url, true), (SettingKind::Password, true), (SettingKind::SecretUrl, true), (SettingKind::List, true), (SettingKind::Choice, false), (SettingKind::Toggle, false), (SettingKind::Number, false)] {
+        let of_kind = Manifest { fetch_hosts: vec!["$server".into()], settings: vec![SettingSpec { key: "server".into(), kind, ..Default::default() }], ..Default::default() };
+        assert_eq!(!reach(&of_kind, &typed("127.0.0.1")).this_device.is_empty(), counts, "{kind:?}");
+    }
     // A value picked from the plugin's own list is not the person's, so it opens nothing.
     let quality = SettingSpec { key: "server".into(), kind: SettingKind::Choice, ..Default::default() };
     let picks = Manifest { fetch_hosts: vec!["$server".into()], settings: vec![quality], ..Default::default() };
