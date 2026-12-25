@@ -184,9 +184,12 @@
   /** Sends one save in its turn. It answers with why it failed, nothing when the TV took it, or null when it was given up for a newer change. */
   async function send(p: Plugin, key: string, st: PluginSetting | undefined, value: string, mine: Drafts, turn: number): Promise<string | null> {
     // A password follows the addresses typed with it and any address still going out, or their
-    // save would make the TV forget it. An address the keyboard is in is left to be finished.
-    if (st && secret(st) && !movesOrigin(p.fetchHosts, st)) {
-      const addresses = p.settings.filter((s) => movesOrigin(p.fetchHosts, s));
+    // save would make the TV forget it. No address follows a password, so this cannot lock up.
+    const password = !!st && secret(st) && !movesOrigin(p.fetchHosts, st);
+    const addresses = password ? p.settings.filter((s) => movesOrigin(p.fetchHosts, s)) : [];
+    const out = () => addresses.flatMap((s) => goingOut(`${p.id} ${s.key}`) ?? []);
+    if (password) {
+      // An address the keyboard is in is left to be finished.
       const toSave = () => addresses.filter((s) => unsaved(p, s.key, mine));
       for (;;) {
         const first = toSave();
@@ -199,14 +202,17 @@
           if (why) return why;
           continue;
         }
-        await Promise.all(addresses.map((s) => goingOut(`${p.id} ${s.key}`)));
+        await Promise.all(out());
         if (toSave().length === 0) break;
       }
     }
     const at = `${p.id} ${key}`;
     const typed = sent(st, value);
     return inTurn(at, turn, async () => {
-      // A later visit may have moved the address while this waited for it or for its turn.
+      // A later visit may be moving the address as this password's turn comes, so an address
+      // still going out lands first. The password is dropped if that moved it to another host.
+      while (out().length > 0) await Promise.all(out());
+      if (!newest(at, turn)) return null;
       if (orphaned(p, st, mine)) {
         delete mine[key];
         return null;
