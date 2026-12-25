@@ -536,7 +536,8 @@ fn cut_by_the_sdk(text: &str) -> String {
 /// Where a plugin's fetches may lead besides the public internet.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Reach {
-    /// Names that may lead into this device itself: loopback names and literals the plugin lists.
+    /// Names that may lead into this device itself: loopback names and literals the plugin lists
+    /// or was given.
     pub this_device: Vec<String>,
     /// Names that may lead into the home network: those the plugin names exactly or was given.
     pub home: Vec<String>,
@@ -552,7 +553,11 @@ pub struct Reach {
 
 /// Where a plugin's fetches may lead besides the public internet, with its settings filled in.
 pub fn reach(manifest: &Manifest, setting: &dyn Fn(&str) -> Option<String>) -> Reach {
-    Reach { this_device: local_hosts(manifest), home: manifest.home_hosts(setting), any_home_name: manifest.reaches_local_network(), whole_home: false, self_signed: manifest.self_signed_servers }
+    let mut this_device = local_hosts(manifest);
+    this_device.extend(given_local_hosts(manifest, setting));
+    this_device.sort();
+    this_device.dedup();
+    Reach { this_device, home: manifest.home_hosts(setting), any_home_name: manifest.reaches_local_network(), whole_home: false, self_signed: manifest.self_signed_servers }
 }
 
 /// Hosts that may lead back into the TV: only loopback names and address literals the plugin
@@ -562,11 +567,23 @@ pub fn local_hosts(manifest: &Manifest) -> Vec<String> {
         .fetch_hosts
         .iter()
         .map(|h| h.trim().trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase())
-        .filter(|h| h == "localhost" || h.ends_with(".localhost") || h.parse::<std::net::IpAddr>().is_ok())
+        .filter(|h| spells_an_address(h))
         .collect();
     hosts.sort();
     hosts.dedup();
     hosts
+}
+
+/// A loopback name or an address literal, the only spellings that may lead back into the TV.
+fn spells_an_address(host: &str) -> bool {
+    host == "localhost" || host.ends_with(".localhost") || host.parse::<IpAddr>().is_ok()
+}
+
+/// The loopback names and address literals a person typed into the settings the allow list
+/// names with `$key`. A server on the TV itself is reached this way, and a DNS name never is.
+fn given_local_hosts(manifest: &Manifest, setting: &dyn Fn(&str) -> Option<String>) -> Vec<String> {
+    let given = manifest.fetch_hosts.iter().filter_map(|h| h.strip_prefix('$')).filter_map(setting);
+    given.flat_map(|value| crate::api::hosts_in_setting(&value)).map(|h| h.trim_start_matches('[').trim_end_matches(']').to_ascii_lowercase()).filter(|h| spells_an_address(h)).collect()
 }
 
 /// The manifest's allow list, with the plugin's settings for its `$key` entries, applied to every
@@ -579,7 +596,7 @@ pub fn host_permitted(manifest: &Manifest, host: &str, setting: &dyn Fn(&str) ->
     }
     let h = host.to_ascii_lowercase();
     let local = h == "localhost" || h == "0.0.0.0" || h == "::1" || h == "::" || h.starts_with("127.") || h.ends_with(".localhost");
-    !local || manifest.fetch_hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&h))
+    !local || manifest.fetch_hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&h)) || given_local_hosts(manifest, setting).contains(&h.trim_start_matches('[').trim_end_matches(']').to_string())
 }
 
 /// Adds a response header to what a plugin is handed. One sent more than once reaches it as

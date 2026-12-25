@@ -79,6 +79,38 @@ fn only_literal_local_names_may_reach_the_tv() {
 }
 
 #[test]
+fn an_address_a_person_typed_may_be_the_tv_itself_and_a_name_may_not() {
+    let m = Manifest { fetch_hosts: vec!["$server".into(), "*".into()], ..Default::default() };
+    let typed = |value: &'static str| move |k: &str| (k == "server").then(|| value.to_string());
+    for (value, host) in [("http://127.0.0.1:32400", "127.0.0.1"), ("localhost:8096", "localhost"), ("http://[::1]:8096/emby", "::1"), ("HTTP://LocalHost:8089", "localhost"), ("192.168.1.5:8096", "192.168.1.5")] {
+        assert_eq!(reach(&m, &typed(value)).this_device, vec![host], "{value}");
+        assert!(host_permitted(&m, host, &typed(value)), "{value}");
+    }
+    // A name is looked up, so it stays out, as does an address written as one number.
+    for value in ["http://shield.local:32400", "https://tv.example.com", "http://2130706433:8096"] {
+        assert!(reach(&m, &typed(value)).this_device.is_empty(), "{value}");
+    }
+    // Loopback is open only to the plugin whose setting holds it.
+    assert!(!host_permitted(&m, "127.0.0.1", &typed("http://192.168.1.5:8096")));
+    assert!(!host_permitted(&Manifest { fetch_hosts: vec!["*".into()], ..Default::default() }, "127.0.0.1", &typed("http://127.0.0.1:8096")));
+    // The fetch itself goes through for the typed address and for no other spelling of it.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        if let Ok((mut s, _)) = listener.accept() {
+            let mut buf = [0u8; 1024];
+            let _ = s.read(&mut buf);
+            let _ = std::io::Write::write_all(&mut s, b"HTTP/1.1 200 OK\r\ncontent-length: 2\r\nconnection: close\r\n\r\nok");
+        }
+    });
+    let value: &'static str = Box::leak(format!("http://127.0.0.1:{port}").into_boxed_str());
+    let fetcher = Fetcher::guarded(reach(&m, &typed(value)));
+    let err = fetcher.fetch(&HttpRequest::get(format!("http://localhost:{port}/")), &|_| true).unwrap_err();
+    assert!(err.to_string().contains("this device"), "{err}");
+    assert_eq!(fetcher.fetch(&HttpRequest::get(format!("http://127.0.0.1:{port}/")), &|h| host_permitted(&m, h, &typed(value))).unwrap().body, "ok");
+}
+
+#[test]
 fn credentials_in_a_url_become_a_decoded_basic_header() {
     let (address, basic) = credentials_of("http://kodi:p%40ss%21@tv.lan:8080/image/x?y=1");
     assert_eq!(address, "http://tv.lan:8080/image/x?y=1");
