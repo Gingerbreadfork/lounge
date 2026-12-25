@@ -43,6 +43,14 @@
     <string name="plugins_refreshing">Refreshing…</string>
     <!-- Under "Refresh now" while a sign-in code shows: has the plugin ask its service for another. -->
     <string name="plugins_new_code">Get a new code</string>
+    <!-- Forgets the account a plugin is signed in with on this TV. -->
+    <string name="plugins_sign_out">Sign out</string>
+    <!-- The Sign out row after its first press, asking for a second. -->
+    <string name="plugins_sign_out_confirm">Yes, sign out</string>
+    <!-- Under "Yes, sign out". The settings are the plugin's own. -->
+    <string name="plugins_sign_out_keeps">The settings stay as they are. A password saved there signs in again.</string>
+    <!-- Said once a plugin is signed out. %1$s is its name. -->
+    <string name="plugins_signed_out">Signed out of %1$s</string>
     <!-- The row that shows or hides what the plugin has logged. -->
     <string name="plugins_log">Log</string>
     <string name="plugins_log_empty">Nothing logged yet.</string>

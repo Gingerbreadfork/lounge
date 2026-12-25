@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Odśwież teraz</string>
     <string name="plugins_refreshing">Odświeżanie…</string>
     <string name="plugins_new_code">Pobierz nowy kod</string>
+    <string name="plugins_sign_out">Wyloguj się</string>
+    <string name="plugins_sign_out_confirm">Tak, wyloguj</string>
+    <string name="plugins_sign_out_keeps">Ustawienia zostają bez zmian. Zapisane w nich hasło zaloguje ponownie.</string>
+    <string name="plugins_signed_out">Wylogowano: %1$s</string>
     <string name="plugins_log">Dziennik</string>
     <string name="plugins_log_empty">Dziennik jest pusty.</string>
     <string name="plugins_remove">Usuń</string>

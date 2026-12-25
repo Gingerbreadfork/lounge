@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Actualizar ahora</string>
     <string name="plugins_refreshing">Actualizando…</string>
     <string name="plugins_new_code">Pedir otro código</string>
+    <string name="plugins_sign_out">Cerrar sesión</string>
+    <string name="plugins_sign_out_confirm">Sí, cerrar sesión</string>
+    <string name="plugins_sign_out_keeps">Los ajustes se quedan como están. Una contraseña guardada ahí vuelve a iniciar sesión.</string>
+    <string name="plugins_signed_out">Sesión de %1$s cerrada</string>
     <string name="plugins_log">Registro</string>
     <string name="plugins_log_empty">Todavía no hay nada registrado.</string>
     <string name="plugins_remove">Quitar</string>

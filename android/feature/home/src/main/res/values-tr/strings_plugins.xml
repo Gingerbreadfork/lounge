@@ -31,6 +31,10 @@
     <string name="plugins_refresh">Şimdi yenile</string>
     <string name="plugins_refreshing">Yenileniyor…</string>
     <string name="plugins_new_code">Yeni kod al</string>
+    <string name="plugins_sign_out">Oturumu kapat</string>
+    <string name="plugins_sign_out_confirm">Evet, oturumu kapat</string>
+    <string name="plugins_sign_out_keeps">Ayarlar olduğu gibi kalır. Orada kayıtlı bir şifre yeniden oturum açar.</string>
+    <string name="plugins_signed_out">%1$s oturumu kapatıldı</string>
     <string name="plugins_log">Kayıt</string>
     <string name="plugins_log_empty">Henüz kayıt yok.</string>
     <string name="plugins_remove">Kaldır</string>

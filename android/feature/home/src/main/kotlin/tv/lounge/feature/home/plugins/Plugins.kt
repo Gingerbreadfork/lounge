@@ -247,7 +247,6 @@ internal fun PluginDetailSheet(
     val held = !p.enabled && p.updateAsksToReach.isNotEmpty()
     val missing = p.settings.firstOrNull { it.required && !it.hasValue }
     val startAtField = !p.enabled && !held && !p.configured && missing != null
-    /** Turns it on once every required setting is in; until then, takes focus to the one still empty. */
     // Focus goes to the field first, since the row goes with what was saved, and the list is
     // read again at once so the row does not stay to be pressed twice.
     fun removeSaved(key: String) {
@@ -259,6 +258,21 @@ internal fun PluginDetailSheet(
         }
     }
 
+    val logFocus = remember { FocusRequester() }
+    // The list is read again at once, so the row goes with the sign-in. The refresh that follows
+    // counts from before the sign-out, as it may be over by the time the list is read.
+    suspend fun signOut(name: String) {
+        val asked = System.currentTimeMillis()
+        writes.withLock { withContext(Dispatchers.IO) { core.signOutPlugin(pluginId).map { core.plugins() } } }
+            .onSuccess {
+                refreshAsked = asked
+                show(it)
+                say(resources.getString(R.string.plugins_signed_out, name))
+            }
+            .onFailure { say(it.reason) }
+    }
+
+    /** Turns it on once every required setting is in; until then, takes focus to the one still empty. */
     fun switch(on: Boolean) {
         scope.launch {
             val all = writes.withLock {
@@ -389,6 +403,7 @@ internal fun PluginDetailSheet(
                 )
             }
         }
+        SignOut(offered = p.canSignOut, below = logFocus) { signOut(p.name) }
         SheetRow(
             icon = LoungeIcons.Info,
             title = stringResource(R.string.plugins_log),
@@ -397,6 +412,7 @@ internal fun PluginDetailSheet(
                 showLog = !showLog
                 if (showLog) scope.launch { log = withContext(Dispatchers.IO) { core.pluginLog(pluginId) } }
             },
+            focusRequester = logFocus,
         )
         if (showLog) {
             Column(Modifier.padding(start = 20.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -584,6 +600,59 @@ internal fun RemoveSaved(onRemove: () -> Unit) {
             asking = !asking
         },
         modifier = Modifier.onFocusChanged { if (!it.hasFocus) asking = false },
+    )
+}
+
+/**
+ * Forgets the sign-in a plugin keeps on this TV, while one is [offered]. It asks once more first,
+ * saying what stays, and moving off the row takes the question back. Presses made while
+ * [signOut] runs do nothing. When the row goes, focus that was on it moves to the row [below].
+ */
+@Composable
+internal fun SignOut(offered: Boolean, below: FocusRequester, signOut: suspend () -> Unit) {
+    val colors = LoungeTheme.colors
+    val scope = rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    var working by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    val stillOffered by rememberUpdatedState(offered)
+    LaunchedEffect(offered) {
+        if (offered) return@LaunchedEffect
+        asking = false
+        if (focused) {
+            focused = false
+            below.requestWhenReady()
+        }
+    }
+    if (!offered) return
+    SheetRow(
+        icon = LoungeIcons.Lock,
+        title = stringResource(if (asking) R.string.plugins_sign_out_confirm else R.string.plugins_sign_out),
+        titleColor = if (asking) colors.ember else colors.limelight,
+        subtitle = if (asking) stringResource(R.string.plugins_sign_out_keeps) else null,
+        subtitleLines = WHOLE,
+        onClick = {
+            when {
+                working -> Unit
+                !asking -> asking = true
+                else -> {
+                    asking = false
+                    working = true
+                    scope.launch {
+                        try {
+                            signOut()
+                        } finally {
+                            working = false
+                        }
+                    }
+                }
+            }
+        },
+        // A row taken away loses focus too, which is not the person moving off it.
+        modifier = Modifier.onFocusChanged {
+            if (it.hasFocus || stillOffered) focused = it.hasFocus
+            if (!it.hasFocus) asking = false
+        },
     )
 }
 

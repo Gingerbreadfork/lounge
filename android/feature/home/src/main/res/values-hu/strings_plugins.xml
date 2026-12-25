@@ -31,6 +31,10 @@
     <string name="plugins_refresh">Frissítés most</string>
     <string name="plugins_refreshing">Frissítés…</string>
     <string name="plugins_new_code">Új kód kérése</string>
+    <string name="plugins_sign_out">Kijelentkezés</string>
+    <string name="plugins_sign_out_confirm">Igen, kijelentkezés</string>
+    <string name="plugins_sign_out_keeps">A beállítások megmaradnak. Az ott mentett jelszó újra bejelentkeztet.</string>
+    <string name="plugins_signed_out">Kijelentkezve: %1$s</string>
     <string name="plugins_log">Napló</string>
     <string name="plugins_log_empty">Még nincs naplóbejegyzés.</string>
     <string name="plugins_remove">Eltávolítás</string>

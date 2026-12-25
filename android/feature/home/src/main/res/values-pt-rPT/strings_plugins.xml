@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Atualizar agora</string>
     <string name="plugins_refreshing">A atualizar…</string>
     <string name="plugins_new_code">Pedir novo código</string>
+    <string name="plugins_sign_out">Terminar sessão</string>
+    <string name="plugins_sign_out_confirm">Sim, terminar sessão</string>
+    <string name="plugins_sign_out_keeps">As definições ficam como estão. Uma palavra-passe guardada nelas volta a iniciar sessão.</string>
+    <string name="plugins_signed_out">Sessão de %1$s terminada</string>
     <string name="plugins_log">Registo</string>
     <string name="plugins_log_empty">Ainda nada registado.</string>
     <string name="plugins_remove">Remover</string>

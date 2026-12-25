@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Atualizar agora</string>
     <string name="plugins_refreshing">Atualizando…</string>
     <string name="plugins_new_code">Pedir novo código</string>
+    <string name="plugins_sign_out">Sair</string>
+    <string name="plugins_sign_out_confirm">Sim, sair</string>
+    <string name="plugins_sign_out_keeps">As configurações ficam como estão. Uma senha salva nelas entra de novo.</string>
+    <string name="plugins_signed_out">Sessão de %1$s encerrada</string>
     <string name="plugins_log">Registro</string>
     <string name="plugins_log_empty">Nada registrado ainda.</string>
     <string name="plugins_remove">Remover</string>

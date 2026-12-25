@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Nu vernieuwen</string>
     <string name="plugins_refreshing">Vernieuwen…</string>
     <string name="plugins_new_code">Nieuwe code aanvragen</string>
+    <string name="plugins_sign_out">Uitloggen</string>
+    <string name="plugins_sign_out_confirm">Ja, uitloggen</string>
+    <string name="plugins_sign_out_keeps">De instellingen blijven zoals ze zijn. Een wachtwoord dat daar is opgeslagen logt opnieuw in.</string>
+    <string name="plugins_signed_out">Uitgelogd bij %1$s</string>
     <string name="plugins_log">Logboek</string>
     <string name="plugins_log_empty">Nog niets vastgelegd.</string>
     <string name="plugins_remove">Verwijderen</string>

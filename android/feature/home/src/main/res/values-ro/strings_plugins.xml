@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Actualizați acum</string>
     <string name="plugins_refreshing">Se actualizează…</string>
     <string name="plugins_new_code">Obțineți un cod nou</string>
+    <string name="plugins_sign_out">Deconectați-vă</string>
+    <string name="plugins_sign_out_confirm">Da, deconectați-vă</string>
+    <string name="plugins_sign_out_keeps">Setările rămân cum sunt. O parolă salvată acolo vă conectează din nou.</string>
+    <string name="plugins_signed_out">Deconectat de la %1$s</string>
     <string name="plugins_log">Jurnal</string>
     <string name="plugins_log_empty">Nimic în jurnal încă.</string>
     <string name="plugins_remove">Eliminați</string>

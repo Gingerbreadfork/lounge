@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Aggiorna ora</string>
     <string name="plugins_refreshing">Aggiornamento…</string>
     <string name="plugins_new_code">Richiedi un nuovo codice</string>
+    <string name="plugins_sign_out">Esci</string>
+    <string name="plugins_sign_out_confirm">Sì, esci</string>
+    <string name="plugins_sign_out_keeps">Le impostazioni restano come sono. Una password salvata lì fa accedere di nuovo.</string>
+    <string name="plugins_signed_out">Uscita da %1$s effettuata</string>
     <string name="plugins_log">Registro</string>
     <string name="plugins_log_empty">Ancora niente nel registro.</string>
     <string name="plugins_remove">Rimuovi</string>

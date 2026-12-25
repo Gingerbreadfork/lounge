@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Obnovit nyní</string>
     <string name="plugins_refreshing">Obnovování…</string>
     <string name="plugins_new_code">Získat nový kód</string>
+    <string name="plugins_sign_out">Odhlásit se</string>
+    <string name="plugins_sign_out_confirm">Ano, odhlásit se</string>
+    <string name="plugins_sign_out_keeps">Nastavení zůstane, jak je. Heslo, které je v něm uložené, přihlásí znovu.</string>
+    <string name="plugins_signed_out">Odhlášeno: %1$s</string>
     <string name="plugins_log">Protokol</string>
     <string name="plugins_log_empty">Zatím nic nezaznamenáno.</string>
     <string name="plugins_remove">Odebrat</string>

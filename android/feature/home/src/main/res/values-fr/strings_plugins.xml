@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Actualiser maintenant</string>
     <string name="plugins_refreshing">Actualisation…</string>
     <string name="plugins_new_code">Demander un nouveau code</string>
+    <string name="plugins_sign_out">Se déconnecter</string>
+    <string name="plugins_sign_out_confirm">Oui, se déconnecter</string>
+    <string name="plugins_sign_out_keeps">Les paramètres restent tels quels. Un mot de passe qui y est enregistré reconnecte.</string>
+    <string name="plugins_signed_out">Déconnexion effectuée : %1$s</string>
     <string name="plugins_log">Journal</string>
     <string name="plugins_log_empty">Journal vide pour l’instant.</string>
     <string name="plugins_remove">Supprimer</string>

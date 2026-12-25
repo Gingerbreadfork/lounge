@@ -26,6 +26,10 @@
     <string name="plugins_refresh">I-refresh ngayon</string>
     <string name="plugins_refreshing">Nire-refresh…</string>
     <string name="plugins_new_code">Kumuha ng bagong code</string>
+    <string name="plugins_sign_out">Mag-sign out</string>
+    <string name="plugins_sign_out_confirm">Oo, mag-sign out</string>
+    <string name="plugins_sign_out_keeps">Mananatili ang mga setting. Magsa-sign in ulit ang password na naka-save doon.</string>
+    <string name="plugins_signed_out">Naka-sign out na sa %1$s</string>
     <string name="plugins_log">Log</string>
     <string name="plugins_log_empty">Wala pang naka-log.</string>
     <string name="plugins_remove">Alisin</string>

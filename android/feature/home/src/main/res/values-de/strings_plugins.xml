@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Jetzt aktualisieren</string>
     <string name="plugins_refreshing">Wird aktualisiert …</string>
     <string name="plugins_new_code">Neuen Code anfordern</string>
+    <string name="plugins_sign_out">Abmelden</string>
+    <string name="plugins_sign_out_confirm">Ja, abmelden</string>
+    <string name="plugins_sign_out_keeps">Die Einstellungen bleiben, wie sie sind. Ein dort gespeichertes Passwort meldet wieder an.</string>
+    <string name="plugins_signed_out">Von %1$s abgemeldet</string>
     <string name="plugins_log">Protokoll</string>
     <string name="plugins_log_empty">Noch nichts protokolliert.</string>
     <string name="plugins_remove">Entfernen</string>

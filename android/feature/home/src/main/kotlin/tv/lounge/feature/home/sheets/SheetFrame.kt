@@ -320,8 +320,9 @@ fun SheetRow(
     val valueColor = if (accent == colors.signal || accent == colors.houselight || accent == colors.ember) accent else colors.dust
     var direction by remember { mutableStateOf(1) }
     // Focus can arrive while the sheet is still changing pages, before the row is where it will rest.
+    // A focused row that grows for a second line is brought into view again.
     val inView = remember { BringIntoViewRequester() }
-    LaunchedEffect(focused) {
+    LaunchedEffect(focused, subtitle) {
         if (focused) {
             delay(SHEET_SETTLES_MS)
             inView.bringIntoView()

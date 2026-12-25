@@ -26,6 +26,10 @@
     <string name="plugins_refresh">Muat ulang sekarang</string>
     <string name="plugins_refreshing">Memuat ulang…</string>
     <string name="plugins_new_code">Minta kode baru</string>
+    <string name="plugins_sign_out">Logout</string>
+    <string name="plugins_sign_out_confirm">Ya, logout</string>
+    <string name="plugins_sign_out_keeps">Setelan tetap seperti adanya. Sandi yang tersimpan di sana akan login lagi.</string>
+    <string name="plugins_signed_out">Logout dari %1$s</string>
     <string name="plugins_log">Log</string>
     <string name="plugins_log_empty">Belum ada yang dicatat.</string>
     <string name="plugins_remove">Hapus</string>

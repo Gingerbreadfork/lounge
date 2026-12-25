@@ -132,6 +132,9 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun newPluginCode(id: String) = core.newPluginCode(id)
 
+    /** Forgets the sign-in a plugin keeps on this TV. A failure's reason is a sentence saying why it was not. */
+    fun signOutPlugin(id: String): Result<Unit> = runCatching { core.signOutPlugin(id) }
+
     /** Keeps a sign-in the plugin waits on watched; call it every few seconds while its page shows. */
     fun watchPlugin(id: String) = core.watchPlugin(id)
 
