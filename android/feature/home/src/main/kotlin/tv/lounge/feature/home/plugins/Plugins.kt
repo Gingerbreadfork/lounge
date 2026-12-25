@@ -605,8 +605,8 @@ internal fun RemoveSaved(onRemove: () -> Unit) {
 
 /**
  * Forgets the sign-in a plugin keeps on this TV, while one is [offered]. It asks once more first,
- * saying what stays, and moving off the row takes the question back. Presses made while
- * [signOut] runs do nothing. When the row goes, focus that was on it moves to the row [below].
+ * saying what stays; moving off the row takes the question back, and presses while [signOut]
+ * runs do nothing. When the row goes, focus that was on it moves to the row [below].
  */
 @Composable
 internal fun SignOut(offered: Boolean, below: FocusRequester, signOut: suspend () -> Unit) {
