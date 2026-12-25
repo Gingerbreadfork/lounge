@@ -635,6 +635,64 @@ fn the_host_says_its_version_and_gives_chance() {
 }
 
 #[test]
+fn a_time_zone_is_answered_for_by_its_name_alone() {
+    /// Answers for one zone, and notes every name it was asked.
+    struct Zoned(Arc<FakeServices>, Mutex<Vec<String>>);
+    impl Services for Zoned {
+        fn kv_get(&self, p: &str, key: &str) -> Option<Vec<u8>> { self.0.kv_get(p, key) }
+        fn kv_set(&self, p: &str, key: &str, value: &[u8], max: usize) -> bool { self.0.kv_set(p, key, value, max) }
+        fn kv_delete(&self, _: &str, _: &str) {}
+        fn secret(&self, _: &str, _: &str) -> Option<String> { None }
+        fn setting(&self, _: &str, _: &str) -> Option<String> { Some("a setting, not a zone".into()) }
+        fn log(&self, _: &str, _: i32, _: &str) {}
+        fn fetch(&self, _: &str, _: &HttpRequest) -> std::result::Result<HttpResponse, String> { Err("no".into()) }
+        fn zone_clock(&self, _: &str, zone: &str) -> Option<api::ZoneClock> {
+            self.1.lock().push(zone.to_string());
+            match zone {
+                "America/New_York" => Some(api::ZoneClock { first: -300, changes: vec![(1_805_007_600_000, -240)] }),
+                // Changes that are out of order are no answer.
+                "Out/Of_Order" => Some(api::ZoneClock { first: 0, changes: vec![(9, 60), (5, 0)] }),
+                _ => None,
+            }
+        }
+    }
+    let keys = ["$zone:America/New_York", "$zone:../../etc/passwd", "$zone:Nowhere/Known", "$zone:Out/Of_Order", "$zone:America/New_York"];
+    let data: String = keys.iter().enumerate().map(|(i, key)| format!(r#"(data (i32.const {}) "{key}")"#, 1100 + 100 * i)).collect();
+    let keep = |(i, key): (usize, &&str)| {
+        format!(
+            "(local.set $v (call $setting (i32.const {}) (i32.const {})))
+                 (call $kv_set (i32.const {}) (i32.const 1) (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))) (i32.wrap_i64 (local.get $v)))",
+            1100 + 100 * i,
+            key.len(),
+            2000 + i
+        )
+    };
+    let wasm = module(
+        r#"(import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+               (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))"#,
+        &format!(r#"(global $heap (mut i32) (i32.const 4096)) {data} (data (i32.const 2000) "abcde")"#),
+        "(local $p i32) (local.set $p (global.get $heap)) (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8)))) (local.get $p)",
+        &format!("(local $v i64) {} (i64.const 0)", keys.iter().enumerate().map(keep).collect::<String>()),
+    );
+    let (_, fake) = host();
+    let run = |zone_asks: u32| {
+        fake.kv.lock().clear();
+        let services = Arc::new(Zoned(fake.clone(), Mutex::new(Vec::new())));
+        let host = Host::new(services.clone(), Limits { zone_asks, ..Limits::default() });
+        let plugin = host.load("tv.lounge.test", secret_manifest(), &wasm).unwrap();
+        let _ = host.refresh(&plugin, &RefreshContext::default());
+        let kept = |key: &str| String::from_utf8(fake.kv.lock().get(key).cloned().unwrap_or_default()).unwrap();
+        (["a", "b", "c", "d", "e"].map(kept), services.1.lock().clone())
+    };
+    let new_york = "-300 1805007600000 -240";
+    // A name that is not shaped like a zone's never reaches the services, and no key falls
+    // through to the settings.
+    assert_eq!(run(api::ZONE_ASKS), ([new_york, "", "", "", new_york].map(String::from), ["America/New_York", "Nowhere/Known", "Out/Of_Order", "America/New_York"].map(String::from).to_vec()));
+    // Once a call has asked after as many as it may, it is told nothing more.
+    assert_eq!(run(2), ([new_york, "", "", "", ""].map(String::from), ["America/New_York", "Nowhere/Known"].map(String::from).to_vec()));
+}
+
+#[test]
 fn a_full_store_is_logged_once_and_the_call_goes_on() {
     let (host, services) = host();
     let h = Host::new(host.services.clone(), Limits { kv_keys: 1, ..Limits::default() });

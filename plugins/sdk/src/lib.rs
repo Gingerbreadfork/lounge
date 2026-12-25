@@ -625,6 +625,16 @@ pub mod host {
         }
     }
 
+    /// How the clock of a time zone runs, by the zone's name in the time zone database, such as
+    /// `Europe/Paris`: every change from 1970 to ten years on. None for a name the TV does not
+    /// know, past the 64 zones one call may ask after, and on Lounge 1.1.1 and older.
+    pub fn zone(name: &str) -> Option<lounge_plugin_api::ZoneClock> {
+        if !lounge_plugin_api::is_zone_name(name) {
+            return None;
+        }
+        lounge_plugin_api::ZoneClock::parse(&setting(&format!("{}{name}", lounge_plugin_api::ZONE_SETTING))?)
+    }
+
     /// Whether the TV shows a 24-hour clock, for writing a time of day as the TV does. None on
     /// Lounge 1.0.1 and older, which do not say.
     pub fn clock_24h() -> Option<bool> {

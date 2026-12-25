@@ -1473,6 +1473,9 @@ pub const RANDOM_SETTING: &str = "$random";
 /// `["org.jellyfin.androidtv"]`. Nothing is said of any other app. Nothing on Lounge 1.0.3 and older.
 pub const APPS_SETTING: &str = "$apps";
 
+mod zone;
+pub use zone::{is_zone_name, zone_span, ZoneClock, ZONE_ASKS, ZONE_CHANGES, ZONE_NAME_BYTES, ZONE_SETTING};
+
 /// What a fetch's error says, in English, when the server took too long. A plugin may look for it.
 pub const TOO_SLOW: &str = "took too long to answer";
 

@@ -36,6 +36,11 @@ pub trait Services: Send + Sync {
         getrandom::fill(&mut bytes).ok()?;
         Some(bytes)
     }
+    /// How the clock of the time zone `zone` runs, or nothing for one not known. The host has
+    /// checked that `zone` is shaped like a name of the time zone database.
+    fn zone_clock(&self, _plugin: &str, _zone: &str) -> Option<api::ZoneClock> {
+        None
+    }
 }
 
 thread_local! {
@@ -116,6 +121,8 @@ pub struct Limits {
     /// fuel meters instructions, this meters the time spent waiting on the network.
     pub max_fetches: u32,
     pub fetch_budget: Duration,
+    /// Most time zones one invocation may ask after.
+    pub zone_asks: u32,
     /// Largest value a refresh may hand back.
     pub max_result_bytes: usize,
     /// Largest value any other export may hand back; a manifest, a search or an action is small.
@@ -139,6 +146,7 @@ impl Default for Limits {
             kv_writes: 1_000,
             max_fetches: 64,
             fetch_budget: Duration::from_secs(60),
+            zone_asks: api::ZONE_ASKS,
             max_result_bytes: 8 * 1024 * 1024,
             call_result_bytes: 256 * 1024,
             refresh_time: Duration::from_secs(180),
@@ -200,6 +208,7 @@ struct State {
     fetches_left: u32,
     /// How long the call may still spend waiting on its fetches.
     fetch_left: Duration,
+    zone_asks_left: u32,
     deadline: Instant,
     /// Fuel not yet handed to the call.
     fuel_reserve: u64,
@@ -432,6 +441,7 @@ impl Host {
             log_lines: 0,
             fetches_left: self.limits.max_fetches,
             fetch_left: self.limits.fetch_budget,
+            zone_asks_left: self.limits.zone_asks,
             deadline,
             fuel_reserve: self.limits.fuel - first_slice,
             in_alloc: false,
@@ -841,7 +851,7 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
         .func_wrap(m, imports::SETTING, |mut caller: Caller<'_, State>, ptr: i32, len: i32| -> std::result::Result<i64, wasmi::Error> {
             enter(&mut caller, 0)?;
             let key = read_key(&caller, ptr, len)?;
-            // Two keys are answered by the host itself, whatever the settings hold.
+            // These keys are answered by the host itself, whatever the settings hold.
             if key == api::LOUNGE_SETTING {
                 return hand_back(&mut caller, crate::LOUNGE_VERSION.as_bytes());
             }
@@ -849,6 +859,19 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
                 let chance = caller.data().services.random(&caller.data().plugin);
                 return match chance {
                     Some(bytes) => hand_back(&mut caller, hex::encode(bytes).as_bytes()),
+                    None => Ok(0),
+                };
+            }
+            // A time zone is answered for by its name alone, and only so many in one call.
+            if let Some(zone) = key.strip_prefix(api::ZONE_SETTING) {
+                let st = caller.data_mut();
+                if !api::is_zone_name(zone) || st.zone_asks_left == 0 {
+                    return Ok(0);
+                }
+                st.zone_asks_left -= 1;
+                let clock = st.services.zone_clock(&st.plugin, zone).filter(api::ZoneClock::sound);
+                return match clock {
+                    Some(clock) => hand_back(&mut caller, clock.text().as_bytes()),
                     None => Ok(0),
                 };
             }

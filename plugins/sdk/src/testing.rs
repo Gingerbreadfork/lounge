@@ -45,6 +45,8 @@ pub(crate) struct State {
     /// The apps on the TV, of which the plugin is told those its manifest is for.
     apps: Vec<String>,
     callback: Option<String>,
+    /// The time zones the TV knows, by name.
+    zones: HashMap<String, crate::ZoneClock>,
     /// How many times chance was asked for, which is what the next bytes are made from.
     drawn: u64,
 }
@@ -77,6 +79,11 @@ impl State {
             }),
             // A Lounge too old to say its version has no chance to give either.
             crate::RANDOM_SETTING => self.lounge.is_some().then(|| self.chance()),
+            // A zone is answered for by its name alone, as the TV does, whatever the settings hold.
+            _ if key.starts_with(crate::ZONE_SETTING) => {
+                let zone = &key[crate::ZONE_SETTING.len()..];
+                self.lounge.as_ref().and(self.zones.get(zone)).filter(|clock| crate::is_zone_name(zone) && clock.sound()).map(crate::ZoneClock::text)
+            }
             _ => {
                 let spec = self.manifest.settings.iter().find(|s| s.key == key);
                 if spec.is_some_and(|s| s.kind.is_secret()) {
@@ -164,6 +171,7 @@ impl Host {
             hidden_rows: Vec::new(),
             apps: Vec::new(),
             callback: None,
+            zones: HashMap::new(),
             drawn: 0,
         };
         HOST.with(|host| *host.borrow_mut() = Some(state));
@@ -280,6 +288,14 @@ impl Host {
     /// The address of the plugin's sign-in page, as a TV with the phone companion on gives it.
     pub fn callback(&self, address: &str) -> &Host {
         self.change(|host| host.callback = Some(address.to_string()))
+    }
+
+    /// A time zone the TV knows: how far its clock is from UTC before its first change, then
+    /// each change as its moment in epoch milliseconds and the minutes from UTC from then on.
+    /// The TV knows none until then, as Lounge 1.1.1 and older know none at all, and it does
+    /// not count the zones a call asks after.
+    pub fn zone(&self, name: &str, first: i32, changes: &[(i64, i32)]) -> &Host {
+        self.change(|host| drop(host.zones.insert(name.to_string(), crate::ZoneClock { first, changes: changes.to_vec() })))
     }
 
     /// Signs the plugin out, as Sign out on its page does: the TV deletes what the store holds
@@ -459,6 +475,23 @@ mod tests {
         assert_eq!((host::utc_offset_minutes(), host::tier()), (None, None));
         tv.callback("http://192.168.0.20:8787/signin/tv.example.shelf/key");
         assert!(host::callback().unwrap().ends_with("/key"));
+    }
+
+    #[test]
+    fn the_tv_answers_for_the_time_zones_it_knows() {
+        let tv = Host::of::<Shelf>();
+        assert_eq!(host::zone("Europe/Paris"), None);
+        tv.zone("Europe/Paris", 60, &[(1_806_195_600_000, 120)]).zone("Asia/Tokyo", 540, &[]).zone("Not a zone", 0, &[]).zone("Out/Of_Order", 0, &[(9, 60), (5, 0)]);
+        let paris = host::zone("Europe/Paris").unwrap();
+        assert_eq!((paris.offset_at(1_806_195_599_999), paris.offset_at(1_806_195_600_000)), (60, 120));
+        assert_eq!(host::setting("$zone:Asia/Tokyo").as_deref(), Some("540"));
+        // A name that is not shaped like a zone's is never asked after, however long it is.
+        assert_eq!((host::zone("Not a zone"), host::zone("Out/Of_Order"), host::zone(&"z".repeat(1_000)), host::zone("Europe/Rome")), (None, None, None, None));
+        // A setting cannot stand in for a zone.
+        tv.set_as_typed("$zone:Europe/Rome", "60");
+        assert_eq!(host::zone("Europe/Rome"), None);
+        tv.lounge(None);
+        assert_eq!(host::zone("Europe/Paris"), None);
     }
 
     #[test]
