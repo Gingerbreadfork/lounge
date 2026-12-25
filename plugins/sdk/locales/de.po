@@ -97,3 +97,7 @@ msgstr "{service} hat mit Fehler {status} geantwortet. Versuche es später erneu
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Das fehlt noch in den Plugin-Einstellungen: {label}."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Das Plugin hat die 128 MB erreicht, die es in Teilen lesen darf, und deshalb vorzeitig aufgehört."

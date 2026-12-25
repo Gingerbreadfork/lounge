@@ -97,3 +97,7 @@ msgstr "{service} {status} hatası verdi. Daha sonra tekrar deneyin."
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Eklenti ayarlarına şunu ekleyin: {label}."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Eklenti parça parça okuyabileceği 128 MB sınırına ulaştı ve erken durdu."

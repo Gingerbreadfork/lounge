@@ -97,3 +97,7 @@ msgstr "{service} a răspuns cu eroarea {status}. Încercați din nou mai târzi
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Adăugați {label} în setările pluginului."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Pluginul a atins limita de 128 MB pe care o poate citi pe bucăți, așa că s-a oprit mai devreme."

@@ -26,6 +26,23 @@ thread_local! {
 /// What a fetch is answered with: a response, or the error the TV would give.
 type Answer = Result<HttpResponse, String>;
 
+/// What the TV says when a call has waited on its fetches all it may, for
+/// [`Host::stop_pieces_after`].
+pub const SPENT: &str = "fetch budget for this call is used up";
+/// What the TV says when a call has read all it may in pieces, for [`Host::stop_pieces_after`].
+pub const TOO_MUCH: &str = "The server sent too much: the body is larger than 128 MB.";
+
+/// The most a TV returns from one fetch of a whole answer.
+const WHOLE_BYTES: usize = 8 * 1024 * 1024;
+
+/// The body of an answer being read in pieces, and how far the plugin has read.
+struct Reading {
+    body: Vec<u8>,
+    at: usize,
+    /// Where the body stops short, and what the TV says then.
+    stop: Option<(usize, String)>,
+}
+
 pub(crate) struct State {
     manifest: Manifest,
     settings: HashMap<String, String>,
@@ -49,6 +66,13 @@ pub(crate) struct State {
     zones: HashMap<String, crate::ZoneClock>,
     /// How many times chance was asked for, which is what the next bytes are made from.
     drawn: u64,
+    /// The most bytes of a body handed over as one piece.
+    piece_bytes: usize,
+    /// Whether an answer asked for in pieces comes whole, as from Lounge 1.1.1 and older.
+    whole_answers: bool,
+    reading: Option<Reading>,
+    /// Where the next answer read in pieces stops short, and what the TV says then.
+    stop_next: Option<(usize, String)>,
 }
 
 /// Runs `f` on the stand-in of this thread, or returns nothing when there is none.
@@ -58,6 +82,16 @@ pub(crate) fn with<R>(f: impl FnOnce(&mut State) -> R) -> Option<R> {
 
 pub(crate) fn fetch(request: &HttpRequest) -> Answer {
     with(|host| host.fetch(request)).unwrap_or_else(|| Err("no response from host".into()))
+}
+
+/// The answer to a request that asks for its body in pieces, and whether it follows so.
+pub(crate) fn fetch_in_pieces(request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
+    with(|host| host.open(request)).unwrap_or_else(|| Err("no response from host".into()))
+}
+
+/// What the TV answers when asked for the next piece, with its leading byte.
+pub(crate) fn piece() -> Option<Vec<u8>> {
+    with(|host| host.piece())
 }
 
 impl State {
@@ -113,6 +147,60 @@ impl State {
                 format!("{:016x}", z ^ (z >> 31))
             })
             .collect()
+    }
+
+    /// An answer with its body kept back to hand over in pieces, a gzip file unpacked. A TV
+    /// that sends no pieces answers whole, and refuses a body over 8 MB.
+    fn open(&mut self, request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
+        let whole_answers = self.whole_answers || self.lounge.is_none();
+        // The TV lets go of the answer it was reading before it asks for another.
+        if !whole_answers {
+            self.reading = None;
+        }
+        let response = self.fetch(request)?;
+        if whole_answers {
+            let size = if response.body_base64.is_some() { response.bytes().len() } else { response.body.len() };
+            if size > WHOLE_BYTES {
+                return Err(format!("The server at {} sent too much: the body is larger than 8 MB.", crate::redact_url(&request.url)));
+            }
+            return Ok((response, false));
+        }
+        let mut body = response.bytes();
+        let mut stop = self.stop_next.take();
+        if body.starts_with(&[0x1f, 0x8b]) {
+            // One member after another, and what follows the last that is no member is passed over.
+            let (mut unpacked, mut rest) = (Vec::new(), body.as_slice());
+            while rest.starts_with(&[0x1f, 0x8b]) {
+                let mut member = flate2::bufread::GzDecoder::new(rest);
+                if std::io::Read::read_to_end(&mut member, &mut unpacked).is_err() {
+                    stop = stop.or(Some((unpacked.len(), format!("The server at {} sent a file that could not be unpacked.", crate::redact_url(&request.url).trim_end_matches("?…")))));
+                    break;
+                }
+                rest = member.into_inner();
+            }
+            body = unpacked;
+        }
+        self.reading = Some(Reading { body, at: 0, stop });
+        Ok((HttpResponse { status: response.status, headers: response.headers, ..Default::default() }, true))
+    }
+
+    /// The next piece of the body being read, the end, or why it stops, as the TV frames them.
+    fn piece(&mut self) -> Vec<u8> {
+        let failed = |why: &str| [&[crate::PIECE_FAILED], why.as_bytes()].concat();
+        let Some(reading) = &mut self.reading else { return failed("No answer is being read in pieces.") };
+        let until = reading.stop.as_ref().map_or(reading.body.len(), |(at, _)| (*at).min(reading.body.len()));
+        if reading.at >= until {
+            let last = match &reading.stop {
+                Some((_, why)) => failed(why),
+                None => vec![crate::PIECE_END],
+            };
+            self.reading = None;
+            return last;
+        }
+        let end = until.min(reading.at + self.piece_bytes.max(1));
+        let piece = [&[crate::PIECE_MORE], &reading.body[reading.at..end]].concat();
+        reading.at = end;
+        piece
     }
 
     fn fetch(&mut self, request: &HttpRequest) -> Answer {
@@ -173,6 +261,10 @@ impl Host {
             callback: None,
             zones: HashMap::new(),
             drawn: 0,
+            piece_bytes: crate::PIECE_BYTES,
+            whole_answers: false,
+            reading: None,
+            stop_next: None,
         };
         HOST.with(|host| *host.borrow_mut() = Some(state));
         Host { here: std::marker::PhantomData }
@@ -236,8 +328,26 @@ impl Host {
         self.change(|host| host.answers.push((method.to_string(), url.to_string(), Err(error.to_string()))))
     }
 
+    /// Hands a body read in pieces over `bytes` at a time, to cut it wherever a test likes. A
+    /// TV's pieces hold up to 64 KB, as these do until then.
+    pub fn pieces_of(&self, bytes: usize) -> &Host {
+        self.change(|host| host.piece_bytes = bytes)
+    }
+
+    /// Answers as Lounge 1.1.1 and older do: an answer asked for in pieces comes whole, a gzip
+    /// file as the server sent it, and one over 8 MB asked for so is refused.
+    pub fn whole_answers(&self) -> &Host {
+        self.change(|host| host.whole_answers = true)
+    }
+
+    /// Stops the next answer read in pieces once `bytes` of its body are handed over, with
+    /// `why` as the TV words it: [`SPENT`], [`TOO_MUCH`] or a server's failure.
+    pub fn stop_pieces_after(&self, bytes: usize, why: &str) -> &Host {
+        self.change(|host| host.stop_next = Some((bytes, why.to_string())))
+    }
+
     /// The version of Lounge this TV says it is, or `None` for Lounge 0.9.8 and older, which
-    /// say nothing and give no chance either.
+    /// say nothing, give no chance and send no pieces either.
     pub fn lounge(&self, version: Option<&str>) -> &Host {
         self.change(|host| host.lounge = version.map(str::to_string))
     }

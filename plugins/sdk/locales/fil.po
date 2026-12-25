@@ -97,3 +97,7 @@ msgstr "Sumagot ang {service} ng error {status}. Subukan ulit mamaya."
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Ilagay ang {label} sa mga setting ng plugin."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Naabot ng plugin ang 128 MB na maaari nitong basahin nang paunti-unti, kaya maaga itong huminto."

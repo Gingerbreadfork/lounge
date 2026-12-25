@@ -97,3 +97,7 @@ msgstr "{service} a répondu par l’erreur {status}. Réessayez plus tard."
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "À renseigner dans les paramètres du plugin : {label}."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Le plugin a atteint les 128 Mo qu’il peut lire par morceaux et s’est arrêté plus tôt."

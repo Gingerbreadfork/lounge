@@ -97,3 +97,7 @@ msgstr "{service} menjawab dengan error {status}. Coba lagi nanti."
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Tambahkan {label} di setelan plugin."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "Plugin sudah mencapai batas 128 MB yang boleh dibacanya secara bertahap, jadi berhenti lebih awal."

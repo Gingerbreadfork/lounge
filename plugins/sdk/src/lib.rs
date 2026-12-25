@@ -239,7 +239,7 @@ pub fn __call<I: serde::de::DeserializeOwned, O: serde::Serialize>(ptr: i32, len
 
 /// The SDK's errors that are constants, for plugins to compare with, in the language in use.
 fn spoken(error: String) -> String {
-    if [host::TOO_LARGE, host::REQUEST_TOO_LARGE, host::BYTES_NEED_NEWER, host::BUDGET_SPENT, GUIDE_KEPT].contains(&error.as_str()) { words::tr(&error) } else { error }
+    if [host::TOO_LARGE, host::PIECES_TOO_LARGE, host::REQUEST_TOO_LARGE, host::BYTES_NEED_NEWER, host::BUDGET_SPENT, GUIDE_KEPT].contains(&error.as_str()) { words::tr(&error) } else { error }
 }
 
 /// An error that carries what [`ask`] made is the ask, with whatever the plugin said around it;
@@ -407,6 +407,46 @@ pub mod host {
         crate::testing::fetch(request)
     }
 
+    pub use crate::pieces::{fetch_in_pieces, Pieces, PIECES_LET_GO, PIECES_TOO_LARGE};
+
+    /// What a request says beside itself when its answer is wanted in pieces and unpacked.
+    #[cfg(target_arch = "wasm32")]
+    #[derive(serde::Serialize)]
+    struct InPiecesOf<'a> {
+        #[serde(flatten)]
+        request: &'a HttpRequest,
+        #[serde(flatten)]
+        asks: InPieces,
+    }
+
+    /// Sends `request` asking for its answer in pieces, and returns the answer with whether
+    /// its body follows so.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn asked_in_pieces(request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
+        let req = serde_json::to_vec(&InPiecesOf { request, asks: InPieces { in_pieces: true, unpacked: true } }).map_err(|e| e.to_string())?;
+        let (p, l) = pass(&req);
+        let out = take(unsafe { raw::fetch(p, l) }).ok_or_else(|| "no response from host".to_string())?;
+        drop(req);
+        crate::wire::read_answer(out)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn asked_in_pieces(request: &HttpRequest) -> Result<(HttpResponse, bool), String> {
+        crate::testing::fetch_in_pieces(request)
+    }
+
+    /// The TV's next answer about the body being read in pieces, with its leading byte.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn piece() -> Option<Vec<u8>> {
+        let (p, l) = pass(lounge_plugin_api::PIECE_SETTING.as_bytes());
+        take(unsafe { raw::setting(p, l) })
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn piece() -> Option<Vec<u8>> {
+        crate::testing::piece()
+    }
+
     /// The host's refusal of a fetch as the plugin reads it: the limits as their constants,
     /// anything else with its addresses redacted.
     pub(crate) fn refusal(e: String) -> String {
@@ -436,6 +476,12 @@ pub mod host {
     /// that host, as when an address in a setting names another server.
     pub fn is_off_the_list(error: &str) -> bool {
         error.contains(lounge_plugin_api::OFF_THE_LIST)
+    }
+
+    /// Whether an error from reading an answer in pieces says that the body is a gzip file
+    /// that does not unpack. What unpacked of it was handed over first.
+    pub fn is_not_unpacked(error: &str) -> bool {
+        error.contains(lounge_plugin_api::NOT_UNPACKED)
     }
 
     /// The error `fetch` returns when a request is bigger than the host lets a plugin send.
@@ -694,6 +740,7 @@ pub mod host {
     }
 }
 
+mod pieces;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod testing;
 
@@ -1182,21 +1229,28 @@ mod wire {
         body: Option<&'a RawValue>,
         #[serde(borrow, default)]
         body_base64: Option<&'a RawValue>,
+        #[serde(default)]
+        in_pieces: bool,
     }
 
     type Span = (usize, usize);
 
     pub fn read_response(json: Vec<u8>) -> Result<HttpResponse, String> {
+        read_answer(json).map(|(response, _)| response)
+    }
+
+    /// The answer, and whether it says that its body follows in pieces.
+    pub fn read_answer(json: Vec<u8>) -> Result<(HttpResponse, bool), String> {
         let origin = json.as_ptr() as usize;
-        let (status, headers, body, body_base64) = {
+        let (status, headers, body, body_base64, in_pieces) = {
             let head = match serde_json::from_slice::<Envelope>(&json).map_err(|e| format!("unreadable answer from the host: {e}"))? {
                 Envelope::Ok(head) => head,
                 Envelope::Err(e) => return Err(e),
             };
             let span = |raw: Option<&RawValue>| raw.map(|r| (r.get().as_ptr() as usize - origin, r.get().len()));
-            (head.status, head.headers, span(head.body), span(head.body_base64))
+            (head.status, head.headers, span(head.body), span(head.body_base64), head.in_pieces)
         };
-        Ok(match body_base64 {
+        let response = match body_base64 {
             Some(b64) => {
                 let body = match body {
                     Some((at, len)) => serde_json::from_slice(&json[at..at + len]).map_err(|e| e.to_string())?,
@@ -1205,7 +1259,8 @@ mod wire {
                 HttpResponse { status, headers, body, body_base64: Some(string_in_place(json, b64)?) }
             }
             None => HttpResponse { status, headers, body: body.map(|b| string_in_place(json, b)).transpose()?.unwrap_or_default(), body_base64: None },
-        })
+        };
+        Ok((response, in_pieces))
     }
 
     /// The JSON string at `span` of `json`, unescaped into the same allocation.

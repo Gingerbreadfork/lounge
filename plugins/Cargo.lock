@@ -634,6 +634,7 @@ dependencies = [
 name = "lounge-plugin-sdk"
 version = "1.1.1"
 dependencies = [
+ "flate2",
  "lounge-plugin-api",
  "lounge-words",
  "serde",

@@ -10,3 +10,6 @@ lounge-plugin-api.workspace = true
 lounge-words.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

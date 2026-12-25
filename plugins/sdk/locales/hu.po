@@ -97,3 +97,7 @@ msgstr "{service} {status} hibakóddal válaszolt. Próbáld újra később."
 #: plugins/sdk/src/lib.rs
 msgid "Add the {label} in the plugin's settings."
 msgstr "Add meg a bővítmény beállításaiban: {label}."
+
+#: plugins/sdk/src/pieces.rs
+msgid "The plugin reached the 128 MB it may read in pieces, so it stopped early."
+msgstr "A bővítmény elérte a 128 MB-ot, amennyit részletekben beolvashat, ezért korábban leállt."
