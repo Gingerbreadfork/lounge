@@ -98,6 +98,15 @@ impl Resolver for LeadsTo {
 }
 
 #[test]
+fn a_download_that_is_refused_leaves_no_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let art = dir.path().join("art");
+    let fetcher = Fetcher::guarded(Reach::default());
+    assert!(fetcher.download("http://films.example/p.jpg", &art, 1024, Duration::from_secs(1), &|_| false).is_err());
+    assert!(!art.exists());
+}
+
+#[test]
 fn only_literal_local_names_may_reach_the_tv() {
     let m = Manifest { fetch_hosts: vec!["*".into(), "localhost".into(), "[::1]".into(), "192.168.1.5".into(), "evil.example".into(), "*.local".into()], ..Default::default() };
     assert_eq!(local_hosts(&m), vec!["192.168.1.5", "::1", "localhost"]);
