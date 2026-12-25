@@ -84,7 +84,7 @@ impl sdk::Plugin for Kodi {
             description: t!("Continue watching, up next, recently added and Live TV from your Kodi library; Kodi plays them."),
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content, Kind::Epg, Kind::Search],
-            // Loopback is refused unless named, and Kodi often runs on the TV itself.
+            // Kodi often runs on the TV itself, so loopback is named for the default address.
             fetch_hosts: vec!["$server".into(), "localhost".into(), "127.0.0.1".into()],
             refresh_minutes: 10,
             refresh_seconds: 0,
