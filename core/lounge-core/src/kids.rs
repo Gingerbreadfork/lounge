@@ -335,7 +335,7 @@ impl Clock {
 }
 
 /// Milliseconds since the TV started, through its sleep, which is what keeps across a restart of Lounge.
-fn elapsed_ms() -> i64 {
+pub(crate) fn elapsed_ms() -> i64 {
     #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };

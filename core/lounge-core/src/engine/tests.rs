@@ -39,6 +39,7 @@ pub(crate) fn state(graph: Graph, plugins: Vec<crate::plugins::PluginEntry>) -> 
         published_rows: Default::default(),
         stored_sessions: Default::default(),
         kids: Default::default(),
+        ahead_since: None,
     }
 }
 

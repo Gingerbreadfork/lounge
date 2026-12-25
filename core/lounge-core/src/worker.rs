@@ -172,7 +172,8 @@ impl StoredSessions {
         due
     }
 
-    /// A write failed, so the next report is written whole.
+    /// A write failed, or what is stored was changed some other way, so the next report is
+    /// written whole.
     fn forget(&mut self) {
         self.rows.clear();
         self.used.clear();
@@ -222,6 +223,7 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
             let mut utc_offset = inner.config.utc_offset_minutes;
             let mut next_change: Option<i64> = None;
             let mut housekeeping_at = Instant::now() + FIRST_HOUSEKEEPING;
+            let mut times_at = Instant::now();
             let mut last_rebuild = Instant::now() - ART_PUBLISH_EVERY;
             let mut art_waited = false;
             loop {
@@ -395,6 +397,14 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                     });
                     if finished.is_none() {
                         dirty = true;
+                        only_art = false;
+                    }
+                }
+                if Instant::now() >= times_at {
+                    times_at = Instant::now() + TICK;
+                    if crate::guarded("settling times ahead", || settle_times_ahead(&mut inner.state.lock(), now_ms(), crate::kids::elapsed_ms())).unwrap_or(false) {
+                        dirty = true;
+                        persist = true;
                         only_art = false;
                     }
                 }
@@ -1745,6 +1755,62 @@ fn extend_usage(state: &mut State, usage: &[(String, i64)]) {
     }
 }
 
+/// How far ahead of the clock a noted time may be and still be taken as it stands, and how far
+/// the clock may stray from the time gone by and still be the same clock.
+const AHEAD_SLACK_MS: i64 = 60_000;
+/// How long the clock stays behind noted times before they are the ones taken to be wrong. A TV
+/// that starts without the time reads its firmware's date until the network gives it the day.
+const AHEAD_WAIT_MS: i64 = 60 * 60_000;
+
+/// Looks for app uses and channel openings noted at a time still to come, which a clock that
+/// was ahead and has been put right leaves behind. Once the clock has kept step behind them for
+/// [`AHEAD_WAIT_MS`] of `elapsed`, the time since the TV started, they are moved back to end
+/// where it was first found behind them. Returns whether any moved.
+pub(crate) fn settle_times_ahead(state: &mut State, now: i64, elapsed: i64) -> bool {
+    // A clock that cannot be right yet puts nothing in doubt.
+    if now < crate::kids::WRITTEN_MS {
+        state.ahead_since = None;
+        return false;
+    }
+    let ahead_of = now + AHEAD_SLACK_MS;
+    match state.store.newest_time_after(ahead_of) {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            state.ahead_since = None;
+            return false;
+        }
+        Err(e) => {
+            tracing::debug!("could not look for times ahead of the clock: {e}");
+            return false;
+        }
+    }
+    // A clock that was set meanwhile is another clock, and the wait starts again with it.
+    let in_step = |(read, at): &(i64, i64)| elapsed >= *at && (now - (read + (elapsed - at))).abs() <= AHEAD_SLACK_MS;
+    let (since, at) = *state.ahead_since.insert(state.ahead_since.filter(in_step).unwrap_or((now, elapsed)));
+    if elapsed - at < AHEAD_WAIT_MS {
+        return false;
+    }
+    state.ahead_since = None;
+    match state.store.pull_back_times(ahead_of, since) {
+        Ok(moved) => {
+            tracing::info!("{} app uses and {} channel openings noted while the clock was ahead were moved back", moved.apps.len(), moved.channels.len());
+            for (package, at) in &moved.apps {
+                state.graph.put_usage(package, *at);
+            }
+            for (id, at) in &moved.channels {
+                state.graph.set_opened(id, *at);
+            }
+            // An app that plays through the move has its use written again from where it stands.
+            state.stored_sessions.forget();
+            !moved.apps.is_empty() || !moved.channels.is_empty()
+        }
+        Err(e) => {
+            tracing::error!("could not move back times noted while the clock was ahead: {e}");
+            false
+        }
+    }
+}
+
 /// Logs a store write that failed. The graph is updated either way, so a store that cannot be
 /// written does not keep what arrived off the home; the next write that works catches it up.
 fn stored(what: &str, result: Result<(), lounge_store::StoreError>) {
@@ -2489,6 +2555,137 @@ mod tests {
             .collect();
         core.ingest_apps(apps);
         core.ingest_programs(programs);
+    }
+
+    /// Three apps on a TV whose clock reads `now`: one used a week ago, and one used while the
+    /// clock read a year ahead, an hour before a channel was opened.
+    fn used_while_ahead(now: i64) -> State {
+        let day = 86_400_000;
+        let mut graph = lounge_graph::Graph::default();
+        graph.replace_source("apps", ["old.tv", "ahead.tv", "today.tv"].map(|package| Item::app(package, "Main", package)).into());
+        let mut state = engine::tests::state(graph, Vec::new());
+        record_usage(&mut state, &[("old.tv".into(), now - 7 * day), ("ahead.tv".into(), now + 365 * day)], 0);
+        let at = state.graph.note_opened("plugin:tv:channel:1", now + 365 * day + 3_600_000);
+        state.store.set_channel_opened("plugin:tv:channel:1", at).unwrap();
+        state
+    }
+
+    /// The apps that have been used, the last used first.
+    fn by_last_use(state: &State) -> Vec<String> {
+        let mut apps: Vec<&Item> = state.graph.every_app().into_iter().filter(|app| app.last_used_ms.is_some()).collect();
+        lounge_graph::rank::by_recency_then_title(&mut apps);
+        apps.iter().map(|app| app.id.clone()).collect()
+    }
+
+    #[test]
+    fn what_was_used_while_the_clock_was_ahead_gives_way_once_the_clock_has_stayed_right() {
+        let (minute, now) = (60_000, crate::kids::WRITTEN_MS + 30 * 86_400_000);
+        // The TV has been on for a day. The clock and the time since it started go on together.
+        let up = 86_400_000;
+        let mut state = used_while_ahead(now);
+        // The app used ahead was playing then, and plays on.
+        extend_usage(&mut state, &[("ahead.tv".into(), now + 365 * 86_400_000)]);
+        // The clock has been put right. Nothing moves at once, and an app used now is still second.
+        assert!(!settle_times_ahead(&mut state, now, up));
+        record_usage(&mut state, &[("today.tv".into(), now + minute)], 0);
+        assert!(!settle_times_ahead(&mut state, now + 59 * minute, up + 59 * minute));
+        assert_eq!(by_last_use(&state), ["app:ahead.tv", "app:today.tv", "app:old.tv"]);
+        assert_eq!(state.graph.opened_ms("plugin:tv:channel:1"), Some(now + 365 * 86_400_000 + 3_600_000));
+        // After an hour behind them, the times ahead are the ones taken to be wrong.
+        assert!(settle_times_ahead(&mut state, now + 61 * minute, up + 61 * minute));
+        assert_eq!(by_last_use(&state), ["app:today.tv", "app:ahead.tv", "app:old.tv"]);
+        let stored = |state: &State| {
+            let mut stored = state.store.load_usage().unwrap();
+            stored.sort_by_key(|(_, at)| std::cmp::Reverse(*at));
+            stored
+        };
+        assert_eq!(stored(&state), [("today.tv".to_string(), now + minute), ("ahead.tv".to_string(), now - 1 - 3_600_000), ("old.tv".to_string(), now - 7 * 86_400_000)]);
+        // The channel was opened last, so it lands just before the clock was found behind, and the app an hour before it.
+        assert_eq!((state.graph.opened_ms("plugin:tv:channel:1"), state.store.load_channels_opened().unwrap()), (Some(now - 1), vec![("plugin:tv:channel:1".to_string(), now - 1)]));
+        // What plays on through the move is written from where it stands now.
+        extend_usage(&mut state, &[("ahead.tv".into(), now + 62 * minute)]);
+        assert_eq!(stored(&state)[0], ("ahead.tv".to_string(), now + 62 * minute));
+        // An app used again counts as a sitting, which a time ahead of it held off.
+        let before = state.habits.get("ahead.tv").map_or(0, |hours| hours.iter().sum::<u32>());
+        record_usage(&mut state, &[("ahead.tv".into(), now + 90 * minute)], 0);
+        assert_eq!(state.habits["ahead.tv"].iter().sum::<u32>(), before + 1);
+        assert_eq!(by_last_use(&state)[0], "app:ahead.tv");
+        assert!(!settle_times_ahead(&mut state, now + 3 * 60 * minute, up + 3 * 60 * minute));
+    }
+
+    #[test]
+    fn a_clock_that_is_behind_for_a_while_or_right_moves_nothing() {
+        let (minute, day, now) = (60_000, 86_400_000, crate::kids::WRITTEN_MS + 400 * 86_400_000);
+        let stored = |state: &State| {
+            let mut usage = state.store.load_usage().unwrap();
+            usage.sort();
+            (usage, state.store.load_channels_opened().unwrap())
+        };
+        // A TV that starts without the time reads a day long past until the network gives it today's.
+        let mut state = used_while_ahead(now - 366 * day);
+        let before = stored(&state);
+        for (clock, up) in [(now - 200 * day, 0), (now - 200 * day + 40 * minute, 40 * minute), (now, 41 * minute), (now + 3 * 60 * minute, 4 * 60 * minute)] {
+            assert!(!settle_times_ahead(&mut state, clock, up));
+        }
+        assert_eq!((stored(&state), state.ahead_since), (before.clone(), None));
+        // A clock that goes back again starts the wait again.
+        for (clock, up) in [(now - 200 * day, 0), (now - 200 * day + 50 * minute, 50 * minute), (now - 300 * day, 51 * minute), (now - 300 * day + 50 * minute, 101 * minute)] {
+            assert!(!settle_times_ahead(&mut state, clock, up));
+        }
+        assert_eq!((stored(&state), state.ahead_since), (before.clone(), Some((now - 300 * day, 51 * minute))));
+        // A clock that has not been set at all puts nothing in doubt, however long it runs.
+        for (clock, up) in [(0, 0), (2 * 60 * minute, 2 * 60 * minute), (crate::kids::WRITTEN_MS - 1, 3 * 60 * minute)] {
+            assert!(!settle_times_ahead(&mut state, clock, up));
+        }
+        assert_eq!((stored(&state), state.ahead_since), (before, None));
+    }
+
+    #[test]
+    fn the_hour_starts_again_when_the_clock_is_set_and_is_not_counted_by_the_clock() {
+        let (minute, day, now) = (60_000, 86_400_000, crate::kids::WRITTEN_MS + 400 * 86_400_000);
+        // An app noted a year ahead, on a TV that starts on its firmware's date and gets the day a minute later.
+        let mut state = used_while_ahead(now);
+        assert!(!settle_times_ahead(&mut state, now - 180 * day, 0));
+        record_usage(&mut state, &[("today.tv".into(), now + minute)], 0);
+        assert!(!settle_times_ahead(&mut state, now + minute, minute));
+        assert_eq!((by_last_use(&state)[0].as_str(), state.ahead_since), ("app:ahead.tv", Some((now + minute, minute))));
+        // The hour is counted from the day the network gave, by the time the TV has been on.
+        assert!(!settle_times_ahead(&mut state, now + 60 * minute, 60 * minute));
+        assert!(settle_times_ahead(&mut state, now + 62 * minute, 62 * minute));
+        // What was noted ahead lands before the use noted since, and after the one a week old.
+        assert_eq!(by_last_use(&state), ["app:today.tv", "app:ahead.tv", "app:old.tv"]);
+        let at = |package: &str| state.store.load_usage().unwrap().into_iter().find(|(p, _)| p == package).unwrap().1;
+        assert!(now - 7 * day < at("ahead.tv") && at("ahead.tv") <= now + minute);
+        drop(state);
+
+        // A clock that runs without the TV's time going by, as one set forward does, is not waited out.
+        let mut state = used_while_ahead(now);
+        assert!(!settle_times_ahead(&mut state, now, 0));
+        assert!(!settle_times_ahead(&mut state, now + 2 * 60 * minute, 5 * minute));
+        assert_eq!(state.ahead_since, Some((now + 2 * 60 * minute, 5 * minute)));
+        // Neither is a wait that the time the TV has been on says is over while the clock stood still.
+        assert!(!settle_times_ahead(&mut state, now + 2 * 60 * minute, 90 * minute));
+        assert_eq!(state.ahead_since, Some((now + 2 * 60 * minute, 90 * minute)));
+    }
+
+    #[test]
+    fn the_worker_looks_for_times_ahead_of_the_clock() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        // An app was noted a year ahead before this start.
+        let mut store = lounge_store::Store::open(&data.join(crate::DB_FILE)).unwrap();
+        store.touch_usage(&[("ahead.tv".to_string(), now_ms() + 365 * 86_400_000)]).unwrap();
+        drop(store);
+        let core = open(dir.path());
+        let started = Instant::now();
+        while core.inner.state.lock().ahead_since.is_none() {
+            assert!(started.elapsed() < Duration::from_secs(30), "the times ahead were never looked for");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        // Found, and left for the hour to pass.
+        assert_eq!(core.inner.state.lock().store.load_usage().unwrap().len(), 1);
+        assert!(core.inner.state.lock().store.newest_time_after(now_ms() + 86_400_000).unwrap().is_some());
     }
 
     /// A home with a row of apps, things to continue on the Stage and something playing.

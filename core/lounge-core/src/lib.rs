@@ -1123,6 +1123,9 @@ pub(crate) struct State {
     pub stored_sessions: worker::StoredSessions,
     /// Kids mode: whether it is on, its code and a reset under way.
     pub kids: kids::Kids,
+    /// What the clock read when uses were first found noted at a time still to come, and the
+    /// time since the TV started that it was read at.
+    pub ahead_since: Option<(i64, i64)>,
 }
 
 #[derive(uniffi::Object)]
@@ -1203,6 +1206,7 @@ impl Core {
                 published_rows,
                 stored_sessions: Default::default(),
                 kids,
+                ahead_since: None,
             }),
             snapshot: RwLock::new(snapshot),
             snapshot_json: Mutex::new((0, String::new())),

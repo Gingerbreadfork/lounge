@@ -572,6 +572,13 @@ impl Graph {
         }
     }
 
+    /// Puts an app's last use at `last_used_ms`, whether that is later or earlier than the one held.
+    pub fn put_usage(&mut self, package: &str, last_used_ms: i64) {
+        if let Some(it) = self.items.get_mut(&format!("app:{package}")) {
+            it.last_used_ms = Some(last_used_ms);
+        }
+    }
+
     /// Takes in a stored time a channel was opened.
     pub fn set_opened(&mut self, id: &str, opened_ms: i64) {
         self.opened.insert(id.to_string(), opened_ms);

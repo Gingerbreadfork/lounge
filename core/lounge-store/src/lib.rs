@@ -168,6 +168,17 @@ fn plugin_row(r: &rusqlite::Row) -> rusqlite::Result<PluginRow> {
     })
 }
 
+/// The tables that hold a time for each thing used, with the column it is known by and the time's.
+const TIMES_NOTED: [(&str, &str, &str); 2] = [("app_usage", "package", "last_used_ms"), ("channels_opened", "id", "opened_ms")];
+
+/// The app uses and channel openings whose times [`Store::pull_back_times`] moved, each with its
+/// time as it stands.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TimesMoved {
+    pub apps: Vec<(String, i64)>,
+    pub channels: Vec<(String, i64)>,
+}
+
 pub struct Store {
     conn: Connection,
     path: PathBuf,
@@ -710,6 +721,50 @@ impl Store {
         let mut stmt = self.conn.prepare("SELECT id, opened_ms FROM channels_opened")?;
         let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The newest time noted for an app's use or a channel's opening that is later than `after_ms`.
+    pub fn newest_time_after(&self, after_ms: i64) -> Result<Option<i64>> {
+        let mut newest = None;
+        for (table, _, time) in TIMES_NOTED {
+            let found: Option<i64> = self.conn.query_row(&format!("SELECT MAX({time}) FROM {table} WHERE {time} > ?1"), params![after_ms], |r| r.get(0))?;
+            newest = newest.max(found);
+        }
+        Ok(newest)
+    }
+
+    /// Moves every app use and channel opening noted later than `after_ms` back by one amount,
+    /// so that the newest of them lands just before `to_ms`. Their order and the time between
+    /// them stay, and none lands on or before a time noted earlier than `to_ms`.
+    pub fn pull_back_times(&mut self, after_ms: i64, to_ms: i64) -> Result<TimesMoved> {
+        let Some(newest) = self.newest_time_after(after_ms)? else { return Ok(TimesMoved::default()) };
+        let back = newest - (to_ms - 1);
+        let tx = self.conn.transaction()?;
+        let mut moved = [Vec::new(), Vec::new()];
+        for ((table, key, time), moved) in TIMES_NOTED.into_iter().zip(&mut moved) {
+            let below: Option<i64> = tx.query_row(&format!("SELECT MAX({time}) FROM {table} WHERE {time} < ?1"), params![to_ms], |r| r.get(0))?;
+            let ahead: Vec<(String, i64)> = {
+                let mut stmt = tx.prepare(&format!("SELECT {key}, {time} FROM {table} WHERE {time} > ?1 ORDER BY {time}, {key}"))?;
+                let rows = stmt.query_map(params![after_ms], |r| Ok((r.get(0)?, r.get(1)?)))?;
+                rows.collect::<rusqlite::Result<_>>()?
+            };
+            let mut write = tx.prepare(&format!("UPDATE {table} SET {time} = ?2 WHERE {key} = ?1"))?;
+            // The last one moved, as it was and as it is. Two noted at one time stay at one time.
+            let mut last: Option<(i64, i64)> = None;
+            for (name, was) in ahead {
+                let at = match last {
+                    Some((before, at)) if before == was => at,
+                    Some((_, at)) => (was - back).max(at + 1),
+                    None => below.map_or(was - back, |below| (was - back).max(below + 1)),
+                };
+                write.execute(params![name, at])?;
+                last = Some((was, at));
+                moved.push((name, at));
+            }
+        }
+        tx.commit()?;
+        let [apps, channels] = moved;
+        Ok(TimesMoved { apps, channels })
     }
 
     /// The remembered result for a source as stored, unparsed: a prepared picture's JSON, or
@@ -1290,6 +1345,53 @@ mod tests {
         assert!(s.set_usage(&[("p".into(), nine + 300_000)], hour).unwrap().is_empty());
         s.set_usage(&[("p".into(), nine + 86_400_000)], hour).unwrap();
         assert_eq!(s.load_habits().unwrap()["p"][21], 2);
+    }
+
+    #[test]
+    fn times_noted_while_the_clock_was_ahead_move_back_in_their_order() {
+        let mut s = Store::open_in_memory().unwrap();
+        let (day, now) = (86_400_000_i64, 1_800_000_000_000_i64);
+        let ahead = now + 400 * day;
+        // Two apps used before the clock went wrong, three while it was a year ahead, two of them at one moment.
+        let uses = [("old", now - 30 * day), ("older", now - 60 * day), ("first", ahead), ("twin", ahead + 3_600_000), ("other", ahead + 3_600_000), ("last", ahead + 2 * day)];
+        s.touch_usage(&uses.map(|(package, at)| (package.to_string(), at))).unwrap();
+        s.set_channel_opened("news", now - 5 * day).unwrap();
+        s.set_channel_opened("film", ahead + day).unwrap();
+        assert_eq!(s.newest_time_after(now + 60_000).unwrap(), Some(ahead + 2 * day));
+        assert_eq!(s.newest_time_after(ahead + 2 * day).unwrap(), None);
+
+        let moved = s.pull_back_times(now + 60_000, now).unwrap();
+        // The newest lands just before the clock's reading, and the others as long before it as they were.
+        let back = ahead + 2 * day - (now - 1);
+        assert_eq!(moved.apps, [("first".to_string(), ahead - back), ("other".to_string(), ahead + 3_600_000 - back), ("twin".to_string(), ahead + 3_600_000 - back), ("last".to_string(), now - 1)]);
+        assert_eq!(moved.channels, [("film".to_string(), ahead + day - back)]);
+        let mut usage = s.load_usage().unwrap();
+        usage.sort_by_key(|(_, at)| *at);
+        assert_eq!(usage.iter().map(|(package, _)| package.as_str()).filter(|p| !["twin", "other"].contains(p)).collect::<Vec<_>>(), ["older", "old", "first", "last"]);
+        assert!(usage.iter().all(|(_, at)| *at < now));
+        assert_eq!(s.newest_time_after(now + 60_000).unwrap(), None);
+        // With nothing ahead, nothing moves.
+        assert_eq!(s.pull_back_times(now + 60_000, now).unwrap(), TimesMoved::default());
+        let mut again = s.load_usage().unwrap();
+        again.sort_by_key(|(_, at)| *at);
+        assert_eq!(again, usage);
+    }
+
+    #[test]
+    fn a_time_moved_back_stays_after_every_time_noted_before_it() {
+        let mut s = Store::open_in_memory().unwrap();
+        let (day, now) = (86_400_000_i64, 1_800_000_000_000_i64);
+        // The uses ahead span a week, and one noted three days ago is not among them.
+        s.touch_usage(&[("before".to_string(), now - 3 * day), ("early".to_string(), now + 100 * day), ("mid".to_string(), now + 101 * day), ("late".to_string(), now + 107 * day)]).unwrap();
+        let moved = s.pull_back_times(now + 60_000, now).unwrap();
+        assert_eq!(moved.apps, [("early".to_string(), now - 3 * day + 1), ("mid".to_string(), now - 3 * day + 2), ("late".to_string(), now - 1)]);
+        let at = |s: &Store, package: &str| s.load_usage().unwrap().into_iter().find(|(p, _)| p == package).unwrap().1;
+        assert_eq!(at(&s, "before"), now - 3 * day);
+        // One used since the clock was put right is left where it is, above them.
+        s.touch_usage(&[("since".to_string(), now + 1_000), ("far".to_string(), now + 50 * day)]).unwrap();
+        s.pull_back_times(now + 600_000, now).unwrap();
+        assert_eq!(at(&s, "since"), now + 1_000);
+        assert!(at(&s, "late") < at(&s, "far") && at(&s, "far") < at(&s, "since"));
     }
 
     #[test]
