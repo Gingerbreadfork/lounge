@@ -170,11 +170,13 @@
         if (newest(at, turn)) landed.set(at, { mine, key, value, after: reads });
         if (st && movesOrigin(p.fetchHosts, st)) {
           tookAddress(at, st, sent(st, value) || null, mine);
-          // A password held back while the address failed is sent, unless the keyboard is in it
-          // or the TV has refused it as it stands.
+          // A password held back while the address failed is sent, unless the keyboard is in it,
+          // or the TV has refused it or an address still typed for the plugin as it stands.
+          const stuck = (s: PluginSetting) => unsaved(p, s.key, mine) && refused.get(`${p.id} ${s.key}`) === mine[s.key];
+          const blocked = p.settings.some((s) => movesOrigin(p.fetchHosts, s) && stuck(s));
           for (const s of p.settings) {
-            const waits = secret(s) && !movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine);
-            if (waits && !typing(s.key, mine) && refused.get(`${p.id} ${s.key}`) !== mine[s.key]) commit(p, s.key, mine);
+            const waits = !blocked && secret(s) && !movesOrigin(p.fetchHosts, s) && unsaved(p, s.key, mine);
+            if (waits && !typing(s.key, mine) && !stuck(s)) commit(p, s.key, mine);
           }
         }
         load();
