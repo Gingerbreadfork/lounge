@@ -62,14 +62,38 @@ fn own_addresses_are_recognised() {
 fn a_link_local_address_of_this_device_is_known_by_its_interface() {
     // Each line holds an address of this machine as 32 hex digits, then its interface's number in hex.
     let Ok(held) = std::fs::read_to_string("/proc/net/if_inet6") else { return };
-    for line in held.lines().filter(|line| line.starts_with("fe80")) {
-        let mut fields = line.split_whitespace();
-        let (Some(digits), Some(interface)) = (fields.next(), fields.next()) else { continue };
-        let ip = std::net::Ipv6Addr::from(u128::from_str_radix(digits, 16).unwrap());
-        let scope = u32::from_str_radix(interface, 16).unwrap();
-        assert!(is_own(&SocketAddr::V6(std::net::SocketAddrV6::new(ip, 80, 0, scope))), "{line}");
+    for own in own_link_local(&held) {
+        assert!(is_own(&SocketAddr::V6(own)), "{own}");
+        // A name the person gave that is looked up to that address is not followed to it.
+        let reach = Reach { home: vec!["shield.local".into()], ..Reach::default() };
+        let fetcher = Fetcher::with_resolver(GuardedResolver { inner: LeadsTo(SocketAddr::V6(own)), reach: reach.clone() }, reach, CONNECT_TIMEOUT);
+        let err = fetcher.fetch(&HttpRequest::get("http://shield.local:8096/"), &|_| true).unwrap_err();
+        assert!(err.to_string().contains("this device"), "{own}: {err}");
     }
     assert!(!is_own(&"[fe80::203:1]:80".parse().unwrap()));
+}
+
+/// The link-local addresses this machine holds and can use, each with its interface's number.
+/// A line holds the address as 32 hex digits, the interface in hex, two more fields and flags.
+fn own_link_local(held: &str) -> Vec<std::net::SocketAddrV6> {
+    let ready = |flags: &str| u32::from_str_radix(flags, 16).is_ok_and(|flags| flags & 0x48 == 0);
+    held.lines()
+        .map(|line| line.split_whitespace().collect::<Vec<_>>())
+        .filter(|fields| fields.len() >= 5 && fields[0].starts_with("fe80") && ready(fields[4]))
+        .map(|fields| std::net::SocketAddrV6::new(std::net::Ipv6Addr::from(u128::from_str_radix(fields[0], 16).unwrap()), 8096, 0, u32::from_str_radix(fields[1], 16).unwrap()))
+        .collect()
+}
+
+/// Says every name leads to one address.
+#[derive(Debug)]
+struct LeadsTo(SocketAddr);
+
+impl Resolver for LeadsTo {
+    fn resolve(&self, _: &Uri, _: &Config, _: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
+        let mut found = self.empty();
+        found.push(self.0);
+        Ok(found)
+    }
 }
 
 #[test]
