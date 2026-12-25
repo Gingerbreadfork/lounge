@@ -73,6 +73,7 @@ internal open class ShownCore(private val first: HomeSnapshot) : Core(NoHandle) 
     override fun command(command: LayoutCommand) { commands += command }
     override fun screensavers() = emptyList<ShaderScreensaver>()
     override fun plugins() = emptyList<PluginInfo>()
+    override fun plugin(id: String) = plugins().firstOrNull { it.id == id }
     override fun someoneWatching() = Unit
     override fun availableChannels() = emptyList<ChannelInfo>()
     override fun recentApps() = 0u

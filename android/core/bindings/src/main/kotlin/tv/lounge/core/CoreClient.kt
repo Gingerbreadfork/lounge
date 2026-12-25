@@ -114,6 +114,9 @@ class CoreClient(val core: Core) : SnapshotListener {
 
     fun plugins(): List<PluginInfo> = core.plugins()
 
+    /** One plugin as [plugins] has it, or null when it is not installed. */
+    fun plugin(id: String): PluginInfo? = core.plugin(id)
+
     fun screensavers(): List<ShaderScreensaver> = runCatching { core.screensavers() }.getOrDefault(emptyList())
 
     fun installPlugin(path: String, builtIn: Boolean): Result<PluginInfo> = runCatching { core.installPlugin(path, builtIn) }

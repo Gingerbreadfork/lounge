@@ -1667,6 +1667,12 @@ impl Core {
         self.inner.plugins_info()
     }
 
+    /// One installed plugin as `plugins` has it, or none under that id. For a page that shows one.
+    pub fn plugin(&self, id: String) -> Option<PluginInfo> {
+        self.count();
+        self.inner.plugin_info(&id)
+    }
+
     /// Verify and install (or update) a `.lgp` bundle. New plugins start disabled.
     pub fn install_plugin(&self, path: String, built_in: bool) -> Result<PluginInfo, CoreError> {
         self.count();

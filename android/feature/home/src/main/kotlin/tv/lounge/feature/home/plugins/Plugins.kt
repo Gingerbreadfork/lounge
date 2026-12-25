@@ -204,10 +204,16 @@ internal fun PluginDetailSheet(
     // Not opened on what was last read: a text field keeps the value it starts with.
     var info by remember { mutableStateOf<PluginInfo?>(null) }
     var loaded by remember { mutableStateOf(false) }
-    /** Shows this plugin as [all] has it, here and in the lists behind. */
-    fun show(all: List<PluginInfo>) {
-        memory.plugins = all
-        info = all.firstOrNull { it.id == pluginId }
+    /** Shows this plugin as it [now] is, here and in the lists behind. Null is one that has gone. */
+    fun show(now: PluginInfo?) {
+        info = now
+        memory.plugins = memory.plugins?.let { all ->
+            when {
+                now == null -> all.filter { it.id != pluginId }
+                all.any { it.id == pluginId } -> all.map { if (it.id == pluginId) now else it }
+                else -> all + now
+            }
+        }
     }
     var showLog by remember { mutableStateOf(false) }
     var log by remember { mutableStateOf<List<String>?>(null) }
@@ -221,10 +227,11 @@ internal fun PluginDetailSheet(
     fun focusOf(key: String) = fieldFocus.getOrPut(key) { FocusRequester() }
     WhileStarted(pluginId) {
         while (true) {
+            // Only this plugin is read, however many are installed.
             show(
                 withContext(Dispatchers.IO) {
                     core.watchPlugin(pluginId)
-                    core.plugins()
+                    core.plugin(pluginId)
                 },
             )
             loaded = true
@@ -247,23 +254,23 @@ internal fun PluginDetailSheet(
     val held = !p.enabled && p.updateAsksToReach.isNotEmpty()
     val missing = p.settings.firstOrNull { it.required && !it.hasValue }
     val startAtField = !p.enabled && !held && !p.configured && missing != null
-    // Focus goes to the field first, since the row goes with what was saved, and the list is
+    // Focus goes to the field first, since the row goes with what was saved, and the plugin is
     // read again at once so the row does not stay to be pressed twice.
     fun removeSaved(key: String) {
         scope.launch {
             focusOf(key).requestWhenReady()
-            writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(pluginId, key, null).map { core.plugins() } } }
+            writes.withLock { withContext(Dispatchers.IO) { core.setPluginSetting(pluginId, key, null).map { core.plugin(pluginId) } } }
                 .onSuccess(::show)
                 .onFailure { say(it.reason) }
         }
     }
 
     val logFocus = remember { FocusRequester() }
-    // The list is read again at once, so the row goes with the sign-in. The refresh that follows
-    // counts from before the sign-out, as it may be over by the time the list is read.
+    // The plugin is read again at once, so the row goes with the sign-in. The refresh that follows
+    // counts from before the sign-out, as it may be over by the time the plugin is read.
     suspend fun signOut(name: String) {
         val asked = System.currentTimeMillis()
-        writes.withLock { withContext(Dispatchers.IO) { core.signOutPlugin(pluginId).map { core.plugins() } } }
+        writes.withLock { withContext(Dispatchers.IO) { core.signOutPlugin(pluginId).map { core.plugin(pluginId) } } }
             .onSuccess {
                 refreshAsked = asked
                 show(it)
@@ -275,15 +282,14 @@ internal fun PluginDetailSheet(
     /** Turns it on once every required setting is in; until then, takes focus to the one still empty. */
     fun switch(on: Boolean) {
         scope.launch {
-            val all = writes.withLock {
+            val now = writes.withLock {
                 withContext(Dispatchers.IO) {
-                    val fresh = core.plugins().firstOrNull { it.id == pluginId }
+                    val fresh = core.plugin(pluginId)
                     if (fresh != null && (!on || fresh.configured)) core.setPluginEnabled(fresh.id, on)
-                    core.plugins()
+                    core.plugin(pluginId)
                 }
             }
-            show(all)
-            val now = info
+            show(now)
             if (on && now != null && !now.enabled) now.settings.firstOrNull { it.required && !it.hasValue }?.let { focusOf(it.key).requestWhenReady() }
         }
     }

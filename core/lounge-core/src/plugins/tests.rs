@@ -1490,6 +1490,36 @@ fn the_pictures_of_a_refresh_stop_coming_once_its_plugin_is_signed_out() {
 }
 
 #[test]
+fn a_plugin_read_alone_is_as_the_list_has_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let inner = &core.inner;
+    let row = |id: &str, at: i64| {
+        let manifest = Manifest { id: id.into(), name: id.into(), version: "2".into(), sign_in_keys: vec!["token".into()], ..Default::default() };
+        lounge_store::PluginRow { id: id.into(), manifest_json: serde_json::to_string(&manifest).unwrap(), publisher: String::new(), enabled: true, built_in: false, installed_ms: at, last_refresh_ms: None, last_error: None, last_success_ms: None }
+    };
+    {
+        let state = inner.state.lock();
+        // One that failed, one waiting with a code, and one signed in and turned off.
+        state.store.plugin_upsert(&row("tv.example.failed", 1)).unwrap();
+        state.store.plugin_set_refresh("tv.example.failed", 7, Some("no answer")).unwrap();
+        state.store.plugin_upsert(&row("tv.example.asking", 2)).unwrap();
+        state.store.plugin_upsert(&row("tv.example.off", 3)).unwrap();
+        state.store.plugin_set_enabled("tv.example.off", false).unwrap();
+        state.store.plugin_kv_set("tv.example.off", "token", b"t", 8).unwrap();
+    }
+    let ask = Ask { say: "Sign in".into(), code: Some("25Q4".into()), ..Default::default() };
+    inner.plugins.asks.lock().insert("tv.example.asking".into(), PendingAsk { ask, since_ms: now_ms(), first_ms: now_ms(), watch: None });
+    let listed = inner.plugins_info();
+    assert_eq!(listed.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["tv.example.failed", "tv.example.asking", "tv.example.off"]);
+    assert!(listed[0].last_error.is_some() && listed[1].ask.is_some() && listed[2].can_sign_out);
+    for one in &listed {
+        assert_eq!(core.plugin(one.id.clone()).as_ref(), Some(one));
+    }
+    assert_eq!(core.plugin("tv.example.none".into()), None);
+}
+
+#[test]
 fn pictures_a_sign_out_moved_aside_and_left_go_with_the_orphans() {
     let dir = tempfile::tempdir().unwrap();
     let (plugins, _jobs, _services) = PluginManager::new(&dir.path().join("data"), &dir.path().join("cache"));

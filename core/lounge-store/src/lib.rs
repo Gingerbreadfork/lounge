@@ -151,6 +151,23 @@ const UPSERT_USAGE: &str = "INSERT INTO app_usage(package, last_used_ms) VALUES 
 /// How many opened channels are remembered.
 const MAX_CHANNELS_OPENED: i64 = 100;
 
+/// The columns of a plugin's row, in the order `plugin_row` reads them.
+const PLUGIN_COLUMNS: &str = "id, manifest, publisher, enabled, built_in, installed_ms, last_refresh_ms, last_error, last_success_ms";
+
+fn plugin_row(r: &rusqlite::Row) -> rusqlite::Result<PluginRow> {
+    Ok(PluginRow {
+        id: r.get(0)?,
+        manifest_json: r.get(1)?,
+        publisher: r.get(2)?,
+        enabled: r.get::<_, i64>(3)? != 0,
+        built_in: r.get::<_, i64>(4)? != 0,
+        installed_ms: r.get(5)?,
+        last_refresh_ms: r.get(6)?,
+        last_error: r.get(7)?,
+        last_success_ms: r.get(8)?,
+    })
+}
+
 pub struct Store {
     conn: Connection,
     path: PathBuf,
@@ -747,27 +764,18 @@ impl Store {
     }
 
     pub fn plugins(&self) -> Result<Vec<PluginRow>> {
-        let mut stmt = self.conn.prepare(
-            "SELECT id, manifest, publisher, enabled, built_in, installed_ms, last_refresh_ms, last_error, last_success_ms FROM plugins ORDER BY installed_ms",
-        )?;
-        let rows = stmt.query_map([], |r| {
-            Ok(PluginRow {
-                id: r.get(0)?,
-                manifest_json: r.get(1)?,
-                publisher: r.get(2)?,
-                enabled: r.get::<_, i64>(3)? != 0,
-                built_in: r.get::<_, i64>(4)? != 0,
-                installed_ms: r.get(5)?,
-                last_refresh_ms: r.get(6)?,
-                last_error: r.get(7)?,
-                last_success_ms: r.get(8)?,
-            })
-        })?;
+        let mut stmt = self.conn.prepare(&format!("SELECT {PLUGIN_COLUMNS} FROM plugins ORDER BY installed_ms"))?;
+        let rows = stmt.query_map([], plugin_row)?;
         let mut out = Vec::new();
         for r in rows {
             out.push(r?);
         }
         Ok(out)
+    }
+
+    /// One installed plugin, or none under that id.
+    pub fn plugin(&self, id: &str) -> Result<Option<PluginRow>> {
+        Ok(self.conn.query_row(&format!("SELECT {PLUGIN_COLUMNS} FROM plugins WHERE id = ?1"), params![id], plugin_row).optional()?)
     }
 
     pub fn plugin_remove(&mut self, id: &str) -> Result<()> {
@@ -1295,6 +1303,17 @@ mod tests {
         s.plugin_setting_set("tv.lounge.iptv", "playlist_url", Some("http://x")).unwrap();
         s.plugin_kv_set("tv.lounge.iptv", "token", b"t", 8).unwrap();
         assert!(s.plugins().unwrap()[0].enabled);
+        // One read by its id is the row the list has.
+        s.plugin_upsert(&PluginRow { id: "tv.lounge.other".into(), installed_ms: 2, ..row.clone() }).unwrap();
+        s.plugin_set_refresh("tv.lounge.iptv", 7, Some("no answer")).unwrap();
+        let listed = s.plugins().unwrap();
+        assert_eq!(listed.len(), 2);
+        for one in &listed {
+            assert_eq!(s.plugin(&one.id).unwrap().as_ref(), Some(one));
+        }
+        assert_eq!(s.plugin("tv.lounge.iptv").unwrap().unwrap().last_error.as_deref(), Some("no answer"));
+        assert!(s.plugin("tv.lounge.none").unwrap().is_none());
+        s.plugin_remove("tv.lounge.other").unwrap();
         // An update keeps the plugin's place among the others.
         s.plugin_upsert(&PluginRow { installed_ms: 99, ..row.clone() }).unwrap();
         assert_eq!(s.plugins().unwrap()[0].installed_ms, 1);

@@ -290,6 +290,15 @@ impl Inner {
         rows.iter().filter_map(|row| self.row_info(&state, row, &asks, &refreshing)).collect()
     }
 
+    /// One plugin as `plugins_info` has it, without reading the others.
+    pub(crate) fn plugin_info(&self, id: &str) -> Option<PluginInfo> {
+        let state = self.state.lock();
+        let row = state.store.plugin(id).ok()??;
+        let asks = self.plugins.asks.lock();
+        let refreshing = self.plugins.refreshing();
+        self.row_info(&state, &row, &asks, &refreshing)
+    }
+
     fn row_info(&self, state: &crate::State, row: &PluginRow, asks: &HashMap<String, PendingAsk>, refreshing: &HashSet<String>) -> Option<PluginInfo> {
         // Reading a manifest again is slow with many plugins, and this is asked for every second or two.
         let read: Manifest;
