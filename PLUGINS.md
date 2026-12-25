@@ -1170,7 +1170,8 @@ and the recipes' code.
   person is already signed in; Emby's app has no deep links, so its tiles launch it. A row for
   each library made at the refresh, and a mark as watched passed on to the server with `told`.
 - `plugins/plex`: the same with a token instead of a password, pictures through the
-  server's resizer, and a sign-in by a code entered at the service's site, which also says
+  server's resizer with the token in `picture_headers` once the server has given one picture
+  that way, and a sign-in by a code entered at the service's site, which also says
   where the person's servers are so they know which address to enter.
 - `plugins/youtube`: a list setting parsed into sources, an Atom feed read with `quick-xml`,
   partial failure reported without giving up, and an optional Google sign-in by a code on the

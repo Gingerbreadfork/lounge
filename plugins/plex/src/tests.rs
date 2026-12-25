@@ -1,7 +1,7 @@
 use super::*;
 
 fn server() -> Server {
-    Server { base: "http://plex:32400".into(), token: "tok".into(), client: "lounge-1".into(), machine: "abc".into(), name: "Den".into() }
+    Server { base: "http://plex:32400".into(), token: "tok".into(), client: "lounge-1".into(), machine: "abc".into(), version: "1.41.0".into(), name: "Den".into() }
 }
 
 /// A TV with the server's address and a pasted token, which needs no sign-in at plex.tv.
@@ -160,7 +160,8 @@ fn the_server_is_told_this_tv_s_own_id() {
     tv.answer(&search_at("nos"), FOUND);
     Plex::told(&[Told { what: Deed::Watched, item: "resume:1201".into() }]).unwrap();
     Plex::search("nos", 10).unwrap();
-    assert!(tv.requests().iter().all(|r| r.headers.get("X-Plex-Client-Identifier") == Some(&id)), "{:?}", tv.requests());
+    // A picture is asked for as the TV asks, which sends no id.
+    assert!(tv.requests().iter().filter(|r| !r.url.contains("/photo/")).all(|r| r.headers.get("X-Plex-Client-Identifier") == Some(&id)), "{:?}", tv.requests());
     assert_eq!(tv.kept(CLIENT_KEY).as_deref(), Some(id.as_bytes()));
 }
 
@@ -234,7 +235,8 @@ fn several_libraries_each_have_a_row_and_one_keeps_the_row_it_had() {
         ]
     );
     assert!(items[..2].iter().all(|i| i.kind == ItemKind::Row && i.row_style == Some(RowStyle::Poster)));
-    assert_eq!(tv.requests().len(), 5);
+    // The five lists, and one picture asked for to learn how the server takes the token.
+    assert_eq!(tv.requests().len(), 6);
     drop(tv);
 
     // One library of films is the row the manifest names, newest first.
@@ -248,6 +250,141 @@ fn several_libraries_each_have_a_row_and_one_keeps_the_row_it_had() {
         assert!(heading.chars().count() <= 60 && heading.contains('…'), "{lang}: {heading}");
     }
     assert_eq!(library_row("12/..?x y"), "library:12xy");
+}
+
+/// The address of the poster of the episode on deck, as it is without a token.
+const POSTER: &str = "http://plex:32400/photo/:/transcode?width=600&height=900&minSize=1&upscale=1&url=%2Flibrary%2Fmetadata%2F1100%2Fthumb%2F1";
+
+/// A TV whose server has the one episode on deck and no library, and says its version.
+fn with_one_on_deck() -> sdk::testing::Host {
+    let tv = with_token();
+    tv.answer("http://plex:32400/", r#"{"MediaContainer": {"machineIdentifier": "abc", "friendlyName": "Den", "version": "1.41.0"}}"#);
+    tv.answer("http://plex:32400/library/onDeck", ON_DECK);
+    tv.answer("http://plex:32400/library/sections", r#"{"MediaContainer": {}}"#);
+    tv
+}
+
+fn picture(status: u16, kind: &str) -> sdk::HttpResponse {
+    sdk::HttpResponse { status, headers: [("content-type".to_string(), kind.to_string())].into(), body_base64: Some("/9j/".into()), ..Default::default() }
+}
+
+const FOUND_WITH_POSTER: &str = r#"{"MediaContainer": {"Hub": [{"type": "movie", "Metadata": [{"ratingKey": "9", "type": "movie", "title": "Nosferatu", "thumb": "/library/metadata/9/thumb/1"}]}]}}"#;
+
+/// How many times the poster was asked for, and with which headers the last time.
+fn poster_asked(tv: &sdk::testing::Host) -> (usize, Vec<(String, String)>) {
+    let asked: Vec<HttpRequest> = tv.requests().into_iter().filter(|r| r.url == POSTER).collect();
+    (asked.len(), asked.last().map(|r| r.headers.clone().into_iter().collect()).unwrap_or_default())
+}
+
+#[test]
+fn the_token_goes_with_pictures_in_a_header_once_the_server_has_taken_it_so() {
+    use sdk::Plugin;
+    let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
+    let token = vec![("X-Plex-Token".to_string(), "tok".to_string())];
+    let tv = with_one_on_deck();
+    // The server gives no picture without the token, and gives it with the token in a header.
+    tv.answer_with("GET", POSTER, picture(401, "text/html")).answer_with("GET", POSTER, picture(200, "image/jpeg"));
+    let items = Plex::refresh(&ctx).unwrap();
+    assert_eq!(items[0].poster.as_deref(), Some(POSTER));
+    assert_eq!(items[0].picture_headers.clone().into_iter().collect::<Vec<_>>(), token);
+    assert!(!serde_json::to_string(&Item { picture_headers: Default::default(), ..items[0].clone() }).unwrap().contains("tok"));
+    // The picture was asked for bare, and then as the TV asks, with the token in a header and nothing else.
+    assert_eq!(tv.requests().iter().filter(|r| r.url == POSTER).map(|r| r.headers.len()).collect::<Vec<_>>(), [0, 1]);
+    assert_eq!(poster_asked(&tv), (2, token.clone()));
+    assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.41.0".as_slice()));
+    // The server is taken at its word from then on, and a search goes by the same.
+    assert_eq!(Plex::refresh(&ctx).unwrap()[0].picture_headers.len(), 1);
+    tv.answer(&search_at("nos"), FOUND_WITH_POSTER);
+    let found = Plex::search("nos", 10).unwrap();
+    assert!(!found[0].poster.as_deref().unwrap().contains("tok") && found[0].picture_headers.get("X-Plex-Token").map(String::as_str) == Some("tok"));
+    assert_eq!(tv.requests().iter().filter(|r| r.url.contains("/photo/")).count(), 2);
+    drop(tv);
+
+    // After the server has changed version it is asked once more.
+    let tv = with_one_on_deck();
+    tv.keep(HEADER_ART_KEY, "header abc 1.40.0").answer_with("GET", POSTER, picture(401, "text/html")).answer_with("GET", POSTER, picture(200, "image/jpeg"));
+    assert_eq!(Plex::refresh(&ctx).unwrap()[0].picture_headers.len(), 1);
+    assert_eq!(poster_asked(&tv).0, 2);
+    assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.41.0".as_slice()));
+    drop(tv);
+
+    // An answer that does not come then decides nothing: the pictures keep the addresses they had.
+    let tv = with_one_on_deck();
+    tv.keep(HEADER_ART_KEY, "header abc 1.40.0").keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
+    tv.fail("GET", POSTER, sdk::TOO_SLOW);
+    let items = Plex::refresh(&ctx).unwrap();
+    assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(POSTER), 1));
+    assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"header abc 1.40.0".as_slice()));
+    assert!(tv.logs().iter().any(|line| line.starts_with("info: the server was not heard on how it takes the token for pictures")), "{:?}", tv.logs());
+    drop(tv);
+
+    // A version that refuses the header is believed, by the refresh and by a search after it.
+    let tv = with_one_on_deck();
+    tv.keep(HEADER_ART_KEY, "header abc 1.40.0").answer_with("GET", POSTER, picture(401, "text/html"));
+    assert!(Plex::refresh(&ctx).unwrap()[0].poster.as_deref().unwrap().ends_with("&X-Plex-Token=tok"));
+    assert_eq!(tv.kept(HEADER_ART_KEY).as_deref(), Some(b"address abc 1.41.0".as_slice()));
+    tv.answer(&search_at("nos"), FOUND_WITH_POSTER);
+    let found = Plex::search("nos", 10).unwrap();
+    assert!(found[0].poster.as_deref().unwrap().ends_with("&X-Plex-Token=tok") && found[0].picture_headers.is_empty());
+    // And is not asked again while it stays that version.
+    Plex::refresh(&ctx).unwrap();
+    assert_eq!(poster_asked(&tv).0, 2);
+}
+
+#[test]
+fn the_token_stays_in_picture_addresses_where_a_header_brings_no_picture() {
+    use sdk::Plugin;
+    let ctx = RefreshContext { now_ms: 1_760_900_000_000, ..Default::default() };
+    let as_before = format!("{POSTER}&X-Plex-Token=tok");
+    // The server refuses the header, or answers it with a page, or does not answer at all.
+    for (answers, kept, said) in [
+        (vec![picture(401, "text/html")], Some("address abc 1.41.0"), "info: the server gave no picture to a request with the token in a header (it answered with error 401)"),
+        (vec![picture(401, "text/html"), picture(200, "text/html")], Some("address abc 1.41.0"), "info: the server gave no picture to a request with the token in a header (it answered with something that is no picture)"),
+        (vec![], None, "info: the server was not heard on how it takes the token for pictures"),
+    ] {
+        let tv = with_one_on_deck();
+        for answer in answers {
+            tv.answer_with("GET", POSTER, answer);
+        }
+        let items = Plex::refresh(&ctx).unwrap();
+        assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(as_before.as_str()), 0));
+        assert!(items[0].thumbnail.as_deref().unwrap().ends_with("&X-Plex-Token=tok"));
+        assert_eq!(tv.kept(HEADER_ART_KEY).map(|mark| String::from_utf8(mark).unwrap()).as_deref(), kept);
+        assert!(tv.logs().iter().any(|line| line.starts_with(said)), "{:?}", tv.logs());
+        assert!(!tv.logs().iter().any(|line| line.contains("=tok")), "{:?}", tv.logs());
+        // A search before the server is known to take the header keeps to the address too.
+        tv.answer(&search_at("nos"), FOUND_WITH_POSTER);
+        let found = Plex::search("nos", 10).unwrap();
+        assert!(found[0].poster.as_deref().unwrap().ends_with("&X-Plex-Token=tok") && found[0].picture_headers.is_empty());
+    }
+
+    // A server that gives pictures here to anyone says nothing of the header, so it is not relied on.
+    let tv = with_one_on_deck();
+    tv.answer_with("GET", POSTER, picture(200, "image/jpeg"));
+    let items = Plex::refresh(&ctx).unwrap();
+    assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(as_before.as_str()), 0));
+    assert_eq!((poster_asked(&tv), tv.kept(HEADER_ART_KEY)), ((1, Vec::new()), Some(b"address abc 1.41.0".to_vec())));
+    Plex::refresh(&ctx).unwrap();
+    assert_eq!(poster_asked(&tv).0, 1);
+    drop(tv);
+
+    // A Lounge that sends no headers with pictures is not asked to, and neither is the server.
+    let tv = with_one_on_deck();
+    tv.lounge(None).answer_with("GET", POSTER, picture(200, "image/jpeg"));
+    tv.keep(HEADER_ART_KEY, "header abc 1.41.0").keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
+    let items = Plex::refresh(&ctx).unwrap();
+    assert_eq!((items[0].poster.as_deref(), items[0].picture_headers.len()), (Some(as_before.as_str()), 0));
+    assert!(!tv.requests().iter().any(|r| r.url.contains("/photo/")));
+    tv.answer(&search_at("nos"), FOUND_WITH_POSTER);
+    assert!(Plex::search("nos", 10).unwrap()[0].picture_headers.is_empty());
+    drop(tv);
+
+    // What one server takes says nothing of another.
+    let tv = with_one_on_deck();
+    tv.keep(HEADER_ART_KEY, "header other 1.41.0").keep(TILES_FROM_KEY, "http://plex:32400").keep(MACHINE_KEY, "abc");
+    tv.answer(&search_at("nos"), FOUND_WITH_POSTER);
+    assert!(Plex::search("nos", 10).unwrap()[0].picture_headers.is_empty());
+    assert_eq!(Plex::refresh(&ctx).unwrap()[0].poster.as_deref(), Some(as_before.as_str()));
 }
 
 const ON_DECK: &str = r#"{"MediaContainer": {"size": 1, "Metadata": [{
@@ -479,7 +616,7 @@ fn on_deck_becomes_a_resume_point() {
     assert_eq!((item.season.as_deref(), item.episode.as_deref()), (Some("2"), Some("4")));
     assert_eq!(item.progress, Some(0.5));
     assert_eq!(item.last_used_ms, Some(1760800000000));
-    assert!(item.poster.unwrap().contains("url=%2Flibrary%2Fmetadata%2F1100%2Fthumb%2F1&X-Plex-Token=tok"));
+    assert_eq!(item.poster.as_deref(), Some(POSTER));
     assert!(item.thumbnail.unwrap().contains("width=1280"));
     assert_eq!(item.action.view.as_deref(), Some("plex://libraries/abc/unmatched/%2Flibrary%2Fmetadata%2F1201"));
     assert_eq!(item.action.fallback_launch.as_deref(), Some(APP_PACKAGE));
@@ -525,7 +662,7 @@ fn a_new_season_with_episodes_watched_loses_its_new_badge() {
 #[test]
 fn the_name_comes_from_the_root_not_identity() {
     let root = r#"{"MediaContainer": {"size": 25, "allowSync": true, "friendlyName": "Den", "machineIdentifier": "abc123", "version": "1.41.0", "Directory": [{"key": "library", "title": "library"}]}}"#;
-    assert_eq!(identity(root).unwrap(), ("abc123".to_string(), "Den".to_string()));
+    assert_eq!(identity(root).unwrap(), ("abc123".to_string(), "Den".to_string(), "1.41.0".to_string()));
     let identity_only = r#"{"MediaContainer": {"size": 0, "claimed": true, "machineIdentifier": "abc123", "version": "1.41.0"}}"#;
     assert_eq!(identity(identity_only).unwrap().1, "Plex");
     assert!(identity("<html>").is_err());

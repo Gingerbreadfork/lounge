@@ -21,6 +21,13 @@ const TILES_FROM_KEY: &str = "tiles_from";
 /// The machine identifier of that server, for search's links into the Plex app. Only a refresh
 /// writes it.
 const MACHINE_KEY: &str = "machine";
+/// How a server was found to take the token for its pictures: `header` or `address`, then its
+/// machine identifier and version. Only a refresh writes it.
+const HEADER_ART_KEY: &str = "header_art";
+const BY_HEADER: &str = "header";
+const BY_ADDRESS: &str = "address";
+/// The first Lounge that sends an item's headers when it fetches the item's pictures.
+const PICTURE_HEADERS_SINCE: &str = "0.9.9";
 /// How long a sign-in code lasts when plex.tv does not say.
 const PIN_FOR_MS: i64 = 15 * 60_000;
 /// Servers named in a message, so it stays short enough to read on the TV.
@@ -91,7 +98,7 @@ impl sdk::Plugin for Plex {
             Some(_) => return Err("the tiles are not from the server the settings name now, so nothing was sent".into()),
             None => return Err("no refresh has yet noted which server the tiles are from, so nothing was sent; a mark made before the first refresh is not passed on".into()),
         }
-        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine: String::new(), name: "Plex".into() };
+        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine: String::new(), version: String::new(), name: "Plex".into() };
         let mut failed = Vec::new();
         for key in &marked {
             let asked = server.request(&format!("/:/scrobble?key={}&identifier=com.plexapp.plugins.library", sdk::url_encode(key)));
@@ -154,6 +161,8 @@ impl sdk::Plugin for Plex {
             }
         }
         sdk::dedup_ids(&mut items);
+        let by_header = server.gives_pictures_by_header(&items);
+        server.sign(&mut items, by_header);
         // Written only once the items are sure to be returned, so it never names a server whose tiles are not shown.
         // The machine is written before the address, so once a search finds this address the
         // machine kept is this server's.
@@ -175,7 +184,7 @@ impl sdk::Plugin for Plex {
         // is read before the machine, the reverse of the refresh's writes, so the two always match.
         let here = host::kv_get_string(TILES_FROM_KEY).as_deref() == Some(access.base.as_str());
         let machine = if here { host::kv_get_string(MACHINE_KEY).unwrap_or_default() } else { String::new() };
-        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine, name: "Plex".into() };
+        let server = Server { base: access.base, token: access.token, client: kept_client_id(), machine, version: String::new(), name: "Plex".into() };
         let hubs: Container = server.get_json(&format!("/hubs/search?query={}&limit={}&includeCollections=0", sdk::url_encode(query), limit.clamp(1, 30)))?;
         let mut out: Vec<Item> = Vec::new();
         for hub in hubs.media_container.hub {
@@ -189,6 +198,9 @@ impl sdk::Plugin for Plex {
             }
         }
         sdk::dedup_ids(&mut out);
+        // The token goes with the pictures the way the last refresh found this server takes it.
+        let by_header = host::lounge_at_least(PICTURE_HEADERS_SINCE) && server.found_before() == Some(true);
+        server.sign(&mut out, by_header);
         Ok(out)
     }
 }
@@ -321,6 +333,7 @@ struct Server {
     /// This TV's own id, which the server lists it under.
     client: String,
     machine: String,
+    version: String,
     name: String,
 }
 
@@ -336,6 +349,8 @@ struct MediaContainer {
     machine_identifier: Option<String>,
     #[serde(rename = "friendlyName", default)]
     friendly_name: Option<String>,
+    #[serde(default)]
+    version: Option<String>,
     #[serde(rename = "Metadata", default)]
     metadata: Vec<Metadata>,
     #[serde(rename = "Hub", default)]
@@ -749,7 +764,7 @@ impl Server {
     /// Checks the address and token once per refresh and remembers the server's identity. The
     /// server's root needs the token, unlike `/identity`, so a wrong token is caught here.
     fn connect(access: Access, client: String) -> Result<Server, String> {
-        let probe = Server { base: access.base, token: access.token, client, machine: String::new(), name: "Plex".into() };
+        let probe = Server { base: access.base, token: access.token, client, machine: String::new(), version: String::new(), name: "Plex".into() };
         let r = sdk::fetch_from("Plex", &probe.base, &probe.request("/"))?;
         match r.status {
             // The server's token may have changed, so the account's servers are read again next time.
@@ -763,11 +778,11 @@ impl Server {
             _ if !r.ok() => return Err(sdk::answered_error("Plex", &probe.base, r.status)),
             _ => {}
         }
-        let (machine, name) = identity(&r.body).map_err(|e| {
+        let (machine, name, version) = identity(&r.body).map_err(|e| {
             sdk::warn!("unexpected answer from the server's root: {e}");
             sdk::wrong_server("Plex", &probe.base)
         })?;
-        Ok(Server { machine, name, ..probe })
+        Ok(Server { machine, name, version, ..probe })
     }
 
     fn request(&self, path: &str) -> HttpRequest {
@@ -791,9 +806,80 @@ impl Server {
         })
     }
 
-    /// A picture through the server's resizer, so a 4000 px poster arrives at TV size.
+    /// A picture through the server's resizer, so a 4000 px poster arrives at TV size. The
+    /// address carries no token: [`Server::sign`] gives the items theirs.
     fn image(&self, path: &str, width: u32, height: u32) -> String {
-        format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}&X-Plex-Token={}", self.base, sdk::url_encode(path), self.token)
+        format!("{}/photo/:/transcode?width={width}&height={height}&minSize=1&upscale=1&url={}", self.base, sdk::url_encode(path))
+    }
+
+    /// Whether this server, at any version, was found to take the token for pictures in a
+    /// header. None where nothing was found for it.
+    fn found_before(&self) -> Option<bool> {
+        let mark = host::kv_get_string(HEADER_ART_KEY)?;
+        let mut words = mark.split(' ');
+        let how = words.next()?;
+        (!self.machine.is_empty() && words.next() == Some(self.machine.as_str())).then_some(how == BY_HEADER)
+    }
+
+    /// Whether the TV can send the token with this server's pictures in a header. The server is
+    /// asked for one of the pictures with no token and then with the token in a header, once
+    /// and again after it changes version, and only a picture that the header alone brings
+    /// counts. An answer that does not come decides nothing.
+    fn gives_pictures_by_header(&self, items: &[Item]) -> bool {
+        if self.machine.is_empty() || !host::lounge_at_least(PICTURE_HEADERS_SINCE) {
+            return false;
+        }
+        let found = |how: &str| format!("{how} {} {}", self.machine, self.version);
+        let marked = host::kv_get_string(HEADER_ART_KEY);
+        if let Some(how) = [BY_HEADER, BY_ADDRESS].into_iter().find(|how| marked.as_deref() == Some(found(how).as_str())) {
+            return how == BY_HEADER;
+        }
+        let before = self.found_before() == Some(true);
+        let Some(picture) = items.iter().find_map(|item| item.poster.as_ref().or(item.thumbnail.as_ref())) else { return before };
+        let is_picture = |r: &sdk::HttpResponse| r.ok() && r.header("content-type").is_some_and(|kind| kind.trim().starts_with("image/"));
+        let undecided = |why: String| {
+            sdk::info!("the server was not heard on how it takes the token for pictures ({why}), so they are asked for as before");
+            before
+        };
+        // A server that gives its pictures to anyone here says nothing of the header by giving one.
+        match host::fetch(&HttpRequest::get(picture)) {
+            Ok(r) if is_picture(&r) => {
+                sdk::info!("the server gives pictures here without a sign-in, so the token stays in the picture addresses");
+                host::kv_set(HEADER_ART_KEY, found(BY_ADDRESS).as_bytes());
+                return false;
+            }
+            Ok(_) => {}
+            Err(why) => return undecided(why),
+        }
+        // Asked as the TV asks for a picture, with the token and nothing else.
+        match host::fetch(&HttpRequest::get(picture).header("X-Plex-Token", &self.token)) {
+            Ok(r) if is_picture(&r) => {
+                host::kv_set(HEADER_ART_KEY, found(BY_HEADER).as_bytes());
+                true
+            }
+            Ok(r) => {
+                let why = if r.ok() { "it answered with something that is no picture".to_string() } else { format!("it answered with error {}", r.status) };
+                sdk::info!("the server gave no picture to a request with the token in a header ({why}), so the token stays in the picture addresses");
+                host::kv_set(HEADER_ART_KEY, found(BY_ADDRESS).as_bytes());
+                false
+            }
+            Err(why) => undecided(why),
+        }
+    }
+
+    /// Gives each item's pictures the token: in a header for the TV to send, or else at the end
+    /// of their addresses.
+    fn sign(&self, items: &mut [Item], by_header: bool) {
+        for item in items.iter_mut().filter(|item| item.poster.is_some() || item.thumbnail.is_some()) {
+            if by_header {
+                item.picture_headers.insert("X-Plex-Token".into(), self.token.clone());
+                continue;
+            }
+            for picture in [&mut item.poster, &mut item.thumbnail].into_iter().flatten() {
+                picture.push_str("&X-Plex-Token=");
+                picture.push_str(&self.token);
+            }
+        }
     }
 
     /// Opens the item's page in the Plex app, or just the app when the server's identity is not known.
@@ -884,11 +970,11 @@ fn logged(path: &str) -> &str {
     path.split('?').next().unwrap_or(path)
 }
 
-/// The machine identifier and friendly name from the server's root.
-fn identity(body: &str) -> Result<(String, String), serde_json::Error> {
+/// The machine identifier, friendly name and version from the server's root.
+fn identity(body: &str) -> Result<(String, String, String), serde_json::Error> {
     let root: Container = serde_json::from_str(body)?;
     let c = root.media_container;
-    Ok((c.machine_identifier.unwrap_or_default(), c.friendly_name.filter(|n| !n.is_empty()).unwrap_or_else(|| "Plex".into())))
+    Ok((c.machine_identifier.unwrap_or_default(), c.friendly_name.filter(|n| !n.is_empty()).unwrap_or_else(|| "Plex".into()), c.version.unwrap_or_default()))
 }
 
 fn first_sentence(s: &str) -> String {
