@@ -1138,7 +1138,8 @@ impl Dice {
 /// A playlist and a guide for it made by chance from `seed`: channels with ids of their own
 /// and without, written twice, sharing an id, with and without a place, and a guide that has
 /// them under their ids, their names, a place or the name of a channel abroad, with and
-/// without stops, with hours left empty and programmes that start together. One in twelve is
+/// without stops or with a stop on all but each channel's last programme, with hours left
+/// empty and programmes that start together. One in twelve is
 /// a long playlist with a plain guide of more programmes than are kept, so that lists are cut.
 fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
     let mut dice = Dice(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
@@ -1199,13 +1200,16 @@ fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
             named.push((c.id.clone(), c.name.clone()));
         }
     }
-    let stops = if many { dice.of(&[Some(true), Some(false)]) } else { dice.of(&[Some(true), Some(true), Some(false), None]) };
+    // Every programme with a stop, none with one, all but each channel's last, or as each channel has it.
+    let (all, none, but_last) = (0, 1, 2);
+    let stops = if many { dice.of(&[Some(all), Some(none), Some(but_last)]) } else { dice.of(&[Some(all), Some(all), Some(none), Some(but_last), Some(but_last), None]) };
     let stamp = |minute: i64| format!("202610{:02}{:02}{:02}00 +0000", 19 + minute.div_euclid(1440), minute.rem_euclid(1440) / 60, minute.rem_euclid(60));
     let mut programmes: Vec<(i64, String)> = Vec::new();
     let mut all_stop = true;
     for (id, _) in &named {
-        let stop = stops.unwrap_or_else(|| dice.one_in(2));
-        all_stop &= stop;
+        let stop = stops.unwrap_or_else(|| dice.of(&[all, none, but_last]));
+        all_stop &= stop == all;
+        let mut own: Vec<(i64, i64, u64)> = Vec::new();
         let minutes = if many { dice.of(&[10, 15, 30, 30]) } else { dice.of(&[10, 15, 30, 45, 60, 120, 180]) };
         let mut start = if many { dice.of(&[-45, 0, 0, 30]) } else { dice.of(&[-180, -45, 0, 0, 0, 0, 30, 14 * 60, 20 * 60]) };
         let count = if many { dice.of(&[48, 60, 100, 144]) } else { dice.of(&[0, 2, 5, 20, 48, 100]) };
@@ -1216,8 +1220,7 @@ fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
                 break;
             }
             let length = if !many && dice.one_in(40) { minutes / 2 } else { minutes };
-            let ends = if stop { format!(" stop=\"{}\"", stamp(start + length)) } else { String::new() };
-            programmes.push((start, format!("<programme start=\"{}\"{ends} channel=\"{id}\"><title>{id} {n}</title></programme>\n", stamp(start))));
+            own.push((start, length, n));
             // Now and then the next one starts with this one.
             if many || !dice.one_in(40) {
                 start += minutes;
@@ -1225,6 +1228,10 @@ fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
             if hole == Some(n) {
                 start += 13 * 60;
             }
+        }
+        for (at, &(start, length, n)) in own.iter().enumerate() {
+            let ends = if stop == all || (stop == but_last && at + 1 < own.len()) { format!(" stop=\"{}\"", stamp(start + length)) } else { String::new() };
+            programmes.push((start, format!("<programme start=\"{}\"{ends} channel=\"{id}\"><title>{id} {n}</title></programme>\n", stamp(start))));
         }
     }
     if dice.one_in(4) {
@@ -1292,7 +1299,7 @@ fn guides_made_by_chance_show_the_same_kept_as_read_again() {
 }
 
 #[test]
-fn a_guide_is_not_kept_where_a_channel_has_programmes_with_a_stop_and_without() {
+fn a_guide_is_not_kept_where_a_programme_with_a_stop_comes_after_one_without() {
     let midnight = at("20261019000000");
     // A channel with no tvg-id that two channels of the guide are named as: one gives no stops, the other does.
     let named = "<tv><channel id=\"a\"><display-name>Channel 0</display-name></channel><channel id=\"b\"><display-name>Channel 0</display-name></channel>\n";
@@ -1315,6 +1322,51 @@ fn a_guide_is_not_kept_where_a_channel_has_programmes_with_a_stop_and_without() 
         read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
         assert!(guide.into_lists(12 * HOUR).1, "{xml}");
     }
+}
+
+#[test]
+fn a_guide_whose_last_programmes_have_no_stop_is_kept() {
+    let midnight = at("20261019000000");
+    // A day of hours on two channels, each with a stop but the channel's last, which has none to give.
+    let day = |channel: &str| (0..20).map(|hour| hour_on(channel, hour)).collect::<String>() + &format!("<programme start=\"20261019200000 +0000\" channel=\"{channel}\"><title>{channel} last</title></programme>\n");
+    let xml = format!("<tv>\n{}{}</tv>\n", day("c0"), day("c1"));
+    let channels = [channel("c0", "Channel 0"), channel("c1", "Channel 1")];
+    for later in [0, 2 * HOUR, 9 * HOUR + HOUR / 2, 12 * HOUR - 60_000] {
+        let (same, kept, again) = kept_and_read_again(&xml, &channels, later);
+        assert!(same && kept == again && !kept.is_empty(), "{later}: {kept:?} {again:?}");
+        // The last one has no known end, so neither shows it.
+        assert!(!kept.iter().any(|title| title.ends_with("last")), "{kept:?}");
+    }
+    // So the server is only asked whether such a guide has changed.
+    let tv = tv_with_guide(2);
+    tv.answer_with("GET", "http://s/guide.xml", versioned(&xml, &[("ETag", "v1")]));
+    assert_eq!((programmes_on(&tv, 1), tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some()), ((12, false), true));
+    assert_eq!(programmes_on(tv.at(midnight + 9 * HOUR), 1), (11, true));
+}
+
+#[test]
+fn a_guide_is_not_kept_where_a_programme_with_no_stop_is_let_go_for_one_with_a_stop() {
+    // A channel with no tvg-id that two channels of the guide are named as: a gives stops, b gives none.
+    let channels = [Channel { tvg_id: None, ..channel("channel-0", "Channel 0") }];
+    let named = "<tv><channel id=\"a\"><display-name>Channel 0</display-name></channel><channel id=\"b\"><display-name>Channel 0</display-name></channel>\n";
+    let ten_minutes = |channel: &str, start: &str, stop: &str| format!("<programme start=\"20261019{start}00 +0000\" stop=\"20261019{stop}00 +0000\" channel=\"{channel}\"><title>{channel} {start}</title></programme>\n");
+    let open = |channel: &str, day: u32, start: &str| format!("<programme start=\"202610{day}{start}00 +0000\" channel=\"{channel}\"><title>{channel} {start}</title></programme>\n");
+    let on = |title: &str| vec![format!("Channel 0: {title}")];
+    // Both start at midnight, and the one with no stop is turned away for the ten minutes listed
+    // before it. Read at one, those ten minutes are over and it is on until two.
+    let turned_away = format!("{named}{}{}{}{}</tv>", ten_minutes("a", "0000", "0010"), open("b", 19, "0000"), open("b", 19, "0200"), open("b", 19, "0400"));
+    let (same, kept, again) = kept_and_read_again(&turned_away, &channels, HOUR);
+    assert_eq!((same, kept, again), (false, on("b 0200"), [on("b 0000"), on("b 0200")].concat()));
+    // One from before midnight is dropped for ten minutes that start at midnight. Read at half
+    // past five, it runs until one in the afternoon.
+    let dropped = format!("{named}{}{}{}{}</tv>", open("b", 18, "2315"), ten_minutes("a", "0000", "0010"), open("b", 19, "1300"), open("b", 19, "1500"));
+    let (same, kept, again) = kept_and_read_again(&dropped, &channels, 5 * HOUR + HOUR / 2);
+    assert_eq!((same, kept, again), (false, on("b 1300"), [on("b 2315"), on("b 1300")].concat()));
+    // Two start together at one, and the one with no stop is listed first and kept. Read at half
+    // past two, the next has taken its place and the two hours with a stop are still on.
+    let together = format!("{named}{}{}{}{}</tv>", open("b", 19, "0100"), ten_minutes("a", "0100", "0300"), open("b", 19, "0200"), open("b", 19, "0500"));
+    let (same, kept, again) = kept_and_read_again(&together, &channels, 2 * HOUR + HOUR / 2);
+    assert_eq!((same, kept, again), (false, on("b 0200"), [on("a 0100"), on("b 0200")].concat()));
 }
 
 #[test]
