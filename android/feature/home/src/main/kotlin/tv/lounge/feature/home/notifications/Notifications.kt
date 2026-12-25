@@ -2,7 +2,9 @@ package tv.lounge.feature.home.notifications
 
 import android.content.res.Resources
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,14 +32,19 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -53,6 +60,7 @@ import tv.lounge.design.LoungeIcons
 import tv.lounge.design.LoungeTheme
 import tv.lounge.design.R as DesignR
 import tv.lounge.design.Words
+import tv.lounge.design.focusRim
 import tv.lounge.design.sounds
 import tv.lounge.platform.AppNotification
 import tv.lounge.platform.Prefs
@@ -63,6 +71,7 @@ import tv.lounge.feature.home.about.shown
 import tv.lounge.feature.home.rememberFittedLines
 import tv.lounge.feature.home.requestWhenReady
 import tv.lounge.feature.home.settings.SettingsGlyphs
+import tv.lounge.feature.home.sheets.SheetContentWidth
 import tv.lounge.feature.home.sheets.SheetFootnote
 import tv.lounge.feature.home.sheets.SheetGroup
 import tv.lounge.feature.home.sheets.SheetHeading
@@ -278,7 +287,8 @@ fun NotificationsSheet(
 
 /**
  * One notification in full: its title, who says it and when, the whole text, then a row for each
- * thing to do with it. Focus lands on the first of them, so OK twice from the list opens it.
+ * thing to do with it. Focus lands on the first of them, so OK twice from the list opens it. A
+ * text too long for the screen is in parts that take focus, and reading starts on the first.
  */
 @Composable
 fun NotificationDetailSheet(
@@ -304,15 +314,21 @@ fun NotificationDetailSheet(
     val live = LocalSwapSlotActive.current
     LaunchedEffect(n.key) { if (live.value) firstFocus.requestWhenReady() }
     val firstAction = n.actions.firstOrNull()?.takeIf { !n.opens }
+    val parts = rememberTextParts(n.text)
+    // The row focus lands on, where the text is not what is read first.
+    val rowFocus = firstFocus.takeIf { parts == null }
 
     SheetHeading(n.title, NotificationWords.byline(LocalResources.current, n, now))
-    if (n.text.isNotEmpty()) {
-        Text(n.text, style = LoungeTheme.typography.body, color = colors.limelight, maxLines = 14, overflow = TextOverflow.Ellipsis)
+    if (parts != null) {
+        parts.forEachIndexed { i, part -> TextPart(part, firstFocus.takeIf { i == 0 }) }
+        Spacer(Modifier.height(18.dp))
+    } else if (n.text.isNotEmpty()) {
+        Text(n.text, style = LoungeTheme.typography.body, color = colors.limelight)
         Spacer(Modifier.height(28.dp))
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (n.opens) {
-            SheetRow(icon = SettingsGlyphs.Open, title = stringResource(DesignR.string.common_open), onClick = { sounds?.open(); onOpen(n) }, focusRequester = firstFocus)
+            SheetRow(icon = SettingsGlyphs.Open, title = stringResource(DesignR.string.common_open), onClick = { sounds?.open(); onOpen(n) }, focusRequester = rowFocus)
         }
         n.actions.forEach { action ->
             SheetRow(
@@ -324,7 +340,7 @@ fun NotificationDetailSheet(
                     sent = action.index
                     onPress(n, action)
                 },
-                focusRequester = firstFocus.takeIf { action == firstAction },
+                focusRequester = rowFocus.takeIf { action == firstAction },
             )
         }
         if (n.dismissible) {
@@ -332,7 +348,7 @@ fun NotificationDetailSheet(
                 icon = SettingsGlyphs.Dismiss,
                 title = stringResource(R.string.notifications_dismiss),
                 onClick = { sounds?.tick(); onDismiss(n) },
-                focusRequester = firstFocus.takeIf { !n.opens && n.actions.isEmpty() },
+                focusRequester = rowFocus.takeIf { !n.opens && n.actions.isEmpty() },
             )
         }
         Spacer(Modifier.height(16.dp))
@@ -343,10 +359,98 @@ fun NotificationDetailSheet(
             title = stringResource(R.string.notifications_hide_app, n.app),
             subtitle = stringResource(R.string.notifications_hide_app_subtitle),
             onClick = { sounds?.tick(); onHideApp(n) },
-            focusRequester = firstFocus.takeIf { !n.opens && n.actions.isEmpty() && !n.dismissible },
+            focusRequester = rowFocus.takeIf { !n.opens && n.actions.isEmpty() && !n.dismissible },
         )
     }
     if (!n.dismissible) SheetFootnote(stringResource(NotificationWords.STAYS))
+}
+
+/** The most lines of a notification's text shown in one piece, which leaves room for its rows on the screen. */
+private const val WHOLE_TEXT_LINES = 14
+
+/** The most lines in one part of a longer text. */
+private const val PART_LINES = 8
+private val PartPadding = 20.dp
+
+/**
+ * [text] in parts for [TextPart], or null for one short enough to show in one piece. A part ends
+ * where a paragraph does, and a paragraph too long for one part is cut at the ends of its lines.
+ */
+@Composable
+private fun rememberTextParts(text: String): List<String>? {
+    val measurer = rememberTextMeasurer()
+    val style = LoungeTheme.typography.body
+    val density = LocalDensity.current
+    return remember(text, style, density) {
+        fun laidOut(words: String, width: Dp) = measurer.measure(words, style, constraints = Constraints(maxWidth = with(density) { width.roundToPx() }))
+        if (laidOut(text, SheetContentWidth).lineCount <= WHOLE_TEXT_LINES) null
+        else textParts(text.split('\n'), PART_LINES) { paragraph ->
+            val lines = laidOut(paragraph, SheetContentWidth - PartPadding * 2)
+            List(lines.lineCount) { lines.getLineStart(it) }
+        }
+    }
+}
+
+/**
+ * Gathers [paragraphs] into parts of at most [most] lines, where [lineStarts] says where each line
+ * of a paragraph begins as it is drawn. An empty paragraph is a blank line, kept inside a part and
+ * dropped at its edges.
+ */
+internal fun textParts(paragraphs: List<String>, most: Int, lineStarts: (String) -> List<Int>): List<String> {
+    val parts = ArrayList<String>()
+    val part = ArrayList<String>()
+    var lines = 0
+    fun close() {
+        while (part.lastOrNull()?.isBlank() == true) part.removeAt(part.lastIndex)
+        if (part.isNotEmpty()) parts += part.joinToString("\n")
+        part.clear()
+        lines = 0
+    }
+    for (paragraph in paragraphs) {
+        if (paragraph.isBlank()) {
+            if (part.isNotEmpty()) {
+                part += ""
+                lines++
+            }
+            continue
+        }
+        val starts = lineStarts(paragraph)
+        if (lines + starts.size > most) close()
+        if (starts.size <= most) {
+            part += paragraph
+            lines += starts.size
+        } else {
+            for (from in starts.indices step most) parts += paragraph.substring(starts[from], starts.getOrElse(from + most) { paragraph.length }).trimEnd()
+        }
+    }
+    close()
+    return parts
+}
+
+/** One part of a long text. It takes focus so the remote can step through the text, and is lifted while it has it. */
+@Composable
+private fun TextPart(text: String, focusRequester: FocusRequester?) {
+    val colors = LoungeTheme.colors
+    val motion = LoungeTheme.motion
+    var focused by remember { mutableStateOf(false) }
+    val lift = animateFloatAsState(if (focused) 1f else 0f, if (focused) motion.snap() else motion.settle(), label = "partLift")
+    Text(
+        text,
+        style = LoungeTheme.typography.body,
+        color = colors.limelight,
+        modifier = Modifier
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .fillMaxWidth()
+            .drawBehind {
+                val a = lift.value
+                if (a > 0.001f) drawRoundRect(colors.curtainEdge.copy(alpha = colors.curtainEdge.alpha * a), cornerRadius = CornerRadius(16.dp.toPx()))
+            }
+            .clip(RoundedCornerShape(16.dp))
+            .focusRim(colors, { lift.value }, 16.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .padding(horizontal = PartPadding, vertical = 10.dp),
+    )
 }
 
 /** An app whose notifications are left out, as Settings lists it. */

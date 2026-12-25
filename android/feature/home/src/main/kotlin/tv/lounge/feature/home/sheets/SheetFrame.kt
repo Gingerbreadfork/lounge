@@ -238,8 +238,11 @@ val LocalSheetBack = staticCompositionLocalOf { SheetBack() }
 /** No limit on a sheet row's second line. */
 internal const val WHOLE = Int.MAX_VALUE
 
-/** The width a sheet row leaves its words beside a glyph and with no value: the sheet less its edge, its padding and the row's own. */
-internal val SheetRowWordsWidth: Dp = Dimens.sheetWidth - 1.dp - 96.dp - 40.dp - 28.dp - 16.dp
+/** The width a sheet gives what it shows: the sheet less its edge and its padding. */
+internal val SheetContentWidth: Dp = Dimens.sheetWidth - 1.dp - 96.dp
+
+/** The width a sheet row leaves its words beside a glyph and with no value: what the sheet gives less the row's own padding and glyph. */
+internal val SheetRowWordsWidth: Dp = SheetContentWidth - 40.dp - 28.dp - 16.dp
 
 /** The width of the widest word in [text], taking only a space as the end of a word, as a line of text does before it breaks one. */
 @Composable

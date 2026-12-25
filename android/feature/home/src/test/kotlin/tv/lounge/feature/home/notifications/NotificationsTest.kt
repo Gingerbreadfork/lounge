@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -204,6 +206,39 @@ class NotificationsTest {
         assertFocusedRow("Hide everything from Android System")
         press(Key.DirectionCenter)
         rule.runOnIdle { assertEquals(listOf("open", "press 0", "dismiss", "hide"), pressed) }
+    }
+
+    @Test
+    fun aLongTextIsCutWhereItsParagraphsEnd() {
+        // Ten letters to a line.
+        fun parts(text: String) = textParts(text.split('\n'), most = 3) { paragraph -> (paragraph.indices step 10).toList() }
+        val two = "a".repeat(15)
+        val one = "b".repeat(8)
+        // Paragraphs stay whole and share a part while they fit, with the blank line between them.
+        assertEquals(listOf("$one\n$one\n$one", "$two\n$one", "$one\n\n$one", two), parts("$one\n$one\n$one\n$two\n$one\n\n\n$one\n\n$one\n\n$two\n"))
+        // One too long for a part is cut at the ends of its lines, with nothing lost.
+        val long = (0 until 7).joinToString("") { "line $it xy " }.trim()
+        assertEquals(listOf("line 0 xy line 1 xy line 2 xy", "line 3 xy line 4 xy line 5 xy", "line 6 xy", one), parts("$long\n$one"))
+        assertEquals(emptyList<String>(), parts("\n \n"))
+    }
+
+    @Test
+    fun aLongTextIsReadPartByPartToItsEnd() {
+        val text = (1..40).joinToString("\n") { "Line $it of the message." }
+        page(notice("a", text = text))
+        fun inFocus(words: String) = rule.onAllNodes(isFocused().and(hasText(words, substring = true))).fetchSemanticsNodes().isNotEmpty()
+        // Reading starts at the top, and Down goes through every line to the rows.
+        assertTrue(inFocus("Line 1 of the message."))
+        val read = StringBuilder()
+        repeat(12) {
+            if (inFocus("Open")) return@repeat
+            read.append(rule.onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString("\n") { it.text }).append('\n')
+            press(Key.DirectionDown)
+        }
+        assertEquals(text, read.toString().trim())
+        assertFocusedRow("Open")
+        press(Key.DirectionUp)
+        assertTrue(inFocus("Line 40 of the message."))
     }
 
     @Test
