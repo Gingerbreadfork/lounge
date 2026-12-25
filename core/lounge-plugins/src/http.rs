@@ -297,7 +297,6 @@ impl Fetcher {
         if let Some(path) = Self::cached(url, dir) {
             return Ok(Download { path, fetched: 0 });
         }
-        std::fs::create_dir_all(dir)?;
         let path = cache_path(url, dir);
         let deadline = Instant::now() + timeout.min(DEFAULT_TIMEOUT);
         let mut url = url.to_string();
@@ -309,6 +308,8 @@ impl Fetcher {
             if !allowed(&host) {
                 return Err(PluginError::Denied(not_allowed(&host)));
             }
+            // A download that is refused leaves no folder behind it.
+            std::fs::create_dir_all(dir)?;
             let timeout = time_left(deadline, &url)?;
             let (address, basic) = credentials_of(&url);
             left |= origin_of(&url) != asked;
