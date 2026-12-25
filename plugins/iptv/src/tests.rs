@@ -1032,6 +1032,32 @@ fn a_guide_is_not_kept_where_two_programmes_start_together_and_the_longer_is_let
 }
 
 #[test]
+fn a_guide_is_not_kept_where_a_channel_has_programmes_with_a_stop_and_without() {
+    let midnight = at("20261019000000");
+    // A channel with no tvg-id that two channels of the guide are named as: one gives no stops, the other does.
+    let named = "<tv><channel id=\"a\"><display-name>Channel 0</display-name></channel><channel id=\"b\"><display-name>Channel 0</display-name></channel>\n";
+    let open = |hour: usize| format!("<programme start=\"20261019{hour:02}0000 +0000\" channel=\"a\"><title>a {hour}</title></programme>\n");
+    let xml = format!("{named}{}{}<programme start=\"20261019003000 +0000\" stop=\"20261019010000 +0000\" channel=\"b\"><title>b</title></programme>\n</tv>", open(0), [open(13), open(15)].concat());
+    let channels = [Channel { tvg_id: None, ..channel("channel-0", "Channel 0") }];
+    // Read at midnight, the first programme ends where the half hour with a stop begins.
+    let mut guide = Guide::new(&channels, (midnight, midnight + 24 * HOUR), MOST_KEPT_PROGRAMMES);
+    read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    let (lists, same) = guide.into_lists(12 * HOUR);
+    let at_two = (midnight + 2 * HOUR, midnight + 14 * HOUR);
+    let titles = |items: Vec<Item>| items.into_iter().map(|it| it.title).collect::<Vec<_>>();
+    assert_eq!(titles(fitted(&lists, &channels, at_two, 100).0), ["a 13"]);
+    // Read at two, that half hour is over and is not read, so the first programme runs until one.
+    assert_eq!(titles(read(&xml, &channels, at_two, 100)), ["a 0"]);
+    assert!(!same);
+    // All with stops or all without, there is nothing of the kind.
+    for xml in [xml.replace(" stop=\"20261019010000 +0000\"", ""), xml.replace("+0000\" channel=\"a\"", "+0000\" stop=\"20261019235900 +0000\" channel=\"a\"")] {
+        let mut guide = Guide::new(&channels, (midnight, midnight + 24 * HOUR), MOST_KEPT_PROGRAMMES);
+        read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+        assert!(guide.into_lists(12 * HOUR).1, "{xml}");
+    }
+}
+
+#[test]
 fn a_guide_that_changes_at_every_asking_is_no_longer_kept() {
     let midnight = at("20261019000000");
     let tv = tv_with_guide(2);

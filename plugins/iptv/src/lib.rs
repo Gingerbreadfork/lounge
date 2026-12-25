@@ -1044,6 +1044,11 @@ pub struct Guide<'a> {
     /// Whether two programmes of one bucket started together and the one let go ran on after
     /// the one kept. A guide read once the one kept is over would show the other.
     outlasted: bool,
+    /// Whether each bucket's programmes say when they stop, once it has one, and whether any
+    /// bucket had some that do and some that do not. One with no stop ends where the next
+    /// begins, and which is the next depends on what is over by the time the guide is read.
+    stops: Vec<Option<bool>>,
+    mixed: bool,
     /// Buckets that had programmes under their own id and under a name as well, of which the
     /// ones under the id are kept. Which there are depends on how far ahead the guide is read.
     both_ways: Vec<bool>,
@@ -1119,8 +1124,8 @@ impl<'a> Guide<'a> {
         // Entries that carry two tvg-ids between them are not one channel, so none of them follows.
         let repeats = repeats.into_iter().filter_map(|(i, how)| alike.get(&how).filter(|(_, _, several)| !several).map(|(first, _, _)| (i, *first))).collect();
         let programmes = vec![Vec::new(); buckets.len()];
-        let (own_id, cut, both_ways) = (vec![false; buckets.len()], vec![false; buckets.len()], vec![false; buckets.len()]);
-        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, cut, outlasted: false, both_ways, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
+        let (own_id, cut, both_ways, stops) = (vec![false; buckets.len()], vec![false; buckets.len()], vec![false; buckets.len()], vec![None; buckets.len()]);
+        Guide { channels, by_id, by_folded_id, by_name, by_place, own_id, followers: Vec::new(), repeats, aliases: FastMap::default(), unmatched: FastSet::default(), buckets, programmes, stored: 0, keep: usize::MAX, cut, outlasted: false, stops, mixed: false, both_ways, deadline_ms: i64::MAX, window, budget, seen: 0, matched: 0, upper: Some(WINDOWS_1252.chars().collect()) }
     }
 
     fn alias(&mut self, guide_id: &str, display_name: &str) {
@@ -1214,7 +1219,10 @@ impl<'a> Guide<'a> {
             self.both_ways[bucket] |= !self.programmes[bucket].is_empty();
             self.stored -= self.programmes[bucket].len();
             self.programmes[bucket].clear();
+            self.stops[bucket] = None;
         }
+        let stops = end_ms != OPEN_END;
+        self.mixed |= *self.stops[bucket].get_or_insert(stops) != stops;
         // Once a bucket holds as many earlier programmes as it can use, later ones are not read.
         // One with no stop that this one ends before the window does not count among them.
         let from = self.window.0;
@@ -1330,7 +1338,8 @@ impl<'a> Guide<'a> {
     /// for would give the same channels the same programmes. It would not where a channel has
     /// another's programmes to show for want of its own, by its name or as an entry that
     /// follows or repeats another, and its own leave such a stretch empty, nor where a
-    /// programme let go for one that started with it ran on after it.
+    /// programme let go for one that started with it ran on after it, nor where a channel
+    /// has programmes with a stop and without.
     fn lists(mut self, window_ms: i64) -> (Vec<(usize, bool, Vec<Programme>)>, bool) {
         let mut same = (0..self.buckets.len()).all(|bucket| !(self.both_ways[bucket] && self.leaves_empty(bucket, window_ms)));
         for (plain, bucket) in std::mem::take(&mut self.followers) {
@@ -1351,7 +1360,7 @@ impl<'a> Guide<'a> {
         same &= apart.iter().all(|(_, from, _)| self.programmes[*from].is_empty() || !self.leaves_empty(*from, window_ms));
         let repeats: Vec<(usize, usize)> = apart.into_iter().filter(|(_, from, _)| self.programmes[*from].is_empty()).map(|(repeat, _, to)| (repeat, to)).collect();
         self.trim();
-        same &= !self.outlasted;
+        same &= !self.outlasted && !self.mixed;
         // A last programme with no stop has no known end, so it is left out.
         for list in &mut self.programmes {
             list.retain(|p| p.end_ms != OPEN_END);
