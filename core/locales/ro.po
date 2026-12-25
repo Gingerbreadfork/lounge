@@ -374,7 +374,7 @@ msgstr "Căutarea este deschisă în Lounge, dar pe televizor este încă deschi
 msgid "Fill in the settings, then turn it on."
 msgstr "Completați setările, apoi activați-l."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Pluginul nu mai este instalat."
 
@@ -971,6 +971,10 @@ msgstr "servere cu certificat propriu"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting}: valoarea nu este acceptată."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} nu păstrează nicio conectare pe acest televizor."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

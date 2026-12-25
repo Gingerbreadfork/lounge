@@ -374,7 +374,7 @@ msgstr "A keresés megnyílt a Lounge-ban, de a tévén még egy másik alkalmaz
 msgid "Fill in the settings, then turn it on."
 msgstr "Töltsd ki a beállításokat, majd kapcsold be."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Ez a bővítmény már nincs telepítve."
 
@@ -952,6 +952,10 @@ msgstr "saját tanúsítványú szerverek"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting}: ez az érték nem adható meg."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} nem őriz bejelentkezést ezen a tévén."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

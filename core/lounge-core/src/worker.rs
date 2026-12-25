@@ -46,8 +46,8 @@ pub(crate) enum Job {
     IngestPrograms(Vec<ProgramRecord>),
     IngestInputs(Vec<InputRecord>),
     IngestSessions(Vec<SessionRecord>),
-    /// A plugin's refresh finished; its artwork is already on disk.
-    PluginItems { plugin: String, items: Vec<ReadyItem>, rows: Vec<lounge_plugin_api::PublishedRow> },
+    /// A plugin's refresh finished, with its artwork already on disk. `began` is when it began.
+    PluginItems { plugin: String, items: Vec<ReadyItem>, rows: Vec<lounge_plugin_api::PublishedRow>, began: Instant },
     /// Prepare the next few pictures of ingests that had too many to do at once.
     MoreArt,
     Usage(Vec<AppUsage>),
@@ -315,8 +315,8 @@ pub(crate) fn spawn(inner: Arc<Inner>, rx: crossbeam_channel::Receiver<Job>) {
                             }
                             dirty = true;
                         }
-                        Job::PluginItems { plugin, items, rows } => {
-                            if let Err(e) = ingest_plugin_items(&inner, &plugin, items, rows) {
+                        Job::PluginItems { plugin, items, rows, began } => {
+                            if let Err(e) = ingest_plugin_items(&inner, &plugin, items, rows, began) {
                                 tracing::error!("ingest plugin {plugin} failed: {e}");
                             }
                             dirty = true;
@@ -1202,10 +1202,10 @@ fn progress(position_ms: Option<i64>, duration_ms: Option<i64>) -> Option<f32> {
 // Plugins: items a plugin published, artwork already downloaded by the plugin thread
 // ---------------------------------------------------------------------------
 
-fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, published: Vec<lounge_plugin_api::PublishedRow>) -> Result<(), lounge_store::StoreError> {
+fn ingest_plugin_items(inner: &Inner, plugin: &str, ready: Vec<ReadyItem>, published: Vec<lounge_plugin_api::PublishedRow>, began: Instant) -> Result<(), lounge_store::StoreError> {
     let source = format!("plugin:{plugin}");
-    let enabled = |state: &State| state.plugins.iter().any(|p| p.id == plugin && p.enabled);
-    // A refresh that finishes after the plugin was turned off or removed is dropped.
+    let enabled = |state: &State| state.plugins.iter().any(|p| p.id == plugin && p.enabled) && !inner.plugins.signed_out_since(plugin, began);
+    // A refresh that finishes after the plugin was turned off, removed or signed out is dropped.
     let (seen, used) = {
         let state = inner.state.lock();
         if !enabled(&state) {
@@ -2325,7 +2325,7 @@ mod tests {
         let mut items = vec![ready("wallpaper", PluginItemKind::Wallpaper, None, 0, 0, picture("wallpaper", 0))];
         let films = one_pass as u8 + 2;
         items.extend((0..films).map(|n| ready(&format!("film{n}"), PluginItemKind::Program, Some("films"), 0, 1_000 - i64::from(n), picture(&format!("film{n}"), n + 1))));
-        core.inner.enqueue_job(Job::PluginItems { plugin: "films".into(), items, rows: Vec::new() });
+        core.inner.enqueue_job(Job::PluginItems { plugin: "films".into(), items, rows: Vec::new(), began: Instant::now() });
         let started = Instant::now();
         while decoded_under(dir.path()).len() < usize::from(films) + 1 {
             assert!(started.elapsed() < Duration::from_secs(30), "{:?}", decoded_under(dir.path()));

@@ -383,6 +383,11 @@ pub struct PluginInfo {
     #[serde(default)]
     #[uniffi(default = false)]
     pub refreshing: bool,
+    /// Whether the plugin keeps a sign-in on this TV that Sign out would forget, and shows no
+    /// sign-in step in its place.
+    #[serde(default)]
+    #[uniffi(default = false)]
+    pub can_sign_out: bool,
 }
 
 /// Who answers Ask AI and whether it can.
@@ -1703,6 +1708,13 @@ impl Core {
     pub fn new_plugin_code(&self, id: String) {
         self.count();
         self.inner.plugins.new_code(&id);
+    }
+
+    /// Signs a plugin out: the sign-in it keeps on this TV is forgotten and it refreshes, so its
+    /// page offers the sign-in again. An error is a sentence for the screen.
+    pub fn sign_out_plugin(&self, id: String) -> Result<(), CoreError> {
+        self.count();
+        self.inner.plugin_sign_out(&id).map_err(|detail| CoreError::Plugin { detail })
     }
 
     /// Says a plugin's page is open, so a sign-in it waits on stays watched. Call it every few

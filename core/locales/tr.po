@@ -374,7 +374,7 @@ msgstr "Arama Lounge'da açık, ancak TV'de önde hâlâ başka bir uygulama var
 msgid "Fill in the settings, then turn it on."
 msgstr "Ayarları doldurun, sonra eklentiyi açın."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Bu eklenti artık yüklü değil."
 
@@ -952,6 +952,10 @@ msgstr "kendi sertifikası olan sunucular"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting}: bu değer geçerli değil."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} bu TV'de oturum açma bilgisi saklamıyor."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

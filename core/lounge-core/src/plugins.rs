@@ -23,6 +23,7 @@ mod schedule;
 mod search;
 mod services;
 mod settings;
+mod sign_out;
 mod told;
 
 #[cfg(test)]
@@ -39,6 +40,7 @@ pub(crate) use schedule::*;
 pub(crate) use search::*;
 pub(crate) use services::*;
 pub(crate) use settings::*;
+use sign_out::*;
 pub(crate) use told::*;
 
 /// How long a loaded module is kept after its last use. Loading one again is quick, and a plugin
@@ -192,7 +194,7 @@ impl PluginManager {
     pub fn new(data_dir: &Path, cache_dir: &Path) -> (Arc<PluginManager>, Receivers, Arc<CoreServices>) {
         let logs = Arc::new(Logs::default());
         let fetchers = Arc::new(Fetchers::default());
-        let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs), unkept: Default::default() });
+        let services = Arc::new(CoreServices { inner: OnceLock::new(), fetchers: Arc::clone(&fetchers), logs: Arc::clone(&logs), unkept: Default::default(), signed_out: Default::default() });
         let (refresh_tx, refresh) = crossbeam_channel::unbounded();
         let (asked_tx, asked) = crossbeam_channel::unbounded();
         let (calls_tx, calls) = crossbeam_channel::unbounded();

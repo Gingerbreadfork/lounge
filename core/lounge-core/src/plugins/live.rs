@@ -5,6 +5,7 @@ use crate::Inner;
 use lounge_plugin_api::HttpRequest;
 use lounge_plugins::host::{Services, MAX_ARTWORK_BYTES};
 use std::collections::{BTreeMap, HashMap};
+use std::time::Instant;
 
 /// How many addresses of one plugin's live pictures are remembered, across the TV and its phones.
 const LIVE_KEPT: usize = 8;
@@ -34,19 +35,21 @@ pub(super) struct LiveShown {
 }
 
 /// Remembers which action gave a live picture's address, and its headers, while the plugin is
-/// still on. Under the lock a plugin is turned off under, so one turned off keeps none.
-pub(crate) fn note_live(inner: &Inner, plugin: &str, url: &str, action: &str, headers: BTreeMap<String, String>) {
+/// still on and has not been signed out since `began`, when the press that gave them was made.
+/// Under the lock a plugin is turned off or signed out under, so neither keeps any.
+pub(crate) fn note_live(inner: &Inner, plugin: &str, url: &str, action: &str, headers: BTreeMap<String, String>, began: Instant) {
     let state = inner.state.lock();
-    if state.plugins.iter().any(|p| p.id == plugin && p.enabled) {
+    if state.plugins.iter().any(|p| p.id == plugin && p.enabled) && !inner.plugins.signed_out_since(plugin, began) {
         inner.plugins.note_live(plugin, url, action, headers);
     }
 }
 
 /// Remembers the headers a search's results name for their live pictures, for each plugin that
-/// is still on.
-pub(crate) fn note_found_live(inner: &Inner, found: &[SearchGroup]) {
+/// is still on and has not been signed out since `began`, when the search was made.
+pub(crate) fn note_found_live(inner: &Inner, found: &[SearchGroup], began: Instant) {
     let state = inner.state.lock();
-    for group in found.iter().filter(|group| state.plugins.iter().any(|p| p.id == group.plugin && p.enabled)) {
+    let kept = |group: &&SearchGroup| state.plugins.iter().any(|p| p.id == group.plugin && p.enabled) && !inner.plugins.signed_out_since(&group.plugin, began);
+    for group in found.iter().filter(kept) {
         inner.plugins.note_tile_live(&group.plugin, &group.items, true);
     }
 }

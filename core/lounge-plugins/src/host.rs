@@ -38,6 +38,31 @@ pub trait Services: Send + Sync {
     }
 }
 
+thread_local! {
+    static CALL_BEGAN: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
+}
+
+/// When the plugin call running on this thread began, or nothing outside one. A service can
+/// tell by it a call that began before something changed from one that began after.
+pub fn call_began() -> Option<Instant> {
+    CALL_BEGAN.get()
+}
+
+/// Marks this thread as running a plugin call for as long as it is held.
+struct InCall(Option<Instant>);
+
+impl InCall {
+    fn begin(at: Instant) -> InCall {
+        InCall(CALL_BEGAN.replace(Some(at)))
+    }
+}
+
+impl Drop for InCall {
+    fn drop(&mut self) {
+        CALL_BEGAN.set(self.0);
+    }
+}
+
 /// Says when a call's answer is no longer wanted. The call then ends at its next host call or
 /// its next slice of fuel.
 pub type Stop = Arc<dyn Fn() -> bool + Send + Sync>;
@@ -390,6 +415,7 @@ impl Host {
         stop: Option<Stop>,
     ) -> std::result::Result<Outcome<O>, String> {
         let started = Instant::now();
+        let _in_call = InCall::begin(started);
         let deadline = started + time;
         // The start function cannot be paused, so it runs on the first slice alone.
         let first_slice = self.limits.fuel.min(FUEL_SLICE);

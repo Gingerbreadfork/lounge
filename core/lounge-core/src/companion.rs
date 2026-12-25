@@ -616,6 +616,7 @@ impl CompanionActions for CoreActions {
                 inner.plugins.new_code(id);
             }
             "watch" => inner.plugins.keep_watching(id),
+            "sign-out" => inner.plugin_sign_out(id)?,
             "remove" => inner.plugin_remove(id).map_err(|e| sentence_or(&e, &t!("The TV couldn't remove that plugin. Try again.")))?,
             other => {
                 tracing::warn!("companion: unknown plugin command {other}");

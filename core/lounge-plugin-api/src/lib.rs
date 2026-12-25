@@ -185,6 +185,11 @@ pub struct Manifest {
     /// to pass on to its service. The plugin's page says so.
     #[serde(default, skip_serializing_if = "is_false")]
     pub told: bool,
+    /// The keys of the plugin's store that hold its sign-in, such as a token and what was read
+    /// with it. While one of them holds a value the plugin's page offers Sign out, which deletes
+    /// them all and refreshes the plugin. Empty means there is nothing to sign out of.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sign_in_keys: Vec<String>,
     /// The oldest Lounge the plugin runs on, such as "1.2". A TV with an older one refuses to
     /// install it and says which version it needs. None means any.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -212,6 +217,10 @@ pub const ASSET_SCHEME: &str = "asset:";
 pub const MAX_ASSETS: usize = 64;
 pub const MAX_ASSET_BYTES: usize = 512 * 1024;
 pub const MAX_ASSETS_BYTES: usize = 4 * 1024 * 1024;
+
+/// Most keys a manifest may name as holding its sign-in, and the most bytes of one.
+pub const MAX_SIGN_IN_KEYS: usize = 32;
+pub const MAX_SIGN_IN_KEY_BYTES: usize = 256;
 
 /// Whether `name` can name a carried picture: up to 64 lowercase letters, digits, dots, dashes
 /// and underscores, opening with a letter or a digit.
@@ -415,6 +424,15 @@ impl Manifest {
             }
             if let Some(stray) = said.keys().find(|text| !shown.contains(&text.as_str())) {
                 return Err(format!("locales translates {stray:?} for {tag:?}, which the manifest does not say"));
+            }
+        }
+        if self.sign_in_keys.len() > MAX_SIGN_IN_KEYS {
+            return Err(format!("sign_in_keys names {} keys, and at most {MAX_SIGN_IN_KEYS} may be named", self.sign_in_keys.len()));
+        }
+        let mut sign_in = std::collections::HashSet::new();
+        for key in &self.sign_in_keys {
+            if key.is_empty() || key.len() > MAX_SIGN_IN_KEY_BYTES || !sign_in.insert(key) {
+                return Err(format!("sign_in_keys names {key:?}, which is empty, named twice or longer than {MAX_SIGN_IN_KEY_BYTES} bytes"));
             }
         }
         if let Some(version) = &self.min_lounge
@@ -1930,6 +1948,21 @@ mod version_tests {
         for bad in ["", "1.x", "v1.2", "1..2", "latest", "1.2.3.4.5", "99999999999999999999", "1.2-beta"] {
             let plugin = Manifest { min_lounge: Some(bad.into()), ..plugin.clone() };
             assert!(plugin.validate().is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_plugin_names_the_keys_that_hold_its_sign_in() {
+        let plain = manifest(r#"{"id":"tv.example.new","name":"New","version":"1"}"#);
+        assert!(plain.sign_in_keys.is_empty() && !serde_json::to_string(&plain).unwrap().contains("sign_in_keys"));
+        let plugin = manifest(r#"{"id":"tv.example.new","name":"New","version":"1","sign_in_keys":["token","servers"]}"#);
+        assert_eq!((plugin.validate(), plugin.sign_in_keys.len()), (Ok(()), 2));
+        assert!(serde_json::to_string(&plugin).unwrap().contains(r#""sign_in_keys":["token","servers"]"#));
+        let naming = |keys: Vec<String>| Manifest { sign_in_keys: keys, ..plain.clone() }.validate();
+        assert_eq!(naming((0..MAX_SIGN_IN_KEYS).map(|n| format!("key{n}")).collect()), Ok(()));
+        assert!(naming((0..=MAX_SIGN_IN_KEYS).map(|n| format!("key{n}")).collect()).is_err());
+        for bad in [vec![String::new()], vec!["token".into(), "token".into()], vec!["k".repeat(MAX_SIGN_IN_KEY_BYTES + 1)]] {
+            assert!(naming(bad.clone()).is_err(), "{bad:?}");
         }
     }
 

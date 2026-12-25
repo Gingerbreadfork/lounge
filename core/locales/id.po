@@ -374,7 +374,7 @@ msgstr "Pencarian sudah terbuka di Lounge, tetapi aplikasi lain masih di depan d
 msgid "Fill in the settings, then turn it on."
 msgstr "Isi setelannya, lalu aktifkan."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Plugin itu sudah tidak terinstal."
 
@@ -933,6 +933,10 @@ msgstr "server dengan sertifikat sendiri"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting} tidak menerima nilai itu."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} tidak menyimpan login di TV ini."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

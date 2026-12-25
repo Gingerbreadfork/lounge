@@ -201,8 +201,9 @@ fn answer(inner: &Arc<Inner>, job: PluginJob) {
             for (place, entry) in entries.into_iter().enumerate() {
                 let (query, turn, reply) = (query.clone(), turn.clone(), reply.clone());
                 in_turn(inner, Lane::Search(turn.asker), &entry.id.clone(), move |inner| {
+                    let asked = Instant::now();
                     let Some(group) = inner.plugins.search(place, &entry, &query, &turn) else { return };
-                    note_found_live(inner, std::slice::from_ref(&group));
+                    note_found_live(inner, std::slice::from_ref(&group), asked);
                     let _ = reply.send(group);
                 });
             }

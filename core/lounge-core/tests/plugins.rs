@@ -1646,3 +1646,189 @@ fn a_question_and_the_search_screen_each_get_their_answer_from_one_plugin() {
     let shown: Vec<String> = seen.0.lock().iter().flat_map(|(_, rows)| rows.clone()).collect();
     assert!(shown.contains(&"Library".to_string()), "the screen's search lost its answer: {shown:?}");
 }
+
+const SIGNED_ID: &str = "tv.lounge.testsignin";
+
+/// A plugin that keeps a token. Without one its refresh asks for a sign-in. With one it asks
+/// its server at `port`, writes the token again as a renewal would, and brings a tile.
+fn sign_in_bundle(dir: &std::path::Path, port: u16) -> std::path::PathBuf {
+    let manifest = format!(
+        r#"{{"id":"{SIGNED_ID}","name":"Films","version":"1","kinds":["content"],"fetch_hosts":["127.0.0.1"],"rows":[{{"id":"r","title":"Films on Test"}}],"settings":[{{"key":"quality","label":"Quality"}}],"sign_in_keys":["token","servers"]}}"#
+    );
+    let m = format!(r#"{{"ok":{manifest}}}"#);
+    let ask = r#"{"ask":{"say":"Sign in: on your phone open example.com/link and enter ABCD.","link":"https://example.com/link","code":"ABCD"}}"#;
+    let items = r#"{"ok":[{"id":"f1","title":"A film","row":"r","action":{"play":"http://films/f1"}}]}"#;
+    let request = format!(r#"{{"method":"GET","url":"http://127.0.0.1:{port}/films","headers":{{}}}}"#);
+    let esc = |s: &str| s.replace('"', "\\\"");
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "kv_get" (func $kv_get (param i32 i32) (result i64)))
+          (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))
+          (import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const 60000) "token")
+          (data (i32.const 60010) "renewed")
+          (data (i32.const 65536) "{me}")
+          (data (i32.const 70000) "{ae}")
+          (data (i32.const 75000) "{ie}")
+          (data (i32.const 80000) "{re}")
+          (func (export "lg_alloc") (param $len i32) (result i32) (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64)
+            (if (result i64) (i64.eqz (call $kv_get (i32.const 60000) (i32.const 5)))
+              (then (i64.or (i64.shl (i64.const 70000) (i64.const 32)) (i64.const {al})))
+              (else
+                (drop (call $fetch (i32.const 80000) (i32.const {rl})))
+                (call $kv_set (i32.const 60000) (i32.const 5) (i32.const 60010) (i32.const 7))
+                (i64.or (i64.shl (i64.const 75000) (i64.const 32)) (i64.const {il}))))))"#,
+        me = esc(&m),
+        ae = esc(ask),
+        ie = esc(items),
+        re = esc(&request),
+        ml = m.len(),
+        al = ask.len(),
+        il = items.len(),
+        rl = request.len(),
+    ))
+    .unwrap();
+    signed(dir, &manifest, &wasm)
+}
+
+#[test]
+fn signing_out_forgets_the_sign_in_and_the_plugin_asks_again() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let (core, _platform) = slow_core(dir.path());
+    core.install_plugin(sign_in_bundle(dir.path(), port).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(SIGNED_ID.into(), true);
+    let page = || core.plugins().into_iter().find(|p| p.id == SIGNED_ID).unwrap();
+    let tile = || core.snapshot().rows.iter().any(|r| r.title == "Films on Test");
+    let db = rusqlite::Connection::open(dir.path().join("data").join("lounge.db")).unwrap();
+    let keep = |key: &str, value: &str| db.execute("INSERT OR REPLACE INTO plugin_kv(plugin, key, value) VALUES (?1, ?2, ?3)", rusqlite::params![SIGNED_ID, key, value.as_bytes()]).unwrap();
+    let kept = |key: &str| db.query_row("SELECT value FROM plugin_kv WHERE plugin = ?1 AND key = ?2", rusqlite::params![SIGNED_ID, key], |row| row.get::<_, Vec<u8>>(0)).ok().map(|value| String::from_utf8(value).unwrap());
+    let next_request = || requests.recv_timeout(Duration::from_secs(10)).expect("the plugin asked its server").1;
+    let stored = || db.query_row("SELECT COUNT(*) FROM items WHERE source = ?1", [format!("plugin:{SIGNED_ID}")], |row| row.get::<_, i64>(0)).unwrap();
+
+    // With no one signed in it asks, and there is nothing to sign out of.
+    wait_for("the sign-in step", || page().ask.is_some());
+    assert!(!page().can_sign_out);
+    core.set_plugin_setting(SIGNED_ID.into(), "quality".into(), Some("high".into())).unwrap();
+    wait_for("the refresh a setting brings", || !page().refreshing);
+
+    // What is left of a sign-in is not offered for signing out while the step shows, and is while the plugin is off.
+    keep("servers", "den");
+    assert!(page().ask.is_some() && !page().can_sign_out);
+    core.set_plugin_enabled(SIGNED_ID.into(), false);
+    assert!(page().can_sign_out);
+    core.set_plugin_enabled(SIGNED_ID.into(), true);
+    wait_for("the sign-in step again", || page().ask.is_some() && !page().refreshing);
+
+    // Signed in, it shows its tile and can be signed out.
+    keep("token", "first");
+    keep("cache", "posters");
+    core.refresh_plugin(SIGNED_ID.into());
+    let_go(next_request());
+    wait_for("the tile", tile);
+    assert!(page().can_sign_out && page().ask.is_none());
+    assert_eq!(kept("token").as_deref(), Some("renewed"));
+    wait_for("the tile to be stored", || stored() == 1);
+
+    // Signed out while a refresh is waiting on the server.
+    core.refresh_plugin(SIGNED_ID.into());
+    let in_flight = next_request();
+    core.sign_out_plugin(SIGNED_ID.into()).unwrap();
+    assert_eq!((kept("token"), kept("servers"), kept("cache").as_deref()), (None, None, Some("posters")));
+    assert!(!page().can_sign_out);
+    wait_for("the tile to leave the home", || !tile());
+    // Nothing of it is stored for the next start either.
+    assert_eq!(stored(), 0);
+    // That refresh goes on to write its token and bring its tile. Neither is taken.
+    let_go(in_flight);
+    wait_for("the sign-in step after signing out", || page().ask.is_some() && !page().refreshing);
+    assert_eq!((kept("token"), kept("servers"), kept("cache").as_deref()), (None, None, Some("posters")));
+    assert!(!tile() && !page().can_sign_out && page().items == 0);
+    assert!(requests.try_recv().is_err(), "the refresh after signing out had no token to ask with");
+    // The refresh that was running is not written down as one that brought anything.
+    let log = core.plugin_log(SIGNED_ID.into());
+    let signed_out_at = log.iter().position(|line| line.contains("signed out")).unwrap();
+    assert!(log[signed_out_at..].iter().all(|line| !line.contains("refreshed:")), "{log:?}");
+    assert_eq!(stored(), 0);
+    // What the person typed is as it was.
+    assert_eq!(page().settings[0].value.as_deref(), Some("high"));
+    assert!(core.plugin_log(SIGNED_ID.into()).iter().any(|line| line.contains("signed out")));
+
+    // Signing in again works as the first time.
+    keep("token", "second");
+    core.refresh_plugin(SIGNED_ID.into());
+    let_go(next_request());
+    wait_for("the tile of the second sign-in", tile);
+    assert_eq!(kept("token").as_deref(), Some("renewed"));
+    assert!(page().can_sign_out);
+    // It is stored again for the next start.
+    wait_for("the tile to be stored again", || stored() == 1);
+    // A token cleared by writing nothing under its key is no sign-in.
+    keep("token", "");
+    assert!(!page().can_sign_out);
+    keep("token", "renewed");
+
+    // Turned off, a plugin is signed out without a refresh.
+    core.set_plugin_enabled(SIGNED_ID.into(), false);
+    core.sign_out_plugin(SIGNED_ID.into()).unwrap();
+    assert_eq!(kept("token"), None);
+    assert!(!page().can_sign_out && !page().refreshing);
+
+    // A plugin that names no keys has nothing to sign out of, and neither has one that is not there.
+    core.install_plugin(bundle(dir.path()).to_string_lossy().into_owned(), false).unwrap();
+    let refused = |id: &str| match core.sign_out_plugin(id.into()) {
+        Err(lounge_core::CoreError::Plugin { detail }) => detail,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(refused(ID), "Test DVR keeps no sign-in on this TV.");
+    assert_eq!(refused("tv.lounge.nowhere"), "That plugin isn't installed any more.");
+}
+
+#[test]
+fn a_write_that_waits_for_a_sign_out_does_not_put_the_token_back() {
+    let (port, requests) = held_server();
+    let dir = tempfile::tempdir().unwrap();
+    let (core, _platform) = slow_core(dir.path());
+    core.install_plugin(sign_in_bundle(dir.path(), port).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(SIGNED_ID.into(), true);
+    let page = || core.plugins().into_iter().find(|p| p.id == SIGNED_ID).unwrap();
+    let tile = || core.snapshot().rows.iter().any(|r| r.title == "Films on Test");
+    let path = dir.path().join("data").join("lounge.db");
+    let db = rusqlite::Connection::open(&path).unwrap();
+    let kept = |key: &str| db.query_row("SELECT value FROM plugin_kv WHERE plugin = ?1 AND key = ?2", rusqlite::params![SIGNED_ID, key], |row| row.get::<_, Vec<u8>>(0)).ok();
+    let next_request = || requests.recv_timeout(Duration::from_secs(10)).expect("the plugin asked its server").1;
+    wait_for("the sign-in step", || page().ask.is_some() && !page().refreshing);
+    db.execute("INSERT INTO plugin_kv(plugin, key, value) VALUES (?1, 'token', ?2)", rusqlite::params![SIGNED_ID, b"first".as_slice()]).unwrap();
+    core.refresh_plugin(SIGNED_ID.into());
+    let_go(next_request());
+    wait_for("the tile", tile);
+
+    // A refresh is waiting on the server when the person signs out, and the store is busy, so
+    // the sign-out waits at its delete with the state held.
+    core.refresh_plugin(SIGNED_ID.into());
+    let in_flight = next_request();
+    let busy = rusqlite::Connection::open(&path).unwrap();
+    busy.execute_batch("BEGIN IMMEDIATE").unwrap();
+    let signing_out = {
+        let core = Arc::clone(&core);
+        std::thread::spawn(move || core.sign_out_plugin(SIGNED_ID.into()))
+    };
+    std::thread::sleep(Duration::from_millis(300));
+    // The refresh goes on to write its token, which waits for the state behind the sign-out.
+    let_go(in_flight);
+    std::thread::sleep(Duration::from_millis(500));
+    busy.execute_batch("COMMIT").unwrap();
+    signing_out.join().unwrap().unwrap();
+    wait_for("the sign-in step after signing out", || page().ask.is_some() && !page().refreshing);
+    assert_eq!(kept("token"), None);
+    assert!(!tile() && !page().can_sign_out);
+    assert!(requests.try_recv().is_err(), "the refresh after signing out had no token to ask with");
+}

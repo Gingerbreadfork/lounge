@@ -374,7 +374,7 @@ msgstr "Hledání je otevřené v aplikaci Lounge, ale na televizi je vpředu ji
 msgid "Fill in the settings, then turn it on."
 msgstr "Vyplňte nastavení a pak plugin zapněte."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Tento plugin už není nainstalovaný."
 
@@ -971,6 +971,10 @@ msgstr "servery s vlastním certifikátem"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "Nastavení {setting} tuto hodnotu nepřijímá."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "Plugin {plugin} na této televizi žádné přihlášení neuchovává."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

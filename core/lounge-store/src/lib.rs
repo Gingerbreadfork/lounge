@@ -828,6 +828,27 @@ impl Store {
         Ok(())
     }
 
+    /// Deletes what `plugin` keeps under each of `keys`, all of them or none.
+    pub fn plugin_kv_forget(&mut self, plugin: &str, keys: &[String]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        for key in keys {
+            tx.execute("DELETE FROM plugin_kv WHERE plugin = ?1 AND key = ?2", params![plugin, key])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Whether `plugin` has a value under any of `keys`. An empty value is the same as none.
+    pub fn plugin_kv_holds_any(&self, plugin: &str, keys: &[String]) -> Result<bool> {
+        if keys.is_empty() {
+            return Ok(false);
+        }
+        let places = vec!["?"; keys.len()].join(", ");
+        let sql = format!("SELECT 1 FROM plugin_kv WHERE plugin = ? AND key IN ({places}) AND length(value) > 0 LIMIT 1");
+        let named = std::iter::once(plugin).chain(keys.iter().map(String::as_str));
+        Ok(self.conn.prepare_cached(&sql)?.exists(rusqlite::params_from_iter(named))?)
+    }
+
     pub fn plugin_setting(&self, plugin: &str, key: &str) -> Result<Option<String>> {
         Ok(self
             .conn
@@ -1279,6 +1300,19 @@ mod tests {
         assert_eq!(s.plugins().unwrap()[0].installed_ms, 1);
         assert_eq!(s.plugin_settings("tv.lounge.iptv").unwrap(), vec![("playlist_url".to_string(), "http://x".to_string())]);
         assert_eq!(s.plugin_kv_get("tv.lounge.iptv", "token").unwrap(), Some(b"t".to_vec()));
+        let keys = |names: &[&str]| names.iter().map(|name| name.to_string()).collect::<Vec<_>>();
+        assert!(s.plugin_kv_holds_any("tv.lounge.iptv", &keys(&["servers", "token"])).unwrap());
+        assert!(!s.plugin_kv_holds_any("tv.lounge.iptv", &keys(&["servers"])).unwrap());
+        assert!(!s.plugin_kv_holds_any("tv.lounge.iptv", &[]).unwrap());
+        assert!(!s.plugin_kv_holds_any("tv.lounge.other", &keys(&["token"])).unwrap());
+        s.plugin_kv_set("tv.lounge.iptv", "servers", b"", 8).unwrap();
+        assert!(!s.plugin_kv_holds_any("tv.lounge.iptv", &keys(&["servers"])).unwrap());
+        s.plugin_kv_set("tv.lounge.iptv", "servers", b"s", 8).unwrap();
+        s.plugin_kv_set("tv.lounge.iptv", "cache", b"c", 8).unwrap();
+        s.plugin_kv_forget("tv.lounge.iptv", &keys(&["servers", "token", "never"])).unwrap();
+        assert!(!s.plugin_kv_holds_any("tv.lounge.iptv", &keys(&["servers", "token"])).unwrap());
+        assert_eq!(s.plugin_kv_get("tv.lounge.iptv", "cache").unwrap(), Some(b"c".to_vec()));
+        s.plugin_kv_set("tv.lounge.iptv", "token", b"t", 8).unwrap();
         s.plugin_remove("tv.lounge.iptv").unwrap();
         assert!(s.plugins().unwrap().is_empty());
         assert!(s.plugin_kv_get("tv.lounge.iptv", "token").unwrap().is_none());

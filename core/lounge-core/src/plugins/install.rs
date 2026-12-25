@@ -1,6 +1,6 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, clip_bytes, configured, held_back, keep_published_rows, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, clip_bytes, configured, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
@@ -96,6 +96,7 @@ pub(crate) fn info_for(row: &PluginRow, manifest: &Manifest, settings: &[(String
         told: manifest.told,
         icon_path: None,
         refreshing: false,
+        can_sign_out: false,
     }
 }
 
@@ -314,6 +315,9 @@ impl Inner {
         if row.enabled && info.last_error.is_none() && info.ask.is_none() {
             info.note = self.plugin_note(&state.store, &row.id);
         }
+        // While a sign-in step shows there is no one to sign out, whatever else is still kept.
+        let signing_in = info.ask.as_ref().is_some_and(|ask| ask.link.is_some() || ask.code.is_some());
+        info.can_sign_out = !signing_in && keeps_sign_in(&state.store, &row.id, manifest);
         Some(info)
     }
 
@@ -374,6 +378,7 @@ impl Inner {
             let stored = rows.into_iter().find(|r| r.id == row.id).unwrap_or(row.clone());
             let mut info = info_for(&stored, &manifest, &settings, 0);
             info.icon_path = icon_of(&self.plugins, &state.graph, &stored.id, &manifest.for_apps);
+            info.can_sign_out = keeps_sign_in(&state.store, &stored.id, &manifest);
             info.update_asks_to_reach = reach_in_words(&held);
             (info, released)
         };

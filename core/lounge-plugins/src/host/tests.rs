@@ -740,3 +740,35 @@ fn a_table_does_not_grow_while_the_plugin_runs() {
         assert_eq!(cause(&err), "lg_refresh returned nothing", "after {fills} fills");
     }
 }
+
+#[test]
+fn a_service_can_tell_when_the_call_that_asks_it_began() {
+    /// Notes, at each write, when the call that makes it began.
+    struct Noting(Arc<FakeServices>, Mutex<Vec<Option<Instant>>>);
+    impl Services for Noting {
+        fn kv_get(&self, p: &str, key: &str) -> Option<Vec<u8>> { self.0.kv_get(p, key) }
+        fn kv_set(&self, p: &str, key: &str, value: &[u8], max_keys: usize) -> bool {
+            self.1.lock().push(call_began());
+            self.0.kv_set(p, key, value, max_keys)
+        }
+        fn kv_delete(&self, p: &str, key: &str) { self.0.kv_delete(p, key) }
+        fn secret(&self, p: &str, key: &str) -> Option<String> { self.0.secret(p, key) }
+        fn setting(&self, p: &str, key: &str) -> Option<String> { self.0.setting(p, key) }
+        fn log(&self, p: &str, level: i32, message: &str) { self.0.log(p, level, message) }
+        fn fetch(&self, p: &str, request: &HttpRequest) -> std::result::Result<HttpResponse, String> { self.0.fetch(p, request) }
+    }
+    let (_, fake) = host();
+    let noting = Arc::new(Noting(fake, Mutex::new(Vec::new())));
+    let host = Host::new(noting.clone(), Limits::default());
+    let plugin = host.load("tv.lounge.test", Manifest { id: "tv.lounge.test".into(), name: "Test".into(), version: "1".into(), fetch_hosts: vec!["*".into()], ..Default::default() }, &wat::parse_str(wat()).unwrap()).unwrap();
+    assert_eq!(call_began(), None);
+    let before = Instant::now();
+    host.refresh(&plugin, &RefreshContext::default()).unwrap();
+    let first = noting.1.lock().clone();
+    assert!(!first.is_empty() && first.iter().all(|began| began.is_some_and(|at| at >= before && at <= Instant::now())), "{first:?}");
+    // Each call has its own beginning, and none is left behind once it has ended.
+    let between = Instant::now();
+    host.refresh(&plugin, &RefreshContext::default()).unwrap();
+    assert!(noting.1.lock().last().unwrap().is_some_and(|at| at >= between));
+    assert_eq!(call_began(), None);
+}

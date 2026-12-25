@@ -1606,9 +1606,10 @@ fn phone_shows(control: &str) -> bool {
 pub(crate) fn live_again(inner: &Inner, plugin: &str, url: &str) -> Result<String, CoreError> {
     let none = || CoreError::Plugin { detail: t!("The picture has no address now.") };
     let action = inner.plugins.live_action(plugin, url).filter(|action| !action.is_empty()).ok_or_else(none)?;
+    let pressed = std::time::Instant::now();
     let resolved = inner.plugins.press(plugin, &action).map_err(|detail| CoreError::Plugin { detail })?;
     let fresh = resolved.live.clone().ok_or_else(none)?;
-    crate::plugins::note_live(inner, plugin, &fresh, &action, resolved.sent_with_live());
+    crate::plugins::note_live(inner, plugin, &fresh, &action, resolved.sent_with_live(), pressed);
     Ok(fresh)
 }
 
@@ -1656,6 +1657,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
             inner.platform.play_stream(url, title, start_ms, headers.into_iter().collect(), audio).map_err(platform_err).map(done)
         }
         DeepLink::PluginResolve { plugin, action } => {
+            let pressed = std::time::Instant::now();
             let resolved = inner.plugins.press(&plugin, &action).map_err(|detail| CoreError::Plugin { detail })?;
             let link = if let Some(url) = &resolved.play {
                 crate::worker::play_link(&resolved, url, resolved.title.clone().unwrap_or_default())
@@ -1671,7 +1673,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
                 DeepLink::Control(crate::worker::sheet_control(&plugin, sheet))
             } else if let Some(url) = &resolved.live {
                 // The action stays here, so only the core can ask the plugin for the address again.
-                crate::plugins::note_live(inner, &plugin, url, &action, resolved.sent_with_live());
+                crate::plugins::note_live(inner, &plugin, url, &action, resolved.sent_with_live(), pressed);
                 DeepLink::Control(crate::worker::live_control(&plugin, resolved.title.as_deref().unwrap_or_default(), url))
             } else {
                 DeepLink::None
@@ -1699,7 +1701,7 @@ pub(crate) fn dispatch_for(inner: &Inner, link: DeepLink, here: bool) -> Result<
             // the phone may fetch it, and it cannot be asked for anew.
             if let Some((plugin, _, url)) = crate::worker::live_parts(&cmd) {
                 if inner.plugins.live_action(plugin, url).is_none() {
-                    crate::plugins::note_live(inner, plugin, url, "", Default::default());
+                    crate::plugins::note_live(inner, plugin, url, "", Default::default(), std::time::Instant::now());
                 }
             }
             Ok(Did { say: None, shows: Some(cmd) })

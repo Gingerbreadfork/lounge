@@ -1169,3 +1169,125 @@ fn when_a_plugin_first_asked_is_kept_through_failures_restarts_and_no_further() 
         assert!(first(inner).unwrap() > now_ms() - 60_000, "off and on");
     }
 }
+
+/// A core with the plugins `ids` turned on, each naming `token` as the key of its sign-in. None
+/// has a module, so a refresh of one fails and brings nothing.
+fn core_with_signed_in(dir: &Path, ids: &[&str]) -> Arc<crate::Core> {
+    let core = crate::Core::open(crate::companion::tests::test_config(dir), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    crate::engine::wait_for_graph(&core.inner);
+    let mut state = core.inner.state.lock();
+    for id in ids {
+        let manifest = Manifest { id: id.to_string(), name: "Films".into(), version: "1".into(), sign_in_keys: vec!["token".into()], ..Default::default() };
+        state.plugins.push(PluginEntry { id: id.to_string(), manifest, enabled: true });
+        state.store.plugin_kv_set(id, "token", b"t", 8).unwrap();
+    }
+    drop(state);
+    core
+}
+
+fn film(id: &str) -> ReadyItem {
+    let action = lounge_plugin_api::Action { view: Some(format!("app://{id}")), ..Default::default() };
+    ReadyItem { item: ApiItem { id: id.into(), title: "A film".into(), action, ..Default::default() }, poster: None, thumbnail: None, logo: None }
+}
+
+#[test]
+fn signing_out_forgets_what_the_plugin_showed_asked_and_fetched_with() {
+    use lounge_graph::{DeepLink, Item, ItemKind};
+    let dir = tempfile::tempdir().unwrap();
+    let id = "tv.example.films";
+    let source = format!("plugin:{id}");
+    let core = core_with_signed_in(dir.path(), &[id]);
+    let (inner, plugins) = (&core.inner, &core.inner.plugins);
+    {
+        let mut state = inner.state.lock();
+        let tile = Item::content(&format!("{source}:f1"), ItemKind::Program, &source, "A film", DeepLink::ViewUri("app://f1".into()));
+        state.store.replace_items(&source, std::slice::from_ref(&tile), now_ms()).unwrap();
+        state.graph.replace_source(&source, vec![tile]);
+        keep_published_rows(&mut state, id, vec![lounge_plugin_api::PublishedRow { id: "new".into(), title: "New films".into(), style: None }]);
+        let scene = crate::ShaderScreensaver { id: format!("{source}:s1"), name: "Rain".into(), description: None, source: "void main() {}".into(), plugin_name: "Films".into(), uniforms: Vec::new() };
+        crate::screensavers::save(&state.store, id, &[scene]);
+    }
+    let folder = plugins.plugin_dir(id).unwrap();
+    let art = plugins.plugin_art_dir(id).unwrap();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::create_dir_all(&art).unwrap();
+    std::fs::write(art.join("poster.img"), b"a picture").unwrap();
+    let with_key = |url: &str| ReadyItem { item: ApiItem { id: url.into(), action: lounge_plugin_api::Action::live(url, "Camera").header("X-Key", "theirs"), ..Default::default() }, ..film(url) };
+    plugins.note_tile_live(id, &[with_key("http://cam/yard")], false);
+    plugins.note_tile_live(id, &[with_key("http://cam/found")], true);
+    plugins.note_live(id, "http://cam/door", "open", [("X-Key".to_string(), "theirs".to_string())].into());
+    assert!(folder.join(TILE_LIVE_FILE).exists());
+    let landing = plugins.landing_key(id).unwrap();
+    let ask = Ask { say: "Sign in".into(), link: Some("example.com/link".into()), code: Some("25Q4".into()), watch: true, ..Default::default() };
+    shown_ask(id, &ask, &plugins.ask_dir);
+    plugins.asks.lock().insert(id.into(), PendingAsk { ask, since_ms: now_ms(), first_ms: now_ms() - 60_000, watch: None });
+    plugins.ask_first.lock().insert(id.into(), now_ms() - 60_000);
+    plugins.ask_pages.lock().insert(id.into(), (now_ms(), now_ms()));
+    assert!(plugins.ask_dir.join(id).exists());
+
+    inner.plugin_sign_out(id).unwrap();
+    let state = inner.state.lock();
+    // What it showed, on the home and for the next start.
+    assert_eq!(state.graph.count_source(&source), 0);
+    assert!(state.store.load_items().unwrap().iter().all(|item| item.source != source));
+    assert!(!state.published_rows.contains_key(id) && stored_published_rows(&state.store, id).is_empty());
+    assert!(crate::screensavers::load(&state.store, id).is_empty());
+    assert!(!art.exists());
+    // What its pictures were fetched with.
+    assert!(!folder.join(TILE_LIVE_FILE).exists());
+    assert!(["http://cam/yard", "http://cam/found", "http://cam/door"].iter().all(|url| plugins.live_headers(id, url).is_empty()));
+    assert_eq!(plugins.live_action(id, "http://cam/door"), None);
+    // What it asked, and where a sign-in started before could have landed.
+    assert!(!plugins.asks.lock().contains_key(id) && !plugins.ask_pages.lock().contains_key(id) && !plugins.ask_dir.join(id).exists());
+    assert_eq!(plugins.ask_first.lock().get(id), Some(&0));
+    assert!(!plugins.landing_is(id, &landing));
+    assert_eq!(state.store.plugin_kv_get(id, "token").unwrap(), None);
+}
+
+#[test]
+fn what_a_call_from_before_a_sign_out_brings_is_not_taken() {
+    let dir = tempfile::tempdir().unwrap();
+    let (signed, other) = ("tv.example.films", "tv.example.shows");
+    let core = core_with_signed_in(dir.path(), &[signed, other]);
+    let (inner, plugins) = (&core.inner, &core.inner.plugins);
+    let shown = |id: &str| inner.state.lock().graph.count_source(&format!("plugin:{id}"));
+    let wait_for = |what: &str, done: &dyn Fn() -> bool| {
+        let began = Instant::now();
+        while !done() {
+            assert!(began.elapsed() < Duration::from_secs(10), "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    let stored = |id: &str| inner.state.lock().store.load_items().unwrap().iter().filter(|item| item.source == format!("plugin:{id}")).count();
+    // A tile that is the same to the last byte each time it comes.
+    let same = || ReadyItem { item: ApiItem { added_ms: Some(1_000), ..film("f0").item }, ..film("f0") };
+    std::fs::create_dir_all(plugins.plugin_dir(signed).unwrap()).unwrap();
+    inner.enqueue_job(crate::worker::Job::PluginItems { plugin: signed.into(), items: vec![same()], rows: Vec::new(), began: Instant::now() });
+    wait_for("the tile from before the sign-out", &|| shown(signed) == 1);
+    assert_eq!(stored(signed), 1);
+    let before = Instant::now();
+    inner.plugin_sign_out(signed).unwrap();
+    assert_eq!((shown(signed), stored(signed)), (0, 0));
+
+    // Tiles a refresh from before the sign-out hands over are dropped by the worker itself.
+    inner.enqueue_job(crate::worker::Job::PluginItems { plugin: signed.into(), items: vec![film("f1")], rows: Vec::new(), began: before });
+    inner.enqueue_job(crate::worker::Job::PluginItems { plugin: other.into(), items: vec![film("s1")], rows: Vec::new(), began: before });
+    wait_for("the other plugin's tile", &|| shown(other) == 1);
+    assert_eq!(shown(signed), 0);
+    // So are the headers a press or a search from before it gave for a live picture.
+    let camera = ReadyItem { item: ApiItem { id: "cam".into(), action: lounge_plugin_api::Action::live("http://cam/yard", "Camera").header("X-Key", "theirs"), ..Default::default() }, ..film("cam") };
+    let found = |id: &str| SearchGroup { place: 0, plugin: id.into(), plugin_name: "Films".into(), items: vec![camera.clone()] };
+    note_live(inner, signed, "http://cam/door", "open", [("X-Key".to_string(), "theirs".to_string())].into(), before);
+    note_found_live(inner, &[found(signed), found(other)], before);
+    assert!(plugins.live_headers(signed, "http://cam/door").is_empty() && plugins.live_headers(signed, "http://cam/yard").is_empty());
+    assert!(!plugins.live_headers(other, "http://cam/yard").is_empty());
+
+    // What begins after the sign-out is taken as ever.
+    let after = Instant::now();
+    inner.enqueue_job(crate::worker::Job::PluginItems { plugin: signed.into(), items: vec![same()], rows: Vec::new(), began: after });
+    wait_for("the tile of a refresh made since", &|| shown(signed) == 1);
+    // It is stored again too, though it is the tile that was stored before.
+    assert_eq!(stored(signed), 1);
+    note_live(inner, signed, "http://cam/door", "open", [("X-Key".to_string(), "new".to_string())].into(), after);
+    assert_eq!(plugins.live_headers(signed, "http://cam/door").get("X-Key").map(String::as_str), Some("new"));
+}

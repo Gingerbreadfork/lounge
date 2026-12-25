@@ -374,7 +374,7 @@ msgstr "La búsqueda está abierta en Lounge, pero en la TV sigue otra app delan
 msgid "Fill in the settings, then turn it on."
 msgstr "Completa los ajustes y actívalo."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Ese plugin ya no está instalado."
 
@@ -952,6 +952,10 @@ msgstr "servidores con certificado propio"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting} no admite ese valor."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} no guarda ningún inicio de sesión en esta TV."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

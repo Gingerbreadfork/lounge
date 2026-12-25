@@ -239,8 +239,12 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
     inner.plugins.forget_answers(id);
     // A panic while running the plugin or fetching its pictures is that refresh's error, so the
     // plugin waits its interval rather than failing again every minute.
-    let outcome = crate::guarded("a plugin refresh", || inner.plugins.refresh(&entry, &ctx))
+    let outcome = crate::guarded("a plugin refresh", || inner.plugins.refresh(&entry, &ctx, started))
         .unwrap_or_else(|| Err(Stopped::Failed(t!("the refresh stopped on an error inside Lounge"))));
+    // What it brings was read with a sign-in that has since been forgotten. Another follows it.
+    if inner.plugins.signed_out_since(id, started) {
+        return;
+    }
     if !matches!(outcome, Err(Stopped::Asks(_))) {
         inner.plugins.asks.lock().remove(id);
     }
@@ -279,7 +283,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
             let items: Vec<ReadyItem> = items.into_iter().filter(|r| r.item.kind != ApiItemKind::Screensaver).collect();
             {
                 let state = inner.state.lock();
-                if !state.plugins.iter().any(|p| p.id == id && p.enabled) {
+                if !state.plugins.iter().any(|p| p.id == id && p.enabled) || inner.plugins.signed_out_since(id, started) {
                     return;
                 }
                 record_refresh(inner, &state.store, id, None);
@@ -287,7 +291,7 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
                 // Under the lock a plugin is turned off under, so one turned off keeps no headers.
                 inner.plugins.note_tile_live(id, &items, false);
             }
-            inner.enqueue_job(worker::Job::PluginItems { plugin: id.to_string(), items, rows });
+            inner.enqueue_job(worker::Job::PluginItems { plugin: id.to_string(), items, rows, began: started });
         }
         // Recorded like a failure, so the plugin is tried again soon and a restart still has
         // the sentence to show; the screens are given the ask itself. Its words are cut down like
@@ -298,8 +302,8 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
             let now = now_ms();
             let (watch, changed) = {
                 let state = inner.state.lock();
-                // Turned off while it ran, it asks nothing.
-                if !state.plugins.iter().any(|p| p.id == id && p.enabled) {
+                // Turned off or signed out while it ran, it asks nothing.
+                if !state.plugins.iter().any(|p| p.id == id && p.enabled) || inner.plugins.signed_out_since(id, started) {
                     return;
                 }
                 record_refresh(inner, &state.store, id, Some(&say));
@@ -430,8 +434,9 @@ impl PluginManager {
     }
 
     /// Run a refresh now and download its artwork; returns items ready for the worker, the
-    /// rows it published and sentences worth putting in the plugin's log.
-    fn refresh(&self, entry: &PluginEntry, ctx: &RefreshContext) -> Result<(Vec<ReadyItem>, Vec<PublishedRow>, Vec<String>), Stopped> {
+    /// rows it published and sentences worth putting in the plugin's log. `began` is when it
+    /// began. Signed out since, its pictures are not fetched, as nothing of it will be shown.
+    fn refresh(&self, entry: &PluginEntry, ctx: &RefreshContext, began: Instant) -> Result<(Vec<ReadyItem>, Vec<PublishedRow>, Vec<String>), Stopped> {
         let started = std::time::SystemTime::now();
         let plugin = self.loaded(&entry.id, &entry.manifest)?;
         let (items, sent) = self.host.refresh_counted(&plugin, ctx).map_err(|e| match e {
@@ -446,7 +451,7 @@ impl PluginManager {
         let settings = self.settings_of(&entry.id);
         let setting = |key: &str| settings.get(key).cloned();
         let fetcher = self.fetchers.for_plugin(&entry.id, &entry.manifest, &setting);
-        let permitted = |host: &str| host_permitted(&entry.manifest, host, &setting);
+        let permitted = |host: &str| !self.signed_out_since(&entry.id, began) && host_permitted(&entry.manifest, host, &setting);
         let budget = ArtBudget { downloads: ART_DOWNLOADS, bytes: ART_BYTES, deadline: Instant::now() + ART_TIME };
         let (ready, skipped) = with_artwork(&fetcher, &permitted, &dir, items, &budget);
         let (ready, unlisted, missing) = with_carried(self.plugin_dir(&entry.id), &entry.manifest, ready);

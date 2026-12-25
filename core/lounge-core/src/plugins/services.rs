@@ -45,6 +45,8 @@ pub(crate) struct CoreServices {
     pub(super) logs: Arc<Logs>,
     /// The plugins whose last write to their store was not taken, each told of it once.
     pub(super) unkept: parking_lot::Mutex<std::collections::HashSet<String>>,
+    /// When each plugin was last signed out, and the keys that held its sign-in then.
+    pub(super) signed_out: Mutex<HashMap<String, (std::time::Instant, Vec<String>)>>,
 }
 
 impl CoreServices {
@@ -67,6 +69,13 @@ impl CoreServices {
 }
 
 impl CoreServices {
+    /// Whether the plugin call running on this thread began before `plugin` was last signed out,
+    /// and `key` was among those that held its sign-in. Such a call may neither put the sign-in
+    /// back nor delete the one made since.
+    fn signed_out_meanwhile(&self, plugin: &str, key: &str) -> bool {
+        lounge_plugins::host::call_began().is_some_and(|began| self.signed_out.lock().get(plugin).is_some_and(|(at, keys)| began <= *at && keys.iter().any(|gone| gone == key)))
+    }
+
     /// The name a plugin goes by on the screen.
     pub(super) fn name_of(&self, plugin: &str) -> Option<String> {
         let inner = self.inner.get()?.upgrade()?;
@@ -80,7 +89,8 @@ impl Services for CoreServices {
         self.with_store(|s| s.plugin_kv_get(plugin, key).ok().flatten()).flatten()
     }
     fn kv_set(&self, plugin: &str, key: &str, value: &[u8], max_keys: usize) -> bool {
-        match self.with_store(|s| s.plugin_kv_set(plugin, key, value, max_keys)) {
+        // Looked at with the state held, as a sign-out holds it from its first delete to its note.
+        match self.with_store(|s| if self.signed_out_meanwhile(plugin, key) { Ok(true) } else { s.plugin_kv_set(plugin, key, value, max_keys) }) {
             Some(Ok(kept)) => {
                 self.unkept.lock().remove(plugin);
                 kept
@@ -98,7 +108,11 @@ impl Services for CoreServices {
         }
     }
     fn kv_delete(&self, plugin: &str, key: &str) {
-        self.with_store(|s| s.plugin_kv_delete(plugin, key).ok());
+        self.with_store(|s| {
+            if !self.signed_out_meanwhile(plugin, key) {
+                let _ = s.plugin_kv_delete(plugin, key);
+            }
+        });
     }
     fn secret(&self, plugin: &str, key: &str) -> Option<String> {
         let value = self.setting(plugin, key)?;

@@ -707,6 +707,62 @@ fn a_plugin_is_known_by_its_icon_on_the_phone_and_as_a_source() {
 }
 
 #[test]
+fn a_phone_signs_a_plugin_out_and_is_told_when_it_can() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
+    let signed = lounge_plugin_api::Manifest { id: "tv.example.plex".into(), name: "Plex".into(), version: "1".into(), sign_in_keys: vec!["account".into(), "servers".into()], ..Default::default() };
+    let plain = lounge_plugin_api::Manifest { id: "tv.example.radio".into(), name: "Radio".into(), version: "1".into(), ..Default::default() };
+    engine::wait_for_graph(&core.inner);
+    {
+        let mut state = core.inner.state.lock();
+        for manifest in [&signed, &plain] {
+            let row = lounge_store::PluginRow {
+                id: manifest.id.clone(),
+                manifest_json: serde_json::to_string(manifest).unwrap(),
+                publisher: String::new(),
+                enabled: false,
+                built_in: true,
+                installed_ms: 0,
+                last_refresh_ms: None,
+                last_error: None,
+                last_success_ms: None,
+            };
+            state.store.plugin_upsert(&row).unwrap();
+        }
+        let rows = state.store.plugins().unwrap();
+        state.plugins = plugins::entries_from_rows(&rows);
+        state.store.plugin_setting_set(&signed.id, "server", Some("http://192.168.0.10:32400")).unwrap();
+        state.store.plugin_kv_set(&signed.id, "client", b"lounge-1", 8).unwrap();
+    }
+    let actions = CoreActions { inner: Arc::downgrade(&core.inner) };
+    let told = |id: &str| serde_json::from_str::<serde_json::Value>(&actions.plugins_json()).unwrap().as_array().unwrap().iter().find(|p| p["id"] == id).unwrap()["canSignOut"].clone();
+    // A key that is not among the sign-in's says nothing of one.
+    assert_eq!((told(&signed.id), told(&plain.id)), (serde_json::json!(false), serde_json::json!(false)));
+    {
+        let state = core.inner.state.lock();
+        state.store.plugin_kv_set(&signed.id, "account", b"token", 8).unwrap();
+        state.store.plugin_kv_set(&signed.id, "servers", b"[]", 8).unwrap();
+        state.store.plugin_kv_set(&signed.id, lounge_plugin_api::CALLBACK_KEY, b"code=1", 8).unwrap();
+    }
+    assert_eq!(told(&signed.id), serde_json::json!(true));
+
+    actions.plugin_command(&signed.id, "sign-out").unwrap();
+    {
+        let state = core.inner.state.lock();
+        let kept = |key: &str| state.store.plugin_kv_get(&signed.id, key).unwrap();
+        assert_eq!((kept("account"), kept("servers"), kept(lounge_plugin_api::CALLBACK_KEY)), (None, None, None));
+        assert_eq!(kept("client"), Some(b"lounge-1".to_vec()));
+        assert_eq!(state.store.plugin_setting(&signed.id, "server").unwrap().as_deref(), Some("http://192.168.0.10:32400"));
+    }
+    assert_eq!(told(&signed.id), serde_json::json!(false));
+    // Asked again with nothing kept, it does the same and says nothing.
+    actions.plugin_command(&signed.id, "sign-out").unwrap();
+
+    assert_eq!(actions.plugin_command(&plain.id, "sign-out").unwrap_err(), "Radio keeps no sign-in on this TV.");
+    assert_eq!(actions.plugin_command("tv.example.gone", "sign-out").unwrap_err(), "That plugin isn't installed any more.");
+}
+
+#[test]
 fn a_plugin_waiting_on_the_person_shows_its_ask_not_an_error() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::Core::open(test_config(dir.path()), Arc::new(Quiet)).unwrap();
@@ -859,7 +915,7 @@ fn a_live_picture_s_headers_are_kept_only_for_a_plugin_that_is_on() {
     let search = |url: &str| {
         let item = lounge_plugin_api::Item { id: url.into(), action: lounge_plugin_api::Action::live(url, "Yard").header("X-Key", "yard"), ..Default::default() };
         let found = plugins::SearchGroup { place: 0, plugin: id.into(), plugin_name: "Cameras".into(), items: vec![plugins::ReadyItem { item, poster: None, thumbnail: None, logo: None }] };
-        plugins::note_found_live(&core.inner, &[found]);
+        plugins::note_found_live(&core.inner, &[found], std::time::Instant::now());
     };
     let key = |url: &str| core.inner.plugins.live_headers(id, url).get("X-Key").cloned();
     press("http://cam/door");

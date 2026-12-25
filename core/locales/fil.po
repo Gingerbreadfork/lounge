@@ -374,7 +374,7 @@ msgstr "Bukas na ang paghahanap sa Lounge, pero may ibang app pa sa harap sa TV.
 msgid "Fill in the settings, then turn it on."
 msgstr "Punan ang mga setting, pagkatapos ay i-on ito."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Hindi na naka-install ang plugin na iyon."
 
@@ -952,6 +952,10 @@ msgstr "mga server na may sariling certificate"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "Hindi puwede ang value na iyon sa {setting}."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "Walang naka-save na pag-sign in ang {plugin} sa TV na ito."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."

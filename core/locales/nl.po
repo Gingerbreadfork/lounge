@@ -374,7 +374,7 @@ msgstr "Zoeken is open in Lounge, maar op de tv staat nog een andere app op de v
 msgid "Fill in the settings, then turn it on."
 msgstr "Vul de instellingen in en zet de plug-in dan aan."
 
-#: lounge-core/src/companion.rs
+#: lounge-core/src/companion.rs lounge-core/src/plugins/sign_out.rs
 msgid "That plugin isn't installed any more."
 msgstr "Die plug-in is niet meer geïnstalleerd."
 
@@ -952,6 +952,10 @@ msgstr "servers met een eigen certificaat"
 #: lounge-core/src/plugins/settings.rs
 msgid "{setting} can't take that value."
 msgstr "{setting} kan die waarde niet aannemen."
+
+#: lounge-core/src/plugins/sign_out.rs
+msgid "{plugin} keeps no sign-in on this TV."
+msgstr "{plugin} bewaart geen inloggegevens op deze tv."
 
 #: lounge-core/src/tell.rs
 msgid "No address is set."
