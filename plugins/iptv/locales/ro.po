@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Adresa ghidului (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
-msgstr "Lăsați gol pentru a folosi ghidul indicat de playlist sau pe cel al unui furnizor Xtream. Un ghid XMLTV simplu poate avea cel mult 8 MB, iar unul împachetat ca fișier .gz poate fi mai mare."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Lăsați gol pentru a folosi ghidul indicat de playlist sau pe cel al unui furnizor Xtream."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -62,6 +62,26 @@ msgstr "Playlistul are mai multe canale ({total}) decât afișează televizorul,
 #: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Cu atât de multe canale, nu mai rămâne loc pentru ghid. Alegeți un grup cu mai puține canale în setările pluginului."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Ghidul este prea mare pentru ca televizorul să îl citească, așa că canalele apar fără el. Cereți furnizorului un ghid mai mic, de exemplu pentru mai puține zile."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "Televizorul nu a avut timp să citească tot ghidul, așa că unele canale apar fără el. Încearcă din nou în decurs de o oră."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "Televizorul rămâne mereu fără timp la citirea ghidului, așa că unele canale apar fără el. Încearcă din nou la fiecare câteva ore."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "Televizorul a citit doar o parte din ghid, care este foarte mare, așa că unele canale apar fără el. Alegeți un grup cu mai puține canale în setările pluginului sau cereți furnizorului un ghid mai mic."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Televizorul a citit doar o parte din ghid, care este foarte mare, așa că unele canale apar fără el. Cereți furnizorului un ghid mai mic, de exemplu pentru mai puține zile."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."

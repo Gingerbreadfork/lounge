@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Address ng gabay (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
-msgstr "Iwanang blangko para gamitin ang gabay na nakasaad sa playlist, o ang sariling gabay ng Xtream provider. Hanggang 8 MB ang plain na XMLTV na gabay, at puwedeng mas malaki ang naka-pack bilang .gz file."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Iwanang blangko para gamitin ang gabay na nakasaad sa playlist, o ang sariling gabay ng Xtream provider."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -62,6 +62,26 @@ msgstr "May {total} channel ang playlist at ang unang {shown} ang ipinapakita ng
 #: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Sa dami ng channel, wala nang lugar para sa gabay. Pumili ng grupong mas kaunti ang channel sa mga setting ng plugin."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Masyadong malaki ang gabay para mabasa ng TV, kaya ipinapakita ang mga channel nang wala nito. Humingi sa iyong provider ng mas maliit na gabay, gaya ng para sa mas kaunting araw."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "Naubusan ng oras ang TV sa pagbasa ng gabay, kaya may mga channel na ipinapakita nang wala nito. Susubukan nito ulit sa loob ng isang oras."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "Paulit-ulit na nauubusan ng oras ang TV sa pagbasa ng gabay, kaya may mga channel na ipinapakita nang wala nito. Sinusubukan nito ulit kada ilang oras."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "Bahagi lang ng gabay ang nabasa ng TV dahil napakalaki nito, kaya may mga channel na ipinapakita nang wala nito. Pumili ng grupong mas kaunti ang channel sa mga setting ng plugin, o humingi sa iyong provider ng mas maliit na gabay."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "Bahagi lang ng gabay ang nabasa ng TV dahil napakalaki nito, kaya may mga channel na ipinapakita nang wala nito. Humingi sa iyong provider ng mas maliit na gabay, gaya ng para sa mas kaunting araw."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."

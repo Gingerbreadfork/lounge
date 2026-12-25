@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Műsorújság címe (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
-msgstr "Hagyd üresen, és a lejátszási listában megadott vagy az Xtream-szolgáltató saját műsorújsága lesz használva. A tömörítetlen XMLTV műsorújság legfeljebb 8 MB lehet, a .gz fájlba csomagolt ennél nagyobb is."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Hagyd üresen, és a lejátszási listában megadott vagy az Xtream-szolgáltató saját műsorújsága lesz használva."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -62,6 +62,26 @@ msgstr "A lejátszási listában {total} csatorna van, a tévé pedig az első {
 #: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Ennyi csatorna mellett nem marad hely a műsorújságnak. Válassz egy kevesebb csatornát tartalmazó csoportot a bővítmény beállításaiban."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "A műsorújság túl nagy ahhoz, hogy a tévé beolvassa, ezért a csatornák nélküle jelennek meg. Kérj kisebb műsorújságot a szolgáltatódtól, például kevesebb napra szólót."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "A tévé kifutott az időből a műsorújság beolvasása közben, ezért néhány csatorna nélküle jelenik meg. Egy órán belül újra próbálkozik."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "A tévé újra meg újra kifut az időből a műsorújság beolvasása közben, ezért néhány csatorna nélküle jelenik meg. Néhány óránként újra próbálkozik."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "A tévé a nagyon nagy műsorújságnak csak egy részét olvasta be, ezért néhány csatorna nélküle jelenik meg. Válassz egy kevesebb csatornát tartalmazó csoportot a bővítmény beállításaiban, vagy kérj kisebb műsorújságot a szolgáltatódtól."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "A tévé a nagyon nagy műsorújságnak csak egy részét olvasta be, ezért néhány csatorna nélküle jelenik meg. Kérj kisebb műsorújságot a szolgáltatódtól, például kevesebb napra szólót."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."

@@ -27,8 +27,8 @@ msgid "Guide address (XMLTV)"
 msgstr "Indirizzo della guida (XMLTV)"
 
 #: src/lib.rs
-msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own. A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."
-msgstr "Lascialo vuoto per usare la guida indicata dalla playlist, o quella di un fornitore Xtream. Una guida XMLTV semplice può arrivare a 8 MB, mentre una compressa in un file .gz può essere più grande."
+msgid "Leave it empty to use the guide the playlist names, or an Xtream provider's own."
+msgstr "Lascialo vuoto per usare la guida indicata dalla playlist, o quella di un fornitore Xtream."
 
 #: src/lib.rs
 msgid "Only this group"
@@ -62,6 +62,26 @@ msgstr "La playlist ha {total} canali e la TV mostra i primi {shown}. Scegli un 
 #: src/lib.rs
 msgid "So many channels leave no room for the guide. Choose a group with fewer channels in the plugin's settings."
 msgstr "Con così tanti canali non resta spazio per la guida. Scegli un gruppo con meno canali nelle impostazioni del plugin."
+
+#: src/lib.rs
+msgid "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "La guida è troppo grande perché la TV la legga, quindi i canali compaiono senza. Chiedi al tuo fornitore una guida più piccola, ad esempio con meno giorni."
+
+#: src/lib.rs
+msgid "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour."
+msgstr "La TV non ha fatto in tempo a leggere tutta la guida, quindi alcuni canali compaiono senza. Riproverà entro un'ora."
+
+#: src/lib.rs
+msgid "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours."
+msgstr "La TV continua a non fare in tempo a leggere tutta la guida, quindi alcuni canali compaiono senza. Riprova ogni qualche ora."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide."
+msgstr "La TV ha letto solo una parte della guida, che è molto grande, quindi alcuni canali compaiono senza. Scegli un gruppo con meno canali nelle impostazioni del plugin, oppure chiedi al tuo fornitore una guida più piccola."
+
+#: src/lib.rs
+msgid "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."
+msgstr "La TV ha letto solo una parte della guida, che è molto grande, quindi alcuni canali compaiono senza. Chiedi al tuo fornitore una guida più piccola, ad esempio con meno giorni."
 
 #: src/lib.rs
 msgid "So many channels leave room for only part of the guide. Choose a group with fewer channels in the plugin's settings."

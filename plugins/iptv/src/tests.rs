@@ -816,7 +816,7 @@ fn a_guide_too_large_to_read_says_so_and_what_to_do() {
     tv.set("epg_url", "http://s/guide.xml.GZ?token=1").fail("GET", "http://s/guide.xml.GZ?token=1", too_large);
     assert_eq!(refresh(), Ok(1));
     assert_eq!(note().as_deref(), Some("The guide is larger than the 8 MB a plugin may read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days."));
-    assert!(<Iptv as sdk::Plugin>::manifest().settings[1].help.as_deref().unwrap().ends_with("A plain XMLTV guide may be up to 8 MB, and one packed as a .gz file may be larger."));
+    assert!(<Iptv as sdk::Plugin>::manifest().settings[1].help.as_deref().unwrap().ends_with("or an Xtream provider's own."));
 }
 
 /// An answer with the playlist and what its server calls this version of it.
@@ -1108,7 +1108,7 @@ fn a_kept_guide_is_let_go_when_the_channels_leave_no_room_for_a_guide() {
     assert!(tv.kept(GUIDE_KEY).is_some() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_some());
     drop(tv);
     let tv = tv_with_guide(sdk::MAX_ITEMS);
-    let kept = KeptGuide { from: "other".into(), etag: Some("v1".into()), modified: None, read_ms: 0, until_ms: 0, matched_none: false, changed: 0, alone_until_ms: 0, parts: 1, sum: String::new() };
+    let kept = KeptGuide { from: "other".into(), etag: Some("v1".into()), modified: None, read_ms: 0, until_ms: 0, matched_none: false, changed: 0, alone_until_ms: 0, large: false, near: false, stopped: None, parts: 1, sum: String::new() };
     tv.keep(GUIDE_KEY, serde_json::to_string(&kept).unwrap()).keep(&format!("{PROGRAMMES_KEY}_0"), "[]");
     <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
     assert!(tv.kept(GUIDE_KEY).is_none() && tv.kept(&format!("{PROGRAMMES_KEY}_0")).is_none());
@@ -1141,10 +1141,13 @@ impl Dice {
 /// without stops or with a stop on all but each channel's last programme, with hours left
 /// empty and programmes that start together. One in twelve is
 /// a long playlist with a plain guide of more programmes than are kept, so that lists are cut.
-fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
+/// With the guide and whether every programme has a stop comes the playlist as it was written.
+/// With `stations` the playlist is a long one of that many.
+fn chanced_of(seed: u64, stations: Option<usize>) -> (Vec<Channel>, String, bool, String) {
     let mut dice = Dice(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
     let many = dice.one_in(12);
-    let stations = if many { 100 + dice.roll(41) } else { 2 + dice.roll(10) } as usize;
+    let chance = if many { 100 + dice.roll(41) } else { 2 + dice.roll(10) } as usize;
+    let (many, stations) = (many || stations.is_some(), stations.unwrap_or(chance));
     let (mut m3u, mut named) = (String::new(), Vec::new());
     let entry = |m3u: &mut String, id: Option<String>, name: String| {
         let id = id.map(|id| format!(" tvg-id=\"{id}\"")).unwrap_or_default();
@@ -1242,7 +1245,7 @@ fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
         named.iter().for_each(|(id, name)| xml.push_str(&format!("<channel id=\"{id}\"><display-name>{name}</display-name></channel>\n")));
     }
     programmes.iter().for_each(|(_, line)| xml.push_str(line));
-    (channels, xml + "</tv>\n", all_stop)
+    (channels, xml + "</tv>\n", all_stop, m3u)
 }
 
 /// The channels for which a guide made from `seed`, read a day ahead at midnight and kept,
@@ -1251,14 +1254,23 @@ fn chanced(seed: u64) -> (Vec<Channel>, String, bool) {
 /// compared, and otherwise what is on now and the two programmes after it, since only a
 /// guide read further ahead knows when a channel's last programme in the window ends.
 fn kept_differs(seed: u64) -> (bool, Vec<String>) {
+    let (kept, _, differs) = kept_differs_of(seed, None);
+    (kept, differs)
+}
+
+/// As [kept_differs], for a long playlist of `stations` where that is given, with how many
+/// of the later moments the kept guide could answer for.
+fn kept_differs_of(seed: u64, stations: Option<usize>) -> (bool, usize, Vec<String>) {
     let midnight = at("20261019000000");
-    let (channels, xml, all_stop) = chanced(seed);
-    let mut guide = Guide::new(&channels, (midnight, midnight + 12 * HOUR + GUIDE_KEPT_FOR_MS), MOST_KEPT_PROGRAMMES);
+    let (channels, xml, all_stop, _) = chanced_of(seed, stations);
+    let mut guide = Guide::to_keep(&channels, (midnight, midnight + 12 * HOUR + GUIDE_KEPT_FOR_MS));
     read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+    let narrowed = guide.narrowed;
     let (lists, same) = guide.into_lists(12 * HOUR);
-    if !same {
-        return (false, Vec::new());
+    if !same || narrowed {
+        return (false, 0, Vec::new());
     }
+    let mut answered = 0;
     let budget = sdk::MAX_ITEMS - channels.len();
     let shown = |items: &[Item], channel: &Channel| -> Vec<(i64, i64, String)> {
         let of_it = items.iter().filter(|it| it.channel_id.as_deref() == Some(channel.id.as_str()));
@@ -1271,6 +1283,7 @@ fn kept_differs(seed: u64) -> (bool, Vec<String>) {
         if !whole {
             continue;
         }
+        answered += 1;
         let again = read(&xml, &channels, window, budget);
         for channel in &channels {
             let (kept, again) = (shown(&kept, channel), shown(&again, channel));
@@ -1281,7 +1294,22 @@ fn kept_differs(seed: u64) -> (bool, Vec<String>) {
             }
         }
     }
-    (true, differs)
+    (true, answered, differs)
+}
+
+#[test]
+fn long_playlists_made_by_chance_show_the_same_kept_as_read_again() {
+    // Up to the most channels the TV shows, where a channel has few places or none.
+    let (mut kept, mut answered, mut differs) = (0, 0, Vec::new());
+    let lengths = [151, 220, 300, 400, 500, 650, 800, 1000, 1200, 1500, 1800, 1990];
+    for (seed, stations) in lengths.into_iter().enumerate() {
+        let (was_kept, moments, differing) = kept_differs_of(1000 + seed as u64, Some(stations));
+        kept += usize::from(was_kept);
+        answered += moments;
+        differs.extend(differing);
+    }
+    assert!(differs.is_empty(), "{} channels differ, the first of them:\n{}", differs.len(), differs[..differs.len().min(8)].join("\n"));
+    assert!(kept >= 8 && answered >= 24, "{kept} of {} guides could be kept, and answered for {answered} moments", lengths.len());
 }
 
 #[test]
@@ -1727,7 +1755,7 @@ fn reading_stops_at_the_deadline_with_what_came_before() {
     let mut guide = Guide::new(&channels, (at("20261019000000"), at("20261019235900")), 500);
     guide.deadline_ms = -1;
     let err = read_guide(big_guide(50, 40).as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap_err();
-    assert!(err.contains("seconds"), "{err}");
+    assert!(err.contains("too long"), "{err}");
     assert_eq!(guide.seen, 1023);
     assert!(!guide.into_items().is_empty());
 }
@@ -1781,4 +1809,1090 @@ fn the_playlist_and_guide_may_take_longer_than_one_usual_fetch() {
     // Each may take longer than a usual fetch, and the playlist leaves the guide its share.
     assert!(playlist > 20_000 && playlist <= 30_000, "{playlist}");
     assert!(guide > 20_000 && guide <= 60_000, "{guide}");
+}
+
+/// Hands a document over a few bytes at a time, as a body cut into small pieces arrives.
+struct Dribble<'a>(&'a [u8], usize);
+
+impl Read for Dribble<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = buf.len().min(self.1).min(self.0.len());
+        buf[..n].copy_from_slice(&self.0[..n]);
+        self.0 = &self.0[n..];
+        Ok(n)
+    }
+}
+
+fn gzipped(bytes: &[u8]) -> Vec<u8> {
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    gz.write_all(bytes).unwrap();
+    gz.finish().unwrap()
+}
+
+/// What a guide read for `window` shows and what one read to keep holds, as text to compare.
+fn both_read(shown: Guide, ahead: Guide) -> (Vec<Item>, String, bool, [usize; 4]) {
+    let counts = [shown.seen, shown.matched, ahead.seen, ahead.matched];
+    let (lists, same) = ahead.into_lists(12 * HOUR);
+    (shown.into_items(), serde_json::to_string(&lists).unwrap(), same, counts)
+}
+
+#[test]
+fn a_guide_cut_at_awkward_places_reads_as_the_whole_one_does() {
+    // Every kind of thing a piece can end inside: a tag's name, a quoted value that holds a
+    // closing bracket, an entity, a comment and a CDATA section and their ends, a character
+    // of two, three and four bytes, and a closing tag.
+    let xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE tv SYSTEM \"xmltv.dtd\">\n<tv generator-info-name=\"a > b\">\n\
+        <!-- <programme start=\"20261019000000 +0000\" channel=\"one\"><title>Not this</title></programme> -->\n\
+        <channel id=\"caf\u{e9}.tv\"><display-name lang=\"fr\">Caf\u{e9} &amp; Th\u{e9}</display-name><icon src=\"http://l/1.png\"/></channel>\n\
+        <programme start=\"20261019000000 +0000\" stop=\"20261019003000 +0000\" channel=\"one\"><title lang=\"en\">Se\u{f1}or &lt;Caf\u{e9}&gt; \u{20ac}5 \u{1f600}</title><desc><![CDATA[Two < three ]] > and ]]></desc></programme>\n\
+        <programme start=\"20261019003000 +0000\" stop=\"20261019010000 +0000\" channel=\"one\" />\n\
+        <programme channel=\"caf\u{e9}.tv\" start=\"20261019003000 +0000\" stop=\"20261019013000 +0000\"><sub-title>\u{dc}ber &#233;t&#xE9;</sub-title><title>Le journal</title></programme >\n\
+        <programme start=\"20261019010000 +0000\" stop=\"20261019020000 +0000\" channel=\"one\"><title>Late</title><desc>\u{417}\u{430}\u{432}\u{442}\u{440}\u{430} \u{4e2d}\u{6587}</desc></programme>\n</tv>\n";
+    let channels = [channel("one", "One"), Channel { tvg_id: None, ..channel("cafe", "Caf\u{e9} & Th\u{e9}") }];
+    let window = (at("20261019000000"), at("20261019120000"));
+    let whole = read(xml, &channels, window, 100);
+    assert_eq!(whole.iter().map(|it| it.title.as_str()).collect::<Vec<_>>(), ["Se\u{f1}or <Caf\u{e9}> \u{20ac}5 \u{1f600}", "Late", "Le journal"]);
+    assert_eq!(whole[0].subtitle.as_deref(), Some("Two < three ]] > and"));
+    // The same words in an encoding of one byte a character, where no byte says how long it is.
+    let latin: Vec<u8> = "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><tv><programme start=\"20261019000000 +0000\" stop=\"20261019003000 +0000\" channel=\"one\"><title>Caf\u{e9} fran\u{e7}ais</title></programme></tv>"
+        .chars()
+        .map(|c| c as u8)
+        .collect();
+    for (document, expected) in [(xml.as_bytes(), whole.clone()), (latin.as_slice(), read(&String::from_utf8_lossy(&latin).replace('\u{fffd}', "?"), &channels, window, 100))] {
+        for size in 1..=9 {
+            for packed in [false, true] {
+                let bytes = if packed { gzipped(document) } else { document.to_vec() };
+                let mut guide = Guide::new(&channels, window, 100);
+                read_guides(Dribble(&bytes, size), &mut [&mut guide], MAX_GUIDE_BYTES).unwrap();
+                let items = guide.into_items();
+                if document.len() == xml.len() {
+                    assert_eq!(items, expected, "in pieces of {size}, packed: {packed}");
+                } else {
+                    assert_eq!(items.iter().map(|it| it.title.as_str()).collect::<Vec<_>>(), ["Caf\u{e9} fran\u{e7}ais"], "in pieces of {size}, packed: {packed}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn guides_made_by_chance_read_the_same_in_pieces_as_whole() {
+    let midnight = at("20261019000000");
+    let window = (midnight + HOUR, midnight + 13 * HOUR);
+    for seed in 0..240 {
+        let (channels, xml, _, _) = chanced_of(seed, None);
+        let budget = sdk::MAX_ITEMS - channels.len();
+        let whole = read(&xml, &channels, window, budget);
+        // The smallest pieces are slow to read, so fewer guides are read in them.
+        let sizes: &[usize] = if seed % 16 == 0 { &[7, 61, 4096] } else if seed % 4 == 0 { &[61, 4096] } else { &[4096] };
+        for &size in sizes {
+            let mut guide = Guide::new(&channels, window, budget);
+            read_guides(Dribble(xml.as_bytes(), size), &mut [&mut guide], MAX_GUIDE_BYTES).unwrap();
+            assert_eq!(guide.into_items(), whole, "seed {seed} in pieces of {size}");
+        }
+        if seed % 8 == 0 {
+            let mut guide = Guide::new(&channels, window, budget);
+            read_guides(Dribble(&gzipped(xml.as_bytes()), 997), &mut [&mut guide], MAX_GUIDE_BYTES).unwrap();
+            assert_eq!(guide.into_items(), whole, "seed {seed} packed");
+        }
+    }
+}
+
+#[test]
+fn one_reading_for_the_window_and_for_keeping_gives_what_two_readings_give() {
+    let midnight = at("20261019000000");
+    let guides = (0..240).map(|seed| (seed, None)).chain([(900, Some(200)), (901, Some(700)), (902, Some(1900))]);
+    // After the guides made by chance, one whose programmes say more of themselves than a title.
+    let told: Vec<Channel> = (0..3).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let told_xml = guide_by(&[(0, 0, 30, 40), (1, 0, 60, 30), (2, 600, 45, 20)], true, "About it.").replace("<desc>About it.</desc></programme>\n<programme", "<sub-title>Part two</sub-title></programme>\n<programme");
+    assert!(told_xml.contains("<sub-title>") && told_xml.contains("<desc>"));
+    let guides = guides.map(|(seed, stations)| (seed, chanced_of(seed, stations))).map(|(seed, (channels, xml, _, _))| (seed, channels, xml)).chain([(u64::MAX, told, told_xml)]);
+    for (seed, channels, xml) in guides {
+        let budget = sdk::MAX_ITEMS - channels.len();
+        for later in [0, 5 * HOUR + HOUR / 2] {
+            let window = (midnight + later, midnight + later + 12 * HOUR);
+            let until = window.1 + GUIDE_KEPT_FOR_MS;
+            let (mut shown, mut ahead) = (Guide::new(&channels, window, budget), Guide::to_keep(&channels, (window.0, until)));
+            read_guide(xml.as_bytes(), &mut shown, MAX_GUIDE_BYTES).unwrap();
+            read_guide(xml.as_bytes(), &mut ahead, MAX_GUIDE_BYTES).unwrap();
+            let apart = both_read(shown, ahead);
+            let (mut shown, mut ahead) = (Guide::new(&channels, window, budget), Guide::to_keep(&channels, (window.0, until)));
+            read_guides(Dribble(xml.as_bytes(), 50_000), &mut [&mut ahead, &mut shown], MAX_GUIDE_BYTES).unwrap();
+            let together = both_read(shown, ahead);
+            assert!(together == apart, "seed {seed} at {later}");
+        }
+    }
+    // A guide in an encoding of one byte a character is read so by both.
+    let latin: Vec<u8> = "<?xml version=\"1.0\" encoding=\"ISO-8859-2\"?><tv><programme start=\"20261019000000 +0000\" stop=\"20261019003000 +0000\" channel=\"\u{a3}\u{f3}d\u{bc}\"><title>\u{a3}\u{f3}d\u{bc}</title><desc>\u{a1}</desc></programme></tv>".chars().map(|c| c as u8).collect();
+    // The channel's id is in that encoding too, so each reader must know it to find the channel.
+    let one = [channel("\u{141}\u{f3}d\u{17a}", "Channel 0")];
+    let window = (midnight, midnight + 12 * HOUR);
+    let (mut shown, mut ahead) = (Guide::new(&one, window, 100), Guide::to_keep(&one, (window.0, window.1 + GUIDE_KEPT_FOR_MS)));
+    read_guides(latin.as_slice(), &mut [&mut ahead, &mut shown], MAX_GUIDE_BYTES).unwrap();
+    let (items, lists, _, _) = both_read(shown, ahead);
+    assert_eq!((items[0].title.as_str(), items[0].subtitle.as_deref()), ("\u{141}\u{f3}d\u{17a}", Some("\u{104}")));
+    assert!(lists.contains("\u{141}\u{f3}d\u{17a}") && lists.contains("\u{104}"), "{lists}");
+    // A fault stops both where it stops either.
+    let (channels, xml, _, _) = chanced_of(3, None);
+    let cut = &xml.as_bytes()[..xml.len() * 2 / 3];
+    let window = (midnight, midnight + 12 * HOUR);
+    let (mut shown, mut ahead) = (Guide::new(&channels, window, 500), Guide::to_keep(&channels, (window.0, window.1 + GUIDE_KEPT_FOR_MS)));
+    let (first, second) = (read_guide(cut, &mut shown, MAX_GUIDE_BYTES), read_guide(cut, &mut ahead, MAX_GUIDE_BYTES));
+    assert!(first.is_err() && first == second);
+    let apart = both_read(shown, ahead);
+    let (mut shown, mut ahead) = (Guide::new(&channels, window, 500), Guide::to_keep(&channels, (window.0, window.1 + GUIDE_KEPT_FOR_MS)));
+    assert_eq!(read_guides(cut, &mut [&mut ahead, &mut shown], MAX_GUIDE_BYTES), first);
+    assert!(both_read(shown, ahead) == apart);
+}
+
+#[test]
+fn a_kept_guide_s_schedule_is_the_one_made_from_every_programme() {
+    // The schedule made by turning every kept programme into an item and sharing the places.
+    let from_all = |lists: &[KeptList], channels: &[Channel], window: (i64, i64), budget: usize| {
+        let mut items = Vec::new();
+        for list in lists {
+            let programmes = list.programmes.iter().filter(|p| p.1 > window.0 && p.0 < window.1);
+            items.extend(programmes.map(|(start_ms, end_ms, title, description)| Programme { title: title.clone(), description: description.clone(), start_ms: *start_ms, end_ms: *end_ms, open: false }.to_item(&channels[list.channel])));
+        }
+        sdk::fit_schedule(items, budget)
+    };
+    let midnight = at("20261019000000");
+    let guides = (0..120).map(|seed| (seed, None)).chain([(900, Some(200)), (901, Some(700)), (902, Some(1900)), (903, Some(1990))]);
+    for (seed, stations) in guides {
+        let (channels, xml, _, _) = chanced_of(seed, stations);
+        let mut ahead = Guide::to_keep(&channels, (midnight, midnight + 12 * HOUR + GUIDE_KEPT_FOR_MS));
+        read_guide(xml.as_bytes(), &mut ahead, MAX_GUIDE_BYTES).unwrap();
+        let lists = ahead.into_lists(12 * HOUR).0;
+        for later in [0, 3 * HOUR, 11 * HOUR] {
+            let window = (midnight + later, midnight + later + 12 * HOUR);
+            for budget in [sdk::MAX_ITEMS - channels.len(), channels.len() / 2, 3] {
+                assert!(fitted(&lists, &channels, window, budget).0 == from_all(&lists, &channels, window, budget), "seed {seed} at {later} with {budget} places");
+            }
+        }
+    }
+}
+
+/// A TV with the playlist `m3u` and a guide at http://s/guide.xml answered with `guide`.
+fn tv_showing(m3u: &str, guide: sdk::HttpResponse) -> sdk::testing::Host {
+    let tv = sdk::testing::Host::of::<Iptv>();
+    tv.at(at("20261019000000")).set("playlist_url", "http://s/list.m3u").set("epg_url", "http://s/guide.xml").answer("http://s/list.m3u", m3u);
+    tv.answer_with("GET", "http://s/guide.xml", guide);
+    tv
+}
+
+/// An answer whose body is `bytes`, with what its server calls this version of it.
+fn bytes_versioned(bytes: &[u8], headers: &[(&str, &str)]) -> sdk::HttpResponse {
+    sdk::HttpResponse { status: 200, body_base64: Some(sdk::base64_encode(bytes)), headers: headers.iter().map(|(name, value)| (name.to_string(), value.to_string())).collect(), ..Default::default() }
+}
+
+/// What the store holds under a key.
+type Stored = Option<Vec<u8>>;
+
+/// What two refreshes an hour apart bring and leave behind: the items of each, what the page
+/// says, and what is kept of the guide.
+fn two_refreshes(tv: &sdk::testing::Host) -> (Vec<Vec<Item>>, Stored, Vec<Stored>) {
+    let first = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    tv.at(at("20261019000000") + HOUR);
+    let second = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let kept = std::iter::once(GUIDE_KEY.to_string()).chain((0..MOST_PARTS).map(|n| format!("{PROGRAMMES_KEY}_{n}"))).map(|key| tv.kept(&key)).collect();
+    (vec![first, second], tv.kept(sdk::NOTE_KEY), kept)
+}
+
+#[test]
+fn a_tv_that_sends_pieces_and_one_that_does_not_show_and_keep_the_same() {
+    for seed in 0..48 {
+        let (_, xml, _, m3u) = chanced_of(seed, None);
+        // Plain or packed, from a server that names a version of it or one that does not.
+        let body = if seed % 3 == 0 { gzipped(xml.as_bytes()) } else { xml.clone().into_bytes() };
+        let headers: &[(&str, &str)] = if seed % 2 == 0 { &[("ETag", "\"v1\"")] } else { &[] };
+        let answer = || bytes_versioned(&body, headers);
+        let older = tv_showing(&m3u, answer());
+        older.whole_answers();
+        let expected = two_refreshes(&older);
+        drop(older);
+        for size in [sdk::PIECE_BYTES, 977] {
+            let tv = tv_showing(&m3u, answer());
+            tv.pieces_of(size);
+            assert!(two_refreshes(&tv) == expected, "seed {seed} in pieces of {size}");
+            drop(tv);
+        }
+    }
+}
+
+/// Comments that make a guide larger than a fetch returns whole.
+fn padding() -> String {
+    format!("<!-- {} -->\n", "padding ".repeat(1000)).repeat(LARGE_BYTES as usize / 8000 + 1)
+}
+
+/// A guide for `channels` channels of four hours each, made a large one by comments in the
+/// middle of it.
+fn large_guide(channels: usize) -> String {
+    let guide = big_guide(channels, 8);
+    let half = guide.len() / 2;
+    let cut = half + guide[half..].find("<programme").unwrap();
+    format!("{}{}{}", &guide[..cut], padding(), &guide[cut..])
+}
+
+fn guide_requests(tv: &sdk::testing::Host) -> usize {
+    tv.requests().iter().filter(|r| r.url.contains("guide")).count()
+}
+
+/// A refresh's programmes: how many there are, in all.
+fn scheduled(tv: &sdk::testing::Host) -> usize {
+    <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap().into_iter().filter(|it| it.kind == ItemKind::Schedule).count()
+}
+
+fn page_note(tv: &sdk::testing::Host) -> Option<String> {
+    tv.kept(sdk::NOTE_KEY).map(|note| String::from_utf8(note).unwrap())
+}
+
+fn kept_guide(tv: &sdk::testing::Host) -> Option<KeptGuide> {
+    tv.kept(GUIDE_KEY).map(|kept| serde_json::from_slice(&kept).unwrap())
+}
+
+fn playlist_of(channels: usize) -> String {
+    (0..channels).map(|c| format!("#EXTINF:-1 tvg-id=\"c{c}\",Channel {c}\nhttp://s/{c}\n")).collect()
+}
+
+const PART_READ: &str = "The TV read only part of the guide, which is very large, so some channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days.";
+const PART_WORKED: &str = "The TV read only part of the guide, which is very large, so some channels show without it. Choose a group with fewer channels in the plugin's settings, or ask your provider for a smaller guide.";
+const OUT_OF_TIME: &str = "The TV ran out of time reading the guide, so some channels show without it. It tries again within the hour.";
+const KEEPS_RUNNING_OUT: &str = "The TV keeps running out of time reading the guide, so some channels show without it. It tries again every few hours.";
+const NONE_READ: &str = "The guide is too large for the TV to read, so the channels show without it. Ask your provider for a smaller guide, such as one that covers fewer days.";
+
+#[test]
+fn a_large_guide_is_read_twice_a_day_whatever_its_server_says_of_it() {
+    let midnight = at("20261019000000");
+    // A server that names no version, for a short playlist and for one longer than a guide
+    // that is not large is kept for.
+    for channels in [3, MOST_KEPT_CHANNELS + 50] {
+        let guide = large_guide(channels);
+        let tv = tv_showing(&playlist_of(channels), versioned(&guide, &[]));
+        assert_eq!((scheduled(&tv), guide_requests(&tv)), (8 * channels, 1));
+        let kept = kept_guide(&tv).unwrap();
+        assert!(kept.large && kept.stopped.is_none() && !kept.near && kept.etag.is_none());
+        assert!(tv.logs().iter().any(|line| line.starts_with("info: the guide came in pieces: 8.") && line.ends_with(" s")), "{:?}", tv.logs());
+        assert!(!tv.logs().iter().any(|line| line.contains("pieces") && line.contains("http")), "{:?}", tv.logs());
+        // For half a day it is not asked for at all, and the hours that have passed are gone from it.
+        tv.at(midnight + HOUR);
+        assert_eq!((scheduled(&tv), guide_requests(&tv)), (6 * channels, 1));
+        tv.at(midnight + 2 * HOUR);
+        assert_eq!((scheduled(&tv), guide_requests(&tv)), (4 * channels, 1));
+        // After that, and whenever its address or the playlist changes, it is read again.
+        tv.at(midnight + 12 * HOUR);
+        scheduled(&tv);
+        assert_eq!(guide_requests(&tv), 2);
+        tv.set("epg_url", "http://s/guide.xml?days=2").answer("http://s/guide.xml?days=2", &guide);
+        scheduled(&tv);
+        assert_eq!(guide_requests(&tv), 3);
+    }
+    // One whose server names a version is not asked for three hours, and after them only
+    // whether it has changed.
+    let tv = tv_showing(&playlist_of(2), versioned(&large_guide(2), &[("ETag", "\"v1\"")]));
+    tv.answer_with("GET", "http://s/guide.xml", unchanged()).answer_with("GET", "http://s/guide.xml", versioned(&large_guide(1), &[("ETag", "\"v2\"")]));
+    let asked_about = |tv: &sdk::testing::Host| tv.requests().iter().rfind(|r| r.url.contains("guide")).unwrap().headers.get("If-None-Match").cloned();
+    assert_eq!(scheduled(&tv), 16);
+    for hour in 1..3 {
+        tv.at(midnight + hour * HOUR);
+        scheduled(&tv);
+    }
+    assert_eq!(guide_requests(&tv), 1);
+    tv.at(midnight + 3 * HOUR);
+    assert_eq!((scheduled(&tv), guide_requests(&tv), asked_about(&tv).as_deref()), (4, 2, Some("\"v1\"")));
+    // Another version is read, and is then left alone as long again.
+    tv.at(midnight + 3 * HOUR + HOUR / 2);
+    assert_eq!((scheduled(&tv), guide_requests(&tv)), (1, 3));
+    tv.at(midnight + 4 * HOUR);
+    scheduled(&tv);
+    assert_eq!(guide_requests(&tv), 3);
+    drop(tv);
+    // A guide that is not large is asked for each hour by a long playlist.
+    let channels = MOST_KEPT_CHANNELS + 50;
+    let tv = tv_showing(&playlist_of(channels), versioned(&big_guide(channels, 8), &[("ETag", "\"v1\"")]));
+    scheduled(&tv);
+    tv.at(midnight + HOUR);
+    assert_eq!((scheduled(&tv), guide_requests(&tv), tv.kept(GUIDE_KEY)), (6 * channels, 2, None));
+}
+
+#[test]
+fn a_guide_that_comes_in_pieces_and_is_not_large_is_read_for_keeping_only_once_a_day() {
+    let midnight = at("20261019000000");
+    let channels = MOST_KEPT_CHANNELS + 1;
+    let tv = tv_showing(&playlist_of(channels), versioned(&big_guide(channels, 8), &[]));
+    tv.answer("http://s/guide.xml", &large_guide(channels));
+    // Whether it is a large one is found out by reading it, and noted.
+    assert!(!noted_small("any", midnight));
+    scheduled(&tv);
+    let noted = String::from_utf8(tv.kept(SMALL_KEY).unwrap()).unwrap();
+    let from = noted.split(' ').next().unwrap();
+    assert!(noted_small(from, midnight + HOUR) && noted_small(from, midnight + 23 * HOUR) && !noted_small(from, midnight + 24 * HOUR) && !noted_small("other", midnight + HOUR));
+    // Once it has grown into one it is read for keeping at the next refresh, and then kept.
+    for (hour, requests, kept) in [(1, 2, false), (2, 3, true), (3, 3, true)] {
+        tv.at(midnight + hour * HOUR);
+        assert!(scheduled(&tv) > 0);
+        assert_eq!((guide_requests(&tv), kept_guide(&tv).is_some_and(|kept| kept.large)), (requests, kept), "at hour {hour}");
+    }
+    assert_eq!(tv.kept(SMALL_KEY), None);
+}
+
+#[test]
+fn an_older_lounge_says_of_a_large_guide_what_it_said_before() {
+    let m3u = "#EXTINF:-1 tvg-id=\"c0\",Channel 0\nhttp://s/0\n";
+    let tv = tv_showing(m3u, versioned(&large_guide(1), &[]));
+    tv.whole_answers();
+    assert_eq!(<Iptv as sdk::Plugin>::refresh(&tv.context()).map(|items| items.len()), Ok(1));
+    assert_eq!(
+        page_note(&tv).as_deref(),
+        Some("The guide is larger than the 8 MB a plugin may read, so the channels show without it. A guide packed as a .gz file may be larger: if your provider has one, put its address in the plugin's settings.")
+    );
+    assert_eq!(tv.kept(GUIDE_KEY), None);
+}
+
+#[test]
+fn a_packed_guide_with_a_damaged_end_shows_what_unpacked_of_it() {
+    let m3u = playlist_of(3);
+    let xml = big_guide(3, 12);
+    let packed = gzipped(xml.as_bytes());
+    let mut bad_sum = packed.clone();
+    let at_sum = bad_sum.len() - 8;
+    bad_sum[at_sum] ^= 0xff;
+    let files: [(&str, Vec<u8>, usize); 6] = [
+        ("whole", packed.clone(), 36),
+        ("a new line after it", [packed.as_slice(), b"\n"].concat(), 36),
+        ("zeros after it", [packed.as_slice(), &[0u8; 512]].concat(), 36),
+        ("without its last eight bytes", packed[..packed.len() - 8].to_vec(), 36),
+        ("with a sum that does not fit", bad_sum, 36),
+        ("cut in half", packed[..packed.len() / 2].to_vec(), 0),
+    ];
+    for (what, file, programmes) in files {
+        // A TV that sends no pieces leaves the unpacking to the plugin, which keeps what came
+        // before a fault. One that sends pieces unpacks, and the plugin keeps as much.
+        let older = tv_showing(&m3u, bytes_versioned(&file, &[]));
+        older.whole_answers();
+        let expected = <Iptv as sdk::Plugin>::refresh(&older.context()).unwrap();
+        drop(older);
+        let shown = expected.iter().filter(|it| it.kind == ItemKind::Schedule).count();
+        assert!(if programmes > 0 { shown == programmes } else { shown > 0 && shown < 36 }, "{what}: {shown}");
+        for size in [sdk::PIECE_BYTES, 211] {
+            let tv = tv_showing(&m3u, bytes_versioned(&file, &[]));
+            tv.pieces_of(size);
+            assert!(<Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap() == expected, "{what}, in pieces of {size}");
+            assert_eq!(page_note(&tv), None, "{what}");
+            drop(tv);
+        }
+    }
+}
+
+#[test]
+fn a_large_guide_that_stops_at_its_size_shows_the_part_read_and_keeps_it() {
+    let midnight = at("20261019000000");
+    let m3u = playlist_of(4);
+    let guide = large_guide(4);
+    let on = |tv: &sdk::testing::Host| -> Vec<String> {
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        let mut on: Vec<String> = items.into_iter().filter(|it| it.kind == ItemKind::Schedule).filter_map(|it| it.channel_id).collect();
+        on.dedup();
+        on
+    };
+    // The TV hands over no more after the padding in the middle.
+    let past_half = guide.rfind("-->").unwrap() + 20;
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    tv.stop_pieces_after(past_half, sdk::testing::TOO_MUCH);
+    assert_eq!((on(&tv), page_note(&tv).as_deref()), (vec!["c0".to_string(), "c1".to_string()], Some(PART_READ)));
+    // It would stop there at every reading, so the part read is kept as a whole guide is.
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near, kept.stopped)), Some((true, false, Some(Stop::Size))));
+    tv.at(midnight + 4 * HOUR);
+    assert_eq!((on(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Vec::new(), Some(NONE_READ), 1));
+    drop(tv);
+    // Stopped before any programme of a guide that begins with its padding, there is no guide
+    // to show, and that is noted so that the guide is not asked for every hour.
+    let late = format!("<tv>\n{}{}", padding(), &big_guide(4, 8)["<tv>\n".len()..]);
+    let tv = tv_showing(&m3u, versioned(&late, &[]));
+    tv.stop_pieces_after(late.find("<programme").unwrap() + 20, sdk::testing::TOO_MUCH);
+    assert_eq!((on(&tv), page_note(&tv).as_deref()), (Vec::new(), Some(NONE_READ)));
+    for hour in [1, 5, 11] {
+        tv.at(midnight + hour * HOUR);
+        assert_eq!((on(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Vec::new(), Some(NONE_READ), 1), "at hour {hour}");
+    }
+    tv.at(midnight + 12 * HOUR);
+    assert_eq!((on(&tv).len(), page_note(&tv), guide_requests(&tv)), (0, None, 2));
+}
+
+#[test]
+fn a_guide_that_runs_out_of_time_is_tried_again_and_does_not_take_a_whole_one_s_place() {
+    let midnight = at("20261019000000");
+    let m3u = playlist_of(4);
+    let guide = large_guide(4);
+    let past_half = guide.rfind("-->").unwrap() + 20;
+    let refresh = |tv: &sdk::testing::Host| <Iptv as sdk::Plugin>::refresh(&tv.context()).map(|items| items.into_iter().filter(|it| it.kind == ItemKind::Schedule).count());
+    // With no guide on show the part read is shown, and nothing of it kept.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    tv.answer("http://s/guide.xml", &guide).answer("http://s/guide.xml", &guide).answer("http://s/guide.xml", &guide.replace("20261019", "20261020"));
+    tv.stop_pieces_after(past_half, sdk::testing::SPENT);
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref(), tv.kept(GUIDE_KEY)), (Ok(16), Some(OUT_OF_TIME), None));
+    // A part on show gives way to another part, and to the whole guide once it comes.
+    tv.at(midnight + HOUR).stop_pieces_after(past_half, sdk::testing::SPENT);
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Ok(12), Some(OUT_OF_TIME), 2));
+    tv.at(midnight + 2 * HOUR);
+    assert_eq!((refresh(&tv), page_note(&tv), guide_requests(&tv)), (Ok(16), None, 3));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.large && kept.stopped.is_none()));
+    // Once the guide in the store has nothing on, a part that runs out of time is shown.
+    tv.at(midnight + 8 * HOUR);
+    assert_eq!((refresh(&tv), guide_requests(&tv)), (Ok(0), 3));
+    tv.at(midnight + 14 * HOUR).stop_pieces_after(past_half, sdk::testing::SPENT);
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Ok(8), Some(OUT_OF_TIME), 4));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.stopped.is_none()));
+    drop(tv);
+    // A guide that runs out of time three times running is then asked for every three hours,
+    // and the part read is shown in between.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let mut downloads = Vec::new();
+    for minutes in (0..200).step_by(10) {
+        let before = guide_requests(&tv);
+        tv.at(midnight + minutes * 60_000).stop_pieces_after(past_half, sdk::testing::SPENT);
+        assert!(refresh(&tv).unwrap() > 0, "after {minutes} minutes");
+        assert_eq!(page_note(&tv).as_deref(), Some(if minutes < 20 { OUT_OF_TIME } else { KEEPS_RUNNING_OUT }), "after {minutes} minutes");
+        if guide_requests(&tv) > before {
+            downloads.push(minutes);
+        }
+    }
+    assert_eq!(downloads, [0, 10, 20]);
+    tv.at(midnight + 200 * 60_000).stop_pieces_after(past_half, sdk::testing::SPENT);
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Ok(4), Some(KEEPS_RUNNING_OUT), 4));
+    // Once it comes whole it is kept as any other, and the count begins again.
+    tv.at(midnight + 7 * HOUR);
+    assert_eq!((refresh(&tv), page_note(&tv), guide_requests(&tv), tv.kept(SLOW_KEY)), (Ok(0), None, 5, None));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.large && !kept.near && kept.stopped.is_none()));
+    drop(tv);
+    // A server too slow for a guide that is not large has not sent a guide at all, and neither
+    // has one whose part has nothing in it.
+    let tv = tv_showing(&m3u, versioned(&big_guide(4, 8), &[]));
+    tv.stop_pieces_after(1000, sdk::testing::SPENT);
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref()), (Ok(0), Some("The guide didn't come through, so the channels show without it.")));
+    drop(tv);
+    let late = format!("<tv>\n{}{}", padding(), &big_guide(4, 8)["<tv>\n".len()..]);
+    let tv = tv_showing(&m3u, versioned(&late, &[]));
+    for _ in 0..2 {
+        tv.stop_pieces_after(late.find("<programme").unwrap() + 20, sdk::testing::SPENT);
+        assert_eq!((refresh(&tv), page_note(&tv).as_deref()), (Ok(0), Some("The guide didn't come through, so the channels show without it.")));
+    }
+    // Such readings are counted too, and after the third the guide is left for three hours.
+    for (minutes, requests) in [(0, 3), (170, 3), (190, 4)] {
+        tv.at(midnight + minutes * 60_000).stop_pieces_after(late.find("<programme").unwrap() + 20, sdk::testing::SPENT);
+        assert_eq!((refresh(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (Ok(0), Some(KEEPS_RUNNING_OUT), requests), "after {minutes} minutes");
+    }
+    drop(tv);
+    // A server that stops sending part-way is a guide that did not come either.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    tv.stop_pieces_after(past_half, "Nothing answered at http://s/guide.xml. Check that it is on and reachable, then try again.");
+    assert_eq!((refresh(&tv), page_note(&tv).as_deref()), (Ok(0), Some("The guide didn't come through, so the channels show without it.")));
+    assert!(tv.logs().iter().any(|line| line.contains("guide unavailable") && line.contains("Nothing answered at http://s.")), "{:?}", tv.logs());
+}
+
+/// A guide read through [guide] itself, for the TV's playlist, within `bounds`.
+fn read_within(tv: &sdk::testing::Host, m3u: &str, bounds: Bounds) -> Result<GuideRead, String> {
+    let channels = parse_m3u(m3u, None, sdk::MAX_ITEMS).0;
+    guide("http://s/guide.xml", &channels, &tv.context(), sdk::MAX_ITEMS - channels.len(), bounds)
+}
+
+#[test]
+fn reading_is_bounded_by_its_work_and_by_the_time_since_the_refresh_began() {
+    let midnight = at("20261019000000");
+    // Fifty channels with forty programmes each, enough for the bounds to be looked at once.
+    let m3u = playlist_of(50);
+    let xml = big_guide(50, 40);
+    let large = xml.replacen("<tv>\n", &format!("<tv>\n{}", padding()), 1);
+    let usual = Bounds::of(midnight);
+    let serve = |guide: &str| tv_showing(&m3u, versioned(guide, &[]));
+    // Within the usual bounds it is read whole.
+    let tv = serve(&large);
+    let whole = read_within(&tv, &m3u, usual).unwrap();
+    assert_eq!((whole.schedule.len(), whole.stopped), (1200, None));
+    drop(tv);
+    // Its work stops it where that comes to more than it may, and what was read is kept as
+    // all there is to read.
+    let tv = serve(&large);
+    let costly = Bounds { most_work: 300_000_000, most_work_alone: 300_000_000, ..usual };
+    let part = read_within(&tv, &m3u, costly).unwrap();
+    assert_eq!(part.stopped, Some(Stop::Work));
+    assert!(!part.schedule.is_empty() && part.schedule.len() < 1200, "{}", part.schedule.len());
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.stopped)), Some((true, Some(Stop::Work))));
+    tv.at(midnight + HOUR);
+    assert!(scheduled(&tv) > 0);
+    assert_eq!((page_note(&tv).as_deref(), guide_requests(&tv)), (Some(PART_WORKED), 1));
+    drop(tv);
+    // A guide in pieces is read until so long after the refresh began, however lately it came.
+    for (ago, stopped) in [(PIECES_READ_MS - 1000, None), (PIECES_READ_MS + 1000, Some(Stop::Time))] {
+        let tv = serve(&large);
+        let read = read_within(&tv, &m3u, Bounds { began_ms: midnight - ago, ..usual }).unwrap();
+        assert_eq!(read.stopped, stopped, "begun {ago} ms ago");
+        assert_eq!(tv.kept(GUIDE_KEY).is_some(), stopped.is_none());
+        drop(tv);
+    }
+    // A whole guide has its time from when it arrived, and twice that where it is read for
+    // keeping as well.
+    assert_eq!((usual.deadline_ms(true, false, 5), usual.deadline_ms(true, true, 5)), (midnight + PIECES_READ_MS, midnight + PIECES_READ_MS));
+    assert_eq!((usual.deadline_ms(false, false, 5), usual.deadline_ms(false, true, 5)), (5 + GUIDE_MS, 5 + 2 * GUIDE_MS));
+    for (whole_ms, whole) in [(GUIDE_MS, true), (-1, false)] {
+        let tv = serve(&xml);
+        tv.whole_answers();
+        let read = read_within(&tv, &m3u, Bounds { began_ms: midnight - 10 * PIECES_READ_MS, whole_ms, ..usual }).unwrap();
+        assert_eq!((read.schedule.len() == 1200, read.stopped), (whole, None));
+        drop(tv);
+    }
+}
+
+#[test]
+fn the_work_of_reading_counts_every_programme_and_most_for_those_whose_words_are_read() {
+    let on_playlist: Vec<Channel> = (0..50).map(|c| channel(&format!("c{c}"), &format!("Channel {c}"))).collect();
+    let others: Vec<Channel> = (0..50).map(|c| channel(&format!("x{c}"), &format!("Other {c}"))).collect();
+    let (today, next_week) = ((at("20261019000000"), at("20261019235900")), (at("20261026000000"), at("20261026235900")));
+    let xml = big_guide(50, 40);
+    // Whether a guide of 2,000 programmes is read whole when its work may come to so much, and
+    // how many of them were seen.
+    let read = |channels: &[Channel], window: (i64, i64), kept: bool, most_work: u64| {
+        let mut shown = Guide { most_work, ..Guide::new(channels, window, 500) };
+        let mut ahead = Guide { most_work, ..Guide::to_keep(channels, window) };
+        let outcome = if kept { read_guides(xml.as_bytes(), &mut [&mut ahead, &mut shown], MAX_GUIDE_BYTES) } else { read_guides(xml.as_bytes(), &mut [&mut shown], MAX_GUIDE_BYTES) };
+        assert_eq!(outcome.is_err(), shown.out_of_work);
+        (outcome.is_ok(), shown.seen)
+    };
+    // A programme costs something even when the playlist has no channel for it, so a guide
+    // of very many is stopped whatever is in the playlist.
+    assert_eq!(read(&others, today, false, 10_000_000), (false, 1023));
+    assert_eq!(read(&others, today, false, 30_000_000), (true, 2000));
+    // One on a playlist channel costs little more while it is outside the window, and far
+    // more once its words are read.
+    assert_eq!(read(&on_playlist, next_week, false, 30_000_000), (true, 2000));
+    assert_eq!(read(&on_playlist, today, false, 30_000_000), (false, 1023));
+    assert_eq!(read(&on_playlist, today, false, 150_000_000), (true, 2000));
+    // Read for keeping as well, its words are taken twice.
+    assert_eq!(read(&on_playlist, today, true, 150_000_000), (false, 1023));
+    assert_eq!(read(&on_playlist, today, true, u64::MAX), (true, 2000));
+}
+
+/// A large guide for `channels` channels: sixty half hours each, about something told at
+/// length in letters of three bytes.
+fn wordy_guide(channels: usize) -> String {
+    let about = "\u{8282}\u{76ee}\u{4ecb}\u{7ecd}\u{5185}\u{5bb9}\u{5f88}\u{957f}".repeat(30);
+    let stamp = |minute: i64| format!("202610{:02}{:02}{:02}00 +0000", 19 + minute / 1440, minute % 1440 / 60, minute % 60);
+    let programme = |c: usize, n: i64| format!("<programme start=\"{}\" stop=\"{}\" channel=\"c{c}\"><title>P{n}</title><desc>{about}</desc></programme>\n", stamp(n * 30), stamp(n * 30 + 30));
+    format!("<tv>\n{}{}</tv>\n", padding(), (0..channels).flat_map(|c| (0..60).map(move |n| (c, n))).map(|(c, n)| programme(c, n)).collect::<String>())
+}
+
+/// How many programmes a refresh shows and the longest description among them, in characters.
+fn longest_description(tv: &sdk::testing::Host) -> (usize, usize) {
+    let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let schedule: Vec<&Item> = items.iter().filter(|it| it.kind == ItemKind::Schedule).collect();
+    (schedule.len(), schedule.iter().map(|it| it.subtitle.as_deref().unwrap_or_default().chars().count()).max().unwrap_or_default())
+}
+
+#[test]
+fn a_large_guide_is_kept_with_every_description_as_long_as_it_is_shown() {
+    let midnight = at("20261019000000");
+    // More words than a guide that is not large may keep, for a short playlist and a long one.
+    for channels in [120, 200] {
+        let tv = tv_showing(&playlist_of(channels), versioned(&wordy_guide(channels), &[]));
+        let shown = sdk::MAX_ITEMS - channels;
+        assert_eq!(longest_description(&tv), (shown, DESCRIPTION_CHARS));
+        let kept = kept_guide(&tv).unwrap();
+        assert!(kept.large && !kept.near && kept.parts > MOST_PARTS && kept.parts <= MOST_PARTS_LARGE, "{}", kept.parts);
+        tv.at(midnight + HOUR);
+        assert_eq!((longest_description(&tv), guide_requests(&tv)), ((shown, DESCRIPTION_CHARS), 1));
+    }
+}
+
+#[test]
+fn a_guide_with_too_many_words_for_half_a_day_keeps_them_all_for_the_next_hours() {
+    let midnight = at("20261019000000");
+    let m3u = playlist_of(200);
+    let guide = wordy_guide(200);
+    let usual = Bounds::of(midnight);
+    let longest = |read: &GuideRead| read.schedule.iter().map(|it| it.subtitle.as_deref().unwrap_or_default().chars().count()).max().unwrap_or_default();
+    type Shown = Vec<(Option<String>, Option<i64>, Option<i64>, String, Option<String>)>;
+    let shown = |tv: &sdk::testing::Host| -> Shown {
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        items.into_iter().filter(|it| it.kind == ItemKind::Schedule).map(|it| (it.channel_id, it.start_ms, it.end_ms, it.title, it.subtitle)).collect()
+    };
+    let fresh: Vec<Shown> = (0..4)
+        .map(|hour| {
+            let tv = tv_showing(&m3u, versioned(&guide, &[]));
+            tv.at(midnight + hour * HOUR);
+            shown(&tv)
+        })
+        .collect();
+    // With room to hold fewer words than a day of the guide has, the programmes of the next
+    // hours are kept with all of theirs. Until the guide is read again after three hours they
+    // show what reading it then would.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let read = read_within(&tv, &m3u, Bounds { most_held: 3_000_000, ..usual }).unwrap();
+    assert_eq!((read.schedule.len(), longest(&read)), (1800, DESCRIPTION_CHARS));
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+    for (hour, requests) in [(1, 1), (2, 1), (3, 2)] {
+        tv.at(midnight + hour * HOUR);
+        assert!(shown(&tv) == fresh[hour as usize], "at hour {hour}");
+        assert_eq!((longest_description(&tv), guide_requests(&tv)), ((1800, DESCRIPTION_CHARS), requests), "at hour {hour}");
+    }
+    drop(tv);
+    // With room for not even their titles, what the reading showed is kept by itself, and
+    // what is left of it shown until then.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let read = read_within(&tv, &m3u, Bounds { most_held: 0, ..usual }).unwrap();
+    assert_eq!((read.schedule.len(), longest(&read)), (1800, DESCRIPTION_CHARS));
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+    tv.at(midnight + 2 * HOUR);
+    let (left, now) = (shown(&tv), &fresh[2]);
+    assert!(!left.is_empty() && left.len() < now.len() && left.iter().all(|item| now.contains(item)), "{} of {}", left.len(), now.len());
+    assert_eq!(guide_requests(&tv), 1);
+    tv.at(midnight + 3 * HOUR);
+    assert_eq!((scheduled(&tv), guide_requests(&tv)), (1800, 2));
+    drop(tv);
+    // A fault at the end of such a guide leaves what came before it on show.
+    let faulty = guide.replace("</tv>", "<programme");
+    let tv = tv_showing(&m3u, versioned(&faulty, &[]));
+    assert_eq!(read_within(&tv, &m3u, Bounds { most_held: 0, ..usual }).unwrap().schedule.len(), 1800);
+    drop(tv);
+    // One with nothing for the window before its fault is a guide that did not come, though
+    // it has programmes for later.
+    let tv = tv_showing(&m3u, versioned(&faulty, &[]));
+    tv.at(midnight - 14 * HOUR);
+    assert!(read_within(&tv, &m3u, Bounds::of(midnight - 14 * HOUR)).is_err());
+}
+
+#[test]
+fn lists_the_store_has_no_room_for_are_kept_for_the_next_hours_with_every_description() {
+    let midnight = at("20261019000000");
+    // Words that can be held and are more than the store keeps: 350 channels, read with no
+    // limit on what is held.
+    let m3u = playlist_of(350);
+    let guide = wordy_guide(350);
+    let roomy = Bounds { most_held: usize::MAX, ..Bounds::of(midnight) };
+    type Shown = Vec<(Option<String>, Option<i64>, String, Option<String>)>;
+    let shown = |tv: &sdk::testing::Host| -> Shown {
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        items.into_iter().filter(|it| it.kind == ItemKind::Schedule).map(|it| (it.channel_id, it.start_ms, it.title, it.subtitle)).collect()
+    };
+    let fresh = {
+        let tv = tv_showing(&m3u, versioned(&guide, &[]));
+        tv.at(midnight + 2 * HOUR);
+        shown(&tv)
+    };
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    read_within(&tv, &m3u, roomy).unwrap();
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+    for (hour, requests) in [(0, 1), (2, 1), (3, 2)] {
+        tv.at(midnight + hour * HOUR);
+        assert_eq!((longest_description(&tv), guide_requests(&tv)), ((1650, DESCRIPTION_CHARS), requests), "at hour {hour}");
+    }
+    drop(tv);
+    // With room for the fewest hours and no more, those keep every description.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    read_within(&tv, &m3u, Bounds { most_parts: 7, ..roomy }).unwrap();
+    tv.at(midnight + 2 * HOUR);
+    let later = shown(&tv);
+    assert!(later.len() == 4 * 350 && later.iter().all(|programme| programme.3.is_some()), "{}", later.len());
+    drop(tv);
+    // With room for not even the titles of the fewest hours, what the reading showed is kept
+    // by itself.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    assert_eq!(read_within(&tv, &m3u, Bounds { most_parts: 0, ..roomy }).unwrap().schedule.len(), 1650);
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+    tv.at(midnight + 2 * HOUR);
+    let left = shown(&tv);
+    assert!(!left.is_empty() && left.len() < fresh.len() && left.iter().all(|item| fresh.contains(item)), "{} of {}", left.len(), fresh.len());
+    assert_eq!(guide_requests(&tv), 1);
+}
+
+/// The programmes a refresh shows as on at `now_ms`: each one's channel, start and title, and
+/// whether it has a description.
+fn showing_now(tv: &sdk::testing::Host, now_ms: i64) -> Vec<(String, i64, String, bool)> {
+    let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+    let on = items.into_iter().filter(|it| it.kind == ItemKind::Schedule && it.start_ms.is_some_and(|start| start <= now_ms) && it.end_ms.is_some_and(|end| end > now_ms));
+    let mut on: Vec<(String, i64, String, bool)> = on.map(|it| (it.channel_id.unwrap_or_default(), it.start_ms.unwrap_or_default(), it.title, it.subtitle.is_some())).collect();
+    on.sort();
+    on
+}
+
+#[test]
+fn a_guide_with_too_many_words_for_any_hours_still_says_what_is_on_until_it_is_read_again() {
+    let midnight = at("20261019000000");
+    // With 450 channels a reading shows each one's programmes for two hours at the most.
+    let m3u = playlist_of(450);
+    let guide = wordy_guide(450);
+    let fresh: Vec<Vec<(String, i64, String, bool)>> = (0..3)
+        .map(|hour| {
+            let tv = tv_showing(&m3u, versioned(&guide, &[]));
+            tv.at(midnight + hour * HOUR);
+            showing_now(&tv, midnight + hour * HOUR)
+        })
+        .collect();
+    assert!(fresh.iter().all(|on| on.len() == 450 && on.iter().all(|programme| programme.3)));
+    // Too many words to hold for the fewest hours, and too many for the store to keep: either
+    // way the titles of those hours are kept, so every channel still has its programme. Where
+    // the store has the room, what the reading itself showed keeps its description.
+    let usual = Bounds::of(midnight);
+    for (bounds, described) in [(Bounds { most_held: 100_000, ..usual }, [450, 450, 0]), (Bounds { most_held: usize::MAX, most_parts: 3, ..usual }, [0, 0, 0])] {
+        let tv = tv_showing(&m3u, versioned(&guide, &[]));
+        let read = read_within(&tv, &m3u, bounds).unwrap();
+        assert_eq!(read.schedule.len(), 1550);
+        assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+        for hour in 0..3 {
+            tv.at(midnight + hour * HOUR);
+            let kept = showing_now(&tv, midnight + hour * HOUR);
+            let same = |on: &[(String, i64, String, bool)]| -> Vec<(String, i64, String)> { on.iter().map(|(channel, start, title, _)| (channel.clone(), *start, title.clone())).collect() };
+            assert!(same(&kept) == same(&fresh[hour as usize]), "at hour {hour}: {} of {}", kept.len(), fresh[hour as usize].len());
+            assert_eq!(kept.iter().filter(|programme| programme.3).count(), described[hour as usize], "at hour {hour}");
+        }
+        assert_eq!(guide_requests(&tv), 1);
+    }
+}
+
+/// A large guide for twelve channels in which channel 0 has what the kept lists cannot
+/// answer for: programmes with a stop after ones without, early in the day and late.
+fn odd_large_guide() -> String {
+    let open = |hour: usize| format!("<programme start=\"20261019{hour:02}0000 +0000\" channel=\"c0\"><title>open {hour}</title></programme>\n");
+    let closed = |hour: usize| format!("<programme start=\"20261019{hour:02}3000 +0000\" stop=\"202610{:02}{:02}0000 +0000\" channel=\"c0\"><title>closed {hour}</title></programme>\n", 19 + (hour + 1) / 24, (hour + 1) % 24);
+    let odd = [open(0), open(2), open(13), open(15), closed(0), closed(23)].concat();
+    let rest = guide_by(&(1..12).map(|c| (c, 0, 30, 60)).collect::<Vec<_>>(), true, "About it.");
+    rest.replacen("<tv>\n", &format!("<tv>\n{}{odd}", padding()), 1)
+}
+
+#[test]
+fn a_large_guide_the_kept_lists_cannot_answer_for_is_still_read_only_every_three_hours() {
+    let midnight = at("20261019000000");
+    let m3u = playlist_of(12);
+    let guide = odd_large_guide();
+    let on_now = |tv: &sdk::testing::Host| -> Vec<(String, String)> {
+        let now = tv.context().now_ms;
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        items.into_iter().filter(|it| it.kind == ItemKind::Schedule && it.start_ms.unwrap() <= now && it.end_ms.unwrap() > now).map(|it| (it.channel_id.unwrap(), it.title)).collect()
+    };
+    let hours = |hour: i64| midnight + hour * HOUR + 10 * 60_000;
+    // What is on at ten past each hour, by the guide read just then.
+    let fresh: Vec<Vec<(String, String)>> = (0..24)
+        .map(|hour| {
+            let tv = tv_showing(&m3u, versioned(&guide, &[]));
+            tv.at(hours(hour));
+            on_now(&tv)
+        })
+        .collect();
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let mut downloads = Vec::new();
+    for hour in 0..24 {
+        tv.at(hours(hour));
+        let before = guide_requests(&tv);
+        let kept = on_now(&tv);
+        let read = guide_requests(&tv) > before;
+        if read {
+            downloads.push(hour);
+            assert_eq!(kept_guide(&tv).map(|kept| (kept.large, kept.near)), Some((true, true)));
+        }
+        // The hour it is read it shows just what was read, and in the hours between, the
+        // ordinary channels show what reading it again would.
+        let ordinary = |on: &[(String, String)]| on.iter().filter(|(channel, _)| read || channel != "c0").cloned().collect::<Vec<_>>();
+        assert_eq!(ordinary(&kept), ordinary(&fresh[hour as usize]), "at hour {hour}");
+    }
+    assert_eq!(downloads, [0, 3, 6, 9, 12, 15, 18, 21]);
+}
+
+#[test]
+fn dropping_sooner_what_cannot_be_shown_changes_nothing_that_is_kept() {
+    let midnight = at("20261019000000");
+    let window = (midnight, midnight + 12 * HOUR + GUIDE_KEPT_FOR_MS);
+    let guides = (0..120).map(|seed| (seed, None)).chain([(900, Some(200)), (901, Some(700)), (902, Some(1900)), (904, Some(400)), (905, Some(1000))]);
+    for (seed, stations) in guides {
+        let (channels, xml, _, _) = chanced_of(seed, stations);
+        let kept = |slack: usize, most_held: usize| {
+            let mut ahead = Guide { slack, most_held, ..Guide::to_keep(&channels, window) };
+            read_guide(xml.as_bytes(), &mut ahead, MAX_GUIDE_BYTES).unwrap();
+            let (held, narrowed) = (ahead.held, ahead.narrowed);
+            let (lists, same) = ahead.into_lists(12 * HOUR);
+            (serde_json::to_string(&lists).unwrap(), same, held, narrowed)
+        };
+        let usual = kept(MOST_KEPT_PROGRAMMES_LARGE, usize::MAX);
+        for slack in [MOST_KEPT_PROGRAMMES_LARGE / 4, 100, 0] {
+            let sooner = kept(slack, usize::MAX);
+            assert!((sooner.0.as_str(), sooner.1) == (usual.0.as_str(), usual.1), "seed {seed} with {slack} to spare: same {} {}", sooner.1, usual.1);
+        }
+        // The same where the words held bring it about, with room enough for all of them.
+        let roomy = kept(MOST_KEPT_PROGRAMMES_LARGE, usual.2 * 2 + 1000);
+        assert!(!roomy.3 && (roomy.0.as_str(), roomy.1) == (usual.0.as_str(), usual.1), "seed {seed} by its words");
+    }
+}
+
+#[test]
+fn a_programme_that_starts_with_another_and_outlasts_it_is_kept_behind_it_in_a_large_guide() {
+    let midnight = at("20261019000000");
+    // Channel 0 has two programmes at one o'clock, of which the second runs half an hour longer.
+    let xml = guide_by(&[(0, 0, 60, 30), (1, 0, 30, 60)], true, "About it.").replacen(
+        "<programme start=\"20261019020000",
+        "<programme start=\"20261019010000 +0000\" stop=\"20261019023000 +0000\" channel=\"c0\"><title>Twin</title></programme>\n<programme start=\"20261019020000",
+        1,
+    );
+    let channels = [channel("c0", "Channel 0"), channel("c1", "Channel 1")];
+    let ahead = |beside: bool| {
+        let mut guide = Guide::to_keep(&channels, (midnight, midnight + 24 * HOUR));
+        read_guide(xml.as_bytes(), &mut guide, MAX_GUIDE_BYTES).unwrap();
+        if beside { guide.into_lists_beside(12 * HOUR) } else { guide.into_lists(12 * HOUR) }
+    };
+    // A guide that is not large is not kept where it has such a pair.
+    assert!(!ahead(false).1);
+    let (lists, same) = ahead(true);
+    assert!(same);
+    let on_c0 = |items: &[Item]| -> Vec<(String, i64)> { items.iter().filter(|it| it.channel_id.as_deref() == Some("c0")).take(2).map(|it| (it.title.clone(), (it.end_ms.unwrap() - midnight) / 60_000)).collect() };
+    for minutes in [0, 70, 125, 140, 155, 300] {
+        let window = (midnight + minutes * 60_000, midnight + minutes * 60_000 + 12 * HOUR);
+        let (kept, whole) = fitted(&lists, &channels, window, 100);
+        assert!(whole);
+        assert_eq!(on_c0(&kept), on_c0(&read(&xml, &channels, window, 100)), "after {minutes} minutes");
+    }
+    // Once the first is over the second is on, until half past two.
+    let (kept, _) = fitted(&lists, &channels, (midnight + 125 * 60_000, midnight + 14 * HOUR), 100);
+    assert_eq!(on_c0(&kept)[0], ("Twin".to_string(), 150));
+    // The whole of a large guide with such a pair is kept for half a day.
+    let large = xml.replacen("<tv>\n", &format!("<tv>\n{}", padding()), 1);
+    let tv = tv_showing(&playlist_of(2), versioned(&large, &[]));
+    let mut downloads = 0;
+    for hour in 0..24 {
+        tv.at(midnight + hour * HOUR);
+        scheduled(&tv);
+        downloads = guide_requests(&tv);
+    }
+    assert_eq!(downloads, 2);
+}
+
+#[test]
+fn a_channel_the_lists_read_ahead_show_otherwise_shows_what_was_read_for_the_window() {
+    let midnight = at("20261019000000");
+    // Channel 0 has programmes under its own id late in the day, and under its name in the
+    // morning. Read for the morning alone the guide shows those under its name, and read a day
+    // ahead only those under its id.
+    let by_name = guide_by(&[(0, 0, 30, 12), (1, 0, 30, 60), (2, 0, 30, 60)], true, "About it.").replace("channel=\"c0\"", "channel=\"x0\"");
+    let own = guide_by(&[(0, 20 * 60, 30, 4)], true, "Late.");
+    let guide = by_name.replacen("<tv>\n", &format!("<tv>\n<channel id=\"x0\"><display-name>Channel 0</display-name></channel>\n{}{}", padding(), &own["<tv>\n".len()..own.len() - "</tv>\n".len()]), 1);
+    let on_c0 = |tv: &sdk::testing::Host| -> Vec<String> {
+        let items = <Iptv as sdk::Plugin>::refresh(&tv.context()).unwrap();
+        items.into_iter().filter(|it| it.kind == ItemKind::Schedule && it.channel_id.as_deref() == Some("c0")).take(2).map(|it| it.title).collect()
+    };
+    let m3u = playlist_of(3);
+    let fresh: Vec<Vec<String>> = (0..3)
+        .map(|hour| {
+            let tv = tv_showing(&m3u, versioned(&guide, &[]));
+            tv.at(midnight + hour * HOUR);
+            on_c0(&tv)
+        })
+        .collect();
+    assert_eq!(fresh[1], ["P2: About it.", "P3: About it."]);
+    // In the hours it is not asked for, the channel goes on showing what the reading showed.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    for hour in 0..3 {
+        tv.at(midnight + hour * HOUR);
+        assert_eq!(on_c0(&tv), fresh[hour as usize], "at hour {hour}");
+    }
+    assert_eq!((guide_requests(&tv), kept_guide(&tv).map(|kept| kept.near)), (1, Some(true)));
+}
+
+#[test]
+fn mending_keeps_what_the_lists_have_after_the_last_programme_the_reading_showed() {
+    let midnight = at("20261019000000");
+    let channels = [channel("c0", "Channel 0")];
+    let window = (midnight, midnight + 12 * HOUR);
+    let minutes = |start: i64, end: i64, title: &str| (midnight + start * 60_000, midnight + end * 60_000, title.to_string(), None);
+    // The second starts while the first is on, and the last two start together.
+    let ahead = || vec![KeptList { channel: 0, more: false, programmes: vec![minutes(0, 30, "First"), minutes(20, 50, "Second"), minutes(50, 80, "Third"), minutes(50, 90, "Twin")] }];
+    let item = |start: i64, end: i64, title: &str| Programme { title: title.into(), description: None, start_ms: midnight + start * 60_000, end_ms: midnight + end * 60_000, open: false }.to_item(&channels[0]);
+    let titles = |lists: Vec<KeptList>| -> Vec<String> { lists.into_iter().flat_map(|list| list.programmes).map(|p| p.2).collect() };
+    // Where the reading showed another first programme, those that start after it follow it.
+    let shown = [item(0, 30, "Other")];
+    assert_eq!(titles(mended(ahead(), &shown, &channels, window, 100)), ["Other", "Second", "Third", "Twin"]);
+    // One that starts with the last and runs on after it follows it too.
+    let shown = [item(0, 30, "Other"), item(20, 50, "Second"), item(50, 80, "Third")];
+    assert_eq!(titles(mended(ahead(), &shown, &channels, window, 100)), ["Other", "Second", "Third", "Twin"]);
+    // A channel shown as the lists show it keeps its list.
+    let shown = [item(0, 30, "First"), item(20, 50, "Second"), item(50, 80, "Third")];
+    assert_eq!(titles(mended(ahead(), &shown, &channels, window, 100)), ["First", "Second", "Third", "Twin"]);
+}
+
+#[test]
+fn a_server_that_names_another_version_at_every_asking_is_asked_as_one_that_names_none() {
+    let midnight = at("20261019000000");
+    let guide = large_guide(2);
+    let version = |n: usize| versioned(&guide, &[("ETag", &format!("\"v{n}\""))]);
+    let tv = tv_showing(&playlist_of(2), version(0));
+    // Six versions one after the other, and the last of them once more.
+    for n in [1, 2, 3, 4, 5, 5] {
+        tv.answer_with("GET", "http://s/guide.xml", version(n));
+    }
+    let mut downloads = Vec::new();
+    for hour in 0..=36 {
+        let before = guide_requests(&tv);
+        tv.at(midnight + hour * HOUR);
+        scheduled(&tv);
+        if guide_requests(&tv) > before {
+            downloads.push(hour);
+        }
+    }
+    // Asked about after three hours each time, it has changed three times running by the
+    // ninth hour. From then on it is read every half a day, and not asked about.
+    assert_eq!(downloads, [0, 3, 6, 9, 21, 33]);
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.changed == MOST_CHANGES));
+    let asked_about: Vec<bool> = tv.requests().iter().filter(|r| r.url.contains("guide")).map(|r| r.headers.contains_key("If-None-Match")).collect();
+    assert_eq!(asked_about, [false, true, true, true, false, false]);
+    // A reading that finds the version it found the time before begins the count again.
+    tv.at(midnight + 45 * HOUR);
+    scheduled(&tv);
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.changed == 0));
+}
+
+#[test]
+fn a_part_with_programmes_only_for_later_is_kept_for_when_they_are_on() {
+    let midnight = at("20261019000000");
+    // The guide's first half has the programmes of the afternoon alone, and reading stops
+    // after it.
+    let afternoon = big_guide(4, 40);
+    let first = afternoon.find("<programme start=\"20261019130000").unwrap();
+    let last = afternoon.find("<programme start=\"20261019160000").unwrap();
+    let guide = format!("<tv>\n{}{}{}", &afternoon[first..last], padding(), &afternoon["<tv>\n".len()..]);
+    let tv = tv_showing(&playlist_of(4), versioned(&guide, &[]));
+    tv.stop_pieces_after(guide.rfind("-->").unwrap() + 4, sdk::testing::TOO_MUCH);
+    assert_eq!((scheduled(&tv), page_note(&tv).as_deref()), (0, Some(NONE_READ)));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.large && kept.stopped == Some(Stop::Size) && kept.parts > 0));
+    tv.at(midnight + 2 * HOUR);
+    assert_eq!((scheduled(&tv), page_note(&tv).as_deref(), guide_requests(&tv)), (2, Some(PART_READ), 1));
+}
+
+/// A large guide for `channels` with `per_channel` half-hour programmes each, and the place
+/// in it where the first half of the channels ends.
+fn large_guide_in_halves(channels: usize, per_channel: usize) -> (String, usize) {
+    let guide = big_guide(channels, per_channel);
+    let half = guide.find(&format!("channel=\"c{}\"", channels / 2)).unwrap();
+    let cut = guide[..half].rfind("<programme").unwrap();
+    let guide = format!("{}{}{}", &guide[..cut], padding(), &guide[cut..]);
+    let past_half = guide.rfind("-->").unwrap() + 4;
+    (guide, past_half)
+}
+
+#[test]
+fn a_part_kept_after_running_out_of_time_says_what_is_on_until_the_next_reading() {
+    let midnight = at("20261019000000");
+    // With 1,500 channels a reading shows one programme each for 500 of them.
+    let m3u = playlist_of(1500);
+    let (guide, past_half) = large_guide_in_halves(1500, 8);
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    for minutes in [0, 10, 20, 70, 130, 190] {
+        let now = midnight + minutes * 60_000;
+        tv.at(now).stop_pieces_after(past_half, sdk::testing::SPENT);
+        assert_eq!(showing_now(&tv, now).len(), 500, "after {minutes} minutes");
+    }
+    assert_eq!(guide_requests(&tv), 3);
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.near, kept.stopped)), Some((true, Some(Stop::Slow))));
+}
+
+#[test]
+fn a_guide_that_does_not_come_gives_way_to_the_one_in_the_store_while_that_has_more_on() {
+    let midnight = at("20261019000000");
+    // Three hundred channels, each shown with four programmes or five, for 30 hours.
+    let m3u = playlist_of(300);
+    let (guide, past_half) = large_guide_in_halves(300, 60);
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    assert_eq!(showing_now(&tv, midnight).len(), 300);
+    let whole = tv.kept(GUIDE_KEY);
+    // From the thirteenth hour the server is too slow. The guide read at midnight reaches a
+    // day ahead, so it goes on saying what is on, and stays in the store as it is.
+    for hour in 13..18 {
+        let now = midnight + hour * HOUR;
+        if hour == 15 {
+            // What the server answers after this hour's reading: an error, then the guide.
+            let failed = sdk::HttpResponse { status: 503, ..Default::default() };
+            tv.answer_with("GET", "http://s/guide.xml", failed).answer_with("GET", "http://s/guide.xml", versioned(&guide, &[]));
+        }
+        tv.at(now).stop_pieces_after(past_half, sdk::testing::SPENT);
+        assert_eq!((showing_now(&tv, now).len(), page_note(&tv)), (300, None), "at hour {hour}");
+        assert_eq!(tv.kept(GUIDE_KEY), whole, "at hour {hour}");
+    }
+    // After three such readings the server is left for three hours.
+    assert_eq!(guide_requests(&tv), 4);
+    // A guide that does not come at all leaves it there too.
+    tv.at(midnight + 19 * HOUR);
+    assert_eq!((showing_now(&tv, midnight + 19 * HOUR).len(), page_note(&tv), guide_requests(&tv)), (300, None, 5));
+    assert_eq!(tv.kept(GUIDE_KEY), whole);
+    assert!(tv.logs().iter().any(|line| line.contains("guide unavailable, so the one read before is shown")), "{:?}", tv.logs());
+    // Once the part has more on than what is left of it, the part is shown and kept.
+    let now = midnight + 24 * HOUR;
+    tv.at(now).stop_pieces_after(past_half, sdk::testing::SPENT);
+    assert_eq!((showing_now(&tv, now).len(), page_note(&tv).as_deref()), (150, Some(KEEPS_RUNNING_OUT)));
+    assert_eq!(kept_guide(&tv).map(|kept| (kept.near, kept.stopped)), Some((true, Some(Stop::Slow))));
+    drop(tv);
+    // A part with more on than the guide in the store is shown in its place.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    tv.stop_pieces_after(past_half, sdk::testing::TOO_MUCH);
+    assert_eq!((showing_now(&tv, midnight).len(), kept_guide(&tv).and_then(|kept| kept.stopped)), (150, Some(Stop::Size)));
+    let further = guide.find("channel=\"c225\"").unwrap();
+    tv.at(midnight + 13 * HOUR).stop_pieces_after(further, sdk::testing::SPENT);
+    assert_eq!((showing_now(&tv, midnight + 13 * HOUR).len(), page_note(&tv).as_deref(), guide_requests(&tv)), (225, Some(OUT_OF_TIME), 2));
+    drop(tv);
+    // A server left alone for three hours is left with what will still say what is on then:
+    // the part, where the guide in the store runs out before.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    assert_eq!(showing_now(&tv, midnight).len(), 300);
+    for (hour, on, requests) in [(20, 300, 2), (21, 300, 3), (22, 150, 4), (23, 150, 4)] {
+        let now = midnight + hour * HOUR;
+        tv.at(now).stop_pieces_after(past_half, sdk::testing::SPENT);
+        assert_eq!((showing_now(&tv, now).len(), guide_requests(&tv)), (on, requests), "at hour {hour}");
+    }
+}
+
+
+#[test]
+fn a_guide_too_costly_to_read_for_keeping_is_read_for_the_window_alone() {
+    let midnight = at("20261019000000");
+    let m3u = playlist_of(200);
+    let channels = parse_m3u(&m3u, None, sdk::MAX_ITEMS).0;
+    // A large guide with its latest programmes first, which costs the more to read ahead.
+    let in_order = big_guide(200, 40);
+    let mut programmes: Vec<&str> = in_order.lines().filter(|line| line.starts_with("<programme")).collect();
+    programmes.reverse();
+    let guide = format!("<tv>\n{}{}\n</tv>\n", padding(), programmes.join("\n"));
+    // What a reading for the window alone shows, which is how a Lounge that sends no pieces
+    // reads the guide for a playlist this long.
+    let alone = |hour: i64| read(&guide, &channels, (midnight + hour * HOUR, midnight + (hour + 12) * HOUR), sdk::MAX_ITEMS - 200);
+    assert_eq!(alone(0).len(), 1800);
+    let usual = Bounds::of(midnight);
+    let costly = Bounds { most_work: 300_000_000, ..usual };
+    // Once reading for keeping as well has come to all it may, the lists are given up and the
+    // guide read on for the window. It is then read so each hour for a day.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let read = read_within(&tv, &m3u, costly).unwrap();
+    assert!(read.stopped.is_none() && read.schedule == alone(0));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.parts == 0 && kept.alone_until_ms > midnight));
+    tv.at(midnight + HOUR);
+    let read = read_within(&tv, &m3u, Bounds { began_ms: midnight + HOUR, ..costly }).unwrap();
+    assert!(read.stopped.is_none() && read.schedule == alone(1));
+    assert_eq!(guide_requests(&tv), 2);
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.parts == 0 && kept.alone_until_ms > midnight));
+    // Read so, it has nothing kept to wait with, and is tried each hour however slow its server.
+    for hour in 2..6 {
+        tv.at(midnight + hour * HOUR).stop_pieces_after(guide.len() - 100_000, sdk::testing::SPENT);
+        assert_eq!((scheduled(&tv) > 0, page_note(&tv).as_deref(), guide_requests(&tv)), (true, Some(OUT_OF_TIME), hour as usize + 1), "at hour {hour}");
+    }
+    drop(tv);
+    // The lists take no more once they are given up.
+    let window = (midnight, midnight + 12 * HOUR);
+    let (mut shown, mut ahead) = (Guide::new(&channels, window, 1800), Guide::to_keep(&channels, (window.0, window.1 + GUIDE_KEPT_FOR_MS)));
+    for reader in [&mut ahead, &mut shown] {
+        (reader.most_work, reader.most_work_alone, reader.alone_bytes) = (300_000_000, u64::MAX, u64::MAX);
+    }
+    read_guides(guide.as_bytes(), &mut [&mut ahead, &mut shown], MAX_GUIDE_BYTES).unwrap();
+    assert!(ahead.given_up && ahead.taken < 2000 && shown.into_items() == alone(0), "{}", ahead.taken);
+    // A guide of more bytes than are read so stops there. Its lists end where they were given
+    // up, so nothing of them is kept and it too is read for the window alone.
+    let tv = tv_showing(&m3u, versioned(&guide, &[]));
+    let part = read_within(&tv, &m3u, Bounds { alone_bytes: guide.len() as u64 - 400_000, ..costly }).unwrap();
+    assert_eq!(part.stopped, Some(Stop::Work));
+    assert!(kept_guide(&tv).is_some_and(|kept| kept.parts == 0 && kept.alone_until_ms > midnight));
+    drop(tv);
+    // So does one whose server says that it sends more than a fetch returns whole.
+    let tv = tv_showing(&m3u, versioned(&guide, &[("Content-Length", "9000000")]));
+    let stopped = read_within(&tv, &m3u, costly).unwrap();
+    assert!(stopped.stopped == Some(Stop::Work) && stopped.schedule.len() < part.schedule.len(), "{} {}", stopped.schedule.len(), part.schedule.len());
 }
