@@ -343,6 +343,11 @@ fn a_date_read_while_the_clock_was_behind_stands_once_the_clock_is_right() {
     // The TV's clock is two hours behind, so the newer article's date is still to come.
     tv.at(NOON - 2 * 60 * MINUTE_MS);
     assert_eq!(lines(&refresh(&tv).unwrap()), [("Later", "Example News"), ("Earlier", "Example News, 1 hour ago")]);
+    // A quarter of an hour short of the date it stands already, and a minute sooner it does not.
+    tv.at(NOON - 76 * MINUTE_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap())[0], ("Later", "Example News"));
+    tv.at(NOON - 75 * MINUTE_MS);
+    assert_eq!(lines(&refresh(&tv).unwrap())[0], ("Later", "Example News, just now"));
     // With the clock right the server says nothing has changed, and the date stands all the same.
     tv.at(NOON);
     assert_eq!(lines(&refresh(&tv).unwrap()), [("Later", "Example News, 1 hour ago"), ("Earlier", "Example News, 3 hours ago")]);
