@@ -476,6 +476,34 @@ class AskTest {
     }
 
     @Test
+    fun aBlindIsAskedAboutAsItStandsAndStillLeftAloneWhenAlreadySo() = runBlocking {
+        // Home Assistant's blind says "on" for open, which is not something to turn off.
+        val blind = testTile("plugin:ha:blind", title = "Bedroom blind", subtitle = "Open", kind = TileKind.COMPACT, glyph = "blind", on = true)
+        val over = home.copy(rows = home.rows + testRow("plugin:ha:blinds", blind, title = "Blinds", kind = TileKind.COMPACT))
+        val looking = Model(says("ok"))
+        session(looking, may = AskMay(switches = true), over = over).ask("what is at home")
+        val id = Regex("""\[(t\d+)] Bedroom blind""").find(looking.messages(0).getJSONObject(0).getString("text"))!!.groupValues[1]
+
+        val closing = session(Model(calls("open" to JSONObject().put("id", id).put("on", false))), may = AskMay(switches = true), over = over)
+        val asked = (closing.ask("close the bedroom blind") as AskAnswer.Confirm).deed as AskDeed.Switch
+        // The way the model said is kept, and the question says how the blind stands instead of on or off.
+        assertEquals(false, asked.each.single().on)
+        assertEquals(R.string.ask_confirm_press, confirmWords(asked.each.single()))
+        assertEquals("Bedroom blind (Open)", pressedName(asked.each.single(), confirmWords(asked.each.single())))
+        assertEquals(listOf("plugin:ha:blind"), (closing.carryOut(asked) as AskAnswer.Open).things.map { it.tile.id })
+
+        // One already the way that was asked for is not pressed.
+        val opening = session(Model(calls("open" to JSONObject().put("id", id).put("on", true))), may = AskMay(switches = true), over = over)
+        val open = (opening.ask("open the bedroom blind") as AskAnswer.Confirm).deed as AskDeed.Switch
+        assertEquals(R.string.ask_confirm_press, confirmWords(open.each.single()))
+        assertTrue(opening.carryOut(open) is AskAnswer.Did)
+        // A lamp and a fan are still turned on and off.
+        assertEquals(R.string.ask_confirm_turn_off, confirmWords(Switching(AskThing("t2", lamp, TileKind.COMPACT, "Home"), false)))
+        val fan = testTile("plugin:ha:fan", title = "Fan", kind = TileKind.COMPACT, glyph = "fan", on = false)
+        assertEquals(R.string.ask_confirm_turn_on, confirmWords(Switching(AskThing("t9", fan, TileKind.COMPACT, "Home"), true)))
+    }
+
+    @Test
     fun somethingElseAskedForInTheSameBreathIsSaidToBeLeftOut() = runBlocking {
         val timer = object : AskTv {
             override suspend fun controls(): List<AskTvControl> = emptyList()

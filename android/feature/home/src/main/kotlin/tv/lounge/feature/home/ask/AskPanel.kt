@@ -463,12 +463,22 @@ private fun Byline(model: String?) {
     )
 }
 
-/** The question for one thing to switch: on or off for what is one or the other, run for a scene, press for the rest. */
-internal fun confirmWords(switching: Switching): Int = when (switching.on) {
-    true -> R.string.ask_confirm_turn_on
-    false -> R.string.ask_confirm_turn_off
-    null -> if (switching.thing.tile.glyph in SET_OFF) R.string.ask_confirm_run else R.string.ask_confirm_press
+/**
+ * The question for one thing to switch: on or off for what is one or the other, run for a scene,
+ * press for the rest. A blind is open or closed, so it is asked about as a press too.
+ */
+internal fun confirmWords(switching: Switching): Int {
+    val glyph = switching.thing.tile.glyph
+    return when {
+        switching.on == null && glyph in SET_OFF -> R.string.ask_confirm_run
+        switching.on == null || glyph == BLIND -> R.string.ask_confirm_press
+        switching.on -> R.string.ask_confirm_turn_on
+        else -> R.string.ask_confirm_turn_off
+    }
 }
+
+/** The glyph of a blind, which switches as a lamp does and is never said to be on or off. */
+private const val BLIND = "blind"
 
 /**
  * How a thing is named in [question]. One that is pressed, such as a lock, is named with the state
