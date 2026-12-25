@@ -1480,6 +1480,11 @@ msgstr "Se cere un cod nou…"
 msgid "{plugin} removed"
 msgstr "{plugin} a fost eliminat"
 
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "Deconectat de la {plugin}"
+
 #: src/pages/Plugins.svelte src/pages/Settings.svelte
 msgid "Saved"
 msgstr "Salvat"
@@ -1664,6 +1669,21 @@ msgstr "Actualizați acum"
 #: src/pages/Plugins.svelte
 msgid "Get a new code"
 msgstr "Obțineți un cod nou"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Deconectați-vă"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Da, deconectați-vă"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "Setările rămân cum sunt. O parolă salvată acolo vă conectează din nou."
 
 #: src/pages/Plugins.svelte
 msgid "Settings"

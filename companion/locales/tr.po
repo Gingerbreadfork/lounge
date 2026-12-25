@@ -1466,6 +1466,11 @@ msgstr "Yeni kod isteniyor…"
 msgid "{plugin} removed"
 msgstr "{plugin} kaldırıldı"
 
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "{plugin} oturumu kapatıldı"
+
 #: src/pages/Plugins.svelte src/pages/Settings.svelte
 msgid "Saved"
 msgstr "Kaydedildi"
@@ -1647,6 +1652,21 @@ msgstr "Şimdi yenile"
 #: src/pages/Plugins.svelte
 msgid "Get a new code"
 msgstr "Yeni kod al"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Oturumu kapat"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Evet, oturumu kapat"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "Ayarlar olduğu gibi kalır. Orada kayıtlı bir şifre yeniden oturum açar."
 
 #: src/pages/Plugins.svelte
 msgid "Settings"

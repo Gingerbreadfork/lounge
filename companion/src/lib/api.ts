@@ -108,6 +108,8 @@ export type Plugin = {
   note?: string | null;
   /** Whether a refresh of the plugin is waiting or running. */
   refreshing?: boolean;
+  /** Whether it keeps a sign-in on the TV that can be forgotten now. */
+  canSignOut?: boolean;
   /** Where an update that turned the plugin off also asks to reach; empty otherwise. */
   updateAsksToReach?: string[];
 };
@@ -321,7 +323,7 @@ export const api = {
   layout: () => call<Layout>('GET', '/api/layout'),
   setLayout: (l: LayoutPatch) => call<Layout>('PUT', '/api/layout', l),
   plugins: () => call<Plugin[]>('GET', '/api/plugins'),
-  pluginCommand: (id: string, cmd: 'enable' | 'disable' | 'refresh' | 'new-code' | 'watch' | 'remove') => call<void>('POST', `/api/plugins/${encodeURIComponent(id)}/${cmd}`),
+  pluginCommand: (id: string, cmd: 'enable' | 'disable' | 'refresh' | 'new-code' | 'watch' | 'sign-out' | 'remove') => call<void>('POST', `/api/plugins/${encodeURIComponent(id)}/${cmd}`),
   pluginSetting: (id: string, key: string, value: string | null) => call<void>('PUT', `/api/plugins/${encodeURIComponent(id)}/settings`, { key, value }),
   pluginLog: (id: string) => call<string[]>('GET', `/api/plugins/${encodeURIComponent(id)}/log`),
   installPlugin: (file: File) => call<Plugin>('POST', '/api/plugins/install', undefined, file, UPLOAD_WAIT_MS),

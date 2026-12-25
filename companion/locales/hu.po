@@ -1466,6 +1466,11 @@ msgstr "Új kód kérése…"
 msgid "{plugin} removed"
 msgstr "{plugin} eltávolítva"
 
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "Kijelentkezve: {plugin}"
+
 #: src/pages/Plugins.svelte src/pages/Settings.svelte
 msgid "Saved"
 msgstr "Mentve"
@@ -1647,6 +1652,21 @@ msgstr "Frissítés most"
 #: src/pages/Plugins.svelte
 msgid "Get a new code"
 msgstr "Új kód kérése"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Kijelentkezés"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Igen, kijelentkezés"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "A beállítások megmaradnak. Az ott mentett jelszó újra bejelentkeztet."
 
 #: src/pages/Plugins.svelte
 msgid "Settings"

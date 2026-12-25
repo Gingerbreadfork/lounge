@@ -1466,6 +1466,11 @@ msgstr "Demande d’un nouveau code…"
 msgid "{plugin} removed"
 msgstr "Plugin supprimé : {plugin}"
 
+#. said once the TV has forgotten the account a plugin was signed in with
+#: src/pages/Plugins.svelte
+msgid "Signed out of {plugin}"
+msgstr "Déconnexion effectuée : {plugin}"
+
 #: src/pages/Plugins.svelte src/pages/Settings.svelte
 msgid "Saved"
 msgstr "Enregistré"
@@ -1647,6 +1652,21 @@ msgstr "Actualiser maintenant"
 #: src/pages/Plugins.svelte
 msgid "Get a new code"
 msgstr "Demander un nouveau code"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "Yes, sign out"
+msgstr "Oui, se déconnecter"
+
+#. a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own
+#: src/pages/Plugins.svelte
+msgid "The settings stay as they are. A password saved there signs in again."
+msgstr "Les paramètres restent tels quels. Un mot de passe qui y est enregistré reconnecte."
 
 #: src/pages/Plugins.svelte
 msgid "Settings"

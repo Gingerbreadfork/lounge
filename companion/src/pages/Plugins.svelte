@@ -100,8 +100,16 @@
   }
   let current = $derived(plugins.find((p) => p.id === id) ?? null);
 
-  async function command(p: Plugin, cmd: 'enable' | 'disable' | 'refresh' | 'new-code' | 'remove') {
-    const labels = { enable: t('{plugin} is on', { plugin: p.name }), disable: t('{plugin} is off', { plugin: p.name }), refresh: t('Refreshing…'), 'new-code': t('Asking for a new code…'), remove: t('{plugin} removed', { plugin: p.name }) };
+  async function command(p: Plugin, cmd: 'enable' | 'disable' | 'refresh' | 'new-code' | 'sign-out' | 'remove') {
+    const labels = {
+      enable: t('{plugin} is on', { plugin: p.name }),
+      disable: t('{plugin} is off', { plugin: p.name }),
+      refresh: t('Refreshing…'),
+      'new-code': t('Asking for a new code…'),
+      // Translators: said once the TV has forgotten the account a plugin was signed in with
+      'sign-out': t('Signed out of {plugin}', { plugin: p.name }),
+      remove: t('{plugin} removed', { plugin: p.name }),
+    };
     const worked = await done(labels[cmd], () => api.pluginCommand(p.id, cmd));
     if (worked && cmd === 'remove') {
       // Nothing typed is saved for a plugin that is gone.
@@ -238,6 +246,48 @@
       }
     });
   }
+  /**
+   * Saves what is typed for a plugin's settings and waits for every change to them that is still
+   * going out. It answers false, having said why, when a save failed. A field the keyboard is in
+   * is finished first.
+   */
+  async function settled(p: Plugin, mine: Drafts): Promise<boolean> {
+    for (;;) {
+      const keys = Object.keys(mine).filter((key) => unsaved(p, key, mine));
+      if (keys.some((key) => typing(key, mine))) {
+        await pause(200);
+        continue;
+      }
+      if (keys.length > 0) {
+        const why = (await Promise.all(keys.map((key) => commit(p, key, mine)))).find(Boolean);
+        // The reason comes after every other save's word, so it is the one left to read.
+        if (why) {
+          toast(why);
+          return false;
+        }
+        continue;
+      }
+      const out = p.settings.flatMap((s) => goingOut(`${p.id} ${s.key}`) ?? []);
+      if (out.length === 0) return true;
+      await Promise.all(out);
+    }
+  }
+  let signingOut = $state(false);
+  /**
+   * Signs a plugin out once its settings are with the TV, so the refresh that follows does not
+   * sign in again with a password that is on its way out. One sign-out at a time.
+   */
+  async function signOut(p: Plugin) {
+    if (signingOut) return;
+    signingOut = true;
+    // A tap can leave the keyboard in a field, which would then be waited on for ever.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    try {
+      if (await settled(p, drafts)) await command(p, 'sign-out');
+    } finally {
+      signingOut = false;
+    }
+  }
   /** Whether Turn on can be pressed: every setting the plugin needs is saved or typed. */
   let ready = $derived(!!current && complete(current.settings, drafts));
   let turning = $state(false);
@@ -254,24 +304,10 @@
     const out = () => p.settings.flatMap((s) => goingOut(`${p.id} ${s.key}`) ?? []);
     try {
       // What is typed while the saves are out or the list is read is saved too, so nothing is
-      // on its way when the plugin is turned on. A field the keyboard is in is finished first.
+      // on its way when the plugin is turned on.
       let list: Plugin[] | undefined;
       for (;;) {
-        const keys = pending();
-        if (keys.some((key) => typing(key, mine))) {
-          await pause(200);
-          continue;
-        }
-        if (keys.length > 0) {
-          const why = (await Promise.all(keys.map((key) => commit(p, key, mine)))).find(Boolean);
-          // The reason comes after every other save's word, so it is the one left to read.
-          if (why) return toast(why);
-          continue;
-        }
-        if (out().length > 0) {
-          await Promise.all(out());
-          continue;
-        }
+        if (!(await settled(p, mine))) return;
         // Saving an address can take a password with it, so the TV is asked how the plugin stands.
         // It is asked whether or not the page is still in view, and a failure says its own reason.
         const before = taken;
@@ -498,6 +534,10 @@
         {#if current.enabled}<button class="btn" disabled={current.refreshing} onclick={() => command(current!, 'refresh')}>{current.refreshing ? t('Refreshing…') : t('Refresh now')}</button>{/if}
         <!-- Translators: a button beside a sign-in code: has the plugin ask its service for another code -->
         {#if current.enabled && current.ask?.newCode}<button class="btn" onclick={() => command(current!, 'new-code')}>{t('Get a new code')}</button>{/if}
+        {#if current.canSignOut}
+          <!-- Translators: a button that has the TV forget the account a plugin is signed in with, what it turns into to ask again, and what it says under itself while it asks; the settings are the plugin's own -->
+          <Confirm label={t('Sign out')} confirm={t('Yes, sign out')} note={t('The settings stay as they are. A password saved there signs in again.')} disabled={signingOut} onconfirm={() => signOut(current!)} />
+        {/if}
       </div>
     </section>
 
