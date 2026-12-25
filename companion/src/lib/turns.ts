@@ -1,4 +1,4 @@
-// Every save of a typed setting and every removal takes a number, and those of one setting go
+// Every save and every removal of a plugin's setting takes a number, and those of one setting go
 // to the TV one at a time. Only the newest is sent or remembered, so a late one never wins.
 
 let turns = 0;

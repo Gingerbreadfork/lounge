@@ -264,10 +264,18 @@
     if (await inTurn(at, turn, () => done(t('Removed'), () => api.pluginSetting(p.id, key, null)))) taken++;
     load();
   }
+  /** Saves a switch or a choice in its turn. It answers whether the TV took it, or null when a newer change took its place. */
+  async function set(p: Plugin, key: string, value: string): Promise<boolean | null> {
+    const at = `${p.id} ${key}`;
+    const turn = take(at, drafts);
+    if (turn === null) return null;
+    const saved = await inTurn(at, turn, () => act(t('Saved'), () => api.pluginSetting(p.id, key, value).then(() => true)));
+    if (saved) taken++;
+    return saved === null ? null : !!saved;
+  }
   // A choice is saved as it is picked. One the TV refuses goes back to what the TV holds.
   async function choose(p: Plugin, st: PluginSetting, list: HTMLSelectElement) {
-    const saved = await act(t('Saved'), () => api.pluginSetting(p.id, st.key, list.value).then(() => true));
-    if (!saved) list.value = st.value ?? st.defaultValue ?? '';
+    if ((await set(p, st.key, list.value)) === false) list.value = st.value ?? st.defaultValue ?? '';
     load();
   }
   // One install at a time, from a file or a link, and both end the same way: on the plugin's page.
@@ -462,7 +470,7 @@
             <label for={st.key}>{st.required || st.kind === 'toggle' || st.kind === 'choice' ? st.label : t('{label} (optional)', { label: st.label })}</label>
             {#if st.kind === 'toggle'}
               {@const on = (st.value ?? st.defaultValue) === 'true'}
-              <button id={st.key} class="list-row" role="switch" aria-checked={on} aria-label={st.label} onclick={() => act(t('Saved'), () => api.pluginSetting(current!.id, st.key, on ? 'false' : 'true')).then(load)}>
+              <button id={st.key} class="list-row" role="switch" aria-checked={on} aria-label={st.label} onclick={() => set(current!, st.key, on ? 'false' : 'true').then(load)}>
                 <span class="grow title" aria-hidden="true">{on ? t('On') : t('Off')}</span><span class="toggle" class:on></span>
               </button>
             {:else if st.kind === 'choice'}
