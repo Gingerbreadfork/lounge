@@ -18,6 +18,8 @@ const RENAMED: [(&str, &str); 3] = [("Europe/Kyiv", "Europe/Kiev"), ("America/Nu
 /// one on each line. Bare abbreviations such as EST are left out, since each is used for more
 /// than one clock.
 const PLAIN: &str = include_str!("plain_zones.txt");
+/// The database's names for UTC and for Greenwich's clock, which needs no asking after.
+const UTC: [&str; 9] = ["UTC", "GMT", "UCT", "Universal", "Zulu", "Greenwich", "GMT0", "GMT+0", "GMT-0"];
 /// The most questions one refresh puts to the TV, which is fewer than the TV answers in one call.
 const MOST_ASKED: usize = 48;
 /// The longest name a calendar gives a zone that is looked into.
@@ -27,7 +29,7 @@ pub const MOST_NAME: usize = 120;
 /// first: the name as written, what follows a maker's prefix such as
 /// `/freeassociation.sourceforge.net/`, or the zone a Windows name stands for.
 fn names(tzid: &str) -> Vec<String> {
-    let tzid = tzid.trim();
+    let tzid = alone(tzid);
     let mut names: Vec<String> = Vec::new();
     if tzid.len() > MOST_NAME {
         return names;
@@ -51,6 +53,12 @@ fn names(tzid: &str) -> Vec<String> {
     names
 }
 
+/// `tzid` without the spaces round it, and without a slash set before a name of one part.
+fn alone(tzid: &str) -> &str {
+    let tzid = tzid.trim();
+    tzid.strip_prefix('/').filter(|name| !name.contains('/')).unwrap_or(tzid)
+}
+
 /// A number for the part of a zone's clock that times up to `until_ms` are read on, which
 /// stays the same while that part does.
 pub fn sum(clock: &ZoneClock, until_ms: i64) -> u64 {
@@ -70,6 +78,11 @@ impl Zones {
     /// The clock of the zone a calendar calls `tzid`, or nothing where the TV knows none by
     /// any name it may have.
     pub fn clock(&self, tzid: &str) -> Option<Rc<ZoneClock>> {
+        let name = alone(tzid);
+        let name = name.get(..4).filter(|start| start.eq_ignore_ascii_case("Etc/")).map_or(name, |_| &name[4..]);
+        if UTC.iter().any(|utc| name.eq_ignore_ascii_case(utc)) {
+            return Some(Rc::new(ZoneClock::default()));
+        }
         names(tzid).iter().find_map(|name| self.ask(name))
     }
 
@@ -108,6 +121,7 @@ mod tests {
         assert_eq!(named("/America/New_York"), ["America/New_York"]);
         assert_eq!(named("/America/Argentina/Buenos_Aires"), ["America/Argentina/Buenos_Aires", "Argentina/Buenos_Aires"]);
         assert_eq!(named("/Europe/Kyiv"), ["Europe/Kyiv", "Europe/Kiev"]);
+        assert_eq!(named("/Japan"), ["Japan"]);
         assert_eq!(named("/softwarestudio.org/Olson_20011030_5/America/Indiana/Indianapolis"), ["America/Indiana/Indianapolis", "Indiana/Indianapolis"]);
         // A zone that was renamed is asked after by its older name too.
         assert_eq!(named("Europe/Kyiv"), ["Europe/Kyiv", "Europe/Kiev"]);
@@ -141,6 +155,15 @@ mod tests {
             assert_eq!(names(windows), [zone], "{windows}");
         }
         assert!(ZONES_LICENSE.starts_with("UNICODE LICENSE V3"));
+    }
+
+    #[test]
+    fn the_database_s_names_for_utc_are_read_as_utc_with_no_asking() {
+        let zones = Zones::default();
+        for name in ["Zulu", "Greenwich", "UCT", "Universal", "GMT0", "GMT+0", "Etc/Zulu", "etc/greenwich", "/UTC", " /Zulu "] {
+            assert_eq!(zones.clock(name).as_deref(), Some(&ZoneClock::default()), "{name}");
+        }
+        assert!(zones.told.borrow().is_empty());
     }
 
     #[test]
