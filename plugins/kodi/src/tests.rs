@@ -14,6 +14,11 @@ fn kodi_on_this_tv_is_reached_through_localhost() {
     assert_eq!(on_localhost("https://tv.home/kodi"), "https://localhost/kodi");
     assert!(Server::new("http://127.0.0.1:8080", None, "").on_this_tv());
     assert!(!Server::new("http://192.168.0.30:8080", None, "").on_this_tv());
+    // The TV's own address on the home network is known from where its phone page is.
+    let tv = sdk::testing::Host::of::<Kodi>();
+    tv.callback("http://192.168.0.30:8787/plugin/kodi");
+    assert!(Server::new("http://192.168.0.30:8080", None, "").on_this_tv());
+    assert!(!Server::new("http://192.168.0.31:8080", None, "").on_this_tv());
 }
 
 #[test]

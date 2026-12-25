@@ -84,7 +84,7 @@ impl sdk::Plugin for Kodi {
             description: t!("Continue watching, up next, recently added and Live TV from your Kodi library; Kodi plays them."),
             publisher_name: "Lounge".into(),
             kinds: vec![Kind::Content, Kind::Epg, Kind::Search],
-            // Kodi often runs on the TV itself, so loopback is named for the default address.
+            // Kodi often runs on the TV itself, and an older Lounge reaches loopback only where it is named.
             fetch_hosts: vec!["$server".into(), "localhost".into(), "127.0.0.1".into()],
             refresh_minutes: 10,
             refresh_seconds: 0,
@@ -543,8 +543,11 @@ impl Server {
         host::fetch(&HttpRequest { timeout_ms: PING_MS, ..self.request("JSONRPC.Ping", json!({})) }).is_ok()
     }
 
+    /// Whether Kodi's address is this TV's: a loopback one, or the one the TV's phone page is at.
     fn on_this_tv(&self) -> bool {
-        lounge_plugin_sdk::host_in_setting(&self.base).is_some_and(|h| h == "localhost" || h == "::1" || h.starts_with("127."))
+        let Some(host) = lounge_plugin_sdk::host_in_setting(&self.base) else { return false };
+        let own = host::callback().and_then(|page| lounge_plugin_sdk::host_in_setting(&page));
+        host == "localhost" || host == "::1" || host.starts_with("127.") || own.is_some_and(|own| own == host)
     }
 
     fn call<T: serde::de::DeserializeOwned>(&self, method: &str, params: Value) -> Result<T, String> {
