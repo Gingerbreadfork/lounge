@@ -714,3 +714,202 @@ fn a_redirect_to_another_server_is_told_by_that_server_alone() {
     let e = Fetcher::new().fetch(&HttpRequest::get(format!("http://127.0.0.1:{port}/list")), &|_| true).unwrap_err().to_string();
     assert!(e.contains(&format!("http://127.0.0.1:{away}")) && !e.contains("alice"), "{e}");
 }
+
+/// Serves every connection to a new listener with `answer`, which is given what was asked
+/// and writes the whole reply. Returns the listener's port.
+fn serving(answer: impl Fn(&str, &mut std::net::TcpStream) + Send + Sync + 'static) -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let answer = std::sync::Arc::new(answer);
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let answer = answer.clone();
+            std::thread::spawn(move || {
+                let mut buf = [0u8; 4096];
+                let n = stream.read(&mut buf).unwrap_or(0);
+                answer(&String::from_utf8_lossy(&buf[..n]), &mut stream);
+            });
+        }
+    });
+    port
+}
+
+/// Everything an opened answer's body holds, or why reading it stopped.
+fn read_whole(opened: Opened) -> std::io::Result<Vec<u8>> {
+    let mut body = opened.body;
+    let mut bytes = Vec::new();
+    body.read_to_end(&mut bytes).map(|_| bytes)
+}
+
+#[test]
+fn an_opened_answer_is_read_past_the_size_a_whole_one_may_have() {
+    use std::io::Write;
+    // Nine megabytes sent in chunks, which a fetch of the whole answer refuses.
+    let body: Vec<u8> = (0..9 * 1024 * 1024).map(|i: usize| (i % 249) as u8).collect();
+    let sent = body.clone();
+    let port = serving(move |_, stream| {
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\netag: \"v7\"\r\ntransfer-encoding: chunked\r\nconnection: close\r\n\r\n");
+        for chunk in sent.chunks(100_000) {
+            let _ = stream.write_all(format!("{:x}\r\n", chunk.len()).as_bytes());
+            let _ = stream.write_all(chunk);
+            let _ = stream.write_all(b"\r\n");
+        }
+        let _ = stream.write_all(b"0\r\n\r\n");
+    });
+    let fetcher = Fetcher::new();
+    let request = HttpRequest::get(format!("http://127.0.0.1:{port}/guide.xml?key=secret"));
+    let err = fetcher.fetch(&request, &|_| true).unwrap_err();
+    assert!(err.to_string().contains("body is larger than 8 MB"), "{err}");
+    let until = Instant::now() + Duration::from_secs(30);
+    let opened = fetcher.open(&request, until, 64 << 20, &|_| true).unwrap();
+    assert_eq!((opened.status, opened.headers["etag"].as_str()), (200, "\"v7\""));
+    assert_eq!(opened.named, format!("http://127.0.0.1:{port}/guide.xml"));
+    assert!(read_whole(opened).unwrap() == body);
+    // A limit of one byte more than the body lets all of it through.
+    let opened = fetcher.open(&request, until, body.len() as u64 + 1, &|_| true).unwrap();
+    assert!(read_whole(opened).unwrap() == body);
+    // More than it may hold as the server sends it ends the reading.
+    let opened = fetcher.open(&request, until, 1 << 20, &|_| true).unwrap();
+    let err = failed_reading(read_whole(opened).unwrap_err(), "http://tv.example/guide.xml");
+    assert_eq!(err.english, "The server at http://tv.example/guide.xml sent too much: the body is larger than 1 MB.");
+}
+
+#[test]
+fn an_opened_answer_packed_on_the_way_is_read_unpacked() {
+    use std::io::Write;
+    let body: Vec<u8> = (0..300_000).map(|i: usize| (i % 7) as u8).collect();
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    gz.write_all(&body).unwrap();
+    let packed = gz.finish().unwrap();
+    let port = serving(move |_, stream| {
+        let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\ncontent-encoding: gzip\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", packed.len()).as_bytes());
+        let _ = stream.write_all(&packed);
+    });
+    let opened = Fetcher::new().open(&HttpRequest::get(format!("http://127.0.0.1:{port}/")), Instant::now() + Duration::from_secs(10), 64 << 20, &|_| true).unwrap();
+    assert!(read_whole(opened).unwrap() == body);
+}
+
+#[test]
+fn an_opened_answer_keeps_to_the_rules_of_a_fetch() {
+    use std::io::Write;
+    // The second server says whether the first one's header reached it.
+    let second = serving(|asked, stream| {
+        let body = if asked.to_ascii_lowercase().contains("x-plex-token") { "leaked" } else { "clean" };
+        let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}", body.len()).as_bytes());
+    });
+    let first = serving(move |_, stream| {
+        let _ = stream.write_all(format!("HTTP/1.1 302 Found\r\nlocation: http://localhost:{second}/next?key=s3cret\r\ncontent-length: 0\r\nconnection: close\r\n\r\n").as_bytes());
+    });
+    let until = || Instant::now() + Duration::from_secs(10);
+    let request = HttpRequest::get(format!("http://127.0.0.1:{first}/start")).header("X-Plex-Token", "secret");
+    let fetcher = Fetcher::new();
+    // A redirect to another server is followed without the plugin's headers, and named by its server alone.
+    let opened = fetcher.open(&request, until(), 1 << 20, &|_| true).unwrap();
+    assert_eq!(opened.named, format!("http://localhost:{second}"));
+    assert_eq!(read_whole(opened).unwrap(), b"clean");
+    // Each hop is held against the allow list.
+    let Err(refused) = fetcher.open(&request, until(), 1 << 20, &|host| host == "127.0.0.1") else { panic!("the redirect was followed") };
+    assert!(refused.english.contains("localhost, which isn't on its allow list"), "{}", refused.english);
+    // A plugin's fetcher turns away this device as it does for a whole answer.
+    let Err(refused) = Fetcher::guarded(Reach::default()).open(&request, until(), 1 << 20, &|_| true) else { panic!("this device was reached") };
+    assert!(refused.english.contains("this device"), "{}", refused.english);
+    // A certificate nobody vouches for is refused in the words a plugin looks for.
+    let port = self_signed_server();
+    let Err(refused) = fetcher.open(&HttpRequest::get(format!("https://localhost:{port}/")), until(), 1 << 20, &|_| true) else { panic!("the certificate was trusted") };
+    assert!(refused.english.contains(crate::api::UNTRUSTED_CERTIFICATE), "{}", refused.english);
+}
+
+#[test]
+fn a_request_s_time_covers_an_opened_answer_s_head_and_not_its_body() {
+    use std::io::Write;
+    // /slow-head waits before it answers at all. Anything else answers at once and sends its
+    // body a little at a time for longer than the request's own time, or with /never, for ever.
+    let port = serving(|asked, stream| {
+        if asked.starts_with("GET /slow-head") {
+            std::thread::sleep(Duration::from_millis(1_500));
+        }
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 10\r\nconnection: close\r\n\r\n");
+        for part in 0..10 {
+            if asked.starts_with("GET /never") && part == 5 {
+                std::thread::sleep(Duration::from_secs(20));
+            }
+            std::thread::sleep(Duration::from_millis(80));
+            let _ = stream.write_all(b"x");
+            let _ = stream.flush();
+        }
+    });
+    let fetcher = Fetcher::new();
+    let ask = |path: &str| HttpRequest { timeout_ms: 400, ..HttpRequest::get(format!("http://127.0.0.1:{port}{path}")) };
+    let opened = fetcher.open(&ask("/"), Instant::now() + Duration::from_secs(10), 1 << 20, &|_| true).unwrap();
+    assert_eq!(read_whole(opened).unwrap(), b"xxxxxxxxxx");
+    let began = Instant::now();
+    let Err(slow) = fetcher.open(&ask("/slow-head"), Instant::now() + Duration::from_secs(10), 1 << 20, &|_| true) else { panic!("the head was waited for") };
+    assert!(slow.english.contains(crate::api::TOO_SLOW), "{}", slow.english);
+    assert!(began.elapsed() < Duration::from_millis(1_200), "{:?}", began.elapsed());
+    // A name that is slow to look up is given up on in the request's time too, and counts as
+    // an address that was never reached.
+    #[derive(Debug)]
+    struct Waits;
+    impl Resolver for Waits {
+        fn resolve(&self, _: &Uri, _: &Config, timeout: NextTimeout) -> std::result::Result<ResolvedSocketAddrs, ureq::Error> {
+            std::thread::sleep((*timeout.after).min(Duration::from_secs(5)));
+            Err(ureq::Error::Timeout(timeout.reason))
+        }
+    }
+    let lost = Fetcher::with_resolver(Lookup(Waits), Reach::default(), CONNECT_TIMEOUT);
+    let began = Instant::now();
+    let Err(slow) = lost.open(&HttpRequest { timeout_ms: 300, ..HttpRequest::get("http://slow-to-find.example/x") }, Instant::now() + Duration::from_secs(4), 1 << 20, &|_| true) else { panic!("the name was found") };
+    assert!(slow.unreached && slow.english.contains(crate::api::TOO_SLOW), "{}", slow.english);
+    assert!(began.elapsed() < Duration::from_millis(1_500), "{:?}", began.elapsed());
+    // The body is read until the time it was given and no longer.
+    let began = Instant::now();
+    let opened = fetcher.open(&ask("/never"), Instant::now() + Duration::from_millis(1_200), 1 << 20, &|_| true).unwrap();
+    let named = opened.named.clone();
+    let err = failed_reading(read_whole(opened).unwrap_err(), &named);
+    assert!(err.english.contains(crate::api::TOO_SLOW), "{}", err.english);
+    assert!(began.elapsed() < Duration::from_secs(4), "{:?}", began.elapsed());
+}
+
+#[test]
+fn a_body_packed_on_the_way_that_does_not_unpack_is_said_as_a_gzip_file_that_does_not() {
+    use std::io::Write;
+    let body: Vec<u8> = (0..300_000).map(|i: usize| (i * i % 251) as u8).collect();
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    gz.write_all(&body).unwrap();
+    let packed = gz.finish().unwrap();
+    let port = serving(move |asked, stream| {
+        let mut sent = packed.clone();
+        let mut length = sent.len();
+        if asked.contains("/cut") {
+            sent.truncate(length / 2);
+            length = sent.len();
+        } else if asked.contains("/dropped") {
+            sent.truncate(length / 2);
+        } else if asked.contains("/sum") {
+            let at = sent.len() - 8;
+            sent[at] ^= 0xff;
+        } else if asked.contains("/flipped") {
+            sent[1000..1100].iter_mut().for_each(|byte| *byte ^= 0x55);
+        } else if asked.contains("/no-sum") {
+            sent.truncate(length - 8);
+            length = sent.len();
+        }
+        let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\ncontent-encoding: gzip\r\ncontent-length: {length}\r\nconnection: close\r\n\r\n").as_bytes());
+        let _ = stream.write_all(&sent);
+    });
+    let failure = |path: &str| {
+        let opened = Fetcher::new().open(&HttpRequest::get(format!("http://127.0.0.1:{port}{path}?key=secret")), Instant::now() + Duration::from_secs(10), 64 << 20, &|_| true).unwrap();
+        let named = opened.named.clone();
+        let e = read_whole(opened).unwrap_err();
+        (unpacking_failure(&e), failed_reading(e, &named).english)
+    };
+    for path in ["/cut", "/sum", "/flipped", "/no-sum"] {
+        let (how, said) = failure(path);
+        assert!(how.is_some(), "{path}");
+        assert_eq!(said, format!("The server at http://127.0.0.1:{port}{path} sent a file that could not be unpacked."));
+    }
+    // A connection that drops part-way is the server not answering, packed body or not.
+    let (how, said) = failure("/dropped");
+    assert_eq!(how, None);
+    assert!(said.starts_with(&format!("Nothing answered at http://127.0.0.1:{port}/dropped")) && !said.contains(crate::api::NOT_UNPACKED) && !said.contains("gzip"), "{said}");
+}

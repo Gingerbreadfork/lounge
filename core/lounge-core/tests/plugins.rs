@@ -1833,3 +1833,63 @@ fn a_write_that_waits_for_a_sign_out_does_not_put_the_token_back() {
     assert!(!tile() && !page().can_sign_out);
     assert!(requests.try_recv().is_err(), "the refresh after signing out had no token to ask with");
 }
+
+#[test]
+fn a_plugin_reads_an_answer_larger_than_a_fetch_may_return_in_pieces() {
+    use std::io::Write;
+    // The server sends 24 MB and says once the last byte has been taken.
+    const BODY: usize = 24 * 1024 * 1024;
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let (sent, all_sent) = crossbeam_channel::unbounded();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut buf = [0u8; 4096];
+            let _ = std::io::Read::read(&mut stream, &mut buf);
+            let _ = stream.write_all(format!("HTTP/1.1 200 OK\r\ncontent-length: {BODY}\r\nconnection: close\r\n\r\n").as_bytes());
+            let whole = stream.write_all(&vec![b'x'; BODY]).is_ok();
+            let _ = sent.send(whole);
+        }
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let id = "tv.lounge.testpieces";
+    let manifest = format!(r#"{{"id":"{id}","name":"Guide","version":"1","kinds":["content"],"fetch_hosts":["127.0.0.1"]}}"#);
+    let m = format!(r#"{{"ok":{manifest}}}"#);
+    let request = format!(r#"{{"url":"http://127.0.0.1:{port}/guide.xml","in_pieces":true}}"#);
+    let esc = |s: &str| s.replace('"', "\\\"");
+    // The refresh asks, takes pieces until one is not a piece, and logs that last answer.
+    // Everything the TV hands it lands in one buffer.
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+          (import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+          (import "lounge" "log" (func $log (param i32 i32 i32)))
+          (memory (export "memory") 8)
+          (data (i32.const 1000) "{me}")
+          (data (i32.const 3000) "{re}")
+          (data (i32.const 4000) "$piece")
+          (data (i32.const 4100) "{{\"ok\":[]}}")
+          (func (export "lg_alloc") (param $len i32) (result i32) (i32.const 131072))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 1000) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (local $v i64)
+            (drop (call $fetch (i32.const 3000) (i32.const {rl})))
+            (loop $more
+              (local.set $v (call $setting (i32.const 4000) (i32.const 6)))
+              (br_if $more (i32.eq (i32.load8_u (i32.const 131072)) (i32.const 43))))
+            (call $log (i32.const 1) (i32.const 131072) (i32.wrap_i64 (local.get $v)))
+            (i64.or (i64.shl (i64.const 4100) (i64.const 32)) (i64.const 9))))"#,
+        me = esc(&m),
+        re = esc(&request),
+        ml = m.len(),
+        rl = request.len(),
+    ))
+    .unwrap();
+    let (core, _platform) = slow_core(dir.path());
+    core.install_plugin(signed(dir.path(), &manifest, &wasm).to_string_lossy().into_owned(), false).unwrap();
+    core.set_plugin_enabled(id.into(), true);
+    assert_eq!(all_sent.recv_timeout(Duration::from_secs(30)), Ok(true), "the plugin took the whole body");
+    wait_for("the refresh to end", || core.plugin(id.into()).is_some_and(|p| p.last_refresh_ms.is_some() && !p.refreshing));
+    let log = core.plugin_log(id.into());
+    assert!(log.iter().any(|line| line.ends_with(" info: .")), "{log:?}");
+}

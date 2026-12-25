@@ -830,3 +830,558 @@ fn a_service_can_tell_when_the_call_that_asks_it_began() {
     assert!(noting.1.lock().last().unwrap().is_some_and(|at| at >= between));
     assert_eq!(call_began(), None);
 }
+
+/// A service whose answers can be read in pieces: each asking gets what `open` makes, and a
+/// fetch of the whole answer gets "whole".
+struct Streams {
+    kv: Mutex<HashMap<String, Vec<u8>>>,
+    open: Box<Opens>,
+    /// The lines the plugin's log was given, and the most bytes each asking was to read.
+    logged: Mutex<Vec<String>>,
+    most: Mutex<Vec<u64>>,
+}
+
+impl Streams {
+    fn new(open: impl Fn(&HttpRequest) -> Option<std::result::Result<Opened, Refusal>> + Send + Sync + 'static) -> Arc<Streams> {
+        Arc::new(Streams { kv: Mutex::new(HashMap::new()), open: Box::new(open), logged: Mutex::new(Vec::new()), most: Mutex::new(Vec::new()) })
+    }
+}
+
+/// What a service answers an asking with: an answer to read, a refusal, or nothing where it
+/// only fetches whole answers.
+type Opens = dyn Fn(&HttpRequest) -> Option<std::result::Result<Opened, Refusal>> + Send + Sync;
+
+impl Services for Streams {
+    fn kv_get(&self, _: &str, key: &str) -> Option<Vec<u8>> {
+        self.kv.lock().get(key).cloned()
+    }
+    fn kv_set(&self, _: &str, key: &str, value: &[u8], _: usize) -> bool {
+        self.kv.lock().insert(key.to_string(), value.to_vec());
+        true
+    }
+    fn kv_delete(&self, _: &str, _: &str) {}
+    fn secret(&self, _: &str, _: &str) -> Option<String> {
+        None
+    }
+    fn setting(&self, _: &str, _: &str) -> Option<String> {
+        None
+    }
+    fn log(&self, _: &str, _: i32, message: &str) {
+        self.logged.lock().push(message.to_string());
+    }
+    fn fetch(&self, _: &str, _: &HttpRequest) -> std::result::Result<HttpResponse, String> {
+        Ok(HttpResponse { status: 200, headers: Default::default(), body: "whole".into(), body_base64: None })
+    }
+    fn fetch_open(&self, _: &str, request: &HttpRequest, _: Instant, most: u64) -> Option<std::result::Result<Opened, Refusal>> {
+        self.most.lock().push(most);
+        (self.open)(request)
+    }
+}
+
+/// An answer of status 200 with `body` to read.
+fn opened(body: impl std::io::Read + Send + 'static) -> Option<std::result::Result<Opened, Refusal>> {
+    let headers = [("etag".to_string(), "v1".to_string())].into_iter().collect();
+    Some(Ok(Opened { status: 200, headers, named: "http://tv.example/guide.xml".into(), body: Box::new(body) }))
+}
+
+/// A module that fetches `requests` one after the other, keeping each answer under "A", "B"
+/// and so on, then reads pieces until one is not a piece, keeping each under "a", "b" and so
+/// on. With no request it only reads.
+fn reader_of_pieces(requests: &[&str]) -> Vec<u8> {
+    reader(requests, false)
+}
+
+/// As [reader_of_pieces], reading each answer's pieces before the next is fetched.
+fn reader_of_each(requests: &[&str]) -> Vec<u8> {
+    reader(requests, true)
+}
+
+fn reader(requests: &[&str], each: bool) -> Vec<u8> {
+    let read = "(block $done
+               (loop $more
+                 (local.set $v (call $setting (i32.const 1300) (i32.const 6)))
+                 (local.set $p (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))))
+                 (i32.store8 (i32.const 1400) (local.get $n))
+                 (call $kv_set (i32.const 1400) (i32.const 1) (local.get $p) (i32.wrap_i64 (local.get $v)))
+                 (local.set $n (i32.add (local.get $n) (i32.const 1)))
+                 (br_if $done (i32.ne (i32.load8_u (local.get $p)) (i32.const 43)))
+                 (br_if $done (i32.gt_u (local.get $n) (i32.const 122)))
+                 (br $more)))";
+    let mut data = String::new();
+    let mut fetches = String::new();
+    let mut at = 2000;
+    for (n, request) in requests.iter().enumerate() {
+        data.push_str(&format!(r#"(data (i32.const {at}) "{}")"#, request.replace('"', "\\\"")));
+        fetches.push_str(&format!(
+            "(local.set $v (call $fetch (i32.const {at}) (i32.const {})))
+             (i32.store8 (i32.const 1400) (i32.const {}))
+             (call $kv_set (i32.const 1400) (i32.const 1) (i32.wrap_i64 (i64.shr_u (local.get $v) (i64.const 32))) (i32.wrap_i64 (local.get $v)))
+             {}",
+            request.len(),
+            65 + n,
+            if each { read } else { "" }
+        ));
+        at += 400;
+    }
+    module(
+        r#"(import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+           (import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+           (import "lounge" "kv_set" (func $kv_set (param i32 i32 i32 i32)))"#,
+        &format!(r#"(data (i32.const 1300) "$piece") {data}"#),
+        "(i32.shl (memory.grow (i32.add (i32.shr_u (local.get $len) (i32.const 16)) (i32.const 1))) (i32.const 16))",
+        &format!(
+            "(local $v i64) (local $n i32) (local $p i32)
+             (local.set $n (i32.const 97))
+             {fetches}
+             {}
+             (i64.const 0)",
+            if each { "" } else { read }
+        ),
+    )
+}
+
+const IN_PIECES: &str = r#"{"url":"http://tv.example/guide.xml","in_pieces":true}"#;
+const UNPACKED: &str = r#"{"url":"http://tv.example/guide.xml","in_pieces":true,"unpacked":true}"#;
+
+/// What a refresh of `wasm` keeps: the answers to its fetches, the body its pieces add up to,
+/// and what was read last, with how long the refresh took.
+fn read_in_pieces(wasm: &[u8], limits: Limits, open: impl Fn(&HttpRequest) -> Option<std::result::Result<Opened, Refusal>> + Send + Sync + 'static) -> (Vec<String>, Vec<u8>, Vec<u8>, Duration) {
+    read_from(&Streams::new(open), wasm, limits)
+}
+
+/// As [read_in_pieces], with the service the refresh is given.
+fn read_from(services: &Arc<Streams>, wasm: &[u8], limits: Limits) -> (Vec<String>, Vec<u8>, Vec<u8>, Duration) {
+    let host = Host::new(services.clone(), limits);
+    let plugin = host.load("x", Manifest { fetch_hosts: vec!["tv.example".into()], ..Default::default() }, wasm).unwrap();
+    let began = Instant::now();
+    let _ = host.refresh(&plugin, &RefreshContext::default());
+    let took = began.elapsed();
+    let kv = services.kv.lock();
+    let answers = ('A'..='Z').map_while(|key| kv.get(&key.to_string())).map(|answer| String::from_utf8_lossy(answer).into_owned()).collect();
+    let read: Vec<&Vec<u8>> = ('a'..='z').map_while(|key| kv.get(&key.to_string())).collect();
+    let body = read.iter().filter(|piece| piece[0] == api::PIECE_MORE).flat_map(|piece| piece[1..].to_vec()).collect();
+    (answers, body, read.last().map(|last| last.to_vec()).unwrap_or_default(), took)
+}
+
+/// Bytes that do not repeat at the length of a piece.
+fn body_of(len: usize) -> Vec<u8> {
+    (0..len).map(|i| (i % 251) as u8).collect()
+}
+
+#[test]
+fn an_answer_is_handed_over_in_pieces_in_order() {
+    let body = body_of(200_000);
+    let sent = body.clone();
+    let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), Limits::default(), move |_| opened(std::io::Cursor::new(sent.clone())));
+    // The answer carries the head and says the body follows.
+    assert_eq!(answers, [r#"{"ok":{"headers":{"etag":"v1"},"in_pieces":true,"status":200}}"#]);
+    assert_eq!(read, body);
+    assert_eq!(last, [api::PIECE_END]);
+}
+
+#[test]
+fn a_piece_holds_no_more_than_its_size_and_costs_its_bytes_in_fuel() {
+    let run = |len: usize| {
+        let services = Streams::new(move |_| opened(std::io::Cursor::new(body_of(len))));
+        let host = Host::new(services.clone(), Limits { fuel: 2_000_000, ..Limits::default() });
+        let plugin = host.load("x", Manifest { fetch_hosts: vec!["*".into()], ..Default::default() }, &reader_of_pieces(&[IN_PIECES])).unwrap();
+        let err = host.refresh(&plugin, &RefreshContext::default()).unwrap_err();
+        let sizes: Vec<usize> = ('a'..='z').map_while(|key| services.kv.lock().get(&key.to_string()).map(Vec::len)).collect();
+        (cause(&err).to_string(), sizes)
+    };
+    let (ended, sizes) = run(3 * api::PIECE_BYTES + 10);
+    assert!(ended.contains("returned nothing"), "{ended}");
+    assert_eq!(sizes, [api::PIECE_BYTES + 1, api::PIECE_BYTES + 1, api::PIECE_BYTES + 1, 11, 1]);
+    // Each byte handed over and kept costs fuel, so a longer body runs the call out of it.
+    let (ended, sizes) = run(20 * api::PIECE_BYTES);
+    assert!(ended.contains("out of fuel"), "{ended}");
+    assert!(sizes.len() < 20, "{sizes:?}");
+}
+
+#[test]
+fn a_gzip_file_is_unpacked_only_where_the_plugin_asks() {
+    use std::io::Write;
+    let body = body_of(150_000);
+    // Two members one after the other are one file.
+    let mut packed = Vec::new();
+    for half in body.chunks(75_000) {
+        let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        gz.write_all(half).unwrap();
+        packed.extend(gz.finish().unwrap());
+    }
+    let serve = |bytes: &[u8]| {
+        let bytes = bytes.to_vec();
+        move |_: &HttpRequest| opened(std::io::Cursor::new(bytes.clone()))
+    };
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), serve(&packed));
+    assert_eq!((read, last), (body.clone(), vec![api::PIECE_END]));
+    let (_, read, _, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), Limits::default(), serve(&packed));
+    assert_eq!(read, packed);
+    // A body that is not packed comes as it is, however short.
+    for plain in [&body[..], &body[..1], &[]] {
+        let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), serve(plain));
+        assert_eq!((read.as_slice(), last), (plain, vec![api::PIECE_END]));
+    }
+    // A packed file that is cut off, or is not a gzip file after all, hands over what unpacked
+    // and then says what was wrong with it.
+    let not_unpacked = "!The server at http://tv.example/guide.xml sent a file that could not be unpacked.";
+    assert!(not_unpacked.contains(api::NOT_UNPACKED));
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), serve(&packed[..packed.len() / 3]));
+    assert!(!read.is_empty() && read.len() < 75_000 && body.starts_with(&read), "{}", read.len());
+    assert_eq!(String::from_utf8_lossy(&last), not_unpacked);
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), serve(&[0x1f, 0x8b, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9]));
+    assert_eq!((read.len(), String::from_utf8_lossy(&last).as_ref()), (0, not_unpacked));
+    // What follows the last member and is no member is passed over.
+    for after in [&[0u8; 2000][..], b"\n"] {
+        let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), serve(&[packed.as_slice(), after].concat()));
+        assert_eq!((read, last), (body.clone(), vec![api::PIECE_END]));
+    }
+    // A file without its last eight bytes, or with a sum that does not fit, hands over all
+    // that unpacked before it says so.
+    let mut bad_sum = packed.clone();
+    let at_sum = bad_sum.len() - 8;
+    bad_sum[at_sum] ^= 0xff;
+    for (damaged, how) in [(&packed[..packed.len() - 8], "unexpected end of file"), (&bad_sum[..], "corrupt gzip stream does not have a matching checksum")] {
+        let services = Streams::new(serve(damaged));
+        let (_, read, last, _) = read_from(&services, &reader_of_pieces(&[UNPACKED]), Limits::default());
+        assert_eq!((read, String::from_utf8_lossy(&last).as_ref()), (body.clone(), not_unpacked));
+        // How it failed is in the plugin's log.
+        assert_eq!(services.logged.lock()[0], format!("a gzip file did not unpack: {how}"));
+    }
+    // A server that fails while a packed file arrives is a server that failed.
+    struct Breaks(std::io::Cursor<Vec<u8>>);
+    impl std::io::Read for Breaks {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            match self.0.read(buf)? {
+                0 => Err(std::io::Error::new(std::io::ErrorKind::ConnectionReset, "reset")),
+                n => Ok(n),
+            }
+        }
+    }
+    let half = packed[..packed.len() / 2].to_vec();
+    let services = Streams::new(move |_| opened(Breaks(std::io::Cursor::new(half.clone()))));
+    let (_, read, last, _) = read_from(&services, &reader_of_pieces(&[UNPACKED]), Limits::default());
+    assert!(!read.is_empty() && body.starts_with(&read));
+    assert_eq!(String::from_utf8_lossy(&last), "!Nothing answered at http://tv.example/guide.xml. Check that it is on and reachable, then try again.");
+    assert!(!services.logged.lock().iter().any(|line| line.contains("unpack")));
+    // A body the server packed on the way that does not unpack is said and noted the same way.
+    struct Corrupt(usize);
+    impl std::io::Read for Corrupt {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0 == 0 {
+                return Err(ureq::Error::Decompress("gzip", std::io::Error::new(std::io::ErrorKind::InvalidInput, "corrupt deflate stream")).into_io());
+            }
+            let n = buf.len().min(self.0);
+            self.0 -= n;
+            Ok(n)
+        }
+    }
+    let services = Streams::new(|_| opened(Corrupt(70_000)));
+    let (_, read, last, _) = read_from(&services, &reader_of_pieces(&[IN_PIECES]), Limits::default());
+    assert_eq!((read.len(), String::from_utf8_lossy(&last).as_ref()), (70_000, not_unpacked));
+    assert_eq!(services.logged.lock()[0], "a gzip file did not unpack: corrupt deflate stream");
+}
+
+#[test]
+fn a_request_in_pieces_that_is_refused_lets_go_of_the_answer_before_it() {
+    let serve = || |_: &HttpRequest| opened(std::io::Cursor::new(body_of(100_000)));
+    // The TV refuses one for a host off the plugin's list, and one whose body it cannot read.
+    for refused in [r#"{"url":"http://other.example/guide.xml","in_pieces":true}"#, r#"{"url":"http://tv.example/guide.xml","in_pieces":true,"body_base64":"*"}"#] {
+        let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES, refused]), Limits::default(), serve());
+        assert!(answers.len() == 2 && answers[1].starts_with(r#"{"err":"#), "{answers:?}");
+        assert_eq!((read.len(), String::from_utf8_lossy(&last).as_ref()), (0, "!No answer is being read in pieces."));
+    }
+    // A request for a whole answer leaves the one being read where it is.
+    let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES, r#"{"url":"http://other.example/guide.xml"}"#]), Limits::default(), serve());
+    assert!(answers[1].starts_with(r#"{"err":"#), "{answers:?}");
+    assert_eq!((read, last), (body_of(100_000), vec![api::PIECE_END]));
+}
+
+#[test]
+fn a_file_that_unpacks_to_nothing_is_read_no_longer_than_the_call_lasts() {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    /// Gzip members with nothing in them, without end. Says so when it is dropped.
+    struct Empties(Vec<u8>, usize, Arc<AtomicBool>);
+    impl std::io::Read for Empties {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            for byte in buf.iter_mut() {
+                *byte = self.0[self.1 % self.0.len()];
+                self.1 += 1;
+            }
+            Ok(buf.len())
+        }
+    }
+    impl Drop for Empties {
+        fn drop(&mut self) {
+            self.2.store(true, Ordering::SeqCst);
+        }
+    }
+    let mut gz = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    gz.write_all(&[]).unwrap();
+    let member = gz.finish().unwrap();
+    let gone = Arc::new(AtomicBool::new(false));
+    let dropped = gone.clone();
+    let limits = Limits { refresh_time: Duration::from_millis(700), ..Limits::default() };
+    let (_, read, _, took) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), limits, move |_| opened(Empties(member.clone(), 0, dropped.clone())));
+    assert!(read.is_empty() && took < Duration::from_secs(3), "{took:?}");
+    // No piece is ever sent, so only the call's time can tell the thread to stop.
+    let waited = Instant::now();
+    while !gone.load(Ordering::SeqCst) && waited.elapsed() < Duration::from_secs(3) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(gone.load(Ordering::SeqCst), "the thread was still reading {:?} after the call", waited.elapsed());
+}
+
+#[test]
+fn a_call_is_handed_no_more_in_pieces_than_it_may_have() {
+    let limits = || Limits { pieces_bytes: 100_000, ..Limits::default() };
+    let serve = |len: usize| move |_: &HttpRequest| opened(std::io::Cursor::new(body_of(len)));
+    // A body of just that much is read to its end.
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), limits(), serve(100_000));
+    assert_eq!((read.len(), last), (100_000, vec![api::PIECE_END]));
+    // The service is asked for one byte more than that, which tells such a body from a larger one.
+    let services = Streams::new(serve(100_000));
+    read_from(&services, &reader_of_pieces(&[IN_PIECES]), limits());
+    assert_eq!(*services.most.lock(), [100_001]);
+    // One byte more is too much, in the words the SDK knows a body too large by.
+    let (_, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), limits(), serve(100_001));
+    assert_eq!(read, body_of(100_000));
+    let why = String::from_utf8(last).unwrap();
+    assert!(why.starts_with("!The server at http://tv.example/guide.xml sent too much: the body is larger than"), "{why}");
+    // An answer let go unread has used none of what the call may have.
+    let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES, UNPACKED]), limits(), serve(60_000));
+    assert_eq!((answers.len(), read.len(), last), (2, 60_000, vec![api::PIECE_END]));
+    // What a first answer used is not there for a second, which is told so in words of its own.
+    let (answers, read, last, _) = read_in_pieces(&reader_of_each(&[IN_PIECES, UNPACKED]), limits(), serve(60_000));
+    assert_eq!((answers.len(), read.len()), (2, 100_000));
+    assert_eq!(String::from_utf8(last).unwrap(), format!("!The plugin has been handed {}.", api::PIECES_SPENT));
+}
+
+#[test]
+fn waiting_for_a_piece_counts_against_the_fetch_budget_and_ends_with_it() {
+    /// Gives one piece, then nothing for a long while.
+    struct Stalls(usize);
+    impl std::io::Read for Stalls {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0 == 0 {
+                std::thread::sleep(Duration::from_secs(20));
+                return Ok(0);
+            }
+            let n = buf.len().min(self.0);
+            self.0 -= n;
+            buf[..n].fill(7);
+            Ok(n)
+        }
+    }
+    let limits = Limits { fetch_budget: Duration::from_millis(600), ..Limits::default() };
+    let (_, read, last, took) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), limits, |_| opened(Stalls(api::PIECE_BYTES)));
+    assert_eq!(read.len(), api::PIECE_BYTES);
+    assert_eq!(String::from_utf8(last).unwrap(), "!fetch budget for this call is used up");
+    assert!(took >= Duration::from_millis(500) && took < Duration::from_secs(5), "{took:?}");
+
+    /// Waits a while before each piece, and never ends.
+    struct Slow(usize);
+    impl std::io::Read for Slow {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0.is_multiple_of(api::PIECE_BYTES) {
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            let n = buf.len().min(api::PIECE_BYTES - self.0 % api::PIECE_BYTES);
+            self.0 += n;
+            Ok(n)
+        }
+    }
+    // The waits for one piece after another add up to the budget.
+    let limits = Limits { fetch_budget: Duration::from_millis(600), ..Limits::default() };
+    let (_, read, last, took) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), limits, |_| opened(Slow(0)));
+    assert_eq!(read.len(), 2 * api::PIECE_BYTES);
+    assert_eq!(String::from_utf8(last).unwrap(), "!fetch budget for this call is used up");
+    assert!(took < Duration::from_secs(3), "{took:?}");
+}
+
+#[test]
+fn a_body_that_fails_part_way_says_why_and_ends() {
+    /// Gives some bytes, then fails as a dropped connection does.
+    struct Breaks(usize);
+    impl std::io::Read for Breaks {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.0 == 0 {
+                return Err(std::io::Error::new(std::io::ErrorKind::ConnectionReset, "reset"));
+            }
+            let n = buf.len().min(self.0);
+            self.0 -= n;
+            Ok(n)
+        }
+    }
+    let (_, _, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), Limits::default(), |_| opened(Breaks(70_000)));
+    assert_eq!(String::from_utf8(last).unwrap(), "!Nothing answered at http://tv.example/guide.xml. Check that it is on and reachable, then try again.");
+    // An asking that is refused is answered as any fetch is, and leaves nothing to read.
+    let (answers, _, last, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES]), Limits::default(), |_| Some(Err(Refusal::plain("The server said no.".into()))));
+    assert_eq!(answers, [r#"{"err":"The server said no."}"#]);
+    assert_eq!(String::from_utf8(last).unwrap(), "!No answer is being read in pieces.");
+}
+
+#[test]
+fn a_service_that_fetches_only_whole_answers_gives_the_whole_answer() {
+    let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[UNPACKED]), Limits::default(), |_| None);
+    assert_eq!(answers, [r#"{"ok":{"status":200,"headers":{},"body":"whole","body_base64":null}}"#]);
+    assert!(read.is_empty());
+    assert_eq!(last[0], api::PIECE_FAILED);
+    // A request that does not ask is fetched whole, and a module that never fetched has no pieces.
+    let (answers, _, _, _) = read_in_pieces(&reader_of_pieces(&[r#"{"url":"http://tv.example/guide.xml"}"#]), Limits::default(), |_| opened(std::io::Cursor::new(vec![1])));
+    assert!(answers[0].contains("whole"), "{answers:?}");
+    let (answers, read, last, _) = read_in_pieces(&reader_of_pieces(&[]), Limits::default(), |_| opened(std::io::Cursor::new(vec![1])));
+    assert!(answers.is_empty() && read.is_empty());
+    assert_eq!(last[0], api::PIECE_FAILED);
+}
+
+#[test]
+fn an_answer_is_let_go_when_another_is_opened_and_when_the_call_ends() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    /// Never ends, and counts itself gone when it is dropped.
+    struct Endless(Arc<AtomicUsize>);
+    impl std::io::Read for Endless {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            Ok(buf.len())
+        }
+    }
+    impl Drop for Endless {
+        fn drop(&mut self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+    let gone = Arc::new(AtomicUsize::new(0));
+    let counted = gone.clone();
+    // The module opens two answers and reads until its key-value writes run out.
+    let limits = Limits { kv_writes: 6, ..Limits::default() };
+    let (answers, read, _, _) = read_in_pieces(&reader_of_pieces(&[IN_PIECES, IN_PIECES]), limits, move |_| opened(Endless(counted.clone())));
+    assert_eq!(answers.len(), 2);
+    assert!(!read.is_empty());
+    let waited = Instant::now();
+    while gone.load(Ordering::SeqCst) < 2 && waited.elapsed() < Duration::from_secs(5) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(gone.load(Ordering::SeqCst), 2, "both threads stop reading once nobody takes their pieces");
+}
+
+#[test]
+fn an_answer_that_is_slow_to_begin_is_given_up_within_the_request_s_time() {
+    let slow = |_: &HttpRequest| {
+        std::thread::sleep(Duration::from_secs(3));
+        opened(std::io::Cursor::new(vec![1]))
+    };
+    let asked = r#"{"url":"http://tv.example/guide.xml?key=secret","in_pieces":true,"timeout_ms":300}"#;
+    let (answers, _, _, took) = read_in_pieces(&reader_of_pieces(&[asked]), Limits::default(), slow);
+    assert_eq!(answers, [r#"{"err":"The server at http://tv.example/guide.xml took too long to answer. Check that it is on, then try again."}"#]);
+    assert!(took < Duration::from_secs(2), "{took:?}");
+}
+
+/// A module whose refresh and search ask for `request`, take one piece and answer with `answer`.
+fn taker_of_a_piece(request: &str, answer: &str) -> Vec<u8> {
+    let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let body = format!(
+        "(drop (call $fetch (i32.const 2000) (i32.const {})))
+         (drop (call $setting (i32.const 1300) (i32.const 6)))
+         (i64.or (i64.shl (i64.const 3000) (i64.const 32)) (i64.const {}))",
+        request.len(),
+        answer.len()
+    );
+    wat::parse_str(format!(
+        r#"(module
+              (import "lounge" "fetch" (func $fetch (param i32 i32) (result i64)))
+              (import "lounge" "setting" (func $setting (param i32 i32) (result i64)))
+              (memory (export "memory") 2)
+              (data (i32.const 1300) "$piece")
+              (data (i32.const 2000) "{}")
+              (data (i32.const 3000) "{}")
+              (func (export "lg_alloc") (param $len i32) (result i32) (i32.shl (memory.grow (i32.add (i32.shr_u (local.get $len) (i32.const 16)) (i32.const 1))) (i32.const 16)))
+              (func (export "lg_free") (param i32 i32))
+              (func (export "lg_manifest") (result i64) (i64.const 0))
+              (func (export "lg_refresh") (param i32 i32) (result i64) {body})
+              (func (export "lg_search") (param i32 i32) (result i64) {body}))"#,
+        esc(request),
+        esc(answer)
+    ))
+    .unwrap()
+}
+
+#[test]
+fn a_piece_s_failure_a_plugin_passes_on_is_said_in_the_language_in_use() {
+    const GERMAN: &str = r#"
+msgid "The server at {address} sent a file that could not be unpacked."
+msgstr "Der Server unter {address} hat eine Datei gesendet, die sich nicht entpacken ließ."
+"#;
+    let failure = "The server at http://tv.example/guide.xml sent a file that could not be unpacked.";
+    let wasm = taker_of_a_piece(UNPACKED, &format!(r#"{{"err":"No guide. {failure}"}}"#));
+    let services = Streams::new(|_| opened(std::io::Cursor::new(vec![0x1f, 0x8b, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])));
+    let host = Host::new(services, Limits::default());
+    let plugin = host.load("x", Manifest { name: "Test".into(), fetch_hosts: vec!["tv.example".into()], ..Default::default() }, &wasm).unwrap();
+    let said = || host.refresh(&plugin, &RefreshContext::default()).unwrap_err().to_string();
+    assert_eq!(said(), format!("No guide. {failure}"));
+    let german = lounge_words::in_language("de", &[&[("de", GERMAN)]], said);
+    assert_eq!(german, "No guide. Der Server unter http://tv.example/guide.xml hat eine Datei gesendet, die sich nicht entpacken ließ.");
+}
+
+#[test]
+fn a_search_waiting_for_a_piece_stops_once_its_answer_is_not_wanted() {
+    /// Sends nothing for a long while.
+    struct Silent;
+    impl std::io::Read for Silent {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            std::thread::sleep(Duration::from_secs(8));
+            Ok(0)
+        }
+    }
+    let services = Streams::new(|_| opened(Silent));
+    let host = Host::new(services, Limits::default());
+    let plugin = host.load("x", Manifest { fetch_hosts: vec!["tv.example".into()], ..Default::default() }, &taker_of_a_piece(IN_PIECES, r#"{"ok":[]}"#)).unwrap();
+    let replaced = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let stop: Stop = {
+        let replaced = Arc::clone(&replaced);
+        Arc::new(move || replaced.load(std::sync::atomic::Ordering::SeqCst))
+    };
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(Duration::from_millis(300));
+            replaced.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+        let started = Instant::now();
+        let err = host.search_until(&plugin, "bear", SEARCH_LIMIT, stop).unwrap_err();
+        assert!(matches!(err, PluginError::Stopped), "{err:?}");
+        assert!(started.elapsed() < Duration::from_secs(3), "took {:?}", started.elapsed());
+    });
+}
+
+#[test]
+fn a_call_has_only_so_many_answers_still_arriving_at_once() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    /// Sends nothing for a while, and counts itself while it is held.
+    struct Stalled(Arc<AtomicUsize>);
+    impl std::io::Read for Stalled {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            std::thread::sleep(Duration::from_millis(1_500));
+            Ok(0)
+        }
+    }
+    impl Drop for Stalled {
+        fn drop(&mut self) {
+            self.0.fetch_sub(1, Ordering::SeqCst);
+        }
+    }
+    let held = Arc::new(AtomicUsize::new(0));
+    let (counted, most) = (held.clone(), Arc::new(AtomicUsize::new(0)));
+    let seen = most.clone();
+    // The module opens ten answers one after the other and reads none of them.
+    let requests = [IN_PIECES; 10];
+    let (answers, _, _, took) = read_in_pieces(&reader_of_pieces(&requests), Limits { kv_writes: 10, ..Limits::default() }, move |_| {
+        seen.fetch_max(counted.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+        opened(Stalled(counted.clone()))
+    });
+    // The first few are opened, and the rest refused while those threads still wait on their servers.
+    let opened_ones = answers.iter().filter(|answer| answer.contains("in_pieces")).count();
+    assert_eq!(opened_ones, 4, "{answers:?}");
+    assert!(answers[4..].iter().all(|answer| answer == r#"{"err":"fetch budget for this call is used up"}"#), "{answers:?}");
+    assert_eq!(most.load(Ordering::SeqCst), 4);
+    assert!(took < Duration::from_secs(1), "{took:?}");
+}

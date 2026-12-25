@@ -1268,6 +1268,11 @@ msgstr "Lounge nemůže načíst {address}, protože to není webová adresa."
 msgid "The address {address} redirected too many times. Check it, then try again."
 msgstr "Adresa {address} přesměrovala příliš mnohokrát. Zkontrolujte ji a zkuste to znovu."
 
+#. {address} is a web address. The file is one packed with gzip.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent a file that could not be unpacked."
+msgstr "Server na adrese {address} poslal soubor, který se nepodařilo rozbalit."
+
 #. {reason} is the system's own words for what went wrong, in English.
 #: lounge-plugins/src/lib.rs
 msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."

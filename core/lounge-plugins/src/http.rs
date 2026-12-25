@@ -38,6 +38,15 @@ impl Default for Fetcher {
     }
 }
 
+/// An answer whose body is still to be read.
+pub struct Opened {
+    pub status: u16,
+    pub headers: std::collections::BTreeMap<String, String>,
+    /// The address as an error names it, without its password or query string.
+    pub named: String,
+    pub body: Box<dyn Read + Send>,
+}
+
 /// A finished artwork download.
 pub struct Download {
     pub path: PathBuf,
@@ -104,9 +113,25 @@ impl From<Refusal> for PluginError {
 
 type Answer = std::result::Result<ureq::http::Response<ureq::Body>, ureq::Error>;
 
+/// How long a request may take: all of it, or the answer's head with longer for the body.
+#[derive(Clone, Copy)]
+enum Within {
+    Whole(Duration),
+    Head { head: Duration, body: Duration },
+}
+
+impl From<Duration> for Within {
+    fn from(whole: Duration) -> Within {
+        Within::Whole(whole)
+    }
+}
+
 /// The request with its timeout set, taking a certificate of the server's `own` where told to.
-fn configured<Any>(request: ureq::RequestBuilder<Any>, timeout: Duration, own: bool) -> ureq::RequestBuilder<Any> {
-    let mut config = request.config().timeout_global(Some(timeout));
+fn configured<Any>(request: ureq::RequestBuilder<Any>, within: impl Into<Within>, own: bool) -> ureq::RequestBuilder<Any> {
+    let mut config = match within.into() {
+        Within::Whole(whole) => request.config().timeout_global(Some(whole)),
+        Within::Head { head, body } => request.config().timeout_global(Some(body)).timeout_resolve(Some(head)).timeout_send_request(Some(head)).timeout_send_body(Some(head)).timeout_recv_response(Some(head)),
+    };
     if own {
         config = config.tls_config(TlsConfig::builder().disable_verification(true).build());
     }
@@ -183,6 +208,40 @@ impl Fetcher {
     }
 
     fn fetch_or_stop(&self, req: &HttpRequest, allowed: &dyn Fn(&str) -> bool) -> std::result::Result<HttpResponse, Stopped> {
+        let (mut response, named) = self.answered(req, None, allowed)?;
+        let status = response.status().as_u16();
+        let headers = headers_of(&response);
+        // ureq's limit counts bytes before they are unpacked, so the unpacked body is capped too.
+        let mut bytes = Vec::new();
+        response
+            .body_mut()
+            .with_config()
+            .limit(self.max_body as u64)
+            .reader()
+            .take(self.max_body as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| fetch_error(e.into(), &named))?;
+        if bytes.len() > self.max_body {
+            return Err(fetch_error(ureq::Error::BodyExceedsLimit(self.max_body as u64), &named).into());
+        }
+        Ok(match String::from_utf8(bytes) {
+            Ok(text) => HttpResponse { status, headers, body: text, body_base64: None },
+            Err(e) => HttpResponse { status, headers, body: String::new(), body_base64: Some(base64_encode(e.as_bytes())) },
+        })
+    }
+
+    /// Asks as [Self::fetch_worded] does and hands the answer over with its body still to
+    /// read, of at most `max` bytes as the server sent them. The request's timeout covers the
+    /// answer's head, and the body may be read until `until`.
+    pub fn open(&self, req: &HttpRequest, until: Instant, max: u64, allowed: &dyn Fn(&str) -> bool) -> std::result::Result<Opened, Refusal> {
+        let (response, named) = self.answered(req, Some(until), allowed).map_err(|(Stopped::Denied(refusal) | Stopped::Failed(refusal))| refusal)?;
+        let (status, headers) = (response.status().as_u16(), headers_of(&response));
+        Ok(Opened { status, headers, named: redact(&named), body: Box::new(response.into_body().into_with_config().limit(max).reader()) })
+    }
+
+    /// The answer to `req` once its redirects are followed, with the address an error names.
+    /// With `body_until` the timeout covers the answer's head, and the body may be read until then.
+    fn answered(&self, req: &HttpRequest, body_until: Option<Instant>, allowed: &dyn Fn(&str) -> bool) -> std::result::Result<(ureq::http::Response<ureq::Body>, String), Stopped> {
         let timeout = if req.timeout_ms == 0 { DEFAULT_TIMEOUT } else { Duration::from_millis(req.timeout_ms as u64).min(LONGEST_TIMEOUT) };
         let deadline = Instant::now() + timeout;
         let mut url = req.url.clone();
@@ -197,6 +256,10 @@ impl Fetcher {
                 return Err(Stopped::Denied(host_refused(&host)));
             }
             let timeout = time_left(deadline, &named)?;
+            let within = match body_until {
+                Some(until) => Within::Head { head: timeout, body: until.saturating_duration_since(Instant::now()).max(timeout) },
+                None => Within::Whole(timeout),
+            };
             let (address, basic) = credentials_of(&url);
             // A header the plugin set itself wins over a name and password in the URL.
             let basic = basic.filter(|_| !headers.keys().any(|k| k.eq_ignore_ascii_case("authorization")));
@@ -213,7 +276,7 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    configured(b, timeout, own).send(body.as_deref().unwrap_or_default())
+                    configured(b, within, own).send(body.as_deref().unwrap_or_default())
                 }
                 _ => {
                     let mut b = match method.as_str() {
@@ -227,10 +290,10 @@ impl Fetcher {
                     if let Some(basic) = &basic {
                         b = b.header("Authorization", basic);
                     }
-                    configured(b, timeout, own).call()
+                    configured(b, within, own).call()
                 }
             };
-            let mut response = self.answer(&host, send).map_err(|e| fetch_error(e, &named))?;
+            let response = self.answer(&host, send).map_err(|e| fetch_error(e, &named))?;
             let status = response.status().as_u16();
             if self.follow
                 && matches!(status, 301 | 302 | 303 | 307 | 308)
@@ -249,29 +312,7 @@ impl Fetcher {
                 url = next;
                 continue;
             }
-            let mut out_headers = std::collections::BTreeMap::<String, String>::new();
-            for (k, v) in response.headers() {
-                if let Ok(v) = v.to_str() {
-                    join_header(&mut out_headers, k.as_str(), v);
-                }
-            }
-            // ureq's limit counts bytes before they are unpacked, so the unpacked body is capped too.
-            let mut bytes = Vec::new();
-            response
-                .body_mut()
-                .with_config()
-                .limit(self.max_body as u64)
-                .reader()
-                .take(self.max_body as u64 + 1)
-                .read_to_end(&mut bytes)
-                .map_err(|e| fetch_error(e.into(), &named))?;
-            if bytes.len() > self.max_body {
-                return Err(fetch_error(ureq::Error::BodyExceedsLimit(self.max_body as u64), &named).into());
-            }
-            return Ok(match String::from_utf8(bytes) {
-                Ok(text) => HttpResponse { status, headers: out_headers, body: text, body_base64: None },
-                Err(e) => HttpResponse { status, headers: out_headers, body: String::new(), body_base64: Some(base64_encode(e.as_bytes())) },
-            });
+            return Ok((response, named));
         }
         Err(too_many_redirects(&named).into())
     }
@@ -460,7 +501,7 @@ pub fn too_large(url: &str, max: u64) -> String {
     oversized(url, max).english
 }
 
-fn oversized(url: &str, max: u64) -> Refusal {
+pub(crate) fn oversized(url: &str, max: u64) -> Refusal {
     let at = redact(url);
     if max >= 1 << 20 {
         // Translators: {address} is a web address and {megabytes} a whole number.
@@ -489,6 +530,44 @@ fn not_web(url: &str) -> Refusal {
 fn too_many_redirects(url: &str) -> Refusal {
     // Translators: {address} is a web address.
     Refusal::new(mark!("The address {address} redirected too many times. Check it, then try again."), &[("address", &redact(url))])
+}
+
+/// What a plugin is told when reading a body from `url` fails with `e`. A body the server
+/// packed on the way that does not unpack is said as a gzip file that does not is.
+pub(crate) fn failed_reading(e: std::io::Error, url: &str) -> Refusal {
+    if unpacking_failure(&e).is_some() {
+        return not_unpacked(url);
+    }
+    match e.into() {
+        // Any other failure met while unpacking is the connection's own.
+        ureq::Error::Decompress(_, io) => fetch_error(ureq::Error::Io(io), url),
+        e => fetch_error(e, url),
+    }
+}
+
+/// What ureq says of a connection that closed before the body was all there.
+const PEER_GONE: &str = "Peer disconnected";
+
+/// How unpacking failed, where `e` says that a body the server packed on the way does not
+/// unpack. A connection that drops or breaks part-way comes up through the unpacking too, and
+/// is not that.
+pub(crate) fn unpacking_failure(e: &std::io::Error) -> Option<String> {
+    use std::io::ErrorKind::{InvalidInput, UnexpectedEof};
+    match e.get_ref().and_then(|inner| inner.downcast_ref::<ureq::Error>()) {
+        Some(ureq::Error::Decompress(_, io)) if io.kind() == InvalidInput || (io.kind() == UnexpectedEof && io.to_string() != PEER_GONE) => Some(io.to_string()),
+        _ => None,
+    }
+}
+
+/// What a plugin is told when the body from `url` is a gzip file that does not unpack.
+pub(crate) fn not_unpacked(url: &str) -> Refusal {
+    // Translators: {address} is a web address. The file is one packed with gzip.
+    Refusal::new(mark!("The server at {address} sent a file that could not be unpacked."), &[("address", &redact(url))])
+}
+
+/// What a plugin is told when the server at `url` took too long.
+pub(crate) fn timed_out(url: &str) -> Refusal {
+    fetch_error(ureq::Error::Timeout(ureq::Timeout::Global), url)
 }
 
 /// The time left before `deadline`, or the timeout error once it has passed.
@@ -623,6 +702,17 @@ pub fn host_permitted(manifest: &Manifest, host: &str, setting: &dyn Fn(&str) ->
     let h = host.to_ascii_lowercase();
     let local = h == "localhost" || h == "0.0.0.0" || h == "::1" || h == "::" || h.starts_with("127.") || h.ends_with(".localhost");
     !local || manifest.fetch_hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&h)) || given_local_hosts(manifest, setting).contains(&h.trim_start_matches('[').trim_end_matches(']').to_string())
+}
+
+/// An answer's headers as a plugin is handed them.
+fn headers_of(response: &ureq::http::Response<ureq::Body>) -> std::collections::BTreeMap<String, String> {
+    let mut headers = std::collections::BTreeMap::new();
+    for (name, value) in response.headers() {
+        if let Ok(value) = value.to_str() {
+            join_header(&mut headers, name.as_str(), value);
+        }
+    }
+    headers
 }
 
 /// Adds a response header to what a plugin is handed. One sent more than once reaches it as

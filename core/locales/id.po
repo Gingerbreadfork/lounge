@@ -1230,6 +1230,11 @@ msgstr "Lounge tidak dapat mengambil {address} karena itu bukan alamat web."
 msgid "The address {address} redirected too many times. Check it, then try again."
 msgstr "Alamat {address} dialihkan terlalu banyak kali. Periksa, lalu coba lagi."
 
+#. {address} is a web address. The file is one packed with gzip.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent a file that could not be unpacked."
+msgstr "Server di {address} mengirim file yang tidak bisa diekstrak."
+
 #. {reason} is the system's own words for what went wrong, in English.
 #: lounge-plugins/src/lib.rs
 msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."

@@ -1249,6 +1249,11 @@ msgstr "A Lounge nem tudja lekérni ezt: {address}. Ez nem webcím."
 msgid "The address {address} redirected too many times. Check it, then try again."
 msgstr "A cím ({address}) túl sokszor irányított át. Ellenőrizd, majd próbáld újra."
 
+#. {address} is a web address. The file is one packed with gzip.
+#: lounge-plugins/src/http.rs
+msgid "The server at {address} sent a file that could not be unpacked."
+msgstr "A szerver ({address}) olyan fájlt küldött, amelyet nem sikerült kicsomagolni."
+
 #. {reason} is the system's own words for what went wrong, in English.
 #: lounge-plugins/src/lib.rs
 msgid "Lounge couldn't read or write the plugin's files: {reason}. Check that the TV has free space, then try again."

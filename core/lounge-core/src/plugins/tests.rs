@@ -925,8 +925,13 @@ const BUILT_IN: &str = "tv.lounge.testbuiltin";
 
 /// A signed bundle of a plugin named `name` at version 1, whose refreshes bring nothing.
 fn built_in_bundle(dir: &Path, name: &str) -> String {
+    bundle_reaching(dir, name, "[]")
+}
+
+/// As [built_in_bundle], for a plugin that may reach `hosts`, written as its manifest lists them.
+fn bundle_reaching(dir: &Path, name: &str, hosts: &str) -> String {
     use ed25519_dalek::{Signer, SigningKey};
-    let manifest = format!(r#"{{"id":"{BUILT_IN}","name":"{name}","version":"1","kinds":["content"],"fetch_hosts":[]}}"#);
+    let manifest = format!(r#"{{"id":"{BUILT_IN}","name":"{name}","version":"1","kinds":["content"],"fetch_hosts":{hosts}}}"#);
     let ok = format!(r#"{{"ok":{manifest}}}"#);
     let empty = r#"{"ok":[]}"#;
     let wasm = wat::parse_str(format!(
@@ -1524,4 +1529,55 @@ fn pictures_a_sign_out_moved_aside_and_left_go_with_the_orphans() {
     assert_eq!([kept.exists(), orphan.exists(), aside.exists()], [true, false, false]);
     // No plugin's own folder can have such a name.
     assert!(!valid_plugin_id(&format!("{SET_ASIDE}tv.example.films")));
+}
+
+#[test]
+fn an_answer_opened_for_reading_in_pieces_keeps_to_the_plugin_s_rules_and_is_noted() {
+    use lounge_plugin_api::HttpRequest;
+    use lounge_plugins::host::Services;
+    use std::io::Write;
+    // The server sends /moved to another name for this device, refuses /locked and answers the rest.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let mut buf = [0u8; 2048];
+            let n = std::io::Read::read(&mut stream, &mut buf).unwrap_or(0);
+            let asked = String::from_utf8_lossy(&buf[..n]).into_owned();
+            let answer = if asked.starts_with("GET /moved") {
+                format!("HTTP/1.1 302 Found\r\nlocation: http://localhost:{port}/guide\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+            } else if asked.starts_with("GET /locked") {
+                "HTTP/1.1 401 Unauthorized\r\ncontent-length: 0\r\nconnection: close\r\n\r\n".to_string()
+            } else {
+                "HTTP/1.1 200 OK\r\ncontent-length: 5\r\nconnection: close\r\n\r\nguide".to_string()
+            };
+            let _ = stream.write_all(answer.as_bytes());
+        }
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::Core::open(crate::companion::tests::test_config(dir.path()), Arc::new(crate::companion::tests::Quiet)).unwrap();
+    let inner = &core.inner;
+    // The plugin lists this device by its address, and any name besides.
+    inner.plugin_install(Path::new(&bundle_reaching(dir.path(), "Test", r#"["127.0.0.1","*"]"#)), false).unwrap();
+    let plugins = &inner.plugins;
+    let open = |address: String| {
+        let request = HttpRequest { timeout_ms: 3_000, ..HttpRequest::get(address) };
+        plugins.services.fetch_open(BUILT_IN, &request, Instant::now() + Duration::from_secs(10), 1 << 20).unwrap()
+    };
+    let noted = || (plugins.refused.lock().contains(BUILT_IN), plugins.unreached.lock().contains(BUILT_IN));
+    let mut body = String::new();
+    std::io::Read::read_to_string(&mut open(format!("http://127.0.0.1:{port}/guide")).ok().unwrap().body, &mut body).unwrap();
+    assert_eq!((body.as_str(), noted()), ("guide", (false, false)));
+    // A redirect is held against the allow list, which a name for this device is never on.
+    let refused = open(format!("http://127.0.0.1:{port}/moved")).err().unwrap();
+    assert!(refused.english.contains("localhost, which isn't on its allow list"), "{}", refused.english);
+    // A name the allow list lets through is still not followed to this device.
+    let refused = open(format!("http://2130706433:{port}/guide")).err().unwrap();
+    assert!(refused.english.contains("leads to this device itself"), "{}", refused.english);
+    // What the server answers and whether it was reached are noted as for any fetch.
+    assert_eq!((open(format!("http://127.0.0.1:{port}/locked")).ok().unwrap().status, noted()), (401, (true, false)));
+    let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    assert!(open(format!("http://127.0.0.1:{closed}/guide")).err().unwrap().unreached);
+    assert!(noted().1);
+    assert_eq!((open(format!("http://127.0.0.1:{port}/guide")).ok().unwrap().status, noted().0), (200, false));
 }

@@ -3,7 +3,7 @@
 //! functions read and write the plugin's linear memory through its own `lg_alloc`.
 
 use crate::api::{self, exports, imports, Action, ChatReply, ChatRequest, HttpRequest, HttpResponse, Item, Manifest, Outcome, RefreshContext, SearchQuery, Sheet, SheetRowKind, Told};
-use crate::http::Refusal;
+use crate::http::{Opened, Refusal};
 use crate::{PluginError, Result};
 use lounge_words::{mark, t};
 use serde::de::{DeserializeOwned, Deserializer, IgnoredAny, SeqAccess, Visitor};
@@ -28,6 +28,12 @@ pub trait Services: Send + Sync {
     /// that words its failures in English alone need not provide it.
     fn fetch_worded(&self, plugin: &str, request: &HttpRequest) -> std::result::Result<HttpResponse, Refusal> {
         self.fetch(plugin, request).map_err(Refusal::plain)
+    }
+    /// The answer to `request` with its body still to read, until `until` and of at most `most`
+    /// bytes as the server sends them. Already checked against the manifest's allow list by the
+    /// host. A service that only fetches whole answers says nothing.
+    fn fetch_open(&self, _plugin: &str, _request: &HttpRequest, _until: Instant, _most: u64) -> Option<std::result::Result<Opened, Refusal>> {
+        None
     }
     /// Bytes of chance from the system, or nothing when it has none to give. A service that
     /// must answer the same way every time gives its own.
@@ -123,6 +129,8 @@ pub struct Limits {
     pub fetch_budget: Duration,
     /// Most time zones one invocation may ask after.
     pub zone_asks: u32,
+    /// Most bytes one invocation may be handed of answers it reads in pieces.
+    pub pieces_bytes: u64,
     /// Largest value a refresh may hand back.
     pub max_result_bytes: usize,
     /// Largest value any other export may hand back; a manifest, a search or an action is small.
@@ -147,6 +155,7 @@ impl Default for Limits {
             max_fetches: 64,
             fetch_budget: Duration::from_secs(60),
             zone_asks: api::ZONE_ASKS,
+            pieces_bytes: 128 * 1024 * 1024,
             max_result_bytes: 8 * 1024 * 1024,
             call_result_bytes: 256 * 1024,
             refresh_time: Duration::from_secs(180),
@@ -209,6 +218,12 @@ struct State {
     /// How long the call may still spend waiting on its fetches.
     fetch_left: Duration,
     zone_asks_left: u32,
+    /// The answer the call is reading in pieces, and how many bytes it may still be handed so.
+    pieces: Option<pieces::Pieces>,
+    pieces_left: u64,
+    pieces_bytes: u64,
+    /// Held once more by each thread of the call that is still reading an answer.
+    pieces_reading: Arc<()>,
     deadline: Instant,
     /// Fuel not yet handed to the call.
     fuel_reserve: u64,
@@ -442,6 +457,10 @@ impl Host {
             fetches_left: self.limits.max_fetches,
             fetch_left: self.limits.fetch_budget,
             zone_asks_left: self.limits.zone_asks,
+            pieces: None,
+            pieces_left: self.limits.pieces_bytes,
+            pieces_bytes: self.limits.pieces_bytes,
+            pieces_reading: Arc::new(()),
             deadline,
             fuel_reserve: self.limits.fuel - first_slice,
             in_alloc: false,
@@ -851,6 +870,9 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
         .func_wrap(m, imports::SETTING, |mut caller: Caller<'_, State>, ptr: i32, len: i32| -> std::result::Result<i64, wasmi::Error> {
             enter(&mut caller, 0)?;
             let key = read_key(&caller, ptr, len)?;
+            if key == api::PIECE_SETTING {
+                return pieces::next(&mut caller);
+            }
             // These keys are answered by the host itself, whatever the settings hold.
             if key == api::LOUNGE_SETTING {
                 return hand_back(&mut caller, crate::LOUNGE_VERSION.as_bytes());
@@ -906,6 +928,12 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             }
             let raw = read_guest(&caller, ptr, len)?;
             let mut request: HttpRequest = serde_json::from_slice(&raw).map_err(|e| wasmi::Error::new(format!("bad request: {e}")))?;
+            let asked: api::InPieces = serde_json::from_slice(&raw).unwrap_or_default();
+            // Asking for another answer in pieces lets go of the one before, whatever comes of it.
+            if asked.in_pieces {
+                caller.data_mut().pieces = None;
+            }
+            let mut in_pieces = false;
             if request.body_base64.as_deref().is_some_and(|body| !api::is_base64(body)) {
                 return refuse(&mut caller, "The request's body_base64 is not base64 with its padding.");
             }
@@ -915,8 +943,7 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
                 // Only the waiting counts, so the plugin's own work between fetches costs none of it.
                 let left = st.fetch_left.min(st.deadline.saturating_duration_since(Instant::now()));
                 if st.fetches_left == 0 || left.is_zero() {
-                    // Translators: a plugin is told this once it has made every request one call may make. The budget is that limit.
-                    Err(Refusal::new(mark!("fetch budget for this call is used up"), &[]))
+                    Err(budget_spent())
                 } else {
                     st.fetches_left -= 1;
                     // A request never outlives the call's own budget.
@@ -932,10 +959,17 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
             } else if !caller.data().manifest.allows_host_with(&host, &|key| caller.data().services.setting(&caller.data().plugin, key)) {
                 Err(crate::http::host_refused(&host))
             } else {
-                let asked = Instant::now();
-                let answer = caller.data().services.fetch_worded(&caller.data().plugin, &request);
+                let began = Instant::now();
+                let opened = if asked.in_pieces { pieces::open(&mut caller, &request, asked.unpacked) } else { None };
+                let answer = match opened {
+                    Some(head) => head.map(|(status, headers)| {
+                        in_pieces = true;
+                        HttpResponse { status, headers, ..Default::default() }
+                    }),
+                    None => caller.data().services.fetch_worded(&caller.data().plugin, &request),
+                };
                 let st = caller.data_mut();
-                st.fetch_left = st.fetch_left.saturating_sub(asked.elapsed());
+                st.fetch_left = st.fetch_left.saturating_sub(began.elapsed());
                 answer
             };
             // The plugin is told in English, which it may look for; the other wording is kept.
@@ -949,7 +983,12 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
                     Outcome::Err(refusal.english)
                 }
             };
-            let bytes = encode_answer(&response, MAX_ANSWER_BYTES).map_err(|e| wasmi::Error::new(e.to_string()))?;
+            let bytes = match &response {
+                // The body follows in pieces, and the answer says so in place of carrying it.
+                Outcome::Ok(head) if in_pieces => serde_json::to_vec(&serde_json::json!({"ok": {"status": head.status, "headers": head.headers, "in_pieces": true}})),
+                _ => encode_answer(&response, MAX_ANSWER_BYTES),
+            }
+            .map_err(|e| wasmi::Error::new(e.to_string()))?;
             drop(response);
             hand_back(&mut caller, &bytes)
         })?;
@@ -957,6 +996,12 @@ fn link_host_functions(linker: &mut Linker<State>) -> std::result::Result<(), wa
     Ok(())
 }
 
+
+/// What a plugin is told once it has made every request, or waited all the time, one call may.
+fn budget_spent() -> Refusal {
+    // Translators: a plugin is told this once it has made every request one call may make. The budget is that limit.
+    Refusal::new(mark!("fetch budget for this call is used up"), &[])
+}
 
 /// Most bytes of a request as the plugin hands it over, its body included.
 const MAX_REQUEST_BYTES: i32 = 1 << 20;
@@ -1132,5 +1177,6 @@ pub fn unique_by_id(items: Vec<Item>) -> (Vec<Item>, usize) {
     let dropped = before - kept.len();
     (kept, dropped)
 }
+mod pieces;
 #[cfg(test)]
 mod tests;

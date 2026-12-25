@@ -1429,6 +1429,35 @@ impl HttpResponse {
     }
 }
 
+/// What a request may ask beside what [HttpRequest] holds, as two more fields of its JSON.
+/// Lounge 1.1.1 and older read past both and answer with the whole body.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct InPieces {
+    /// The answer's body is not sent with it. It is read a piece at a time with
+    /// [PIECE_SETTING], and the answer says so with `"in_pieces": true`.
+    #[serde(default)]
+    pub in_pieces: bool,
+    /// A body that is a gzip file is handed over unpacked.
+    #[serde(default)]
+    pub unpacked: bool,
+}
+
+/// The setting key that returns the next piece of the answer the call is reading in pieces.
+/// The first byte says what follows: [PIECE_MORE], [PIECE_END] or [PIECE_FAILED].
+pub const PIECE_SETTING: &str = "$piece";
+
+/// Leads a piece of the body, of up to [PIECE_BYTES].
+pub const PIECE_MORE: u8 = b'+';
+/// Stands alone once the whole body has been handed over.
+pub const PIECE_END: u8 = b'.';
+/// Leads the reason the body stopped short, in English.
+pub const PIECE_FAILED: u8 = b'!';
+/// The most bytes of the body one piece holds.
+pub const PIECE_BYTES: usize = 64 * 1024;
+/// What a piece's failure says, in English, once a call has been handed all the bytes it may
+/// read in pieces. A plugin may look for it.
+pub const PIECES_SPENT: &str = "all it may read in pieces in one call";
+
 /// The setting a plugin reads for the address of its sign-in landing page on the TV. A phone on
 /// the TV's network sent there lands on a page that says the sign-in is done. There is no address
 /// while the phone companion is off.
@@ -1478,6 +1507,10 @@ pub use zone::{is_zone_name, zone_span, ZoneClock, ZONE_ASKS, ZONE_CHANGES, ZONE
 
 /// What a fetch's error says, in English, when the server took too long. A plugin may look for it.
 pub const TOO_SLOW: &str = "took too long to answer";
+
+/// What a failure to read a body says, in English, of a gzip file that does not unpack. A
+/// plugin may look for it.
+pub const NOT_UNPACKED: &str = "sent a file that could not be unpacked";
 
 /// What a fetch's error says, in English, of a host the manifest does not let the plugin reach.
 pub const OFF_THE_LIST: &str = "isn't on its allow list";

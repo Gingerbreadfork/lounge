@@ -4,7 +4,7 @@ use super::{Logs, PluginManager, push_log};
 use crate::Inner;
 use lounge_plugin_api::{HttpRequest, HttpResponse, Manifest};
 use lounge_plugins::host::Services;
-use lounge_plugins::http::{host_permitted, reach, Fetcher, Reach, Refusal};
+use lounge_plugins::http::{host_permitted, reach, Fetcher, Opened, Reach, Refusal};
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
@@ -230,6 +230,21 @@ impl Services for CoreServices {
             }
         }
         answer
+    }
+    fn fetch_open(&self, plugin: &str, request: &HttpRequest, until: std::time::Instant, most: u64) -> Option<Result<Opened, Refusal>> {
+        let inner = self.inner.get().and_then(|w| w.upgrade());
+        let manifest = inner.as_ref().and_then(|inner| inner.state.lock().plugins.iter().find(|p| p.id == plugin).map(|p| p.manifest.clone()));
+        let Some(manifest) = manifest else { return Some(Err(Refusal::plain("plugin is not installed".to_string()))) };
+        let setting = |key: &str| self.setting(plugin, key);
+        let fetcher = self.fetchers.for_plugin(plugin, &manifest, &setting);
+        let answer = fetcher.open(request, until, most, &|host| host_permitted(&manifest, host, &setting));
+        if let Some(inner) = inner {
+            match &answer {
+                Err(refusal) if refusal.unreached => inner.plugins.note_unreached(plugin),
+                _ => inner.plugins.note_answer(plugin, answer.as_ref().ok().map(|opened| opened.status)),
+            }
+        }
+        Some(answer)
     }
 }
 
