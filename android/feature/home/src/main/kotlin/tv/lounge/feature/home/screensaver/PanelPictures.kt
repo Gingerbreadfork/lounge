@@ -52,6 +52,8 @@ fun PanelPictures(
     stepMs: Long,
     pushIn: Boolean,
     fadeMs: Int,
+    /** Told of each picture by its path once it hangs, or with false when it could not be read. */
+    onRead: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val renderer = remember(panel) { PictureRenderer(panel, window, stepMs, pushIn, fadeMs.toLong()) }
@@ -67,7 +69,7 @@ fun PanelPictures(
         modifier = modifier,
     )
     LaunchedEffect(renderer, stepMs, pushIn, fadeMs) { renderer.setMotion(stepMs, pushIn, fadeMs.toLong()) }
-    LaunchedEffect(renderer, slide?.art) { renderer.show(slide, slideIndex) }
+    LaunchedEffect(renderer, slide?.art) { renderer.show(slide, slideIndex, onRead) }
     LaunchedEffect(renderer, brightness) { renderer.setBrightness(brightness) }
     LaunchedEffect(renderer, drift) { renderer.setDrift(drift) }
     DisposableEffect(renderer) { onDispose { renderer.close() } }
@@ -108,7 +110,7 @@ private class PictureRenderer(
     private val shadow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK }
     private val matrix = Matrix()
 
-    fun show(slide: AmbientSlide?, index: Int) {
+    fun show(slide: AmbientSlide?, index: Int, onRead: (String, Boolean) -> Unit) {
         scope.launch {
             wanted = slide
             if (slide == null) {
@@ -118,8 +120,8 @@ private class PictureRenderer(
                 if (!pushIn) keepDrawing()
                 return@launch
             }
-            if (current?.slide?.art == slide.art) return@launch
-            val bitmap = withContext(Dispatchers.IO) { decode(slide.art) } ?: return@launch
+            if (current?.slide?.art == slide.art) return@launch onRead(slide.art, true)
+            val bitmap = withContext(Dispatchers.IO) { decode(slide.art) } ?: return@launch onRead(slide.art, false)
             // A later slide may have been asked for while this one decoded.
             if (wanted?.art != slide.art) {
                 bitmap.recycle()
@@ -131,6 +133,7 @@ private class PictureRenderer(
             val (ox, oy) = if (slide.framed) 0.5f to 0.5f else if (index % 2 == 0) 0.35f to 0.4f else 0.65f to 0.55f
             current = Hung(slide, bitmap, now(), ox, oy)
             fadeStart = now()
+            onRead(slide.art, true)
             draw()
             // A still picture leaves no loop running, so the fade needs one.
             if (!pushIn || loop?.isActive != true) keepDrawing()

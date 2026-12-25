@@ -65,8 +65,10 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -143,6 +145,22 @@ fun ambientSlides(snapshot: HomeSnapshot): List<AmbientSlide> {
 /** The picture after the one at [after], round the list; the first when that one is not in it. */
 internal fun nextSlide(slides: List<AmbientSlide>, after: String?): AmbientSlide? =
     if (slides.isEmpty()) null else slides[(slides.indexOfFirst { it.art == after } + 1) % slides.size]
+
+/**
+ * Hangs the first picture after the one at [after] that [hang] can show, and returns it. A picture
+ * that cannot be read is passed over, once round the list at most, and the one at [shown] stays up
+ * when the round comes back to it.
+ */
+internal suspend fun hangNext(slides: List<AmbientSlide>, after: String?, shown: String?, hang: suspend (AmbientSlide) -> Boolean): AmbientSlide? {
+    var last = after
+    repeat(slides.size) {
+        val next = nextSlide(slides, last) ?: return null
+        if (next.art == shown) return null
+        if (hang(next)) return next
+        last = next.art
+    }
+    return null
+}
 
 /**
  * The house lights at [hour] of the day: full by day, lower from eleven at night until six, and
@@ -260,6 +278,9 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     val slides = remember(snapshot) { ambientSlides(snapshot) }
     val memory = remember { context.getSharedPreferences(SceneMemory.FILE, android.content.Context.MODE_PRIVATE) }
     var slide by remember { mutableStateOf<AmbientSlide?>(null) }
+    // The picture the panel's own surface was last given, which it may not have been able to read.
+    var asked by remember { mutableStateOf<AmbientSlide?>(null) }
+    val read = remember { Channel<Pair<String, Boolean>>(Channel.UNLIMITED) }
     var count by remember { mutableIntStateOf(0) }
     val drift = rememberAmbientDrift()
     val brightness = 0.6f * room.lights.value
@@ -271,21 +292,35 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     // The picture about to show, held so the cache keeps it until the crossfade has drawn it.
     val ready = remember { arrayOfNulls<Any>(1) }
 
-    suspend fun show(next: AmbientSlide?) {
-        if (next == null || next.art == slide?.art) return
-        // Decoded before the crossfade starts, so the old picture never gives way to black. The
-        // panel's own surface decodes its pictures itself.
-        if (!panelLarger) ready[0] = decodeAhead(context, next.art)
+    /** Puts [next] up and names it, unless it cannot be read. */
+    suspend fun hang(next: AmbientSlide): Boolean {
+        if (panelLarger) {
+            // The panel's own surface decodes its pictures itself and says how each went. One it
+            // has not put up within a picture's turn is given up, so none is named before it shows.
+            asked = next
+            count++
+            if (withTimeoutOrNull(SLIDE_MS) { read.receiveAsFlow().first { it.first == next.art }.second } != true) {
+                // Back to the picture that is up, so the same one can be asked for again later.
+                asked = slide
+                return false
+            }
+        } else {
+            // Decoded before the crossfade starts, so the old picture never gives way to black.
+            val ahead = decodeAhead(context, next.art)
+            if (ahead is coil3.request.ErrorResult) return false
+            ready[0] = ahead?.image
+            count++
+        }
         slide = next
-        count++
         if (!preview) memory.edit().putString(LAST_PICTURE, next.art).apply()
+        return true
     }
     LaunchedEffect(slides.isEmpty()) {
         if (slides.isEmpty()) return@LaunchedEffect
-        if (slide == null) show(nextSlide(slides, withContext(Dispatchers.IO) { memory.getString(LAST_PICTURE, null) }))
+        if (slide == null) hangNext(slides, withContext(Dispatchers.IO) { memory.getString(LAST_PICTURE, null) }, null) { hang(it) }
         while (true) {
             delay(SLIDE_MS)
-            show(nextSlide(latest.value, slide?.art))
+            hangNext(latest.value, slide?.art, slide?.art) { hang(it) }
         }
     }
 
@@ -303,7 +338,7 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     if (onPanel) {
         Box(Modifier.fillMaxSize()) {
             PanelPictures(
-                slide = slide,
+                slide = asked,
                 slideIndex = count,
                 brightness = brightness,
                 drift = drift,
@@ -312,6 +347,7 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
                 stepMs = stepMs,
                 pushIn = pushIn,
                 fadeMs = fadeMs,
+                onRead = { art, ok -> read.trySend(art to ok) },
                 modifier = Modifier.fillMaxSize(),
             )
             AmbientCaption(room, slide?.title, slide?.category)
@@ -375,9 +411,9 @@ internal fun AmbientScreen(core: CoreClient, room: AmbientRoom, preview: Boolean
     }
 }
 
-/** Decodes the picture at [path] into the image cache and returns it, or null if it fails or takes too long. */
-private suspend fun decodeAhead(context: android.content.Context, path: String): Any? = withTimeoutOrNull(DECODE_AHEAD_MS) {
-    coil3.SingletonImageLoader.get(context).execute(coil3.request.ImageRequest.Builder(context).data(path).size(coil3.size.Size.ORIGINAL).build()).image
+/** Decodes the picture at [path] into the image cache and says how that went, or null if it takes too long. */
+private suspend fun decodeAhead(context: android.content.Context, path: String): coil3.request.ImageResult? = withTimeoutOrNull(DECODE_AHEAD_MS) {
+    coil3.SingletonImageLoader.get(context).execute(coil3.request.ImageRequest.Builder(context).data(path).size(coil3.size.Size.ORIGINAL).build())
 }
 
 /**

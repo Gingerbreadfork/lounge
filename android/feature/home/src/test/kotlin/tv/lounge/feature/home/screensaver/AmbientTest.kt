@@ -1,6 +1,7 @@
 package tv.lounge.feature.home.screensaver
 
 import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,6 +20,29 @@ class AmbientTest {
         // A picture that has gone starts the round again.
         assertEquals("a", nextSlide(slides, "gone")?.art)
         assertNull(nextSlide(emptyList(), "a"))
+    }
+
+    /** Asks for the picture after [after] with [shown] on screen, and returns what hung and what was tried. */
+    private fun hang(slides: List<AmbientSlide>, after: String?, shown: String?, unreadable: Set<String>): Pair<String?, List<String>> {
+        val tried = ArrayList<String>()
+        val hung = runBlocking { hangNext(slides, after, shown) { tried += it.art; it.art !in unreadable } }
+        return hung?.art to tried
+    }
+
+    @Test
+    fun aPictureThatCannotBeReadIsPassedOver() {
+        val slides = listOf(slide("a"), slide("b"), slide("c"), slide("d"))
+        assertEquals("b" to listOf("b"), hang(slides, "a", "a", emptySet()))
+        assertEquals("d" to listOf("b", "c", "d"), hang(slides, "a", "a", setOf("b", "c")))
+        // Round the end of the list, and the first start has nothing up yet.
+        assertEquals("a" to listOf("d", "a"), hang(slides, "c", "c", setOf("d")))
+        assertEquals("b" to listOf("a", "b"), hang(slides, null, null, setOf("a")))
+        // With no other to be read the one on screen stays, and is not hung again.
+        assertEquals(null to listOf("b", "c", "d"), hang(slides, "a", "a", setOf("b", "c", "d")))
+        assertEquals(null to emptyList<String>(), hang(listOf(slide("a")), "a", "a", emptySet()))
+        // Each is tried once and no more when none can be read.
+        assertEquals(null to listOf("a", "b", "c", "d"), hang(slides, null, null, setOf("a", "b", "c", "d")))
+        assertEquals(null to emptyList<String>(), hang(emptyList(), "a", "a", emptySet()))
     }
 
     @Test
