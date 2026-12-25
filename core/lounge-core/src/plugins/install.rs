@@ -1,6 +1,6 @@
 //! Installing, removing and turning plugins on and off, and how the screens list them.
 
-use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, SET_ASIDE, clip_bytes, configured, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
+use super::{PendingAsk, PluginEntry, PluginManager, SELF_SIGNED, SET_ASIDE, clip_bytes, configured, forget_shown, held_back, keep_published_rows, keeps_sign_in, push_log, reach_in_words, set_held_back, shown_ask, still_held};
 use crate::{now_ms, screensavers, worker, Inner, PluginInfo, PluginSettingInfo, PluginSettingOption};
 use lounge_plugin_api::{valid_plugin_id, version_older, NeedsNewer, Kind, Manifest};
 use lounge_plugins::bundle::Bundle;
@@ -470,11 +470,7 @@ impl Inner {
             } else {
                 self.plugins.forget_ask(id);
                 self.plugins.forget_live(id);
-                let _ = state.store.replace_items(&format!("plugin:{id}"), &[], now_ms());
-                state.stored_rows.forget(&format!("plugin:{id}"));
-                screensavers::clear(&state.store, id);
-                keep_published_rows(&mut state, id, Vec::new());
-                state.graph.replace_source(&format!("plugin:{id}"), Vec::new());
+                forget_shown(&mut state, id);
             }
             let rows = state.store.plugins().unwrap_or_default();
             state.plugins = entries_from_rows(&rows);

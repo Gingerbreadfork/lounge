@@ -1,7 +1,7 @@
 //! Signing a plugin out: forgetting the sign-in it keeps on this TV.
 
-use super::{PluginManager, keep_published_rows, push_log};
-use crate::{now_ms, screensavers, worker, Inner};
+use super::{PluginManager, forget_shown, push_log};
+use crate::{worker, Inner};
 use lounge_plugin_api::Manifest;
 use lounge_words::{t, tr};
 use std::path::{Path, PathBuf};
@@ -72,12 +72,7 @@ impl Inner {
             // The pictures its tiles had were the account's too. They are out of reach at once
             // and deleted below, with the state let go.
             let art = self.plugins.plugin_art_dir(id).and_then(|art| set_aside(&art));
-            let source = format!("plugin:{id}");
-            let _ = state.store.replace_items(&source, &[], now_ms());
-            state.stored_rows.forget(&source);
-            screensavers::clear(&state.store, id);
-            keep_published_rows(&mut state, id, Vec::new());
-            state.graph.replace_source(&source, Vec::new());
+            forget_shown(&mut state, id);
             (enabled, art)
         };
         if let Some(art) = art {

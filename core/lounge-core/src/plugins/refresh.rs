@@ -1,6 +1,6 @@
 //! Running a plugin's refresh and keeping what it brought.
 
-use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, first_asked, first_asked_key, prune_art_dir, push_log, with_artwork, with_carried};
+use super::{ART_BYTES, ART_DOWNLOADS, ART_TIME, ArtBudget, PendingAsk, PluginEntry, PluginJob, PluginManager, ReadyItem, ask_again_soon, clip_bytes, first_asked, first_asked_key, lacks_a_needed_setting, prune_art_dir, push_log, with_artwork, with_carried};
 use crate::{now_ms, screensavers, worker, Inner};
 use lounge_plugin_api::{PublishedRow, Ask, ItemKind as ApiItemKind, RefreshContext};
 use lounge_plugins::host::{kept, rowless, Kept, WINDOW_HOURS};
@@ -41,6 +41,25 @@ fn published_rows_key(plugin: &str) -> String {
 /// The rows a plugin's last refresh published, as the store kept them for a new start.
 pub(crate) fn stored_published_rows(store: &lounge_store::Store, plugin: &str) -> Vec<PublishedRow> {
     store.meta(&published_rows_key(plugin)).ok().flatten().and_then(|json| serde_json::from_str(&json).ok()).unwrap_or_default()
+}
+
+/// Takes away everything a plugin has on the home screen and in the screensaver.
+pub(crate) fn forget_shown(state: &mut crate::State, plugin: &str) {
+    let source = format!("plugin:{plugin}");
+    let _ = state.store.replace_items(&source, &[], now_ms());
+    state.stored_rows.forget(&source);
+    screensavers::clear(&state.store, plugin);
+    keep_published_rows(state, plugin, Vec::new());
+    state.graph.replace_source(&source, Vec::new());
+}
+
+/// Takes a plugin's rows away after a refresh that brought nothing, when a setting it cannot run
+/// without is empty: they were read with a setting that is gone.
+fn let_go_when_unset(inner: &Inner, state: &mut crate::State, entry: &PluginEntry) {
+    if state.store.plugin_settings(&entry.id).is_ok_and(|settings| lacks_a_needed_setting(&entry.manifest, &settings)) {
+        inner.plugins.forget_live(&entry.id);
+        forget_shown(state, &entry.id);
+    }
 }
 
 /// Puts the rows a refresh published in place of the ones before, and writes them down only
@@ -301,12 +320,13 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
             let ask = Ask { say: say.clone(), after: ask.after.as_deref().map(|after| inner.plugins.logs.cut(id, after)), ..ask };
             let now = now_ms();
             let (watch, changed) = {
-                let state = inner.state.lock();
+                let mut state = inner.state.lock();
                 // Turned off or signed out while it ran, it asks nothing.
                 if !state.plugins.iter().any(|p| p.id == id && p.enabled) || inner.plugins.signed_out_since(id, started) {
                     return;
                 }
                 record_refresh(inner, &state.store, id, Some(&say));
+                let_go_when_unset(inner, &mut state, &entry);
                 let mut asks = inner.plugins.asks.lock();
                 let earlier = asks.get(id);
                 let changed = earlier.is_none_or(|p| p.ask != ask);
@@ -346,7 +366,10 @@ pub(super) fn run_refresh(inner: &Arc<Inner>, id: &str) {
             let e = clip_bytes(&inner.plugins.logs.cut(id, &e), 1000).to_string();
             tracing::warn!("plugin {id}: {e}");
             push_log(&inner.plugins.logs, id, 3, &e);
-            record_refresh(inner, &inner.state.lock().store, id, Some(&e));
+            let mut state = inner.state.lock();
+            record_refresh(inner, &state.store, id, Some(&e));
+            let_go_when_unset(inner, &mut state, &entry);
+            drop(state);
             inner.enqueue_job(worker::Job::Rebuild);
         }
     }

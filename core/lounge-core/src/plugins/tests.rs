@@ -1440,6 +1440,106 @@ fn what_a_refresh_brought_is_not_kept_when_the_sign_out_comes_as_it_is_written_d
     assert_eq!(inner.state.lock().graph.count_source(&format!("plugin:{KEEPER}")), 0);
 }
 
+const DIARY: &str = "tv.example.diary";
+
+/// Turns on a plugin in `core` with a link it needs, whose refresh only ever answers `answer`,
+/// and puts a tile, a row of its own and a screensaver scene on show for it. No refresh of it
+/// is made but those a test runs itself, for as long as what this answers lives.
+fn diary<'a>(core: &'a Arc<crate::Core>, link: lounge_plugin_api::SettingSpec, answer: &str) -> Running<'a> {
+    use lounge_graph::{DeepLink, Item, ItemKind};
+    let plugins = &core.inner.plugins;
+    let source = format!("plugin:{DIARY}");
+    let held = Running::begin(plugins, DIARY, false).unwrap();
+    let manifest = Manifest { id: DIARY.into(), name: "Diary".into(), version: "1".into(), settings: vec![link], ..Default::default() };
+    let own = format!(r#"{{"ok":{}}}"#, serde_json::to_string(&manifest).unwrap());
+    let q = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+    let wasm = wat::parse_str(format!(
+        r#"(module
+          (memory (export "memory") 4)
+          (global $heap (mut i32) (i32.const 200000))
+          (data (i32.const 65536) "{m}")
+          (data (i32.const 80000) "{a}")
+          (func (export "lg_alloc") (param $len i32) (result i32)
+            (local $p i32)
+            (local.set $p (global.get $heap))
+            (global.set $heap (i32.add (global.get $heap) (i32.add (local.get $len) (i32.const 8))))
+            (local.get $p))
+          (func (export "lg_free") (param i32 i32))
+          (func (export "lg_manifest") (result i64) (i64.or (i64.shl (i64.const 65536) (i64.const 32)) (i64.const {ml})))
+          (func (export "lg_refresh") (param i32 i32) (result i64) (i64.or (i64.shl (i64.const 80000) (i64.const 32)) (i64.const {al}))))"#,
+        m = q(&own),
+        a = q(answer),
+        ml = own.len(),
+        al = answer.len(),
+    ))
+    .unwrap();
+    std::fs::create_dir_all(plugins.plugin_dir(DIARY).unwrap()).unwrap();
+    std::fs::write(plugins.plugin_dir(DIARY).unwrap().join("plugin.wasm"), wasm).unwrap();
+    crate::engine::wait_for_graph(&core.inner);
+    let mut state = core.inner.state.lock();
+    state.plugins.push(PluginEntry { id: DIARY.into(), manifest, enabled: true });
+    state.store.plugin_setting_set(DIARY, "link", Some("https://example.com/diary.ics")).unwrap();
+    let tile = Item::content(&format!("{source}:d1"), ItemKind::Program, &source, "Dentist", DeepLink::ViewUri("app://d1".into()));
+    state.store.replace_items(&source, std::slice::from_ref(&tile), now_ms()).unwrap();
+    state.graph.replace_source(&source, vec![tile]);
+    keep_published_rows(&mut state, DIARY, vec![lounge_plugin_api::PublishedRow { id: "soon".into(), title: "Soon".into(), style: None }]);
+    let scene = crate::ShaderScreensaver { id: format!("{source}:s1"), name: "Rain".into(), description: None, source: "void main() {}".into(), plugin_name: "Diary".into(), uniforms: Vec::new() };
+    crate::screensavers::save(&state.store, DIARY, &[scene]);
+    drop(state);
+    let camera = ReadyItem { item: ApiItem { id: "cam".into(), action: lounge_plugin_api::Action::live("http://cam/yard", "Camera").header("X-Key", "theirs"), ..Default::default() }, ..film("cam") };
+    plugins.note_tile_live(DIARY, &[camera], false);
+    held
+}
+
+/// How many tiles, stored items, rows of its own, scenes and live headers the diary has on show.
+fn diary_shows(core: &Arc<crate::Core>) -> (usize, usize, usize, usize, usize) {
+    let source = format!("plugin:{DIARY}");
+    let state = core.inner.state.lock();
+    let stored = state.store.load_items().unwrap().iter().filter(|i| i.source == source).count();
+    let rows = state.published_rows.get(DIARY).map_or(0, Vec::len);
+    (state.graph.count_source(&source), stored, rows, crate::screensavers::load(&state.store, DIARY).len(), core.inner.plugins.live_headers(DIARY, "http://cam/yard").len())
+}
+
+fn needed_link() -> lounge_plugin_api::SettingSpec {
+    lounge_plugin_api::SettingSpec { key: "link".into(), label: "Link".into(), required: true, ..Default::default() }
+}
+
+#[test]
+fn what_a_plugin_showed_goes_once_a_setting_it_needs_is_taken_away() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let _held = diary(&core, needed_link(), r#"{"err":"The diary could not be read."}"#);
+    // A refresh that fails with the link in place keeps what was read before.
+    refresh::run_refresh(&core.inner, DIARY);
+    assert_eq!(diary_shows(&core), (1, 1, 1, 1, 1));
+    core.inner.state.lock().store.plugin_setting_set(DIARY, "link", None).unwrap();
+    refresh::run_refresh(&core.inner, DIARY);
+    assert_eq!(diary_shows(&core), (0, 0, 0, 0, 0));
+}
+
+#[test]
+fn a_plugin_that_asks_with_a_setting_it_needs_gone_shows_nothing_either() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let _held = diary(&core, needed_link(), r#"{"ask":{"say":"Sign in","code":"25Q4"}}"#);
+    refresh::run_refresh(&core.inner, DIARY);
+    assert_eq!(diary_shows(&core), (1, 1, 1, 1, 1));
+    core.inner.state.lock().store.plugin_setting_set(DIARY, "link", None).unwrap();
+    refresh::run_refresh(&core.inner, DIARY);
+    assert_eq!(diary_shows(&core), (0, 0, 0, 0, 0));
+}
+
+#[test]
+fn a_needed_setting_left_at_its_default_keeps_what_was_shown() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_core(dir.path());
+    let link = lounge_plugin_api::SettingSpec { default: Some("https://example.com/everyone.ics".into()), ..needed_link() };
+    let _held = diary(&core, link, r#"{"err":"The diary could not be read."}"#);
+    core.inner.state.lock().store.plugin_setting_set(DIARY, "link", None).unwrap();
+    refresh::run_refresh(&core.inner, DIARY);
+    assert_eq!(diary_shows(&core), (1, 1, 1, 1, 1));
+}
+
 #[test]
 fn a_call_from_before_a_sign_out_cannot_delete_the_sign_in_made_since() {
     let (port, requests) = held_server();

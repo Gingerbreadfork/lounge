@@ -194,7 +194,10 @@ on the phone. A refresh that fails is tried again after 5 minutes when `refresh_
 longer, and each time it fails again the wait doubles, up to `refresh_minutes`. When the last
 answer your plugin got was a 401 or a 403 the wait goes on growing to 6 hours, so a changed
 password does not get the account locked. Refresh now, a changed setting or a restart of Lounge
-tries at once and starts the count over.
+tries at once and starts the count over. What the last good refresh brought stays on the home
+meanwhile, except when a `required` setting with no `default` is empty: then a refresh that
+fails or asks takes the plugin's items and rows away, since they were read with a setting that
+is gone.
 
 An error the plugin returns is shown on the TV and the phone exactly as the plugin wrote it: on
 the plugin's page for a refresh, and as a message on the TV when a `resolve` fails. Write it as a
@@ -456,7 +459,8 @@ lists it, the person can hide or move it, and it is drawn while it holds somethi
 manifest's rows come first on a home nobody has arranged, then these in the order they were
 published. Published with the `id` of a manifest row, it gives that row its title, and its
 style when it names one, which is how a row is named after the room the TV is in. Every refresh
-replaces the rows the one before published, and a refresh that fails leaves them as they were.
+replaces the rows the one before published, and a refresh that fails leaves them as they were,
+but for the one case under "How a plugin is run".
 Keep a row's `id` the same from one refresh to the next, since the person's place for it and
 their choice to hide it go by that id. `host::hidden_rows()` is for putting back elsewhere what
 a hidden row took: a plugin that moves items out of one row into a row of their own leaves them

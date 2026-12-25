@@ -105,6 +105,12 @@ pub(crate) fn configured(manifest: &Manifest, settings: &[(String, String)]) -> 
     manifest.settings.iter().filter(|s| s.required).all(|s| settings.iter().any(|(k, v)| k == &s.key && !v.is_empty()))
 }
 
+/// Whether a setting the plugin cannot run without is empty. One with a default counts as
+/// filled, since the plugin is handed the default.
+pub(crate) fn lacks_a_needed_setting(manifest: &Manifest, settings: &[(String, String)]) -> bool {
+    manifest.settings.iter().filter(|s| s.required && s.default.is_none()).any(|s| !settings.iter().any(|(k, v)| k == &s.key && !v.is_empty()))
+}
+
 impl PluginManager {
     /// A plugin's settings as they are now, for what its allow list's `$key` entries stand for.
     pub(super) fn settings_of(&self, id: &str) -> HashMap<String, String> {
