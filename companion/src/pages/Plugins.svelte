@@ -39,6 +39,8 @@
   let drafts = $state<Record<string, string>>({});
   /** What was picked for a switch or a choice, shown while its save is on its way. */
   let picked = $state<Record<string, string>>({});
+  /** Whether Turn on is waiting for a field the keyboard is still in, which the page then says. */
+  let waitingOnField = $state(false);
   let installing = $state(false);
   let picker = $state<HTMLInputElement>();
   // Translators: {ending} is where the file ending .lgp goes
@@ -51,6 +53,7 @@
     drafts = {};
     untrack(() => visit(drafts));
     picked = {};
+    waitingOnField = false;
     log = [];
     showLog = false;
     return () => {
@@ -290,8 +293,6 @@
       }
     });
   }
-  /** Whether Turn on is waiting for a field the keyboard is still in, which the page then says. */
-  let waitingOnField = $state(false);
   /**
    * Saves what is typed for a plugin's settings and waits for every change to them that is still
    * going out. It answers false, having said why, when a save failed. A field the keyboard is in
