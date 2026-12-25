@@ -103,7 +103,7 @@
       tappedAt = Date.now();
       look();
     };
-    look();
+    untrack(look);
     const clock = setInterval(look, SOON_MS);
     document.addEventListener('visibilitychange', back);
     return () => {
