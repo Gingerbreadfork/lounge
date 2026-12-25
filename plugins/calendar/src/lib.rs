@@ -572,7 +572,10 @@ fn upcoming(calendar: &Calendar, tv: &TvClock, now_ms: i64, ahead: i64) -> Vec<H
             None => true,
         });
         if repeats {
-            times.extend(event.rdates.iter().filter(|extra| !times.iter().any(|time| clocks.same(time, extra))).cloned().collect::<Vec<_>>());
+            // A day added to an event of whole days is taken as that day, however it is written.
+            let added = event.rdates.iter().map(|extra| if whole_days { When::Date(clocks.day_of(extra)) } else { extra.clone() });
+            let added: Vec<When> = added.filter(|extra| !times.iter().any(|time| clocks.same(time, extra))).collect();
+            times.extend(added);
             let replaced = moved.get(event.uid.as_str());
             times.retain(|time| !event.exdates.iter().any(|out| clocks.same(time, out)) && !replaced.is_some_and(|moved| moved.iter().any(|original| clocks.same(time, original))));
         }

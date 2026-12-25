@@ -515,6 +515,13 @@ fn a_day_called_off_as_a_moment_on_utc_is_left_out_of_an_event_of_whole_days() {
     }
     // A day called off as a day still is.
     assert_eq!(days_shown(SUMMER, "FREQ=DAILY;COUNT=4\nEXDATE;VALUE=DATE:20261220"), ["18", "19", "21"]);
+    // A day added as its midnight and called off or moved as a day does not show.
+    for (tv, maker) in [(SUMMER, SUMMER), (60, 60), (-300, -300), (-300, SUMMER), (SUMMER, -300)] {
+        assert_eq!(days_shown(tv, &format!("FREQ=DAILY;COUNT=2\nRDATE:{}\nEXDATE;VALUE=DATE:20261222", midnight(22, maker))), ["18", "19"], "made at {maker}, shown at {tv}");
+        let series = event(&format!("UID:a\nSUMMARY:Away\nDTSTART;VALUE=DATE:20261218\nRRULE:FREQ=DAILY;COUNT=2\nRDATE:{}", midnight(22, maker)));
+        let moved = event("UID:a\nSUMMARY:Away\nRECURRENCE-ID;VALUE=DATE:20261222\nDTSTART;VALUE=DATE:20261224");
+        assert_eq!(days_of(tv, &[series, moved]), ["18", "19", "24"], "made at {maker}, shown at {tv}");
+    }
 }
 
 #[test]
