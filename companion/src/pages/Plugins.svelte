@@ -179,15 +179,15 @@
         await Promise.all(addresses.map((s) => goingOut(`${p.id} ${s.key}`)));
         if (toSave().length === 0) break;
       }
-      // The address may have been changed by a later visit during the wait.
-      if (orphaned(p, st, mine)) {
-        delete mine[key];
-        return null;
-      }
     }
     const at = `${p.id} ${key}`;
     const typed = sent(st, value);
     return inTurn(at, turn, async () => {
+      // A later visit may have changed the address while this waited for it or for its turn.
+      if (orphaned(p, st, mine)) {
+        delete mine[key];
+        return null;
+      }
       refused.delete(at);
       try {
         await api.pluginSetting(p.id, key, typed ? typed : null);
