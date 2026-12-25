@@ -140,6 +140,9 @@ fn a_name_or_a_list_written_as_null_reads_as_empty() {
     let guide: Vec<GuideEntry> = serde_json::from_str(r#"[{"Channel": {"Number": "2", "Name": null}, "Airings": null}, {"Channel": {"Number": "3"}, "Airings": [{"Time": 1, "Duration": 60, "Title": null, "Genres": null}]}]"#).unwrap();
     assert!(guide[0].airings.is_empty() && guide[0].channel.name.is_empty());
     assert!(guide[1].airings[0].title.is_empty() && guide[1].airings[0].genres.is_empty());
+    // A channel's number and the channel an airing names may be null too.
+    let guide: Vec<GuideEntry> = serde_json::from_str(r#"[{"Channel": {"Number": null, "Name": "KTVU"}, "Airings": [{"Time": 1, "Duration": 60, "Title": "News", "Channel": null}]}]"#).unwrap();
+    assert!(guide[0].channel.number().is_empty() && guide[0].airings[0].channel.is_empty());
 }
 
 #[test]
