@@ -19,7 +19,7 @@
   import Icon from '../lib/Icon.svelte';
   import { t, tc, tn } from '../lib/lang.svelte';
   import { act, app, done, go, goBack, quiet, toast, unpair } from '../lib/state.svelte';
-  import { goingOut, inTurn, newest, take, visit } from '../lib/turns';
+  import { goingOut, inTurn, newest, overtaken, take, visit } from '../lib/turns';
   import { ago, around, list } from '../lib/words';
   import { onDestroy, untrack } from 'svelte';
 
@@ -115,6 +115,11 @@
     return !gone && mine === drafts && document.activeElement?.id === key;
   }
   const pause = (ms: number) => new Promise((later) => setTimeout(later, ms));
+  /** Whether a later visit has changed an address that a password typed in this one was meant for. */
+  function orphaned(p: Plugin, st: PluginSetting | undefined, mine: Drafts): boolean {
+    if (!st || !secret(st) || movesOrigin(p.fetchHosts, st)) return false;
+    return p.settings.some((s) => movesOrigin(p.fetchHosts, s) && overtaken(`${p.id} ${s.key}`, mine));
+  }
   /**
    * Saves what is typed for a setting. It answers with why that failed, or nothing when no typed
    * value is left to save. `mine` is the page's own drafts, since another plugin's page may be
@@ -132,8 +137,9 @@
       delete mine[key];
       return Promise.resolve('');
     }
-    const turn = take(at, mine);
-    // A later visit has changed the setting, so what this one typed for it is dropped unsent.
+    const turn = orphaned(p, st, mine) ? null : take(at, mine);
+    // A later visit has changed the setting, or the address a password was typed for, so what
+    // this one typed is dropped unsent.
     if (turn === null) {
       delete mine[key];
       return Promise.resolve('');
@@ -172,6 +178,11 @@
         }
         await Promise.all(addresses.map((s) => goingOut(`${p.id} ${s.key}`)));
         if (toSave().length === 0) break;
+      }
+      // The address may have been changed by a later visit during the wait.
+      if (orphaned(p, st, mine)) {
+        delete mine[key];
+        return null;
       }
     }
     const at = `${p.id} ${key}`;
